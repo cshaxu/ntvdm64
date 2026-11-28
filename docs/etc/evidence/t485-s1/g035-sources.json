@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/mvdm-guest/dpmi/usa/dxmsg.asm",
+    "before_sha256": "2c4e34d55f74dae05e61353214610d1d5ebdb7e528c5b7fb1fde774ab80e4cdc",
+    "old_tree": "OpenNT",
+    "old_blob": "c4e05b36d6623ffc8e3a257de09238f0a09538fc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g035/001-dxmsg.asm",
+    "target": "src/mvdm-guest/dpmi/usa/dxmsg.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/usa/dxmsg.asm",
+    "xp_blob": "33bc76db54362b636ad7a182b7cfa88d22d8ff4e",
+    "xp_sha256": "c6b24e2732d5e0506c99c8b742092a6b76916a262d294148a2f0e30561ae3ac5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      316
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/bios1.asm",
+    "before_sha256": "622c4fc85b997c64256cfce22951fe7d705af0fa33adfbd349e0cd8a41fe82d9",
+    "old_tree": "OpenNT",
+    "old_blob": "ea399f56e3c03502f0afcc5628c1de5922924ae0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/001-bios1.asm",
+    "target": "src/mvdm-guest/softpc.new/roms/bios1.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/bios1.asm",
+    "xp_blob": "0e1e05de5a00e8ab4f0fffc2f1b51cef1e5c2461",
+    "xp_sha256": "bcefac3c891433e28ac354eef62e91d10934651451b44447a878aeba1c8eaaaa",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1116
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/bios1.rom",
+    "before_sha256": "1ce33544249fef59865b91308faf60f354563cf854f80eb196d47c968899a574",
+    "old_tree": "OpenNT",
+    "old_blob": "4e6faa7dcd4e7182a4e03bc24b68f4490321dad2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/002-bios1.rom",
+    "target": "src/mvdm-guest/softpc.new/roms/bios1.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/bios1.rom",
+    "xp_blob": "4e6faa7dcd4e7182a4e03bc24b68f4490321dad2",
+    "xp_sha256": "1ce33544249fef59865b91308faf60f354563cf854f80eb196d47c968899a574",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/bios2.rom",
+    "before_sha256": "6bf8bdc71a77ae6a089f4d2bfac15f31c0ff7feb9d476136f5ca2f8d64972838",
+    "old_tree": "OpenNT",
+    "old_blob": "572e3f8f19d266bd2418f23ee0c8c6880a86e47b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/003-bios2.rom",
+    "target": "src/mvdm-guest/softpc.new/roms/bios2.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/bios2.rom",
+    "xp_blob": "572e3f8f19d266bd2418f23ee0c8c6880a86e47b",
+    "xp_sha256": "6bf8bdc71a77ae6a089f4d2bfac15f31c0ff7feb9d476136f5ca2f8d64972838",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/bios4.asm",
+    "before_sha256": "e8e03f141c87563b2526555c8070e2d256bd1a3d570f64e287ffd1835ae1dffb",
+    "old_tree": "OpenNT",
+    "old_blob": "0253f61c4e0e222a1a62afcba30de23f41eb4ecf",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/004-bios4.asm",
+    "target": "src/mvdm-guest/softpc.new/roms/bios4.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/bios4.asm",
+    "xp_blob": "63d3dd07854216d993c65e1d7a65bb45b826ac58",
+    "xp_sha256": "06bde9fb77797c3fe26b44c901b163011a9aac203082e2da7bdf4b45257904eb",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2802
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/bios4.rom",
+    "before_sha256": "b09fdff1a500971d54233378ce9c36f1b6a58bf577e4a544da03a0d78d7e0d6f",
+    "old_tree": "OpenNT",
+    "old_blob": "7db01bf87608ccbf2fac31ced1916b2d3c052f14",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/005-bios4.rom",
+    "target": "src/mvdm-guest/softpc.new/roms/bios4.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/bios4.rom",
+    "xp_blob": "7db01bf87608ccbf2fac31ced1916b2d3c052f14",
+    "xp_sha256": "b09fdff1a500971d54233378ce9c36f1b6a58bf577e4a544da03a0d78d7e0d6f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/cmos.ram",
+    "before_sha256": "97fca7adb543bdac4e571185a3f37c17a30a6ad937e0817048d965a850edddd9",
+    "old_tree": "OpenNT",
+    "old_blob": "db2cb1a9a616aeec98dc648d89165a88bafc949f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/006-cmos.ram",
+    "target": "src/mvdm-guest/softpc.new/roms/cmos.ram",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/cmos.ram",
+    "xp_blob": "db2cb1a9a616aeec98dc648d89165a88bafc949f",
+    "xp_sha256": "97fca7adb543bdac4e571185a3f37c17a30a6ad937e0817048d965a850edddd9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/profile.spc",
+    "before_sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+    "old_tree": "OpenNT",
+    "old_blob": "12f3be4dd3b5a2b5146f36630acbf7e99e490797",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/007-profile.spc",
+    "target": "src/mvdm-guest/softpc.new/roms/profile.spc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/profile.spc",
+    "xp_blob": "12f3be4dd3b5a2b5146f36630acbf7e99e490797",
+    "xp_sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/roms/v7vga.rom",
+    "before_sha256": "970f105cd9e42ee56f07aae695bac89786d3455ab9d4c1ea9a1d1643b1e8f6f0",
+    "old_tree": "OpenNT",
+    "old_blob": "e64584b1c827d5ef5280dc8f203493403ab7f388",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g039/008-v7vga.rom",
+    "target": "src/mvdm-guest/softpc.new/roms/v7vga.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/roms/v7vga.rom",
+    "xp_blob": "e64584b1c827d5ef5280dc8f203493403ab7f388",
+    "xp_sha256": "970f105cd9e42ee56f07aae695bac89786d3455ab9d4c1ea9a1d1643b1e8f6f0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

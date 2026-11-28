@@ -1,11 +1,11 @@
-	PAGE	,132
-	TITLE	DXOEM.ASM  -- Dos Extender OEM Interface
+        PAGE    ,132
+        TITLE   DXOEM.ASM  -- Dos Extender OEM Interface
 
 ; Copyright (c) Microsoft Corporation 1988-1991. All Rights Reserved.
 
 ;***********************************************************************
 ;
-;	DXOEM.ASM	- DOS Extender OEM Interface
+;       DXOEM.ASM       - DOS Extender OEM Interface
 ;
 ;-----------------------------------------------------------------------
 ;
@@ -14,17 +14,17 @@
 ; Extender portion of Windows/286.  There are four routines contained
 ; in this module:
 ;
-;	InitializeOEM	- called during DOSX initialization
+;       InitializeOEM   - called during DOSX initialization
 ;
-;	SuspendOEM	- called when the protected mode app is about
-;			  to be suspended (currently when running a
-;			  standard DOS 'old' app from Windows).
+;       SuspendOEM      - called when the protected mode app is about
+;                         to be suspended (currently when running a
+;                         standard DOS 'old' app from Windows).
 ;
-;	ResumeOEM	- called when the protected mode app is about
-;			  to be resumed (currently when returning from
-;			  a standard DOS 'old' app to Windows).
+;       ResumeOEM       - called when the protected mode app is about
+;                         to be resumed (currently when returning from
+;                         a standard DOS 'old' app to Windows).
 ;
-;	TerminateOEM	- called during DOSX termination
+;       TerminateOEM    - called during DOSX termination
 ;
 ; Note: when this module refers to the 'OEM layer,' it is refering to
 ; the 286 DOS Extender device drivers, API mappers, etc., not the
@@ -38,18 +38,18 @@
 ;
 ;***********************************************************************
 
-	.286p
+        .286p
 
 ; -------------------------------------------------------
 ;           INCLUDE FILE DEFINITIONS
 ; -------------------------------------------------------
 
-	.xlist
-	.sall
+        .xlist
+        .sall
 include     segdefs.inc
 include     gendefs.inc
 include     pmdefs.inc
-	.list
+        .list
 
 ; -------------------------------------------------------
 ;           GENERAL SYMBOL DEFINITIONS
@@ -60,9 +60,8 @@ include     pmdefs.inc
 ;           EXTERNAL SYMBOL DEFINITIONS
 ; -------------------------------------------------------
 
-	extrn	InitNetMapper:NEAR
-	extrn	TermNetMapper:NEAR
-	extrn	ReleaseLowHeap:NEAR
+        extrn   InitNetMapper:NEAR
+        extrn   TermNetMapper:NEAR
 
 ; -------------------------------------------------------
 ;           DATA SEGMENT DEFINITIONS
@@ -70,7 +69,7 @@ include     pmdefs.inc
 
 DXDATA	segment
 
-	extrn	NetHeapSize:WORD
+        extrn   NetHeapSize:WORD
 
 DXDATA	ends
 
@@ -88,10 +87,10 @@ DXPMCODE    segment
 DXPMCODE    ends
 
 ; -------------------------------------------------------
-	subttl OEM Initialization Routine
+        subttl OEM Initialization Routine
         page
 ; -------------------------------------------------------
-;	    OEM INITIALIZATION ROUTINE
+;           OEM INITIALIZATION ROUTINE
 ; -------------------------------------------------------
 
 DXPMCODE    segment
@@ -99,34 +98,39 @@ DXPMCODE    segment
 
 ;--------------------------------------------------------
 ;   InitializeOEM --  This routine is called during DOSX initialization
-;	in order to initialize the OEM layer (device drivers, API
-;	mappers, etc.).  It expectes to be called late enough in the
-;	initialization process that other interrupt mapping functions
-;	(like Int 21h) are available.
+;       in order to initialize the OEM layer (device drivers, API
+;       mappers, etc.).  It expectes to be called late enough in the
+;       initialization process that other interrupt mapping functions
+;       (like Int 21h) are available.
 ;
-;	This routine is called in protected mode, and can enable/disable
-;	interrupts if it so requires.
+;       This routine is called in protected mode, and can enable/disable
+;       interrupts if it so requires.
 ;
 ;   Input:  none
 ;   Output: none
 ;   Errors: none
 ;   Uses:   ax, all others preserved
 
-	assume	ds:DGROUP,es:NOTHING,ss:NOTHING
-	public	InitializeOEM
+        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
+        public  InitializeOEM
 
 InitializeOEM	proc	near
 
 ; Initialize the NetBios mapper.
 
-	mov	ax,NetHeapSize		;don't initialize if net heap
-	or	ax,ax			;  size set to zero
-	jz	@f
 
-	call	InitNetMapper		;initialize the NetBIOS mapper--CY set
-					;  if NetBIOS not installed
+;                    ;;bugbug NetHeapSize isn't actually being used, other
+;                    ;; than possibly to turn off the NETBIOS mapper
+
+
+        mov     ax,NetHeapSize          ;don't initialize if net heap
+        or      ax,ax                   ;  size set to zero
+        jz      @f
+
+        call    InitNetMapper           ;initialize the NetBIOS mapper--CY set
+                                        ;  if NetBIOS not installed
 @@:
-	ret
+        ret
 
 InitializeOEM	endp
 
@@ -135,23 +139,23 @@ InitializeOEM	endp
 DXPMCODE    ends
 
 ; -------------------------------------------------------
-	subttl OEM Termination Routine
+        subttl OEM Termination Routine
         page
 ; -------------------------------------------------------
-;	       OEM TERMINATION ROUTINE
+;              OEM TERMINATION ROUTINE
 ; -------------------------------------------------------
 
 DXCODE	segment
-	assume	cs:DXCODE
+        assume  cs:DXCODE
 
 ; -------------------------------------------------------
 ;   TerminateOEM --  This routine is called during DOSX termination
-;	to disable the OEM layer.
+;       to disable the OEM layer.
 ;
 ;   Note:  This routine must is called in REAL MODE!  If some termination
-;	code must run in protected mode, the routine must switch to
-;	protected mode itself, and switch back to real mode before
-;	returning.
+;       code must run in protected mode, the routine must switch to
+;       protected mode itself, and switch back to real mode before
+;       returning.
 ;
 ;   Input:  none
 ;   Output: none
@@ -159,16 +163,14 @@ DXCODE	segment
 ;   Uses:   ax,bx,cx,dx,si,di,es
 ;
 
-	assume	ds:DGROUP,es:NOTHING,ss:NOTHING
-	public	TerminateOEM
+        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
+        public  TerminateOEM
 
 TerminateOEM	proc	near
 
-	call	TermNetMapper		;terminate the NetBIOS mapper
+        call    TermNetMapper           ;terminate the NetBIOS mapper
 
-	call	ReleaseLowHeap		;  and release the low net heap
-
-	ret
+        ret
 
 TerminateOEM	endp
 

@@ -94,10 +94,6 @@
 include gendefs.inc
 include segdefs.inc
 include pmdefs.inc
-include woaswapi.inc
-if VCPI
-include dxvcpi.inc
-endif
 include dpmi.inc
 
 ; -------------------------------------------------------
@@ -142,10 +138,6 @@ DXDATA  segment
         extrn   selPSPChild:WORD
         extrn   selGDT:WORD
         extrn   bpGDT:FWORD
-        extrn   rglpfnRmISR:DWORD
-if VCPI
-        extrn   fVCPI:byte
-endif
 
 ifdef WOW_x86
         extrn   FastBop:fword
@@ -267,11 +259,6 @@ MEMHDR  ends
 
 DXPMCODE  segment
         assume  cs:DXPMCODE
-if VCPI
-externNP        FreeVCPIHeap
-externNP        VCPISpace
-externNP        AddVCPIHeap
-endif
 
 ; -------------------------------------------------------
 ;               INITIALIZATION ROUTINES
@@ -325,23 +312,11 @@ InitLowHeap     endp
 cProc AddToXmemHeap,<NEAR,PUBLIC>,<ax,bx,cx,dx,si,es>
 cBegin
 
-if VCPI
-        cmp     fVCPI, 0                ;running under a VCPI server?
-        jz      atxh100
-        cCall   AddVCPIHeap             ;yes, alloc memory from server
-        jc      atxhDone                ;no luck from vcpi
-        jmp     atxh300                 ;rejoin common code
-
-        ; should have 32 bit address in bx:dx when coming out
-        ;  of AddVCPIHeap
-@@:
-endif
-
 ;
 ; Add to requested size the size of our header overhead
 ;
-	add	cx,3*CB_MEMHDR	; Adjust for header overhead
-	adc	dx,0
+        add     cx,3*CB_MEMHDR  ; Adjust for header overhead
+        adc     dx,0
 ;
 ; Round allocation up to next MIN_ALLOC size by first rounding up to the
 ; nearest 1K, then converting to K and rounding
@@ -404,12 +379,6 @@ atxh300:
 
         mov     ax,selHeapStart ; Remember the high heap start selector
         mov     selHiHeapStart,ax
-
-if VCPI
-        cmp     fVCPI, 0        ;running under a VCPI server?
-        jnz     atxhDone        ;Yes, AddVCPIHeap should have got it all
-endif
-;        jmp     short atxh100
 
 ; Done allocating memory.
 
@@ -758,10 +727,6 @@ rxh200:
 ;
 ; Time to free a HIMEM allocated memory blcok
 rxh210:
-if VCPI
-        cmp     fVCPI, 0
-        jnz     rxh300
-endif
         mov     dx,hBlockHandle ;
         push    dx              ; Since the data may move after the unlock
         ASSUME  es:NOTHING      ;
@@ -782,14 +747,6 @@ rxhEnd:
         mov     selHeapStart,0  ; Point to the start of the block chain
 ifdef MD
         call    CheckXmemHeap
-endif
-if VCPI
-        cmp     fVCPI, 0
-        jz     @F
-.386
-        cCall   FreeVCPIHeap
-.286p
-@@:
 endif
         SwitchToRealMode        ; Restore callers environment
         sti                     ;
@@ -948,7 +905,7 @@ alm45:
         inc     ax                              ; we always want 2 more
         inc     ax
         mov     cSelector,ax
-	xor	cx, cx				;allocate from lower range
+        xor     cx, cx                          ;allocate from lower range
         call    AllocateSelectorBlock
         jnc     alm50
 
@@ -1299,7 +1256,7 @@ axb60:  inc     ax
         ;
         ; Allocate the selectors
         ;
-	xor	cx,cx				; allocate from lower range
+        xor     cx,cx                           ; allocate from lower range
         call    AllocateSelectorBlock
         jnc     axb65
 
@@ -1804,11 +1761,7 @@ CalculateMaximumSegmentSpace:
 cmssLoop:
         cmp     bx,word ptr bpgdt       ; Off the end of the GDT ?
         ja      cmssOutOfSelectors      ; Yes - Jump
-if 0
-        cmp     es:[bx].arbSegAccess,0  ; Is the next selector free ?
-else
         cmp     word ptr es:[bx].arbSegAccess,0 ; Is the next selector free ?
-endif
         jne     cmssOutOfSelectors      ; No - jump
 
 ; Point to the next selector
@@ -2540,11 +2493,7 @@ endif
 sudd50: mov     ax,si
         call    DupSegmentDscr          ; replicate the previous one and
         mov     si,bx
-if 0
-        mov     es:[si].arbSegAccess,ARB_DATA0NP ; Invalidate the segment
-else
         mov     word ptr es:[si].arbSegAccess,0 ; Invalidate the segment
-endif
         add     bx,8                    ; Offset of next segment descriptor
 sudd60: loop    sudd50
 ;

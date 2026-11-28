@@ -46,13 +46,7 @@ include dpmi.inc
     Int_Get_PMode_Vec   EQU     04h
     Int_Set_PMode_Vec   EQU     05h
 
-IFDEF   ROM
-include dxrom.inc
-ENDIF
 include intmac.inc
-IFDEF XMEMNT
-include dpmi.inc
-ENDIF
 include stackchk.inc
         .list
 
@@ -63,37 +57,19 @@ include stackchk.inc
 RealMode_SaveBP equ     word ptr RealMode_EBP+4
 RealMode_SaveSP equ     word ptr RealMode_EBP+6
 
-cRM_CALL_BACK   equ     16      ;Count of Real Mode Call-Backs supported
-                                ;DPMI 0.90 spec says 16 required.
-IFNDEF WOW
-CallBackTableStruc      struc   ;Structure of Real Mode Call-Back Table
-fInUse          db      0       ;use/free flag
-PM_CS_IP        dd      ?       ;pMode CS:IP to call
-PM_Client_Frame dd      ?       ;Client Register Frame
-CallBackTableStruc      ends
-ELSE
-CallBackTableStruc      struc   ;Structure of Real Mode Call-Back Table
-fInUse          db      0       ;use/free flag
-PM_CS_IP        dd      ?       ;pMode EIP to call
-                dw      ?       ;pMode CS to call
-PM_Client_Frame dd      ?       ;Client Register Frame
-                dw      ?       ; segment of above
-CallBackTableStruc      ends
-ENDIF
-
 SelectorIncrement equ   8       ;DOSX increments consecutive selectors by 8
 
 Trans_Reset_HW  equ     01h     ;Reset PIC/A20 line on PM->Call services
 
 I31VERSION      equ     0090d   ;Int 31 services major/minor version #'s
                                 ;  version 00.90 (not quite ready for DPMI)
-IFNDEF WOW
-I31FLAGS        equ     000Ah   ;Running under 286 Extender & pMode NetBIOS
-ELSE
 I31FLAGS        equ     000Dh   ; 386 extender, pMode NetBIOS
-ENDIF
 I31MasterPIC    equ     08h     ;Master PIC Interrupts start at 08h
+ifdef      NEC_98
+I31SlavePIC     equ     10h     
+else    ;NEC_98
 I31SlavePIC     equ     70h     ;Slave PIC Interrupts start at 70h
+endif   ;NEC_98
 
 ; -------------------------------------------------------
 ;           EXTERNAL SYMBOL DEFINITIONS
@@ -121,13 +97,9 @@ I31SlavePIC     equ     70h     ;Slave PIC Interrupts start at 70h
         extrn   AllocateLDTSelector:NEAR
         extrn   ParaToLinear:NEAR
         extrn   GetIntrVector:NEAR, PutIntrVector:NEAR
-ifdef WOW
         extrn   NSetSegmentLimit:near
         extrn   NMoveDescriptor:near
         extrn   NWOWSetDescriptor:near
-endif
-        extrn   RMIntrEntryVector:near
-        extrn   EndRMIntrEntry:near
         extrn   DFSetIntrVector:near
         extrn   RmSaveRestoreState:far
         extrn   PmSaveRestoreState:far
@@ -153,20 +125,17 @@ DXDATA  segment
         extrn   rgbXfrBuf1:BYTE
         extrn   pbReflStack:WORD
         extrn   bReflStack:WORD
-        extrn   rglpfnRmISR:DWORD
         extrn   lpfnXMSFunc:DWORD
         extrn   A20EnableCount:WORD
         extrn   regUserAX:WORD, regUserFL:WORD, regUserSS:WORD
         extrn   regUserSP:WORD, regUserDS:WORD, regUserES:WORD
-        extrn   fWin30CommDrv:WORD
         extrn   PMInt24Handler:DWORD
-IFDEF WOW
         extrn   DpmiFlags:WORD
+IFDEF WOW_x86
         extrn   FastBop:fword
 ENDIF
 
         extrn   selPspChild:WORD
-        extrn   RmHwIsr:DWORD
         extrn   LowMemAllocFn:DWORD
         extrn   LowMemFreeFn:DWORD
 
@@ -186,12 +155,9 @@ endif
         public  i31_selectorbitmap
 i31_selectorbitmap      dw      0000000000000000b
                                         ;Reserved LDT Selectors
-
-CallBackTable   label   byte            ;Real Mode Call-Back Table
-        rept    cRM_CALL_BACK
-        CallBackTableStruc <>
-        endm
-
+ifdef JAPAN
+justw_flag	dw	0               ; for Just Window
+endif ; JAPAN
 DXDATA  ends
 
 ; -------------------------------------------------------
@@ -201,17 +167,9 @@ DXDATA  ends
 DXCODE  segment
         assume  cs:DXCODE
 
-IFNDEF  ROM
         extrn   segDXData:WORD
         extrn   selDgroup:WORD
-ENDIF
-
         extrn   segDXCode:word
-
-RMCallBackEntryVector   label   near    ;Real Mode Call-Back Entry Points
-        rept    cRM_CALL_BACK
-        call    RMCallBackHook
-        endm
 
         assume  cs:NOTHING
 
@@ -296,7 +254,7 @@ i31_dispatch    label   word
 ;
         dw      0A00h,  offset i31_unimplemented         ;get vendor specific API
 
-IFDEF WOW
+IFDEF WOW_x86
         NO386 = 0
 else
         NO386 = 1
@@ -391,8 +349,6 @@ i31_doit:
 
         push    i31_dsp_rtn             ;routine address on stack
 
-        DEBUG_TRACE DBGTR_ENTRY, 31h, ax, 0
-
         FSTI                             ;no need to keep interrupts disabled
 
         retn                            ;go perform the service
@@ -426,7 +382,6 @@ i31_exit:
 
         FCLI                             ;LeaveIntHandler needs them off
         call    LeaveIntHandler         ;restore caller's registers, and
-        DEBUG_TRACE DBGTR_EXIT, 31h, 0, 0
         riret                           ;  get on down the road
 
 PMIntr31        endp
@@ -488,7 +443,10 @@ i31_AllocSel    proc    near
         jmp     short i31_10
 
 @@:     mov     ax,cx
+        push    cx                      ; save # of selector to be allocated
+        xor     cx,cx                   ; allocate from lower range
         call    AllocateSelectorBlock   ;allocate a block of selectors
+        pop     cx
         jc      i31_15
 
 i31_10:
@@ -728,9 +686,7 @@ sl20:   pop     bx
 i31_SetLimit_0:
         mov     es:[bx].cbLimit,dx
         or      es:[bx].cbLimitHi386,cl
-ifdef WOW
         cCall   NSetSegmentLimit,<bx>
-endif   ; WOW
         jmp     i31_done
 
 i31_SetLimit    endp
@@ -794,9 +750,19 @@ i31_CreateDataAlias  proc    near
         jnz     cda_failed
 
         mov     bx,ax                   ;get a new selector for the alias
+ifdef JAPAN
+justw_check:
+endif ; JAPAN
         call    AllocateSelector
         jc      cda_failed
 
+ifdef JAPAN
+	cmp	[justw_flag],0
+	jne	not_justw
+	mov	[justw_flag],1
+	jmp	justw_check
+not_justw:
+endif ; JAPAN
         xchg    ax,bx                   ;copy old to new
         call    DupSegmentDscr
 
@@ -805,12 +771,8 @@ i31_CreateDataAlias  proc    near
         mov     al,es:[bx].arbSegAccess
         and     al,11100000b            ;mask off all but present and DPL bits
         or      al,AB_DATA or AB_WRITE
-ifndef WOW
-        mov     es:[bx].arbSegAccess,al
-else
         mov     ah, es:[bx].cbLimitHi386
         cCall   NSetSegmentAccess,<bx,ax>
-endif   ; WOW
         or      bl,STD_TBL_RING         ;set standard table/ring bits
         mov     [bp].intUserAX,bx
 
@@ -832,17 +794,11 @@ i31_CreateDataAlias  endp
         public  i31_GetSetDescriptor
 
 i31_GetSetDescriptor  proc    near
-IFNDEF WOW
-        test    bx,4
-        jz      getgdtdsc
-ENDIF
 
-IFDEF WOW
         .386p
         push    esi
         push    edi
         .286p
-ENDIF
         mov     ax,selGDT
         mov     es,ax
         assume  es:NOTHING
@@ -853,23 +809,19 @@ ENDIF
         cmp     bx,ax                   ; range-test selector against
         jc      @f                      ;  the limit of the GDT/LDT
 
-IFDEF WOW
 .386p
         pop     edi
         pop     esi
 .286p
-ENDIF
         jmp     i31_fail_CY             ;fail if invalid selector specified
 @@:
         call    IsSelectorFree
         jc      @f
 
-IFDEF WOW
 .386p
         pop     edi
         pop     esi
 .286p
-ENDIF
         jmp     i31_fail_CY
 @@:
 
@@ -879,7 +831,6 @@ ENDIF
 ;
 ; Set Descriptor
 ;
-IFDEF WOW
         test    DpmiFlags,DPMI_32BIT
         jnz     gsd10
 .386p
@@ -891,7 +842,6 @@ gsd10:  mov     esi,edi                 ; get high half of edi
         mov     edi,0                   ; zero high half
 .286p
 gsd20:
-ENDIF
         push    ds                      ;Set -
         mov     ds,[bp].pmUserES
         assume  ds:nothing
@@ -899,13 +849,9 @@ ENDIF
         mov     si,[bp].pmUserDI        ;  ds:si -> caller's buffer
         mov     di,bx                   ;  es:di -> dscr slot in GDT/LDT
 
-IFDEF WOW
         .386p
         mov     cl,ds:[esi].arbSegAccess386
         .286p
-ELSE
-        mov     cl,ds:[si].arbSegAccess386
-ENDIF
         test    cl,010000b              ; system segment?
         jz      gsd25                   ; y: error
         and     cl,AB_DPL               ; mask off all but DPL bits
@@ -915,12 +861,10 @@ ENDIF
 
 gsd25:                                  ; set ldt format error
         pop     ds
-IFDEF WOW
 .386p
         pop     edi
         pop     esi
 .286p
-ENDIF
         jmp     i31_fail_CY
 
 i31_GetDscr:
@@ -928,7 +872,6 @@ i31_GetDscr:
 ;
 ; Get Descriptor
 ;
-IFDEF WOW
         test    DpmiFlags,DPMI_32BIT
         jnz     gsd30
 .386p
@@ -936,7 +879,6 @@ IFDEF WOW
 gsd30:  mov	esi,0                   ; zero high half of esi
 
 .286p
-ENDIF
         push    ds                      ;Get -
         push    es
         pop     ds
@@ -946,63 +888,19 @@ ENDIF
         mov     di,[bp].pmUserDI        ;  es:di -> caller's buffer
 
 i31_MovDscr:
-ifndef WOW
-        cld
-        mov     cx,4                    ;copy the descriptor
-        rep movsw
-
-        cmp     byte ptr [bp].intUserAX,SelMgt_Get_Desc ; Get or Set?
-        jz      i31_gs25                                ; Done if get.
-
-        push    ax                      ; notify dpmi32 of segment base change
-        mov     ax,bx                   ; ax -> selector
-        mov     cx,1                    ; cx -> selector count
-        DPMIBOP SetDescriptorTableEntries
-        pop     ax
-else
         .386p
         cCall   NMoveDescriptor,<ds,esi,es,edi>
         .286p
-endif   ; WOW
 i31_gs25:
         pop     ds
         assume ds:DGROUP
 
-IFDEF WOW
 .386p
         pop     edi
         pop     esi
 .286p
-ENDIF
         jmp     i31_done
 
-IFNDEF WOW
-getgdtdsc:
-        cmp     byte ptr [bp].intUserAX,SelMgt_Get_Desc
-        je      @f
-        jmp     i31_Fail_CY
-
-@@:     and     bx, NOT 3
-        push    ds
-        mov     ax,SEL_GDT or STD_RING
-        mov     ds,ax
-        assume  ds:nothing
-        lsl     ax,ax
-        sub     ax,8
-        cmp     ax,bx
-        ja      @f
-        pop     ds
-        jmp     i31_Fail_CY
-
-@@:     mov     ax,[bp].pmUserES
-        mov     es,ax
-        mov     di,[bp].pmUserDI
-        mov     si,bx
-        mov     cx,4
-        rep movsw
-        pop     ds
-        jmp     i31_done
-endif
 i31_GetSetDescriptor  endp
 
 ; -------------------------------------------------------
@@ -1089,6 +987,12 @@ i31_AllocDOSMem proc    near
 adm30:  shr     cx,4
         shl     dx,12
         or      cx,dx                           ; paragraph size of largest
+ifdef JAPAN
+	or	cx,cx
+	jz	notdec
+	dec	cx
+notdec:
+endif ; JAPAN
         mov     [bp].intUserBX,cx
         mov     [bp].intUserAX,ax               ; error code
         jmp     i31_fail_CY
@@ -1114,7 +1018,12 @@ i31_FreeDOSMem  proc    near
         verw    ax
         jnz     fdm60
 
+        push    bx
+        mov     bx, ax                          ; selector
+        and     bx,SELECTOR_INDEX               ; make it index into ldt
+
         call    IsSelectorFree
+        pop     bx
         jnc     fdm60
 
         mov     ax,[bp].intUserDX
@@ -1174,25 +1083,6 @@ i31_GetSetRMInt proc    near
         pop     es
         assume  es:NOTHING
 
-; HACK. Starting with Windows 3.1, we do not remap the PIC anymore. However,
-; Windows 3.0 Comm Drivers, thinking that the PIC will always be remapped,
-; deal with interrupts in the range 50h to 57h. There is now a SYSTEM.INI
-; switch to tell us that a Windows 3.0 Comm Driver is being used. If this
-; switch is set, we will  map 50-57h to 8-0fh in this call.
-
-        cmp     fWin30CommDrv,0         ;are we using a Windows 3.0 Comm Drv ?
-        je      i31_GSRMInt_not_50to57h ;no.
-        cmp     bl,50h                  ;is it in the range 50 to 57h ?
-        jb      i31_GSRMInt_not_50to57h ;no.
-        cmp     bl,57h                  ;is it above 57h
-        ja      i31_GSRMInt_not_50to57h ;yes, no hack needed.
-
-; map from the range 50-57h to 08-0fh.
-
-        sub     bl,50h-8h
-
-i31_GSRMInt_not_50to57h:
-
         xor     bh,bh                   ;convert int # to offset
         shl     bx,2
 
@@ -1204,22 +1094,7 @@ i31_GSRMInt_not_50to57h:
         mov     cx,word ptr es:[bx+2] ;get segment:offset
         mov     dx,word ptr es:[bx]
 
-        ;
-        ; If we have installed a reflector, return the original handler
-        ;
-        cmp     cx,segDXCodePM
-        jne     gsr20
-
-        cmp     dx,offset RMIntrEntryVector
-        jb      gsr20
-
-        cmp     dx,offset EndRMIntrEntry
-        jae     gsr20
-
-        mov     cx,word ptr RmHwIsr[bx + 2]
-        mov     dx,word ptr RmHwIsr[bx]
-
-gsr20:  mov     [bp].intUserCX,cx       ;return them to caller
+        mov     [bp].intUserCX,cx       ;return them to caller
         mov     [bp].intUserDX,dx
 
         jmp     short i31_gs_ret
@@ -1266,14 +1141,12 @@ i31_GetSetFaultVector proc    near
         jmp     short i31_gfv_ret
 
 i31_gfv_set:
-IFDEF WOW
 .386p
         test    DpmiFlags,DPMI_32BIT
         jnz     sfv10
 
         movzx   edx,dx                  ; zero high half
 .286p
-ENDIF
 sfv10:  call    PutFaultVector          ;doing a set (args already set)
 
 i31_gfv_ret:
@@ -1353,15 +1226,11 @@ i31_RMCall      proc  near
         sub     di,size Real_Mode_Call_Struc+2  ; Make room for client
         sub     di,[bp].intUserCX               ;   call structure plus
         sub     di,[bp].intUserCX               ;     any optional stack params
-IFDEF WOW
         sub     di,32                           ; pushad
-ENDIF
         push    di                              ;       plus copy of di.
-IFDEF WOW
 .386p
         pushad                                  ; have to save high 16 bits
 .286p
-ENDIF
 
         mov     sp,di
 
@@ -1377,7 +1246,7 @@ ENDIF
 ;                               ---------------------------
 ;  pbReflStack + CB_STKFRAME    |      word pointer       |>>--\
 ;   - (SIZE INTRSTACK) - 2   -> ---------------------------    |
-IFDEF WOW
+IFDEF WOW_x86
 ;                               |                         |    |
 ;                               |  Pushad frame           |    |
 ;                               |                         |    |
@@ -1421,15 +1290,12 @@ ENDIF
 ;
 
         cld
-IFDEF WOW
         .386p
         xor     ecx,ecx
         .286p
-ENDIF
         mov     cx,(size Real_Mode_Call_Struc) / 2
 
         mov     bx,di                   ;bx used to reference client regs below
-IFDEF WOW
 .386p
         test    DpmiFlags,DPMI_32BIT
         jz      rmc10
@@ -1441,17 +1307,12 @@ rmc10:  xor     esi,esi                 ; clear high 16 bits esi
 rmc20:  xor     edi,edi                 ; clear high 16 bits edi
         mov     di,bx
 .286p
-ENDIF
         mov     si,[bp].pmUserDI
         mov     ds,[bp].pmUserES
         assume  ds:NOTHING
-IFNDEF WOW
-        rep movsw
-ELSE
 .386p
         rep movs word ptr [esi],word ptr [edi]
 .286p
-ENDIF
 
 
 ; Copy stack parameters from PM to RM stack if requested by caller.  To
@@ -1461,24 +1322,19 @@ ENDIF
 ; to the real mode stack.  If the caller has more stack words than will
 ; fit in our buffer, or the real mode stack, bad things will happen...
 
-IFDEF WOW
         .386p
         xor     ecx,ecx
         .286p
-ENDIF
         mov     cx,[bp].intUserCX       ;caller's CX has # stack words to copy
         jcxz    @f
 
         Trace_Out "Int 31h PM-to-RM int/call copying #CX stack words"
 
-IFDEF WOW
 .386p
         xor     esi,esi
 .286p
-ENDIF
         mov     ds,[bp].pmUserSS
         mov     si,[bp].pmUserSP
-IFDEF WOW
 .386p
         test    DpmiFlags,DPMI_32BIT
         jz      rmc30
@@ -1512,10 +1368,6 @@ IFDEF WOW
 rmc30:  add     esi,6                   ;ds:si -> PM stack args
         rep movs word ptr [esi],word ptr [edi]
 .286p
-ELSE
-        add     si,6
-        rep movsw
-ENDIF
                                         ;es:di already points to buffer
 @@:
         push    es                      ;restore ds -> DGROUP
@@ -1578,7 +1430,9 @@ i31_rmcall_hw_ok:
         cmp     dh,Trans_Far_Call       ;Does this service use a far ret or
         jz      i31_rmcall_retf         ;  an iret frame?
 
-        push    [bx].RealMode_Flags     ;real mode routine thinks these were
+        mov     ax, [bx].RealMode_Flags ;real mode routine thinks these were
+        and     ax, NOT 100h            ;remove TF
+        push    ax
         push    cs                      ;  the prior flags and CS:IP
         push    offset i31_rmcall_ret
 
@@ -1592,7 +1446,9 @@ i31_rmcall_retf:
         push    cs                      ;push a far ret frame so the
         push    offset i31_rmcall_ret   ;  real mode routine returns to us
 
-        push    [bx].RealMode_Flags     ;real mode rtn entered with these flags
+        mov     ax, [bx].RealMode_Flags ;real mode rtn entered with these flags
+        and     ax, NOT 100h            ;remove TF
+        push    ax
 @@:
         cmp     dh,Trans_Sim_Int        ;use an int vector, or caller's spec'd
         jnz     i31_rmcall_csip         ;  cs:ip?
@@ -1618,23 +1474,6 @@ i31_rmcall_csip:
 @@:
 
 ; Load the clients registers, and pass control to the real mode routine
-IFNDEF WOW
-        mov     di,[bx].RealMode_DI
-        mov     si,[bx].RealMode_SI
-        mov     bp,[bx].RealMode_BP
-        mov     dx,[bx].RealMode_DX
-        mov     cx,[bx].RealMode_CX
-        mov     ax,[bx].RealMode_AX
-        mov     es,[bx].RealMode_ES
-        assume  es:NOTHING
-
-        push    [bx].RealMode_DS
-        push    [bx].RealMode_BX
-
-        pop     bx
-        pop     ds
-        assume  ds:NOTHING
-ELSE
 .386p
         mov     edi,dword ptr [bx].RealMode_DI
         mov     esi,dword ptr [bx].RealMode_SI
@@ -1652,7 +1491,6 @@ ELSE
         pop     ds
         assume  ds:NOTHING
 .286p
-ENDIF
         iret
 
 
@@ -1663,19 +1501,11 @@ i31_rmcall_ret:
         pushf                           ;save returned flags, ds, bx on stack
         FSTI                             ;don't need ints disabled
         push    ds
-IFNDEF WOW
-        push    bx
-ELSE
 .386p
         push    ebx
 .286p
-ENDIF
 
-IFDEF   ROM
-        SetRMDataSeg
-ELSE
         mov     ds,segDXData            ;address our DGROUP
-ENDIF
         assume  ds:DGROUP
 ;
 ; Fetch word pointer to temporary client register save area, that we
@@ -1686,17 +1516,6 @@ ENDIF
 
 ; Save the real mode registers in client frame
 
-IFNDEF WOW
-        mov     [bx].RealMode_DI,di
-        mov     [bx].RealMode_SI,si
-        mov     [bx].RealMode_BP,bp
-        mov     [bx].RealMode_DX,dx
-        mov     [bx].RealMode_CX,cx
-        mov     [bx].RealMode_AX,ax
-        mov     [bx].RealMode_ES,es
-
-        pop     [bx].RealMode_BX
-ELSE
 .386p
         mov     dword ptr [bx].RealMode_DI,edi
         mov     dword ptr [bx].RealMode_SI,esi
@@ -1708,7 +1527,6 @@ ELSE
 
         pop     dword ptr [bx].RealMode_BX
 .286p
-ENDIF
         pop     [bx].RealMode_DS
         pop     [bx].RealMode_Flags
         or      [bx].RealMode_Flags,03000h       ; IOPL always has to be 3
@@ -1719,12 +1537,7 @@ ENDIF
 ; on our stack.  BP points to stack frame set up for us by EnterIntHandler.
 ; SP must be restored to value in BP before calling LeaveIntHandler.
 
-IFDEF   ROM
-        push    ds
-        pop     ss
-ELSE
         mov     ss,segDXData            ;address our DGROUP
-ENDIF
         mov     sp,[bx].RealMode_SaveSP
         mov     bp,[bx].RealMode_SaveBP
 
@@ -1747,13 +1560,10 @@ endif
 ; Copy the updated client register frame to the caller, and we're finished
 
         cld
-IFDEF WOW
         .386p
         xor     ecx,ecx
         .286p
-ENDIF
         mov     cx,(size Real_Mode_Call_Struc) / 2
-IFDEF WOW
 .386p
         xor     esi,esi
         xor     edi,edi
@@ -1772,16 +1582,10 @@ IFDEF WOW
         mov     edi,[si]
 rmc80:
 .286p
-ENDIF
         mov     si,bx
         mov     di,[bp].pmUserDI
         mov     es,[bp].pmUserES
         assume  es:NOTHING
-IFNDEF WOW
-        rep movsw
-
-        mov     sp,bp                   ;Restore sp for LeaveIntHandler
-ELSE
 .386p
         rep movs word ptr [esi],word ptr [edi]
 
@@ -1789,7 +1593,6 @@ ELSE
         popad
         mov     sp,bp
 .286p
-ENDIF
 
         jmp     i31_done                ;finished!
 
@@ -1812,73 +1615,28 @@ i31_RMCall      endp
 
 i31_AllocCallBack       proc    near
 
-; Search call-back table for a free entry
+        push    ax
 
-        mov     bx,offset DGROUP:CallBackTable
-        mov     cx,cRM_CALL_BACK
-@@:
-        test    [bx].fInUse,0FFh                ;in use?
-        jz      i31_avail_callback
-        add     bx,size CallBackTableStruc
-        loop    @b
+        call    AllocateLDTSelector
+        jc      acb_nosel
+        push    [bp].pmUserDS           ;pass in user's ds on stack
+        push    [bp].pmUserES           ;pass in user's es on stack
+        DPMIBOP AllocateRMCallBack
+        add     sp, 4
+        jc      acb_nocb
 
-        jmp     i31_fail_CY             ;no call-backs available, fail
-
-; Fill in the call back table entry with caller's info
-
-i31_avail_callback:
-
-        mov     [bx].fInUse,0FFh                ;mark as in use
-
-        mov     ax,[bp].pmUserDS
-IFNDEF WOW
-        mov     word ptr [bx].PM_CS_IP,si       ;store pMode call-back CS:IP
-        mov     word ptr [bx].PM_CS_IP+2,ax
-ELSE
-.386p
-        test    DpmiFlags,DPMI_32BIT
-        jz      acb20
-        mov     [bx].PM_CS_IP,esi
-        mov     [bx].PM_Client_Frame,edi
-        mov     word ptr [bx].PM_CS_IP + 4,ax
-        jmp     acb30
-
-acb20:  mov     word ptr [bx].PM_CS_IP,si
-        mov     word ptr [bx].PM_Client_Frame,di
-        mov     word ptr [bx].PM_CS_IP + 4,ax
-        mov     ax,0
-        mov     word ptr [bx].PM_CS_IP + 2,ax
-        mov     word ptr [bx].PM_Client_Frame + 2,ax
-acb30:
-.286p
-ENDIF
-
-        mov     ax,[bp].pmUserES
-IFNDEF WOW
-        mov     word ptr [bx].PM_Client_Frame,di
-        mov     word ptr [bx].PM_Client_Frame+2,ax
-ELSE
-.386p
-        mov     word ptr [bx].PM_Client_Frame + 4,ax
-.286p
-ENDIF
-
-; Return Seg:Off of Real Mode call-back to caller in CX:DX
-
-        mov     ax,segDXCodePM                  ;segment
-        mov     [bp].intUserCX,ax
-
-        sub     cx,cRM_CALL_BACK
-        neg     cx                              ;cx = allocated entry # (0..n)
-
-        errnz   <cRM_CALL_BACK gt 255>          ;code assumes cx <= 255
-
-        mov     al,3                            ;convert entry # to IP
-        mul     cl                              ;3 bytes per entry
-        add     ax,offset DXCODE:RMCallBackEntryVector
-        mov     [bp].intUserDX,ax
-
+        mov     [bp].intUserCX,cx       ;callback segment
+        mov     [bp].intUserDX,dx       ;callback offset
+        mov     cx,-1
+        cCall   NSetSegmentDscr,<ax,0,0,0,cx,STD_DATA>
+        pop     ax
         jmp     i31_done
+
+acb_nocb:
+        call    FreeSelector
+acb_nosel:
+        pop     ax
+        jmp     i31_fail_CY             ;no call-backs available, fail
 
 i31_AllocCallBack       endp
 
@@ -1894,36 +1652,15 @@ i31_AllocCallBack       endp
 
 i31_FreeCallBack        proc    near
 
-; Determine which Real Mode Call-Back is being freed
-
-        cmp     cx,segDXCodePM          ;sanity check the incoming CS:IP
-        jne     i31_FreeCBFail
-
-        cmp     dx,offset DXCODE:RMCallBackEntryVector
-        jb      i31_FreeCBFail
-
-        mov     ax,dx
-        sub     ax,offset DXCODE:RMCallBackEntryVector
-        mov     bl,3
-        div     bl                      ;al = entry # (0..n)
-
-        cmp     al,cRM_CALL_BACK        ;past end of table?
-        jae     i31_FreeCBFail
-
-        errnz   <size CallBackTableStruc gt 255>
-
-        mov     bl,size CallBackTableStruc
-        mul     bl
-        mov     bx,ax
-        add     bx,offset DGROUP:CallBackTable  ;bx -> CallBackTable entry
-
-        mov     [bx].fInUse,0           ;mark it free
-
-        jmp     i31_done                ;finished!
-
-i31_FreeCBFail:
-
-        jmp     i31_fail_CY
+        push    ax
+        DPMIBOP FreeRMCallBack
+        jc      @f
+        call    FreeSelector
+        pop     ax
+        jmp     i31_done
+@@:
+        pop     ax
+        jmp     i31_fail_CY             ;no call-backs available, fail
 
 i31_FreeCallBack        endp
 
@@ -1937,311 +1674,36 @@ DXPMCODE ends
 DXCODE  segment
         assume  cs:DXCODE
 
-; -------------------------------------------------------
-;  RMCallBackHook -- Real Mode to Protected Mode Call-Back Hook
 ;
-;       This routine gets control whenever a user's real mode call-back
-;       hook is executed.  This routine saves the current registers in
-;       the specified client register frame, switches to protected mode,
-;       and invokes the specified pMode CS:IP.  Upon return from the
-;       pMode call-back, the registers are restored from a client frame
-;       and control is passed to the CS:IP specified in the frame.
+; RMCallBackBop
+;
+; Originally, the real mode call back hook was implemented here in
+; the 16-bit client dosx. What it did was allocate a stacklet on
+; its own stack and run the PM code on that stack. So the basic
+; stack layout was that the RM stack pointer was followed by approx.
+; 100 bytes or so of space, and then you started on the PM stack
+; (corresponding to the start of the next stacklet).
+;
+; This whole approach was basically broken, since apps don't expect
+; this. For example, the DOS4GW dos extender, which is used by a
+; lot of games, switches stacks immediately in the PM callback proc
+; from the protect mode stack to the real mode stack. That is, they
+; use the same contiguous stack for both real mode and protect mode.
+; What happens then with the original design is that the protect mode
+; code, depending on how deep it goes on the stack, ends up overwriting
+; the new stacklet further down, so we lose the return information
+; needed to get back from the PM callback proc.
+;
+; The new design is just to do it in the unobtrusive dpmi32 host,
+; including switching to a real PM stack. So here we just bop out
+; to perform the switch and PM call.
 ;
 
-        public  RMCallBackHook
-        assume  ds:NOTHING,es:NOTHING,ss:NOTHING
-
-RMCallBackHook  proc
-
-        pushf                   ;save current flags
-
-        FCLI                     ;protect global variables
-        cld                     ;and we expect direction to be 'normal'
-
-        push    ds              ;address our DGROUP
-IFDEF   ROM
-        SetRMDataSeg
-ELSE
-        mov     ds,selDgroup
-ENDIF
-        assume  ds:DGROUP
-
-        pop     regUserDS       ;save regs in global vars -- keep ints off!
-        pop     regUserFL
-        mov     regUserAX,ax
-        mov     regUserES,es
-
-        pop     ax              ;ax = entry vector return address
-
-; Convert the entry vector return address into a call-back table pointer
-
-        push    bx
-
-        sub     ax,offset RMCallBackEntryVector+3
-        mov     bl,3
-        div     bl
-        mov     bl,size CallBackTableStruc
-        mul     bl
-        add     ax,offset DGROUP:CallBackTable
-
-        pop     bx
-
-; Allocate a new stack frame, and then switch to the reflector stack
-; frame, and switch to pMode.
-
-        mov     regUserSS,ss            ;save current user stack
-        mov     regUserSP,sp
-IFDEF   ROM
-        push    ds
-        pop     ss
-ELSE
-        mov     ss,selDgroup            ;switch to the reflector stack frame
-ENDIF
-        mov     sp,pbReflStack
-        sub     pbReflStack,2 * CB_STKFRAME ;adjust pointer to next stack frame
-
-        FIX_STACK
-        DEBUG_TRACE_RM DBGTR_STACKPTR, pbReflStack, 0, 0
-        push    ax                      ;save CallBackTable pointer
-
-        SwitchToProtectedMode
-        assume  ds:DGROUP,es:DGROUP
-
-        mov     ax,bx                   ;save bx in ax
-        pop     bx                      ;CallBackTable pointer to bx
-
-; Store current registers into Client register frame
-
-IFNDEF WOW
-        push    di
-
-        les     di,[bx].PM_Client_Frame
-        assume  es:NOTHING
-
-        pop     es:[di].RealMode_DI
-        mov     es:[di].RealMode_BX,ax
-        mov     es:[di].RealMode_CX,cx
-        mov     es:[di].RealMode_DX,dx
-        mov     es:[di].RealMode_SI,si
-        mov     es:[di].RealMode_BP,bp
-        mov     ax,regUserAX
-        mov     es:[di].RealMode_AX,ax
-ELSE
-.386p
-        push    edi
-
-        les     edi,fword ptr [bx].PM_Client_Frame
-        assume  es:NOTHING
-
-        pop     dword ptr es:[di].RealMode_DI
-        push    bx
-        mov     bx,ax
-        mov     dword ptr es:[di].RealMode_BX,ebx
-        pop     bx
-        mov     dword ptr es:[di].RealMode_CX,ecx
-        mov     dword ptr es:[di].RealMode_DX,edx
-        mov     dword ptr es:[di].RealMode_SI,esi
-        mov     dword ptr es:[di].RealMode_BP,ebp
-        mov     ax,regUserAX
-        mov     dword ptr es:[di].RealMode_AX,eax
-.286p
-ENDIF
-        mov     ax,regUserDS
-        mov     es:[di].REalMode_DS,ax
-        mov     ax,regUserES
-        mov     es:[di].RealMode_ES,ax
-        mov     dx,regUserSS                    ;keep real mode SS in DX
-        mov     es:[di].RealMode_SS,dx
-        mov     si,regUserSP                    ;  and rMode SP in SI
-        mov     es:[di].RealMode_SP,si
-        mov     ax,regUserFL
-        mov     es:[di].RealMode_Flags,ax
-
-
-; Map a selector to the real mode stack segment
-
-        call    AllocateLDTSelector
-        jnc     @f
-        mov     ax,SEL_USERSCR or STD_TBL_RING  ;use a scratch if can't alloc
-@@:
-        push    ax                      ;save selector on our stack
-
-        push    bx                      ;save CallBackTable entry pointer
-
-        call    ParaToLinear            ;convert SS in DX to BX:DX lma
-        mov     cx,-1
-        cCall   NSetSegmentDscr,<ax,bx,dx,0,cx,STD_DATA>
-
-        pop     bx
-
-; Build an IRET frame on the stack for the pMode routine to return to us
-IFDEF WOW
-.386p
-        test    DpmiFlags,DPMI_32BIT
-        jz      rmcbh10
-
-        pushfd
-        sub     sp,2
-        push    cs
-        push    dword ptr (offset i31_CBret)
-        jmp     rmcbh20
-.286p
-ENDIF
-
-rmcbh10:
-        pushf
-        push    cs
-        push    offset i31_CBret
-
-rmcbh20:
-; Build a far ret frame to give control to user's Call-Back routine
-
-IFNDEF WOW
-        push    word ptr [bx].PM_CS_IP+2
-        push    word ptr [bx].PM_CS_IP
-
-; Do final register setups, and give control to pMode call-back routine
-
-        mov     ds,ax                   ;DS:SI -> real mode stack
-        assume  ds:NOTHING
-
-        public  PMCallBack
-PMCallBack:
-        retf                            ;and away we go...
-ELSE
-.386p
-        push    dword ptr [bx].PM_CS_IP+4
-        push    dword ptr [bx].PM_CS_IP
-
-; Do final register setups, and give control to pMode call-back routine
-
-        mov     ds,ax                   ;DS:SI -> real mode stack
-        assume  ds:NOTHING
-
-        public  PMCallBack
-PMCallBack:
-        db      066h
-        retf                            ;and away we go...
-.286p
-ENDIF
-; The pMode call-back routine returns here when finished
-
-i31_CBret:
-        cld                             ;take no chances
-
-        mov     ds,selDgroupPM          ;restore DGROUP addressability
-        assume  ds:DGROUP
-
-        pop     ax                      ;recover selector for RM stack seg
-        and     al,SELECTOR_INDEX       ;clear ring/table bits
-
-        cmp     ax,SEL_USERSCR          ;free the selector, unless it was
-        jz      @f                      ; a scratch selector
-        call    FreeSelector
-@@:
-
-; Copy the returned register Client frame to our stack so we can access
-; it from real mode
-
-        sub     sp,size Real_Mode_Call_Struc+2
-        mov     si,sp
-
-        push    es                      ;ES:DI, DS:SI need to be reversed
-        mov     es,selDgroupPM          ;  for rep movs
-        assume  es:DGROUP
-        pop     ds
-        assume  ds:NOTHING
-
-IFDEF WOW
-        .386p
-        push    ecx
-        xor     ecx,ecx
-        .286p
-ENDIF
-        mov     cx,(size Real_Mode_Call_Struc) / 2
-IFDEF WOW
-.386p
-        test    DpmiFlags,DPMI_32BIT
-        jz      rmcbh80
-
-        push    si
-        xor     esi,esi
-        pop     si
-        xchg    esi,edi
-        rep  movs word ptr [esi], word ptr [edi]
-        jmp     rmcbh90
-.386p
-ENDIF
-rmcbh80:
-        xchg    si, di
-        rep movsw
-
-rmcbh90:
-IFDEF WOW
-        .386p
- pop     ecx
-        .286p
-ENDIF
-        push    es                      ;everybody assumes ds=dgroup
-        pop     ds
-        assume  ds:DGROUP
-
-; Switch to real mode, and switch to user specified stack
-
-        SwitchToRealMode                ;leaves ints disabled
-        assume  ds:DGROUP,es:DGROUP
-
-        mov     bx,sp                   ;use bx as ptr to client reg frame
-
-        CHECK_STACK
-        mov     ss,[bx].RealMode_SS
-        mov     sp,[bx].RealMode_SP
-
-; Restore real mode registers as specified in client frame (all but DS & BX)
-
-IFNDEF WOW
-        mov     ax,[bx].RealMode_AX
-        mov     cx,[bx].RealMode_CX
-        mov     dx,[bx].RealMode_DX
-        mov     si,[bx].RealMode_SI
-        mov     di,[bx].RealMode_DI
-        mov     bp,[bx].RealMode_BP
-ELSE
-.386p
-        mov     eax,dword ptr [bx].RealMode_AX
-        mov     ecx,dword ptr [bx].RealMode_CX
-        mov     edx,dword ptr [bx].RealMode_DX
-        mov     esi,dword ptr [bx].RealMode_SI
-        mov     edi,dword ptr [bx].RealMode_DI
-        mov     ebp,dword ptr [bx].RealMode_BP
-.286p
-ENDIF
-        mov     es,[bx].RealMode_ES
-        assume  es:NOTHING
-
-; Build an IRET frame to return to specified CS:IP, and do it
-
-        push    [bx].RealMode_Flags
-        push    [bx].RealMode_CS
-        push    [bx].RealMode_IP
-
-        push    [bx].RealMode_DS        ;last 2 regs to restore
-IFNDEF WOW
-        push    [bx].RealMode_BX
-        pop     bx
-ELSE
-.386p
-        push    dword ptr [bx].RealMode_BX
-        pop     ebx
-.286p
-ENDIF
-        add     pbReflStack,2 * CB_STKFRAME ;deallocate our stack frame
-
-        pop     ds
-
-        iret                            ;finished!
-
-RMCallBackHook  endp
+        public  RMCallBackBop
+RMCallBackBop proc far
+        DPMIBOP RMCallBackCall
+        ret                             ;finished!
+RMCallBackBop endp
 
 ; -------------------------------------------------------
 
@@ -2533,7 +1995,7 @@ i31_Debug_Register_Access proc near
         cmp     idCpuType,3                     ;at least 386?
         jb      i31_Debug_Register_Access_Done  ;No.
 
-IFNDEF WOW
+IFNDEF WOW_x86
         push    offset DXPMCODE:I31_Win386_Call
         call    RZCall
 ELSE
@@ -2692,7 +2154,7 @@ DXPMCODE        segment
 ;******************************************************************************
 BeginProc   I31_Debug_Register_Support
 
-IFNDEF WOW
+IFNDEF WOW_x86
         call    Store_DBG_Regs                  ; make copy of debug regs.
 ENDIF
 
@@ -2912,7 +2374,7 @@ EndProc Load_DBG_Regs
 
 ; -------------------------------------------------------
 
-IFNDEF WOW
+IFNDEF WOW_x86
 ;******************************************************************************
 ;
 ; Load_DBG_Regs - Load debug registers from memory.
@@ -3002,7 +2464,7 @@ BeginProc Store_DBG_Regs
         ret
 
 EndProc Store_DBG_Regs
-ENDIF   ; WOW
+ENDIF   ; WOW_x86
 
 ; -------------------------------------------------------
 endif   ; NO386
@@ -3040,12 +2502,10 @@ i31_GetStateSaveRestore proc    near
         mov     [bp].intUserBX,ax
         mov     [bp].intUserCX,offset DXCODE:RmSaveRestoreState
         mov     [bp].intUserSI,SEL_DXPMCODE OR STD_RING
-IFDEF WOW
         test    DpmiFlags,DPMI_32BIT
         jz      gssr10
 
         mov     edi,dword ptr (offset DXPMCODE:PmSaveRestoreState)
-ENDIF
 gssr10: mov     [bp].intUserDI,offset DXPMCODE:PmSaveRestoreState
 
         jmp     i31_done
@@ -3075,12 +2535,10 @@ i31_GetRawModeSwitch    proc    near
         mov     [bp].intUserBX,ax
         mov     [bp].intUserCX,offset DXCODE:RmRawModeSwitch
         mov     [bp].intUserSI,SEL_DXPMCODE OR STD_RING
-IFDEF WOW
         test    DpmiFlags,DPMI_32BIT
         jz      grms10
 
         mov     edi,dword ptr (offset DXPMCODE:PmRawModeSwitch)
-ENDIF
 grms10: mov     [bp].intUserDI,offset DXPMCODE:PmRawModeSwitch
 
         jmp     i31_done
@@ -3111,7 +2569,7 @@ i31_WOW_AllocSel    proc    near
         jc      i31_WOW_15
         jmp     short i31_WOW_10
 
-@@:     mov     ax,cx
+@@:     mov     ax,cx                   ;WOW, cx != 0, allocate from higher range
         call    AllocateSelectorBlock   ;allocate a block of selectors
         jc      i31_WOW_15
 
@@ -3148,13 +2606,7 @@ i31_WOW_SetDescriptor  proc    near
         jmp     i31_fail_CY
 
 @@:
-ifndef WOW
-        ; notify dpmi32 so it can maintain FlatAddress array (MIPS case)
-        mov     ax,bx
-        DPMIBOP SetDescriptorTableEntries
-else
         cCall   NWOWSetDescriptor,<cx,es,bx>
-endif   ; WOW
         jmp     i31_done
 
 i31_WOW_SetDescriptor  endp

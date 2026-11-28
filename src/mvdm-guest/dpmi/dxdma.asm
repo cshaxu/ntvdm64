@@ -123,9 +123,13 @@ SGDDS2  ENDS
 ; -------------------------------------------------------
 
 DXDATA  segment
+ifdef      NEC_98   
+        extrn   fPCH98:BYTE
+else    ;!NEC_98  
 ifdef NOT_NTVDM_NOT
         extrn   fMicroChannel:BYTE
 endif
+endif   ;!NEC_98
 
 if VCPI
 	extrn	fVCPI:BYTE
@@ -307,7 +311,11 @@ i4b_other_service:
         assume  ds:DGROUP
 
 ifdef NOT_NTVDM_NOT
+ifdef      NEC_98
+        test    fPCH98,0FFh
+else   ;!NEC_98
         test    fMicroChannel,0FFh              ;if micro channel system
+endif  ;!NEC_98
         jz      i4b_check_vector                ;  and 40:7B bit 3 set,
                                                 ;  chain the call to real mode
         push    SEL_BIOSDATA or STD_RING
@@ -337,7 +345,7 @@ i4b_check_vector:                       ;not micro channel, or bit 3 not set
 i4b_chain:
 
         pop     ds                              ;chain the request to real mode
-        jmp     PMIntrEntryVector + 3*4Bh       ;  (no one can have pMode
+        jmp     PMIntrEntryVector + 5*4Bh       ;  (no one can have pMode
                                                 ;   hooked before us)
 
 i4b_dont_chain:                         ;don't chain the interrupt,
@@ -601,7 +609,7 @@ ScatterGatherLock       proc    near
 
 ; This is the page table form of Scatter/Gather Lock Region -- we need to
 ; build a fake page table (even though we may be on an 80286!?) to return
-; in the extended DDS -- silly, but easy enough...
+; in the extended DDS.
 
 do_page_tbl_lock:
 

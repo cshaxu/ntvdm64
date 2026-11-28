@@ -1,0 +1,128 @@
+[
+  {
+    "path": "src/mvdm-guest/softpc.new/data/bios1.rom",
+    "before_sha256": "1ce33544249fef59865b91308faf60f354563cf854f80eb196d47c968899a574",
+    "old_tree": "OpenNT",
+    "old_blob": "4e6faa7dcd4e7182a4e03bc24b68f4490321dad2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g038/001-bios1.rom",
+    "target": "src/mvdm-guest/softpc.new/data/bios1.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/bios1.rom",
+    "xp_blob": "4e6faa7dcd4e7182a4e03bc24b68f4490321dad2",
+    "xp_sha256": "1ce33544249fef59865b91308faf60f354563cf854f80eb196d47c968899a574",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/data/bios4.rom",
+    "before_sha256": "b09fdff1a500971d54233378ce9c36f1b6a58bf577e4a544da03a0d78d7e0d6f",
+    "old_tree": "OpenNT",
+    "old_blob": "7db01bf87608ccbf2fac31ced1916b2d3c052f14",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g038/002-bios4.rom",
+    "target": "src/mvdm-guest/softpc.new/data/bios4.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/bios4.rom",
+    "xp_blob": "7db01bf87608ccbf2fac31ced1916b2d3c052f14",
+    "xp_sha256": "b09fdff1a500971d54233378ce9c36f1b6a58bf577e4a544da03a0d78d7e0d6f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/data/cmos.ram",
+    "before_sha256": "97fca7adb543bdac4e571185a3f37c17a30a6ad937e0817048d965a850edddd9",
+    "old_tree": "OpenNT",
+    "old_blob": "db2cb1a9a616aeec98dc648d89165a88bafc949f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g038/003-cmos.ram",
+    "target": "src/mvdm-guest/softpc.new/data/cmos.ram",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/cmos.ram",
+    "xp_blob": "db2cb1a9a616aeec98dc648d89165a88bafc949f",
+    "xp_sha256": "97fca7adb543bdac4e571185a3f37c17a30a6ad937e0817048d965a850edddd9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/data/makefile",
+    "before_sha256": "7039287b827c6c6218a5e18d7188a5db681823234e6a08e9b17d2d853509d838",
+    "old_tree": "OpenNT",
+    "old_blob": "b16ce294f0744ed54152815ee7faabc491f057de",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g038/004-makefile",
+    "target": "src/mvdm-guest/softpc.new/data/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/makefile",
+    "xp_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "xp_sha256": "0098e99b810e8b08eb2d763fb6687e8d99dd408ab8f7bb534b483aa0ce138e70",
+    "before_vs_old": [
+      1,
+      30
+    ],
+    "before_vs_xp": [
+      1,
+      21
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/data/profile.spc",
+    "before_sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+    "old_tree": "OpenNT",
+    "old_blob": "12f3be4dd3b5a2b5146f36630acbf7e99e490797",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g038/005-profile.spc",
+    "target": "src/mvdm-guest/softpc.new/data/profile.spc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/profile.spc",
+    "xp_blob": "12f3be4dd3b5a2b5146f36630acbf7e99e490797",
+    "xp_sha256": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/softpc.new/data/v7vga.rom",
+    "before_sha256": "970f105cd9e42ee56f07aae695bac89786d3455ab9d4c1ea9a1d1643b1e8f6f0",
+    "old_tree": "OpenNT",
+    "old_blob": "e64584b1c827d5ef5280dc8f203493403ab7f388",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g038/006-v7vga.rom",
+    "target": "src/mvdm-guest/softpc.new/data/v7vga.rom",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/softpc.new/data/v7vga.rom",
+    "xp_blob": "e64584b1c827d5ef5280dc8f203493403ab7f388",
+    "xp_sha256": "970f105cd9e42ee56f07aae695bac89786d3455ab9d4c1ea9a1d1643b1e8f6f0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

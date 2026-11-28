@@ -2335,3 +2335,5 @@ post-publication targeted checks.
 - [G031-G033 final DOS tools](evidence/t485-s1/g031-g033.md) and [S16 source closure inventory](evidence/t485-s1/s16-closure-inventory.json).
 
 - [S16 closure](evidence/t485-s1/s16-closure.md) and [final receipt](evidence/t485-s1/g031-g033-result.json).
+
+- [G034-G040 original DOSX/firmware delivery](evidence/t485-s1/g034-g040.md) and [receipt](evidence/t485-s1/g034-g040-result.json).

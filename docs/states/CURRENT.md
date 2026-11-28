@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S17** (Ordinary Mode), G034-G048.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. Overall95/159 directories delivered;64 remain.
+identity verification. S17 P1 delivers7 more directories:overall102/159;57 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,12 +34,15 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S17 Progress
 
-0/15 delivered. Read-only three-way snapshots are prepared under
-build/t485-s16/g034 through g048. Preparation is not migration or delivery.
+7/15 delivered through G040. [P1](../etc/evidence/t485-s1/g034-g040.md)
+restores97 raw XP originals,retiring27 obsolete products;runtime1 cached
+build,dual28 hashes,71 media and affected source/ROM/DOSX identity checks
+passed. All13 host input hashes equal S16 final. Remaining G041-G048
+read-only snapshots stay under build/t485-s16;preparation is not delivery.
 HPSCAN/MSCDEx move out of the old samples subtree in XP; DOSX486 source
 copies map to original parent sources; actual ROM consumers are identified.
 The selected ROM/RAM images already equal XP and must not be rebuilt.
-Review each complete cohort before applying; no S17 source change is claimed.
+Next ordered cohort starts G041; seven entries since the last Full checkpoint.
 
 ## S16 Closure Record
 

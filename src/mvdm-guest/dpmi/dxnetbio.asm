@@ -41,14 +41,12 @@ include gendefs.inc
 include pmdefs.inc
 include interupt.inc
 include netbios.inc
-IFDEF   ROM
-include dxrom.inc
-ENDIF
 include intmac.inc
 include stackchk.inc
 
 include bop.inc
 include rdrsvc.inc
+include dpmi.inc
 
         .list
 
@@ -99,13 +97,9 @@ VNETBIOS_DEV_ID   EQU   14h             ;VNETBIOS device ID
         extrn   LeaveIntHandler:NEAR
         extrn   EnterRealMode:NEAR
         extrn   EnterProtectedMode:NEAR
-        extrn   AllocateLowBlock:NEAR
-        extrn   FreeLowBlock:NEAR
         extrn   GetSegmentAddress:NEAR
 externFP   NSetSegmentDscr
-        extrn   AllocateLDTSelector:NEAR
         extrn   Lma2SegOff:NEAR
-        extrn   InitLowHeap:NEAR
 
 ; -------------------------------------------------------
 ;           DATA SEGMENT DEFINITIONS
@@ -113,9 +107,11 @@ externFP   NSetSegmentDscr
 
 DXDATA  segment
 
+ifdef      NEC_98
+        extrn   fNHmode:BYTE
+endif   ;NEC_98
         extrn   pbReflStack:WORD
         extrn   bReflStack:WORD
-        extrn   rglpfnRmISR:DWORD
         extrn   regUserSS:WORD
         extrn   regUserSP:WORD
         extrn   rgbXfrBuf1:BYTE
@@ -132,8 +128,6 @@ OldInt76 dd 0
 Cancel_NCB      EQU     rgbXfrBuf1      ;Easier for commenting/readability
 
 HCB_List        dw      0               ;linked list of low HCB/NCB/Buffers
-
-selNetScr       dw      0               ;scratch selector
 
 lpfnOldInt2A    dd      ?               ;old int vector 2Ah & 5Ch routines
 lpfnOldInt5C    dd      ?
@@ -304,9 +298,7 @@ DXDATA  ends
 
 DXCODE  segment
 
-IFNDEF  ROM
         extrn   selDgroup:WORD
-ENDIF
 
 DXCODE  ends
 
@@ -418,6 +410,24 @@ InitNetMapper   proc near
         int     21h                     ;  really points somewhere
         assume  es:NOTHING
 
+ifdef      NEC_98
+        mov     ax,es
+
+        test    fNHmode, 0FFh            ;N/Hmode no kiriwake
+        jz      NetBios_Nmode
+
+        cmp     ax,60h                  ;Hmode default(not install)
+;coading no tameni toriaezu 60h wo ireteoku node debug no tokini 
+;60h no ataiwo Hmode youni change surukoto!!!!!
+
+        jz      inm20
+        jmp     NetBio_Install
+
+NetBios_Nmode:
+        cmp     ax,60h                  ;Nmode default(not install)
+        jz      inm20
+NetBio_Install:
+endif   ;NEC_98
         mov     ax,es                   ;can't be installed if 0 vector
         or      ax,bx
         jz      inm20
@@ -452,32 +462,32 @@ inm20:
 
 inm20A:
 
-; we are going to have our net mapping layer installed. For this we need
-; global memory for the post stub code. Allocate and initialize global
-; memory now.
-
-        mov     ax,NetHeapSize          ;get size of low heap
-        call    InitLowHeap             ;init the low net heap
-        jnc     inm20B                  ;low memory successfully initialized
-        jmp     inm80                   ;return with failure
-
-inm20B:
-
 ; we need to allocate a block of memory in the low heap and copy some code
 ; down there which would handle the POST calls from the NetWork. It is
 ; necessary to have a piece in global memory do the POST handling because
 ; DOSX might have been swapped out by the Switcher when a POST request
 ; comes in.
+;
+; -----
+; CAVEAT:
+; This archaic piece of code was only necessary on the real DOSX running
+; standard mode Windows 3.0. On NT, dosx is never switched out. So the
+; relocation performed here could be just thrown away and replaced with a
+; normal piece of RM code.
+;
+        mov     bx,(SIZE_OF_GLOBAL_NET_STUB_CODE+15) SHR 4
+        mov     ax,100h                         ;allocate block
+        push    ds
+        FBOP    BOP_DPMI, Int31Call, FastBop
 
-        mov     cx, SIZE_OF_GLOBAL_NET_STUB_CODE
-        xor     dx,dx                           ;DX:CX has the size
-        call    AllocateLowBlock                ;allocate a block in low memory
         jnc     inm20C                          ;allocation succeeded
         jmp     inm80                           ;fail the initialization
 
 inm20C:
+        xchg    ax,dx
+        mov     [SegNetStubCode],dx             ;save it
 
-; AX has a selector pointing to the start of the block. Copy the stub routine
+; DX has a selector pointing to the start of the block. Copy the stub routine
 ; down into the block.
 
         push    es                              ;save
@@ -492,17 +502,6 @@ inm20C:
         cld
         rep     movsb                           ;copy the block down
         pop     ds                              ;restore our DS
-
-; now get the real mode segment value for the selector value in AX
-
-        mov     bx,ax                           ;get selector value in BX
-        mov     ax,6                            ;get base DPMI call
-        int     31h                             ;CX:DX has the base address
-        shr     dx,4                            ;discard last 4 bits
-        and     cx,0fh                          ;discarded bits were 0
-        shl     cl,4                            ;get it in MS nibble
-        or      dh,cl                           ;DX has the RM segment
-        mov     [SegNetStubCode],dx             ;save it
 
 
 ; now copy the FAR address of the RMPostRtn into the stub code segment
@@ -580,12 +579,6 @@ inm20C:
         push    es
         pop     ds
         assume  ds:DGROUP
-
-
-; Allocate a selector to use for scratch purposes later
-
-        call    AllocateLDTSelector
-        mov     selNetScr,ax
 
 ; See if anybody wants to provide a different NetBIOS mapping table
 
@@ -1113,7 +1106,20 @@ i5c_alloc:
 
         FCLI             ;treat allocate as critical section ------------
 
-        call    AllocateLowBlock        ;allocate conventional memory for
+        push    bx
+        mov     bx,cx                           ;loword length
+        mov     ax,dx                           ;hiword length
+
+        add     bx,15                           ;round up
+        shr     bx,4                            ;discard last 4 bits
+        and     ax,0fh                          ;discarded bits were 0
+        shl     al,4                            ;get it in MS nibble
+        or      bh,al                           ;BX has the size in paragraphs
+
+        mov     ax,100h                         ;allocate block
+        push    ds
+        FBOP    BOP_DPMI, Int31Call, FastBop
+        pop     bx
         jnc     @f                      ;  HCB/NCB and maybe buffer
 
         Debug_Out "Low heap allocation failed!"
@@ -1125,6 +1131,7 @@ i5c_alloc:
         mov     es:[bx.NCB_Cmd_Cplt],RC_Resources
         jmp     i5c_done
 @@:
+        mov     ax,dx                   ;get the selector
 
 ; Copy the PM NCB to the low heap and add our extra HCB fields
 
@@ -1441,8 +1448,12 @@ i5c_release:
 
         call    DeLink                  ;DeLink HCB/NCB/Buffers from lnk list
 
-        call    FreeLowBlock            ;free the low heap block
-
+        push    dx
+        mov     dx,ax                   ;selector to free
+        mov     ax,101h                 ;free block
+        push    ds
+        FBOP    BOP_DPMI, Int31Call, FastBop
+        pop     dx
 
 ; Finished! (at least for now)  Restore caller's regs/stack and return
 
@@ -1511,11 +1522,7 @@ RMPostRtn  proc far
         push    es
         push    ds                      ; NBP assumes ds saved, greaseballs
 
-IFDEF   ROM
-        SetRMDataSeg
-ELSE
         mov     ds,selDgroup
-ENDIF
         assume  ds:DGROUP
 
 
@@ -1524,12 +1531,7 @@ ENDIF
 
         mov     regUserSP,sp
         mov     regUSerSS,ss
-IFDEF   ROM
-        push    ds
-        pop     ss
-ELSE
         mov     ss,selDgroup
-ENDIF
         mov     sp,pbReflStack
 
         sub     pbReflStack,CB_STKFRAME ;adjust pointer to next stack frame
@@ -1666,7 +1668,9 @@ postsub_no_buf:
 
         mov     ax,es:[bx.NCB_Post_Off] ;did user specify a post routine?
         or      ax,es:[bx.NCB_Post_Seg]
-        jz      postsub_done
+        jnz     @f
+        jmp     postsub_done
+@@:
 
         mov     [NBPSp],sp
         rpushf                          ;build iret frame for user's
@@ -1698,7 +1702,12 @@ postsub_done:
 
         call    DeLink                  ;DeLink HCB/NCB/Buffers from lnk list
 
-        call    FreeLowBlock            ;free the low heap block
+        push    dx
+        mov     dx,ax                   ;selector to free
+        mov     ax,101h                 ;free block
+        push    ds
+        FBOP    BOP_DPMI, Int31Call, FastBop
+        pop     dx
 postsub_no_release:
 
 IFNDEF WOW_x86
@@ -1927,7 +1936,7 @@ CopyBuffer      proc    near
         mov     ds,selDgroupPM          ;temp dgroup addressability
         assume  ds:DGROUP
 
-        mov     ax,selNetScr            ;our scratch selector to use
+        mov     ax,SEL_NBSCRATCH or STD_RING ;our scratch selector to use
         dec     cx                      ;length to limit
 
 
@@ -2389,7 +2398,11 @@ HookNetBiosHwInt proc near
         push    ds
         push    es
 
+ifdef      NEC_98                       ; '98/6/2 RAID #178452
+        mov     ax,350dh                ; get old handler
+else
         mov     ax,3576h                ; get old handler
+endif      ;NEC_98
         int     21h
 
         mov     word ptr [OldInt76],bx

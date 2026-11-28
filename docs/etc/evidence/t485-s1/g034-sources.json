@@ -1,0 +1,1385 @@
+[
+  {
+    "path": "src/mvdm-guest/dpmi/cmacros.inc",
+    "before_sha256": "c9846aff28f2da13380f13f99e92fab20b29f785aeb7778ac0a9bc6a47dd5652",
+    "old_tree": "OpenNT",
+    "old_blob": "24cd60dd54cdfee0e73967149a89671ec5f812c8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/001-cmacros.inc",
+    "target": "src/mvdm-guest/dpmi/cmacros.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/cmacros.inc",
+    "xp_blob": "2e9f290712b9ef810900b19e0b69fb340ea3c4e1",
+    "xp_sha256": "a26b1410fa619582674c335031efe036046b2fc1012c3e78b92060123f9bebac",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2460
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/cmacros.mas",
+    "before_sha256": "656035cc4c110fcd13c99fc77fd9e61f2afddd09eaa0b794fbbab4b9b58f7d34",
+    "old_tree": "OpenNT",
+    "old_blob": "a940925ceb506f87ac8943a8e837212ad03668df",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/002-cmacros.mas",
+    "target": "src/mvdm-guest/dpmi/cmacros.mas",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/cmacros.mas",
+    "xp_blob": "0f719fd829cb777195073973543159d2cbff15ad",
+    "xp_sha256": "cf8eda54970b9b2fd6032ac284610641bd689cc2d6bf793d482fa9d8a0f45517",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4900
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dosx.def",
+    "before_sha256": "8ece5c5cf5fa3710604c3a4b5aa0080e184d1bd9a744a53a9129797d2a9390b5",
+    "old_tree": "OpenNT",
+    "old_blob": "1c3e13264a155fec61fe3237f67fdd25e66475a1",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g034/003-dosx.def",
+    "target": "src/mvdm-guest/dpmi/dosx.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dosx.def",
+    "xp_blob": "b044b5e6bcb0a5388f294e0c6e87cbc6bc472438",
+    "xp_sha256": "47f71aa622dfd42af3db7e9946f9a8a0884a20b59cf08c67ba5866afccc1edc3",
+    "before_vs_old": [
+      1,
+      52
+    ],
+    "before_vs_xp": [
+      1,
+      50
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dosx.lnk",
+    "before_sha256": "294893f0d548dd310970671da9f2355e1a2571b6b4d9382c5629411a9e1de2e8",
+    "old_tree": "OpenNT",
+    "old_blob": "9e97483c9a9f15e75f62586e07d249c8dc1e5117",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/004-dosx.lnk",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dosxi.lnk",
+    "before_sha256": "19725d558d71bf211eff167d98d7d8fb74aae259d46fd25f6ac9b992d7b852a6",
+    "old_tree": "OpenNT",
+    "old_blob": "f8da7ea98d141b56aab0dc7d3bbddc8fbffa7cbd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/005-dosxi.lnk",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxboot.asm",
+    "before_sha256": "4ce5af62219684927a434ca9fd515a19e6beec5c8661662bfa3bae0db8782fb8",
+    "old_tree": "OpenNT",
+    "old_blob": "8449fae6a0e1d5aa3a341bf9eea744c5043f4264",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/006-dxboot.asm",
+    "target": "src/mvdm-guest/dpmi/dxboot.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxboot.asm",
+    "xp_blob": "19b61baf5f5e13e7c581283b3c5e53b63206180c",
+    "xp_sha256": "e0c3b8fa848fd5261657a534bc4358c2fdbc42a626fb885fd392c7b71d1c7c5f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5625
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxbug.asm",
+    "before_sha256": "a05fe8e046622d798e924bde43bb026cab726f4e44512e19a821b661211c0e33",
+    "old_tree": "OpenNT",
+    "old_blob": "01d6f33e85ccf499d05abc5aace23cf8eef52b0c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/007-dxbug.asm",
+    "target": "src/mvdm-guest/dpmi/dxbug.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxbug.asm",
+    "xp_blob": "1d163184207f6e91601629cd593f233253c8af45",
+    "xp_sha256": "5b803b53bbd1b957860a1bc10abf03b2f13e933acfa391e5483fd1d752f7d45e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1499
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxdisk.asm",
+    "before_sha256": "c1cb4a2568c56b1c12c028a0b296a3ae3e6d81407096909c37f720116e24e550",
+    "old_tree": "OpenNT",
+    "old_blob": "40fd693587c3c11a1a19ce7d2df5287ce1a07769",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/008-dxdisk.asm",
+    "target": "src/mvdm-guest/dpmi/dxdisk.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxdisk.asm",
+    "xp_blob": "a4905f5603bd297008aa4b59f7579ba8966040e1",
+    "xp_sha256": "986a5d67b04d2018d6fb8160df89f840ef5217eddc5127282ed86561785821ec",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2818
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxdma.asm",
+    "before_sha256": "922be982cdf0e7804085c7655685170c26bd8cf1737b96c90396d8f47bedc5f4",
+    "old_tree": "OpenNT",
+    "old_blob": "eff626649099966692656d68c2fc9b6ea1fab136",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/009-dxdma.asm",
+    "target": "src/mvdm-guest/dpmi/dxdma.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxdma.asm",
+    "xp_blob": "539f02af9349f75ee33449d534b37aaeef68a199",
+    "xp_sha256": "18b46e613c0d17d8fe91d0d982e3f5f7a8038030efe25f851fd3eda3d3468d7a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1436
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxemm.asm",
+    "before_sha256": "e715ddc90bc6f19da5fc96e90d9ed2607029017e3720e83e1028d93160e30afc",
+    "old_tree": "OpenNT",
+    "old_blob": "6926d34918f9032246c46b89744356f3d5173306",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/010-dxemm.asm",
+    "target": "src/mvdm-guest/dpmi/dxemm.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxemm.asm",
+    "xp_blob": "7e86b9e6ce2c519ec98c6a717e09c407546bd8e6",
+    "xp_sha256": "99c8b57f31ec677381e09a76ce68508bc788219e94e1402bfd341646b739c86d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      850
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxemm2.asm",
+    "before_sha256": "0dbbc8cf898c8430821d026750ff5c39a4833db1bf747660763e01e89c5bfc4e",
+    "old_tree": "OpenNT",
+    "old_blob": "d9e4f6a5f6dbb612f9bd0cb6ede73f6e00fe7248",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/011-dxemm2.asm",
+    "target": "src/mvdm-guest/dpmi/dxemm2.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxemm2.asm",
+    "xp_blob": "eba5fda50811d0b380b4bbe6c173459dba589a14",
+    "xp_sha256": "b51a244cf3a9aec6c653dbb0b16342fe3ad223da43bdc35862f62e050cdf078b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      278
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxend.asm",
+    "before_sha256": "0430786650c2f3ff59e809f7700a514905000c50924500b5765bce699de96550",
+    "old_tree": "OpenNT",
+    "old_blob": "ae7e3564561cd1a696f837dc1b59b823cf73e0cd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/012-dxend.asm",
+    "target": "src/mvdm-guest/dpmi/dxend.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxend.asm",
+    "xp_blob": "334da603cbfa62bfde6d94a06fe697d41f20544c",
+    "xp_sha256": "33322ea6caca10efdd7a2221e7695905fc73a3a2961b2b5c4f4164d784b0c07e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      148
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxendpm.asm",
+    "before_sha256": "d50ef1dedda80fe22b75cbb8c7f5caadfbe30125d0a687047e2a5d52e31251d0",
+    "old_tree": "OpenNT",
+    "old_blob": "ceff0ffc502cc7416d3be3581d24b91b07b81eb8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/013-dxendpm.asm",
+    "target": "src/mvdm-guest/dpmi/dxendpm.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxendpm.asm",
+    "xp_blob": "7a04b873abe1d62fd0cead785391aad6607cf474",
+    "xp_sha256": "3fd6544f5f7ee9dc98765cebcfced089ee4d99446b2777f7daa01dcbdd8c8559",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      92
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxfind.asm",
+    "before_sha256": "39fceb31410e1d04341a50c59a9801ab7e22e6cb708554592c74ea9e3d33a81e",
+    "old_tree": "OpenNT",
+    "old_blob": "0910f6985c665e4759ee7966b30108e88e2096c4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/014-dxfind.asm",
+    "target": "src/mvdm-guest/dpmi/dxfind.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxfind.asm",
+    "xp_blob": "85b5982d4467dd5e15867041476334c0e9adbb8c",
+    "xp_sha256": "ed85087fe116cd6d774c13a7afc683c46d33414d93203bfe6c3fce3dd03c04a4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      857
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxfunc.asm",
+    "before_sha256": "ea8857f9497cea63ecd9746af3e16f222869f0c5c396cf78309cfc506546fbdc",
+    "old_tree": "OpenNT",
+    "old_blob": "798f14e1d76cd458335279e6586a16746e2c35e6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/015-dxfunc.asm",
+    "target": "src/mvdm-guest/dpmi/dxfunc.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxfunc.asm",
+    "xp_blob": "a16e9a778f2110b610013666b703681e10cb17b2",
+    "xp_sha256": "11e64bc9f692b873dc572bd75d03f55c27d225335c5e31844bb41de9dc45207a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2539
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxhpbios.asm",
+    "before_sha256": "7e421f0aebadfe2a9410a9bd9782ab0d4a247190f3a23b3f585fa13df0c664e9",
+    "old_tree": "OpenNT",
+    "old_blob": "4c6544878b467648010309df8ef6f4b42d5d77bd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/016-dxhpbios.asm",
+    "target": "src/mvdm-guest/dpmi/dxhpbios.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxhpbios.asm",
+    "xp_blob": "09c32311e35266d8fa178d773ebb4e0469649e6e",
+    "xp_sha256": "83b85462e3f30c2a539bcd3a6c68edd8ff5ab1e2f7d4eff494d245777f85beb6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      956
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxini.asm",
+    "before_sha256": "fc07e15e4e89cc9270d46c5be9ba6d79a0dccce58725c972ff872c2331155a77",
+    "old_tree": "OpenNT",
+    "old_blob": "396bea0c870c3f0daf94520839e7181247d7054e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/017-dxini.asm",
+    "target": "src/mvdm-guest/dpmi/dxini.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxini.asm",
+    "xp_blob": "029433e46de78ca5861dc9d6368841bf04ca2286",
+    "xp_sha256": "7ff55e6a3041b0adbce95929d66a1538aae7c439b00cfcee4ba9f7b6ebcb921b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      934
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxint31.asm",
+    "before_sha256": "b9c065b8d193f6e8233757a6de601eb1e299e6c1c1a1f5e839675e08635c2ade",
+    "old_tree": "OpenNT",
+    "old_blob": "6db792d0158b71b4e695730463ae6cce8fac8e76",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/018-dxint31.asm",
+    "target": "src/mvdm-guest/dpmi/dxint31.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxint31.asm",
+    "xp_blob": "f310cfd2da1d9e4de7abadaed8a2d1213604b979",
+    "xp_sha256": "3ffddd67aab70370f5e361dad03ef5a0b8a6d6e611e21a254a3da1344acafd4a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5818
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxintr.asm",
+    "before_sha256": "eee4db25227bdd18c553e0afe6078f0c5101f12ff50c948d266413a77fa1d333",
+    "old_tree": "OpenNT",
+    "old_blob": "3f37750898d137b6f31f258d096e26d9d995d3d6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/019-dxintr.asm",
+    "target": "src/mvdm-guest/dpmi/dxintr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxintr.asm",
+    "xp_blob": "cb36b0b58361d721b1b93ba4f52051b8c5443501",
+    "xp_sha256": "50a4bd7b3d2c85c5bd65c6c7c6e3c8d5442bfc3abe3f1dabd051af5b6fb1c2fa",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      8784
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxmain.asm",
+    "before_sha256": "fcf32db92738347f554b1636addafc97fd9f1e406eaf72129be6c8b6850f5dc2",
+    "old_tree": "OpenNT",
+    "old_blob": "26c370b97aee7f46899e449490f8a1bfdd78a3fd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/020-dxmain.asm",
+    "target": "src/mvdm-guest/dpmi/dxmain.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxmain.asm",
+    "xp_blob": "8f1dd632b3a21fd8244c3caac0552a2d9a52aba7",
+    "xp_sha256": "d7e3117a43e33a11af9f3f405e0a7e3a41f2c0ecabf09afdb4a0557e6cd30e3f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5722
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxmmgr.asm",
+    "before_sha256": "9d320f56adb2eaa23a4c917332ad3de16c04119cf315fd1a3ebe6fcb6fa15687",
+    "old_tree": "OpenNT",
+    "old_blob": "6bd43c88a648bfaed9e127a587c9779b7a78f87a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/021-dxmmgr.asm",
+    "target": "src/mvdm-guest/dpmi/dxmmgr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxmmgr.asm",
+    "xp_blob": "61aa6665fd44615afc1464190bae6c1eb117df2c",
+    "xp_sha256": "83cb4e4e58ed037d70f079d07868de8ab955e432e2819f52faf3fc5f9097cfca",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5429
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxmsg.asm",
+    "before_sha256": "2c4e34d55f74dae05e61353214610d1d5ebdb7e528c5b7fb1fde774ab80e4cdc",
+    "old_tree": "OpenNT",
+    "old_blob": "c4e05b36d6623ffc8e3a257de09238f0a09538fc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/022-dxmsg.asm",
+    "target": "src/mvdm-guest/dpmi/usa/dxmsg.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/usa/dxmsg.asm",
+    "xp_blob": "33bc76db54362b636ad7a182b7cfa88d22d8ff4e",
+    "xp_sha256": "c6b24e2732d5e0506c99c8b742092a6b76916a262d294148a2f0e30561ae3ac5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      316
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxnetbio.asm",
+    "before_sha256": "c55a7f5625649cf79db0d0eea7e84f00b3449cb0068f38f0b019f6557f0b235a",
+    "old_tree": "OpenNT",
+    "old_blob": "536f929c028c0f6041f7b8808969c44b9de15539",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/023-dxnetbio.asm",
+    "target": "src/mvdm-guest/dpmi/dxnetbio.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxnetbio.asm",
+    "xp_blob": "39572f10f949007d0b12bf095dcf4afb84f7d2db",
+    "xp_sha256": "db3aaa5af5d756886463fde6ce95c406c586b441b3fedd7ab702b348cee3bd27",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4847
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxoem.asm",
+    "before_sha256": "bf841c30a7eaf94b0ae2b851bef11ad7279add2a01f74a383f6c00528c355596",
+    "old_tree": "OpenNT",
+    "old_blob": "8779a12fe19aeac5d3d02cbbf69d7172193b1724",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/024-dxoem.asm",
+    "target": "src/mvdm-guest/dpmi/dxoem.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxoem.asm",
+    "xp_blob": "3e88160481299847625835d0e19d6f497cf58496",
+    "xp_sha256": "b64a732c7e6d0688b87d39f2a61ff0033e4ee132f017d478f91bf0c52f71a221",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      360
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxrom.asm",
+    "before_sha256": "fa663dd3cc73aca572773fdefdb772fb45095dab511e95bedc066e461f548e50",
+    "old_tree": "OpenNT",
+    "old_blob": "6861ff20b935039882cc633a289fa3f0fa84a643",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/025-dxrom.asm",
+    "target": "src/mvdm-guest/dpmi/dxrom.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxrom.asm",
+    "xp_blob": "30b8dd89fd4677bd3c0b5ecff6373a4f0ced538d",
+    "xp_sha256": "11c0e141e32a5743c0f0715ddfc978d5e6444ca511d313fecd024974bb4c2850",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1610
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxrom.inc",
+    "before_sha256": "3654e663f1ba86b6efb6c26d4aabf178fa2501c04ff9b5741507295932195a95",
+    "old_tree": "OpenNT",
+    "old_blob": "d08d3c6c4edb783ef1d5c0545b400c5523cdbd49",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/026-dxrom.inc",
+    "target": "src/mvdm-guest/dpmi/dxrom.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxrom.inc",
+    "xp_blob": "c7619e0268022c1e355811e4121914d24f340e5f",
+    "xp_sha256": "4653e8b53a6c2d3f54aedc5598de63b48d13794172b844ec2952f55045a27751",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      184
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxstrt.asm",
+    "before_sha256": "b0bdaeafac18e9392544999960f5892dae136d73b0e1fcc5446d089cace23b2a",
+    "old_tree": "OpenNT",
+    "old_blob": "b26742fc08870c21f9ff7fc37d4fdcd16d7ab45d",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g034/027-dxstrt.asm",
+    "target": "src/mvdm-guest/dpmi/dxstrt.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxstrt.asm",
+    "xp_blob": "881d741e372d0d61b20af0be9e2fe54fd4b7de9e",
+    "xp_sha256": "b0bdaeafac18e9392544999960f5892dae136d73b0e1fcc5446d089cace23b2a",
+    "before_vs_old": [
+      1,
+      3103
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxutil.asm",
+    "before_sha256": "c87933e2da13cd0aa87e9acf74dea8254af83672d4447624c3a775fb03730016",
+    "old_tree": "OpenNT",
+    "old_blob": "40ad3c4178228dd1984de3ff0b315388f9e11fa9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/028-dxutil.asm",
+    "target": "src/mvdm-guest/dpmi/dxutil.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxutil.asm",
+    "xp_blob": "0c2dfb95d026dca80485a49c44570f12caa56cb7",
+    "xp_sha256": "264001a0436a903a2b7bc6d9fee0bd471322256df84411c74532c4d284472072",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4737
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxvcpi.asm",
+    "before_sha256": "9961a8644a2e58c1671a91ff425d8990420884294940e30ab884e95aefab77be",
+    "old_tree": "OpenNT",
+    "old_blob": "55e5296d1a0c1e8c6606ba18a3ab0b6b9e50fa6a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/029-dxvcpi.asm",
+    "target": "src/mvdm-guest/dpmi/dxvcpi.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxvcpi.asm",
+    "xp_blob": "b9d9a0308fdf1138f35fafae1a233f31b8ef07fc",
+    "xp_sha256": "31128e4965ee1246a9ddbb16e2fb12a2a673bd65a62e28afca0de748e0de3fb6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1172
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxvcpi.inc",
+    "before_sha256": "cead5a03345a82029bba9d42001a4da6bf6cc1469f547e415b1545baaf1f246a",
+    "old_tree": "OpenNT",
+    "old_blob": "e1e918c0d06f4aa41c351d8a77c50738271b56a3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/030-dxvcpi.inc",
+    "target": "src/mvdm-guest/dpmi/dxvcpi.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxvcpi.inc",
+    "xp_blob": "695d7d30b46d16fd8967a61ffa8e96b10a218116",
+    "xp_sha256": "f9f2d4bb8f8fee7fd2326bf66de43b1de598b26f7b37715d17c287e65b3889f7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      748
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/dxvcpibt.asm",
+    "before_sha256": "efe782fd0e43fbd2df9bef47b92e1be417efdb9c1deec7df0680416451e767c4",
+    "old_tree": "OpenNT",
+    "old_blob": "92dabf426b834860e7eefdd9cc1f05033e191b90",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/031-dxvcpibt.asm",
+    "target": "src/mvdm-guest/dpmi/dxvcpibt.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxvcpibt.asm",
+    "xp_blob": "1660ba30e138501965599bb9ff7a797bef5bd11b",
+    "xp_sha256": "8af79816453b1e6be640da65068554e68a0c5c8e667e4bf6b4ea64c492bd86dd",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3212
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/gendefs.inc",
+    "before_sha256": "063ca242b52d632df9e06768fb759e0efb675eccc39886b18c3733ae0527cf72",
+    "old_tree": "OpenNT",
+    "old_blob": "ba095cee00b94a803d6c0242696aa8777bc8fb0b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/032-gendefs.inc",
+    "target": "src/mvdm-guest/dpmi/gendefs.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/gendefs.inc",
+    "xp_blob": "c230bcf15cfa4bab06c3b4f398c8c223519a9dea",
+    "xp_sha256": "7b836f97aaffbcb0ba320b6d5d8c45642c4cfa0561adc46b19e64a2158278b0a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1265
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/hostdata.inc",
+    "before_sha256": "bfff1443c09abf02e55bf18ea511c70065e7e332a891653956e8b20acd1af330",
+    "old_tree": "OpenNT",
+    "old_blob": "b422920c83fa63d1c53518fc711916d3ec4f02aa",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/033-hostdata.inc",
+    "target": "src/mvdm-guest/dpmi/hostdata.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/hostdata.inc",
+    "xp_blob": "0202711efcd4cab6b11724e1c198b412a08e7a14",
+    "xp_sha256": "f23c2d77e0c11e29ef6f7bcb330b59af98f167d1312331cd150af568d4d096c9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      158
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/interupt.inc",
+    "before_sha256": "6a5ff521047cbca60e532f3d2f52d479ed9f279564da5c43890c526a9dde3208",
+    "old_tree": "OpenNT",
+    "old_blob": "81aa677a5811b640c250970d533fdc273eb2a3d1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/034-interupt.inc",
+    "target": "src/mvdm-guest/dpmi/interupt.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/interupt.inc",
+    "xp_blob": "faccce977db61eb574a2944cff1bee92bf86ef61",
+    "xp_sha256": "fa982ff9e2dca20ac9268db483793c6a3667bbfff0972b439bbe35627a97a7ac",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      104
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/makefile",
+    "before_sha256": "6f2e99255a4906daf8734f4529341c8123d2b39615fb282a3c81104e85e2aad9",
+    "old_tree": "OpenNT",
+    "old_blob": "d7809a38820253c8725eb422c62c51f68e9f4454",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g034/035-makefile",
+    "target": "src/mvdm-guest/dpmi/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/makefile.sub",
+    "xp_blob": "55d382aed55b4e6940fa078c12ddb142deefe83d",
+    "xp_sha256": "7949047bd298d227d3b27cfc778ca1364690358c38c6df14d19f0c5e2ab7c4e3",
+    "before_vs_old": [
+      1,
+      440
+    ],
+    "before_vs_xp": [
+      1,
+      395
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/migrate.bat",
+    "before_sha256": "3fb632f6a50fc202fb3ae107be75426c8e7b40ca74c5b7c73c2b67ca007dae82",
+    "old_tree": "OpenNT",
+    "old_blob": "3644037a08e6e56b22ef715ebd6b4923b6a45e4c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g034/036-migrate.bat",
+    "target": "src/mvdm-guest/dpmi/migrate.bat",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/migrate.bat",
+    "xp_blob": "5388a9f693eb5347a91be9821a6ddb7e31666702",
+    "xp_sha256": "f088814777de2b101575d661ffd3b6869bcd6595fe6045c1d4c6a1cdd5e58e92",
+    "before_vs_old": [
+      1,
+      40
+    ],
+    "before_vs_xp": [
+      1,
+      40
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/mk.cmd",
+    "before_sha256": "53d3de5db2d4aa0a7a73625a574b876edc202cd4234911f73f771bbe1244fd52",
+    "old_tree": "OpenNT",
+    "old_blob": "3f38f18161577d8e1cd8bce95ea3454b527fbd0a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g034/037-mk.cmd",
+    "target": "src/mvdm-guest/dpmi/mk.cmd",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/mk.cmd",
+    "xp_blob": "3f38f18161577d8e1cd8bce95ea3454b527fbd0a",
+    "xp_sha256": "c4d75c09e6ce02bb17747346695b7c49c56da7ea4584bd78516ebaf04cfd69e3",
+    "before_vs_old": [
+      1,
+      114
+    ],
+    "before_vs_xp": [
+      1,
+      114
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/netbios.inc",
+    "before_sha256": "2dc5593e505ac700b600fa85b729af6d5cca8a5fc9f1b09f51df54936ca3913c",
+    "old_tree": "OpenNT",
+    "old_blob": "4c5e04ffd3343f7e91f567b08dbde2e97f459500",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/038-netbios.inc",
+    "target": "src/mvdm-guest/dpmi/netbios.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/netbios.inc",
+    "xp_blob": "01f081203039cf3e8ed293732c9ff1f5c1593f86",
+    "xp_sha256": "6996b4978ed6b9c6eadf269dfd466aab3b8a0595ad643077e508636b18cacbb8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      212
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/ntintr32.asm",
+    "before_sha256": "0df912d927861f9c883a9773513229af1e3dc449ed3410805f7dfa0fa726825a",
+    "old_tree": "OpenNT",
+    "old_blob": "065ffbe1da7cfe617a5f66611b84d787b5f24897",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/039-ntintr32.asm",
+    "target": "src/mvdm-guest/dpmi/ntintr32.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/ntintr32.asm",
+    "xp_blob": "cea70632c4eca8b7a14cba213dd086dfe4bb1ee3",
+    "xp_sha256": "25045c2ce82e2703fddcda5236356b9a2b88041b3aa7198cee562fa6a9e2b407",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1874
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/ntnpxem.asm",
+    "before_sha256": "d1560824d54fe99695ea703b9367d95c91057350ae5a9e42ec643cdd30f09c85",
+    "old_tree": "OpenNT",
+    "old_blob": "421ff89b5cc7df3acdab6712f0aaac0a416d61a8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/040-ntnpxem.asm",
+    "target": "src/mvdm-guest/dpmi/ntnpxem.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/ntnpxem.asm",
+    "xp_blob": "eb85a16dff74e27d1d3996f8703729215ecc4f46",
+    "xp_sha256": "6c99d7cecaf5d1df6feef7afce46d49509e61d057b9d9461f343a705ec36ca1d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      256
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/pmdefs.inc",
+    "before_sha256": "250a5eeb8c0b7279a0641f03c074fef3f15a5d7786d853b6dcc151a93ab1086b",
+    "old_tree": "OpenNT",
+    "old_blob": "529bdd6d595b284aa52a6167f2df5c34eb3f7f1d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/041-pmdefs.inc",
+    "target": "src/mvdm-guest/dpmi/pmdefs.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/pmdefs.inc",
+    "xp_blob": "4764baac3e629032e5873ff0c02a583e5bb19be2",
+    "xp_sha256": "52197722a8be4229b9ae7ef66ff66fc6a6f88b7ad1e7d8bdce863cb9181445b8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      894
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/program.sed",
+    "before_sha256": "8b4db3c53679268bf6558a34dece2cdd984dc86ae89d5836f56b6456203e30b7",
+    "old_tree": "OpenNT",
+    "old_blob": "0edb384c52c8e48dd159d1c528659e6b032ff822",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/042-program.sed",
+    "target": "src/mvdm-guest/dpmi/program.sed",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/program.sed",
+    "xp_blob": "ed5e77970dea509fde80e8fec2074d2c9f7abae3",
+    "xp_sha256": "a5ccecad43c0b45f969a643004e7127b822cb4990e08f6f4945c8758d266f4b0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      14
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/prot386.inc",
+    "before_sha256": "f7e6fd655ec14c1213e30b0960c6a4ca177ee9b36fb83028befe20c558ed1c9a",
+    "old_tree": "OpenNT",
+    "old_blob": "d2d600969302523a9c33498ebfb1c16947babae8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/043-prot386.inc",
+    "target": "src/mvdm-guest/dpmi/prot386.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/prot386.inc",
+    "xp_blob": "16f52bf860ef0a1bb32315e439b111c10ba40f27",
+    "xp_sha256": "5c53411a3da92b03fc985da41e36e19357c37e9f797d00971df33cad879c4a1b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      72
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/segdefs.inc",
+    "before_sha256": "dfc56e901048c858c488127f20d6d57a0ffa2a03284906fb2f095c730eef4bc2",
+    "old_tree": "OpenNT",
+    "old_blob": "89522c3fc221e8c4887510ee113591175a5b4b8a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/044-segdefs.inc",
+    "target": "src/mvdm-guest/dpmi/segdefs.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/segdefs.inc",
+    "xp_blob": "12684d41b0d4ca8411cbf43cfec98fa1c9ac28a6",
+    "xp_sha256": "536532a0d916a8ecf1746401e5e2612f1ccffb00248556ecb92cfbe6c463065d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      238
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/smartdrv.inc",
+    "before_sha256": "69f18cd56cf697593b1bec1f7fbde2023faa065f0ee480bd22119c39a7165da1",
+    "old_tree": "OpenNT",
+    "old_blob": "13c326a1dcdd2973180476784d6c5c55e8376268",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/045-smartdrv.inc",
+    "target": "src/mvdm-guest/dpmi/smartdrv.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/smartdrv.inc",
+    "xp_blob": "5c6dd8f74a69883950ea688033e3252441c5d96c",
+    "xp_sha256": "eac0d0a2d223a19422e21629fb85c2688b95ef03bf535a0e2abe0297a0db092a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      294
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/stackchk.inc",
+    "before_sha256": "dc0ecab91e44b9cd2dfb7bcac74473024fabbfd7404a472abed685548cf26b29",
+    "old_tree": "OpenNT",
+    "old_blob": "6d7d409a5f30d353c4555d82545991c32010ce15",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/046-stackchk.inc",
+    "target": "src/mvdm-guest/dpmi/stackchk.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/stackchk.inc",
+    "xp_blob": "21a6645c14226fa510a772775120c7450e599022",
+    "xp_sha256": "b97891b95d80a786361dfb2e07308151849da25a9a144bd2d62f97fe70564745",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      180
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/woaswapi.inc",
+    "before_sha256": "4623b37d079aa81c6ee2992f325fdc4fd23e8ca4c54217657e29dc9d491e6b95",
+    "old_tree": "OpenNT",
+    "old_blob": "ed2938bdbb9da910ffa2363d5edb78d3ad271d97",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/047-woaswapi.inc",
+    "target": "src/mvdm-guest/dpmi/woaswapi.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/woaswapi.inc",
+    "xp_blob": "9aca15dbd9ef1ff256994580c5e9417016569f61",
+    "xp_sha256": "804a3e585d0c30e68a6d07d49b1d2e3855c7d1c9236f4101bc51fd0ce9e59ff5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      260
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/wowmac.inc",
+    "before_sha256": "db2088c6ba1501804931708c897e9f79c74ae639a64e21048079237fc2703008",
+    "old_tree": "OpenNT",
+    "old_blob": "9573dc36d073782b8fbb069b58a54451c3dc68f7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/048-wowmac.inc",
+    "target": "src/mvdm-guest/dpmi/wowmac.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/wowmac.inc",
+    "xp_blob": "93bc872be7f90b50f840e486c911b8dec8dace3e",
+    "xp_sha256": "6bbb62211c61c734650bd3410ed5a87a813881a9b39b15a7cc25e143895816b4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      118
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dosx.exe",
+    "before_sha256": "c5af29a29abf167b243daabf877459e8278b8c9a339bf8e1e2576ead5f6ceeff",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "9749035407592326875da258205de8a70a0500d7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/049-dosx.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dosx.map",
+    "before_sha256": "778d93671de368b158b2140b719d1e5e0e7c053acc3af3b476eefed74399e4c7",
+    "old_tree": "OpenNT",
+    "old_blob": "66faf55c00eafc4e116ab8edea0dabd7155d5e3b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/050-dosx.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dosx.sym",
+    "before_sha256": "704330b33da14c98eaa56df30fa9ffced83054161710082bdfbfa035acba8a12",
+    "old_tree": "OpenNT",
+    "old_blob": "ff1072e2bd83e7b54d71f3d159545131a28c2cc0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/051-dosx.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxboot.OBJ",
+    "before_sha256": "7f968e5f490bad20dcc37a0ff61df50f24a1934c292bea4d4cbebd1b52605264",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7a39e414e7bf674cc5ec4ab4220de94c947c49f7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/052-dxboot.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxboot.asm",
+    "before_sha256": "b22892c24496fdf6c88247c44fe90495475d1d9cbdafd6b0a3f5f3bd5dfd4077",
+    "old_tree": "OpenNT",
+    "old_blob": "faefc1c3d7b458cb93c055add6e5ec7f21e3b5a8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/053-dxboot.asm",
+    "target": "src/mvdm-guest/dpmi/dxboot.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxboot.asm",
+    "xp_blob": "19b61baf5f5e13e7c581283b3c5e53b63206180c",
+    "xp_sha256": "e0c3b8fa848fd5261657a534bc4358c2fdbc42a626fb885fd392c7b71d1c7c5f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5532
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxbug.OBJ",
+    "before_sha256": "8af14cdca4a3edaf7a3ff48c24d4e5f94748b2fd946191b93058237c47c4e808",
+    "old_tree": "opennt-src-2",
+    "old_blob": "46ff6ab4596f3a099a2c3c18327963fd8234b44b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/054-dxbug.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxdisk.OBJ",
+    "before_sha256": "a24d8639fbaf5b586e8a58a068b010da2d9d0e2c1492007c1a977e799b0fe77d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "b9456cee3cb75810b70552e603c2d8f7e351f490",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/055-dxdisk.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxdma.OBJ",
+    "before_sha256": "49553ad4924f2935224ca717a45af1d80e8d5930d632d0220ef7b344c5fd7797",
+    "old_tree": "opennt-src-2",
+    "old_blob": "83821ff4779efa477588a921c0f0c947fa9bacd0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/056-dxdma.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxemm.OBJ",
+    "before_sha256": "1bad36ab1c7d267c6630eb0dde6567c456c1fcfbabc0d21a3f35150ce1d7c95d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e954e265fc636d97fcca07e97035df8075324fca",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/057-dxemm.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxemm2.OBJ",
+    "before_sha256": "510ee8d421a3b4f1f0a6a96e10db6833b0aa9831df5aeb790210eb6ede5d0b56",
+    "old_tree": "opennt-src-2",
+    "old_blob": "f463a2040ac833ec9b6ad6e5e67f222cefd339d2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/058-dxemm2.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxend.OBJ",
+    "before_sha256": "f7eac9b67d3f38e8f7ac613f175f01bdc9360eead74656a9a9724076cca07427",
+    "old_tree": "opennt-src-2",
+    "old_blob": "ccaa72ec347cac78ad4fd85e984b81b64d1c9231",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/059-dxend.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxendpm.OBJ",
+    "before_sha256": "1ae47501000698b25fa6ebbc7edeb882cf61dbea762b50b5b0d2d75edd554839",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9528d543d69c52c45f91364639f42d0135ab00b6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/060-dxendpm.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxfind.OBJ",
+    "before_sha256": "84b49f4b5c42f41ebb59809bc71c9484d1f1908c81f2963cb3a0f0ca1fe96472",
+    "old_tree": "opennt-src-2",
+    "old_blob": "0ba27d60b332e49e55660a7fecdde5f619e7dd43",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/061-dxfind.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxfunc.OBJ",
+    "before_sha256": "b02aad6b4e882caaa518a4d01a3723464abbb91f897ec1e615ac4d9554ba9809",
+    "old_tree": "opennt-src-2",
+    "old_blob": "dca05c3255803b057c50d1f89dcf1001a280e299",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/062-dxfunc.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxfunc.asm",
+    "before_sha256": "76a4b056349827b526f4cb7efbf308a0caf1ecf3136b77065e700d9865928eea",
+    "old_tree": "OpenNT",
+    "old_blob": "aab442436c97ef415493ea683d93588806955aa3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/063-dxfunc.asm",
+    "target": "src/mvdm-guest/dpmi/dxfunc.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxfunc.asm",
+    "xp_blob": "a16e9a778f2110b610013666b703681e10cb17b2",
+    "xp_sha256": "11e64bc9f692b873dc572bd75d03f55c27d225335c5e31844bb41de9dc45207a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2452
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxini.OBJ",
+    "before_sha256": "99e9f5b05419a60c6249c86704f888590f06a493dff527f0666342cfc4b2540d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "eaac838d01753e789b88d54450ab69bbc9cb619d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/064-dxini.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxint31.OBJ",
+    "before_sha256": "83de5cb93cfd460b2a4a85c343519271cc9e287fd1bfa78e3e59f86accb532cb",
+    "old_tree": "opennt-src-2",
+    "old_blob": "c33dd34906038f587d2e32fa114fa01dd6b28c1b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/065-dxint31.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxint31.asm",
+    "before_sha256": "36add8e440b1f51a7353828d2af46ab23f503557649a670205981bc78b023aa1",
+    "old_tree": "OpenNT",
+    "old_blob": "6394bd36cffe43447cf8d2d7f11784d5ac7d5dcd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/066-dxint31.asm",
+    "target": "src/mvdm-guest/dpmi/dxint31.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxint31.asm",
+    "xp_blob": "f310cfd2da1d9e4de7abadaed8a2d1213604b979",
+    "xp_sha256": "3ffddd67aab70370f5e361dad03ef5a0b8a6d6e611e21a254a3da1344acafd4a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5601
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxintr.OBJ",
+    "before_sha256": "7f7aa051497edc138e1b045b8e1c1375c9d0488ede6a0ea64a126d1a8dff3cd5",
+    "old_tree": "opennt-src-2",
+    "old_blob": "0c62f4996ac6813baef231bf87b1ca94b43594b5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/067-dxintr.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxintr.asm",
+    "before_sha256": "23b221750fd0e7525e508c7388df482ff3016694fdfc53801f320fcd18e6d4c0",
+    "old_tree": "OpenNT",
+    "old_blob": "e7cc10281be46102b2c1340222c32710c6bf7400",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/068-dxintr.asm",
+    "target": "src/mvdm-guest/dpmi/dxintr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxintr.asm",
+    "xp_blob": "cb36b0b58361d721b1b93ba4f52051b8c5443501",
+    "xp_sha256": "50a4bd7b3d2c85c5bd65c6c7c6e3c8d5442bfc3abe3f1dabd051af5b6fb1c2fa",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      6761
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxmain.OBJ",
+    "before_sha256": "8d1f48e7b18005e2a70be1690c14f6ab40ee6fcc21be728780b26b581e623e01",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3c804d0140c0a1679ccde5ec4e2bf6f695e54a67",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/069-dxmain.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxmain.asm",
+    "before_sha256": "e9635b14eab60c26bbc5b56dcb9221e2749266ee506b0b8de5ef1d4163fc8be5",
+    "old_tree": "OpenNT",
+    "old_blob": "2f92a7e740e5bc71bc2e4990f554eb1c70712c11",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/070-dxmain.asm",
+    "target": "src/mvdm-guest/dpmi/dxmain.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxmain.asm",
+    "xp_blob": "8f1dd632b3a21fd8244c3caac0552a2d9a52aba7",
+    "xp_sha256": "d7e3117a43e33a11af9f3f405e0a7e3a41f2c0ecabf09afdb4a0557e6cd30e3f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5715
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxmmgr.OBJ",
+    "before_sha256": "5122efcd8ffd90f184da3a8672010f0ed941ded3f792b33558474f351df4cf38",
+    "old_tree": "opennt-src-2",
+    "old_blob": "f8ca6c1abb05d2f4eb57ad0512a79c62cb9ca12a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/071-dxmmgr.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxmsg.OBJ",
+    "before_sha256": "f49e4afeb62e135e8f815e7b8e8c37a9c11a654316962eb3980307eef580c3dc",
+    "old_tree": "opennt-src-2",
+    "old_blob": "6b2c852baf6d01a767648a46bb5ee3f7a93ca98e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/072-dxmsg.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxnetbio.OBJ",
+    "before_sha256": "56e162398babdbf3145f5a7a33a9fd8f0dff40702c7bc4e610ff25f416f9b177",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3294134154d86234b50279f0dcb883d10269eb73",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/073-dxnetbio.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxoem.OBJ",
+    "before_sha256": "3c364fe862f8851def50f8114d0e6f00863959df0455eaf6689840c870da4f2f",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a788203637e2dff4dbd1bc7c092b253a3c266936",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/074-dxoem.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxrom.OBJ",
+    "before_sha256": "ec7d17e4631bc692e3455e2a1574048256e8d6e6258c241c8549b2f2d0f51794",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8c71946cd1a0e7787b954850ae887635184026a4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/075-dxrom.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxstrt.OBJ",
+    "before_sha256": "fd27fe59d119cadd993ee5f26cdf2b97ae69b120d11653420f21d53607b673ad",
+    "old_tree": "opennt-src-2",
+    "old_blob": "1ee1c247437a30b63d3d62fa76c6cc7dc07b3ec5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/076-dxstrt.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxstrt.asm",
+    "before_sha256": "8c6a6b667cda46a1c1f75d2cd6f156704b82db5f35de3438eac698cd9ebb9874",
+    "old_tree": "OpenNT",
+    "old_blob": "02439a3d92904dfd906b808d074c4fbe8227fc22",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/077-dxstrt.asm",
+    "target": "src/mvdm-guest/dpmi/dxstrt.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxstrt.asm",
+    "xp_blob": "881d741e372d0d61b20af0be9e2fe54fd4b7de9e",
+    "xp_sha256": "b0bdaeafac18e9392544999960f5892dae136d73b0e1fcc5446d089cace23b2a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3006
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxutil.OBJ",
+    "before_sha256": "8ee73b2952632a513fcf35c518e993217a09b5422046358924dff2ea03fe15bc",
+    "old_tree": "opennt-src-2",
+    "old_blob": "b46d3f626fc5d92d75135f4fcdecfa26d2541c0a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/078-dxutil.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/dxutil.asm",
+    "before_sha256": "24a0a2417fcf2afa40de1c293ea28ef94ff479fa9224126afbda77a542ad6cb8",
+    "old_tree": "OpenNT",
+    "old_blob": "f8d4600c082d3e17b3a3286c5edd8865343a202a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/079-dxutil.asm",
+    "target": "src/mvdm-guest/dpmi/dxutil.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dpmi/dxutil.asm",
+    "xp_blob": "0c2dfb95d026dca80485a49c44570f12caa56cb7",
+    "xp_sha256": "264001a0436a903a2b7bc6d9fee0bd471322256df84411c74532c4d284472072",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4540
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dpmi/486/ntnpxem.OBJ",
+    "before_sha256": "d47b6e3750c514458e62d0398e46e2ac7615fb04204fb1a8e2f5fa3e598ba098",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a62a88b243075d84ae646af4565ed626a2fec795",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g034/080-ntnpxem.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

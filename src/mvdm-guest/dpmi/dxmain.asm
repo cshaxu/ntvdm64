@@ -122,14 +122,9 @@
 include segdefs.inc
 include gendefs.inc
 include pmdefs.inc
-IFDEF   ROM
-include dxrom.inc
-ENDIF
 include intmac.inc
-IFDEF WOW_x86
 include bop.inc
 include dpmi.inc
-ENDIF
 include hostdata.inc
         .list
 
@@ -178,20 +173,12 @@ execblk ends
 ; -------------------------------------------------------
 
         extrn   gtpara:NEAR
-        extrn   RMIntr24:NEAR
-        extrn   ParaToLinear:NEAR
         extrn   GetSegmentAddress:NEAR
-        extrn   RMIntrEntryVector:NEAR
         extrn   EnterRealMode:NEAR
         extrn   EnterProtectedMode:NEAR
         extrn   SelOff2SegOff:NEAR
         extrn   ParaToLDTSelector:NEAR
-        extrn   MouseInterruptHandler:NEAR
-        extrn   GetIntrVector:NEAR, PutIntrVector:NEAR
-        extrn   AllocateXmemBlock:NEAR, FreeXmemBlock:NEAR, ModifyXmemBlock:NEAR
-ifdef WOW_x86
         extrn   NSetSegmentDscr:FAR
-endif
         extrn   ChildTerminationHandler:NEAR
 
 ; -------------------------------------------------------
@@ -200,25 +187,12 @@ endif
 
 DXDATA  segment
 
-        extrn   fDebug:BYTE
         extrn   selGDT:WORD
-        extrn   selIDT:WORD
-        extrn   idCpuType:WORD
-        extrn   selDOSScr:WORD
         extrn   segPSPChild:WORD
-        extrn   rglpfnRmISR:DWORD
-        extrn   RmHwIsr:DWORD
-        extrn   PMIntelVector:DWORD
-        extrn   PMInt24Handler:DWORD
-        extrn   lpfnUserMouseHandler:DWORD
-        extrn   npXfrBuf0:WORD, npXfrBuf1:WORD
-        extrn   rgbXfrBuf0:BYTE, rgbXfrBuf1:BYTE
+        extrn   npXfrBuf1:WORD
+        extrn   rgbXfrBuf0:BYTE
 IFDEF WOW_x86
         extrn   FastBop:FWORD
-ENDIF
-
-IFDEF   ROM
-        extrn   segDXData:WORD
 ENDIF
 
         extrn   segDXCode:word
@@ -233,8 +207,6 @@ EntryFlag db    -1          ;Flag to check for nested DOS interrupts
 
 rcount  dw      ?       ;Remaining requested file byte count to read/write
 ccount  dw      ?       ;Current count of total read/written
-cbSector    dw  ?       ;sector size for IOCTL/0D/41&61 transfers
-lpTrackData dd  ?       ;pointer to track data for IOCTL/0D/41&61 transfers
 
 ;=======================================================================
 ;Keep from here thru Iend in the following order:
@@ -268,11 +240,6 @@ ILENGTH equ     Iend - Ibegin   ;length of instance data
 
 Isave   db      ILENGTH dup (?) ;instance data save area
 
-if DEBUG
-        extrn   fTraceDOS:WORD
-        extrn   TrapDOS:WORD
-endif
-
 DXDATA  ends
 
 
@@ -282,10 +249,8 @@ DXDATA  ends
 
 DXCODE  segment
 
-IFNDEF  ROM
         extrn   segDXData:WORD
         extrn   selDgroup:WORD
-ENDIF
 
 DXCODE  ends
 
@@ -293,10 +258,7 @@ DXPMCODE    segment
 
         extrn   selDgroupPM:WORD
         extrn   segDXCodePM:WORD
-
-IFNDEF  ROM
         extrn   segDXDataPM:WORD
-ENDIF
 
 ; -------------------------------------------------------
 ;           Dos Function Parameter Tables
@@ -744,9 +706,6 @@ DXPMCODE  segment
 
 PMIntrDos       proc    far
 
-IFDEF WOW_x86
-;IF 0
-; BUGBUG filter functions FIRST!!
         push    ds
         push    ax
         mov     ax,SEL_DXDATA OR STD_RING
@@ -759,112 +718,13 @@ IFDEF WOW_x86
         mov     pmusrsp,ax
         pop     ax
 
-        DEBUG_TRACE DBGTR_ENTRY, 21h, ax, 0
-
         FBOP    BOP_DPMI,XlatInt21Call,FastBop
 ; If we get here, the api wasn't translated.  The translation code will
 ; simulate the iret
         assume  ds:nothing
 
 NotXlated:
-ENDIF
         cld                     ;Code assumes direction flag is cleared
-
-if DEBUG   ;------------------------------------------------------------
-
-; Trace levels: 1 - print AX on all calls except 3F, 40, 42 (read, write,
-;                   seek--Windows does so many of these...)
-;               2 - like level 1, but includes 3F, 40, 42
-;               3 - print all regs on all calls
-
-        push    bp
-        push    ds                      ;tracing of DOS calls wanted?
-        mov     ds,selDgroupPM
-        assume  ds:DGROUP
-        mov     bp,fTraceDOS
-        pop     ds
-        assume  ds:NOTHING
-        or      bp,bp
-        jnz     @f
-
-notracefileio:
-        jmp     notracedos
-@@:
-        cmp     bp,2
-        jae     @f
-        cmp     ah,3Fh
-        jz      notracefileio
-        cmp     ah,40h
-        jz      notracefileio
-        cmp     ah,42h
-        jz      notracefileio
-@@:
-        Trace_Out "I21-#AX",x
-
-        cmp     bp,2                    ;how much detail wanted?
-        jbe     tracestr
-
-        Trace_Out " bx #BX cx #CX dx #DX si #SI di #DI",x
-        push    ax
-        push    bx
-        mov     ax,ds
-        mov     bx,es
-        Trace_Out " ds #AX es #BX",x
-        pop     bx
-        pop     ax
-
-tracestr:
-
-        cmp     ah,3Dh
-        jz      @f
-        cmp     ah,5Bh
-        jz      @f
-        cmp     ah,5Ah
-        jz      @f
-        cmp     ah,43h
-        jz      @f
-        cmp     ah,41h
-        jz      @f
-        cmp     ah,3Ch
-        jz      @f
-
-        cmp     ah,3Fh
-        jnz     notraceread
-        cmp     bp,1
-        je      notraceread
-        push    ax
-        mov     ax,ds
-        Trace_Out " L #CX @ #AX:#DX",x
-        pop     ax
-
-notraceread:
-        jmp     short notracedos
-@@:
-        push    ax
-        mov     ax,ds
-        cmp     bp,2
-        jbe     @f
-        Trace_Out " "                   ;output end of line
-@@:
-        Trace_Out "   ->@AX:DX<-",x
-        pop     ax
-
-notracedos:
-        pop     bp
-
-        push    ds
-        mov     ds,selDgroupPM
-        assume  ds:DGROUP
-        cmp     ah,byte ptr TrapDOS
-        jnz     @f
-        or      ah,ah
-        jz      @f
-        Debug_Out "Trapped DOS call #ax"
-@@:
-        pop     ds
-        assume  ds:NOTHING
-
-endif   ;DEBUG  --------------------------------------------------------
 
 ; Save PM user ds, es, and flags, and switch to DOS extender stack
 
@@ -969,11 +829,7 @@ endif   ;DEBUG  --------------------------------------------------------
         mov     cx,8            ;8 general registers (es and ds already stored)
         rep     movsw
 
-IFDEF   ROM
-        mov     ax,segDXData
-ELSE
         mov     ax,segDXDataPM  ;ax = DOS extender real-mode dgroup segment
-ENDIF
         mov     rmrg.xds,ax     ;Default real-mode data segments
         mov     rmrg.xes,ax     ;  (dosentry may change them)
 
@@ -1036,23 +892,6 @@ goodfunc1:
 
 
 ; int 21 entry register translations and data transfers
-
-        cmp     ah,25h          ;Set interrupt vector ?
-        jnz     @f
-        xor     ah,ah
-        mov     cx,pmrg.xds
-        mov     dx,pmrg.xdx
-        call    DFSetIntrVector         ;perform special case processing
-        jmp     LeaveDOSExtender        ;No real-mode cycle needed
-@@:
-        cmp     ah,35h          ;Get interrupt vector ?
-        jnz     @f
-        xor     ah,ah
-        call    DFGetIntrVector
-        mov     rmrg.xbx,dx
-        mov     pmrg.xes,cx
-        jmp     LeaveDOSExtender
-@@:
         cmp     ah,00h          ;old style DOS Exit call?
         jnz     @f
         call    DosExitCall     ;sets CY if it handles the call, otherwise
@@ -1137,12 +976,7 @@ BackFromDOS:
         push    es
         pusha
 
-IFDEF   ROM
-        mov     ax,ss           ;SS already points to our data segment
-        mov     ds,ax
-ELSE
         mov     ds,segDXData
-ENDIF
         assume  ds:DGROUP
 
 
@@ -1219,28 +1053,6 @@ TransferCount:
 
 LeaveDOSExtender:
 
-
-if DEBUG   ;------------------------------------------------------------
-
-; If we're tracing DOS calls, say we're returning to the app...
-
-        cmp     fTraceDOS,0
-        jz      @f
-        cmp     fTraceDOS,2
-        jae     tracedoit
-        mov     ax,pmrg.xax
-        cmp     ah,3Fh
-        jz      @f
-        cmp     ah,40h
-        jz      @f
-        cmp     ah,42h
-        jz      @f
-tracedoit:
-        Trace_Out " *"
-@@:
-
-endif   ;DEBUG ---------------------------------------------------------
-
         popa                    ;Restore possibly changed user registers
 
         mov     ss,pmusrss      ;Restore pm user stack
@@ -1293,25 +1105,8 @@ PMIntrDos       endp
 ;   Uses:
 
         assume  ds:DGROUP,es:DGROUP,ss:DGROUP
-        public  dosentry
 
 dosentry:
-        cmp     ah,44h
-        jnz     @F
-;
-; DOS call 44h (IOCTL) is weird enough to warrant special attention.
-; NOTE: We jump to IOCTLEnter here, and it returns to our caller.
-;
-        jmp     IOCTLEnter      ;several special cases here
-@@:
-        cmp     ah,48h          ;Allocate memory?
-        jmpz    pmallc          ;Yes, try for XRAM
-
-        cmp     ah,49h          ;free memory block
-        jmpz    pmfree
-
-        cmp     ah,4Ah          ;modify memory block
-        jmpz    pmmodb
 
         cmp     ah,26h          ;Create new PSP?
         jnz     @f
@@ -1512,14 +1307,6 @@ movda7:                         ;KYB remains
         public  dosexit
 
 dosexit:
-        cmp     ah,44h
-        jnz     @F
-;
-; DOS call 44h (IOCTL) is weird enough to warrant special attention.
-; NOTE: We jump to IOCTLExit here, and it returns to our caller.
-;
-        jmp     IOCTLExit       ;several special cases here
-@@:
         cmp     ah,51h          ;Get current PSP?
         jz      dose0a
         cmp     ah,62h          ;Get PSP address?
@@ -1641,471 +1428,6 @@ dosex8:
         jmp     movdat          ;Yes
 
 ; -------------------------------------------------------
-;   IOCTLEnter -- Special entry processing for the Generic I/O Control
-;                Three cases require data transfer.
-;
-;                AX = 4402h     Read control data from device
-;                AX = 4403h     Write control data to device
-;                AX = 4404h     Read control data from device
-;                AX = 4405h     Write control data to device
-;
-;                AX = 440Ch     Generic I/O control for character devices
-;                               (only minor codes CL=45h and CL=65h supported)
-;
-;                AX = 440Dh     Generic I/O control for block devices
-;
-
-        assume  ds:DGROUP,es:DGROUP,ss:DGROUP
-        public  IOCTLEnter
-
-IOCTLEnter      proc    near
-
-        mov     di,npXfrBuf1            ;assume this buffer will be used
-        xor     cx,cx
-
-        cmp     al,0dh
-        je      IOCTL_0D_Enter
-
-        cmp     al,0ch
-        je      IOCTL_0C_Enter
-
-        cmp     al,3                    ;write control data
-        je      IOCTLWriteEnter
-        cmp     al,5                    ;write control data
-        je      IOCTLWriteEnter
-        cmp     al,2                    ;read control data
-        je      IOCTLReadEnter
-        cmp     al,4                    ;read control data
-        je      IOCTLReadEnter
-
-        jmp     IOCTLEnterRet           ;register based call
-
-IOCTLWriteEnter:
-        mov     cx,rmrg.xcx             ;Write length to CX
-IOCTLReadEnter:
-
-        push    es
-        push    ax
-        push    si
-        mov     si,pmrg.xds
-        mov     es,selGDT
-        mov     al,es:[si].adrBaseHigh
-        mov     ah,es:[si].adrbBaseHi386
-        test    ax,0FFF0h                   ; check for transfer to extended
-                                            ; memory
-        pop     si
-        pop     ax
-        pop     es
-
-        jz      IOCTLEnterDOSMem
-;
-; These transfers cannot be broken up into smaller pieces.  If the
-; requested read or write size exceeds our transfer buffer size, then
-; we truncate it.
-;
-        cmp     cx,CB_XFRBUF1
-        jb      @F
-        mov     cx,CB_XFRBUF1
-@@:
-        cmp     rmrg.xcx,CB_XFRBUF1
-        jb      @F
-        mov     rmrg.xcx,CB_XFRBUF1
-@@:
-        jmp     IOCTLEnterMove
-
-IOCTLEnterDOSMem:
-
-        push    ax
-        push    dx
-        mov     dx,rmrg.xdx
-        mov     ax,rmrg.xds
-        call    SelOff2SegOff   ;translate to seg:off if in conventional mem
-        mov     rmrg.xdx,dx
-        mov     rmrg.xds,ax
-
-        jmp     IOCTLEnterRet
-
-IOCTL_0C_Enter:
-        cmp     rmrg.xcx,45h            ; Set iteration count
-        jne     @F
-        mov     cx,2
-@@:
-        jmp     IOCTLEnterMove
-
-IOCTL_0D_Enter:
-        mov     di,npXfrBuf1            ;assume this buffer will be used
-
-        mov     cx,rmrg.xcx             ;IOCTL subfunction code to CL
-
-        cmp     cl,40h                  ;Set Device Parameters?
-        jnz     @f
-        mov     cx,28h                  ;set device parameters has a variable
-        push    es                      ;  length table--the word at offset
-        mov     es,pmrg.xds             ;  26h contains the number of following
-        assume  es:NOTHING              ;  4 byte entries
-        mov     si,pmrg.xdx
-        mov     ax,word ptr es:[si+26h]
-        shl     ax,2
-        add     cx,ax
-        pop     es
-        assume  es:DGROUP
-        jmp     IOCTLEnterMove
-@@:
-        cmp     cl,41h                  ;Write Track?
-        jnz     @f
-        mov     di,npXfrBuf0            ;going to use this buffer instead
-        cmp     rcount,0                ;continuation of large buffered write?
-        jnz     WriteTrackMove          ;  yes, only need to move track data
-
-        mov     cx,9                    ;only copy 9 bytes of param block
-        call    Enter0DTrack            ;setup for track read/write
-
-        cmp     rcount,0                ;now indicates if buffering needed?
-        jz      IOCTLEnterMove          ;  0 == if no buffering
-
-WriteTrackMove:
-        push    cx
-        push    ds
-
-        mov     ax,word ptr [di+07]     ;get # sectors to transfer
-        mul     cbSector                ;calc # bytes to move
-        mov     cx,ax
-        shr     cx,1                    ;cx = # words to move
-
-        lds     si,lpTrackData          ;move source to
-        assume  ds:NOTHING
-        mov     di,npXfrBuf1            ;  dest...
-        rep movsw
-        mov     word ptr lpTrackData,si ;for next time
-
-        pop     ds
-        assume  ds:DGROUP
-        pop     cx
-        mov     di,npXfrBuf0            ;point to param block
-
-        cmp     cl,41h                  ;used as a flag to see if Enter0DTrack
-        jnz     IOCTLEnterMove          ;  was called or not--Don't want to
-        jmp     short IOCTLEnterFinished        ;  move param block if not called
-@@:
-        cmp     cl,42h                  ;Format & Verify Track?
-        jnz     @f
-        mov     cx,5
-        jmp     short IOCTLEnterMove
-@@:
-        cmp     cl,47h                  ;Set Access Flag?
-        jnz     @f
-        mov     cx,2
-        jmp     short IOCTLEnterMove
-@@:
-        cmp     cl,60h                  ;Get Device Parameters?
-        jnz     @f                      ;  Some caller's expect some result
-        mov     cx,26h                  ;  fields to be initialized with
-        jmp     short IOCTLEnterMove    ;  their values so copy'm down to DOS
-@@:
-        cmp     cl,68h                  ; DOS5: Media Sense?
-        jnz     @F
-        mov     cx,4
-        jmp     short IOCTLEnterMove
-@@:
-        cmp     cl,61h                  ;Read Track?
-        jnz     IOCTLEnterFinished
-        mov     di,npXfrBuf0            ;going to use this buffer instead
-        cmp     rcount,0                ;continuation of large buffered read?
-        jnz     IOCTLEnterFinished      ;  yes, nothing to do here
-
-        mov     cx,9                    ;only copy 9 bytes of param block
-        call    Enter0DTrack            ;setup for track read/write
-
-        errnz   <$-IOCTLEnterMove>
-
-IOCTLEnterMove:
-
-        push    ds
-        push    di
-        mov     si,pmrg.xdx
-        mov     ds,pmrg.xds
-        assume  ds:NOTHING
-        cld
-        rep movsb                       ;copy param data to DOS visible buffer
-        pop     di
-        pop     ds
-        assume  ds:DGROUP
-
-IOCTLEnterFinished:
-
-        mov     rmrg.xdx,di             ;point real mode DS:DX to our buffer
-                                        ;  (DS already done by other code)
-IOCTLEnterRet:
-
-        ret
-
-IOCTLEnter      endp
-
-
-; Enter0DTrack -- setup for IOCTL 0Dh read/write track
-;       On exit DI -> small transfer buffer (npXfrBuf0)
-
-Enter0DTrack    proc
-
-        push    es
-        mov     es,pmrg.xds
-        assume  es:NOTHING
-        mov     di,pmrg.xdx             ;es:di -> caller's param block
-
-        mov     dx,word ptr es:[di+09]
-        mov     ax,word ptr es:[di+0Bh] ;ax:dx = sel:off of caller's track data
-
-        mov     word ptr lpTrackData,dx
-        mov     word ptr [lpTrackData+2],ax
-
-        call    SelOff2SegOff           ;convert to segment:off
-
-        jz      set_buf_ptr             ;  Z set if in low memory
-
-        ; The track data is not in conventional memory--we need to buffer
-        ; it through the large transfer buffer--UGLY!
-
-        mov     ax,word ptr es:[di+07]  ;get # sectors to transfer
-        mov     rcount,ax
-
-        SwitchToRealMode                ;find out how large a sector
-        assume  ds:DGROUP,es:DGROUP     ;  is by dropping to real mode and
-        FSTI                             ;  doing a Get Device Parameters IOCTL
-
-        mov     ax,440Dh                ;IOCTL
-        mov     bx,pmrg.xbx             ;  caller's drive
-        mov     cx,0860h                ;  Get Device Parameters
-        mov     dx,npXfrBuf0            ;  temp buffer
-        pushf
-        FCLI
-        sub     sp,8                    ; make room for stack frame
-        push    bp
-        mov     bp,sp
-        push    es
-        push    ax
-
-        xor     ax,ax
-        mov     es,ax
-        mov     [bp + 8],cs
-        mov     [bp + 6],word ptr (offset edt_10)
-        mov     ax,es:[21h*4]
-        mov     [bp + 2],ax
-        mov     ax,es:[21h*4 + 2]
-        mov     [bp + 4],ax
-        pop     ax
-        pop     es
-        pop     bp
-        retf
-
-edt_10: mov     cx,512                  ;default to 512
-        mov     di,dx                   ;  CY shouldn't be set, but...
-        jc      @f                      ;  offset 7 in parameter block
-        mov     cx,word ptr [di+07]     ;    is the # bytes/sector
-@@:
-        mov     cbSector,cx
-
-        SwitchToProtectedMode           ;back to pMode
-        FSTI
-
-        xor     dx,dx                   ;calc # sectors that can be
-        mov     ax,CB_XFRBUF1           ;  read/written per transfer
-        div     cx
-
-        mov     cx,rcount
-        cmp     ax,cx
-        jb      @f
-        mov     ax,cx                   ;ax = # sectors to transfer this time
-@@:
-        mov     [di+07],ax              ;store # sectors in our read/write
-                                        ;  param block
-
-        mov     ax,rmrg.xds
-        mov     dx,npXfrBuf1            ;ax:dx = our real mode track buffer
-
-        mov     cx,7                    ;only move 7 bytes of param block
-                                        ;  (don't use caller's # sectors)
-set_buf_ptr:
-        assume  es:NOTHING
-
-        mov     di,npXfrBuf0            ;use this buffer for param block
-        mov     [di+09],dx              ;  plug in segment:offset of track data
-        mov     [di+0Bh],ax
-
-        pop     es
-        assume  es:DGROUP
-
-        ret
-
-Enter0DTrack    endp
-
-; -------------------------------------------------------
-;   IOCTLExit -- Special exit processing for the Generic I/O Control.
-;                Three cases require data transfer.
-;
-;                AX = 4402h     Read/Write control data to device
-;                AX = 4403h
-;                AX = 4404h
-;                AX = 4405h
-;
-;                AX = 440Ch     Generic I/O control for character devices
-;                               (only minor codes CL=45h and CL=65h supported)
-;
-;                AX = 440Dh     Generic I/O control for block devices
-;
-
-        assume  ds:DGROUP,es:DGROUP,ss:DGROUP
-        public  IOCTLExit
-
-IOCTLExit       proc    near
-
-        cmp     al,0dh
-        je      IOCTL_0D_Exit
-
-        cmp     al,0ch
-        je      IOCTL_0C_Exit
-
-        cmp     al,3                    ;write control data
-        je      IOCTLWriteExit
-        cmp     al,5                    ;write control data
-        je      IOCTLWriteExit
-        cmp     al,2                    ;read control data
-        je      IOCTLReadExit
-        cmp     al,4                    ;read control data
-        je      IOCTLReadExit
-
-        jmp     IOCTLExitRet            ;register based call
-
-IOCTLWriteExit:
-        jmp     IOCTLExitFinished       ;make sure caller's DX is restored
-
-IOCTLReadExit:                          ;fill caller's buffer with result
-
-        push    es
-        push    ax
-        push    si
-        mov     si,pmrg.xds
-        mov     es,selGDT
-        mov     al,es:[si].adrBaseHigh
-        mov     ah,es:[si].adrbBaseHi386
-        test    ax,0FFF0h                   ; check for transfer to extended
-                                            ; memory
-        pop     si
-        pop     ax
-        pop     es
-
-        mov     cx,rmrg.xax
-        jz      @F
-        jmp     IOCTLExitMove
-@@:
-        jmp     IOCTLExitFinished
-
-IOCTL_0C_Exit:
-        cmp     rmrg.xcx,65h            ; Get iteration count
-        je      IOCTL_0C_ExitMove
-        cmp     rmrg.xcx,45h            ; Set iteration count
-        je      IOCTL_0C_ExitNoMove
-        or      byte ptr rmflags,1      ;Not supported!
-IOCTL_0C_ExitNoMove:
-        xor     cx,cx
-        jmp     IOCTLExitMove
-IOCTL_0C_ExitMove:
-        mov     cx,2
-        jmp     IOCTLExitMove
-
-IOCTL_0D_Exit:
-        test    byte ptr rmflags,1      ;CY set?  (error on the IOCTL)
-        jz      @f
-        xor     ax,ax                   ;yes, halt buffered read/writes
-        mov     rcount,ax
-        jmp     IOCTLExitFinished       ;  and don't do anything else either
-@@:
-        mov     cx,rmrg.xcx             ;IOCTL subfunction code to CL
-
-        cmp     cl,41h                  ;Write track?
-        jz      read_write_0D
-        cmp     cl,61h                  ;Read track?
-        jnz     not_read_write_0D
-
-read_write_0D:
-        mov     ax,rcount               ;nothing to do if not buffering
-        or      ax,ax
-        jz      IOCTLExitFinished
-
-        mov     di,npXfrBuf0            ;point to param buffer
-        mov     bx,word ptr [di+07]     ;bx = # sectors transfered
-        add     word ptr [di+05],bx     ;update starting sector for next time
-        sub     ax,bx
-        mov     rcount,ax               ;update remaining count of sectors
-        jz      @f                      ;don't need to setup again if no more
-
-        cmp     ax,bx                   ;can transfer at most as many as last
-        jae     @f                      ;  time--already set if more remaining
-        mov     word ptr [di+07],ax     ;  otherwise just transfer remaining
-@@:
-        cmp     cl,61h                  ;transfer track data if read track
-        jnz     IOCTLExitFinished
-
-        mov     ax,bx                   ;ax = # sectors read
-        mul     cbSector                ;ax = # bytes read
-        mov     cx,ax
-        shr     cx,1                    ;cx = # words read
-
-        push    es                      ;copy track data to caller's buffer
-        les     di,lpTrackData
-        assume  es:NOTHING
-        mov     si,npXfrBuf1
-        cld
-        rep movsw
-        mov     word ptr lpTrackData,di ;for next time
-        pop     es
-        assume  es:DGROUP
-
-        jmp     short IOCTLExitFinished
-
-not_read_write_0D:
-        cmp     cl,60h                  ;Get Device Parameters?
-        jnz     @f
-        mov     cx,26h
-        jmp     short IOCTLExitMove
-@@:
-        cmp     cl,62h                  ;Verify Track?
-        jnz     @f
-        mov     cx,5
-        jmp     short IOCTLExitMove
-@@:
-        cmp     cl,68h                  ; DOS5: Media Sense?
-        jnz     @F
-        mov     cx,4
-        jmp     short IOCTLExitMove
-@@:
-        cmp     cl,67h                  ;Get Access Flag?
-        jnz     IOCTLExitFinished
-        mov     cx,2
-
-        errnz   <$-IOCTLExitMove>
-
-IOCTLExitMove:
-
-        push    es                      ;caller's ds:dx -> result buffer
-        mov     es,pmrg.xds
-        assume  es:NOTHING
-        mov     si,npXfrBuf1
-        mov     di,pmrg.xdx
-        cld
-        rep movsb                       ;move result to caller's buffer
-        pop     es
-
-IOCTLExitFinished:
-
-        mov     ax,pmrg.xdx             ;restore caller's dx register
-        mov     rmrg.xdx,ax
-
-IOCTLExitRet:
-        ret
-
-IOCTLExit       endp
-
-; -------------------------------------------------------
 ;   DosExitCall -- Special processing for DOS exit call service (Int 21h/00h)
 ;
 ;       This procedure handles the obsolete Int 21h/00h terminate process
@@ -2194,11 +1516,22 @@ dec_10: cmp     bx,segPSPChild          ;is this our child terminating?
 
         FSTI
         pop     ax                          ;get selector for environment
+        or      ax,ax                       ; NULL selector (krnl386 does this)
+        jnz     @f
+        xor     bx,bx                       ; zero environment segment
+        jmp     dec_HaveEnvSeg
+@@:
         call    GetSegmentAddress
+        test    bx,0fff0h                   ; >1mb?
+        jz      @f                          ;   no
+        xor     bx,bx                       ;   yes, zero environment segment
+        xor     dx,dx
+@@:
         shr     dx, 4
         shl     bx, 12
         or      bx, dx                      ;seg of environment
 
+dec_HaveEnvSeg:
         pop     ax                          ;get parent psp off stack
         push    bx                          ;save seg of environment
 
@@ -2240,7 +1573,7 @@ dec_10: cmp     bx,segPSPChild          ;is this our child terminating?
         xor     ax,ax
         mov     es,ax
         mov     [bp + 8],cs
-        mov     [bp + 6],offset decTermHandler
+        mov     word ptr [bp + 6],offset decTermHandler
         mov     ax,es:[21h*4]
         mov     [bp + 2],ax
         mov     ax,es:[21h*4 + 2]
@@ -2584,17 +1917,8 @@ gtare8: xchg    ax,si           ;ax = original offset
         add     ax,es:[si].adrBaseLow
         adc     dl,es:[si].adrBaseHigh  ;dxax absolute XRAM address
         adc     dh,es:[si].adrbBaseHi386
-        mov     si,selDOSScr
-        and     si,SELECTOR_INDEX
-ifndef WOW_x86
-        mov     es:[si].adrBaseLow,ax
-        mov     es:[si].adrBaseHigh,dl
-        mov     es:[si].adrbBaseHi386,dh
-        mov     es:[si].cbLimit,0FFFFh
-        mov     es:[si].arbSegAccess,STD_DATA
-else
+        mov     si,SEL_DOSSCR
         cCall   NSetSegmentDscr,<si,dx,ax,0,0ffffh,STD_DATA>
-endif   ; WOW_x86
         pop     es
 
 ; original code... changed to line below to fix file read problem.
@@ -2784,11 +2108,7 @@ dosxec:
         mov     cx,10h          ;Setup parameter block.  Xfer pm user block first
         mov     bx,npXfrBuf1    ;Point at larger buffer
         mov     di,bx
-IFDEF   ROM
-        mov     dx,segDXData
-ELSE
         mov     dx,segDXDataPM
-ENDIF
         mov     rmrg.xbx,di     ;int-21 4b0x expects es:bx -> exec block
         mov     si,pmrg.xbx     ;npXfrBuf1:0 - 1f (xtra room for undocumented)
         mov     ds,pmrg.xes
@@ -2892,12 +2212,7 @@ dosxegotenv:
         mov     ds,dx           ;ds = dx has caller's selector. Use 0 offset
         add     di,100h
         shr     di,4            ;Convert offset to paragraph
-IFDEF   ROM
-        GetPMDataSeg
-        mov     dx,ax
-ELSE
         mov     dx,segDXDataPM
-ENDIF
         add     dx,di           ;dx = absolute paragraph within larger buffer
         shl     di,4            ;Convert back (with low nibble cleared)
         mov     cx,CB_XFRBUF1   ;Max room available for environment
@@ -2952,351 +2267,6 @@ xfrflg: push    es
         page
 ; -------------------------------------------------------
 ;       HANDLERS FOR SPECIAL CASE DOS FUNCTIONS
-; -------------------------------------------------------
-;
-;   DFGetIntrVector     -- This function handles the special
-;       case processing required for the DOS function 35h
-;       (Get Interrupt Vector).
-;
-;   Input:  AX      - interrupt number
-;   Output: CX      - selector of the interrupt routine
-;           DX      - offset of the interrupt routine
-;   Errors: none
-;   Uses:   CX, DX modified, all else preserved
-
-        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
-        public  DFGetIntrVector
-
-DFGetIntrVector:
-
-        push    ax
-
-        cmp     ax,1Eh          ;special case int 1Eh which points to
-        jnz     dfgv10          ;  disk parameter table
-
-        push    es
-        push    bx
-
-        push    SEL_RMIVT or STD_RING   ;address real mode IDT via es
-        pop     es
-        assume  es:NOTHING
-
-        mov     dx,es:[1Eh*4]           ;get current 1Eh SEG:offset to ax:dx
-        mov     ax,es:[1Eh*4+2]
-
-        mov     bx,STD_DATA             ;make/find a data selector to table
-        call    ParaToLDTSelector
-        mov     cx,ax                   ;return selector:offset in cx:dx
-
-        pop     bx
-        pop     es
-
-        jmp     short dfgv90
-
-dfgv10:
-
-dfgv20: call    GetIntrVector
-
-dfgv90:
-
-if      0
-if DEBUG   ;------------------------------------------------------------
-        cmp     al,2
-        jnz     @f
-        Trace_Out "Returning Int 2 vector #CX:#DX"
-@@:
-endif   ;DEBUG  --------------------------------------------------------
-endif
-
-        pop     ax
-        ret
-
-; -------------------------------------------------------
-;   DFSetIntrVector     -- This functions handles the processing
-;       for the DOS function 25h (Set Interrupt Vector).
-;
-;   Input:  AX      - interrupt vector number
-;           CX      - selector of interrupt routine to set
-;           DX      - offset of interrupt routine to set
-;   Output: none
-;   Errors: none
-;   Uses:   All registers preserved
-
-        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
-        public  DFSetIntrVector
-
-DFSetIntrVector:
-
-        push    ax
-        push    dx
-        push    di
-        push    es
-
-set_as_is:
-
-; The first thing that we want to do is to store the given vector
-; into the interrupt descriptor table.
-
-dfsv20: call    PutIntrVector
-
-; Setting the interrupt vector is now finished, unless it's a hardware
-; interrupt (50h-57h & 70h-77h) or one of the special software interrupts
-; (^Break, timer tick, ^C, critical error).  At one time, the DOS extender
-; allowed any interrupt to be reflected to protected mode, but Windows/386
-; doesn't, so we no longer do either.  Note reflecting INT 2Fh to protected
-; mode breaks the MS-NET redirector, so don't do that.
-
-
-        cmp     al,1Bh          ;^Break?
-        jz      @f
-        cmp     al,1Ch          ;Timer Tick?
-        jz      @f
-        cmp     al,23h          ;Ctrl-C?
-        jz      @f
-        cmp     al,24h          ;Critical Error Handler?
-        jz      @f
-        cmp     al,02h          ;Math co-processor exception used by math
-        jz      @f              ;  library routines!
-
-        cmp     al,08h          ;Hardware?
-        jb      dfsv30
-        cmp     al,0fh
-        jna     @f
-
-        cmp     al,70h
-        jb      dfsv30
-        cmp     al,77h
-        jna     @f
-
-dfsv30: jmp     dfsv90
-@@:
-
-
-; We are going to need to look at the real mode interrupt vector table,
-; so set up for that.
-
-        mov     di,ax           ;interrupt vector number to DI
-        add     di,di           ;multiply by 4 to turn into dword offset
-        add     di,di
-        push    SEL_RMIVT or STD_RING   ;selector to real mode int table
-        pop     es
-
-; Now, we need to see if the user is trying to restore the original
-; handler for a vector he had previously hooked, or he is trying to
-; hook a new vector.  If he is trying to hook a new one, the address
-; he is setting will be one of his routines, if he is trying to restore
-; the original value of a previously hooked vector, the address will
-; be a location in the Dos Extender interrrupt reflector entry table.
-; So, if the selector of the address being set is a Dos Extender code
-; address we think he is trying to restore an old vector.
-
-        push    cx
-        and     cx,SELECTOR_INDEX
-        cmp     cx,SEL_DXPMCODE ;check if it is the dos extender code segment
-        pop     cx
-        jnz     dfsv50
-
-; The application is trying to restore a previously hooked vector.
-; We want to restore the original value of the real mode interrupt
-; vector with the value stored in the real mode interrupt vector
-; shadow table.  However, we only want to do this if no one else has
-; hooked the vector after we gave it to the protected mode child.  If
-; someone else has also hooked it, then we want to leave it alone.  We
-; can tell if someone else has hooked it by looking at the value
-; currently in the real mode interrupt vector.  If it points to the
-; Dos Extender real mode interrupt reflector, then no one else has
-; hooked it, and it is safe to restore the original vector.
-
-        mov     dx,segDXCodePM      ;Dos Extender real mode code segment
-        cmp     es:[di+2],dx        ;does the segment of the vector point
-        jnz     dfsv45              ; to the dos extender code segment?
-        FCLI
-        mov     ax,word ptr RmHwISR[di]     ;get offset of old RM vector
-        mov     es:[di],ax
-        mov     ax,word ptr RmHwISR[di+2]   ;get segment of old RM vector
-        mov     es:[di+2],ax
-;        xor     ax,ax
-;        mov     word ptr RmHwISR[di],ax     ; forget old handler
-;        mov     word ptr RmHwISR[di+2],ax   ; forget old handler
-        FSTI
-
-dfsv45: jmp     dfsv90
-
-; The application is trying to hook a new vector.  We need to redirect
-; the real mode vector for this interrupt to the corresponding entry
-; point in the real mode -> protected mode interrupt reflector.  So that
-; the application interrupt routine will receive control if the interrupt
-; occurs while the processor is in real mode.  In case the application
-; installs more than one hook routine, we need to check to see if it is
-; already hooked, and not hook it again if so.
-
-dfsv50: cmp     al,24h              ;The critical error handler gets a
-        jnz     @f                  ;  special handler address
-        mov     dx,offset RMIntr24
-        jmp     short dfsv51
-@@:
-        mov     dx,offset RMIntrEntryVector ;address of beginning of
-                                            ;real mode reflector entry table
-        add     dx,ax               ;add in 3 times the interrupt vector
-        add     dx,ax               ; number to get the offset of the
-        add     dx,ax               ; correct entry point in the real mode
-                                    ; interrupt reflector entry table
-dfsv51: mov     ax,word ptr RmHwIsr[di]
-        or      ax,word ptr RmHwIsr[di + 2]
-        jz      dfsv56
-
-        mov     ax,word ptr RmHwIsr[di]
-        cmp     ax,es:[di]
-        jne     dfsv90
-
-        mov     ax,word ptr RmHwIsr[di + 2]
-        cmp     ax,es:[di + 2]
-        jne     dfsv90
-
-; The interrupt isn't already hooked, so we want to redirect it to point
-; to the real mode entry vector.
-
-dfsv56: FCLI
-
-;
-; save the actual vector in RmHWIsr
-;
-        mov     ax,es:[di]
-        mov     word ptr RmHwIsr[di],ax
-        mov     ax,es:[di+2]
-        mov     word ptr RmHwIsr[di+2],ax
-
-        mov     es:[di],dx          ;set the vector to point to our reflector
-        mov     dx,segDXCodePM      ;Dos Extender real mode code segment
-        mov     es:[di+2],dx
-        FSTI
-;
-; All done
-dfsv90: pop     es
-        pop     di
-        pop     dx
-        pop     ax
-        ret
-
-; -------------------------------------------------------
-        page
-; -------------------------------------------------------
-;           EXTENDED MEMORY MANAGEMENT
-; -------------------------------------------------------
-
-
-comment |PMALLC - protected-mode XRAM allocation routine.  RNC with ax =
-selector for bx paragraphs of allocated XRAM.  If too little XRAM is
-available, RC with bx = # paragraphs available.
-|
-
-        public  pmallc
-
-pmallc: mov     cx,pmrg.xbx     ;number of paragraphs requested
-        mov     dx,cx
-        shl     cx,4
-        shr     dx,12
-        xor     bl,bl
-        call    AllocateXmemBlock
-        jnc     pmal70
-;
-; Error occured.  Return carry flag set, error code in AX, and
-; size of largest available memory block in BX.
-        mov     rmrg.xax,ax         ;save error code
-        shr     cx,4                ;divide return value by 16
-        mov     al,dh
-        shl     al,4
-        or      ch,al
-        shr     dx,4
-        jz      pmal22              ;see if more than 1 Meg available
-        mov     cx,0FFFFh           ;and limit it to 1 meg if so
-pmal22: mov     rmrg.xbx,cx         ;store memory size available
-        or      byte ptr rmflags,1  ;Some there. Set CF
-        jmp     short pmal72
-;
-; The allocate succeeded. Clear the carry flag returned to the user
-; and return the initial selector in AX.
-pmal70: and     byte ptr rmflags, NOT 1
-pmal72: mov     rmrg.xax,ax
-        call    xfrflg
-        pop     ax                  ;kill return from DOSENTRY
-        jmp     LeaveDOSExtender
-
-; -------------------------------------------------------
-;   pmfree      - Free the specified extended memory block.
-;
-
-        public      pmfree
-
-pmfree:
-;
-; Get the selector for the data block to free and ensure that it
-; is a valid selector.
-        mov     ax,pmrg.xes
-        cmp     ax,SEL_USER     ;make sure it is in the user selector range
-        jb      pmfr80
-        verw    ax              ;ensure that we were given a valid selector
-        jnz     pmfr80          ; to a data block.
-        call    FreeXmemBlock
-        jc      pmfr80
-        mov     pmrg.xes,0      ;the entry selector no longer is valid, so
-                                ; change ES to return a legal value
-        jmp     short pmfr90
-;
-; We were given an invalid selector to free.
-pmfr80: mov     rmrg.xax,9      ;invalid memory selector error code
-        or      byte ptr rmflags,1  ;Some there. Set CF
-        jmp     short pmfr92
-;
-; All done
-pmfr90: and     byte ptr rmflags, NOT 1
-pmfr92: call    xfrflg
-        pop     ax                  ;kill return from DOSENTRY
-        jmp     LeaveDOSExtender
-
-; -------------------------------------------------------
-;   pmmodb      - modify extended memory block size
-
-        public  pmmodb
-
-pmmodb:
-        mov     cx,pmrg.xbx     ;number of paragraphs requested
-        mov     dx,cx
-        shl     cx,4
-        shr     dx,12
-        mov     ax,pmrg.xes
-        cmp     ax,SEL_USER     ;make sure it is in the user selector range
-        jb      pmod80
-        verw    ax              ;ensure that we were given a valid selector
-        jnz     pmod80          ; to a data block.
-        xor     bl,bl
-        call    ModifyXmemBlock
-        jnc     pmod90
-;
-; Error occured.  Return carry flag set, error code in AX, and
-; size of largest available memory block in BX.
-        mov     rmrg.xax,ax         ;save error code
-        shr     cx,4                ;divide return value by 16
-        mov     al,dh
-        shl     al,4
-        or      ch,al
-        shr     dx,4
-        jz      pmod22              ;see if more than 1 Meg available
-        mov     cx,0FFFFh           ;and limit it to 1 meg if so
-pmod22: mov     rmrg.xbx,cx         ;store memory size available
-        or      byte ptr rmflags,1  ;Some there. Set CF
-        jmp     short pmod92
-;
-; We were given an invalid selector to modify.
-pmod80: mov     rmrg.xax,9      ;invalid memory selector error code
-        or      byte ptr rmflags,1  ;Some there. Set CF
-        jmp     short pmod92
-;
-pmod90: and     byte ptr rmflags,NOT 1
-pmod92: call    xfrflg
-        pop     ax
-        jmp     LeaveDOSExtender
-
 ; -------------------------------------------------------
 
 ; -------------------------------------------------------

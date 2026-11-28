@@ -145,11 +145,7 @@ STD_TSS386      =       ARB_TSS_DX386
 STD_LDT         =       ARB_LDT_DX
 
 STD_TBL         =       SELECTOR_TI
-ifdef WOW
 STD_RING        =       SELECTOR_PL_DX OR SELECTOR_TI
-else
-STD_RING        =       SELECTOR_PL_DX
-endif
 STD_TBL_RING    =       (STD_TBL or STD_RING)
 
 ;
@@ -331,76 +327,6 @@ EXC_PF          =   14          ;page fault
 ;   Global Descriptor Table Conventions used in the Dos Extender
 
 SEL_NULL        = 00h           ;null selector
-IFNDEF WOW
-SEL_GDT         = 08h           ;read/write data segment pointing to the
-                                ; global descriptor table
-SEL_IDT         = 10h           ;read/write data segment pointing to the
-                                ; protected mode interrupt descriptor table
-SEL_RMIVT       = 18h           ;read/write data segment pointing to the
-                                ; real mode interrupt vector table
-SEL_PSP         = 20h           ;Dos Extender PSP
-SEL_ENVIRON     = 28h           ;Dos Extender Environment
-SEL_BIOSCODE    = 30h           ;points at segment F000
-SEL_DXDATA      = 38h           ;Dos Extender data segment
-SEL_BIOSDATA    = 40h           ;PC BIOS data segment
-SEL_DXPMCODE    = 48h           ;Dos Extender extended memory code segment
-SEL_DXCODE      = 50h           ;Dos Extender low memory code segment
-SEL_TSS         = 58h           ;Task State Segment selector
-SEL_TSS_ALIAS   = 60h           ;read/write alias to TSS
-SEL_LDT         = 68h           ;LDT selector
-SEL_LDT_ALIAS   = 70h           ;read/write alias to LDT
-
-SEL_DEBUG       = 78h           ;linear 4GB segment to be used by the
-                                ; debugger to access all memory
-
-SEL_EH          = 80h           ;Ring 0 segment code for handling processor
-                                ;exceptions in PMODE
-
-; NOTE: The next 4 segment descriptors are reserved for WDEB386 debugger.
-
-SEL_DEB386      = 088h
-
-SEL_RESET       = 0A8h          ;call gate to code that switches to real mode
-SEL_DXDATA0     = 0B0h          ;Dos Extender data segment-ring 0
-SEL_DXCODE0     = 0B8h          ;Dos Extender low memory code segment-ring 0
-
-SEL_RZIRET      = 0C0h          ;Call gate to exit from fault handler.
-SEL_STACK_ALIAS = 0C8h          ;Stack alias for Ring 3 exception handlers.
-
-if      VCPI
-
-SEL_DXPD        = 0D0h          ;for accessing page directory.
-
-SEL_DXPT        = 0D8h          ;for accessing page tables
-
-SEL_VCPI        = 0E0h          ;3 selectors for vcpi server
-;                 0E8h
-;                 0F0h
-
-SEL_VCPIALLMEM  = SEL_DEBUG     ;for calls to vcpi to switch from protect
-                                ; mode, this is a data segment mapping 4meg
-                                ; starting at linear base 0.
-
-SEL_CALLVCPI    = 0F8h          ;call gate to ring 0 VCPI interface
-
-SEL_DYNALINK    = 100h          ;first DynaLink call gate selector
-
-else    ;VCPI
-
-SEL_IRETHOOK    = 0D0h
-SEL_NBPMCODE    = 0D8H          ; net bios anr handler cs
-SEL_DYNALINK    = 0E0h
-
-endif   ;VCPI
-
-
-;
-; Size of the GDT.
-;
-GDT_SIZE        = (((SEL_DYNALINK + (NUM_DYNALINK shl 3) + 8) shr 4) shl 4)
-GDT_SELECTORS   = (GDT_SIZE shr 3)
-
-ELSE
 
 SEL_GDT         = 80h           ;read/write data segment pointing to the
                                 ; global descriptor table
@@ -417,26 +343,22 @@ SEL_DXPMCODE    = 0C0h          ;Dos Extender extended memory code segment
 SEL_DXCODE      = 0C8h          ;Dos Extender low memory code segment
 SEL_LDT_ALIAS   = 0D0h          ;read/write alias to LDT
 
-SEL_VDMTIB      = 0D8h          ;used by DOSX to access TIB
+;SEL_VDMTIB      = 0D8h          ;used by DOSX to access TIB
 
 SEL_EH          = 0E0h          ;Ring 0 segment code for handling processor
                                 ;exceptions in PMODE
 
-; NOTE: The next 4 segment descriptors are reserved for WDEB386 debugger.
-
-ifndef WOW
-SEL_DEB386      = 0E8h
-endif
+SEL_DOSSCR      = 0E8h
 
 SEL_DXDATA0     = 0f0h
 SEL_DXCODE0     = 0f8h
-SEL_RZIRET      = 0100h
+;SEL_RZIRET      = 0100h
 SEL_LDT         = 0108h
-SEL_RESET       = 0110h
+;SEL_RESET       = 0110h
 SEL_TSS         = 0118h
 SEL_TSS_ALIAS   = 0120h
 
-SEL_STACK_ALIAS = 0128h         ;Stack alias for Ring 3 exception handlers.
+SEL_NBSCRATCH   = 0128h   
 
 SEL_WOW_LDT     = 0130h         ; readonly LDT selector for WOW kernel
 
@@ -449,7 +371,6 @@ SEL_NBPMCODE    = 0148H          ; net bios anr handler cs
 ;
 GDT_SIZE        = (SEL_NBPMCODE + 8)
 GDT_SELECTORS   = (GDT_SIZE shr 3)
-ENDIF
 
 ;
 ; Special LDT selectors.
@@ -459,22 +380,6 @@ SEL_DPMI_FIRST  =      0        ; first reserved DPMI LDT selector
 C_DPMI_RESERVED =      10h      ; count of reserved DPMI LDT selectors
 SEL_DPMI_LAST   =      (C_DPMI_RESERVED - 1) * 8
                                 ; last reserved DPMI LDT selector
-IFNDEF WOW
-SEL_SCR0        = SEL_DPMI_LAST + 8
-
-                                ;scratch selector 0
-SEL_SCR1        = SEL_SCR0 + 8  ;scratch selector 1
-SEL_USERSCR     = SEL_SCR1 + 8  ;user scratch selector. This is used for
-                                ; temporary return values to user from
-                                ; system and bios calls
-SEL_USER_STACK  = SEL_USERSCR + 8
-
-;SEL_USER       = SEL_DYNALINK + (NUM_DYNALINK shl 3)
-;this is where the dos extender starts allocating user selectors
-
-SEL_USER        = SEL_USER_STACK + 8
-
-ELSE
 
 SEL_SCR0        = SEL_NBPMCODE + 8
 
@@ -484,12 +389,7 @@ SEL_USERSCR     = SEL_SCR1 + 8  ;user scratch selector. This is used for
                                 ; temporary return values to user from
                                 ; system and bios calls
 SEL_USER_STACK  = SEL_USERSCR + 8
-
-;SEL_USER       = SEL_DYNALINK + (NUM_DYNALINK shl 3)
-;this is where the dos extender starts allocating user selectors
-
 SEL_USER        = SEL_USER_STACK + 8
-ENDIF
 ; -------------------------------------------------------
 ; -------------------------------------------------------
 ; -------------------------------------------------------

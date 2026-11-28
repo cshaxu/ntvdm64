@@ -223,7 +223,7 @@ fndf26: inc	di
 	mov	ax,4300h		;use get file attributes to check
 	int	21h
 	jc	fndf_cd
-	jmp	short fndf90
+        jmp     fndf90
 
 ; We didn't find the file in the same directory as the Extender itself.
 ; Now, try looking for the file in the current directory!
@@ -241,12 +241,17 @@ fndf_cd:
 	mov	si,di
 	dossvc	47h			;current directory
 
+        mov     al,es:[di]              ;check if it's the root
+        or      al,al                   ;empty string?
+        jz      short fndf_cd_cpy       ;yes, don't add another '\'
+
 @@:	lodsb				;find end of string
 	or	al,al
 	jnz	@b
 
 	mov	byte ptr [si-1],'\'     ;add ending \
 
+fndf_cd_cpy:
 	mov	di,si			;add base child name
 	mov	si,offset RELOC_BUFFER
 	call	strcpy

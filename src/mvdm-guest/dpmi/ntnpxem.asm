@@ -28,7 +28,7 @@
 include segdefs.inc
 include gendefs.inc
 include pmdefs.inc
-include \nt\public\sdk\inc\ks386.inc
+include ks386.inc
 include intmac.inc
         .list
 

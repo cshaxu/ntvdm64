@@ -80,18 +80,8 @@
 include segdefs.inc
 include gendefs.inc
 include pmdefs.inc
-IFDEF OBSELETE
-include smartdrv.inc
-ENDIF
-if VCPI
-include dxvcpi.inc
-endif
-IFDEF   ROM
-include dxrom.inc
-ENDIF
-
 include dpmi.inc
-ifdef wow
+ifdef WOW_x86
 include vdmtib.inc
 endif
 include intmac.inc
@@ -138,9 +128,6 @@ oxmsDest        dd      ?       ;destination offset
 
 XMSMOVE ends
 
-
-F16_INQUIRE     equ     6F00h           ; HP Vectra check code
-
 NOP_OPCODE      equ     090h            ; NO-OP opcode
 IRET_OPCODE     equ     0CFh            ; IRET opcode
 FAR_JMP_OPCODE  equ     0EAh            ; JMP FAR opcode
@@ -157,64 +144,56 @@ SHORT_JMP_OPCODE equ    0EBh            ; JMP SHORT opcode
         extrn   PMIntr25:NEAR
         extrn   PMIntr26:NEAR
         extrn   PMIntr4B:NEAR
-        extrn   PMIntr70:NEAR
         extrn   PMIntrDos:NEAR
         extrn   PMIntrMisc:NEAR
         extrn   PMIntrVideo:NEAR
         extrn   PMIntrMouse:NEAR
         extrn   PMIntrIgnore:NEAR
-        extrn   PMInt2FHandler:NEAR
         extrn   PMIntrEntryVector:NEAR
         extrn   PMFaultEntryVector:NEAR
-        extrn   AllocateSelector:NEAR
-        extrn   FindSelector:NEAR
         extrn   ReadINIFile:NEAR
+ifdef      NEC_98    ;
+        extrn   PMIntrSound:NEAR                ; for Sound Bios
+        extrn   PMIntrExDos:NEAR                ; for Extend Dos Function
+        extrn   PMIntr11dummy:NEAR
+        extrn   PMIntrPrinter:NEAR
+        extrn   PMIntrCalTi:NEAR
+        extrn   PMIntrGraph:NEAR
+endif   ;NEC_98   ;
 
-if NOT VCPI
         extrn   EMMDisable:NEAR
-endif
-IFDEF OBSELETE
-        extrn   HPxBIOS:NEAR
-endif
         extrn   FindFIle:NEAR
 
-if VCPI
-        extrn   InitGDTVCPI:NEAR
-        extrn   InitIDTVCPI:NEAR
-        extrn   InitTSSVCPI:NEAR
-        extrn   CheckForVCPI:NEAR
-externNP        FreeEMSHandle
-endif
-
-
-IFDEF OBSELETE
-IFNDEF  ROM
-        extrn   RMVectraKbdHook:NEAR
-        extrn   PMVectraKbdHook:NEAR
-ENDIF
-ENDIF
-
-if DEBUG
-        extrn   PMDebugInt:NEAR
-endif
-ifdef wow
+ifdef WOW_x86
         extrn   NpxExceptionHandler:near
         extrn   EndNpxExceptionHandler:near
 endif
 
-IFDEF   ROM
-DXCODE  segment
-externFP        NSetSegmentDscr
-DXCODE  ends
-ENDIF
+        extrn   RmUnsimulateProc:FAR
+        extrn   PmUnsimulateProc:FAR
+
+        extrn   PMFaultHandlerIRET:NEAR
+        extrn   PMFaultHandlerIRETD:NEAR
+        extrn   PMIntHandlerIRET:NEAR
+        extrn   PMIntHandlerIRETD:NEAR
+        extrn   PMDosxIret:NEAR
+        extrn   PMDosxIretd:NEAR
+
+        extrn   RMCallBackBop:FAR
+        extrn   RMtoPMReflector:FAR
+
+        extrn   RmSaveRestoreState:far
+        extrn   PmSaveRestoreState:far
+        extrn   RmRawModeSwitch:far
+        extrn   PmRawModeSwitch:far
+        extrn   DPMI_MsDos_API:far
+        extrn   VCD_PM_Svc_Call:far
+        extrn   XmsControl:far
+        extrn   HungAppExit:far
 
 DXPMCODE    segment
         extrn   CodeEndPM:NEAR
-IFNDEF  ROM
 externFP        NSetSegmentDscr
-ENDIF
-        extrn   PMFaultReflectorIRET:FAR
-        extrn   WowHwIntrEntryVector:NEAR
 DXPMCODE    ends
 
 ; -------------------------------------------------------
@@ -238,42 +217,26 @@ DXDATA  segment
         extrn   fhExeFile:WORD
         extrn   idCpuType:WORD
         extrn   cdscGDTMax:WORD
-        extrn   cdscIDTMax:WORD
         extrn   rgbXfrBuf0:BYTE
         extrn   rgbXfrBuf1:BYTE
-        extrn   selPSPChild:WORD
-        extrn   SMRTDRVName:BYTE
-        extrn   SMRTDRVDelta:BYTE
         extrn   clpRelocItem:WORD
         extrn   plpRelocItem:WORD
         extrn   lpfnXMSFunc:DWORD
-ifdef NOT_NTVDM_NOT
-        extrn   fMicroChannel:BYTE
-endif
-        extrn   PMFaultVector:DWORD
+ifdef      NEC_98    ;
+        extrn   fPCH98:BYTE                     ; PC-H98 flag
+        extrn   fNHmode:BYTE                    ; NHmode flag
+endif   ;NEC_98   ;
         extrn   lpfnUserMouseHandler:DWORD
         extrn   fUsingHMA:BYTE
-ifdef WOW
+ifdef WOW_x86
         extrn   rgwWowStack:word
         extrn   FastBop:fword
+endif
         extrn   pbHwIntrStack:word
-endif
-if VCPI
-        extrn   fVCPI:BYTE
-        extrn   segBootPmode:WORD
-endif
 
-IFDEF   ROM
-        extrn   segDXCode:WORD
-        extrn   segDXData:WORD
-        extrn   PrevInt2FHandler:DWORD
-ENDIF
-
-IFNDEF WOW
+IFNDEF WOW_x86
         extrn   IretBopTable:BYTE
 ENDIF
-
-        extrn   HwIntHandlers:DWORD
 
         public  fDebug
 fDebug   db     0
@@ -286,14 +249,10 @@ if DEBUG
 lpchFileName    dd  ?
 endif
 
-ifdef NOT_NTVDM_NOT
-        public  fHPVectra
-fHPVectra       db      0       ;NZ if running on HP Vectra
-endif
 
 INIFileName     db      'SYSTEM.INI',0  ;.INI file to read
 
-        public  NetHeapSize, Int28Filter, FasterModeSwitch
+        public  NetHeapSize, Int28Filter
 
 INIKeywords     label   byte
                 db      '[standard]',0
@@ -301,13 +260,6 @@ INIKeywords     label   byte
 NetHeapSize     dw      4                       ;default is 8k
                 db      'int28filter',0
 Int28Filter     dw      10                      ;default is every 10th
-                db      'fastermodeswitch',0
-FasterModeSwitch  dw    0       ; 286 only,     0: use shutdown code 9
-                                ;               1: use shutdown code 0Ah
-                public  fWin30CommDrv
-                db      'win30commdriver',0
-fWin30CommDrv   dw      0                       ;0:no WIN 3.0 Comm Driver
-                                                ;1:WIN 3.0 Comm Driver present
 
 if DEBUG   ;------------------------------------------------------------
                 public  fTraceDOS
@@ -319,9 +271,6 @@ fTraceFault     dw      0
                 public  fTraceA20
                 db      'tracea20',0
 fTraceA20       dw      1
-                public  fTraceBug
-                db      'tracebug',0
-fTraceBug       dw      0
                 public  TrapDOS
                 db      'trapdos',0
 TrapDOS         dw      0
@@ -342,28 +291,11 @@ szExeExtension  db      '.exe',0
 ; The following set of variables are used when copying our Pmode data
 ; structures into a HIMEM-allocated block.
 
-IFDEF   ROM     ;--------------------------------------------------------
-
-        public lmaIDT,lmaGDT
-
-CBIDTOFF        = 0
-CBGDTOFF        = CDSCIDTDEFAULT * 8
-CBTABLESIZE     = CBGDTOFF + GDT_SIZE
-
-.errnz  CBIDTOFF and 0fh
-.errnz  CBGDTOFF and 0fh
-
-lmaIDT      dd  CBIDTOFF
-lmaGDT      dd  CBGDTOFF
-lmaLDT      dd  CBTABLESIZE
-
-ELSE    ;ROM    ---------------------------------------------------------
-
         public lmaIDT,lmaGDT,lmaDXPMCODE
 
 CBIDTOFF        = 0
 CBGDTOFF        = CDSCIDTDEFAULT * 8
-IFNDEF WOW
+IFNDEF WOW_x86
 CBDXPMCODEOFF   = CBGDTOFF + GDT_SIZE
 ELSE
 ;
@@ -382,15 +314,13 @@ lmaGDT      dd  CBGDTOFF
 lmaDXPMCODE dd  CBDXPMCODEOFF
 lmaLDT      dd  CBDXPMCODEOFF
 
-ENDIF   ;ROM    ---------------------------------------------------------
-
 
         extrn   rgwStack:WORD
 DXDATA  ends
 
 
 DXSTACK segment
-        extrn   rgw0Stack:WORD
+        extrn   ResetStack:WORD
 DXSTACK ends
 
 ; -------------------------------------------------------
@@ -409,23 +339,15 @@ DXCODE  segment
 ;************************************************************************
 
         extrn   CodeEnd:NEAR
-
-IFDEF   ROM
-        extrn   lmaRomDXPMCode:DWORD
-ELSE
         extrn   segDXCode:WORD
         extrn   segDXData:WORD
         extrn   selDgroup:WORD
-ENDIF
 
 ErrMsg  MACRO   name
         extrn   ER_&name:BYTE
 ERC_&name       equ offset ER_&name
         ENDM
 
-if      VCPI
-        ErrMsg  VCPI
-endif   ;VCPI
         ErrMsg  CPUTYPE
         ErrMsg  DXINIT
         ErrMsg  PROTMODE
@@ -435,19 +357,12 @@ endif   ;VCPI
 
         extrn   RMInt2FHandler:NEAR
 
-IFNDEF  ROM
         extrn   PrevInt2FHandler:DWORD
-        extrn   PrevInt69Handler:DWORD
-ENDIF
 
-szWinKernel     db      'krnl'
-szWinKernelVer  db      '286.exe',0
+szWinKernel     db      'krnl386.exe',0
 
 lpfnPrevXMS     dd      0
 
-if VCPI
-externNP   VCPIBootStrap
-endif ;VCPI
 
 DXCODE  ends
 
@@ -456,10 +371,8 @@ DXPMCODE    segment
 
         extrn   selDgroupPM:WORD
 
-IFNDEF  ROM
         extrn   segDXCodePM:WORD
         extrn   segDXDataPM:WORD
-ENDIF
 
 DXPMCODE    ends
 
@@ -495,11 +408,8 @@ InitDosExtender:
 
         mov     ax,ds
         mov     segDXData,ax
-IFNDEF  ROM
         mov     selDgroup,ax
-ENDIF
 
-IFNDEF  ROM
         push    es
         mov     ax,seg DXPMCODE
         mov     es,ax
@@ -510,10 +420,8 @@ IFNDEF  ROM
         mov     segDXDataPM,ds
         pop     es
         assume  es:DGROUP
-ENDIF
 
 
-IFNDEF  ROM
 
 ; Do an initial shrink of our program memory.  This assumes that DXPMCODE
 ; is the last segment in program.
@@ -527,17 +435,6 @@ IFNDEF  ROM
 
         push    ds
         pop     es
-ENDIF
-
-IFDEF   ROM
-
-; Perform ROM specific initialization
-
-        extrn   ROMInitialization:NEAR
-
-        call    ROMInitialization
-
-ENDIF
 
 
 ; Determine the type of CPU we are running on and make sure it is
@@ -553,43 +450,76 @@ indx14:
 
 ; If running on a 286, see if there is a 287 coprocessor installed
 
+ifdef      NEC_98    ;
+;------------------- 90/08/15 --------------------
+;check N/H at system area BIOS_FLAG(0:501h)
+;if H mode, fNHmode bit on.
+        push    es
+        push    ax
+        mov     ax,0
+        mov     es,ax
+        test    byte ptr es:[501h],8h   ;if Hmode 
+        jz      not_Hmode
+        mov     fNHmode,0FFh    ;Now! Running on Hmode!!! 90/07/07
+not_Hmode:
+        pop     ax
+        pop     es
+;------------------- 90/08/15 --------------------
+; If running on a 286, see if there is a 287 coprocessor installed
+        cmp     al,2            ;286 processor?
+        jnz     EMM_Disable
+        test    fNHmode,0FFh
+        jz      Copro_Nmode
+;----- 90/07/04 in -----
+;  check co-processor exist at memory-switch
+;----------------- Hmode -----------------
+        push    ds
+        push    bx
+;;;;;;;;        mov     bx,0Eh
+        mov     bx,0E000h               ;90/10/04 bug
+        mov     ds,bx
+        mov     bx,3FEAh
+        mov     al,byte ptr ds:[bx]
+        pop     bx
+        pop     ds
+        test    al,08h          ;0=none,1=exists
+        jmp     Coprocessor
+Copro_Nmode:
+;----------------- Nmode -----------------
+        push    ds
+        push    bx
+;;;;;;;;        mov     bx,0Ah
+        mov     bx,0A000h               ;90/10/04 bug
+        mov     ds,bx
+        mov     bx,3FEAh
+        mov     al,byte ptr ds:[bx]
+        pop     bx
+        pop     ds
+        test    al,08h          ;0=none,1=exists
+Coprocessor:
+        jz      EMM_Disable
+        inc     f286_287        ;  yup, 286 & 287
+EMM_Disable:
+else    ;NEC_98   ;
         cmp     al,2            ;286 processor?
         jnz     @f
 
         int     11h             ;math coprocessor installed?
         test    al,2
         jz      @f
-ifndef WOW
+ifndef WOW_x86
         inc     f286_287        ;  yup, 286 & 287
 endif
 @@:
+endif   ;NEC_98   ;
 
 ; If on a 386 or greater, try to disable the EMM drivers we know about
 
-if NOT VCPI
           call    EMMDisable
-endif
-
-IFDEF OBSELETE
-; If SMARTDRV.SYS is installed, try to shrink it down to release additional
-; extended or expanded VCPI memory for the child app to use.
-
-        call    ShrinkSmartDrv
-ENDIF
-
-if VCPI
-
-; Check to see if a VCPI server is active--if so, several things are
-; different (mode switching, A20, no himem.sys needed, memory allocation...)
-
-        call    CheckForVCPI
-        or      ax,ax
-        jnz     @f
-endif
 
 ; Check if the machine is already running in protected mode.  If so, we
 ; can't run.
-ifndef WOW
+ifndef WOW_x86
         smsw    ax
         test    ax,1        ;check the protected mode bit
         jz      @f
@@ -635,80 +565,21 @@ endif
 
         call    SetupHimemDriver
         jnc     @F                              ; Himem is OK.
-if VCPI
-        cmp     fVCPI,0                         ; Don't need it if VCPI.
-        jnz     @f
-endif
         mov     ax,ERC_NOHIMEM
         jmp     indx80
 @@:
 
-IFDEF OBSELETE
-; Special HACK for some versions of Multisoft's PC-Kwik Disk Cache.  Some
-; versions of this cache hook the himem.sys driver, and will quickly crash
-; Standard mode Windows.   Multisoft believes this was necessary with old
-; versions of himem.sys, but is no longer necessary with the Windows 3.0
-; himem.sys.  Their new versions check the himem version #, and don't hook
-; it if Standard mode will work with it, but there are lots of old cache
-; versions around.  If a version of PC-Kwik cache has hooked himem.sys,
-; we unhook them.
-
-        call    UnhookPCKwik
-ENDIF
-
-
-; NTVDM - skip the check for HP vectra, Micro channel machine
-;         as softpc bios is a plain vanilla AT type bios 27-May-1993 Jonle
-
-ifdef NOT_NTVDM_NOT
-; Determine if running on an HP Vectra.  We need to support one of their
-; special extended BIOS calls if so (for the mouse).  We also check if
-; this is a 'Classic' Vectra (A & A+ models)--these machines have a bug
-; in their BIOS that effects the protected to real mode switching.  See
-; EnterRealMode for more information.
-
+ifdef      NEC_98    ;
         push    es
-        mov     ax, F16_INQUIRE
-        xor     bx, bx
-        int     16h
-        cmp     bx, 'HP'
-        jne     not_vectra
-        or      fHPVectra,HP_VECTRA     ;some sort of Vectra
-        mov     ax, 0F000h
+        xor     ax, ax
         mov     es, ax
-        assume  es:NOTHING
-        mov     al, es:[0FAh]           ;  in F000:FA
-        and     al, 00011111b           ;  0 means A or A+
-        jnz     not_vectra
-        or      fHPVectra,HP_CLASSIC
-
-not_vectra:
-
-        ;*** NOTE: ES still pushed on stack! ***
-
-; Check if we're running on a Micro Channel equiped system.
-
-        ;*** NOTE: ES still pushed on stack! ***
-
-        xor     bx,bx
-        mov     es,bx
-        mov     ah,0C0h                 ;make Get System Environment call
-        int     15h
-
-        mov     ax,es                   ;returns ES:BX -> configuration tbl
-        or      ax,bx
+        test    byte ptr es:[458h], 80h         ; if NESA
         jz      not_MC
-
-        test    byte ptr es:[bx+5],02h  ;tbl byte 5, bit 02h is Micro Channel
-        jz      not_MC                  ;  bit flag
-
-        inc     fMicroChannel           ;it's a micro channel
+        mov     fPCH98, 0FFh                    ; it's a NPC NESA
 not_MC:
-
         pop     es
         assume  es:DGROUP
-endif
-
+endif   ;NEC_98   ;
 
 ; Hook the real mode int vectors
 
@@ -718,19 +589,6 @@ endif
 
         mov     word ptr [PrevInt2FHandler],bx
         mov     word ptr [PrevInt2FHandler+2],es
-
-IFNDEF  ROM     ;--------------------------------------------------------
-ifdef NOT_NTVDM_NOT
-        test    fHPVectra,HP_CLASSIC
-        jz      @f
-
-        mov     ax,3569h                        ;get previous HP Vectra A & A+
-        int     21h                             ;  keyboard int handler
-        mov     word ptr [PrevInt69Handler],bx
-        mov     word ptr [PrevInt69Handler+2],es
-@@:
-endif
-ENDIF   ;ROM    ---------------------------------------------------------
 
         push    ds
         pop     es
@@ -743,156 +601,110 @@ ENDIF   ;ROM    ---------------------------------------------------------
         mov     ax,252Fh
         int     21h
 
-IFNDEF  ROM     ;--------------------------------------------------------
-ifdef NOT_NTVDM_NOT
-        test    fHPVectra,HP_CLASSIC
-        jz      @f
-
-        mov     dx,offset DXCODE:RMVectraKbdHook        ;hook Vectra A & A+
-        mov     ax,2569h                                ;  keyboard interrupt
-        int     21h
-@@:
-endif
-ENDIF   ;ROM    ---------------------------------------------------------
-
         push    es
         pop     ds
         assume  ds:DGROUP
 
 ; Allocate and initialize the descriptor tables and TSS.
 
-if VCPI
-        cmp     fVCPI,0                         ; Don't need it if VCPI.
-        jnz     indx20
-endif
         cCall   AllocateExtMem
         jnc     indx20
         mov     ax,ERC_EXTMEM
         jmp     indx80
 indx20:
 
-ifdef WOW
-        push    ds
         push    es
         push    bx
         push    dx
-        DPMIBOP GetFastBopAddress
+        push    di
+        push    si
+
+;
+; Bop to initialize 32 bit support.
+;
+
+        mov     di, sp                          ;original stack offset
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:HungAppExit
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:XmsControl
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:DPMI_MsDos_API
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:VCD_PM_Svc_Call
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PmRawModeSwitch
+        push    segDXCode
+        push    offset DXCODE:RmRawModeSwitch
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PmSaveRestoreState
+        push    segDXCode
+        push    offset DXCODE:RmSaveRestoreState
+
+        mov     bx,cdscGDTMax
+        shl     bx,3
+        dec     bx
+        push    bx                              ;Initial LDT size
+        push    selGDT
+
+        push    SEL_DXPMCODE OR STD_RING        ;pm reflector seg
+
+        push    segDXCode
+        push    offset DXCODE:RMtoPMReflector
+        push    segDXCode
+        push    offset DXCODE:RMCallBackBop
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMDosxIretd
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMDosxIret
+
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMIntHandlerIRETD
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMIntHandlerIRET
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMFaultHandlerIRETD
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PMFaultHandlerIRET
+
+        push    SEL_DXCODE OR STD_RING
+        push    segDXCode
+        push    SEL_DXPMCODE OR STD_RING
+        push    offset DXPMCODE:PmUnsimulateProc
+        push    segDXCode
+        push    offset DXCODE:RmUnsimulateProc
+        push    word ptr CB_STKFRAME
+        push    segDXData
+        mov     si,sp                           ;pass stack offset
+        DPMIBOP InitDosxRM
+        mov     sp, di                          ;restore stack
+
+ifdef WOW_x86
         mov     word ptr [FastBop],bx
         mov     word ptr [FastBop + 2],dx
         mov     word ptr [FastBop + 4],es
+endif
+
+        pop     si
+        pop     di
         pop     dx
         pop     bx
         pop     es
-        pop     ds
-endif
 
         call    InitGlobalDscrTable     ;set up the GDT
 
+        call    SendDbgNotification     ;tell NTSD about our segments
+
         call    InitIntrDscrTable       ;set up the IDT
 
-ifndef WOW              ;bugbug
+ifndef WOW_x86              ;bugbug
         call    InitTaskStateSeg        ;set up the TSS
-
-; If we are running under a debugger, initialize it
-
-; See if the int 68h vector points to anything.
-
-        push    es
-        xor     ax,ax
-        mov     es,ax
-        mov     ax,es:[68h*4]
-        or      ax,es:[68h*4+2]
-        pop     es
-        jz      dbini8
-
-; Check if WDEB386 is installed, and if so, initialize it.
-
-        mov     ah,43h
-        int     68h
-        cmp     ax,0F386h
-        jnz     dbini8
-
-        push    ds
-        push    es
-
-
-        mov     ax,4402h        ;initialize, 286 DOS extender
-if VCPI
-        cmp     fVCPI,0         ;if under a VCPI server, tell
-        jz      @f              ;  wdeb386 by using subfunction 3
-        mov     al,03h
-@@:
 endif
-        mov     bx,SEL_DEBUG
-        mov     cx,SEL_DEB386
-        mov     dx,SEL_GDT
-        mov     es,segIDT
-        xor     di,di
-        mov     ds,segGDT
-        mov     si,di
-
-        int     68h
-
-        pop     es
-        pop     ds              ;get DGROUP addressability back
-
-
-; Now tell WDEB386 where our code is so it can match up the symbols
-
-IFDEF   ROM     ;--------------------------------------------------------
-
-        mov     ax,5040h                ;DXCODE first (seg and sel)
-        mov     bx,1                    ;segment # 1
-        mov     cx,cs                   ;segment value
-        mov     dx,SEL_DXCODE           ;selector value
-        mov     di,offset szModName     ;es:di -> module name string
-        int     68h
-
-        mov     ax,5041h                ;DGROUP next (seg and sel)
-        inc     bx                      ;segment # 2
-        mov     cx,ds                   ;segment value
-        mov     dx,SEL_DXDATA           ;selector value
-        int     68h
-
-        mov     ax,5000h                ;now DXPMCODE (sel only)
-        inc     bx                      ;segment # 3
-        mov     cx,SEL_DXPMCODE         ;selector value
-        int     68h
-
-ELSE    ;ROM    ---------------------------------------------------------
-
-        mov     ax,5041h                ;DGROUP first (seg and sel)
-        xor     bx,bx                   ;segment # 0
-        mov     cx,ds                   ;DGROUP segment
-        mov     dx,SEL_DXDATA           ;PM DGROUP selector
-        mov     di,offset szModName     ;es:di -> module name string
-        int     68h
-
-        mov     ax,5040h                ;now DXCODE (seg and sel)
-        mov     bx,seg DXCODE
-        mov     dx,ds
-        sub     bx,dx                   ;less load address
-        mov     cx,seg DXCODE
-        mov     dx,SEL_DXCODE
-        int     68h
-
-        mov     ax,5000h                ;now DXPMCODE (sel only)
-        mov     bx,seg DXPMCODE
-        mov     dx,ds
-        sub     bx,dx
-        mov     cx,SEL_DXPMCODE
-        int     68h
-
-ENDIF   ;ROM    ---------------------------------------------------------
-
-        mov     fDebug,0FFh             ;we are being bugged!
-if DEBUG
-        mov     fTraceBug,0             ;  so don't bug others
-endif
-
-dbini8:
-endif   ;WOW     bugbug
-IFNDEF  ROM     ;--------------------------------------------------------
 
 if DEBUG
 
@@ -915,14 +727,10 @@ endif   ;DEBUG
         call    MoveDosExtender
         jc      indx80
 
-ENDIF   ;ROM    ---------------------------------------------------------
-
 
 ; Move the GDT and IDT up into extended memory.
 
         call    MoveDscrTables
-
-IFNDEF  ROM     ;--------------------------------------------------------
 
 ; Parse the command line, and locate the child exe file
 
@@ -939,12 +747,6 @@ if WINDOWS      ;--------------------------------------------------------
         pop     ds
         assume  ds:NOTHING
 
-IFNDEF  ROM
-        cmp     idCpuType,2
-        je      @F
-        inc     szWinKernelVer
-@@:
-ENDIF
         mov     si,offset DXCODE:szWinKernel
         mov     di,offset RELOC_BUFFER
 
@@ -961,7 +763,6 @@ endif   ;WINDOWS        -------------------------------------------------
         jmp     short indx80
 indx70:
 ENDIF
-ENDIF   ;ROM    ---------------------------------------------------------
 
 ; Initialized okay!
 
@@ -973,13 +774,6 @@ ENDIF   ;ROM    ---------------------------------------------------------
 
 indx80: push    ax              ;save the error code
 
-if VCPI
-        cmp     fVCPI,0
-        jz      @f
-        call    FreeEMSHandle
-        jmp     short indxEXIT
-@@:
-endif
 ;
 ; If we have allocated an extended memory block, then free it.
 ; If we have allocated the HMA, then free it.
@@ -1002,23 +796,6 @@ indxEXIT:
         stc                     ;set error flag
 
 indx90: ret
-
-if      VCPI
-;
-; The following function provides a stub XMS function to call in the
-; case where there is no real XMS available or the installed driver
-; is too old.  It is intended to be used when DOS Extender is a VCPI
-; client, and we want to either disallow XMS services or emulate
-; them if not available.  (Use xmssvc macro, even if no himem driver.)
-;
-XMSStub proc far
-        mov     ax,0
-        mov     dx,0
-        mov     bl,80h                  ; BX = 80h-not implemented.
-        retf
-XMSStub endp
-
-endif
 
 
 ; -------------------------------------------------------
@@ -1044,39 +821,12 @@ cBegin
 ; If there is sufficient XMS memory, increase the size of the GDT/LDT
 ; up to the max of 8k selectors.
 
-IFNDEF  ROM
         add     word ptr lmaLDT,offset DXPMCODE:CodeEndPM
         adc     word ptr lmaLDT+2,0
-ENDIF
         add     word ptr lmaLDT,0Fh     ;make sure LDT is para aligned
         adc     word ptr lmaLDT+2,0
         and     word ptr lmaLDT,0FFF0h
 
-IF 0
-;
-; Since we use dosx as a tsr, it will normally be loaded.  If it uses
-; the hma, then the hma is not available for normal dos apps.
-;
-; We need an extended memory block to load our protected mode code
-; and system tables.  Try for the HMA first.
-;
-        mov     dx,0ffffh
-        xmssvc  1
-        or      ax,ax                   ; Got the HMA?
-        jz      @F                      ; No
-
-        xor     ax,ax
-
-        sub     ax,word ptr lmaLDT      ; Got the HMA, figure out how
-        shr     ax,3                    ; many LDT descriptors will fit.
-        dec     ax                      ; (Probably get about 5000-6000.)
-        mov     cdscGDTMax,ax           ; Use that many.
-
-        xor     bx,bx                   ; Linear address is, of course,
-        mov     dx,0010h                ; 00100000h.
-        inc     fUsingHMA               ; Set flag that we are using HMA.
-        jmp     axm_address             ; Jump to common code.
-ENDIF
 @@:
 
         xmssvc  08h             ;Query Free Extended memory
@@ -1110,10 +860,8 @@ axm_address:
         adc     word ptr lmaIDT+2,dx
         add     word ptr lmaGDT,bx
         adc     word ptr lmaGDT+2,dx
-IFNDEF  ROM
         add     word ptr lmaDXPMCODE,bx
         adc     word ptr lmaDXPMCODE+2,dx
-ENDIF
         add     word ptr lmaLDT,bx
         adc     word ptr lmaLDT+2,dx
         mov     bx,(CDSCIDTDEFAULT + GDT_SELECTORS + 1) shr 1
@@ -1126,7 +874,6 @@ ENDIF
         mov     segGDT,ax
         mov     selGDT,ax
 
-        DPMIBOP PassTableAddress
         clc
         jmp     axm_exit
 axm_error:
@@ -1204,11 +951,6 @@ SetupHimemDriver proc   near
 ; No XMS driver resident or wrong version or we couldn't enable A20.
 
 sthd80: stc
-if      VCPI
-        lea     ax,XMSStub
-        mov     word ptr [lpfnXMSFunc],ax
-        mov     word ptr [lpfnXMSFunc+2],cs
-endif   ; VCPI
 
 sthd90: pop     es
         pop     bx
@@ -1216,112 +958,6 @@ sthd90: pop     es
 
 SetupHimemDriver endp
 
-IFDEF OBSELETE
-; -------------------------------------------------------
-;   ShrinkSmartDrv      -- This routine will attempt to free up
-;       additional extended memory by shrinking the amount of
-;       XMS used by an installed copy of SMARTDRV.SYS.
-;
-;   Modified 10-Jul-1990 by earleh to shrink EMS usage if VCPI
-;                        is active.
-;
-;   Input:  none
-;   Output: none
-;   Errors: none
-;   Uses:   nono
-
-        assume  ds:DGROUP,es:NOTHING,ss:DGROUP
-        public  ShrinkSmartDrv
-
-ShrinkSmartDrv  proc    near
-
-; By and large, this code directly stolen from Win/386
-
-        enter   SIZE SD_IOCTL_Read,0
-
-        pusha
-
-        mov     dx,offset DGROUP:SMRTDRVName
-        mov     ax,3D02h
-        int     21h
-        jc      short NoSmartShrink
-
-        mov     bx,ax
-
-        mov     ax,4400h
-        int     21h
-        jc      short NoSmartShrinkCls
-        test    dx,0080h
-        jz      short NoSmartShrinkCls
-        test    dx,4000h
-        jz      short NoSmartShrinkCls
-
-        lea     dx,[bp-SIZE SD_IOCTL_Read]
-        mov     cx,SIZE SD_IOCTL_Read
-        mov     ax,4402h
-        int     21h
-        mov     si,dx
-
-        jc      short NoSmartShrinkCls
-        cmp     ax,cx
-        jne     short NoSmartShrinkCls
-
-if      VCPI
-        xor     cl,cl                           ; cl = EMS cache present
-        mov     al,SD_CACHE_EMS
-
-        test    ss:[si.SD_IR_Driver_Type],al    ; EMS cache?
-        jz      novcpi                          ; No.
-        push    bx
-        RMvcpi  vcpiVER                         ; See if vcpi is available.
-                                                ; Real EMS returns error.
-        pop     bx
-        or      ah, ah                          ; AH = 0 means yes.
-        jnz     novcpi                          ; No VCPI, cannot use EMS.
-        mov     cl,SD_CACHE_EMS                 ; SmartDrv is using VCPI mem.
-novcpi:
-        mov     al,SD_CACHE_XMS
-        or      al,cl
-        test    ss:[si.SD_IR_Driver_Type],al
-else
-        test    ss:[si.SD_IR_Driver_Type],SD_CACHE_XMS
-endif
-        jz      NoSmartShrinkCls                ; No
-
-        mov     ax,ss:[si.SD_IR_Current_Size]
-        sub     ax,ss:[si.SD_IR_Min_Cache_Size]
-        jbe     short NoSmartShrinkCls
-
-        mov     [SMRTDRVDelta.SD_I_W_FuncGS],SD_IOCTL_WR_Shrink_Cache
-        mov     [SMRTDRVDelta.SD_I_W_GS_Size],ax
-        mov     dx,offset DGROUP:SMRTDRVDelta
-        mov     cx,SIZE SD_IOCTL_WR_GrwShrk
-        mov     ax,4403h
-
-        int     21h
-        jc      short SmartShrinkFailed
-        cmp     ax,cx
-        je      short NoSmartShrinkCls
-
-SmartShrinkFailed:
-        mov     [SMRTDRVDelta.SD_I_W_GS_Size],0
-
-NoSmartShrinkCls:
-        mov     ax,3E00h
-        int     21h
-
-NoSmartShrink:
-
-        popa
-        leave
-
-        ret
-
-ShrinkSmartDrv  endp
-ENDIF
-
-
-IFNDEF  ROM     ;--------------------------------------------------------
 
 ; -------------------------------------------------------
 ;   MoveDosExtender     -- This routine will move the Dos Extender
@@ -1339,25 +975,6 @@ IFNDEF  ROM     ;--------------------------------------------------------
         public  MoveDosExtender
 
 MoveDosExtender proc    near
-
-; If we're running as a VCPI client, the code gets moved into EMS
-; memory, not extended memory.  (Same thing, really.)
-
-if VCPI
-
-        cmp     fVCPI, 0
-        jz      mdeNotVCPI
-
-; Relocate the dos extender's pm code to the ems page frame:DXPMCODEOFF
-
-        cCall   VCPIBootStrap
-        ret
-
-; Not a VCPI client, move the code segment to extended memory.
-
-mdeNotVCPI:
-
-endif   ;VCPI
 
         push    bx
         push    cx
@@ -1438,8 +1055,6 @@ mvdx90: pop     si
 
 MoveDosExtender endp
 
-ENDIF   ;ROM    ---------------------------------------------------------
-
 
 ; -------------------------------------------------------
 ;   MoveDscrTables      -- This routine will move the GDT
@@ -1457,18 +1072,6 @@ ENDIF   ;ROM    ---------------------------------------------------------
         public  MoveDscrTables
 
 MoveDscrTables  proc    near
-
-if VCPI
-
-; If we're running as a VCPI client, the tables are built in their
-; proper location.
-
-        cmp     fVCPI, 0
-        jz      @f
-        ret                             ;VCPI, nothing to do here...
-@@:
-
-endif   ;VCPI
 
         push    bx
         push    si
@@ -1564,6 +1167,54 @@ mvdt_ret:
 
 MoveDscrTables  endp
 
+; -------------------------------------------------------
+; Send Debugger Notification
+
+SendDbgNotification proc near
+IFDEF WOW
+;
+; Send load notification to the debugger for DXDATA
+;
+        push    1                       ; data
+        push    ds                      ; exe name
+        push    offset EXEC_DXNAME
+        push    ds                      ; module name
+        push    offset szModName
+        push    0
+        push    SEL_DXDATA OR STD_RING
+        push    DBG_SEGLOAD
+        BOP     BOP_DEBUGGER
+        add     sp,16
+;
+; Send load notification to the debugger for DXCODE
+;
+        push    0                       ; code
+        push    ds                      ; exe name
+        push    offset EXEC_DXNAME
+        push    ds                      ; module name
+        push    offset szModName
+        push    1
+        push    SEL_DXCODE OR STD_RING
+        push    DBG_SEGLOAD
+        BOP     BOP_DEBUGGER
+        add     sp,16
+;
+; Send load notification to the debugger
+;
+        push    0                       ; code
+        push    ds                      ; exe name
+        push    offset EXEC_DXNAME
+        push    ds                      ; module name
+        push    offset szModName
+        push    2
+        push    SEL_DXPMCODE OR STD_RING
+        push    DBG_SEGLOAD
+        BOP     BOP_DEBUGGER
+        add     sp,16
+ENDIF
+        ret
+SendDbgNotification endp
+
 
 ; -------------------------------------------------------
 ;   InitGlobalDscrTable -- This function will allocate a memory
@@ -1588,20 +1239,6 @@ MoveDscrTables  endp
         public  InitGlobalDscrTable
 
 InitGlobalDscrTable     proc    near
-
-if VCPI
-
-; If running as a VCPI client, call a different routine to initialize
-; the GDT.
-
-        cmp     fVCPI,0
-        jz      @f
-
-        call    InitGDTVCPI     ;VCPI, use alternate init routine
-        ret
-@@:
-
-endif   ;VCPI
 
         push    bx
         push    cx
@@ -1643,18 +1280,13 @@ endif   ;VCPI
 ; Set up one for the other segment, and a Ring 0 alias.
 ;
         mov     cx,offset CodeEndPM
-IFDEF   ROM
-        mov     bx,word ptr lmaRomDXPMCODE
-        mov     dx,word ptr lmaRomDXPMCODE+2
-ELSE
         mov     bx,word ptr lmaDXPMCODE
         mov     dx,word ptr lmaDXPMCODE+2
-ENDIF
         cCall   NSetSegmentDscr,<SEL_DXPMCODE,dx,bx,0,cx,STD_CODE>
         cCall   NSetSegmentDscr,<SEL_NBPMCODE,dx,bx,0,cx,STD_CODE>
 
 
-ifndef WOW
+ifndef WOW_x86
         cCall   NSetSegmentDscr,<SEL_EH,dx,bx,0,cx,EH_CODE>
 else
         cCall   NSetSegmentDscr,<SEL_EH,dx,bx,0,cx,STD_CODE>
@@ -1667,7 +1299,7 @@ endif
         call    B_ParaToLinear          ;convert to linear byte address
         cCall   NSetSegmentDscr,<SEL_DXDATA,bx,dx,ax,cx,STD_DATA>
 
-IFNDEF WOW
+IFNDEF WOW_x86
 ; Set up descriptor for IRET HOOKS
         push    dx
         push    bx
@@ -1687,18 +1319,11 @@ ELSE
         pop     dx
 ENDIF
 
-IFNDEF WOW
+IFNDEF WOW_x86
 ; And another one of those for ring 0
 
         cCall   NSetSegmentDscr,<SEL_DXDATA0,bx,dx,ax,cx,ARB_DATA0>
 ENDIF
-;
-; Set up the exception handler stack alias.
-;
-        push    cx
-        mov     cx,offset DGROUP:rgwStack - 1
-        cCall   NSetSegmentDscr,<SEL_STACK_ALIAS,bx,dx,ax,cx,STD_DATA>
-        pop     cx
 ;
 ; Set up descriptors pointing to our PSP and environment.
 
@@ -1731,14 +1356,14 @@ ENDIF
         dec     cx
         mov     dx,word ptr lmaLDT
         mov     bx,word ptr lmaLDT+2
-IFNDEF WOW
+IFNDEF WOW_x86
         cCall   NSetSegmentDscr,<SEL_LDT,bx,dx,ax,cx,STD_LDT>
 ENDIF
         cCall   NSetSegmentDscr,<SEL_LDT_ALIAS,bx,dx,ax,cx,STD_DATA>
-IFDEF WOW
+
         ; set up a readonly selector to the LDT for the wow kernel
         cCall   NSetSegmentDscr,<SEL_WOW_LDT,bx,dx,ax,cx,STD_DATA>
-ENDIF
+
 ; Set up descriptors pointing to the BIOS code and data areas
 
         mov     cx,0FFFFH               ; CX = 0FFFFH
@@ -1751,7 +1376,7 @@ ENDIF
 
         cCall   NSetSegmentDscr,<SEL_RMIVT,ax,ax,ax,cx,STD_DATA>
 
-IFNDEF WOW
+IFNDEF WOW_x86
 ; Setup a selector and data alias for the TSS
 
         mov     dx,ds                           ;get base address of TSS
@@ -1763,50 +1388,8 @@ IFNDEF WOW
         cCall   NSetSegmentDscr,<SEL_TSS,bx,dx,ax,cx,STD_TSS>
         cCall   NSetSegmentDscr,<SEL_TSS_ALIAS,bx,dx,ax,cx,STD_DATA>
 
-; BUGBUG Need to make this work
-; And, set up a selector for WDEB386 to use to access all of memory.
-; This only works on a '386.
-
-        mov     cx,0FFFFh
-        cCall   NSetSegmentDscr,<SEL_DEBUG,ax,ax,cx,cx,STD_DATA>
-
-; Set up the call gate descriptor for the reset to real mode routine.
-
-        extrn   Reset286:NEAR
-        extrn   Reset386:NEAR
-
-        mov     cx,offset DXCODE:Reset286       ;assume 286
-        cmp     idCpuType,3
-        jb      @f
-        mov     cx,offset DXCODE:Reset386       ;really 386
-@@:
-        cCall   NSetSegmentDscr,<SEL_RESET,0,SEL_DXCODE0,0,cx,STD_CALL>
-
-; Init call gate descriptors for all the DynaLink services.
-
-if DEBUG   ;------------------------------------------------------------
-
-        extrn   DXOutDebugStr:NEAR
-
-        mov     ax,SEL_DYNALINK + (OutDebugStr shl 3)
-        mov     cx,offset DXCODE:DXOutDebugStr
-        cCall   NSetSegmentDscr,<ax,8,SEL_DXCODE0,0,cx,STD_CALL>
-
-        extrn   DXTestDebugIns:NEAR
-
-        mov     ax,SEL_DYNALINK + (TestDebugIns shl 3)
-        mov     cx,offset DXCODE:DXTestDebugIns
-        cCall   NSetSegmentDscr,<ax,0,SEL_DXCODE0,0,cx,STD_CALL>
-
-endif   ;DEBUG ---------------------------------------------------------
-
-; Set up the fault reflector IRET call gate.
-
-        mov     ax,offset DXPMCODE:PMFaultReflectorIRET
-        cCall   NSetSegmentDscr,<SEL_RZIRET,5,SEL_EH,0,ax,STD_CALL>
 ENDIF
 
-IFDEF WOW
 ;
 ;       Pass address of HwIntr stack, and form pointer to lockcount in
 ;       VdmTib. This enables us to coordinate stack switching with
@@ -1819,11 +1402,10 @@ IFDEF WOW
         mov     ax,SEL_DXDATA or STD_RING
         mov     es, ax
         mov     bx, pbHwIntrStack
-        DPMIBOP InitializePmStackInfo
-        mov     ax, SIZE VdmPmStackInfo
-        cCall   NSetSegmentDscr,<SEL_VDMTIB,cx,dx,0,ax,STD_DATA>
+        DPMIBOP InitPmStackInfo
         pop     es
 
+IFDEF WOW_x86
 ;
 ;       Create a code selector for the NPX emulation exception handler
 ;
@@ -1835,47 +1417,6 @@ IFDEF WOW
         cCall   NSetSegmentDscr,<SEL_NPXHDLR,dx,bx,0,ax,STD_CODE>
 ENDIF
 
-IFDEF WOW
-;
-; Send load notification to the debugger for DXDATA
-;
-        push    1                       ; data
-        push    ds                      ; exe name
-        push    offset EXEC_DXNAME
-        push    ds                      ; module name
-        push    offset szModName
-        push    0
-        push    SEL_DXDATA OR STD_RING
-        push    DBG_SEGLOAD
-        BOP     BOP_DEBUGGER
-        add     sp,16
-;
-; Send load notification to the debugger for DXCODE
-;
-        push    0                       ; code
-        push    ds                      ; exe name
-        push    offset EXEC_DXNAME
-        push    ds                      ; module name
-        push    offset szModName
-        push    2
-        push    SEL_DXCODE OR STD_RING
-        push    DBG_SEGLOAD
-        BOP     BOP_DEBUGGER
-        add     sp,16
-;
-; Send load notification to the debugger
-;
-        push    0                       ; code
-        push    ds                      ; exe name
-        push    offset EXEC_DXNAME
-        push    ds                      ; module name
-        push    offset szModName
-        push    3
-        push    SEL_DXPMCODE OR STD_RING
-        push    DBG_SEGLOAD
-        BOP     BOP_DEBUGGER
-        add     sp,16
-ENDIF
         clc                             ;worked! make sure CY is clear
 
 
@@ -1911,21 +1452,6 @@ InitGlobalDscrTable     endp
         public  InitIntrDscrTable
 
 InitIntrDscrTable  proc near
-;        int 3; debugbug
-
-if VCPI
-
-; If running as a VCPI client, call a different routine to initialize
-; the IDT.
-
-        cmp     fVCPI,0
-        jz      @f
-
-        call    InitIDTVCPI     ;VCPI, use alternate init routine
-        ret
-@@:
-
-endif   ;VCPI
 
         push    bx
         push    cx
@@ -1934,7 +1460,7 @@ endif   ;VCPI
         push    di
         push    es
 
-ifndef WOW
+ifndef WOW_x86
 ; Save the current pointer to the real mode interrupt vector table.
 
         sidt    fword ptr bpRmIVT
@@ -1942,7 +1468,7 @@ endif
         mov     es,selIDT
         assume  es:NOTHING
 
-        mov     cx,cdscIDTMax       ;number of descriptors in table
+        mov     cx,256              ;number of descriptors in table
         shl     cx,3                ;convert to count of bytes
         dec     cx                  ;compute segment size limit
 
@@ -1957,259 +1483,73 @@ endif
 ; interrupt reflector entry vector.
 
         xor     di,di
-ifndef WOW
-        mov     dx,offset DXPMCODE:PMFaultEntryVector   ;the 1st 32 go here
-        mov     cx,32
-iidt15: mov     es:[di].offDest,dx
-        mov     es:[di].selDest,SEL_EH or EH_RING
-        mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_INTR
-        mov     es:[di].rsvdGate,0
-        add     dx,3
-        add     di,8
-        loop    iidt15
 
-        mov     dx,offset DXPMCODE:PMIntrEntryVector+(32*3) ; the rest go here
-        mov     cx,070h - 32
-ELSE
-        mov     dx,offset DXPMCODE:PMIntrEntryVector
-        mov     cx,8
-
-iidt16: mov     es:[di].offDest,dx
-        mov     es:[di].selDest,SEL_DXPMCODE or STD_RING
-        mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_TRAP
-        mov     es:[di].rsvdGate,0
-        add     dx,3
-        add     di,8
-        loop    iidt16
-
-        mov     dx,offset DXPMCODE:WowHwIntrEntryVector
-        mov     cx,8
-
-iidt17: mov     es:[di].offDest,dx
-        mov     es:[di].selDest,SEL_DXPMCODE or STD_RING
-        mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_INTR
-        mov     es:[di].rsvdGate,0
-        add     dx,8
-        add     di,8
-        loop    iidt17
-
-        mov     dx,offset DXPMCODE:PMIntrEntryVector + 3 * 16
-        mov     cx,070h - 16
-ENDIF
-
-iidt20: mov     es:[di].offDest,dx
-        mov     es:[di].selDest,SEL_DXPMCODE or STD_RING
-        mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_TRAP
-        mov     es:[di].rsvdGate,0
-        add     dx,3
-        add     di,8
-        loop    iidt20
-
-        mov     dx,offset DXPMCODE:WowHwIntrEntryVector + 8*8
-        mov     cx,8
-iidt22: mov     es:[di].offDest,dx
-        mov     es:[di].selDest,SEL_DXPMCODE or STD_RING
-        mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_INTR
-        mov     es:[di].rsvdGate,0
-        add     dx,8
-        add     di,8
-        loop    iidt22
-
-        mov     dx,offset DXPMCODE:PmIntrEntryVector + 078h * 3
-        mov     cx,cdscIdtMax
-        sub     cx,078h
+        mov     dx,offset DXPMCODE:PmIntrEntryVector
+        mov     cx,256
 iidt23: mov     es:[di].offDest,dx
         mov     es:[di].selDest,SEL_DXPMCODE or STD_RING
         mov     es:[di].cwParam,0
-        mov     es:[di].arbGate,STD_TRAP
+        mov     es:[di].arbGate,STD_TRAP   ; BUGBUG- int gates not set up
         mov     es:[di].rsvdGate,0
-        add     dx,3
+        add     dx,5
         add     di,8
         loop    iidt23
 
-;
-; Set up the hw interrupt entry points
-;
-        mov     dx,offset DXPMCODE:PmIntrEntryVector + 8*3
-        mov     si,offset HwIntHandlers
-        mov     cx,8
-iidt24: mov     [si],dx
-        mov     word ptr [si + 2],0
-        mov     word ptr [si + 4],SEL_DXPMCODE OR STD_RING
-        mov     word ptr [si + 6],0
-        add     si,8
-        add     dx,3
-        loop    iidt24
-
-        mov     cx,8
-        mov     dx,offset DXPMCODE:PmIntrEntryVector + 070h * 3
-iidt24a: mov    [si],dx
-        mov     word ptr [si + 2],0
-        mov     word ptr [si + 4],SEL_DXPMCODE OR STD_RING
-        mov     word ptr [si + 6],0
-        add     si,8
-        add     dx,3
-        loop    iidt24a
-
 ; Now, fix up the ones that don't point to the interrupt reflector.
-IFDEF WOW
+
+; BUGBUG In dxstrt.asm, these are x86 ONLY.
         mov     es:[1h*8].offDest,offset PMIntrIgnore
         mov     es:[3h*8].offDest,offset PMIntrIgnore
+ifdef      NEC_98                                          ;
+        mov     es:[11h*8].offDest,offset PMIntr11dummy
+        mov     es:[18h*8].offDest,offset PMIntrVideo
+        mov     es:[1ah*8].offDest,offset PMIntrPrinter
+        mov     es:[1bh*8].offDest,offset PMIntr13
+        mov     es:[1ch*8].offDest,offset PMIntrCalTi
+        mov     es:[1dh*8].offDest,offset PMIntrGraph
+        mov     es:[1fh*8].offDest,offset PMIntrMisc
+else    ;NEC_98                                         ;
         mov     es:[10h*8].offDest,offset PMIntrVideo
         mov     es:[13h*8].offDest,offset PMIntr13
         mov     es:[15h*8].offDest,offset PMIntrMisc
         mov     es:[19h*8].offDest,offset PMIntr19
-ENDIF
+endif   ;NEC_98                                         ;
 
         mov     es:[21h*8].offDest,offset DXPMCODE:PMIntrDos
         mov     es:[25h*8].offDest,offset DXPMCODE:PMIntr25
         mov     es:[26h*8].offDest,offset DXPMCODE:PMIntr26
         mov     es:[28h*8].offDest,offset DXPMCODE:PMIntr28
-        mov     es:[2Fh*8].offDest,offset DXPMCODE:PMInt2FHandler
         mov     es:[30h*8].offDest,offset DXPMCODE:PMIntrIgnore
         mov     es:[31h*8].offDest,offset DXPMCODE:PMIntr31
         mov     es:[33h*8].offDest,offset DXPMCODE:PMIntrMouse
         mov     es:[41h*8].offDest,offset DXPMCODE:PMIntrIgnore
 
-if DEBUG   ;-------------------------------------------------------------
-
-        cmp     fTraceBug,0
-        jz      @f
-        mov     es:[41h*8].offDest,offset DXCODE:PMDebugInt
-        mov     es:[41h*8].selDest,SEL_DXCODE or STD_RING
-@@:
-endif   ;DEBUG  ---------------------------------------------------------
-
-ifndef WOW
+ifndef WOW_x86
         mov     es:[4Bh*8].offDest,offset DXPMCODE:PMIntr4B
+ifdef      NEC_98    ;
+;  Sound BIOS Int D2h handler
+        mov     es:[0D2h*8].offDest,offset DXPMCODE:PMIntrSound
 
-ifdef NOT_NTVDM_NOT
-        ;  HP Extended BIOS System Call handler
-        test    fHPVectra,0ffh          ;only do this for an HP Vectra
-        jz      NoHPBios
-; Supposedly the system driver is going to force the HP Bios to
-; use interrupt 6Fh while Windows is running, so we don't need to
-; search for the moveable HP Bios interrupt--just use Int 6Fh.
-        mov     es:[6Fh*8].offDest,offset HPxBios
-
-NoHPBios:
+;  Extended DOS Int DCh handler (KANA/KANJI)
+        mov     es:[0DCh*8].offDest,offset DXPMCODE:PMIntrExDos
+endif   ;NEC_98   ;
 endif
 
-endif
-; The target of the following instruction used to be "es:[70h*8].offDest",
-; but DaveH can't remember why he changed it to HwIntHandlers. I remember
-; reviewing the change, and there was a legitimate reason having to do
-; with some unusual platform (like atari or something). Maybe Dave or I will
-; remember one of these days. - NeilSa
-        mov     word ptr HwIntHandlers[8*8],offset DXPMCODE:PMIntr70
-ifdef WOW
-        .386p
-        xor     di,di
+;
+; Set up the IDT, and dpmi32 state
+;
+        mov     ax,es                   ; Idt selector
+        mov     bx,VDM_INT_16
+        DPMIBOP InitIDT
+
+        mov     ax,5                    ; handler increment
+        mov     cx,SEL_DXPMCODE OR STD_RING
         mov     dx,offset DXPMCODE:PmFaultEntryVector
-        movzx   edx,dx
-        mov     cx,32
-iidt25:
-        push    dword ptr VDM_INT_INT_GATE
-        push    di
-        push    SEL_EH OR STD_RING
-        push    edx
-        push    SEL_DXDATA OR STD_RING
-        push    dword ptr (offset DXDATA:rgw0Stack)
-        DPMIBOP SetFaultHandler
-        add     sp,18
-        inc     di
-        add     dx,3
-        loop    iidt25
 
-;
-; Set up all of the "gates" between 0 and 7 to be trap gates
-;
-        mov     cx,8
-        mov     bx,0
-        xor     di,di
-
-iidt30:
-        push    word ptr (VDM_INT_TRAP_GATE OR VDM_INT_16)
-        push    di
-        push    es:[bx].selDest
-        push    es:[bx].rsvdGate        ; high half of handler address
-        push    es:[bx].offDest         ; low half of handler address
-        DPMIBOP SetProtectedModeInterrupt
-        add     sp,10
-        inc     di
-        add     bx,8
-        loop    iidt30
-;
-; Set up all of the "gates" between 8 and F to be int gates
-;
-        mov     cx,8
-
-iidt40:
-        push    word ptr (VDM_INT_INT_GATE OR VDM_INT_16)
-        push    di
-        push    es:[bx].selDest
-        push    es:[bx].rsvdGate        ; high half of handler address
-        push    es:[bx].offDest         ; low half of handler address
-        DPMIBOP SetProtectedModeInterrupt
-        add     sp,10
-        inc     di
-        add     bx,8
-        loop    iidt40
-;
-; Set up all of the "gates" between 10 and 70 to be trap gates
-;
-        mov     cx,70h - 10h
-
-iidt50:
-        push    word ptr (VDM_INT_TRAP_GATE OR VDM_INT_16)
-        push    di
-        push    es:[bx].selDest
-        push    es:[bx].rsvdGate        ; high half of handler address
-        push    es:[bx].offDest         ; low half of handler address
-        DPMIBOP SetProtectedModeInterrupt
-        add     sp,10
-        inc     di
-        add     bx,8
-        loop    iidt50
-
-;
-; Set up the "gates" for the hardware interrupts to be int gates
-;
-        mov     cx,8
-iidt60:
-        push    word ptr (VDM_INT_INT_GATE OR VDM_INT_16)
-        push    di
-        push    es:[bx].selDest
-        push    es:[bx].rsvdGate        ; high half of handler address
-        push    es:[bx].offDest         ; low half of handler address
-        DPMIBOP SetProtectedModeInterrupt
-        add     sp,10
-        inc     di
-        add     bx,8
-        loop    iidt60
-;
-; Set up the rest of the "gates" to be trap gates
-        mov     cx,0ffh - 78h
-iidt70:
-        push    word ptr (VDM_INT_TRAP_GATE OR VDM_INT_16)
-        push    di
-        push    es:[bx].selDest
-        push    es:[bx].rsvdGate        ; high half of handler address
-        push    es:[bx].offDest         ; low half of handler address
-        DPMIBOP SetProtectedModeInterrupt
-        add     sp,10
-        inc     di
-        add     bx,8
-        loop    iidt70
+        DPMIBOP InitExceptionHandlers
 
 
         .286p
-endif
 ; All done
 
 iidt90: pop     es
@@ -2237,13 +1577,6 @@ InitIntrDscrTable endp
 
 InitTaskStateSeg  proc  near
 
-if VCPI
-        cmp     fVCPI,0
-        jz      @f
-        call    InitTSSVCPI
-        ret
-@@:
-endif
         push    ax
         push    cx
         push    di
@@ -2264,7 +1597,7 @@ endif
 ; ring 0 - just when switching between real/proteted modes.
 
         mov     sysTSS.tss_ss0,SEL_DXDATA0
-        mov     sysTSS.tss_sp0,offset DGROUP:rgw0Stack
+        mov     sysTSS.tss_sp0,offset DGROUP:ResetStack
 
 ; That's all it takes
 
@@ -2276,230 +1609,6 @@ endif
         ret
 
 InitTaskStateSeg  endp
-
-IFDEF OBSELETE
-;--------------------------------------------------------
-;             PC - KWIK CACHE UNHOOK HACK
-;--------------------------------------------------------
-
-; UnhookPCKwik  -- This routine unhooks any version of
-;       Multisoft's PC-Kwik Disk Cache that may have
-;       attached itself to the himem.sys driver.  If we
-;       get here, we assume that himem is installed.
-;       New versions of the cache don't do this, and the
-;       older versions work just fine with the new himem
-;       without the hook.  Standard mode will not run with
-;       the hook installed.  This fix is the result of a
-;       lot of work by Microsoft and Multisoft.
-;
-;   Input:  none
-;   Output: none
-;   Errors: none
-;   Uses:   AX, BX, CX, DX, SI, DI
-
-
-        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
-        public  UnhookPCKwik
-
-UnhookPCKwik    proc    near
-
-        push    es
-
-; First, use Multisoft's method of checking if the Cache is installed.
-
-        mov     ah,2Bh          ;DOS set date call
-        mov     cx,'CX'         ;invalid data
-        int     21h
-
-        jc      PCKwikRet       ;not installed if CY set, AL != 0, or
-        or      al,al           ;  CX != 'cx'
-        jnz     PCKwikRet
-        cmp     cx,'cx'
-        jnz     PCKwikRet
-
-; The disk cache is installed, trace the XMS driver chain to see if
-; this is a version that hooks himem.sys.
-
-        call    FindPCKwik
-        jc      PCKwikRet       ;sets CY if PC Kwik Cache not found
-
-; FindPCKwik returns with ES:DI -> the JMP FAR XXXX:XXXX which links to
-; the PC Kwik Cache, not the Cache code itself.  The XXXX:XXXX in the
-; far jump is the address of the cache hook.  Now unhook the cache.
-
-        assume  es:nothing
-
-        push    ds
-
-        cli                             ;just to be safe...
-
-        lds     si,dword ptr es:[di+1]  ;get address of cache hook
-        assume  ds:nothing
-
-; If the cache hook starts with a far jmp, then someone else has hooked
-; them and we need to pull them out of the middle.
-
-        cmp     byte ptr ds:[si],FAR_JMP_OPCODE ;have they been hooked too?
-        jnz     PCKwikNoOtherHooks
-
-        lds     si,dword ptr ds:[si+1]          ;yes!  get address of whoever
-        mov     word ptr es:[di+1],si           ;  hooked them and cut the
-        mov     word ptr es:[di+3],ds           ;  cache out of the list
-        jmp     short PCKwikUnhooked
-
-PCKwikNoOtherHooks:
-
-; The cache is at the end of the XMS driver chain, unhook them by changing
-; the previous driver's far jmp to a short jmp, nop, nop, nop sequence.
-
-        mov     ax,(03h shl 8) or SHORT_JMP_OPCODE      ;short jmp, disp 3
-        stosw
-        mov     ax,(NOP_OPCODE shl 8) or NOP_OPCODE     ;nop, nop
-        stosw
-        stosb                                           ;nop
-
-PCKwikUnhooked:
-
-        sti
-
-        pop     ds
-        assume  ds:DGROUP
-
-PCKwikRet:
-
-        pop     es
-        ret
-
-UnhookPCKwik    endp
-
-
-;--------------------------------------------------------
-; FindPCKwik    -- This routine tries to locate the
-;       PC Kiwk Disk Cache XMS driver hook code.  It
-;       assumes that some XMS driver is loaded, but the
-;       cache hook may or may not be present.
-;
-;   Input:  none
-;   Output: If CY set, cache hook not found
-;           If CY clear, ES:DI -> JMP FAR XXXX:XXXX of
-;               previous driver (not the cache itself)
-;   Errors: none
-;   Uses:   ES, DI
-
-        assume  ds:DGROUP,es:NOTHING,ss:NOTHING
-        public  FindPCKwik
-
-FindPCKwik      proc    near
-
-        push    bx
-
-        les     di,lpfnXMSFunc          ;point to 1st driver (can't be Kwik)
-
-; Traverse the list of drivers, looking for PC-Kwik.  Done when found or
-; end of chain.
-
-CheckNextDriver:
-
-        cmp     byte ptr es:[di],FAR_JMP_OPCODE
-        jnz     NotFarJmp
-
-        mov     bx,5                    ;PC Kwik hook might be at es:[di+5]
-        call    IsItPCKwik              ;is this their hook code?
-        jz      FoundPCKwik             ;  Z set if so
-
-        mov     word ptr cs:lpfnPrevXMS,di      ;remember where we've been
-        mov     word ptr cs:[lpfnPrevXMS+2],es
-
-        les     di,dword ptr es:[di+1]  ;point to next XMS driver
-        jmp     short CheckNextDriver   ;  and check it out...
-
-NotFarJmp:
-
-; We get here at the end of the XMS driver chain.  This is either PC Kwik
-; cache, or it isn't.  Most himem hooking versions of their cache don't
-; have a proper short jmp, nop, nop, nop header, but the last one they put
-; out did.  So... we check for both cases.
-
-        cmp     byte ptr es:[di],SHORT_JMP_OPCODE
-        jnz     SlimyVersion
-
-        mov     bx,5                    ;check for version of PC Kwik with
-        call    IsItPCKwik              ;  proper header
-        jz      FoundPCKwik
-        jmp     short NoPCKwikFound
-
-SlimyVersion:
-
-        xor     bx,bx
-        call    IsItPCKwik              ;might be version without header
-        jnz     NoPCKwikFound
-
-; We found the PC-Kwik XMS driver hook!  Return the address of the previous
-; driver to the caller in ES:DI, and CY clear
-
-FoundPCKwik:
-        les     di,cs:lpfnPrevXMS
-        mov     ax,es                   ;sanity check...
-        or      ax,di
-        jz      NoPCKwikFound
-
-        clc
-        jmp     short FindPCKwikRet
-
-NoPCKwikFound:
-        stc
-
-FindPCKwikRet:
-
-        pop     bx
-        ret
-
-FindPCKwik      endp
-
-;--------------------------------------------------------
-; IsItPCKwik    -- This routine determines if es:[di+bx]
-;       points to the PC Kwik Disk Cache XMS driver hook
-;       routine.
-;
-;       The Cache hook code is as follows:
-;
-;       2EFE0Exxxx      dec     byte ptr cs:[xxxx]
-;       7405            jz      xxxx
-;       0E              push    cs
-;       E8xxxx          call    xxxx
-;       FB              sti
-;       2EFF1Exxxx      call    far cs:[xxxx]
-;                       ...
-;
-;   Input:  ES:[DI+BX] -> potential cache hook code
-;   Output: Z set if cache found, Z clear otherwise
-;   Errors: none
-;   Uses:   all registers preserved
-
-        assume  ds:NOTHING,es:NOTHING,ss:NOTHING
-        public  IsItPCKwik
-
-IsItPCKwik      proc    near
-
-        cmp     word ptr es:[di+bx],0FE2Eh
-        jnz     IsItPCKwikRet
-        cmp     byte ptr es:[di+bx+2],0Eh
-        jnz     IsItPCKwikRet
-        cmp     word ptr es:[di+bx+5],0574h
-        jnz     IsItPCKwikRet
-        cmp     word ptr es:[di+bx+7],0E80Eh
-        jnz     IsItPCKwikRet
-        cmp     word ptr es:[di+bx+11],2EFBh
-        jnz     IsItPCKwikRet
-        cmp     word ptr es:[di+bx+13],1EFFh
-
-IsItPCKwikRet:
-
-        ret
-
-IsItPCKwik      endp
-
-ENDIF
 
 ; -------------------------------------------------------
 ;               MISC. STARTUP ROUTINES
@@ -2635,7 +1744,6 @@ B_ParaToLinear  proc  near
 B_ParaToLinear  endp
 
 
-IFNDEF  ROM
 if DEBUG        ;-------------------------------------------------------
 
 ; -------------------------------------------------------
@@ -2719,7 +1827,7 @@ rldx42:
         cmp     di,offset DXCODE:lCodeSegLoc    ;special far jmp to flush
         jz      rldx40                          ;  pre-fetch queue?  ok if so.
 
-; Shouldn't get here--tell developer he screwed something up!
+; Shouldn't get here--tell developer he messed something up!
 
         int     3       ;****************************************
 
@@ -2729,7 +1837,7 @@ rldx42:
 rldx44: cmp     ax,seg DXPMCODE   ;is it the protected mode only segment
         jnz     rldx40
 
-; Shouldn't get here--tell developer he screwed something up!
+; Shouldn't get here--tell developer he messed something up!
 
         int     3       ;****************************************
 
@@ -2907,7 +2015,6 @@ gtrl90: pop     si
 B_GetRelocationItem  endp
 
 endif   ;DEBUG  --------------------------------------------------------
-ENDIF
 
 
 ; -------------------------------------------------------
@@ -2929,49 +2036,6 @@ GetExeName proc near
         push    si
         push    di
         push    ds
-
-;;;IFDEF   ROM     ;--------------------------------------------------------
-
-IF 0
-
-; For ROM, what's really wanted here is to get a pointer to the system
-; subdirectory for doing file searches later on.  There is no ROM
-; DOSX.EXE file.  The ROM test code is not necessary now that WIN.COM
-; and the swapper updated for ROM Windows.  5/13/91
-
-; Until someone builds the environment/arg vector properly, force the
-; exe path to be WINDIR\system32\dosx.exe
-
-        jmp     short @f
-
-szWINDIR        db      'WINDIR',0
-szSYSDOSX       db      '\SYSTEM32\DOSX.EXE',0
-
-@@:
-        mov     di, offset DXCODE:szWINDIR
-        push    es
-        push    cs
-        pop     es                      ;es:di -> 'WINDIR'
-
-        extrn   GetEnv:NEAR
-        call    GetEnv                  ;find WINDIR env variable
-        assume  ds:NOTHING
-        pop     es
-        jnz     gtxe80                  ;  or fail
-
-        mov     di,offset EXEC_DXNAME   ;copy WINDIR value
-        call    strcpy
-
-        push    cs                      ;append \system32\dosx.exe
-        pop     ds
-        mov     si,offset DXCODE:szSYSDOSX
-        call    strcpy
-
-        clc
-        jmp     short gtxe90
-ENDIF
-
-;;;ELSE    ;ROM    ---------------------------------------------------------
 
 ; The name of the current program is stored at the end of the environment
 ; table.  There are two bytes of 0 to indicate end of table, a byte
@@ -3009,8 +2073,6 @@ gtxe22: lods    byte ptr [si]       ;get next byte from environment
         clc
         jmp     short gtxe90
 
-;;;ENDIF   ;ROM    ---------------------------------------------------------
-
 ; We have an error.
 
 gtxe80: stc                         ;set error condition flag
@@ -3023,8 +2085,6 @@ gtxe90: pop     ds
 
 GetExeName endp
 
-
-IFNDEF  ROM     ;--------------------------------------------------------
 
 ; -------------------------------------------------------
 ;           COMMAND LINE PARSING ROUTINES
@@ -3066,50 +2126,7 @@ prsc12: lods    byte ptr [si]
         cmp     al,' '
         jz      prsc12
 
-; HACK - We Don't want this code for either MIPS or X86
-;        We should change ifdef WOW for ifdev x86
-; Mattfe Jan 27.
-
-if 0
-; We don't do this for wow, since we will always run krnl?86.exe, but we
-; want the rest of the command line passed to the windows kernel
-
-; Get the child program name from the command line.
-
-        mov     di,offset RELOC_BUFFER
-        mov     byte ptr es:[di],0
-
-        cmp     al,0Dh          ;check for end of line
-        jz      prsc90          ;if end of line, then we have a blank line.
-
         dec     si
-prsc14: lods    byte ptr [si]   ;get the next file name character
-        call    IsFileNameChar  ;are we at the end of the name yet?
-        jnz     prsc16
-        stos    byte ptr [di]   ;if not, continue
-        jmp     short prsc14
-
-; Check if the user entered the .EXE extension.  If not, we need to
-; add it ourselves.
-
-prsc16: mov     byte ptr es:[di],0
-        push    si
-        push    ds
-        mov     ax,es
-        mov     ds,ax
-        push    di
-        sub     di,4
-        mov     si,offset DGROUP:szExeExtension
-        call    strcmpi
-        pop     di
-        jz      @F
-        call    strcpy
-@@:     pop     ds
-        pop     si
-        dec     si
-else
-        dec     si
-endif
 
 ; Copy the command line tail following the program name to the command
 ; line buffer for use when we load the child.
@@ -3145,8 +2162,6 @@ prsc90:
 
 ParseCommandLine endp
 
-ENDIF   ;ROM    ---------------------------------------------------------
-
 
 ; -------------------------------------------------------
 ;   strcpy      -- copy a null terminated string.
@@ -3175,8 +2190,6 @@ stcp10: lods    byte ptr [si]
 
 strcpy  endp
 
-
-IFNDEF  ROM     ;--------------------------------------------------------
 
 ; -------------------------------------------------------
 ;   strcmpi     -- This function will perform a case insensitive
@@ -3269,8 +2282,6 @@ isfc90: pop     ax
         ret
 
 IsFileNameChar  endp
-
-ENDIF   ;ROM    ---------------------------------------------------------
 
 
 ; -------------------------------------------------------

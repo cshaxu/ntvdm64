@@ -49,6 +49,13 @@ CHECK_STACK macro
 foo:    pop     bp
         endm
 
+ifdef NEC_98
+
+ASSERT_CLI macro
+        endm
+
+else
+
 ASSERT_CLI macro
         local foo1
 
@@ -61,6 +68,9 @@ ASSERT_CLI macro
         BOP BOP_DBGBREAKPOINT
 foo1:   pop     ds
         endm
+
+endif ;!NEC_98
+
 
 ASSERT_REFLSTK_OK macro
         local   foo1

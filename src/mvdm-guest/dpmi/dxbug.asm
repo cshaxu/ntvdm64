@@ -40,13 +40,6 @@ include     gendefs.inc
 include     pmdefs.inc
 
 if DEBUG   ;********** ENTIRE FILE IS DEBUG CODE ***********
-; -------------------------------------------------------
-;           GENERAL SYMBOL DEFINITIONS
-; -------------------------------------------------------
-
-Debug_Serv_Int  equ     41h             ;WDEB386 service codes
-DS_Out_Char     equ     0
-DS_Out_Symbol   equ     0fh
 
 
 ; -------------------------------------------------------
@@ -57,84 +50,6 @@ DXDATA  segment
 
         extrn   fDebug:BYTE
         extrn   fTraceBug:WORD
-        extrn   idCpuType:WORD
-
-DXDATA  ends
-
-; -------------------------------------------------------
-        page
-
-DXCODE  segment
-        assume cs:DXCODE
-
-; -------------------------------------------------------
-; PMDebugInt -- Process (display) the pMode debugger interrupt calls
-;
-
-        public  PMDebugInt
-        assume  ds:NOTHING,es:NOTHING,ss:NOTHING
-
-PMDebugInt      proc    near
-
-        cmp     al,4Fh                  ;debugger installation check?
-        jnz     notInsChk
-        mov     ax,0F386h               ;say we're here...
-        jmp     DebugIntExit
-
-notInsChk:
-        cmp     al,50h                  ;load segment call?
-        jnz     notLoadSeg
-
-        push    ax
-        mov     ax,es
-        Trace_Out "Int 41h Load code ->@AX:DI<- ",x
-        pop     ax
-        test    si,1
-        jz      LoadCode
-        Trace_Out "data ",x
-        jmp     short @f
-LoadCode:
-        Trace_Out "code ",x
-@@:
-        Trace_Out "seg #BX  sel #CX  inst #DX"
-        jmp     short DebugIntExit
-notLoadSeg:
-
-DebugIntExit:
-
-        iret
-
-PMDebugInt      endp
-
-
-; -------------------------------------------------------
-; DXTestDebugIns -- Returns with Z flag set if running
-;                   under the debugger, NZ means not
-;                   under debugger.
-;
-;   Input:  none
-;   Output: Z - no debugger, NZ - under debugger
-;   Uses:   Flags
-
-        public  DXTestDebugIns
-
-DXTestDebugIns  proc    far
-        assume  ds:NOTHING,es:NOTHING,ss:NOTHING
-
-        push    ds
-
-        push    SEL_DXDATA              ;address our data seg
-        pop     ds
-        assume  ds:DGROUP
-
-        cmp     fDebug,0
-
-        pop     ds
-        ret
-
-DXTestDebugIns  endp
-
-DXCODE ends
 
 
 ;******************************************************************************
@@ -168,8 +83,6 @@ DXCODE ends
 ;       the stack is a pushad followed by a FAR call to this procedure.
 ;
 ;------------------------------------------------------------------------------
-
-DXDATA  segment
 
 Reg_Offset_Table LABEL WORD                     ; Order of PUSHA
         dw      "DI"
@@ -441,6 +354,7 @@ Out_Hex_Char    endp
 Out_Debug_Chr   proc    near
         assume ds:nothing,es:DGROUP
 
+if 0
         push    ax
         mov     ax,cs
         cmp     ax,SEL_DXCODE0          ; Are we in real mode?
@@ -457,96 +371,10 @@ Out_Debug_Chr   proc    near
         int     Debug_Serv_Int
         pop     dx
         pop     ax
+endif
         ret
 
 Out_Debug_Chr   endp
-
-
-;******************************************************************************
-;
-;   out_com
-;
-;   DESCRIPTION:    Reprograms COM and outputs a character (stolen from DEB386).
-;
-;   ENTRY:          AL character to output
-;
-;   EXIT:
-;
-;   USES:
-;
-;==============================================================================
-
-
-UR_DAT  equ     0000h           ; Data port
-UR_IEN  equ     0001h           ; Interrupt enable
-UR_IER  equ     0002h           ; interrupt ID
-UR_LCR  equ     0003h           ; line control registers
-UR_MCR  equ     0004h           ; modem control register
-UR_LSR  equ     0005h           ; line status register
-UR_MSR  equ     0006h           ; modem status regiser
-UR_DLL  equ     0000h           ; divisor latch least sig
-UR_DLM  equ     0001h           ; divisor latch most sig
-
-        public  out_com
-
-out_com proc    near
-
-        push    dx
-        push    ax
-
-        push    ds              ;get first com port address from BIOS area
-        mov     ax,40h
-        mov     ds,ax
-        mov     dx,ds:[0]
-        pop     ds
-
-        or      dx,dx           ;forget it if no comm port
-        jnz     @f
-
-        pop     ax
-        pop     dx
-        ret
-@@:
-
-;
-;   Initialize the port on EVERY CHARACTER just to make sure
-;
-        add     dx, UR_LCR
-        mov     al, 80h
-        out     dx, al
-        IO_Delay
-        sub     al, al
-        add     dx, UR_DLM - UR_LCR
-        out     dx, al
-        IO_Delay
-        add     dx, UR_DLL - UR_DLM
-        mov     al, 12
-        out     dx, al
-        IO_Delay
-        mov     al, 3
-        add     dx, UR_LCR - UR_DLL
-        out     dx, al
-        IO_Delay
-        add     dx, UR_LSR - UR_LCR
-
-Wait_Til_Ready:
-        in      al, dx
-        IO_Delay
-        test    al, 020h
-        jz      Wait_Til_Ready
-;
-;   Crank it out!
-;
-        add     dx, UR_DAT - UR_LSR
-        pop     ax
-        out     dx, al
-        IO_Delay
-        pop     dx
-
-        ret
-
-out_com endp
-
 
 ;******************************************************************************
 ;
@@ -566,6 +394,7 @@ out_com endp
 
 Show_Near_Label proc    near
 
+if 0
         push    ax
         mov     ax,cs
         cmp     ax,SEL_DXCODE0          ; Are we in real mode?
@@ -585,8 +414,10 @@ Show_Near_Label proc    near
         pop     cx
         pop     bx
         pop     ax
+endif
         ret
 
+if 0
 debug_386:
         .386p
         push    eax
@@ -608,6 +439,7 @@ debug_386:
         .286p
 
 Show_Near_Label_ret:
+endif
 
 Show_Near_Label endp
 
@@ -628,6 +460,7 @@ Show_Near_Label endp
 
 Show_String     proc    near
 
+if 0
         push    ax
         push    ds
         push    si
@@ -645,6 +478,7 @@ Show_String     proc    near
         pop     si
         pop     ds
         pop     ax
+endif
 
         ret
 
@@ -655,353 +489,4 @@ DXCODE  ends
 
 endif   ; DEBUG
 
-
-if NTDEBUG
-;******************************************************************************
-;
-; The following macros and routines implement DOSX's internal trace tables.
-;
-;==============================================================================
-
-ifdef WOW_x86
-
-SAVE_STATE_PM MACRO
-        push    ebp
-        mov     ebp, esp
-        pushfd
-        pushad
-        push    ss
-        push    es
-        push    ds
-        push    cs
-
-        mov     ax, ss
-        lar     eax,eax
-        test    eax,(AB_BIG SHL 8)
-        jnz     @f
-        movzx   ebp,bp
-@@:
-ENDM
-RESTORE_STATE_PM MACRO
-        add     esp, 2
-        pop     ds
-        pop     es
-        pop     ss
-        popad
-        popfd
-        pop     ebp
-ENDM
-
-SAVE_STATE_V86 MACRO
-        push    ebp
-        mov     ebp, esp
-        pushfd
-        pushad
-        push    ss
-        push    es
-        push    ds
-        push    cs
-ENDM
-RESTORE_STATE_V86 MACRO
-        add     esp, 2
-        pop     ds
-        pop     es
-        pop     ss
-        popad
-        popfd
-        pop     ebp
-ENDM
-
-TRACEDS_PM MACRO
-        mov     ax,SEL_DXDATA or STD_RING
-        mov     ds, ax
-ENDM
-
-TRACEDS_V86 MACRO
-        mov     ds,selDgroup
-ENDM
-
-DEBUG_TRACE_PROC        MACRO mode
-        local dbgtr_exit
-
-        .386p
-        SAVE_STATE_&mode
-
-        TRACEDS_&mode
-        assume ds:DGROUP
-
-        test    fDebugTrace, 0ffh
-        jnz     short @f
-        jmp     dbgtr_exit                      ;just return
-@@:
-;------------------------------------------------------------------------------
-; Update DebugTraceBuffer
-;------------------------------------------------------------------------------
-        mov     di, DebugTracePointer
-        add     di, TRACE_ENTRY_SIZE
-        cmp     di, OFFSET DebugTraceBuffer + TRACE_ENTRY_SIZE*(NUM_TRACE_ENTRIES-1)
-        jbe     short @f
-        mov     di, OFFSET DebugTraceBuffer
-@@:
-        mov     DebugTracePointer, di
-        movzx   edi, di
-
-        push    edi
-        push    ds
-
-        push    ds
-        pop     es
-        push    ss
-        pop     ds
-        mov     ecx, 8                          ;four parameters on stack
-        mov     esi, ebp                        ;point to input parameters
-        add     esi, 6
-        cld
-        rep     movsb                           ;move them to debugtracebuffer
-        pop     ds
-        pop     edi
-
-        mov     ax, DebugTraceCounter
-        mov     word ptr es:[di+8], ax
-        inc     DebugTraceCounter
-
-        push    ds
-        mov     ax, SEL_VDMTIB or STD_RING
-        mov     ds, ax
-        mov     ax, word ptr ds:[0]
-        mov     word ptr es:[di+10], ax
-        pop     ds
-
-        mov     ax, word ptr ss:[ebp+4]
-        mov     word ptr es:[di+12], ax
-
-;------------------------------------------------------------------------------
-; Update RegisterTraceBuffer
-;------------------------------------------------------------------------------
-        mov     ax, RegisterTracePointer
-        add     ax, REGTRACE_ENTRY_SIZE
-        cmp     ax, OFFSET RegisterTraceBuffer + REGTRACE_ENTRY_SIZE*(NUM_TRACE_ENTRIES-1)
-        jbe     short @f
-        mov     ax, OFFSET RegisterTraceBuffer
-@@:
-        mov     RegisterTracePointer, ax
-        mov     word ptr es:[di+14], ax         ;save pointer to register buff
-        mov     di, ax
-
-
-        push    ds
-        pop     es
-        push    ss
-        pop     ds
-        mov     ecx, REGTRACE_ENTRY_SIZE
-        mov     esi, ebp
-        sub     esi, 44                         ;point to saved register values
-        cld
-        rep     movsb
-
-dbgtr_exit:
-        RESTORE_STATE_&mode
-        ENDM
-
-else
-
-SAVE_STATE_PM MACRO
-        push    bp
-        mov     bp, sp
-        pushf
-        pusha
-        push    ss
-        push    es
-        push    ds
-        push    cs
-ENDM
-RESTORE_STATE_PM MACRO
-        add     sp, 2
-        pop     ds
-        pop     es
-        pop     ss
-        popa
-        popf
-        pop     bp
-ENDM
-
-SAVE_STATE_V86 MACRO
-        push    bp
-        mov     bp, sp
-        pushf
-        pusha
-        push    ss
-        push    es
-        push    ds
-        push    cs
-ENDM
-RESTORE_STATE_V86 MACRO
-        add     sp, 2
-        pop     ds
-        pop     es
-        pop     ss
-        popa
-        popf
-        pop     bp
-ENDM
-
-DEBUG_TRACE_PROC        MACRO mode
-        local dbgtr_exit
-
-        .286p
-
-        SAVE_STATE_&mode
-
-        mov     ax,SEL_DXDATA or STD_RING
-        mov     ds, ax
-        assume ds:DXDATA
-
-        test    fDebugTrace, 0ffh
-        jnz     short @f
-        jmp     dbgtr_exit                      ;just return
-@@:
-;------------------------------------------------------------------------------
-; Update DebugTraceBuffer
-;------------------------------------------------------------------------------
-        mov     di, DebugTracePointer
-        add     di, TRACE_ENTRY_SIZE
-        cmp     di, OFFSET DebugTraceBuffer + TRACE_ENTRY_SIZE*(NUM_TRACE_ENTRIES-1)
-        jbe     short @f
-        mov     di, OFFSET DebugTraceBuffer
-@@:
-        mov     DebugTracePointer, di
-
-        push    di
-        push    ds
-
-        push    ds
-        pop     es
-        push    ss
-        pop     ds
-        mov     cx, 8                          ;four parameters on stack
-        mov     si, bp                        ;point to input parameters
-        add     si, 6
-        cld
-        rep     movsb                           ;move them to debugtracebuffer
-        pop     ds
-        pop     di
-
-        mov     ax, DebugTraceCounter
-        mov     word ptr es:[di+8], ax
-        inc     DebugTraceCounter
-
-        mov     word ptr es:[di+10], 0
-        mov     ax, word ptr ss:[bp+4]
-        mov     word ptr es:[di+12], ax
-
-;------------------------------------------------------------------------------
-; Update RegisterTraceBuffer
-;------------------------------------------------------------------------------
-        mov     ax, RegisterTracePointer
-        add     ax, REGTRACE_ENTRY_SIZE
-        cmp     ax, OFFSET RegisterTraceBuffer + REGTRACE_ENTRY_SIZE*(NUM_TRACE_ENTRIES-1)
-        jbe     short @f
-        mov     ax, OFFSET RegisterTraceBuffer
-@@:
-        mov     RegisterTracePointer, ax
-        mov     word ptr es:[di+14], ax         ;save pointer to register buff
-        mov     di, ax
-
-
-        push    ds
-        pop     es
-        push    ss
-        pop     ds
-        mov     cx, REGTRACE_ENTRY_SIZE
-        mov     si, bp
-        sub     si, 44                         ;point to saved register values
-        cld
-        rep     movsb
-
-dbgtr_exit:
-        RESTORE_STATE_&mode
-        ENDM
-
-endif ; WOW_x86
-
-DXDATA  segment
-
-NUM_TRACE_PARAMETERS    equ     4               ;# of pass parameters to proc
-NUM_TRACE_ENTRIES       equ     256
-TRACE_ENTRY_SIZE        equ     2*8
-REGTRACE_ENTRY_SIZE     equ     12*4
-
-        public  DebugTraceBuffer, DebugTracePointer
-        public  RegisterTraceBuffer, RegisterTracePointer
-        ALIGN 16
-DebugTraceBuffer        db     TRACE_ENTRY_SIZE*NUM_TRACE_ENTRIES dup (?)
-RegisterTraceBuffer     db     REGTRACE_ENTRY_SIZE*NUM_TRACE_ENTRIES dup (?)
-
-DebugTracePointer       dw    OFFSET DebugTraceBuffer
-DebugTraceCounter       dw    0
-RegisterTracePointer    dw    OFFSET RegisterTraceBuffer
-DXDATA ends
-
-        extrn   pbReflStack:WORD
-        extrn   fDebugTrace:BYTE
-
-
-DXPMCODE  segment
-        assume cs:DXPMCODE
-;******************************************************************************
-;
-;   DebugTrace
-;
-;   DESCRIPTION:
-;
-;   ENTRY:
-;
-;   EXIT:
-;
-;   USES:
-;
-;==============================================================================
-
-        public  DebugTrace
-DebugTrace     proc    near
-
-        DEBUG_TRACE_PROC PM
-        ret     2*NUM_TRACE_PARAMETERS
-
-DebugTrace     endp
-
-DXPMCODE  ends
-
-DXCODE segment
-
-IFNDEF  ROM
-        extrn   selDgroup:WORD
-ENDIF
-
-        assume cs:DXCODE
-;******************************************************************************
-;
-;   Stack_Trace
-;
-;   DESCRIPTION:
-;
-;   ENTRY:
-;
-;   EXIT:
-;
-;   USES:
-;
-;==============================================================================
-
-        public  DebugTraceRm
-DebugTraceRm     proc    near
-
-        DEBUG_TRACE_PROC V86
-        ret     2*NUM_TRACE_PARAMETERS
-
-DebugTraceRm     endp
-
-DXCODE ends
-
-endif ; NTDEBUG
         end

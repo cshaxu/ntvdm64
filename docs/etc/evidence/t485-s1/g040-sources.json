@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/mvdm-guest/v86/util/makefile",
+    "before_sha256": "608f5c5639d4890fb6121c5bbc246b9d07891526f29fb9d3c35819d39322e079",
+    "old_tree": "OpenNT",
+    "old_blob": "31b26fc0bc8000c7db275b62dfba26354c70d0d4",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g040/001-makefile",
+    "target": "src/mvdm-guest/v86/util/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/v86/util/makefile",
+    "xp_blob": "1447d103b8eae7a7da2b33f4a5d6ee45e9531d65",
+    "xp_sha256": "790aed64c56176adc7adf2b5f829ae069622db1f34eea3e8de0b103702347221",
+    "before_vs_old": [
+      1,
+      112
+    ],
+    "before_vs_xp": [
+      1,
+      112
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/v86/util/quit.asm",
+    "before_sha256": "1e79a2cf45153c2610aa9100dc2b83390972748c2d5eb91deb4d35a2268dc323",
+    "old_tree": "OpenNT",
+    "old_blob": "2a4e3cae4ffd5126ec93f263e43ae4f018e5717a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g040/002-quit.asm",
+    "target": "src/mvdm-guest/v86/util/quit.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/v86/util/quit.asm",
+    "xp_blob": "664fd2880fa1e326dd7e79466c01c8e9cb1a2cdf",
+    "xp_sha256": "7666ea664fc0b919163172949b831c56b3d2523b285a7916fe48fcd21168cf50",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      80
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

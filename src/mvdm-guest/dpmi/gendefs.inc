@@ -39,9 +39,6 @@ endif
 ifndef NO386
 NO386   =       0
 endif
-ifndef NTDEBUG
-NTDEBUG =       0
-endif
 
 ; -------------------------------------------------------
 ;               MISC. PROGRAM CONSTANTS
@@ -451,46 +448,6 @@ Skip_Int1:
         npopf
 ENDIF
         ENDM
-
-; -------------------------------------------------------
-; These macros updates an internal trace table
-;
-
-DEBUG_TRACE MACRO type, op1, op2, op3
-IF NTDEBUG
-ifndef DebugTrace
-        extrn   DebugTrace:NEAR
-endif
-
-        push    op3
-        push    op2
-        push    op1
-        push    type
-        call    DebugTrace
-ENDIF
-        ENDM
-
-DEBUG_TRACE_RM MACRO type, op1, op2, op3
-IF NTDEBUG
-ifndef DebugTraceRm
-        extrn   DebugTraceRm:NEAR
-endif
-
-        push    op3
-        push    op2
-        push    op1
-        push    type
-        call    DebugTraceRm
-ENDIF
-        ENDM
-
-
-IF NTDEBUG
-DBGTR_EXIT      equ     0
-DBGTR_ENTRY     equ     1
-DBGTR_HWINT     equ     2
-DBGTR_STACKPTR  equ     3
-ENDIF
 
 ; -------------------------------------------------------
 ; Delay for I/O Instructions...
