@@ -383,3 +383,7 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 [G017-G020 original device source preparation](g017-g020-source-review.md).
 
 - [G016-G017 SHARE/ANSI delivery](g016-g017.md) and [receipt](g016-g017-result.json).
+
+- [G018-G020 device delivery checkpoint](g018-g020.md).
+
+- [G018-G020 final delivery receipt](g018-g020-result.json).

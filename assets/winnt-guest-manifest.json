@@ -184,7 +184,7 @@
       "path": "WINNT/SYSTEM32/HIMEM.SYS",
       "bytes": 4768,
       "sha256": "08aa2c47d835460ed3067fa7d6f8a3b37edeca524ad102b0588fdd1bf389ce08",
-      "source": "preserved-approved-baseline-zip",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/HIMEM.SY_",
       "format": "DOS/data",
       "module": null,
       "imports": []

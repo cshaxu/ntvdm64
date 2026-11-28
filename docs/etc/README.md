@@ -2323,3 +2323,7 @@ post-publication targeted checks.
 [G017-G020 original device source preparation](evidence/t485-s1/g017-g020-source-review.md).
 
 - [G016-G017 SHARE/ANSI delivery](evidence/t485-s1/g016-g017.md) and [receipt](evidence/t485-s1/g016-g017-result.json).
+
+- [G018-G020 device delivery checkpoint](evidence/t485-s1/g018-g020.md).
+
+- [G018-G020 final delivery receipt](evidence/t485-s1/g018-g020-result.json).

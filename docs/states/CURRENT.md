@@ -18,6 +18,9 @@ SETVER remains the unchanged approved original. [P12](../etc/evidence/t485-s1/g0
 P13/G016-G017 brings the total to79/159. Original SHARE/ANSI are published;
 cached build,30 publication hashes,71 media identities and actual SHARE/ANSI
 targeted tests passed. [P13](../etc/evidence/t485-s1/g016-g017.md).
+P14/G018-G020 is delivered as runtime14:88 raw XP files,three unchanged
+original device images,32 publication hashes and final Full25/25 passed.
+Overall82/159. [P14](../etc/evidence/t485-s1/g018-g020.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -45,7 +48,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-17/33 directories complete through P13. [G001](../etc/evidence/t485-s1/g001.md):
+20/33 directories complete through P14. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -91,8 +94,7 @@ fixture directories must not silently supply older guest binaries. Audit and
 close source/archive/test identity gaps before completing T485.
 S15 final census1340files/801byte-identical/812nonerror-identical/528different/
 8191points/45674lines;1340XP/0OpenNT in the non-guest population only.
-Full counter reset at S16 P10/runtime10-completion; original-only source
-preparations G016-G020 are not delivered directories. No guest-directory completion
+Full counter reset at S16 P14/runtime14;G001-G020 are delivered directories. No guest-directory completion
 credit is inferred from paired host dependencies or existing package tests.
 
 ## S15 Closure Record
@@ -215,9 +217,10 @@ SETVER message header consolidated at the XP path. Retained old-baseline
 diff8points/3130lines becomes XP0/0. Source identities and consumer review:
 [G014-G016](../etc/evidence/t485-s1/g014-g016-source-review.md).
 P12 delivers G014-G015 with runtime12;P13 delivers G016-G017 with
-runtime13-final. Overall79/159.
+runtime13-final;P14 delivers G018-G020. Overall82/159.
 
 G017-G020 source preparation:98 unique raw XP files,61 obsolete entries
 retired,one duplicate HIMEM message source consolidated. Old retained diff
 4points/584lines becomes XP0/0. [Device source review](../etc/evidence/t485-s1/g017-g020-source-review.md)
-records all160 entries; archive inputs remain frozen, no delivery credit.
+records all160 source-preparation entries;P13 and P14 now deliver these
+cohorts with original archive identities and final runtime14 Full evidence.
