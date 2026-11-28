@@ -41,6 +41,7 @@ externW	<Win_PDB, topPDB>
 ifdef WOW
 externD  FastBop
 externW  DebugWOW
+externW  hExeHead
 if PMODE32
 externW  gdtdsc
 endif; PMODE32
@@ -60,6 +61,11 @@ externFP GetModuleHandle
 externFP WOWOutputDebugString
 externFP WOWNotifyTHHOOK
 endif
+ifdef FE_SB
+; _TEXT code segment is over flow with debug 386 version
+; GetOwnerName moves to _MISCTEXT from _TEXT segment with DBCS flag
+externFP FarGetOwner
+endif ; FE_SB
 
 sBegin	CODE
 assumes CS,CODE
@@ -159,7 +165,15 @@ cBegin nogen
 
 ifdef WOW
         call    WOWNotifyTHHOOK
-endif
+
+; Tell the debugger where it can poke around for kernel data structure info
+
+        mov     cx, hGlobalHeap
+        mov     dx, hExeHead
+        push    DBG_WOWINIT
+        FBOP    BOP_DEBUGGER,,FastBop
+        add     sp,+2
+else
 
 	test	Kernel_Flags[2],KF2_SYMDEB or KF2_PTRACE
 	jz	short dd_done
@@ -180,6 +194,7 @@ endif
 	pop	ax
 	UnSetKernelDS
 dd_done:
+endif
 	pop	ds
 	ret
 
@@ -225,9 +240,13 @@ cEnd nogen
 sEnd	INITCODE
 
 
-
+ifdef FE_SB
+sBegin	MISCCODE
+assumes CS,MISCCODE
+else ; !FE_SB
 sBegin	CODE
 assumes CS,CODE
+endif ; !FE_SB
 assumes DS,NOTHING
 assumes ES,NOTHING
 
@@ -257,7 +276,11 @@ cProc	GetOwnerName,<PUBLIC,FAR>,<ds, si, di>
 	parmW	buflen
 cBegin
 	push	[obj]
+ifdef FE_SB
+	call	FarGetOwner
+else ; !FE_SB
 	call	GetOwner
+endif ; !FE_SB
 	or	ax, ax
 	jz	gon_exit
 
@@ -279,6 +302,14 @@ cBegin
 gon_exit:
 cEnd
 
+ifdef FE_SB
+sEnd MISCCODE
+
+sBegin	CODE
+assumes CS,CODE
+assumes DS,NOTHING
+assumes ES,NOTHING
+endif ; FE_SB
 
 ;******************************************************************************
 ;
@@ -618,7 +649,11 @@ Out_Debug_Chr	proc	near
 odc_flushit:
 	mov	odsbuf[di], 0		; null terminate string
 	lea	di, odsbuf
+ifdef WOW
+	cCall	<far ptr DebugWrite>,<ssdi,odslen>
+else
 	cCall	DebugWrite,<ssdi,odslen>
+endif
 	mov	odslen, 0
 odc_ret:
 	pop	di
@@ -1085,7 +1120,11 @@ cEnd
 ; Added this nifty comment block.					;
 ;-----------------------------------------------------------------------;
 
+ifdef WOW
+cProc	DebugWrite,<PUBLIC,FAR>,<ds,si>
+else
 cProc	DebugWrite,<PUBLIC,NEAR>,<ds,si>
+endif
 	parmD   lpBuf
 	parmW   nBytes
 	localW  wHandled
@@ -1288,7 +1327,11 @@ cProc	OutputDebugString,<PUBLIC,FAR,NODATA>,<es>
 	parmD   lpStr
 cBegin
 	pusha
+ifdef WOW
+	cCall	<far ptr DebugWrite>,<lpStr, 0>
+else
 	cCall	DebugWrite,<lpStr, 0>
+endif
 	popa
 cEnd
 
@@ -1941,6 +1984,7 @@ dout	macro	var
 ; Modified it from symdeb\debug.asm.					;
 ;-----------------------------------------------------------------------;
 
+ifndef WOW
 cProc	hex,<NEAR>
 cBegin nogen
 
@@ -1967,7 +2011,6 @@ cBegin nogen
 	dout	al
 	ret
 cEnd nogen
-
 
 
 
@@ -2177,7 +2220,7 @@ xhandle_ret:
 cEnd nogen
 	.286p
 
-else
+else    ; !pmode32
 
 cProc	xhandle_norip,<PUBLIC,NEAR>
 cBegin nogen
@@ -2211,7 +2254,8 @@ cEnd nogen
 
 
 
-endif
+endif    ; !pmode32
+endif    ;ifndef WOW
 
 endif	;KDEBUG
 

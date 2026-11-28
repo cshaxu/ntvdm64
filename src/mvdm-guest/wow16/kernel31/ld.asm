@@ -108,9 +108,13 @@ externFP WowIsKnownDLL
 externFP LongPtrAddWOW
 externFP AllocSelectorWOW
 externFP WOWLoadModule
+externFP WowShutdownTimer
+externB  fShutdownTimerStarted
+externB  fExitOnLastApp
+externFP WowSyncTask
 endif
 
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSLeadByte
 endif
 
@@ -312,9 +316,20 @@ cae_done:
 ; because message boxes may be put up if we can't find libraries,
 ; which would have caused this app to prematurely start.
 
-	push	es
-	mov	es:[TDB_nEvents],1
-	inc	num_tasks		; Do this here or get it wrong.
+        push    es
+ifdef WOW
+        cmp     num_tasks, 1            ; First task? (except wowexec)
+        jne     @F                      ; branch if not first task
+        cmp     fExitOnLastApp, 0       ; Shared WOW?
+        jne     @F                      ; branch if not shared WOW
+        cmp     fShutdownTimerStarted, 1; Is the timer running?
+        jne     @F                      ; branch if not running
+        cCall   WowShutdownTimer, <0>   ; stop shutdown timer
+        mov     fShutdownTimerStarted, 0
+@@:
+endif
+        mov     es:[TDB_nEvents],1
+        inc     num_tasks               ; Do this here or get it wrong.
 
 	test	es:[TDB_flags],TDBF_OS2APP
 	jz	@F
@@ -338,7 +353,7 @@ endif; WOW
 
 @@:	test	kernel_flags,KF_pUID	; All done booting?
 	jz	@F			; If booting then don't yield.
-	cCall	Yield
+	cCall	WowSyncTask             
 
 @@:
 	assumes ds,nothing
@@ -807,6 +822,7 @@ ifdef WOW
         LocalW  fKnownDLLOverride
         localW  RefSelector
         localW  LMHadPEDLL
+        localW  hPrevInstance           ; previous 16-bit module handel with the same name
 endif
         localD  FileOffset              ; offset to start of ExeHdr
 	localW	OnHardDisk		; don't cache FH if on floppy
@@ -842,6 +858,7 @@ cBegin
 @@:
 ifdef WOW
         mov     LMHadPEDLL,0
+        mov     hPrevInstance,0
 lm_restart:
 endif
         xor     ax,ax
@@ -881,6 +898,24 @@ endif
 @@:     call    LMAlreadyLoaded         ; es:si -> modname on stack
 	cmp	ax, LME_MAXERR
 	jb	@F			; Not found, try to load it
+
+; a 16-bit module with the same name is loaded
+; if module is being loaded is a dll, use the loaded instance
+; else if module is being loaded is a task
+;         if it is a 32-bit task then load it from disk
+;         else use the loaded instance
+
+
+ifdef WOW
+        mov     hPrevInstance, ax       ; store previous instance handle
+        mov     ax,lpPBlock.off         ; check if this is a dll or a task
+        and     ax,lpPBlock.sel         
+        inc     ax
+        jnz     @F                      ; non-zero means it is a task
+                                        ; so check first if it is a 16-bit task
+prev_instance_16task:
+        mov     ax, hPrevInstance
+endif
 prev_instance:
 	call	LMPrevInstance
         jmp     ilm_ret
@@ -958,6 +993,12 @@ endif
 
 endif
 
+ifdef WOW
+        cmp     hPrevInstance, 0    ; if there is a previous 16-bit task
+        je      @F                  ; 
+        cCall   My_lclose,<fh>      ; close opened file before invoking previous instance
+        jmp     prev_instance_16task
+endif
 ; Header is loaded, now see if valid for Windows
 @@:     call	LMCheckHeader
 	cmp	ax, LME_MAXERR
@@ -1052,7 +1093,7 @@ LMAlreadyLoaded:
 	mov	al,LME_FNF		; return file not found error
 	retn
 
-ifdef DBCS
+ifdef FE_SB
 ;
 ; Backword search '\' or ':' is prohibited for DBCS version of
 ; Windows. Some DBCS 2nd byte may have '\' or ':'. So we search
@@ -1127,7 +1168,7 @@ ifdef notyet
 	mov	dll, 0
 endif
 @@:
-ifdef	DBCS
+ifdef	FE_SB
 ;
 ; Do not capitalize if a character is DBC.
 ;
@@ -2466,7 +2507,7 @@ cu_fred:
 	cmp	OnHardDisk, 0		; is it on a removable device?
 	jne	@F
 	cCall	GetExePtr, <ax> 	; get module handle
-	cCall	FlushCachedFileHandle, <ax> ; blow that sucker off
+	cCall	FlushCachedFileHandle, <ax> ; blow it off
 
 ;** Log this entry only if in diagnostic mode
 @@:
@@ -2906,7 +2947,7 @@ cBegin nogen
 	push	si
 	push	es
 	mov	es,cx
-ifdef	DBCS
+ifdef	FE_SB
 ;Japan and Korea declare that they need more space for DBCS msg.
 ;It sounds like this is one of common requirement for DBCS enabling
 ;although Taiwan doesn't claim she has the same requirement.
@@ -2939,7 +2980,7 @@ endif
 	mov	ax,MB_OKCANCEL or MB_ICONEXCLAMATION or MB_DEFBUTTON2 or MB_SYSTEMMODAL
 	push	ax			; wType				    
 	call	[pMBoxProc]		; Call USER.MessageBox
-ifdef	DBCS
+ifdef	FE_SB
 	add	sp, 530
 else
 	add	sp,512
@@ -3010,7 +3051,7 @@ Append: lodsb
 cProc	NResGetPureName,<PUBLIC,NEAR>
 cBegin nogen
 
-ifdef DBCS
+ifdef FE_SB
 ;
 ; It is not possible to search filename delimiter by backword search
 ; in case of DBCS version. so we use forword search instead.

@@ -1,10 +1,10 @@
 /***********************************************************************\
 *									*
-* WINNLS.H - Far East input method editor (DBCS_IME) definitions	*
+* WINNLS.H - East Asia input method editor (DBCS_IME) definitions	*
 *									*
 * History:								*
 * 21-Oct-1991	bent							*
-*		initial merge of Far East 3.0 versions			*
+*		initial merge of East Asia 3.0 versions			*
 *		Should be updated to resolve local inconsistencies.	*
 *									*
 * Copyright (c) 1990  Microsoft Corporation				*

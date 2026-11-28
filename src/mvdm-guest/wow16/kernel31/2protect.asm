@@ -575,7 +575,7 @@ ENDIF
         pop     ax                      ;Get selector back
         jnz     ADCA_Already_Fixed      ;Yes, don't mess with it
 
-        ;** Fix the memory.  Note that we're only doing this for bonehead
+        ;** Fix the memory.  Note that we're only doing this for 
         ;**     apps that are calling this on non-fixed or -locked memory.
         ;**     This will cause them to rip on the GlobalFree call to this
         ;**     memory, but at least it won't move on them!

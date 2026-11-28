@@ -63,8 +63,11 @@ externFP SetupAllocBreak
 endif
 
 ifdef WOW
+externFP SetAppCompatFlags
 externFP WowReserveHtask
 externFP FreeSelector
+externFP WowPassEnvironment
+externFP ExitCall
 endif
 
 DataBegin
@@ -81,6 +84,7 @@ externW headTDB
 externW headPDB
 externW topPDB
 externW cur_DOS_PDB
+externW Win_PDB
 ;if PMODE32
 ;externW ArenaSel
 ;endif
@@ -337,9 +341,7 @@ endif   ;KDEBUG
 
 sEnd	CODE
 
-externFP CalcMaxNRSeg
-
-sBegin	NRESCODE
+sBegin  NRESCODE
 assumes CS,NRESCODE
 assumes DS,NOTHING
 assumes ES,NOTHING
@@ -347,7 +349,6 @@ assumes ES,NOTHING
 externNP MapDStoDATA
 externNP GetInstance
 externNP StartProcAddress
-externNP SetAppCompatFlags
 
 ;-----------------------------------------------------------------------;
 ; CreateTask								;
@@ -680,6 +681,26 @@ ats4:	mov	es,pExe
 	cld
 	rep	movsb
 
+ifdef WOW
+;  (see other bug #74369 note)
+; Load the App compatibility flags
+;  This ifdef WOW chunk is the same place as Win'95 task.asm to help get compat
+;  flags loaded sooner
+    mov cx,ds:[ne_expver]
+    mov es:[TDB_ExpWinVer],cx
+
+    cCall   SetAppCompatFlags, <es>
+    mov es:[TDB_CompatFlags], ax
+    mov es:[TDB_CompatFlags2], dx
+if KDEBUG
+    mov	bx, ax
+    or	bx, dx
+    jz      @F
+    krDebugOut DEB_WARN, "Backward compatibility hack enabled: #dx#AX"
+@@:
+endif
+endif
+
 ; initialize the interrupt vectors
 
 	mov	di,TDB_INTVECS
@@ -796,6 +817,30 @@ cEnd
 	assumes ds,nothing
 	assumes es,nothing
 
+ifdef WOW
+cProc   pass_environment,<PUBLIC,NEAR>,<di,si,ds>
+        parmW pExe
+        parmD pParmBlk
+cBegin
+        ReSetKernelDS
+        test    fBooting,1
+        jz      @F
+	xor	ax,ax
+	jmp	pe_exit
+@@:
+        cCall   WowPassEnvironment,<cur_DOS_PDB, pParmBlk, pExe>
+        or      ax,ax
+        jz      pe_error_exit
+        cCall   FarSetOwner,<ax,pExe>   ; Make this new guy the owner
+        jmps    pe_exit
+
+pe_error_exit:
+        mov     ax, -1
+pe_exit:
+cEnd
+
+else
+
 cProc	pass_environment,<PUBLIC,NEAR>,<di,si,ds>
 
 	parmW	pExe
@@ -807,23 +852,19 @@ cBegin
 	ReSetKernelDS
 
 	cld
-	cmp	fBooting,1
-	jnz	@F
+        test    fBooting,1
+        jz      @F
 	xor	ax,ax
 	jmp	pe_exit
 @@:
+
+        cCall   WowPassEnvironment,<Win_PDB, cur_DOS_PDB, pParmBlk, pExe>
+
 	mov	es,curTDB
 	mov	bl,es:[TDB_flags]
 
-; THIS IS JUST A TEST TO SEE IF IT FIXES THE PROBLEM WITH APPS NOT GETTING
-; ARGV[0] IN THE RIGHT MANNER.  SEE ME IF YOU HAVE ANY PROBLEMS WITH THIS
-; CODE PATH   -BOBDAY
-;
-;        mov     es,pExe
-;        test    es:[ne_flags],NEPROT
-;        jnz     @F
-;        jmp     just_copy
 @@:
+
 
 ; massage environment
 
@@ -897,7 +938,7 @@ pe_got_com_len:
 	shl	cx,1			; for program pointer and arg 1
 	add	dx,cx
 
-	cCall	GlobalAlloc,<ax,ax,dx>
+        cCall   GlobalAlloc,<ax,ax,dx>
 	or	ax,ax
 	jz	@f
 	push	ax
@@ -909,7 +950,7 @@ pe_got_com_len:
 	pop	bx			; length of command line
 	pop	cx			; length of environment
 	or	ax,ax
-        jz      pe_error_exit2
+        jz      pe_error_exit
 
 	mov	ds,myEnv
 	xor	di,di
@@ -950,38 +991,6 @@ pe_got_com_len:
 	mov	ax,es
 	jmps	pe_exit
 
-pe_error_exit2:
-        jmps    pe_error_exit
-
-just_copy:
-	les	di,pParmBlk
-	mov	ax,es:[di].envseg
-	or	ax,ax
-	jz	pe_exit
-	mov	cx,-1
-	mov	es, ax			; fix #7771 donc
-	xor	ax,ax
-	xor	di,di
-	push	di
-	push	es
-@@:	repnz	scasb
-	cmp	es:[di],al
-	jnz	@B
-	neg	cx
-;	dec	cx			; include space for extra 0
-	push	cx
-	cCall	GlobalAlloc,<ax,ax,cx>
-	pop	cx
-	pop	ds
-	pop	si
-	or	ax,ax
-	jz	pe_error_exit
-	mov	es,ax
-	xor	di,di
-	cld
-	rep	movsb
-	jmps	pe_exit
-
 pe_error_exit:
 	mov	ax,-1
 
@@ -989,6 +998,7 @@ pe_exit:
 
 cEnd
 
+endif
 
 ;-----------------------------------------------------------------------;
 ; StartLibrary								;
@@ -1511,16 +1521,23 @@ noheap:
 	jcxz	no_libinit
 	call	do_libinit
 no_libinit:
-	call	SetAppCompatFlags
-	mov	es:[TDB_CompatFlags], ax
-	mov	es:[TDB_CompatFlags2], dx
+ifdef WOW
+;  (see other bug #74369 note)
+;  App compatibility flags are set during CreateTask time to make them avilable
+;  to .dll's that are loaded by do_libinit (this is the same as Win'95)
+else
+   call	SetAppCompatFlags
+   mov	es:[TDB_CompatFlags], ax
+   mov	es:[TDB_CompatFlags2], dx
 if KDEBUG
-	mov	bx, ax
-	or	bx, dx
-	jz      @F
-	krDebugOut DEB_WARN, "Backward compatibility hack enabled: #dx#AX"
+   mov	bx, ax
+   or	bx, dx
+   jz      @F
+   krDebugOut DEB_WARN, "Backward compatibility hack enabled: #dx#AX"
 @@:
 endif
+endif
+
 	pop	es
 
 	push	ds
@@ -1540,7 +1557,6 @@ endif
 	cCall	IGlobalHandle,<ds>
 	push	ax
 	cCall	UnlockSegment,<ds>
-        cCall   CalcMaxNRSeg            ; Yes, Enable code swap area
         xor     dx,dx
         cCall   GlobalCompact,<dx,dx>   ; Compact memory
         xor     dx,dx

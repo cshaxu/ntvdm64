@@ -231,3 +231,105 @@ The combined effect of these two changes is to replace a "retn a" at 67
 with "jmp 3f0" and, at 3f0 to add "retn a". The app runs exactly as
 before in this case, except for a small detour. When it reaches ip=67,
 instead of doing "retn a", it does a "jmp 3f0" and then the "retn a".
+
+
+
+Example for code segment 1 of module "INSTALL":
+We want to change the message number they are checking against in a WndProc
+from 181 to 402.   So here's what ya gatta do....
+
+1. Open a patch.ini file in your favorite editor
+
+
+2. Run private\tools16\gensig.exe :  gensig file.exe seg#
+   where seg# is the 1-based HEX value of the segment you want to patch.  You
+   will see the correct segment number to use if you do a "vdmexts!lm sel" 
+   dump for the selector of interest under ntsd (it will be under the "Seg"
+   heading).
+      gensig install.exe 1
+      ff06010242136500030600d600  <--- resulting hex string signature
+
+
+3. Grab the resulting hex string & paste it in your patch.ini file with the 
+   following format:  RegistryPath\ModuleName\HexSignature\SegNum
+
+\Registry\MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\AppPatches\INSTALL\ff06010242136500030600d600\1
+
+
+4. Now the fun part.  The patch bytes list needs to be done in groups of 4 bytes
+   because it will be converted to DWORDS later.  
+
+   The first DWORD is the 1-Byte_ByteCount with a bunch of leading zeros:
+       0x0000000B  Note: this must match the 1-Byte_ByteCount in the next DWORD
+                         See "^^Note:" at the end of this section on how to 
+                                     calculate this.
+
+   The second DWORD takes the following format:
+      2-Byte_CodeOffset 1-Byte_ByteCount  1-Byte_PatchCode 
+        where the 2-Byte_CodeOffset is the same offset you would type to
+        disassemble the code under ntsd:  u seg:off
+      For this example we want to alter 3 bytes at 1:305 so we need to write:
+      0x03050B01 
+        \__/\/\/
+          \  \ \___ The 1-Byte_PatchCode (01 = "replace")
+           \  \____ The 1-Byte_ByteCount (# bytes in the entire patch string)
+            \______ The code offset
+
+   Next write a 1-Byte_PatchByteCount followed by the PatchBytes.  For the 3
+   bytes we are replacing in this example:
+      03 2d 81 01   2d 02 04 00
+      \/ \/ \___/   \/ \___/ \/                      ______
+       \  \   \      \   \    \___ Zero pad the DWORD      |
+        \  \   \      \   \_______ The value "402"         |
+         \  \   \      \__________ "Sub" instruction code  |-- PatchBytes
+          \  \   \________________ The value "181"         |
+           \  \___________________ "Sub" instruction ______|
+            \_____________________ 1-Byte_PatchByteCount
+
+       Now DWORD arrange the above 4-byte clusters:
+           0x01812d03 0x0004022d
+
+   Put this all together as follows:
+          Change1 = REG_BINARY 0x0000000B 0x03050B01 0x01812d03 0x0004022d
+                                       \/       \/
+                                        \________\__ These two will be the same
+
+            ^^Note: the 1-Byte_ByteCount is the count of the bytes in all of the
+                    DWORDS we built except the first one (0x0000000B in this 
+                    case) and doesn't count any of the padding zeros in the 
+                    last DWORD.  See below:
+
+                                 0 bytes    4 bytes    4 bytes    3 bytes
+          Change1 = REG_BINARY 0x0000000B 0x03050B01 0x01812d03 0x0004022d
+
+                1-Byte_ByteCount = 4 + 4 + 3 = 0xB
+
+
+
+5. Next add another registry path entry to the "ModuleCompatibility" section:
+\Registry\MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ModuleCompatibility
+
+   Followed by a REG_SZ entry for the Module:
+          INSTALL = REG_SZ "0x0002"
+                            \____/
+                               \____ use "0x0002" for WOW in general
+                                     and "0x8000" for RISC WOW only
+
+
+6. The resulting patch.ini file should look like this:
+
+\Registry\MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\AppPatches\INSTALL\ff06010242136500030600d600\1
+          Change1 = REG_BINARY 0x0000000B 0x03050B01 0x01812d03 0x0004022d
+
+\Registry\MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ModuleCompatibility
+          INSTALL = REG_SZ "0x0002"
+
+
+7. Run "regini patch.ini" to update the registry
+
+8. Install a checked krnl386 and run the app under ntsd to see any patching
+   messages when the module loads.  If you have any problems set a bp at
+   PatchAppSegWorker in krnl386 (source: wow16\kernel31\patch.asm) and step
+   through what's going on.  Chances are you have the byte order mixed up and
+   you can see how you will need to re-arrange the PatchBytes in patch.ini 
+   to get what you really want.

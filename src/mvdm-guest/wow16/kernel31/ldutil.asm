@@ -56,7 +56,7 @@ externFP GlobalFlags
 externFP FreeNRTable
 externFP Int21Handler
 
-ifdef	DBCS			;declare it.
+ifdef	FE_SB			;declare it.
 externNP MyIsDBCSLeadByte	;Use near one as we are in the same seg
 endif
 
@@ -254,11 +254,11 @@ cEnd
 
 
 cProc	MyAllocLinear,<PUBLIC,NEAR>
-	; Same as MyAlloc, except for non-brain-dead size parameter
+	; Same as MyAlloc, except for size parameter
 	parmW   aflags
 	parmD   dwBytes
 cBegin
-	jmps	MyAllocNotBrainDead
+	jmps	MyAllocNBD
 cEnd
 
 
@@ -282,7 +282,7 @@ ma2:
 ma3:
 	mov	seg_dwBytes, dx
 	mov	off_dwBytes, ax
-MyAllocNotBrainDead:
+MyAllocNBD:
 	SetKernelDS	es
 	mov	cx,aflags
 	mov	al,NSTYPE
@@ -865,7 +865,7 @@ ffloop:
 ;	Double Byte Character is not able to search from the end of string,
 ;	so this function must search from the top of string.
 ;
-ifdef DBCS
+ifdef FE_SB
 	lea	si,[di.opFile]		; get address of file name
 	mov	cl,es:[di.opLen]	; get structure length
 	xor	ch,ch

@@ -39,6 +39,30 @@ segES	=	16
 segFS	=	32
 segGS	=	64
 
+
+ifdef WOW
+sBegin  MISCCODE
+
+externFP DisAsm86
+
+    assumes ds,nothing
+    assumes es,nothing
+
+;-----------------------------------------------------------------------;
+; allows DisAsm86 to be called from _TEXT code segment
+cProc Far_DisAsm86,<PUBLIC,FAR>,<dx>
+    parmD   cp
+cBegin
+    mov     ax,cp.off
+    mov     dx,cp.sel
+    cCall   <far ptr DisAsm86>,<dx,ax>
+cEnd
+
+sEnd MISCCODE
+endif ;; WOW
+
+
+
 DataBegin
 externB szGPCont
 szKernel db	6,'KERNEL'
@@ -60,7 +84,9 @@ externFP FarFindExeInfo
 sBegin	CODE
 assumes	CS,CODE
 
+ifndef WOW
 externNP DisAsm86
+endif
 externNP GetOwner
 
 ;extern int far pascal SysErrorBox(char far *text, char far *caption,
@@ -150,7 +176,11 @@ cBegin
 	or	ax, ax
 	jnz	sda_exit
 
+ifdef WOW
+	cCall	<far ptr Far_DisAsm86>,<cp>
+else
 	cCall	DisAsm86,<cp>
+endif
 	mov	[gpInsLen], ax
 sda_exit:
 cEnd
@@ -242,6 +272,9 @@ s_end:
 GPContinue endp
 
 sEnd	CODE
+
+
+
 endif		; SHERLOCK
 	end
 

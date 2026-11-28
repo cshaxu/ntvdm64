@@ -22,13 +22,11 @@ externFP GlobalFree
 externFP GlobalLock
 externFP GlobalUnlock
 externFP GetAppCompatFlags
-
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSLeadByte
 endif
 
 ifdef WOW
-externFP WowShouldWeSayWin95
 externFP IGetModuleFileName
 endif
 
@@ -815,7 +813,7 @@ fcdr_no_alloc:
         push    di
         cmp     byte ptr ds:[si][1],':'
         jnz     nodrive
-ifdef DBCS
+ifdef FE_SB
         mov     al, byte ptr ds:[si][0]
         call    FarMyIsDBCSLeadByte
         jnc     nodrive
@@ -851,7 +849,7 @@ gotdrive:
         mov     ds,cx
         xchg    si,di
         xor     al,al
-ifdef DBCS
+ifdef FE_SB
 ; seek pointer to final byte of path.
         xor     ah,ah                   ; flag to indicate last char is dbc
 bsl_1:
@@ -999,6 +997,7 @@ cEnd    nogen
 
 endif           ; WOW
 
+
         assumes ds, nothing
         assumes es, nothing
 
@@ -1006,46 +1005,20 @@ cProc   GetVersion,<PUBLIC,FAR>
 cBegin nogen
         push    ds
         SetKernelDS
-ifdef WOW
-        call    MyGetAppWOWCompatFlagsEx
-        test    dx, word ptr cs:[gv_GACFEX_GETVERSIONHACK+2]
-        jz      gv_nohack
+        cCall   GetAppCompatFlags,<0>
+        test    dx, HIW_GACF_WINVER31
+        jz      gv0
+        mov     ax, 0a03h               ; Win ver 3.10 if app hack set
+        jmps    gv1
 
-        ;
-        ; Call WOW32 to ask if we should lie about the version.
-        ; WowShouldWeSayWin95 will return zero if we should
-        ; return the "real" windows version (3.1), or will
-        ; return the word we should return in AX.  For
-        ; InstallShield versions less than 3.00.088.0 it
-        ; will return 5f03, e.g. 3.95, since they don't work
-        ; on the newshell otherwise.
-        ;
-
-        pop     cx                    ; CX = caller DS
-        push    cx
-        sub     sp, 256               ; make room for module path
-        mov     dx, 256
-        mov     bx, sp
-        push    cx                    ; save caller DS
-        cCall   IGetModuleFileName, <cx, ss, bx, dx>
-        pop     cx
-        mov     bx, sp
-        cCall   WowShouldWeSayWin95, <ss, bx, cx>
-        add     sp, 256
-        test    ax,ax                 ; Did WOW32 provide a version?
-        jz      gv_nohack             ; Nope
-        jmp     short gv_setdosversion
-
-gv_GACFEX_GETVERSIONHACK:
-        DD WOWCFEX_GETVERSIONHACK
-endif
-
-gv_nohack:
-        mov     ax,winVer
-        xchg    ah,al
-gv_setdosversion:
+gv0:
+        mov     ax, 5f03h               ; Win ver 3.95
+;       mov     ax,winVer
+;       xchg    ah,al
+gv1:
         mov     dh,DOS_version
         mov     dl,DOS_revision
+
         pop     ds
         UnSetKernelDS
         ret
@@ -1120,15 +1093,20 @@ cBegin nogen
         push    ds
         cCall   MISCMapDStoDATA
         ResetKernelDS
-        xor     ax, ax
-        push    ax                      ; NULL => current task
-        cCall   GetAppCompatFlags
+; Comment out this app hack since toolbook is no longer hacked...
+; above is from Win95 source, why is toolbook no longer hacked? -DaveHart
+
+        xor	ax, ax
+	push	ax			; NULL => current task
+	cCall	GetAppCompatFlags
         test    ax, GACF_HACKWINFLAGS
         mov     ax,WinFlags
         jz      @f
+
 ifdef WOW
         ; fixes toolbook for WOW  -BobDay
-        and     ah, not ( WF1_WINNT or WF1_PAGING )
+;        and     ah, not ( WF1_WINNT or WF1_PAGING )
+        and     ah, not WF1_WINNT ; fixes some apps that think they can't run on NT
 else
         and     ah, not WF1_PAGING      ; fixes toolbook
 endif

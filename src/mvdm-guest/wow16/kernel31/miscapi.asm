@@ -477,6 +477,7 @@ sEnd	CODE
 sBegin NRESCODE
 assumes CS,NRESCODE
 
+ifndef WOW          ; WOW thunks SetAppCompatFlags for special processing
 CompatSection	DB  'Compatibility'
 DefVal		DB	0
 
@@ -486,7 +487,7 @@ cProc	SetAppCompatFlags, <PUBLIC, NEAR>, <ds, es, si, di>
 cBegin
 	xor	ax, ax
 	cwd
-        cmp     es:[TDB_ExpWinVer], 30Ah ; Hacks don't apply to 3.1 or above
+        cmp     es:[TDB_ExpWinVer], 400h ; Hacks don't apply to 4.0 or above
         jae     sa_exit
 
 	push	es			; Copy ModName to zero-terminate it
@@ -553,11 +554,16 @@ sa_again:
         jmps    sa_again
 
 sa_done:	; DX:BX contains flags
-	mov	ax, bx
+        mov     ax, bx
+        cmp     es:[TDB_ExpWinVer], 30Ah ; SOME hacks don't apply to 3.1 or above
+        jb      sa_end
+        and     dx, HIW_GACF_31VALIDMASK
+        and     ax, LOW_GACF_31VALIDMASK
+sa_end:
 
 sa_exit:	; DX:AX contains flags, or 0x00000000
 cEnd
-
+endif  ; WOW
 
 cProc	ValidateCodeSegments,<PUBLIC,FAR>
 cBegin	nogen

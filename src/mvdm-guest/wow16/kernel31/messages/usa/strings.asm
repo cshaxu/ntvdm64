@@ -210,16 +210,18 @@ _DATA	ENDS
 
 _INITTEXT SEGMENT WORD PUBLIC 'CODE'
 public szInadequate, szNoPMode, szNoGlobalInit
-public NoOpenFile, NoLoadHeader
+public NoOpenFile, NoLoadHeader, szMissingMod, szPleaseDoIt
 
 ifdef WOW
 public szGenBootFail
 szNoPMode db "The Win16 Subsystem was unable to enter Protected Mode, DOSX.EXE must be in your AUTOEXEC.NT and present in your PATH.",0
-szInadequate	db   "KERNEL: Inadequate DPMI Server",0
-szNoGlobalInit	db   "KERNEL: Unable to initialize heap",0
-NoOpenFile	db   "KERNEL: Unable to open KERNEL executable",0
-NoLoadHeader	db   "KERNEL: Unable to load KERNEL EXE header",0
-szGenBootFail   db   "KERNEL: Win16 Subsystem Initialization Failure",0
+szMissingMod    db   "NTVDM KERNEL: Missing 16-bit system module",0
+szPleaseDoIt    db   "Please re-install the following module to your system32 directory:",13,10,9,9,0
+szInadequate	db   "NTVDM KERNEL: Inadequate DPMI Server",0
+szNoGlobalInit	db   "NTVDM KERNEL: Unable to initialize heap",0
+NoOpenFile	    db   "NTVDM KERNEL: Unable to open KERNEL executable",0
+NoLoadHeader	db   "NTVDM KERNEL: Unable to load KERNEL EXE header",0
+szGenBootFail   db   "NTVDM KERNEL: Win16 Subsystem Initialization Failure",0
 else
 szInadequate	db   'KERNEL: Inadequate DPMI Server',13,10,'$'
 szNoPMode	db   'KERNEL: Unable to enter Protected Mode',13,10,'$'

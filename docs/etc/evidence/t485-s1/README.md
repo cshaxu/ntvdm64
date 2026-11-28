@@ -407,3 +407,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G052-G058 original DDEML/COMM cohort](g052-g058.md) and [receipt](g052-g058-result.json).
 
 - [G059-G062 original drivers](g059-g062.md) and [receipt](g059-g062-result.json).
+
+- [G063-G068 GDI/kernel31 originals](g063-g068.md) and [receipt](g063-g068-result.json).

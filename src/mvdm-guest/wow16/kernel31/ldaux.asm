@@ -16,6 +16,21 @@ externW  PHTcount
 externW  kr1dsc
 szFake32BitModuleName DB 128 DUP(0)
 cFake32BitModuleName DW SIZE szFake32BitModuleName
+
+ifdef WOW
+szWinGDllModule       DB 'WING', 0
+szWinGDllFile         DB '\SYSTEM\WING.DLL',0
+externD lpWindowsDir
+externW cBytesWinDir
+endif ; WOW
+
+ifdef DBCS_KEEP
+ifdef WOW
+public hModNotepad
+hModNotepad DW 0
+NotepadName DB 'notepad.exe', 0
+endif ; WOW
+endif ; DBCS_KEEP
 DataEnd
 
 externFP GlobalAlloc
@@ -31,13 +46,18 @@ externFP FarGetOwner
 externFP AllocSelector
 externFP IPrestoChangoSelector
 externFP FreeSelector
+externFP lstrcpyn
 ifdef WOW
+ifdef DBCS_KEEP
+externFP WowGetModuleUsage
+externFP MyGetAppWOWCompatFlags
+endif ; DBCS_KEEP
 externFP WowGetModuleFileName
 externFP HandleAbortProc
 externFP WowGetModuleHandle
 endif
 
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSLeadByte
 endif
 
@@ -275,7 +295,7 @@ cn0:
         jz      cn1
         or      dx,dx
         jz      cn0a
-ifdef DBCS
+ifdef FE_SB
         call    FarMyIsDBCSLeadByte     ; test if a char is lead byte of DBC
         jc      @F                      ; jump if not a DBC
         inc     bx
@@ -397,7 +417,43 @@ cBegin
         cCall   MapDStoDATA
         ReSetKernelDS
         cmp     pname.sel,0
+ifndef DBCS_KEEP
         jz      gm1
+else ; DBCS_KEEP
+ifdef WOW
+        jnz      gm_chk
+        jmp     gm1
+
+ for Lotus Freelance Instration program
+gm_chk:
+        call    MyGetAppWOWCompatFlags
+        test    ax, 4                       ; WOWCF_AUDITNOTEPAD
+        jz      gm_ne
+
+        lea     si,NotepadName
+        les     di,pname
+        mov     cx,11
+        cmpsb
+        jnz     gm_ne
+
+        mov     ax,hModNotepad
+        or      ax,ax
+        jz      gm_ne
+
+        cmp     ax,1
+        jnz     gm_pe
+
+        mov     bx,10
+        xor     cx,cx
+        cCall   GlobalAlloc,<cx,cx,bx>
+        or      ax,ax
+        jz      gm_hdl
+        mov     hModNotepad,ax
+gm_pe:
+        jmp     short gmexit
+gm_ne:
+endif ; WOW
+endif ; DBCS_KEEP
 
         lea     di,namebuf
         xor     dx,dx                   ; Try as is first
@@ -447,6 +503,96 @@ cEnd
         assumes ds,nothing
         assumes es,nothing
 
+cProc   IGetModuleName,<PUBLIC,FAR>,<si,di>
+	parmW	hinstance
+	parmD	lpname
+	parmW	nbytes
+cBegin
+	mov	ax, nbytes
+	or	ax, ax
+        jnz     @f
+        jmp     gfx
+@@:     cCall   GetExePtr,<hinstance>
+	or	ax,ax
+	jz	gmn
+	mov	ds,ax
+	mov	si,ds:[ne_restab]	; Module name is first entry in Res Name Table
+        xor     cx,cx
+        mov     cl,ds:[si]		; Get Len of module name
+        inc     cl                      ; Space for NULL
+        inc     si			; Goto start of module name
+        cmp     cx,nbytes
+        jl      gmn1
+        mov     cx,nbytes
+
+gmn1:
+        push    lpname
+        push    ds
+        push    si
+        push    cx
+        call    lstrcpyn
+
+        mov     ax,0DDh			; Return a true value
+gmn:
+cEnd
+
+;-----------------------------------------------------------------------
+; IsWingModule                                                          
+;    Checks if GetModuleFileHandle is called by Wing.dll                
+;    on itself.
+;    and fills lpname if it is so
+;
+; Arguments:
+;     hinstance - GetModuleFileName's hinstance arg        
+;     lpname    - GetModuleFileName's lpname arg
+;     nbytes    - GetModuleFileName's lpname arg
+;     exehdr    - ExeHdr of hinstance
+;     rcsel     - Return Code Selector that called GMFH
+; Returns:
+;     AX = number of bytes copied if wing is calling GetModuleFileName on itself      
+;     AX = 0 otherwise
+;     
+;------------------------------------------------------------------------
+
+cProc   IsWingModule,<PUBLIC,FAR>,<si,di,ds,es>
+        parmW hinstance
+        parmD lpname
+        parmW nbytes
+        parmW exehdr
+        parmW rcsel
+cBegin  
+        mov     es,exehdr
+        mov     di,es:[ne_restab]
+        inc     di                     ;got modulename 
+cCall   MapDStoDATA
+assumes DS, DATA
+        lea     si, szWinGDllModule
+        mov     cx,5
+        repe    cmpsb
+        jnz     short IWM_NoMatch
+        cCall getexeptr,<rcsel>
+        cmp     ax,exehdr
+        jnz     short IWM_NoMatch
+        mov     cx, cBytesWinDir
+        add     cx, 17                 ;17=strlen("\system\wing.dll")+1;
+        cmp     cx,nbytes
+        ja      short IWM_NoMatch      ;return righ away if doesn't fit
+        mov     ax,cx                  
+        sub     cx,17
+        les     di,lpname
+        lds     si,lpWindowsDir
+        cld
+        rep     movsb
+        mov     cx,17
+        lea     si,szWinGDllFile
+        rep     movsb
+        jmp     short IWM_End
+IWM_NoMatch:      
+        mov     ax,0
+IWM_End:  
+cEnd
+
+
 ;
 ;NOTE: BX preserved because Actor 4.0 depends on this (bug 9078 - neilk)
 ;
@@ -486,6 +632,9 @@ endif
         or      ax,ax
         jz      gfx
         mov     ds,ax
+        cCall   IsWinGModule,<hinstance,lpname,nbytes,ax,[bp+4]>
+        or     ax, ax
+        jnz     gfx
         mov     si,ds:[ne_pfileinfo]
         xor     cx,cx
         mov     cl,ds:[si].opLen
@@ -520,6 +669,33 @@ cEnd
 cProc   IGetModuleUsage,<PUBLIC,FAR>
         parmW   hinstance
 cBegin
+ifdef DBCS_KEEP
+ifdef WOW
+        cCall   MapDStoDATA
+        ReSetKernelDS
+
+        call    MyGetAppWOWCompatFlags
+        test    ax, 4                       ; WOWCF_AUDITNOTEPAD
+        jz      gu_ne
+
+        mov     ax,hModNotepad
+        or      ax,ax
+        jz      gu_ne
+
+        cmp     ax,hinstance
+        jnz     gu_ne
+
+        push    ax
+        cCall   WowGetModuleUsage, <0>
+        or      ax,ax
+        pop     bx
+        jnz     gux
+
+        cCall   GlobalFree,<bx>
+        jmp     short gux
+gu_ne:
+endif ; WOW
+endif ; DBCS_KEEP
         cCall   GetExePtr,<hinstance>
         or      ax,ax
         jz      gux
@@ -633,7 +809,7 @@ cBegin
         cmp     dx,bx
         jz      mpi1
         xor     cx,cx
-        krDebugOut      DEB_FERROR, "%dx2 MakeProcInstance only for current instance. "
+        krDebugOut      DEB_ERROR, "%dx2 MakeProcInstance only for current instance. "
 mpi1:   mov     hinstance,bx
 
 ; If this is a library DS then it makes absolutely no sense to make a
@@ -876,5 +1052,4 @@ dhtx:
 cEnd
 
 sEnd MISCCODE
-
 end

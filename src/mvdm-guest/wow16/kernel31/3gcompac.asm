@@ -28,6 +28,9 @@ fUpDown         DB  0
 DataEnd
 
 externFP GlobalCompact
+ifdef WOW
+externFP VirtualFree
+endif
 
 sBegin  CODE
 assumes CS,CODE
@@ -59,7 +62,6 @@ externNP mark_sel_NP
 externNP PreAllocArena
 externNP DPMIProc
 externNP get_physical_address
-externFP VirtualFree
 
 if KDEBUG
 externNP CheckGlobalHeap
@@ -623,7 +625,7 @@ gbfnext:                                ; No, continue
 
 gbfabort:
         mov     esi, edx                ; Return original free block in ESI
-        jmps    gbestfit1               ; Nothing found!
+        jmps    gfirstfit1              ; Nothing found!
 
 gbffound:
         xchg    edx, esi                ; Source of move
@@ -631,23 +633,21 @@ gbffound:
         mov     NextCandidate, -1
         call    gpagingcandidate
         mov     NextCandidate, -1
-ifndef WOW
         xchg    esi, edx                ; Put free block in esi
         call    gwin386discard
         xchg    esi, edx
-endif
 
         cmp     edx, ds:[esi+ebx]       ; Blocks adjacent?
-        je      short gbestfit1         ; Yes, may have coalesced.
+        je      short gfirstfit1        ; Yes, may have coalesced.
                                         ; Return busy block in ESI
 
         mov     esi, ds:[esi+ebx]       ; Get block after busy block
         cmp     ds:[esi].pga_owner,di   ; Is this block busy?
-        jne     short gbestfit1         ;   Yes, fit was exact
+        jne     short gfirstfit1        ;   Yes, fit was exact
         xchg    edx, esi                ; EDX is new free block
         jmps    gbfrestart              ; Start search from old busy block
         
-gbestfit1:
+gfirstfit1:
         pop     ecx
         ret
         UnSetKernelDS   fs
@@ -1271,7 +1271,7 @@ ifdef WOW
         push    ebx
         push    ecx
         mov     eax,MEM_RELEASE
-        xor     edi,edi
+        mov     edi,[esi].pga_size
         cCall   VirtualFree,<[ebx].pga_lrunext,edi,eax>
         pop     ecx
         pop     ebx
@@ -1337,9 +1337,7 @@ call_win386:
         shr     esi, 16
         mov     cx, bx
         shr     ebx, 16
-ifndef WOW                                      ; NT doesn't have the concept
         DPMICALL 0700h                          ; Page Candidate
-endif
 gpc_done:
         popad
 gpc_not_paging:
@@ -1350,7 +1348,6 @@ cEnd nogen
         assumes ds, nothing
         assumes es, nothing
 
-ifndef WOW
 cProc   gwin386discard,<PUBLIC,NEAR>
 cBegin nogen
         CheckKernelDS   FS
@@ -1368,9 +1365,7 @@ cBegin nogen
         shr     esi, 16                 ; SI:DI is # bytes to discard
         mov     cx, bx                               
         shr     ebx, 16                 ; BX:CX is first bytes to discard
-ifndef WOW
         DPMICALL 0703h
-endif
         popad    
         jmps    not_a_chance
 
@@ -1380,10 +1375,8 @@ not_a_chance:
         ret
         UnSetKernelDS   FS
 cEnd nogen
-endif
 
 
-ifndef WOW
 cProc DiscardFreeBlocks,<PUBLIC,NEAR>
 cBegin nogen
         push    es
@@ -1416,9 +1409,7 @@ dfb_next:
         shr     esi, 16                 ; SI:DI is # pages to discard
         mov     cx, bx
         shr     ebx, 16                 ; BX:CX is first page to discard
-ifndef WOW    
         DPMICALL 0701h                  ; Say goodbye, pages
-endif
 
 no_win386discard:
         pop     edi
@@ -1434,7 +1425,6 @@ dfb_done:
         pop     es
         ret
 cEnd nogen
-endif
 
 ;---------------------------------------------------------------------------
 ;

@@ -8,7 +8,7 @@ DataBegin
 
 externB fFarEast		; non zero if far eastern keyboard
 externB KeyInfo			; Info returned by KEYBOARD.Inquire
-ifdef	DBCS
+ifdef	FE_SB
 externB fDBCSLeadTable	    ; DBCS Lead byte flag array
 endif
 
@@ -79,88 +79,83 @@ lstrfinish  proc    far
 lstrfinish  endp
 
 
-; lstrcpy_n - not the same as lstr_n_cpy.  This version doesn't
-; null-pad, but does null-terminate in all cases.
-cProc	lstrcpyn,<PUBLIC,FAR>,<ds,si,di>
-	parmD	pDst
-	parmD	pSrc
-	parmW	wLen
+; lstrcpyn - lstrcpy with a limit length -- NEVER null-padded, but ALWAYS
+; null-terminated.
+cProc   lstrcpyn,<PUBLIC,FAR>,<ds,si,di>
+        parmD   pDst
+        parmD   pSrc
+        parmW   wLen
 cBegin
-	cld
-beg_fault_trap	lscn_err
-	les	di, [pSrc]		; Find length of source string
-	mov	cx, -1
-	xor	ax, ax
-	repnz	scasb
-	not	cx			; length now in CX (incl null term)
+        xor     dx,dx
+        jmp     lstrn
+cEnd	nogen
 
-	cmp	cx, [wlen]		; Check destination length
-	jbe	@F
-	mov	cx, [wLen]
-@@:
-	lds	si, [pSrc]		; Copy the string
-	les	di, [pDst]
-	dec	cx			; save space for null
-	shr	cx, 1
-	rep	movsw
-	adc	cx, cx
-	rep	movsb
+; lstrcatn - lstrcat with a limit length -- NEVER null-padded, but ALWAYS
+; wLen is the pDst buffer size
+cProc	lstrcatn,<PUBLIC,FAR>,<ds,si,di>
+        parmD   pDst
+        parmD   pSrc
+        parmW   wLen
+cBegin
+        mov     dx,1
+lstrn:
+        mov     bx, [wLen]
+        or	bx, bx
+        jz	lstrn_err1
+beg_fault_trap  lstrn_err
+        cld
+        les     di, [pSrc]              ; Find length of source string
+        mov     cx, -1
+        xor     ax, ax
+        repnz   scasb
+        not     cx                      ; length now in CX (incl null term)
 
-	stosb				; null terminate string
+        lds     si, [pSrc]              ; Set up for copy
+        les     di, [pDst]
+
+        cmp     dx,0                    ; check for lstrcatn or lstrcpyn
+        je      lstrn_prepcopy
+        push    cx                      ; Store source string length
+        xor     ax,ax                   ; get zero in ax
+        mov     cx,-1                   ; at most 64 k to look
+        repnz   scasb                   ; look for end
+        not     cx
+        mov     ax, cx
+        pop     cx
+        cmp     bx, ax
+        jle     lstrn_finish
+        dec     di                      ; Point at null byte
+        dec     ax                      ; remove null terminator
+        sub     bx, ax
+lstrn_prepcopy:
+        cmp     cx, bx                  ; Check destination length
+        jbe     lstrn_copy
+        mov     cx, bx
+lstrn_copy:
+        xor     ax,ax           ; do we really need this ??
+        dec     cx                      ; save space for null
+        shr     cx, 1                   ; Copy the string
+        rep     movsw
+        adc     cx, cx
+        rep     movsb
+
+        stosb                           ; null terminate string
 
 end_fault_trap
-	mov	ax, [OFF_pDst]		; ptr to dest in DX:AX
-	mov	dx, es
-lscn_exit:
+lstrn_finish:
+        mov     ax, [OFF_pDst]          ; ptr to dest in DX:AX
+        mov     dx, es
+lstrn_exit:
 cEnd
 
-lscn_err:
-	fault_fix_stack
-	krDebugOut	DEB_ERROR, "GP fault in LStrNCpy"
-	xor	ax, ax
-	cwd
-	jmps	lscn_exit
+lstrn_err:
+        fault_fix_stack
+        krDebugOut      DEB_ERROR, "GP fault in lstrcatn / lstrcpyn"
+lstrn_err1:
+        xor     ax, ax
+        cwd
+        jmps    lstrn_exit
 
-if 0	; we don't have a use for lstr_n_cpy at this time
-cProc	lstrncpy,<PUBLIC,FAR>,<ds,si,di>
-	parmD	pDst
-	parmD	pSrc
-	parmW	wLen
-cBegin
-	cld
-beg_fault_trap	lsnc_err
-	les	di, [pSrc]		; Find length of source string
-	mov	cx, -1
-	xor	ax, ax
-	repnz	scasb
-	not	cx			; length now in CX (incl null term)
-
-	mov	bx, [wlen]		; Check destination length
-	sub	bx, cx			; find bytes to null pad
-	jnc	@F
-	mov	cx, [wLen]
-	xor	bx, bx
-@@:
-	lds	si, [pSrc]		; Copy the string
-	les	di, [pDst]
-	rep	movsb
-
-	mov	cx, bx			; Pad string with 0's
-	rep	stosb
-
-end_fault_trap
-	mov	ax, [OFF_pDst]		; ptr to dest in DX:AX
-	mov	dx, es
-lsnc_exit:
-cEnd
-
-lsnc_err:
-	fault_fix_stack
-	krDebugOut	DEB_ERROR, "GP fault in LStrNCpy"
-	xor	ax, ax
-	cwd
-	jmps	lsnc_exit
-endif
 
 lstrsetup:
 	pop     dx
@@ -307,7 +302,7 @@ lcmploop:
 	cmp     byte ptr [si],al
 	jz      lsismall		; right hand side finished, >
 	lodsb
-ifdef DBCS
+ifdef FE_SB
 	call    MyIsDBCSLeadByte
 	jc      cmp1
 	mov     ah,ds:[si]
@@ -320,7 +315,7 @@ cmp1:   call    MyLower
 cmp2:   mov     bx,ax
 	mov     al,es:[di]
 	inc     di
-ifdef DBCS
+ifdef FE_SB
 	call    MyIsDBCSLeadByte
 	jc      cmp3
 	mov     ah,es:[di]
@@ -413,7 +408,7 @@ MyUpper:
 	jb      myu2
 	cmp     al,'z'
 	jbe     myu1
-ifdef DBCS
+ifdef FE_SB
 	push	ds
 	SetKernelDS
 	cmp	[fFarEast],1	; Far east ?
@@ -471,7 +466,7 @@ myl2:   ret
 cProc	IsDBCSLeadByte,<PUBLIC,FAR>
 ;	parmW	char	ss:[bx+04]
 cBegin	nogen
-ifdef DBCS
+ifdef FE_SB
 	mov	bx,sp
 	push	ds
 	SetKernelDS
@@ -499,7 +494,7 @@ endif
 cEnd	nogen
 
 
-ifdef DBCS
+ifdef FE_SB
 
 ; This API returns DBCS lead byte table for applications which
 ; in turn can speed up DBCS checking without making calls to
@@ -682,7 +677,7 @@ FarMyIsDBCSTrailByte proc far
 	call	MyIsDBCSTrailByte
 	ret
 FarMyIsDBCSTrailByte endp
-endif	; DBCS
+endif	; FE_SB
 
 sEnd    CODE
 end

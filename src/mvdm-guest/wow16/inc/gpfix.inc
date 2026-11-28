@@ -37,7 +37,7 @@ endm
 
 _eft_	macro	count
 	_eft_&count:
-  _GPFIX    SEGMENT WORD PUBLIC 'CODE'
+  _GPFIX    SEGMENT
         dw  seg _bft_&count, _bft_&count, _eft_&count, _hft_&count
   _GPFIX    ENDS
 endm

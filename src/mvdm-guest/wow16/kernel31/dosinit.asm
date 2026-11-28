@@ -10,6 +10,9 @@ externFP GetProcAddress
 externFP Int21Handler
 externFP GlobalDOSAlloc
 externFP GetFreeSpace
+ifdef FE_SB
+externFP GetSystemDefaultLangID
+endif   ;FE_SB
 ifdef WOW
 externNP ExitKernel
 endif
@@ -22,9 +25,10 @@ externB DOS_version
 externB DOS_revision
 externB KeyInfo
 externB fFarEast
-ifdef	DBCS
+ifdef	FE_SB
 externB fDBCSLeadTable
-endif
+externB DBCSVectorTable
+endif ;FE_SB
 externB fBreak
 externB fNovell
 externB CurDOSDrive
@@ -46,6 +50,7 @@ externD myInt2F
 externD pMBoxProc
 externD pSysProc
 externD pGetFreeSystemResources
+externD plstrcmp
 ifdef	JAPAN
 externD pJpnSysProc
 endif
@@ -186,6 +191,7 @@ iswindow	DB  '#47',0		; IsWindow in USER
 signalproc	DB  '#314',0		; SignalProc in user
 isuseridle	DB  '#333',0		; IsUserIdle in user
 getfreesysrsc	DB  '#284',0		; GetFreeSystemResources in user
+userlstrcmp     DB  '#430',0            ; lstrcmp in user
 stringfunc	DB  '#470',0		; StringFunc in User.
 
 sysdisstr	DB  '#5',0              ; sysdisstr = DisableSystemTimers
@@ -400,6 +406,12 @@ ifndef WOW
 	mov	word ptr pGetFreeSystemResources[0],ax
 	mov	word ptr pGetFreeSystemResources[2],dx
 endif
+
+        mov     bx,dataOffset userlstrcmp
+        cCall   GetProcAddress,<si,pStr>
+        mov     word ptr plstrcmp[0],ax
+        mov     word ptr plstrcmp[2],dx
+
 	mov	bx,dataOffset stringfunc
 	cCall	GetProcAddress,<si,pStr>
 if ROM
@@ -477,7 +489,7 @@ ifndef JAPAN
 	cmp	al,ah
 	ja	ifr3
 ifr2:	inc	fFarEast
-ifdef	DBCS
+ifdef	FE_SB
 ;
 ;	setup DBCS lead byte flag table after keyboard driver is loaded
 ;
@@ -499,7 +511,7 @@ idr1:
 	call	SetDBCSVector
 	loop	idr1		; try another range
 idr3:
-endif	;DBCS
+endif	;FE_SB
 endif	;NOT JAPAN
 	jmps	ifr3
 
@@ -714,7 +726,7 @@ got_ver:
 ; OS|2
 	xor	bx,bx
 ifdef TAKEN_OUT_FOR_NT
-	cmp	al,10			; OS|2 can't dick with SFTs
+	cmp	al,10			; OS|2 can't mess with SFTs
 	jae	have_file_size
 
 ; DOS 3
@@ -747,83 +759,41 @@ endif
 have_file_size:
 	mov	FileEntrySize,bx
 
-	mov	al,10			; don't want to dick with SFT's!
+	mov	al,10			; don't want to mess with SFT's!
+ifdef FE_SB
+;During boot,
+;Use thunked API GetSystemDefaultLangID() to set DBCS leadbyte table        
+    cCall   GetSystemDefaultLangID   
+    xor     bx,bx
 
-ifdef DBCS
-; During boot, use DOS DBCS Vector table for file handling. Under DOS 3.2,
-; use Hard Coded Vector table because they don't have Vector table.
-ifdef TAKEN_OUT_FOR_NT
-	cmp	DOS_version,3		; DOS 3.xx?
-	jnz	dbDOS_1
-	cmp	DOS_revision,20 	; DOS 3.20?
-	jc	dbDOS_HC		; use hard coded if below DOS 3.20
-	jmps	dbDOS_VC
+Search_LangID:
+    mov	    dx,word ptr DBCSVectorTable[bx]	;get language ID
+    test    dx,dx                               ;if end of table,
+    jz      DBCS_Vector_X                       ;exit
+    cmp     ax,dx                               ;match LangID?
+    jz      LangID_Find                         ;yes
+    add     bl, DBCSVectorTable[bx+2]           ;point to next DBCS vector
+    add     bl, 3                               ;point to DBCS leadbyte range
+    jmps    Search_LangID                       ;continue search
 
-fail:
-	jmps	fail_1
+LangID_Find:
+    mov     cl, DBCSVectorTable[bx+2]           ;get DBCS vector size
+Set_DBCS_Vector:
+    sub     cl, 2
+    jc      DBCS_Vector_X
+    mov     ax, word ptr DBCSVectorTable[bx+3]  ;set DBCS vector
+    push    bx
+    call    SetDBCSVector
+    pop     bx
+    add     bl, 2
+    jmps    Set_DBCS_Vector
 
-dbDOS_1:
-	cmp	DOS_version,6		; DOS 4.xx or 5.xx?
-	jnc	dbDOS_HC		; jump if not - Hard coded
-dbDOS_VC:
-	push	ds
-	mov	ax, 6300h
-	int	21h			; get DOS DBCS Vector
-	jnc	dbDOS_2			; jump if OK
-	pop	ds
-	jmps	dbDOS_HC		; use Hard coded if failed
-dbDOS_2:
-	push	ds
-	pop	es			; ES:SI -> points vector table
-	pop	ds
-dbDOS_3:
-	mov	ax,es:[si]
-	test	ax,ax			; end of table?
-	jz	dbDOS_x			; jump if so
-	call	SetDBCSVector
-	add	si,2
-	jmp	dbDOS_3
-endif
-dbDOS_HC:
-	mov	ax,3800h		; get DOS country code
-	sub	sp, 40			; enough space for country data
-	mov	dx, sp
-	push	ds
-	push	ss
-	pop	ds
-	int	21h
-	pop	ds
-	add	sp, 40
-	cmp	bx,81			; JAPAN?
-	jnz	dbDOS_NoJapan
-	mov	ax,9f81h		; set DBCS Range 0x81-0x9f
-	call	SetDBCSVector
-	mov	ax,0fce0h		; set DBCS Range 0xe0-0xfc
-	call	SetDBCSVector
-	jmps	dbDOS_x
-dbDOS_NoJapan:
-	cmp	bx,82			; KOREA?
-	jnz	dbDOS_NoKorea
-	mov	ax,0fd81h		; set DBCS Range 0x81-0xfd
-	call	SetDBCSVector
-	jmps	dbDOS_x
-dbDOS_NoKorea:
-	cmp	bx,88			; TAIWAN?
-	jnz	dbDOS_x			; jump if unknown country code
-;TCA code range
-;;	  mov	  ax,0fd81h		  ; set DBCS Range 0x81-0xfd
-;Big-5 code range
-	mov	ax,0fe81h
-	call	SetDBCSVector
-dbDOS_x:
-	mov	ax, -1
-	jmps	initdone
-fail_1:
-else
+DBCS_Vector_X:
+endif ;FE_SB
+
 	mov	ax,-1
 	jmps	initdone
 fail:
-endif
 	mov	dx,dataOffset szDosVer	;msg0
 	mov	ah,09
 	int	21h
@@ -831,15 +801,15 @@ endif
 initdone:
 cEnd
 
-ifdef DBCS
+ifdef FE_SB
 ;-----------------------------------------------------------------------;
 ; SetDBCSVector								;
 ; 									;
 ; Setup fDBCSLeadTable							;
 ;									;
 ; Arguments:								;
-;	BL = First DBCS lead byte					;
-;	BH = Final DBCS lead byte					;
+;	AL = First DBCS lead byte					;
+;	AH = Final DBCS lead byte					;
 ;									;
 ; Returns:								;
 ;	NONE								;
@@ -862,10 +832,8 @@ idr2:
 	inc	bl
 	cmp	bl, ah		; end of range?
 	jle	idr2		; jump if not
-ifdef	JAPAN
-;ifdef	KOREA
 	mov	fFarEast,1	; I am in DBCS world. 071191 Yukini.
-endif
+
 	ret
 
 cEnd	nogen

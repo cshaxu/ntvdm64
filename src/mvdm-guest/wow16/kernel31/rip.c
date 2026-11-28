@@ -9,6 +9,17 @@
 #include "kernel.h"
 #include "newexe.h"
 
+#ifdef WOW
+// Note:  The functions in this file were moved to the _MISCTEXT code segment
+//        because _TEXT was exceeding the 64K segment limit   a-craigj
+LPSTR htoa(LPSTR, WORD);
+LPSTR htoa0(LPSTR, WORD);
+LPSTR FAR far_htoa0(LPSTR, WORD);
+#pragma alloc_text(_MISCTEXT,far_htoa0)
+#pragma alloc_text(_MISCTEXT,htoa0)
+#pragma alloc_text(_MISCTEXT,htoa)
+#endif
+
 #if KDEBUG
 
 #include "logerror.h"
@@ -29,21 +40,46 @@ extern unsigned int DebugOptions;
 #define DS_COLON	    9
 #define DS_REENTERFATALEXIT 10
 
+#ifndef WOW
 LPSTR htoa(LPSTR, WORD);
 LPSTR htoa0(LPSTR, WORD);
-LONG PASCAL LSHL(WORD, int);
+#endif
+
 char DebugRead(void);
-int  DebugWrite(LPSTR, int);
 void DoAbort(void);
 void EnterBreak(int);
-HANDLE GetExeHead(void);
-int OpenSymFile(LPSTR);
+HANDLE FAR GetExeHead(void);
+#ifdef WOW
+LONG NEAR PASCAL LSHL(WORD, int);
+#pragma alloc_text(_MISCTEXT,LSHL)
+int  FAR DebugWrite(LPSTR, int);
+int  FAR OpenSymFile(LPSTR);
+void FAR GetSymFileName(HANDLE, LPSTR);
+int  FAR FarValidatePointer(LPSTR);
+BOOL FAR PASCAL IsCodeSelector(WORD);
+#else
+LONG PASCAL LSHL(WORD, int);
+int  OpenSymFile(LPSTR);
 void GetSymFileName(HANDLE, LPSTR);
-int ValidatePointer(LPSTR);
-WORD (far PASCAL *FatalExitProc)(WORD, WORD);
+int  ValidatePointer(LPSTR);
 BOOL PASCAL IsCodeSelector(WORD);
+#endif
+WORD (far PASCAL *FatalExitProc)(WORD, WORD);
 int FAR FatalExitC(WORD);
 void FAR FatalAppExit(WORD, LPSTR);
+
+#ifdef WOW
+int FAR KernelError(int errCode, LPSTR lpmsg1, LPSTR lpmsg2);
+static char far *GetModName(char far *exeName);
+void API GetProcName(FARPROC lpfn, LPSTR lpch, int cch);
+WORD far *NextFrame(WORD far *lpFrame);
+void StackWalk(WORD arg);
+#pragma alloc_text(_MISCTEXT,KernelError)
+#pragma alloc_text(_MISCTEXT,GetModName)
+#pragma alloc_text(_MISCTEXT,GetProcName)
+#pragma alloc_text(_MISCTEXT,NextFrame)
+#pragma alloc_text(_MISCTEXT,StackWalk)
+#endif  // WOW
 
 /* Debug Symbol Table Structures:
  *
@@ -138,7 +174,7 @@ typedef RIPINFO FAR *LPRIPINFO;
  *   value of 'lpmsg2' in hex.	Then call FatalExit.
  */
 
-int KernelError(int errCode, LPSTR lpmsg1, LPSTR lpmsg2) {
+int FAR KernelError(int errCode, LPSTR lpmsg1, LPSTR lpmsg2) {
 	int	n;
 	char	buf[16];
 	LPSTR pbuf;
@@ -156,7 +192,11 @@ int KernelError(int errCode, LPSTR lpmsg1, LPSTR lpmsg2) {
 	{
 		/* Is the segment value non-NULL? */
 		if ( (hExe = (WORD)((DWORD)lpmsg2 >> 16))
+#ifdef WOW
+		     && FarValidatePointer(lpmsg2) )
+#else
 		     && ValidatePointer(lpmsg2) )
+#endif
 		{
 			/* Does it point anywhere inside a New EXE Header? */
 			pExe = (struct new_exe far *)((DWORD)hExe << 16);
@@ -240,6 +280,10 @@ static char far *GetModName(char far *exeName) {
 /*									    */
 /*--------------------------------------------------------------------------*/
 
+#ifdef WOW
+int FindSegSyms(LPRIPINFO lpRipInfo, LPSEGDEF lpSegDef, WORD CSvalue);
+#pragma alloc_text(_MISCTEXT,FindSegSyms)
+#endif
 int FindSegSyms(LPRIPINFO lpRipInfo, LPSEGDEF lpSegDef, WORD CSvalue) {
 	HANDLE	      hExe;
 	struct new_exe far  *pExe;
@@ -341,6 +385,10 @@ TermName:	/* Add segment:offset to line */
 /*									    */
 /*--------------------------------------------------------------------------*/
 
+#ifdef WOW
+int FindSymbol(LPRIPINFO lpRipInfo, LPSEGDEF lpSegDef, WORD offset);
+#pragma alloc_text(_MISCTEXT,FindSymbol)
+#endif
 int FindSymbol(LPRIPINFO lpRipInfo, LPSEGDEF lpSegDef, WORD offset) {
 	WORD		i;
 	DWORD	symPos, curPos;
@@ -379,6 +427,9 @@ int FindSymbol(LPRIPINFO lpRipInfo, LPSEGDEF lpSegDef, WORD offset) {
 	*s = 0;
 	return(FALSE);
 }
+
+
+
 
 void API GetProcName(FARPROC lpfn, LPSTR lpch, int cch)
 {
@@ -516,8 +567,7 @@ void StackWalk(WORD arg) {
 		_lclose(RipInfo.symFH);
 }
 
-// #ifndef WOW // can't pass -DWOW without blowing out command-line-length limit
-#if 0          // can't pass -DWOW without blowing out command-line-length limit
+#ifndef WOW 
 
 /*--------------------------------------------------------------------------*/
 /*									    */
@@ -666,6 +716,8 @@ WORD  w;
 
 	return(s+4);
 }
+
+
 
 /* skip leading 0's */
 LPSTR htoa0(LPSTR s, WORD w)

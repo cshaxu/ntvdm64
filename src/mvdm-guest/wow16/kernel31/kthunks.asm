@@ -30,53 +30,34 @@ endif
     include wowkrn.inc
     .list
 
-externNP WowFixWin32CurDir
+externFP WOW16Call
 
 sBegin  CODE
 assumes CS,CODE
-assumes DS,NOTHING
-assumes ES,NOTHING
-
-
-; Kernel API thunks
-
-    DKernelThunk Yield,0
-    KernelThunk  GetProfileString
-    KernelThunk  GetProfileInt
-    KernelThunk  GetPrivateProfileString
-    KernelThunk  GetPrivateProfileInt
-    KernelThunk  RegEnumKey32
-    KernelThunk  RegOpenKey32
-    KernelThunk  RegCloseKey32
-    KernelThunk  RegEnumValue32
-    KernelThunk  WriteProfileString
-    KernelThunk  WritePrivateProfileString
-    DKernelThunk GetVersionEx
-
 
 
 ; Internal WOW Thunks
 
     DKernelThunk WowInitTask        ; Task Creation
     DKernelThunk WowKillTask,0      ; Task Destruction
-    DKernelThunk WOWFreeResource,     %(size FREERESOURCE16)
-    DKernelThunk WowFileRead,%(size FILEIOREAD16)
-    DKernelThunk WowFileWrite,%(size FILEIOWRITE16)
-    DKernelThunk WowFileLSeek,%(size FILEIOLSEEK16)
-    DKernelThunk WowKernelTrace,%(size KERNELTRACE16)
-    DKernelThunk WOWOutputDebugString, %(size OUTPUTDEBUGSTRING16)
+    DKernelThunk WOWFreeResource
+    DKernelThunk WowFileRead
+    DKernelThunk WowFileWrite
+    DKernelThunk WowFileLSeek
+    DKernelThunk WowKernelTrace
+    DKernelThunk WOWOutputDebugString
     DKernelThunk WowCursorIconOp
     DKernelThunk WowFailedExec,0
     DKernelThunk WowCloseComPort
-    DKernelThunk WowFileOpen,%(size FILEIOOPEN16)
-    DKernelThunk WowFileClose,%(size FILEIOCLOSE16)
-    DKernelThunk WowIsKnownDLL, %(size WOWISKNOWNDLL16)
+    DKernelThunk WowFileOpen
+    DKernelThunk WowFileClose
+    DKernelThunk WowIsKnownDLL
     DKernelThunk WowDdeFreeHandle
-    DKernelThunk WowFileGetAttributes,%(size FILEIOGETATTRIBUTES16)
-    DKernelThunk WowFileGetDateTime,%(size FILEIOGETDATETIME16)
-    DKernelThunk WowFileLock,%(size FILEIOLOCK16)
-    DKernelThunk WowFindFirst,%(size WOWFINDFIRST16)
-    DKernelThunk WowFindNext,%(size WOWFINDNEXT16)
+    DKernelThunk WowFileGetAttributes
+    DKernelThunk WowFileGetDateTime
+    DKernelThunk WowFileLock
+    DKernelThunk WowFindFirst
+    DKernelThunk WowFindNext
     DKernelThunk WowSetDefaultDrive
     DKernelThunk WowGetCurrentDirectory
     DKernelThunk WowSetCurrentDirectory
@@ -90,11 +71,17 @@ assumes ES,NOTHING
     DKernelThunk WowDosWowInit
     DKernelThunk WowCheckUserGdi
     DKernelThunk WowPartyByNumber
-    DKernelThunk WowShouldWeSayWin95
     DKernelThunk GetShortPathName
     DKernelThunk FindAndReleaseDib
     DKernelThunk WowReserveHtask
-
+    DKernelThunk WOWLFNEntry, %(size WOWLFNFRAMEPTR16)
+    DKernelThunk WowShutdownTimer
+    DKernelThunk WowTrimWorkingSet, 0
+    DKernelThunk SetAppCompatFlags
+ifdef FE_SB ;Add GetSystemDefaultLangID()
+    DKernelThunk GetSystemDefaultLangID,0
+endif
+    DKernelThunk TermsrvGetWindowsDir,%(size TERMSRVGETWINDIR16)
 ;-----------------------------------------------------------------------;
 ; WOWGetNexVdmCommand
 ;
@@ -187,7 +174,7 @@ assumes ES,NOTHING
 ;   AX = 32 if Successful
 ;
 ; Error Returns:
-;   AX = Error from Win32 LoadModule
+;   AX = Error from Win32
 ;
 ; Registers Preserved:
 ; Registers Destroyed:
@@ -213,7 +200,7 @@ assumes ES,NOTHING
 ;   AX = 32 if Successful
 ;
 ; Error Returns:
-;   AX = Error from Win32 LoadModule
+;   AX = Error from Win32
 ;
 ; Registers Preserved:
 ; Registers Destroyed:
@@ -308,31 +295,34 @@ assumes ES,NOTHING
 
     DKernelThunk KSYSERRORBOX
 
-    DKernelThunk WOWDelFile, %(size WOWDelFile16)
+    DKernelThunk WOWDelFile
     DKernelThunk VirtualAlloc
     DKernelThunk VirtualFree
-;    DKernelThunk VirtualLock    Unused
-;    DKernelThunk VirtualUnlock  Unused
     DKernelThunk GlobalMemoryStatus
     DKernelThunk GetDriveType
-    DKernelThunk LoadLibraryEx32W, %(size LOADLIBRARYEX32)
-    DKernelThunk FreeLibrary32W,   %(size FREELIBRARY32)
-    DKernelThunk GetProcAddress32W,%(size GETPROCADDRESS32)
-    DKernelThunk GetVDMPointer32W, %(size GETVDMPOINTER32)
+    DKernelThunk LoadLibraryEx32W
+    DKernelThunk FreeLibrary32W
+    DKernelThunk GetProcAddress32W
+    DKernelThunk GetVDMPointer32W
     DKernelThunk ICallProc32W,0
+
+; 3.1 and earlier kernel APIs which are thunked (not many!)
+
+    DKernelThunk Yield,0
+    DKernelThunk OldYield,0
+    KernelThunk  GetProfileString
+    KernelThunk  GetProfileInt
+    KernelThunk  GetPrivateProfileInt
+    KernelThunk  GetPrivateProfileString
+    KernelThunk  WritePrivateProfileString
+    KernelThunk  WriteProfileString
+
 
 ; These Thunks Shouldn't be Called - They are Thunked to Trap Them.
 
-;   DKernelThunk GetTaskQueueES
-;   DKernelThunk GetTaskQueueDS
     DKernelThunk PostEvent
-;   DKernelThunk IsTaskLocked
-;   DKernelThunk IsWinOldApTask
     DKernelThunk WaitEvent
-    DKernelThunk OldYield,0
-;   DKernelThunk GetTaskQueue
     DKernelThunk SetPriority
-;   DKernelThunk SetTaskQueue
     DKernelThunk DirectedYield
     DKernelThunk LockCurrentTask
     DKernelThunk WriteOutProfiles,0
@@ -363,9 +353,6 @@ assumes ES,NOTHING
 
     FUN_WowGetModuleHandle equ FUN_GetModuleHandle
     DKernelThunk WowGetModuleHandle
-
-
-
 
 
 ;-----------------------------------------------------------------------;
@@ -421,7 +408,7 @@ cBegin nogen
         pop  bp
         jmp  bx             ; dispatch to the right RETF n
 
-CRETENTRIES equ 020h
+CRETENTRIES equ 021h
 ; generate the retf n codetable
 
     bytes = 0
@@ -454,7 +441,144 @@ _CallProcEx32W ENDP
     ; get the address of the array containing the selector bases
     DKernelThunk WOWGetFlatAddressArray, 0
 
+
+assumes CS,NOTHING
 sEnd    CODE
 
+;
+; All the thunks above are in Kernel's primary code segment (IGROUP/TEXT),
+; the ones below are in the second code segment, NRESTEXT.
+;
+
+_NRESTEXT SEGMENT WORD PUBLIC 'CODE'
+assumes CS,_NRESTEXT
+assumes DS,NOTHING
+assumes ES,NOTHING
+
+
+;
+; New-for-NT5 thunks for Win95 compatibility.  Many of these are unimplemented.
+;
+
+    DKernelThunk GetVersionEx
+    DKernelThunk GetPrivateProfileSectionNames
+    DKernelThunk CreateDirectory
+    DKernelThunk RemoveDirectory
+    DKernelThunk DeleteFile
+    DKernelThunk SetLastError
+    DKernelThunk GetLastError,0
+    DKernelThunk Local32Init
+    DKernelThunk Local32Alloc
+    DKernelThunk Local32ReAlloc
+    DKernelThunk Local32Free
+    DKernelThunk Local32Translate
+    DKernelThunk Local32Size
+    DKernelThunk Local32ValidHandle
+    KernelThunk  RegEnumKey32
+    KernelThunk  RegOpenKey32
+    KernelThunk  RegCreateKey32
+    KernelThunk  RegDeleteKey32
+    DKernelThunk RegCloseKey32
+    KernelThunk  RegSetValue32
+    KernelThunk  RegDeleteValue32
+    KernelThunk  RegEnumValue32
+    KernelThunk  RegQueryValue32
+    KernelThunk  RegQueryValueEx32
+    KernelThunk  RegSetValueEx32
+    KernelThunk  RegLoadKey32
+    KernelThunk  RegUnloadKey32
+    KernelThunk  RegSaveKey32
+    DKernelThunk RegFlushKey32
+    DKernelThunk ComputeObjectOwner
+    DKernelThunk Local32GetSel
+    DKernelThunk InvalidateNLSCache,0
+    DKernelThunk GetProductName
+    DKernelThunk IsSafeMode,0
+    DKernelThunk OpenFileEx
+    DKernelThunk FastAndDirtyGlobalFix
+    DKernelThunk WritePrivateProfileStruct
+    DKernelThunk GetPrivateProfileStruct
+    DKernelThunk GetCurrentDirectory
+    DKernelThunk SetCurrentDirectory
+    DKernelThunk FindFirstFile
+    DKernelThunk FindNextFile
+    DKernelThunk FindClose
+    DKernelThunk WritePrivateProfileSection
+    DKernelThunk WriteProfileSection
+    DKernelThunk GetPrivateProfileSection
+    DKernelThunk GetProfileSection
+    DKernelThunk GetFileAttributes
+    DKernelThunk SetFileAttributes
+    DKernelThunk GetDiskFreeSpace
+    DKernelThunk IsPEFormat
+    DKernelThunk FileTimeToLocalFileTime
+    DKernelThunk UniToAnsi
+    DKernelThunk CreateThread
+    DKernelThunk LeaveEnterWin16Lock,0
+    DKernelThunk GetWin16Lock,0
+    DKernelThunk LoadLibrary32
+    DKernelThunk GetProcAddress32
+    DKernelThunk CreateWin32Event
+    DKernelThunk SetWin32Event
+    DKernelThunk ResetWin32Event
+    DKernelThunk WaitForSingleObject
+    DKernelThunk WaitForMultipleObjects
+    DKernelThunk GetCurrentThreadID,0
+    DKernelThunk GetThreadQueue
+    DKernelThunk SetThreadQueue
+    DKernelThunk NukeProcess
+    DKernelThunk ExitProcess
+    DKernelThunk GetCurrentProcessID,0
+    DKernelThunk MapHINSTLS,0
+    DKernelThunk MapHINSTSL,0
+    DKernelThunk CloseWin32Handle
+    DKernelThunk LoadSystemLibrary32
+    DKernelThunk FreeLibrary32
+    DKernelThunk GetModuleFilename32
+    DKernelThunk GetModuleHandle32
+    DKernelThunk RegisterServiceProcess
+    DKernelThunk InitCB
+    DKernelThunk GetStdCBLS
+    DKernelThunk GetStdCBSL
+    DKernelThunk GetExistingStdCBLS
+    DKernelThunk GetExistingStdCBSL
+    DKernelThunk GetFlexCBSL
+    DKernelThunk GetStdCBLSEx
+    DKernelThunk GetStdCBSLEx
+    DKernelThunk Callback2
+    DKernelThunk Callback4
+    DKernelThunk Callback6
+    DKernelThunk Callback8
+    DKernelThunk Callback10
+    DKernelThunk Callback12
+    DKernelThunk Callback14
+    DKernelThunk Callback16
+    DKernelThunk Callback18
+    DKernelThunk Callback20
+    DKernelThunk Callback22
+    DKernelThunk Callback24
+    DKernelThunk Callback26
+    DKernelThunk Callback28
+    DKernelThunk Callback30
+    DKernelThunk Callback32
+    DKernelThunk Callback34
+    DKernelThunk Callback36
+    DKernelThunk Callback38
+    DKernelThunk Callback40
+    DKernelThunk Callback42
+    DKernelThunk Callback44
+    DKernelThunk Callback46
+    DKernelThunk Callback48
+    DKernelThunk Callback50
+    DKernelThunk Callback52
+    DKernelThunk Callback54
+    DKernelThunk Callback56
+    DKernelThunk Callback58
+    DKernelThunk Callback60
+    DKernelThunk Callback62
+    DKernelThunk Callback64
+    DKernelThunk WowPassEnvironment
+    DKernelThunk WowSyncTask
+_NRESTEXT ENDS
+
 end
-

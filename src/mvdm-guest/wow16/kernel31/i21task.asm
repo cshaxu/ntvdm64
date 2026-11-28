@@ -34,6 +34,10 @@ externW  headTDB
 externFP lstrlen
 externFP WOWSetIdleHook
 externFP GetDriveType
+externFP WowShutdownTimer
+externFP WowTrimWorkingSet
+externB  fShutdownTimerStarted
+externW cur_drive_owner
 endif
 
 externW pStackBot
@@ -81,8 +85,10 @@ externW	PagingFlags
 externD lpReboot
 endif
 
-ifdef   JAPAN
+ifdef FE_SB
+ifndef KOREA
 externD pJpnSysProc
+endif
 endif
 
 DataEnd
@@ -352,7 +358,8 @@ notintercepted:
 	jz	sv_no_restrictions
 	cmp	graphics,0		; in the stand alone OS/2 box?
 	jz	@F
-ifdef   JAPAN
+;ifdef   JAPAN
+ifdef   NOT_USE_BY_NT_JAPANESE
         push    ax
         push    bx                      ; 04/23/91 -yukini
         mov     bx,0
@@ -644,8 +651,23 @@ ifdef WOW
 
         pop     ax
         mov     [si + 1],al             ; restore string to its original state
-
+        ;
+        ; During task exit/abort ntdos $abort notifies the debugger of the
+        ; "module unload" of the EXE using the full path to the EXE that
+        ; follows the environment block.  We don't want ntdos to make the
+        ; module unload callout because we do it ourself during our
+        ; DelModule of the EXE module.  So we have a protocol, we zero
+        ; the environment selector in our PDB, DPMI translates this to
+        ; segment zero properly, and ntdos skips the callout if the environment
+        ; segment is zero.
+        ;
         pop     ds
+        ReSetKernelDS
+        mov     es,[curTDB]               ; DS = current TDB
+        mov     es, es:[TDB_PDB]
+        xor     ax,ax
+        mov     word ptr es:[PDB_environ], ax
+
         pop     dx
         pop     si
         pop     ax
@@ -846,9 +868,18 @@ EC_NoFreeJFN:
 	SetKernelDS
  
         cmp     num_tasks,1             ; Last task? (except wowexec)
-        jne     @f
-        
+        jne     @f                      ; branch if not last task
+if 0
+        ; This code is unneeded because if we're a separate VDM, we exit above when
+        ; the last task exited.
+        cmp     fExitOnLastApp, 0       ; Shared WOW?
+        jne     @F                      ; branch if not shared WOW
+endif
+
+        cCall   WowShutdownTimer, <1>       ; start shutdown timer
+        mov     fShutdownTimerStarted, 1
         cCall   GlobalCompact,<-1, -1>      ; free up as many pages as possible
+        cCall   WowTrimWorkingSet           ; trim working set to minimum
 @@:
 	mov	bx, topPDB
 	mov	Win_PDB, bx
@@ -874,6 +905,20 @@ endif
 
         ;** Task has been nuked.  Clear the DebugWrite task exiting flag
         mov     wExitingTDB,0
+
+        ; fix current drive owner
+        mov     ax, cur_drive_owner
+        cmp     ax, curTDB
+        jnz     @f
+        ; so it is the owner of a current drive -- nuke it
+        mov     cur_drive_owner, 0
+@@:
+
+if 0    ; We could call this on every task exit -- need to see if
+        ; it slows down Winstone 94, if it's needed after we use MEM_RESET
+        ; If you enable this call, disable the similar call just above.
+        cCall   WowTrimWorkingSet           ; trim working set to minimum
+endif
 
         retf                    ; To ExitSchedule
 cEnd nogen	

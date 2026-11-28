@@ -636,7 +636,34 @@ endif ; WOW
         stc                             ; Yes!  Really set carry too!
         int    2Fh
 
+ifdef   NEC_98
+        mov     al,92h
+        out     37h,al
+        mov     al,07h
+        out     37h,al
+        mov     al,0bh
+        out     37h,al
+        mov     al,0fh
+        out     37h,al
+        mov     al,08h
+        out     37h,al
+        out     50h,al
+
+        mov     al,05h
+        out     0a2h,al                         ; graph off
+        out     62h,al                          ; text off
+
+        xor     cx, cx
+        loop    $
+        loop    $
+        loop    $
+        loop    $
+        mov     al, 00h
+        out     0f0h, al                        ; CPU Reset
+        jmp     $
+else    ; NEC_98
         int     19h                     ; Reboot via int 19h
+endif   ; NEC_98
 
 
 exitToDos:

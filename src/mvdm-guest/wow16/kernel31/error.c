@@ -34,7 +34,7 @@ UINT DebugFilter = 0;
 struct TYPEMAP
 {
     UINT err;
-    char* szType;       // Compiler bug: this can't be _based
+    char CODESEG* szType;       // Compiler bug: this can't be _based
     char CODESEG* szFmt;
 };
 
@@ -45,43 +45,78 @@ static char CODESEG szX16[] = "%s: Invalid %s: %#04x\r\n";
 static char CODESEG szX32[] = "%s: Invalid %s: %#08lx\r\n";
 static char CODESEG szLP[]  = "%s: Invalid %s: %#04x:%#04x\r\n";
 
+static char CODESEG sz_value[] = "value";
+static char CODESEG sz_index[] = "index";
+static char CODESEG sz_flags[] = "flags";
+static char CODESEG sz_selector[] = "selector";
+static char CODESEG sz_pointer[] = "pointer";
+static char CODESEG sz_function_pointer [] = "function pointer";
+static char CODESEG sz_string_pointer [] = "string pointer";
+static char CODESEG sz_HINSTANCE[] = "HINSTANCE";
+static char CODESEG sz_HMODULE[] = "HMODULE";
+static char CODESEG sz_global_handle [] = "global handle";
+static char CODESEG sz_local_handle [] = "local handle";
+static char CODESEG sz_atom[] = "atom";
+static char CODESEG sz_HWND[] = "HWND";
+static char CODESEG sz_HMENU[] = "HMENU";
+static char CODESEG sz_HCURSOR[] = "HCURSOR";
+static char CODESEG sz_HICON[] = "HICON";
+static char CODESEG sz_HGDIOBJ[] = "HGDIOBJ";
+static char CODESEG sz_HDC[] = "HDC";
+static char CODESEG sz_HPEN[] = "HPEN";
+static char CODESEG sz_HFONT[] = "HFONT";
+static char CODESEG sz_HBRUSH[] = "HBRUSH";
+static char CODESEG sz_HBITMAP[] = "HBITMAP";
+static char CODESEG sz_HRGN[] = "HRGN";
+static char CODESEG sz_HPALETTE[] = "HPALETTE";
+static char CODESEG sz_HANDLE[] = "HANDLE";
+static char CODESEG sz_HFILE[] = "HFILE";
+static char CODESEG sz_HMETAFILE[] = "HMETAFILE";
+static char CODESEG sz_CID[] = "CID";
+static char CODESEG sz_HDRVR[] = "HDRVR";
+static char CODESEG sz_HDWP[] = "HDWP";
+
+static char CODESEG*pszLP = szLP;
+static char CODESEG*pszD32 = szD32;
+static char CODESEG*pszX32 = szX32;
+
 #define DEFMAP(err, type, fmt) \
     { err, type, fmt }
 struct TYPEMAP CODESEG typemap[] =
 {
-    DEFMAP(ERR_BAD_VALUE,        "value",        szD16),
-    DEFMAP(ERR_BAD_INDEX,        "index",        szD16),
-    DEFMAP(ERR_BAD_FLAGS,        "flags",        szX16),
-    DEFMAP(ERR_BAD_SELECTOR,     "selector",     szX16),
-    DEFMAP(ERR_BAD_DFLAGS,       "flags",        szX32),
-    DEFMAP(ERR_BAD_DVALUE,       "value",        szD32),
-    DEFMAP(ERR_BAD_DINDEX,       "index",        szD32),
-    DEFMAP(ERR_BAD_PTR,          "pointer",      szLP),
-    DEFMAP(ERR_BAD_FUNC_PTR,     "function pointer", szLP),
-    DEFMAP(ERR_BAD_STRING_PTR,   "string pointer", szLP),
-    DEFMAP(ERR_BAD_HINSTANCE,    "HINSTANCE",    szX16),
-    DEFMAP(ERR_BAD_HMODULE,      "HMODULE",      szX16),
-    DEFMAP(ERR_BAD_GLOBAL_HANDLE,"global handle", szX16),
-    DEFMAP(ERR_BAD_LOCAL_HANDLE, "local handle", szX16),
-    DEFMAP(ERR_BAD_ATOM,         "atom",         szX16),
-    DEFMAP(ERR_BAD_HWND,         "HWND",         szX16),
-    DEFMAP(ERR_BAD_HMENU,        "HMENU",        szX16),
-    DEFMAP(ERR_BAD_HCURSOR,      "HCURSOR",      szX16),
-    DEFMAP(ERR_BAD_HICON,        "HICON",        szX16),
-    DEFMAP(ERR_BAD_GDI_OBJECT,   "HGDIOBJ",      szX16),
-    DEFMAP(ERR_BAD_HDC,          "HDC",          szX16),
-    DEFMAP(ERR_BAD_HPEN,         "HPEN",         szX16),
-    DEFMAP(ERR_BAD_HFONT,        "HFONT",        szX16),
-    DEFMAP(ERR_BAD_HBRUSH,       "HBRUSH",       szX16),
-    DEFMAP(ERR_BAD_HBITMAP,      "HBITMAP",      szX16),
-    DEFMAP(ERR_BAD_HRGN,         "HRGN",         szX16),
-    DEFMAP(ERR_BAD_HPALETTE,     "HPALETTE",     szX16),
-    DEFMAP(ERR_BAD_HANDLE,       "HANDLE",       szX16),
-    DEFMAP(ERR_BAD_HFILE,        "HFILE",        szX16),
-    DEFMAP(ERR_BAD_HMETAFILE,    "HMETAFILE",    szX16),
-    DEFMAP(ERR_BAD_CID,          "CID",          szX16),
-    DEFMAP(ERR_BAD_HDRVR,        "HDRVR",        szX16),
-    DEFMAP(ERR_BAD_HDWP,         "HDWP",         szX16)
+    DEFMAP(ERR_BAD_VALUE,        sz_value,        szD16),
+    DEFMAP(ERR_BAD_INDEX,        sz_index,        szD16),
+    DEFMAP(ERR_BAD_FLAGS,        sz_flags,        szX16),
+    DEFMAP(ERR_BAD_SELECTOR,     sz_selector,     szX16),
+    DEFMAP(ERR_BAD_DFLAGS,       sz_flags,        szX32),
+    DEFMAP(ERR_BAD_DVALUE,       sz_value,        szD32),
+    DEFMAP(ERR_BAD_DINDEX,       sz_index,        szD32),
+    DEFMAP(ERR_BAD_PTR,          sz_pointer,      szLP),
+    DEFMAP(ERR_BAD_FUNC_PTR,     sz_function_pointer, szLP),
+    DEFMAP(ERR_BAD_STRING_PTR,   sz_string_pointer, szLP),
+    DEFMAP(ERR_BAD_HINSTANCE,    sz_HINSTANCE,    szX16),
+    DEFMAP(ERR_BAD_HMODULE,      sz_HMODULE,      szX16),
+    DEFMAP(ERR_BAD_GLOBAL_HANDLE,sz_global_handle, szX16),
+    DEFMAP(ERR_BAD_LOCAL_HANDLE, sz_local_handle, szX16),
+    DEFMAP(ERR_BAD_ATOM,         sz_atom,         szX16),
+    DEFMAP(ERR_BAD_HWND,         sz_HWND,         szX16),
+    DEFMAP(ERR_BAD_HMENU,        sz_HMENU,        szX16),
+    DEFMAP(ERR_BAD_HCURSOR,      sz_HCURSOR,      szX16),
+    DEFMAP(ERR_BAD_HICON,        sz_HICON,        szX16),
+    DEFMAP(ERR_BAD_GDI_OBJECT,   sz_HGDIOBJ,      szX16),
+    DEFMAP(ERR_BAD_HDC,          sz_HDC,          szX16),
+    DEFMAP(ERR_BAD_HPEN,         sz_HPEN,         szX16),
+    DEFMAP(ERR_BAD_HFONT,        sz_HFONT,        szX16),
+    DEFMAP(ERR_BAD_HBRUSH,       sz_HBRUSH,       szX16),
+    DEFMAP(ERR_BAD_HBITMAP,      sz_HBITMAP,      szX16),
+    DEFMAP(ERR_BAD_HRGN,         sz_HRGN,         szX16),
+    DEFMAP(ERR_BAD_HPALETTE,     sz_HPALETTE,     szX16),
+    DEFMAP(ERR_BAD_HANDLE,       sz_HANDLE,       szX16),
+    DEFMAP(ERR_BAD_HFILE,        sz_HFILE,        szX16),
+    DEFMAP(ERR_BAD_HMETAFILE,    sz_HMETAFILE,    szX16),
+    DEFMAP(ERR_BAD_CID,          sz_CID,          szX16),
+    DEFMAP(ERR_BAD_HDRVR,        sz_HDRVR,        szX16),
+    DEFMAP(ERR_BAD_HDWP,         sz_HDWP,         szX16)
 };
 
 int (_cdecl _far *wsprintf)(LPSTR, LPCSTR, ...) = NULL;
@@ -93,9 +128,9 @@ int (WINAPI *wvsprintf)(LPSTR lpszOut, LPCSTR lpszFmt, const void FAR* lpParams)
 BOOL _fastcall LoadWsprintf(void)
 {
     static char CODESEG rgchUSER[] = "USER";
-    
+
     HANDLE hmod;
-    
+
     hmod = GetModuleHandle(rgchUSER);
 
     if (!hmod)
@@ -219,7 +254,7 @@ BOOL LogParamError2(WORD err, FARPROC lpfn, VOID FAR* param, WORD caller)
     {
 	char rgch[128];
 	char rgchProcName[50], far *rpn;
-	char* pszType;          // compiler bug: see above
+	char CODESEG* pszType;          // compiler bug: see above
 	char CODESEG* pszFmt;
 	int i, hinst;
 	WORD errT;
@@ -262,9 +297,9 @@ BOOL LogParamError2(WORD err, FARPROC lpfn, VOID FAR* param, WORD caller)
 	}
 	*prefix1++ = ' ';
 
-	if (pszFmt == szLP)
+	if (pszFmt == pszLP)
 	    wsprintf(prefix1, pszFmt, (LPSTR)rgchProcName, (LPSTR)pszType, SELECTOROF(param), OFFSETOF(param));
-	else if (pszFmt == szD32 || pszFmt == szX32)
+	else if (pszFmt == pszD32 || pszFmt == pszX32)
 	    wsprintf(prefix1, pszFmt, (LPSTR)rgchProcName, (LPSTR)pszType, (DWORD)param);
 	else
 	    wsprintf(prefix1, pszFmt, (LPSTR)rgchProcName, (LPSTR)pszType, (WORD)(DWORD)param);

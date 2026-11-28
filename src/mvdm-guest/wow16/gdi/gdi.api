@@ -1435,12 +1435,13 @@ VDH_cont:
 
 ; we have a new header. Make sure that some of the fields that the code
 ; expects to be 0 are 0.
-				       	
-	xor	ax,ax		      	;need zeros.
-	cmp	word ptr es:[bx].biHeight+2,ax
-	jne	VDH_bad_header		;invalid
-	cmp	word ptr es:[bx].biWidth+2,ax
-	jne	VDH_bad_header		;invalid
+
+    cmp word ptr es:[bx].biWidth+2,0
+    jne VDH_bad_header                      ;invalid
+    mov     ax,word ptr es:[bx].biHeight+2
+    test    ax,ax                           ;is it a negative number ?
+    js      VDH_get_bit_count               ;yes, must be a top-down dib.
+    jnz     VDH_bad_header                  ;it it is not signed, it should be 0.
 
 VDH_get_bit_count:
 	cmp	es:[bx].biPlanes,1
@@ -2025,6 +2026,12 @@ P_HBITMAP   hBitmap		  ; validated by VALID? (3.0 and 3.1)
 P_int	    x
 P_int	    y
 
+; in FONTASC.ASM
+ifdef DBCS
+API int, GetFontAssocStatus, TEXT, <ASM>
+P_HDCMETA   hdc                           ; validated by VALID?		
+endif ;DBCS
+
 ; in WIN32.C
 API BOOL,   SetBitmapDimensionEx, TEXT
 P_HBITMAP   hBitmap
@@ -2515,8 +2522,7 @@ P_CLPBUFFER lpString, nCount
 ; win WIN32.C
 API BOOL,   GetTextExtentPoint, TEXT
 P_HDC	    hdc
-P_CLPSTR    lpString
-P_int	    nCount
+P_CLPBUFFER lpString, nCount
 P_LPSIZE    lpSize
 
 ; in TEXTATTS.ASM

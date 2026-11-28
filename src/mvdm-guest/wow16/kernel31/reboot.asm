@@ -69,7 +69,7 @@ DataEnd
 
 externFP Int21Handler
 externFP GetPrivateProfileInt
-IFDEF DBCS
+IFDEF FE_SB
 externFP FarMyIsDBCSLeadByte
 ENDIF
 
@@ -166,7 +166,7 @@ RP_NukeIt:
         mov     bx, si                  ;In case we don't find a slash (bad)
 RP_SlashLoop:
         lodsb                           ;Get this char
-IFDEF DBCS
+IFDEF FE_SB
         call    FarMyIsDBCSLeadByte
         jc      SHORT RP_NoDBCSChar
         lodsb

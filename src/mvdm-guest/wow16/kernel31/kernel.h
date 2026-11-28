@@ -94,7 +94,11 @@ HANDLE  MyResAlloc( HANDLE, WORD, WORD, WORD );
  */
 
 #if KDEBUG
+#ifdef WOW
+LPSTR far GetDebugString( int );
+#else
 LPSTR GetDebugString( int );
+#endif
 BOOL far   PASCAL GlobalInit( WORD, WORD, WORD, WORD );
 WORD far * PASCAL GlobalInfoPtr( void );
 #define GlobalFreeze( dummy ) ( *(GlobalInfoPtr()+1) += 1 )

@@ -254,7 +254,7 @@ NotInSched:
 	mov	cdevat,ch
 	mov	di,dataOffset devenam1
 	mov	cx,8
-	add	si,devName		; suck up device name (even on block)
+	add	si,devName		; pull up device name (even on block)
 	push	si
 	rep	movsb
 	pop	si

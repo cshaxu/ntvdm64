@@ -7,7 +7,6 @@ include tdb.inc
 
 ;externFP GlobalCompact
 externFP GlobalFreeAll
-externFP greserve
 externFP GetExePtr
 externFP FarMyFree
 externFP Far_genter
@@ -15,6 +14,7 @@ externFP FlushCachedFileHandle
 externFP GetProcAddress
 externFP FarUnlinkObject
 externFP CallWEP
+externFP lstrcpy
 
 
 if SDEBUG
@@ -32,6 +32,11 @@ externW hExeHead
 externW pGlobalHeap
 externW MyCSDS
 externD pSignalProc
+
+ifdef WOW
+externW hWinnetDriver
+externW hUser
+endif ; WOW
 
 DataEnd
 
@@ -249,46 +254,7 @@ am0:	mov	es,cx			; find end of linked list of exe's
 	mov	es,ax
 	mov	es:[bx].ne_pnextexe,bx
 
-; calculate and set the largest NR segment size
-
-	xor	ax,ax				; No max yet.
-	mov	cx,es:[bx].ne_cseg
-	mov	bx,es:[bx].ne_segtab
-	jcxz	no_NR_segments
-get_largest_loop:
-	test	es:[bx].ns_flags,NSDATA		; Code segment?
-	jnz	not_disc_code
-	errnz	<NSCODE>
-	test	es:[bx].ns_flags,NSDISCARD	; Discardable?
-	jz	not_disc_code			; No, ignore.
-	mov	dx,es:[bx].ns_minalloc		; Yes, get size
-	add	dx,0Fh				; in paragraphs
-	jnc	@F
-	mov	dx, -1				; overflow - was near 64K
-@@:
-	shr	dx,4
-	cmp	ax,dx				; Biggest NR Seg?
-	jae	not_disc_code
-	mov	ax,dx
-not_disc_code:
-	add	bx,SIZE NEW_SEG1
-	loop	get_largest_loop
-
-no_NR_segments:				; store largest segment if bigger
-	cmp	ax,es:[ne_swaparea]
-	jbe	leave_it_be
-	mov	es:[ne_swaparea],ax
-leave_it_be:
-
-	xor	bx,bx
-	cmp	fBooting,bl
-	jne	am_done
-	call	far ptr CalcMaxNRSeg	; do we have room for this one?
-	or	ax,ax
-	jnz	am_done
-	mov	es, hLast		; no, remove from module list
-	mov	es:[ne_pnextexe],ax
-	jmp	short am_exit		; note - ax == 0
+        xor     bx,bx
 am_done:
 	mov	ax,hExe
 am_exit:
@@ -395,9 +361,11 @@ ENDIF ;!NO_APPLOADER			; END code from FreeModule
 	mov	es,pExe 		; Make sure no one mistakes this for
 	mov	es:[di].ne_magic,di	; an exe header anymore.
 	cCall	GlobalFreeAll,<pExe>
-	Call	far ptr CalcMaxNRSeg
-	xor	ax,ax
+        xor     ax,ax
 cEnd
+
+
+
 
 
 ;-----------------------------------------------------------------------;
@@ -445,7 +413,27 @@ cBegin
 	or	ax,ax
 	jz	fmexit1
 	mov	si,ax
-        cCall   DecExeUsage,<si>        ; Decrement usage count
+
+ifdef WOW
+    ; we can't allow anybody except user.exe take the ref count for 16-bit net 
+    ; driver down to 0 (see pNetInfo in user16\net.c winnet.asm) bug #393078
+	mov	es,si
+	cmp	es:[ne_usage],1
+    jnz  fmNoProb  ; if usage ref count isn't 1 -- no worries
+    
+    mov dx,word ptr [bp+4]   ; selector of calling module
+
+    ; See if it is user.exe freeing the net driver.
+    cCall <far ptr IsOKToFreeThis>,<dx,ax> 
+    or   ax,ax            ; Will be 0 if & only if the module being freed is 
+                          ; 16-bit net driver & the module freeing it is NOT 
+                          ; user.exe. Otherwise ax will = si
+	jz   fmexit1   ; lie & say we freed 16-bit net driver & return ref count = 0
+    
+fmNoProb:
+endif  ; WOW
+
+    cCall   DecExeUsage,<si>        ; Decrement usage count
 	jnz	fmfree			; If non-zero, then just free inst.
 ifdef WOW
         ; Word Perfect v5.2 needs DX to contain a number >= 0x17 inorder
@@ -498,102 +486,72 @@ cEnd
 
 sEnd	NRESCODE
 
-sBegin MISCCODE
-assumes cs, misccode
-assumes ds, nothing
-assumes es, nothing
 
-externNP MISCMapDStoDATA
 
-;-----------------------------------------------------------------------;
-; CalcMaxNRSeg								;
-; 									;
-; Checks all of the EXE headers in the system to get the size of the	;
-; largest non-resident code segment and sets the size of the		;
-; discardable code reserve area.  If the new size is larger than the	;
-; old size, it checks to see if there is enough room to support the	;
-; new size.								;
-; 									;
-; Arguments:								;
-;	none								;
-; 									;
-; Returns:								;
-;	CX = the largest greserve we can get				;
-;	AX != 0  success						;
-;	AX  = 0  failure						;
-; 									;
-; Error Returns:							;
-; 									;
-; Registers Preserved:							;
-;	DI,SI,DS							;
-; 									;
-; Registers Destroyed:							;
-;	BX,DX,ES							;
-; 									;
-; Calls:								;
-;	greserve							;
-; 									;
-; History:								;
-; 									;
-;  Thu Oct 08, 1987 07:53:30p  -by-  David N. Weise   [davidw]		;
-; Made the fix for multiple apps in the same EMS bank.			;
-; 									;
-;  Sat Jul 11, 1987 01:42:42p  -by-  David N. Weise   [davidw]		;
-; Added EMS support.							;
-; 									;
-;  Thu Dec 11, 1986 11:14:05a  -by-  David N. Weise   [davidw]		;
-; Rewrote it.								;
-;-----------------------------------------------------------------------;
+ifdef WOW
+sBegin	CODE
+assumes CS,CODE
+assumes DS,NOTHING
+assumes ES,NOTHING
 
-	assumes ds,nothing
-	assumes es,nothing
-
-cProc	CalcMaxNRSeg,<PUBLIC,FAR>, <ds>
+;
+; called by user.exe\net.c\LW_InitNetInfo()
+;
+; Arguments:
+;	parmW   hInstNetDrv - hInstance of net driver library loaded by user.exe
+;
+; Returns:
+;    nothing
+;
+cProc   TellKrnlWhoNetDrvIs, <PUBLIC,FAR>,<si,di>
+    parmW   hInstNetDrv
 cBegin
-	SetKernelDSMISC
-	xor	ax,ax			; No max yet.
-	cmp	fBooting,al
-	jnz	not_while_booting
-
-	mov	cx,hExeHead
-get_largest_NR_segment:
-	jcxz	no_more_EXEs
-	mov	es,cx
-	NE_check_ES
-	test	es:[ne_flags],NENOTP	; Library module?
-	jz	lib_still_largest	; Yes, include its segments.
-	mov	bx,es:[ne_swaparea]
-	cmp	ax,bx
-	jae	lib_still_largest
-	mov	ax,bx
-lib_still_largest:
-	mov	cx,es:[ne_pnextexe]
-	jmp	get_largest_NR_segment
-no_more_EXEs:
-
-	mov	cx,headTDB
-get_task_largest:
-	jcxz	no_more_tasks
-	mov	es,cx
-	TDB_check_ES
-	mov	cx,es:[TDB_next]
-	lsl	bx, es:[TDB_pModule]
-	jnz	get_task_largest
-	mov	es,es:[TDB_pModule]
-	cmp	es:[ne_magic],NEMAGIC
-	jnz	get_task_largest	; dead task or boot time
-	mov	bx,es:[ne_swaparea]
-	cmp	ax,bx
-	jae	get_task_largest
-	mov	ax,bx
-	jmp	get_task_largest
-
-no_more_tasks:
-	call	greserve
-
-not_while_booting:
+	SetKernelDS
+    cCall getexeptr,<hInstNetDrv> 
+    mov hWinnetDriver,ax     ; save hMod of net driver
+	UnSetKernelDS
 cEnd
 
-sEnd	MISCCODE
+
+;
+; Should only be called if the ref (usage) count for module being freed is 1.
+; (ie. about to go to zero)
+;
+; Arguments:
+;	parmW   modsel   - selector of code calling FreeModule
+;   parmW   hModFree - hModule of module being freed
+;
+; Returns:
+;    0  if & only if the module being freed is hWinnetDriver as set by user.exe
+;       AND the module calling FreeModule is NOT user.exe
+;    Otherwise: the hMod of the module being freed
+;
+cProc   IsOKToFreeThis, <PRIVATE,FAR>,<si,di>
+    parmW modsel
+    parmW hModFree
+cBegin
+	SetKernelDS
+    mov  ax,hModFree
+    cmp  ax,hWinnetDriver               ; is hMod of the net driver module?
+    jnz  IOKExit                        ; Exit if not -- no worries
+
+    ; Danger! hMod being freed is the net driver
+    cCall getexeptr,<modsel>             ; get hMod of caller
+     
+    cmp ax,hUser                        ; See if caller is user.exe
+    jz  IOK2FT1                         ; yep, that's OK   
+
+    xor ax,ax                           ; ret 0 so we don't free the net driver
+    jmp IOKExit
+
+IOK2FT1:
+    mov  ax,hModFree
+IOKExit:
+	UnSetKernelDS
+cEnd
+    
+endif  ; WOW
+
+sEnd	CODE
 
 end

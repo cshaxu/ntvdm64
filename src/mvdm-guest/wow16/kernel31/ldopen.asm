@@ -1,4 +1,4 @@
-	TITLE	LDOPEN - Open and Delete Pathname primitives
+        TITLE   LDOPEN - Open and Delete Pathname primitives
 
 .xlist
 include kernel.inc
@@ -10,7 +10,7 @@ include pdb.inc
 externFP AnsiUpper
 externFP Int21Handler
 externFP <lstrcpy>
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSLeadByte
 externFP FarMyIsDBCSTrailByte
 endif
@@ -80,7 +80,7 @@ dt_wLen         DW      ?
 DIRTABLE ENDS
 
 dtDirTable LABEL DWORD
-	public dtDirTable
+        public dtDirTable
 
         DB      (SIZE DIRTABLE) * MAX_SEARCH DUP (0)
 
@@ -104,7 +104,7 @@ ifdef WOW                          ; Search Wx86 system dir (\windir\system32\Wx
 endif
         DB      DT_APPDIR
         DB      0
-	public BootOrder, DefaultOrder
+        public BootOrder, DefaultOrder
 
         ;** Static variables
 szCurDir        DB      128 DUP (0)     ;Points to fully qualified current dir
@@ -121,7 +121,7 @@ endif
 
 DataEnd
 
-sBegin	CODE
+sBegin  CODE
 assumes CS,CODE
 assumes DS,NOTHING
 assumes ES,NOTHING
@@ -130,22 +130,22 @@ externNP MyUpper
 externNP PathDrvDSDX
 externNP real_DOS
 
-ifdef DBCS
+ifdef FE_SB
 externNP MyIsDBCSLeadByte
 externNP MyIsDBCSTrailByte
 endif
 
 ;  These constants are the same as the OF_* values, but are a single byte
 ;       for efficiency
-fReOpen equ	10000000b
-fExist	equ	01000000b
-fPrompt equ	00100000b
-fCreate equ	00010000b
-fCancel equ	00001000b
-fVerify equ	00000100b
-fSearch equ	00000100b
-fDelete equ	00000010b
-fParse	equ	00000001b
+fReOpen equ     10000000b
+fExist  equ     01000000b
+fPrompt equ     00100000b
+fCreate equ     00010000b
+fCancel equ     00001000b
+fVerify equ     00000100b
+fSearch equ     00000100b
+fDelete equ     00000010b
+fParse  equ     00000001b
 
 ;** Flags to InternalOpenFile
 IOF_SYSTEM      EQU     1
@@ -154,33 +154,33 @@ IOF_SYSTEM      EQU     1
 
 ;-----------------------------------------------------------------------;
 ; OpenFile
-; 									;
+;                                                                       ;
 ; OpenFile:  Opens the given file (with LOTS of options)                ;
 ;       The search order is defined above in the data section and is    ;
 ;       table-driven.                                                   ;
 ;                                                                       ;
 ; Arguments:                                                            ;
-;	ParmD	lpstrSourceName                                         ;
-;	ParmD	lpOFStruct                                              ;
-;	ParmW	Command							;
-; 									;
-; Returns:								;
-;	AX = file handle						;
-;									;
-; Error Returns:							;
+;       ParmD   lpstrSourceName                                         ;
+;       ParmD   lpOFStruct                                              ;
+;       ParmW   Command                                                 ;
+;                                                                       ;
+; Returns:                                                              ;
+;       AX = file handle                                                ;
+;                                                                       ;
+; Error Returns:                                                        ;
 ;       AX = error code                                                 ;
-; 									;
-; Registers Preserved:							;
-;	DI,SI,DS							;
-;									;
-; Registers Destroyed:							;
-; 									;
-; Calls:								;
-; 									;
-; History:								;
-; 									;
+;                                                                       ;
+; Registers Preserved:                                                  ;
+;       DI,SI,DS                                                        ;
+;                                                                       ;
+; Registers Destroyed:                                                  ;
+;                                                                       ;
+; Calls:                                                                ;
+;                                                                       ;
+; History:                                                              ;
+;                                                                       ;
 ;  Mon Oct 12, 1987 09:06:05p  -by-  David N. Weise   [davidw]          ;
-; Added this nifty coment block.					;
+; Added this nifty coment block.                                        ;
 ;                                                                       ;
 ;  August 5, 1991 -by- Jon Thomason [jont]                              ;
 ;       Rewrote large sections.  Made it table-driven to allow          ;
@@ -202,7 +202,7 @@ cBegin
         ;** If the file is to be reopened, do it
         test    BYTE PTR wFlags[1],fReopen ;Reopen file?
         jz      IOF_NoReopen            ;No
-	les     di,lpOFStruct           ;Point to structure
+        les     di,lpOFStruct           ;Point to structure
         cCall   ReOpenFile, <es,di,wFlags> ;Reopen the file
         jmp     IOF_End                 ;Done
 IOF_NoReopen:
@@ -383,99 +383,99 @@ cProc   ReOpenFile, <PUBLIC,NEAR>, <si,di,ds>
         localW  hFile
 cBegin
         ;** Set up for the reopen
-	lds	si,lpStruct             ;Point to the OFSTRUCT
-	lea	dx,[si].opFile		;DS:DX -> path
-	call	PathDrvDSDX		;Make sure DRV letter is valid
-	jc	ROF_SetDrvErr
+        lds     si,lpStruct             ;Point to the OFSTRUCT
+        lea     dx,[si].opFile          ;DS:DX -> path
+        call    PathDrvDSDX             ;Make sure DRV letter is valid
+        jc      ROF_SetDrvErr
 
         ;** Set up for either an OPEN or a CREATE
         mov     al,BYTE PTR wFlags[0]   ;Get the access bits
         test    BYTE PTR wFlags[1],fCreate ;Create file or open
-	jnz	ROF_CreateIt            ;In create case, we just do it
+        jnz     ROF_CreateIt            ;In create case, we just do it
         mov     ah,3dh                  ;Open file call
         jmp     SHORT @F
 ROF_CreateIt:
         mov     ah,3ch                  ;Create file call
-@@:	xor	cx,cx			;Default file attributes
-	call	real_DOS                ;Skip overhead of Int21Handler
-	jnc     ROF_10                  ;Continue on no error
+@@:     xor     cx,cx                   ;Default file attributes
+        call    real_DOS                ;Skip overhead of Int21Handler
+        jnc     ROF_10                  ;Continue on no error
         jmp     SHORT ROF_GetError      ;Get out on error
 
 ROF_SetDrvErr:
-	lds	si,lpStruct             ;Point to the OFSTRUCT
-	mov	[si].opXtra,ax          ;In OFSTRUCT, this is the error code
-	mov	ax,-1			;Error return
-	jmp	ROF_End 		;Error
+        lds     si,lpStruct             ;Point to the OFSTRUCT
+        mov     [si].opXtra,ax          ;In OFSTRUCT, this is the error code
+        mov     ax,-1                   ;Error return
+        jmp     ROF_End                 ;Error
 
-ROF_10: mov	bx,ax                   ;Get handle
-	mov	hFile,ax		;Save handle for later
+ROF_10: mov     bx,ax                   ;Get handle
+        mov     hFile,ax                ;Save handle for later
 ifdef WOW
-	xor	cx,cx
-	xor	dx,dx
-	push	ds
-	SetKernelDS ds
-	cmp	fLMdepth,cx		; Called From Loader ?
-	pop	ds
-	UnSetKernelDS ds
-	jnz	 @f			; Yes -> Ignore Date/Time
+        xor     cx,cx
+        xor     dx,dx
+        push    ds
+        SetKernelDS ds
+        cmp     fLMdepth,cx             ; Called From Loader ?
+        pop     ds
+        UnSetKernelDS ds
+        jnz      @f                     ; Yes -> Ignore Date/Time
 endif
-       	mov	ax,5700h		;Get time and date of file
-	DOSCALL
+        mov     ax,5700h                ;Get time and date of file
+        DOSCALL
 @@:
-	mov	ax,bx			;Put file handle back in ax
-	test	BYTE PTR wFlags[1],fVerify ;Should we test time/date?
-	jz	ROF_VerifyOK
-	cmp	[si].opDate,dx		;Same date as original?
-	jnz	ROF_ErrorClose          ;No
-	cmp	[si].opTime,cx		;Same time as original?
-	jnz	ROF_ErrorClose          ;No
+        mov     ax,bx                   ;Put file handle back in ax
+        test    BYTE PTR wFlags[1],fVerify ;Should we test time/date?
+        jz      ROF_VerifyOK
+        cmp     [si].opDate,dx          ;Same date as original?
+        jnz     ROF_ErrorClose          ;No
+        cmp     [si].opTime,cx          ;Same time as original?
+        jnz     ROF_ErrorClose          ;No
 ROF_VerifyOK:
-	mov	es:[si].opTime,cx       ;Save the date and time
-	mov	es:[si].opDate,dx
+        mov     es:[si].opTime,cx       ;Save the date and time
+        mov     es:[si].opDate,dx
 
         ;** See if we were supposed to just get the name, or find file
-	test	BYTE PTR wFlags[1],fDelete or fExist
-	jz      ROF_Done                ;Nope, we're done
+        test    BYTE PTR wFlags[1],fDelete or fExist
+        jz      ROF_Done                ;Nope, we're done
 
         ;** If the user specified OF_DELETE, we don't want
         ;**     the file open, so close it here.
         ;**     NOTE: THIS CODE IS DUPLICATED IN FillOFStruct()!!!!
         mov     bx,hFile                ;Get handle
-	mov	ah,3Eh			;Close the file
-	DOSCALL
+        mov     ah,3Eh                  ;Close the file
+        DOSCALL
 
         ;** See if we should delete the file
-	test	BYTE PTR wFlags[1],fDelete
-	jz      ROF_Done                ;Nope, we're done
+        test    BYTE PTR wFlags[1],fDelete
+        jz      ROF_Done                ;Nope, we're done
         smov    ds,es                   ;DS:DX points to full pathname
         UnSetKernelDS
-	lea	dx,[si].opFile
-	mov	ah,41h			;Delete the file
-	DOSCALL
+        lea     dx,[si].opFile
+        mov     ah,41h                  ;Delete the file
+        DOSCALL
         jnc     ROF_Done                ;Return the file handle for compat.
 
         ;** Get extended error always
 ROF_GetError:
- 	mov	ah,59h			;See if there is an extended error
- 	xor	bx,bx
- 	push	bp			;GetExtendedError trashes regs
+        mov     ah,59h                  ;See if there is an extended error
+        xor     bx,bx
+        push    bp                      ;GetExtendedError trashes regs
         push    si
         push    es
-	DOSCALL
+        DOSCALL
         pop     es
         pop     si
- 	pop	bp
-	mov	[si].opXtra,ax          ;In OFSTRUCT, this is the error code
+        pop     bp
+        mov     [si].opXtra,ax          ;In OFSTRUCT, this is the error code
         mov     ax,-1                   ;Error return
         jmp     SHORT ROF_End
 
 ROF_ErrorClose:
         mov     bx,hFile                ;Get the file handle
-	mov	ah,3Eh			;Close the bogus file
-	DOSCALL
+        mov     ah,3Eh                  ;Close the bogus file
+        DOSCALL
         mov     ax,-1                   ;Error return value
-	lds	si,lpStruct             ;Point to the OFSTRUCT
-	mov	[si].opXtra,0           ;Non-DOS error
+        lds     si,lpStruct             ;Point to the OFSTRUCT
+        mov     [si].opXtra,0           ;Non-DOS error
         jmp     SHORT ROF_End           ;Get out
 
 ROF_Done:
@@ -506,25 +506,25 @@ cProc   ParseFileName, <PUBLIC,NEAR>, <si,di,ds>
         localW  wPathLen                ;Length of path portion of filename
 cBegin
         ;** Get the fully qualified pathname in lpDestName
-	lds	si,lpSrcName		;DS:SI points to source file
+        lds     si,lpSrcName            ;DS:SI points to source file
         les     di,lpDestName           ;ES:DI points to file buffer
-	call	ParseFile		;Form a complete name in buffer
+        call    ParseFile               ;Form a complete name in buffer
                                         ;  Returns dir len in CX when failing
         or      ax,ax                   ;Successful?
         jz      PFN_End                 ;No, get out
-	mov	wPathLen,dx             ;Save length of path (no 8.3)
+        mov     wPathLen,dx             ;Save length of path (no 8.3)
 
         ;** This section handles the fSearch flag.  This flag is used to
         ;**     do a path search even when we have a path in front of
         ;**     the filename.
-	test	BYTE PTR wFlags[1],fSearch ;Do search even with path?
-	jz	PF_NoSearch             ;No.
-	xor	di,di			;Indicate no slashes
-PF_NoSearch:	     
+        test    BYTE PTR wFlags[1],fSearch ;Do search even with path?
+        jz      PF_NoSearch             ;No.
+        xor     di,di                   ;Indicate no slashes
+PF_NoSearch:         
 
         ;** Convert the filename to OEM
-	lds	si,lpDestName           ;Point to full path
-	cCall	MyAnsiToOem,<ds,si,ds,si>
+        lds     si,lpDestName           ;Point to full path
+        cCall   MyAnsiToOem,<ds,si,ds,si>
 
         ;** Return arguments
         mov     ax,1                    ;Success
@@ -603,11 +603,11 @@ GT_UseLoadTDB:
         mov     es,ax                   ;Point with DS
         mov     es,es:[TDB_pModule]     ;Point to the module database
 IFDEF ROM
-	; if this is in ROM, then return  0 in CX
-	; makes no sense to get the app's dir, if app is in ROM
-	test	es:[ne_flags], NEMODINROM
-	jz	@f
-	xor	cx, cx
+        ; if this is in ROM, then return  0 in CX
+        ; makes no sense to get the app's dir, if app is in ROM
+        test    es:[ne_flags], NEMODINROM
+        jz      @f
+        xor     cx, cx
         jmp     SHORT GT_Done
 @@:
 ENDIF
@@ -674,18 +674,18 @@ cEnd
 
 cProc   GetPath, <PUBLIC,NEAR>, <si,di>
         parmW   wIndex                  ;Index from search order table
-	parmW   pDirTable               ;Points to current DIRTABLE entry
+        parmW   pDirTable               ;Points to current DIRTABLE entry
         parmD   lpDest                  ;Place to copy filename
 cBegin
         CheckKernelDS
 
-	;** Gets the pointer and length of the requested string
+        ;** Gets the pointer and length of the requested string
         cCall   GetPointer, <wIndex>    ;lpstr in ES:BX, len in CX
 IFDEF ROM
-	or	cx, cx			; if in ROM && APPDIR
-	jnz	@f
-	xor	bx, bx
-	jmp     SHORT GP_End
+        or      cx, cx                  ; if in ROM && APPDIR
+        jnz     @f
+        xor     bx, bx
+        jmp     SHORT GP_End
 @@:
 ENDIF
         ;** Save it in the table
@@ -694,18 +694,18 @@ ENDIF
         mov     WORD PTR [di].dt_lpstr[2],es
         mov     [di].dt_wLen,cx
 
-	;** Check for duplicates
+        ;** Check for duplicates
         mov     si,bx                   ;Point to string with SI
         mov     bx,dataOFFSET dtDirTable ;Point to the start of the table
 GP_Loop:
         cmp     bx,di                   ;Checked everything before us yet?
-	je      GP_Done                 ;Yes
+        je      GP_Done                 ;Yes
         
         ;** Compare the strings
         cmp     cx,[bx].dt_wLen         ;Compare lengths
         jne     GP_Continue             ;No dup here
         mov     dx,cx                   ;Save len in DX
-	push    si
+        push    si
         push    di
         push    ds
         les     di,ds:[di].dt_lpstr     ;Point to the strings to be compared
@@ -714,18 +714,18 @@ GP_Loop:
         pop     ds
         pop     di
         pop     si
-	or      cx,cx                   ;At end of string?
+        or      cx,cx                   ;At end of string?
         jz      GP_FoundMatch           ;Yes, we matched so ignore this string
         mov     cx,dx                   ;Get len back in CX
 GP_Continue:
         add     bx,SIZE DIRTABLE        ;Bump to next table entry
-	jmp     GP_Loop
+        jmp     GP_Loop
 
 GP_FoundMatch:
         mov     WORD PTR [di].dt_lpstr[0],0 ;Null out this entry
         mov     WORD PTR [di].dt_lpstr[2],0
         mov     [di].dt_wLen,0
-	xor     bx,bx                   ;Return NULL
+        xor     bx,bx                   ;Return NULL
         jmp     SHORT GP_End
 
 GP_Done:
@@ -734,39 +734,39 @@ GP_Done:
         lds     si,[di].dt_lpstr        ;Return ES:BX pointing to string
         les     di,lpDest               ;Point to buffer to copy string to
         mov     bx,di                   ;Point with BX to struct
-	rep     movsb                   ;Copy the strings
-	pop     ds                      ;Restore KERNEL's DS
+        rep     movsb                   ;Copy the strings
+        pop     ds                      ;Restore KERNEL's DS
 
-	;** Put a '\' only if needed
-IFDEF DBCS
-	push	si
-	push	di
-	mov	si,word ptr lpDest[0]	    ;es:si -> string address
-	dec	di			    ;di points to the last valid byte
-	call	MyIsDBCSTrailByte	    ;the last byts a DBCS trailing byte?
-	pop	di
-	pop	si
-	jnc	GP_DoSlash		    ;yes, go ahead to append a '\'
-					    ;no, fall through
+        ;** Put a '\' only if needed
+IFDEF FE_SB
+        push    si
+        push    di
+        mov     si,word ptr lpDest[0]       ;es:si -> string address
+        dec     di                          ;di points to the last valid byte
+        call    MyIsDBCSTrailByte           ;the last byts a DBCS trailing byte?
+        pop     di
+        pop     si
+        jnc     GP_DoSlash                  ;yes, go ahead to append a '\'
+                                            ;no, fall through
 ENDIF
-	cmp     BYTE PTR es:[di - 1],'\';Terminating slash?
-	je      GP_SkipSlash            ;Yes
-	cmp     BYTE PTR es:[di - 1],'/';Terminating slash?
-	je      GP_SkipSlash            ;Yes
+        cmp     BYTE PTR es:[di - 1],'\';Terminating slash?
+        je      GP_SkipSlash            ;Yes
+        cmp     BYTE PTR es:[di - 1],'/';Terminating slash?
+        je      GP_SkipSlash            ;Yes
 GP_DoSlash:
-	mov     al,'\'                  ;Get the slash
-	stosb                           ;  and write it
+        mov     al,'\'                  ;Get the slash
+        stosb                           ;  and write it
 GP_SkipSlash:
 
-	;** Copy the filename
-	mov     si,pCurDirName          ;Point to the 8.3 filename
-	call	strcpyreg
+        ;** Copy the filename
+        mov     si,pCurDirName          ;Point to the 8.3 filename
+        call    strcpyreg
 ;GP_83Loop:
-;	lodsb                           ;Get the char
+;       lodsb                           ;Get the char
 ;        stosb                           ;  and write it
 ;        or      al,al                   ;Done?
 ;        jnz     GP_83Loop               ;Nope
-					;Returns ES:BX points to filename
+                                        ;Returns ES:BX points to filename
 GP_End:
 cEnd
 
@@ -798,7 +798,7 @@ cBegin
 OC_Normal:
         mov     al,BYTE PTR wFlags[0]   ;Get the access bits
         test    BYTE PTR wFlags[1],fCreate ;Create file or open
-	jnz	OC_CreateIt             ;In create case, we just do it
+        jnz     OC_CreateIt             ;In create case, we just do it
         mov     ah,3dh                  ;Open file call
         mov     wInt21AX,ax             ;Save in temp var
         jmp     SHORT OC_10
@@ -810,37 +810,37 @@ OC_CreateIt:
 
 OC_10:  SetKernelDS
         cmp     fNovell,0               ;On Novell?
-	je	OC_DoDOSCall            ;No, just do normal stuff
+        je      OC_DoDOSCall            ;No, just do normal stuff
 
         ;** We do a Get Attribute call instead of trying to open the file
         ;**     because doing a normal file open on Novell causes them
         ;**     to search their entire path.
-	lds	dx,lpString             ;Get the pathname
-	mov	ax,4300h		;Get file attributes
-	DOSCALL				;Does the file exist?
-	jc	OC_NotThere             ;No
+        lds     dx,lpString             ;Get the pathname
+        mov     ax,4300h                ;Get file attributes
+        DOSCALL                         ;Does the file exist?
+        jc      OC_NotThere             ;No
 
         ;** Try to open the file here.  In case of Novell, we already know
         ;**     it's here, so now open it
 OC_DoDOSCall:
-	xor	cx,cx                   ;Normal files ONLY!!
-	mov	ax,wInt21AX		;Get function code + access flags
-	lds	dx,lpString             ;Get the pathname
-	DOSCALL				;Try to open the file
-	jc	OC_NotThere             ;File can't be opened
-	jmp	SHORT OC_FileOpened     ;Success
+        xor     cx,cx                   ;Normal files ONLY!!
+        mov     ax,wInt21AX             ;Get function code + access flags
+        lds     dx,lpString             ;Get the pathname
+        DOSCALL                         ;Try to open the file
+        jc      OC_NotThere             ;File can't be opened
+        jmp     SHORT OC_FileOpened     ;Success
 
 OC_NotThere:
         cmp     ax,3                    ;Errors 2 & 3 are file not found
         jbe     OC_NoExtError           ;No extended error for file not found
         SetKernelDS
-	cmp	wMyOpenFileReent, 0     ;No ext err for MyOpenFile
-	jnz	OC_NoExtError
- 	mov	ah,59h			;See if there is an extended error
- 	xor	bx,bx
- 	push	bp			;GetExtendedError trashes bp
-	DOSCALL
- 	pop	bp
+        cmp     wMyOpenFileReent, 0     ;No ext err for MyOpenFile
+        jnz     OC_NoExtError
+        mov     ah,59h                  ;See if there is an extended error
+        xor     bx,bx
+        push    bp                      ;GetExtendedError trashes bp
+        DOSCALL
+        pop     bp
 OC_NoExtError:
         stc                             ;Return error
 
@@ -869,7 +869,7 @@ cBegin
         mov     al,BYTE PTR wFlags[0]   ;Get the access bits
         test    BYTE PTR wFlags[1],fCreate ;Create file or open?
         mov     ah,3dh                  ;Default to open
-	jz	@F
+        jz      @F
         mov     ah,3ch                  ;Create call
 @@:     mov     wInt21AX,ax             ;Save it for later
 
@@ -878,23 +878,23 @@ cBegin
         les     di,lpDest               ;Point to usable dest buffer
         lds     si,lpSource             ;Point to source string
         UnsetKernelDS
-	cCall	<FAR PTR SearchPath>,<ds,si,es,di,ax>
+        cCall   <FAR PTR SearchPath>,<ds,si,es,di,ax>
         pop     ds
         ResetKernelDS
-	cmp	ax,-1
+        cmp     ax,-1
         jne     SFP_FoundIt             ;Found the file
         mov     ax,bx                   ;Get error code from SearchPath
         cmp     ax,3                    ;Not found?
         ja      SFP_Error               ;Found but error
 
         ;** Now try the Novell path if it's there
-	cmp	fNovell,0               ;On Novell?
-	je	SFP_Error               ;Nope.  Nothing more to try so error
+        cmp     fNovell,0               ;On Novell?
+        je      SFP_Error               ;Nope.  Nothing more to try so error
         lds     dx,lpSource             ;Point to 8.3 filename
         UnsetKernelDS
-	xor	cx,cx                   ;Normal file type
-	mov	ax,wInt21AX             ;Get open or create call plus attrs
-	DOSCALL				;Do it
+        xor     cx,cx                   ;Normal file type
+        mov     ax,wInt21AX             ;Get open or create call plus attrs
+        DOSCALL                         ;Do it
         jc     SFP_Error                ;Didn't find it
 
 SFP_FoundIt:
@@ -948,74 +948,74 @@ FOF_DoCopy:
 FOF_NoCopy:
 
         ;** Fill out remainder of OFSTRUCT
-	les	si,lpOFStruct           ;Point to OFSTRUCT with ES:SI
-	lea	di,[si].opFile          ;  and to the pathname with ES:DI
+        les     si,lpOFStruct           ;Point to OFSTRUCT with ES:SI
+        lea     di,[si].opFile          ;  and to the pathname with ES:DI
         mov     es:[si].opXtra,0        ;Zero the error
-	mov	es:[si].opLen,al	;Save structure length
-	call	AreBooting		;AreBooting checks Int21 hooks inst
+        mov     es:[si].opLen,al        ;Save structure length
+        call    AreBooting              ;AreBooting checks Int21 hooks inst
         mov     ah,1                    ;Always booting from hard drive
-	jz	FO_NoCheckDrive		;Int 21 hooks NOT installed yet
-	mov	al,es:[di]              ;ES:DI points to string
-	or	al,20H                  ;Force it lowercase
-	sub	al,'a'                  ;Drive number, zero based
-	cbw
-	mov	di,ax                   ;Drive number in DI
-	call	IsFloppy                ;Returns floppy status in ZF
-	mov	ah,0                    ;Zero in case it's a floppy
-	jz	FO_NoCheckDrive         ;Must be a floppy disk
-	inc	ah                      ;Non-removable media
+        jz      FO_NoCheckDrive         ;Int 21 hooks NOT installed yet
+        mov     al,es:[di]              ;ES:DI points to string
+        or      al,20H                  ;Force it lowercase
+        sub     al,'a'                  ;Drive number, zero based
+        cbw
+        mov     di,ax                   ;Drive number in DI
+        call    IsFloppy                ;Returns floppy status in ZF
+        mov     ah,0                    ;Zero in case it's a floppy
+        jz      FO_NoCheckDrive         ;Must be a floppy disk
+        inc     ah                      ;Non-removable media
 FO_NoCheckDrive:
-	mov	es:[si].opDisk,ah	;Tell 'em the type of disk
-	;** Get the current file date and time
-	mov	bx,hFile                ;Get file handle
-	mov	ax,5700h		;Get date and time
+        mov     es:[si].opDisk,ah       ;Tell 'em the type of disk
+        ;** Get the current file date and time
+        mov     bx,hFile                ;Get file handle
+        mov     ax,5700h                ;Get date and time
 ifdef WOW
-	xor	cx,cx
-	xor	dx,dx
-	push	ds
-	SetKernelDS ds
-	cmp	fLMdepth,cx		; Called From Loader ?
-	pop	ds
-	UnSetKernelDS ds
-	jnz	 @f			; Yes -> Ignore Date/Time
+        xor     cx,cx
+        xor     dx,dx
+        push    ds
+        SetKernelDS ds
+        cmp     fLMdepth,cx             ; Called From Loader ?
+        pop     ds
+        UnSetKernelDS ds
+        jnz      @f                     ; Yes -> Ignore Date/Time
 endif
-	DOSCALL
+        DOSCALL
 @@:
-	mov	es:[si].opTime,cx       ;Save the date and time
-	mov	es:[si].opDate,dx
+        mov     es:[si].opTime,cx       ;Save the date and time
+        mov     es:[si].opDate,dx
 
         ;** See if we were supposed to just get the name, or find file
-	test	BYTE PTR wFlags[1],fExist OR fDelete
-	jz      FO_Done                 ;Nope, we're done
+        test    BYTE PTR wFlags[1],fExist OR fDelete
+        jz      FO_Done                 ;Nope, we're done
 
         ;** If the user specified OF_EXIST or OF_DELETE, we don't want
         ;**     the file open, so close it here
         ;**     NOTE: THIS CODE IS DUPLICATED IN ReopenFile()!!!!
         mov     bx,hFile                ;Get the handle
-	mov	ah,3Eh			;Close the file
-	DOSCALL
+        mov     ah,3Eh                  ;Close the file
+        DOSCALL
                                         ;We leave the bogus value in hFile
                                         ;  for 3.0 compatibility
 
         ;** If OF_DELETE is set, we simply delete the file
-        test	BYTE PTR wFlags[1],fDelete
-	jz	FO_Done
+        test    BYTE PTR wFlags[1],fDelete
+        jz      FO_Done
         smov    ds,es                   ;DS:DX points to full pathname
         UnSetKernelDS
-	lea	dx,[si].opFile
-	mov	ah,41h			;Delete the file
-	DOSCALL
+        lea     dx,[si].opFile
+        mov     ah,41h                  ;Delete the file
+        DOSCALL
         mov     ax,1                    ;TRUE return value
         jnc     FO_Done                 ;For 3.0 compatiblity
 
- 	mov	ah,59h			;See if there is an extended error
- 	xor	bx,bx
- 	push	bp			;GetExtendedError trashes regs
+        mov     ah,59h                  ;See if there is an extended error
+        xor     bx,bx
+        push    bp                      ;GetExtendedError trashes regs
         push    si
-	DOSCALL
+        DOSCALL
         pop     si
- 	pop	bp
-	mov	[si].opXtra,ax          ;In OFSTRUCT, this is the error code
+        pop     bp
+        mov     [si].opXtra,ax          ;In OFSTRUCT, this is the error code
         mov     ax,-1                   ;Error return
         jmp     SHORT FO_END
 
@@ -1043,13 +1043,13 @@ cProc   ErrorReturn, <NEAR,PUBLIC>,<si,di,ds>
 cBegin
         UnSetKernelDS
         cmp     wErrCode,0              ;Parse error?
-	jnz     @F                      ;No
+        jnz     @F                      ;No
         mov     wErrCode,2              ;Mimic "File not found" error
         jmp     SHORT ER_ReturnError    ;Never prompt on parse error
-@@:     test	BYTE PTR wFlags[1],fPrompt ;Should we do the dialog?
-	jz	ER_ReturnError          ;No, return error code
-	call	AreBooting	        ;if we're still booting, don't prompt
-	jz	ER_ReturnError
+@@:     test    BYTE PTR wFlags[1],fPrompt ;Should we do the dialog?
+        jz      ER_ReturnError          ;No, return error code
+        call    AreBooting              ;if we're still booting, don't prompt
+        jz      ER_ReturnError
         lds     di,lpError
         cmp     BYTE PTR ds:[di],0      ;Don't prompt with NULL string.
         je      ER_ReturnError
@@ -1058,19 +1058,19 @@ cBegin
 
 ER_ReturnError:
         SetKernelDS
-        les	si,lpOFStruct           ;Point to structure again
+        les     si,lpOFStruct           ;Point to structure again
         mov     ax,wErrCode             ;Get the error code
-	mov	es:[si].opXtra,ax       ;In OFSTRUCT, this is the error code
+        mov     es:[si].opXtra,ax       ;In OFSTRUCT, this is the error code
         lea     di,[si].opFile          ;Point to dest string
-	lds     si,lpPath               ;Point to the path
-	call	strcpyreg
+        lds     si,lpPath               ;Point to the path
+        call    strcpyreg
 ;ER_Copy:
-;	lodsb                           ;Copy the sz string for PowerPoint
+;       lodsb                           ;Copy the sz string for PowerPoint
 ;        stosb
 ;        or      al,al                   ;Done?
 ;        jnz     ER_Copy                 ;No
-	UnSetKernelDS
-	mov	ax,-1
+        UnSetKernelDS
+        mov     ax,-1
 cEnd
 
 
@@ -1083,13 +1083,13 @@ cEnd
 ;       Check to see if DOS hook available
 ;
 ;---------------------------------------------------------------------------
-AreBooting  PROC	NEAR
-	push	ds
-	SetKernelDS
-	cmp	fInt21,0
-	pop	ds
-	UnSetKernelDS
-	ret
+AreBooting  PROC        NEAR
+        push    ds
+        SetKernelDS
+        cmp     fInt21,0
+        pop     ds
+        UnSetKernelDS
+        ret
 AreBooting  ENDP
 
 ;---------------------------------------------------------------------------
@@ -1099,117 +1099,117 @@ AreBooting  ENDP
 ;
 ;---------------------------------------------------------------------------
 
-FarGetEnv	PROC	FAR
-	SetKernelDS
-	mov	si,curTDB
-	or	si,si
-	jz	boot_time
-	mov	ds,si
-	UnSetKernelDS
-	mov	ds,ds:[TDB_PDB]
+FarGetEnv       PROC    FAR
+        SetKernelDS
+        mov     si,curTDB
+        or      si,si
+        jz      boot_time
+        mov     ds,si
+        UnSetKernelDS
+        mov     ds,ds:[TDB_PDB]
 not_boot_time:
-	mov	ds,ds:[PDB_environ]
-	xor	si,si
-	ret
+        mov     ds,ds:[PDB_environ]
+        xor     si,si
+        ret
 boot_time:
-	ReSetKernelDS
-	mov	ds,TopPDB
-	UnSetKernelDS
-	jmps	not_boot_time
-FarGetEnv	ENDP
+        ReSetKernelDS
+        mov     ds,TopPDB
+        UnSetKernelDS
+        jmps    not_boot_time
+FarGetEnv       ENDP
 
 
 ;-----------------------------------------------------------------------;
-; SearchPath								;
-; 									;
-; Searches the PATH as defined in the environment for the given file.	;
-;									;									;
-; Arguments:								;
-;	ParmD	pName	 Pointer to name				;
-;	ParmD	pBuffer	 Pointer to temporary buffer			;
-;	ParmW	Attr	 AX paramter for DOS (Open, etc.)		;
-; 									;
-; Returns:								;
-; 	AX != 0								;
-;									;
-; Error Returns:							;
-;	AX = -1, BX is error code                                       ;
-;									;
-; Registers Preserved:							;
-;	DS								;
-;									;
-; Registers Destroyed:							;
-;	BX,CX,DX,DI,SI,ES						;
-;									;
-; Calls:								;
-;	GetPureName							;
-;	GetFarEnv							;
-;									;
-; History:								;
-; 									;
-;  Mon Oct 12, 1987 08:57:48p  -by-  David N. Weise   [davidw]		;
-; Added this nifty comment block.					;
+; SearchPath                                                            ;
+;                                                                       ;
+; Searches the PATH as defined in the environment for the given file.   ;
+;                                                                       ;                                                                       ;
+; Arguments:                                                            ;
+;       ParmD   pName    Pointer to name                                ;
+;       ParmD   pBuffer  Pointer to temporary buffer                    ;
+;       ParmW   Attr     AX paramter for DOS (Open, etc.)               ;
+;                                                                       ;
+; Returns:                                                              ;
+;       AX != 0                                                         ;
+;                                                                       ;
+; Error Returns:                                                        ;
+;       AX = -1, BX is error code                                       ;
+;                                                                       ;
+; Registers Preserved:                                                  ;
+;       DS                                                              ;
+;                                                                       ;
+; Registers Destroyed:                                                  ;
+;       BX,CX,DX,DI,SI,ES                                               ;
+;                                                                       ;
+; Calls:                                                                ;
+;       GetPureName                                                     ;
+;       GetFarEnv                                                       ;
+;                                                                       ;
+; History:                                                              ;
+;                                                                       ;
+;  Mon Oct 12, 1987 08:57:48p  -by-  David N. Weise   [davidw]          ;
+; Added this nifty comment block.                                       ;
 ;-----------------------------------------------------------------------;
 
-cProc	SearchPath,<PUBLIC,FAR>
-	ParmD	pName			; Pointer to name
-	ParmD	pBuffer			; Pointer to temporary buffer
-	ParmW	Attr			; AX paramter for DOS (Open, etc.)
+cProc   SearchPath,<PUBLIC,FAR>
+        ParmD   pName                   ; Pointer to name
+        ParmD   pBuffer                 ; Pointer to temporary buffer
+        ParmW   Attr                    ; AX paramter for DOS (Open, etc.)
 
-	LocalD	pPureName		; pointer to stripped name
+        LocalD  pPureName               ; pointer to stripped name
 cBegin
-	les	di,pName
-	call	GetPureName
-	mov	pPureName.off,di
-	mov	pPureName.sel,es
+        les     di,pName
+        call    GetPureName
+        mov     pPureName.off,di
+        mov     pPureName.sel,es
 
-	push	cs
-	call	near ptr FarGetEnv
-	mov	bx, 3			; preset error to "path not found"
-spth2:	cmp	byte ptr [si],0		; no more enviroment
-	jz	spthNo
+        push    cs
+        call    near ptr FarGetEnv
+        mov     bx, 3                   ; preset error to "path not found"
+spth2:  cmp     byte ptr [si],0         ; no more enviroment
+        jz      spthNo
 
-	lodsw
-	cmp	ax,'AP'			; Look for PATH=
-	jnz	spth3
-	lodsw
-	cmp	ax,'HT'
-	jnz	spth3
-	lodsb
-	cmp	al,'='
-	jz	spth4
-spth3:	lodsb
-	or	al,al
-	jnz	spth3
-	jmp	spth2
+        lodsw
+        cmp     ax,'AP'                 ; Look for PATH=
+        jnz     spth3
+        lodsw
+        cmp     ax,'HT'
+        jnz     spth3
+        lodsb
+        cmp     al,'='
+        jz      spth4
+spth3:  lodsb
+        or      al,al
+        jnz     spth3
+        jmp     spth2
 
-spth4:	les	di,pBuffer
-spth5:	lodsb
-	stosb
-	cmp	al,";"
-	jz	spth6
-	or	al,al
-	jnz	spth5
-	dec	si
+spth4:  les     di,pBuffer
+spth5:  lodsb
+        stosb
+        cmp     al,";"
+        jz      spth6
+        or      al,al
+        jnz     spth5
+        dec     si
 
-spth6:	mov	al,'\'
-ifdef	DBCS
-	push	si
-	push	di
-	mov	si,word ptr pBuffer	; buffer address
-	dec	di			; point di to the byte before ';'
-	call	MyIsDBCSTrailByte	; is it a DBCS trailing byte?
-	pop	di
-	pop	si
-	jnc	spth6a			;yes, overwrite ';' with '\'
+spth6:  mov     al,'\'
+ifdef   FE_SB
+        push    si
+        push    di
+        mov     si,word ptr pBuffer     ; buffer address
+        dec     di                      ; point di to the byte before ';'
+        call    MyIsDBCSTrailByte       ; is it a DBCS trailing byte?
+        pop     di
+        pop     si
+        jnc     spth6a                  ;yes, overwrite ';' with '\'
 endif
-	cmp	es:[di-2],al		; path terminated with '\'
-	jnz	spth6a
-	dec	di
-spth6a: mov	es:[di-1],al
-	push	ds
-	push	si
-	cCall	MyAnsiToOem,<pPureName,es,di>
+        cmp     es:[di-2],al            ; path terminated with '\'
+        jnz     spth6a
+        dec     di
+spth6a: mov     es:[di-1],al
+        push    ds
+        push    si
+        cCall   MyAnsiToOem,<pPureName,es,di>
 
         ;** Call the OpenCall function to search for the file.  It calls
         ;**     the extended error function on failure
@@ -1217,13 +1217,13 @@ spth6a: mov	es:[di-1],al
         mov     ax,Attr                 ;Get the AX word here and flag
         cCall   OpenCall, <es,si,-1>    ;  OpenCall with -1
         mov     bx,ax                   ;Save the error code if any
-	pop	si
-	pop	ds
-	jnc	spthYes
-	cmp	byte ptr [si],0         ;At end of path?
-	jnz	spth4
+        pop     si
+        pop     ds
+        jnc     spthYes
+        cmp     byte ptr [si],0         ;At end of path?
+        jnz     spth4
 
-spthNo: mov	ax,-1
+spthNo: mov     ax,-1
         ;** Bug 14960:  If the last error code was path not found, the user
         ;**     has a bogus directory in their path.  Since we were unable
         ;**     to find the file, return file not found instead of path not
@@ -1242,27 +1242,27 @@ cEnd
 ;       keyboard driver where these functions reside, so no translation
 ;       is done.
 
-cProc	MyAnsiToOem, <PUBLIC,NEAR>, <si,di,ds>
-	parmD pSrc
-	parmD pDst
+cProc   MyAnsiToOem, <PUBLIC,NEAR>, <si,di,ds>
+        parmD pSrc
+        parmD pDst
 cBegin
-	SetKernelDS
-	cmp	pKeyProc.sel,0		; is there a keyboard yet?
+        SetKernelDS
+        cmp     pKeyProc.sel,0          ; is there a keyboard yet?
         jnz     mao1                    ; Yes, so do translation
-	lds	si, pSrc		; No, so just copy the strings
-	UnSetKernelDS
-	les	di, pDst
-	call	strcpyreg
+        lds     si, pSrc                ; No, so just copy the strings
+        UnSetKernelDS
+        les     di, pDst
+        call    strcpyreg
 ;mao0:
-;	lodsb
-;	stosb
-;	or	al, al
-;	jnz	mao0
-	jmps	mao2
-					; Not booting, we can call the
-mao1:					; translation routine
-	ReSetKernelDS
-	cCall	[pKeyProc],<pSrc,pDst>	; convert string from AnsiToOem
+;       lodsb
+;       stosb
+;       or      al, al
+;       jnz     mao0
+        jmps    mao2
+                                        ; Not booting, we can call the
+mao1:                                   ; translation routine
+        ReSetKernelDS
+        cCall   [pKeyProc],<pSrc,pDst>  ; convert string from AnsiToOem
 mao2:
 cEnd
 
@@ -1270,27 +1270,27 @@ cEnd
 ;  MyOemToAnsi
 ;       Matching function for MyAnsiToOem.  See comments above
 
-cProc	MyOemToAnsi,<PUBLIC,NEAR>,<si,di,ds>
-	parmD pSrc
-	parmD pDst
+cProc   MyOemToAnsi,<PUBLIC,NEAR>,<si,di,ds>
+        parmD pSrc
+        parmD pDst
 cBegin
-	SetKernelDS
-	cmp	pKeyProc.sel,0		; is there a keyboard yet?
+        SetKernelDS
+        cmp     pKeyProc.sel,0          ; is there a keyboard yet?
         jnz     moa1                    ; Yes, do normal conversion
-	lds	si, pSrc		; No, so just copy the string
-	UnSetKernelDS
-	les	di, pDst
-	call	strcpyreg
+        lds     si, pSrc                ; No, so just copy the string
+        UnSetKernelDS
+        les     di, pDst
+        call    strcpyreg
 ;moa0:
-;	lodsb
-;	stosb
-;	or	al, al
-;	jnz	moa0
-	jmps	moa2
+;       lodsb
+;       stosb
+;       or      al, al
+;       jnz     moa0
+        jmps    moa2
 
 moa1:                                   ; Call the translation routine
-	ReSetKernelDS
-	cCall	[pKeyProc1],<pSrc,pDst> ; convert string from AnsiToOem
+        ReSetKernelDS
+        cCall   [pKeyProc1],<pSrc,pDst> ; convert string from AnsiToOem
 moa2:
 cEnd
 
@@ -1299,28 +1299,28 @@ cEnd
 ;
 ;  Is Drive number in DI a floppy? A=0, etc.  ZF = yes, it is a floppy
 ;
-	public	IsFloppy
+        public  IsFloppy
 IsFloppy:
 ifdef WOW
-	push	dx
-	cCall	GetDriveType,<di>
-	pop	dx
+        push    dx
+        cCall   GetDriveType,<di>
+        pop     dx
 else
-	mov	bx,1		; 1 = Get Drive Info from InquireSystem
-	push	es
-	push	ds
-	SetKernelDS
-	cCall	[pSysProc],<bx,di>
-	pop	ds
-	UnSetKernelDS
-	pop	es
+        mov     bx,1            ; 1 = Get Drive Info from InquireSystem
+        push    es
+        push    ds
+        SetKernelDS
+        cCall   [pSysProc],<bx,di>
+        pop     ds
+        UnSetKernelDS
+        pop     es
 endif
-	cmp	al,2		; 2 = removable media
-	ret
+        cmp     al,2            ; 2 = removable media
+        ret
 
-FarIsFloppy PROC	FAR
-	call	IsFloppy
-	ret
+FarIsFloppy PROC        FAR
+        call    IsFloppy
+        ret
 FarIsFloppy ENDP
 
 
@@ -1334,44 +1334,44 @@ FarIsFloppy ENDP
 cProc   Prompt, <NEAR,PUBLIC>, <si,di,ds>
         parmD   lpstr
 cBegin
-	SetKernelDS
-	mov	ax,3			;Assume CANCEL
-	cmp	pSErrProc.sel,0 	;Is there a USER yet?
-	jz	P_End                   ;No
+        SetKernelDS
+        mov     ax,3                    ;Assume CANCEL
+        cmp     pSErrProc.sel,0         ;Is there a USER yet?
+        jz      P_End                   ;No
 
-	;** Format the string <szCannotFind1><lpstr><szCannotFind2>
-	push	ds
-	pop	es
-	mov	di, dataOffset OutBuf	; ES:DI points to dest
-	mov	si, dataOffset szCannotFind1
-	call	strcpyreg
+        ;** Format the string <szCannotFind1><lpstr><szCannotFind2>
+        push    ds
+        pop     es
+        mov     di, dataOffset OutBuf   ; ES:DI points to dest
+        mov     si, dataOffset szCannotFind1
+        call    strcpyreg
 
-	lds	si, [lpstr]
-	mov     al, byte ptr ds:[si]
-	UnSetKernelDS
-	mov     es:[LastDriveSwapped], al
-	call	strcpyreg
+        lds     si, [lpstr]
+        mov     al, byte ptr ds:[si]
+        UnSetKernelDS
+        mov     es:[LastDriveSwapped], al
+        call    strcpyreg
 
-	push	es
-	pop	ds
+        push    es
+        pop     ds
         ReSetKernelDS
-	mov	si, dataOffset szCannotFind2
-	call	strcpyreg
+        mov     si, dataOffset szCannotFind2
+        call    strcpyreg
 
-	;** Prepare the dialog box
-	push    ds                      ;In our DS
-	push    dataOFFSET OutBuf       ;Point to "Cannot find" string
+        ;** Prepare the dialog box
+        push    ds                      ;In our DS
+        push    dataOFFSET OutBuf       ;Point to "Cannot find" string
 
-	push	ds
-	push	dataOffset szDiskCap    ;Caption
+        push    ds
+        push    dataOffset szDiskCap    ;Caption
 
-	push	0			;No left button
+        push    0                       ;No left button
 
-	push	SEB_CLOSE + SEB_DEFBUTTON ;Button 1 style
+        push    SEB_CLOSE + SEB_DEFBUTTON ;Button 1 style
 
-	push	0			;No right button
+        push    0                       ;No right button
 
-	call	[pSErrProc]		;Put up the system error message
+        call    [pSErrProc]             ;Put up the system error message
 
 P_End:
         xor     ax,ax
@@ -1388,40 +1388,40 @@ cEnd
 ;
 ;----------------------------------------------------------------------------
 
-cProc	strcpyreg, <NEAR,PUBLIC>
+cProc   strcpyreg, <NEAR,PUBLIC>
 cBegin  nogen
-	cld
-@@:	lodsb				; copy from DS:SI
-	stosb				; to ES:DI
-	or	al, al
-	jnz	@B			; including 0
-	dec	di			; point to trailing 0
-	ret
-cEnd	nogen
+        cld
+@@:     lodsb                           ; copy from DS:SI
+        stosb                           ; to ES:DI
+        or      al, al
+        jnz     @B                      ; including 0
+        dec     di                      ; point to trailing 0
+        ret
+cEnd    nogen
 
 
 ;cProc   StartString, <NEAR,PUBLIC>
 ;cBegin  NOGEN
-;	CheckKernelDS
-;	ReSetKernelDS
+;       CheckKernelDS
+;       ReSetKernelDS
 ;
-;	;** Copy the first part of the string
-;	cld
-;	push    es                      ;Save the parameter
-;	push    bx
-;	mov	dx,dataOffset szCannotFind1 ;Point to Can't Find string
-;	call	AppendFirst             ;Put in OutBuf
-;	pop     bx
-;	pop     es
+;       ;** Copy the first part of the string
+;       cld
+;       push    es                      ;Save the parameter
+;       push    bx
+;       mov     dx,dataOffset szCannotFind1 ;Point to Can't Find string
+;       call    AppendFirst             ;Put in OutBuf
+;       pop     bx
+;       pop     es
 ;
-;	;** Save the drive letter for compatibility with ancient disk swaps
-;	mov	al,es:[bx]		;Get drive letter
-;	mov	[LastDriveSwapped],al   ;Save it for GetLastDiskChange
+;       ;** Save the drive letter for compatibility with ancient disk swaps
+;       mov     al,es:[bx]              ;Get drive letter
+;       mov     [LastDriveSwapped],al   ;Save it for GetLastDiskChange
 ;
-;	;** Append the filename portion
-;	smov	ds,es
-;	mov	dx,bx
-;	jmps	Append
+;       ;** Append the filename portion
+;       smov    ds,es
+;       mov     dx,bx
+;       jmps    Append
 ;
 ;cEnd    NOGEN
 
@@ -1437,29 +1437,29 @@ cEnd	nogen
 
 cProc   AppendFirst, <PUBLIC,NEAR>
 cBegin  NOGEN
-	CheckKernelDS
-	ReSetKernelDS
-	mov	[BufPos],dataOffset OutBuf
-	UnSetKernelDS
+        CheckKernelDS
+        ReSetKernelDS
+        mov     [BufPos],dataOffset OutBuf
+        UnSetKernelDS
 
 ;Append:
-	push    si                      ;Save some registers
-	push    di
-	SetKernelDS	es
-	mov	di,[BufPos]
-	mov	si,dx
-	call	strcpyreg
-;ap1:	lodsb
-;	stosb
-;	or	al,al
-;	jnz	ap1
-	dec	di
-	mov	[BufPos],di
+        push    si                      ;Save some registers
+        push    di
+        SetKernelDS     es
+        mov     di,[BufPos]
+        mov     si,dx
+        call    strcpyreg
+;ap1:   lodsb
+;       stosb
+;       or      al,al
+;       jnz     ap1
+        dec     di
+        mov     [BufPos],di
         pop     di
         pop     si
         ret
 cEnd    NOGEN
-	UnSetKernelDS	es
+        UnSetKernelDS   es
 
 
 ;  GetPureName
@@ -1470,54 +1470,54 @@ cEnd    NOGEN
 cProc   GetPureName, <NEAR,PUBLIC>
 cBegin
 
-        ;** Do DBCS version:
+        ;** Do FE_SB version:
         ;*      It is not possible to search filename delimiter by backward
-        ;**     search in case of DBCS version, so we use forward search.
-IFDEF DBCS
-	mov	bx,di
+        ;**     search in case of FE_SB version, so we use forward search.
+IFDEF FE_SB
+        mov     bx,di
 iup0:
-	mov	al,es:[di]
-	test	al,al			; end of string?
-	jz	iup2			; jump if so
-	inc	di
-	cmp	al,'\'
-	jz	iup1
-	cmp	al,'/'
-	jz	iup1
-	cmp	al,':'
-	jz	iup1
-	call	MyIsDBCSLeadByte	; see if char is DBC
-	jc	iup0			; jump if not a DBC
-	inc	di			; skip to detemine 2nd byte of DBC
-	jmp	iup0
+        mov     al,es:[di]
+        test    al,al                   ; end of string?
+        jz      iup2                    ; jump if so
+        inc     di
+        cmp     al,'\'
+        jz      iup1
+        cmp     al,'/'
+        jz      iup1
+        cmp     al,':'
+        jz      iup1
+        call    MyIsDBCSLeadByte        ; see if char is DBC
+        jc      iup0                    ; jump if not a DBC
+        inc     di                      ; skip to detemine 2nd byte of DBC
+        jmp     iup0
 iup1:
-	mov	bx,di			; update purename candidate
-	jmp	iup0
+        mov     bx,di                   ; update purename candidate
+        jmp     iup0
 iup2:
-	mov	di,bx			; di points purename pointer
+        mov     di,bx                   ; di points purename pointer
 
         ;** Do normal version:
         ;**     Here we can just back up until we find the proper char
 ELSE
-	cld
-	xor	al,al
-	mov	cx,-1
-	mov	bx,di
-	repne	scasb
-	inc	cx
-	inc	cx
-	neg	cx
-iup0:	cmp	bx,di			; back to beginning of string?
-	jz	iup1			; yes, di points to name
-	mov	al,es:[di-1]		; get next char
-	cmp	al,'\'			; next char a '\'?
-	jz	iup1			; yes, di points to name
-	cmp	al,'/'			; next char a '/'
-	jz	iup1
-	cmp	al,':'			; next char a ':'
-	jz	iup1			; yes, di points to name
-	dec	di			; back up one
-	jmp	iup0
+        cld
+        xor     al,al
+        mov     cx,-1
+        mov     bx,di
+        repne   scasb
+        inc     cx
+        inc     cx
+        neg     cx
+iup0:   cmp     bx,di                   ; back to beginning of string?
+        jz      iup1                    ; yes, di points to name
+        mov     al,es:[di-1]            ; get next char
+        cmp     al,'\'                  ; next char a '\'?
+        jz      iup1                    ; yes, di points to name
+        cmp     al,'/'                  ; next char a '/'
+        jz      iup1
+        cmp     al,':'                  ; next char a ':'
+        jz      iup1                    ; yes, di points to name
+        dec     di                      ; back up one
+        jmp     iup0
 iup1:
 ENDIF
 
@@ -1551,28 +1551,28 @@ cBegin
         mov     cSlash,0                ;Zero the local variables
         mov     cchPath,0
         mov     fUNC,0                  ;Assume it's not UNC
-	cld
+        cld
 
         ;** If a drive is on the path, parse it.  Otherwise, get the current
         ;**     drive.
-	cmp	byte ptr ds:[si+1],':'
-	jne	nodrive
-	lodsb
-	inc	si
-	or	al,20h			; convert to lower case
-	sub	al,'a'			; convert to number
-	jb	@F                      ;Not valid, so return error
-	cmp	al,'z'-'a'
-	jbe	gotdrive
-@@:	jmp	gpFail2
+        cmp     byte ptr ds:[si+1],':'
+        jne     nodrive
+        lodsb
+        inc     si
+        or      al,20h                  ; convert to lower case
+        sub     al,'a'                  ; convert to number
+        jb      @F                      ;Not valid, so return error
+        cmp     al,'z'-'a'
+        jbe     gotdrive
+@@:     jmp     gpFail2
 nodrive:
-	mov	ah,19h
-	DOSCALL
+        mov     ah,19h
+        DOSCALL
 gotdrive:
-	mov	dl,al
-	inc	dl
-	add	al,'A'			; convert to ascii
-	mov	ah,':'
+        mov     dl,al
+        inc     dl
+        add     al,'A'                  ; convert to ascii
+        mov     ah,':'
 
         ;** If this is a UNC name, we don't want to copy the drive letter
         ;**     as it is legal but unnecessary for a full path
@@ -1593,82 +1593,87 @@ else
         mov     fFirstUNC, 0
 endif
 
-	stosw				;Write drive letter and colon
+        stosw                           ;Write drive letter and colon
         add     cchPath,2               ;Add two chars to path len
 PF_DriveOK:
-	push	di			; Save beginning of path
+        push    di                      ; Save beginning of path
 
         ;** If we start with a slash, we have a qualified path here
         ;*      so we don't have to search to find the current path.
         ;**     Otherwise, we have to find where we are and make the path.
-	mov	bx,'/' shl 8 + '\'      ;Separator characters
-	mov	al,ds:[si]              ;Get first character
-	cmp	al,bh                   ;If it's either one, we have a
-	je	getpath0                ;  full path, so don't search
-	cmp	al,bl
-	je	getpath0
-	mov	al,bl                   ;Get a '\'
-	stosb                           ;  and put in the buffer
+        mov     bx,'/' shl 8 + '\'      ;Separator characters
+        mov     al,ds:[si]              ;Get first character
+        cmp     al,bh                   ;If it's either one, we have a
+        je      getpath0                ;  full path, so don't search
+        cmp     al,bl
+        je      getpath0
+        mov     al,bl                   ;Get a '\'
+        stosb                           ;  and put in the buffer
         inc     cchPath                 ;Bump path count
-	mov	cx,ds                   ;Prepare for DOS call:  Save DS
-	xchg	si,di                   ;DS:SI needs to point to buffer
-	mov	ax,es
-	mov	ds,ax
-	mov	ah,47h                  ;DOS #47:  Get Current Directory
-	DOSCALL
-	jnc	@F
+        mov     cx,ds                   ;Prepare for DOS call:  Save DS
+        xchg    si,di                   ;DS:SI needs to point to buffer
+        mov     ax,es
+        mov     ds,ax
+        mov     ah,47h                  ;DOS #47:  Get Current Directory
+        DOSCALL
+        jnc     @F
         jmp     gpfail
 @@:
-	push	cx	        	;DOS returns OEM characters
-	push	bx                      ;  so convert to ANSI
-	cCall	MyOemToAnsi,<ds,si,ds,si>
-	pop	bx
-	pop	ds
-	xchg	si,di                   ;Get pointer back
-	xor	al,al
-	mov	cx,-1
-	repnz	scasb                   ;Find the end of the string
+        push    cx                      ;DOS returns OEM characters
+        push    bx                      ;  so convert to ANSI
+        cCall   MyOemToAnsi,<ds,si,ds,si>
+        pop     bx
+        pop     ds
+        xchg    si,di                   ;Get pointer back
+        xor     al,al
+        mov     cx,-1
+        repnz   scasb                   ;Find the end of the string
         neg     cx
         dec     cx                      ;Don't count the terminator
         dec     cx
         add     cchPath,cx              ;Add into path count
-	dec	di                      ;Don't leave DI past the zero byte
-ifdef	DBCS				;Check for trailing slash, DBCS-style
-	push	si
-	push	di
-	mov	si,di
-	sub	si,cx			;es:si->string address
-	dec	di			;es:di->last byte
-	call	MyIsDBCSTrailByte	;is the last byte a DBCS trailing byte?
-	pop	di
-	pop	si
-	jnc	loopGD3 		;yes, append a '\'
-					;no, fall through
+        dec     di                      ;Don't leave DI past the zero byte
+ifdef   FE_SB                           ;Check for trailing slash, DBCS-style
+        push    si
+        push    di
+        mov     si,di
+        sub     si,cx                   ;es:si->string address
+        dec     di                      ;es:di->last byte
+        call    MyIsDBCSTrailByte       ;is the last byte a DBCS trailing byte?
+        pop     di
+        pop     si
+        jnc     loopGD3                 ;yes, append a '\'
+                                        ;no, fall through
 endif
-	mov	al,es:[di-1]            ;Check for trailing slash.  Non-DBCS
-	cmp	al,bh                   ;If there is one, we're done here
-	je	getpath0
-	cmp	al,bl
-	je	getpath0
-IFDEF DBCS
+        mov     al,es:[di-1]            ;Check for trailing slash.  Non-DBCS
+        cmp     al,bh                   ;If there is one, we're done here
+        je      getpath0
+        cmp     al,bl
+        je      getpath0
+IFDEF FE_SB
 loopGD3:
 ENDIF
-	mov	al,bl                   ;Put a trailing slash on
-	stosb
+        mov     al,bl                   ;Put a trailing slash on
+        stosb
         inc     cchPath
 
         ;** Parse the pathname the user gave us
 getpath0:
 PF_GetPath label NEAR
         public PF_GetPath
-	xor	cx,cx                   ;CL=# of chars, CH=# of '.'
-	mov	dx,di                   ;DX points to start of user chars
+        xor     cx,cx                   ;CL=# of chars, CH=# of '.'
+        mov     dx,di                   ;DX points to start of user chars
 gp0:
-	lodsb                           ;Get a character
-	cmp	al,bl                   ;Slash?
-	je	gp1                     ;Yes
-	cmp	al,bh
-	jne	gp2                     ;No, skip this
+        lodsb                           ;Get a character
+        cmp     al,bl                   ;Slash?
+        je      gp1                     ;Yes
+        cmp     al,bh
+ifdef FE_SB
+        je      gp1                     ;Too far if DBCS enable....
+        jmp     gp2
+else
+        jne     gp2                     ;No, skip this
+endif
 gp1:                                    ;Character is a slash
 
         ;** If we have a UNC name, two slashes are OK
@@ -1678,16 +1683,21 @@ gp1:                                    ;Character is a slash
         cmp     fUNC, 0                 ;UNC pathname?
         je      PF_NotUNC               ;No, handle normally
         stosb                           ;Store the first slash
-	lodsb                           ;Get the second slash
+        lodsb                           ;Get the second slash
         inc     cchPath                 ;Another character in string
         jmp     SHORT gp1f              ;Skip double slash failure
 PF_NotUNC:
         
-	cmp	ds:[si],bl		; if double slash, bad file name
-	jz	gpFail
-	cmp	ds:[si],bh
-	jz	gpFail
-
+        cmp     ds:[si],bl              ; if double slash, bad file name
+        jz      gp1SkipSlash            ; so we skip the extra slashes
+        cmp     ds:[si],bh              ; to be compatible with win32
+        jnz     gp1DoneSlash            ; MonkeyIsland bug 220764
+        
+gp1SkipSlash: 
+        inc     si
+        jmp     SHORT PF_NotUNC         ; check for more slashes
+gp1DoneSlash:        
+               
 if LONG_UNC_NAMES
         dec     fCountUNC               ; Move to next portion of path
         jns     @f
@@ -1703,147 +1713,151 @@ else
 endif
 gp1f:
         inc     cSlash                  ; we found a slash
-	cmp	cl,ch			; number of chars = number of '.'
-	jne	gp1b			; nope....
+        cmp     cl,ch                   ; number of chars = number of '.'
+        jne     gp1b                    ; nope....
 
         or      cx,cx
         jnz     gp001
-ifdef	DBCS
-	jmp	gp2b			; We need 16 bits branch
+ifdef   FE_SB
+        jmp     gp2b                    ; We need 16 bits branch
 else
         jmp     SHORT gp2b
 endif
 gp001:
 
-	cmp	cl,2			; if more than 2 '.'
-	ja	gpFail			; then we are bogus
+        cmp     cl,2                    ; if more than 2 '.'
+        ja      gpFail                  ; then we are bogus
 
-	dec	di
-ifdef	DBCS
-	dec	cchPath 		; adjust path string length
+        dec     di
+ifdef   FE_SB
+        dec     cchPath                 ; adjust path string length
 endif
-	dec	cl
-	jz	getpath0
-ifdef	DBCS
-	dec	di
-	dec	di
-	mov	dx, di
-	sub	di, cchPath
-	add	di, 4
-	cmp	di, dx
-	jnc	gpfail		; illegal path such as "c:.." or "c:\.."
-	mov	cchPath, 3
+        dec     cl
+        jz      getpath0
+ifdef   FE_SB
+        dec     di
+        dec     di
+        mov     dx, di
+        sub     di, cchPath
+        add     di, 4
+        cmp     di, dx
+        jnc     gpfail          ; illegal path such as "c:.." or "c:\.."
+        mov     cchPath, 3
 gp1a:
-	xor	cx, cx
+        xor     cx, cx
 gp1bb:
-	inc	di
-	inc	cx
-	mov	al, es:[di]
-	cmp	al, bl
-	jz	gp1c
-	call	MyIsDBCSLeadByte
-	jc	gp1bb
-	inc	di
-	inc	cx
-	jmp	gp1bb
+        inc     di
+        inc     cx
+        mov     al, es:[di]
+        cmp     al, bl
+        jz      gp1c
+        call    MyIsDBCSLeadByte
+        jc      gp1bb
+        inc     di
+        inc     cx
+        jmp     gp1bb
 gp1c:
-	cmp	di, dx
-	jz	gp1d
-	add	cchPath, cx
-	jmp	gp1a
+        cmp     di, dx
+        jz      gp1d
+        add     cchPath, cx
+        jmp     gp1a
 gp1d:
-	sub	di, cx
-	inc	di		    ; new di points previous '\'+1
-	jmp	getpath0
+        sub     di, cx
+        inc     di                  ; new di points previous '\'+1
+        jmp     getpath0
 else
-	mov	di,dx
+        mov     di,dx
 gp1a:
-	dec	di
-	mov	al,es:[di-1]
-	cmp	al,bl
-	je	getpath0
-	cmp	al,':'
-	jne	gp1a
+        dec     di
+        mov     al,es:[di-1]
+        cmp     al,bl
+        je      getpath0
+        cmp     al,':'
+        jne     gp1a
 endif
 gpfail:
-	pop	ax
+        pop     ax
 gpFail2:
-	xor	ax,ax
-	jmp	gpexit
+        xor     ax,ax
+        jmp     gpexit
 gp1b:
-	mov	al,bl
-	stosb
+        mov     al,bl
+        stosb
         inc     cchPath
-	jmp	getpath0
+        jmp     getpath0
 gp2:
-	or	al,al
+        or      al,al
         jnz     gp002
+ifdef FE_SB
+        jmp     gpx
+else ; !FE_SB
         jmp     short gpx
+endif ; !FE_SB
 
 gp002:
-	cmp	al,' '
-	jb	gpFail
-	ja	gp20
+        cmp     al,' '
+        jb      gpFail
+        ja      gp20
 
-gp2x:	lodsb			; if space encountered continue scanning...
-	or	al,al		; if end of string, all ok
-ifdef	DBCS
-	jz	gp2x_01
-	jmp	gpx
+gp2x:   lodsb                   ; if space encountered continue scanning...
+        or      al,al           ; if end of string, all ok
+ifdef   FE_SB
+        jnz     gp2x_01
+        jmp     gpx
 gp2x_01:
 else
-	jz	gpx
+        jz      gpx
 endif
-	cmp	al,' '		; if space, keep looking...
-	jz	gp2x
-	jmps	gpFail		; otherwise error
+        cmp     al,' '          ; if space, keep looking...
+        jz      gp2x
+        jmps    gpFail          ; otherwise error
 
-gp20:	cmp	al,';'
-	jz	gpFail
-	cmp	al,':'
-	jz	gpFail
-	cmp	al,','
-	jz	gpFail
-	cmp	al,'|'
-	jz	gpFail
-	cmp	al,'+'
-	jz	gpFail
-	cmp	al,'<'
-	jz	gpFail
-	cmp	al,'>'
-	jz	gpFail
-	cmp	al,'"'
-	jz	gpFail
-	cmp	al,'['
-	jz	gpFail
-	cmp	al,']'
-	jz	gpFail
-	cmp	al,'='
-	jz	gpFail
+gp20:   cmp     al,';'
+        jz      gpFail
+        cmp     al,':'
+        jz      gpFail
+        cmp     al,','
+        jz      gpFail
+        cmp     al,'|'
+        jz      gpFail
+        cmp     al,'+'
+        jz      gpFail
+        cmp     al,'<'
+        jz      gpFail
+        cmp     al,'>'
+        jz      gpFail
+        cmp     al,'"'
+        jz      gpFail
+        cmp     al,'['
+        jz      gpFail
+        cmp     al,']'
+        jz      gpFail
+        cmp     al,'='
+        jz      gpFail
 
-	inc	cl			; one more char
-ifdef DBCS
-	call	MyIsDBCSLeadByte	; First byte of 2 byte character?
-	jc	gp2a			; No, convert to upper case
-	stosb				; Yes, copy 1st byte
+        inc     cl                      ; one more char
+ifdef FE_SB
+        call    MyIsDBCSLeadByte        ; First byte of 2 byte character?
+        jc      gp2a                    ; No, convert to upper case
+        stosb                           ; Yes, copy 1st byte
         inc     cchPath
-	lodsb				; Fetch second byte
-	inc	cl
-        jmps    gp2a1			; with no case conversion
+        lodsb                           ; Fetch second byte
+        inc     cl
+        jmps    gp2a1                   ; with no case conversion
 gp2a:
 endif
-	call	MyUpper
+        call    MyUpper
 gp2a1:
-        cmp     cchPath,127		; DOS pathmax is 128, room for null.
-	ja	gpFail
+        cmp     cchPath,127             ; DOS pathmax is 128, room for null.
+        ja      gpFail
 gp2b:
-	stosb
+        stosb
         inc     cchPath
-	cmp	al,'.'
-	jne	gp2c
-	inc	ch
-	mov	ah,cl
-	dec	ah
+        cmp     al,'.'
+        jne     gp2c
+        inc     ch
+        mov     ah,cl
+        dec     ah
 gp2c:
 if LONG_UNC_NAMES
         ;** If this is a UNC name, don't bother checking lengths
@@ -1866,19 +1880,19 @@ PF_NotFirstUNC:
 endif
 
         ;** Check other lengths
-	cmp	ch,0			; did we find a . yet?
-	jz	gpT1			; no, max count is 8
-	cmp	cl,12			; otherwise check for 12 chars
-	ja	gpFv			; if more, no good
-	mov	al,cl
-	sub	al,ah
-	cmp	al,3+1			; more than 3 chars in extension?
-	ja	gpFv
-	jmp	gp0			; continue
+        cmp     ch,0                    ; did we find a . yet?
+        jz      gpT1                    ; no, max count is 8
+        cmp     cl,12                   ; otherwise check for 12 chars
+        ja      gpFv                    ; if more, no good
+        mov     al,cl
+        sub     al,ah
+        cmp     al,3+1                  ; more than 3 chars in extension?
+        ja      gpFv
+        jmp     gp0                     ; continue
 
-gpT1:	cmp	cl,8			; did we find 8 chars between / and .
-	ja	gpFv			; if more, we fail
-	jmp	gp0
+gpT1:   cmp     cl,8                    ; did we find 8 chars between / and .
+        ja      gpFv                    ; if more, we fail
+        jmp     gp0
 gpx:
         ;** UNC names are invalid if they are SHORTER than the following:
         ;**     \\server\share\f
@@ -1888,23 +1902,23 @@ gpx:
         jb      gpFv                    ;Not enough, so fail it
 PF_EnoughSlashes:
 
-	cmp	ch,1
-	je	gpx1
-	ja	gpFv			; if more than 1 we fail
-	mov	ah,cl			; No extension given
+        cmp     ch,1
+        je      gpx1
+        ja      gpFv                    ; if more than 1 we fail
+        mov     ah,cl                   ; No extension given
 gpx1:
-	mov	es:[di],al		; Zero terminate destination
-	xchg	al,ah			; Get length of name in CX
+        mov     es:[di],al              ; Zero terminate destination
+        xchg    al,ah                   ; Get length of name in CX
 
-	or	ax,ax
-	jnz	gpx2
-gpFv:	jmp	gpFail
+        or      ax,ax
+        jnz     gpx2
+gpFv:   jmp     gpFail
 gpx2:
-	cmp	ax,8			; but no more than 8
-	ja	gpFv
+        cmp     ax,8                    ; but no more than 8
+        ja      gpFv
 
-	pop	ax
-	sub	dx,ax			;Get length of path in DX
+        pop     ax
+        sub     dx,ax                   ;Get length of path in DX
         inc     dx                      ;Add drive letter and :, less one
 
         ;** Never a drive letter or colon for the UNC name case
@@ -1912,9 +1926,9 @@ gpx2:
         jz      @F                      ;Yes, don't do this
         dec     dx                      ;UNC names ALWAYS have >=3 slashes
         dec     dx
-@@:	mov	ax,dx                   ;AX = length of entire path
+@@:     mov     ax,dx                   ;AX = length of entire path
         xor     ch,ch                   ;Clear high byte for 16 bit add
-	add	ax,cx
+        add     ax,cx
         cmp     dx,1                    ;If length is one, we have C:\ case
         jne     @F                      ;Nope
         inc     dx                      ;Bump it
@@ -1927,27 +1941,27 @@ cEnd
 ;
 ; Return the drive letter of last drive a disk was swapped in
 ;
-cProc	GetLastDiskChange, <PUBLIC,FAR>
-cBegin	nogen
-	xor	ax,ax
-	push	ds
-	SetKernelDS
-	xchg	al,[LastDriveSwapped]
-	pop	ds
-	UnSetKernelDS
-	ret
-cEnd	nogen
+cProc   GetLastDiskChange, <PUBLIC,FAR>
+cBegin  nogen
+        xor     ax,ax
+        push    ds
+        SetKernelDS
+        xchg    al,[LastDriveSwapped]
+        pop     ds
+        UnSetKernelDS
+        ret
+cEnd    nogen
 
-	assumes	ds,nothing
-	assumes	es,nothing
+        assumes ds,nothing
+        assumes es,nothing
 
 cProc   MyOpenFile,<PUBLIC,FAR>,<si,di>
-	ParmD	srcFile
-	ParmD	dstFile
+        ParmD   srcFile
+        ParmD   dstFile
         ParmW   Command
 cBegin
         SetKernelDS
-	xor	ax,ax
+        xor     ax,ax
         cmp     [wMyOpenFileReent], ax  ; Prevent reentering this procedure
         jne     myoffail
 
@@ -1955,86 +1969,86 @@ ifdef WOW
         and     Command, NOT OF_VERIFY  ; Don't Bother with verify for internal
                                         ; It slows us down
 endif
-	mov	es,[CurTDB]
-	mov	ax,es:[TDB_ErrMode]	; Enable INT 24h processing
-	and	es:[TDB_ErrMode],NOT 1
-	mov	[myofint24],ax		; Save old INT 24h flag
+        mov     es,[CurTDB]
+        mov     ax,es:[TDB_ErrMode]     ; Enable INT 24h processing
+        and     es:[TDB_ErrMode],NOT 1
+        mov     [myofint24],ax          ; Save old INT 24h flag
         mov     [wMyOpenFileReent],1
 
         cCall   IOpenFile,<srcFile,dstFile,Command>
 
-	mov	es,[CurTDB]		; Restore old INT 24h processing flag
-	mov	dx,[myofint24]
-	mov	es:[TDB_ErrMode],dx
+        mov     es,[CurTDB]             ; Restore old INT 24h processing flag
+        mov     dx,[myofint24]
+        mov     es:[TDB_ErrMode],dx
 
         mov     [wMyOpenFileReent],0
-	jmps	mof_ret
+        jmps    mof_ret
 
 myoffail:
-	krDebugOut DEB_ERROR, "MyOpenFile not reentrant"
-	dec	ax
+        krDebugOut DEB_ERROR, "MyOpenFile not reentrant"
+        dec     ax
 mof_ret:
-	UnSetKernelDS
+        UnSetKernelDS
 cEnd
 
-sEnd	CODE
+sEnd    CODE
 
-sBegin	MISCCODE
+sBegin  MISCCODE
 assumes CS,MISCCODE
 assumes ds,nothing
-assumes	es,nothing
+assumes es,nothing
 
 externNP MISCMapDStoDATA
 externFP GetWindowsDirectory
 
-cProc	DeletePathname,<PUBLIC,FAR>
-;	ParmD	path
-cBegin	nogen
-	pop	bx
-	pop	cx
-	mov	ax,4100h		; dos delete file function
-	push	ax
-	push	cx
-	push	bx
-	errn$	OpenPathname
-cEnd	nogen
+cProc   DeletePathname,<PUBLIC,FAR>
+;       ParmD   path
+cBegin  nogen
+        pop     bx
+        pop     cx
+        mov     ax,4100h                ; dos delete file function
+        push    ax
+        push    cx
+        push    bx
+        errn$   OpenPathname
+cEnd    nogen
 
-cProc	OpenPathname,<PUBLIC,FAR>,<ds,si,di>
-	ParmD	path
-	ParmW	attr
+cProc   OpenPathname,<PUBLIC,FAR>,<ds,si,di>
+        ParmD   path
+        ParmW   attr
 
-	LocalV	Buffer,MaxFileLen
+        LocalV  Buffer,MaxFileLen
 cBegin
-	mov	ax,attr		; get attribute
-	or	ah,ah		; function code already set...
-	jnz	opn0		; ...yes, otherwise...
-	mov	ah,3dh		; ...default to open
-opn0:	mov	di,ax
+        mov     ax,attr         ; get attribute
+        or      ah,ah           ; function code already set...
+        jnz     opn0            ; ...yes, otherwise...
+        mov     ah,3dh          ; ...default to open
+opn0:   mov     di,ax
 
 ; We don't use open test for existance, rather we use get
 ; file attributes.  This is because if we are using Novell
 ; netware, opening a file causes Novell to execute its
 ; own path searching logic, but we want our code to do it.
 
-	call	MISCMapDStoDATA
-	ReSetKernelDS
-	cmp	fNovell, 0
-	lds	dx,path			; get pointer to pathname
-	UnSetKernelDS
-	je	opnNoNovell
-	mov	ax,4300h		; Get file attributes
-	DOSFCALL			; Does the file exist?
-	jc	opnnov			; No, then dont do the operation
+        call    MISCMapDStoDATA
+        ReSetKernelDS
+        cmp     fNovell, 0
+        lds     dx,path                 ; get pointer to pathname
+        UnSetKernelDS
+        je      opnNoNovell
+        mov     ax,4300h                ; Get file attributes
+        DOSFCALL                        ; Does the file exist?
+        jc      opnnov                  ; No, then dont do the operation
 opnNoNovell:
-	mov	ax,di			; Yes, restore operation to AX
-	DOSFCALL
-	jnc	opn2
+        mov     ax,di                   ; Yes, restore operation to AX
+        DOSFCALL
+        jnc     opn2
 opnnov:
-	lea	ax,Buffer
-	regptr	dsdx,ds,dx
-	regptr	ssax,ss,ax
-	cCall	SearchPath,<dsdx,ssax,di>
-opn2:	mov	bx,ax
+        lea     ax,Buffer
+        regptr  dsdx,ds,dx
+        regptr  ssax,ss,ax
+        cCall   SearchPath,<dsdx,ssax,di>
+opn2:   mov     bx,ax
 cEnd
 
 ;---------------------------------------------------------------
@@ -2043,227 +2057,227 @@ cEnd
 ;
 ;
 cProc   GetTempDrive,<PUBLIC,FAR>
-;	ParmB	Drive
-cBegin	nogen
-	mov	bx,sp
-	push	si
-	push	di
-	mov	ax,ss:[bx+4]
-	and	al,not TF_FORCEDRIVE
-	jnz	gtd1
-	mov	ah,19h		; get the current disk
-	DOSFCALL
-	add	al,'A'
-gtd1:	and	al,01011111b	; convert to upper case (always a-z)
-	test	byte ptr ss:[bx+4],TF_FORCEDRIVE	; Forcing drive letter?
-	jnz	gtdz		; Yes, all done
-	sub	al,'A'		; A: = 0, etc.
-	cbw
-	mov	si,ax		; SI = drive to return if no hard disk
-	xor	di,di		; start with drive A
-gtd2:	call	FarIsFloppy	; while drive = floppy, keep looking
-	cmp	al,3		; did we find a hard disk?
-	mov	dx,1		; return we have a hard disk
-	jz	gtdx		; yes, return it
-	inc	di
-	cmp	di,"Z"-"A"
-	jbe	gtd2
-	xor	dx,dx		; indicate its a floppy
-	mov	di,si		; return default disk
+;       ParmB   Drive
+cBegin  nogen
+        mov     bx,sp
+        push    si
+        push    di
+        mov     ax,ss:[bx+4]
+        and     al,not TF_FORCEDRIVE
+        jnz     gtd1
+        mov     ah,19h          ; get the current disk
+        DOSFCALL
+        add     al,'A'
+gtd1:   and     al,01011111b    ; convert to upper case (always a-z)
+        test    byte ptr ss:[bx+4],TF_FORCEDRIVE        ; Forcing drive letter?
+        jnz     gtdz            ; Yes, all done
+        sub     al,'A'          ; A: = 0, etc.
+        cbw
+        mov     si,ax           ; SI = drive to return if no hard disk
+        xor     di,di           ; start with drive A
+gtd2:   call    FarIsFloppy     ; while drive = floppy, keep looking
+        cmp     al,3            ; did we find a hard disk?
+        mov     dx,1            ; return we have a hard disk
+        jz      gtdx            ; yes, return it
+        inc     di
+        cmp     di,"Z"-"A"
+        jbe     gtd2
+        xor     dx,dx           ; indicate its a floppy
+        mov     di,si           ; return default disk
 
-gtdx:	mov	ax,di
-	add	al,"A"
+gtdx:   mov     ax,di
+        add     al,"A"
 
-gtdz:	mov	ah,":"
-	pop	di
-	pop	si
-	ret	2
-cEnd	nogen
+gtdz:   mov     ah,":"
+        pop     di
+        pop     si
+        ret     2
+cEnd    nogen
 
-cProc	hextoa,<PUBLIC,NEAR>
-cBegin	nogen
-	mov	ah,al
-	mov	cl,4
-	shr	al,cl
-	and	ah,0Fh
-	add	ax,3030h
-	cmp	al,39h
-	jbe	hextoa1
-	add	al,7
+cProc   hextoa,<PUBLIC,NEAR>
+cBegin  nogen
+        mov     ah,al
+        mov     cl,4
+        shr     al,cl
+        and     ah,0Fh
+        add     ax,3030h
+        cmp     al,39h
+        jbe     hextoa1
+        add     al,7
 hextoa1:
-	cmp	ah,39h
-	jbe	hextoa2
-	add	ah,7
+        cmp     ah,39h
+        jbe     hextoa2
+        add     ah,7
 hextoa2:
-	ret
-cEnd	nogen
+        ret
+cEnd    nogen
 
 ;---------------------------------------------------------------
 ;
-cProc	IGetTempFileName,<PUBLIC,FAR>,<si,di>
-	parmW   drive
-	parmD   lpPrefix
-	parmW   nUnique
-	parmD   lpBuf
-	localW  myUnique
-	localW  mydx
-	localW	mybuf
+cProc   IGetTempFileName,<PUBLIC,FAR>,<si,di>
+        parmW   drive
+        parmD   lpPrefix
+        parmW   nUnique
+        parmD   lpBuf
+        localW  myUnique
+        localW  mydx
+        localW  mybuf
 cBegin
-	sub	sp, 128			; local buffer for buiding lpBuf
-	mov	di, sp
-	mov	mybuf, sp		; save
+        sub     sp, 128                 ; local buffer for buiding lpBuf
+        mov     di, sp
+        mov     mybuf, sp               ; save
         cCall   GetTempDrive,<drive>
-	mov	mydx,dx
-	;les	di,lpBuf
-	smov	es, ss
-	stosw				; AX = 'drive:'
-	mov	ax,drive
-	test	al,TF_FORCEDRIVE
-	jnz	stmpForce
-	call	FarGetEnv		; look for environ TEMP=
+        mov     mydx,dx
+        ;les    di,lpBuf
+        smov    es, ss
+        stosw                           ; AX = 'drive:'
+        mov     ax,drive
+        test    al,TF_FORCEDRIVE
+        jnz     stmpForce
+        call    FarGetEnv               ; look for environ TEMP=
 stmp2:
-	lodsw
-	or	al,al			; no more enviroment
-	jz	stmpNo
+        lodsw
+        or      al,al                   ; no more enviroment
+        jz      stmpNo
 
-	cmp	ax,'ET'			; Look for TEMP=
-	jne	stmp3
-	lodsw
-	cmp	ax,'PM'
-	jne	stmp3
-	lodsb
-	cmp	al,'='
-	je	stmpYes
-stmp3:	lodsb				; find end of string
-	or	al,al
-	jnz	stmp3
-	jmp	stmp2
+        cmp     ax,'ET'                 ; Look for TEMP=
+        jne     stmp3
+        lodsw
+        cmp     ax,'PM'
+        jne     stmp3
+        lodsb
+        cmp     al,'='
+        je      stmpYes
+stmp3:  lodsb                           ; find end of string
+        or      al,al
+        jnz     stmp3
+        jmp     stmp2
 
 stmpYes:
-ifdef DBCS
-	mov	al,[si]
-	mov	ah,0
-	call	FarMyIsDBCSLeadByte
-	jnc	stmpnodrive
+ifdef FE_SB
+        mov     al,[si]
+        mov     ah,0
+        call    FarMyIsDBCSLeadByte
+        jnc     stmpnodrive
 endif
-	cmp	byte ptr [si+1],':'	; TEMP has drive?
-	jne	stmpnodrive
-	dec	di
-	dec	di
-stmpnodrive:				; copy path to ES:DI
-	lodsb
-	or	al,al
-	jz	stmpPath
-	stosb
-	jmp	stmpnodrive
+        cmp     byte ptr [si+1],':'     ; TEMP has drive?
+        jne     stmpnodrive
+        dec     di
+        dec     di
+stmpnodrive:                            ; copy path to ES:DI
+        lodsb
+        or      al,al
+        jz      stmpPath
+        stosb
+        jmp     stmpnodrive
 
 stmpForce:
-	mov	al,'~'
-	stosb
-	jmps	stmpNo1
+        mov     al,'~'
+        stosb
+        jmps    stmpNo1
 
-stmpNo:					; ES:DI points to "drive:"
-	dec	di
-	dec	di
-	cCall	GetWindowsDirectory, <esdi, 144>
-	add	di, ax
+stmpNo:                                 ; ES:DI points to "drive:"
+        dec     di
+        dec     di
+        cCall   GetWindowsDirectory, <esdi, 144>
+        add     di, ax
 
-stmpPath:				; ES:DI points to "drive:path"
-	mov	ax,'~\'
-	cmp	es:[di-1],al		; does it already end in \
-	jnz	stmpNoF			; no, just store it
-	dec	di			; override it
+stmpPath:                               ; ES:DI points to "drive:path"
+        mov     ax,'~\'
+        cmp     es:[di-1],al            ; does it already end in \
+        jnz     stmpNoF                 ; no, just store it
+        dec     di                      ; override it
 stmpNoF:
-	stosw
+        stosw
 stmpNo1:
-	lds	si,lpPrefix
-	mov	cx,3
+        lds     si,lpPrefix
+        mov     cx,3
 stmpPfx:
-	lodsb
-	or	al,al
-	jz	stmpPfx1
-	stosb
-	loop	stmpPfx
+        lodsb
+        or      al,al
+        jz      stmpPfx1
+        stosb
+        loop    stmpPfx
 stmpPfx1:
-	mov	dx,nUnique
-	or	dx,dx
-	jnz	stmpNum
-	mov	ah,2Ch
-	DOSFCALL
-	xor	dx,cx
+        mov     dx,nUnique
+        or      dx,dx
+        jnz     stmpNum
+        mov     ah,2Ch
+        DOSFCALL
+        xor     dx,cx
 stmpNum:
-	mov	myUnique,dx
-	jnz	stmpNum1
-	inc	dx			; Dont ever use 0 as the unique num.
-	jmp	stmpNum
+        mov     myUnique,dx
+        jnz     stmpNum1
+        inc     dx                      ; Dont ever use 0 as the unique num.
+        jmp     stmpNum
 stmpNum1:
-	mov	al,dh
-	call	hextoa
-	stosw
-	mov	al,dl
-	call	hextoa
-	stosw
-	mov	ax,'T.'
-	stosw
-	mov	ax,'PM'
-	stosw
-	xor	ax,ax
-	stosb
+        mov     al,dh
+        call    hextoa
+        stosw
+        mov     al,dl
+        call    hextoa
+        stosw
+        mov     ax,'T.'
+        stosw
+        mov     ax,'PM'
+        stosw
+        xor     ax,ax
+        stosb
 
 ; Don't call AnsiUpper on this string because it has OEM characters
 ; in it (from the app and the temp environment variable).
 
-	cmp	nUnique,0
-	jne	stmpDone
-	;lds	dx,lpBuf
-	mov	dx, mybuf
-	smov	ds, ss
-	mov	ax,5B00h
-	xor	cx,cx
-	DOSFCALL
-	jnc	stmpClose
-	cmp	al,80			; Did we fail because the file
-	jnz	stmpfail		;  already exists?
-	sub	di,9
-	mov	dx,myUnique
-	inc	dx
-	jmp	stmpNum
+        cmp     nUnique,0
+        jne     stmpDone
+        ;lds    dx,lpBuf
+        mov     dx, mybuf
+        smov    ds, ss
+        mov     ax,5B00h
+        xor     cx,cx
+        DOSFCALL
+        jnc     stmpClose
+        cmp     al,80                   ; Did we fail because the file
+        jnz     stmpfail                ;  already exists?
+        sub     di,9
+        mov     dx,myUnique
+        inc     dx
+        jmp     stmpNum
 
 stmpClose:
-	mov	bx,ax
-	mov	ah,3Eh
-	DOSFCALL
-	jmps	stmpdone
+        mov     bx,ax
+        mov     ah,3Eh
+        DOSFCALL
+        jmps    stmpdone
 
 stmpfail:
-	xor	ax,ax
-	mov	myunique,ax
+        xor     ax,ax
+        mov     myunique,ax
 stmpdone:
-	mov	di, mybuf		; robustness crap
-	smov	es, ss			; bug #15493 ami pro
-	RegPtr	esdi, es, di
-	cCall	lstrcpy <lpBuf,esdi>	; now copy to user spc
-	mov	ax,myunique
-	mov	dx,mydx
-	add	sp, 128
+        mov     di, mybuf               ; robustness crap
+        smov    es, ss                  ; bug #15493 ami pro
+        RegPtr  esdi, es, di
+        cCall   lstrcpy <lpBuf,esdi>    ; now copy to user spc
+        mov     ax,myunique
+        mov     dx,mydx
+        add     sp, 128
 cEnd
 
 ;-----------------------------------------------------------------------;
 ; GetDriveType
 ;
 ; Entry:
-;	parmW	drive	 Disk Drive Information (Drive A = 0)
+;       parmW   drive    Disk Drive Information (Drive A = 0)
 ;
 ; Returns:
-;	ax = 0 means the drive does not exist.	if dx != 0 then the drive
-;	    maps to the drive in dx instead (A = 1) AND the drive is
-;	    REMOVEABLE.
-;	ax = 1 means the drive does not exist.	if dx != 0 then the drive
-;	    maps to the drive in dx instead (A = 1) AND the drive is
-;	    FIXED.
-;	ax = 2 means the drive is removable media
-;	ax = 3 means the drive is fixed media
-;	ax = 4 means the drive is fixed media and remote
+;       ax = 0 means the drive does not exist.  if dx != 0 then the drive
+;           maps to the drive in dx instead (A = 1) AND the drive is
+;           REMOVEABLE.
+;       ax = 1 means the drive does not exist.  if dx != 0 then the drive
+;           maps to the drive in dx instead (A = 1) AND the drive is
+;           FIXED.
+;       ax = 2 means the drive is removable media
+;       ax = 3 means the drive is fixed media
+;       ax = 4 means the drive is fixed media and remote
 ;
 ; Registers Destroyed:
 ;
@@ -2272,27 +2286,27 @@ cEnd
 ; Wrote it!
 ;-----------------------------------------------------------------------;
 
-	assumes ds,nothing
-	assumes es,nothing
+        assumes ds,nothing
+        assumes es,nothing
 
 ifndef WOW - We thunk this API its too slow
 
 cProc   GetDriveType,<PUBLIC,FAR>
-;	parmW	drive
+;       parmW   drive
 cBegin nogen
-	mov	bx,sp
-	push	ds
-	call	MISCMapDStoDATA
-	ResetKernelDS
-	mov	ax,1		; 1 = Get Drive Info from InquireSystem
-	mov	bx,ss:[bx+4]
-	cCall	pSysProc,<ax,bx>
-	pop	ds
-	ret	2
+        mov     bx,sp
+        push    ds
+        call    MISCMapDStoDATA
+        ResetKernelDS
+        mov     ax,1            ; 1 = Get Drive Info from InquireSystem
+        mov     bx,ss:[bx+4]
+        cCall   pSysProc,<ax,bx>
+        pop     ds
+        ret     2
 cEnd nogen
 endif; WOW
 
 
-sEnd	MISCCODE
+sEnd    MISCCODE
 
 end

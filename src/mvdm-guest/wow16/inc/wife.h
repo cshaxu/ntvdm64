@@ -1,12 +1,12 @@
 /****************************************************************************\
 *
-* WIFE.H : Far East Windows Intelligent Font Environment definitions
+* WIFE.H : East Asia Windows Intelligent Font Environment definitions
 *
 ******************************************************************************
 *
 * History:
 * 21-Oct-1991	bent
-*		initial merge of Far East 3.0 versions
+*		initial merge of East Asia 3.0 versions
 *		Should be updated to resolve local inconsistencies.
 *
 * Copyright (c) 1990  Microsoft Corporation

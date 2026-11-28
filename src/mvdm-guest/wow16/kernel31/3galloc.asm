@@ -13,6 +13,7 @@ include wowcmpat.inc
 DataBegin
 
 externB  Kernel_flags
+externB  fBooting
 externB  fCheckFree
 externW  pGlobalHeap
 externW  Win386_Blocks
@@ -20,6 +21,9 @@ externW  FreeArenaCount
          
 gsearch_state_machine   dw      0
 gsearch_compact_first   dw      0
+
+        public ffixedlow
+ffixedlow               db      0
 
 DataEnd
 
@@ -30,12 +34,12 @@ externNP gcompact
 externNP gmovebusy
 externNP gslide
 externNP galign
+externNP genter
+externNP gleave
 ifdef WOW
 externFP MyGetAppWOWCompatFlagsEx
-        ; WOW doesn't decommit pages this way
-else
-externNP gwin386discard
 endif
+externNP gwin386discard
 externNP GetDPMIFreeSpace
 externNP InnerShrinkHeap
           
@@ -194,7 +198,7 @@ alloc_low:
         test    al,GA_MOVEABLE
         jz      short alloc_fixed
         call    gcheckfree              ; Room for requested size?
-        jb      short space_not_found
+        jb      space_not_found
         jmp     afound
 
 ;------ allocate fixed ------------
@@ -204,6 +208,42 @@ alloc_fixed:
         mov     esi,[di].phi_first      ; Start with first entry.
         mov     cx,[di].hi_count
         mov     esi,ds:[esi+ebx]        ; Skip first sentinel
+
+        ; maybe ALLOC_DOS or regular fixed.
+        test    ah, GA_ALLOC_DOS
+        jnz     alloc_fixed_loop
+        test    fBooting, 2             ; are we past KERNEL loading
+        jnz     alloc_fixed_loop        ; N: give him under 1MB line
+        ; check to see if we want old behaviour
+        ; this is to fix some mm drivers that mmsystem.dll will load
+        test    ffixedlow, 1            ; want FIXED under 1MB?
+        jnz     alloc_fixed_loop        ; Y: give him under 1MB line
+        ; start fixed blocks > 1MB. This will leave room for GlobalDOSAllocs
+        ; Memory < 1MB will also get used for moveable blocks as we start
+        ; from phi_first for these. These can be moved out of the way when
+        ; we need to alloc GA_DOS_ALLOC requests.
+
+fast_forward_to_1MB_line:                       ; need to store this ptr
+                                                ; for speed?
+        cmp     ds:[esi].pga_address, 100000h   ; > 1Mb?
+        jae     skip_not_there                  ; OK for fixed allocs now
+        mov     esi,ds:[esi+ebx]
+        loop    fast_forward_to_1MB_Line
+
+        ; when here it means we have no free blocks > 1MB!!!
+        ; but have a block < 1MB. space_not_found will discard
+        ; enough to move blocks up to generate room for this fixed blk.
+        jmp     space_not_found
+
+skip_not_there:
+if KDEBUG
+        cmp     [esi].pga_owner, GA_NOT_THERE
+        je      @f
+        krDebugOut <DEB_ERROR OR DEB_KrMemMan>, "NOT_THERE block not there!"
+@@:
+endif
+        mov     esi,ds:[esi+ebx]
+
 alloc_fixed_loop:
         push    cx
         push    esi
@@ -498,6 +538,36 @@ aexit1:
         ret                             ; Return AX points to client portion
         UnSetKernelDS   FS              ; of block allocated.
 cEnd nogen                
+
+;------------------------------------------------------------------
+;
+; ChangeAllocFixedBehaviour
+; GlobalAlloc(FIXED) used to return address < 1MB if possible in 3.1
+; It doesn't anymore in Chicago. You need to call this API if you
+; want the old behaviour. Bad things will happen if you switch to old
+; behaviour and forget to switch it back.
+; MMSYSTEM.DLL loads some drivers that may expect this behaviour and
+; they are the only callers of this fun. at the time of its writing.
+; ENTRY = flags
+;               0 = chicago behaviour
+;               1 = win31 behaviour
+; EXIT
+;       old bahaviour before this change (can be used to restore)
+;
+;------------------------------------------------------------------
+
+cProc   ChangeAllocFixedBehaviour,<PUBLIC,FAR>
+        parmW   flags
+cBegin
+        GENTER32
+        CheckKernelDS   FS
+        ReSetKernelDS   fs
+
+        mov     ax, flags
+        xchg    al, ffixedlow
+
+        GLEAVE32
+cEnd
 
 cProc   GrowHeap,<PUBLIC,NEAR>
 cBegin nogen
@@ -1451,11 +1521,7 @@ free3:
         je      short free4             ; Yes, done
         mov     esi,ds:[esi].pga_next   ; No, leave ES pointing at free block
 free4:
-ifdef WOW
-        ; WOW doesn't decommit pages this way
-else
         call    gwin386discard
-endif
 gmf_exit:
         or      dx,dx
         ret

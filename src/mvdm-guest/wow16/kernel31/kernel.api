@@ -817,6 +817,14 @@ E_SETEMPTY  lpszName, cchName
 APIEND
 
 ; in LDAUX.ASM
+API int,    GetModuleName, NRESTEXT, <ASM>
+P_HMODULE   hModule
+P_LPBUFFER  lpszName, cchName
+APIERR
+E_SETEMPTY  lpszName, cchName
+APIEND
+
+; in LDAUX.ASM
 API int,    GetInstanceData, NRESTEXT, <ASM>
 P_HINSTANCE hInstance
 P_NPBUFFER  pb, cb           ;** points to area in current DS of caller
@@ -1119,35 +1127,74 @@ P_CLPSTR    lpFileName
 ;
 ; Stronger validation should be implemented for the next release.
 ;
-; These 32-bit kernel API's are thunked to WK32* functions in WOW32\wkernel.c
+; [the above comment is directly from Win95's kernel.api]
 
-API LONG,   RegEnumKey32, TEXT, <DATA>
+API LONG,   RegEnumKey32, NRESTEXT, <DATA>
 ;(HKEY lhKey, DWORD dwIndex, LPSTR lpValue, DWORD dwMax)
 P_HKEY      hKey
 P_DWORD     dwIndex
 P_CLPVOID0  lpValue
 P_DWORD     dwMax
 APIERR
-    mov ax,ERROR_INVALID_PARAMETER
+	mov	ax,ERROR_INVALID_PARAMETER
 APIEND
 
-API LONG,   RegOpenKey32, TEXT, <DATA>
+API LONG,   RegOpenKey32, NRESTEXT, <DATA>
 ;(HKEY hkey, LPCSTR lpSubKey, PHKEY phkResult)
 P_HKEY      hKey
 P_CLPVOID0  lpSubKey
 P_CLPVOID0  phkResult
 APIERR
-    mov ax,ERROR_INVALID_PARAMETER
+	mov	ax,ERROR_INVALID_PARAMETER
 APIEND
 
-API LONG,   RegCloseKey32, TEXT, <DATA>
-;(HKEY hkey)
+API LONG,   RegCreateKey32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey, PHKEY phkResult)
 P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+P_CLPVOID0  phkResult
 APIERR
-    mov ax,ERROR_INVALID_PARAMETER
+	mov	ax,ERROR_INVALID_PARAMETER
 APIEND
 
-API LONG,   RegEnumValue32, TEXT, <DATA>
+API LONG,   RegDeleteKey32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey)
+P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegQueryValue32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey, LPSTR lpValue, LONG FAR * lpcb)
+P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+P_CLPVOID0  lpValue
+P_CLPVOID0  lpcbValue
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegSetValue32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey, DWORD dwType, LPCSTR lpValue, DWORD cbValue)
+P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+P_DWORD     dwType
+P_CLPVOID0  lpValue
+P_DWORD     cbValue
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegDeleteValue32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpValue)
+P_HKEY      hKey
+P_CLPVOID0  lpValue
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegEnumValue32, NRESTEXT, <DATA>
 ;(HKEY hkey, DWORD dwValue, LPCSTR lpValue, LONG FAR * lpcbValue,DWORD dwReserved,LONG FAR *lpdwType, LPBYTE lpbData, LONG FAR *lpcbData)
 P_HKEY      hKey
 P_DWORD     dwValue
@@ -1158,8 +1205,60 @@ P_CLPVOID0  lpdwType
 P_CLPVOID0  lpbData
 P_CLPVOID0  lpcbData
 APIERR
-    mov ax,ERROR_INVALID_PARAMETER
+	mov	ax,ERROR_INVALID_PARAMETER
 APIEND
+
+API LONG,   RegQueryValueEx32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpszValue, LONG FAR *lpdwReserved, LONG FAR * lpdwType, LPBYTE lpbData, LONG FAR *lpcbData)
+P_HKEY      hKey
+P_CLPVOID0  lpValue
+P_DWORD     lpdwReserved
+P_CLPVOID0  lpdwType
+P_CLPVOID0  lpbData
+P_CLPVOID0  lpcbData
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegSetValueEx32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpValue, DWORD dwReserved, DWORD fdwType, LPBYTE lpbData,DWORD cbData)
+P_HKEY      hKey
+P_CLPVOID0  lpValue
+P_DWORD     dwReserved
+P_DWORD     dwType
+P_CLPVOID0  lpbData
+P_DWORD     cbData
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegLoadKey32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey, LPCSTR lpszFileName)
+P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+P_CLPVOID0  lpszFileName
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegUnLoadKey32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpSubKey)
+P_HKEY      hKey
+P_CLPVOID0  lpSubKey
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+API LONG,   RegSaveKey32, NRESTEXT, <DATA>
+;(HKEY hkey, LPCSTR lpszFile,void far * lpSA)
+P_HKEY      hKey
+P_CLPVOID0  lpszFile
+P_CLPVOID0  lpSA
+APIERR
+	mov	ax,ERROR_INVALID_PARAMETER
+APIEND
+
+
 
 ; in CONTEXT.ASM
 API void,   Yield, TEXT, <VOID, ASM, FUNNYFRAME>   ;nogen
@@ -1215,3 +1314,8 @@ P_CLPWINDEBUGINFO   lpwdi
 API void,   GetWinDebugInfo, TEXT, <DEBUGONLY>
 P_LPWINDEBUGINFO    lpwdi
 P_FLAGS             flags, WDI_VALID
+
+ifdef DBCS
+; in USERPRO.ASM
+API void,   GetSystemDefaultLangID, MISCTEXT, <VOID, ASM, FUNNYFRAME>   ;nogen
+endif ; DBCS

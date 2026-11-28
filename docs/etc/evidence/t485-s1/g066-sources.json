@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/kernel31/messages/usa/strings.asm",
+    "before_sha256": "63e9ddc88316cae0cd87daf12bc5aa8c8e76097feb49e1bebc5335e59ee7c5a3",
+    "old_tree": "OpenNT",
+    "old_blob": "bff23f38806dcc3ac05cd3c1d280a32388937cae",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g066/001-strings.asm",
+    "target": "src/mvdm-guest/wow16/kernel31/messages/usa/strings.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/kernel31/messages/usa/strings.asm",
+    "xp_blob": "bfb5af2fb182f0f6f07ef490e22ca9f45e19353e",
+    "xp_sha256": "3a7aaa6c38dd85f39f6c6c327efb18ac80a7a04645a7c46e10db9596af30cbb7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      518
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

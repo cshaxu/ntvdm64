@@ -22,9 +22,7 @@ externW MaxCodeSwapArea
 DataEnd
 
 
-externFP CalcMaxNRSeg
-
-sBegin	CODE
+sBegin  CODE
 assumes CS,CODE
 assumes DS,NOTHING
 assumes ES,NOTHING
@@ -294,15 +292,20 @@ cBegin
 	GENTER32
 	ReSetKernelDS	FS
 
-	movzx	eax, ax
-	shl	eax, 5			; convert to bytes and double
-	cmp	eax, 020000h		; if >= 128k, THAT'S ENOUGH!
+        movzx   eax, ax
+	shl	eax, 4			; convert to bytes
+	mov	ebx, eax
+	shl	eax, 1			; double it
+	add	eax, ebx		; triple it!
+					; hold 3 64k segs for rep move case
+	cmp	eax, 030000h		; if >= 192K, THAT'S ENOUGH!
 	jb	short no_extra		;   So there, Mr EXCEL!
-	mov	eax, 020000h
+	krDebugOut <DEB_TRACE OR DEB_KrMemMan>, "greserve: Who wants > 192K?"
+	mov	eax, 030000h
 
 no_extra:
 	add	eax,GA_ALIGN_BYTES
-	and	al,GA_MASK_BYTES
+        and     al,byte ptr GA_MASK_BYTES
 
 	mov	new_size,eax
 	mov	ebx,eax
@@ -311,41 +314,46 @@ no_extra:
 	sub	eax,ebx			; Address of new gi_reserve
 	cmp	ebx, [di].gi_reserve	; New value <= old?
 	ja	short @F
-	jmp	new_okay
+        ;jmp    new_okay
+	; never reduce the reserve to less than 192K!!!
+	cmp	ebx, 30000h
+	jae	new_okay
+	;krDebugOut <DEB_TRACE OR DEB_KrMemMan>, "greserve: Ignoring reduction of reserve area."
+	or	ax, 1			; success code
+	jmp	gr_exit
 @@:
 if KDEBUG
 	mov	ecx, ebx
 	shr	ecx, 16
-	krDebugOut <DEB_TRACE OR DEB_KrMemMan>, "greserve: #cx#BX bytes"
+        krDebugOut <DEB_TRACE OR DEB_KrMemMan>, "greserve: #cx#BX bytes"
 endif
 			
 	call	will_gi_reserve_fit
 	jnc	short new_okay
 
-	mov	edx, new_size
-	call	GrowHeap
-	jc	short try_compacting
-	mov	eax, ds:[di].phi_last
-	mov	eax, ds:[eax].pga_address
-	sub	eax, new_size
-	call	will_gi_reserve_fit
-	jnc	short new_okay
-
-try_compacting:
 	push   	eax			; Must be junk in the way!
 	push	edx
-	mov	edx,new_size
-	call	gcompact		; Try compacting to get new reserve
+	; removed a compact here 
 	mov	ecx, new_size
-	call	guncompact		; slide stuff down after compact
+	call	guncompact		; slide stuff down 
 	pop	edx
 	pop	eax
 	call	will_gi_reserve_fit
 	jnc	short new_okay
 	
+	mov	edx, new_size
+;win95 has;        or      byte ptr fs:[Heap_Insert_Position], 1   ; insert at end
+        call    GrowHeap                ; Assume this will insert new blk at end
+	jc	short will_not_fit
+	mov	eax, ds:[di].phi_last
+	mov	eax, ds:[eax].pga_address
+	sub	eax, new_size
+	call	will_gi_reserve_fit
+	jnc	short new_okay
 will_not_fit:
 if KDEBUG
 	krDebugOut DEB_ERROR, "greserve doesn't fit"
+        INT3_NEVER         ; fixed at 192k, see ldboot.asm
 endif
 	xor	ax,ax
 	jmps	gr_exit
@@ -356,6 +364,7 @@ new_okay:
 	mov	word ptr [di].gi_disfence_hi,ax
 	mov	edx,new_size
 	mov	[di].gi_reserve,edx
+	or	ax, 1			; success code
 gr_exit:
 	GLEAVE32
 	UnSetKernelDS	FS
@@ -672,50 +681,18 @@ cEnd
 ; Calls:								;
 ; 									;
 ; History:								;
+;	This API is history!!!!						;
+; swap area is now fixed at 192k we don't grow or shrink it		;
 ; 									;
-;  Thu Apr 18, 1988 08:00:00a  -by-  Tim Halvorsen    [iris]            ;
-; Move routine into CODE segment, so applications can query the		;
-; code working set value without paging in the NRESCODE segment.	;
-; 									;
-;  Thu Apr 23, 1987 09:36:00p  -by-  Raymond E. Ozzie [-iris-]          ;
-; Added ability to get size without setting it.				;
-; 									;
-;  Wed Dec 03, 1986 10:52:16p  -by-  David N. Weise   [davidw]          ;
-; Rewrote it.								;
 ;-----------------------------------------------------------------------;
 
 
 cProc   SetSwapAreaSize,<PUBLIC,FAR>
 	parmW   nParas
-	localW	MxCodeSwapArea
 cBegin
 	SetKernelDS
-	mov	ax,nParas
-	mov	cx,MaxCodeSwapArea
-	mov	MxCodeSwapArea,cx	; avoid a segment load later
-	cmp	ax,cx
-	jbe	short requested_size_OK
-	mov	ax,cx
-requested_size_OK:
-	mov	ds,CurTDB
-	UnSetKernelDS
-	mov	ds,ds:[TDB_pModule]	; Get exe header address
-	or	ax,ax			; just a query request?
-	jz	short got_it			; yes
-	xchg	ds:[ne_swaparea],ax
-	push	ax
-	call	CalcMaxNRSeg
-	pop	dx
-	or	ax,ax
-	jnz	short got_it
-	mov	ds:[ne_swaparea],dx
-got_it:
-	mov	ax,ds:[ne_swaparea]
-	mov	dx,MxCodeSwapArea
-	cmp	cx,dx
-	ja	short cant_get_that_much
-	mov	dx,cx
-cant_get_that_much:
+	mov	dx,MaxCodeSwapArea
+	mov	ax,dx
 cEnd
 
 sEnd	CODE

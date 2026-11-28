@@ -48,6 +48,7 @@ externA __AHINCR
 externNP GetOwner
 externNP EntProcAddress
 externFP GetExePtr
+externFP SetSelectorLimit
 
 ;===============================================================
 ;
@@ -102,6 +103,111 @@ BadWrite1:
 BadWrite:
 	mov	ax,1
 	jmp	short WriteDone
+
+;===============================================================
+; BOOL IsBadFlatReadWritePtr(VOID HUGE*lp, DWORD cb, WORD fWrite)
+; This will validate a Flat pointer plus a special hack for Fox Pro
+; to detect their poorly tiled selector (ie. all n selector with 
+; limit of 64K) (Our tiling is such that you can access up to end of
+; the block using any one of the intermediate selectors flat)
+; if we detect such a case we will fix up the limit on the first sel
+; so GDI can access all of the memory as a 1st_sel:32-bit offset
+
+cProc	IsBadFlatReadWritePtr,<PUBLIC,FAR,NONWIN>
+ParmD	lp
+ParmD	cb
+ParmW	fWrite
+cBegin
+beg_fault_trap  frp_trap
+	les	bx,lp		; check selector
+	.386p
+
+	mov	eax,cb
+	movzx	ebx, bx
+
+	test	eax,eax		; cb == 0, all done.
+	jz	frp_ok
+
+	add	ebx,eax
+	dec	ebx
+
+	cmp	fWrite, 0
+	jne	frp_write
+
+	mov	al,es:[ebx]		; read last byte
+	jmp	frp_ok
+
+frp_write:
+	or	byte ptr es:[ebx], 0	; write last byte
+
+frp_ok:
+	xor	ax,ax
+end_fault_trap
+frp_exit:
+cEnd
+
+frp_trap:
+	fault_fix_stack
+frp_bad:
+	push	ebx
+	mov	ecx, ebx			; get cb
+	shr	ecx, 16				; get high word
+	jecxz	frp_bade			; if < 64K then bad ptr
+
+	mov	ax, es
+	lsl	eax, eax			; get limit on 1st sel
+	jnz	frp_bade			; bad sel?
+	cmp	ax, 0ffffh			; 1st of poorly tiled sels?
+	jne	frp_bade			; N: return bad ptr
+	; now we have to confirm that this is indeed the first of a bunch
+	; of poorly tiled sels and fix up the limit correctly of the first sel
+
+	movzx	ebx, ax				; ebx = lim total of tiled sels
+	inc	ebx				; make it 10000
+	mov	dx, es
+
+frp_loop:
+
+	add	dx,__AHINCR			; next sel in array
+	lsl	eax, edx
+	jnz	frp_bade
+	cmp	ecx, 1				; last sel?
+	je	@f
+	; if its not the last sel, then its limit has to be ffffh
+	; otherwise it probably is not a poorly tiled sel.
+	cmp	eax, 0ffffh
+	jne	frp_bade
+@@:
+	add	ebx, eax			; upd total limit
+	inc	ebx				; add 1 for middle sels
+
+	loop	frp_loop
+	dec	ebx				; take exact limit of last sel
+
+	pop	edx				; get cb
+	cmp	edx, ebx
+	jg	frp_bade_cleaned
+
+	; set limit of 1st sel to be ebx
+	push	es
+	push	ebx
+	call	SetSelectorLimit
+
+if KDEBUG
+	mov	ax, es
+	krDebugOut DEB_WARN, "Fixing poorly tiled selector #AX for flat access"
+endif
+
+	jmp	frp_ok
+
+
+frp_bade:
+	pop	ebx
+frp_bade_cleaned:
+
+	.286p
+	mov	ax,1
+	jmp	frp_exit
 
 ;===============================================================
 ; BOOL IsBadHugeReadPtr(VOID HUGE*lp, DWORD cb)

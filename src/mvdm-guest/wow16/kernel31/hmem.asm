@@ -15,12 +15,15 @@ externW Win_PDB
 endif
 DataEnd
 
+ifdef WOW
+externFP WOWFileRead
+externFP WOWFileWrite
+endif
+
 sBegin CODE
 assumes cs,CODE
 
 ifdef WOW
-externFP WOWFileRead
-externFP WOWFileWrite
 externD  prevInt21proc
 endif
 

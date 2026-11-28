@@ -258,9 +258,14 @@ ltdone_0:
 	jmps	ltexit
 ltfail:
 if KDEBUG
-	push	bx
-	kerror	ERR_LDNRTABLE,<Unable to load non-resident name table from >,hexe,pfileinfo
-;;;	kerror	ERR_LDNRTABLE,<(TRY FILES=30 to fix this) Unable to load non-resident name table from >,hexe,pfileinfo
+        push    bx
+ifdef WOW
+        mov     bx, hexe
+        krDebugOut      DEB_ERROR, "Unable to load non-resident name table from mod #BX. "
+else
+        kerror  ERR_LDNRTABLE,<Unable to load non-resident name table from >,hexe,pfileinfo
+;;;     kerror  ERR_LDNRTABLE,<(TRY FILES=30 to fix this) Unable to load non-resident name table from >,hexe,pfileinfo
+endif
 	pop	bx
 endif
 	xor	ax,ax

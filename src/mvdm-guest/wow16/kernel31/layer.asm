@@ -12,6 +12,7 @@ include gpfix.inc
 include klayer.inc
 
 createSeg _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
+createSeg _GPFIX,GPFIX,WORD,PUBLIC,DATA,DGROUP
 
 .list
 

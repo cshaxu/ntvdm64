@@ -1,0 +1,65 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/kernel31/swappro/makefile",
+    "before_sha256": "6d368071e3cfb975f5607e74341ca57a12659abc2b2da79a04e0412bcd6c9e5f",
+    "old_tree": "OpenNT",
+    "old_blob": "702f71e7b56143be602a4a5e0ecfe11181a4fa1f",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g068/001-makefile",
+    "target": "src/mvdm-guest/wow16/kernel31/swappro/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/kernel31/swappro/makefile",
+    "xp_blob": "9c23c652e79d3b5e7597e4acfde318e784f2ca25",
+    "xp_sha256": "119ee69c8cfb812417dfd6b7fb5a329d0e6ffbe978e15530a340e396fa01109c",
+    "before_vs_old": [
+      1,
+      30
+    ],
+    "before_vs_xp": [
+      1,
+      30
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/kernel31/swappro/swap.c",
+    "before_sha256": "d5fae84b9e8851cecdb0a5185b01b5416318b3603d3031db71d9e8b4ee920c06",
+    "old_tree": "OpenNT",
+    "old_blob": "005137833f5b643e3740f0b2bc521ca790be5a7b",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g068/002-swap.c",
+    "target": "src/mvdm-guest/wow16/kernel31/swappro/swap.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/kernel31/swappro/swap.c",
+    "xp_blob": "ef432d0803b8e2d71c84d4b07c7a5db748a63ddc",
+    "xp_sha256": "53632cbd211deb734752accac2ba3f7622395b1dc36dc2390c82a30f9debaf99",
+    "before_vs_old": [
+      1,
+      1514
+    ],
+    "before_vs_xp": [
+      1,
+      1515
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/kernel31/swappro/swap.doc",
+    "before_sha256": "74fb0fc60c116ca66b7205dd7313aa07532ae73ff0b770b3abd785b97579e328",
+    "old_tree": "OpenNT",
+    "old_blob": "dbfc5b70e9ca23238e77e985692f6969f7df10cc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g068/003-swap.doc",
+    "target": "src/mvdm-guest/wow16/kernel31/swappro/swap.doc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/kernel31/swappro/swap.doc",
+    "xp_blob": "dbfc5b70e9ca23238e77e985692f6969f7df10cc",
+    "xp_sha256": "74fb0fc60c116ca66b7205dd7313aa07532ae73ff0b770b3abd785b97579e328",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

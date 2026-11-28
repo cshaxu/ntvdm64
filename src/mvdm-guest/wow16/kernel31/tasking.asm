@@ -64,6 +64,20 @@ endif
 
 DataEnd
 
+
+ifdef WOW
+externFP ExitKernelThunk
+externFP WowInitTask
+externFP Yield
+externFP WOW16CallNewTaskRet
+externFP WowKillTask
+externFP WOW16DoneBoot
+externFP WOWGetCurrentDirectory
+externFP ExitCall
+externFP WowSyncTask
+endif
+
+
 sBegin  CODE
 assumes cs,CODE
 assumes ds,NOTHING
@@ -80,15 +94,7 @@ externNP ShrinkHeap
 endif
 
 ifdef WOW
-externFP ExitKernelThunk
-externFP WowInitTask
-externFP Yield
-externFP WOW16CallNewTaskRet
-externFP WowKillTask
-externFP WOW16DoneBoot
 externNP Int21Handler
-externFP GlobalCompact
-externFP WOWGetCurrentDirectory
 endif
 
 if SDEBUG
@@ -223,8 +229,8 @@ StartW16Task:
     pop di
     pop si
     pop ds
+    call SyncTask
     iret                ; App Code Starts From Here
-
 
 ;   ExitKernel
 ;
@@ -585,6 +591,20 @@ cEnd nogen
 
 endif ; PMODE
 
+;   SyncTask
+;
+;   Enter: when new task starts
+;          check if the new task is blocked by appshelp
+cProc   SyncTask,<PUBLIC,NEAR> <ax,bx,cx,dx,di,si,es,ds>
+cBegin
+STL:
+        cCall   WowSyncTask
+        cmp     ax, 0
+        je      @F
+        jg      STL
+        call    ExitCall
+@@:
+cEnd
 
 sEnd    CODE
 end

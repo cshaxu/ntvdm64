@@ -16,12 +16,12 @@
  *
 --*/
 
+
 #include <windows.h>
 
 int  WINAPI WOWAddFontResource    (LPCSTR lpszFileName);
 BOOL WINAPI WOWRemoveFontResource (LPCSTR lpszFileName);
 WORD WINAPI WOWCreateDIBPatternBrush(LPVOID lpData, UINT fColor);
-
 
 int WINAPI IAddFontResource (LPCSTR lpszFileName)
 {

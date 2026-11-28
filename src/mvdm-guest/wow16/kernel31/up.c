@@ -122,7 +122,7 @@ void _far _pascal FarMyLower();
 
 int  API lstrOriginal(LPSTR,LPSTR);	/* lstrcmp in disguise */
 
-#ifdef DBCS
+#ifdef FE_SB
 // Delacred in kernel.h already
 // void _far _pascal AnsiPrev(LPSTR,LPSTR);
 void _far _pascal FarMyIsDBCSLeadByte();
@@ -453,7 +453,7 @@ LPSTR Buffer;
  	 * If the filename given is not qualified, we force
 	 * it into the windows directory.
 	 */
-#ifdef DBCS
+#ifdef FE_SB
 _asm {
 					;Apr.26,1990 by AkiraK
 	cld
@@ -700,7 +700,7 @@ int	nSize;
                 or      cx,cx                   ; No characters in string?
                 je      strdone
 
-#ifdef	DBCS
+#ifdef	FE_SB
 		; Get last character behind terminator
 		push	si
 		les	si, lpDefault		; SI = front of string
@@ -805,7 +805,7 @@ int	nSize;
 		jmp	KeyNameLoop
 	KeyNameNextCh:
 		mov	al, es:[di]	; Get next character
-#ifdef DBCS
+#ifdef FE_SB
 		call	FarMyIsDBCSLeadByte
 		cmc			; if the char is lead byte of DBCS,
 		adc	di, 1		;  then di += 2, else di += 1
@@ -838,7 +838,7 @@ int	nSize;
 		dec	dx		;   yes, ignore this character
 		dec	si
 	NoProblem:
-#ifdef DBCS
+#ifdef FE_SB
 		call	FarMyIsDBCSLeadByte
 		jc	NoProblem1
 		mov	al, es:[di]
@@ -865,7 +865,7 @@ int	nSize;
 		mov	byte ptr [si], 0	; Terminate with NULL
 		or	dx, dx			; Did we copy anything?
 		jz	NothingFound		;  no, no hack
-#ifdef DBCS
+#ifdef FE_SB
 ;AnsiPrev API has been moved to USER and it is not the
 ;right time to invoke any USER's APIs as we might be called
 ;while USER is still on the bed.
@@ -965,7 +965,7 @@ LPSTR	lpSection;
         /* Remove leading whitespace from section names and compute
          *      a length count that doesn't include trailing whitespace.
          *      We use this below to force a TRUE compare even though
-         *      the stupid program put garbage on the end.
+         *      the program put garbage on the end.
          */
         for (lpstr = lpSection, fLead = 1, wCount = wTrailCount = 0 ;
                 *lpstr ; ++lpstr)
@@ -1015,7 +1015,7 @@ LPSTR	lpSection;
                 sub     cx,di           ; Subtract off the distance into seg
                 mov     dx,cx           ; Save in DX
                 mov     al,SECT_RIGHT   ; Stop when we encouter this
-#ifdef	 DBCS
+#ifdef	 FE_SB
 ;SECT_RIGHT is a legal DBCS second byte
 ;and we have to emulate DBCS "repne scasb" here.
         fsScanSectRight:
@@ -1105,7 +1105,7 @@ LPSTR	lpKeyName;
         /* Remove leading whitespace from key names and compute
          *      a length count that doesn't include trailing whitespace.
          *      We use this below to force a TRUE compare even though
-         *      the stupid program put garbage on the end.
+         *      the program put garbage on the end.
          */
         for (lpstr = lpKeyName, fLead = 1, wCount = wTrailCount = 0 ;
                 *lpstr ; ++lpstr)
@@ -1293,7 +1293,7 @@ void
 strcmpi()
 {
 _asm	{
-#ifdef DBCS
+#ifdef FE_SB
 					;Apr.26,1990 by AkiraK
 					; Copied directly from USERPRO.ASM
 sti_l1:
@@ -1632,7 +1632,7 @@ int	fKeepComments;
 			}
 				/* Copy this character */
 			*pdst++ = nextc;
-#ifdef	DBCS
+#ifdef	FE_SB
 			if ( Count && CIsDBCSLeadByte(nextc) ) {
 				*pdst++ = *psrc++;
 				Count--;
@@ -1695,7 +1695,7 @@ int	fKeepComments;
 }
 
 
-#ifdef DBCS
+#ifdef FE_SB
 /*
  * C interface to FarMyIsDBCSLeadByte
  *
@@ -2039,7 +2039,7 @@ WriteOutProfiles(void)
 		if ( !(pProInfo->ProFlags & PROUNCLEAN) )
 			goto NoWrite;
 		if (
-/* Try read/write with sharing flags, then try compabitility mode, then try to create the sucker. */
+/* Try read/write with sharing flags, then try compabitility mode, then try to create it. */
 			( (fh = OpenFile(NULL, &pProInfo->ProBuf, OF_REOPEN | READ_WRITE | OF_SHARE_DENY_WRITE)) == -1)
 			&& ( (fh = OpenFile(NULL, &pProInfo->ProBuf, OF_REOPEN | READ_WRITE)) == -1)
 			&& ( (fh = OpenFile(NULL, &pProInfo->ProBuf, OF_REOPEN | OF_CREATE)) == -1) ){

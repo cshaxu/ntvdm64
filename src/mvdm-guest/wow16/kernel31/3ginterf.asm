@@ -122,7 +122,9 @@ ThisIsForTurboPascal:
 endif
 
 if  KDEBUG
+ifndef WOW
 externNP xhandle_norip
+endif
 
 ifdef ?CHECKMEM
 cProc   CheckMem,<PUBLIC,NEAR>
@@ -215,7 +217,7 @@ gbtop2a:
         mov     cx, [bp].savedCS
         push    eax
 if ROM
-        push    fs                      ; dammit! trashes registers!
+        push    fs                      ; trashes registers!
         push    ebx
         cCall   GetOwner, <cx>
         pop     ebx
@@ -246,7 +248,7 @@ else
         mov     es,ds:[esi].pga_owner   ; ES -> module database
 endif
         cmp     es:[di].ne_magic,NEMAGIC; Valid?
-        jne     short gbtop2b           ; No, must have brains to screw this up
+        jne     short gbtop2b           ; No
 
         test    es:[di].ne_flags,NENOTP ; Yes, is it an app?
         jnz     short gbtop3            ;  No, don't force it moveable
@@ -827,11 +829,17 @@ cEnd nogen
 cProc   GlobalHandleNorip,<PUBLIC,FAR>
 ;       parmW   seg
 cBegin  nogen
+
+ifdef WOW
+        call    xhandle
+else
 if  KDEBUG
         call    xhandle_norip
-else
+else    ; !WOW
         call    xhandle
 endif
+endif   ; !WOW
+
         mov     ebx, esi
         jmp     xhandlex
 cEnd    nogen   
@@ -2118,8 +2126,10 @@ cBegin  nogen
         call    gwire                   ; Move it LOW!
         pop     bx
 
+ifndef WOW
         DPMICALL 4                   ; Page Lock it
         jc      short gpl_fail
+endif
 
         inc     [esi].pga_count
         inc     [esi].pga_pglock
@@ -2176,8 +2186,10 @@ cBegin  nogen
         je      short gpu_under
 
         mov     bx, dx
+ifndef WOW
         DPMICALL 5
         jc      short gpu_fail
+endif
 
         dec     [esi].pga_count
         dec     [esi].pga_pglock
@@ -2203,6 +2215,20 @@ gpu_fail:
         jmp     xhandlex
 
 cEnd nogen
+
+
+;
+; Win95 implements GlobalSmartPageLock and GlobalSmartPageUnlock
+; here in 3ginterf.asm.  These routines will page-lock the given
+; global memory object only if the system is paging via DOS (as
+; opposed to 32-bit Disk Access), otherwise the memory is locked
+; in linear memory using GlobalFix.  Callers use these routines
+; for memory which may be accessed while handling an Int 21, to
+; prevent re-entering DOS.  Since we never page via Int 21, we
+; simply export GlobalFix as GlobalSmartPageLock and GlobalUnfix
+; as GlobalSmartPageUnlock.
+;
+
 
 ifdef WOW
 ;--------------------------------------------------------------------------;

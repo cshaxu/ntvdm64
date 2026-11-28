@@ -33,7 +33,7 @@ externNP real_DOS
 externNP MyUpper
 externNP Int21Handler
 
-ifdef DBCS
+ifdef FE_SB
 externNP MyIsDBCSLeadByte		    ;near call is fine
 endif
 
@@ -678,7 +678,7 @@ PathDrvDSDX:
 	mov	dx,word ptr [si]; Get first two chars
 	or	dl,dl		; NUL in first byte?
 	jz	PDROK		; yes, OK
-ifdef DBCS
+ifdef FE_SB
 	push	ax
 	mov	al,dl
 	call	MyIsDBCSLeadByte    ; see if char is DBC.
@@ -822,7 +822,7 @@ copy_name_loop:
 	call	MyUpper 		; upcase the char
 	stosb
 
-ifdef DBCS
+ifdef FE_SB
 	call	MyIsDBCSLeadByte
 	jc	copy_name_loop		; copy second byte in east
 	movsb

@@ -71,6 +71,36 @@ extern word gpSafe,	/* 1 if may continue instruction */
 #if SHERLOCK
 
 #define STATIC /*static*/
+
+#ifdef WOW
+// Note:  The functions in this file were moved to the _MISCTEXT code segment
+//        because _TEXT was exceeding the 64K segment limit   a-craigj
+STATIC void InitDisAsm86(void);
+STATIC byte GetByte(void);
+STATIC word GetWord(void);
+STATIC long GetDWord(void);
+STATIC int GetImmAdr(int w);
+STATIC int GetImmData(int w);
+void PopSeg(int seg);
+STATIC void ModRMGeneral(byte op);
+STATIC void F(void);
+STATIC void DisAsmF(void);
+int IsPrefix(byte op0);
+int FAR DisAsm86(byte far *codeParm);
+#pragma alloc_text(_MISCTEXT,DisAsm86)
+#pragma alloc_text(_MISCTEXT,IsPrefix)
+#pragma alloc_text(_MISCTEXT,DisAsmF)
+#pragma alloc_text(_MISCTEXT,F)
+#pragma alloc_text(_MISCTEXT,ModRMGeneral)
+#pragma alloc_text(_MISCTEXT,PopSeg)
+#pragma alloc_text(_MISCTEXT,GetImmData)
+#pragma alloc_text(_MISCTEXT,GetImmAdr)
+#pragma alloc_text(_MISCTEXT,GetDWord)
+#pragma alloc_text(_MISCTEXT,GetWord)
+#pragma alloc_text(_MISCTEXT,GetByte)
+#pragma alloc_text(_MISCTEXT,InitDisAsm86)
+#endif
+
 #define NO_MEM
 
 /* int gpTrying = 0, gpEnable = 1, gpInsLen = 0; */
@@ -513,6 +543,7 @@ STATIC void DisAsmF(void) {
   return;
 } /* DisAsmF */
 
+
 int IsPrefix(byte op0) {
   switch (op0) {			/* check for prefix bytes */
 
@@ -545,7 +576,7 @@ int IsPrefix(byte op0) {
 
   /* like, call this with a pointer to the instruction, it will return */
   /* the opcode bytes used in *len, and a pointer to the disassembled insn */
-int near DisAsm86(byte far *codeParm) {
+int FAR DisAsm86(byte far *codeParm) {
   byte far *oldcode;
   byte op0, op1;
   byte opclass;

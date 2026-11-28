@@ -16,7 +16,7 @@ ERROR_BAD_LENGTH     equ 24
 endif
 
 
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSLeadByte
 endif
 
@@ -111,7 +111,7 @@ WE_Not_Separator:
 	stosb
         dec     cx
         jz      WE_filename_too_long
-ifdef DBCS				;Apr.26,1990 by AkiraK
+ifdef FE_SB				;Apr.26,1990 by AkiraK
         push    cx
 	call	FarMyIsDBCSLeadByte
         pop     cx
@@ -200,7 +200,7 @@ endif
 ; Fail the call.
 ; We _could_ alloc some memory to hold the cmd tail and make its
 ;   owner be the new hTask. However InitTask is documented to return 
-;   es=PSP, es:bx=cmd_tail. So we're screwed. Could truncate the cmd line.
+;   es=PSP, es:bx=cmd_tail. So we're in trouble. Could truncate the cmd line.
 ;   Cleaner to fail the exec.
 ;   Could grow the PSP and tack the big cmd tail on at the end. Scary!
 ; Unfortunately, kernel32.ExecWin16Program maps ERROR_BAD_LENGTH to

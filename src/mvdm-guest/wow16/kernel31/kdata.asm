@@ -19,21 +19,15 @@ public  __acrtused
 ; any code or data here.
 ;------------------------------------------------------------------------
 
-sBegin  EMSCODE
-labelB  <PUBLIC,beg_emscode>
-sEnd    EMSCODE
-
 sBegin  INITCODE
 labelB  <PUBLIC,initcode>
+labelB  <PUBLIC,beg_initcode>
 sEnd    INITCODE
 
 DataBegin INIT
 labelB  <PUBLIC,initdata>
+labelB  <PUBLIC,beg_initdata>
 DataEnd INIT
-
-DataBegin EMS
-labelB  <PUBLIC,beg_emsdata>
-DataEnd EMS
 
 
 ;------------------------------------------------------------------------
@@ -101,7 +95,7 @@ globalW ss_sel,0
   endif
 
 ;------------------------------------------------------------------------
-globalW winVer,30Ah     ; Windows version number for KERNEL.EXE header
+globalW winVer,400h     ; Windows version number for KERNEL.EXE header
 globalW fWinx,0         ; Flag from ldboot.asm
 globalW f8087,0         ; non zero if 8087 installed
 globalW PHTcount,0      ; Count of tasks with a PHT
@@ -143,6 +137,9 @@ globalD pDosWowData,0           ; -> rmode pointer to DosWowData in DOSDATA
 globalD pPMDosCDSCNT,0          ; -> DOS CDS Count variable
 globalD pPMDosCURDRV,0          ; -> DOS CurDrv variable
 globalD pPMDosPDB,0             ; -> pointer to PDB in DOSDATA
+globalD pPMDosExterr,0          ; -> pointer to DOS Exterr var (word)
+globalD pPMDosExterrLocus, 0    ; -> pointer to DOS ExterrLocus var (byte)
+globalD pPMDosExterrActionClass,0 ; -> pointer to DOS ExterrActionClass (word, byte each)
 endif
 
 globalD pFileTable,0            ; -> beginning of Sft chain
@@ -158,7 +155,7 @@ globalB DOS_revision,0          ; DOS minor version number
 globalB fInt21,0                ; Flag indicating INT 21 hooks are installed
 globalB fNovell,0               ; Have Novell network
 globalB fPadCode,0              ; Pad code segments for 286 chip bug
-globalB CurDOSDrive,0FFh	; Current drive according to DOS
+globalB CurDOSDrive,0FFh        ; Current drive according to DOS
 globalB DOSDrives,26            ; number of logical drives from DOS
 
 ;----------------------------------------------------------------------
@@ -171,9 +168,24 @@ globalB PhantArray,0,26
 
 ; Keyboard inquire structure
 globalB fFarEast,0              ; non zero means far eastern keyboard
-ifdef   DBCS
+ifdef   FE_SB
+
+labelB  <PUBLIC,DBCSVectorTable> ;LanguageId, SizeOfDBCSVector, [BeginRange, EndRange] []
+dw 411h                          ;JAPAN
+db 4, 81h, 9Fh, 0E0h, 0FCh
+dw 412h                          ;KOREA
+db 2, 81h, 0FEh
+dw 404h                          ;TAIWAN
+db 2, 81h, 0FEh
+dw 804h                          ;PRC
+db 2, 81h, 0FEh
+dw 0C04h                         ;HONGKONG
+db 2, 81h, 0FEh
+db 0                             ;End of table
+
 globalB fDBCSLeadTable,0,256    ; DBCS lead byte index table
-endif
+
+endif   ;FE_SB
 globalB KeyInfo,0,%(SIZE KBINFO)
 
 ; Procedure addresses initialized by InitFwdRef
@@ -201,6 +213,7 @@ globalD pUserGetFocus,0         ; -> USER.GetFocus function
 globalD pUserGetWinTask,0       ; -> USER.GetWindowTask function
 globalD pUserIsWindow,0         ; -> USER.IsWindow function
 globalD pGetFreeSystemResources,0 ; -> USER.GetFreeSystemResources function
+globalD plstrcmp,0              ; -> USER.lstrcmp function
 
 if ROM
   globalD pYieldProc,0          ; -> USER.UserYield
@@ -245,8 +258,10 @@ endif
 globalD gcompact_start,0        ; start to measure swapping
 globalD gcompact_timer,0        ; time spent in gcompact to measure swapping
 
-ifdef  JAPAN
+ifdef  FE_SB
+ifndef KOREA
   globalD pJpnSysProc,0         ; -> SYSTEM.JapanInquireSystem
+endif
 endif
 
 globalW WinFlags,0              ; see kernel.inc for defs of these
@@ -259,7 +274,10 @@ globalB Kernel_Flags,0,4        ; see kernel.inc for defs of these
 globalB Kernel_InDOS,0          ; set when we call the REAL DOS
 globalB Kernel_InINT24,0        ; set when Int 24h calls DOS funcs < 13
 
-globalB fBooting,1              ; Set to zero by bootdone
+; fBooting bits:
+; bit 1 (2h) is reset after kernel is loaded (for fixed blks alloc strategy)
+; fBooting is zeroed as a whole after full booting by bootdone
+globalB fBooting,3              ; Set to zero by bootdone
 globalB fChkSum,0               ; Flag set if segment checksumming enabled
 globalB fCheckFree,1            ; Set to zero by slowboot
 globalB cdevat,0                ; Int 24 state
@@ -296,7 +314,7 @@ Sys16Suffix DB '\system'        ; append to WinDir to get lpSystem16Dir
 public cBytesSys16Suffix
 cBytesSys16Suffix DW ($ - dataoffset Sys16Suffix)
 public SysWx86Suffix
-SysWx86Suffix DB '\Wx86'        ; append to SystemDir to get lpSystemWx86Dir
+SysWx86Suffix DB '\Sys32x86'    ; append to WinDir to get lpSystemWx86Dir
 public cBytesSysWx86Suffix
 cBytesSysWx86Suffix DW ($ - dataoffset SysWx86Suffix)
 
@@ -318,13 +336,19 @@ ifndef WOW
 ; The profile APIs are thunked for WOW
 globalB WinIniInfo,0,%(size PROINFO)
 globalB PrivateProInfo,0,%(size PROINFO)
+endif ; ndef WOW
 public szUserPro
 szUserPro   DB 'WIN.INI',0
+ifndef WOW
             DB  72 dup (0)      ; Room for a long path
 ;;;globalB      fUserPro,0              ; Current Profile is WIN.INI
 ;;;globalD lpszUserPro,0
 endif
 ; ndef WOW
+
+ifdef WOW
+globalW hWinnetDriver, 0
+endif ;WOW
 
 globalW BufPos,0                ; buffer pointer with OutBuf
 globalB OutBuf,0,70             ; 70 character out buffer
@@ -402,6 +426,9 @@ ifdef WOW
 ;------------------------------------------------------------------------
 ;       W O W    G L O B A L   D A T A
 ;------------------------------------------------------------------------
+public  achTermsrvWindowsDir   ; per user windows directory (for .ini files)
+achTermsrvWindowsDir DB MaxFileLen dup (0)
+
 globalW wCurTaskSS,0    ; Currently Running Task SS
 globalW wCurTaskBP,0    ; Currently Running Task BP
 globalD Dem16to32handle,0 ; -> DOS Emulation 16 to 32 bit handle convertion
@@ -414,6 +441,7 @@ globalW FastWOWCbRetCS,0; cs for above
 globalW WOWFastBopping,0; non-zero if fast call to WOW32 enabled
                         ; Jmp indirect through here for faster bops
 globalB fExitOnLastApp,0    ; Close WOW when the last app exits (not WOWEXEC)
+globalB fShutdownTimerStarted,0 ; 1 if the shutdown timer is running (shared WOW)
 
 ;; do not rearrange these or stick anything in the middle!
 ;;
@@ -432,6 +460,10 @@ globalW MOD_WINSOCK   ,0
 globalW MOD_TOOLHELP  ,0
 globalW MOD_MMEDIA    ,0
 globalW MOD_COMMDLG   ,0
+ifdef FE_SB
+globalW MOD_WINNLS    ,0
+globalW MOD_WIFEMAN   ,0
+endif ; FE_SB
 globalW ModCount      ,<($ - dataoffset wowtablemodstart) / 2>
 ;;
 ;;

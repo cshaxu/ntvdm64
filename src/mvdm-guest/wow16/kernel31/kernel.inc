@@ -112,11 +112,7 @@ endif
 ; Define IGROUP segments
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE,IGROUP
-createSeg   _GPFIX0,GPFIX0,WORD,PUBLIC,CODE,IGROUP  ; GP fault trapping
-createSeg   _GPFIX,GPFIX,WORD,PUBLIC,CODE,IGROUP
-createSeg   _GPFIX1,GPFIX1,WORD,PUBLIC,CODE,IGROUP
-createSeg   _EMS,EMSCODE,PARA,PUBLIC,CODE,IGROUP
-createSeg   _INITTEXT,INITCODE,BYTE,PUBLIC,CODE,IGROUP
+createSeg   _INITTEXT,INITCODE,WORD,PUBLIC,CODE,IGROUP
 
 defGrp IGROUP,CODE
 
@@ -129,7 +125,9 @@ createSeg   _MISCTEXT,MISCCODE,WORD,PUBLIC,CODE
 ; Define DGROUP segments
 
 createSeg   _DATA,DATA,PARA,PUBLIC,DATA,DGROUP
-createSeg   _EMSDATA,EMSDATA,WORD,PUBLIC,DATA,DGROUP
+createSeg   _GPFIX0,GPFIX0,WORD,PUBLIC,DATA,DGROUP  ; GP fault trapping
+createSeg   _GPFIX,GPFIX,WORD,PUBLIC,DATA,DGROUP
+createSeg   _GPFIX1,GPFIX1,WORD,PUBLIC,DATA,DGROUP
 createSeg   _INITDATA,INITDATA,WORD,PUBLIC,DATA,DGROUP
 if ?DFSTACK1
   createSeg   STACK,STACK,PARA,PUBLIC,DATA,DGROUP
@@ -174,7 +172,7 @@ endif
 
 if1
 
-ifdef DBCS
+ifdef FE_SB
 	FFDBCS = 1
 else
 	FFDBCS = 0
@@ -344,11 +342,17 @@ if KDEBUG
 
 ife ?RIPAUX
 externFP FarKernelError
+ifndef WOW
 externNP NearKernelError
+endif
 externFP	KOutDSStr
 endif
 
+ifdef WOW
+externFP	<KernelError>
+else
 externNP	<KernelError>
+endif
 
 DataBegin
 externB	szFKE	; "**** Fatal Kernel Error ****" - Only define the string once
@@ -356,7 +360,7 @@ DataEnd
 
 kerror	macro	errcode,msg,segarg,offarg
 	local	a
-	ifnb	<errcode>		;; Push either AX or errcode
+  ifnb	    <errcode>		;; Push either AX or errcode
 	push	errcode			;; Don't trash AX anymore!
   else
 	push	ax
@@ -372,20 +376,24 @@ kerror	macro	errcode,msg,segarg,offarg
 	push	dataOffset szFKE
   endif
 
-	ifnb	<segarg>		;; Push seg:offset or NULLPTR
+  ifnb	    <segarg>		;; Push seg:offset or NULLPTR
 	push	segarg
 	push	offarg
-	else
+  else
 	push	0
 	push	0
-	endif
+  endif
 
+  ifdef WOW
+	call	FarKernelError		;; Call Kernel Error
+  else
 	call	NearKernelError		;; Call Kernel Error
+  endif
 endm
 
 fkerror macro	errcode,msg,segarg,offarg
 	local	a
-	ifnb	<errcode>		;; Push either AX or errcode
+  ifnb	    <errcode>		;; Push either AX or errcode
 	push	errcode			;; Don't trash AX anymore!
   else
 	push	ax
@@ -401,20 +409,20 @@ fkerror macro	errcode,msg,segarg,offarg
 	push	dataOffset szFKE
   endif
 
-	ifnb	<segarg>		;; Push seg:offset or NULLPTR
+  ifnb	<segarg>		;; Push seg:offset or NULLPTR
 	push	segarg
 	push	offarg
-	else
+  else
 	push	0
 	push	0
-	endif
+  endif
 
 	call	FarKernelError		;; Call Kernel Error
-	endm
+endm
 
 mkerror macro	errcode,msg,segarg,offarg
 	local	a
-	ifnb	<errcode>		;; Push either AX or errcode
+  ifnb	    <errcode>		;; Push either AX or errcode
 	push	errcode			;; Don't trash AX anymore!
   else
 	push	ax
@@ -430,17 +438,18 @@ mkerror macro	errcode,msg,segarg,offarg
 	push	dataOffset szFKE
   endif
 
-	ifnb	<segarg>		;; Push seg:offset or NULLPTR
+  ifnb	    <segarg>		;; Push seg:offset or NULLPTR
 	push	segarg
 	push	offarg
-	else
+  else
 	push	0
 	push	0
-	endif
+  endif
 
 	call	FarKernelError		;; Call Kernel Error
-	endm
-else
+endm
+
+else  ;; not KDEBUG
 
 ifdef WOW ; For WOW we call FatalExitC which thunks to WK32FatalExit.
 externFP        <FatalExitC>
@@ -455,10 +464,10 @@ fkerror macro	errcode,msg,segarg,offarg	;; Non-Debug version
 mkerror macro	errcode,msg,segarg,offarg	;; Non-Debug version
         cCall   FatalExitC,<errcode>
 	endm
-else
-ife ?RIPAUX		 ; Dont declare external in RIPAUX.ASM
-externFP	<FatalExitDeath>
-endif
+else  ;; not WOW
+    ife ?RIPAUX		 ; Dont declare external in RIPAUX.ASM
+        externFP	<FatalExitDeath>
+    endif
 kerror	macro	errcode,msg,segarg,offarg	;; Non-Debug version
 	cCall	FatalExitDeath,<errcode>
 	endm
@@ -470,8 +479,8 @@ fkerror macro	errcode,msg,segarg,offarg	;; Non-Debug version
 mkerror macro	errcode,msg,segarg,offarg	;; Non-Debug version
 	cCall	FatalExitDeath,<errcode>
 	endm
-endif
-endif
+endif  ;; not WOW
+endif  ;; not KDEBUG
 
 ; define misc. register pairs
 ;
@@ -990,7 +999,16 @@ OPENSTRUC	ENDS
 ; GetAppCompatFlags/TDB_CompatFlags flag values
 
 GACF_IGNORENODISCARD	EQU	0001h	; Ignore GA_NODISCARD on GlobalAlloc
-GACF_HACKWINFLAGS	EQU	0400h	; mask out new win31 flags ie. WF_PAGING
+GACF_HACKWINFLAGS       EQU     0400h   ; mask out new win31 flags ie. WF_PAGING
+GACF_WINVER31           equ     00200000h ;Lie about windows version
+HIW_GACF_WINVER31       equ     0020h
+GACFE_INCREASESTACK	EQU     0040h   ; Increase the stack size for ALDUS
+GACF_31VALIDMASK        EQU     0FFE484AFh       ; valid bits for 3.1+ apps
+HIW_GACF_31VALIDMASK    EQU     0FFE4h
+LOW_GACF_31VALIDMASK    EQU         084AFh
+GACF_IGNOREFAULTS	EQU	002000000h
+GACF_ALWAYSZEROINIT	EQU	000400000h ;Always do GA_ZEROINIT on GlobalAlloc (overloads GACF_INCREASESTACK)
+GACF_MODULESPECIFIC     equ     000040000h ;Module-specific hack
 
 ; Look for module in Module Compatibilty section of win.ini
 MCF_FIXEDSEGLOW       = 00001h  ; Win31 behaviour for FIXED segs

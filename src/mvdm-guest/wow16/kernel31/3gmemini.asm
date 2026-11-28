@@ -34,6 +34,7 @@ externNP alloc_data_sel
 externNP alloc_data_sel32
 externNP GrowHeap
 externNP DPMIProc
+externFP greserve
 	 
 GA_ALIGN_BYTES = (((GA_ALIGN+1) SHL 4) - 1)
 GA_MASK_BYTES = NOT GA_ALIGN_BYTES
@@ -188,17 +189,41 @@ endif
 	mov	ds:[ebx].pga_freenext,ecx
 	pushad
 	SetKernelDS fs
-	mov	edx, 060000h			; Enough to boot quickly in
-	call	GrowHeap			  
-	jnc	short @F
-	mov	edx, 020000h			; Insist on enough for fence
+        mov     edx, 030000h                    ; Insist on enough for fence
 	call	GrowHeap
-@@:
+        jc      short Failed_GrowHeap           ;garage sale machine,tough luck!
+
+                                                ; 192k (3 segs) fixed greserve
+	mov	ax, 1000h			; fence it all off. (in paras)
+	push	fs
+	call	greserve			; greserve will triple the no.
+	pop	fs
+	or 	ax, ax
+	stc					; assume failure
+	jz	short Failed_GrowHeap
+
+ifdef WOW
+        clc
+        ; WOW isn't greedy and doesn't have gcommit_block
+else
+        mov     esi, ds:[edi].phi_last          ; sentinel
+	mov	esi, ds:[esi].pga_prev		; not_there
+	mov	esi, ds:[esi].pga_prev		; free blk
+	call	gcommit_block			; commit it all
+	jc	short Failed_GrowHeap		; to guarantee stable system
+
+        ; Let's start with 20MB reserve and allocate more as reqd.
+	mov	edx, 20*1024*1024		; Let's get greedy
+	call	GrowHeap			  
+        clc                                     ; we don't care about this fail
+endif
+Failed_GrowHeap:
 	UnSetKernelDS fs
 	popad	     
 	jc	short FailGlobalInit
 	mov	ax,hInitMem
 	clc
+
 FailGlobalInit:
 cEnd
 
@@ -474,7 +499,7 @@ else
 endif
 
 if ROM
-	; now deal with the free sucker
+	; now deal with the free one
 	mov	eax, ds:[ebx].pga_address
 	add	eax, ds:[ebx].pga_size
 	add	eax, GA_ALIGN_BYTES

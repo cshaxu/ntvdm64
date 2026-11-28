@@ -51,6 +51,10 @@ endif
 
 DataEnd
 
+ifdef WOW
+externFP FatalExitC
+endif
+
 ;-----------------------------------------------------------------------;
 ;   CODE SEGMENT DEFINITION						;
 ;-----------------------------------------------------------------------;
@@ -68,7 +72,6 @@ assumes ES,NOTHING
 
 externFP ExitKernel
 externFP FatalAppExit
-externFP FatalExitC
 
 if KDEBUG
 
@@ -525,7 +528,11 @@ else				    ; DEBUG ONLY SECTION STARTS HERE!
 	assumes	ds, nothing
 	assumes	es, nothing
 
+ifdef WOW
+cProc GetSymFileName,<PUBLIC,FAR>,<ds,si,di>
+else
 cProc GetSymFileName,<PUBLIC,NEAR>,<ds,si,di>
+endif
 
 ParmW hExe
 ParmD lpName
@@ -591,7 +598,11 @@ cEnd
 	assumes	ds, nothing
 	assumes	es, nothing
 
+ifdef WOW
+cProc OpenSymFile,<PUBLIC,FAR>,<ds,si,di>
+else
 cProc OpenSymFile,<PUBLIC,NEAR>,<ds,si,di>
+endif
 
 ParmD	path
 
@@ -632,7 +643,11 @@ cEnd
 	assumes	ds, nothing
 	assumes	es, nothing
 
+ifdef WOW
+cProc GetDebugString,<PUBLIC,FAR>,<di>
+else
 cProc GetDebugString,<PUBLIC,NEAR>,<di>
+endif
 
 parmW	strIndex
 
@@ -667,7 +682,11 @@ cEnd
 	assumes	ds, nothing
 	assumes	es, nothing
 
+ifdef WOW
+cProc GetExeHead,<PUBLIC,FAR>
+else
 cProc GetExeHead,<PUBLIC,NEAR>
+endif
 
 cBegin	nogen
 	push	ds
@@ -684,12 +703,18 @@ cEnd	nogen
 ;   LSHL() -								;
 ;									;
 ;-----------------------------------------------------------------------;
+ifdef WOW
+if KDEBUG
+sEnd	CODE
+sBegin  MISCCODE
+assumes cs, MISCCODE
+endif
+endif
 
 	assumes	ds, nothing
 	assumes	es, nothing
 
 cProc LSHL,<PUBLIC,NEAR>
-
 cBegin	nogen
 	pop	bx
 	pop	cx
@@ -702,6 +727,13 @@ lshl1:
 	jmp	bx
 cEnd	nogen
 
+ifdef WOW
+if KDEBUG
+sEnd    MISCCODE
+sBegin	CODE
+assumes CS,CODE
+endif
+endif
 
 ;-----------------------------------------------------------------------;
 ;									;
@@ -733,7 +765,11 @@ cBegin nogen
 	push	[bp+8]
 	push	[bp+6]
 	mov	bp,[bp]
-	call	KernelError
+ifdef WOW
+    cCall	<far ptr Far_KernelError>
+else
+    call    KernelError
+endif
 	or	ax, ax
 	RESTOREREGS
 	pop	bp
@@ -750,6 +786,7 @@ cEnd	nogen
 ;	05-09-91 EarleH modified to save and restore all registers.	;
 ;									;
 ;-----------------------------------------------------------------------;
+ifndef WOW
 
 cProc NearKernelError,<PUBLIC,NEAR,NODATA>
 
@@ -763,7 +800,7 @@ cBegin nogen
 
 ;	push	[bp+12]		; only pass 4 words now
 	push	[bp+10]		; err code
-	push	ds		; seg of string
+	push	ds		    ; seg of string
 	push	[bp+8]		; offset of string
 	push	[bp+6]
 	push	[bp+4]
@@ -777,6 +814,7 @@ cBegin nogen
 @@:
 	ret	8
 cEnd	nogen
+endif  ;; ! WOW
 
 
 ;-----------------------------------------------------------------------;
@@ -785,7 +823,11 @@ cEnd	nogen
 ;									;
 ;-----------------------------------------------------------------------;
 
+ifdef WOW
+cProc IsCodeSelector,<PUBLIC,FAR>
+else
 cProc IsCodeSelector,<PUBLIC,NEAR>
+endif
 
 parmW Candidate
 
@@ -871,8 +913,15 @@ cBegin
 	cCall	[pDisableProc]
 	jmps	tm2
 tm1:
+ifdef   NEC_98
+    mov     ah,41h          ;graphic picture stop display
+    int     18h
+    mov     ah,0Ch          ;text picture start disply
+    int     18h
+else    ; NEC_98
 	mov	ax, 3
 	int	10h
+endif   ; NEC_98
 tm2:
 cEnd
 
@@ -1080,4 +1129,35 @@ cEnd
 
 sEnd	CODE
 
+if KDEBUG
+ifdef WOW
+sBegin MISCCODE
+
+assumes cs, MISCCODE
+assumes ds, nothing
+assumes es, nothing
+
+externFP KernelError
+
+;-----------------------------------------------------------------------;
+; allows KernelError to be called from _TEXT code segment
+cProc   Far_KernelError,<PUBLIC,FAR>
+    parmW   errcode
+    parmD   lpmsg1
+    parmD   lpmsg2
+cBegin
+    push  [bp+14]
+    push  [bp+12]
+    push  [bp+10]
+    push  [bp+8]
+    push  [bp+6]
+    call  far ptr KernelError
+cEnd
+
+sEnd MISCCODE
+
+endif  ;; WOW
+endif  ;; KDEBUG
+
 end
+

@@ -283,7 +283,7 @@ exitPlayMetaFile:
 * converted into a mono bitmap as opposed to a color bitmap).
 *
 * Returns: TRUE         it is a B&W bitmap
-*          FALSE        this sucker is for color
+*          FALSE        this is for color
 *
 * Effects: ?
 *

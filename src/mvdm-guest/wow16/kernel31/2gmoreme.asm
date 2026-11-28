@@ -618,7 +618,7 @@ find_TDB:
 	push	ds
 	SetKernelDS
 
-;;;	xor	cx, cx			; Hack from hell for Legend
+;;;	xor	cx, cx			; bad Hack for Legend
 ;;;	cmp	ax, cur_dos_PDB		; Are we on task's PDB
 ;;;	je	nothing_to_hack		;   Yes, fine
 ;;;	mov	cx, cur_dos_PDB		; No, save the PDB to restore
@@ -835,7 +835,7 @@ requested_size_OK:
 ;  So we cheat here, and set the minimum to be twice the rmode number.
 ; We have to prevent the app from setting the swap area too
 ;  small.  So we recalculate the minimum needed.  We should
-;  do this is rmode as well, but the chance of screw up is
+;  do this is rmode as well, but the chance of messing up is
 ;  much larger in pmode, where new app writers are apt to
 ;  be very cavalier with lots of memory.
 ; We should keep another NE variable instead of always

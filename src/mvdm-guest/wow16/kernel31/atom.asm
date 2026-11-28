@@ -29,7 +29,7 @@ externW  <pAtomTable>
 
 externFP <LocalAlloc,LocalFree,GlobalHandle>
 externNP <MyUpper>
-ifdef DBCS
+ifdef FE_SB
 externNP MyIsDBCSLeadByte
 endif
 
@@ -105,7 +105,7 @@ cBegin
 	mov     [action],cl
 
 	mov     cx,SEG_pName		; If segment value is zero
-ifdef DBCS
+ifdef FE_SB
 	or	cx,cx
 	jne	@F
 	jmp	haveIntAtom
@@ -135,12 +135,12 @@ loop1:  				; while {
 	jz      xloop1
 	inc     cl      		; size++
 	jz      fail1   		; if (size > 255) fail
-ifdef DBCS
+ifdef FE_SB
 	call	MyIsDBCSLeadByte	; Is first of 2byte DBCS char ?
 	jnc	loop1ax			; Yes.
 endif
 	call    MyUpper
-ifdef DBCS
+ifdef FE_SB
 	jmp	short loop1a		; go normal
 loop1ax:
 	mov	bx, dx			; caluculate hash value
@@ -217,7 +217,7 @@ loop4:
 	jcxz    loop4x
 	dec     cx
 	lodsb   			; c1 = *s1++
-ifdef DBCS
+ifdef FE_SB
 	call	MyIsDBCSLeadByte	; first byte of 2byte ?
 	jc	loop4a			; No, go normal
 	mov	ah, al			; save char

@@ -54,6 +54,8 @@ public  __E000h
 public  __F000h
 public  __ROMBIOS
 public  __WinFlags
+public  __flatcs
+public  __flatds
 
 public  __MOD_KERNEL
 public  __MOD_DKERNEL
@@ -68,6 +70,10 @@ public  __MOD_WINSOCK
 public  __MOD_TOOLHELP
 public  __MOD_MMEDIA
 public  __MOD_COMMDLG
+ifdef FE_SB
+public  __MOD_WINNLS
+public  __MOD_WIFEMAN
+endif ; FE_SB
 
     __ahshift = 3
     __ahincr  = 1 shl __ahshift
@@ -82,6 +88,8 @@ public  __MOD_COMMDLG
     __F000h     = 0F000h
     __ROMBIOS   = 0F000h
     __WinFlags  = 1
+    __flatcs    = 1Bh
+    __flatds    = 23h
 
     __MOD_KERNEL     = 0h
     __MOD_DKERNEL    = 0h
@@ -96,6 +104,10 @@ public  __MOD_COMMDLG
     __MOD_TOOLHELP   = 0h
     __MOD_MMEDIA     = 0h
     __MOD_COMMDLG    = 0h
+ifdef FE_SB
+    __MOD_WINNLS     = 0h    ; for IME
+    __MOD_WIFEMAN    = 0h    ; for WIFEMAN
+endif ; FE_SB
 
 BOOTSTACKSIZE   =  512
 EXTRASTACKSIZE  = (4096-BOOTSTACKSIZE)
@@ -108,6 +120,8 @@ MW3_ReqInstall_Ret_3    EQU 02h ; Return number 3
 MW3_ReqInstall_Ret_4    EQU 03h ; Return number 4
 
 externFP lstrlen
+externFP lstrcat
+externFP lstrcpy
 externFP IGlobalAlloc
 externFP IGlobalFree
 externFP IGlobalRealloc
@@ -150,6 +164,13 @@ if KDEBUG
 externFP ValidateCodeSegments
 endif
 
+ifdef FE_SB
+externFP GetSystemDefaultLangID
+endif
+
+externFP TermsrvGetWindowsDir
+
+
 externW pStackBot
 externW pStackMin
 externW pStackTop
@@ -181,6 +202,8 @@ externB szUserPro
 endif
 externB szBootLoad
 externB szCRLF
+externB szMissingMod
+externB szPleaseDoIt
 externB fPadCode
 ;externW EMScurPID
 ;externW PID_for_fake
@@ -264,6 +287,9 @@ externW cBytesSysWx86Suffix
 externD pPMDosCURDRV
 externD pPMDosCDSCNT
 externD pPMDosPDB
+externD pPMDosExterr
+externD pPMDosExterrLocus
+externD pPMDosExterrActionClass
 externD pDosWowData
 
 globalW cbRealWindowsDir,0
@@ -276,6 +302,8 @@ achSystem16Dir    DB 128 DUP(?)
 achSystemWx86Dir  DB 128 DUP(?)
 
 public cbRealWindowsDir, achRealWindowsDir, achWindowsDir, achSystem16Dir
+externB achTermSrvWindowsDir           ; windows directory path (for win.ini)
+
 
 endif
 
@@ -324,12 +352,6 @@ DataEnd INIT
 ;------------------------------------------------------------------------
 ;  EMSDATA Variables
 ;------------------------------------------------------------------------
-
-DataBegin EMS
-
-externB  beg_emsdata
-
-DataEnd EMS
 
 
 ;------------------------------------------------------------------------
@@ -384,11 +406,10 @@ externW cur_dos_pdb
 endif
 endif
 
-ifdef DBCS
+ifdef FE_SB
 externFP FarMyIsDBCSTrailByte
 endif
 
-externP  beg_emscode
 
 
 ;------------------------------------------------------------------------
@@ -457,7 +478,7 @@ endif
 ;                                   ;
 ; Determines whether we should initialize in a smaller amount of    ;
 ; memory, leaving room for an EEMS swap area.  If so, we rep-move the   ;
-; code to a lower address, and bugger the PSP to report less memory ;
+; code to a lower address, and tell the PSP to report less memory ;
 ; available.  It then does lots more of stuff.              ;
 ;                                   ;
 ; Arguments:                                ;
@@ -499,6 +520,7 @@ endif
 
 cProc   BootStrap,<PUBLIC,NEAR>
 cBegin  nogen
+ifndef  NEC_98
 if KDEBUG
     jmp short Hello_WDEB_End
 Hello_WDEB:
@@ -522,6 +544,7 @@ Hello_WDEB_End:
     pop es
     pop ax
 endif
+endif   ; NEC_98
     BootTrace   'a'
 
 if ROM
@@ -563,19 +586,31 @@ ifdef WOW
         mov     pDosWowData.sel, es
 
         mov     ax, word ptr es:[di].DWD_lpCurPDB
-        mov     dx, word ptr es:[di].DWD_lpCurPDB+2
+;       mov     dx, word ptr es:[di].DWD_lpCurPDB+2
         mov     pPMDosPDB.off,ax
         mov     pPMDosPDB.sel,0                 ;to force gpfault if not ready
 
         mov     ax, word ptr es:[di].DWD_lpCurDrv
-        mov     dx, word ptr es:[di].DWD_lpCurDrv+2
+;       mov     dx, word ptr es:[di].DWD_lpCurDrv+2
         mov     pPMDosCURDRV.off,ax
         mov     pPMDosCURDRV.sel,0              ;to force gpfault if not ready
 
         mov     ax, word ptr es:[di].DWD_lpCDSCount
-        mov     dx, word ptr es:[di].DWD_lpCDSCount+2
+;       mov     dx, word ptr es:[di].DWD_lpCDSCount+2
         mov     pPMDosCDSCNT.off,ax
         mov     pPMDosCDSCNT.sel,0              ;to force gpfault if not ready
+
+        mov     ax, word ptr es:[di].DWD_lpExterr
+        mov     pPMDosExterr.off, ax
+        mov     pPMDosExtErr.sel, 0
+
+        mov     ax, word ptr es:[di].DWD_lpExterrLocus
+        mov     pPMDosExterrLocus.off, ax
+        mov     pPMDosExtErrLocus.sel, 0
+
+        mov     ax, word ptr es:[di].DWD_lpExterrActionClass
+        mov     pPMDosExterrActionClass.off, ax
+        mov     pPMDosExtErrActionClass.sel, 0
 
         pop     dx
         pop     di
@@ -639,6 +674,9 @@ ifdef WOW
         mov     pPMDosPDB.sel,ax                ;make this a PM pointer
         mov     pPMDosCURDRV.sel,ax             ;make this a PM pointer
         mov     pPMDosCDSCNT.sel,ax             ;make this a PM pointer
+        mov     pPMDosExterr.sel,ax
+        mov     pPMDosExterrLocus.sel,ax
+        mov     pPMDosExterrActionClass.sel,ax
         pop     bx
         pop     ax
 
@@ -664,6 +702,7 @@ inited_ok:
 
     mov bx, WinFlags
 ifndef  JAPAN   ; should be removed because of IBM dependent code.
+ifndef  NEC_98
         ; InitFwdRef routine will set 80x87 status bit in WinFlags
         ; and exported location #178.
 
@@ -674,6 +713,7 @@ ifndef  JAPAN   ; should be removed because of IBM dependent code.
     jz  no_80x87        ;   to check for an 8087
     or  bh,WF1_80x87
 no_80x87:
+endif   ; NEC_98
 endif   ;NOT JAPAN
 
 ifdef WOW
@@ -1064,31 +1104,11 @@ endif
 
 ; Determine size of kernel's largest discardable code segment
 
-    xor ax,ax               ; No max yet.
-    mov cx,es:[ne_cseg]
-get_largest_loop:
-    test    es:[bx].ns_flags,NSDATA     ; Code segment?
-    jnz not_disc_code
-    .errnz  NSCODE
-    test    es:[bx].ns_flags,NSDISCARD  ; Discardable?
-    jz  not_disc_code           ; No, ignore.
-    mov dx,es:[bx].ns_minalloc      ; Yes, get size
-    add dx,0Fh              ; in paragraphs
-    shr dx,1
-    shr dx,1
-    shr dx,1
-    shr dx,1
-    cmp ax,dx           ; Biggest NR Seg?
-    jae not_disc_code
-    mov ax,dx
-not_disc_code:
-    add bx,SIZE NEW_SEG1
-    loop    get_largest_loop
-no_NR_segments:
-    cmp ax,es:[ne_swaparea]
-    jbe leave_it_be
+; don't bother with swap area's anymore. Its fixed 192k (3segs)
+; picked this up from Win95
+
+    xor     ax,ax                           ; No max
     mov es:[ne_swaparea],ax
-leave_it_be:
     BootTrace   'v'
 
 
@@ -1681,16 +1701,17 @@ ifdef WOW
 
     mov     si, dataoffset MOD_KERNEL
     mov     cx, ModCount ; # fixups to do
-    mov     di, 520     ; first ordinal of the group
+    mov     di, 570      ; first ordinal of the group (DANGER hardcoded from kernel.def)
 
 Mexico:
+
     push    si
     push    di
     push    cx
 
     push    hExeHead
     push    0
-    push    di
+    push    di  
     call    GetProcAddress
 
     pop     cx
@@ -1913,25 +1934,22 @@ ifdef WOW
 
 
 ;
-; build the Wx86 system directory "Windir\System32\Wx86"
+; build the Wx86 system directory "Windir\Sys32x86"
 ;
     mov lpSystemWx86Dir.sel,ds
     mov lpSystemWx86Dir.off,dataoffset achSystemWx86Dir
 
     mov es,lpSystemWx86Dir.sel
     mov di,lpSystemWx86Dir.off
-    mov cx,cBytesSysDir
-    mov si,lpSystemDir.off
-    push ds
-    mov ds,lpSystemDir.sel
+    mov cx,cbRealWindowsDir
+    mov si,dataoffset achRealWindowsDir
     rep movsb                      ; copy System dir (Windows\System32)
-    pop ds
 
     mov si,dataoffset SysWx86Suffix
     mov cx,cBytesSysWx86Suffix
     rep movsb                      ; tack on "\Wx86"
 
-    mov cx,cBytesSysDir
+    mov cx,cbRealWindowsDir
     add cx,cBytesSysWx86Suffix
     mov cBytesSysWx86Dir,cx
 
@@ -1949,6 +1967,29 @@ ifdef WOW
 
     mov     ax,4f3h
     int     31h
+    
+; Now that we've built up the system dir from the windows dir, set 
+; the windows dir to where it should be for this user.
+    push  es
+    cld
+    mov   di,offset achTermsrvWindowsDir
+    cCall TermsrvGetWindowsDir,<ds, di, MaxFileLen>
+    or    ax, ax                
+    jz    @F                    ; ax = 0 -> error, just leave windows dir
+
+    smov es,ds
+    mov  cx,-1
+    xor  ax,ax
+    repnz scasb
+    not  cx
+    dec  cx                     ; length of windows directory 
+
+    mov lpWindowsDir.sel,ds
+    mov lpWindowsDir.off,offset achTermsrvWindowsDir
+    mov cBytesWinDir,cx
+@@:
+    pop  es
+    
 endif
 
 
@@ -1997,6 +2038,10 @@ CheckSwitch:
 NoSwitch:
     pop ds
     ReSetKernelDS
+
+        ;** Reset secret flag for memory manager.  Fixed segments will go
+        ;** >1MB after this
+        and     fBooting, NOT 2
 
         ;** We want to grow the SFT *before* loading the modules,
         ;**     not after, like was the case previous to win3.1
@@ -2134,7 +2179,8 @@ ifdef WOW
 szAfterKeyboardDriver label byte        ;Used so we can tell key driver loaded
     DB  'MOUSE.DRV',0
 
-ifdef   DBCS_WIFE
+ifdef   FE_SB
+szBeforeWifeMan label byte  ;Used so we can tell key driver loaded
     DB  'WIFEMAN.DLL', 0    ;WIFE manager has to be loaded before display driver
 endif
     DB  'VGA.DRV',0
@@ -2142,11 +2188,17 @@ endif
         DB      'COMM.DRV',0
         DB      'USER.EXE',0
         DB      'GDI.EXE',0
+ifdef   FE_SB   
+szBeforeWinNls label byte   ;Used so we can tell key driver loaded
+    DB  'WINNLS.DLL', 0     ;bug #112335
+endif
+
 else
         DB      'KEYBOARD.DRV',0
 szAfterKeyboardDriver label byte    ;Used so we can tell key driver loaded
     DB  'MOUSE.DRV',0
-ifdef   DBCS_WIFE
+ifdef   FE_SB
+szBeforeWifeMan label byte  ;Used so we can tell key driver loaded
     DB  'WIFEMAN.DLL', 0    ;WIFE manager has to be loaded before
                     ;display driver
 endif
@@ -2157,6 +2209,11 @@ endif
     DB  'OEMFONTS.FON',0    ; For Internationals use.
     DB  'GDI.EXE',0
     DB  'USER.EXE',0
+ifdef   FE_SB
+szBeforeWinNls label byte   ;Used so we can tell key driver loaded
+    DB  'WINNLS.DLL', 0    
+endif
+
 endif
 
 ifdef WOW
@@ -2221,6 +2278,47 @@ tty1:
 tty2:
 cEnd
 
+ifdef WOW
+cProc   LoadFail,<PUBLIC,NEAR,NODATA>, <ds,si,di,cx>
+    parmD   s
+cBegin
+    ;** Put Up a Dialog Box If we can't load a module
+
+    ; since szPleaseDoIt resides in protected cs we can't concat the module
+    ; name to it -- so we need to copy it to the stack
+
+    ;szPleaseDoIt db "Please re-install the following module to your system32
+    ;                 directory: ",13,10,9,9,0
+    mov     di,sp      ; save current stack pointer
+    sub     sp,100h    ; allocate for new concat'd string on the stack
+    mov     si,sp      ; save the start of the stack string
+
+    push    ss         ; copy szPleaseDoIt to the stack buffer
+    push    si
+    push    cs
+    push    codeOFFSET szPleaseDoIt
+    call    lstrcpy
+
+    push    ss         ; concat module name to string on stack
+    push    si
+    lds     cx, s      ; get the module name
+    push    ds
+    push    cx
+    call    lstrcat
+
+    push    ss         ;push finished stack string now
+    push    si
+    push    cs         ;szMissingMod db "KERNEL: Missing 16-bit module:",0
+    push    codeOFFSET szMissingMod      ; Set Caption 
+    push    0                            ;No left button
+    push    SEB_CLOSE + SEB_DEFBUTTON    ;Button 1 style
+    push    0                            ;No right button
+externFP kSYSERRORBOX
+    call    kSYSERRORBOX                 ;Put up the system message
+
+    mov     sp,di                        ; restore sp
+cEnd
+else  // non-WOW
 cProc   LoadFail,<PUBLIC,NEAR,NODATA>, <ds>
     parmD   s
 cBegin
@@ -2236,6 +2334,7 @@ cBegin
     mov bx, dataoffset szCRLF
     cCall   ttywrite, dsbx
 cEnd
+endif
 
 cProc   SlowBoot,<PUBLIC,NEAR>
 cBegin nogen
@@ -2429,6 +2528,39 @@ sbloop1:
     UnSetKernelDS   es
 
 sbloop2:                ; load USER.EXE, GDI.EXE
+ifdef   FE_SB
+        ;** If we just load the fae east modules, we want to
+        ;**     checks the system locale vale which is far east
+        ;**     locale.
+        ;**     If system locale is not far east, then we skip
+        ;**     to load far east module.
+        cmp     di,dataOffset szBeforeWifeMan
+        je      SB_DoFarEastModule
+        cmp     di,dataOffset szBeforeWinNls
+        jne     SB_DoLoadModule
+
+SB_DoFarEastModule:
+                cCall   GetSystemDefaultLangID
+                ; return: ax is system locale value
+                cmp     ax,411h
+                je      SB_DoLoadModule
+                cmp     ax,412h
+                je      SB_DoLoadModule
+                cmp     ax,404h
+                je      SB_DoLoadModule
+                cmp     ax,804h
+                je      SB_DoLoadModule
+                cmp     ax,0c04h
+                je      SB_DoLoadModule
+
+                        ; skip to next module
+                        mov cx,-1
+                        xor ax,ax
+                        cld
+                        repnz   scasb
+                        jmp     SB_NotKeyboardDriver
+SB_DoLoadModule:
+endif
     cCall   LoadNewExe,<di>
         push    ax                      ; Save hInst return value
     SetKernelDS es
@@ -2512,8 +2644,6 @@ sb4:
     jz  @F
 
     cCall   LoadModule,<lpBootApp,dsax>
-    or  kernel_flags,KF_pUID
-    mov fBooting,0
     jmps    asdf
 
 @@: cCall   FlushCachedFileHandle,<hUser>   ; in case 100 fonts are loaded
@@ -2649,6 +2779,8 @@ sEnd    INITCODE
 
 DataBegin INIT
 
+externB beg_initdata
+
 szKernel    DB  'KERNEL',0
 szWindows       DB  'WINDOWS',0
 
@@ -2687,6 +2819,8 @@ sBegin  INITCODE
 assumes cs,CODE
 assumes ds,nothing
 assumes es,nothing
+
+externB beg_initcode
 
 
 cProc   BootDone,<PUBLIC,NEAR>
@@ -2848,19 +2982,20 @@ endif
 
 ; Shrink DGROUP down to its post initialization size
 
-    mov cx,dataOFFSET beg_emsdata   ; don't need EMS data
-need_EMS_data:
+    mov     cx,dataOFFSET beg_initdata   ; don't need init data
 
+    ; dx doubles as high word and specifies fixed
+    ; reallocation
+    xor     dx,dx
     cCall   IGlobalReAlloc,<ds,dx,cx,dx>     ; Realloc DGROUP
 
-    xor dx,dx
+    xor     dx,dx
 
 
 ; Now shrink the resident CODE segment
 
 ife ROM
-    mov cx,codeOFFSET beg_emscode   ; dont need EMS code
-need_EMS_code:
+    mov cx,codeOFFSET beg_initcode   ; dont need init code
 
 ;   cCall   IGlobalReAlloc,<cs,dxcx,dx>
 ;   jmps    BootSchedule          ; Jump to schedule first app
@@ -2907,7 +3042,7 @@ cEnd    nogen
     assumes es,nothing
 
 cProc   check_TEMP,<PUBLIC,NEAR>,<ds,es>
-ifdef   DBCS
+ifdef   FE_SB
     localW  pMyBuf
 endif
 cBegin
@@ -2924,13 +3059,13 @@ cBegin
     smov    es,ss
     cld
     stosw
-ifdef   DBCS
+ifdef   FE_SB
     mov pMyBuf,di       ; save string offset(exclude D:)
 endif
 stmp2:
     lodsw
     or  al,al           ; no more enviroment
-ifdef   DBCS
+ifdef   FE_SB
     jnz @F          ; I hate this
     jmp stmpNo1
 @@:
@@ -2978,7 +3113,7 @@ stmpNo:
     cmp es:[di-1],al        ; does it already end in \
     jnz stmpNoF         ; no, just store it
     dec di          ; override it
-ifdef   DBCS
+ifdef   FE_SB
     push    si
     mov si,pMyBuf
     call    FarMyIsDBCSTrailByte    ;is that '\' a DBCS trailing byte?
@@ -2989,7 +3124,7 @@ endif
 stmpNoF:
     stosw
     xor ax,ax
-    stosb               ; zero terminate the sucker
+    stosb               ; zero terminate it
     pop es          ; recover pointer to TEMP
     pop di
     smov    ds,ss

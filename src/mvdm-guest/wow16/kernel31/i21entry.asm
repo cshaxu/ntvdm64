@@ -55,6 +55,9 @@ endif
 ifdef WOW
 externD pPMDosCURDRV
 externD pPMDosPDB
+externD pPMDosExterr
+externD pPMDosExterrLocus
+externD pPMDosExterrActionClass
 
 externD pFileTable
 externW WinFlags
@@ -68,16 +71,6 @@ endif
 DataEnd
 
 externFP WriteOutProfiles
-
-sBegin  CODE
-assumes CS,CODE
-assumes ds, nothing
-assumes es, nothing
-
-ife ROM
-externD prevInt21Proc
-endif
-
 ifdef WOW
 externFP WOWFileRead
 externFP WOWFileWrite
@@ -98,6 +91,86 @@ externFP WOWGetCurrentDirectory
 externFP WOWSetCurrentDirectory
 externFP WOWGetCurrentDate
 externFP WOWDeviceIOCTL
+endif
+
+SetDosErr macro ErrorCode,ErrorCodeLocus,ErrorCodeAction,ErrorCodeClass
+        push es
+        push di
+        push ax
+        mov  ax, pPMDosExterr.sel
+        mov  es, ax
+        pop  ax
+
+        mov di, pPMDosExterr.off
+        mov word ptr es:[di], ErrorCode
+        mov WOWLastError, ErrorCode
+
+        ifnb <ErrorCodeLocus>
+           mov di, pPMDosExterrLocus.off
+           mov byte ptr es:[di], ErrorCodeLocus
+        endif
+        ifnb <ErrorCodeAction>
+           mov di, pPMDosExterrActionClass.off
+           mov byte ptr es:[di], ErrorCodeAction
+           mov byte ptr es:[di+1], ErrorCodeClass
+        endif
+        pop di
+        pop es
+endm
+
+CheckDosErr macro
+        push es
+        push di
+        push ax
+        mov  ax, pPMDosExterr.sel
+        mov  es, ax
+        pop  ax
+        mov  di, pPMDosExterr.off
+        cmp  word ptr es:[di], 0
+        pop  di
+        pop  es
+endm
+
+
+GetDosErr macro regCode,regCodeLocus,regCodeAction,regCodeClass
+        push es
+        push di
+        push ax
+        mov ax, pPMDosExterr.sel
+        mov es, ax
+        pop ax
+
+        mov di, pPMDosExterr.off
+        mov regCode, word ptr es:[di]
+        ; mov regCode, WOWLastError
+
+        ifnb <regCodeLocus>
+             mov di, pPMDosExterrLocus.off
+             mov regCodeLocus, byte ptr es:[di]
+        endif
+
+        ifnb <regCodeAction>
+             mov di, pPMDosExterrActionClass.off
+             mov regCodeAction, byte ptr es:[di]
+             mov regCodeClass,  byte ptr es:[di+1]
+        endif
+
+        pop di
+        pop es
+endm
+
+
+sBegin  CODE
+assumes CS,CODE
+assumes ds, nothing
+assumes es, nothing
+
+ife ROM
+externD prevInt21Proc
+endif
+
+ifdef WOW
+externFP WOWLFNEntry
 
 externNP DPMIProc
 endif
@@ -133,8 +206,11 @@ endif
 endif
         endm
 
-        public DosTrap1
-DosTrap1:
+sEnd    CODE
+
+
+sBegin  DATA
+DosTrap1        label   word
 ;;;             entry   not_supported           ; 00  abort call
 ;;;             entry   not_supported           ; 01  read keyboard and echo
 ;;;             entry   not_supported           ; 02  display character
@@ -244,7 +320,12 @@ DosTrap1:
                 entry   PassOnThrough           ; 6a
                 entry   PassOnThrough           ; 6b
                 entry   PathDSSICall            ; 6c  Extended File Open
-TableEnd = 6ch
+                entry   PassOnThrough           ; 6d
+                entry   PassOnThrough           ; 6e
+                entry   PassOnThrough           ; 6f
+                entry   PassOnThrough           ; 70
+                entry   PassOnThrough           ; 71  LFN API
+TableEnd = 71h
 
 
 ifdef W_Q21
@@ -329,16 +410,46 @@ QD_FIRST equ    0eh
         dw      offset Not_WOW_Handled          ;5a
         dw      offset Not_WOW_Handled          ;5b
         dw      offset QuickLock                ;5c
+
+ifdef IGROUP_HAS_ENOUGH_ROOM
+        dw      offset Not_WOW_Handled          ;5d
+        dw      offset Not_WOW_Handled          ;5e
+        dw      offset Not_WOW_Handled          ;5f
+        dw      offset Not_WOW_Handled          ;60
+        dw      offset Not_WOW_Handled          ;61
+        dw      offset Not_WOW_Handled          ;62
+        dw      offset Not_WOW_Handled          ;63
+        dw      offset Not_WOW_Handled          ;64
+        dw      offset Not_WOW_Handled          ;65
+        dw      offset Not_WOW_Handled          ;66
+        dw      offset Not_WOW_Handled          ;67
+        dw      offset Not_WOW_Handled          ;68
+        dw      offset Not_WOW_Handled          ;69
+        dw      offset Not_WOW_Handled          ;6a
+        dw      offset Not_WOW_Handled          ;6b
+        dw      offset Not_WOW_Handled          ;6c
+        dw      offset Not_WOW_Handled          ;6d
+        dw      offset Not_WOW_Handled          ;6e
+        dw      offset Not_WOW_Handled          ;6f
+        dw      offset Not_WOW_Handled          ;70
+        dw      offset QuickLFNApiCall          ;71
+
+QD_LAST equ     71h
+
+else
+
 QD_LAST equ     5ch
+QD_LFNAPI equ   71h
 
-sEnd    CODE
+endif
 
-sBegin  DATA
+
 QuickDispatchAddr       dw      ?
+endif
+
 sEnd    DATA
 
 sBegin  CODE
-endif
 
 ;-----------------------------------------------------------------------;
 ;                                                                       ;
@@ -650,11 +761,12 @@ dont_restore_DTA:
         CheckKernelDS   es
         cmp     byte ptr PhantArray[bx],0
         jnz     done_restoring_dos
+
 no_drive_check:
 
         mov     ax,ds
         cmp     ax,cur_drive_owner
-        jz      hasnt_been_changed
+        jz       hasnt_been_changed
 
         inc     InScheduler             ; prevent Int 24h dialog boxes
 
@@ -671,6 +783,10 @@ no_drive_check:
         cmp     es:[TDB_sig], TDB_SIGNATURE
         jne     restore_dos0            ; Dead TDB, can't compare
         mov     al, es:[TDB_Drive]
+        ; these messages allow to track current drive problems
+        ; krDebugOut DEB_WARN, "Current Drive Owner: #ES Current TDB #DS"
+        ; krDebugOut DEB_WARN, "Current Drive Owner: Drive #AX"
+        ; krDebugOut DEB_WARN, "Current TDB: Drive #DX"
         and     al,01111111b
         cmp     al, dl
         jne     restore_dos0            ; Drive the same?
@@ -683,6 +799,8 @@ no_drive_check:
         xor     al, al                  ; Scan for end of string
         mov     cx, size TDB_LFNDirectory
         cld
+        ; Current drive problem trace
+        ; krDebugOut DEB_WARN, "Current Drive Owner: @es:di / Current TDB: @ds:si"
         repne   scasb
         mov     cx, di                  ; Calculate length
         sub     cx, si
@@ -706,15 +824,24 @@ restore_dos:
 
 restore_directory:
         mov     dx,TDB_LFNDirectory
+
+        ; current directory problem trace
+        ; krDebugOut DEB_WARN, "Restoring directory @ds:dx"
+
         mov     ah,3Bh
         call    real_DOS                ; change directory
 
 have_new_owner:
         dec     InScheduler             ; allow int 24's
         mov     cur_drive_owner,ds
+
 hasnt_been_changed:
 
 done_restoring_dos:
+
+        ; current drive/dir problem trace
+        ; krDebugOut DEB_WARN, "Done restoring dos"
+
         pop     es
         UnSetKernelDS   es
         pop     dx
@@ -815,8 +942,8 @@ PDB_OK:
 
 ifdef TraceInt21  ; <<< Only Useful when debugging fileio routine >>>
 
-        cmp     fBooting,1
-        jz      @f
+        test    fBooting,1
+        jnz     @f
 
         krDebugOut DEB_WARN, "DOS Call        #AX bx #BX cx #CX dx #DX"
 
@@ -858,6 +985,7 @@ ifdef W_Q21
 
         cmp     ah,59h                  ; GetExtendedError ?
         jz      short @f
+        ; SetDosErr 0h
         mov     WOWLastError,0h
 @@:
 
@@ -880,11 +1008,99 @@ ifdef W_Q21
         jmp     word ptr QuickDispatchAddr
 
 really_call_dos:
+
+ifndef IGROUP_HAS_ENOUGH_ROOM
+        cmp     ah, QD_LFNAPI
+        je      QuickLFNApiCall
+endif
+
         jmp     Not_WOW_Handled
 
 ;-----------------------------------------------------------------------------
 ; WOW quick entry points
 ;-----------------------------------------------------------------------------
+
+QuickLFNApiCall:
+        ; first, we emulate dos to reduce size of 32-bit required processing
+        ; then we don't care for many other fun things like retrying anything
+        ; through dos as we call into dem from here and thus result is
+        ; likely to be the same
+
+        ; this is a place-holder for user flags - see demlfn.c for details
+        pushf
+
+        push ES
+
+        ; next goes user ds - we need to get it off the stack - it however is
+        ; already there... we need to replicate it's value somehow
+
+        push ax ; there will it be - bogus value for now
+                ; could have been a sub sp, 2
+
+        push bp
+        push di
+        push si
+        push dx
+        push cx
+        push bx
+        push ax
+        mov bx, sp
+        mov dx, ss:[bx+20] ; dx - user ds
+        mov ss:[bx + 14], dx ; shove user ds into the right place
+
+        ; this call takes ss:sp as a pointer to a dos-like user stack frame
+        ;
+
+        cCall WOWLFNEntry,<ss, bx>
+
+        ; return is dx:ax, where ax is non-zero for errors and
+        ; dx is 0xffff for hard error
+        ; if hard error case is encountered, the procedure turns to
+        ; "real dos" then, allowing for int24 to be fired properly
+        ; To continue in real_dos we need to restore regs
+        ; dem does not touch registers on failed calls thus
+        ; we can pop them off the stack and continue
+        ;
+        SetDosErr ax
+        ; mov WOWLastError, ax
+
+        ; resulting flags are :
+        ;   - if no carry then no error
+        ;   - if carry then error
+        ;      - if zero then harderror
+
+
+        pop ax ; restore ax
+        pop bx ;
+        pop cx
+        pop dx
+        pop si
+        pop di
+
+        ; here we need to preserve flags so they stay after the stack
+        ; adjustment
+        add sp, 6 ; the rest are not important to retrieve
+
+        ; now get the mod flags
+        popf
+
+        .386
+        jnc QuickDone
+
+        ; carry - this is an error
+
+        jz Not_WoW_Handled ; if zero - hard error there
+
+        ; here zero is not set - the just return error
+
+        .286p
+
+        ; here is error condition to be returned to the app
+
+        ; restore error code and return to the app
+        mov ax, WOWLastError
+        jmp QerrRet
+
 
 QuickDelete:
         push    dx
@@ -913,15 +1129,18 @@ qdf_ok:
         regptr  axdx,ax,dx
 
 QuickExtendedError:
-        cmp     WOWLastError,0
+
+        ; CheckDosErr
+        cmp     WOWLastError, 0
         jnz     DoExtendedError
         jmp     Not_WOW_Handled
 
 DoExtendedError:
-        mov     ax,WOWLastError ;load values for extended error
-        mov     bh,WOWErrClass
-        mov     bl,WOWErrAction
-        mov     ch,WOWErrLocation ; location
+        GetDosErr ax, ch, bl, bh
+        ; mov     ax,WOWLastError ;load values for extended error
+        ; mov     bh,WOWErrClass
+        ; mov     bl,WOWErrAction
+        ; mov     ch,WOWErrLocation ; location
         jmp     QuickDone
 
 QuickGetDate:
@@ -948,6 +1167,13 @@ GetDefaultDriveFromDOS:
         push    es
         les     di, pPMDosCURDRV
         mov     al, byte ptr es:[di]            ;get drive number from DOS
+
+        ; GetDefaultDriveFromDos trace
+        ; pusha
+        ; xor     ah, ah
+        ; krDebugOut DEB_WARN, "GetDefaultDriveFromDos: ret #ax"
+        ; popa
+
         pop     es
         pop     di
         ret
@@ -1035,10 +1261,11 @@ QuickSetCurrentDirectory:
 
 qgcd_err:
         add     sp, 2                           ;leave error code in AX
-        mov     WOWLastError,ax                ;use this for filefind errors
-        mov     WOWErrClass,1                   ;this is what DOS seems to do
-        mov     WOWErrAction,1ch
-        mov     WOWErrLocation,9
+        SetDosErr ax, 9, 1ch, 1
+        ; mov     WOWLastError,ax                ;use this for filefind errors
+        ; mov     WOWErrClass,1                   ;this is what DOS seems to do
+        ; mov     WOWErrAction,1ch
+        ; mov     WOWErrLocation,9
         jmp     QErrRet
 
 QuickDeviceIOCTL:
@@ -1070,8 +1297,8 @@ QuickFindFirstFile:
 
 ifdef TraceInt21  ; <<< Only Useful when debugging fileio routine >>>
 
-        cmp     fBooting,1
-        jz      @f
+        test    fBooting,1
+        jnz     @f
 
         mov     ds,bx                ; USERs DS
         UnSetKernelDS
@@ -1131,10 +1358,14 @@ QuickFindNextFile:
         jnz     qfErr
         jmp     QuickDone
 qfErr:
-        mov     WOWLastError,ax                ;use this for filefind errors
-        mov     WOWErrClass,8
-        mov     WOWErrAction,3  ; file or item not found, prompt user
-        mov     WOWErrLocation,2 ; location is block device
+        SetDosErr ax,2,3,8
+        ; mov     WOWLastError,ax                ;use this for filefind errors
+        ; mov     WOWErrClass,8
+        ; mov     WOWErrAction,3  ; file or item not found, prompt user
+        ; mov     WOWErrLocation,2 ; location is block device
+
+        krDebugOut DEB_WARN, "QFindErr: #AX"
+
         jmp     QErrRet
 
 QuickLSeek:
@@ -1186,7 +1417,7 @@ QuickCreate:
 ifdef TraceInt21
         jmp     QuickDone       ; Success
 else
-        jmps    QuickDone       ; Success
+        jmp     QuickDone       ; Success
 endif
 
 QuickOpen:
@@ -1209,7 +1440,9 @@ ifdef TraceInt21
         jmp     DoDos
 @@:
 else
+        .386
         jz      DoDos           ; Device case, just go through DOS
+        .286p
 endif
         inc     dx              ; Set the zero flag on error.
         jz      QOpenError      ;   Error occured
@@ -1225,15 +1458,18 @@ ifdef TraceInt21
         jmp     DoDos
 @@:
 else
+        .386
         ja      DoDos           ; then go through DOS again for the open.
+        .286p
 endif
         cmp     ax, 2
         jb      DoDos
 
-        mov     WOWLastError,ax
-        mov     WOWErrClass,8
-        mov     WOWErrAction,3  ; file or item not found, prompt user
-        mov     WOWErrLocation,2 ; location is block device
+        SetDosErr ax,2,3,8
+        ; mov     WOWLastError,ax
+        ; mov     WOWErrClass,8
+        ; mov     WOWErrAction,3  ; file or item not found, prompt user
+        ; mov     WOWErrLocation,2 ; location is block device
 
         add     sp,2            ; discard saved AX, since AX = Error Code
         pop     bx
@@ -1403,10 +1639,11 @@ QuickLock:
         add     sp,2            ; discard saved AX, since AX = Error Code
         pop     bx
         pop     dx
-        mov     WOWLastError,ax
-        mov     WOWErrClass,10          ;ext. err info for lock violation
-        mov     WOWErrAction,2
-        mov     WOWErrLocation,2
+        SetDosErr ax,2,2,10
+       ; mov     WOWLastError,ax
+       ; mov     WOWErrClass,10          ;ext. err info for lock violation
+       ; mov     WOWErrAction,2
+       ; mov     WOWErrLocation,2
         jmp     QErrRet
 
 FinishLock:
@@ -1675,3 +1912,5 @@ cEnd    nogen
 sEnd    CODE
 
 end
+
+

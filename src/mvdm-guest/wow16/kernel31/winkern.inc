@@ -210,8 +210,7 @@ LocalStats  ENDS
 
 IncLocalStat    MACRO   n
 if KDEBUG
-;inc ds:[di+SIZE LocalInfo].&n ; HACKHACK: MASM 5.NT.02 will complain with "error A2027: Operand expected"
-							   ;           Since it's for debugging only, I simply disabled this macro.
+inc ds:&n[di+SIZE LocalInfo]
 endif
 ENDM
 

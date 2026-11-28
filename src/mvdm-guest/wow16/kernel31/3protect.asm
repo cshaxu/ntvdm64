@@ -156,6 +156,10 @@ DataEnd INIT
 
 externFP IGlobalFree
 externFP IGlobalAlloc
+ifdef WOW
+externFP kSYSERRORBOX
+externFP VirtualAlloc
+endif
 
 sBegin  CODE
 assumes cs,CODE
@@ -182,7 +186,6 @@ endif
 
 ifdef WOW
 externD prevInt31proc
-externFP VirtualAlloc
 endif
 
 
@@ -379,7 +382,7 @@ externB <syserr>
         push    SEB_CLOSE + SEB_DEFBUTTON ;Button 1 style
 
         push    0                       ;No right button
-externFP kSYSERRORBOX
+
         call    kSYSERRORBOX             ;Put up the system error message
 externNP ExitKernel
         jmp     ExitKernel
@@ -948,10 +951,10 @@ ifdef WOW
         ReSetKernelDS
 
         push    cx
-        cmp     fbooting,1              ; Don't do optimization during boot
+        test    fbooting,1              ; Don't do optimization during boot
                                         ; since free_Sel will return them to
                                         ; DPMI.
-        jz      gs_0100
+        jnz     gs_0100
 
         add     cx,256                  ; get more than we need
 
@@ -1700,7 +1703,7 @@ ENDIF
         pop     ax                      ;Get selector back
         jnz     SHORT ADCA_Already_Fixed ;Yes, don't mess with it
 
-        ;** Fix the memory.  Note that we're only doing this for bonehead
+        ;** Fix the memory.  Note that we're only doing this for the
         ;**     apps that are calling this on non-fixed or -locked memory.
         ;**     This will cause them to rip on the GlobalFree call to this
         ;**     memory, but at least it won't move on them!
@@ -2593,17 +2596,6 @@ cBegin
         mov     bx, es                  ; Selector to get rover for
         push    ds
         SetKernelDS ds
-ifdef WOW
-        lea     di, DscBuf
-        smov    es, ss
-        DPMICALL 000Bh                  ; Get source descriptor
-        mov     byte ptr DscBuf.dsc_access, DSC_PRESENT+DSC_DATA
-        mov     bx, kr2dsc              ; kr2dsc is target
-        or      bl, SEG_RING
-        DPMICALL 000Ch
-else
-        push    ds
-        SetKernelDS ds
         mov     di, kr2dsc
         mov     es, gdtdsc
         mov     ds, gdtdsc
@@ -2617,6 +2609,11 @@ else
         mov     es:[bx].dsc_access, DSC_PRESENT+DSC_DATA
         or      bl, SEG_RING
         pop     si
+ifdef WOW
+        push    cx
+        mov     cx, 1
+        DPMICALL WOW_DPMIFUNC_0C
+        pop     cx
 endif; WOW
         pop     ds
         mov     es, bx                  ; Return with ES containing rover

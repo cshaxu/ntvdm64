@@ -57,6 +57,7 @@ MIN_SP		equ	256d
 
 externFP ExitKernel
 
+
 DataBegin
 
 ;externB syserr
@@ -140,7 +141,11 @@ endif
 
 externNP LoadSegment
 ;externNP MyLock
+
+ifndef WOW
 externNP htoa
+endif
+
 externNP GetOwner
 externNP GetPureName
 externNP TextMode
@@ -353,7 +358,16 @@ nosegno:
 	UnSetKernelDS
 	pop	di
 	pop	es
+ifdef FE_SB
+find_space:
+	cmp	byte ptr es:[di-1],' '		; prepare space before mod name
+	jz	copy_name
+	dec	di
+	jmps	find_space
+copy_name:
+else ; !FE_SB
 	sub	di, 9			; Get rid of <unknown>
+endif ; !FE_SB
 
 	call	strcpy
 	SetKernelDS
@@ -365,12 +379,20 @@ NoOwner:
 GotOwner:
 	lea	si, szAt
 	call	strcpy
+ifdef WOW
+	cCall	<far ptr Far_htoa>,<es,di,seg_csip>
+else
 	cCall	htoa,<es,di,seg_csip>
+endif
 	mov	di, ax
 	mov	es, dx
 	mov	byte ptr es:[di], ':'
 	inc	di
+ifdef WOW
+	cCall	<far ptr Far_htoa>,<es,di,off_csip>
+else
 	cCall	htoa,<es,di,off_csip>
+endif
 	mov	es, dx
 	mov	di, ax
 	lea	si, szNukeApp
@@ -429,8 +451,9 @@ KillApp proc near
 
 	SetKernelDS
 
-	cmp	fBooting, 1
-	jne	@F
+                test    fBooting, 1
+                jz      @F
+
 	mov	ax, 1
 	cCall	ExitKernel,<ax>
 
@@ -537,7 +560,7 @@ ifdef WOW
         jz      ff_no_wdebug
 
         xor     ax,ax                           ; 0 in AX defaults to not handled
-        push    DBG_GPFAULT
+        push    DBG_GPFAULT2
 
 	FBOP BOP_DEBUGGER,,FastBop
 
@@ -886,8 +909,8 @@ We_Can_Handle_It:
 	jmp	Set_GO_BP
 @@:
 
-	cmp	fBooting, 1		; No, they said to Nuke app.
-	je	no_signal_proc
+                test    fBooting, 1             ; No, they said to Nuke app.
+                jnz     no_signal_proc
 
 	mov	ds, curTDB
 
@@ -1096,7 +1119,7 @@ dorten:
 	inc	ax
 	loop	dorten
 
-; Stupid program has referenced garbage...
+; program has referenced garbage...
 
 bad_seg_load:
 	jmp	EH_Popup
@@ -1239,7 +1262,7 @@ ENDIF
 	public	SegLoaderFailure
 SegLoaderFailure	proc near
 ;
-; Stupid segment loader was unable to load the segment!!!
+; segment loader was unable to load the segment!!!
 ; Restore all the registers, create a fake DPMI frame, then
 ; complain about the problem.  Lets the user break into the
 ; debugger, if installed, on Cancel.  Creating and destroying
@@ -1384,6 +1407,26 @@ assumes ds, nothing
 assumes es, nothing
 
 externNP MISCMapDStoDATA
+
+ifdef WOW
+externFP htoa
+
+	assumes ds,nothing
+	assumes es,nothing
+
+;-----------------------------------------------------------------------;
+; allows htoa to be called from _TEXT code segment
+cProc	Far_htoa,<PUBLIC,FAR>
+    parmD   lpstr
+    parmW   val
+cBegin
+    push    [bp+10]
+    push    [bp+8]
+    push    [bp+6]
+    call    far ptr htoa
+cEnd
+
+endif  ;; WOW
 
 
 ;-----------------------------------------------------------------------;

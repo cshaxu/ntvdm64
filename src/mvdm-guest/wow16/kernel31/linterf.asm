@@ -459,12 +459,16 @@ alloc1:	test	byte ptr flags,LA_NOCOMPACT
 	dec	[di].hi_freeze
 all1:	call	lleave			; Arena is consistent now
 la_crit:
-	or	ax,ax
-	jnz	@F
+ifdef WOW
+        ; We don't want this debug spew
+else
+        or      ax,ax
+        jnz     @F
         KernelLogError DBF_WARNING,ERR_LALLOC,"LocalAlloc failed"  ; LocalAlloc failure
-	xor	ax, ax			; preserve the return value
+        xor     ax, ax                  ; preserve the return value
 @@:
-	mov	cx,ax			; Let caller do jcxz to test failure
+endif
+        mov     cx,ax                   ; Let caller do jcxz to test failure
 	WOWTrace "LocalAlloc: #AX"
 cEnd
 
@@ -503,9 +507,13 @@ rel0:
 	jne	raokay			; No, continue
 	jcxz	radiscard		; Yes, discard if not locked
 rafail:
+ifdef WOW
+        ; We don't want this debug spew
+else
         KernelLogError  DBF_WARNING,ERR_LREALLOC,"LocalReAlloc failed"
-	xor	ax,ax
-	jmp	raexit
+endif
+        xor     ax,ax
+        jmp     raexit
 
 radiscard:
 

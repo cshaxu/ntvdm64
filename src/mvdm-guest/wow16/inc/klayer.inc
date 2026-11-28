@@ -1090,9 +1090,12 @@ GHANDLE&lseg:
     jnz      GHldt&lseg
                         ; not yet. Some WOW cursor/icon handles
     cmp  ax, 0f000h     ; look like GDT sels and are > 0xf000
+    ifdef JAPAN
+    jb   GHerr&lseg     ; Reject GDT sels now.
+    else
     jae  GHexit&lseg
     jmp  GHerr&lseg     ; Reject GDT sels now.
-
+    endif		; JAPAN
 GHldt&lseg:
     cmp ax,0ffffh   ; special case: -1 -> DS
     jz  GHexit&lseg

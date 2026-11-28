@@ -72,6 +72,9 @@
 
 #ifndef RC_INVOKED
 #pragma pack(1)         /* Assume byte packing throughout */
+#pragma warning(4:4020)
+#pragma warning(disable:4001)
+#pragma warning(disable:4103)
 #endif  /* RC_INVOKED */
 
 #ifdef __cplusplus
@@ -1122,6 +1125,7 @@ void    WINAPI hmemcpy(void _huge*, const void _huge*, long);
 #if (WINVER >= 0x030a)
 #ifndef NODBCS
 BOOL    WINAPI IsDBCSLeadByte(BYTE);
+UINT    WINAPI GetSystemDefaultLangID(void);
 #endif  /* NODBCS */
 #endif  /* WINVER >= 0x030a */
 
@@ -1921,6 +1925,7 @@ typedef LOGFONT FAR*  LPLOGFONT;
 #define SHIFTJIS_CHARSET    128
 #define HANGEUL_CHARSET     129
 #define CHINESEBIG5_CHARSET 136
+#define GB2312_CHARSET      134
 #define OEM_CHARSET         255
 
 /* OutPrecision values */
@@ -5700,11 +5705,29 @@ BOOL    WINAPI GetDriverInfo(HDRVR, DRIVERINFOSTRUCT FAR*);
 #pragma pack()          /* Revert to default packing */
 #endif  /* RC_INVOKED */
 
+#ifndef NODBCS
+#ifdef DBCS
+#if defined (JAPAN)
+#define    NATIVE_CHARSET       SHIFTJIS_CHARSET
+#elif defined (KOREA)
+#define    NATIVE_CHARSET       HANGEUL_CHARSET
+#elif defined (TAIWAN)
+#define    NATIVE_CHARSET       CHINESEBIG5_CHARSET
+#elif defined (PRC)
+#define    NATIVE_CHARSET       GB2312_CHARSET
+#else
+#define    NATIVE_CHARSET       ANSI_CHARSET
+#endif
+#endif
+#endif
+
+
 #ifdef __cplusplus
 }                       /* End of extern "C" { */
 #endif  /* __cplusplus */
 
 #endif  /* _INC_WINDOWS */
+
 
 // WOW Section //
 
@@ -5716,9 +5739,12 @@ WORD FAR PASCAL WowSetExitOnLastApp(WORD fExitOnLastApp);
 
 // Pickup WOW Generic Thunk Interfaces from wownt16,h //
 
-#include "..\..\..\public\sdk\inc\wownt16.h"
+#include "wownt16.h"
 
-// this is a bogus prototype.  CallProc32W is a screwed up vararg function
+// this is a prototype.  CallProc32W is a messed up vararg function
 // however rasapi16.c uses it.
 
+#ifndef NO_CALLPROC32_DECL
 DWORD FAR PASCAL CallProc32W(LPVOID, DWORD, DWORD);
+#endif
+

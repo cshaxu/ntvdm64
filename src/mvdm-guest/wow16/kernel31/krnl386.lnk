@@ -1,14 +1,21 @@
-kdata strings stack mapdata layer ldboot dosinit    +
-ldfastb 3gmemini ldself int24 diskio 3ginterf       +
-intnn i21file i21task i21entry 3protect 3gmoreme    +
-3gcompac lhandle 3galloc 3glru 3gmem handle emsmisc +
-winexec ldfile ldaux atom gpfix hmem ldutil module  +
-ldheader ld ldcache ldopen ldint userpro ldreloc +
-ldappl ldseg context tasking lstring task ldstack  +
-resaux linterf lcompact lalloc ripaux rip 3gacheck  +
-lacheck lddebug rom enable miscapi lzexp error      +
-gpcont disasm patch reboot diag wow16cal kthunks    +
-wowdeb kdataend
-kernel.exe/align:16/warnfixup/farcall/nopackcode
-kernel.map/map
-/NOD/NOE
+obj\stack obj\mapdata                       +
+obj\layer              +
+obj\ldfastb obj\3gmemini obj\ldself         +
+obj\int24 obj\diskio obj\3ginterf           +
+obj\intnn          +
+obj\i21entry obj\3protect obj\3gmoreme      +
+obj\3gcompac obj\lhandle obj\3galloc        +
+obj\3glru obj\3gmem obj\handle obj\kold     +
+obj\ldfile +
+obj\gpfix obj\hmem obj\module    +
+obj\ldheader obj\ldcache +
+obj\ldreloc           +
+obj\ldappl obj\ldseg obj\tasking+
+obj\task obj\ldstack            +
+obj\resaux obj\linterf obj\lcompact         +
+obj\lalloc obj\ripaux obj\rip obj\3gacheck  +
+obj\lacheck obj\rom obj\enable  +
+obj\miscapi obj\lzexp obj\error             +
+obj\gpcont obj\disasm obj\patch  +
+obj\diag obj\kthunks           +
+obj\wowdeb obj\kdataend obj\selman

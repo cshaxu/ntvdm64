@@ -96,8 +96,8 @@ cBegin nogen
 	jnz	short there_is_a_GlobalHeap
 	jmp	all_done
 there_is_a_GlobalHeap:
-;;;	cmp	fBooting, 1
-;;;	jz	no_check
+;;;     test    fBooting, 1
+;;;     jnz     no_check
 	mov	ds,pGlobalHeap
 ;;;	UnSetKernelDS
 	cmp	[di].hi_check,di
@@ -121,8 +121,8 @@ forward_ho:
 	je	short no_limit_check
 	cmp	ds:[esi].pga_handle, di
 	je	short no_limit_check
-	cmp	fBooting, 1
-	je	short no_limit_check
+        test    fBooting, 1
+        jnz     short no_limit_check
 	mov	bx, ds:[esi].pga_handle
 	dec	ecx
 	Handle_To_Sel	bl

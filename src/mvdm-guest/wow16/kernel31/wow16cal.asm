@@ -80,6 +80,7 @@ externFP GetModuleFileName
 externFP WinExec
 externW  gdtdsc
 externW  pLocalHeap
+externW  hUser
 externNP SetOwner
 externFP WowCheckUserGdi
 externFP GetExePtr
@@ -97,6 +98,7 @@ externW wCurTaskBP
 externW Win_PDB              ;MikeTri - extracting DOS PDB and SFT
 externD pFileTable
 externB fExitOnLastApp
+externD plstrcmp
 
 if PMODE
 externW THHOOK
@@ -118,6 +120,9 @@ externW DebugWOW
 externW topPDB
 externW TraceOff
 externD pDosWowData
+;ifdef FE_SB
+;externW hModNotepad
+;endif ; FE_SB
 
 UserModuleName DB 'USER.EXE', 0
 
@@ -129,6 +134,7 @@ assumes CS,CODE
 assumes DS,NOTHING
 assumes ES,NOTHING
 
+        public  apfnWOW16Func       ;make public to help debugging
 apfnWOW16Func   dw  WOW16Return     ;order MUST match RET_* (wow.h)
         dw  WOW16DebugReturn
         dw  WOW16Debug
@@ -166,7 +172,7 @@ apfnWOW16Func   dw  WOW16Return     ;order MUST match RET_* (wow.h)
         dw  WOW16SetAbortProc
         dw  WOW16EnumPropsProc
         dw  WOW16ForceSegmentFault
-        dw  0                           ;FREE
+        dw  WOW16lstrcmp
         dw  0                           ;FREE
         dw  0                           ;FREE
         dw  0                           ;FREE
@@ -190,6 +196,10 @@ apfnWOW16Func   dw  WOW16Return     ;order MUST match RET_* (wow.h)
         dw  WOW16GetDibFlags
         dw  WOW16SetDibSel
         dw  WOW16FreeDibSel
+;ifdef FE_SB
+;        dw  WOW16SetFNotepad           ; for Lotus Freelance for Win
+;endif ; FE_SB
+
 functableend equ $
 
 ; the aRets table looks like this: ...retf, ...retf 2, ...retf 4,  ...
@@ -284,6 +294,9 @@ cProc WOW16Call,<PUBLIC,FAR>
     lParam    equ [pCBFrame+cvf_Parm16].wp_lParam
 
     vpfnWndProc equ [di-cvf_Parm16].cvf_vpfnProc
+
+    lpstr1     equ [pCBFrame+cvf_Parm16].lstrcmpParms.lstrcmp16_lpstr1
+    lpstr2     equ [pCBFrame+cvf_Parm16].lstrcmpParms.lstrcmp16_lpstr2
 
     cbackAX equ [pCBFrame].cvf_wAX   ;
     cbackDX equ [pCBFrame].cvf_wDX
@@ -521,7 +534,11 @@ Entry   WOW16WndProc
 Entry   WOW16EnumFontProc
 
     call    [vpfnProc]      ;call the font proc
+ifdef FE_SB  ; HACK for Golf , MS-GolfJ has ( retf  0x34 )!!!
+    mov     sp,bp
+else
     sub     sp,size PARMEFP ;undo the effect of the proc's RET 0Eh
+endif ;FE_SB
     jmp     WOW16Done       ;call back to WOW32
 
     public WOW16EnumObjProc
@@ -698,11 +715,15 @@ Entry   WOW16LocalSize
     jmp     WOW16Done
 
 Entry   WOW16LocalFree
+    push    es              ; IsBadReadPtr can trash ES and BX
+    push    bx
     mov     ax,lParam.hi    ; get selector of current local heap
     push    ax              ; set up for call to IsBadReadPtr
     push    0
     push    1
     call    far ptr IsBadReadPtr  ; is selector still valid?
+    pop     bx
+    pop     es
     or      ax,ax
     jnz     wlf_done              ; ax != 0 -> nope!
 
@@ -818,7 +839,19 @@ Entry   WOW16LockResource
     push    ax          ; save res pointer
     push    dx
     or      dx,dx
+
+; I commented out the following code because it is breaking the US builds
+; in the case where hResData is bad.  If you put code like this in, please
+; comment in *detail* (with bug number perhaps) why you did.  
+; In this case, jz lres_err isn't accounting for the push ax, push dx 
+; instructions above.  If there is a case where the stack is off by 4 bytes
+; please put a note in as to how & why.  - cmjones
+;
+;ifdef FE_SB             ;avoid to break stack
+;    jz      lres_err
+;else
     jz      lres_exit
+;endif ; FE_SB
     push    wParam       ;push hResData
     call    far ptr GLOBALSIZE
 lres_exit:
@@ -827,6 +860,13 @@ lres_exit:
     pop     dx
     pop     ax
     jmp     WOW16Done
+
+; see "I commented out..." note above
+;ifdef FE_SB            ;avoid to break stack
+;lres_err:
+;    xor     ax,ax
+;    jmp     WOW16Done
+;endif ; FE_SB
 
 Entry   WOW16SizeofResource
     push    wParam       ;push hTask
@@ -906,9 +946,7 @@ Entry   WOW16SubClassProc
 
     push    ds
     SetKernelDS ds
-    push    ds
-    push    dataoffset UserModuleName
-    call    GETMODULEHANDLE
+    mov     ax, hUser
     pop     ds                       ; restore ds
     UnSetKernelDS ds
     pop     cx                       ; cx = the ordinal number
@@ -921,7 +959,7 @@ Entry   WOW16SubClassProc
 
 Entry   WOW16SetCurDir
     call    SetCurrentDrive           ; on the stack is drive number;
-    call    SetCurrentDirectory       ; on the stack is directory name;
+    call    WOW16SetCurrentDirectory  ; on the stack is directory name;
     sub     sp,size PARMDIR           ; restore stack
     jmp     WOW16Done   ;call back to WOW32
 
@@ -945,6 +983,16 @@ Entry   WOW16GetExePtr
     call    GetExePtr
     jmp     WOW16Done
 
+;ifdef FE_SB
+;Entry   WOW16SetFNotepad
+;    push    ds
+;    SetKernelDS                 ; pick up Kernel DS
+;    mov     ax,wParam
+;    mov     hModNotepad,ax      ; handle of notepad32
+;    pop     ds                  ; restore ds
+;    UnSetKernelDS ds
+;    jmp     WOW16Done
+;endif ; FE_SB
 
 Entry   WOW16ForceTaskExit
     mov     ax,4CFFH        ; Hung App Support Forces Current Task to Exit
@@ -969,12 +1017,12 @@ Entry   WOW16WinExec
 Entry   WOW16GetExpWinVer
     push    wParam          ;push hInstance
     call    GetExpWinVer
-    jmps    WOW16Done
+    jmp     WOW16Done
 
 Entry   WOW16GetCurDir
-    call    GetCurrentDirectory       ;
+    call    WOW16GetCurrentDirectory
     sub     sp,size PARMDIR           ; restore stack
-    jmps    WOW16Done   ;call back to WOW32
+    jmp     WOW16Done   ;call back to WOW32
 
 
 Entry   WOW16ForceTaskFault
@@ -983,10 +1031,26 @@ Entry   WOW16ForceTaskFault
     jmp     WOW16ForceTaskFault
 
 Entry   WOW16ForceSegmentFault
+    push    es          ; IsBadReadPtr can trash ES & BX
+    push    bx
     push    lParam.hi   ; selector of lp
     push    lParam.lo   ; offset   of lp
     push    1           ; min byte size
     call    far ptr IsBadReadPtr  ; force segment fault or handle GPF
+    pop     bx
+    pop     es
+    jmps    WOW16Done
+
+Entry   WOW16lstrcmp
+    push ds                     ;Save DS
+    SetKernelDS                 ;Pick up Kernel DS
+    push    word ptr lpstr1[2]
+    push    word ptr lpstr1[0]
+    push    word ptr lpstr2[2]
+    push    word ptr lpstr2[0]
+    call    [plstrcmp]
+    UnSetKernelDS               ;Get rid of kernel DS
+    pop  ds                     ;Restore callers DS
     jmps    WOW16Done
 
 Entry   WOW16ForegroundIdle
@@ -1029,8 +1093,13 @@ Entry   WOW16Debug
 Entry   WOW16Done
     mov     cbackAX, ax      ; set return value
     mov     cbackDX, dx
-    mov     bp, word ptr vfSP
-    mov     [bp].vf_wES, es      ; update es to avoid GP. A HACK
+
+    mov     bp, word ptr vfSP    ; verify the saved ES is still valid 
+.386p
+    verr    [bp].vf_wES          ;    see bug #121760 
+    jz      @f                   ; jump if still valid
+    mov     [bp].vf_wES, es      ; if not, update saved ES with a known good one
+@@:                              ;    - cmjones  11/12/97
     mov     bp, [bp].vf_wLocalBP
 
     ; fall  thru. the return values are set for a 'real' callback only
@@ -1193,11 +1262,11 @@ cEnd WOWQueryDebug
 
 ;*--------------------------------------------------------------------------*
 ;*
-;*  GetCurrentDirectory() -
+;*  WOW16GetCurrentDirectory() -
 ;*
 ;*      - Drive =0 implies 'current' drive.
 ;*--------------------------------------------------------------------------*
-cProc GetCurrentDirectory, <NEAR, PUBLIC>, <SI, DI>
+cProc WOW16GetCurrentDirectory, <NEAR, PUBLIC>, <SI, DI>
 
 ParmD lpDest
 ParmW Drive
@@ -1233,12 +1302,12 @@ cEnd
 
 
 ;*--------------------------------------------------------------------------*
-;*                                      *
-;*  SetCurrentDirectory() -                         *
-;*                                      *
+;*                                                                          *
+;*  WOW16SetCurrentDirectory() -                                            *
+;*                                                                          *
 ;*--------------------------------------------------------------------------*
 
-cProc SetCurrentDirectory, <NEAR, PUBLIC>,<si,di>
+cProc WOW16SetCurrentDirectory, <NEAR, PUBLIC>,<si,di>
 
 ParmD lpDirName
 
