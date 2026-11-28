@@ -85,7 +85,7 @@ cntrycnt=0
  ctryent <CENTRYSIZE,CID_GK,737,,,gk737_data>   ; 
  ctryent <CENTRYSIZE,CID_GK,850,,,gk850_data>   ;
 
- ctryent <CENTRYSIZE,CID_HK,437,,,hk437_data>   ; Hong Kong
+ ctryent <CENTRYSIZE,CID_HK,437,,,hk437_data>   ; Hong Kong SAR
 
  ctryent <CENTRYSIZE,CID_HU,852,,,hu852_data>   ; Hungary
  ctryent <CENTRYSIZE,CID_HU,850,,,hu850_data>   ;
@@ -107,7 +107,7 @@ cntrycnt=0
  ctryent <CENTRYSIZE,CID_LA,850,,,la850_data>   ; Latin America
  ctryent <CENTRYSIZE,CID_LA,437,,,la437_data>   ;
 
- ctryent <CENTRYSIZE,CID_MAC,855,,,mac855_data> ; FYR Macedonia
+ ctryent <CENTRYSIZE,CID_MAC,855,,,mac855_data> ; FYRO Macedonia
  ctryent <CENTRYSIZE,CID_MAC,850,,,mac850_data> ;
 
  ctryent <CENTRYSIZE,CID_MY,437,,,my437_data>   ; Malaysia
@@ -1612,7 +1612,7 @@ gk850_info   label   word   ;CP850 Greece
 
 ;================================================
 
-hk437_info   label   word   ;CP437 Hong Kong
+hk437_info   label   word   ;CP437 Hong Kong SAR
    ctable  <>
    cinfo   <CID_HK,437,DMY,'H','K','$',000,0,',',0,'.',0,'/',0,':',0,CurrAmount,2,HR24,0,','>  
 
@@ -1718,11 +1718,11 @@ la437_info   label   word   ;CP437 Latin America
 
 ;================================================
 
-mac855_info  label   word   ;CP855 FYR Macedonia
+mac855_info  label   word   ;CP855 FYRO Macedonia
    ctable  <>
    cinfo  <CID_MAC,855,YMD,'§','¨','Ô',000,0,'.',0,',',0,'-',0,':',0,Cur_Amount,2,HR24,0,','>
 
-mac850_info  label   word   ;CP850 FYR Macedonia
+mac850_info  label   word   ;CP850 FYRO Macedonia
    ctable  <>
    cinfo  <CID_MAC,850,YMD,'D','i','n',000,0,'.',0,',',0,'-',0,':',0,Cur_Amount,2,HR24,0,','>
 
@@ -1920,11 +1920,11 @@ ta437_info   label   word   ;CP437 Taiwan
    ctable  <>
    cinfo  <CID_TA,437,YMD,'$',000,000,000,0,',',0,'.',0,'/',0,':',0,CurrAmount,2,HR12,0,','>    
 
-tai938_info  label   word   ;CP938 Taiwan with Real Country Code
+tai938_info  label   word   ;CP938 Taiwan with Real Country/Region Code
    ctable  <>
    cinfo   <CID_TAI,938,YMD,'N','T','$',000,0,',',0,'.',0,'/',0,':',0,CurrAmount,2,HR12,0,','>
 
-tai437_info  label   word   ;CP437 Taiwan with Real Country Code
+tai437_info  label   word   ;CP437 Taiwan with Country/Region Code
    ctable  <>
    cinfo   <CID_TAI,437,YMD,'$',000,000,000,0,',',0,'.',0,'/',0,':',0,CurrAmount,2,HR12,0,','>    
 

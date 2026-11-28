@@ -1,0 +1,212 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/edit.com",
+    "before_sha256": "e0a0b24fee4037cb050670661c30ad7ecc0ea9483938152fca3d807c443e8a46",
+    "old_tree": "OpenNT",
+    "old_blob": "a71fed510aa002174b8d06777104e70234c5681e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/01-edit.com",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/edit.com",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/edit.com",
+    "xp_blob": "a71fed510aa002174b8d06777104e70234c5681e",
+    "xp_sha256": "e0a0b24fee4037cb050670661c30ad7ecc0ea9483938152fca3d807c443e8a46",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/edit.hlp",
+    "before_sha256": "deb09a378b88f46a5ba3c755afe03b9b2b0e18c929d9cdb24003b6bf0caee631",
+    "old_tree": "OpenNT",
+    "old_blob": "0b0615e537e1e95694e01ef66c9ae53813246f7e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/02-edit.hlp",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/edit.hlp",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/edit.hlp",
+    "xp_blob": "0b0615e537e1e95694e01ef66c9ae53813246f7e",
+    "xp_sha256": "deb09a378b88f46a5ba3c755afe03b9b2b0e18c929d9cdb24003b6bf0caee631",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/gorilla.bas",
+    "before_sha256": "9926fc1f50c4b489ec4c1b0da5bd2c497ebf4282b3259c28a835a743e24699f7",
+    "old_tree": "OpenNT",
+    "old_blob": "4948055aaabb5894de376b4e3bbfc1ca4d5071ec",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/03-gorilla.bas",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/gorilla.bas",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/gorilla.bas",
+    "xp_blob": "ef2663f5e56691d175aa06f6abe19a9787c690ce",
+    "xp_sha256": "71ee4d6567f44a420d9eec6ba6d4e4cbde0785629d273114d7a3831e9de90747",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2270
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/makefile",
+    "before_sha256": "3df0ec2d79ac0458617c7c67b217517223de1d9b71cebdcae2e6609c974c9048",
+    "old_tree": "OpenNT",
+    "old_blob": "8b3d09900c23cebc06022492a15cdbbd0b4672d3",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g014/04-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/makefile.sub",
+    "xp_blob": "f466644a90926c8b77085e1acb7ecd8b6cedee7b",
+    "xp_sha256": "8bb47ea4268ac9c8e35a7ddd1a4fa7a08b3ede3440146e9286b99e9673c28eb0",
+    "before_vs_old": [
+      1,
+      52
+    ],
+    "before_vs_xp": [
+      1,
+      54
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/money.bas",
+    "before_sha256": "9f5153fddae4351fe845f2eeedd74e293d30f8898505a0d9b4d4488888f9d065",
+    "old_tree": "OpenNT",
+    "old_blob": "fc0d3240017c47bcd448080873c6ec29a59772cf",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/05-money.bas",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/money.bas",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/money.bas",
+    "xp_blob": "9c1772d2fcb0b2719b6605d243f5373dcb1e0a13",
+    "xp_sha256": "88fdf97ad480fdf33192009b6ecab3229afaf543c45ff3b37ca26ed7e00f94f8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3072
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/msherc.com",
+    "before_sha256": "eb96ee0e8be6d4a4332c3e1947d95f9c448a0a8a96b5cd74a38d33a1e0b9405e",
+    "old_tree": "OpenNT",
+    "old_blob": "179db34f7e47c64ac15a9dec2b46d74c5f1c0b86",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/06-msherc.com",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/msherc.com",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/msherc.com",
+    "xp_blob": "179db34f7e47c64ac15a9dec2b46d74c5f1c0b86",
+    "xp_sha256": "eb96ee0e8be6d4a4332c3e1947d95f9c448a0a8a96b5cd74a38d33a1e0b9405e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/nibbles.bas",
+    "before_sha256": "24017f3b84e5e072090ab55b76700feaec197c5b12ebb26432bce3b2e88e8528",
+    "old_tree": "OpenNT",
+    "old_blob": "e2b571eff999a55da34424e25515c0db5b7f5629",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/07-nibbles.bas",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/nibbles.bas",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/nibbles.bas",
+    "xp_blob": "809ca47b8ea0bd2c08d085240c08a9580d81f7d6",
+    "xp_sha256": "5c26602aa3cf186454f54540cc3686a5eaa70863a5782baabdf069872297afb2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1442
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/qbasic.exe",
+    "before_sha256": "e8341b546cc12cfd4d59a7eb24e116f2cfbcae71779d9a7f712902f65e5deb6e",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "9eb88b97e0174a537fe55cefa22120c6e8011362",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/08-qbasic.exe",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/qbasic.exe",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/qbasic.exe",
+    "xp_blob": "0f2cb3e472a4cd819008d39e861b7579c4661083",
+    "xp_sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      280,
+      2782
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/qbasic.hlp",
+    "before_sha256": "6740dba6966378c317a6273299157db1388d6b5820ecb7a05ab68cf2af96a8db",
+    "old_tree": "OpenNT",
+    "old_blob": "e4d45153049b10e84a545ebb54e50006937e6ff4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/09-qbasic.hlp",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/qbasic.hlp",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/qbasic.hlp",
+    "xp_blob": "e4d45153049b10e84a545ebb54e50006937e6ff4",
+    "xp_sha256": "6740dba6966378c317a6273299157db1388d6b5820ecb7a05ab68cf2af96a8db",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/qbasic/remline.bas",
+    "before_sha256": "b1b9b3b3c70026ed01a47c88319c9bd1bb392e55575a9dec7e87230a36799ac5",
+    "old_tree": "OpenNT",
+    "old_blob": "959604bf41be4fea13105b3a870f3c0a04b526e5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g014/10-remline.bas",
+    "target": "src/mvdm-guest/dos/v86/cmd/qbasic/remline.bas",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/remline.bas",
+    "xp_blob": "41386f664626bbc993461bc7ec439a5ee6a68ac3",
+    "xp_sha256": "ed56a8cea4c7bedff4785b8ce089b3e3ac68d96a91b6d8b4166481f484f56db8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      790
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  }
+]

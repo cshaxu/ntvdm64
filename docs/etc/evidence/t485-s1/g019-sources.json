@@ -1,0 +1,291 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/HIMEM.BIN",
+    "before_sha256": "d873abddad195149c0354a67c3c050685c92fab5ef330f8365cb8f5b242018c8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "34b18517d4c2f44e7b2890880ee751357a3f62d7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/001-HIMEM.BIN",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/HIMEM.SYS",
+    "before_sha256": "08aa2c47d835460ed3067fa7d6f8a3b37edeca524ad102b0588fdd1bf389ce08",
+    "old_tree": "opennt-src-2",
+    "old_blob": "bec5b82aaa6531ed93f70cc95af417bdb82af76a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/002-HIMEM.SYS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem.OBJ",
+    "before_sha256": "47c3df39bb92129cd32ce612a11a4fd68024efb75394e89a17e55f440ca7fdd4",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "cbde242afdf3ff3cc33621c2b63af22748d2d4ea",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/003-himem.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem.asm",
+    "before_sha256": "bfadf282d547b0b0dbc008405c4882f333c047ec235529d928e5d9ca0184e0ca",
+    "old_tree": "OpenNT",
+    "old_blob": "03c986a5248fd42e53eb9d9160dcad133a135f01",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/004-himem.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem.asm",
+    "xp_blob": "af4e5626ae4fa4b1e8843b4b64b42c061b9ad7b0",
+    "xp_sha256": "04257305b4a463b90881b79d22b7a0fb0b526d8bd736ef1528d8e844ebbeb779",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3998
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem.exe",
+    "before_sha256": "8121862c21b74f96c50b08232ac3d9cdab2467a784f1d73c1ab94361d7bcb429",
+    "old_tree": "opennt-src-2",
+    "old_blob": "30b44005d9dc88a96380f8f8930be9dd01d881f8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/005-himem.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem.inc",
+    "before_sha256": "58f51c11ad7f8e032a71c70d4827e85f4f9c0ded2feef32afcc490f12946c5ae",
+    "old_tree": "OpenNT",
+    "old_blob": "19b5a682a4471e0782eddd6a4e385b855eb99c4b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/006-himem.inc",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem.inc",
+    "xp_blob": "f547d953f322a265e1f46227b83c2cf9e0606bd3",
+    "xp_sha256": "2c0478cf6c99f596700416dac9cd2ce9bae62e5fd1f62632b1585705c995962a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      324
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem.map",
+    "before_sha256": "b82e9a279b00cdeba5e6f9a338c78115464938d8b73698f2571280db1f1da368",
+    "old_tree": "OpenNT",
+    "old_blob": "68dbe1f7883a6a96ee6c8694b5b420ee6d1f0c15",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/007-himem.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem1.OBJ",
+    "before_sha256": "02d24b222b4fdf507d40673f8e97c3e6013350022c82b7cfb40d0e630a6eaa54",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8f8c954a551905bc8847c7697ae81488afb182a2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/008-himem1.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem1.asm",
+    "before_sha256": "375bce3bb1d474f0f50c8564e8e9effb96717371f4d2a7cf3cf6fdd0fa72d108",
+    "old_tree": "OpenNT",
+    "old_blob": "b173c658d2e67141cf3075ecea5023630887874e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/009-himem1.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem1.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem1.asm",
+    "xp_blob": "ca1af1fe0a1288b1beb85fe2b58ef7b4fbdd1e47",
+    "xp_sha256": "4808f70452f2fb3040009a3546177b253124942f9244bea6a35e844abcbc27a0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      188
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem2.OBJ",
+    "before_sha256": "18986a46eb58ccadc0476c76bb738a076a44d2f4ce5bc8c996d44ab37660f33b",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "ca88fc0bce791f197d73e781fd538fd648946fc9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/010-himem2.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem2.asm",
+    "before_sha256": "5152b68073a26383266453eaf94970bf488e31e87f21e0e5deeaa0f8bbfd411c",
+    "old_tree": "OpenNT",
+    "old_blob": "40a90ef68b4f5784d929125e47eb5f7610ad4b96",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/011-himem2.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem2.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem2.asm",
+    "xp_blob": "223a7521fed77245ffd311223b7fdce5e8aa5d7b",
+    "xp_sha256": "e0bb9b0b779af17dedd42a83c85908db6beaf8ffb1c7ade13903e67c91ba3683",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2665
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem4.OBJ",
+    "before_sha256": "5ae1e30fc53a032d68696c4fc5474728cd64b380063a11d427a29da438e819fe",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "fe2bbb9242bd88df41a62904bf496584beff0d79",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/012-himem4.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem4.asm",
+    "before_sha256": "0eae030990a2ee242e94f0ab0d49248d4c0de4cff8cdaf5ff7e355c5939809f2",
+    "old_tree": "OpenNT",
+    "old_blob": "99ca29017812d23b4c6850bcd44df3949af3278e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/013-himem4.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem4.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem4.asm",
+    "xp_blob": "085d8784707647f27bf02de8fe8d51a7aa963b32",
+    "xp_sha256": "dd5c68f30850e379441ce004f781b6b2933a2246f841e1fac0fb91ce7d171323",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1348
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem5.OBJ",
+    "before_sha256": "f23a8503dbd5c28c951785757c9d777ff764b823d2828b85ec8336bf3fe433c3",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "98f645676aecd1b7878db49745cee315897f458b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/014-himem5.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/himem5.asm",
+    "before_sha256": "b4fdca7092d350578e9e86e1db2284b66cd7e071a9bfc9ca859ddaa6cd2c2b74",
+    "old_tree": "OpenNT",
+    "old_blob": "e61598af5b8de40805f960cb0f433d05e658a4b3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/015-himem5.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/himem5.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/himem5.asm",
+    "xp_blob": "c513d0ba62be42fae65f752d6de2ff9ccfb24e62",
+    "xp_sha256": "344d48245ad0b26e1e62b29cb9a59f4ac4294040eafecbf11c56deff45107fd3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1044
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/makefile",
+    "before_sha256": "4bcad509bad1cba600c444b0682fc3a8ae3c112fccd97ccba4b57cd17b6583c2",
+    "old_tree": "OpenNT",
+    "old_blob": "18e4d961211cb26cf5731886d093c4691f7b1268",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g019/016-makefile",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/makefile.sub",
+    "xp_blob": "4fbfb7ff4cfa882269a7d8285d589a0a73591e60",
+    "xp_sha256": "3fe2691a62c6075f31246b5cb758698d805e219297c6ad2755cef95d147e03e1",
+    "before_vs_old": [
+      1,
+      122
+    ],
+    "before_vs_xp": [
+      1,
+      114
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/messages.OBJ",
+    "before_sha256": "bf299d1b9e8612e2dee1f4b9af62e1ffc907682e64eb97475eaaa9a1dd87a7b9",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "98de51c03d4bd33aa13f7895a768048e5941178d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/017-messages.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/messages.asm",
+    "before_sha256": "d7da918413e5594c4747dad8d0c2d6b97d123c01a16b0c0dfefe3bed41cf4216",
+    "old_tree": "OpenNT",
+    "old_blob": "0937f70a21b5512ecb230b7d874b4704b83b1ee6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/018-messages.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/usa/messages.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/usa/messages.asm",
+    "xp_blob": "3fc8b1d1d1b1c1581965ca0d088c11977e1bab00",
+    "xp_sha256": "13572276da28523520bfbae40ca7cd4854c2aeb648ace2da719e67e1f3cc265d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      204
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/himem/usa-ms/messages.asm",
+    "before_sha256": "d7da918413e5594c4747dad8d0c2d6b97d123c01a16b0c0dfefe3bed41cf4216",
+    "old_tree": "OpenNT",
+    "old_blob": "0937f70a21b5512ecb230b7d874b4704b83b1ee6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g019/019-messages.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/himem/usa/messages.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/himem/usa/messages.asm",
+    "xp_blob": "3fc8b1d1d1b1c1581965ca0d088c11977e1bab00",
+    "xp_sha256": "13572276da28523520bfbae40ca7cd4854c2aeb648ace2da719e67e1f3cc265d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      204
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

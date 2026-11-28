@@ -11,12 +11,13 @@ DWORD service_allocate_console(OPENNT_BASE_SERVICE *service,HANDLE *console);
 /* Called under the service lock before either original ExitVDM or process
  * rundown destroys records. Both paths must preserve the same parent result. */
 void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
-    HANDLE console,BOOL wow)
+    HANDLE console,BOOL wow,BOOL fail_pending)
 {
     LIST_ENTRY *entry;
     /* Original cleanup wakes waiters and removes records; a later original
      * exit-code query then returns zero for a missing record. Preserve that
-     * body, but classify an unsignalled task as failed BEFORE removing it.
+     * body; cancellation/process loss classify unsignalled tasks as failed
+     * BEFORE removal. Explicit normal ExitVDM retains original completion.
      * These are original notification events (non-consuming zero wait). */
     for (entry=service->connections.Flink;
          entry!=&service->connections;entry=entry->Flink) {
@@ -24,7 +25,7 @@ void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
         if (!parent->process.fVDM && parent->wow==wow &&
             parent->console==console && parent->parent_wait && !parent->parent_is_worker_exit) {
             DWORD wait=WaitForSingleObject(parent->parent_wait,0);
-            if (wait==WAIT_TIMEOUT) parent->worker_failed=TRUE;
+            if (wait==WAIT_TIMEOUT && fail_pending) parent->worker_failed=TRUE;
             else if (wait==WAIT_OBJECT_0 && parent->parent_receipt) {
                 DWORD code;
                 uint32_t receipt=parent->parent_receipt;
@@ -815,8 +816,14 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD g
         if (!connection->console) { error=ERROR_INVALID_HANDLE; goto done; }
         message.u.ExitVDM.ConsoleHandle=connection->console;
         message.u.ExitVDM.iWowTask=0;
-        if (connection->process.fVDM)
-            service_preserve_parent_results(connection->service,connection->console,FALSE);
+        if (connection->process.fVDM) {
+            OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(connection->service,generation);
+            /* Original explicit ExitVDM completes an active permanent shell.
+             * Console loss remains abnormal; management cancellation was
+             * latched when its shutdown instruction was accepted. */
+            service_preserve_parent_results(connection->service,connection->console,FALSE,
+                watch && watch->close_kind==WORKER_CLOSE_CONSOLE);
+        }
     }
     thread.Process=&connection->process;
     thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;

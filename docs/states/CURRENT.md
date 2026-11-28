@@ -6,8 +6,9 @@
 [S15 closure](../etc/evidence/t485-s1/s15-closure.md): N013-N026 delivered;
 S15 delivered62/159 directories, H001-H036 and N001-N026. S16 P1/G001 brings
 the total to63/159; P2/G002 to64/159; P3/G003 to65/159; P4/G004 to66/159; P5/G005 to67/159; P6/G006 to68/159; P7/G007 to69/159; P8/G008 to70/159; P9/G009 to71/159.
-S16 runtime9 is published with verified archive GRAPHICS program/profile;
-runtime2 retains the latest Full24/24 checkpoint.
+S16 P10/G010 brings the total to72/159. runtime10-completion is published
+with the host TSR completion fix and verified XP archive core/KB16;
+final-package Full25/25 passed. [P10 receipt](../etc/evidence/t485-s1/g010-result.json).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -35,7 +36,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-9/33 directories complete through P9. [G001](../etc/evidence/t485-s1/g001.md):
+10/33 directories complete through P10. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -51,7 +52,8 @@ raw-original identity checks and final-package Full24/24 on runtime2.
 G003 delivered the XP BACKUP original in the archive and runtime;65 media
 identities, actual help and exit0 passed. [P3](../etc/evidence/t485-s1/g003-result.json).
 G004 delivered48 raw XP files/relocations and46 retired old paths; archive
-COMMAND remains the approved XP original. Cached build,dual26hash, archive
+COMMAND was later found to be the old original; G010 corrects the mistaken
+SP3 attribution and archive member. Cached build,dual26hash, archive
 classifier/lifecycle and COMMAND VER exit0 passed. The latter uses the existing
 normal-logon environment helper; inherited agent environment failed with an
 illegal instruction and is not claimed supported. No product workaround.
@@ -67,7 +69,12 @@ cached build/dual publication. Initial unaligned fixture corrected,not product.
 is SP3-identical and passed actual exit0 after cached build/dual publication.
 [P8 receipt](../etc/evidence/t485-s1/g008-result.json). G009 delivered36 raw XP originals and22 retired paths. GRAPHICS archive bytes
 remain SP3-identical;cached build,dual publication and targeted identities pass.
-[P9 receipt](../etc/evidence/t485-s1/g009-result.json). Next is G010.
+[P9 receipt](../etc/evidence/t485-s1/g009-result.json). G010:27 raw XP originals and16 retired paths delivered. KB16
+and direct G020 KEYBOARD.SYS runtime companion advance to SP3 in the archive;
+G020 source is now prepared but not delivered. Cached build/publication,
+targeted input/exit tests and final Full25/25 passed. P10 also fixes a discovered
+archive/runtime divergence:the previous XP core overlay is now in winnt.zip,
+with SP3 SETVER;P4 COMMAND archive attribution is corrected.
 For guest-source-only batches the affected targeted check is original identity,
 paths and consumers; replacing runtime guest binaries adds their direct runtime
 tests. Tests must consume the XP originals from winnt.zip; old runtime or
@@ -75,7 +82,8 @@ fixture directories must not silently supply older guest binaries. Audit and
 close source/archive/test identity gaps before completing T485.
 S15 final census1340files/801byte-identical/812nonerror-identical/528different/
 8191points/45674lines;1340XP/0OpenNT in the non-guest population only.
-Full counter reset at S16 P2/runtime2 after16 entries plus1 direct dependency. No guest-directory completion
+Full counter reset at S16 P10/runtime10-completion; original-only source
+preparations G011-G020 are not delivered directories. No guest-directory completion
 credit is inferred from paired host dependencies or existing package tests.
 
 ## S15 Closure Record
@@ -169,3 +177,51 @@ XP SP1; approved retail reference is English x86 Professional SP3. The owner
 approved local source use and ordinary delivery. Required dependencies may be
 imported with the current directory; independent XP additions belong to the
 next T. Source/media provenance and original notice obligations remain.
+
+G011 source-only preparation during frozen runtime10 Full:2 raw XP originals
+and4 retired generated artifacts. Retained old-baseline diff1point/70lines
+becomes XP0/0. Runtime archive reconciliation and delivery remain pending;
+no additional completion credit. Source receipt: `g011-sources.json` in the
+indexed T485 S1 evidence directory.
+
+G012 source-only preparation:16 raw XP originals/relocations and15 retired
+old files. Retained old-baseline diff 9points/5550lines becomes XP0/0.
+Receipt: `g012-sources.json` in T485 S1 evidence. Runtime and delivery pending;
+no additional completion credit. Frozen runtime10 is unchanged.
+
+G013 source-only preparation:8 raw XP originals/relocations and7 retired
+old artifacts. Retained old-baseline diff 1points/114lines becomes XP0/0.
+Receipt: `g013-sources.json` in T485 S1 evidence. Runtime and delivery pending;
+no additional completion credit. Frozen runtime10 is unchanged.
+
+Archive reconciliation for prepared G011-G013: LOADFIX already equals SP3;
+MEM still differs and must be replaced after frozen runtime10 verification;
+NLSFUNC is absent and its approved SP3 original has been extracted for delivery.
+Current Full MEM results do not qualify the future replacement.
+
+G010 runtime10 Full passed24/24 (690861ms), but KB16 TSR prompt EXIT returned
+1067. The first service-only candidate retained that failure; both attempts
+remain in the G010 evidence. Initial stale service fixture results are excluded.
+
+G010 trace2 proves TSR EXIT submitted Console cancellation before ExitVDM.
+Restoring both original cleanup calls timed out; the final candidate restores
+only original ExitVDM completion before broker Console closure, leaving
+cleanup in its existing authorized callback. runtime10-completion cached
+build,dual26hash,real archive KB16 TSR EXIT0,four service cases and real
+DOS/native frontend-loss1067 passed. Full now includes the retained KB16 gate
+and passed25/25 against the frozen final package; prior runtime10 Full does
+not qualify the host changes. Non-guest census1340/801/812/528/8192points/
+45674lines; delta+1point/0lines. P10 receipt retains all final hashes.
+See the indexed G010 record for failed attempts and exact test evidence.
+
+G014-G016 source preparation is applied while G010's package remains frozen:
+22 unique raw XP files,9 generated-artifact retirements and one duplicate
+SETVER message header consolidated at the XP path. Retained old-baseline
+diff8points/3130lines becomes XP0/0. Source identities and consumer review:
+[G014-G016](../etc/evidence/t485-s1/g014-g016-source-review.md).
+Runtime reconciliation and delivery remain pending; overall stays72/159.
+
+G017-G020 source preparation:98 unique raw XP files,61 obsolete entries
+retired,one duplicate HIMEM message source consolidated. Old retained diff
+4points/584lines becomes XP0/0. [Device source review](../etc/evidence/t485-s1/g017-g020-source-review.md)
+records all160 entries; archive inputs remain frozen, no delivery credit.

@@ -2313,3 +2313,9 @@ post-publication targeted checks.
 [G009 GRAPHICS migration](evidence/t485-s1/g009.md).
 
 [G009 delivery receipt](evidence/t485-s1/g009-result.json).
+
+[G010 KEYB migration](evidence/t485-s1/g010.md).
+
+[G011-G013 original guest source preparation](evidence/t485-s1/g011-g013-source-review.md).
+[G014-G016 original guest source preparation](evidence/t485-s1/g014-g016-source-review.md).
+[G017-G020 original device source preparation](evidence/t485-s1/g017-g020-source-review.md).

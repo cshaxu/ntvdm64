@@ -1,0 +1,864 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/COMMSUBS.OBJ",
+    "before_sha256": "a70b342d37b9bde44e6d6728462939df5f75e9ce2e4e58ec72ce757791e72bb0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8571cfe519f45ff3d087793ca92f34b81825b5f2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/01-COMMSUBS.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KB16.COM",
+    "before_sha256": "9c432ea71e0e11bfb2edf9166c862826115ec4cdf8439f986a5ed71d9a3af3b9",
+    "old_tree": "OpenNT",
+    "old_blob": "d68a921624895f70d9c070e41b536c3334f626c0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/02-KB16.COM",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYB.CL1",
+    "before_sha256": "17284f8980cac891554180fbedf53e295686fd268aff103eba3c2d967b0ff065",
+    "old_tree": "opennt-src-2",
+    "old_blob": "54aa27129405ec9e5f3b1a2f91e2ea1bcf3fc29c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/03-KEYB.CL1",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYB.CL2",
+    "before_sha256": "62655cdb15636d32d574175b9162c330900919dcbfa5921ba320f0ec59fa6f7e",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9b3f75f3858312b2121bca99bce61d8326edf94c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/04-KEYB.CL2",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYB.CLA",
+    "before_sha256": "c89587685cbb1c31f63dace31da148d47cb5f372ddb41535bca884462db8491d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "99bd5efd28d69b9060c9df08b17db901c2ff6f04",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/05-KEYB.CLA",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYB.CTL",
+    "before_sha256": "ba2377db92a83423df0b4d56d8934498a1b74306f7c94aefae47d2744fda0d0c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4bd5e6ffac9003e04a57514aadb71d8c9bf502f2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/06-KEYB.CTL",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYB.OBJ",
+    "before_sha256": "42e816937b060bbeaa3f60e6d9dcaf4fc9192d8429d062df4c9ed304a08095cc",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5a7c7e2055b06a85f7453f85e8530c1a573654a0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/07-KEYB.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBCMD.OBJ",
+    "before_sha256": "66dff9b0fc3b46ab6eaadbf95eca09256f1df43a4f778516b450f1e0bf435162",
+    "old_tree": "opennt-src-2",
+    "old_blob": "efcb92ca64f687243e528b66c124e4e88c6df2df",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/08-KEYBCMD.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBCPSD.OBJ",
+    "before_sha256": "e1a8a2a406ce0fcae9d9c0d61ca4a1c873c874bcb9fb1bf99e96db86dce4e386",
+    "old_tree": "opennt-src-2",
+    "old_blob": "f97d005be583f564db3ee80ba59d78f529d4a940",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/09-KEYBCPSD.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBI2F.OBJ",
+    "before_sha256": "5e2b7917d3b7d769e6599a39c1acd5dc574a8a5581e07a2ffa879750eacca7f6",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3840d2cf3271d2d0401ae231af0c199132f74bbd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/10-KEYBI2F.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBI9.OBJ",
+    "before_sha256": "043207851167ade2b8a23cda5b8644b75056cfb78da7738aeba56d1ee1be6226",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3cc1dc4cb417afcf3be8a11c846c0260ab0e0467",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/11-KEYBI9.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBI9C.OBJ",
+    "before_sha256": "78d61a558601ada0dc2ff01251b6ef3839a2dafb81935f4f1c6f77d647e2d446",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5d246bcaa9029c08e6611d4bcb31cef5c1a20adc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/12-KEYBI9C.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/KEYBTBBL.OBJ",
+    "before_sha256": "ce672faca396769f066d0455357072495bd6603e2a61fa1fd101c1a4a9620d99",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4a843b73e8a25f45cb82b04ce06a28b253aa0435",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/13-KEYBTBBL.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/PARSER.OBJ",
+    "before_sha256": "37ca42a7aa7ece1c3049cef34b2481aced5a7b92461735e569900b0c489ec91f",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7e48f74595bfa7d41d7a8d1a06abdb54283199de",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/14-PARSER.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/commsubs.asm",
+    "before_sha256": "bdccbf5d749ee0d6b04ad45dd8e568f713af67af6e41577c74ee9919138403e8",
+    "old_tree": "OpenNT",
+    "old_blob": "b53f73fb996ab51104166ed69e671961f20ad53e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/15-commsubs.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/commsubs.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/commsubs.asm",
+    "xp_blob": "6652c25364641c03d06b30b9bef399e474f12d59",
+    "xp_sha256": "4bdf37af2124f4d0066ce732659fd08c7a09a5a59b80513a11c8ce655ef017f9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1696
+    ],
+    "normalized_diff": [
+      36,
+      406
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/commsubs.inc",
+    "before_sha256": "31ab6830144b69bc74a2afe22f332d1abcf78cb20da235b7eca5ffb4d0f1512b",
+    "old_tree": "OpenNT",
+    "old_blob": "4d20d170a5df686818a965e6549aa59823af8d17",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/16-commsubs.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/commsubs.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/commsubs.inc",
+    "xp_blob": "58c5e39d462dcff1945e2e56a960f86b72dfe095",
+    "xp_sha256": "4a5beb6854a9c3ade65d1d804984883bf49d462b39f40300f25dde4a9c139f7e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      70
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/kb16.exc",
+    "before_sha256": "8dab9416340d09aa218fdbf904d52ae841a4fc47e90c9df3d18bbf1d2b532420",
+    "old_tree": "OpenNT",
+    "old_blob": "e50811771a6e0373fd9d4f3cdcc0f9cb0295fd24",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/17-kb16.exc",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/kb16.map",
+    "before_sha256": "496692767ae82eb3859a7e804fd2dcc056b59bccf990d645b1e360dcbc412a2e",
+    "old_tree": "OpenNT",
+    "old_blob": "d592f9fc73dc4ffbeac115b9179f2957fa53c07c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/18-kb16.map",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; original runtime selected from SP3 archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/kbmsg.inc",
+    "before_sha256": "9790c396605f4e6b5fa28a295c5b592bf8068cbfab928319cad109f6d9a0bb1c",
+    "old_tree": "OpenNT",
+    "old_blob": "51b1733383eb2b5f96e7e236b4e310977cd5f5d0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/19-kbmsg.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/kbmsg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/kbmsg.inc",
+    "xp_blob": "fd67e9e990ce657067346107d39177a22a631de2",
+    "xp_sha256": "62c575b13671015922a9a97943cadc43d077a58e851f7cf7a0cd5f80fa6de6ff",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      52
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.asm",
+    "before_sha256": "c8eaed7850aaf5801756c4c454b22a4b01478d61f89314842d5a1f7157fe7084",
+    "old_tree": "OpenNT",
+    "old_blob": "80aa3b312f34f955cbd339332251390a1404ecbd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/20-keyb.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keyb.asm",
+    "xp_blob": "e271c9532879eee1a6b7123e043f17367cca4fb4",
+    "xp_sha256": "5e446bf25bad573bc2be07905071d844cd2abc5be816ac8d5b03791d01eb363a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      134
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.lnk",
+    "before_sha256": "552438eb35685a24cee630338fed6eca1801c43b2c32b19e7346898c81cc805d",
+    "old_tree": "OpenNT",
+    "old_blob": "7da3c17a27f88aefa85507ed51199459ee78aa8f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/21-keyb.lnk",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.lnk",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keyb.lnk",
+    "xp_blob": "ad5bc118946f330bea951f8c90efce4a3d44a624",
+    "xp_sha256": "5d911cf30798b1a1fea4b86b69efdbc1dcc6be77608e3f8ef779739c395b2409",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "normalized_diff": [
+      1,
+      12
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.skl",
+    "before_sha256": "12802c2027c567dece149e5614708a4421e32fc7ecfb252ff852ed1f115d8b97",
+    "old_tree": "OpenNT",
+    "old_blob": "1b8b7b1ab3034ada065e35b42315336d1f353d29",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/22-keyb.skl",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/usa/keyb.skl",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/usa/keyb.skl",
+    "xp_blob": "d8f026af274b53b098e787d5d6ba335534e0e9fa",
+    "xp_sha256": "b68ad2ab20d5dcebe18e837e7cc77b5b794f80bcb8465dd3e05e6d6ae635dba7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      94
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.tag",
+    "before_sha256": "7de060fa90bffb946b7b2f737105de4efc1d84f38967f05eb89372ebc732443c",
+    "old_tree": "OpenNT",
+    "old_blob": "813373fa769079ff1cfb126e48be39b30f2ebcf6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/23-keyb.tag",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keyb.tag",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keyb.tag",
+    "xp_blob": "853ac7cfd44246f422ed66971244c37aa66701aa",
+    "xp_sha256": "83326d5f595b707251a62c84056b49a9b22d855cf08c52a81ba78170e1ebc502",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      44
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybcmd.asm",
+    "before_sha256": "12e0923fc364ad22a4364ae777d8d03fa661aa4f2a799579d5fd293f9c66edb1",
+    "old_tree": "OpenNT",
+    "old_blob": "319030494edacd527fefe40f85fcee5770cc9873",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/24-keybcmd.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybcmd.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybcmd.asm",
+    "xp_blob": "e3e232e4d770f73782fe14469525fbb3bc4dc51c",
+    "xp_sha256": "1ab8ac9cac5dfef5b193e6c1548f920f207f5fc4f53f97741dde5975540cd5d7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4226
+    ],
+    "normalized_diff": [
+      5,
+      22
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybcmd.inc",
+    "before_sha256": "36058d3d3ae6108c0a317bb8350fced35cbb48fba2893105792a2a26030341ac",
+    "old_tree": "OpenNT",
+    "old_blob": "29d6660cff8cdd69b42049fc25883f6a5a1274ba",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/25-keybcmd.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybcmd.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybcmd.inc",
+    "xp_blob": "12d9a8f96bd021a473e97b11f29fbebcb606ab40",
+    "xp_sha256": "96e1d8dc4076badbb4c198b1cfb7c71bd61fbb451e8379599494b301eada9418",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      112
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybcpsd.asm",
+    "before_sha256": "c5118aa71ffc4c45e63c6293d4a33db0018bd68a78f686dc34265ea13dcfe65d",
+    "old_tree": "OpenNT",
+    "old_blob": "c5756897a53fed4e090860e780f593e55f3d0c71",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/26-keybcpsd.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybcpsd.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybcpsd.asm",
+    "xp_blob": "c51eb50cdab8030d2c4af903698e775106d2c4e7",
+    "xp_sha256": "c2a29b490a302c75cd27566a29ca6ae7c88af29fcd4dd1e16f094ec6d6e9a874",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      194
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybcpsd.inc",
+    "before_sha256": "feb2eb7dfe283887ab9cccc60039da092253ea90c35f013324638179aeead643",
+    "old_tree": "OpenNT",
+    "old_blob": "e0054948ca18d4b80d15006db35733b74ca3cfbc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/27-keybcpsd.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybcpsd.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybcpsd.inc",
+    "xp_blob": "5ed88a21f8a6f4d5b09d1b3d5c64653687283be6",
+    "xp_sha256": "2480604f5e580645dd1c1e2afedfe156f7478bd39f1ec47c85b968ac898f3e6e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      64
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybdcl.inc",
+    "before_sha256": "330d6e6cfbe7a4be44e2388124d5e29b6f4b4fd351865f296b4268601db671a3",
+    "old_tree": "OpenNT",
+    "old_blob": "890012b2430e44a90e289f78dc316f34830994ef",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/28-keybdcl.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybdcl.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybdcl.inc",
+    "xp_blob": "c6b65fa043d968b7f1eacaaf9cd416a2d9240198",
+    "xp_sha256": "0d9ad451796e8769418726b5c7256f445ab6e450c12db9c10efd836ccf34c3bf",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      104
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybequ.inc",
+    "before_sha256": "5d54753038d761b614776fc3a6c6b235beb2e91125ced585b666c4122c1bcbb6",
+    "old_tree": "OpenNT",
+    "old_blob": "05a1ad02ebf4035d3f4ec9f0d99ed590784e82b6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/29-keybequ.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybequ.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybequ.inc",
+    "xp_blob": "f00b4aef28aa239f4348ae0612c475e47fde6606",
+    "xp_sha256": "1998176e737985d14cf743d473f15e8fe43a99c8670a44654c237a172a07f9f4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      84
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi2f.asm",
+    "before_sha256": "eb0265f3be3f7f7f4cd52ef977f7af0daa9ec0130b7edd18f2fa714632346d74",
+    "old_tree": "OpenNT",
+    "old_blob": "d95c61c3ec5b499593b6853e452ee4f76c0064c8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/30-keybi2f.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi2f.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi2f.asm",
+    "xp_blob": "0db2172f22b914bec693a001e427b47ae08296b3",
+    "xp_sha256": "c1281df4d23dc3647ba87f1bdbffbf5a9449ef82a622ff7f97b29c1f7490106d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      503
+    ],
+    "normalized_diff": [
+      9,
+      27
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi2f.inc",
+    "before_sha256": "ccdd27a6932760d6ea33a72a57f834d7f3eaabadf47a88de8c2591fdbd4baacb",
+    "old_tree": "OpenNT",
+    "old_blob": "bf7cfd86ce438a23ab5229085de10e5f4995c7ab",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/31-keybi2f.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi2f.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi2f.inc",
+    "xp_blob": "26ba0071ed641900a529e1b3254cd404608e158a",
+    "xp_sha256": "cb1423522b58ac1e9278977168d8e006bbd8c75ed8eee9f8d03e73f730140cd5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      56
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9.asm",
+    "before_sha256": "5fd0e2a46fca7f8980d61176f7741b4ad987d1d69e023c194ae9f64dc37048af",
+    "old_tree": "OpenNT",
+    "old_blob": "9c4ac2870b27f911bb42961f5de0d89c30a7260e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/32-keybi9.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi9.asm",
+    "xp_blob": "83f15288639ad117776cbaaf54a13283b2a73b9e",
+    "xp_sha256": "34e1f89ad701c3c7412b9da39c5e4e7b75226dd5594956c2f37e526814ace088",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1388
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9.inc",
+    "before_sha256": "0bfc4f556d6ba4b734dff4c3e1f30c4b53b8ea64ba1b615971b3a7d0779990be",
+    "old_tree": "OpenNT",
+    "old_blob": "c04bb96a8ffc4eda29c7b217f55ecd34f153515c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/33-keybi9.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi9.inc",
+    "xp_blob": "e709f9927d2569c1e16f8959614cebee31d97a6b",
+    "xp_sha256": "e82bc5b49984a870d5215ceeb02c4fa4be15fcf5c2989b21fa963ab28e0407cf",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      68
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9c.asm",
+    "before_sha256": "36c304a99d88bf1b25dc8af571295688bc505acf7c2c41d34016ae9019d91de5",
+    "old_tree": "OpenNT",
+    "old_blob": "36bc977e478d11e23094af44e6f7bb9f0c8cc5fc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/34-keybi9c.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9c.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi9c.asm",
+    "xp_blob": "ebaca26c5e4fdfef961b9b8b589e42870fcc5a17",
+    "xp_sha256": "4ec585e15f1408a63bdd7c60a18701e4be9ce1ed1a4b34a281f1d34fb195282b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3775
+    ],
+    "normalized_diff": [
+      45,
+      287
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9c.inc",
+    "before_sha256": "f1fa7d943bc5ccef4b4027890c55d1cef0874949d04aef0a09d15e97d2b9c716",
+    "old_tree": "OpenNT",
+    "old_blob": "69b4cbc7abe5e99d51eab4c338fc6ab429453ed6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/35-keybi9c.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybi9c.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybi9c.inc",
+    "xp_blob": "2aee5530b7b7aae505df3c2b38ac12ed635386bd",
+    "xp_sha256": "e9dd35e7ee7718eb1076a95aab1e94eec2006c8f9e5e3a336ca855e4308f3b94",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      76
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybmac.inc",
+    "before_sha256": "73aa4058b2caf0a254b79fd44b89c9616ab0f000b61a232c16b9d8e035ec6182",
+    "old_tree": "OpenNT",
+    "old_blob": "d55b8bd8dbc477234d20a0de82c500f4c1f20ed8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/36-keybmac.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybmac.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybmac.inc",
+    "xp_blob": "1d7b379195471de37fa48fd9e1645f76783657a1",
+    "xp_sha256": "0c4378c23a5b788ea2c0a490f6d318e32785f870a71b95b581145828e092a72b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      838
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybmsg.inc",
+    "before_sha256": "fbb5141c90695305e495dbf3b442a5b7818115f81835845c521ad4445a0f9ddd",
+    "old_tree": "OpenNT",
+    "old_blob": "72f38ce9ca6d1625ac68f6a80daa7ce948070f7e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/37-keybmsg.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybmsg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybmsg.inc",
+    "xp_blob": "25ba696af6c17d8d21010013acec3c30bc0c89e8",
+    "xp_sha256": "a37274e27ce80292d529e7056aa922e27ebc6207a198fea4ea9cd91a6d6f2761",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      94
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybshar.inc",
+    "before_sha256": "a331842aba5da930a5e74e50b7eb93724169723174866563424591ebda03619a",
+    "old_tree": "OpenNT",
+    "old_blob": "f276e4696648493cd219e87f7ee6085cd71d5b47",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/38-keybshar.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybshar.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybshar.inc",
+    "xp_blob": "3646711dbb2565c03b9ed98312cca3546ff63f6f",
+    "xp_sha256": "379c78d5f40ee05eb7b76b3c1be5abcb71beb2931a8ac38389ce0b5e0ed121d7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      675
+    ],
+    "normalized_diff": [
+      1,
+      3
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybsys.inc",
+    "before_sha256": "72596af64c02fe6a528fc448627ac12382637db0864ba8b75b401606d5654c93",
+    "old_tree": "OpenNT",
+    "old_blob": "cd8ebd3975b35bca6048699c9fa3bc74f9b651f5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/39-keybsys.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybsys.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybsys.inc",
+    "xp_blob": "25993d6b55138f021a1d17bdf50039d0c281e9df",
+    "xp_sha256": "413e3d6fa0a8c00b90bb183eb6ab0866351af3bf9221d72f055c32844022c202",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      278
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybtbbl.asm",
+    "before_sha256": "a291ac4127a95f4bc2d81be5b34f433c6b1f4d6363575f541ebbb52940327457",
+    "old_tree": "OpenNT",
+    "old_blob": "b3b5b3caec54bdd98c520c81d5b029aaeff75c34",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/40-keybtbbl.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybtbbl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybtbbl.asm",
+    "xp_blob": "01b0168669e73be4f37a39bb0316b32e2ca27778",
+    "xp_sha256": "06da861b715d9ab9e6211684f40bb3bd2fdbb0792d4c61a0b7e90804fc4ee45c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1746
+    ],
+    "normalized_diff": [
+      14,
+      74
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/keybtbbl.inc",
+    "before_sha256": "aa53f7c213c2693402c0d2ab1572fd8813483f848d64217008518db8363cfaba",
+    "old_tree": "OpenNT",
+    "old_blob": "59289d541775dddd0ac78ba5767874ae4813bd2a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/41-keybtbbl.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/keybtbbl.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/keybtbbl.inc",
+    "xp_blob": "c5fd3e207a6bc0535de97ea74a40579d7511b087",
+    "xp_sha256": "640b26595cd7a6d36e5a2c69964c71e7b311a4076bcfd363b82f85ed0b812fb2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      74
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/makefile",
+    "before_sha256": "05c82b9a6a0502adc978663c6289f012ebcf804f3f6a5cd2b645e6e9855a8ecc",
+    "old_tree": "OpenNT",
+    "old_blob": "4633f3739595600dc01de0e24b9400eac9e079fe",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g010/42-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/makefile.sub",
+    "xp_blob": "0fb80c0d7ac82d996ee5175e5997930589d189c4",
+    "xp_sha256": "5c4a0a7c1e234365a88afe573876bde750c2aca5c2c8892899e1151c8323b632",
+    "before_vs_old": [
+      1,
+      178
+    ],
+    "before_vs_xp": [
+      1,
+      182
+    ],
+    "normalized_diff": [
+      17,
+      74
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/keyb/parser.asm",
+    "before_sha256": "03cfa52eab4d0b8717808003d742a1d29fd43ade86966bf23b7dfbbf8e922dfe",
+    "old_tree": "OpenNT",
+    "old_blob": "a1b08d2ec267984eb77e9b3cfc49726353ec8278",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g010/43-parser.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/keyb/parser.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/keyb/parser.asm",
+    "xp_blob": "30e8e40a90c5ee14993ea5d6ed3c8c040787a7b6",
+    "xp_sha256": "a3936c67471414e61cbdb7ca71f69baf6fe1a18bc613a07787ae285240885e5d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1308
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_points": 0,
+    "after_lines": 0
+  }
+]

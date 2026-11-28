@@ -89,7 +89,7 @@ VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
     EnterCriticalSection(&watch->service->lock);
     root_generation=watch->frontend_association ? watch->frontend_association->identity : 0;
     if(watch->kind!=OPENNT_BASE_WORKER_NATIVE)
-        service_preserve_parent_results(watch->service,watch->console,watch->wow);
+        service_preserve_parent_results(watch->service,watch->console,watch->wow,TRUE);
     /* Equivalent to the selected BaseClientDisconnectRoutine: a one-shot
      * authenticated process-exit signal, never queue polling or a reaper. */
     entry=watch->service->frontend_routes.Flink;

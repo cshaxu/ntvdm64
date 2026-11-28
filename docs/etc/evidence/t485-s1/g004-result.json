@@ -220,5 +220,12 @@
   "guest_retained_after_vs_xp": [
     0,
     0
-  ]
+  ],
+  "correction": {
+    "packet": "T485 S16 P10",
+    "old_archive_hash_not_xp": true,
+    "actual_sp3_sha256": "1a06fd74cead8820da111c42312a517aa239931f6bdc8c5fe8f586bc7e1a4ace",
+    "source_migration_valid": true,
+    "runtime_claim": "historical old-image execution only; superseded by G010 final package verification"
+  }
 }

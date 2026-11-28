@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "b196808baeafc6c552e0dcd29b95f869e0633a5f57f43a45db063a6505c76ce3",
+  "archive_sha256": "5ea4c8734568741eb4fa5c533c745c13893a4776de447a78549521c056f6ac55",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -37,7 +37,8 @@
     "WINNT/SYSTEM32/BACKUP.EXE",
     "WINNT/SYSTEM32/DEBUG.EXE",
     "WINNT/SYSTEM32/EDLIN.EXE",
-    "WINNT/SYSTEM32/EXE2BIN.EXE"
+    "WINNT/SYSTEM32/EXE2BIN.EXE",
+    "WINNT/SYSTEM32/SETVER.EXE"
   ],
   "missing_static_modules": [],
   "files": [
@@ -73,9 +74,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/COMMAND.COM",
-      "bytes": 50384,
-      "sha256": "908a77ac617c2d741f0aa1b73f73973dcf29adc91f092e5bcb02173c8c732c43",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 50620,
+      "sha256": "1a06fd74cead8820da111c42312a517aa239931f6bdc8c5fe8f586bc7e1a4ace",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/COMMAND.CO_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -113,9 +114,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/DOSX.EXE",
-      "bytes": 36616,
-      "sha256": "c5af29a29abf167b243daabf877459e8278b8c9a339bf8e1e2576ead5f6ceeff",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 53840,
+      "sha256": "c336b2011c8a4dcf46c6bc6b5a15adda536f48e92958d5ee078208d78b5645c8",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/DOSX.EX_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -188,8 +189,8 @@
     {
       "path": "WINNT/SYSTEM32/KB16.COM",
       "bytes": 14710,
-      "sha256": "9c432ea71e0e11bfb2edf9166c862826115ec4cdf8439f986a5ed71d9a3af3b9",
-      "source": "preserved-approved-baseline-zip",
+      "sha256": "0d14994dbb29bbd231f7f6887311bfcb55078a38b9ab0e7c14e1744ddb2751f4",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/KB16.CO_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -207,9 +208,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/KEYBOARD.SYS",
-      "bytes": 40665,
-      "sha256": "96fcac606683cf262dbc030713a9263731ee83f19a10207e5dd632e5ee06c2ad",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 42537,
+      "sha256": "659e4e60a48ba8022740537c2918fcadd935b8b98dcd778bf7a6c1099fe71446",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/KEYBOARD.SY_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -261,18 +262,18 @@
     },
     {
       "path": "WINNT/SYSTEM32/NTDOS.SYS",
-      "bytes": 27858,
-      "sha256": "957662320654ad5251c3a8b228a5dadec28aa65dddbcba38c3658a6e7f93bc84",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 27866,
+      "sha256": "66cdd0ab42e21058926a946ded7f19e080404dd703f801b4003deafeac93be85",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/NTDOS.SY_",
       "format": "DOS/data",
       "module": null,
       "imports": []
     },
     {
       "path": "WINNT/SYSTEM32/NTIO.SYS",
-      "bytes": 33792,
-      "sha256": "cfc8be16576bb6acd16bb8fc9b2d9a080f544bbfdd2d2d2df07ed908b3ab4937",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 33840,
+      "sha256": "560532c538bbcef4dda5fff0f9146e906f7adc3af5765d342a6df080edb58f02",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/NTIO.SY_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -294,8 +295,8 @@
     {
       "path": "WINNT/SYSTEM32/REDIR.EXE",
       "bytes": 3338,
-      "sha256": "b6e9fad30a5423ead9ecb45c8e28197ea62a39187d36241f9018db82facac3a7",
-      "source": "preserved-approved-baseline-zip",
+      "sha256": "8ecf05026ec3b12b93a0809040e45a43902b16f4a392305be21b2a8417850126",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/REDIR.EX_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -786,6 +787,15 @@
       "bytes": 8424,
       "sha256": "edf4009a2ab45a30ae3291b0f8c9585de9a15b6a1262288ae6694d4693cb737e",
       "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/EXE2BIN.EX_",
+      "format": "DOS/data",
+      "module": null,
+      "imports": []
+    },
+    {
+      "path": "WINNT/SYSTEM32/SETVER.EXE",
+      "bytes": 11753,
+      "sha256": "3f31a33a1d3c77906e6fc509d7a1152f122892c02bbf060e541f34dd85258eab",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/SETVER.EX_",
       "format": "DOS/data",
       "module": null,
       "imports": []

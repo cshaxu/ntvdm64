@@ -1,0 +1,1612 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFBE.OBJ",
+    "before_sha256": "ca49c2b7c3d56f991402d4e0cc17c954d52d44f4050f3e3f10a5fec43ba5db75",
+    "old_tree": "opennt-src-2",
+    "old_blob": "6ccaec19b607aee85d933b5268bf0ec7dacad6b6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/001-KDFBE.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFBG.OBJ",
+    "before_sha256": "348df3ad3029cf8dba170d0fb23591c1d277a454bc6cd1929f95b5927cef70ac",
+    "old_tree": "opennt-src-2",
+    "old_blob": "414af067e8229b4686300eac38a34b920cf9742b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/002-KDFBG.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFBR275.OBJ",
+    "before_sha256": "706bba527d32bc888902b07fd530acdabef94fddcc91155085a2260530ed208d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "57c042f5d37b0c0ec25fe7d4e1c7a72a54e7f0ad",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/003-KDFBR275.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFCF.OBJ",
+    "before_sha256": "b4c16afc9b5206f627c4a8f7485b0f2633fddaf737bfbee20687f212a64368ae",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7c29acb937c323a895e4801dfe84311f7dcca362",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/004-KDFCF.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFCZ.OBJ",
+    "before_sha256": "6ce5597135a28c6dc19963158e8504eb6aadfd40f8b5f1c62a4c990cc9f6e3b6",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e4fe6aa82a01a71258a561910c4d526a798908bb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/005-KDFCZ.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFDK.OBJ",
+    "before_sha256": "f9b81e013a8e53e6965caa8fd4fe16732829a06a0fb7916c6f7235e660a81ee9",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7326d908d93abc128840eaf4132006f5d4c8c61b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/006-KDFDK.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFDV.OBJ",
+    "before_sha256": "7b1205a81a367352660e3ed20aac1668ba4599ba732fe947f4e17cd6c64799c8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4f243ffe6e6bd894131af3e46951a7a0db44b994",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/007-KDFDV.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFEOF.OBJ",
+    "before_sha256": "30219994dcdc9ce76f9038d18b54428b979ad6e74e27ee4b0d16fffa99fc6653",
+    "old_tree": "opennt-src-2",
+    "old_blob": "fab3245c76d6d08e68a67b7f9d2cc766f19eb8de",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/008-KDFEOF.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFFR189.OBJ",
+    "before_sha256": "c912ea33a37e4df41909b0d3a1e2eaddb9567165ee452753977746ff6689a744",
+    "old_tree": "opennt-src-2",
+    "old_blob": "18d9ae116f3a4aea2c6c010cb26d85bc55867a77",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/009-KDFFR189.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFGE.OBJ",
+    "before_sha256": "3226ade42add317a0e0b0024145684696932f00521854fd1615ed2231ad49098",
+    "old_tree": "opennt-src-2",
+    "old_blob": "990e544424fae1478d3eb7868f0d875c3a768aae",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/010-KDFGE.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFGK.OBJ",
+    "before_sha256": "13dd0bb66d6df0df7e4d8848550e945fe3b0e96014538cc54d5870f2bb0699a5",
+    "old_tree": "opennt-src-2",
+    "old_blob": "bd1b5d0ade8d2d8010bcd21367e9d227c408fb4e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/011-KDFGK.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFHU.OBJ",
+    "before_sha256": "d393643f4d8e30e014a345bd05a49031837d79946d5b3ae7231821531dd92a26",
+    "old_tree": "opennt-src-2",
+    "old_blob": "55d9acf6fd930c03966ab6eb8010bffb6b0ed10d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/012-KDFHU.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFIC.OBJ",
+    "before_sha256": "c573e4758982c323ad61ad7d81c5144b32e96c3eabd9a5fb9ed7ae252a621b1e",
+    "old_tree": "opennt-src-2",
+    "old_blob": "71b3e8639fcb72e5c398a0139ff4b8972cc7f86a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/013-KDFIC.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFIT141.OBJ",
+    "before_sha256": "79982f847889288d66f71b7472673350fb5dc22f95f5f1d7b99eec32bca1477a",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9db5e8905bda2ad25b04d98715ecfb4fdd27a7c9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/014-KDFIT141.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFIT142.OBJ",
+    "before_sha256": "8eb33116c03331571a5f5eb96b09ceb034aa08eed9608278195f109b6579f597",
+    "old_tree": "opennt-src-2",
+    "old_blob": "fe79726471e5db445c95a0cfb73d92734e5dc95c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/015-KDFIT142.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFLA.OBJ",
+    "before_sha256": "db27fa37e4c82ea44cb2af319f2000020e9a04628604bc6b0f84fd4243ab3706",
+    "old_tree": "opennt-src-2",
+    "old_blob": "91c96b546cf7a818f8b6acfd5c056f3fd920d38b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/016-KDFLA.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFNL.OBJ",
+    "before_sha256": "8ec24f78fdebbe6b7a0b4668c116804e2c806652773a8842fb7391ea211be4d2",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7e5546b5b8ad509a5ee17da3a9ed6bd2149ff203",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/017-KDFNL.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFNO.OBJ",
+    "before_sha256": "2e80e7b92febb35ad645bf0a9c09abb41d2414d5f43891ba4017b48745213555",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5e807af39e10e8811b33fdf0f75e3d218f6f1c60",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/018-KDFNO.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFNOW.OBJ",
+    "before_sha256": "55887ac26518cc774f18dc638878749b705653fa2ace3d7a44243e138013c0d8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3bf39b6135e3b0e2425b6661559243d518b5c0ad",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/019-KDFNOW.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFPL1.OBJ",
+    "before_sha256": "26777a79f07fa4659ccd9ccbe702fc975fe869fa5ebded60b2728856d660aab6",
+    "old_tree": "opennt-src-2",
+    "old_blob": "caf3bbbc24475d75e162e1bc382af13a9514ba13",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/020-KDFPL1.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFPO.OBJ",
+    "before_sha256": "c64416fc337d9623a36b2fea45a9173bd0bdab1c48a076c23456c8e8175719ce",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a44395bdefaa798c4e1e47781f1640a4b053925d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/021-KDFPO.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFRO.OBJ",
+    "before_sha256": "83c7e40f7961098f9be9bf4a01ab175444d552862ac7af8a5d98eeb3fbd07413",
+    "old_tree": "opennt-src-2",
+    "old_blob": "6cf4664e2c3541e4c739828aa36f85b49b26c776",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/022-KDFRO.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFRU091.OBJ",
+    "before_sha256": "9e06423500e6888360653c4c81ad8342c3de236bd78b5e6ea1e2c54eae6ac90e",
+    "old_tree": "opennt-src-2",
+    "old_blob": "0b5573433b24bca6ce691d9996c492dd7ce16f11",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/023-KDFRU091.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFSF.OBJ",
+    "before_sha256": "515043bf7794212c190600daddb01727ff9fd3cf78adc65830075f20e4280640",
+    "old_tree": "opennt-src-2",
+    "old_blob": "b34494e9f614fec01b7ff043de175f572a3c7d33",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/024-KDFSF.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFSG.OBJ",
+    "before_sha256": "d1c0942313a0955ddba1e27d7529c2f8765169291906fbec5bdbae51d1130b82",
+    "old_tree": "opennt-src-2",
+    "old_blob": "0e1175ed81942a8d1416e95b6c2be39e24d8bcaa",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/025-KDFSG.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFSL.OBJ",
+    "before_sha256": "7eaebf220ecfc41723b47459bfed49ac20b3c1370e17a57315c001b7e24540a1",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4a6db7abb91391d56fa87cf0f1d9a02846e0a073",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/026-KDFSL.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFSP.OBJ",
+    "before_sha256": "80d163be2e17ad89b30676f563e815d693da51693db728686bf64cccf28fbb75",
+    "old_tree": "opennt-src-2",
+    "old_blob": "cda4e4e9dfcc78a4ea722323291da0edfe8c3038",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/027-KDFSP.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFSV.OBJ",
+    "before_sha256": "1345844b3b4ed4ea4592b19529cde390668aa63d15696eeb101aaeceefa4c2b0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "468995487f6c057386123098391276b19bc33eae",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/028-KDFSV.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFTR.OBJ",
+    "before_sha256": "d282ccb608280c8cb6ab4c1b514a3b4a405a92a0cdef88ae00f66a414878b7a0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4a237329d86dea12b671075a9d3223a8881899d5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/029-KDFTR.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFTR440.OBJ",
+    "before_sha256": "8cabc6b12eab455d25ce60d980968cc327e13a3a046715a82ea0cfbe78473b82",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a36a6e6790e55189d561ed11858e23fd721d6992",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/030-KDFTR440.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFUK166.OBJ",
+    "before_sha256": "df81a409fd699b7b2de17389ff164c37f0461f32a20d8aec06e4a77c186660dc",
+    "old_tree": "opennt-src-2",
+    "old_blob": "956da85b628858d1938127179905716c762a042a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/031-KDFUK166.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KDFYU.OBJ",
+    "before_sha256": "38492a9dee2ae79a23b3f248770ada32a4953f775fecc228e1a1907a34e3570c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "fdca241eb26365b3788eb0a26ac5430adbf5cbba",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/032-KDFYU.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KEYBOARD.EXS",
+    "before_sha256": "c4bb078ec060ea3352dd307d690be6227c6e5d699127518caf9bd3085df60bf1",
+    "old_tree": "opennt-src-2",
+    "old_blob": "2530f07f27c4ac42d85016c26a2024642c78ce5f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/033-KEYBOARD.EXS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KEYBOARD.SYS",
+    "before_sha256": "96fcac606683cf262dbc030713a9263731ee83f19a10207e5dd632e5ee06c2ad",
+    "old_tree": "OpenNT",
+    "old_blob": "efcce1748c1d9ff39f45b80908d93bec5277a7df",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/034-KEYBOARD.SYS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/KEYBOARD.map",
+    "before_sha256": "5e1bcccc221f0375f73df4d128d2149586c8444f6cd287d92d9bb95a4ad7ca31",
+    "old_tree": "OpenNT",
+    "old_blob": "17a460cfff2bee803cb416722d85399b3cdab6c3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/035-KEYBOARD.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdf.asm",
+    "before_sha256": "d632227cf79ea7b4823c1022176b1707c09bc4df950f79747cbdd70d74cc5b86",
+    "old_tree": "OpenNT",
+    "old_blob": "7a2bebf4e046e50f1c8fde3c047046dde6cc7d33",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/036-kdf.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdf.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdf.asm",
+    "xp_blob": "b8538e79c8a4c8e59efd0ff6f4c18c92b246e8b2",
+    "xp_sha256": "5adb7778d2788bd1f11cee5fe78a562be2a05138b97a0d3408491b1d72f10720",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      794
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbe.asm",
+    "before_sha256": "cba15819bd77cc0839952562df284389ac47528a15a10133179fdacb4e086fed",
+    "old_tree": "OpenNT",
+    "old_blob": "3050615e623e5e2514dcc29cda43a80b69b6ab11",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/037-kdfbe.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbe.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbe.asm",
+    "xp_blob": "e65a186e74c54a1a5d980ac86bb2a5c638f436ab",
+    "xp_sha256": "5887d886f52e48ba8e9715cee8c8c65416f2bbe5814113fec4ad5e25706c97fc",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3542
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbg.asm",
+    "before_sha256": "2a195af1ba1c1dff9ed09ef83b3ea6866d17da1fc62fb9876d725b7ca1b640ca",
+    "old_tree": "OpenNT",
+    "old_blob": "f0eb8a79daf41a02b9be8e0ee321c82610aea55e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/038-kdfbg.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbg.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbg.asm",
+    "xp_blob": "a9f5210b9d098bc3775d965396e1e5809f65a45f",
+    "xp_sha256": "9ff4dcc154953c414056f77a1c3c3fc1a03d421a6bfce64c79575de45a866891",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1378
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl.asm",
+    "before_sha256": "8c45d19006f05f030418322ed49abae8ba08acab22b63058458070ffa6584d4c",
+    "old_tree": "OpenNT",
+    "old_blob": "216bd7e65fc61b7e2a8d8a335f111997828ae918",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/039-kdfbl.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbl.asm",
+    "xp_blob": "3a923e0a7a7965c235eee11620b063be4b848787",
+    "xp_sha256": "7d366082a006dd6d7091feac04f6c57e1f198dd335431409150205c0525b2dd8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2214
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl097.asm",
+    "before_sha256": "39faa524067fccb6966415968c2d0f7601a26786ae9a70998bb2ba2d643842e2",
+    "old_tree": "OpenNT",
+    "old_blob": "bc55ffffaccc080f358355c27ccb82d67ec01ac4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/040-kdfbl097.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl097.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbl097.asm",
+    "xp_blob": "8a9e77f7729660573a0349d40c04cd6937494790",
+    "xp_sha256": "f1af6746e84897ec3d26c0f261639a81fc4cd6466b09760c66e991cdddbbaf07",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1622
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl098.asm",
+    "before_sha256": "d35b8fa5d3bade13784d8c4bdddc40e11dbc634f3241dea35290b79f686c9c4f",
+    "old_tree": "OpenNT",
+    "old_blob": "82a30a7e19dd792338d1f9cc9cf98f136adefe6e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/041-kdfbl098.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl098.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbl098.asm",
+    "xp_blob": "0a00d8e9379592cd6d90df230b4c074ab0f4aff6",
+    "xp_sha256": "c397a2ee0a395deeb4eb419d8cbc1597195b9a9c62ddb8ef93ba553bf82c73f4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1614
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl099.asm",
+    "before_sha256": "e14824500aac8360691fb02247d1fe0ec2e8ed590fce672a93fa65acb9e4ecc3",
+    "old_tree": "OpenNT",
+    "old_blob": "f2c62508dfcc2253c1c575b581cc85f7920af070",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/042-kdfbl099.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbl099.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbl099.asm",
+    "xp_blob": "0ee3ad01ce009cef4b8de670c2d75f7d443a3e7d",
+    "xp_sha256": "7a9b6ce4a570390ea849de81cc8b0d82b564c666f81bf804be0f6b2b5d8dd10f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1610
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbr.asm",
+    "before_sha256": "29ecb6e0ff29160901f5009294061134beccef28ddf892b2dc7bb6c68d849b48",
+    "old_tree": "OpenNT",
+    "old_blob": "4f4838090c68be7512bafb899bdd437b3ab07e45",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/043-kdfbr.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbr.asm",
+    "xp_blob": "8753ef422103d7e5f704a45bb9732d41bf388359",
+    "xp_sha256": "a37165b7b7c8353fb19bb397313631c3e23ee686465d371d493b57fc4bc940c1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2330
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbr275.asm",
+    "before_sha256": "106ea0a19207b67120358d8a6f430a7507b92a881435f424fbeb7fcb18444ec0",
+    "old_tree": "OpenNT",
+    "old_blob": "47e44be458ba32dd10120a4d7515e1e569d6d3ce",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/044-kdfbr275.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfbr275.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfbr275.asm",
+    "xp_blob": "2c28c11f7fe2d7c34b96890777d49a37deb3ded1",
+    "xp_sha256": "416fedc7df2d5dd2a22db596316c2a21286a448ae2858d6eab0d937946651583",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2656
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfcf.asm",
+    "before_sha256": "e19881b1b6f61e488fcc7bd5e102db5aca4f3ed32ced120fe5085845514b75f0",
+    "old_tree": "OpenNT",
+    "old_blob": "937f0c014cf463a123ef65ac5d8b2d73616923d0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/045-kdfcf.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfcf.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfcf.asm",
+    "xp_blob": "5a4f599c62b0201ab8e47e03d9f36e5df6dbef94",
+    "xp_sha256": "9fd3482f40d3afc237192accfed1cc45adbf5bea54bffa51b4336645a2c33cf5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3552
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfcz.asm",
+    "before_sha256": "0a99e8a10b1e0d3f268a70746fd5ccb743305c43114a0db3b90785afc4487bac",
+    "old_tree": "OpenNT",
+    "old_blob": "f875255fda38490879dfca2f8efdefa06c09135b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/046-kdfcz.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfcz.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfcz.asm",
+    "xp_blob": "acfcf6de3bcdc81f1627c4b7db368dfe20e9d67d",
+    "xp_sha256": "e85a7747792121cd9a8ed8cdcef00a6c053c038cde7bf72f5a8491fee77c793c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      5038
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfdk.asm",
+    "before_sha256": "b8ea991fa738561e7ba76097300b3386b155d6920e8c996b60528e45e9179f1c",
+    "old_tree": "OpenNT",
+    "old_blob": "2ba7ada671d5dbf4b679c926a85bb5a1b3b07c92",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/047-kdfdk.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfdk.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfdk.asm",
+    "xp_blob": "e164b2a20b498a1e2660519cf97d37d2bcff70ef",
+    "xp_sha256": "83bdcea9ca8b2619eadb50bf292f5627c0b12f5041d330a9c73d30bfd8484a57",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3274
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfdv.asm",
+    "before_sha256": "684e2b40b0cf5064fb5efab394d25300d70162cae799ba022094592bd296420f",
+    "old_tree": "OpenNT",
+    "old_blob": "e55751d5240202cfced291fff6bd6d648caf78ae",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/048-kdfdv.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfdv.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfdv.asm",
+    "xp_blob": "65e1ab2d30865e43d6e9c6d07e1e406ecb1f748c",
+    "xp_sha256": "6e5374aeff450140c832ef2d326eec0126be7c9cd4a7278000dc500381284eee",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1178
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfeof.asm",
+    "before_sha256": "29de9f18625722098c4b59e2f4238a81f69bf05e31a2b2060f98301fa4b4f467",
+    "old_tree": "OpenNT",
+    "old_blob": "fd7feed582aab0fab4071d9739a25e269da3355e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/049-kdfeof.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfeof.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfeof.asm",
+    "xp_blob": "267576538985a68e096db875901f7f7efdb985da",
+    "xp_sha256": "2215ba3f3ad41458d033c307dcdddb9e544b2383be5cadef143b576161bc92b4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      82
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr.asm",
+    "before_sha256": "ffe30b27951927728891ca09fb4e6cb49f476626a7f196406903f063af136c1c",
+    "old_tree": "OpenNT",
+    "old_blob": "1e28578800b2d9d063e63557c24e8583e5cb2274",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/050-kdffr.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdffr.asm",
+    "xp_blob": "f4e69d41be62c0594e29ef34fe432abb14c60423",
+    "xp_sha256": "060cdb980db130b88279c7b29d2e0cb82061b208fc14d9a0c5f3923d5eb5ea00",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3068
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr120.asm",
+    "before_sha256": "f567591898fe1afd787c912566cbf2b40df7de310c71c50a00ce55de10c74fb9",
+    "old_tree": "OpenNT",
+    "old_blob": "a1465e5460b42052a3512a83f0fe7f19e4d88074",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/051-kdffr120.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr120.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdffr120.asm",
+    "xp_blob": "99ba1dce27e6539a508521914eb2c46c900273fa",
+    "xp_sha256": "d8d41dc59b3eb98a839331a28c8ee9d2b0005bff465ca88693f1b718b8d1a245",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4628
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr189.asm",
+    "before_sha256": "1b2773b5da7c81eb3bd8dd465ce75d715f5f3254e943981ef22c41cf95b0f18a",
+    "old_tree": "OpenNT",
+    "old_blob": "f0d8b6d00c6d85a35f4187966e45aa971a37a981",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/052-kdffr189.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdffr189.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdffr189.asm",
+    "xp_blob": "7c321b9e90ce47d1fc2a3b5d6cbd04e6012c79bf",
+    "xp_sha256": "8d3d4c900d37a78411acecd9563b631f7374af6e2662cd99b217d557a3905399",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3072
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfge.asm",
+    "before_sha256": "2775934818a04f50cf78d6b478772ae6e904f7658958cc3a0340fb5cf5392ce8",
+    "old_tree": "OpenNT",
+    "old_blob": "0140633204ef678c96e1f2c06958f6390cda8ba3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/053-kdfge.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfge.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfge.asm",
+    "xp_blob": "182721c508b17c03ec9890a5b30e633c2afbeac9",
+    "xp_sha256": "2ddb672caa02ff0fb3a049a405f42b1b16734d5dcbaf85a8e857f761cb23618d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2782
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfgk.asm",
+    "before_sha256": "f539c56cd3abba567b9343e621595965ea1803c531a4cddd89dfa9dfc7fc7c6c",
+    "old_tree": "OpenNT",
+    "old_blob": "b3cc0937d4cbf32a672717f2c4c20db49a213239",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/054-kdfgk.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfgk.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfgk.asm",
+    "xp_blob": "d5d026e0a792c73eef257d60745cf81bc2447849",
+    "xp_sha256": "a2661534a382949bc779f38ffd2b5a637a15dc8d0e8c8ce78af11575a7c88cd8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3457
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfhu.asm",
+    "before_sha256": "148e50c81056f0a02761deb1522d63c70f642596d6d409d55b07b661f47d8b44",
+    "old_tree": "OpenNT",
+    "old_blob": "da2ecf230a1ae235e5f62046984f6d5f97f3377f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/055-kdfhu.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfhu.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfhu.asm",
+    "xp_blob": "3d5f2237e4cca0b6e64ec433c193bb8638093bfc",
+    "xp_sha256": "3c53e8c3dbb71d63efa16562cd7382e82040f04901b4c59e384fa719992d0718",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4726
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfic.asm",
+    "before_sha256": "2d7b276a5260852d910bde3881bae1049b507f531a1f320d4386c5acb6a48dfe",
+    "old_tree": "OpenNT",
+    "old_blob": "41ac3ae1cddc3b4a3984e48e8e9ee72180eec69d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/056-kdfic.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfic.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfic.asm",
+    "xp_blob": "1595b63c1e8ab4d7ff3d47775942bb821e27bcb5",
+    "xp_sha256": "ac42ec59a370a3447f40b7796e7697889f23bf72ddcab2290d548db8196edcd8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3672
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit.asm",
+    "before_sha256": "4af550ecb3ea961b2451c542b055206f013964c5998555265f51e00dbbaf19cd",
+    "old_tree": "OpenNT",
+    "old_blob": "8795cbf168e232b7762de1dc0046d9f74e0504f3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/057-kdfit.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfit.asm",
+    "xp_blob": "76d6cb15d4a1212e70200b5bea68ffbe4212d8d7",
+    "xp_sha256": "124fe7824f318f899ab64cce7dee5cb09705e1f4ceeed3cba7187eb49a6835a9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1598
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit141.asm",
+    "before_sha256": "7e69b389335a92e3abb2a2c33f899e3d2dcc23a5e2f596a447c773f8914501fa",
+    "old_tree": "OpenNT",
+    "old_blob": "825d6e5c4e9bf30cea932ba9b3b4cdecd3adf8c7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/058-kdfit141.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit141.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfit141.asm",
+    "xp_blob": "d5cdaa97c2e0aec7762e9c6b22e59b24ff117d4f",
+    "xp_sha256": "760a270871d3046a81b6ceb9fc9d60e454b376aea158297d59aa3c99813285f7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1598
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit142.asm",
+    "before_sha256": "b39dbeaa2e2087e6ae07bd20590942147cdc10f01e788beaa0e0a9902f1b5dfd",
+    "old_tree": "OpenNT",
+    "old_blob": "991f106053d9d1a1737fc0667347836b732829e1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/059-kdfit142.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfit142.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfit142.asm",
+    "xp_blob": "1fcbe21966775183f4cd99c3033495ea28d43397",
+    "xp_sha256": "bca4ac97849d0ed8e36ebd1700b04d44d3d2c694807d81744386ef502bd7f7b5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1740
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfjp.asm",
+    "before_sha256": "5fb7f0dfef9d9160b2c7232159251a3f6891f3d14103ed808bff45e698e3cd77",
+    "old_tree": "OpenNT",
+    "old_blob": "a66012fdc044deceeab1ead2f0ce42be851abd53",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/060-kdfjp.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfjp.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfjp.asm",
+    "xp_blob": "c0cd0ff7421ec1bf0f1979d9fe5fd41e26fe832f",
+    "xp_sha256": "83d03413a9705b99c1f5d5e132fc1d0a9f8ff3c389668d57f64900959b9f364e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1216
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfla.asm",
+    "before_sha256": "9b4cfaf8164de3faeac43f9f9bf202ed403d29207c6005913b0b2b2ed940db7e",
+    "old_tree": "OpenNT",
+    "old_blob": "e084f0c219e0e562efc9e2be16a05ec72b8bac42",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/061-kdfla.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfla.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfla.asm",
+    "xp_blob": "4c8f8df9831292b0fd0e60532448d98bf779661b",
+    "xp_sha256": "8f0da011fc6df03fc57df4072a3615cef410603297674cd5e976abd8a7dfd856",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2660
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfnl.asm",
+    "before_sha256": "6b4c55b076eaa4f593e1936cb2a27829c89a33b6613ba5bf054603993cd910b9",
+    "old_tree": "OpenNT",
+    "old_blob": "46e88fba6ac1c9b228f0f2d90f95cdf936a35d95",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/062-kdfnl.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfnl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfnl.asm",
+    "xp_blob": "fc2da460b0ab75e153c037bbcda0508d66f5a7c5",
+    "xp_sha256": "f4d48c2df96639bef6581326c0a61120f313b81889b87833519135b4d3be1190",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3042
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfno.asm",
+    "before_sha256": "9cdab379b425d1b6387dc584c17df0f8cde50e5174d455a6c437b52016ae5856",
+    "old_tree": "OpenNT",
+    "old_blob": "4c255fadc7feecc56644d77c47a6385268989bb5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/063-kdfno.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfno.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfno.asm",
+    "xp_blob": "4e90d119622876170ccb950d494ae93bcc059e4a",
+    "xp_sha256": "8201af0263d34cc99ebfe86012d6749f6e7fe18a7c0f22ff4fcf022b50ed593e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3226
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfnow.asm",
+    "before_sha256": "001c58825ea20b0d559d36443e5d14dc22ac0835e62a05e80786dde72fa863d3",
+    "old_tree": "OpenNT",
+    "old_blob": "b0b2f0f6de6c377d0863f0a0e27a4da04cc9c028",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/064-kdfnow.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfnow.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfnow.asm",
+    "xp_blob": "c4100761314e9e9f19f46facd7dfce42fe37eceb",
+    "xp_sha256": "8ff336723880ea51257e0af44e7eebd914eb6dcfd23611bfcd17549de40d3df9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1750
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpl.asm",
+    "before_sha256": "c41813d732ba6d82b5747761184c48e7d3182d076a7c7e35c79e83d36c1e4262",
+    "old_tree": "OpenNT",
+    "old_blob": "95950611bad628cfd289518d8e02a5867bc7f982",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/065-kdfpl.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfpl.asm",
+    "xp_blob": "0e22247a8dd7ed3b7169e4dad746e5db5322e51f",
+    "xp_sha256": "da38a57896d4b9aa801cc7438dacddf7cb07717e65312991b40c97814bdc30a9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4692
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpl1.asm",
+    "before_sha256": "da897d8fa34af8b7bcc2a65f4330c936a47f8d0b66fa7f02051acf1ee7ab5321",
+    "old_tree": "OpenNT",
+    "old_blob": "976284437d3871af7a9d0e7abdba67823576bbf5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/066-kdfpl1.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpl1.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfpl1.asm",
+    "xp_blob": "ab81131857ed1e46d8226c4f1af56419d6c66a38",
+    "xp_sha256": "7eaa97fa308714a462af4dcdacd518d83a590917f9c8d8e017410537f39b66ed",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2038
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpo.asm",
+    "before_sha256": "2735d9ee69fbd482279ff398d7f9473a7e4558bfd84e5b8f5e57b9c288c28c2c",
+    "old_tree": "OpenNT",
+    "old_blob": "2143f1b087a964b7c02a9518a098f698076a9853",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/067-kdfpo.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfpo.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfpo.asm",
+    "xp_blob": "5682c485a047d17dccd636ba50c10a0caedeaad0",
+    "xp_sha256": "86fd053dcf64e0ef4ff85e267787e17dd797239e8dd7400a4eb23d467337b45a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3224
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfro.asm",
+    "before_sha256": "437e3d9e6a25de52e48d82b888281d85125d7f37e0fca01cbaab5cd7731f05e8",
+    "old_tree": "OpenNT",
+    "old_blob": "9399b49125dceeac16f912c37ff1ca83c84a6dbc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/068-kdfro.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfro.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfro.asm",
+    "xp_blob": "c506d2b648c0350228a5381676d0c6afe9564895",
+    "xp_sha256": "71f953d4def3b2431378188c0515ddb633a333922ad4848d0b8dd15844fe50ea",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4710
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru.asm",
+    "before_sha256": "f8ab3487fe86845a2ff90e96b53bb4caeac26c2eb9434490e5ffb04652879120",
+    "old_tree": "OpenNT",
+    "old_blob": "6870836bdc9ab1ee853967c50edac9d0585f8e36",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/069-kdfru.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfru.asm",
+    "xp_blob": "666c92539279b950d0d092a2430f88f3c13b5f34",
+    "xp_sha256": "0045bd9c4c0a218e4eb16da81a0fafedb3ea066d199b7bd182091365a7f552bf",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2714
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru091.asm",
+    "before_sha256": "98bf8f350364f05ac1848cda9e7e5334ca6fc8797aa382ce85a69933a497ede4",
+    "old_tree": "OpenNT",
+    "old_blob": "a4d87e46e935db39ae1ee0c31ebdc3596c1f05fe",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/070-kdfru091.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru091.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfru091.asm",
+    "xp_blob": "8ed340aa55a8c4fce436ac03bbbe685eb737a9d4",
+    "xp_sha256": "5cbae751630d7d7b4de56669209a093a1454ae621043cf1d11a96318ccf6794d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2124
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru092.asm",
+    "before_sha256": "2fbc917cafcd9eeab277b52e7256a822c1bb2aca10aac202755411cd40b31371",
+    "old_tree": "OpenNT",
+    "old_blob": "41ce7a4bd27b72d3c056d06ebc84f41ff72e0de9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/071-kdfru092.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru092.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfru092.asm",
+    "xp_blob": "4bc8d2b4eb94a8298d026bb2a287e62df1c148fd",
+    "xp_sha256": "f0b250854acd65f7753062945ed99c77fcb78d2b767380fba5b5d852a4b27ee1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2114
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru093.asm",
+    "before_sha256": "33c0b4705c26c82471bb45df22ccbf1e25579beb862aed039525c569601f5e83",
+    "old_tree": "OpenNT",
+    "old_blob": "7413942d4d310c76ade722e7a7442b4d50e01906",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/072-kdfru093.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfru093.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfru093.asm",
+    "xp_blob": "ae9e71079945f6c8dabac86039fdc2e9788d4ccb",
+    "xp_sha256": "822ec9118f564e41ee34159969c27e517cde6b2ca0c8ad04f2ed2deaf8d6ff1b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2110
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsf.asm",
+    "before_sha256": "df2ca6654fb508b3d974c3aa4820bdacdb335b39ff7b9cb9128d127efaf9f38a",
+    "old_tree": "OpenNT",
+    "old_blob": "608295e1a47b7b823a2d2e9fb5f3b8ae737569a2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/073-kdfsf.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsf.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsf.asm",
+    "xp_blob": "679dbe0e9ed017fb63a65e8118fca1b2131aa2a0",
+    "xp_sha256": "db961c818c97b355f4c17e6633dbbe81f89458611e3993b8fb5e86974ba301a0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3264
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsg.asm",
+    "before_sha256": "a7e2f73ecb329bf65e77ec13f699182be52bc1df3678825f3ce7d6b5523cc9c1",
+    "old_tree": "OpenNT",
+    "old_blob": "5a72bb66f2f3733b9b32ff1289f5eee67f428863",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/074-kdfsg.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsg.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsg.asm",
+    "xp_blob": "a762a9873248c94d97c842f00417d179b5ed5c8a",
+    "xp_sha256": "7c987b2245188d27d5fdd48d3b9a9e794629965d04d283e191b7ee65c3dba1e2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3268
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsl.asm",
+    "before_sha256": "1eb9c94985c7072281dc10970c3b8ef4dcd2e62c1db8482499bbcaa4eac3c194",
+    "old_tree": "OpenNT",
+    "old_blob": "4d10044580cbb88143d49720da29af8f8c4d5091",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/075-kdfsl.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsl.asm",
+    "xp_blob": "13d91c12e54d3eeb6054c421a9d58945617f3261",
+    "xp_sha256": "dfe82e78ac80c21b53c31898502403a8a0dad8fd05230b721bce6f9e037a25f6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4712
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsp.asm",
+    "before_sha256": "e15204a59d482cd69647596e7508a28a5ed887e35889c7472a6aaaf6fef9df59",
+    "old_tree": "OpenNT",
+    "old_blob": "ddf9f02689461706c1034fa9b243b8f92c5dc08b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/076-kdfsp.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsp.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsp.asm",
+    "xp_blob": "8889664771a3e1c5c01677fd258d186517b416b1",
+    "xp_sha256": "490aebef6ea1170ac7b27a394d82a32cedc3a0c6d1c945a3edf7f67a7b2bfe90",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2756
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsu.asm",
+    "before_sha256": "0c8cf0bf41d8ec47f847d49680d26c809c954dfcc1caf5e59f04582493510e67",
+    "old_tree": "OpenNT",
+    "old_blob": "e5d9034ce3d433adbd73b1844536da6cc34d2490",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/077-kdfsu.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsu.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsu.asm",
+    "xp_blob": "8a866e7eb3a8313aa585434f3c4d956794f6aa8a",
+    "xp_sha256": "13b29aeb792b838f412a07a41ef5a6c4250a71fcd990196a92bbe1db27a13c02",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3372
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsv.asm",
+    "before_sha256": "1c214e336ba43950997858db9c4032dcd5aa64b7c25239db8975587dcf2f5736",
+    "old_tree": "OpenNT",
+    "old_blob": "7e5aef486d619179bd07bbf3701dcbf9cc76a342",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/078-kdfsv.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfsv.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfsv.asm",
+    "xp_blob": "456fe1b4377cb762b1b94c2ad17b41cd456bed50",
+    "xp_sha256": "8427b3b09f0190fd17d3058b329ca9e2a77aeba84d76ab2f18d55d9eaf210b30",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3388
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdftr.asm",
+    "before_sha256": "b792944693a23134158fb1e7f01369b138964715837818dd963c558924971598",
+    "old_tree": "OpenNT",
+    "old_blob": "c7365f48f86c8f1e244d30f102e94454480aae21",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/079-kdftr.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdftr.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdftr.asm",
+    "xp_blob": "7ae94a784929a15e97924e716f7bfb332462cc17",
+    "xp_sha256": "8ae44bf05fe4de1fd760bcf6d10d7592ca68825c385eec4c59598347e1c31155",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2820
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdftr440.asm",
+    "before_sha256": "7f74507e4698bf08207ba4076191e88c482421ca6d67bd46d3e2b3b9a51b2adb",
+    "old_tree": "OpenNT",
+    "old_blob": "b99b524df9d1e0077904c73d2205f89a0ed10b2a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/080-kdftr440.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdftr440.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdftr440.asm",
+    "xp_blob": "65456c987b03fe81543f43ffb3d4e993eeea2818",
+    "xp_sha256": "5b2dbac3cec655c9b3dcd62dadcdc72b11ea08fd8c3b38a08856ef223026445a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2866
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk.asm",
+    "before_sha256": "cfb979504ed0bfa5028013e1add0c1f487bbc1bd199452dd05b3ce6b4c53ad46",
+    "old_tree": "OpenNT",
+    "old_blob": "c3fa9fc3e3d812d32c60facadf933c13c0c847ad",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/081-kdfuk.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfuk.asm",
+    "xp_blob": "ea333f938ec293b8f854e16719e712c89996dd4a",
+    "xp_sha256": "3d59bbc7757dfed761f8c13d2b2e548d2e3d4d0d7e3bc36a5d5d52759180cbe5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1320
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk166.asm",
+    "before_sha256": "43c5c7a06561b0b7f10faf1d5ab427ba775f116b59b16dc9d9a51244791c2c48",
+    "old_tree": "OpenNT",
+    "old_blob": "8d67d11069dc00822ff62dc3179fd745624ec5b9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/082-kdfuk166.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk166.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfuk166.asm",
+    "xp_blob": "0caa76a6f6b4eb5278c9cede58c8c3d8d1a7bec0",
+    "xp_sha256": "c8650f6d7a78fdbaee904593c6d4164ffb0c9b6a0b6c33c2b0e8d1a8103f658a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1320
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk168.asm",
+    "before_sha256": "eb4714bc00581c35736ddf8a583c404e9fc046cfc607d7956d9989cf0e8c2b71",
+    "old_tree": "OpenNT",
+    "old_blob": "e798c0e700618e6714cecd7362035819b9a0625e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/083-kdfuk168.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfuk168.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfuk168.asm",
+    "xp_blob": "550d279ef4c66b8a881595a044ec136f3d69663d",
+    "xp_sha256": "e42b7e0c9ac8ca2d93f78939ddbb155d71fdcc20238d6d490799d7891fddc7b8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1708
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur.asm",
+    "before_sha256": "18a9a43c1f0e94a3f1d0983a92e8391d8dde3f64789a8c18259b7065d6dc3230",
+    "old_tree": "OpenNT",
+    "old_blob": "87444f82ae99b48ae69049fffc19c37670dc246a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/084-kdfur.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfur.asm",
+    "xp_blob": "09638ad784894460cfad73fc366c78f926ccefc2",
+    "xp_sha256": "f79db7018cee9ce77f9f6a495085e54c678411c7260fe4df9c96f6f8eb7ea274",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2200
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur094.asm",
+    "before_sha256": "14c6f0f14a18b6601254fd02b016f293d4b519ceaeafbbbae9174c4764b24242",
+    "old_tree": "OpenNT",
+    "old_blob": "8f9217f39ee64fe9993e2e76c35700a4e48f70ff",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/085-kdfur094.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur094.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfur094.asm",
+    "xp_blob": "95ca5297c5ceb69b6f08e038348e5ae7f6f25f9d",
+    "xp_sha256": "4df930d811dd1b88462142da8b62df1200d5c0f4e979b144dd37e5cf23584bf1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1608
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur095.asm",
+    "before_sha256": "d753be7f458000c1c44c973f20e089bed3899aa25039ec2942c3581dc12a2871",
+    "old_tree": "OpenNT",
+    "old_blob": "0b7f6fcd0bbf1cf06daa9f918a2b55a513da5367",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/086-kdfur095.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur095.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfur095.asm",
+    "xp_blob": "c6922f54202176e58736cd0170744716a46b8162",
+    "xp_sha256": "02b891f870572434cd1de363befdb1e543e4dce511581c74ea3c083ed61eb960",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1600
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur096.asm",
+    "before_sha256": "5a6a36e41317636f1116fb10c66d5eca85134d9bf418bea0ab56a88daf80e394",
+    "old_tree": "OpenNT",
+    "old_blob": "8a444e122fbc6b2e3a229266e8722287f7c7e56c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/087-kdfur096.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfur096.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfur096.asm",
+    "xp_blob": "d72d1a88dad541ea5d3a7c778490f88993a0fe6b",
+    "xp_sha256": "6681cf97767898ff18914b6b8ef4cc8920c3518bd8c501b3919538aac6501386",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1596
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc116.asm",
+    "before_sha256": "28803a449e073459f29ac3ec824f972ea07cd7c2b96101ba2541e9a8fa7ce01e",
+    "old_tree": "OpenNT",
+    "old_blob": "7d45a3ffc33f6cce4394275b3082fe4de14fcbf1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/088-kdfyc116.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc116.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfyc116.asm",
+    "xp_blob": "5a1bc6a85a44f3efc1c3dd042cfc844e35705432",
+    "xp_sha256": "6fbf48dd3cb34c02ce97cb59be4822ddb34f8827c746f42e780396b03d6e5aa4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2240
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc117.asm",
+    "before_sha256": "7d0286579d4338d8f9ce484e68091ecfdb54c330a37adecabb78bce2e98c8aa3",
+    "old_tree": "OpenNT",
+    "old_blob": "26fdb766fb27e715a66f504aef7e41fb380e6a37",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/089-kdfyc117.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc117.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfyc117.asm",
+    "xp_blob": "30ef24765226c15746f40f55857737e8ea847824",
+    "xp_sha256": "89526284cf708338731fa44af349a21de26d50bde4a0e5c89bd84505c58bc9a0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2240
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc118.asm",
+    "before_sha256": "b9c0ba7f990d151145c1e5368fdf5ebb2f76ed3f271433e08467fd3d3724f0e8",
+    "old_tree": "OpenNT",
+    "old_blob": "c555466e5e42c726431b603e1c53b55278f92620",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/090-kdfyc118.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyc118.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfyc118.asm",
+    "xp_blob": "495a0ea64fb33efc16ade4738b73ac3002c5c9f7",
+    "xp_sha256": "62f0db47132e2f7403c1a725087a94dc549136782cbbc1519654715245c2a9d3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2238
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyu.asm",
+    "before_sha256": "c6445f970d9061375ecf1e902a380912dbb362dc2cd91ab66dea328e35e49cba",
+    "old_tree": "OpenNT",
+    "old_blob": "4ba4120596c1531c1513c7ec5e095a7c6f58565e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/091-kdfyu.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/kdfyu.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/kdfyu.asm",
+    "xp_blob": "4f8e14742364142c76500ce780df0f8e076391c9",
+    "xp_sha256": "90aa3245ebda36b26f08d56893ddf0d1a2a7a27c321854464c265b4a2cf1e783",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4524
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/keybmac.inc",
+    "before_sha256": "f386208f589e958ef047ece792d5ea576b64e642545ea48f14b15d585099a842",
+    "old_tree": "OpenNT",
+    "old_blob": "66a35b45d689f93932ba40c9232feec8a34da744",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/092-keybmac.inc",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/keybmac.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/keybmac.inc",
+    "xp_blob": "baa6b04d3579d90d2dd4028f62fbc66eab4eb433",
+    "xp_sha256": "972cb034a684b4c77b205884ee4df9fc8ce20fa4326d01a6406cc1d6b159176c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      900
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/keyboard.lnk",
+    "before_sha256": "e39a13af777e2bfe4419df80fe229f4972642361afcd04510929ce74bc6e0e41",
+    "old_tree": "OpenNT",
+    "old_blob": "dd6489396a9192ac0a25530bc924f43336d3be1a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/093-keyboard.lnk",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/keyboard.lnk",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/keyboard.lnk",
+    "xp_blob": "17332a2ec88e0cf6354e1a2361f050c480707a86",
+    "xp_sha256": "0e467693e103f629cb7ca53d7fe3e6513a024b9b420bb782c928c005bd8fa9b8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      27
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/keybshar.inc",
+    "before_sha256": "477b1416fee9837366922bef42693b74aaa72cd48372a01aec9f6def6e04fce3",
+    "old_tree": "OpenNT",
+    "old_blob": "ca8f63d2956f85fea7161a0cff0278a22699802d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g020/094-keybshar.inc",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/keybshar.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/keybshar.inc",
+    "xp_blob": "f6e41da358882643bb9195cea556ccbc11bb203f",
+    "xp_sha256": "d254fe3c263c9b76f82d80a32c44f80658a47c1c017d12ddd07f03c62d911df9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      674
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/keyboard/makefile",
+    "before_sha256": "031df79e3dd9fbe2d39b3f808f83da74882778d21e53546e0f09a99df854ccd3",
+    "old_tree": "OpenNT",
+    "old_blob": "ee2c2c158cea99dcda957a4a49dc513e06f8bf59",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g020/095-makefile",
+    "target": "src/mvdm-guest/dos/v86/dev/keyboard/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/keyboard/makefile.sub",
+    "xp_blob": "755f74c8cd0d5ed7a5e7f6f5d4c924a5d531e4af",
+    "xp_sha256": "0c4b6d2a25225652061b490b00759e5a3f2d789775233015ad0fd9317c6a53cf",
+    "before_vs_old": [
+      1,
+      256
+    ],
+    "before_vs_xp": [
+      1,
+      315
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

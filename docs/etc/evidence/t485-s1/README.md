@@ -373,3 +373,9 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 [G009 GRAPHICS migration](g009.md).
 
 [G009 delivery receipt](g009-result.json).
+
+[G010 KEYB migration](g010.md).
+
+[G011-G013 original guest source preparation](g011-g013-source-review.md).
+[G014-G016 original guest source preparation](g014-g016-source-review.md).
+[G017-G020 original device source preparation](g017-g020-source-review.md).

@@ -1,0 +1,62 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$PackageRoot,
+    [Parameter(Mandatory)][string]$Observer,
+    [Parameter(Mandatory)][string]$EnvironmentProbe,
+    [Parameter(Mandatory)][string]$LogRoot
+)
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+. "$PSScriptRoot/../observation/guest_archive.ps1"
+. "$PSScriptRoot/../observation/logon-environment.ps1"
+New-Item -ItemType Directory -Force $LogRoot|Out-Null
+$logs=(Resolve-Path $LogRoot).Path
+$report=Join-Path $logs 'keyb-direct.txt'
+if(Test-Path $report){throw 'Use fresh evidence'}
+$observerPath=(Resolve-Path $Observer).Path
+$probePath=(Resolve-Path $EnvironmentProbe).Path
+$stage=New-PhysicalRuntimeStage $PackageRoot
+$scope=New-IsolatedPackageScope $stage
+$child=$null
+try {
+    Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members @{
+        'WINNT/SYSTEM32/KB16.COM'='KB16.COM'
+        'WINNT/SYSTEM32/KEYBOARD.SYS'='KEYBOARD.SYS'
+        'WINNT/SYSTEM32/COMMAND.COM'='COMMAND.COM'
+    }|ConvertTo-Json|Set-Content "$logs/guest-media.json"
+    $entries=Read-TestLogonEnvironment $probePath "$logs/environment-process.json"
+    $info=[Diagnostics.ProcessStartInfo]::new($observerPath)
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.Environment.Clear()
+    foreach($entry in $entries){
+        $split=$entry.IndexOf('=',1)
+        $info.Environment[$entry.Substring(0,$split)]=$entry.Substring($split+1)
+    }
+    $info.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+    # Original KB16 terminates resident. COMMAND supplies the subsequent DOS
+    # prompt; its explicit EXIT must complete the original Run16 waiter.
+    foreach($argument in @("$stage/system32/run16.exe",$stage,$report,'--wait',
+        "$stage/system32/KB16.COM",("US,437,"+$stage+'\system32\KEYBOARD.SYS'),
+        '--observe-console-input-marker',($stage.ToUpperInvariant()+'>'),
+        '--observe-console-input-escaped','exit\r','--observation-timeout-ms','20000')){
+        $info.ArgumentList.Add($argument)
+    }
+    $child=[Diagnostics.Process]::Start($info)
+    if(!$child.WaitForExit(30000)){throw 'KB16 observer exceeded its deadline'}
+    $result=Get-Content $report -Raw
+    $console=Get-Content "$report.console.txt" -Raw
+    if($result -notmatch '(?m)^result=exited\r?$' -or
+       $result -notmatch '(?m)^exit=0x00000000\r?$' -or
+       $console -match 'Invalid|Incorrect DOS|Unable|not been installed'){
+        throw 'Original KB16 installation / COMMAND EXIT did not succeed'
+    }
+    Write-Output 'PASS archive KB16 TSR installation, COMMAND prompt and normal Run16 exit0'
+} finally {
+    if($child){
+        if(!$child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)}
+        $child.Dispose()
+    }
+    Stop-IsolatedPackageScope $scope
+    Remove-PhysicalRuntimeStage $stage
+}

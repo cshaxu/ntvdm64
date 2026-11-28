@@ -3586,3 +3586,11 @@ protected dispatch entries and defers FLAGS changes until frame acceptance.
 Original guest dispatch, stack rollback and instruction validation remain.
 Non-error XP mirror increment: 4 points / 8 difference lines. See the
 [ownership receipt](../../docs/etc/evidence/t485-s1/s5-p4-dpmi-ownership.md).
+
+T485 S16 G010 correction to DIV-355: restore XP nt_event.c:2278 ExitVDM
+before requesting service-owned Console close. Deferring completion until
+Console cancellation misclassifies original TSR EXIT as aborted1067.
+Original host_applClose remains in the authorized Console cleanup callback;
+restoring it directly at the caller timed out under the current lifecycle.
+The completion-only candidate is pending validation; see
+ docs/etc/evidence/t485-s1/g010.md.

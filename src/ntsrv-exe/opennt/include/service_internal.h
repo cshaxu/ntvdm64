@@ -338,7 +338,7 @@ void service_clear_frontend_channel(OPENNT_BASE_CONNECTION *connection);
 void service_clear_frontend(OPENNT_BASE_CONNECTION *connection);
 void service_prune_cancelled_frontends(OPENNT_BASE_SERVICE *service);
 void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
-    HANDLE console,BOOL wow);
+    HANDLE console,BOOL wow,BOOL fail_pending);
 void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
     OPENNT_BASE_CONNECTION *connection,DWORD role,BOOL select_resident);
 void service_abandon_launch(OPENNT_BASE_CONNECTION *connection);

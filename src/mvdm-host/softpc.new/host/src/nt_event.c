@@ -2120,7 +2120,9 @@ void cmdPushExitInConsoleBuffer (void)
         }
     CntrlHandlerState |= CNTRL_PUSHEXIT;
 
-#line 2269
+#line 2278
+    ExitVDM(FALSE,0);
+#line 2280
     ExitThread(mvdm_softpc_request_console_exit());
 #line 2281
 }

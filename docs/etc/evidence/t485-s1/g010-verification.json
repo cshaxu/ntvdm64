@@ -1,0 +1,165 @@
+{
+  "packet": "T485 S16 G010 pending delivery",
+  "runtime": "build/t485-s16/runtime10",
+  "full": {
+    "Suite": "Full",
+    "ElapsedMs": 690861,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 26283,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1158,
+        "CleanupMs": 375,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 49943,
+        "CleanupMs": 323,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 95113,
+        "CleanupMs": 313,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 107432,
+        "CleanupMs": 334,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 25274,
+        "CleanupMs": 276,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19191,
+        "CleanupMs": 358,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 18952,
+        "CleanupMs": 304,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 18768,
+        "CleanupMs": 313,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 151,
+        "CleanupMs": 312,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 64803,
+        "CleanupMs": 333,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 47061,
+        "CleanupMs": 299,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 40948,
+        "CleanupMs": 323,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15149,
+        "CleanupMs": 310,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9326,
+        "CleanupMs": 316,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1412,
+        "CleanupMs": 279,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12339,
+        "CleanupMs": 356,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 34976,
+        "CleanupMs": 294,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40625,
+        "CleanupMs": 342,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 4431,
+        "CleanupMs": 320,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7815,
+        "CleanupMs": 316,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 10217,
+        "CleanupMs": 349,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3546,
+        "CleanupMs": 314,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7533,
+        "CleanupMs": 264,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20328,
+        "CleanupMs": 287,
+        "Passed": true
+      }
+    ]
+  },
+  "kb16": {
+    "result": "failed",
+    "exit_code": 1067,
+    "prompt_exit_input_delivered": true,
+    "report": "build/t485-s16/g010/keyb-direct.txt",
+    "guest_modified": false,
+    "followup": "Trace original cmdExitVDM/TerminateVDM to host request retirement; do not accept worker loss as normal completion"
+  }
+}

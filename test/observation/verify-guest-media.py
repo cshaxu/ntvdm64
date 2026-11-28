@@ -77,7 +77,9 @@ def main():
         if key in configurable:
             continue
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
-        expected = host_hash if key == "system32/vcdex.dll" and host_hash else guest_hashes.get(key, entry["sha256"])
+        # The current archive is authoritative. Historical migration receipts
+        # must not silently override a member now delivered by winnt.zip.
+        expected = host_hash if key == "system32/vcdex.dll" and host_hash else entry["sha256"]
         if digest.casefold() != expected.casefold():
             failures.append(f"hash mismatch: {relative}")
             continue

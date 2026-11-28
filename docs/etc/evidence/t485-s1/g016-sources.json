@@ -1,0 +1,95 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/makefile",
+    "before_sha256": "0d81bc47e24df4fa4edb2d4b79dbdbe8eff0cb288d790fb6ea7b2f41dd991ed4",
+    "old_tree": "OpenNT",
+    "old_blob": "abdbb3dfaab06106162aa535082898a1c1655194",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g016/01-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/share/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/share/makefile.sub",
+    "xp_blob": "6a105257fe5c15f706161a7182c8e53e003a990f",
+    "xp_sha256": "189e655d2f59a4b974823955dd606cbfc2df02cf9b9fa8dbdea3a93ecaff40d4",
+    "before_vs_old": [
+      1,
+      66
+    ],
+    "before_vs_xp": [
+      1,
+      67
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/share.EXE",
+    "before_sha256": "69dabbdb754b358ac4fe4b22de04c0e4c93076816f14bb0730caa9fd223996fc",
+    "old_tree": "OpenNT",
+    "old_blob": "7fe6bf023a3e1fe69f229a54be94b5f289fd3c4d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g016/02-share.EXE",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/share.OBJ",
+    "before_sha256": "369dec4202b154e9ef314424e4d1c3277d8b3ef1cf635fb38be0e12821a98843",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d47e1f438f6feb9d53d54efff65f092ea4ee81e5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g016/03-share.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/share.asm",
+    "before_sha256": "ab7fe7c1974897cd7f54ff91f2374006041d29280fccb88809d613659942ec45",
+    "old_tree": "OpenNT",
+    "old_blob": "fba741bcd8ef849bf35a0eee7e341a2d5007daeb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g016/04-share.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/share/share.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/share/share.asm",
+    "xp_blob": "8770c06353aff1e6598a1d7b42110c7fef9a03ac",
+    "xp_sha256": "06652edcdc6439bca5e2c84d5caba2f9ac6dd1d6b7760a283dfa220d0ddcf32d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      48
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/share.lnk",
+    "before_sha256": "d75ec021e10ed3342d718360826ca54acab80616b7f9584c6b9b76acd5fbceed",
+    "old_tree": "OpenNT",
+    "old_blob": "eef2053a6fff8c8738a48e8b758d7981edafdbd0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g016/05-share.lnk",
+    "target": "src/mvdm-guest/dos/v86/cmd/share/share.lnk",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/share/share.lnk",
+    "xp_blob": "f9ac1c549eedd1be927df119aacc172a16dce900",
+    "xp_sha256": "46f6df9e576e68497035561b7c5584ebf605c308b6aa3ce3d12fbdf506529f4c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/share/share.map",
+    "before_sha256": "15838202ea1189a03ca94796d1a7d2e413108ec58a615dc9e021a7547920eb47",
+    "old_tree": "OpenNT",
+    "old_blob": "199c281218808fbc604da9514d2a8e7ff052489f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g016/06-share.map",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  }
+]

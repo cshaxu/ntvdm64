@@ -1,0 +1,632 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/MEM.CL1",
+    "before_sha256": "17284f8980cac891554180fbedf53e295686fd268aff103eba3c2d967b0ff065",
+    "old_tree": "opennt-src-2",
+    "old_blob": "54aa27129405ec9e5f3b1a2f91e2ea1bcf3fc29c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/01-MEM.CL1",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/MEM.CL2",
+    "before_sha256": "4d7debffaff48325ed12f0657e2bc1201e9a110bc0d51d7a50275c8eb2c148c7",
+    "old_tree": "opennt-src-2",
+    "old_blob": "2e200d27a04f1191f56752162496a93fdacce076",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/02-MEM.CL2",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/MEM.CLA",
+    "before_sha256": "68517a4aa39f771c08bb74d2aa832b2f054092c154446b42eaab9098a8af1486",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5fe5ba38bf82ea0c5f3e653b91034730ed1a2ad7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/03-MEM.CLA",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/MEM.CLB",
+    "before_sha256": "5d4db960effeb0e509a07f73a6878f58cb17c7de91f89210d6ace1337874a755",
+    "old_tree": "opennt-src-2",
+    "old_blob": "ec719069e1eaf2667726583c2a83749850c8e5c5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/04-MEM.CLB",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/MEM.CTL",
+    "before_sha256": "c8135c859384a180aa9e1d97a713e07661db1675529794f649115a3f6e9f7c66",
+    "old_tree": "opennt-src-2",
+    "old_blob": "16bd81bdba4bc4491eb09173de0741dac073f96b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/05-MEM.CTL",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/_msgret.OBJ",
+    "before_sha256": "e0744dd6ba8e0669438e290fe02f26129b67d92eae6577edee6f0009a390afa0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "7110b72a7051ab4618787cedbb229d046f17dd53",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/06-_msgret.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/_msgret.asm",
+    "before_sha256": "e36b8fc02d1b89e43030f7ffba2fcf5f676b5786219e29397ad33bae2417d3dc",
+    "old_tree": "OpenNT",
+    "old_blob": "cc29e8180b30309f3c1a09716ceaf16bbfc5c3d3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/07-_msgret.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/_msgret.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/_msgret.asm",
+    "xp_blob": "5061ffce40454e97af34ec271ba4d626f9fc4294",
+    "xp_sha256": "1b5418bcaf969881e3cc4dea1fdc1af0623bd3090206d66aa76a935cd3950031",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      536
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "1b5418bcaf969881e3cc4dea1fdc1af0623bd3090206d66aa76a935cd3950031",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/_parse.OBJ",
+    "before_sha256": "dbc5629dffead01b888b73c49a56aa8b24584d5d2f270205eb78c776c97d9c04",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d52c1aa7706d2444860cfc3a360e49a465ee3e68",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/08-_parse.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/_parse.asm",
+    "before_sha256": "387e4faab4c13cbd00886bf0f2844e267e81699f40ea25b455f5a6e7f0f14553",
+    "old_tree": "OpenNT",
+    "old_blob": "766f883a4face05f076a9486c362d9424f0319c7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/09-_parse.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/_parse.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/_parse.asm",
+    "xp_blob": "9adf530fdb1cbde9996ad01f4fbeb3f278e4ee6c",
+    "xp_sha256": "0a098671c0c9adde874c47dc35d739bd0bf9a436bee73207bd431f97467ce725",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      340
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "0a098671c0c9adde874c47dc35d739bd0bf9a436bee73207bd431f97467ce725",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/chkvdisk.OBJ",
+    "before_sha256": "6eb4d6048001a6a88ec36493473a2d960379df01ebad2fdef673c716149f1607",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4ef1e912f736296077c8f0a522b972410d1ea54c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/10-chkvdisk.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/chkvdisk.asm",
+    "before_sha256": "ab8b848f967bb25bcffab8b0b00b414f0777407baea9048c75281b965b0750e6",
+    "old_tree": "OpenNT",
+    "old_blob": "960989c4cd506b34eeaea7e1d40d475ba2ef4a60",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/11-chkvdisk.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/chkvdisk.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/chkvdisk.asm",
+    "xp_blob": "0c7cfd10c296c8f55e6f25d2699286c5b6171f36",
+    "xp_sha256": "bb047c05c1d9f481f0d3f512f6ba76e08d452c982cb447dedeaa96c24fecb8f7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      432
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "bb047c05c1d9f481f0d3f512f6ba76e08d452c982cb447dedeaa96c24fecb8f7",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/makefile",
+    "before_sha256": "5723c2ca43ae5adfff9cd5fd6c2c1ef4bedc8ccee7cbfc878f4a43a31b86b8de",
+    "old_tree": "OpenNT",
+    "old_blob": "fbbbbdd8d68813c70b64f6388e16a9005dadaed2",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/12-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/makefile.sub",
+    "xp_blob": "6ef14bee061935187a13ed2a8e9282321abedfd7",
+    "xp_sha256": "70638cf95c0eacc3789ed8b519b008a8a420ca95991a0c7da3c294c638d33258",
+    "before_vs_old": [
+      1,
+      162
+    ],
+    "before_vs_xp": [
+      1,
+      169
+    ],
+    "normalized_diff": [
+      18,
+      97
+    ],
+    "after_sha256": "70638cf95c0eacc3789ed8b519b008a8a420ca95991a0c7da3c294c638d33258",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.c",
+    "before_sha256": "0164c0003739607fb0d0c2614b6c8f59c1a496a4305b289b702a88b7a768e1b9",
+    "old_tree": "OpenNT",
+    "old_blob": "894c8ccd4f1f414a698032c86a8790fbd39d5d8c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/13-mem.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/mem.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/mem.c",
+    "xp_blob": "64c190dbed376891614fd28071beb7ee25e952f3",
+    "xp_sha256": "14a7864e44dadf3788829a62b2e8446c209453fec89612309fd9e573988aab10",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      941
+    ],
+    "normalized_diff": [
+      3,
+      9
+    ],
+    "after_sha256": "14a7864e44dadf3788829a62b2e8446c209453fec89612309fd9e573988aab10",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.exe",
+    "before_sha256": "c4582b1e0738f3aaf89e17de0f940caa7e4b3d77a21fccd6ff91b7e075bdf6eb",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "fa1878d20f6059e2a35bad99036644b0d6902fc0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/14-mem.exe",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.h",
+    "before_sha256": "807a025ecb0a0d693764acf58260a27fc59080ef8ac3008a80fb59f440f33522",
+    "old_tree": "OpenNT",
+    "old_blob": "d9f8771215b1ee5a691d5046b356e32a772cd690",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/15-mem.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/mem.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/mem.h",
+    "xp_blob": "ea0aa3c187704475143278c366b0f4f216b876c8",
+    "xp_sha256": "afa4aaad6e35fe76b57941950069acee92dfdb05063575ec4261ee60605379e5",
+    "before_vs_old": [
+      1,
+      466
+    ],
+    "before_vs_xp": [
+      1,
+      467
+    ],
+    "normalized_diff": [
+      2,
+      3
+    ],
+    "after_sha256": "afa4aaad6e35fe76b57941950069acee92dfdb05063575ec4261ee60605379e5",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.lnk",
+    "before_sha256": "3010594e6f8d17273d2e43be1c17b08c67486f3e042e6c4f76004d93e4a9543e",
+    "old_tree": "OpenNT",
+    "old_blob": "81c81966700c2d7b48c45e53fec02710aab05d43",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/16-mem.lnk",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.obj",
+    "before_sha256": "e14a1c4d16c650b2b6a718b4cc772b3eee1195a0e0eda4da92823f27dd40124d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "6a746b986ef70c905b39b14fd280af29a9a4e4d2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/17-mem.obj",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.skl",
+    "before_sha256": "71ebde828ade14a718e715c333d331b3a89132897ec0801a811fb9b56a01d9bb",
+    "old_tree": "OpenNT",
+    "old_blob": "33d85bcfe2ce64774c4188ea160bf459dc48890b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/18-mem.skl",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/usa/mem.skl",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/usa/mem.skl",
+    "xp_blob": "abe97b65d39f96088ed2bb1fa9da1c512aa14fd4",
+    "xp_sha256": "f1a3086433c436c6f5c98fd456fe8f3e85ae4e36c557b3f6332277b387ce07e8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      164
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "f1a3086433c436c6f5c98fd456fe8f3e85ae4e36c557b3f6332277b387ce07e8",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/mem.tag",
+    "before_sha256": "fd6aa9acb019d2032263843c79b332d06883e5383e99b598e8f831b31422ef45",
+    "old_tree": "OpenNT",
+    "old_blob": "2d6f063a47db2f141eb51dc3a5d226d50c3ed703",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/19-mem.tag",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/mem.tag",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/mem.tag",
+    "xp_blob": "67654d81aed7886682e3550fb4b573e709c974eb",
+    "xp_sha256": "bc8344af6d117bace4fdb13ea6c4283764bb7771919d99f9ace166cdbc94e595",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      68
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "bc8344af6d117bace4fdb13ea6c4283764bb7771919d99f9ace166cdbc94e595",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/membase.c",
+    "before_sha256": "3be20adb76ea1579ceed7ff2fb63c99fd0c8b6c7aa5b08bb9eb2f7ae69f32c6c",
+    "old_tree": "OpenNT",
+    "old_blob": "70797d5783894b028790d42284a8f30afb6ab267",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/20-membase.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/membase.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/membase.c",
+    "xp_blob": "fbd63d1fad996f43a7818e61626133fc0cf28180",
+    "xp_sha256": "1ac66d8a463001c5f69ea2f830686a9cda566eb6cb73a4b21ad8f3d39fc514b2",
+    "before_vs_old": [
+      1,
+      2320
+    ],
+    "before_vs_xp": [
+      1,
+      2215
+    ],
+    "normalized_diff": [
+      21,
+      163
+    ],
+    "after_sha256": "1ac66d8a463001c5f69ea2f830686a9cda566eb6cb73a4b21ad8f3d39fc514b2",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/membase.obj",
+    "before_sha256": "b018fadb05cec060d1d40ea6af1ff357f99481c8281e4cd75e3d1ea9d5caa73d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "187e2fc25bc0a51af0c577cd8154db7cf30f20d3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/21-membase.obj",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/memctrlc.c",
+    "before_sha256": "2ba74f03ad1ae4ba924dc91d45fc2b5ea7efb3290f88fa85b236075a22dd0a28",
+    "old_tree": "OpenNT",
+    "old_blob": "d903d8db96dd5e557c21c65c937ea2abc85ac45c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/22-memctrlc.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/memctrlc.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/memctrlc.c",
+    "xp_blob": "11b783f438d9d37b509c99513456fb6f6ce903fe",
+    "xp_sha256": "54a684575df9ecf8527f17d46b59689e59149589b88c3e056e849a6f895c8c14",
+    "before_vs_old": [
+      1,
+      92
+    ],
+    "before_vs_xp": [
+      1,
+      93
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "54a684575df9ecf8527f17d46b59689e59149589b88c3e056e849a6f895c8c14",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/memctrlc.obj",
+    "before_sha256": "e51eb1ce25cb7acd37f7b8a7d321a07e1718c35f72e41d670974441d7d1cd272",
+    "old_tree": "opennt-src-2",
+    "old_blob": "18ae69e2776e332d4302248ada3baccb9f2efdd6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/23-memctrlc.obj",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/memex.c",
+    "before_sha256": "3804b48c4fee8bf17f06db353d45e8e3dabdc13c32ea7adcb5a6ad302e0735ee",
+    "old_tree": "OpenNT",
+    "old_blob": "33cbdf5dc916ff09741b6afa5d16b2e47ae8255a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/24-memex.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/memex.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/memex.c",
+    "xp_blob": "38604fd59090d0f9537eea269c9b8f263c7b1117",
+    "xp_sha256": "3a6dc46ff9cd92cd36c34238b3228816b05e9ee6e887b358f1a98666c237be1d",
+    "before_vs_old": [
+      1,
+      524
+    ],
+    "before_vs_xp": [
+      1,
+      525
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "3a6dc46ff9cd92cd36c34238b3228816b05e9ee6e887b358f1a98666c237be1d",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/memex.obj",
+    "before_sha256": "06c8e04a4426c5eddcc1fdf15bc3859addcb9645cf8b1427537c0527b2996c38",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8e94dcdc434dcd72192cd153917441de953e2d5f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/25-memex.obj",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/msgdef.h",
+    "before_sha256": "2733d8f7ff20641488c5ae17d596355c01022c98b00ab040e385c9f7533921e2",
+    "old_tree": "OpenNT",
+    "old_blob": "88c9842b3df70d896e6e653b65dd53baf345d2c9",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/26-msgdef.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/msgdef.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/msgdef.h",
+    "xp_blob": "1313c50eb8c0d524c2abd845f7fad9cb91d68f73",
+    "xp_sha256": "2a782e0aa824524eb9daf40a5f4e7049354b3633f637699cd2e7543ecb2f3cec",
+    "before_vs_old": [
+      1,
+      252
+    ],
+    "before_vs_xp": [
+      1,
+      253
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "2a782e0aa824524eb9daf40a5f4e7049354b3633f637699cd2e7543ecb2f3cec",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/parse.h",
+    "before_sha256": "aa0354eadad26bf289763abd77d3c10654d88db7d4ab59bf0c98492843c06107",
+    "old_tree": "OpenNT",
+    "old_blob": "93803912b8e935a10e7f45846956236577c5e956",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/27-parse.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/parse.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/parse.h",
+    "xp_blob": "f46e39e6cd9b2c4046e3ed715866b1d2ab33a06a",
+    "xp_sha256": "97c28b6272e2c2ed45ab541183ccf5f6d36042d9162b00da851d4da4a7dc34b5",
+    "before_vs_old": [
+      1,
+      294
+    ],
+    "before_vs_xp": [
+      1,
+      295
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "97c28b6272e2c2ed45ab541183ccf5f6d36042d9162b00da851d4da4a7dc34b5",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/submsg.c",
+    "before_sha256": "bc896beb310e50d4a7a2580853daa461248f23123adb70eaf1827fcd73a15277",
+    "old_tree": "OpenNT",
+    "old_blob": "c12cc4d454d92225692bc7a40495d4aa63d2d7d2",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/28-submsg.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/submsg.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/submsg.c",
+    "xp_blob": "2a79942ee394568bcc69fea478729fa3c75add00",
+    "xp_sha256": "94a14c5086113d5ab51a7e555f9305bd0ea85c9ee997681fab2a3c6e75bc06c8",
+    "before_vs_old": [
+      1,
+      1356
+    ],
+    "before_vs_xp": [
+      1,
+      1357
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "94a14c5086113d5ab51a7e555f9305bd0ea85c9ee997681fab2a3c6e75bc06c8",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/submsg.obj",
+    "before_sha256": "b32eef018e026ec539a2165049a4a2145f2868c495ba7d478080d8a51a34bb0d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "b3155da522bea4ad05d1e2db6a1878130e31f703",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/29-submsg.obj",
+    "target": null,
+    "disposition": "Retired XP-absent old generated/build file; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/value",
+    "before_sha256": "dd36b752acf9c8786c69992d5daaf2bb3132a0c9513cd4e9220bde13678ec1a2",
+    "old_tree": "OpenNT",
+    "old_blob": "75c216a7f6f5ff32df3a2e546c2c3268861970bb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g012/30-value",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/value",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/value",
+    "xp_blob": "75c216a7f6f5ff32df3a2e546c2c3268861970bb",
+    "xp_sha256": "dd36b752acf9c8786c69992d5daaf2bb3132a0c9513cd4e9220bde13678ec1a2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "dd36b752acf9c8786c69992d5daaf2bb3132a0c9513cd4e9220bde13678ec1a2",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/mem/xmm.h",
+    "before_sha256": "27ac47bfff2cd2b801b75a49ecd6968b83d2602e6ff1ac53eacbdb93f5dfca33",
+    "old_tree": "OpenNT",
+    "old_blob": "851accb16e1866c8f31c76f7704d7f843eac4674",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g012/31-xmm.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/mem/xmm.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/mem/xmm.h",
+    "xp_blob": "f8f65b59a1ba95cd6d4c2391c3698ad157334429",
+    "xp_sha256": "faf99209adb9da380fbd5e8445cebb513168ac2682ef8fd458b8720afb66cfc8",
+    "before_vs_old": [
+      1,
+      84
+    ],
+    "before_vs_xp": [
+      1,
+      85
+    ],
+    "normalized_diff": [
+      1,
+      1
+    ],
+    "after_sha256": "faf99209adb9da380fbd5e8445cebb513168ac2682ef8fd458b8720afb66cfc8",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  }
+]

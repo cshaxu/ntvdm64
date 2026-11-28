@@ -1,0 +1,272 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/device.OBJ",
+    "before_sha256": "3a75b8bbecd2f295a67c6765f060e5edd433fe4eb22333f40336817687952aa5",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e467e75fd6061f564d2b65237c9f77da9ff3015c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/01-device.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/device.asm",
+    "before_sha256": "965b3df0f8f542205784b79f08627b9cb3dce839f87a23e89fe9623ffb6d94a3",
+    "old_tree": "OpenNT",
+    "old_blob": "e5f9ac9af409becd51e8c1a39b079a23a29d8965",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/02-device.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/device.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/device.asm",
+    "xp_blob": "17ee31887884941aab3052ed8bd1f67ce187f33d",
+    "xp_sha256": "bfcc051ae4a6edc44766bcf5d50b080040a72882671bf4a41c34995f90fc2a5f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      466
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/dos.OBJ",
+    "before_sha256": "06afbe35df1a84912386bd0fb73471b08df4ea7fe3b18403f40a93ef29de1a2f",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e76c138e52f8b4e8a41335fb06d2b552211589a9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/03-dos.OBJ",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/dos.asm",
+    "before_sha256": "b2a08b4f4f28b3b1258432f0feab6658c74535b7a4d57d1d982587e9a62c7c5c",
+    "old_tree": "OpenNT",
+    "old_blob": "5879cb5563d97daaa7d7b85a1686287602e53ce1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/04-dos.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/dos.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/dos.asm",
+    "xp_blob": "fdfc980b11c328339cf638c74e26ed70375b9895",
+    "xp_sha256": "684a744878175a13012695030266d861c2086a948dd3d4bacc93bbb6f1432191",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      456
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/makefile",
+    "before_sha256": "b2b3833b81aebd0e68612149699dc35306f65e9c3d3ce11e361b898ac24caeaf",
+    "old_tree": "OpenNT",
+    "old_blob": "f12eeee2856e5d7bf2165563162b0cae810aa6b8",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/05-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/makefile.sub",
+    "xp_blob": "39417874453746c2ef4bd89f9aa25ee427badab5",
+    "xp_sha256": "54dab2b572d67f075c2bb2828e57875baa1eb4d0e3e37a17867246d0ad4b87fd",
+    "before_vs_old": [
+      1,
+      126
+    ],
+    "before_vs_xp": [
+      1,
+      116
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/message.h",
+    "before_sha256": "ea1011041e54dbf2f951b3694765e16c997e22248b77fe9041a4a0826b32af00",
+    "old_tree": "OpenNT",
+    "old_blob": "efcc38a4ace3e789f752fcadc3c7ea21f6bb9236",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/06-message.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/usa/message.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/usa/message.h",
+    "xp_blob": "efcc38a4ace3e789f752fcadc3c7ea21f6bb9236",
+    "xp_sha256": "f4e72cbe72f0041bede1eb3911f16a19634375f94703e3eaab11d02ebd12d819",
+    "before_vs_old": [
+      1,
+      150
+    ],
+    "before_vs_xp": [
+      1,
+      150
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/parse.c",
+    "before_sha256": "abe5d998eb034616744042637029978c5cdb3304285126a303f0554f79ea836e",
+    "old_tree": "OpenNT",
+    "old_blob": "75a81e5c0bcfa83046dce5e3f1b30bded520ca27",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/07-parse.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/parse.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/parse.c",
+    "xp_blob": "75a81e5c0bcfa83046dce5e3f1b30bded520ca27",
+    "xp_sha256": "e6512f16611f7e9b0e8d0e53faa80646d69e552ddb7b96e6b550e240e3fc1831",
+    "before_vs_old": [
+      1,
+      1136
+    ],
+    "before_vs_xp": [
+      1,
+      1136
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/parse.obj",
+    "before_sha256": "c4caf9b34d28917b2b977d9a20a9c6e6c5f1da2cbf77ba08b5950cd5cd9850e4",
+    "old_tree": "opennt-src-2",
+    "old_blob": "43250e518c029c26e00700d74856e23729ee4cfd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/08-parse.obj",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.c",
+    "before_sha256": "840e8d3c2882039c594d63c01c4722ed768817f78524b4a176b1c228da309c15",
+    "old_tree": "OpenNT",
+    "old_blob": "86591df6c6926c609f4c26f31e1384ce45de594a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/09-setver.c",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/setver.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/setver.c",
+    "xp_blob": "4b437339e78afd56a29b195642c60933e7cdcfee",
+    "xp_sha256": "d504bf11212450f631fb55d2d8078226a08bfabfcd44af5976b711e0f3fcbeda",
+    "before_vs_old": [
+      1,
+      1060
+    ],
+    "before_vs_xp": [
+      1,
+      1155
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.doc",
+    "before_sha256": "356591e4c183e584439a27a0f341a9a6c24dcb1446e9a9a9e27cbf07b4c3abd7",
+    "old_tree": "OpenNT",
+    "old_blob": "b6db7b9f92e0eca2888674cbd24eb71770982ea3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/10-setver.doc",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/setver.doc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/setver.doc",
+    "xp_blob": "92246f378b7046498abdb36e22d40d0b1e6775ee",
+    "xp_sha256": "b27a9d5a669330fd9f21e5295260ada125d1b4ce1ded579b11bcb6d694771ef4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      388
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.exe",
+    "before_sha256": "8ab7e855fb4bd066ac0230dfb7d194180bb73fdd99c040c340a903353dcd822b",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "33a5c39faf8a0083150662fbacd7899555928cd8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/11-setver.exe",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.h",
+    "before_sha256": "868edac18a8605d8cb08f004f28597636cff91670bb788b208e17d2ea0ca1c00",
+    "old_tree": "OpenNT",
+    "old_blob": "212eeffeb3abfaa10dc48a8a3cbeec74df8b5c4e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/12-setver.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/setver.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/setver.h",
+    "xp_blob": "84722f8ebec0e2d91b43e0590c5fa4ad31270329",
+    "xp_sha256": "ecc3bd477f109858237bce1386722421fdd8ff23e7599b909452a7bd1b766847",
+    "before_vs_old": [
+      1,
+      390
+    ],
+    "before_vs_xp": [
+      1,
+      399
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.map",
+    "before_sha256": "da6b9389899566585211e0c75fcd80d6546785713a0fb6821f7d967333d80d68",
+    "old_tree": "OpenNT",
+    "old_blob": "78ddf4de758a428529a9715d40c3053019a01631",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/13-setver.map",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.obj",
+    "before_sha256": "57a14796870a6287c22b505b00a86794f38a869a7a2534ae48122c1d28bce709",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5cc71c3222c528fd15f231117a67ebb0e8596636",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/14-setver.obj",
+    "target": null,
+    "disposition": "XP-absent old generated artifact; archive supplies immutable original runtime"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/setver.tag",
+    "before_sha256": "195938d160d0e8aa092cbcd1a04db8df7b05e746592c128f1643a2a25b91f8cd",
+    "old_tree": "OpenNT",
+    "old_blob": "e6e522feafe1b2c5428b62e261cd7288ca9919a4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g015/15-setver.tag",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/setver.tag",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/setver.tag",
+    "xp_blob": "0c8a2b1b0e940798d95cec5ff720d4e6af42296a",
+    "xp_sha256": "5df6503ed75eb33468118895fe5a349df669460843cb3b50d24bb983673605e3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      32
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/setver/usa-ms/message.h",
+    "before_sha256": "ea1011041e54dbf2f951b3694765e16c997e22248b77fe9041a4a0826b32af00",
+    "old_tree": "OpenNT",
+    "old_blob": "efcc38a4ace3e789f752fcadc3c7ea21f6bb9236",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g015/16-message.h",
+    "target": "src/mvdm-guest/dos/v86/cmd/setver/usa/message.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/setver/usa/message.h",
+    "xp_blob": "efcc38a4ace3e789f752fcadc3c7ea21f6bb9236",
+    "xp_sha256": "f4e72cbe72f0041bede1eb3911f16a19634375f94703e3eaab11d02ebd12d819",
+    "before_vs_old": [
+      1,
+      150
+    ],
+    "before_vs_xp": [
+      1,
+      150
+    ],
+    "disposition": "Raw XP original; no build or binary adaptation"
+  }
+]

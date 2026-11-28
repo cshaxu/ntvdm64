@@ -263,11 +263,13 @@ NON_DEAD:			       ;;
 	      XLATT NUMERIC_PAD        ;;
 	  ENDIFF		       ;;
 ;;***BD END OF ADDITION
-	  XLATT NON_ALPHA_UPPER        ;;
+;         XLATT NON_ALPHA_UPPER        ;; CAPS LOCK should affect non_alpha keys
 	  IFF CAPS_STATE	       ;;
 	      XLATT ALPHA_LOWER        ;;
+              XLATT NON_ALPHA_LOWER    ;;
 	  ELSEF 		       ;;
 	      XLATT ALPHA_UPPER        ;;
+              XLATT NON_ALPHA_UPPER    ;;
 	  ENDIFF		       ;;
       ELSEF			       ;;
 ;;***BD ADDED FOR NUMERIC PAD
@@ -275,11 +277,13 @@ NON_DEAD:			       ;;
 	      XLATT NUMERIC_PAD        ;;
 	  ENDIFF		       ;;
 ;;***BD END OF ADDITION
-	  XLATT NON_ALPHA_LOWER        ;;
+;         XLATT NON_ALPHA_LOWER        ;;
 	  IFF CAPS_STATE	       ;;
 	     XLATT ALPHA_UPPER	       ;;
+             XLATT NON_ALPHA_UPPER     ;;
 	  ELSEF 		       ;;
 	     XLATT ALPHA_LOWER	       ;;
+             XLATT NON_ALPHA_LOWER     ;;
 	  ENDIFF		       ;;
       ENDIFF			       ;;
    ELSEF			       ;;

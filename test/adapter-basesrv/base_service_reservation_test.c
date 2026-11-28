@@ -2716,8 +2716,13 @@ int main(int argc,char **argv)
         { DWORD wait=WaitForSingleObject(laterParentEvent,5000);
           if (wait!=WAIT_OBJECT_0) fprintf(stderr,"pair completion wait=%lu error=%lu handle=%p\n",wait,GetLastError(),laterParentEvent);
           CHECK(wait==WAIT_OBJECT_0); }
-        if (later) CHECK(OpenNtBaseServiceExitCode(later,laterChild.dwProcessId,laterGeneration,
-            laterParentReceipt,&exitCode)==ERROR_PROCESS_ABORTED);
+        if (later) {
+            DWORD result=OpenNtBaseServiceExitCode(later,laterChild.dwProcessId,laterGeneration,
+                laterParentReceipt,&exitCode);
+            if (!strcmp(argv[1],"--unfinished-worker-exit"))
+                CHECK(result==ERROR_SUCCESS && exitCode==0);
+            else CHECK(result==ERROR_PROCESS_ABORTED);
+        }
         if (strcmp(argv[1],"--management-terminate") && strcmp(argv[1],"--unfinished-worker-exit")) CloseHandle(laterParentEvent);
         laterParentEvent=NULL;
         CHECK(OpenNtBaseServiceDisconnect(worker)==ERROR_SUCCESS);worker=NULL;
@@ -2740,7 +2745,7 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceStop(service));
         if (race) puts("PASS: competing original task completion and launcher rundown preserve completion event and live worker");
         puts(!strcmp(argv[1],"--unfinished-worker-exit") ?
-            "PASS: original ExitVDM fails unfinished parent before deleting its record" :
+            "PASS: original ExitVDM completes the permanent shell; later worker loss cannot replace its result" :
             !strcmp(argv[1],"--management-terminate") ?
             "PASS: explicit management shutdown performs original worker-exit cleanup" :
             "PASS: launcher loss preserves worker; later nonzero DOS completion signals parent without worker failure");

@@ -86,12 +86,6 @@
 	char  LinkedIn = 0;	/* Flag set when mem links in UMBs :M000 */
 	void (interrupt far *OldCtrlc)(); /* Old Ctrlc handler save vector :M000*/
 
-	// HACKHACK: This variable is supposedly declared in mem.lib, which is not present.
-      //           For now, since MEM.exe is not a critical part of the system, this variable
-      //           is simply declared as a dummy. In the future, it is recommended to analyse
-      //           and set this variable to a valid value. (Stephanos)
-	unsigned DOS_TopOfMemory = 0;
-
 /*----------------------------------------------------------------------+
 |       define structure used by parser                                 |
 +----------------------------------------------------------------------*/
@@ -115,7 +109,7 @@ struct p_value_blk p_noval;
 
 /*컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�*/
 
-	struct sublistx sublist[4];
+	struct sublistx sublist[5];
 
 	unsigned far	     *ArenaHeadPtr;
 	struct	 SYSIVAR far *SysVarsPtr;
@@ -471,3 +465,4 @@ void CSwitch_init()
 
 /* M003 END */
 	
+

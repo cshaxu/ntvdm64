@@ -378,6 +378,7 @@ try {
             Invoke-Gate 'interactive-relaunch' {& "$repo/test/integration/verify-frontend-rapid-interactive.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/interactive.txt"}
             Invoke-Gate 'session-isolation' {& "$repo/test/integration/verify-ntvwm-management.ps1" -Observer $observerPath -MonitorRpc (Join-Path $runtimeBinary 'monitor-rpc-test.exe') -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix isolation -LogRoot $log -TwoSessions}
             Invoke-Gate 'retirement-wiring' {& "$repo/test/integration/verify-broker-retirement.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix retirement -LogRoot $log -FullDeadlines:$FullDeadlines}
+            Invoke-Gate 'keyb-tsr-exit' {& "$repo/test/integration/verify-keyb-tsr-exit.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -EnvironmentProbe "$repo/build/.ninja/fixtures-x64/logon-environment.exe" -LogRoot "$log/keyb-tsr"}
         }
         Invoke-Gate 'nested-window-handoff' {& "$repo/test/integration/verify-broker-io-handoff.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -ReportPrefix "$log/handoff" -Case nested-window -WindowOwnedConsole:$WindowOwnedConsole -GuestPath ((Join-Path $env:WINDIR 'System32')+';'+$env:WINDIR)}
         Invoke-Gate 'dos4gw-nesticle' {& "$repo/test/integration/verify-dos4gw-nesticle.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -FixtureRoot $Dos4gwFixtureRoot -PifPath $Dos4gwPif -Python $Python -ReportRoot "$log/dos4gw-nesticle"}

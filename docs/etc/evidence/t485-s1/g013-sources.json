@@ -1,0 +1,312 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/NLSFUNC.CL1",
+    "before_sha256": "17284f8980cac891554180fbedf53e295686fd268aff103eba3c2d967b0ff065",
+    "old_tree": "opennt-src-2",
+    "old_blob": "54aa27129405ec9e5f3b1a2f91e2ea1bcf3fc29c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/01-NLSFUNC.CL1",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/NLSFUNC.CL2",
+    "before_sha256": "e3b9e209fd0b8eee6464990242b17ec0c6f97a47d44f787dac0870a90ad260cd",
+    "old_tree": "opennt-src-2",
+    "old_blob": "ffa97d83386d7698c31d2b1c4d11b25ec131c779",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/02-NLSFUNC.CL2",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/NLSFUNC.CLA",
+    "before_sha256": "223934a239a0cde905cfa3a26f5ff168c7dbba4eb5ec82c8ae52f13d26ed26c1",
+    "old_tree": "opennt-src-2",
+    "old_blob": "838d408e50b34666f82e9a9a64c07148b2aba064",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/03-NLSFUNC.CLA",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/NLSFUNC.CTL",
+    "before_sha256": "ba2377db92a83423df0b4d56d8934498a1b74306f7c94aefae47d2744fda0d0c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4bd5e6ffac9003e04a57514aadb71d8c9bf502f2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/04-NLSFUNC.CTL",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/doesmac.inc",
+    "before_sha256": "831ed716511fb54ddf44616922efafe480196fe868e2216fb60da1e68000a169",
+    "old_tree": "OpenNT",
+    "old_blob": "0989a779c77a8464832d0d2e35ec8514b7220b70",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/05-doesmac.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/doesmac.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/doesmac.inc",
+    "xp_blob": "a4683a28127039990a9f390c9a67bc9d7552902f",
+    "xp_sha256": "b1fe85ba6c0b2a8ee75cb9ae77bffa2d6cf74a3d7cd7ce930e89b2cfcf386fb7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      92
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "b1fe85ba6c0b2a8ee75cb9ae77bffa2d6cf74a3d7cd7ce930e89b2cfcf386fb7",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/funcdbcs.inc",
+    "before_sha256": "b34a04ad129ee124335dde2869ff1135fbce3ab9181ebfbed6fceb7fe0979367",
+    "old_tree": "OpenNT",
+    "old_blob": "620ad4426245db3b244e8ac095a48b119bfb1980",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/06-funcdbcs.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/funcdbcs.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/funcdbcs.inc",
+    "xp_blob": "64db21d6cdfb0255b6e02f2e437fd8a4cb9533a5",
+    "xp_sha256": "1bd24eece08a08f9a15f381f7570650027c0416db269439d2973ed5e079c9319",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      48
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "1bd24eece08a08f9a15f381f7570650027c0416db269439d2973ed5e079c9319",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/funcparm.inc",
+    "before_sha256": "e8e7063e37d24ebd7fd0dd836e824d8c2911a7232d37cbd102780f74575c2926",
+    "old_tree": "OpenNT",
+    "old_blob": "9a634e3de069aadf5c71751490d836036ed1740e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/07-funcparm.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/funcparm.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/funcparm.inc",
+    "xp_blob": "c08f1a9d202bf3a9d705b70dcece7e74bc673e8e",
+    "xp_sha256": "6c2460673a9cbdda2776837ee87811a93741d1423bfef2b83e7f5cbeaaf8d2fc",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      102
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "6c2460673a9cbdda2776837ee87811a93741d1423bfef2b83e7f5cbeaaf8d2fc",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/makefile",
+    "before_sha256": "a6d9adb0b5b2f0fdc0bf26200a92e2f0f9913dabea481b1b5d522498752693f5",
+    "old_tree": "OpenNT",
+    "old_blob": "d598219142caa0af3d0fee0fe6b87f2258fea13f",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g013/08-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/makefile.sub",
+    "xp_blob": "b031aa1834b4693b1117fc375dc4a8fe62144932",
+    "xp_sha256": "66be717a67e45fa664bf80a857c570596670ed65b06778cf1a16161bab604189",
+    "before_vs_old": [
+      1,
+      114
+    ],
+    "before_vs_xp": [
+      1,
+      105
+    ],
+    "normalized_diff": [
+      11,
+      43
+    ],
+    "after_sha256": "66be717a67e45fa664bf80a857c570596670ed65b06778cf1a16161bab604189",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/msg2nls.inc",
+    "before_sha256": "5757949eb9406e45ef81f3e76c92f925b8291fe4749c43072427e9ef0ad073d8",
+    "old_tree": "OpenNT",
+    "old_blob": "d2acc60cfe89aee0320cff75daae6d140baf918c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/09-msg2nls.inc",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/msg2nls.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/msg2nls.inc",
+    "xp_blob": "205167dcda29155933eac926b88f6e6d11e0f0bc",
+    "xp_sha256": "b7a0a28b0752dbcff225442a7faac927cff175ab233230a01a065aea8786cf22",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      198
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "b7a0a28b0752dbcff225442a7faac927cff175ab233230a01a065aea8786cf22",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsfunc.OBJ",
+    "before_sha256": "145129c82bce50d9807b4d0deade18d40cb215b74605b05c67b4dac252f856e2",
+    "old_tree": "opennt-src-2",
+    "old_blob": "eee6cc2d84d381088a0a646dd0525cd305926afb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/10-nlsfunc.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsfunc.asm",
+    "before_sha256": "589a83f0b29510c171488b72dcf975832ab94c634768125bddebd17c6e8fc997",
+    "old_tree": "OpenNT",
+    "old_blob": "6a84662dbfe23a6ae16490c3cd1d4886f6e51641",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/11-nlsfunc.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsfunc.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/nlsfunc.asm",
+    "xp_blob": "0baad99b166e4bf71eb007d6bd5f1215462a582b",
+    "xp_sha256": "371004b34b50188d0528ce60c050686a51287f987cb1788244fda6cf14f4868b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4026
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "371004b34b50188d0528ce60c050686a51287f987cb1788244fda6cf14f4868b",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsfunc.exe",
+    "before_sha256": "a49e8c6c392f0fd323b52c1fa612420a9fc0258ba59413ccb3d2d19b1f229ee8",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "9f7dd41e0fdebf19849ac3ae92920e23add76a00",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/12-nlsfunc.exe",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsfunc.skl",
+    "before_sha256": "01554da2fb9eceaa7f3205e3697ed8e15289ba9d77c5015bb04297524de11043",
+    "old_tree": "OpenNT",
+    "old_blob": "2b8ae1445714d63e198f0e67c74d1338bd172a21",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/13-nlsfunc.skl",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/usa/nlsfunc.skl",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/usa/nlsfunc.skl",
+    "xp_blob": "6c9f32a1542d677387a73b96f08849711bc8bf7f",
+    "xp_sha256": "f529eb79c57c61a655aa1bcf5b4ea073dcb5871cd295bd7276a12808c63354d6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      60
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "f529eb79c57c61a655aa1bcf5b4ea073dcb5871cd295bd7276a12808c63354d6",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsparm.OBJ",
+    "before_sha256": "4c9f5028a3aa37cce5237e61bc9082006d297290f84a7886680cd1ffc55713c2",
+    "old_tree": "opennt-src-2",
+    "old_blob": "108c1a46559e9bf229c6400f31cb6014eae927e3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/14-nlsparm.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent old generated artifact; runtime media separate"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsparm.asm",
+    "before_sha256": "a7bc0f66a6ef36e54be3b0113fd1bc7dc18051d133e878aee0a520215f66a690",
+    "old_tree": "OpenNT",
+    "old_blob": "9f2a15feb38360aaded8faf0b8db8b10731890d5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g013/15-nlsparm.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/nlsfunc/nlsparm.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/nlsfunc/nlsparm.asm",
+    "xp_blob": "ddd006a53bd55a438957f266c6db01ae69fba074",
+    "xp_sha256": "43cfd6409e908b964cbd6df895a7852d38b95107b283b0fb7dc67df2b984bb17",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      308
+    ],
+    "normalized_diff": [
+      0,
+      0
+    ],
+    "after_sha256": "43cfd6409e908b964cbd6df895a7852d38b95107b283b0fb7dc67df2b984bb17",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  }
+]

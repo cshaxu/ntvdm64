@@ -1,0 +1,102 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/LOADFIX.COM",
+    "before_sha256": "8e62654a49bd88c784c53f25e9fba13c641624d6a02214385115f66ccf1ecfdb",
+    "old_tree": "OpenNT",
+    "old_blob": "2e32575b2906ffccf5596a1e80aa775d589a67a6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g011/01-LOADFIX.COM",
+    "target": null,
+    "disposition": "Retired XP-absent generated build artifact; runtime media managed separately"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/loadfix.OBJ",
+    "before_sha256": "7d8ca8b6e89fa3f3b05274b7ef5885ddcaa043f69f74aeec0b13896bf0374458",
+    "old_tree": "opennt-src-2",
+    "old_blob": "41e8e5022c7f2c76321015878a461188a52265cf",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g011/02-loadfix.OBJ",
+    "target": null,
+    "disposition": "Retired XP-absent generated build artifact; runtime media managed separately"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/loadfix.asm",
+    "before_sha256": "8b9a399c4412f1ce2235b32f27792f3310f4b7fb3e6eb0194754281f347c86e1",
+    "old_tree": "OpenNT",
+    "old_blob": "ae4a99b83d11ab07fc857ba97f63bf8f639fe239",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g011/03-loadfix.asm",
+    "target": "src/mvdm-guest/dos/v86/cmd/loadfix/loadfix.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/loadfix/loadfix.asm",
+    "xp_blob": "083932a6fa291fc4b5e05f571be25b2d7715f524",
+    "xp_sha256": "a4bc4a4823a3556ab7f06a7812b0212a9de83528a5fd0eeb6895adacf7125334",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      805
+    ],
+    "normalized_diff": [
+      6,
+      55
+    ],
+    "after_sha256": "a4bc4a4823a3556ab7f06a7812b0212a9de83528a5fd0eeb6895adacf7125334",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/loadfix.exc",
+    "before_sha256": "4916d7c867f27d6459ff602caeb1a751d2b6d9b5584ecccc808160d8eb49489b",
+    "old_tree": "OpenNT",
+    "old_blob": "dd70578460a4f4e6e60f368cef213edbe54e3d36",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g011/04-loadfix.exc",
+    "target": null,
+    "disposition": "Retired XP-absent generated build artifact; runtime media managed separately"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/loadfix.map",
+    "before_sha256": "39902847421cb42a338b46aebd7d91ac91dcad876e32a0f1076a0e98d6876941",
+    "old_tree": "OpenNT",
+    "old_blob": "853891df13e43da2ea190212ec0ab4696af4b391",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g011/05-loadfix.map",
+    "target": null,
+    "disposition": "Retired XP-absent generated build artifact; runtime media managed separately"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/cmd/loadfix/makefile",
+    "before_sha256": "b5636050526f8a8f97147ed9bb43f7c18bfbf297e3d4e56a43ec1a25aa221959",
+    "old_tree": "OpenNT",
+    "old_blob": "24b2a56015560810e5295a417a82dd33dec794bc",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g011/06-makefile",
+    "target": "src/mvdm-guest/dos/v86/cmd/loadfix/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/loadfix/makefile.sub",
+    "xp_blob": "80915df7196ca9ff8c94c417b2073753d82902db",
+    "xp_sha256": "afab545619f1711e026ed0421000617e68bfb80ae80d585ac99f748f33bef29f",
+    "before_vs_old": [
+      1,
+      70
+    ],
+    "before_vs_xp": [
+      1,
+      61
+    ],
+    "normalized_diff": [
+      6,
+      27
+    ],
+    "after_sha256": "afab545619f1711e026ed0421000617e68bfb80ae80d585ac99f748f33bef29f",
+    "after_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Restored raw XP original; no guest rebuild"
+  }
+]

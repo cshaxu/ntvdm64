@@ -199,7 +199,7 @@ done:
 }
 
 static DWORD service_terminate_worker(OPENNT_BASE_SERVICE *service,uint32_t process_id,
-    const OPENNT_BASE_MANAGEMENT_KEY *key)
+    const OPENNT_BASE_MANAGEMENT_KEY *key,BOOL cancel_pending)
 {
     LIST_ENTRY *link;
     DWORD error=ERROR_NOT_FOUND;
@@ -233,6 +233,8 @@ static DWORD service_terminate_worker(OPENNT_BASE_SERVICE *service,uint32_t proc
          * service-owned instruction is latched, under its lifetime lock. */
         if(!SetEvent(watch->shutdown)){error=GetLastError();break;}
         watch->close_kind=WORKER_CLOSE_WORKER;
+        if(cancel_pending && watch->kind==OPENNT_BASE_WORKER_DOS)
+            service_preserve_parent_results(service,watch->console,FALSE,TRUE);
         error=ERROR_SUCCESS;
         break;
     }
@@ -245,7 +247,7 @@ unlock:
 /* Local compatibility entry for the existing owner fixtures, not wire identity. */
 DWORD OpenNtBaseServiceTerminateWorker(OPENNT_BASE_SERVICE *service,uint32_t process_id)
 {
-    return service_terminate_worker(service,process_id,NULL);
+    return service_terminate_worker(service,process_id,NULL,TRUE);
 }
 
 DWORD OpenNtBaseServiceRequestParticipantExit(OPENNT_BASE_CONNECTION *participant,DWORD pid,
@@ -296,7 +298,10 @@ done:
     /* Re-resolve by generation, never by PID after dropping the lock. Reuse
      * management arbitration: a pending Console close keeps its quiescence
      * barrier, and repeated intent cannot send a competing worker command. */
-    return error ? error : OpenNtBaseServiceCloseManagementNode(service,&key);
+    if(error)return error;
+    if(key.category==MANAGEMENT_WORKER)
+        return service_terminate_worker(service,0,&key,FALSE);
+    return OpenNtBaseServiceCloseManagementNode(service,&key);
 }
 
 DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *service,
@@ -305,7 +310,7 @@ DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *service,
     LIST_ENTRY *link;
     DWORD error=ERROR_NOT_FOUND;
     if(!service || !key)return ERROR_INVALID_PARAMETER;
-    if(key->category==MANAGEMENT_WORKER)return service_terminate_worker(service,0,key);
+    if(key->category==MANAGEMENT_WORKER)return service_terminate_worker(service,0,key,TRUE);
     EnterCriticalSection(&service->lock);
     if(key->instance!=service->management_epoch || !key->generation) {
         error=ERROR_INVALID_HANDLE;goto done;

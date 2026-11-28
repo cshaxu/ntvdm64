@@ -1,0 +1,332 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/makefile",
+    "before_sha256": "1fe98a388d6d8abfeb401496803eafc5ab733608b44a0b50232e0589b9d4f5ea",
+    "old_tree": "OpenNT",
+    "old_blob": "a54a383a670c8384a8aa6fc989986480bd0d140e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g017/001-makefile",
+    "target": null,
+    "disposition": "Obsolete NT4 recursive build entry; XP uses dirs; no current build consumer and original guest is not rebuilt"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.CL1",
+    "before_sha256": "17284f8980cac891554180fbedf53e295686fd268aff103eba3c2d967b0ff065",
+    "old_tree": "opennt-src-2",
+    "old_blob": "54aa27129405ec9e5f3b1a2f91e2ea1bcf3fc29c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/002-ANSI.CL1",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.CL2",
+    "before_sha256": "4d7debffaff48325ed12f0657e2bc1201e9a110bc0d51d7a50275c8eb2c148c7",
+    "old_tree": "opennt-src-2",
+    "old_blob": "2e200d27a04f1191f56752162496a93fdacce076",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/003-ANSI.CL2",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.CLA",
+    "before_sha256": "0bc4ee361128847e7b9769519d65609115267d362fae396077ffcc9f4a894342",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8e7dda752a22d3522add7162d0ed0ac8a7c94994",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/004-ANSI.CLA",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.CTL",
+    "before_sha256": "ba2377db92a83423df0b4d56d8934498a1b74306f7c94aefae47d2744fda0d0c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4bd5e6ffac9003e04a57514aadb71d8c9bf502f2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/005-ANSI.CTL",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.EXS",
+    "before_sha256": "09d886e1d050bc7bf4afd49e21ca22300c8e739ae8eb8d51a3b83926541c24a8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "2ebe161b2f41ce95b0fd50df48bf5bcc001769ed",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/006-ANSI.EXS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.MAP",
+    "before_sha256": "16ce2a0f0030a575aa6417d78680b9710b9c722bf085d51af22a1c7d4daae985",
+    "old_tree": "OpenNT",
+    "old_blob": "b0a2da1f5e360663a5792ea49327b91baed550c3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/007-ANSI.MAP",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ANSI.SYS",
+    "before_sha256": "c929c0893bba4c6454632d3408ee4f7661b51cf5c2ce20035dcd4283cd623c85",
+    "old_tree": "OpenNT",
+    "old_blob": "e4443c5d44ae7eb9844b943d8fbe07bc3615f9eb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/008-ANSI.SYS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.OBJ",
+    "before_sha256": "1ae0828a0f6ede5cf2f682db4e68cf0708de6e2017ee226361b950dca17bd920",
+    "old_tree": "opennt-src-2",
+    "old_blob": "eb37cddc4b6f1a57064227bccd88f5f20fd5ff89",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/009-ansi.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.asm",
+    "before_sha256": "c602e995e38fa2dfef07f76013652bf9392bb7e0bff7a662c6e1e4585e86aea2",
+    "old_tree": "OpenNT",
+    "old_blob": "0997761de22cfe7db3c20c3052b13d41d21d816a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/010-ansi.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansi.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansi.asm",
+    "xp_blob": "a17b62272eb31aa8d2593510afffa2171b61a2f7",
+    "xp_sha256": "58de3cb7b4451680d609a1c3de9c339489cf39e05bdc00cc96b9b42c0e38b41b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3694
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.inc",
+    "before_sha256": "78961a6505812ca86752e6b040039f265bc5742db4df521af38613c6ce0b5ace",
+    "old_tree": "OpenNT",
+    "old_blob": "d264d80fd49094bcf45871f6128ab753296e89e2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/011-ansi.inc",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansi.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansi.inc",
+    "xp_blob": "f54b195b7ebd0c5035aab1c987673fe3a127755b",
+    "xp_sha256": "4995ea86a32b3f48ed3517a5a5bf1a854d2f6e4f327a486c1ab22d40de468a32",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      630
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.lnk",
+    "before_sha256": "10761ec682d1316b14fcd070d2b4a3164aa3a0c67dc353885abc7712ee32ed45",
+    "old_tree": "OpenNT",
+    "old_blob": "a5fffca6d54cb8a8a7904941e439947f61b90d02",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/012-ansi.lnk",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansi.lnk",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansi.lnk",
+    "xp_blob": "3b9d8f2a52c4cf358fc707ffcd7f339549875245",
+    "xp_sha256": "416b81098ccd5a2bb59096f7bc9cd0f4b4853425f697bf4b0b467703c5f4ff85",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      10
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.skl",
+    "before_sha256": "069a2e18e48db331136612928b492e45373faed134ccb35016b376d46ace8d65",
+    "old_tree": "OpenNT",
+    "old_blob": "097dd68f3ba65ba7530bdfcacf3fbac788d7b8c5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/013-ansi.skl",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/usa/ansi.skl",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/usa/ansi.skl",
+    "xp_blob": "d797678240ed2da6633a86c83b111ce36300b8fd",
+    "xp_sha256": "36b097905d43196b79f61fb8b8bc359e14882016bc1e69311df5c3d9f224c889",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      30
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansi.tag",
+    "before_sha256": "c138d931caf30e13a1b1761c6a57585454ae9748bcc1b433262dad0d20ca2b7a",
+    "old_tree": "OpenNT",
+    "old_blob": "75ef01a084dc7c97ad009013cb614a55cc7f553f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/014-ansi.tag",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansi.tag",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansi.tag",
+    "xp_blob": "552e8587bdc95e30f958111734e18cde2d5bf3e5",
+    "xp_sha256": "29795e17c628367ef338e7e3acdeb8a6088f637bdaf91add64db82d13715c36d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      36
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansiinit.OBJ",
+    "before_sha256": "8a3d193c0f7247d7fcdb8a4a60a7d1060b7a109d3eab83f018a9b76f5ddb82b9",
+    "old_tree": "opennt-src-2",
+    "old_blob": "c23d43425e2ab25d5ff192ecb77f7ce9ae997ea0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/015-ansiinit.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansiinit.asm",
+    "before_sha256": "1faa74362243d5677fd15b647e2d62c49f105da8c9687da3d9b5eace27fec912",
+    "old_tree": "OpenNT",
+    "old_blob": "9042195834f6ce9d69c6a4a656ed971f6c858c59",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/016-ansiinit.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansiinit.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansiinit.asm",
+    "xp_blob": "6e9d0da04f2d40536be374106ab844ed49d40d44",
+    "xp_sha256": "ce2d3d3e1d1e6926be18298ce5ce2d72657eda6ade9d6e1482892c2aabdfd0da",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1078
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ansivid.inc",
+    "before_sha256": "de901daa752df43311b9e740ac05878f2a303077dd41f5efb8da3a90b19cf06f",
+    "old_tree": "OpenNT",
+    "old_blob": "731fbe6338a7fca4f8f12a767ddb77a9774018e1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/017-ansivid.inc",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ansivid.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ansivid.inc",
+    "xp_blob": "8d5bf2e82beafd099063a4eed34dbab55217fc2e",
+    "xp_sha256": "e35510e9d38aadec0cacd75f224166fde86b9e36c7ab1721d036622867dcaef3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      108
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ioctl.OBJ",
+    "before_sha256": "886745763ea3ea6b245b479452d46c8284ff6708b293672b24e586b3a41a4775",
+    "old_tree": "opennt-src-2",
+    "old_blob": "fe134ffb73700b1dcc62a2eb615397062f2d2269",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/018-ioctl.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/ioctl.asm",
+    "before_sha256": "432595f77a045e894dffca1fa3341399d7673085ef016725578754c0ff686a0f",
+    "old_tree": "OpenNT",
+    "old_blob": "b7c26ce36c13b32669a985be4ee6396f9ad3b479",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/019-ioctl.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/ioctl.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/ioctl.asm",
+    "xp_blob": "ba72f3da68bc20370d30099350b345fbea9cfeb0",
+    "xp_sha256": "4e7af5a43d1c6080e96ee1d5dc999dd034d6f7d6101102b9f1c3801f7ab93115",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2429
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/makefile",
+    "before_sha256": "df753a55dcf2551aecf16dc8c31ddef7e41cc4c09b4c704887b6ad5ed7183ce2",
+    "old_tree": "OpenNT",
+    "old_blob": "70acdb474acb44050d7208e7f67e56859fe7703a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g017/020-makefile",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/makefile.sub",
+    "xp_blob": "b4ec90e589da4a8b64e7386b9a1252cf90900540",
+    "xp_sha256": "cb8c41ccb728fbbe7c27f6b997f74001b849062518a5a9c5ce221b9659985465",
+    "before_vs_old": [
+      1,
+      158
+    ],
+    "before_vs_xp": [
+      1,
+      155
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/parser.OBJ",
+    "before_sha256": "f82ccd9660560e2fa43cbb2cce0f353ac555c7c657c6e7be703c966fc7be081a",
+    "old_tree": "opennt-src-2",
+    "old_blob": "174ed92da9560ac81c475ce42d0d776d783bec1b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/021-parser.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/dev/ansi/parser.asm",
+    "before_sha256": "efd4f68dcc78cbed307613de6079a0940dfa138ede491cdcdd2e5fee5d6bbb19",
+    "old_tree": "OpenNT",
+    "old_blob": "33336f7ab6d4a0c4b64b51a92589ff5eae2f1a25",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g017/022-parser.asm",
+    "target": "src/mvdm-guest/dos/v86/dev/ansi/parser.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/dev/ansi/parser.asm",
+    "xp_blob": "4d143a4600fd5c4ebf810dfcb81f8f952954d94c",
+    "xp_sha256": "f334b11940109da85984ec095c551d21502cc3819b7053e426d8daf94496e6df",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      710
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]
