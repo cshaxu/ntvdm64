@@ -592,7 +592,7 @@ HDDEDATA hDataRet)
         if (StatusRet & DDE_FACK) {
             FreeDataHandle(psi->ci.pai, pcbi->hData, TRUE);
         } else {
-            // NACKS are properly freed by the 'poker' (how stupid!)
+            // NACKS are properly freed by the 'poker'
             FindPileItem(psi->ci.pai->pHDataPile, CmpHIWORD,
                     (LPBYTE)&pcbi->hData, FPI_DELETE);
             hAssoc = hGMemRet;

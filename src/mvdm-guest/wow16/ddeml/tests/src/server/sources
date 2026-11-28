@@ -21,5 +21,5 @@ C_DEFINES=-DWIN32
 UMTYPE=windows
 UMAPPL=ddemlsv
 UMENTRY=winmain
-UMLIBS=obj\*\ddemlsv.lib \
-       obj\*\server.res
+UMLIBS=$(O)\ddemlsv.lib \
+       $(O)\server.res

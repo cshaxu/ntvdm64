@@ -284,4 +284,4 @@ BOOL FreeThreadInfo(DWORD);
 INT IDtoTHREADNUM(DWORD);
 HWND CreateDisplayWindow(HWND,INT);
 LONG GetCurrentCount(HWND,INT);
-
+

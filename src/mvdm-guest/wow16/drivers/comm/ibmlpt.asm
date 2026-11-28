@@ -58,7 +58,7 @@ externA __0040H
 ;   out signal on the trailing edge of the Busy signal.  If we see this
 ;   glitch then we report paper out.  So we try to get the status twice...
 ;   if it changes between the two tries we keep getting the status.
-;   Silly hardware people.
+;   
 ;
 ; Entry:
 ;   AH    =  cid

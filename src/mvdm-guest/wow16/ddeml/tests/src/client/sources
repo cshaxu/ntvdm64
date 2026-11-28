@@ -25,5 +25,5 @@ C_DEFINES=-DWIN32
 UMTYPE=windows
 UMAPPL=ddemlcl
 UMENTRY=winmain
-UMLIBS=obj\*\ddemlcl.lib \
-       obj\*\client.res
+UMLIBS=$(O)\ddemlcl.lib \
+       $(O)\client.res

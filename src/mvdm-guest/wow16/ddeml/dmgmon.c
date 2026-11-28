@@ -32,7 +32,7 @@ LPHMSTRUCT lParam)
             MonitorBroadcast(hData, HIWORD(MF_SENDMSGS));
         }
     }
-    return DefHookProc(nCode, wParam, (DWORD)lParam, &prevHook);
+    return DefHookProc(nCode, wParam, (DWORD)lParam, &prevCallHook);
 }
 
 
@@ -60,7 +60,7 @@ LPMSG lParam;
             MonitorBroadcast(hData, HIWORD(MF_POSTMSGS));
         }
     }
-    return DefHookProc(nCode, wParam, (DWORD)lParam, &prevHook);
+    return DefHookProc(nCode, wParam, (DWORD)lParam, &prevMsgHook);
 }
 
 

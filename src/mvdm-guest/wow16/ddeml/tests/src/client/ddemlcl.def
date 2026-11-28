@@ -28,3 +28,4 @@ EXPORTS
         ViewHandleDlgProc               @14
         DelayDlgProc                    @15
         MyMsgFilterProc                 @16
+

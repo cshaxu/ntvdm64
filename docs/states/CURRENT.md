@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S18** (Ordinary Mode), G049-G075.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S18 P1 delivered:overall113/159;46 remain.
+identity verification. S18 P2 delivered:overall120/159;39 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,14 +34,15 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S18 Progress
 
-3/27 delivered through G051. [P1](../etc/evidence/t485-s1/g049-g051.md)
-restores67 unique originals plus2 direct dependencies and removes13 obsolete
-products/copies. Runtime1 build,dual26 hashes,71 media identities and affected
-source/consumer checks passed; runtime inputs and archive unchanged. Next G052.
-Three entries since S17 final Full. Keep original
-guest binaries unchanged; reconcile original archive media and actual host
-consumers. Audio/multimedia remains in this scope, not a waived test claim.
-S19 and S20 retain all remaining migration and capability obligations.
+10/27 delivered through G058. [P2](../etc/evidence/t485-s1/g052-g058.md)
+restores109 unique originals, removes32 obsolete products and merges3 resource
+copies. Runtime2 cached build,dual26 hashes,71 media/source checks and
+Full25/25 passed. All13 host input hashes and the archive are unchanged.
+S18 cumulative reduction105points/61740lines, zero residual XP guest diffs
+in the delivered cohorts. The ten-entry checkpoint resets here. Next G059;
+read-only G059-G062 snapshots are prepared under build/t485-s18, not delivered.
+Original guest binaries stay unchanged. S19/S20 retain all later obligations,
+including actual audio/multimedia and final capability/package closure.
 
 ## S17 Closure Record
 

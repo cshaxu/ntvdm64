@@ -1,0 +1,443 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddes16.sym",
+    "before_sha256": "fbf0db67470fdd479084425cd9ebea9f7104f1bd7fd083658604d2ae67134390",
+    "old_tree": "OpenNT",
+    "old_blob": "20f8458277267106aabb8700024398c4bc59bc54",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g054/001-ddes16.sym",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddes16.sym",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddes16.sym",
+    "xp_blob": "20f8458277267106aabb8700024398c4bc59bc54",
+    "xp_sha256": "fbf0db67470fdd479084425cd9ebea9f7104f1bd7fd083658604d2ae67134390",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/client.c",
+    "before_sha256": "2f673fd14853a9d99c30bd8d6a552446f4ff2759d36a95471ea1609659039a19",
+    "old_tree": "OpenNT",
+    "old_blob": "726f50831d2fda0af5558a8419448f20bfd9c54c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/002-client.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/client.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/client.c",
+    "xp_blob": "316a565a1b8c5bc01d3709697b7ca880667a2a07",
+    "xp_sha256": "a45c9bcdd0ee433e81d1796f41e51f4200a324a8829a502c8fc5a8accd8c27fe",
+    "before_vs_old": [
+      1,
+      320
+    ],
+    "before_vs_xp": [
+      1,
+      320
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/cmdln.c",
+    "before_sha256": "6025a70936ca068dc29af3fa582b3c43ac80eb1b054c73528e9e710f2d508c2b",
+    "old_tree": "OpenNT",
+    "old_blob": "84504b1bbe0bae118fa7a8031b4572209dfdb080",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/003-cmdln.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/cmdln.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/cmdln.c",
+    "xp_blob": "84504b1bbe0bae118fa7a8031b4572209dfdb080",
+    "xp_sha256": "a0070d519d58bc6b6a0cba989c35b34593d2e19f6180040217a52d1791e3eaae",
+    "before_vs_old": [
+      1,
+      1980
+    ],
+    "before_vs_xp": [
+      1,
+      1980
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddesorg.ico",
+    "before_sha256": "52399553691c38770fbd97c0fd37136e7d43f2af91088c08b3c4350cf5f88f7a",
+    "old_tree": "OpenNT",
+    "old_blob": "65c6a7180ff8c7378c593e5b86de53301ac4e06d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g054/004-ddesorg.ico",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddesorg.ico",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddesorg.ico",
+    "xp_blob": "65c6a7180ff8c7378c593e5b86de53301ac4e06d",
+    "xp_sha256": "52399553691c38770fbd97c0fd37136e7d43f2af91088c08b3c4350cf5f88f7a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.c",
+    "before_sha256": "2fc3e045ec764cb46f31e3ff11ee20f791a39bb0175898160c915387abba9301",
+    "old_tree": "OpenNT",
+    "old_blob": "e05745cb40ac89f997c565b36383550a6d03e64e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/005-ddestrs.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.c",
+    "xp_blob": "520c1acec7da0f8ce48f9ed4b634c9e59010f949",
+    "xp_sha256": "9244946ab58eed35062253c076d12481fb9a1e58ad990afb86278bc1c103fa4e",
+    "before_vs_old": [
+      1,
+      3712
+    ],
+    "before_vs_xp": [
+      1,
+      3712
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.def",
+    "before_sha256": "de9953e7b89471f9f51db0ae1d392d98f6db3d797d2197aed2e45f65081dc13a",
+    "old_tree": "OpenNT",
+    "old_blob": "775c1543db76c1165205dffc82cc1b5a3b65fe7a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/006-ddestrs.def",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.def",
+    "xp_blob": "7d1a28a7982978f51a143f58bf9b428879b80728",
+    "xp_sha256": "1329a509231647e143c8c32017902c2b4634e5486dbe16a71f5cff0b233c7af1",
+    "before_vs_old": [
+      1,
+      34
+    ],
+    "before_vs_xp": [
+      1,
+      34
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.h",
+    "before_sha256": "9e827322a7b8d14f9fce9e098fadb2688ec8dd199a1626b2336b951fd1b0b982",
+    "old_tree": "OpenNT",
+    "old_blob": "192a2c3a9d52bc9bb18ef0a64b510ddeb563fca9",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/007-ddestrs.h",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.h",
+    "xp_blob": "a7a8e99e835a6ac25e5bc95415f6ad8a83e4bc63",
+    "xp_sha256": "c4e0f944b693fd1d38dc77d744cbb9ec0852cae4dfcf9fb70d19713f439396ab",
+    "before_vs_old": [
+      1,
+      574
+    ],
+    "before_vs_xp": [
+      1,
+      574
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.ico",
+    "before_sha256": "13ed296f3ebf80762d15ed759a2563633bd2e351440c2e10d4e5b46cfdaa6538",
+    "old_tree": "OpenNT",
+    "old_blob": "035bcc11bd5b48a0d5750f6d3f4a14e017320f83",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g054/008-ddestrs.ico",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.ico",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.ico",
+    "xp_blob": "035bcc11bd5b48a0d5750f6d3f4a14e017320f83",
+    "xp_sha256": "13ed296f3ebf80762d15ed759a2563633bd2e351440c2e10d4e5b46cfdaa6538",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.rc",
+    "before_sha256": "549a8a3a652d03b70b811eda123e01b436601af6a633df549894c2e2ca8aa7a2",
+    "old_tree": "OpenNT",
+    "old_blob": "b5090896ab830b1384b819b87b12f7496d0c43d4",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/009-ddestrs.rc",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.rc",
+    "xp_blob": "c872bdac1c4f69c69a7accc56e6ccb2245dba50b",
+    "xp_sha256": "abf1199e390f33ec93de716b4938110021e599f7acaa7a485690e6c9b0f3b45f",
+    "before_vs_old": [
+      1,
+      26
+    ],
+    "before_vs_xp": [
+      1,
+      27
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.txt",
+    "before_sha256": "6cb4dca039c3dc8b92588277b1c12c862b7c5f397aad40bec0829fe3eb59d5f4",
+    "old_tree": "OpenNT",
+    "old_blob": "ce861e98838bf334ad5690ffa72a5ad2d8a75a6f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g054/010-ddestrs.txt",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/ddestrs.txt",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/ddestrs.txt",
+    "xp_blob": "d87d32c938ee63905ba1536ddfc1a3948141c28e",
+    "xp_sha256": "3b8f86b7d8d28ae64a83feb26cc5ee3497676638cbea7fcb765af98222bde99d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      220
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/globals.c",
+    "before_sha256": "998857e0cc117e58b192b821526cbffd713c66eeeb36f147e4faa8a88c9796a8",
+    "old_tree": "OpenNT",
+    "old_blob": "8dc7c2b3e3022e052a720de2822c7df09a65ba7c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/011-globals.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/globals.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/globals.c",
+    "xp_blob": "8dc7c2b3e3022e052a720de2822c7df09a65ba7c",
+    "xp_sha256": "c945b4ebf321e4ff73279e5c467a51e06001d40e164865287df1f10a78f6784c",
+    "before_vs_old": [
+      1,
+      212
+    ],
+    "before_vs_xp": [
+      1,
+      212
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/globals.h",
+    "before_sha256": "f8715e8cea182d1d0543c2a78621129844c680833c31c7375c221a347864bfe8",
+    "old_tree": "OpenNT",
+    "old_blob": "b1ccda8ee4b7f5bfbb4a09bc5be6c4300710797b",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/012-globals.h",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/globals.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/globals.h",
+    "xp_blob": "ce05f5d4d1d530d2b654ab7bfeccc77454314a23",
+    "xp_sha256": "669d67bd07bd2d87875740ab3e636ee6ee0e75c98f33cc39fb2cbe9bc598ac7f",
+    "before_vs_old": [
+      1,
+      38
+    ],
+    "before_vs_xp": [
+      1,
+      38
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/makefile",
+    "before_sha256": "26957856e8a7f42a1740419cf3451497129f1d8284301d42f1a89ee13dd5a459",
+    "old_tree": "OpenNT",
+    "old_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/013-makefile",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/makefile",
+    "xp_blob": "e8ee8f9cbee4f4af13394973741fe1c7811ce8e8",
+    "xp_sha256": "f28a272e736fbe30224603d66f1d1c9cefe7f901d8c27c408eb0fe30df8b8ccc",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      13
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/makefile.dos",
+    "before_sha256": "2d363df8d68e84c6edd10c8450ae3ed3a9c0e459d6a89807ea725dcb9823b67a",
+    "old_tree": "OpenNT",
+    "old_blob": "c7c1599a14d59225a56ac53c1e119e98de913a86",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/014-makefile.dos",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/makefile.dos",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/makefile.dos",
+    "xp_blob": "c7c1599a14d59225a56ac53c1e119e98de913a86",
+    "xp_sha256": "7d9727f488d25a392902786a4a89bb4c084dde605304b6f043b3d2d49f787076",
+    "before_vs_old": [
+      1,
+      100
+    ],
+    "before_vs_xp": [
+      1,
+      100
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/mk.cmd",
+    "before_sha256": "676f87e81abdc9ca8a22e0b29aa22f3847e7597a21694ae83103e91a45ddb621",
+    "old_tree": "OpenNT",
+    "old_blob": "7fbb62b49959988ddfacd95503aa5c915e988aa1",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/015-mk.cmd",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/mk.cmd",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/mk.cmd",
+    "xp_blob": "7fbb62b49959988ddfacd95503aa5c915e988aa1",
+    "xp_sha256": "f282ee16dba18e3d52565c0bba3f2f82ef34c5849ff128f83eff3a5f0bc05c33",
+    "before_vs_old": [
+      1,
+      2
+    ],
+    "before_vs_xp": [
+      1,
+      2
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/mk4dos.cmd",
+    "before_sha256": "c85116e2ece31afcde0d08e1b5d5432725ffc9112736dd44c18b228106a37b13",
+    "old_tree": "OpenNT",
+    "old_blob": "1cc3f8bff53995b9fabea83be97f15708d5391b3",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/016-mk4dos.cmd",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/mk4dos.cmd",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/mk4dos.cmd",
+    "xp_blob": "1cc3f8bff53995b9fabea83be97f15708d5391b3",
+    "xp_sha256": "9bd12ad673ddc15d60efad9e5f85fea9d39766bb8ae4d57f4db352c63f80a35c",
+    "before_vs_old": [
+      1,
+      26
+    ],
+    "before_vs_xp": [
+      1,
+      26
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/runddes.bat",
+    "before_sha256": "4905460232ff5b10cdae5523359612c318270e504867291ba7631687af2f6ac2",
+    "old_tree": "OpenNT",
+    "old_blob": "d6880555193699e239e96aaa65c347bc6d7270de",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/017-runddes.bat",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/runddes.bat",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/runddes.bat",
+    "xp_blob": "d6880555193699e239e96aaa65c347bc6d7270de",
+    "xp_sha256": "48375babc60acc88572d5e906f1dc0b5bee39188c9f644bf45da6cf2d0e736aa",
+    "before_vs_old": [
+      1,
+      24
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/server.c",
+    "before_sha256": "ae9a7d42428f1e4f75f7a697bf4e8b626f0387ddf1c2c0909209d8c8786c5b77",
+    "old_tree": "OpenNT",
+    "old_blob": "56f1d22805883bc99b2793436575b71318529933",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/018-server.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/server.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/server.c",
+    "xp_blob": "4d8146983cc57664bc90951e59cd16b4e27ea8af",
+    "xp_sha256": "ae4189c0c6743192ca3d65acdc6710207c0f5e0e58c395633f432c7c34059103",
+    "before_vs_old": [
+      1,
+      2744
+    ],
+    "before_vs_xp": [
+      1,
+      2744
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/sources",
+    "before_sha256": "b57136a2889ad2f792e52da93cd12665932ce00f63b55164a7d0d84401c910f7",
+    "old_tree": "OpenNT",
+    "old_blob": "03153145fde2d2fc0b3c54723e5377e8c7c1d5ac",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/019-sources",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/sources",
+    "xp_blob": "59006748386a5b6cc89f7b1cc290a69d2e1559ea",
+    "xp_sha256": "87a6988b01099e62976d53df218df602f6a872fbf33152870436fd60593d9188",
+    "before_vs_old": [
+      1,
+      48
+    ],
+    "before_vs_xp": [
+      1,
+      48
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/wrapper.c",
+    "before_sha256": "351d6ca719eeb9d98002effd54ba6451e9d5b2258b5cd28a4fa993a1f5c80ab4",
+    "old_tree": "OpenNT",
+    "old_blob": "f477f76cf51b2f1bbd480f1d7a7dedc23025e5ee",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/020-wrapper.c",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/wrapper.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/wrapper.c",
+    "xp_blob": "f477f76cf51b2f1bbd480f1d7a7dedc23025e5ee",
+    "xp_sha256": "a4b6aeae930bce16ecb31586229c2081d1628211c739a74e7050f52efa66f614",
+    "before_vs_old": [
+      1,
+      1586
+    ],
+    "before_vs_xp": [
+      1,
+      1586
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/wrapper.h",
+    "before_sha256": "0dab959cd3bc0edc45305a4c9dcfc8b2bee7c12c40b921d3a66dbc044cf9d551",
+    "old_tree": "OpenNT",
+    "old_blob": "5cfbc261b23675204c964003bc83362ba115ef1a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g054/021-wrapper.h",
+    "target": "src/mvdm-guest/wow16/ddeml/tests/ddestrs/wrapper.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/tests/ddestrs/wrapper.h",
+    "xp_blob": "93727180c9aae829311b6770fb9e4590941998ed",
+    "xp_sha256": "b5a423989829837152a72cc6984316a5a8239db989db8aa3ef061c0badfc55af",
+    "before_vs_old": [
+      1,
+      160
+    ],
+    "before_vs_xp": [
+      1,
+      160
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

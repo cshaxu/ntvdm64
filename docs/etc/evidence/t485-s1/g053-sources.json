@@ -1,0 +1,65 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.dlg",
+    "before_sha256": "d3c0e8be89a0d1b7d9e1f13454ca48fe612b568b5e03420b38252cfe08b330f0",
+    "old_tree": "OpenNT",
+    "old_blob": "1c4a5a42e84190534b4c64ed3b449b41440cee04",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g053/001-ddeml.dlg",
+    "target": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.dlg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/messages/usa/ddeml.dlg",
+    "xp_blob": "c49a2c128d0e00345583b87dd8b91be8c241ca19",
+    "xp_sha256": "6d42c2e5235a27f46803ec3e63e02664b2477dcd0b9c5af91ecc417b1f06fb40",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      52
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.rc",
+    "before_sha256": "a3157190366d28de6dac05b7675ea5f38f6b01648ad037451813992e767e3437",
+    "old_tree": "OpenNT",
+    "old_blob": "be7300bed520607c82a536f325bef2e15fd86a3c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g053/002-ddeml.rc",
+    "target": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/messages/usa/ddeml.rc",
+    "xp_blob": "43ba5ec246caa31857223800a1872eb9ca6b4325",
+    "xp_sha256": "6243844c82a76f73c3611ed7c5f5323ef92d5cd268c861e1039073fcb5a305ef",
+    "before_vs_old": [
+      1,
+      10
+    ],
+    "before_vs_xp": [
+      1,
+      11
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.rcv",
+    "before_sha256": "b2b7985fb479fe6fb176352e6d42bbc3c8d6e82a0572cd162ecf70b7164ec640",
+    "old_tree": "OpenNT",
+    "old_blob": "8cf97d99b7d79ec30f3760f7b555dcf30deb64ae",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g053/003-ddeml.rcv",
+    "target": "src/mvdm-guest/wow16/ddeml/messages/usa/ddeml.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/ddeml/messages/usa/ddeml.rcv",
+    "xp_blob": "9da32973a6d2c74fce6b2de8bd56bd4a9afd7fed",
+    "xp_sha256": "834d217a1e374eb798a836bb8c4866a2e792cae85bb3b8fedf750e32fd55b051",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      60
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

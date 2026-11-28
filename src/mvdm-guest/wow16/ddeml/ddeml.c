@@ -31,7 +31,8 @@ CONVCONTEXT CCDef            = { sizeof(CONVCONTEXT), 0, 0, CP_WINANSI, 0L, 0L }
 char        szNull[]         = "";
 char        szT[20];
 WORD        cMonitor         = 0;       // number of registered monitors
-FARPROC     prevHook         = NULL;    // used for hook links
+FARPROC     prevMsgHook      = NULL;    // used for hook links
+FARPROC     prevCallHook     = NULL;    // used for hook links
 ATOM        gatomDDEMLMom    = 0;
 ATOM        gatomDMGClass    = 0;
 DWORD       ShutdownTimeout;
@@ -158,9 +159,6 @@ DWORD afCmd)
     }
 
     if (!hheapDmg) {
-#ifdef MSG
-        extern VOID dbz(VOID);
-#endif
 
         // Read in any alterations to the zombie terminate timeouts
         GetProfileString("DDEML", "ShutdownTimeout", "3000", szT, 20);
@@ -180,9 +178,6 @@ DWORD afCmd)
 
         /* UTTER GREASE to fool the pile routines into making a local pile */
         hheapDmg = HIWORD((LPVOID)(&pDataInfoPile));
-#ifdef MSG
-        dbz();
-#endif
         RegisterClasses();
     }
 
@@ -274,8 +269,8 @@ DWORD afCmd)
         }
 
         if (++cMonitor == 1) {
-            prevHook = SetWindowsHook(WH_GETMESSAGE, (FARPROC)DdePostHookProc);
-            prevHook = SetWindowsHook(WH_CALLWNDPROC, (FARPROC)DdeSendHookProc);
+            prevMsgHook = SetWindowsHook(WH_GETMESSAGE, (FARPROC)DdePostHookProc);
+            prevCallHook = SetWindowsHook(WH_CALLWNDPROC, (FARPROC)DdeSendHookProc);
         }
     } else if (afCmd & APPCMD_CLIENTONLY) {
     /*
@@ -1732,7 +1727,7 @@ LPDWORD pcbDataSize)
     hData = ((LPEXTDATAINFO)hData)->hData;
 
     if (HIWORD(hData) && (HIWORD(hData) != 0xFFFF) ) {
-        /* screw around here getting past the first two words, which
+        /* messed around here getting past the first two words, which
          * aren't even there if this is execute data
          */
         offset = (LOWORD(hData) & HDATA_EXEC) ? 0L : 4L;
@@ -1783,6 +1778,14 @@ BOOL HDdeData_Validate(HDDEDATA hData)
     WORD wSaveDS;
     UINT nRet;
 
+    // we better check HIWORD(hData) before we try to stuff it into ds
+    if(IsBadReadPtr((LPCSTR)hData, 1)) {
+#ifdef DEBUG
+        OutputDebugString("DDEML: Invalid HDDEDATA.\n\r");
+#endif
+        return(FALSE);
+    }
+
     wSaveDS = SwitchDS(HIWORD(hData));
 
     // Use the validation layer to check the handle
@@ -1827,7 +1830,7 @@ HDDEDATA hData)
         FarFreeMem((LPSTR)pedi);
     }
 
-    TRACEAPIOUT((szT, "DdeFreeDataHandle:1\n"));
+    TRACEAPIOUT((szT, "DdeFreeDataHandle:2\n"));
     return(TRUE);
 }
 

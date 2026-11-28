@@ -21,4 +21,4 @@ NTDEBUGTYPE=windbg
 UMTYPE=windows
 UMAPPL=ddestrs
 UMENTRY=winmain
-UMLIBS=obj\*\ddestrs.lib obj\*\ddestrs.res
+UMLIBS=$(O)\ddestrs.lib $(O)\ddestrs.res

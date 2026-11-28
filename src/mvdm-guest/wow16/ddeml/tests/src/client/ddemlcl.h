@@ -255,4 +255,4 @@ BOOL MyDisconnect(HCONV hConv);
 
 PSTR DbgAlloc(WORD cb);
 PSTR DbgFree(PSTR p);
-
+

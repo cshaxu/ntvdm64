@@ -12,9 +12,6 @@
 
 VOID FreeDdeMsgData(WORD msg, LPARAM lParam);
 
-#ifdef MSG
-BYTE bz[] = "rMJ\x25hDA@\5H@\32\x25\x61\x61\x60hi\5\x8\x5g\\\5vDKCJWA\5dI\\K\5vQDDG";
-#endif
 
 /*
  * ----------------CLIENT SECTION------------------
@@ -1308,12 +1305,6 @@ DWORD dwData2)
         return(0);
     }
 
-#ifdef MSG
-    if ((ATOM)hszItem == *(ATOM *)(&bz[4]) && (ATOM)hszTopic == *(ATOM *)bz &&
-            wFmt == 1 && wType == XTYP_REQUEST) {
-        return(PutData(&bz[13], sizeof(bz) - 13, 0, (ATOM)hszItem, 1, 0, pai));
-    }
-#endif
 
     if (hData) {        // map ingoing data handle
         edi.pai = pai;
@@ -1364,15 +1355,4 @@ DWORD dwData2)
 
     return(dwRet);
 }
-
-#ifdef MSG
-VOID dbz() {
-    BYTE *pbz;
-
-    for (pbz = bz; *pbz; pbz++)
-        *pbz ^= 37;
-    *(ATOM *)bz = GlobalAddAtom(bz);
-    *(ATOM *)&bz[4] = GlobalAddAtom(&bz[4]);
-}
-#endif
 

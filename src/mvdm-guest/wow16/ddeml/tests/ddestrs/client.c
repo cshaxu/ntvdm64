@@ -157,4 +157,4 @@ VOID ReconnectList()
 
     UpdateCount(hwndMain,OFFSET_CLIENT_CONNECT,PNT);
 }
-
+

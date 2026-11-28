@@ -2343,3 +2343,5 @@ post-publication targeted checks.
 - [G044-G048 original utilities](evidence/t485-s1/g044-g048.md), [receipt](evidence/t485-s1/g044-g048-result.json) and [S17 closure](evidence/t485-s1/s17-closure.md).
 
 - [G049-G051 original common-dialog cohort](evidence/t485-s1/g049-g051.md) and [receipt](evidence/t485-s1/g049-g051-result.json).
+
+- [G052-G058 original DDEML/COMM cohort](evidence/t485-s1/g052-g058.md) and [receipt](evidence/t485-s1/g052-g058-result.json).

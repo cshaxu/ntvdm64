@@ -11,3 +11,4 @@ BEGIN
                 MENUITEM        "&Die!",        IDM_DIE
         END
 END
+

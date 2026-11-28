@@ -688,7 +688,7 @@ WORD afCmd;
 WORD AddPileItem(pPile, pb, npfnCmp)
 PPILE pPile;
 LPBYTE pb;
-BOOL (*npfnCmp)(LPBYTE, LPBYTE);
+BOOL (*npfnCmp)(LPBYTE pbb, LPBYTE pbSearch);
 {
     LPBYTE pbDst;
     PPILEB ppb;

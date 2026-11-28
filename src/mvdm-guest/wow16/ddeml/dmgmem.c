@@ -448,7 +448,9 @@ WORD wSize;
         wSaveDS = SwitchDS(HIWORD(lpMem));
 
         /* Allocate the block */
-        pMem = (PSTR)LocalAlloc((WORD)LPTR, wSize);   // zero init!!!
+        // Note: if you remove the LMEM_FIXED flag you will break the handle
+        //       validation in DdeFreeDataHandle & get a big handle leak!!
+        pMem = (PSTR)LocalAlloc((WORD)LPTR, wSize);  // LPTR = fixed | zeroinit
 
         SwitchDS(wSaveDS);
     } while (pMem == NULL && ProcessMemError(hheap));

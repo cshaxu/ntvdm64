@@ -77,4 +77,4 @@ BOOL InitializeDDE(PFNCALLBACK lpfnCustomCallback, LPDWORD pidInst,
 
 VOID UninitializeDDE(VOID);
 
-
+

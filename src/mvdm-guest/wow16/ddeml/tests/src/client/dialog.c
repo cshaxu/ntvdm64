@@ -872,4 +872,4 @@ BOOL fSigned)
     ltoa(l, szT, 10);
     SetDlgItemText(hwnd, id, szT);
 }
-
+
