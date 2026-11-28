@@ -31,7 +31,7 @@
 ################################################################################
 
 
-.SUFFIXES:
+!INCLUDE ..\makefile.inc
 
 
 !IFNDEF  MATHDIR
@@ -40,10 +40,9 @@ MATHDIR = \mrt8
 
 SRCDIR = .
 OBJDIR = .\objs
-TOOLDIR = ..\tools
-INCDIR = ..\include
+INCDIR = $(INCS)
 
-ASM = $(TOOLDIR)\masm510a -DLOOK_AHEAD $(AQ)
+ASM = $(ASM) -DLOOK_AHEAD $(AQ)
 
 IFSTRIP = $(TOOLDIR)\ifstrip
 LIBEXE = $(TOOLDIR)\lib /nologo

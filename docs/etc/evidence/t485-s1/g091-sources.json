@@ -1,0 +1,395 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/WFWNET.DRV",
+    "before_sha256": "4c321d43511f845ec1a95518507133d1cf4cf3993bae422037dba95ce6258cca",
+    "old_tree": "OpenNT",
+    "old_blob": "1b3ac0d77fdf6573d73452d25310470c3d064d1b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/001-WFWNET.DRV",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/WFWNET.RES",
+    "before_sha256": "b464056f6a0eda99e5d97e8aba689c6a699edb96ca154e22687cab2683a4f85d",
+    "old_tree": "OpenNT",
+    "old_blob": "887ae7ad56b51fd5a41f19150d715c95354ac02f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/002-WFWNET.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/bseerr.h",
+    "before_sha256": "d2660a88eb8cb0f9746d9763ec33bdefcd70cdfcbc20409a4fe5407e7f535a61",
+    "old_tree": "OpenNT",
+    "old_blob": "f0c76ad189057b7f5c66966cc2254b6018c51554",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/003-bseerr.h",
+    "target": "src/mvdm-guest/wow16/wfwnet/bseerr.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/bseerr.h",
+    "xp_blob": "f0c76ad189057b7f5c66966cc2254b6018c51554",
+    "xp_sha256": "f96ad71a369c2506dc240caa3218a353f2c6bb808f4dcaedbac1058ea926786b",
+    "before_vs_old": [
+      1,
+      1234
+    ],
+    "before_vs_xp": [
+      1,
+      1234
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/ints.OBJ",
+    "before_sha256": "8a433dbf0c2405b2db45b7c6f0f55022ed8489cc5a5365c97711642049f997a7",
+    "old_tree": "opennt-src-2",
+    "old_blob": "4d6f695d8ebebf1cc18d9f761eccbad755227a2d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/004-ints.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/ints.asm",
+    "before_sha256": "539a6b8c41c797a5bb550964fcb59ef060c2ac8520af4a2416f050470ad7cd60",
+    "old_tree": "OpenNT",
+    "old_blob": "024ea044365816673342789f2dc368a8af2dc399",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/005-ints.asm",
+    "target": "src/mvdm-guest/wow16/wfwnet/ints.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/ints.asm",
+    "xp_blob": "89024373592b779733ed3a53c5901d344c5ee636",
+    "xp_sha256": "aee585bb3fdd742bd99a7e20fb9f05cde71f7eebcd779e51028af9f18644ed82",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      303
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/lfn.c",
+    "before_sha256": "ad3c9f738f9ef58c40a0eb0aa6a4981951e1819984045fef4907f952fbb0b0c2",
+    "old_tree": "OpenNT",
+    "old_blob": "a8996cb08f93e5960082a27c4e8fa0266c071e84",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/006-lfn.c",
+    "target": "src/mvdm-guest/wow16/wfwnet/lfn.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/lfn.c",
+    "xp_blob": "a8996cb08f93e5960082a27c4e8fa0266c071e84",
+    "xp_sha256": "e259e907eb0741be7f0bfa966b572301a3c1e873d48c5eca0793c119f5a09da8",
+    "before_vs_old": [
+      1,
+      324
+    ],
+    "before_vs_xp": [
+      1,
+      324
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/lfn.obj",
+    "before_sha256": "96251e7118b8c646476ef6cb4bca1f40277b70762d8647d14844e1c9dd01e945",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e17ed2a79e90483e839f435a60ce93c4873a14d6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/007-lfn.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/libentry.OBJ",
+    "before_sha256": "596bb4f17ba8e540d07e9cf75a01b7abb80058158aeb0c701ca900a2230df994",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8c1ba7d5f8a07f28a596dd87fc7b5a36fa036358",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/008-libentry.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/libentry.asm",
+    "before_sha256": "d227e572d9fc207d835a261f6a8b56b17a171e2ad8e5157ee5d81dbc2c9c7c49",
+    "old_tree": "OpenNT",
+    "old_blob": "dd2395892e00dd8b3589267ee7012d7386917053",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/009-libentry.asm",
+    "target": "src/mvdm-guest/wow16/wfwnet/libentry.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/libentry.asm",
+    "xp_blob": "b75d0cb9ec8a376e6f66c76a3a339f617b30283b",
+    "xp_sha256": "37c3314046479b675ce7803b067b31aef987cc881f061837b2fe317cd8dab860",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      168
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/locals.h",
+    "before_sha256": "4982347296b40462e953d9482f8a57bf3e454c887eaa9e6137c728bf95151d8b",
+    "old_tree": "OpenNT",
+    "old_blob": "62c80808d1d5d392d61538d984a0d731a1d18a1e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/010-locals.h",
+    "target": "src/mvdm-guest/wow16/wfwnet/locals.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/locals.h",
+    "xp_blob": "f141d0371422d693bed513d3aa689255847437d2",
+    "xp_sha256": "53ca86af41ec5dce5923895c4ffceb259962c85e8e21a1cb1439ebb79f4c5f72",
+    "before_vs_old": [
+      1,
+      306
+    ],
+    "before_vs_xp": [
+      1,
+      306
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/makefile",
+    "before_sha256": "f968a26db06e9e2c3619a201e016a0afb14c0a5ac19a2a8c8221831a888c4b4c",
+    "old_tree": "OpenNT",
+    "old_blob": "6970c774facccc7ae18a51e4c17f22b62a6c0a7d",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/011-makefile",
+    "target": "src/mvdm-guest/wow16/wfwnet/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/makefile.sub",
+    "xp_blob": "de3d05af66c65da7f7e14205fad9d37880226412",
+    "xp_sha256": "2e787e5ce21fe2c1ed97ba637719593a8a27e5e9beb5c4d4cb19936626f66675",
+    "before_vs_old": [
+      1,
+      280
+    ],
+    "before_vs_xp": [
+      1,
+      242
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/misc.c",
+    "before_sha256": "140d4a6d35e10cbbb6341df388d2167b9a1d2cc71c7f9e7be5184bbd1e4a1311",
+    "old_tree": "OpenNT",
+    "old_blob": "def754915fce7ce68513601be37d53163448145e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/012-misc.c",
+    "target": "src/mvdm-guest/wow16/wfwnet/misc.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/misc.c",
+    "xp_blob": "def754915fce7ce68513601be37d53163448145e",
+    "xp_sha256": "417c8f1bc7e2f6a3ccaddba13974c964cfe997c9ad5cf4250aa871594108d0e3",
+    "before_vs_old": [
+      1,
+      530
+    ],
+    "before_vs_xp": [
+      1,
+      530
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/misc.obj",
+    "before_sha256": "29a7e602b80265e327b4bb97cd9f482b47ca3f162ffaef4b1e4f2d66a1deecff",
+    "old_tree": "opennt-src-2",
+    "old_blob": "472fe19b4ccff2f3a9d95d4b52635281b0e7c8a5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/013-misc.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/print.c",
+    "before_sha256": "52b122dc693e86ca34a4676cf8331f0c1392b68be6bf4a2179d41f66390cd446",
+    "old_tree": "OpenNT",
+    "old_blob": "44efe5b15664052671b50a7e8907b93c3280a653",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/014-print.c",
+    "target": "src/mvdm-guest/wow16/wfwnet/print.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/print.c",
+    "xp_blob": "44efe5b15664052671b50a7e8907b93c3280a653",
+    "xp_sha256": "cac8e0d810698d4b5726428d3dec423325b1a9db486cfff0e8ac70bf924da899",
+    "before_vs_old": [
+      1,
+      264
+    ],
+    "before_vs_xp": [
+      1,
+      264
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/print.obj",
+    "before_sha256": "b0b61a75e14429fd8aff635b737e8a876973bdcbea0c00a1e565e09e8a56f92a",
+    "old_tree": "opennt-src-2",
+    "old_blob": "47fa3063bafa22c26ecf778f8252231a503705ac",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/015-print.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/to32.c",
+    "before_sha256": "27877b1f92aa064a17260c519ed2a92b4e4a016beb7c29690e11906a485e04a0",
+    "old_tree": "OpenNT",
+    "old_blob": "8192fc2ded2fd169cc838bda8815708d6c7eda71",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/016-to32.c",
+    "target": "src/mvdm-guest/wow16/wfwnet/to32.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/to32.c",
+    "xp_blob": "a0abe28071db864abb7fabf19b38ba3735d9b8d5",
+    "xp_sha256": "1a1aea07f3d7bbb7e559339afb38533ffe3dc19cb9966f83ef4649fccf2d6063",
+    "before_vs_old": [
+      1,
+      2536
+    ],
+    "before_vs_xp": [
+      1,
+      2537
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/to32.obj",
+    "before_sha256": "ff6323fac263912eba72c2b1f7f1e6acd41f2c7d3775e708214c9e9add0d2a4f",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8242e7321c6e32f8fa6b5722bd8161523d13becb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/017-to32.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.c",
+    "before_sha256": "2e46bb1d5b9c3791a70a21b0fc9b053b63748814988665fcabe13792543e6942",
+    "old_tree": "OpenNT",
+    "old_blob": "0ffd7e509bfcb4727bc9278a106a9fa96af1ca2a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/018-wfwnet.c",
+    "target": "src/mvdm-guest/wow16/wfwnet/wfwnet.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/wfwnet.c",
+    "xp_blob": "c3eac323eae8530172a6dcbc7b3a21114705628c",
+    "xp_sha256": "d8f1b65fa0045ee4ae3b0f17121448cf611627f10ee387de51c5f4c522d2fe3e",
+    "before_vs_old": [
+      1,
+      1688
+    ],
+    "before_vs_xp": [
+      1,
+      1689
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.def",
+    "before_sha256": "4b04dcfa7f31e47bcaf791b22da558ef1e60cad4ee7045cbfaa474f7e2f12b67",
+    "old_tree": "OpenNT",
+    "old_blob": "f56d3456da2a2721c213bcd16e8011c379150400",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/019-wfwnet.def",
+    "target": "src/mvdm-guest/wow16/wfwnet/wfwnet.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/wfwnet.def",
+    "xp_blob": "f56d3456da2a2721c213bcd16e8011c379150400",
+    "xp_sha256": "46f9d89c0547892526c75e650b97cbf86e60c009cee16305043e458dcc3551dd",
+    "before_vs_old": [
+      1,
+      204
+    ],
+    "before_vs_xp": [
+      1,
+      204
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.lrf",
+    "before_sha256": "7712b62285b80f1652e77e802058cab4f78f6b09c982b205a3607a0df4e778d5",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a25be5ec4bb0bfa0ec1ef1fbe567b408791f54e2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/020-wfwnet.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.map",
+    "before_sha256": "524230de50d0134aa55ddbdc797774c0756b9b0dbf93f7c27155069707b50e2d",
+    "old_tree": "OpenNT",
+    "old_blob": "e4231450a6a9bc7e895d6dbbed23d21c9e811da8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/021-wfwnet.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.obj",
+    "before_sha256": "ee7cbdf4b4ae7c570b47f14c55650ebcab94b42abb315b4a42d31f3faeca1083",
+    "old_tree": "opennt-src-2",
+    "old_blob": "42ec370e6bc160631e71df125cdf4c51820f21b3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/022-wfwnet.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.rc",
+    "before_sha256": "476604bcb0650ba9b3668922b5a28f95a6f366fbe115636260c6b27f8be398c6",
+    "old_tree": "OpenNT",
+    "old_blob": "3281cc82d38da2b633f96c8853dc179dc79ba816",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g091/023-wfwnet.rc",
+    "target": "src/mvdm-guest/wow16/wfwnet/wfwnet.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/wfwnet.rc",
+    "xp_blob": "3281cc82d38da2b633f96c8853dc179dc79ba816",
+    "xp_sha256": "4979a8a63b82bf736fb5ef84c92107ccc2efad6dc2f52c35b8f218b1802bc93a",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.rcv",
+    "before_sha256": "76941ea0258399ec8c227efe7ee11649d65404fb9cdf270af61eb3a8ce2e4986",
+    "old_tree": "OpenNT",
+    "old_blob": "5f6a7403b096c3356adbe7f69fdaba6cff58b023",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/024-wfwnet.rcv",
+    "target": "src/mvdm-guest/wow16/wfwnet/wfwnet.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wfwnet/wfwnet.rcv",
+    "xp_blob": "9d3061dd3024a14c841b97a15c18d600cd29d040",
+    "xp_sha256": "323add50efb4b8da9e7a2933b240038e948c1572d32857fbcaf565454cb0ea5c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wfwnet/wfwnet.sym",
+    "before_sha256": "b151d13ea781d261ab29e516aa0b304bbadbe3b3a00a1343645ce15f18818442",
+    "old_tree": "OpenNT",
+    "old_blob": "fb35eda16606823bce48de91cb90f8e7f7d14f81",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g091/025-wfwnet.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

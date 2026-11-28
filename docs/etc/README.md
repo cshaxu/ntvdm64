@@ -2361,3 +2361,5 @@ post-publication targeted checks.
 - [G089 original XP TOOLHELP](evidence/t485-s1/g089.md), [receipt](evidence/t485-s1/g089-result.json).
 
 - [G090 original USER delivery](evidence/t485-s1/g090.md), [receipt](evidence/t485-s1/g090-result.json).
+
+- [G091-G095 delivery](evidence/t485-s1/g091-g095.md), [receipt](evidence/t485-s1/g091-g095-result.json), [G093 media](evidence/t485-s1/g093.md).

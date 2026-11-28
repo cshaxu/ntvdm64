@@ -1,0 +1,177 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/winspool/WINSPOOL.EXE",
+    "before_sha256": "e4e787340f124476090ed0f22837d7d7acab37fd7bbe49db46cae9ac4944d535",
+    "old_tree": "OpenNT",
+    "old_blob": "7f66efd335b24789e85f58783eaf618eea5b76ab",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/001-WINSPOOL.EXE",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/WINSPOOL.RES",
+    "before_sha256": "e452a12ee6eb459bac65af2af0015d9e3d2b41feeae229194058481218f736d6",
+    "old_tree": "OpenNT",
+    "old_blob": "17cde22e4652b132bc978317594246b094d36624",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/002-WINSPOOL.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/makefile",
+    "before_sha256": "05328803a15bcecafba9b5e799bf4911259d0c5a2d97bb1488289f5b5d3869e4",
+    "old_tree": "OpenNT",
+    "old_blob": "89d9c974a1edb2d3a876002aee3cbb25b552f198",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g095/003-makefile",
+    "target": "src/mvdm-guest/wow16/winspool/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winspool/makefile.sub",
+    "xp_blob": "3a15f900b04dda2a73a6cc0ef9952cb46179e2f4",
+    "xp_sha256": "34fcefa7f0d2f36938d7d33028a1f5e0fc86181383fd97486b0e548a7733b70a",
+    "before_vs_old": [
+      1,
+      216
+    ],
+    "before_vs_xp": [
+      1,
+      154
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.LST",
+    "before_sha256": "6dd760f0fa2e6950c2fbf3c0b3eaa02fea283728099bb6a9698c320d108b71a7",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e4d622469a636c8d16b4b260dbceb1f2e4029a99",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/004-winspool.LST",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.OBJ",
+    "before_sha256": "e86b9bf7b719f48ff910cef9740dbafa384f1d2b803db7ebc0c6ab1dcd9b7f63",
+    "old_tree": "opennt-src-2",
+    "old_blob": "5dcea9e5eca060f8b0bd28f5e9e6f75faccbc952",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/005-winspool.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.asm",
+    "before_sha256": "bd07fd780d15b5c51ab442967dfda37d1a3d4a7abc7f5d1f87d1ec0d5689e59c",
+    "old_tree": "OpenNT",
+    "old_blob": "1ad8bc8db42cab7ef62e9ca4db0c0225b09bfe7d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/006-winspool.asm",
+    "target": "src/mvdm-guest/wow16/winspool/winspool.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winspool/winspool.asm",
+    "xp_blob": "8f8c847c3ba4e90552c439f1d394c0498aee9ac3",
+    "xp_sha256": "07bcbafc50301fbc4c8844a57fd5401479c65523e5edcbdd8df41f698da2c4f7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      161
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.def",
+    "before_sha256": "592e4a7fd82be787b7512c7e906c8928a34e984e89f84c5ac6d3e0d487dbe4fa",
+    "old_tree": "OpenNT",
+    "old_blob": "45c9eb0ca6f0dd9f47275401b5da20127aee83c6",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g095/007-winspool.def",
+    "target": "src/mvdm-guest/wow16/winspool/winspool.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winspool/winspool.def",
+    "xp_blob": "45c9eb0ca6f0dd9f47275401b5da20127aee83c6",
+    "xp_sha256": "39b6d1b137bb8c53d950b8511396668f742b5792a13bc1ce5c8d8a4586f189f1",
+    "before_vs_old": [
+      1,
+      26
+    ],
+    "before_vs_xp": [
+      1,
+      26
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.lrf",
+    "before_sha256": "363ec5c2107b574649e4d86477b8492c8034777392b639fa46d944fe60f4c564",
+    "old_tree": "opennt-src-2",
+    "old_blob": "0223b33c3ab7542495388bfd5bba110d0a2d551d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/008-winspool.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.map",
+    "before_sha256": "a748c3c22a224655301547d643c7eac8045fa1ad4af7f95fd080785a4d93de63",
+    "old_tree": "OpenNT",
+    "old_blob": "728c6ec784874aa6f5eb8cdc1d40e81d34830088",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/009-winspool.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.rc",
+    "before_sha256": "d7fe7078c5a5b3d272485769d6ea67d7a133907cc9bc6433746977795d133fed",
+    "old_tree": "OpenNT",
+    "old_blob": "47e826c63e2c776a90f71f3bd9393efd36068a19",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g095/010-winspool.rc",
+    "target": "src/mvdm-guest/wow16/winspool/winspool.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winspool/winspool.rc",
+    "xp_blob": "47e826c63e2c776a90f71f3bd9393efd36068a19",
+    "xp_sha256": "2608b4d77691e5b252e104c76075aae2f290ea8fba70e27610e0f448db0417fb",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.rcv",
+    "before_sha256": "284514919cc372b858c7139b5905d35a44f7cc7e8e1e047bbdc126ffdf44f4bb",
+    "old_tree": "OpenNT",
+    "old_blob": "735f6c9ec5f37e2101476fd2cb84edacce47441b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/011-winspool.rcv",
+    "target": "src/mvdm-guest/wow16/winspool/winspool.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winspool/winspool.rcv",
+    "xp_blob": "2e642976bde6cb2bb4c1c3c0f6a81565a1093433",
+    "xp_sha256": "766287bbc0b5894e7fbe55da4a7b6c74939dee45ff72a2d0ebf33b9d266f7e74",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      26
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winspool/winspool.sym",
+    "before_sha256": "2a90e577aad2708aba15ca424ce602e7a76dde95c01b7006beec4bcb1be197a9",
+    "old_tree": "OpenNT",
+    "old_blob": "1562e7970c019624480b12241fa7815e65eb310c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g095/012-winspool.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

@@ -34,8 +34,6 @@ assumes CS,INIT_TEXT
 
 ?PLM=0                           ; 'C'naming
 ;externA  <_acrtused>             ; ensures that Win DLL startup code is linked
-public  __acrtused
-		__acrtused = 1
 
 ?PLM=1                           ; 'PASCAL' naming
 externFP <LocalInit>             ; Windows heap init routine

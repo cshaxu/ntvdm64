@@ -24,6 +24,8 @@
         __acrtused = 0
         public  __acrtused      ;satisfy external C ref.
 
+externFP WOW16Call
+
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
 defgrp      DGROUP,DATA

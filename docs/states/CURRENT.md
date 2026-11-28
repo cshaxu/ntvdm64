@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P5 delivered:overall151/159;8 remain.
+identity verification. S19 P6 delivered:overall155/159;4 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,16 +34,15 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S19 Progress
 
-14/22 fully delivered: G076-G078,G080-G090. [P5](../etc/evidence/t485-s1/g090.md)
-restores68 raw XP USER files and retires46 generated/obsolete build paths.
-Runtime5 cached build,dual26 hashes,71 media identities and source/consumer
-checks passed. Archive unchanged; no guest rebuild/patch. Five groups since
-P2 Full25/25. S19 source reduction148points/121124lines includes7/3476 partial
-G079; XP source diff0. Next G091 WFWNET.
-[P4 TOOLHELP](../etc/evidence/t485-s1/g089.md) preserves the original-media
-runtime pass and correction of the authored probe's40/276-byte ABI.
-[G079 media](../etc/evidence/t485-s1/g079.md) remains open, excluded from151/159.
-S20 package/capability closure remains required.
+18/22 fully delivered: G076-G078,G080-G092,G094-G095.
+[P6](../etc/evidence/t485-s1/g091-g095.md) restores89 raw XP files, including
+partial G093 source. Runtime6 cached build,dual26 hashes,71 media identities,
+source/consumer checks and Full25/25 passed. Archive unchanged, no guest
+rebuild/patch. Ten-source-group checkpoint resets;9 complete plus1 partial.
+S19 source reduction173points/131162lines includes partial G079(7/3476)
+and G093(3/324); XP source diff0. Next independent directory G096 WOWDEB.
+[G079](../etc/evidence/t485-s1/g079.md) and [G093](../etc/evidence/t485-s1/g093.md)
+media decisions remain open, excluded from155/159. S20 is still required.
 
 ## S18 Closure Record
 

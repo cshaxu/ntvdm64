@@ -1,4 +1,4 @@
-/*++  
+/*++
 
 Copyright (c) 1989-1993  Microsoft Corporation
 
@@ -9,7 +9,7 @@ Module Name:
 Abstract:
 
     Provides entry points for the Functions from WFW3.1
-    Network provider design which are niw thunked to some 
+    Network provider design which are niw thunked to some
     32 bit equivalent.
 
 Author:
@@ -77,10 +77,10 @@ UINT API WNetAddConnection(LPSTR p1,LPSTR p2,LPSTR p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetAddConnection, 
+        err = Get32BitEntryPoints( &lpfnWNetAddConnection,
                                    USE_MPR_DLL,
                                    "WNetAddConnectionA" ) ;
         if (err)
@@ -90,9 +90,9 @@ UINT API WNetAddConnection(LPSTR p1,LPSTR p2,LPSTR p3)
         }
     }
 
-    // 
+    //
     // make copy of parameters so that we are aligned (p1 & p3 wont be NULL)
-    // 
+    //
     if (err = GetAlignedMemory(&aligned_p1, &handle_p1, lstrlen(p1)+1))
         goto ExitPoint ;
     lstrcpy(aligned_p1, p1) ;
@@ -108,7 +108,7 @@ UINT API WNetAddConnection(LPSTR p1,LPSTR p2,LPSTR p3)
         lstrcpy(aligned_p2, p2) ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -146,10 +146,10 @@ UINT API WNetCancelConnection(LPSTR p1,BOOL p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetCancelConnection, 
+        err = Get32BitEntryPoints( &lpfnWNetCancelConnection,
                                    USE_MPR_DLL,
                                    "WNetCancelConnectionA" ) ;
         if (err)
@@ -159,14 +159,14 @@ UINT API WNetCancelConnection(LPSTR p1,BOOL p2)
         }
     }
 
-    // 
+    //
     // make copy of parameters so that we are aligned
-    // 
+    //
     if (err = GetAlignedMemory(&aligned_p1, &handle_p1, lstrlen(p1)+1))
         goto ExitPoint ;
     lstrcpy(aligned_p1, p1) ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -201,10 +201,10 @@ UINT API WNetGetConnection(LPSTR p1,LPSTR p2, UINT FAR *p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetGetConnection, 
+        err = Get32BitEntryPoints( &lpfnWNetGetConnection,
                                    USE_MPR_DLL,
                                    "WNetGetConnectionA" ) ;
         if (err)
@@ -214,21 +214,21 @@ UINT API WNetGetConnection(LPSTR p1,LPSTR p2, UINT FAR *p3)
         }
     }
 
-    // 
+    //
     // make copy of parameters so that we are aligned
-    // 
+    //
     if (err = GetAlignedMemory(&aligned_p1, &handle_p1, lstrlen(p1)+1))
         goto ExitPoint ;
     lstrcpy(aligned_p1, p1) ;
-    
+
     if (err = GetAlignedMemory(&aligned_p2, &handle_p2, *p3 ? *p3 : 1))
         goto ExitPoint ;
-    
+
     if (err = GetAlignedMemory(&aligned_p3, &handle_p3, sizeof(DWORD)))
         goto ExitPoint ;
     *aligned_p3 = *p3 ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -241,10 +241,10 @@ UINT API WNetGetConnection(LPSTR p1,LPSTR p2, UINT FAR *p3)
     lstrcpy(p2, aligned_p2) ;
 
     if (err == WN_SUCCESS)
-        *p3 = lstrlen(p2) ;
+        *p3 = lstrlen(p2) + 1;
     else
         *p3 = (UINT)*aligned_p3 ;
-    
+
 ExitPoint:
 
     FreeAlignedMemory(handle_p1) ;
@@ -269,10 +269,10 @@ UINT API WNetRestoreConnection(HWND p1,LPSTR p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetRestoreConnection, 
+        err = Get32BitEntryPoints( &lpfnWNetRestoreConnection,
                                    USE_MPRUI_DLL,
                                    "WNetRestoreConnectionA" ) ;
         if (err)
@@ -281,12 +281,12 @@ UINT API WNetRestoreConnection(HWND p1,LPSTR p2)
             return err ;
         }
     }
-   
+
     //
     // guard against this weird case from Win3.0 days where -1
     // means something special. NULL is close approximation -> ie all.
     //
-    if (p2 == (LPSTR)-1) 
+    if (p2 == (LPSTR)-1)
         p2 = NULL ;
 
     if (p2)
@@ -296,7 +296,7 @@ UINT API WNetRestoreConnection(HWND p1,LPSTR p2)
         lstrcpy(aligned_p2, p2) ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -330,10 +330,10 @@ WORD API WNetGetUser(LPSTR p1,LPINT p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetGetUser, 
+        err = Get32BitEntryPoints( &lpfnWNetGetUser,
                                    USE_MPR_DLL,
                                    "WNetGetUserA" ) ;
         if (err)
@@ -345,12 +345,12 @@ WORD API WNetGetUser(LPSTR p1,LPINT p2)
 
     if (err = GetAlignedMemory(&aligned_p1, &handle_p1, *p2))
         goto ExitPoint ;
-    
+
     if (err = GetAlignedMemory(&aligned_p2, &handle_p2, sizeof(DWORD)))
         goto ExitPoint ;
     *aligned_p2 = *p2 ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -387,10 +387,10 @@ WORD API WNetBrowseDialog(HWND p1,WORD p2,LPSTR p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetBrowseDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetBrowseDialog,
                                    USE_MPRUI_DLL,
                                    "BrowseDialogA0" ) ;
         if (err)
@@ -404,14 +404,14 @@ WORD API WNetBrowseDialog(HWND p1,WORD p2,LPSTR p3)
     // note that the WFW API does not let user specify buffer size.
     // we have a tmp buffer, and then copy over. this takes care
     // data alignment, also make sure we dont fault on 32 bit side.
-    // 
+    //
     // the 128 is consistent with what their docs specs the buffer
     // size should be.
-    // 
+    //
     if (err = GetAlignedMemory(&aligned_p3, &handle_p3, 128))
         goto ExitPoint ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -454,10 +454,10 @@ WORD API WNetConnectDialog(HWND p1,WORD p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetConnectDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetConnectDialog,
                                    USE_MPR_DLL,
                                    "WNetConnectionDialog" ) ;
         if (err)
@@ -467,7 +467,7 @@ WORD API WNetConnectDialog(HWND p1,WORD p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -496,10 +496,10 @@ WORD API WNetDisconnectDialog(HWND p1,WORD p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetDisconnectDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetDisconnectDialog,
                                    USE_MPR_DLL,
                                    "WNetDisconnectDialog" ) ;
         if (err)
@@ -509,7 +509,7 @@ WORD API WNetDisconnectDialog(HWND p1,WORD p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -543,10 +543,10 @@ WORD API PrintConnectDialog(HWND p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnClosePrinter, 
+        err = Get32BitEntryPoints( &lpfnClosePrinter,
                                    USE_WINSPOOL_DRV,
                                    "ClosePrinter" ) ;
         if (err)
@@ -563,10 +563,10 @@ WORD API PrintConnectDialog(HWND p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnConnectToPrinter, 
+        err = Get32BitEntryPoints( &lpfnConnectToPrinter,
                                    USE_WINSPOOL_DRV,
                                    "ConnectToPrinterDlg" ) ;
         if (err)
@@ -576,10 +576,10 @@ WORD API PrintConnectDialog(HWND p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
-    err = WN_SUCCESS ; 
+    err = WN_SUCCESS ;
     vLastCall = LAST_CALL_IS_WIN32 ;
     handle = CallProc32W( (LPVOID)TO_HWND32(p1),
                           (DWORD) 0,
@@ -594,15 +594,15 @@ WORD API PrintConnectDialog(HWND p1)
                                                  (DWORD)lpfnClosePrinter,
                                                  (DWORD)0,
                                                  (DWORD)1) );
-        // but ignore the error 
+        // but ignore the error
     }
     return err ;
 }
 
-WORD API WNetPropertyDialog(HWND hwndParent, 
-                            WORD iButton, 
+WORD API WNetPropertyDialog(HWND hwndParent,
+                            WORD iButton,
                             WORD nPropSel,
-                            LPSTR lpszName, 
+                            LPSTR lpszName,
                             WORD nType)
 {
     WORD err ;
@@ -616,10 +616,10 @@ WORD API WNetPropertyDialog(HWND hwndParent,
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetPropertyDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetPropertyDialog,
                                    USE_MPR_DLL,
                                    "WNetPropertyDialogA" ) ;
         if (err)
@@ -631,21 +631,21 @@ WORD API WNetPropertyDialog(HWND hwndParent,
 
     if (lpszName)
     {
-        if (err = GetAlignedMemory(&aligned_name, 
-                                   &handle_name, 
+        if (err = GetAlignedMemory(&aligned_name,
+                                   &handle_name,
                                    lstrlen(lpszName)+1))
             goto ExitPoint ;
         lstrcpy(aligned_name, lpszName) ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
-    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent), 
-                                               (DWORD) iButton, 
+    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent),
+                                               (DWORD) iButton,
                                                (DWORD) nPropSel,
-                                               (DWORD) aligned_name, 
+                                               (DWORD) aligned_name,
                                                (DWORD) nType,
                                                lpfnWNetPropertyDialog,
                                                (DWORD)2,
@@ -656,11 +656,11 @@ ExitPoint:
     return err ;
 }
 
-WORD API WNetGetPropertyText(WORD iButton, 
-                             WORD nPropSel, 
+WORD API WNetGetPropertyText(WORD iButton,
+                             WORD nPropSel,
                              LPSTR lpszName,
-                             LPSTR lpszButtonName, 
-                             WORD cbButtonName, 
+                             LPSTR lpszButtonName,
+                             WORD cbButtonName,
                              WORD nType)
 {
     WORD err ;
@@ -677,10 +677,10 @@ WORD API WNetGetPropertyText(WORD iButton,
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetGetPropertyText, 
+        err = Get32BitEntryPoints( &lpfnWNetGetPropertyText,
                                    USE_MPR_DLL,
                                    "WNetGetPropertyTextA" ) ;
         if (err)
@@ -692,27 +692,27 @@ WORD API WNetGetPropertyText(WORD iButton,
 
     if (lpszName)
     {
-        if (err = GetAlignedMemory(&aligned_name, 
-                                   &handle_name, 
+        if (err = GetAlignedMemory(&aligned_name,
+                                   &handle_name,
                                    lstrlen(lpszName)+1))
             goto ExitPoint ;
         lstrcpy(aligned_name, lpszName) ;
     }
 
-    if (err = GetAlignedMemory(&aligned_button_name, 
-                               &handle_button_name, 
+    if (err = GetAlignedMemory(&aligned_button_name,
+                               &handle_button_name,
                                cbButtonName))
         goto ExitPoint ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
-    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)iButton, 
-                                               (DWORD) nPropSel, 
+    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)iButton,
+                                               (DWORD) nPropSel,
                                                (DWORD) aligned_name,
-                                               (DWORD) aligned_button_name, 
-                                               (DWORD) cbButtonName, 
+                                               (DWORD) aligned_button_name,
+                                               (DWORD) cbButtonName,
                                                (DWORD) nType,
                                                lpfnWNetGetPropertyText,
                                                (DWORD)12,
@@ -727,7 +727,7 @@ ExitPoint:
     return err ;
 }
 
-WORD API WNetShareAsDialog(HWND hwndParent, 
+WORD API WNetShareAsDialog(HWND hwndParent,
                            WORD iType,
                            LPSTR lpszPath)
 {
@@ -742,10 +742,10 @@ WORD API WNetShareAsDialog(HWND hwndParent,
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetShareAsDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetShareAsDialog,
                                    USE_NTLANMAN_DLL,
                                    "ShareAsDialogA0" ) ;
         if (err)
@@ -757,18 +757,18 @@ WORD API WNetShareAsDialog(HWND hwndParent,
 
     if (lpszPath)
     {
-        if (err = GetAlignedMemory(&aligned_path, 
-                                   &handle_path, 
+        if (err = GetAlignedMemory(&aligned_path,
+                                   &handle_path,
                                    lstrlen(lpszPath)+1))
             goto ExitPoint ;
         lstrcpy(aligned_path, lpszPath) ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
-    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent), 
+    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent),
                                                (DWORD) MapWNType16To32(iType),
                                                (DWORD) aligned_path,
                                                lpfnWNetShareAsDialog,
@@ -780,7 +780,7 @@ ExitPoint:
     return err ;
 }
 
-WORD API WNetStopShareDialog(HWND hwndParent, 
+WORD API WNetStopShareDialog(HWND hwndParent,
                              WORD iType,
                              LPSTR lpszPath)
 {
@@ -795,10 +795,10 @@ WORD API WNetStopShareDialog(HWND hwndParent,
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetStopShareDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetStopShareDialog,
                                    USE_NTLANMAN_DLL,
                                    "StopShareDialogA0" ) ;
         if (err)
@@ -810,18 +810,18 @@ WORD API WNetStopShareDialog(HWND hwndParent,
 
     if (lpszPath)
     {
-        if (err = GetAlignedMemory(&aligned_path, 
-                                   &handle_path, 
+        if (err = GetAlignedMemory(&aligned_path,
+                                   &handle_path,
                                    lstrlen(lpszPath)+1))
             goto ExitPoint ;
         lstrcpy(aligned_path, lpszPath) ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
-    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent), 
+    err =    MapWin32ErrorToWN16( CallProc32W( (LPVOID)TO_HWND32(hwndParent),
                                                (DWORD) MapWNType16To32(iType),
                                                (DWORD) aligned_path,
                                                lpfnWNetStopShareDialog,
@@ -853,10 +853,10 @@ WORD API WNetServerBrowseDialog(HWND hwndParent,
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetServerBrowseDialog, 
+        err = Get32BitEntryPoints( &lpfnWNetServerBrowseDialog,
                                    USE_NTLANMAN_DLL,
                                    "ServerBrowseDialogA0" ) ;
         if (err)
@@ -872,7 +872,7 @@ WORD API WNetServerBrowseDialog(HWND hwndParent,
             goto ExitPoint ;
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -908,10 +908,10 @@ WORD API WNetGetDirectoryType(LPSTR p1,LPINT p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnWNetGetDirectoryType, 
+        err = Get32BitEntryPoints( &lpfnWNetGetDirectoryType,
                                    USE_MPR_DLL,
                                    "WNetGetDirectoryTypeA" ) ;
         if (err)
@@ -928,7 +928,7 @@ WORD API WNetGetDirectoryType(LPSTR p1,LPINT p2)
     if (err = GetAlignedMemory(&aligned_p2, &handle_p2, sizeof(DWORD)))
         goto ExitPoint ;
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -939,7 +939,7 @@ WORD API WNetGetDirectoryType(LPSTR p1,LPINT p2)
                                               (DWORD)6,
                                               (DWORD)3) ) ;
     *p2 = (int) *aligned_p2 ;
-    
+
 ExitPoint:
 
     FreeAlignedMemory(handle_p1) ;
@@ -955,7 +955,7 @@ WORD API WNetDirectoryNotify(HWND p1,LPSTR p2,WORD p3)
     return WN_SUCCESS ;
 }
 
-DWORD API GetLastError32(VOID) 
+DWORD API GetLastError32(VOID)
 {
     WORD err ;
     DWORD dwErr ;
@@ -967,10 +967,10 @@ DWORD API GetLastError32(VOID)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from 32 bit side
         //
-        err = Get32BitEntryPoints( &lpfnGetLastError32, 
+        err = Get32BitEntryPoints( &lpfnGetLastError32,
                                    USE_KERNEL32_DLL,
                                    "GetLastError" ) ;
         if (err)
@@ -980,7 +980,7 @@ DWORD API GetLastError32(VOID)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_WIN32 ;
@@ -996,10 +996,10 @@ DWORD API GetLastError32(VOID)
 
 /*******************************************************************
 
-    NAME:	Get32BitEntryPoints
+    NAME:       Get32BitEntryPoints
 
-    SYNOPSIS:   Get the address of a 32 bit entry point that can 
-                then be passed to CallProv32W. Will load the library 
+    SYNOPSIS:   Get the address of a 32 bit entry point that can
+                then be passed to CallProv32W. Will load the library
                 if it has not already been loaded.
 
     ENTRY:      lplpfn     - used to return the address
@@ -1010,23 +1010,23 @@ DWORD API GetLastError32(VOID)
 
     RETURNS:    error code
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
-WORD Get32BitEntryPoints( LPVOID *lplpfn, DWORD dwDll, LPSTR lpProcName ) 
+WORD Get32BitEntryPoints( LPVOID *lplpfn, DWORD dwDll, LPSTR lpProcName )
 {
-    static DWORD hmodKernel32 = NULL ; 
-    static DWORD hmodNTLanman = NULL ; 
-    static DWORD hmodMpr = NULL ; 
-    static DWORD hmodMprUI = NULL ; 
-    static DWORD hmodWinSpool = NULL ; 
-    DWORD hmod = NULL ; 
+    static DWORD hmodKernel32 = NULL ;
+    static DWORD hmodNTLanman = NULL ;
+    static DWORD hmodMpr = NULL ;
+    static DWORD hmodMprUI = NULL ;
+    static DWORD hmodWinSpool = NULL ;
+    DWORD hmod = NULL ;
 
     //
-    // if we havent loaded it appropriate DLL, load it now 
+    // if we havent loaded it appropriate DLL, load it now
     //
     switch (dwDll)
     {
@@ -1096,9 +1096,9 @@ WORD Get32BitEntryPoints( LPVOID *lplpfn, DWORD dwDll, LPSTR lpProcName )
 
 /*******************************************************************
 
-    NAME:	MapWNType16To32
+    NAME:       MapWNType16To32
 
-    SYNOPSIS:   map the 16 WNet types for DISK/PRINT, etc 
+    SYNOPSIS:   map the 16 WNet types for DISK/PRINT, etc
                 to their 32 bit equivalents
 
     ENTRY:      nType - 16 bit type
@@ -1107,13 +1107,13 @@ WORD Get32BitEntryPoints( LPVOID *lplpfn, DWORD dwDll, LPSTR lpProcName )
 
     RETURNS:    the 32 bit type
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
-DWORD MapWNType16To32(WORD nType) 
+DWORD MapWNType16To32(WORD nType)
 {
     switch (nType)
     {
@@ -1130,7 +1130,7 @@ DWORD MapWNType16To32(WORD nType)
 
 /*******************************************************************
 
-    NAME:	MapWin32ErrorToWN16
+    NAME:       MapWin32ErrorToWN16
 
     SYNOPSIS:   maps a Win 32 error the old style WN_ 16 bit error.
 
@@ -1140,52 +1140,52 @@ DWORD MapWNType16To32(WORD nType)
 
     RETURNS:    Win 16 error
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
-WORD MapWin32ErrorToWN16(DWORD err) 
+WORD MapWin32ErrorToWN16(DWORD err)
 {
-    switch (err) 
+    switch (err)
     {
         case ERROR_NOT_SUPPORTED:
             return WN_NOT_SUPPORTED ;
-    
+
         case WIN32_WN_CANCEL:
             return WN_CANCEL ;
-    
+
         case WIN32_EXTENDED_ERROR :
         case ERROR_UNEXP_NET_ERR:
             return WN_NET_ERROR ;
 
-        case ERROR_MORE_DATA: 
+        case ERROR_MORE_DATA:
             return WN_MORE_DATA ;
 
-        case ERROR_INVALID_PARAMETER: 
+        case ERROR_INVALID_PARAMETER:
             return WN_BAD_VALUE ;
 
-        case ERROR_INVALID_PASSWORD: 
+        case ERROR_INVALID_PASSWORD:
             return WN_BAD_PASSWORD ;
 
-        case ERROR_ACCESS_DENIED: 
+        case ERROR_ACCESS_DENIED:
             return WN_ACCESS_DENIED ;
-    
-        case ERROR_NETWORK_BUSY: 
+
+        case ERROR_NETWORK_BUSY:
             return WN_FUNCTION_BUSY ;
 
-        case ERROR_NOT_ENOUGH_MEMORY: 
+        case ERROR_NOT_ENOUGH_MEMORY:
             return WN_OUT_OF_MEMORY ;
 
-        case ERROR_BAD_NET_NAME: 
-        case ERROR_BAD_NETPATH: 
+        case ERROR_BAD_NET_NAME:
+        case ERROR_BAD_NETPATH:
             return WN_BAD_NETNAME ;
-    
-        case ERROR_INVALID_DRIVE: 
+
+        case ERROR_INVALID_DRIVE:
             return WN_BAD_LOCALNAME ;
 
-        case ERROR_ALREADY_ASSIGNED: 
+        case ERROR_ALREADY_ASSIGNED:
             return WN_ALREADY_CONNECTED ;
 
         case ERROR_GEN_FAILURE:
@@ -1201,7 +1201,7 @@ WORD MapWin32ErrorToWN16(DWORD err)
 
 /*******************************************************************
 
-    NAME:	GetAlignedMemory
+    NAME:       GetAlignedMemory
 
     SYNOPSIS:   global alloc some mem to make sure we have DWORD
                 aligned data. non x86 platforms may need this.
@@ -1214,13 +1214,13 @@ WORD MapWin32ErrorToWN16(DWORD err)
 
     RETURNS:    WN_SUCCESS or WN_OUT_OF_MEMORY
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          27-Feb-94   Created
 
 ********************************************************************/
-WORD GetAlignedMemory(LPVOID FAR *pAligned, HANDLE FAR *pHandle, WORD wSize) 
+WORD GetAlignedMemory(LPVOID FAR *pAligned, HANDLE FAR *pHandle, WORD wSize)
 {
     *pAligned = NULL ;
     *pHandle = NULL ;
@@ -1242,7 +1242,7 @@ WORD GetAlignedMemory(LPVOID FAR *pAligned, HANDLE FAR *pHandle, WORD wSize)
 
 /*******************************************************************
 
-    NAME:	FreeAlignedMemory
+    NAME:       FreeAlignedMemory
 
     SYNOPSIS:   free global memory allocated by GetAlignedMemory.
 
@@ -1252,7 +1252,7 @@ WORD GetAlignedMemory(LPVOID FAR *pAligned, HANDLE FAR *pHandle, WORD wSize)
 
     RETURNS:    none
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          27-Feb-94   Created
@@ -1266,3 +1266,4 @@ void FreeAlignedMemory(HANDLE handle)
         (void) GlobalFree(handle) ;
     }
 }
+

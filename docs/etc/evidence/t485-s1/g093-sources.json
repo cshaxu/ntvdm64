@@ -1,0 +1,156 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/WINOLDAP.MOD",
+    "before_sha256": "cc9c8bc27e11843c6739d0798efa2ac41c4ef71a6a34b68f1af38640a2bbcc7f",
+    "old_tree": "OpenNT",
+    "old_blob": "c93176802226f5bc457eb4cbc81afbf6c3f0dd74",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/001-WINOLDAP.MOD",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/WINOLDAP.RES",
+    "before_sha256": "467da0f2d558f2df5a4db40c04ee8f85ddbb0d4d1fa615dad03a0e77a76582d2",
+    "old_tree": "OpenNT",
+    "old_blob": "8ff1bfd80c3789389bd1471877ed296be0de44db",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/002-WINOLDAP.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/makefile",
+    "before_sha256": "79f795410cf3130439eed2572e2581b8d4224ce2881ec266248289ae2df11378",
+    "old_tree": "OpenNT",
+    "old_blob": "77016a9c20d43d22b92fced2b53e921b71900288",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g093/003-makefile",
+    "target": "src/mvdm-guest/wow16/winoldap/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winoldap/makefile.sub",
+    "xp_blob": "4a80f1606c537fee838a5914f75a2ae9bebb3c1a",
+    "xp_sha256": "e30400e6d4c6601666d63d2fd9abe9b47cd7c60a670ad324758e2f079045f577",
+    "before_vs_old": [
+      1,
+      222
+    ],
+    "before_vs_xp": [
+      1,
+      212
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.c",
+    "before_sha256": "dab0023993ad00ce173c6e31fc6061e398781970d52a46d7a9145c023c858621",
+    "old_tree": "OpenNT",
+    "old_blob": "efc93fef261ddaea4f1b0d92575ee1c85e8d02dd",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g093/004-winoldap.c",
+    "target": "src/mvdm-guest/wow16/winoldap/winoldap.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winoldap/winoldap.c",
+    "xp_blob": "efc93fef261ddaea4f1b0d92575ee1c85e8d02dd",
+    "xp_sha256": "28ab384505bdebb75f5d1f839672415dc34f97e7e1b2eff23d889098c8c46f1d",
+    "before_vs_old": [
+      1,
+      94
+    ],
+    "before_vs_xp": [
+      1,
+      94
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.def",
+    "before_sha256": "1cb664c195169c5ae48f15290834323fa8a8bb71eac9e5fa87b036a298e076bb",
+    "old_tree": "OpenNT",
+    "old_blob": "ac4a37fc1b75690e76a72ca34d4085bfe79b6904",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/005-winoldap.def",
+    "target": null,
+    "disposition": "Generated DEF; pinned XP makefile.sub explicitly echoes this file for link"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.lrf",
+    "before_sha256": "47b6dc78bba25a7f1085dfc9dc574e0fd5a1abe0e3d85e8c0f76cacf64af82bd",
+    "old_tree": "opennt-src-2",
+    "old_blob": "21d59f2d57099e241e8f20520362b87ced00b867",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/006-winoldap.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.map",
+    "before_sha256": "fa1d393ca2190d4b391716beb0d9d961ed5ec35db69a61268dee1e7813378b01",
+    "old_tree": "OpenNT",
+    "old_blob": "59e9906213ac41164467152361d91ece9302be3a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/007-winoldap.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.obj",
+    "before_sha256": "d08f178ebccc9cfd177ed62be4d0833633dc3efb13ac91d258564e66ec992cb0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "a34ca9eef6d20c94f862ce3f03b547862f15814a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/008-winoldap.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.rc",
+    "before_sha256": "b96d5787fb51497718fe7e394629f7b6453225ff36425dbe58390d0249cf711f",
+    "old_tree": "OpenNT",
+    "old_blob": "7e286ce7d3a57137fdcd701e0870d3254c9ae8ea",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g093/009-winoldap.rc",
+    "target": "src/mvdm-guest/wow16/winoldap/winoldap.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winoldap/winoldap.rc",
+    "xp_blob": "7e286ce7d3a57137fdcd701e0870d3254c9ae8ea",
+    "xp_sha256": "7f9de4dce8640b476aa910563e3307ed01eecdb1129fbc7f66d29b06dd0da76d",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.rcv",
+    "before_sha256": "74ed8c59044ff4880a98c95fbef601b2a987ac5903ae9cef3babbd870bfa2db5",
+    "old_tree": "OpenNT",
+    "old_blob": "4cb9d913b7011322bcfe984ee1dafa005d1073dd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/010-winoldap.rcv",
+    "target": "src/mvdm-guest/wow16/winoldap/winoldap.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winoldap/winoldap.rcv",
+    "xp_blob": "59cd25dd0968a7a9bb7d7438cf60c8f2f60cf453",
+    "xp_sha256": "d660d83061c2149982e670b4f58d88f26b12c6eb130abf38f2eb6e673f18d75c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      18
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winoldap/winoldap.sym",
+    "before_sha256": "6e7f9232ad6b318e1461014c15838332c982325ecb30eade5eb80e103ff7d6a0",
+    "old_tree": "OpenNT",
+    "old_blob": "2e0a78a393f4b084a3c2cdb373c1e3dfc3fb8e10",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g093/011-winoldap.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

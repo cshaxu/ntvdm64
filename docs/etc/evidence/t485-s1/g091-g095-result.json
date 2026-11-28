@@ -1,0 +1,341 @@
+{
+  "packet": "T485 S19 P6",
+  "batches": [
+    "G091",
+    "G092",
+    "G094",
+    "G095"
+  ],
+  "partial_source_only": [
+    "G093"
+  ],
+  "delivered_total": 155,
+  "s19_delivered": 18,
+  "build_exit": 0,
+  "runtime": "build/t485-s19/runtime6",
+  "publication": [
+    {
+      "sha256": "92E7131241AD53F913B61FF1361AE07F6068CF59E102B097310AC1C7F1C1F66A",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "92E7131241AD53F913B61FF1361AE07F6068CF59E102B097310AC1C7F1C1F66A",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "6A1403B4AE57A5B35396AEDFAEEF26A085BDB7983F3BBC848C88FC9E8D64CCA0",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "6A1403B4AE57A5B35396AEDFAEEF26A085BDB7983F3BBC848C88FC9E8D64CCA0",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "AB9A2493F6DD0FFFFEDB6C51A400E3155D6CE088E6A56D47D8C00BD0520155D6",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "AB9A2493F6DD0FFFFEDB6C51A400E3155D6CE088E6A56D47D8C00BD0520155D6",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "347C353E6416E49DBEC5B91CB36EFCDF1E09DFD151E9D1BE54C24063F0325388",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "347C353E6416E49DBEC5B91CB36EFCDF1E09DFD151E9D1BE54C24063F0325388",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "D792DDC5B4E590CCB91A3F73630F6DD31BE0D7A9DF4D3C988B1422F066B8E2C7",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "D792DDC5B4E590CCB91A3F73630F6DD31BE0D7A9DF4D3C988B1422F066B8E2C7",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "C37AC940E38276F5BE88F9D76DD4ED2BAFB4C1053F6DAE1D212FCA784E795ED9",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "C37AC940E38276F5BE88F9D76DD4ED2BAFB4C1053F6DAE1D212FCA784E795ED9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "6946AEE99CE3A3D4B2B91B7B2CB5324FD3D3F3693DD08E8DC075016F0884402F",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "6946AEE99CE3A3D4B2B91B7B2CB5324FD3D3F3693DD08E8DC075016F0884402F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "8034F026B685566450D8543A14E4AD952CEA7DE0F4E85F560823A148D78169BE",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "8034F026B685566450D8543A14E4AD952CEA7DE0F4E85F560823A148D78169BE",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "C51E3894589C334FEBEC6EBB57CFB5E511ED9A1842F173752CE9FC267EBB45BC",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "C51E3894589C334FEBEC6EBB57CFB5E511ED9A1842F173752CE9FC267EBB45BC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "7552F2FCC6F35E6F7E13F0E62F2E9D45ED507A61EEC9C3154795D5E6A4A2FCEF",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "7552F2FCC6F35E6F7E13F0E62F2E9D45ED507A61EEC9C3154795D5E6A4A2FCEF",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "3F4128E2094771B69D4E28E85B8219ED96BB1BF14B1DCA86FC720AA77E320825",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "3F4128E2094771B69D4E28E85B8219ED96BB1BF14B1DCA86FC720AA77E320825",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "15260AE47F4CB38C5FC1FB5F029B67484EFBB90888508CC8D06F515AC477A3BD",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "15260AE47F4CB38C5FC1FB5F029B67484EFBB90888508CC8D06F515AC477A3BD",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "11C2849F115727DC3E0007A6E999F1AB75269BC633E820AA4B76FAE53E0F5877",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "11C2849F115727DC3E0007A6E999F1AB75269BC633E820AA4B76FAE53E0F5877",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "verification": {
+    "entries": 121,
+    "unique_raw_xp_files": 89,
+    "direct_dependencies": 0,
+    "retired": 32,
+    "xp_diff": [
+      0,
+      0
+    ],
+    "host_input_hashes_unchanged": true,
+    "archive_unchanged": true,
+    "original_media": [
+      "WFWNET.DRV",
+      "WIN87EM.DLL",
+      "WINSOCK.DLL",
+      "WINSPOOL.EXE"
+    ]
+  },
+  "retained_old_diff": [
+    25,
+    10038
+  ],
+  "xp_diff": [
+    0,
+    0
+  ],
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "guest_binary_changes": "none; G079 and G093 remain explicitly unclosed media dependencies",
+  "full": {
+    "Suite": "Full",
+    "ElapsedMs": 696577,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 26745,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1142,
+        "CleanupMs": 344,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 52125,
+        "CleanupMs": 309,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 93760,
+        "CleanupMs": 293,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 106309,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 25306,
+        "CleanupMs": 296,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19693,
+        "CleanupMs": 322,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17842,
+        "CleanupMs": 316,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17821,
+        "CleanupMs": 289,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 154,
+        "CleanupMs": 304,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 64690,
+        "CleanupMs": 272,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45402,
+        "CleanupMs": 307,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 40330,
+        "CleanupMs": 296,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15290,
+        "CleanupMs": 331,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9639,
+        "CleanupMs": 275,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 2128,
+        "CleanupMs": 312,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12394,
+        "CleanupMs": 314,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35162,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40591,
+        "CleanupMs": 297,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 4511,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7741,
+        "CleanupMs": 323,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 10115,
+        "CleanupMs": 315,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4028,
+        "CleanupMs": 292,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7507,
+        "CleanupMs": 243,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7533,
+        "CleanupMs": 279,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20533,
+        "CleanupMs": 345,
+        "Passed": true
+      }
+    ]
+  },
+  "prior_source_identity_audit": {
+    "scope": "G001-G095 declared XP source targets; does not close media or unlisted dependencies",
+    "rows": 1585,
+    "unique_targets": 1552,
+    "mismatches": []
+  }
+}

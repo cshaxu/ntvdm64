@@ -38,7 +38,11 @@ GrabInterrupts proc far
         int     21h
         mov     word ptr Old2fHandler,bx
         mov     word ptr Old2fHandler+2,es
+ifdef   NEC_98
+        mov     ax,3513h
+else    ; NEC_98
         mov     ax,3573h
+endif   ; NEC_98
         int     21h
         mov     word ptr Old73Handler,bx
         mov     word ptr Old73Handler+2,es
@@ -49,7 +53,11 @@ GrabInterrupts proc far
         mov     ax,252fh
         int     21h
         mov     dx,offset PmIpx73Handler
+ifdef   NEC_98
+        mov     ax,2513h
+else    ; NEC_98
         mov     ax,2573h
+endif   ; NEC_98
         int     21h
 @@:     pop     es
         pop     ds
@@ -102,8 +110,13 @@ PmIpx73Handler proc
         jc      @f
         call    dword ptr es:[si][4]    ; branch to the ESR
         mov     al,20h
+ifdef   NEC_98
+        out     08h,al                  ; clear slave pic
+        out     00h,al                  ;   "   master "
+else    ; NEC_98
         out     0a0h,al                 ; clear slave pic
         out     20h,al                  ;   "   master "
+endif   ; NEC_98
         popa
         pop     es
         pop     ds

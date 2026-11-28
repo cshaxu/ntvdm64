@@ -143,7 +143,7 @@ WORD MapWin32ErrorToWN16(DWORD err) ;
 WORD GetLanmanDrvEntryPoints(LPFN *lplpfn,
                              LPSTR lpName) ;
 //
-// we define this because the silly compiler chokes if we add yet
+// we define this because the compiler chokes if we add yet
 // more to the include path to get to lmerr.h. 
 //
 // this is not that bad since the value below will never change.

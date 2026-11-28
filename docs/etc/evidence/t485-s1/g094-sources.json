@@ -1,0 +1,167 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/winsock/WINSOCK.DLL",
+    "before_sha256": "629e86c59c83f66d3623388b9ed6ae9d5a664979e588a9eb45b8a54441126fd9",
+    "old_tree": "OpenNT",
+    "old_blob": "01fc1cc629472905e2024c66d8dc4908f0e19d61",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/001-WINSOCK.DLL",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/WINSOCK.RES",
+    "before_sha256": "67cec54ba7ee6fe306cfcbd666ed8a9f8516318af905e6d58c76467f15f88b1d",
+    "old_tree": "OpenNT",
+    "old_blob": "e01067baaa9edaafd988a786509fc719aa03b274",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/002-WINSOCK.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/makefile",
+    "before_sha256": "0b595d22ac1d238437884f03e3ee0bc1027dfbb80bc018d32d2ec9b67fd9f5b0",
+    "old_tree": "OpenNT",
+    "old_blob": "aaeda13a99be378a986fa08b4a97eb9338e6f20c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g094/003-makefile",
+    "target": "src/mvdm-guest/wow16/winsock/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winsock/makefile.sub",
+    "xp_blob": "d58156fb29f112ce4a4d252c51c983ebd0439a56",
+    "xp_sha256": "ec8c42012e982b456b40322302ac462e1a9cdd6508728c417ff4d764adeb6324",
+    "before_vs_old": [
+      1,
+      214
+    ],
+    "before_vs_xp": [
+      1,
+      176
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.OBJ",
+    "before_sha256": "94c6def240007cde676a969ac0b88728c2aeafd9c52dc0c7a145e5e5bb00fa08",
+    "old_tree": "opennt-src-2",
+    "old_blob": "28a5f5c8e41821f8af474494cc9d218c459ba82e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/004-winsock.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.asm",
+    "before_sha256": "2fdb30852982dbcf6a6c73ac4cd6440d48238407be5e96b4a7bd49afcd357ba1",
+    "old_tree": "OpenNT",
+    "old_blob": "fced61730162508c8cca88df25057f4c9251b800",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/005-winsock.asm",
+    "target": "src/mvdm-guest/wow16/winsock/winsock.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winsock/winsock.asm",
+    "xp_blob": "d44bfa375c993a99890625ecfcf75dbf6d4c6087",
+    "xp_sha256": "0915891c8c7699aca7abbe13f0ffaf9e60b6974a0ec571b9d32f8c9d13ebb9d9",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      232
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.def",
+    "before_sha256": "a31b511502a509dc88cfc3bd5470b9bea7bccfa2410b540b63bf3e678e8dbc7e",
+    "old_tree": "OpenNT",
+    "old_blob": "4d034f4f041502abddf50c64d296e9228eca195c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g094/006-winsock.def",
+    "target": "src/mvdm-guest/wow16/winsock/winsock.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winsock/winsock.def",
+    "xp_blob": "4d034f4f041502abddf50c64d296e9228eca195c",
+    "xp_sha256": "9bf22251bd998725ac85c25b4e9acd84c39148ffdc041dba2c9b888dfc99e381",
+    "before_vs_old": [
+      1,
+      162
+    ],
+    "before_vs_xp": [
+      1,
+      162
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.lrf",
+    "before_sha256": "45d866720fcf4e408d0fdfe4b4c42a20a0da45455c4a96093a60f0f90b5d4c48",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9ba47a457ce10a0d790ef254aa0bf45fc4725752",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/007-winsock.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.map",
+    "before_sha256": "ffc602c69ee326137fbcf47761e4bab65f6ecd994548fdeca11e7eec68aa7057",
+    "old_tree": "OpenNT",
+    "old_blob": "b6e0ff50fede17f4db67481fc296e59a15f9f5bd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/008-winsock.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.rc",
+    "before_sha256": "32e7d0766f804f0ee1ff16e6a4b451af70cf21c1b52cf146ff3fb0d8aab07631",
+    "old_tree": "OpenNT",
+    "old_blob": "784b25f20a1a619e4cd78ec1412bf4aa9c6756a0",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g094/009-winsock.rc",
+    "target": "src/mvdm-guest/wow16/winsock/winsock.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winsock/winsock.rc",
+    "xp_blob": "784b25f20a1a619e4cd78ec1412bf4aa9c6756a0",
+    "xp_sha256": "759d67c225044f7e63427411f200510b0bd5892c13b53046cfaa94b148348cce",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.rcv",
+    "before_sha256": "7c47631896f4f1b190d67d40ffd759fa9ba21a11b8f95c63203e7ea58443adba",
+    "old_tree": "OpenNT",
+    "old_blob": "bd46fa5c9310faa2bcfc7069763850e2be3c7fb3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/010-winsock.rcv",
+    "target": "src/mvdm-guest/wow16/winsock/winsock.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/winsock/winsock.rcv",
+    "xp_blob": "f72a5bc52cf6f558795e93f4289a8cfac149e0cd",
+    "xp_sha256": "648da237c54cd1fc466d1c4e6db686f303b0e728ff0b08cbef7d3c38929d97a1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/winsock/winsock.sym",
+    "before_sha256": "d71121d84b386c8038e5535dddc92a2b9da94310a07711c578585c378690f313",
+    "old_tree": "OpenNT",
+    "old_blob": "6543f7a01483ae746b7d5763fa4294a719d45765",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g094/011-winsock.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

@@ -1,4 +1,4 @@
-/*++   
+/*++
 
 Copyright (c) 1989-1993  Microsoft Corporation
 
@@ -33,11 +33,12 @@ WORD    wDialogCaps ;
 WORD    wAdminCaps ;
 WORD    wSpecVersion = 0x0310 ;
 WORD    wDriverVersion = 0x0300 ;
+WORD _acrtused=0;
 
 void I_SetCapBits(void) ;
 
 //
-// global pointers to functions 
+// global pointers to functions
 //
 LPWNETOPENJOB                lpfnWNetOpenJob = NULL ;
 LPWNETCLOSEJOB               lpfnWNetCloseJob = NULL ;
@@ -80,10 +81,10 @@ WORD API WNetOpenJob(LPSTR p1,LPSTR p2,WORD p3,LPINT p4)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetOpenJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetOpenJob,
                                        "WNETOPENJOB" ) ;
         if (err)
         {
@@ -92,7 +93,7 @@ WORD API WNetOpenJob(LPSTR p1,LPSTR p2,WORD p3,LPINT p4)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -110,10 +111,10 @@ WORD API WNetCloseJob(WORD p1,LPINT p2,LPSTR p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetCloseJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetCloseJob,
                                        "WNETCLOSEJOB" ) ;
         if (err)
         {
@@ -122,7 +123,7 @@ WORD API WNetCloseJob(WORD p1,LPINT p2,LPSTR p3)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -140,10 +141,10 @@ WORD API WNetWriteJob(HANDLE p1,LPSTR p2,LPINT p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetWriteJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetWriteJob,
                                        "WNETWRITEJOB" ) ;
         if (err)
         {
@@ -152,7 +153,7 @@ WORD API WNetWriteJob(HANDLE p1,LPSTR p2,LPINT p3)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -170,10 +171,10 @@ WORD API WNetAbortJob(WORD p1,LPSTR p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetAbortJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetAbortJob,
                                        "WNETABORTJOB" ) ;
         if (err)
         {
@@ -182,7 +183,7 @@ WORD API WNetAbortJob(WORD p1,LPSTR p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -200,10 +201,10 @@ WORD API WNetHoldJob(LPSTR p1,WORD p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetHoldJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetHoldJob,
                                        "WNETHOLDJOB" ) ;
         if (err)
         {
@@ -212,7 +213,7 @@ WORD API WNetHoldJob(LPSTR p1,WORD p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -230,10 +231,10 @@ WORD API WNetReleaseJob(LPSTR p1,WORD p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetReleaseJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetReleaseJob,
                                        "WNETRELEASEJOB" ) ;
         if (err)
         {
@@ -242,7 +243,7 @@ WORD API WNetReleaseJob(LPSTR p1,WORD p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -260,10 +261,10 @@ WORD API WNetCancelJob(LPSTR p1,WORD p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetCancelJob, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetCancelJob,
                                        "WNETCANCELJOB" ) ;
         if (err)
         {
@@ -272,7 +273,7 @@ WORD API WNetCancelJob(LPSTR p1,WORD p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -290,10 +291,10 @@ WORD API WNetSetJobCopies(LPSTR p1,WORD p2,WORD p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetSetJobCopies, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetSetJobCopies,
                                        "WNETSETJOBCOPIES" ) ;
         if (err)
         {
@@ -302,7 +303,7 @@ WORD API WNetSetJobCopies(LPSTR p1,WORD p2,WORD p3)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -320,10 +321,10 @@ WORD API WNetWatchQueue(HWND p1,LPSTR p2,LPSTR p3,WORD p4)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetWatchQueue, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetWatchQueue,
                                        "WNETWATCHQUEUE" ) ;
         if (err)
         {
@@ -332,7 +333,7 @@ WORD API WNetWatchQueue(HWND p1,LPSTR p2,LPSTR p3,WORD p4)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -350,10 +351,10 @@ WORD API WNetUnwatchQueue(LPSTR p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetUnwatchQueue, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetUnwatchQueue,
                                        "WNETUNWATCHQUEUE" ) ;
         if (err)
         {
@@ -362,7 +363,7 @@ WORD API WNetUnwatchQueue(LPSTR p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -380,10 +381,10 @@ WORD API WNetLockQueueData(LPSTR p1,LPSTR p2,LPQUEUESTRUCT FAR *p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetLockQueueData, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetLockQueueData,
                                        "WNETLOCKQUEUEDATA" ) ;
         if (err)
         {
@@ -392,7 +393,7 @@ WORD API WNetLockQueueData(LPSTR p1,LPSTR p2,LPQUEUESTRUCT FAR *p3)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -410,10 +411,10 @@ WORD API WNetUnlockQueueData(LPSTR p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetUnlockQueueData, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetUnlockQueueData,
                                        "WNETUNLOCKQUEUEDATA" ) ;
         if (err)
         {
@@ -422,7 +423,7 @@ WORD API WNetUnlockQueueData(LPSTR p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -440,10 +441,10 @@ void API WNetQPoll(HWND hWnd, unsigned iMessage, WORD wParam, LONG lParam)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetQPoll, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetQPoll,
                                        "WNETQPOLL" ) ;
         if (err)
         {
@@ -452,7 +453,7 @@ void API WNetQPoll(HWND hWnd, unsigned iMessage, WORD wParam, LONG lParam)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -470,10 +471,10 @@ WORD API WNetDeviceMode(HWND p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetDeviceMode, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetDeviceMode,
                                        "WNETDEVICEMODE" ) ;
         if (err)
         {
@@ -482,7 +483,7 @@ WORD API WNetDeviceMode(HWND p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -500,10 +501,10 @@ WORD API WNetViewQueueDialog(HWND p1,LPSTR p2)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetViewQueueDialog, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetViewQueueDialog,
                                        "WNETVIEWQUEUEDIALOG" ) ;
         if (err)
         {
@@ -512,7 +513,7 @@ WORD API WNetViewQueueDialog(HWND p1,LPSTR p2)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -530,10 +531,10 @@ WORD API WNetGetCaps16(WORD p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetCaps16, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetCaps16,
                                        "WNETGETCAPS" ) ;
         if (err)
         {
@@ -542,7 +543,7 @@ WORD API WNetGetCaps16(WORD p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -560,10 +561,10 @@ WORD API WNetGetError16(LPINT p1)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetError16, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetError16,
                                        "WNETGETERROR" ) ;
         if (err)
         {
@@ -572,7 +573,7 @@ WORD API WNetGetError16(LPINT p1)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -590,10 +591,10 @@ WORD API WNetGetErrorText16(WORD p1, LPSTR p2, LPINT p3)
         //
         vLastCall = LAST_CALL_IS_LOCAL ;
 
-        // 
+        //
         // get the entry point from LANMAN.DRV
         //
-        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetErrorText16, 
+        err = GetLanmanDrvEntryPoints( (LPFN *)&lpfnWNetGetErrorText16,
                                        "WNETGETERRORTEXT" ) ;
         if (err)
         {
@@ -602,7 +603,7 @@ WORD API WNetGetErrorText16(WORD p1, LPSTR p2, LPINT p3)
         }
     }
 
-    // 
+    //
     // note it is no longer an error in our code. and call the API
     //
     vLastCall = LAST_CALL_IS_LANMAN_DRV ;
@@ -663,18 +664,18 @@ WORD API WNetGetCaps(WORD nIndex)
 
     RETURNS:    0 if success, error code otherwise.
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
-WORD GetLanmanDrvEntryPoints(LPFN *lplpfn, LPSTR lpName) 
+WORD GetLanmanDrvEntryPoints(LPFN *lplpfn, LPSTR lpName)
 {
-    static HINSTANCE hModule = NULL ; 
+    static HINSTANCE hModule = NULL ;
 
     //
-    // if we havent loaded it, load it now 
+    // if we havent loaded it, load it now
     //
     if (hModule == NULL)
     {
@@ -699,19 +700,19 @@ WORD GetLanmanDrvEntryPoints(LPFN *lplpfn, LPSTR lpName)
 
     SYNOPSIS:   makes note of last error
 
-    ENTRY:      
+    ENTRY:
 
     EXIT:
 
     RETURNS:
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
-WORD SetLastError(WORD err) 
+WORD SetLastError(WORD err)
 {
     vLastError = err ;
     return err ;
@@ -724,25 +725,25 @@ WORD SetLastError(WORD err)
     SYNOPSIS:   dll init entry point. only thing we do here is init
                 the capability bits.
 
-    ENTRY:      
+    ENTRY:
 
     EXIT:
 
     RETURNS:
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
 
 ********************************************************************/
 
-#define NETWARE_DLL    "NETWARE.DRV" 
+#define NETWARE_DLL    "NETWARE.DRV"
 
 int FAR PASCAL LibMain(HINSTANCE hInstance,
                        WORD      wDataSeg,
                        WORD      cbHeapSize,
-                       LPSTR     lpszCmdLine) 
+                       LPSTR     lpszCmdLine)
 {
     OFSTRUCT ofStruct ;
     int fh ;
@@ -753,12 +754,12 @@ int FAR PASCAL LibMain(HINSTANCE hInstance,
     UNREFERENCED(wDataSeg) ;
     UNREFERENCED(cbHeapSize) ;
     UNREFERENCED(lpszCmdLine) ;
- 
+
     I_SetCapBits() ;
 
     if (GetProfileString("NWCS",
                          "NwcsInstalled",
-                         "0", 
+                         "0",
                          IsInstalledString,
                          sizeof(IsInstalledString)))
     {
@@ -798,13 +799,13 @@ int FAR PASCAL LibMain(HINSTANCE hInstance,
 
     SYNOPSIS:   initernal routine to set the capability bits
 
-    ENTRY:      
+    ENTRY:
 
     EXIT:
 
     RETURNS:
 
-    NOTES:      
+    NOTES:
 
     HISTORY:
         ChuckC          25-Mar-93   Created
@@ -812,7 +813,7 @@ int FAR PASCAL LibMain(HINSTANCE hInstance,
 ********************************************************************/
 void I_SetCapBits(void)
 {
-    wNetTypeCaps    = WNNC_NET_MultiNet | 
+    wNetTypeCaps    = WNNC_NET_MultiNet |
                       WNNC_SUBNET_WinWorkgroups;
 
     wUserCaps       = WNNC_USR_GetUser;
