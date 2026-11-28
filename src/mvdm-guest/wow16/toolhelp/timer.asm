@@ -109,6 +109,30 @@ TC_UseWinAPI:
 
         ;** Read the countdown timer.  Note that the timer starts at 54 * 1193
         ;**     and counts down to zero.  Each count is 1193 ms.
+ifdef   NEC_98
+;       timer i/o access change
+        push    ds
+        mov     ax,40h                  ;       40:101                  ;921006
+        mov     ds,ax
+        test    byte ptr ds:[101h],80h  ; system clock check            ;921006
+        pop     ds
+        mov     cx,2457                 ; 2.5MHz
+        jz      @f
+        mov     cx,1996                 ; 2MHz
+@@:
+        push    cx
+        xor     al,al                   ;Prepare to read tick count
+        out     77h,al                  ;Send to timer                  ;921006
+        in      al,dx                   ;Get the low byte
+        mov     ah,al                   ;Save in AH
+        in      al,dx                   ;Get the high byte
+        xchg    ah,al
+        pop     cx
+        mov     dx,0ffffh               ;Get total countdown amount
+        sub     dx,ax                   ;Get number of counts expired
+        mov     ax,dx                   ;Get the number in AX for div
+        xor     dx,dx                   ;Zero the high word
+else    ; NEC_98
         xor     al,al                   ;Prepare to read tick count
         out     43h,al                  ;Send to timer
         in      al,40h                  ;Get the low byte
@@ -120,6 +144,7 @@ TC_UseWinAPI:
         mov     ax,dx                   ;Get the number in AX for div
         xor     dx,dx                   ;Zero the high word
         mov     cx,1193                 ;Divide to get ms
+endif   ; NEC_98
         div     cx                      ;Divide it
         mov     cx, ax                  ;cx == saved Curr count
 

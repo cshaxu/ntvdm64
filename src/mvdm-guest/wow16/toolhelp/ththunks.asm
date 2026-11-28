@@ -34,6 +34,8 @@ endif
     include wowth.inc
     .list
 
+externFP WOW16Call
+
 sBegin  CODE
 assumes CS,CODE
 assumes DS,NOTHING

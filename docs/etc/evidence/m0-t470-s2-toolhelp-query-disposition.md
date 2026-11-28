@@ -61,3 +61,13 @@ guest compatibility limitation.  There is no project-owned production change,
 no release asset change, and no candidate host adapter in this stage.  The
 negative witness remains to prevent a later launcher/worker failure from being
 misreported as a working ToolHelp query route.
+
+## T485 XP follow-up
+
+The historical result above is not evidence that the current XP pair rejects
+valid queries. [G089](t485-s1/g089.md) found the authored probe used incorrect
+XP structure sizes (39/275 instead of40/276). Corrected tags and buffers pass
+TaskFirst and ModuleFirst against original XP SP3 TOOLHELP and the current
+XP package, with no host or guest modification. The earlier fail-fast probe
+also did not execute later queries after TaskFirst failed. Historical attempts
+remain preserved; the current XP result supersedes their applicability to XP.

@@ -3,7 +3,7 @@ param(
  [Parameter(Mandatory)][string]$PackageRoot,
  [Parameter(Mandatory)][string]$Observer,
  [Parameter(Mandatory)][string]$BuildRoot,
- [string]$ToolHelpImage='O:\winnt\tests\w31p\SYSTEM\TOOLHELP.DLL',
+ [string]$ToolHelpImage='',
  [switch]$ExpectOriginalUnavailable
 )
 # Actual immutable-guest ToolHelp exercise. Invoke only from an owned hidden
@@ -21,6 +21,7 @@ try {
  $probe="$PSScriptRoot/../observation/win16_toolhelp_probe.asm"
  . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
  Invoke-Win16ProbeBuild -OutputRoot $root -Name THPROBE -Listing toolhelp-probe.lst
+ if(!$ToolHelpImage){$ToolHelpImage=Join-Path (Get-PackageBinaryRoot (Resolve-Path -LiteralPath $PackageRoot).Path) 'TOOLHELP.DLL'}
  $toolhelp=(Resolve-Path -LiteralPath $ToolHelpImage).Path
  $runtime=New-PhysicalRuntimeStage (Resolve-Path -LiteralPath $PackageRoot).Path
  $scope=New-IsolatedPackageScope $runtime
@@ -32,7 +33,16 @@ try {
   $binary=Get-PackageBinaryRoot $runtime
   $env:TEMP=$runtime;$env:TMP=$runtime;$env:PATH="$binary;"+$env:SystemRoot+'\System32';$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
   $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path -LiteralPath $Observer).Path)
+  & "$repo/tools/build-fixtures.cmd" x64 logon-environment
+  if($LASTEXITCODE){throw 'Environment reader build failed'}
+  . "$PSScriptRoot/../observation/logon-environment.ps1"
+  $entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json"
   $start.UseShellExecute=$false;$start.CreateNoWindow=$true
+  $start.EnvironmentVariables.Clear()
+  foreach($entry in $entries){$at=$entry.IndexOf('=',1);$start.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}
+  $start.EnvironmentVariables['TEMP']=$runtime;$start.EnvironmentVariables['TMP']=$runtime
+  $start.EnvironmentVariables['PATH']="$binary;"+$env:SystemRoot+'\System32'
+  $start.EnvironmentVariables['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
   foreach($arg in @((Join-Path $binary 'run16.exe'),$tests,"$root/observer.txt",'--wait',"$tests/THPROBE.EXE",'--observation-timeout-ms','40000')){$start.ArgumentList.Add($arg)}
   $process=[Diagnostics.Process]::Start($start);$null=$process.Handle
   if(!$process.WaitForExit(45000)){throw 'ToolHelp observer timeout'};$process.Refresh()

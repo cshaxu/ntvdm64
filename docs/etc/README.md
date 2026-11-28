@@ -2357,3 +2357,5 @@ post-publication targeted checks.
 - [G079-G085 source checkpoint](evidence/t485-s1/g079-g085.md), [receipt](evidence/t485-s1/g079-g085-result.json) and [G079 media decision](evidence/t485-s1/g079.md).
 
 - [G086-G088 source delivery](evidence/t485-s1/g086-g088.md), [receipt](evidence/t485-s1/g086-g088-result.json).
+
+- [G089 original XP TOOLHELP](evidence/t485-s1/g089.md), [receipt](evidence/t485-s1/g089-result.json).

@@ -1,0 +1,204 @@
+{
+  "packet": "T485 S19 P4",
+  "batches": [
+    "G089"
+  ],
+  "delivered_total": 150,
+  "s19_delivered": 13,
+  "build_exit": 0,
+  "runtime": "build/t485-s19/runtime4",
+  "publication": [
+    {
+      "sha256": "CDC327BA0B4B145E1B90D451AF95FB962FE65CC42E1F12D9FBF1E8D62C392439",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "CDC327BA0B4B145E1B90D451AF95FB962FE65CC42E1F12D9FBF1E8D62C392439",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "BAC56BEBEEE195608B388F4B9F1276E4394410B38C977ED60A79E94185F49F71",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "BAC56BEBEEE195608B388F4B9F1276E4394410B38C977ED60A79E94185F49F71",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "6467BB575910A4FEC5F0BFB145BFA0B77D04220062FFE415E17AC82CE06FDDA2",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "6467BB575910A4FEC5F0BFB145BFA0B77D04220062FFE415E17AC82CE06FDDA2",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F98045BC4790A953D24B37AA37A5B15C2239D9277598FD05C573E7AD872F56CF",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "F98045BC4790A953D24B37AA37A5B15C2239D9277598FD05C573E7AD872F56CF",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "F799319295E01310557106680A6C37A36355086AE60E4E14F5ECFCF22FDBEEDD",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "F799319295E01310557106680A6C37A36355086AE60E4E14F5ECFCF22FDBEEDD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "93249262325A47B452890819C0908D8FEF34A52EDD9D156828444E7685012EE1",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "93249262325A47B452890819C0908D8FEF34A52EDD9D156828444E7685012EE1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "E7B29F80D4726C66DB79F894CC5DCC6196E128DD6719E4F10C0F889A1E833FDA",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "E7B29F80D4726C66DB79F894CC5DCC6196E128DD6719E4F10C0F889A1E833FDA",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "3E12E6BD25E80E00FE97CF35413783AED15179F987151A62FFE47B66962AD752",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "3E12E6BD25E80E00FE97CF35413783AED15179F987151A62FFE47B66962AD752",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "0F449471183AC93F1D029DC4BE4370373CFB506A37330BD579277E548F2633B6",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "0F449471183AC93F1D029DC4BE4370373CFB506A37330BD579277E548F2633B6",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "A90408187BDE15AAB02A9B463D3D76CD4C4D29311B8CF9C7BC61BFAC18BE2462",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "A90408187BDE15AAB02A9B463D3D76CD4C4D29311B8CF9C7BC61BFAC18BE2462",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "2FD1E2014B37EA05E2B3858DFBF621623C442C68600CA05BAAA5019CC82E4214",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "2FD1E2014B37EA05E2B3858DFBF621623C442C68600CA05BAAA5019CC82E4214",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "EFFEFE67F1F2D00584753DD0520E00BBCE417C91B0CBD794A3C736C3E36DCAF9",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "EFFEFE67F1F2D00584753DD0520E00BBCE417C91B0CBD794A3C736C3E36DCAF9",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "690B99C35C535C32B24A99E9287F61167CE875953ED86A5EC8E9AF12DD9B77C7",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "690B99C35C535C32B24A99E9287F61167CE875953ED86A5EC8E9AF12DD9B77C7",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    },
+    {
+      "sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+      "path": "build\\t485-s19\\runtime4\\SYSTEM32\\TOOLHELP.DLL"
+    },
+    {
+      "sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+      "path": "O:\\WINNT\\SYSTEM32\\TOOLHELP.DLL"
+    }
+  ],
+  "verification": {
+    "entries": 66,
+    "unique_raw_xp_files": 35,
+    "direct_dependencies": 0,
+    "retired": 31,
+    "xp_diff": [
+      0,
+      0
+    ],
+    "host_input_hashes_unchanged": true,
+    "other_archive_members_unchanged": true,
+    "original_media": [
+      "TOOLHELP.DLL"
+    ]
+  },
+  "retained_old_diff": [
+    16,
+    5062
+  ],
+  "xp_diff": [
+    0,
+    0
+  ],
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "archive_changes": {
+    "changes": [
+      {
+        "path": "WINNT/SYSTEM32/TOOLHELP.DLL",
+        "before_sha256": "ddeeccc103f7e3c105602a6f791792baa7778a796709be63983a8a921df80cfe",
+        "sha256": "b673812fdd612b786e89c9a9c23bb4d9f5838444be6d6bb75bc38eecdd00f32d",
+        "bytes": 13888
+      }
+    ],
+    "other_members_unchanged": true
+  },
+  "initial_failed_report": {
+    "version": 24323,
+    "winFlags": 18469,
+    "task": 0,
+    "moduleBad": 0,
+    "module": 0,
+    "class": 0,
+    "exit": 1
+  },
+  "corrected_report": {
+    "version": 24323,
+    "winFlags": 18469,
+    "task": 1,
+    "moduleBad": 0,
+    "module": 1,
+    "class": 0,
+    "exit": 0
+  },
+  "full": "not repeated; targeted changed-media verification passed"
+}

@@ -52,8 +52,10 @@ mov [version-data],ax
 api 4                         ; KERNEL!GetWinFlags @132
 mov [winflags-data],ax
 
-; TaskFirst requires exactly sizeof(TASKENTRY), not an approximate buffer.
-mov dword [task-data],39
+; XP toolhelp.h defines MAX_MODULE_NAME as 8+1 and szModule as that+1.
+; Packed TASKENTRY is 40 bytes; MODULEENTRY is 276 bytes.
+; Original DLL ordinals 63/59 compare against 0028h/0114h respectively.
+mov dword [task-data],40
 push ds
 push word task-data
 api 5                         ; TOOLHELP!TaskFirst @63
@@ -71,7 +73,7 @@ api 6                         ; TOOLHELP!ModuleFirst @59
 mov [module_bad-data],ax
 test ax,ax
 jnz failed
-mov dword [module-data],275  ; packed sizeof(MODULEENTRY)
+mov dword [module-data],276  ; packed sizeof(MODULEENTRY)
 push ds
 push word module-data
 api 7
@@ -148,8 +150,8 @@ exit_result: dw 0
 report_end:
 file: dw 0
 result_name: db 'RESULT.BIN',0
-task: times 39 db 0
-module: times 275 db 0
+task: times 40 db 0
+module: times 276 db 0
 class: times 264 db 0
 data_end:
 image_end:

@@ -58,7 +58,7 @@ BOOL TOOLHELPAPI InterruptRegister(
 
     /* Fill in the useful fields */
     pInt->hTask = hTask;
-    pInt->lpfn = lpfnCallback;
+    pInt->lpfn = (LPFNCALLBACK) lpfnCallback;
 
     /* If this is the only handler, just insert it */
     if (!npIntHead)

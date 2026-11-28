@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "4f3cbaa2b781fb2b2a7db3678bbbc4732d7ec66ed4994b4f2ffda9def3f5ef80",
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -434,9 +434,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/TOOLHELP.DLL",
-      "bytes": 15520,
-      "sha256": "ddeeccc103f7e3c105602a6f791792baa7778a796709be63983a8a921df80cfe",
-      "source": "src\\mvdm\\wow16\\toolhelp\\TOOLHELP.DLL",
+      "bytes": 13888,
+      "sha256": "b673812fdd612b786e89c9a9c23bb4d9f5838444be6d6bb75bc38eecdd00f32d",
+      "source": "XP SP3 Professional original; T485 S19 G089",
       "format": "NE",
       "module": "TOOLHELP",
       "imports": [

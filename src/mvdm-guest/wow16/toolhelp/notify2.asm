@@ -570,7 +570,7 @@ DN_100: cmp     ax,NI_INCHAR            ;InChar?
 
         ;** NOTE:  The following notifications are defined as "NEW" and
         ;**     are NOT sent through the normal PTrace interface so as to
-        ;**     not break brain-damaged CodeSpew.  It stack faults when
+        ;**     not break CodeSpew.  It stack faults when
         ;**     it is sent a notification it doesn't understand.  So,
         ;**     here we don't bother decoding any of these unless we have
         ;**     the new (Win 3.1) style hook

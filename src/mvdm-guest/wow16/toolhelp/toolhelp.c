@@ -132,7 +132,7 @@ int PASCAL ToolHelpLibMain(
         /* Call the timer API to see if the timer's really installed,
          *  and if it is, get the address of the get time function
          */
-        lpfntimeGetDevCaps =
+        lpfntimeGetDevCaps = (UINT(WINAPI *)(TIMECAPS FAR *, UINT))
             GetProcAddress(hMMSys, MAKEINTRESOURCE(604));
         if ((*lpfntimeGetDevCaps)(&tc, sizeof (tc)) == TIMERR_NOERROR)
             lpfntimeGetTime =
