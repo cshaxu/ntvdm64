@@ -21,7 +21,10 @@
 #include "user.h"
 
 
-#define FUN_FINALUSERINIT       400 // Internal
+/* These must match counterparts in mvdm\inc\wowusr.h */
+#define NW_FINALUSERINIT       4 // Internal
+#define NW_KRNL386SEGS         5 // Internal
+
 DWORD API NotifyWow(WORD, LPBYTE);
 VOID FAR PASCAL PatchUserStrRtnsToThunk(VOID);
 /***************************************************************************
@@ -41,6 +44,8 @@ HWND    hwndDesktop;        // handle to the desktop window
 
 BOOL fThunkStrRtns;         // if TRUE we thunk to Win32 (see winlang.asm)
 
+
+
 FARPROC LPCHECKMETAFILE;
 
 /***************************************************************************
@@ -55,11 +60,11 @@ int FAR PASCAL LibMain(HANDLE hInstance)
     HDC hDC;
 #endif
     HANDLE   hLib;
+    HANDLE   hInstKrnl;
 
     dprintf(3,"Initializing...");
 
-    // Notify the hInstance of USER to wow32. the index FUN_FINALUSERINIT is
-    // just an existing index - no need to define new index.
+    // Notify the hInstance of USER to wow32.
     //                                                     - Nanduri
     //
     // Overload this to return the ANSI code page from Win32 GetACP.
@@ -70,12 +75,16 @@ int FAR PASCAL LibMain(HANDLE hInstance)
 #ifdef PMODE32
         extern _cdecl wow16gpsi(void);
         extern _cdecl wow16CsrFlag(void);
+        extern _cdecl wow16gHighestUserAddress(void);
 #endif
         WORD wCS;
         extern WORD MaxDWPMsg;
         extern BYTE DWPBits[1];
         extern WORD cbDWPBits;
 
+// NOTE: these two structs are also in mvdm\inc\wowusr.h 
+//       USERCLIENTGLOBALS  &  KRNL386SEGS
+//       - they must be the same!!!
         struct {
             WORD       hInstance;
             LPSTR FAR *lpgpsi;
@@ -84,15 +93,27 @@ int FAR PASCAL LibMain(HANDLE hInstance)
             LPWORD     lpwMaxDWPMsg;
             LPSTR      lpDWPBits;
             WORD       cbDWPBits;
+            WORD       wUnusedPadding;
+            DWORD      pfnGetProcModule;
+            LPSTR FAR *lpHighestAddress;
         } UserInit16;
 
+        struct {
+            WORD CodeSeg1;
+            WORD CodeSeg2;
+            WORD CodeSeg3;
+            WORD DataSeg1;
+        } Krnl386Segs;
+            
         UserInit16.hInstance        = (WORD)hInstance;
 #ifdef PMODE32
         UserInit16.lpgpsi           = (LPSTR *)wow16gpsi;
         UserInit16.lpCallCsrFlag    = (LPSTR *)wow16CsrFlag;
+        UserInit16.lpHighestAddress = (LPSTR *)&wow16gHighestUserAddress;
 #else
         UserInit16.lpgpsi           = (LPSTR *)0;
         UserInit16.lpCallCsrFlag    = (LPSTR *)0;
+        UserInit16.lpHighestAddress = (LPSTR *)0;
 #endif
 
 #ifdef WOWDBG
@@ -105,8 +126,24 @@ int FAR PASCAL LibMain(HANDLE hInstance)
         UserInit16.lpwMaxDWPMsg = (LPWORD) MAKELONG((WORD)&MaxDWPMsg, wCS);
         UserInit16.lpDWPBits = (LPBYTE) MAKELONG((WORD)&DWPBits[0], wCS);
         UserInit16.cbDWPBits = *(LPWORD) MAKELONG((WORD)&cbDWPBits, wCS);
+        UserInit16.pfnGetProcModule = (DWORD)(FARPROC) GetProcModule;
 
-        fThunkStrRtns = NotifyWow(FUN_FINALUSERINIT, (LPBYTE)&UserInit16);
+        fThunkStrRtns = NotifyWow(NW_FINALUSERINIT, (LPBYTE)&UserInit16);
+
+        // now that wow32 knows pfnGetProcModule we can call GetProcAddress
+        // to get the kernel code & data segs
+        hInstKrnl = LoadLibrary("krnl386.exe");
+        FreeLibrary(hInstKrnl);
+
+        Krnl386Segs.CodeSeg1 = HIWORD(GetProcAddress(hInstKrnl, 
+                                                     "LoadResource"));
+        Krnl386Segs.CodeSeg2 = HIWORD(GetProcAddress(hInstKrnl, 
+                                                     "LoadModule"));
+        Krnl386Segs.CodeSeg3 = HIWORD(GetProcAddress(hInstKrnl, 
+                                                     "FindResource"));
+        Krnl386Segs.DataSeg1 = (WORD)hInstKrnl;
+
+        NotifyWow(NW_KRNL386SEGS, (LPBYTE)&Krnl386Segs);
 
         //
         // fThunkStrRtns defaults to TRUE outside the U.S. English

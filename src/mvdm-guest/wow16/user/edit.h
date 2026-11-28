@@ -116,7 +116,7 @@ typedef struct tagED
     WORD    fAutoVScroll  : 1; /* Automatically scroll vertically */
     WORD    fAutoHScroll  : 1; /* Automatically scroll horizontally */
     WORD    fNoHideSel    : 1; /* Hide sel when we lose focus? */
-#ifdef DBCS
+#ifdef FE_SB
     WORD    fDBCS         : 1; /* Are we use DBCS font set for editing? */
 #else
     WORD    fKanji        : 1;
@@ -184,7 +184,7 @@ typedef struct tagED
     HBRUSH  hbrHiliteBk;       /* Hilite background color brush. */
     DWORD   rgbHiliteBk;       /* Hilite background color */  
     DWORD   rgbHiliteText;     /* Hilite Text color */
-#ifdef DBCS
+#ifdef FE_SB
     BYTE    charSet;		/* Character set for current selected font */
     HANDLE  hDBCSVector;	/* Handle to the DBCS vector table */
     BYTE    DBCSVector[8];      /* DBCS vector table which contains flag
@@ -308,7 +308,7 @@ LONG  FAR  PASCAL SLEditWndProc(HWND, register PED, WORD, register WORD, LONG);
 LONG  FAR PASCAL EditWndProc(HWND, WORD, register WORD, LONG);
 
 
-#ifdef DBCS
+#ifdef FE_SB
 /****************************************************************************/
 /* DBCS Support Routines                                                    */
 /****************************************************************************/

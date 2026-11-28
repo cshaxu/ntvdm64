@@ -291,6 +291,9 @@ BOOL            fRedraw;
   HANDLE          hOldFont=NULL;
   RECT            rc;
   PINT            charWidth;
+#ifdef FE_SB
+  unsigned short LangID;
+#endif
 
   hdc = GetDC(ped->hwnd);
   ped->hFont = hfont;
@@ -337,13 +340,17 @@ BOOL            fRedraw;
         }
     }
 
-#ifdef DBCS
+#ifdef FE_SB
     /* In DBCS Windows, Edit Control must handle Double Byte Character
      * in case of charset of the font is 128(Japan) or 129(Korea).
      */
-     ped->charSet = TextMetrics.tmCharSet;
-     ECGetDBCSVector( ped );
-     ped->fDBCS = 1;
+     LangID = GetSystemDefaultLangID();
+     if (LangID == 0x411 || LangID == 0x412 || LangID == 0x404 || LangID == 0x804 || LangID == 0xC04)
+     {
+        ped->charSet = TextMetrics.tmCharSet;
+        ECGetDBCSVector( ped );
+        ped->fDBCS = 1;
+     }
 #endif
 
   if (!hfont)

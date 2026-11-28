@@ -6,7 +6,7 @@ TITLE -  Converted Winrect.c to Assembler
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1     ; to suppress including most of the crap in user.inc
+NOEXTERNS=1     ; to suppress including most of the stuff in user.inc
     include user.inc
     .list
 

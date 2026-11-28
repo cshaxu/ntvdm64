@@ -19,12 +19,13 @@
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1         ; to suppress including most of the crap in user.inc
+NOEXTERNS=1         ; to suppress including most of the stuff in user.inc
     include user.inc
 
     .list
 
 externFP    GetModuleHandle
+externFP    WOW16Call
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -129,7 +130,7 @@ cEnd <nogen>
 ;;;    DUserThunk  GETSYSMODALWINDOW,0 ; local api in winmisc1.asm
     UserThunk   GETSYSTEMMENU
     UserThunk   GETTABBEDTEXTEXTENT
-    UserThunk   GETTASKFROMHWND
+;;;    UserThunk   GETTASKFROMHWND  ; No longer exported in Win95
     DUserThunk  GETTIMERRESOLUTION
 
 sEnd    CODE

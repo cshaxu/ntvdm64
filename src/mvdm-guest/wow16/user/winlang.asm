@@ -72,10 +72,10 @@ LabelW  StrRtnsPatchTable
 ;
 ; These two functions need to be thunked only for DBCS builds
 ;
-ifdef   DBCS
+ifdef   FE_SB
         dw codeOffset IAnsiPrev,           codeOffset Win32AnsiPrev
         dw codeOffset IAnsiNext,           codeOffset Win32AnsiNext
-endif ; DBCS
+endif ; FE_SB
 
         dw codeOffset IAnsiUpper,          codeOffset Win32AnsiUpper
         dw codeOffset IAnsiLower,          codeOffset Win32AnsiLower
@@ -390,7 +390,7 @@ cBegin
         mov     ax,di
         call    MyUpper         ; if passed a char, just upper case it.
         jcxz    au1
-        inc     cx              ; take care of the stupid case of sign propagation
+        inc     cx              ; take care of the case of sign propagation
         jz      au1
         dec     cx
         call    MyAnsiUpper     ; otherwise upper case the whole string
@@ -419,7 +419,7 @@ cBegin
         mov     ax,di
         call    MyLower         ; if passed a char, just lower case it.
         jcxz    al1
-        inc     cx              ; take care of the stupid case of sign propagation
+        inc     cx              ; take care of the case of sign propagation
         jz      al1
         dec     cx
         call    MyAnsiLower     ; otherwise lower case the whole string

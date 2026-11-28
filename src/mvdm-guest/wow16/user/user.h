@@ -863,7 +863,7 @@ BOOL      CallMouseHook(int code, WPARAM wParam, LPARAM lParam);
 
 void      UnhookHooks(HANDLE h, BOOL fQueue);
 
-HMODULE   GetProcModule(FARPROC lpfn);
+HMODULE FAR PASCAL GetProcModule(FARPROC lpfn);
 HQ    HqFromTask(HTASK htask);
 
 void UnhookHotKeyHooks(HMODULE hmodule);
@@ -966,7 +966,7 @@ extern HRGN hrgnSPB1;       // More temp regions
 extern HRGN hrgnSPB2;
 
 // This macro can be used to quickly avoid far calls to the SPB code.
-// In some cases it can prevent sucking in the segment that contains
+// In some cases it can prevent pulling in the segment that contains
 // all the code.
 //
 #define AnySpbs()   (pspbFirst != NULL)     // TRUE if there are any SPBs

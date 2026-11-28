@@ -20,10 +20,12 @@
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1         ; to suppress including most of the crap in user.inc
+NOEXTERNS=1         ; to suppress including most of the stuff in user.inc
     include user.inc
 
     .list
+
+externFP    WOW16Call
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -133,7 +135,7 @@ assumes ES,NOTHING
 ;;; DUserThunk  WNETDIRECTORYNOTIFY
 ;;; DUserThunk  WNETGETPROPERTYTEXT
     DUserThunk  NOTIFYWOW
-    DUserThunk  WOWGETIDFROMDIRECTORY
+    DUserThunk  Win32WinHelp          
 sEnd    CODE
 
 end

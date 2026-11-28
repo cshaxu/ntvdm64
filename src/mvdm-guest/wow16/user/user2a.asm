@@ -19,12 +19,13 @@
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1         ; to suppress including most of the crap in user.inc
+NOEXTERNS=1         ; to suppress including most of the stuff in user.inc
     include user.inc
 
     .list
 
 externFP    GetModuleHandle
+externFP    WOW16Call
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -93,10 +94,6 @@ FUN_WOWLOADBITMAP EQU FUN_LOADBITMAP
 
 FUN_WOWLOADCURSORICON EQU FUN_LOADCURSOR
     DUserThunk	WOWLOADCURSORICON, %(size LOADCURSOR16)
-
-    DUserThunk  LOADCURSORICONHANDLER
-    DUserThunk  LOADDIBCURSORHANDLER
-    DUserThunk  LOADDIBICONHANDLER
 
 ;FUN_WOWLOADICON EQU FUN_LOADICON
 ;   DUserThunk	WOWLOADICON, %(size LOADICON16)

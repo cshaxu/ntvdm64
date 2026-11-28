@@ -11,3 +11,4 @@ s/\(rep.movs\)d$/\1 dword ptr [edi], dword ptr [esi]/p
 s/\(rep.movs\)b$/\1 byte ptr [edi], byte ptr [esi]/p
 s/\(rep[a-z]*.scas\)b$/\1 byte ptr [edi]/p
 s/\(EXTRN.*_wow16.*DWORD\)/; \1/p
+s/leave$/ db 066h, 0c9h    ; 32 bit prefix + 'leave'/p

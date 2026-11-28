@@ -27,7 +27,7 @@
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1     ; to suppress including most of the crap in user.inc
+NOEXTERNS=1     ; to suppress including most of the stuff in user.inc
     include user.inc
 
     .list
@@ -48,6 +48,9 @@ externFP    SetTaskSignalProc
 externFP    NewSignalProc
 externFP    IsWindow
 externFP    CreateQueue
+externFP    WOW16Call
+externFP    TileWindows
+externFP    CascadeWindows
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -351,7 +354,6 @@ cEnd <nogen>
     UserThunk   CALLMSGFILTER
     UserThunk   CALLWINDOWPROC
     UserThunk   CARETBLINKPROC
-    DUserThunk  CASCADECHILDWINDOWS
     UserThunk   CHANGECLIPBOARDCHAIN
     UserThunk   CHANGEMENU
     UserThunk   CHECKDLGBUTTON
@@ -394,6 +396,27 @@ FUN_WOWCLOSECOMM EQU FUN_CLOSECOMM
     UserThunk   DEFFRAMEPROC
     UserThunk   DEFMDICHILDPROC
     PUserThunk   DEFWINDOWPROC,CheckDefWindowProc
+
+.386p
+LabelFP <PUBLIC, CascadeChildWindows>
+        xor     edx, edx
+        pop     eax             ; save caller's return addr
+        push    edx             ; lpRect == NULL
+        push    dx              ; chwnd == 0
+        push    edx             ; ahwnd == NULL
+        push    eax
+        jmp     CascadeWindows
+
+LabelFP <PUBLIC, TileChildWindows>
+        xor     edx, edx
+        pop     eax             ; save caller's return addr
+        push    edx             ; lpRect == NULL
+        push    dx              ; chwnd == 0
+        push    edx             ; ahwnd == NULL
+        push    eax
+        jmp     TileWindows
+.286p
+
 
 ; From Win 3.1 final inentry.asm - mattfe
 ;=========================================================================

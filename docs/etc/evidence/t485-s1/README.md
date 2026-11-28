@@ -419,3 +419,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G086-G088 source delivery](g086-g088.md), [receipt](g086-g088-result.json).
 
 - [G089 original XP TOOLHELP](g089.md), [receipt](g089-result.json).
+
+- [G090 original USER delivery](g090.md), [receipt](g090-result.json).

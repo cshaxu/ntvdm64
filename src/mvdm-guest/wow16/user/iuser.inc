@@ -212,5 +212,5 @@ GetNextDriver		   equ	<IGetNextDriver>
 GetDriverInfo		   equ	<IGetDriverInfo>
 SelectPalette		   equ	<ISelectPalette>
 RealizePalette		   equ	<IRealizePalette>
-wsprintf		   equ	<Iwsprintf>
+;wsprintf                   equ  <Iwsprintf>  ; see user.api
 wvsprintf		   equ	<Iwvsprintf>

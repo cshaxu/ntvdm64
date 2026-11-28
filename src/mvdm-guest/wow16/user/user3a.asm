@@ -20,10 +20,12 @@
     include wow.inc
     include wowusr.inc
     include cmacros.inc
-NOEXTERNS=1         ; to suppress including most of the crap in user.inc
+NOEXTERNS=1         ; to suppress including most of the stuff in user.inc
     include user.inc
 
     .list
+
+externFP    WOW16Call
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -155,6 +157,46 @@ cBegin
     ret
 cEnd <nogen>
 
+;
+; Our message queues resize automagically, so just say YES
+; to whatever they ask for.
+;
+
+cProc SetMessageQueue,<PUBLIC,FAR,PASCAL,NODATA,WIN>
+        ParmW qSize
+cBegin
+        mov   ax,1      ; just say we did it
+cEnd
+
+ExternFP        <GetCurrentTask>
+ExternFP        <HqCurrent>
+
+externA __MOD_DUSER
+
+cProc SysErrorBox,<PUBLIC,FAR,PASCAL,NODATA,WIN>
+cBegin <nogen>
+        ; we check whether the queue exists for this process
+
+        call GetCurrentTask
+        or ax, ax
+        jz i_SysErrorBox
+
+        call HqCurrent ; flags are set on exit
+        jz i_SysErrorBox
+
+        push size SysErrorBox16
+
+        t_SysErrorBox:
+                push word ptr HI_WCALLID
+                push __MOD_DUSER + FUN_SYSERRORBOX
+                call WOW16Call
+        .erre (($ - t_SysErrorBox) EQ (05h + 03h + 03h))
+
+i_SysErrorBox:
+       retf 0eh
+cEnd <nogen>
+
+
 
     UserThunk   SETCOMMBREAK
     UserThunk   SETCOMMEVENTMASK
@@ -174,7 +216,6 @@ cEnd <nogen>
     UserThunk   SETKEYBOARDSTATE
     UserThunk   SETMENU
     UserThunk   SETMENUITEMBITMAPS
-    DUserThunk  SETMESSAGEQUEUE
     UserThunk   SETPARENT
     UserThunk   SETPROP
 ;;;    UserThunk   SETRECT         ; LOCALAPI in winrect.asm
@@ -205,11 +246,9 @@ cEnd <nogen>
     DUserThunk  SWAPMOUSEBUTTON
     DUserThunk  SWITCHTOTHISWINDOW
     UserThunk   SWITCHWNDPROC
-    DUserThunk  SYSERRORBOX
+;;;    DUserThunk  SYSERRORBOX  ; LOCALAPI in this file
     UserThunk   TABBEDTEXTOUT
     UserThunk   TABTHETEXTOUTFORWIMPS
-    DUserThunk  TILECHILDWINDOWS
-    UserThunk   TITLEWNDPROC
     UserThunk   TRACKPOPUPMENU
     PUserThunk   TRANSLATEACCELERATOR,CheckAccMsgForTranslate
     PUserThunk   TRANSLATEMDISYSACCEL,CheckMDIAccMsgForTranslate
@@ -225,4 +264,3 @@ cEnd <nogen>
 sEnd    CODE
 
 end
-

@@ -13,7 +13,7 @@ LRESULT FAR InternalBroadcastDriverMessage(HDRVR  hDriverStart,
  *
  * If flags & IBDM_SENDMESSAGE then only send message to
  * hDriverStart and ignore other flags. Fail if not
- * 0<hDriverStart<=cInstalledDrivers. 
+ * 0<hDriverStart<=cInstalledDrivers.
  *
  * If flags & IBDM_FIRSTINSTANCEONLY then send message to one instance of
  * each driver between hDriverStart and cInstalledDrivers.
@@ -32,7 +32,7 @@ LRESULT FAR InternalBroadcastDriverMessage(HDRVR  hDriverStart,
       return(FALSE);
 
   if (idFirstDriver == -1)
-      /* No drivers in the list 
+      /* No drivers in the list
        */
       return(FALSE);
 
@@ -69,11 +69,11 @@ LRESULT FAR InternalBroadcastDriverMessage(HDRVR  hDriverStart,
     {
        if (lpdt[id].hModule)
          {
-           if ((flags & IBDM_FIRSTINSTANCEONLY) && 
+           if ((flags & IBDM_FIRSTINSTANCEONLY) &&
                !lpdt[id].fFirstEntry)
                continue;
 
-           result = 
+           result =
            (*lpdt[id].lpDriverEntryPoint)(lpdt[id].dwDriverIdentifier,
 					  (HDRVR)(id+1),
                                           message,
@@ -108,7 +108,7 @@ LRESULT FAR InternalBroadcastDriverMessage(HDRVR  hDriverStart,
 
 
 LRESULT API ISendDriverMessage(HDRVR  hDriverID,
-			       WORD   message,
+			       UINT   message,
 			       LPARAM lParam1,
 			       LPARAM lParam2)
 {
@@ -127,7 +127,7 @@ BOOL API IGetDriverInfo(HDRVR hDriver, LPDRIVERINFOSTRUCT lpDriverInfoStruct)
   LPDRIVERTABLE lpdt;
   BOOL          ret = FALSE;
 
-  if (!lpDriverInfoStruct || 
+  if (!lpDriverInfoStruct ||
       lpDriverInfoStruct->length != sizeof(DRIVERINFOSTRUCT))
     {
       /* Error in struct size
@@ -183,7 +183,7 @@ HDRVR API IGetNextDriver(HDRVR hStart, DWORD dwFlags)
           iStart = (int)hStart-1;
 
 	  if (iStart == idFirstDriver)
-	      /* If we are at the first driver, nothing left to do 
+	      /* If we are at the first driver, nothing left to do
 	       */
 	      return((HDRVR)0);
 
@@ -202,7 +202,7 @@ HDRVR API IGetNextDriver(HDRVR hStart, DWORD dwFlags)
 	  iStart = (int)hStart-1;
 
           if (iStart == idLastDriver)
-              /* If we are at the last driver, nothing left to do. 
+              /* If we are at the last driver, nothing left to do.
 	       */
               return((HDRVR)0);
 
@@ -215,7 +215,7 @@ HDRVR API IGetNextDriver(HDRVR hStart, DWORD dwFlags)
 
   if (!lpdt[iStart].hModule)
     {
-      /* Bogus driver handle passed in 
+      /* Bogus driver handle passed in
        */
       DebugErr(DBF_ERROR, "GetNextDriver: Invalid starting driver handle");
       return(0);
@@ -227,7 +227,7 @@ HDRVR API IGetNextDriver(HDRVR hStart, DWORD dwFlags)
     {
        if (lpdt[id].hModule)
          {
-           if ((dwFlags & GND_FIRSTINSTANCEONLY) && 
+           if ((dwFlags & GND_FIRSTINSTANCEONLY) &&
                !lpdt[id].fFirstEntry)
                continue;
 
@@ -243,7 +243,7 @@ HDRVR API IGetNextDriver(HDRVR hStart, DWORD dwFlags)
 LRESULT API IDefDriverProc(dwDriverIdentifier, driverID, message, lParam1, lParam2)
 DWORD  dwDriverIdentifier;
 HDRVR  driverID;
-WORD   message;
+UINT   message;
 LPARAM lParam1;
 LPARAM lParam2;
 {

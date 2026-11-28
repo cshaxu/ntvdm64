@@ -1,8 +1,8 @@
 @echo off
-echo WOWASMC.CMD - Generating wowc.asm file from wowasmc.asm
+echo WOWASMC.CMD : Generating wowc.asm file from wowasmc.asm
 cd c
 sed -f ..\wowasm.sed %1.asm > %2.asm
-echo WOWASMC.CMD - making wowc.obj to filter Jump out of range erorrs
+echo WOWASMC.CMD : making wowc.obj to filter Jump out of range erorrs
 cd ..
 nmake /i c\%2.obj  | qgrep -y a2053 > wowtmp1.sed
 del %2.obj

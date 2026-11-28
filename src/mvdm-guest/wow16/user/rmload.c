@@ -49,7 +49,8 @@ typedef struct _LOADACCEL16 {    /* ldaccel */
     DWORD  cbAccel;
 } LOADACCEL16, FAR *PLOADACCEL16;
 
-#define FUN_LOADACCELERATORS        177 //
+/* This must match its counterpart in mvdm\inc\wowusr.h */
+#define NW_LOADACCELERATORS        3 //
 
 
 /*--------------------------------------------------------------------------*/
@@ -77,7 +78,7 @@ HACCEL API ILoadAccelerators(HINSTANCE hInstance, LPCSTR lpszAccName)
             loadaccel.pAccel = (LPBYTE)LockResource(hAccel);
             loadaccel.cbAccel = (DWORD)SizeofResource(hInstance, hrl);
 
-            if (NotifyWow(FUN_LOADACCELERATORS, (LPBYTE)&loadaccel)) {
+            if (NotifyWow(NW_LOADACCELERATORS, (LPBYTE)&loadaccel)) {
                 UnlockResource(hAccel);
             }
             else {
@@ -99,13 +100,11 @@ HACCEL API ILoadAccelerators(HINSTANCE hInstance, LPCSTR lpszAccName)
 
 
 
-int API ILoadString(h16Task, wID, lpBuffer, nBufferMax)
-
-HANDLE       h16Task;
-WORD         wID;
-LPSTR        lpBuffer;
-register int nBufferMax;
-
+int API ILoadString(
+    HINSTANCE    h16Task,
+    UINT         wID,
+    LPSTR        lpBuffer,
+    register int nBufferMax)
 {
     HANDLE   hResInfo;
     HANDLE   hStringSeg;

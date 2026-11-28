@@ -30,6 +30,10 @@ char CODESEG szDialogs[] = "DefaultDialogs";
 HWND hwndTopNet = NULL;
 CONNTEXT FAR * lpctDlg;
 
+#ifdef WOW
+typedef VOID (FAR *LPTELLKRNL) (HINSTANCE);
+#endif
+
 
 WORD API IWNetGetCaps(WORD nIndex)
 {
@@ -215,7 +219,7 @@ WORD NEAR PASCAL RestoreDevice(HWND hwndParent, LPSTR lpDev, BOOL fStartup, CONN
             goto Done;
         }
     }
-        
+
     if (fStartup)
 	goto GetFromINI;
 
@@ -350,7 +354,7 @@ void NEAR PASCAL ReportError(HWND hwndParent, WORD err, CONNTEXT FAR *lpct)
 
 typedef WORD (FAR PASCAL* PFN_NETRESTORECON)(HWND, LPSTR);
 
-WORD API WNetRestoreConnection(HWND hwndParent, LPSTR lpszDevice)
+UINT API WNetRestoreConnection(HWND hwndParent, LPSTR lpszDevice)
 {
     static char CODESEG szInRestore[]="InRestoreNetConnect";
     static char CODESEG szRestore[]="Restore";
@@ -487,6 +491,11 @@ void FAR PASCAL LW_InitNetInfo(void)
     char szFile[32];
     char szSection[32];
 
+#ifdef WOW
+    HINSTANCE hInst;
+    LPTELLKRNL lpTellKrnlWhoNetDrvIs;
+#endif
+
     pNetInfo=NULL;
 
     if (!LoadString(hInstanceWin,STR_NETDRIVER,szDriver,sizeof(szDriver)))
@@ -530,6 +539,23 @@ void FAR PASCAL LW_InitNetInfo(void)
 	    pNetInfo[i]=GetProcAddress(hWinnetDriver,MAKEINTRESOURCE(i+1));
 	  }
       }
+
+#ifdef WOW
+    // Sets up krnl robustness mechanism which allows us to prevent non-user.exe
+    // modules from freeing the net driver (ie. causing ref count=0).  Otherwise
+    // the proc addresses stored in pNetInfo would become invalid. bug #393078
+    hInst = LoadLibrary("krnl386.exe");
+
+    // if this fails, we just fly without robustness -- the way we used to...
+    if(HINSTANCE_ERROR <= hInst) {
+        lpTellKrnlWhoNetDrvIs =
+                     (LPTELLKRNL) GetProcAddress(hInst, MAKEINTRESOURCE(545));
+        if(lpTellKrnlWhoNetDrvIs) {
+           lpTellKrnlWhoNetDrvIs(hWinnetDriver);
+        }
+    }
+    FreeLibrary(hInst);
+#endif
 
     WNetEnable();
 }

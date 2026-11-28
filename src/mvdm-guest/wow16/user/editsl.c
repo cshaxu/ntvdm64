@@ -471,7 +471,7 @@ HDC           hdc;
       LocalUnlock(ped->hText);
     }
 
-#ifdef DBCS
+#ifdef FE_SB
   pText = (PSTR) LocalLock(ped->hText);
   newScreenStartX = ECAdjustIch( ped,pText,newScreenStartX );
   LocalUnlock(ped->hText);
@@ -653,7 +653,7 @@ int           keyMods;
   register HDC  hdc;
   unsigned char keyPress = LOBYTE(keyValue);
   BOOL          updateText = FALSE;
-#ifdef DBCS
+#ifdef FE_SB
   PSTR pText;
   int InsertTextLen = 0;
   WORD DBCSkey;
@@ -680,7 +680,7 @@ int           keyMods;
         {
           /* There was no selection to delete so we just delete character 
              left if available */
-#ifdef DBCS
+#ifdef FE_SB
           pText = LMHtoP( ped->hText );
           if( ECAnsiPrev( ped,pText, pText+ped->ichMinSel) == pText+ped->ichMinSel-2)
               ped->ichMinSel--;
@@ -694,7 +694,7 @@ int           keyMods;
     default:
       if (keyPress >= ' ')
         {
-#ifdef DBCS
+#ifdef FE_SB
           InsertTextLen = 1;
           if( IsDBCSLeadByte( keyPress ) )
               if( ( DBCSkey = DBCSCombine( ped->hwnd, keyPress ) ) != NULL )
@@ -727,7 +727,7 @@ int           keyMods;
       ECNotifyParent(ped, EN_UPDATE);
       hdc = ECGetEditDC(ped,FALSE);
       if (!SLScrollText(ped,hdc))
-#ifdef DBCS
+#ifdef FE_SB
           SLDrawText(ped,hdc,(ped->ichCaret == 0 ? 0 :ped->ichCaret - InsertTextLen));
 #else
           SLDrawText(ped,hdc,(ped->ichCaret == 0 ? 0 :ped->ichCaret - 1));
@@ -775,7 +775,7 @@ void NEAR PASCAL SLKeyDownHandler(register PED  ped,
   BOOL fIsListVisible;
   BOOL fIsExtendedUI;
 
-#ifdef DBCS
+#ifdef FE_SB
   PSTR pText;
 #endif
 
@@ -835,7 +835,7 @@ DropExtendedUIListBox:
           {
              case NONEDOWN:
                /* Clear selection, move caret left */
-#ifdef DBCS
+#ifdef FE_SB
                pText = LMHtoP( ped->hText );
                if( ECAnsiPrev( ped, pText, pText + ped->ichCaret ) ==
                    pText + ped->ichCaret - 2 )
@@ -853,7 +853,7 @@ DropExtendedUIListBox:
 
              case SHFTDOWN:
                /* Extend selection, move caret left */
-#ifdef DBCS
+#ifdef FE_SB
                pText = LMHtoP( ped->hText );
                if( ECAnsiPrev( ped, pText, pText + ped->ichCaret ) ==
                    pText + ped->ichCaret - 2 )
@@ -932,7 +932,7 @@ DropExtendedUIListBox:
           {
              case NONEDOWN:
                /* Clear selection, move caret right */
-#ifdef DBCS
+#ifdef FE_SB
                pText = LMHtoP( ped->hText ) + ped->ichCaret;
                if( ECIsDBCSLeadByte( ped, *pText ) )
                  ped->ichCaret++;
@@ -949,7 +949,7 @@ DropExtendedUIListBox:
 
              case SHFTDOWN:
                /* Extend selection, move caret right */
-#ifdef DBCS
+#ifdef FE_SB
                pText = LMHtoP( ped->hText ) + ped->ichCaret;
                if( ECIsDBCSLeadByte( ped, *pText ) )
                  ped->ichCaret++;
@@ -1059,7 +1059,7 @@ DropExtendedUIListBox:
                {
                  /* Move cursor forwards and simulate a backspace.  
 		  */
-#ifdef DBCS
+#ifdef FE_SB
                  pText = LMHtoP( ped->hText ) + ped->ichCaret;
                  if( ECIsDBCSLeadByte( ped, *pText ) )
                    ped->ichCaret++;
@@ -1229,7 +1229,7 @@ POINT         mousePt;
       cch--;
     }
 
-#ifdef DBCS
+#ifdef FE_SB
   cch = ECAdjustIch( ped, pText, cch );
 #endif
 
@@ -1256,7 +1256,7 @@ POINT          mousePt;
 
   ICH mouseIch = SLMouseToIch(ped, hdc, mousePt);
 
-#ifdef DBCS
+#ifdef FE_SB
   LPSTR pText;
 
   pText = LocalLock( ped->hText );
@@ -1272,7 +1272,7 @@ POINT          mousePt;
        * shift key is down, extend selection to word we double clicked on else
        * clear current selection and select word.  
        */
-#ifdef DBCS
+#ifdef FE_SB
       pText = LocalLock( ped->hText ) + ped->ichCaret;
       selection = ECWord(ped,ped->ichCaret,
           (ECIsDBCSLeadByte(ped,*pText) && ped->ichCaret < ped->cch) ? FALSE : TRUE );

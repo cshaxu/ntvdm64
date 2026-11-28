@@ -23,15 +23,28 @@
 
 #define   NO_REDEF_SENDMESSAGE
 #include  "user.h"
-
-//
-// We define certain things here because including mvdm\inc\*.h files here
-// will lead to endless mess.
-//
+#define _WINGDIP_             // We need to define these to prevent 
+#include  "wowcmpat.h"        // redefinition of the GACF flags
 
 #define WM_WINHELP 0x38
 DWORD API NotifyWow(WORD, LPBYTE);
-#define FUN_WINHELP         171 //
+
+BOOL API 
+Win32WinHelp(
+	HWND hwndMain, 
+	LPCSTR lpszHelp, 
+	UINT usCommand, 
+	DWORD ulData
+        );
+
+DWORD WINAPI
+GetWOWCompatFlagsEx(
+        void
+        );
+
+
+/* This must match its counterpart in mvdm\inc\wowusr.h */
+#define NW_WINHELP         6 // Internal
 
 WORD      msgWinHelp = 0;
 char CODESEG szMS_WINHELP[] = "MS_WINHELP";
@@ -227,13 +240,25 @@ BOOL LaunchHelp(VOID)
 BOOL API IWinHelp(hwndMain, lpszHelp, usCommand, ulData)
 HWND               hwndMain;
 LPCSTR         lpszHelp;
-WORD               usCommand;
+UINT               usCommand;
 DWORD              ulData;
 {
   register HANDLE  hHlp;
   DWORD            dwHelpPid;           /* loword is hwndHelp             */
                                         /* hiword TRUE if hwndHelp is of this process */
+  DWORD  dwWOWCompatFlagsEx;
+  
 
+  /* RAID BUG 394455
+     Some apps have problems loading their help files with 16 bit winhelp. Hard coded paths,
+     32 bit helper dlls, etc. These issues can be fixed by redirecting the call to winhelp32. 
+     Check to see if the compatibility bit has been set for this app. */
+  dwWOWCompatFlagsEx = GetWOWCompatFlagsEx();
+  
+  if (dwWOWCompatFlagsEx & WOWCFEX_USEWINHELP32) {
+      return Win32WinHelp(hwndMain, lpszHelp, usCommand, ulData);
+      }
+  
   if (msgWinHelp == 0) {
 
     /* Register private WinHelp message for communicating to WinHelp via
@@ -247,7 +272,7 @@ DWORD              ulData;
   if (!(hHlp = HFill(lpszHelp, usCommand, ulData)))
       return(FALSE);
 
-  if ((dwHelpPid = (DWORD)NotifyWow(FUN_WINHELP, szMS_WINHELP)) == (DWORD)NULL)
+  if ((dwHelpPid = (DWORD)NotifyWow(NW_WINHELP, szMS_WINHELP)) == (DWORD)NULL)
     {
       if (usCommand == HELP_QUIT)    /* Don't bother to load HELP just to*/
         {
@@ -256,7 +281,7 @@ DWORD              ulData;
         }
 
       /* Can't find it --> launch it  */
-      if (!LaunchHelp() || ((dwHelpPid = (DWORD)NotifyWow(FUN_WINHELP, szMS_WINHELP)) == (DWORD)NULL))
+      if (!LaunchHelp() || ((dwHelpPid = (DWORD)NotifyWow(NW_WINHELP, szMS_WINHELP)) == (DWORD)NULL))
         {
           /* Can't find help, or not enough memory to load help.*/
           GlobalFree(hHlp);

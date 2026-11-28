@@ -47,7 +47,7 @@ ExternNP	Loc_Upper
 ExternFP	IAnsiUpper
 ExternFP	IAnsiLower
 ExternFP	Ilstrcmpi
-ifdef DBCS
+ifdef FE_SB
 ExternFP	IsDBCSLeadByte
 endif
 
@@ -105,7 +105,7 @@ cEnd	nogen
 ;*									*
 ;*----------------------------------------------------------------------*
 
-ifdef	DBCS
+ifdef	FE_SB
 
 cProc	IAnsiPrev,<PUBLIC,FAR>
 ;       parmD   pFirst                  ; [bx+10] es:di
@@ -186,7 +186,7 @@ cBegin  nogen
 
         cmp     si,di           ; pointer to first char?
         jz      ap3             ; yes, just quit
-;;ifdef DBCS
+;;ifdef FE_SB
 ;;	xchg	si,di
 ;;ap1:    mov     dx,si
 ;;        lodsb                   ; get a char
@@ -199,7 +199,7 @@ cBegin  nogen
 ;;        mov     si,dx           ; return previous pointer
 ;;else
         dec     si              ; assume easy case...
-;;endif ; DBCS
+;;endif ; FE_SB
 ap3:    mov     ax,si
         mov     dx,ds
 
@@ -227,12 +227,12 @@ cBegin  nogen
         or      al,al
         jz      an1
         inc     di
-ifdef DBCS
+ifdef FE_SB
         cCall	IsDBCSLeadByte,<ax>
         cmp	al,0
         je      an1
         inc     di
-endif ; DBCS
+endif ; FE_SB
 an1:    mov     ax,di
         mov     dx,es
         pop     di
@@ -249,7 +249,7 @@ MyAnsiUpper:
         mov     si,di
 mau1:   lods    byte ptr es:[si]
 
-ifdef DBCS
+ifdef FE_SB
 	push	ax
         cCall   IsDBCSLeadByte,<ax>
 	cmp	ax,0
@@ -277,7 +277,7 @@ MyAnsiLower:
         mov     si,di
 mal1:   lods    byte ptr es:[si]
 
-ifdef DBCS
+ifdef FE_SB
 	push	ax
         cCall   IsDBCSLeadByte,<ax>     ; first byte of double byte?
 	cmp	ax,0

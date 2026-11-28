@@ -1539,7 +1539,7 @@ STIMERINFO  struc
 STIMERINFO  ends
 
 SKBINFO     struc
-    kbBegin1	    db 0    ; some range values for the Far East
+    kbBegin1	    db 0    ; some range values for the East Asia
     kbEnd1	    db 0
     kbBegin2	    db 0
     kbEnd2	    db 0

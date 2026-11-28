@@ -4,11 +4,16 @@
 
 include layer.inc
 
-LAYER_INCLUDE=1 	; to suppress including most of the crap in user.inc
+LAYER_INCLUDE=1 	; to suppress including most of the stuff in user.inc
 include user.inc
 ;include usermenu.inc
 
 .list
+
+
+_GPFIX SEGMENT WORD PUBLIC 'CODE'
+_GPFIX ENDS
+
 
 LAYER_START
 

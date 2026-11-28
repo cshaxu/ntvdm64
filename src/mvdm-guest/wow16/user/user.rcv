@@ -7,10 +7,10 @@
 
 #define VER_FILETYPE                    VFT_DLL
 #define VER_FILESUBTYPE                 VFT2_UNKNOWN
-#define VER_FILEDESCRIPTION_STR         "Windows User-interface core component"
 #define VER_INTERNALNAME_STR            "USER"
 #define VER_ORIGINALFILENAME_STR        "USER.EXE"
 
+#define VER_FILEDESCRIPTION_STR         "Windows User-interface core component"
 
 
 #include <common.ver>

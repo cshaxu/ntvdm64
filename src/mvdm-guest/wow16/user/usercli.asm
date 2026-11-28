@@ -12,13 +12,15 @@
     .xlist
     include ks386p.inc
     .286p
-NOEXTERNS=1         ; to suppress including most of the crap in user.inc
+NOEXTERNS=1         ; to suppress including most of the stuff in user.inc
     include wow.inc
     include wowusr.inc
     ;;;;;include cmacros.inc
     include user.inc
 
     .list
+
+externFP    WOW16Call
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
@@ -33,9 +35,19 @@ externFP WowSetCompatHandle
 
 ifndef PMODE32
 
-      USER16CLIENTTHUNK  macro Iapi, api
+      USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecificcode, callserver
           sBegin CODE
-              &Iapi &api
+
+              index = 0
+              IRP argtype, <argtypeslist>
+                  index = index + 1
+              ENDM
+
+              IFE index
+                  &Iapi &api, 0
+              ELSE
+                  &Iapi &api
+              ENDIF
           sEnd CODE
       endm
 
@@ -134,11 +146,6 @@ pushPSZ_DWORD   macro argname, apiname, argnumber
 
 endm
 
-pushLPRECT_FLAT macro argname
-    push dword ptr -1                  ; unreferenced parameter
-                                       ; effectively an assertion
-endm
-
 pushHHOOK_DWORD macro argname
     push dword ptr -1                  ; unreferenced parameter
                                        ; effectively an assertion
@@ -221,7 +228,7 @@ USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecific
     ;*** declare api
     ;
 
-    index = 0;
+    index = 0
     IRP argtype, <argtypeslist>
        index = index + 1
     ENDM
@@ -252,7 +259,7 @@ USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecific
             cProc I&api, <PUBLIC, FAR, PASCAL>, <ds>
         ENDIF
     ENDIF
-
+    
     ;*** declare args
     ;
 
@@ -286,9 +293,6 @@ USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecific
         IFIDNI <argtype>, <HWND>
             genparam W, arg%(nargcount)
         ENDIF
-        IFIDNI <argtype>, <LPRECTO>
-            genparam D, arg%(nargcount)
-        ENDIF
         IFIDNI <argtype>, <HHOOK>
             genparam D, arg%(nargcount)
         ENDIF
@@ -298,7 +302,7 @@ USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecific
     ;
 
     cBegin
-
+    
        ;*** set 32bit registers
        ;
 
@@ -341,9 +345,6 @@ USER16CLIENTTHUNK  macro Iapi, api, argtypeslist, returntype, api32, apispecific
                    ENDIF
                    IFIDNI <argtype>, <HWND>
                        pushINT_LONG   arg%argtopush
-                   ENDIF
-                   IFIDNI <argtype>, <LPRECTO>
-                       pushLPRECT_FLAT arg%argtopush
                    ENDIF
                    IFIDNI <argtype>, <HHOOK>
                        pushHHOOK_DWORD  arg%argtopush
@@ -422,18 +423,6 @@ assumes ES,NOTHING
 
 ;;;;;;;;;;sBegin  CODE              ; macro will generate this
 
-COPYRECT macro lprect16, lprect32
-    les bx, &lprect16
-    mov ecx, [&lprect32].rclLeft
-    mov es:[bx].rcLeft, cx
-    mov ecx, [&lprect32].rclTop
-    mov es:[bx].rcTop, cx
-    mov ecx, [&lprect32].rclRight
-    mov es:[bx].rcRight, cx
-    mov ecx, [&lprect32].rclBottom
-    mov es:[bx].rcBottom, cx
-endm
-
 APISPECIFICCODE_GETCLIENTRECT macro
     xor eax, eax
 endm
@@ -445,11 +434,7 @@ APISPECIFICCODE_GETKEYSTATE macro
 endm
 
 APISPECIFICCODE_GETWINDOWRECT macro
-    or  eax, eax
-    jz  @F
-    COPYRECT arg2, eax
     xor eax, eax
-@@:
 endm
 
 ; The following call is only for a dBase for Windows 5.0 bug. Notice however, that this
@@ -465,10 +450,12 @@ endm
 
 public _wow16gpsi
 public _wow16CsrFlag
+public _wow16gHighestUserAddress
 
 sBegin CODE
 _wow16gpsi            DD 0
-_wow16CsrFlag          DD 0
+_wow16CsrFlag         DD 0
+_wow16gHighestUserAddress  DD 0
 sEnd   CODE
 
     ; the following may end up calling wow32
@@ -498,7 +485,7 @@ sEnd   CODE
     USER16CLIENTTHUNK UserThunk,   GETSYSTEMMETRICS, <int>, int
     USER16CLIENTTHUNK UserThunk,   GETTOPWINDOW,     <hwnd>, hwnd
     USER16CLIENTTHUNK UserThunk,   GETWINDOW,        <hwnd, word>, hwnd
-    USER16CLIENTTHUNK UserThunk,   GETWINDOWRECT,    <hwnd, lprectO>,bool,,compatcode
+    USER16CLIENTTHUNK UserThunk,   GETWINDOWRECT,    <hwnd, psz>, bool,,compatcode
     USER16CLIENTTHUNK DUserThunk,  ISWINDOW,         <hwnd>, bool
     USER16CLIENTTHUNK UserThunk,   SCREENTOCLIENT,   <hwnd, psz>, boolzero
 ifdef DEBUG
@@ -522,8 +509,8 @@ sBegin CODE
 
 ifndef PMODE32
 
-    DUserThunk  GETTICKCOUNT
-    DUserThunk  GETCURRENTTIME
+    DUserThunk  GETTICKCOUNT, 0
+    DUserThunk  GETCURRENTTIME, 0
 
 else
 

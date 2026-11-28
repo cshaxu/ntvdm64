@@ -50,10 +50,10 @@ CALLBACK NewSignalProc(
 }
 
 HINSTANCE LoadAliasedLibrary(LPCSTR szLibFileName,
-			     LPCSTR szSection,
-			     LPCSTR szIniFile,
-			     LPSTR  lpstrTail,
-			     WORD   cbTail)
+                             LPCSTR szSection,
+                             LPCSTR szIniFile,
+                             LPSTR  lpstrTail,
+                             WORD   cbTail)
 {
   char          sz[128];
   LPSTR         pch;
@@ -68,11 +68,11 @@ HINSTANCE LoadAliasedLibrary(LPCSTR szLibFileName,
   /* read the filename and additional info. into sz
    */
   GetPrivateProfileString(szSection,          // ini section
-			  szLibFileName,      // key name
-			  szLibFileName,      // default if no match
-			  sz,                 // return buffer
-			  sizeof(sz),         // return buffer size
-			  szIniFile);         // ini. file
+                          szLibFileName,      // key name
+                          szLibFileName,      // default if no match
+                          sz,                 // return buffer
+                          sizeof(sz),         // return buffer size
+                          szIniFile);         // ini. file
 
   sz[sizeof(sz)-1] = 0;
 
@@ -83,17 +83,17 @@ HINSTANCE LoadAliasedLibrary(LPCSTR szLibFileName,
   while (*pch)
     {
       if (*pch == ' ')
-	{
-	  *pch++ = '\0';
-	  break;
-	}
+        {
+          *pch++ = '\0';
+          break;
+        }
       pch++;
     }
 
   // pch pts to ch after first space or null ch
 
   fd = OpenFile(sz, &os, OF_EXIST|OF_SHARE_DENY_NONE);
-  if (fd < 0)
+  if (HFILE_ERROR == fd)
       return((HINSTANCE)2);
 
   /* copy additional info. to lpstrTail
@@ -102,7 +102,7 @@ HINSTANCE LoadAliasedLibrary(LPCSTR szLibFileName,
   if (lpstrTail && cbTail)
     {
       while (cbTail-- && (*lpstrTail++ = *pch++))
-	  ;
+          ;
       *(lpstrTail-1) = 0;
     }
 
@@ -169,8 +169,8 @@ BOOL PASCAL CheckValidDriverProc(LPDRIVERTABLE lpdt, HDRVR hdrv)
 }
 
 LRESULT FAR InternalLoadDriver(LPCSTR szDriverName,
-			       LPCSTR szSectionName,
-			       LPCSTR lpstrTail,
+                               LPCSTR szSectionName,
+                               LPCSTR lpstrTail,
                                WORD   cbTail,
                                BOOL   fSendEnable)
 {
@@ -178,9 +178,9 @@ LRESULT FAR InternalLoadDriver(LPCSTR szDriverName,
   int           i;
   LPDRIVERTABLE lpdt;
   LPDRIVERTABLE lpdtBegin;
-  LRESULT	result;
-  HGLOBAL	h;
-  HINSTANCE	hInstance;
+  LRESULT       result;
+  HGLOBAL       h;
+  HINSTANCE     hInstance;
   char          szDrivers[20];
   char          szSystemIni[20];
 
@@ -217,7 +217,7 @@ LRESULT FAR InternalLoadDriver(LPCSTR szDriverName,
       if (lpdt->hModule == NULL)
         {
           index = i;
-	  break;
+          break;
         }
 
       lpdt++;
@@ -234,10 +234,10 @@ LRESULT FAR InternalLoadDriver(LPCSTR szDriverName,
    */
   lpdt->hModule = (HMODULE)1;
 
-  hInstance = LoadAliasedLibrary(szDriverName,
-                         szSectionName ? szSectionName : szDrivers,
+  hInstance = LoadAliasedLibrary((LPSTR)szDriverName,
+                         (LPSTR)(szSectionName ? szSectionName : szDrivers),
                          szSystemIni,
-                         lpstrTail,
+                         (LPSTR)lpstrTail,
                          cbTail);
   if (hInstance < HINSTANCE_ERROR)
     {
@@ -272,15 +272,15 @@ LRESULT FAR InternalLoadDriver(LPCSTR szDriverName,
        */
       if (!CheckValidDriverProc(lpdt, (HDRVR)(index+1)) ||
           !(lpdt->lpDriverEntryPoint)(lpdt->dwDriverIdentifier,
-				      (HDRVR)(index+1),
+                                      (HDRVR)(index+1),
                                       DRV_LOAD,
                                       0L, 0L))
         {
           /* Driver failed load call.
-	   */
+           */
           lpdt->lpDriverEntryPoint = NULL;
           lpdt->hModule = NULL;
-	  FreeLibrary(hInstance);
+          FreeLibrary(hInstance);
           result = 0L;
           goto LoadCleanUp;
         }
@@ -356,14 +356,14 @@ WORD FAR InternalFreeDriver(HDRVR hDriver, BOOL fSendDisable)
   if (w == 1)
     {
       if (fSendDisable)
-	  SendDriverMessage(hDriver, DRV_DISABLE, 0L, 0L);
+          SendDriverMessage(hDriver, DRV_DISABLE, 0L, 0L);
       SendDriverMessage(hDriver, DRV_FREE, 0L, 0L);
     }
   FreeLibrary(lpdt[(int)hDriver-1].hModule);
 
   // Clear the rest of the table entry
 
-  lpdt[(int)hDriver-1].hModule = 0;	       // this indicates free entry
+  lpdt[(int)hDriver-1].hModule = 0;            // this indicates free entry
   lpdt[(int)hDriver-1].fFirstEntry = 0;        // this is also just to be tidy
   lpdt[(int)hDriver-1].lpDriverEntryPoint = 0; // this is also just to be tidy
 
@@ -409,17 +409,17 @@ Done:
 
 
 LRESULT InternalOpenDriver(LPCSTR szDriverName,
-				   LPCSTR szSectionName,
-				   LPARAM lParam2,
+                                   LPCSTR szSectionName,
+                                   LPARAM lParam2,
                                    BOOL  fSendEnable)
 {
-  HDRVR 	hDriver;
+  HDRVR         hDriver;
   LPDRIVERTABLE lpdt;
-  LRESULT	result;
+  LRESULT       result;
   char          sz[128];
 
   if (hDriver = (HDRVR)LOWORD(InternalLoadDriver(szDriverName, szSectionName,
-					  sz, sizeof(sz), fSendEnable)))
+                                          sz, sizeof(sz), fSendEnable)))
     {
       /* Set the driver identifier to the DRV_OPEN call to the driver
        * handle. This will let people build helper functions that the driver
@@ -431,19 +431,19 @@ LRESULT InternalOpenDriver(LPCSTR szDriverName,
       lpdt[(int)hDriver-1].dwDriverIdentifier = (DWORD)(WORD)hDriver;
 
       result = SendDriverMessage(hDriver,
-				 DRV_OPEN,
-				 (LPARAM)(LPSTR)sz,
-				 lParam2);
+                                 DRV_OPEN,
+                                 (LPARAM)(LPSTR)sz,
+                                 lParam2);
       if (!result)
-	  InternalFreeDriver(hDriver, fSendEnable);
+          InternalFreeDriver(hDriver, fSendEnable);
       else
-	{
-	  lpdt = (LPDRIVERTABLE)MAKELONG(0,hInstalledDriverList);
+        {
+          lpdt = (LPDRIVERTABLE)MAKELONG(0,hInstalledDriverList);
 
-	  lpdt[(int)hDriver-1].dwDriverIdentifier = (DWORD)result;
+          lpdt[(int)hDriver-1].dwDriverIdentifier = (DWORD)result;
 
-	  result = (LRESULT)(DWORD)(WORD)hDriver;
-	}
+          result = (LRESULT)(DWORD)(WORD)hDriver;
+        }
     }
   else
       result = 0L;
@@ -455,7 +455,7 @@ LRESULT InternalOpenDriver(LPCSTR szDriverName,
 LRESULT InternalCloseDriver(HDRVR hDriver, LPARAM lParam1, LPARAM lParam2, BOOL fSendDisable)
 {
   LPDRIVERTABLE lpdt;
-  LRESULT	result;
+  LRESULT       result;
   int           index;
   BOOL          f;
   HMODULE       hm;
@@ -480,29 +480,29 @@ LRESULT InternalCloseDriver(HDRVR hDriver, LPARAM lParam1, LPARAM lParam2, BOOL 
       hm = lpdt[(int)hDriver-1].hModule;
 
       if (InternalFreeDriver(hDriver, fSendDisable) && f)
-	{
+        {
           lpdt = (LPDRIVERTABLE)MAKELP(hInstalledDriverList,0);
 
-	  /* Only one entry for the driver in the driver list has the first
-	   * instance flag set. This is to make it easier to handle system
-	   * messages that only need to be sent to a driver once.
-	   *
-	   * To maintain the flag, we must set the flag in one of the other
-	   * entries if we remove the driver entry with the flag set.
-	   *
-	   * Note that InternalFreeDriver returns the new usage count of
-	   * the driver so if it is zero, we know that there are no other
-	   * entries for the driver in the list and so we don't have to
-	   * do this loop.
-	   */
+          /* Only one entry for the driver in the driver list has the first
+           * instance flag set. This is to make it easier to handle system
+           * messages that only need to be sent to a driver once.
+           *
+           * To maintain the flag, we must set the flag in one of the other
+           * entries if we remove the driver entry with the flag set.
+           *
+           * Note that InternalFreeDriver returns the new usage count of
+           * the driver so if it is zero, we know that there are no other
+           * entries for the driver in the list and so we don't have to
+           * do this loop.
+           */
 
-	  for (index=0;index<cInstalledDrivers;index++)
-	      if (lpdt[index].hModule == hm && !lpdt[index].fFirstEntry)
-		{
-		  lpdt[index].fFirstEntry = 1;
-		  break;
-		}
-	}
+          for (index=0;index<cInstalledDrivers;index++)
+              if (lpdt[index].hModule == hm && !lpdt[index].fFirstEntry)
+                {
+                  lpdt[index].fFirstEntry = 1;
+                  break;
+                }
+        }
 
     }
 

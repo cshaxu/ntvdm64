@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P4 delivered:overall150/159;9 remain.
+identity verification. S19 P5 delivered:overall151/159;8 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,14 +34,15 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S19 Progress
 
-13/22 fully delivered: G076-G078,G080-G089. [P4](../etc/evidence/t485-s1/g089.md)
-restores35 raw XP files and original SP3 TOOLHELP.DLL. Runtime4 cached build,
-dual28 hashes,71 media identities and real query/size-failure checks passed.
-Initial probe failed because its packed structure sizes were wrong; corrected
-40/276-byte ABI passed with no host or guest modification. Four groups since
-P2 Full25/25. S19 source reduction116points/81422lines includes7/3476 partial
-G079; XP source diff0. Next G090 USER.
-[G079 media](../etc/evidence/t485-s1/g079.md) remains open, excluded from150/159.
+14/22 fully delivered: G076-G078,G080-G090. [P5](../etc/evidence/t485-s1/g090.md)
+restores68 raw XP USER files and retires46 generated/obsolete build paths.
+Runtime5 cached build,dual26 hashes,71 media identities and source/consumer
+checks passed. Archive unchanged; no guest rebuild/patch. Five groups since
+P2 Full25/25. S19 source reduction148points/121124lines includes7/3476 partial
+G079; XP source diff0. Next G091 WFWNET.
+[P4 TOOLHELP](../etc/evidence/t485-s1/g089.md) preserves the original-media
+runtime pass and correction of the authored probe's40/276-byte ABI.
+[G079 media](../etc/evidence/t485-s1/g079.md) remains open, excluded from151/159.
 S20 package/capability closure remains required.
 
 ## S18 Closure Record

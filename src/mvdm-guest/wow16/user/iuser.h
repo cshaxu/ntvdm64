@@ -215,5 +215,5 @@
 #define GetDriverInfo		   IGetDriverInfo
 #define SelectPalette		   ISelectPalette
 #define RealizePalette		   IRealizePalette
-#define wsprintf		   Iwsprintf
+//#define wsprintf                   Iwsprintf // see user.api
 #define wvsprintf		   Iwvsprintf

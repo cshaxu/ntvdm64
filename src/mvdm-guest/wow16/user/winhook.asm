@@ -34,7 +34,7 @@ assumes ES,NOTHING
 
 ;============================================================================
 ;
-;  HANDLE GetProcModule(FARPROC lpfn);
+;  HANDLE FAR PASCAL GetProcModule(FARPROC lpfn);
 ;
 ;  This function returns the module handle corresponding to a given
 ;  hook proc address.
@@ -42,7 +42,7 @@ assumes ES,NOTHING
 ;  CAUTION: This uses the undocumented feature of "GetCodeInfo()" that it
 ;	returns the module handle in ES register.
 ;
-cProc   GetProcModule, <PUBLIC, NEAR>
+cProc   GetProcModule, <PUBLIC, FAR>
 ParmD	lpfn
 LocalV  seginfofromkernel, %size NEW_SEG1+2
 cBegin
@@ -58,7 +58,7 @@ cBegin
 				; to David Weise...
 	jnz	gpmexit		; We're ok
 
-        ; Sleazy hack from hell. Excel global allocs some memory, puts
+        ; hack. Excel global allocs some memory, puts
         ; code into it and passes it to us. The GetCodeInfo fails in this
         ; case so we need to get the module handle for a globalalloced
         ; chunk of memory.

@@ -51,7 +51,7 @@ ExternFP <TextOut>
 
 ExternA <__WinFlags>
 
-ifdef DBCS			; **** April,26,1990 by KenjiK ****
+ifdef FE_SB			; **** April,26,1990 by KenjiK ****
 ExternFP	IsDBCSLeadByte
 endif
 
@@ -420,7 +420,7 @@ cBegin
 fcp100: lodsb                           ; get a byte
         or      al,al
         jz      fcp200
-ifdef   DBCS				; **** April,26,1990 by KenjiK ****
+ifdef   FE_SB				; **** April,26,1990 by KenjiK ****
 	sub	ah,ah
         push	ax
         cCall   IsDBCSLeadByte,<ax>     ; first byte of double byte?

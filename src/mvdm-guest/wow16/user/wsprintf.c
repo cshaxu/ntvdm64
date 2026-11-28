@@ -303,9 +303,24 @@ putstring:
 
         default:
 normalch:
-#ifdef DBCS             /* masas : 90-4-26 */
-        if( IsDBCSLeadByte(*lpFmt) )
-            out(*lpFmt++);
+#ifdef FE_SB             /* masas : 90-4-26 */
+        // If last char is a high ansi char, that may cause infinite loop
+        // In case of Taiwan version(PRC and Korea), this char is treated
+        // as DBCS lead byte. So we expect trail byte by default. But this
+        // is not correct.
+
+        // if( IsDBCSLeadByte(*lpFmt) )  This is original code
+        //    out(*lpFmt++);
+
+        if( IsDBCSLeadByte(*lpFmt) ) {
+            if( *(lpFmt+1) == '\0' ) {
+                out('?');
+                lpFmt++;
+                continue;
+            }
+            else
+                out(*lpFmt++);
+        }
 #endif
         out(*lpFmt);
         break;

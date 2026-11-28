@@ -35,7 +35,10 @@ HWND    FAR PASCAL WOWDialogBoxParam (HINSTANCE hInst, LPBYTE lpByte,
                          DWORD ResSize, WORD fDialogApi);
 
 DWORD   FAR PASCAL NotifyWOW (WORD Id, LPBYTE pData);
-DWORD   FAR PASCAL WOWGetIdFromDirectory (LPBYTE lpByte, WORD ResType);
+#define LR_DEFAULTSIZE      0x0040  // from \nt\public\sdk\inc\winuser.h
+int     FAR PASCAL LookupIconIdFromDirectoryEx(LPBYTE lpByte, BOOL fIcon,
+                                               int cxDesired, int cyDesired,
+                                               WORD wFlags);
 HANDLE  FAR PASCAL WOWSetClipboardData (UINT, HANDLE);
 
 typedef struct _ICONCUR16 { /* iconcur */
@@ -43,8 +46,9 @@ typedef struct _ICONCUR16 { /* iconcur */
     DWORD  lpStr;
 } ICONCUR16;
 
-#define FUN_LOADICON         174 //
-#define FUN_LOADCURSOR       173 //
+/* These must match counterparts in mvdm\inc\wowusr.h */
+#define NW_LOADICON         1 // Internal
+#define NW_LOADCURSOR       2 // Internal
 
 HINSTANCE CheckDispHandle (HINSTANCE hInst)
 {
@@ -70,7 +74,7 @@ HBITMAP API ILoadBitmap (HINSTANCE hInst, LPCSTR lpszBitmap)
 
     if (hInst = CheckDispHandle (hInst)) {
 
-        hRsrc = FindResource (hInst, lpszBitmap, MAKEINTRESOURCE(RT_BITMAP));
+        hRsrc = FindResource (hInst, lpszBitmap, RT_BITMAP);
         if (!hRsrc) {
             goto lbm_exit;
         }
@@ -116,7 +120,7 @@ HMENU API ILoadMenu (HINSTANCE hInst, LPCSTR lpszMenuName)
     HMENU  ul;
     WORD WinVer;
 
-    if (hRsrc = FindResource (hInst, lpszMenuName, MAKEINTRESOURCE(RT_MENU))) {
+    if (hRsrc = FindResource (hInst, lpszMenuName, RT_MENU)) {
         if (ResSize = SizeofResource (hInst, hRsrc))
             if (hGbl = LoadResource (hInst, hRsrc))
                 if (lpByte = LockResource (hGbl))
@@ -152,15 +156,15 @@ HICON API ILoadIcon (HINSTANCE hInst, LPCSTR lpszIcon)
     WinVer = GetExpWinVer (hInst);
 
     if (!(hInst = CheckDispHandle (hInst))) {
-        ul = WOWLoadCursorIcon (hInst, lpszIcon, lpByte, ResSize, NULL, WinVer, RT_ICON);
+        ul = WOWLoadCursorIcon (hInst, lpszIcon, lpByte, ResSize, NULL, WinVer, (WORD)RT_ICON);
     }
     else {
         IconCur.hInst = (WORD) hInst;
         IconCur.lpStr = (DWORD) lpszIcon;
 
-        if (!(ul = (HICON) NotifyWOW (FUN_LOADICON, (LPBYTE) &IconCur))) {
+        if (!(ul = (HICON) NotifyWOW (NW_LOADICON, (LPBYTE) &IconCur))) {
             if (WinVer >= VER30) {
-                if (hRsrc = FindResource (hInst, lpszIcon, MAKEINTRESOURCE(RT_GROUP_ICON))) {
+                if (hRsrc = FindResource (hInst, lpszIcon, RT_GROUP_ICON)) {
                     if (ResSize = SizeofResource (hInst, hRsrc))
                         if (hGbl = LoadResource (hInst, hRsrc))
                             lpByte = LockResource (hGbl);
@@ -169,7 +173,7 @@ HICON API ILoadIcon (HINSTANCE hInst, LPCSTR lpszIcon)
                     return (NULL);
                 }
 
-                IconId = WOWGetIdFromDirectory (lpByte, (WORD) RT_ICON);
+                IconId = LookupIconIdFromDirectoryEx(lpByte, TRUE, 0, 0, LR_DEFAULTSIZE);
 
                 GlobalUnlock (hGbl);
             }
@@ -177,7 +181,7 @@ HICON API ILoadIcon (HINSTANCE hInst, LPCSTR lpszIcon)
                 IconId = (DWORD)lpszIcon;
             }
 
-            if (hRsrc = FindResource (hInst, (LPCSTR) IconId, MAKEINTRESOURCE(RT_ICON))) {
+            if (hRsrc = FindResource (hInst, (LPCSTR) IconId, RT_ICON)) {
                 if (ResSize = SizeofResource (hInst, hRsrc))
                     if (hGbl = LoadResource (hInst, hRsrc))
                         lpByte = LockResource (hGbl);
@@ -186,7 +190,7 @@ HICON API ILoadIcon (HINSTANCE hInst, LPCSTR lpszIcon)
                 return (NULL);
             }
 
-            ul = WOWLoadCursorIcon (hInst, lpszIcon, lpByte, ResSize, hGbl, WinVer, RT_ICON);
+            ul = WOWLoadCursorIcon (hInst, lpszIcon, lpByte, ResSize, hGbl, WinVer, (WORD)RT_ICON);
 
             GlobalUnlock (hGbl);
         }
@@ -211,15 +215,15 @@ HCURSOR API ILoadCursor (HINSTANCE hInst, LPCSTR lpszCursor)
     WinVer = GetExpWinVer (hInst);
 
     if (!(hInst = CheckDispHandle (hInst))) {
-        ul = WOWLoadCursorIcon (hInst, lpszCursor, lpByte, ResSize, NULL, WinVer, RT_CURSOR);
+        ul = WOWLoadCursorIcon (hInst, lpszCursor, lpByte, ResSize, NULL, WinVer, (WORD)RT_CURSOR);
     }
     else {
         IconCur.hInst = (WORD) hInst;
         IconCur.lpStr = (DWORD) lpszCursor;
 
-        if (!(ul = (HICON) NotifyWOW (FUN_LOADCURSOR, (LPBYTE) &IconCur))) {
+        if (!(ul = (HICON) NotifyWOW (NW_LOADCURSOR, (LPBYTE) &IconCur))) {
             if (WinVer >= VER30) {
-                if (hRsrc = FindResource (hInst, lpszCursor, MAKEINTRESOURCE((UINT)RT_GROUP_CURSOR))) {
+                if (hRsrc = FindResource (hInst, lpszCursor, RT_GROUP_CURSOR)) {
                     if (ResSize = SizeofResource (hInst, hRsrc))
                         if (hGbl = LoadResource (hInst, hRsrc))
                             lpByte = LockResource (hGbl);
@@ -228,7 +232,7 @@ HCURSOR API ILoadCursor (HINSTANCE hInst, LPCSTR lpszCursor)
                     return (NULL);
                 }
 
-                CursorId = WOWGetIdFromDirectory ((LPBYTE)lpByte, (WORD) RT_CURSOR);
+                CursorId = LookupIconIdFromDirectoryEx((LPBYTE)lpByte, FALSE, 0, 0, LR_DEFAULTSIZE);
 
                 GlobalUnlock (hGbl);
             }
@@ -236,7 +240,7 @@ HCURSOR API ILoadCursor (HINSTANCE hInst, LPCSTR lpszCursor)
                 CursorId = (DWORD)lpszCursor;
             }
 
-            if (hRsrc = FindResource (hInst, (LPCSTR) CursorId, MAKEINTRESOURCE(RT_CURSOR))) {
+            if (hRsrc = FindResource (hInst, (LPCSTR) CursorId, RT_CURSOR)) {
                 if (ResSize = SizeofResource (hInst, hRsrc))
                     if (hGbl = LoadResource (hInst, hRsrc))
                         if (lpByte = LockResource (hGbl))
@@ -246,7 +250,7 @@ HCURSOR API ILoadCursor (HINSTANCE hInst, LPCSTR lpszCursor)
                 return (NULL);
             }
 
-            ul = WOWLoadCursorIcon (hInst, lpszCursor, lpByte, ResSize, hGbl, WinVer, RT_CURSOR);
+            ul = WOWLoadCursorIcon (hInst, lpszCursor, lpByte, ResSize, hGbl, WinVer, (WORD)RT_CURSOR);
 
             GlobalUnlock (hGbl);
         }
@@ -265,7 +269,7 @@ HWND API ICreateDialogParam (HINSTANCE hInst, LPCSTR lpszDlgTemp, HWND hwndOwner
     LPBYTE lpByte = (LPBYTE) NULL;
     HWND  ul;
 
-    if (hRsrc = FindResource (hInst, lpszDlgTemp, (LPCSTR) MAKEINTRESOURCE(RT_DIALOG))) {
+    if (hRsrc = FindResource (hInst, lpszDlgTemp, RT_DIALOG)) {
         if (ResSize = SizeofResource (hInst, hRsrc))
             if (hGbl = LoadResource (hInst, hRsrc))
                 lpByte = LockResource (hGbl);
@@ -311,7 +315,7 @@ int API IDialogBoxParam (HINSTANCE hInst, LPCSTR lpszDlgTemp, HWND hwndOwner, DL
     LPBYTE lpByte = (LPBYTE) NULL;
     int   ul;
 
-    if (hRsrc = FindResource (hInst, lpszDlgTemp, MAKEINTRESOURCE(RT_DIALOG))) {
+    if (hRsrc = FindResource (hInst, lpszDlgTemp, RT_DIALOG)) {
         if (ResSize = SizeofResource (hInst, hRsrc))
             if (hGbl = LoadResource (hInst, hRsrc))
                 lpByte = LockResource (hGbl);

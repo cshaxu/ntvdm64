@@ -102,11 +102,11 @@ ICH NEAR PASCAL MLMoveSelection(register PED ped,
   if (fLeft && ich > 0)
     {
       /* Move left */
-#ifdef DBCS
+#ifdef FE_SB
       pText = LMHtoP( ped->hText ) + ich;
       if( ECIsDBCSLeadByte(ped, *ECAnsiPrev(ped, LMHtoP(ped->hText), pText ) ) )
           ich--;
-#endif /* DBCS */
+#endif /* FE_SB */
       ich--;
       if (ich)
 	{
@@ -126,11 +126,11 @@ ICH NEAR PASCAL MLMoveSelection(register PED ped,
     }
   else if (!fLeft && ich < ped->cch)
     {
-#ifdef DBCS
+#ifdef FE_SB
       pText = LMHtoP(ped->hText)+ich;
       if( ECIsDBCSLeadByte(ped, *pText ) )
           ich++;
-#endif /* DBCS */
+#endif /* FE_SB */
       ich++;
       if (ich < ped->cch)
 	{
@@ -434,7 +434,7 @@ LONG NEAR PASCAL MLMouseToIch(register PED  ped,
       /* Return 1+last char in line or one plus the last char visible */
       cch = ECCchInWidth(ped, hdc, (LPSTR)pLineStart, cLineLength, 
 			 ped->rcFmt.right-ped->rcFmt.left+ped->xOffset);
-#ifdef	DBCS
+#ifdef	FE_SB
       {
 	ICH cch2;
         cch2 = umin(cch+1,cLineLength);
@@ -460,7 +460,7 @@ LONG NEAR PASCAL MLMouseToIch(register PED  ped,
       if (cch)
 	  cch--;
 
-#ifdef DBCS
+#ifdef FE_SB
       cch = ECAdjustIch( ped, pLineStart, cch );
 #endif
       cch = ped->chLines[line]+cch;
@@ -499,7 +499,7 @@ LONG NEAR PASCAL MLMouseToIch(register PED  ped,
 
       cLineLength = umin(cLineLengthNew,cLineLength);
 
-#ifdef DBCS
+#ifdef FE_SB
       cLineLength = ECAdjustIch( ped, pLineStart, cLineLength );
 #endif
 
@@ -745,7 +745,7 @@ BOOL           fUserTyping;
     }
 
   if (fUserTyping && ped->fWrap)
-#ifdef DBCS
+#ifdef FE_SB
       /* To avoid oldCaret points intermediate of DBCS character,
        * adjust oldCaret position if necessary.
        */
@@ -812,7 +812,7 @@ ICH NEAR PASCAL MLDeleteText(register PED ped)
   RECT rc;
   BOOL fFastDelete = FALSE;
   LONG l;
-#ifdef DBCS
+#ifdef FE_SB
   ICH  cchcount;
 #endif
 
@@ -821,7 +821,7 @@ ICH NEAR PASCAL MLDeleteText(register PED ped)
    */
   minSelLine = MLIchToLineHandler(ped,minSel);
   maxSelLine = MLIchToLineHandler(ped,maxSel);
-#ifdef DBCS
+#ifdef FE_SB
   switch(maxSel - minSel)
     {
      case 2:
@@ -860,7 +860,7 @@ ICH NEAR PASCAL MLDeleteText(register PED ped)
    */
   if (fFastDelete)
     {
-#ifdef DBCS
+#ifdef FE_SB
       MLShiftchLines(ped, minSelLine+1, -2+cchcount);
 #else
       MLShiftchLines(ped, minSelLine+1, -2);
@@ -1083,7 +1083,7 @@ BOOL         fUserTyping;
 	  /* We will limit lines to MAXLINELENGTH characters maximum */
 	  ichLineEnd=ichLineStart + umin(ichCRLF-ichLineStart,MAXLINELENGTH);
 
-#ifdef	DBCS
+#ifdef	FE_SB
 	  /* To avoid separating between DBCS char, adjust character
 	   * position to DBCS lead byte if necessary.
 	   */
@@ -1139,7 +1139,7 @@ BOOL         fUserTyping;
 		  *(ptext+ichLineEnd) == 0x0D)
 #endif
 	        {
-#ifdef DBCS
+#ifdef FE_SB
 		  cch = LOWORD(ECWord(ped, ichLineEnd, FALSE));
 #else
 		  cch = LOWORD(ECWord(ped, ichLineEnd, TRUE));
@@ -1351,7 +1351,7 @@ int	      keyMods;
   char unsigned keyPress = LOBYTE(keyValue);
   BOOL updateText = FALSE;
   int  scState;
-#ifdef DBCS
+#ifdef FE_SB
   WORD DBCSkey;
 #endif
 
@@ -1398,7 +1398,7 @@ int	      keyMods;
       if (MLDeleteText(ped))
 	  updateText=TRUE;
 
-#ifdef DBCS
+#ifdef FE_SB
   if( IsDBCSLeadByte( keyPress ) )
       if( ( DBCSkey = DBCSCombine( ped->hwnd, keyPress ) ) != NULL )
           keyValue = DBCSkey;
@@ -2023,7 +2023,7 @@ void NEAR PASCAL MLMouseMotionHandler(register PED   ped,
        * if shift key is down, extend selection to word we double clicked on
        * else clear current selection and select word.
        */
-#ifdef DBCS
+#ifdef FE_SB
       /*
        * if character on the caret is DBCS, word selection is only one
        * DBCS character on the caret (or right side from the caret).

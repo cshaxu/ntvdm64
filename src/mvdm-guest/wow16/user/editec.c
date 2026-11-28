@@ -106,7 +106,7 @@ BOOL           fDrawTheText;
 		* it to index into the array otherwise the C Compiler screws
 		* us and gives a negative number... 
 		*/
-#ifdef DBCS
+#ifdef FE_SB
                if (ECIsDBCSLeadByte(ped,lpstring[i])
                      && i+1 < nCount) {
                  textextent += LOWORD(GetTextExtent(hdc,&lpstring[i],2));
@@ -252,7 +252,7 @@ unsigned int    width;
      else
          cchlow = cchnew;
   }
-#ifdef DBCS
+#ifdef FE_SB
   cchlow = ECAdjustIch( ped, lpText, cchlow );
 #endif
   return(cchlow);
@@ -310,7 +310,7 @@ BOOL fLeft;
   register PSTR pWordMaxSel;
   BOOL          charLocated=FALSE;
   BOOL          spaceLocated=FALSE;
-#ifdef DBCS
+#ifdef FE_SB
   PSTR		pWordStr;
   BOOL		fAlpha = FALSE;
 #endif
@@ -341,7 +341,7 @@ BOOL fLeft;
    */
 
 
-#ifdef DBCS
+#ifdef FE_SB
   if (fLeft || (!ECIsDelimiter(*pWordMinSel) && *pWordMinSel != 0x0D && !ECIsDBCSLeadByte(ped,*pWordMinSel)))
 #else
   if (fLeft || (!ECIsDelimiter(*pWordMinSel) && *pWordMinSel != 0x0D))
@@ -353,14 +353,14 @@ BOOL fLeft;
        * continue looking left till we find a space or LF.  
        */
     {
-#ifdef DBCS
+#ifdef FE_SB
       while (pWordMinSel > pText &&
              ((!ECIsDelimiter(*(pWordStr=(PSTR)LOWORD(ECAnsiPrev(ped,pText,pWordMinSel)))) && *pWordStr != 0x0A) ||
-	      !charLocated))											/* DBCS */
-	{													/* DBCS */
-	   if (!fLeft &&											/* DBCS */
-	       (ECIsDelimiter(*(pWordStr=ECAnsiPrev(ped,pText,pWordMinSel))) ||					/* DBCS */
-		*pWordStr == 0x0A))										/* DBCS */
+	      !charLocated))											/* FE_SB */
+	{													/* FE_SB */
+	   if (!fLeft &&											/* FE_SB */
+	       (ECIsDelimiter(*(pWordStr=ECAnsiPrev(ped,pText,pWordMinSel))) ||					/* FE_SB */
+		*pWordStr == 0x0A))										/* FE_SB */
 #else
       while (pWordMinSel > pText &&
              ((!ECIsDelimiter(*(pWordMinSel-1)) && *(pWordMinSel-1) != 0x0A) || 
@@ -377,20 +377,20 @@ BOOL fLeft;
 	        */
                break;
 
-#ifdef DBCS
+#ifdef FE_SB
            if( !ECIsDBCSLeadByte(ped,*pWordMinSel) && !ECIsDelimiter(*pWordMinSel) &&
                *pWordMinSel != 0x0d && *pWordMinSel != 0x0a &&
                pWordMinSel != pText+ichStart )
                fAlpha = TRUE;
 #endif
 
-#ifdef DBCS
+#ifdef FE_SB
            pWordMinSel = ECAnsiPrev(ped,pText,pWordMinSel);
 #else
            pWordMinSel--;
 #endif
 
-#ifdef DBCS
+#ifdef FE_SB
            if( ECIsDBCSLeadByte(ped, *pWordMinSel ) ){
                if( !fLeft || fAlpha )
                    pWordMinSel = ECAnsiNext(ped,pWordMinSel);
@@ -424,14 +424,14 @@ BOOL fLeft;
 
     }
 
-#ifdef DBCS
+#ifdef FE_SB
   pWordMaxSel = (PSTR) umin((WORD)ECAnsiNext(ped,pWordMinSel),(WORD)pText+ped->cch);
 #else
   pWordMaxSel = (PSTR) umin((WORD)pWordMinSel+1,(WORD)pText+ped->cch);
 #endif
   if (*pWordMinSel == 0x0D)
     {
-#ifdef DBCS
+#ifdef FE_SB
       if (pWordMinSel>pText && *(ECAnsiPrev(ped,pText,pWordMinSel)) == 0x0D)
 #else
       if (pWordMinSel>pText && *(pWordMinSel-1) == 0x0D)
@@ -460,7 +460,7 @@ BOOL fLeft;
          if (*pWordMaxSel == 0x0D)
              break;
 
-#ifdef DBCS
+#ifdef FE_SB
          if( ECIsDBCSLeadByte(ped,*pWordMaxSel) )
              break;
          else if( !ECIsDelimiter(*pWordMaxSel) && *pWordMaxSel != 0x0a &&
@@ -468,7 +468,7 @@ BOOL fLeft;
              break;
 #endif
 
-#ifdef DBCS
+#ifdef FE_SB
          pWordMaxSel = ECAnsiNext(ped,pWordMaxSel);
 #else
          pWordMaxSel++;
@@ -478,7 +478,7 @@ BOOL fLeft;
              spaceLocated = TRUE;
 
 
-#ifdef DBCS
+#ifdef FE_SB
          if (*(ECAnsiPrev(ped,pText,pWordMaxSel)) == 0x0A)
              break;
 #else
@@ -527,7 +527,7 @@ ICH             cchInsert;
   HANDLE        hTextCopy;
   WORD          lcompact;
 
-#ifdef DBCS
+#ifdef FE_SB
   /* Make sure we don't split a DBCS in half - 05/15/90 */
   cchInsert = ECAdjustIch(ped, lpText, cchInsert);
 #endif
@@ -636,7 +636,7 @@ ICH             cchInsert;
    if (style & ES_UPPERCASE)
        AnsiUpperBuff((LPSTR)pTextBuff, cchInsert);
 
-#ifdef DBCS
+#ifdef FE_SB
     if( style & ES_OEMCONVERT ){
         for( i = 0; i < cchInsert; i++ ){
 	    /* Do not make any case conversion if a character is DBCS */
@@ -1389,7 +1389,7 @@ LPBLOCK   NewBlk;
 	    if(ichOldMaxSel == ped -> ichMaxSel)
 		return(FALSE);  /* Nothing changes */
 
-#ifdef DBCS
+#ifdef FE_SB
             /* This look like bug, Because it uses min/max to compare
              * two ICH values even if ICH is unsigned!
              */
@@ -1421,7 +1421,7 @@ LPBLOCK   NewBlk;
 }
 
 
-#ifdef DBCS
+#ifdef FE_SB
 
 /*
  * Set DBCS Vector for specified character set.
@@ -1440,20 +1440,18 @@ PED ped;
              ped->DBCSVector[2] = 0xe0;
              ped->DBCSVector[3] = 0xfc;
              break;
-         case SHIFTJIS_CHARSET+1:	/* 129 -> Korea */
+         case CHINESEBIG5_CHARSET:      /* 136 -> Taiwan */
              ped->DBCSVector[0] = 0x81;
-             ped->DBCSVector[1] = 0xbf;
+             ped->DBCSVector[1] = 0xfe;
              break;
-#if 0
-         case ?????:			/* ??? -> People's Republic of China */
+         case GB2312_CHARSET:           /* 134 -> China KKFIX 10/19/96 Change GB2312 -> GBK Code range*/
              ped->DBCSVector[0] = 0x81;
-             ped->DBCSVector[1] = 0xfc;
+             ped->DBCSVector[1] = 0xfe;
              break;
-         case ?????:			/* ??? -> Taiwan */
+         case HANGEUL_CHARSET:
              ped->DBCSVector[0] = 0x81;
-             ped->DBCSVector[1] = 0xfd;
+             ped->DBCSVector[1] = 0xfe;
              break;
-#endif
          default:
              ped->DBCSVector[0] = 0x0;
              break;
