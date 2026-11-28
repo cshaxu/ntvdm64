@@ -49,8 +49,9 @@ S19 source reduction317points/276672lines includes partial G079(7/3476)
 and G093(3/324); XP source diff0.
 [G079](../etc/evidence/t485-s1/g079.md) media disposition and
 [G093](../etc/evidence/t485-s1/g093.md) original WINOLDAP archive admission
-remain pending owner decisions and actual required verification. Neither
-counts in157/159. S20 package/capability closure remains required.
+remain pending owner decisions and final-package verification. G093 isolated
+XP-module WinExec/native output/module-retirement check passes; formal archive
+unchanged. Neither counts in157/159. S20 package/capability closure remains required.
 
 ## S18 Closure Record
 

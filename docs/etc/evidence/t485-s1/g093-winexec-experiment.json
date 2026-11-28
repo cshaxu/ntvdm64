@@ -1,0 +1,45 @@
+{
+  "scope": "G093 original WINOLDAP isolated admission experiment, not formal package delivery",
+  "head": "dde7bc391225eed4dccfe3757b5a76ae09c7c84b",
+  "runtime": "build/t485-s19/runtime7",
+  "host_manifest_sha256": "610a48923ad60830c1f758a50b09afd8b77818017c7a116f007d181c159cc626",
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "original_module_sha256": "506718e946b08b485e637dccd62bd786b242618045dfd2f51e8fd6de830a29dd",
+  "probe_sha256": "95122b8b2d4cb96faba5e25bac4e8e418e2b33e36a19a58460c209025902fdd4",
+  "probe_source_sha256": "dac6297f6e74d6048da9cfc3a67c5ccaf2bb150f3c4cb079115d3126fcce1b27",
+  "missing_module": {
+    "evidence": "build/t485-s19/winoldap-check/without/observer.txt",
+    "result": "timeout",
+    "timeout_ms": 40000,
+    "guest_return_report": false
+  },
+  "original_launch": {
+    "original": true,
+    "winExec": 5950,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "original_retirement": {
+    "original": true,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "retirement_observer": [
+    "container=console-owning-nondebug",
+    "pid=27740",
+    "result=exited",
+    "exit=0x00000000",
+    "graphics-handshake=none"
+  ],
+  "limits": [
+    "GetModuleUsage=0 proves the returned module instance no longer has users, not native exit-code propagation to Run16",
+    "Fast native child does not establish long-running waiter timing or callback reentrancy",
+    "Formal archive admission, published-package verification and S19 Full remain pending"
+  ],
+  "probe_failures": [
+    "Initial runner rejected a non-normalized root before guest startup",
+    "First retirement probe declared six relocations for eight calls; invalid witness, corrected before accepted retirement run"
+  ]
+}
