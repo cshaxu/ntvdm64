@@ -4,7 +4,7 @@
 
 STRINGTABLE
 BEGIN
-HELP_TEXT    "Enable Windows NT to display an extended character set in graphics mode.\n\nGRAFTABL [xxx]\nGRAFTABL /STATUS\n\n   xxx      Specifies a code page number.\n   /STATUS  Displays the current code page selected for use with GRAFTABL.\n"
+HELP_TEXT    "Enable Windows to display an extended character set in graphics mode.\n\nGRAFTABL [xxx]\nGRAFTABL /STATUS\n\n   xxx      Specifies a code page number.\n   /STATUS  Displays the current code page selected for use with GRAFTABL.\n"
 ACTIVE_CP	    "Active Code Page: %d\n"
 INVALID_SWITCH	    "Invalid switch - %s\n"
 NOT_ALLOWED	    "Parameter value not allowed - %d\n"

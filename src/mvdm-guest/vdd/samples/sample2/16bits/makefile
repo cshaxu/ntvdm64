@@ -6,7 +6,7 @@
 # in a directory that is greater than 128 chars down the path, even if
 # rc 3.1 is running as an OS/2 app.
 
-PATH    = $(_NTBINDIR)\private\mvdm\tools16;$(PATH)
+PATH    = $(_NTBINDIR)\private\tools16;$(PATH)
 
 .SUFFIXES:
 .SUFFIXES: .c .obj .lst .exe .exc .exs .com .sal .cod .sil .inc .skl .cla .cl1 .ctl .asm .idx .msg

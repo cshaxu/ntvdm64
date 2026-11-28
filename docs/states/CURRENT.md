@@ -2,9 +2,9 @@
 
 ## Current Work
 
-**Active: M0 T485 S17** (Ordinary Mode), G034-G048.
+**Active: M0 T485 S18** (Ordinary Mode), G049-G075.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S17 P2 delivers through G043:overall105/159;54 remain.
+identity verification. S17 is complete:overall110/159;49 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -14,12 +14,12 @@ S17-S20 and every remaining migration/capability obligation.
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S17, Ordinary Mode. |
+| Identifier Mode | M0 T485 S18, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Standing owner continuous-execution approval; S16 P16 closes G001-G033 with runtime16 Full25/25 and admits the next DIR cohort. |
-| Objective | Reconcile G034-G048 existing guest components with pinned XP SP1 and required original media/host counterparts, preserving zero guest binary modifications. |
-| Reference Baseline | S16 P16/runtime16; XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89; registered OpenNT original for not-yet-migrated files. |
-| Files And ABI Surface | G034-G048:15 directories,186 frozen entries; DOSX, SIM16, BIOS/data/ROM, V86 utilities, guest VDD samples, FORCEDOS/GRAFTABL/PIF/WIN. Required counterparts move with their consumer. |
+| Admission And Approval | Standing owner continuous-execution approval; S17 P3 closes G034-G048 with runtime3 Full25/25 and admits the next DIR cohort. |
+| Objective | Reconcile G049-G075 existing guest components with pinned XP SP1 and required original media/host counterparts, preserving zero guest binary modifications. |
+| Reference Baseline | S17 P3/runtime3; XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89; registered OpenNT original for not-yet-migrated files. |
+| Files And ABI Surface | G049-G075:27 directories,826 frozen entries; WOW16 common dialogs, DDE, device drivers, GDI, kernel, headers and multimedia. Required counterparts move with their consumer. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
 | Verification | Each P cached full build, dual publication/hash checks, affected targeted tests, commit,push. Ten-entry checkpoints and S closure require final-package Full. On unchanged inputs retry only failures/unexecuted gates. |
 | Expected Markers | Fixed Git identities and three-way comparisons; missing XP paths relocated or retired with evidence; original runtime archive identities; selected host ABI and actual affected guest boundaries verified. |
@@ -28,19 +28,26 @@ S17-S20 and every remaining migration/capability obligation.
 | Non-goals | Independent XP-only components belong to next T unless required by the current import. No new scheduler/backend or unrelated redesign. |
 | Reporting Requirements | Batch scope and functional changes before work; after work original-relative points/lines, current non-guest census and commit delta, exact migration/verification/publication state. |
 | Stop Conditions | Missing required original input, unsupported required ABI, unexplained regression or material unapproved boundary/mirror growth; resolve within authority or seek a bounded decision. |
-| Exit Criteria | All15 directories reconciled, dependencies and minimality recorded; original archive inputs used; final coherent published package Full passed; clean committed/pushed tree. |
+| Exit Criteria | All27 directories reconciled, dependencies and minimality recorded; original archive inputs used; final coherent published package Full passed; clean committed/pushed tree. |
 | Original Owner Request | Complete existing-component XP baseline migration through G097, host adapts to untouched original guest; avoid unnecessary repeated validation; retain later capability obligations. |
 | Similar-Issue Sweep | XP-absent generated products, moved source owners, duplicate intermediates, line endings/EOF, firmware consumers, archive/runtime divergence and false pass/skip claims. |
 
-## S17 Progress
+## S18 Progress
 
-10/15 delivered through G043. [P2](../etc/evidence/t485-s1/g041-g043.md)
-restores9 raw XP files, retires5 intermediate products and replaces only
-MSCDEXNT.EXE in winnt.zip with the unchanged XP SP3 original. Runtime2 cached
-build, dual28 publication hashes,71 media identities and Full25/25 passed.
-All13 host build input hashes remain unchanged. [Receipt](../etc/evidence/t485-s1/g041-g043-result.json).
-G044-G048 remain; next batch starts G044. Ten-entry Full checkpoint is complete.
-S17 closure still requires the final package Full; T485 remains active.
+0/27 delivered. Read-only inventories are being prepared under build/t485-s18;
+preparation is not migration or delivery. Begin G049 in DIR order. Keep original
+guest binaries unchanged; reconcile original archive media and actual host
+consumers. Audio/multimedia remains in this scope, not a waived test claim.
+S19 and S20 retain all remaining migration and capability obligations.
+
+## S17 Closure Record
+
+[Closure](../etc/evidence/t485-s1/s17-closure.md),
+[186-entry inventory](../etc/evidence/t485-s1/s17-closure-inventory.json),
+[final receipt](../etc/evidence/t485-s1/g044-g048-result.json).
+15/15 directories;137 raw XP originals,40 retired products,9 duplicate mappings.
+Final runtime3 build,dual32 hashes,71 identities,four utility checks and
+Full25/25 passed. No guest patches/rebuilds. Win95 normal exit remains bounded.
 
 ## S16 Closure Record
 

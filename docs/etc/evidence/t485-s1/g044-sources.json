@@ -1,0 +1,65 @@
+[
+  {
+    "path": "src/mvdm-guest/vdd/samples/sample2/16bits/16bits.asm",
+    "before_sha256": "db03aa7060a40815c120937d2ae59323af7467ba2a9a9e8292af74aef0adbdd4",
+    "old_tree": "OpenNT",
+    "old_blob": "72a85ea46dfca662e9bd73577cca616cd6f3e60a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g044/001-16bits.asm",
+    "target": "src/mvdm-guest/vdd/samples/sample2/16bits/16bits.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/samples/sample2/16bits/16bits.asm",
+    "xp_blob": "093e69e914a7ccefaa9681c124baf00c9b663ba1",
+    "xp_sha256": "c3f1e11e11df58325a5ebee452498e97297b7a28d23cf1845f1e4d595d20bd7b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      434
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/sample2/16bits/16bits.inc",
+    "before_sha256": "ec5d07ea987efa07c43869046ee57afce94b639bb78d1ece049f1d9e136872ba",
+    "old_tree": "OpenNT",
+    "old_blob": "334ee39d44e46a2775b022c6f04fd3d49d5436e0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g044/002-16bits.inc",
+    "target": "src/mvdm-guest/vdd/samples/sample2/16bits/16bits.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/samples/sample2/16bits/16bits.inc",
+    "xp_blob": "dd4fd0115a152e3c63451ec2168ab58f31081f01",
+    "xp_sha256": "c7fe2041de766b26c970d7682787fd154025c1c79871aa8ec8b6725ee1bda697",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      86
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/sample2/16bits/makefile",
+    "before_sha256": "f9f43343af1f73e7017eeeebba15d564df80f86ecae00832fb07f84643065a80",
+    "old_tree": "OpenNT",
+    "old_blob": "d394d22f15b592f9ac089424b03b3064e1dc65e8",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g044/003-makefile",
+    "target": "src/mvdm-guest/vdd/samples/sample2/16bits/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/samples/sample2/16bits/makefile",
+    "xp_blob": "492bce7eea5f5685a8de54abe4a9bb9116b42d08",
+    "xp_sha256": "f2b1ccb6107ec32687aa84ded8c9f7a901abf6be464ee73802fe444f5965f5c2",
+    "before_vs_old": [
+      1,
+      84
+    ],
+    "before_vs_xp": [
+      1,
+      84
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

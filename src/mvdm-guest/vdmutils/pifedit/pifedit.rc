@@ -61,7 +61,7 @@ ID_PIFMENU  MENU PRELOAD
 	MENUITEM    "&Standard Options",        M_286HELP
 	MENUITEM    "&Enhanced Options",	M_386HELP
 	MENUITEM    "A&dvanced Options",        M_386AHELP
-	MENUITEM    "&Windows NT Options",      M_NTHELP
+	MENUITEM    "&Windows Options",         M_NTHELP
 	MENUITEM    SEPARATOR
 	MENUITEM    "&How to Use Help",         M_HELPHELP
 	MENUITEM    SEPARATOR
@@ -175,7 +175,7 @@ errNOEND,	"PIF Editor
 \r\rCannot quit PIF Editor."
 /*
  * The following two items are the strings passed to COMMDLG for the
- *   file name list. Please do not be STUPID!!!!! NO, you cannot change
+ *   file name list. NO, you cannot change
  *   the PIF file extension to something else by changing the DEF of
  *   errFlTypePIF. This is simply the text associated with the type, that
  *   is all!

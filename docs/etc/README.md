@@ -2339,3 +2339,5 @@ post-publication targeted checks.
 - [G034-G040 original DOSX/firmware delivery](evidence/t485-s1/g034-g040.md) and [receipt](evidence/t485-s1/g034-g040-result.json).
 
 - [G041-G043 guest VDD originals](evidence/t485-s1/g041-g043.md) and [receipt](evidence/t485-s1/g041-g043-result.json).
+
+- [G044-G048 original utilities](evidence/t485-s1/g044-g048.md), [receipt](evidence/t485-s1/g044-g048-result.json) and [S17 closure](evidence/t485-s1/s17-closure.md).

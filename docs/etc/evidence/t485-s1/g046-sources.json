@@ -1,0 +1,167 @@
+[
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/graftabl.c",
+    "before_sha256": "25af644f4f196b707fd0f2619fe7f1947cabdc73ab7e6436db4fa1e044bfc88b",
+    "old_tree": "OpenNT",
+    "old_blob": "0b4045a90c812a48d87d69546fa365f68d8c566c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g046/001-graftabl.c",
+    "target": "src/mvdm-guest/vdmutils/graftabl/graftabl.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/graftabl/graftabl.c",
+    "xp_blob": "56b33b6fe8cebd64802c37b3494398b9aa81aac8",
+    "xp_sha256": "f3af02b7a1bf57b7fef8b970ee6bcc63ba9b1e0b5429b290cb4b90263ee3044e",
+    "before_vs_old": [
+      1,
+      184
+    ],
+    "before_vs_xp": [
+      1,
+      250
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/graftabl.h",
+    "before_sha256": "55ed64f98b6587a5b2dd6a7beb2e5fce11c2851ae4830d535b345c99163b2008",
+    "old_tree": "OpenNT",
+    "old_blob": "522f5aa73fa728ec925473b27a46e87d4d6ec0fa",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g046/002-graftabl.h",
+    "target": "src/mvdm-guest/vdmutils/graftabl/graftabl.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/graftabl/graftabl.h",
+    "xp_blob": "522f5aa73fa728ec925473b27a46e87d4d6ec0fa",
+    "xp_sha256": "423d0309d90cb2dcc15b044e0c18bc7811ef343d345845bc29423f3dafc260d5",
+    "before_vs_old": [
+      1,
+      22
+    ],
+    "before_vs_xp": [
+      1,
+      22
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/graftabl.rc",
+    "before_sha256": "d032a168ffb2551773dd43f6684b3b34b755ca23a9314ec4137ccd27bdf98c81",
+    "old_tree": "OpenNT",
+    "old_blob": "aff6e7eb9ce8da3c0866c3453e898d63d52ac909",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g046/003-graftabl.rc",
+    "target": "src/mvdm-guest/vdmutils/graftabl/graftabl.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/graftabl/graftabl.rc",
+    "xp_blob": "9f2dc4eb6ff5fdbc52afe709b535a4cc9e801d85",
+    "xp_sha256": "cee9c7f448d26f5a336fe61230e2aee5d7abc50e46d986218436b2603378b772",
+    "before_vs_old": [
+      1,
+      40
+    ],
+    "before_vs_xp": [
+      1,
+      40
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/makefile",
+    "before_sha256": "26957856e8a7f42a1740419cf3451497129f1d8284301d42f1a89ee13dd5a459",
+    "old_tree": "OpenNT",
+    "old_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g046/004-makefile",
+    "target": "src/mvdm-guest/vdmutils/graftabl/daytona/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/graftabl/daytona/makefile",
+    "xp_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "xp_sha256": "0098e99b810e8b08eb2d763fb6687e8d99dd408ab8f7bb534b483aa0ce138e70",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/sources",
+    "before_sha256": "9b6fedfd4357bf4a8c45426a6bff4dfa134588b0631471fba0d5eb8db1d4506a",
+    "old_tree": "OpenNT",
+    "old_blob": "4e6b813c443ad571051ea26b3f801a4695a7c9e5",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g046/005-sources",
+    "target": "src/mvdm-guest/vdmutils/graftabl/daytona/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/graftabl/daytona/sources",
+    "xp_blob": "43685168cea1ebc24b7504b41a206bf4bfdb8014",
+    "xp_sha256": "ed02c47dd1955dd3612be76538fd05efe606a7db4e65ca22f7c408af010d3525",
+    "before_vs_old": [
+      1,
+      126
+    ],
+    "before_vs_xp": [
+      1,
+      67
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/_objects.mac",
+    "before_sha256": "ce3215a0ebceb9a6bfc260559dbd91c11babb984236c36cb41fe4ea84250bdb0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "b8535a1b9e4aa6cd8bab249ff55760f2bfb40c58",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/006-_objects.mac",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/i386/graftabl.com",
+    "before_sha256": "bc241d49e73a10471500bcfcda8302ef72fd7411f7b8dea92289b4244ea2c87e",
+    "old_tree": "opennt-src-2",
+    "old_blob": "67d1b912151a02c9b9b02843ba2380be3a44f2c0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/007-graftabl.com",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/i386/graftabl.lib",
+    "before_sha256": "c9d0deaa8dc7a633917b68db88d7a5cea4387c800fc7ef9bbfc2e0042abe8907",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d7a75bcf06dcb9cf77606e9e94e281d35bf4398f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/008-graftabl.lib",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/i386/graftabl.obj",
+    "before_sha256": "5186b4ff8e3309c74a609cebed9a700139991223fec0b9b602f89ed4711bdb4a",
+    "old_tree": "opennt-src-2",
+    "old_blob": "8f9cde0b69457a8f47606478444ca1e993717aa1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/009-graftabl.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/i386/graftabl.pdb",
+    "before_sha256": "17282848f02c69a7d527a280476ed838974f78042b8b1df4f446683bd9c42c2d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d534b39ba2469d9f6d499621b7c225104ad71f34",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/010-graftabl.pdb",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/graftabl/obj/i386/graftabl.res",
+    "before_sha256": "b30573e0ae03a9fb839a699806ad00405fb08c6cbb8e299167166ca299768e5c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "3edc2d745b584425ae148e863af0c2648381b737",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g046/011-graftabl.res",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

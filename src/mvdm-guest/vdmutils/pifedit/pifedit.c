@@ -3304,7 +3304,7 @@ unsigned char *PutUpDB(int idb)
 	/*
 	 * We should use the next cookie to set our title BUT we still
 	 *   have to deal with file names we get from command line
-	 *   argument and drag drop, so to hell with it.
+	 *   argument and drag drop.
 	 */
 	OpnStruc.lpstrFileTitle = (LPSTR)NULL;
 	OpnStruc.nMaxFileTitle = 0;

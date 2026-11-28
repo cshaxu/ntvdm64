@@ -17,9 +17,9 @@ UMTYPE=windows
 UMENTRY=winmain
 UMAPPL=pifedit
 UMLIBS= \
-       $(BASEDIR)\public\sdk\lib\*\comdlg32.lib   \
-       $(BASEDIR)\public\sdk\lib\*\shell32.lib \
-       obj\*\pifsubs.obj          \
-       obj\*\mods.obj          \
-       obj\*\pifedit.res
+       $(SDK_LIB_PATH)\comdlg32.lib   \
+       $(SDK_LIB_PATH)\shell32.lib \
+       $(O)\pifsubs.obj          \
+       $(O)\mods.obj          \
+       $(O)\pifedit.res
 

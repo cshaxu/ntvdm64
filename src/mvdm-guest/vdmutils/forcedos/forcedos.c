@@ -36,11 +36,11 @@ Revision History:
 #include <ntrtl.h>
 #include <nturtl.h>
 #include <windows.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <memory.h>
 #include "forcedos.h"
+
+#if DBG
+#include <stdio.h>
+#endif
 
 WCHAR	  * Extention[MAX_EXTENTION];
 WCHAR	  EXEExtention[] = L".EXE";
@@ -58,13 +58,18 @@ char	  OemMessage[MAX_MSG_LENGTH * 2];
 BOOL	  fOutputDebugInfo = FALSE;
 #endif
 
+
+
+
 void
 _cdecl
 main(
     int argc,
-    char *argv[]
+    char **argv
     )
 {
+	char *SavePtr;
+
     char    * pCommandLine;
     char    * pCurDirectory;
     char    * pProgramName;
@@ -79,19 +84,48 @@ main(
     OEM_STRING	OemString, CmdLineString;
     UNICODE_STRING  UnicodeString;
     WCHAR   *pwch, *pFilePart;
+#ifdef DBCS
+    DWORD cp = GetConsoleOutputCP();
+#endif // DBCS
     Extention[0] = COMExtention;
     Extention[1] = EXEExtention;
     Extention[2] = BATExtention;
 
 
+
+#ifdef DBCS
+    // WARNING: in product 1.1 we need to uncomment the SetConsole above
+    // LoadString will return Ansi and printf will just pass it on
+    // This will let cmd interpret the characters it gets.
+    //   SetConsoleOutputCP(GetACP());
+
+    switch (cp) {
+	case 932:
+	case 936:
+	case 949:
+	case 950:
+	    SetThreadLocale(
+		MAKELCID( MAKELANGID( PRIMARYLANGID(GetSystemDefaultLangID()),
+			SUBLANG_ENGLISH_US ),
+		    SORT_DEFAULT ) );
+	    break;
+	default:
+	    SetThreadLocale(
+		MAKELCID( MAKELANGID( LANG_ENGLISH, SUBLANG_ENGLISH_US ),
+		    SORT_DEFAULT ) );
+	break;
+    }
+#endif // DBCS
     pCurDirectory = pProgramName = NULL;
     pCommandLine = CommandLine;
     CommandLineLength = 0;
     pTebUnicodeString = &NtCurrentTeb()->StaticUnicodeString;
     fDisplayUsage = TRUE;
 
+
     if ( argc > 1 ) {
 	fDisplayUsage = FALSE;
+
 	while (--argc != 0) {
 	    p = *++argv;
 	    if (pProgramName == NULL) {
@@ -154,8 +188,10 @@ main(
 	UnicodeString.Buffer = UnicodeMessage;
 	UnicodeString.MaximumLength = MAX_MSG_LENGTH << 1;
 	for (i = ID_USAGE_BASE; i <= ID_USAGE_MAX; i++) {
-	    nChar = LoadString(NULL, i, UnicodeString.Buffer,
-			       UnicodeString.MaximumLength);
+	    nChar = LoadString(NULL, 
+                               i, 
+                               UnicodeString.Buffer,
+			       sizeof(UnicodeMessage)/sizeof(WCHAR));
             UnicodeString.Length  = (USHORT)(nChar << 1);
 	    Status = RtlUnicodeStringToOemString(
 						 &OemString,
@@ -260,6 +296,9 @@ main(
 #endif
     }
 
+//    LocalFree( SavePtr );
+
+
     WaitForSingleObject(ProcessInformation.hProcess, INFINITE);
     GetExitCodeProcess(ProcessInformation.hProcess, &ExitCode);
     CloseHandle(ProcessInformation.hProcess);
@@ -278,7 +317,7 @@ WORD	ExitCode		    // exit code to be used
     OEM_STRING OemString;
     UNICODE_STRING UnicodeString;
 
-    MessageSize = LoadString(NULL, MsgID, UnicodeMessage, MAX_MSG_LENGTH << 1);
+    MessageSize = LoadString(NULL, MsgID, UnicodeMessage, sizeof(UnicodeMessage)/sizeof(WCHAR));
     OemString.Buffer = OemMessage;
     OemString.Length = 0;
     OemString.MaximumLength = MAX_MSG_LENGTH * 2;

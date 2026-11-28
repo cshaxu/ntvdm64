@@ -31,12 +31,10 @@ TARGETTYPE=UMAPPL_NOLIB
 
 SOURCES=win.c win.rc
 
-INCLUDES=.
-
-UMLIBS=
+MSC_WARNING_LEVEL=/W3 /WX
 
 UMTYPE=windows
 UMENTRY=winmain
 UMAPPL=win
 UMAPPLEXT=.com
-UMRES=obj\*\win.res
+UMRES=$(O)\win.res

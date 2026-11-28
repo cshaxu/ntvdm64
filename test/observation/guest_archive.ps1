@@ -12,7 +12,7 @@ function Copy-VerifiedGuestArchiveMembers {
     $zip=[IO.Compression.ZipFile]::OpenRead($archive)
     try {
         foreach($member in $Members.Keys){
-            $row=@($manifest.files|Where-Object path -eq $member)
+            $row=@(@($manifest.files)+@($manifest.archive_only)|Where-Object path -eq $member)
             $entry=$zip.GetEntry($member)
             if($row.Count -ne 1 -or !$entry){throw "Missing declared guest: $member"}
             $target=[IO.Path]::GetFullPath((Join-Path $destinationRoot $Members[$member]))

@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "84735a9fae80c3f25ab990dc1dc3f3bd7cc237fd1787cef66b9b346d2bbdcb26",
+  "archive_sha256": "1e4d75c231f77dab204b7e1dd35ceb4fd909c97b32f43691a89ec3579fd347c9",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -724,18 +724,18 @@
     },
     {
       "path": "WINNT/SYSTEM32/FORCEDOS.EXE",
-      "bytes": 50176,
-      "sha256": "5e93e8b89865d611391b25c6bf451cfa63f07d6643bb422da36542e2e554d320",
-      "source": "src/mvdm-host/vdmutils/forcedos/obj/i386/forcedos.exe",
+      "bytes": 7680,
+      "sha256": "5f664b38d90fc7ba9ff2b0d80b66d7241d85ba865918adbac4ed20db64db26f9",
+      "source": "XP SP3 Professional original; T485 S17 G045/G046/G048",
       "format": "PE",
       "module": null,
       "imports": []
     },
     {
       "path": "WINNT/SYSTEM32/WIN.COM",
-      "bytes": 29696,
-      "sha256": "5eb085d36b58b1b2ca57e07beffc341860d451265d2f913f4de799c0235f05cf",
-      "source": "src/mvdm-host/vdmutils/win/obj/i386/win.com",
+      "bytes": 18432,
+      "sha256": "064ab9987f2781bd77a63c2fb27d046cceb21bfde3eee7c7703b5c79948aacd3",
+      "source": "XP SP3 Professional original; T485 S17 G045/G046/G048",
       "format": "PE",
       "module": null,
       "imports": []
@@ -835,9 +835,9 @@
   "archive_only": [
     {
       "path": "WINNT/SYSTEM32/GRAFTABL.COM",
-      "bytes": 51200,
-      "sha256": "bc241d49e73a10471500bcfcda8302ef72fd7411f7b8dea92289b4244ea2c87e",
-      "source": "artifacts/mvdm-audit/s13-r625-graftabl-archive.json"
+      "bytes": 26112,
+      "sha256": "78c5d4d5f36216a4868c23ec6e8406166c3bedb21335e3f9adb2d31e379696c2",
+      "source": "XP SP3 Professional original; T485 S17 G045/G046/G048"
     }
   ],
   "layout": {

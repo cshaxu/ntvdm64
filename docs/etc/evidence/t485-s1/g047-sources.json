@@ -1,0 +1,254 @@
+[
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/makefile",
+    "before_sha256": "26957856e8a7f42a1740419cf3451497129f1d8284301d42f1a89ee13dd5a459",
+    "old_tree": "OpenNT",
+    "old_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/001-makefile",
+    "target": "src/mvdm-guest/vdmutils/pifedit/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/makefile",
+    "xp_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "xp_sha256": "0098e99b810e8b08eb2d763fb6687e8d99dd408ab8f7bb534b483aa0ce138e70",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/mods.c",
+    "before_sha256": "3fb2be0aad425335f1ca612d9979b8f59f4a0b541b690f495c9bf1d7e0c881e5",
+    "old_tree": "OpenNT",
+    "old_blob": "5f06cff85582ed22ec74830dc2cded240b70cccd",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/002-mods.c",
+    "target": "src/mvdm-guest/vdmutils/pifedit/mods.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/mods.c",
+    "xp_blob": "5f06cff85582ed22ec74830dc2cded240b70cccd",
+    "xp_sha256": "7353ccddbe90c52342b12e32a9f5afed7d50db8ccb3ca1dccf67413563ff18b4",
+    "before_vs_old": [
+      1,
+      88
+    ],
+    "before_vs_xp": [
+      1,
+      88
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/mods.h",
+    "before_sha256": "426786918b039cd80abc234f002354a89907e040b52a61d184b963e7d3a2d174",
+    "old_tree": "OpenNT",
+    "old_blob": "6d86ac54fd0fcbc747f2145077b5f5201fc1fac5",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/003-mods.h",
+    "target": "src/mvdm-guest/vdmutils/pifedit/mods.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/mods.h",
+    "xp_blob": "6d86ac54fd0fcbc747f2145077b5f5201fc1fac5",
+    "xp_sha256": "16a8740a1655ac8097e6c9da0b9533285554d1128a8bc211eb90c6e474350bbc",
+    "before_vs_old": [
+      1,
+      22
+    ],
+    "before_vs_xp": [
+      1,
+      22
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pif.def",
+    "before_sha256": "79a710528daffa77faef458e590f2583a3f5954ae206b6b6f3eabed809441629",
+    "old_tree": "OpenNT",
+    "old_blob": "27789826213ece83df29c7a4c9d670317d8304c2",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/004-pif.def",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pif.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pif.def",
+    "xp_blob": "6dce177a5e6e5c6b6287f396401713d2a053e107",
+    "xp_sha256": "4655a304c19a5305b87bdd6d3622b115ad6092566cf302c30d19ac0d2f4af68e",
+    "before_vs_old": [
+      1,
+      42
+    ],
+    "before_vs_xp": [
+      1,
+      41
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifedit.c",
+    "before_sha256": "fe2330596f35c493bc5ffb6bb8daeea9eb97a557f788ed9b3650f6f8ffa7e278",
+    "old_tree": "OpenNT",
+    "old_blob": "1a42c3de4088e193d9dbb38aae4603c9e3969225",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/005-pifedit.c",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifedit.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifedit.c",
+    "xp_blob": "62b2189930f67d916ecc596b2ff7b33621aa7369",
+    "xp_sha256": "264cf17d5545abb1824d6681338448917eff2eeda7b5175b2f161fe415c61c64",
+    "before_vs_old": [
+      1,
+      7552
+    ],
+    "before_vs_xp": [
+      1,
+      7552
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifedit.h",
+    "before_sha256": "56789c7ec827ae3a929e9f4cca1c8ba12758437febf4c1eaeba1f60b9b252673",
+    "old_tree": "OpenNT",
+    "old_blob": "37f4530397b019cd817df37b53394bda2d52eaf5",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/006-pifedit.h",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifedit.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifedit.h",
+    "xp_blob": "37f4530397b019cd817df37b53394bda2d52eaf5",
+    "xp_sha256": "5bea832e9d00fb0abebb21f5809eebf04c5dbc0ea13f82b801ee14386f0c0f66",
+    "before_vs_old": [
+      1,
+      288
+    ],
+    "before_vs_xp": [
+      1,
+      288
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifedit.ico",
+    "before_sha256": "5a6a3034f6132a48b7e4929d528ef6cc1a589cae62573af5c788d42bbde70e5e",
+    "old_tree": "OpenNT",
+    "old_blob": "7506cb72c109c62281180b7153e78cdda875262d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g047/007-pifedit.ico",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifedit.ico",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifedit.ico",
+    "xp_blob": "7506cb72c109c62281180b7153e78cdda875262d",
+    "xp_sha256": "5a6a3034f6132a48b7e4929d528ef6cc1a589cae62573af5c788d42bbde70e5e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifedit.rc",
+    "before_sha256": "f198facc157235f09227ef4bfd534c8f5ca13425244b84da08051865b66ed1ec",
+    "old_tree": "OpenNT",
+    "old_blob": "a19900b690a6572aafe9940ac3520726d248b5b7",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/008-pifedit.rc",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifedit.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifedit.rc",
+    "xp_blob": "bdf42f4ff957d6305135fc586732abde18f125da",
+    "xp_sha256": "9e9689f987116cff4bdfd3fdd892af3a2ef1469081eb21253fe4ac1fe8612898",
+    "before_vs_old": [
+      1,
+      998
+    ],
+    "before_vs_xp": [
+      1,
+      998
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifedit.rcv",
+    "before_sha256": "740822d23ee2f692f3de8517393c1060d8288b36262ba2769fce33017bfeeaa5",
+    "old_tree": "OpenNT",
+    "old_blob": "5d2ae8523447dd18dc498ba845c488f4624d0981",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g047/009-pifedit.rcv",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifedit.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifedit.rcv",
+    "xp_blob": "eeb04bd0f106d1f434316c3604f07758274419ad",
+    "xp_sha256": "7fc86ec685794bad0e70c6c55ba407927f7c5dd044b10767781a7ed101922fad",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      36
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifhelp.h",
+    "before_sha256": "057eea902d8e249e50e525d04f06ce0232b6787f022498f6d7207d06fee12e4c",
+    "old_tree": "OpenNT",
+    "old_blob": "41df9b437b988ec042c33f9134af04f4859bfc4d",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/010-pifhelp.h",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifhelp.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifhelp.h",
+    "xp_blob": "41df9b437b988ec042c33f9134af04f4859bfc4d",
+    "xp_sha256": "b8ca8e0ebbc3674e1d48e797f9653241dcba571286dd886dd6778eed8ca1cd87",
+    "before_vs_old": [
+      1,
+      290
+    ],
+    "before_vs_xp": [
+      1,
+      290
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/pifsubs.c",
+    "before_sha256": "4077c27c5ae06830d19c94014dcd327ca51e93c5acd3dc04bf1fa83ff6484ea2",
+    "old_tree": "OpenNT",
+    "old_blob": "674b31865eb2d5f56ca9d8527cfece8fb14cd245",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/011-pifsubs.c",
+    "target": "src/mvdm-guest/vdmutils/pifedit/pifsubs.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/pifsubs.c",
+    "xp_blob": "674b31865eb2d5f56ca9d8527cfece8fb14cd245",
+    "xp_sha256": "36118ab1a4364bd05ae624cd2b2b5c2e93370ab0c60b013b92214ebc7632c288",
+    "before_vs_old": [
+      1,
+      4560
+    ],
+    "before_vs_xp": [
+      1,
+      4560
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/pifedit/sources",
+    "before_sha256": "6e42ec1e708a75f99fefd3808223e87aff90606956b6e34d699f03b228947d9b",
+    "old_tree": "OpenNT",
+    "old_blob": "a7056f891fc7417b0974bd397f09ee2b3782fafb",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g047/012-sources",
+    "target": "src/mvdm-guest/vdmutils/pifedit/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/pifedit/sources",
+    "xp_blob": "0668624b804c73071e1618a99a2a1465e53b4794",
+    "xp_sha256": "8d53c4cb4452a0870deb81becaa0f414bb8f98afb66995a7fcadcdca43714c77",
+    "before_vs_old": [
+      1,
+      50
+    ],
+    "before_vs_xp": [
+      1,
+      50
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

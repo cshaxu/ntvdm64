@@ -122,7 +122,7 @@ int WinMain(
     RtlZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
     si.dwFlags = STARTF_USESHOWWINDOW | STARTF_FORCEONFEEDBACK;
-    si.wShowWindow = nCmdShow;
+    si.wShowWindow = (WORD) nCmdShow;
 
     fSuccess = CreateProcess(
         NULL,                  // image name (in the command line instead)

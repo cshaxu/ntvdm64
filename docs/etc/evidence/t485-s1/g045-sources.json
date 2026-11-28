@@ -1,0 +1,159 @@
+[
+  {
+    "path": "src/mvdm-guest/vdmutils/dirs",
+    "before_sha256": "d652fd66d5d1895035742edb718e4c0a51bb751da0f34ff770f8f11280e841c0",
+    "old_tree": "OpenNT",
+    "old_blob": "f534748a295b3a335614f727062b5688b5db3db7",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/001-dirs",
+    "target": "src/mvdm-guest/vdmutils/dirs",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/dirs",
+    "xp_blob": "f534748a295b3a335614f727062b5688b5db3db7",
+    "xp_sha256": "442279a8e168ea6eb2a9f007fc66f0fdb1553c38ceb264bd255513e410dc60fb",
+    "before_vs_old": [
+      1,
+      56
+    ],
+    "before_vs_xp": [
+      1,
+      56
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/forcedos.c",
+    "before_sha256": "27aaa61a441cd754fb8373c3df0ebb3ff49a098926c1aec0151ac9deb5927f44",
+    "old_tree": "OpenNT",
+    "old_blob": "127adc80bd3fe368bdb4d855c1e280f7e7b2d1bf",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/002-forcedos.c",
+    "target": "src/mvdm-guest/vdmutils/forcedos/forcedos.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/forcedos.c",
+    "xp_blob": "29b969c0062bb97fe135f1c75d9140d2befe2fc5",
+    "xp_sha256": "a46a1e1c76a86a0bb6b33a30e08bf79d00c07a799092619fa25d86b5b3c73fd6",
+    "before_vs_old": [
+      1,
+      592
+    ],
+    "before_vs_xp": [
+      1,
+      631
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/forcedos.h",
+    "before_sha256": "9383fc6b92e6250a00793bd1ebc608026ae8061db09d5f75e60d7964d5bc4544",
+    "old_tree": "OpenNT",
+    "old_blob": "b34f81f16a728670ab309c97f38af7881769b049",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/003-forcedos.h",
+    "target": "src/mvdm-guest/vdmutils/forcedos/forcedos.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/forcedos.h",
+    "xp_blob": "b34f81f16a728670ab309c97f38af7881769b049",
+    "xp_sha256": "a76251430396a24da19e110ed5491b3e8464664455003a76fc0b3afd647db1ae",
+    "before_vs_old": [
+      1,
+      72
+    ],
+    "before_vs_xp": [
+      1,
+      72
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/forcedos.rc",
+    "before_sha256": "63f4f3bc1389a21678969c626182b71958d56d4777ab0e0cdf1fefff50095786",
+    "old_tree": "OpenNT",
+    "old_blob": "67e30cf47fb70c158a3a1ea20fa164dfa034e801",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/004-forcedos.rc",
+    "target": "src/mvdm-guest/vdmutils/forcedos/forcedos.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/forcedos.rc",
+    "xp_blob": "67e30cf47fb70c158a3a1ea20fa164dfa034e801",
+    "xp_sha256": "13c0a83ca1450ee35a473f5c9b09209502718d25ff9c13c3a4e60d995ec090de",
+    "before_vs_old": [
+      1,
+      88
+    ],
+    "before_vs_xp": [
+      1,
+      88
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/makefile",
+    "before_sha256": "26957856e8a7f42a1740419cf3451497129f1d8284301d42f1a89ee13dd5a459",
+    "old_tree": "OpenNT",
+    "old_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/005-makefile",
+    "target": "src/mvdm-guest/vdmutils/forcedos/daytona/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/daytona/makefile",
+    "xp_blob": "6ee4f43fa46bdf2a8aa8ac429d1bd61221cd5bd6",
+    "xp_sha256": "0098e99b810e8b08eb2d763fb6687e8d99dd408ab8f7bb534b483aa0ce138e70",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/pif.h",
+    "before_sha256": "6473e80a539b746f5af25c15afb85f2f1498b0a0f429fea861708e78d9e9d266",
+    "old_tree": "OpenNT",
+    "old_blob": "aeb72b00733cc56669deedc068c0094f8b7b70dc",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/006-pif.h",
+    "target": "src/mvdm-guest/vdmutils/forcedos/pif.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/pif.h",
+    "xp_blob": "aeb72b00733cc56669deedc068c0094f8b7b70dc",
+    "xp_sha256": "11c3b14b529bedf674c7769822c2bc228db535b0869c562d259c321e30062c56",
+    "before_vs_old": [
+      1,
+      200
+    ],
+    "before_vs_xp": [
+      1,
+      200
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/sources",
+    "before_sha256": "96ab7bb58ee49573441fe8d0713a769946130a1af05ce7dafa7d5f5e848cd99b",
+    "old_tree": "OpenNT",
+    "old_blob": "d85762b98f65ab17d606cfed3ddae42728306dfd",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g045/007-sources",
+    "target": "src/mvdm-guest/vdmutils/forcedos/daytona/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdmutils/forcedos/daytona/sources",
+    "xp_blob": "43685168cea1ebc24b7504b41a206bf4bfdb8014",
+    "xp_sha256": "ed02c47dd1955dd3612be76538fd05efe606a7db4e65ca22f7c408af010d3525",
+    "before_vs_old": [
+      1,
+      118
+    ],
+    "before_vs_xp": [
+      1,
+      63
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdmutils/forcedos/obj/i386/forcedos.exe",
+    "before_sha256": "5e93e8b89865d611391b25c6bf451cfa63f07d6643bb422da36542e2e554d320",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9365c4370806c3e31ef03f03c4d69bbc895693f1",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g045/008-forcedos.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]
