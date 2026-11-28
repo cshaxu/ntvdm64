@@ -1,5 +1,5 @@
 /****************************** Module Header ******************************\
-* Module Name: Block.c 
+* Module Name: Block.c
 *
 * Purpose: Includes OleServerBlock(), OleServerUnblock() and related routines.
 *
@@ -24,32 +24,32 @@ OLESTATUS FAR PASCAL OleBlockServer (lhsrvr)
 LHSERVER  lhsrvr;
 {
     LPSRVR  lpsrvr;
-    
+
     if (!CheckServer (lpsrvr = (LPSRVR) lhsrvr))
         return OLE_ERROR_HANDLE;
-    
+
     PROBE_BLOCK(lpsrvr);
     lpsrvr->bBlock = TRUE;
     return OLE_OK;
 }
 
 
-// On return from this routine, if *lpStatus is TRUE it means that more 
+// On return from this routine, if *lpStatus is TRUE it means that more
 // messages are to be unblocked.
 
 OLESTATUS FAR PASCAL OleUnblockServer (lhsrvr, lpStatus)
 LHSERVER    lhsrvr;
-BOOL FAR *  lpStatus;  
+BOOL FAR *  lpStatus;
 {
     HANDLE  hq;
     PQUE    pq;
     LPSRVR  lpsrvr;
-    
+
     if (!CheckServer (lpsrvr = (LPSRVR) lhsrvr))
         return OLE_ERROR_HANDLE;
 
     PROBE_WRITE(lpStatus);
-    
+
     *lpStatus = lpsrvr->bBlock;
     if (hq = lpsrvr->hqHead) {
         if (!(pq = (PQUE) LocalLock (hq)))
@@ -59,7 +59,7 @@ BOOL FAR *  lpStatus;
         SendMessage (pq->hwnd, pq->msg, pq->wParam, pq->lParam);
         LocalUnlock (hq);
         LocalFree (hq);
-        
+
         // Server could've got freed up as a result of the above SendMessage
         // Validate server handle before trying to access it.
         if (CheckServer (lpsrvr)) {
@@ -77,7 +77,7 @@ BOOL FAR *  lpStatus;
     else {
         *lpStatus = lpsrvr->bBlock = FALSE;
     }
-    
+
     return OLE_OK;
 }
 
@@ -93,30 +93,30 @@ int         wType;
     HANDLE  hq = NULL;
     PQUE    pq = NULL, pqTmp = NULL;
     BOOL    bBlocked = TRUE;
-    
+
     if ((msg <= WM_DDE_INITIATE) || (msg > WM_DDE_LAST))
         return FALSE;
-    
-    
+
+
     if (!(lpsrvr = (LPSRVR) GetWindowLong ((wType == WT_DOC) ? GetParent (hwnd) : hwnd, 0)))
         return FALSE;
-    
+
     if (lpsrvr->bBlockedMsg || !lpsrvr->bBlock)
         return FALSE;
-    
-#ifdef LATER    
+
+#ifdef LATER
     if ((msg == WM_DDE_INITIATE) && (lpsrvr->useFlags == OLE_SERVER_MULTI))
         return TRUE;
 #endif
 
     // Create a queue node and fill up with data
-        
+
     if (!(hq = LocalAlloc (LMEM_MOVEABLE, sizeof(QUE))))
         goto errRet;
 
     if (!(pq = (PQUE) LocalLock (hq)))
         goto errRet;
-    
+
     pq->hwnd   = hwnd;
     pq->msg    = msg;
     pq->wParam = wParam;
@@ -125,9 +125,9 @@ int         wType;
     LocalUnlock (hq);
 
     // Now we got a node that we can add to the queue
-        
+
     if (!lpsrvr->hqHead) {
-        // Queue is empty. 
+        // Queue is empty.
 #ifdef FIREWALLS
         ASSERT (!lpsrvr->hqTail, "Tail is unexpectedly non NULL")
 #endif
@@ -140,20 +140,20 @@ int         wType;
         LocalUnlock(lpsrvr->hqTail);
         lpsrvr->hqTail = hq;
     }
-    
+
     return TRUE;
-    
-errRet: 
-        
+
+errRet:
+
     if (pq)
         LocalUnlock (hq);
-    
+
     if (hq)
         LocalFree (hq);
-    
+
     while (bBlocked && !OleUnblockServer ((LHSERVER) lpsrvr, &bBlocked))
             ;
-        
+
     return FALSE;
 }
 
@@ -176,7 +176,7 @@ BOOL    bPeek;
     // get the parent windows
     while (hwndTmp = GetParent (hwnd))
            hwnd = hwndTmp;
-    
+
     lpsrvr = (LPSRVR) GetWindowLong (hwnd, 0);
 
 #ifdef  FIREWALLS
@@ -221,7 +221,7 @@ BOOL    bPeek;
 
 BOOL INTERNAL BlockPostMsg (hwnd, msg, wParam, lParam)
 HWND        hwnd;
-unsigned    msg;
+WORD        msg;
 WORD        wParam;
 LONG        lParam;
 {
@@ -235,7 +235,7 @@ LONG        lParam;
     // get the parent windows
     while (hwndTmp = GetParent ((HWND)hwndParent))
            hwndParent = hwndTmp;
-    
+
     lpsrvr = (LPSRVR) GetWindowLong (hwndParent, 0);
 
 #ifdef  FIREWALLS
@@ -243,13 +243,13 @@ LONG        lParam;
 #endif
 
     // Create a queue node and fill up with data
-        
+
     if (!(hq = LocalAlloc (LMEM_MOVEABLE, sizeof(QUE))))
         goto errRet;
 
     if (!(pq = (PQUE) LocalLock (hq)))
         goto errRet;
-    
+
     pq->hwnd   = hwnd;
     pq->msg    = msg;
     pq->wParam = wParam;
@@ -258,9 +258,9 @@ LONG        lParam;
     LocalUnlock (hq);
 
     // Now we got a node that we can add to the queue
-        
+
     if (!lpsrvr->hqPostHead) {
-        // Queue is empty. 
+        // Queue is empty.
 #ifdef FIREWALLS
         ASSERT (!lpsrvr->hqPostTail, "Tail is unexpectedly non NULL")
 #endif
@@ -278,14 +278,14 @@ LONG        lParam;
         LocalUnlock(lpsrvr->hqPostTail);
         lpsrvr->hqPostTail = hq;
     }
-    
+
     return TRUE;
-    
-errRet: 
-        
+
+errRet:
+
     if (pq)
         LocalUnlock (hq);
-    
+
     if (hq)
         LocalFree (hq);
     return FALSE;

@@ -1,0 +1,199 @@
+{
+  "packet": "T485 S19 P1",
+  "batches": [
+    "G076",
+    "G077",
+    "G078"
+  ],
+  "delivered_total": 140,
+  "s19_delivered": 3,
+  "build_exit": 0,
+  "runtime": "build/t485-s19/runtime1",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5E39CA88F5225405D0206096DB598954AACF9F11A1AC0DB04EC1C3A84989C8AA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5E39CA88F5225405D0206096DB598954AACF9F11A1AC0DB04EC1C3A84989C8AA"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "1587C533CBC6CF9B8605E91204326E612646F31F630194408BD370C0B4F01C13"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "1587C533CBC6CF9B8605E91204326E612646F31F630194408BD370C0B4F01C13"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "7F33271865CA2F258658F1B9C4B191D2A4FDCC463F52A0BF47E7D8552AC3696D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "7F33271865CA2F258658F1B9C4B191D2A4FDCC463F52A0BF47E7D8552AC3696D"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "1BBFFF9E218206602F72730EFB213F579F907E6B369346421DB943AAED75860C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "1BBFFF9E218206602F72730EFB213F579F907E6B369346421DB943AAED75860C"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "CFE3EA816DE9A95D48CE942AE7E34C291DCDE2FF2E89AB307C189E7A6C89222C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "CFE3EA816DE9A95D48CE942AE7E34C291DCDE2FF2E89AB307C189E7A6C89222C"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "9F5136CCD47692AC5252679A3A61C8B97611AC8A454073FDE022E8B384191BB1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "9F5136CCD47692AC5252679A3A61C8B97611AC8A454073FDE022E8B384191BB1"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "8ED9AE3BCC485F67B5804F482B6259F719BBADCBED4DAD7B116C7BE585445953"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "8ED9AE3BCC485F67B5804F482B6259F719BBADCBED4DAD7B116C7BE585445953"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "D22631FC7BCF747F464C49F2EABC31662138952F1664419602F1C7AB44FF3A46"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "D22631FC7BCF747F464C49F2EABC31662138952F1664419602F1C7AB44FF3A46"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "7BCD4CD717A41C660848EA3CB964999F8B260328B8E2EF3F54C886B4FCF523D2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "7BCD4CD717A41C660848EA3CB964999F8B260328B8E2EF3F54C886B4FCF523D2"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "3957ED75AF24AF547A37D7608A3A9D38B3B7A7CD1AD4829A7A94C7E1238682F3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "3957ED75AF24AF547A37D7608A3A9D38B3B7A7CD1AD4829A7A94C7E1238682F3"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "F741B54469BFC9564DF6E3325C308F5879441B25A101310D96638400F11D9189"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "F741B54469BFC9564DF6E3325C308F5879441B25A101310D96638400F11D9189"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "2C009EFDCE62548C5D0E18CAD622BCE8B99603CDD79EC8A462F30167E9DB07F3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "2C009EFDCE62548C5D0E18CAD622BCE8B99603CDD79EC8A462F30167E9DB07F3"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "975235ACBB3F573A38F93C5B82650007D0007C9DBD478B806D655DC7BAF6829E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "975235ACBB3F573A38F93C5B82650007D0007C9DBD478B806D655DC7BAF6829E"
+    },
+    {
+      "path": "build\\t485-s19\\runtime1\\SYSTEM\\OLESVR.DLL",
+      "sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM\\OLESVR.DLL",
+      "sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+    }
+  ],
+  "verification": {
+    "entries": 59,
+    "unique_raw_xp_files": 42,
+    "direct_dependencies": 0,
+    "retired": 17,
+    "xp_diff": [
+      0,
+      0
+    ],
+    "host_input_hashes_unchanged": true,
+    "other_archive_members_unchanged": true,
+    "original_media": [
+      "OLESVR.DLL",
+      "OLECLI.DLL"
+    ]
+  },
+  "retained_old_diff": [
+    35,
+    44738
+  ],
+  "xp_diff": [
+    0,
+    0
+  ],
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "archive_sha256": "4f3cbaa2b781fb2b2a7db3678bbbc4732d7ec66ed4994b4f2ffda9def3f5ef80",
+  "guest_binary_changes": {
+    "changes": [
+      {
+        "path": "WINNT/SYSTEM/OLESVR.DLL",
+        "before_sha256": "8bea5e9a9c49e84701f55e14312eb11bd04c1434c1ab59578c916a7db69aa3cc",
+        "sha256": "e0cc3f3b516537f4d6a2f0cf70e129b7a39e87d1b53705d6d60a1cc69d0b1d4e",
+        "bytes": 24064
+      }
+    ],
+    "other_members_unchanged": true
+  },
+  "runtime_test": {
+    "timer": 5966,
+    "before": 5951,
+    "stop": 18,
+    "settled": 4097,
+    "final": 0,
+    "bad": 0,
+    "modulePath": "O:\\tmp\\nAC8\\system\\OLESVR.DLL",
+    "moduleHash": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+  },
+  "full": "Affected OLESVR real guest specialty;3 entries since S18 final Full25/25"
+}

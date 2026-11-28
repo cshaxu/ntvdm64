@@ -1,0 +1,42 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/ole/server/retail/OLESVR.DLL",
+    "before_sha256": "8bea5e9a9c49e84701f55e14312eb11bd04c1434c1ab59578c916a7db69aa3cc",
+    "old_tree": "OpenNT",
+    "old_blob": "644fbaaf91237ccbb8d9d8f4055a4100fc7d81bc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g078/001-OLESVR.DLL",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ole/server/retail/olesvr.lib",
+    "before_sha256": "1b5ae7dffc9394aeedd17f787854819a1463ffc6ec70f0a6e8fc22a6c9ee045f",
+    "old_tree": "OpenNT",
+    "old_blob": "f31341fa8cb56d8f6c82aae5726f233871a08cdb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g078/002-olesvr.lib",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ole/server/retail/olesvr.map",
+    "before_sha256": "5e830f957c2224822c4d792853f10f6a09fe544e74c0ad6ffb6baf59778571cc",
+    "old_tree": "OpenNT",
+    "old_blob": "acd92d29409e64eb0689f276c5bbeb55ed7780df",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g078/003-olesvr.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/ole/server/retail/olesvr.sym",
+    "before_sha256": "43c5afce2b3f88c27c09f5c3bcda004a7be6f869792dc70ed5ccc6f368c1f4ae",
+    "old_tree": "OpenNT",
+    "old_blob": "0c7e8ebef2fc9065403e137467e49ae82198b537",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g078/004-olesvr.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

@@ -56,12 +56,12 @@ BOOL            fAdviseSaveDoc;
 BOOL            fAdviseSaveItem;
 
 char *  stdStrTable[STDHOSTNAMES+1] = {NULL,
-                                       "StdTargetDevice", 
+                                       "StdTargetDevice",
                                        "StdDocDimensions",
                                        "StdColorScheme",
                                        "StdHostNames"};
 
-                                   
+
 extern HANDLE (FAR PASCAL *lpfnSetMetaFileBitsBetter) (HANDLE);
 
 void ChangeOwner (HANDLE hmfp);
@@ -125,11 +125,11 @@ LPCLIENT FAR *      lplpclient;
 
     if (!HIWORD(lpitemname)){
         if (LOWORD(lpitemname))
-            GlobalGetAtomName ((ATOM)LOWORD((DWORD)lpitemname), 
+            GlobalGetAtomName ((ATOM)LOWORD((DWORD)lpitemname),
                         (LPSTR)buf, MAX_STR);
-        else 
+        else
             buf[0] = NULL;
-        
+
         lpitemname = (LPSTR)buf;
     }
 
@@ -138,7 +138,7 @@ LPCLIENT FAR *      lplpclient;
         lpclient = (LPCLIENT)GetWindowLong (hwnd, 0);
 
 #ifdef  FIREWALLS
-            ASSERT ((CheckPointer(lpclient, WRITE_ACCESS)), 
+            ASSERT ((CheckPointer(lpclient, WRITE_ACCESS)),
                 "In Item the client handle missing")
             ASSERT ((CheckPointer(lpclient->lpoleobject, WRITE_ACCESS)),
                 "In Item object handle missing")
@@ -175,7 +175,7 @@ BOOL                bSrvr;
 
 
     Puts ("CreateItem");
-    
+
     lpdoc = (LPDOC)lhdoc;
 
 #ifdef FIREWALLS
@@ -190,18 +190,18 @@ BOOL                bSrvr;
 
     lpclient->hclient       = hclient;
     hclient                 = NULL;
-    
+
     if (!HIWORD(lpitemname)) {
         ASSERT (!bSrvr, "invalid lpitemname in RegisterItem\n");
         lpclient->aItem = LOWORD((DWORD)lpitemname);
     }
     else if (!lpitemname[0])
         lpclient->aItem = NULL;
-    else 
+    else
         lpclient->aItem = GlobalAddAtom (lpitemname);
-    
+
     lpclient->oleClient.lpvtbl = &clVtbl;
-    lpclient->oleClient.lpvtbl->CallBack = lpItemCallBack;
+    lpclient->oleClient.lpvtbl->CallBack = (int (CALLBACK *)(LPOLECLIENT, OLE_NOTIFICATION, LPOLEOBJECT))lpItemCallBack;
 
     lpoledoc = lpdoc->lpoledoc;
 
@@ -267,7 +267,7 @@ BOOL           bUnlink;
     PROBE_WRITE(lpoleclient);
     if (lpclient->lpoleobject) {
        // first call the object for deletetion.
-        
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpclient->lpoleobject, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLEOBECT")
@@ -275,19 +275,19 @@ BOOL           bUnlink;
         if (!CheckPointer (lpclient->lpoleobject->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLEOBJECTVTBL")
         else
-            ASSERT(lpclient->lpoleobject->lpvtbl->Release, 
+            ASSERT(lpclient->lpoleobject->lpvtbl->Release,
                 "Invalid pointer to Release method")
-#endif  
-        
+#endif
+
         (*lpclient->lpoleobject->lpvtbl->Release)(lpclient->lpoleobject);
-    
+
     }
-    
+
     if (ISATOM(lpclient->aItem)) {
         GlobalDeleteAtom (lpclient->aItem);
         lpclient->aItem = NULL;
     }
-    
+
     if (lpclient->hwnd) {
         SetWindowLong (lpclient->hwnd, 0, (LONG)NULL);
 
@@ -316,7 +316,7 @@ HANDLE  hclinfo;
     HWND        hwndDoc;
     LPDOC       lpdoc;
 
-#ifdef FIREWALLS    
+#ifdef FIREWALLS
     ASSERT (hclinfo, "Client info null in item property list");
 #endif
 
@@ -382,12 +382,12 @@ LONG    data;
 
         case    ITEM_SAVED:
             if (lpclient->lpoleobject) {
-                if (ItemCallBack ((LPOLECLIENT) lpclient, OLE_SAVED, 
+                if (ItemCallBack ((LPOLECLIENT) lpclient, OLE_SAVED,
                         lpclient->lpoleobject) == OLE_ERROR_CANT_UPDATE_CLIENT)
                     fAdviseSaveDoc = FALSE;
             }
             break;
-            
+
         case    ITEM_DELETECLIENT:
 
             // delete the client from our list if we have one
@@ -450,7 +450,7 @@ HWND    hwndDoc;
 
 long FAR PASCAL ItemWndProc(hwnd, msg, wParam, lParam)
 HWND        hwnd;
-unsigned    msg;
+WORD        msg;
 WORD        wParam;
 LONG        lParam;
 {
@@ -511,37 +511,37 @@ LONG        lparam;
     fRelease = lpPoke->fRelease;
 
     // We found the item. Now prepare the data to be given to the object
-    if (!(hnew = MakeItemData (lpPoke, hPoke, format))) 
+    if (!(hnew = MakeItemData (lpPoke, hPoke, format)))
         goto errRtn;
 
     // Now send the data to the object
-        
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpclient->lpoleobject->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLEOBJECTVTBL")
         else
-            ASSERT (lpclient->lpoleobject->lpvtbl->SetData, 
+            ASSERT (lpclient->lpoleobject->lpvtbl->SetData,
                 "Invalid pointer to SetData method")
-#endif  
-        
+#endif
+
     retval = (*lpclient->lpoleobject->lpvtbl->SetData) (lpclient->lpoleobject,
                                                 format, hnew);
 
     // We free the data if server returns OLE_ERROR_SETDATA_FORMAT.
     // Otherwise server must've deleted it.
-        
+
     if (retval == OLE_ERROR_SETDATA_FORMAT) {
         if (!FreeGDIdata (hnew, format))
             GlobalFree (hnew);
     }
-    
+
 
 errRtn:
     if (retval == OLE_OK && fRelease) {
         if (hPoke)
             GlobalFree (hPoke);
     }
-    
+
     return retval;
 }
 
@@ -757,20 +757,20 @@ OLECLIPFORMAT   cfFormat;
 {
       OLECLIPFORMAT  cfNext = 0;
 
-      
+
       do{
-          
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpclient->lpoleobject, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLEOBECT")
         else if (!CheckPointer (lpclient->lpoleobject->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLEOBJECTVTBL")
         else
-            ASSERT (lpclient->lpoleobject->lpvtbl->EnumFormats, 
+            ASSERT (lpclient->lpoleobject->lpvtbl->EnumFormats,
                 "Invalid pointer to EnumFormats method")
-#endif  
-          
-        cfNext = (*lpclient->lpoleobject->lpvtbl->EnumFormats) 
+#endif
+
+        cfNext = (*lpclient->lpoleobject->lpvtbl->EnumFormats)
                                 (lpclient->lpoleobject, cfNext);
         if (cfNext == cfFormat)
             return TRUE;
@@ -791,7 +791,13 @@ int far *lpoptions;
 
     *lpoptions = OLE_CHANGED;
     while ( *lpbuf && *lpbuf != '/')
+    {
+#if	defined(FE_SB)						//[J1]
+	   lpbuf = AnsiNext( lpbuf );				//[J1]
+#else								//[J1]
            lpbuf++;
+#endif
+    }								//[J1]
 
     // no modifier same as /change
 
@@ -843,7 +849,7 @@ LPHANDLE    lphdde;
         return RequestDataStd (lparam, lphdde);
 
     // Get the object.
-    retval = FindItem (lpdoc, (LPSTR) MAKEINTATOM(HIWORD(lparam)), 
+    retval = FindItem (lpdoc, (LPSTR) MAKEINTATOM(HIWORD(lparam)),
                 (LPCLIENT FAR *)&lpclient);
     if (retval != OLE_OK)
         goto errRtn;
@@ -853,11 +859,11 @@ LPHANDLE    lphdde;
         goto errRtn;
 
     // Now ask the item for the given format  data
-          
+
 #ifdef FIREWALLS
-    ASSERT (lpclient->lpoleobject->lpvtbl->GetData, 
+    ASSERT (lpclient->lpoleobject->lpvtbl->GetData,
         "Invalid pointer to GetData method")
-#endif  
+#endif
 
     MapToHexStr ((LPSTR)buf, hwndClient);
     SendDevInfo (lpclient, (LPSTR)buf);
@@ -905,14 +911,14 @@ BOOL        fResponse;
         *lph = NULL;
         return TRUE;
     }
-    
+
     if (bnative = !(format == CF_METAFILEPICT || format == CF_DIB ||
                             format == CF_BITMAP))
        size = GlobalSize (hdata) + sizeof (DDEDATA);
     else
        size = sizeof (LONG) + sizeof (DDEDATA);
 
-   
+
     hdde = (HANDLE) GlobalAlloc (GMEM_DDESHARE | GMEM_ZEROINIT, size);
     if (hdde == NULL || (lpdata = (DDEDATA FAR *) GlobalLock (hdde)) == NULL)
         goto errRtn;
@@ -989,12 +995,12 @@ LPOLEOBJECT     lpoleobject;
         else
             ASSERT (lpoleobject->lpvtbl->GetData,
                 "Invalid pointer to GetData method")
-#endif  
-            
+#endif
+
         if (IsFormatAvailable (lpclient, cfLink)) {
 
             // Get the link data.
-                
+
             retval = (*lpoleobject->lpvtbl->GetData) (lpoleobject,
                                 (int)cfLink, (LPHANDLE)&hdata);
         }
@@ -1023,7 +1029,7 @@ LPOLEOBJECT     lpoleobject;
             GlobalDeleteAtom (lpdoc->aDoc);
             lpdoc->aDoc = NULL;
         }
-        
+
         // Move the string to the beginning and still terminated by null;
         lstrcpy (lpdata, lpdata + lstrlen (lpdata) + 1);
         lpdoc->aDoc = GlobalAddAtom (lpdata);
@@ -1034,9 +1040,9 @@ LPOLEOBJECT     lpoleobject;
 
         // find if any StdDocName item is present at all
         if (!(hStdWnd = SearchItem (lpdoc, (LPSTR) MAKEINTATOM(aStdDocName))))
-            GlobalFree (hdata);         
+            GlobalFree (hdata);
         else {
-        
+
             // hdata is freed by Makeddedata
             if (!MakeDDEData (hdata, (int)cfBinary, (LPHANDLE)&hddeRename,
                         FALSE)) {
@@ -1081,7 +1087,7 @@ LPOLEOBJECT     lpoleobject;
 
         if ((enummsg = msg) == OLE_SAVED)
             fAdviseSaveItem = FALSE;
-        
+
         enumlpoleobject = lpoleobject;
 
 #ifdef  FIREWALLS
@@ -1095,7 +1101,7 @@ LPOLEOBJECT     lpoleobject;
 
         if ((msg == OLE_SAVED) && lpdoc->fEmbed && !fAdviseSaveItem)
             return OLE_ERROR_CANT_UPDATE_CLIENT;
-    
+
         return OLE_OK;
     }
 }
@@ -1187,7 +1193,7 @@ HANDLE  hclinfo;
     lpclient = (LPCLIENT)GetWindowLong (hwnd, 0);
 
 #ifdef  FIREWALLS
-    ASSERT ((CheckPointer(lpclient, WRITE_ACCESS)), 
+    ASSERT ((CheckPointer(lpclient, WRITE_ACCESS)),
         "In Item the client handle missing")
 #endif
 
@@ -1209,17 +1215,17 @@ HANDLE  hclinfo;
 
                 // Wants the data with DDE_DATA message
                 // Get native data from the server.
-          
+
 #ifdef FIREWALLS
                 if (!CheckPointer (enumlpoleobject, WRITE_ACCESS))
                     ASSERT (0, "Invalid LPOLEOBECT")
                 else if (!CheckPointer (enumlpoleobject->lpvtbl,WRITE_ACCESS))
                     ASSERT (0, "Invalid LPOLEOBJECTVTBL")
                 else
-                    ASSERT (enumlpoleobject->lpvtbl->GetData, 
+                    ASSERT (enumlpoleobject->lpvtbl->GetData,
                         "Invalid pointer to GetData method")
-#endif  
-                    
+#endif
+
                 retval = (*enumlpoleobject->lpvtbl->GetData) (enumlpoleobject,
                             (int)cfNative, (LPHANDLE)& hdata);
 #ifdef  FIREWALLS
@@ -1254,9 +1260,9 @@ HANDLE  hclinfo;
                 else if (!CheckPointer (enumlpoleobject->lpvtbl,WRITE_ACCESS))
                     ASSERT (0, "Invalid LPOLEOBJECTVTBL")
                 else
-                    ASSERT (enumlpoleobject->lpvtbl->GetData, 
+                    ASSERT (enumlpoleobject->lpvtbl->GetData,
                         "Invalid pointer to GetData method")
-#endif  
+#endif
                 retval = (*enumlpoleobject->lpvtbl->GetData) (enumlpoleobject,
                             pclinfo->format, (LPHANDLE)& hdata);
 
@@ -1268,7 +1274,7 @@ HANDLE  hclinfo;
 
                 if (pclinfo->format == CF_METAFILEPICT)
                     ChangeOwner (hdata);
-                
+
                 if(!MakeDDEData (hdata, pclinfo->format, (LPHANDLE)&hdde, FALSE))
                     goto errRtn;
 
@@ -1317,7 +1323,7 @@ ATOM   aItem;
 }
 
 // GetStdItemIndex: returns index to Stditems in the "stdStrTable" if the item
-// is one of the standard items StdHostNames, StdTargetDevice, 
+// is one of the standard items StdHostNames, StdTargetDevice,
 // StdDocDimensions, StdColorScheme
 
 int INTERNAL GetStdItemIndex (aItem)
@@ -1327,19 +1333,19 @@ ATOM   aItem;
 
     if (!aItem)
         return NULL;
-    
-    if (!GlobalGetAtomName (aItem, (LPSTR) str, MAX_STR)) 
+
+    if (!GlobalGetAtomName (aItem, (LPSTR) str, MAX_STR))
         return NULL;
 
     if (!lstrcmpi (str, stdStrTable[STDTARGETDEVICE]))
-        return STDTARGETDEVICE;        
+        return STDTARGETDEVICE;
     else if (!lstrcmpi (str, stdStrTable[STDHOSTNAMES]))
         return STDHOSTNAMES;
     else if (!lstrcmpi (str, stdStrTable[STDDOCDIMENSIONS]))
         return STDDOCDIMENSIONS;
     else if (!lstrcmpi (str, stdStrTable[STDCOLORSCHEME]))
         return STDCOLORSCHEME;
-    
+
     return NULL;
 }
 
@@ -1386,14 +1392,14 @@ LONG    lparam;
             ASSERT (0, "Invalid LPOLESERVERDOC")
         else if (!CheckPointer (lpoledoc->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERDOCVTBL")
-#endif  
+#endif
 
     if (index == STDHOSTNAMES){
         lphostnames = (LPHOSTNAMES)lpdata->Value;
 #ifdef FIREWALLS
         ASSERT (lpoledoc->lpvtbl->SetHostNames,
             "Invalid pointer to SetHostNames method")
-#endif        
+#endif
         retval = (*lpoledoc->lpvtbl->SetHostNames)(lpdoc->lpoledoc,
                        (LPSTR)lphostnames->data,
                        ((LPSTR)lphostnames->data) +
@@ -1404,7 +1410,7 @@ LONG    lparam;
     if (index == STDDOCDIMENSIONS){
 #ifdef FIREWALLS
         ASSERT (lpoledoc->lpvtbl->SetDocDimensions,
-            "Invalid pointer to SetDocDimensions method")       
+            "Invalid pointer to SetDocDimensions method")
 #endif
         rcDoc.left   = 0;
         rcDoc.top    = ((LPRECT)(lpdata->Value))->top;
@@ -1421,13 +1427,13 @@ LONG    lparam;
     if (index == STDCOLORSCHEME) {
 #ifdef FIREWALLS
         ASSERT (lpoledoc->lpvtbl->SetColorScheme,
-            "Invalid pointer to SetColorScheme method")     
-#endif              
-        retval = (*lpoledoc->lpvtbl->SetColorScheme)(lpdoc->lpoledoc, 
+            "Invalid pointer to SetColorScheme method")
+#endif
+        retval = (*lpoledoc->lpvtbl->SetColorScheme)(lpdoc->lpoledoc,
                                             (LPLOGPALETTE) lpdata->Value);
         goto end;
     }
-#ifdef FIREWALLS    
+#ifdef FIREWALLS
     ASSERT (index == STDTARGETDEVICE, "Unknown standard item");
 #endif
 
@@ -1439,7 +1445,7 @@ LONG    lparam;
     // Go thru the all the items lists for this doc and replace the
     // printer device info information.
     // Free the block we duplicated.
-    retval = SetStdInfo (lpdoc, hwndClient, 
+    retval = SetStdInfo (lpdoc, hwndClient,
                 (LPSTR) (MAKELONG(STDTARGETDEVICE,0)),hnew);
 
 
@@ -1448,7 +1454,7 @@ errRtn:
     if (hnew)
         // can only be global memory block
         GlobalFree (hnew);
-    
+
     if (lpdata) {
         GlobalUnlock (hdata);
         if (retval == OLE_OK && fRelease)
@@ -1609,7 +1615,7 @@ LPSTR       lppropname;
             ASSERT (0, "Invalid LPOLEOBJECTVTBL")
         else
             ASSERT (lpclient->lpoleobject->lpvtbl->SetTargetDevice,
-                "Invalid pointer to SetTargetDevice method")        
+                "Invalid pointer to SetTargetDevice method")
 #endif
     retval = (*lpclient->lpoleobject->lpvtbl->SetTargetDevice)
                     (lpclient->lpoleobject, hdata);
@@ -1634,7 +1640,7 @@ void ChangeOwner (hmfp)
 HANDLE hmfp;
 {
     LPMETAFILEPICT  lpmfp;
-    
+
     if (lpmfp = (LPMETAFILEPICT) GlobalLock (hmfp)) {
         if (bWin30)
             GiveToGDI (lpmfp->hMF);
@@ -1642,7 +1648,7 @@ HANDLE hmfp;
             if (lpfnSetMetaFileBitsBetter)
                 (*lpfnSetMetaFileBitsBetter) (lpmfp->hMF);
         }
-        
+
         GlobalUnlock (hmfp);
     }
 }
@@ -1656,27 +1662,27 @@ OLECLIPFORMAT   cfFormat;
     HANDLE  hnew;
     LPSTR   lpnew;
     DWORD   dwSize;
-    
-    if (cfFormat == CF_METAFILEPICT) 
+
+    if (cfFormat == CF_METAFILEPICT)
         return DuplicateMetaFile (*(LPHANDLE)lpPoke->Value);
-    
-    if (cfFormat == CF_BITMAP) 
+
+    if (cfFormat == CF_BITMAP)
         return DuplicateBitmap (*(LPHANDLE)lpPoke->Value);
-    
-    if (cfFormat == CF_DIB) 
+
+    if (cfFormat == CF_DIB)
         return DuplicateData (*(LPHANDLE)lpPoke->Value);
-    
+
     // Now we are dealing with normal case
     if (!(dwSize = GlobalSize (hPoke)))
         return NULL;
-    
+
     dwSize = dwSize - sizeof (DDEPOKE) + sizeof(BYTE);
-    
+
     if (hnew = GlobalAlloc (GMEM_MOVEABLE, dwSize)) {
         if (lpnew = GlobalLock (hnew)) {
             UtilMemCpy (lpnew, (LPSTR) lpPoke->Value, dwSize);
             GlobalUnlock (hnew);
-        } 
+        }
         else {
             GlobalFree (hnew);
             hnew = NULL;
@@ -1692,36 +1698,36 @@ HANDLE INTERNAL DuplicateMetaFile (hSrcData)
 HANDLE hSrcData;
 {
     LPMETAFILEPICT  lpSrcMfp;
-    LPMETAFILEPICT  lpDstMfp = NULL;        
+    LPMETAFILEPICT  lpDstMfp = NULL;
     HANDLE          hMF = NULL;
     HANDLE          hDstMfp = NULL;
-        
+
     if (!(lpSrcMfp = (LPMETAFILEPICT) GlobalLock(hSrcData)))
         return NULL;
-        
+
     GlobalUnlock (hSrcData);
-        
+
     if (!(hMF = CopyMetaFile (lpSrcMfp->hMF, NULL)))
         return NULL;
-        
+
     if (!(hDstMfp = GlobalAlloc (GMEM_MOVEABLE, sizeof(METAFILEPICT))))
-        goto errMfp;    
+        goto errMfp;
 
     if (!(lpDstMfp = (LPMETAFILEPICT) GlobalLock (hDstMfp)))
         goto errMfp;
-        
+
     GlobalUnlock (hDstMfp);
-        
+
     *lpDstMfp = *lpSrcMfp;
     lpDstMfp->hMF = hMF;
     return hDstMfp;
 errMfp:
     if (hMF)
         DeleteMetaFile (hMF);
-        
+
     if (hDstMfp)
         GlobalFree (hDstMfp);
-        
+
      return NULL;
 }
 
@@ -1736,11 +1742,11 @@ HBITMAP     hold;
     LONG        retVal = TRUE;
     DWORD       dwSize;
     BITMAP      bm;
-    
+
      // !!! another way to duplicate the bitmap
 
     GetObject (hold, sizeof(BITMAP), (LPSTR) &bm);
-    dwSize = ((DWORD) bm.bmHeight) * ((DWORD) bm.bmWidthBytes) * 
+    dwSize = ((DWORD) bm.bmHeight) * ((DWORD) bm.bmWidthBytes) *
              ((DWORD) bm.bmPlanes) * ((DWORD) bm.bmBitsPixel);
 
     if (!(hMem = GlobalAlloc (GMEM_MOVEABLE | GMEM_ZEROINIT, dwSize)))
@@ -1750,9 +1756,9 @@ HBITMAP     hold;
         GlobalFree (hMem);
         return NULL;
     }
-    
+
     GetBitmapBits (hold, dwSize, lpMem);
-    if (hnew = CreateBitmap (bm.bmWidth, bm.bmHeight, 
+    if (hnew = CreateBitmap (bm.bmWidth, bm.bmHeight,
                     bm.bmPlanes, bm.bmBitsPixel, NULL))
         retVal = SetBitmapBits (hnew, dwSize, lpMem);
 
@@ -1767,5 +1773,5 @@ HBITMAP     hold;
     return hnew;
 }
 
-    
+
 

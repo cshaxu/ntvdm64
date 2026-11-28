@@ -69,6 +69,31 @@ api 1,95
 mov [before-data],ax
 mov word [stop_result-data],3
 call snapshot
+%ifdef OLESERVER
+push word [timer-data]
+push word 0
+push word 12
+api 1,50
+mov [query_ptr-data],ax
+mov [query_ptr+2-data],dx
+or ax,dx
+jz fatal
+call far [query_ptr-data]
+mov [settled-data],ax
+mov [bad-data],dx
+push word [timer-data]
+push word 0
+push word 3
+api 1,50
+mov [query_ptr-data],ax
+mov [query_ptr+2-data],dx
+or ax,dx
+jz fatal
+push word 0
+push word 0
+call far [query_ptr-data]
+mov [stop_result-data],ax
+%endif
 %ifdef MCIOLE
 push word [timer-data]
 push word 0
@@ -252,6 +277,8 @@ object_window: dw 0xa5a5
 object_rect: times 4 dw 0xa5a5
 object_bounds: times 4 dw 0xa5a5
 object_guard: dw 0xa5a5
+%elifdef OLESERVER
+mm_name: db 'OLESVR.DLL',0
 %else
 mm_name: db 'MMSYSTEM.DLL',0
 %endif

@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S18 P5 delivered:overall137/159;22 remain.
+identity verification. S19 P1 delivered:overall140/159;19 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,9 +34,12 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S19 Progress
 
-0/22 delivered; next G076 in DIR order. S18 final runtime5 is the package
-baseline and Full checkpoint. Preserve remaining migration scope and S20
-capability obligations. No original guest modifications or rebuilds.
+3/22 delivered through G078. [P1](../etc/evidence/t485-s1/g076-g078.md)
+restores42 raw XP files and retires17 old products. OLESVR now uses original
+XP SP3 media; actual load/version/invalid-handle checks passed. Runtime1
+cached build,dual28 hashes,71 media identities and source checks passed.
+Non-guest census delta zero; guest reduction35points/44738lines,XP diff0.
+Three entries since S18 final Full25/25. Next G079; S20 remains required.
 
 ## S18 Closure Record
 

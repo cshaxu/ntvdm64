@@ -64,7 +64,7 @@ extern  BOOL     fAdviseSaveDoc;
 
 OLESTATUS FAR PASCAL  OleRegisterServerDoc (lhsrvr, lpdocname, lpoledoc, lplhdoc)
 LHSRVR          lhsrvr;    // handle we passed back as part of registration.
-LPSTR           lpdocname; // document name
+LPCSTR           lpdocname; // document name
 LPOLESERVERDOC  lpoledoc;  // Private doc handle of the server app.
 LHDOC FAR *     lplhdoc;   // where we will be passing our doc private handle
 {
@@ -83,7 +83,7 @@ LHDOC FAR *     lplhdoc;   // where we will be passing our doc private handle
     if (lpsrvr->bTerminate)
         return OLE_ERROR_TERMINATE;
 
-    PROBE_READ(lpdocname);
+    PROBE_READ((LPSTR)lpdocname);
     PROBE_WRITE(lplhdoc);
 
     // we are using the null from inside the server lib
@@ -235,7 +235,7 @@ LHDOC   lhdoc;
 
 OLESTATUS FAR PASCAL  OleRenameServerDoc (lhdoc, lpNewName)
 LHDOC   lhdoc;
-LPSTR   lpNewName;
+LPCSTR   lpNewName;
 {
     LPDOC       lpdoc;
     OLESTATUS   retVal = OLE_OK;
@@ -245,9 +245,9 @@ LPSTR   lpNewName;
     if (!CheckServerDoc (lpdoc = (LPDOC)lhdoc))
         return OLE_ERROR_HANDLE;
 
-    PROBE_READ(lpNewName);
+    PROBE_READ((LPSTR)lpNewName);
 
-    if (!(hdata = MakeGlobal (lpNewName)))
+    if (!(hdata = MakeGlobal ((LPSTR)lpNewName)))
         return OLE_ERROR_MEMORY;
 
     if (lpdoc->aDoc)
@@ -516,7 +516,7 @@ LPSTR   lpdocname;
 
 long FAR PASCAL DocWndProc (hwnd, msg, wParam, lParam)
 HWND        hwnd;
-unsigned    msg;
+WORD        msg;
 WORD        wParam;
 LONG        lParam;
 {

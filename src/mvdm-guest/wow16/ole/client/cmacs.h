@@ -12,6 +12,7 @@
 *
 \***************************************************************************/
 
+#undef _WINDOWS
 #define _WINDOWS
 #define  DLL_USE
 
@@ -56,6 +57,6 @@ extern char    szDebugBuffer[];
 
 #define DEBUG_OUT(err, val) ;
 #define ASSERT(cond, msg)
-#define Puts(msg)        
+#define Puts(msg)
 
 #endif /* FIREWALLS */

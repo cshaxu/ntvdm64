@@ -20,7 +20,7 @@
 #include "dde.h"
 #include "srvr.h"
 
-// LOWWORD - BYTE 0 major verision, BYTE1 minor version, 
+// LOWWORD - BYTE 0 major verision, BYTE1 minor version,
 // HIWORD is reserved
 
 #define OLE_VERSION 0x1001L
@@ -83,7 +83,7 @@ DWORD FAR PASCAL  OleQueryServerVersion ()
 \***************************************************************************/
 
 OLESTATUS FAR PASCAL  OleRegisterServer (lpclass, lpolesrvr, lplhsrvr, hInst, useFlags)
-LPSTR           lpclass;            // class name
+LPCSTR          lpclass;            // class name
 LPOLESERVER     lpolesrvr;          // ole srvr(private to srvr app)
 LHSRVR FAR *    lplhsrvr;           // where we pass back our private handle
 HANDLE          hInst;
@@ -92,19 +92,19 @@ OLE_SERVER_USE  useFlags;
 
     HANDLE  hsrvr  = NULL;
     LPSRVR  lpsrvr = NULL;
-    ATOM    aExe = NULL;        
+    ATOM    aExe = NULL;
 
     Puts ("OleRegisterServer");
 
     if (!bProtMode)
        return OLE_ERROR_PROTECT_ONLY;
 
-    PROBE_READ(lpclass);
+    PROBE_READ((LPSTR)lpclass);
     PROBE_WRITE(lpolesrvr);
     PROBE_WRITE(lplhsrvr);
 
     // add the app atom to global list
-    if (!ValidateSrvrClass (lpclass, &aExe))
+    if (!ValidateSrvrClass ((LPSTR)lpclass, &aExe))
         return OLE_ERROR_CLASS;
 
     hsrvr = GlobalAlloc (GMEM_MOVEABLE | GMEM_ZEROINIT | GMEM_DDESHARE, sizeof (SRVR));
@@ -175,21 +175,29 @@ ATOM FAR *  lpAtom;
     char    key[MAX_STR];
     LPSTR   lptmp;
     LPSTR   lpbuf;
-    char    ch;        
-        
+    char    ch;
+
     lstrcpy (key, lpclass);
     lstrcat (key, "\\protocol\\StdFileEditing\\server");
-        
-    if (RegQueryValue (HKEY_CLASSES_ROOT, key, buf, &cb)) 
+
+    if (RegQueryValue (HKEY_CLASSES_ROOT, key, buf, &cb))
         return FALSE;
-        
+
     if (!buf[0])
         return FALSE;
-        
+
     // Get exe name without path and then get an atom for that
-      
+
     lptmp = lpbuf = (LPSTR)buf;
+
+
+#if	defined(FE_SB)						//[J1]
+    while ( ch = *lptmp ) {					//[J1]
+	lptmp = AnsiNext( lptmp );				//[J1]
+#else								//[J1]
     while ((ch = *lptmp++) && ch != '\0') {
+#endif								//[J1]
+
         if (ch == '\\' || ch == ':')
             lpbuf = lptmp;
     }
@@ -227,10 +235,10 @@ LHSRVR  lhsrvr;
     LPSRVR       lpsrvr;
 
     Puts ("OleRevokeServer");
-    
+
     if (!CheckServer (lpsrvr = (LPSRVR)lhsrvr))
         return OLE_ERROR_HANDLE;
-    
+
     if (lpsrvr->bTerminate  && lpsrvr->termNo)
         return OLE_WAIT_FOR_RELEASE;
 
@@ -248,7 +256,7 @@ LHSRVR  lhsrvr;
     // we are terminating.
     lpsrvr->bTerminate  = TRUE;
     lpsrvr->termNo      = 0;
-    
+
     // send ack if Revoke is done as a result of StdExit
     if (lpsrvr->fAckExit) {
         // Post the acknowledge to the client
@@ -257,7 +265,7 @@ LHSRVR  lhsrvr;
             // if the window died or post failed, delete the atom.
             GlobalFree (lpsrvr->hDataExit);
     }
-    
+
     // revoks all the documents registered with this server.
     RevokeAllDocs (lpsrvr);
 
@@ -310,19 +318,19 @@ LPSRVR      lpsrvr;
 
     if (lpsrvr->relLock)
         return OLE_WAIT_FOR_RELEASE;  // server is locked. So, delay releasing
-            
+
     // Inform server app it is time to clean up and post WM_QUIT.
-        
+
 #ifdef FIREWALLS
-    if (!CheckPointer (lpsrvr->lpolesrvr, WRITE_ACCESS)) 
+    if (!CheckPointer (lpsrvr->lpolesrvr, WRITE_ACCESS))
         ASSERT(0, "Invalid LPOLESERVER")
-    else if (!CheckPointer (lpsrvr->lpolesrvr->lpvtbl, WRITE_ACCESS)) 
+    else if (!CheckPointer (lpsrvr->lpolesrvr->lpvtbl, WRITE_ACCESS))
         ASSERT(0, "Invalid LPOLESERVERVTBL")
-    else 
+    else
         ASSERT (lpsrvr->lpolesrvr->lpvtbl->Release,
             "Invalid pointer to Release method")
-#endif  
-        
+#endif
+
     (*lpsrvr->lpolesrvr->lpvtbl->Release)(lpsrvr->lpolesrvr);
 
     if (lpsrvr->aClass)
@@ -356,16 +364,16 @@ HANDLE  hdata;
 
         PostMessageToClientWithBlock ((HWND)hdata, WM_DDE_TERMINATE,  hwnd, NULL);
     }
-    else 
+    else
         ASSERT (FALSE, "TERMINATE: Client's System chanel is missing");
-    
+
     return TRUE;
 }
 
 
 long FAR PASCAL SrvrWndProc (hwnd, msg, wParam, lParam)
 HWND        hwnd;
-unsigned    msg;
+WORD        msg;
 WORD        wParam;
 LONG        lParam;
 {
@@ -377,7 +385,7 @@ LONG        lParam;
     OLESTATUS   retval;
 
     if (AddMessage (hwnd, msg, wParam, lParam, WT_SRVR))
-        return 0L; 
+        return 0L;
 
     lpsrvr = (LPSRVR)GetWindowLong (hwnd, 0);
 
@@ -477,7 +485,7 @@ LONG        lParam;
                     // if the window died or post failed, delete the atom.
                     GlobalFree (HIWORD(lParam));
             }
-            
+
             break;
 
        case WM_DDE_TERMINATE:
@@ -501,14 +509,14 @@ LONG        lParam;
 
             }else {
                 // If client intiated the terminate. post matching terminate
-                PostMessageToClient ((HWND)wParam, WM_DDE_TERMINATE, 
+                PostMessageToClient ((HWND)wParam, WM_DDE_TERMINATE,
                             hwnd, NULL);
 
                 // callback release tell the srvr app, it can exit if needs.
                 // Inform server app it is time to clean up and post WM_QUIT.
                 // only if no docs present.
 #if 0
-                if (lpsrvr->cClients == 0 
+                if (lpsrvr->cClients == 0
                         && (GetWindow (lpsrvr->hwnd, GW_CHILD) == NULL)) {
 #endif
                 if (QueryRelease (lpsrvr)){
@@ -516,13 +524,13 @@ LONG        lParam;
 #ifdef FIREWALLS
                     if (!CheckPointer (lpsrvr->lpolesrvr, WRITE_ACCESS))
                         ASSERT (0, "Invalid LPOLESERVER")
-                    else if (!CheckPointer (lpsrvr->lpolesrvr->lpvtbl, 
+                    else if (!CheckPointer (lpsrvr->lpolesrvr->lpvtbl,
                                     WRITE_ACCESS))
                         ASSERT (0, "Invalid LPOLESERVERVTBL")
-                    else 
+                    else
                         ASSERT (lpsrvr->lpolesrvr->lpvtbl->Release,
                             "Invalid pointer to Release method")
-#endif  
+#endif
 
                     (*lpsrvr->lpolesrvr->lpvtbl->Release) (lpsrvr->lpolesrvr);
                 }
@@ -709,7 +717,7 @@ HWND        hwndClient;
     // scan upto the first arg
     if (!(wCmdType = ScanCommand (lpdata, WT_SRVR, &lpdocname, &aCmd)))
         goto  errRtn;
-    
+
     if (wCmdType == NON_OLE_COMMAND) {
         if (!UtilQueryProtocol (lpsrvr->aClass, PROTOCOL_EXECUTE))
             retval = OLE_ERROR_PROTOCOL;
@@ -717,32 +725,32 @@ HWND        hwndClient;
 #ifdef FIREWALLS
             if (!CheckPointer (lpolesrvr->lpvtbl, WRITE_ACCESS))
                 ASSERT (0, "Invalid LPOLESERVERVTBL")
-            else 
-                ASSERT (lpolesrvr->lpvtbl->Execute, 
+            else
+                ASSERT (lpolesrvr->lpvtbl->Execute,
                     "Invalid pointer to Exit method")
-#endif  
-        
+#endif
+
             retval =  (*lpolesrvr->lpvtbl->Execute) (lpolesrvr, hdata);
         }
-        
+
         goto errRtn1;
     }
-    
+
     if (aCmd == aStdExit){
         if (*lpdocname)
             goto errRtn1;
-        
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpolesrvr->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERVTBL")
-        else 
+        else
             ASSERT (lpolesrvr->lpvtbl->Exit, "Invalid pointer to Exit method")
-#endif  
+#endif
         lpsrvr->fAckExit  = TRUE;
         lpsrvr->hwndExit  = hwndClient;
         lpsrvr->hDataExit = hdata;
         retval = (*lpolesrvr->lpvtbl->Exit) (lpolesrvr);
-        lpsrvr->fAckExit = FALSE;       
+        lpsrvr->fAckExit = FALSE;
         goto end2;
     }
 
@@ -805,17 +813,17 @@ HWND        hwndClient;
         if (*lpnextarg)
             goto errRtn1;
 
-        
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpdoc->lpoledoc, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERDOC")
         else if (!CheckPointer (lpdoc->lpoledoc->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERDOCVTBL")
-        else 
-            ASSERT (lpdoc->lpoledoc->lpvtbl->Close, 
+        else
+            ASSERT (lpdoc->lpoledoc->lpvtbl->Close,
                 "Invalid pointer to Close method")
-#endif  
-        
+#endif
+
         retval = (*lpdoc->lpoledoc->lpvtbl->Close)(lpdoc->lpoledoc);
         goto end2;
     }
@@ -864,23 +872,23 @@ HWND        hwndClient;
     // Documnet does not exit.
 
     if(aCmd == aStdOpen) {
-        
+
 #ifdef FIREWALLS
         if (!CheckPointer (lpolesrvr->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERVTBL")
         else
             ASSERT (lpolesrvr->lpvtbl->Open, "Invalid pointer to Open method")
-#endif  
-        
+#endif
+
         retval = (*lpolesrvr->lpvtbl->Open)(lpolesrvr, (LHDOC)lpdoc,
                 lpdocname, (LPOLESERVERDOC FAR *) &lpoledoc);
         goto end;
     }
     else {
-        lpdoc->fEmbed = TRUE;   
+        lpdoc->fEmbed = TRUE;
     }
 
-        
+
 
     //////////////////////////////////////////////////////////////////////////
     //
@@ -893,11 +901,11 @@ HWND        hwndClient;
         if (!CheckPointer (lpolesrvr->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERVTBL")
         else
-            ASSERT (lpolesrvr->lpvtbl->Create, 
+            ASSERT (lpolesrvr->lpvtbl->Create,
                 "Invalid pointer to Create method")
-#endif          
-        retval =  (*lpolesrvr->lpvtbl->Create) (lpolesrvr, (LHDOC)lpdoc, 
-                                    lpclassname, lpdocname, 
+#endif
+        retval =  (*lpolesrvr->lpvtbl->Create) (lpolesrvr, (LHDOC)lpdoc,
+                                    lpclassname, lpdocname,
                                     (LPOLESERVERDOC FAR *) &lpoledoc);
 
         goto end;
@@ -915,12 +923,12 @@ HWND        hwndClient;
 #ifdef FIREWALLS
         if (!CheckPointer (lpolesrvr->lpvtbl, WRITE_ACCESS))
             ASSERT (0, "Invalid LPOLESERVERVTBL")
-        else 
+        else
             ASSERT (lpolesrvr->lpvtbl->Edit, "Invalid pointer to Edit method")
-#endif          
-        
-        retval = (*lpolesrvr->lpvtbl->Edit) (lpolesrvr, (LHDOC)lpdoc, 
-                                (LPSTR)buf, lpdocname, 
+#endif
+
+        retval = (*lpolesrvr->lpvtbl->Edit) (lpolesrvr, (LHDOC)lpdoc,
+                                (LPSTR)buf, lpdocname,
                                 (LPOLESERVERDOC FAR *) &lpoledoc);
         goto end;
     }
@@ -942,7 +950,7 @@ HWND        hwndClient;
         else
             ASSERT (lpolesrvr->lpvtbl->CreateFromTemplate,
                 "Invalid pointer to CreateFromTemplate method")
-#endif          
+#endif
         retval = (*lpolesrvr->lpvtbl->CreateFromTemplate)(lpolesrvr,
              (LHDOC)lpdoc, lpclassname, lpdocname, lptemplate,
              (LPOLESERVERDOC FAR *) &lpoledoc);
@@ -997,7 +1005,7 @@ errRtn1:
 
 void SendMsgToChildren (hwnd, msg, wParam, lParam)
 HWND        hwnd;
-unsigned    msg;
+WORD        msg;
 WORD        wParam;
 LONG        lParam;
 {
@@ -1021,7 +1029,7 @@ LPHANDLE    lphdde;
 
     if (!(item =  (ATOM)(HIWORD (lparam))))
         goto errRtn;
-    
+
     GlobalGetAtomName (item, (LPSTR)buf, MAX_STR);
 
     if (item == aEditItems){

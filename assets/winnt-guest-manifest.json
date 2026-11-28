@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "3d38122574584a45c19e6d32cab30b7bd382d107489c6d6c32d8a7889463cc61",
+  "archive_sha256": "4f3cbaa2b781fb2b2a7db3678bbbc4732d7ec66ed4994b4f2ffda9def3f5ef80",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -447,8 +447,8 @@
     {
       "path": "WINNT/SYSTEM/OLESVR.DLL",
       "bytes": 24064,
-      "sha256": "8bea5e9a9c49e84701f55e14312eb11bd04c1434c1ab59578c916a7db69aa3cc",
-      "source": "src\\mvdm\\wow16\\ole\\server\\retail\\OLESVR.DLL",
+      "sha256": "e0cc3f3b516537f4d6a2f0cf70e129b7a39e87d1b53705d6d60a1cc69d0b1d4e",
+      "source": "XP SP3 Professional original; T485 S19 G077/G078",
       "format": "NE",
       "module": "OLESVR",
       "imports": [

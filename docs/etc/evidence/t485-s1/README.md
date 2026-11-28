@@ -411,3 +411,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G063-G068 GDI/kernel31 originals](g063-g068.md) and [receipt](g063-g068-result.json).
 
 - [G069-G075 multimedia originals](g069-g075.md), [receipt](g069-g075-result.json), [S18 closure](s18-closure.md) and [inventory](s18-closure-inventory.json).
+
+- [G076-G078 OLE originals](g076-g078.md) and [receipt](g076-g078-result.json).

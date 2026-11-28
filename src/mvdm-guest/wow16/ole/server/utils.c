@@ -161,7 +161,13 @@ BOOL    FAR *lpflag;
     // !!! These routines does not take care of quoted quotes.
 
     while((ch = *lpstr) && (!(ch == ')' || ch == ',')))
+    {								//[J1]
+#if	defined(FE_SB)						//[J1]
+	lpstr = AnsiNext( lpstr );				//[J1]
+#else								//[J1]
         lpstr++;
+#endif								//[J1]
+    }								//[J1]
 
     if(ch == NULL)
        return NULL;
@@ -244,7 +250,13 @@ LPSTR   lpstr;
         return NULL;
 
     while(*lpstr && *lpstr != '\"')
+    {								//[J1]
+#if	defined(FE_SB)						//[J1]
+	lpstr = AnsiNext( lpstr );				//[J1]
+#else								//[J1]
         lpstr++;
+#endif								//[J1]
+    }								//[J1]
 
     if(*lpstr == NULL)
        return NULL;
@@ -297,7 +309,13 @@ ATOM FAR *  lpAtom;
     
 
     while(*lpstr && (!(*lpstr == '(' || *lpstr == ']')))
+    {								//[J1]
+#if	defined(FE_SB)						//[J1]
+	lpstr = AnsiNext( lpstr );				//[J1]
+#else								//[J1]
         lpstr++;
+#endif								//[J1]
+    }								//[J1]
 
     if(*lpstr == NULL)
        return NULL;
@@ -311,7 +329,13 @@ ATOM FAR *  lpAtom;
         return NON_OLE_COMMAND;
     
     if (ch == '(') {
+
+#if	defined(FE_SB)						//[J1]
+	ch = *lpstr;						//[J1]
+	lpstr = AnsiNext( lpstr );				//[J1]
+#else								//[J1]
         ch = *lpstr++;
+#endif								//[J1]
 
         if (ch == ')') {
              if (*lpstr++ != ']')
@@ -571,3 +595,4 @@ WORD    wType;
     
     return FALSE;
 }
+

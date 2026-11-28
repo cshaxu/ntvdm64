@@ -1,6 +1,9 @@
 #
 # Make file for ole library routines
 #
+LVL_2 = 1
+!INCLUDE ..\..\makefile.inc
+
 # International mods
 # NOTE: INTL_SRC, INTL_EXE and LANG  are macros set by international
 !IFNDEF LANG
@@ -15,13 +18,6 @@ EXE_DIR=$(INTL_EXE)
 
 LIBS= sdllcew libw shell
 LIBENTRY_OBJ=libentry.obj
-
-########## Path definition so we find 16 bit tools ##########
-# Also works around stupid bug in RC 3.1 that doesn't allow rcpp.err to be
-# in a directory that is greater than 128 chars down the path, even if
-# rc 3.1 is running as an OS/2 app.
-
-PATH    = $(_NTBINDIR)\private\mvdm\tools16;$(PATH)
 
 !if "$(NTDEBUG)"!="" && "$(NTDEBUG)"!="retail" && "$(NTDEBUG)" != "ntsdnodbg"
 DEBUG=1
@@ -64,7 +60,7 @@ olecli.rcv: $(RES_DIR)\$@
     copy $(RES_DIR)\$@
 
 ole.res: ole.rc olecli.rcv
-    rc16 -r  ole.rc $@
+    $(RC) -r  ole.rc $@
 !ELSE
 ole.res: $(RES_DIR)\$@
     copy $(RES_DIR)\$@
@@ -77,53 +73,53 @@ $(BLD)\olecli.lib: olecli.def
      del stripped.def
 
 $(BLD)\oleasm.obj: ole.asm
-    masm $(AFLAGS) ole.asm, $@;
+    $(ASM) $(AFLAGS) ole.asm, $@;
 
 $(BLD)\main.obj: main.c
-    cl16 $(CFLAGS) -NT _MAIN -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _MAIN -Fo$@ $**
 
 $(BLD)\doc.obj: doc.c
-    cl16 $(CFLAGS) -NT _MAIN -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _MAIN -Fo$@ $**
 
 $(BLD)\error.obj: error.c
-    cl16 $(CFLAGS) -NT _MISC -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _MISC -Fo$@ $**
 
 $(BLD)\dde.obj: dde.c
-    cl16 $(CFLAGS) -NT _DDETEXT -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _DDETEXT -Fo$@ $**
 
 $(BLD)\ledde.obj: ledde.c
-    cl16 $(CFLAGS) -NT _DDETEXT -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _DDETEXT -Fo$@ $**
 
 $(BLD)\defcreat.obj: defcreat.c
-    cl16 $(CFLAGS) -NT _DEFTEXT -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _DEFTEXT -Fo$@ $**
 
 $(BLD)\draw.obj: draw.c
-    cl16 $(CFLAGS) -NT _DRAW -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _DRAW -Fo$@ $**
 
 $(BLD)\mf.obj: mf.c
-    cl16 $(CFLAGS) -NT _MF -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _MF -Fo$@ $**
 
 $(BLD)\bm.obj: bm.c
-    cl16 $(CFLAGS) -NT _BM -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _BM -Fo$@ $**
 
 $(BLD)\dib.obj: dib.c
-    cl16 $(CFLAGS) -NT _DIB -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _DIB -Fo$@ $**
 
 $(BLD)\generic.obj: generic.c
-    cl16 $(CFLAGS) -NT _GEN -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _GEN -Fo$@ $**
 
 $(BLD)\net.obj: net.c
-    cl16 $(CFLAGS) -NT _NET -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _NET -Fo$@ $**
 
 $(BLD)\pbhandlr.obj: pbhandlr.c
-    cl16 $(CFLAGS) -NT _PBRUSH -Fo$@ $**
+    $(CL) $(CFLAGS) -NT _PBRUSH -Fo$@ $**
 
 {}.c{$(BLD)}.obj:
-    cl16 $(CFLAGS) -Fo$@ $<
+    $(CL) $(CFLAGS) -Fo$@ $<
 
 
 $(BLD)\olecli.dll: $(LE_OBJ) $(PICT_OBJ) ole.res olecli.def
-    link $(LFLAGS) @<<
+    $(LINK) $(LFLAGS) @<<
 $(LE_OBJ)   +
 $(PICT_OBJ) +
 $(LIBENTRY_OBJ)
@@ -133,7 +129,7 @@ $(LIBS)
 olecli.def;
 <<
     -@ cd $(BLD)
-    rc16 -30 ..\ole.res olecli.dll
+    $(RC) -30 ..\ole.res olecli.dll
     mapsym olecli
     convdll olecli.dll
     -@ cd..
@@ -165,5 +161,5 @@ iclean:
 retail\olecli.$(LANG): iclean ole.res
     copy $(EXE_DIR)\olecli.dll retail\olecli.$(LANG)
     -@ cd retail
-    rc16 -t -30 ..\ole.res olecli.$(LANG)
+    $(RC) -t -30 ..\ole.res olecli.$(LANG)
     -@ cd..
