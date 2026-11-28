@@ -1,0 +1,228 @@
+{
+  "packet": "T485 S16 P12",
+  "batches": [
+    "G014",
+    "G015"
+  ],
+  "delivered_total": 77,
+  "s16_delivered": 15,
+  "build_exit": 0,
+  "runtime": "build/t485-s16/runtime12",
+  "host_input_hashes_unchanged": true,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5F962635410F38680CF2BF2491DB04AE3DD5322CD4CD6976BED76B6720893E03"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5F962635410F38680CF2BF2491DB04AE3DD5322CD4CD6976BED76B6720893E03"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "39C9FFBA6D2A5B5A184BE272727D277FEDCE1B68054107F4FF44E482A6488189"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "39C9FFBA6D2A5B5A184BE272727D277FEDCE1B68054107F4FF44E482A6488189"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "826892A4CDC9FF76546F8A55E0DD077A4FA4F89FFC04B6B5C34D97A16CA393B8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "826892A4CDC9FF76546F8A55E0DD077A4FA4F89FFC04B6B5C34D97A16CA393B8"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "8AC6E2DD51194226A6D41FF3FA558A06E65E907FF1172D90C5955D01D8B546D1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "8AC6E2DD51194226A6D41FF3FA558A06E65E907FF1172D90C5955D01D8B546D1"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "26D4729250C251B8DEBACE16B9443446B4AB1B11CDAFA5655F10C2EC198D495D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "26D4729250C251B8DEBACE16B9443446B4AB1B11CDAFA5655F10C2EC198D495D"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "F260455BDEC53589B6DE09E379E65B9895E18C642CC16E4E872932B2846384E0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "F260455BDEC53589B6DE09E379E65B9895E18C642CC16E4E872932B2846384E0"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "8C32D422B6894EAA74931FAC364AED32A04C3CA1C0D402509D7618358DA8F3AC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "8C32D422B6894EAA74931FAC364AED32A04C3CA1C0D402509D7618358DA8F3AC"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "5CBA82A02794E35C10C8A315206951EA2DEBE568EA39D50F142E895725D33FC2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "5CBA82A02794E35C10C8A315206951EA2DEBE568EA39D50F142E895725D33FC2"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "E3811283BA69D702AAA3ECF1870047061FA90009D4BB33EC725DC7E9F71BE32A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "E3811283BA69D702AAA3ECF1870047061FA90009D4BB33EC725DC7E9F71BE32A"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "76FC9F5A06CFEC5447D417235E0D9ADCDB9684E1A9EDC11CCBB306F73B48856E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "76FC9F5A06CFEC5447D417235E0D9ADCDB9684E1A9EDC11CCBB306F73B48856E"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "235445CB9F9C9142F0C7E9B26BA257DF0204F1CEC58A9D4F744719673C05E9BD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "235445CB9F9C9142F0C7E9B26BA257DF0204F1CEC58A9D4F744719673C05E9BD"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "1AD4496B622A8B8327C71DBA5D8E4B7A0E118986FFAA2D8296C4A219883C3A06"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "1AD4496B622A8B8327C71DBA5D8E4B7A0E118986FFAA2D8296C4A219883C3A06"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "4CE0CE9597463F76FA3058074168AE7CEA774702B0B635E35B551EA90D7A8CA5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "4CE0CE9597463F76FA3058074168AE7CEA774702B0B635E35B551EA90D7A8CA5"
+    },
+    {
+      "path": "build\\t485-s16\\runtime12\\QBASIC.EXE",
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "path": "O:\\WINNT\\QBASIC.EXE",
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "path": "build\\t485-s16\\runtime12\\QBASIC.HLP",
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    },
+    {
+      "path": "O:\\WINNT\\QBASIC.HLP",
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    },
+    {
+      "path": "build\\t485-s16\\runtime12\\EDIT.COM",
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "path": "O:\\WINNT\\EDIT.COM",
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "path": "build\\t485-s16\\runtime12\\EDIT.HLP",
+      "sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+    },
+    {
+      "path": "O:\\WINNT\\EDIT.HLP",
+      "sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+    }
+  ],
+  "archive": {
+    "archive_sha256": "d0a123311a2f9821652cc66dc53e2a111848abee6a9b1e5eddf194a11b460681",
+    "member": "WINNT/QBASIC.EXE",
+    "bytes": 254799,
+    "before_sha256": "ecca463f1820749a1408fc8ef3799d23fb232c188669ca9d5db3769ce628746b",
+    "xp_sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1",
+    "differing_bytes": 129086,
+    "first_offsets": [
+      7066,
+      36190,
+      39224,
+      39687,
+      39704,
+      39752,
+      40205,
+      40213,
+      45098,
+      45112,
+      46179,
+      48702,
+      62337,
+      82488,
+      82507,
+      82520
+    ],
+    "all_other_members_unchanged": true,
+    "xp_commit": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89"
+  },
+  "setver": {
+    "batch": "G015",
+    "source_receipt": "g015-sources.json",
+    "source_files": 9,
+    "retired": 6,
+    "coalesced": 1,
+    "guest_diff": [
+      0,
+      0
+    ],
+    "runtime_sha256": "3f31a33a1d3c77906e6fc509d7a1152f122892c02bbf060e541f34dd85258eab",
+    "runtime_changed": false,
+    "archive_path": "WINNT/SYSTEM32/SETVER.EXE",
+    "runtime_check": "same original SP3 bytes at archive/runtime12/O:/WINNT; no executable or host change in this cohort"
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "targeted": [
+    "69 archive/declared host identities",
+    "Original QBASIC /RUN reads authored input, writes exact output, prints execution marker and SYSTEM exits0",
+    "10 G014 and9 unique G015 raw XP source identities",
+    "SETVER unchanged original SP3 archive and both runtime identities"
+  ],
+  "failed_attempt": "First QBASIC test mixed slash separators in guest BAS filename, displayed usage and exited1; fixed test path only and retained its evidence.",
+  "full": "Affected targeted verification; P10 Full25/25 remains prior-package checkpoint, not runtime12 Full.",
+  "guest_binary_changes": "QBASIC.EXE equals pinned XP SP1 Git blob; original EDIT/helps and SP3 SETVER retained unchanged"
+}

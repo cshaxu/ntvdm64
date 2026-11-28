@@ -1,5 +1,8 @@
 # G014-G016 original guest source preparation
 
+[P12](g014-g015.md) subsequently delivered G014-G015. G016 remains prepared;
+the table below retains the original source-preparation checkpoint.
+
 T485 S16 source preparation only; no directory delivery credit. Fixed input:
 winxpscodes a2f6d7c93aa4f11efc51147566d5961c59a8ef89, raw Git blob bytes.
 The final G010 runtime and archive remain frozen during Full.

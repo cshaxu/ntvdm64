@@ -9,9 +9,12 @@ the total to63/159; P2/G002 to64/159; P3/G003 to65/159; P4/G004 to66/159; P5/G00
 S16 P10/G010 brings the total to72/159. runtime10-completion is published
 with the host TSR completion fix and verified XP archive core/KB16;
 final-package Full25/25 passed. [P10 receipt](../etc/evidence/t485-s1/g010-result.json).
-P11/G011-G013 brings the total to75/159. runtime11 is now published with
+P11/G011-G013 brings the total to75/159. runtime11 was published with
 original XP MEM,NLSFUNC and COUNTRY;cached build,dual publication and
 affected targeted tests passed. [P11](../etc/evidence/t485-s1/g011-g013.md).
+P12/G014-G015 brings the total to77/159. runtime12 is now published with
+pinned XP QBASIC;original BASIC execution,file read/write and exit0 passed.
+SETVER remains the unchanged approved original. [P12](../etc/evidence/t485-s1/g014-g015.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -39,7 +42,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-13/33 directories complete through P11. [G001](../etc/evidence/t485-s1/g001.md):
+15/33 directories complete through P12. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -86,7 +89,7 @@ close source/archive/test identity gaps before completing T485.
 S15 final census1340files/801byte-identical/812nonerror-identical/528different/
 8191points/45674lines;1340XP/0OpenNT in the non-guest population only.
 Full counter reset at S16 P10/runtime10-completion; original-only source
-preparations G014-G020 are not delivered directories. No guest-directory completion
+preparations G016-G020 are not delivered directories. No guest-directory completion
 credit is inferred from paired host dependencies or existing package tests.
 
 ## S15 Closure Record
@@ -208,7 +211,8 @@ G014-G016 source preparation is applied while G010's package remains frozen:
 SETVER message header consolidated at the XP path. Retained old-baseline
 diff8points/3130lines becomes XP0/0. Source identities and consumer review:
 [G014-G016](../etc/evidence/t485-s1/g014-g016-source-review.md).
-Runtime reconciliation and delivery remain pending; overall stays75/159.
+P12 delivers G014-G015 with runtime12;G016 runtime reconciliation and
+delivery remain pending. Overall77/159.
 
 G017-G020 source preparation:98 unique raw XP files,61 obsolete entries
 retired,one duplicate HIMEM message source consolidated. Old retained diff

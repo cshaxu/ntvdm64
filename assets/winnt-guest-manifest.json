@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "d8aa1b68c01a8a9282178371a1d45e43e3386df41a1b6e7a94d7a6be87ef38cf",
+  "archive_sha256": "d0a123311a2f9821652cc66dc53e2a111848abee6a9b1e5eddf194a11b460681",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -669,8 +669,8 @@
     {
       "path": "WINNT/QBASIC.EXE",
       "bytes": 254799,
-      "sha256": "ecca463f1820749a1408fc8ef3799d23fb232c188669ca9d5db3769ce628746b",
-      "source": "O:\\winnt\\QBASIC.EXE",
+      "sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1",
+      "source": "XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89:Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/qbasic.exe",
       "format": "DOS/data",
       "module": null,
       "imports": []

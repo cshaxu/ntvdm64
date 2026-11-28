@@ -2319,4 +2319,5 @@ post-publication targeted checks.
 [G011-G013 original guest source preparation](evidence/t485-s1/g011-g013-source-review.md).
 [P11 LOADFIX, MEM and NLSFUNC delivery](evidence/t485-s1/g011-g013.md).
 [G014-G016 original guest source preparation](evidence/t485-s1/g014-g016-source-review.md).
+[P12 QBASIC and SETVER delivery](evidence/t485-s1/g014-g015.md).
 [G017-G020 original device source preparation](evidence/t485-s1/g017-g020-source-review.md).
