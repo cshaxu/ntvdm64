@@ -33,6 +33,7 @@ extern WORD FAR PASCAL WowWaitForMsgAndEvent( HWND);
 extern void FAR PASCAL WowMsgBox(LPSTR szMsg, LPSTR szTitle, DWORD dwOptionalStyle);
 extern DWORD FAR PASCAL WowPartyByNumber(DWORD dw, LPSTR psz);
 extern DWORD FAR PASCAL WowKillTask(WORD htask);
+extern void FAR PASCAL WowShutdownTimer(WORD fEnable);
 HWND FaxInit(HINSTANCE hInst);
 
 /*
@@ -48,6 +49,7 @@ LPSTR   lpszAppTitle = szAppTitleBuffer;
 char    szWindowsDirectory[MAXITEMPATHLEN+1];
 char    szOriginalDirectory[MAXITEMPATHLEN+1];
 BOOL    gfSharedWOW = FALSE;
+BOOL    gfMeow = FALSE;
 WORD    gwFirstCmdShow;
 
 
@@ -67,11 +69,7 @@ BOOL NEAR PASCAL StartRequestedApp(VOID);
 BOOL FAR PASCAL PartyDialogProc(HWND hDlg, WORD msg, WORD wParam, LONG lParam);
 #endif
 
-#ifndef DBCS
 #define AnsiNext(x) ((x)+1)
-#define AnsiPrev(y,x) ((x)-1)
-#define IsDBCSLeadByte(x) (FALSE)
-#endif
 
 typedef struct PARAMETERBLOCK {
     WORD    wEnvSeg;
@@ -108,7 +106,7 @@ typedef struct CMDSHOW {
 
 
 /* FindPrevInstanceProc -
- * A silly little enumproc to find any window (EnumWindows) which has a
+ * A little enumproc to find any window (EnumWindows) which has a
  * matching EXE file path.  The desired match EXE pathname is pointed to
  * by the lParam.  The found window's handle is stored in the
  * first word of this buffer.
@@ -560,16 +558,31 @@ punt:
 
     SetCurrentDirectory(szWindowsDirectory);
 
-    // Check for errors.
-    if (ret) {
-        MyMessageBox(IDS_EXECERRTITLE, ret, pWowInfo->lpAppName);
-    }
-
     //  Always call this when we are done try to start an app.
     //  It will do nothing if we were successful in starting an
     //  app, otherwise if we were unsucessful it will signal that
     //  the app has completed.
     WowFailedExec();
+
+    // Check for errors.
+    if (ret) {
+        MyMessageBox(IDS_EXECERRTITLE, ret, pWowInfo->lpAppName);
+
+        if ( ! gfSharedWOW) {
+
+            //
+            // We have just failed to exec the only app we are going to
+            // try to exec in this separate WOW VDM.  We need to end WOW
+            // here explicitly, otherwise we'll hang around forever because
+            // the normal path is for kernel to exit the VDM when a task
+            // exit causes the number of tasks to transition from 2 to 1 --
+            // in this case the number of tasks never exceeds 1.
+            //
+
+            ExitKernelThunk(0);
+
+        }
+    }
 
     return(ret);
 }
@@ -731,7 +744,7 @@ Done:
  * If present it is the 16 bit MultiMedia interface, so load it
  */
 
-    if ( WOWQueryDebug() & 0x0001 ) {
+    if ( !gfMeow && (WOWQueryDebug() & 0x0001)!=0 ) {
         pchWOWDEB = "WOWDEB.EXE";
     } else {
         pchWOWDEB = "";
@@ -798,6 +811,7 @@ BOOL InitializeApp(LPSTR lpszCommandLine)
     int cyExecStart, cxExecStart;
     USHORT TitleLen, cbCopy;
     HWND  hwndFax;
+    int   lResult;
 
 
     // Remove Real Mode Segment Address
@@ -822,12 +836,6 @@ BOOL InitializeApp(LPSTR lpszCommandLine)
         return FALSE;
     }
 
-    /*
-     * Guess size for now.
-     */
-    cyExecStart = GetSystemMetrics(SM_CYMENU) * 6;
-    cxExecStart = GetSystemMetrics(SM_CXSCREEN) / 2;
-
     /* Load these strings now.  If we need them later, we won't be able to load
      * them at that time.
      */
@@ -839,7 +847,7 @@ BOOL InitializeApp(LPSTR lpszCommandLine)
             WS_OVERLAPPED | WS_CAPTION | WS_BORDER | WS_THICKFRAME |
             WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_CLIPCHILDREN |
             WS_SYSMENU,
-            30, 30, cxExecStart, cyExecStart,
+            CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
             NULL, NULL, hAppInstance, NULL);
 
     if (ghwndMain == NULL ) {
@@ -863,10 +871,16 @@ BOOL InitializeApp(LPSTR lpszCommandLine)
          // gwFirstCmdShow is no longer used, and is available.
          //
 
-    gfSharedWOW = WOWRegisterShellWindowHandle(ghwndMain,
+    lResult = WOWRegisterShellWindowHandle(ghwndMain,
                                                &gwFirstCmdShow,
                                                hwndFax
                                                );
+
+    if (lResult < 0) {
+       gfMeow=TRUE;
+    } else if (lResult > 0) {
+       gfSharedWOW=TRUE;
+    }
 
 
 
@@ -969,6 +983,388 @@ LONG FAR PASCAL WndProc(
             }
             break;
 
+            case MM_GENTHUNK:
+            {
+                DWORD FAR PASCAL CallProc32W(DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, DWORD
+                                             );
+
+#define BIT(bitpos)  ((DWORD)1 << bitpos)
+
+                DWORD hmodKernel32, hmodUser32, hmodWow32;
+                DWORD pfn32;
+                DWORD dw16, dw32;
+                DWORD p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+                      p11, p12, p13, p14, p15, p16, p17, p18, p19, p20,
+                      p21, p22, p23, p24, p25, p26, p27, p28, p29, p30,
+                      p31, p32;
+                char szBuf16[1024], szBuf32[1024];
+                char *pszErr;
+
+                hmodKernel32 = LoadLibraryEx32W("kernel32", 0, 0);
+                hmodUser32 = LoadLibraryEx32W("user32", 0, 0);
+                hmodWow32 = LoadLibraryEx32W("wow32", 0, 0);
+
+
+                //
+                // Simple printf test.
+                //
+
+                pfn32 = GetProcAddress32W(hmodUser32, "wsprintfA");
+
+                dw16 = wsprintf(szBuf16, "simple printf %ld", 12345678);
+
+                dw32 = CallProc32W(   (DWORD)(LPSTR) szBuf32,
+                                      (DWORD)(LPSTR) "simple printf %ld",
+                                      12345678,
+                                      0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      pfn32,
+                                      BIT(30) | BIT(31),
+                                      CPEX_DEST_CDECL | 32
+                                      );
+
+                if (dw16 != dw32 || lstrcmp(szBuf16, szBuf32)) {
+                    pszErr = "simple printf comparison failed";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "s1 success", "Genthunk Sanity Test", MB_OK);
+
+
+                dw32 = CallProcEx32W( CPEX_DEST_CDECL | 3,
+                                      BIT(0) | BIT(1),
+                                      pfn32,
+                                      (DWORD)(LPSTR) szBuf32,
+                                      (DWORD)(LPSTR) "simple printf %ld",
+                                      12345678 );
+
+                if (dw16 != dw32 || lstrcmp(szBuf16, szBuf32)) {
+                    pszErr = "simple printf comparison failed (CallProcEx)";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "s2 success", "Genthunk Sanity Test", MB_OK);
+
+                //
+                // Complex printf test.
+                //
+
+                // pfn32 still points to wsprintfA
+                // pfn32 = GetProcAddress32W(hmodUser32, "wsprintfA");
+
+
+               #if 0  // this blows out Win16 wsprintf!
+                dw16 = wsprintf(szBuf16,
+                                "complex printf "
+                                 "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s "
+                                 "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s ",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str",
+                                12345678,
+                                0x87654321,
+                                "str"
+                                );
+               #else
+                lstrcpy(szBuf16, "complex printf "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 "12345678 87654321 str "
+                                 );
+                dw16 = lstrlen(szBuf16);
+               #endif
+
+                dw32 = CallProc32W(
+                                (DWORD)(LPSTR) szBuf32,
+                                (DWORD)(LPSTR) "complex printf "
+                                         "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s "
+                                         "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s ",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                pfn32,
+                                BIT(0) | BIT(3) | BIT(6) | BIT(9) | BIT(12) | BIT(15) |
+                                  BIT(18) | BIT(21) | BIT(24) | BIT(27) | BIT(30) | BIT(31),
+                                CPEX_DEST_CDECL | 32
+                                );
+
+                if (dw16 != dw32 || lstrcmp(szBuf16, szBuf32)) {
+                    pszErr = "complex printf comparison failed";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "c1 success", "Genthunk Sanity Test", MB_OK);
+
+                dw32 = CallProcEx32W( CPEX_DEST_CDECL | 32,
+                                      BIT(0) | BIT(1) | BIT(4) | BIT(7) | BIT(10) | BIT(13) |
+                                      BIT(16) | BIT(19) | BIT(22) | BIT(25) | BIT(28) | BIT(31),
+                                      pfn32,
+                                (DWORD)(LPSTR) szBuf32,
+                                (DWORD)(LPSTR) "complex printf "
+                                         "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s "
+                                         "%ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s %ld %lx %s ",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str",
+                                12345678,
+                                0x87654321,
+                                (DWORD)(LPSTR) "str"
+                                );
+
+
+                if (dw16 != dw32 || lstrcmp(szBuf16, szBuf32)) {
+                    pszErr = "complex printf comparison failed (CallProcEx)";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "c2 success", "Genthunk Sanity Test", MB_OK);
+
+                //
+                // Simple WINAPI test (GetProcAddress of LoadModule)
+                //
+
+                pfn32 = GetProcAddress32W(hmodKernel32, "GetProcAddress");
+
+                dw16 = GetProcAddress32W(hmodKernel32, "LoadModule");
+
+                dw32 = CallProc32W(   hmodKernel32,
+                                      (DWORD)(LPSTR) "LoadModule",
+                                      0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      0, 0, 0, 0,
+                                      pfn32,
+                                      BIT(30),
+                                      CPEX_DEST_STDCALL | 32
+                                      );
+
+                if (dw16 != dw32) {
+                    pszErr = "GetProcAddress comparison failed";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "w1 success", "Genthunk Sanity Test", MB_OK);
+
+                dw32 = CallProcEx32W( CPEX_DEST_STDCALL | 2,
+                                      BIT(1),
+                                      pfn32,
+                                      hmodKernel32,
+                                      (DWORD)(LPSTR) "LoadModule" );
+
+                wsprintf(szBuf16, "GPA via CP32Ex(LoadModule) == %lx\n", dw32);
+                OutputDebugString(szBuf16);
+                if (dw16 != dw32) {
+                    pszErr = "GetProcAddress comparison failed (CallProcEx)";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "w2 success", "Genthunk Sanity Test", MB_OK);
+
+                //
+                // Complex WINAPI test WOWStdCall32ArgsTestTarget exists only on
+                // checked WOW32.dll
+                //
+
+                pfn32 = GetProcAddress32W(hmodWow32, "WOWStdCall32ArgsTestTarget");
+
+                if (!pfn32) {
+                    MessageBox(hwnd,
+                               "WOWStdCall32ArgsTestTarget not found, use checked wow32.dll for this test.",
+                               "Genthunk Quicktest",
+                               MB_OK
+                               );
+                    goto Done;
+                }
+
+                p1 = 1;
+                p2 = 2;
+                p3 = 3;
+                p4 = 4;
+                p5 = 5;
+                p6 = 6;
+                p7 = 7;
+                p8 = 8;
+                p9 = 9;
+                p10 = 10;
+                p11 = 11;
+                p12 = 12;
+                p13 = 13;
+                p14 = 14;
+                p15 = 15;
+                p16 = 16;
+                p17 = 17;
+                p18 = 18;
+                p19 = 19;
+                p20 = 10;
+                p21 = 21;
+                p22 = 22;
+                p23 = 23;
+                p24 = 24;
+                p25 = 25;
+                p26 = 26;
+                p27 = 27;
+                p28 = 28;
+                p29 = 29;
+                p30 = 30;
+                p31 = 31;
+                p32 = 32;
+
+                dw16 = ((((p1+p2+p3+p4+p5+p6+p7+p8+p9+p10) -
+                          (p11+p12+p13+p14+p15+p16+p17+p18+p19+p20)) << p21) +
+                        ((p22+p23+p24+p25+p26) - (p27+p28+p29+p30+p31+p32)));
+
+                dw32 = CallProc32W(   p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+                                      p11, p12, p13, p14, p15, p16, p17, p18, p19, p20,
+                                      p21, p22,
+                                      (DWORD)(LPDWORD) &p23,
+                                                     p24, p25, p26, p27, p28, p29, p30,
+                                      p31,
+                                      (DWORD)(LPDWORD) &p32,
+                                      pfn32,
+                                      BIT(9) | BIT(0),
+                                      CPEX_DEST_STDCALL | 32
+                                      );
+
+                if (dw16 != dw32) {
+                    pszErr = "WOWStdCall32ArgsTestTarget comparison failed";
+                    goto ErrorMsg;
+                }
+
+                MessageBox(hwnd, "cw1 success", "Genthunk Sanity Test", MB_OK);
+
+                dw32 = CallProcEx32W( CPEX_DEST_STDCALL | 32,
+                                      BIT(22) | BIT(31),
+                                      pfn32,
+                                      p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+                                      p11, p12, p13, p14, p15, p16, p17, p18, p19, p20,
+                                      p21, p22,
+                                      (DWORD)(LPDWORD) &p23,
+                                                     p24, p25, p26, p27, p28, p29, p30,
+                                      p31,
+                                      (DWORD)(LPDWORD) &p32
+                                      );
+
+                if (dw16 != dw32) {
+                    pszErr = "WOWStdCall32ArgsTestTarget comparison failed (CallProcEx)";
+                    goto ErrorMsg;
+
+            ErrorMsg:
+                    MessageBox(hwnd, pszErr, "Genthunk Sanity Test Failure", MB_OK);
+                    goto Done;
+                }
+
+                wsprintf(szBuf16, "result of odd calc is %lx\n", dw32);
+                OutputDebugString(szBuf16);
+
+                MessageBox(hwnd, "Test successful!", "Genthunk Quicktest", MB_OK);
+
+            Done:
+                FreeLibrary32W(hmodKernel32);
+                FreeLibrary32W(hmodUser32);
+                FreeLibrary32W(hmodWow32);
+            }
+            break;
+
         }
         break;
 #endif
@@ -1007,9 +1403,9 @@ LONG FAR PASCAL WndProc(
         while (StartRequestedApp()) {
             /* Null stmt */ ;
         }
+
         break;
 
-#define WM_WOWEXEC_START_TASK (WM_USER+2)
     case WM_WOWEXEC_START_TASK:
         {
             char sz[512];
@@ -1021,6 +1417,46 @@ LONG FAR PASCAL WndProc(
 
     case WM_WOWEXECHEARTBEAT:
         // Probably will never get here...
+        break;
+
+    case WM_WOWEXECSTARTTIMER:
+        WowShutdownTimer(1);
+        break;
+
+    case WM_TIMER:
+        if (wParam == 1) {  // timer ID
+
+            KillTimer(ghwndMain, 1);
+
+            //
+            // The shutdown timer has expired, meaning it's time to kill this
+            // shared WOW VDM.  First we need to let basesrv know not to queue
+            // any more apps for us to start.
+            //
+
+            if (WOWRegisterShellWindowHandle(NULL,
+                                             &gwFirstCmdShow,
+                                             NULL
+                                            )) {
+
+                //
+                // BaseSrv deregistered us successfully after confirming
+                // there are no pending commands for us.
+                //
+
+                ExitKernelThunk(0);
+            } else {
+
+                //
+                // There must be pending commands for us.  Might as well
+                // start them.
+                //
+
+                PostMessage(ghwndMain, WM_WOWEXECSTARTAPP, 0, 0);
+            }
+
+        }
+
         break;
 
     case WM_TIMECHANGE:
@@ -1220,25 +1656,25 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
     achAppName[0] = '\0';
 
     // We start by assuming that the app will have an environment that will
-    // be less than a large environment size. If not then 
-    // WowGetNextVdmCommand will fail and we will try again with the 
+    // be less than a large environment size. If not then
+    // WowGetNextVdmCommand will fail and we will try again with the
     // enviroment size needed for the app as returned from the failed
     // WowGetNextVdmCommand call. If we detect that WowGetNextVdmCommand fails
     // but that we have plenty of environment space then we know another
     // problem has occured and we give up.
-    
-    // We don't worry about wasting memory since the environment will be 
+
+    // We don't worry about wasting memory since the environment will be
     // merged into another buffer and this buffer will be freed below.
 
     wowinfo.EnvSize = LargeEnvSize();
     hmemEnvironment = NULL;
-    
+
     do {
         if (hmemEnvironment != NULL) {
             GlobalUnlock(hmemEnvironment);
-	    GlobalFree(hmemEnvironment);
+       GlobalFree(hmemEnvironment);
         }
-	
+   
         // We need to allocate twice the space specified so that international
         // character set conversions can be successful.
         hmemEnvironment = GlobalAlloc(GMEM_MOVEABLE, 2*wowinfo.EnvSize);
@@ -1249,7 +1685,7 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
             MyMessageBox(IDS_EXECERRTITLE, IDS_NOMEMORYMSG, NULL);
             return FALSE;
         }
-	
+   
         wowinfo.lpEnv    = GlobalLock(hmemEnvironment);
 #ifdef DEBUG
         if (wowinfo.lpEnv == NULL) {
@@ -1271,7 +1707,7 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
         wowinfo.CurDirSize = sizeof(achCurDir);
         wowinfo.iTask = 0;
 
-        usEnvSize = wowinfo.EnvSize;	
+        usEnvSize = wowinfo.EnvSize;   
 
 #ifdef DEBUG
         if (++iGetNextVdmCmdLoops == 4) {
@@ -1281,7 +1717,7 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
 #endif
     } while (! (b = WowGetNextVdmCommand(&wowinfo)) &&
            (wowinfo.EnvSize > usEnvSize));
-    
+
     if ( ! b ) {
 #ifdef DEBUG
         OutputDebugString("WOWEXEC - GetNextVdmCommand failed.\n");
@@ -1302,7 +1738,7 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
         return FALSE;
     }
 
-        
+
 #ifdef DEBUG
     lstrcpy(achAppNamePlusCmdLine, achAppName);
     lstrcat(achAppNamePlusCmdLine, ":");
@@ -1357,4 +1793,4 @@ BOOL NEAR PASCAL StartRequestedApp(VOID)
     return TRUE;  // We ran an app.
 }
 
-
+

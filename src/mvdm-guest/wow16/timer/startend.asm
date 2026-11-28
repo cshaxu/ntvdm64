@@ -50,6 +50,9 @@ endif   ;RMODE_INT
 
 	externW     Events
 	externW     wNextTime
+ifdef   NEC_98
+        externB     bClockFlag                  ; 5Mhz = 0 ; 8Mhz = other
+endif   ; NEC_98
 
 sEnd DATA
 
@@ -237,6 +240,22 @@ cProc Disable286 <FAR, PUBLIC> <si, di>
 cBegin
     AssertSLI
     cli
+ifdef   NEC_98
+    setmask TIMERMASK
+    mov     al,36h
+    out     timodeset,al                ; Timer mode set
+    delay   8253,O-O
+    mov     ax,0f000h                   ; count(25msec * 2457.6)
+    cmp     byte ptr bClockFlag,00h     ; Q : clock 5 MHz ?
+    jz      @f                          ; 5MHz,10MHz,12MHz,20MHz,25MHz set
+    mov     ax,0c300h                   ; 8MHz,16MHz set
+@@:
+    out     ticntset,al
+    delay   8253,O-O
+    xchg    ah,al
+    out     ticntset,al
+    unmask  TIMERMASK
+else    ; NEC_98
     ; set timer back to 55ms BIOS service
     xor     cx,cx		; 65536 ticks per period
 
@@ -248,6 +267,7 @@ cBegin
 
     mov     al,ch
     out     TMR_CNTR_0,al       ; write high byte
+endif   ; NEC_98
 
 ifdef RMODE_INT
     ;

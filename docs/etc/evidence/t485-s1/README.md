@@ -415,3 +415,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G076-G078 OLE originals](g076-g078.md) and [receipt](g076-g078-result.json).
 
 - [G079-G085 source checkpoint](g079-g085.md), [receipt](g079-g085-result.json) and [G079 media decision](g079.md).
+
+- [G086-G088 source delivery](g086-g088.md), [receipt](g086-g088-result.json).

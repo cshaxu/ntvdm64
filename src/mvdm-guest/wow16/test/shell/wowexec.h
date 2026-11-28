@@ -9,6 +9,7 @@
 * 04-13-91 ScottLu	Stolen from niblet sources
 * 21-mar-92 mattfe	added stuff form win3.1 progman
 \***************************************************************************/
+#define NO_CALLPROC32_DECL
 #include "windows.h"
 
 
@@ -34,6 +35,7 @@
 #define MM_FAULT        8004
 #define MM_WATSON       8005
 #define MM_PARTY        8006
+#define MM_GENTHUNK     8007
 
 /*
  * Dialog control IDs

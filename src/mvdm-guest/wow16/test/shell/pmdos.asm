@@ -266,14 +266,11 @@ endif
 	    sub     al,'A'
 	    push    ax
 	    call    SetCurrentDrive
-	    inc     di			; Move past the drive letter
-	    inc     di			;   and colon
 
-	    ; Are we at the end of the string?
-	    mov     al,byte ptr [di]	; Are we at the end of the string?
+            mov     al,byte ptr [di+2]  ; string just a drive letter and colon?
 	    cbw
 	    or	    ax,ax
-	    jz	    SCDExit		; Yup, exit
+            jz      SCDExit             ; Yup, just set the current drive and done
 SCDNoDrive:
 	    mov     dx,di
 	    mov     ah,ChangeCurrentDir

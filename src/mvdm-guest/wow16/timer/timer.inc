@@ -33,7 +33,11 @@ ifdef DEBUG
     TDD_GETPINTCOUNT    equ     44
 endif
 
+ifdef   NEC_98
+TDD_MINRESOLUTION       equ     25      ; minimun resolution.(ms)
+else    ; NEC_98
 TDD_MINRESOLUTION	equ	55	; minimum resolution. (ms)
+endif   ; NEC_98
 TDD_MAX386RESOLUTION	equ	1	; maximum resolution. (ms)
 TDD_MAX286RESOLUTION	equ	2	; maximum resolution. (ms)
 
@@ -41,8 +45,13 @@ TDD_MAXPERIOD		equ	0FFFFh	; maximum ms period.
 TDD_MIN386PERIOD	equ	01h	; minimum ms period.
 TDD_MIN286PERIOD	equ	02h	; minimum ms period.
 
+ifdef   NEC_98
+TMR_CNTR_0      equ     071h    ; counter 0 - programmable system interrupt
+TMR_CTRL_REG    equ     077h    ; timer control word register
+else    ; NEC_98
 TMR_CNTR_0	equ	040h	; counter 0 - programmable system interrupt
 TMR_CTRL_REG	equ	043h	; timer control word register
+endif   ; NEC_98
 
 TMR_MODE2_RW	equ   00110100b ; Read/Write counter 0 mode 2 (two bytes)
 				; (countdown mode)
@@ -53,9 +62,14 @@ TMR_MODE3_RW	equ   00110110b ; Read/Write counter 0 mode 3 (two bytes)
 
 PS2_SysCtrlPortB equ	61h	; IBM PS2 System Control Port B
 PS2_LatchBit	equ	80h	; Latch clear bit for PS2
+ifdef   NEC_98
+PICDATA         equ     00h             ; Programmable interrupt controller port
+SPECIFIC_EOI    equ     00100000b       ; IRQ 0 end-of-interrupt PIC command
+else    ; NEC_98
 PICDATA 	equ	020h	; Programmable interrupt controller port
 SPECIFIC_EOI	equ	01100000b	; IRQ 0 end-of-interrupt PIC command
 EOI_STATUS	equ	00001011b	; Status of pending EOIs
+endif   ; NEC_98
 
 TIME_BIOSEVENT  equ     8000h   ; special flag for bios event
 
@@ -265,3 +279,211 @@ _DATA ends
     call    OutputDebugStr
 endif
     endm
+
+ifdef   NEC_98
+; Module Name: Timer interface procedures
+;
+; Created: 03-08-90 NEC Y.Ueno
+
+TIMODESET       EQU     77H
+TICNTSET        EQU     71H
+TIMERMASK       EQU     01H
+
+setmask macro   code
+        cli                             ; mask timer int
+        in      al,02h
+        delay   8259,I-O
+        or      al,code
+        out     02h,al
+        jmp     $+2
+        sti
+        endm
+
+unmask macro    code
+        cli                             ; mask timer int
+        in      al,02h
+        delay   8259,I-O
+        and     al,not code
+        out     02h,al
+        jmp     $+2
+        sti
+        endm
+
+
+;       DELAY MACRO FOR 80386
+; This macro is defined in SYSMAC.INC(V23 ROM BIOS)             <880203 ver2.1
+;
+DELAY   MACRO   DEV,ACT,MOD
+
+        IFIDN   <DEV>,<8237>
+                IFIDN   <ACT>,<O-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<>
+        JMP     SHORT   $+2
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<8253>
+                IFIDN   <ACT>,<O-O>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+                IFIDN   <ACT>,<I-I>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+                IFIDN   <ACT>,<I-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<8255>
+                IFIDN   <ACT>,<O-O>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+                IFIDN   <ACT>,<I-I>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+                IFIDN   <ACT>,<I-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<8259>
+                IFIDN   <ACT>,<O-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<I-I>
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<I-O>
+                ENDIF
+                IFIDN   <ACT>,<>
+        JMP     SHORT   $+2
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<8251>
+                IFIDN   <ACT>,<O-O>
+                        IFIDN   <MOD>,<INIT>
+        REPT    4
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<ASYNC>
+        REPT    5
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<SYNC>
+        REPT    10
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<765>
+        ENDIF
+
+        IFIDN   <DEV>,<7220>
+                IFIDN   <ACT>,<O-O>
+                        IFIDN   <MOD>,<GRAPH>
+        REPT    4
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<TEXT>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                ENDIF
+                IFIDN   <ACT>,<I-I>
+                        IFIDN   <MOD>,<GRAPH>
+        REPT    3
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<TEXT>
+        JMP     SHORT   $+2
+                        ENDIF
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+                        IFIDN   <MOD>,<GRAPH>
+        REPT    4
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<TEXT>
+        REPT    2
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                ENDIF
+                IFIDN   <ACT>,<I-O>
+                        IFIDN   <MOD>,<GRAPH>
+        REPT    3
+        JMP     SHORT   $+2
+        ENDM
+                        ENDIF
+                        IFIDN   <MOD>,<TEXT>
+        JMP     SHORT   $+2
+                        ENDIF
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<7201>
+                IFIDN   <ACT>,<O-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        JMP     SHORT   $+2
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<7210>
+                IFIDN   <ACT>,<O-O>
+        JMP     SHORT   $+2
+                ENDIF
+                IFIDN   <ACT>,<O-I>
+        JMP     SHORT   $+2
+                ENDIF
+        ENDIF
+
+        IFIDN   <DEV>,<4990>
+                REPT    3
+                JMP     SHORT   $+2
+                ENDM
+        ENDIF
+
+        ENDM
+endif   ; NEC_98

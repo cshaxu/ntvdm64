@@ -27,7 +27,7 @@ sBegin  Data
 ;
 ; also known as "MAGIC THAT SAVED ME" - Glenn Steffler 2/7/90
 ;
-; Do not remove under penalty of sex change operation!!
+; Do not remove!!
 ;
             DD  0               ; So null pointers get 0
 maxRsrvPtrs = 5
@@ -57,7 +57,7 @@ sEnd    Data
 
 ;
 ;
-; END of nasty shit wierdness stuff that made my life a living hell...
+; END of nasty stuff...
 ;
 
 externA     WinFlags
@@ -75,7 +75,13 @@ public wEnabled
 wEnabled	dw  0		; enable = 1 ;disable = 0
 
 public PS2_MCA
+ifdef   NEC_98
+PS2_MCA         db      0       ; Micro Channel Flag
+public bClockFlag               ; save machine clock
+bClockFlag      db      0       ; 5Mhz = 0 ; 8Mhz = other
+else    ; NEC_98
 PS2_MCA         db      ?       ; Micro Channel Flag
+endif   ; NEC_98
 
 sEnd    Data
 
@@ -150,6 +156,27 @@ cBegin nogen
 
     inc     wEnabled		; mark as being enabled
 
+ifdef   NEC_98
+;
+; Get system clock
+;
+    mov     ax,0002h
+    mov     bx,0040h    ; get segment addres
+                        ; make descriptor(real mode segment)
+                        ; return the segment descriptor
+                        ; in the case of exist the appointed segment descriptor already
+                        ; (not make sure repeatedly)
+    int     31h
+    jc      error_exit  ; in the case of failed  ->jmp
+
+    push    es
+    mov     es,ax
+    mov     al,byte ptr es:[101h]           ; get system info
+    and     al,80h
+    mov     byte ptr bClockFlag,al          ; save clock
+    pop     es
+endif   ; NEC_98
+
     mov     ax,WinFlags
     test    ax,WF_WIN386
     jnz     enable_386
@@ -165,6 +192,13 @@ enable_386:
 
 enable_done:
     ret     2
+
+ifdef   NEC_98
+error_exit:
+    dec     wEnabled       ; mark as being enabled
+    xor     ax,ax
+    ret 2
+endif   ; NEC_98
 
 cEnd nogen
 
@@ -251,7 +285,9 @@ Lib386Init proc near
     or      ax,ax
     jnz     Lib386InitOk
 
+ifndef  NEC_98
     DOUT    <TIMER: *** unable to find vtdapi.386 ***>
+endif   ; NEC_98
 
     ;
     ;   warn the USER that we can't find our VxD, under windows 3.0
@@ -318,6 +354,7 @@ Lib286Init proc near
     cCall   GlobalWire, <dx>            ; get it low in memory
     cCall   GlobalPageLock, <dx>        ; and nail it down!
 
+ifndef  NEC_98
     mov     PS2_MCA,0			; Initialize PS2_MCA = FALSE
     stc					; Set this in case BIOS doesn't
     mov     ah,GetSystemConfig
@@ -328,6 +365,7 @@ Lib286Init proc near
     test    es:[bx.SD_feature1],SF1_MicroChnPresent
     jz      Lib286Init_NoMicroChannel
     inc     PS2_MCA			; PS2_MCA = TRUE
+endif   ; NEC_98
 Lib286Init_NoMicroChannel:
 
     push    di
@@ -342,9 +380,25 @@ Lib286Init_NoMicroChannel:
     ; set up one event as the standard call-back routine for the
     ; BIOS timer service
     ;
+ifdef   NEC_98
+    mov     ax,0002h
+    mov     bx,0040h
+    int     31h
+    jc      error_init
+    push    es
+    mov     es,ax
+    test    byte ptr es:[101h],80h
+    pop     es
+    mov     cx,0f000h
+    jz      @f
+    mov     cx,0c300h
+@@:
+    xor     bx,bx
+else    ; NEC_98
     xor     bx,bx			; BX:CX = 64k
     xor     cx,cx
     inc     bx
+endif   ; NEC_98
 
     mov     di,DataOFFSET Events	; DS:DI --> Events
 
@@ -361,11 +415,22 @@ Lib286Init_NoMicroChannel:
     mov     wMaxResolution,TDD_MAX286RESOLUTION
     mov	    wMinPeriod,TDD_MIN286PERIOD
 @@:
+ifdef   NEC_98
+    mov     ax,0001h
+else    ; NEC_98
     mov     ax,bx                       ; Return TRUE
+endif   ; NEC_98
     mov     [di].evID,ax		; enable event
 
     pop     di
     ret
+
+ifdef   NEC_98
+error_init:
+    xor     ax,ax
+    pop     di
+    ret
+endif   ; NEC_98
 
 Lib286Init endp
 

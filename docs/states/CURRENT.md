@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P2 delivered:overall146/159;13 remain.
+identity verification. S19 P3 delivered:overall149/159;10 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,15 +34,14 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S19 Progress
 
-9/22 fully delivered: G076-G078,G080-G085. [P2](../etc/evidence/t485-s1/g079-g085.md)
-restores85 raw XP files including G079 source; runtime2 cached build,dual26
-hashes,71 current-media identities,source checks and Full25/25 passed.
-[G079 media](../etc/evidence/t485-s1/g079.md) remains open: current original
-RASAPI16 is not labelled XP and owner decision is pending. It is excluded
-from146/159. No guest rebuild/patch. Next independent directory G086.
-Ten-source-group checkpoint resets here;9 complete plus1 partial. S19 source
-reduction91points/72018lines,including7/3476 partial G079; XP source diff0.
-S20 package/capability closure still required; G079 cannot be silently dropped.
+12/22 fully delivered: G076-G078,G080-G088. [P3](../etc/evidence/t485-s1/g086-g088.md)
+restores21 unique raw XP files; runtime3 cached build,dual26 hashes,
+71 current-media identities and source/consumer checks passed. No guest
+binary changes. P2 Full25/25 retained;three source groups since that checkpoint.
+[G079 media](../etc/evidence/t485-s1/g079.md) remains open and excluded
+from149/159. Next G089 TOOLHELP, including its original media replacement.
+S19 source reduction100points/76360lines includes7/3476 partial G079;
+XP source diff0. S20 package/capability closure remains required.
 
 ## S18 Closure Record
 

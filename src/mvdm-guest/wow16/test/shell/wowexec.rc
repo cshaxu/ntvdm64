@@ -28,6 +28,7 @@ BEGIN
         MENUITEM  "&GP Fault",         MM_FAULT
         MENUITEM  "Dr. &Watson",       MM_WATSON
         MENUITEM  "&Party By Number",  MM_PARTY
+        MENUITEM  "Genthunk &Quicktest", MM_GENTHUNK
         MENUITEM  SEPARATOR
         MENUITEM  "&About WOWExec...", MM_ABOUT
     END
@@ -61,7 +62,7 @@ BEGIN                                              /* Maximum # of chars: */
     IDS_FILENOTFOUNDMSG,    "Cannot find file %s (or one of its components). Check to ensure the path and filename are correct and that all required libraries are available."   /* 256 */
     IDS_MANYOPENFILESMSG,   "Too many other files are currently in use. Quit one or more applications, or increase the FILES command in CONFIG.SYS." /* 256 */
     IDS_MULTIPLEDSMSG,      "Cannot start more than one copy of the specified program."                                                                /* 256 */
-    IDS_NEWWINDOWSMSG,      "This application is not supported by Microsoft Windows NT."                                                          /* 256 */
+    IDS_NEWWINDOWSMSG,      "This application is not supported by Microsoft Windows."                                                          /* 256 */
     IDS_ACCESSDENIED,       "Access to the specified device, path, or file is denied."                                                                  /* 256 */
     IDS_COMPRESSEDEXE,      "This program or one of its components is compressed.\n\nUse the MS-DOS Expand command to copy the file from the Windows Setup disks."
     IDS_INVALIDDLL,         "One of the library files needed to run %s is damaged. Please reinstall this application."                   /* 256 */
@@ -73,7 +74,7 @@ BEGIN                                              /* Maximum # of chars: */
     IDS_EXECERRTITLE,       "Can't run 16-bit Windows program"           /* 50 */
     IDS_APPTITLE,           "WOWExec"           /* 32 */
     IDS_SHAREDAPPTITLE,     "Shared WOWExec"    /* 32 */
-    IDS_CANTLOADWIN32DLL    "One of the library files needed to run %s cannot load in the 16-bit Windows sybsystem because it is a Win32 DLL."
+    IDS_CANTLOADWIN32DLL    "One of the library files needed to run %s cannot load in the 16-bit Windows subsystem because it is a Win32 DLL."
 END
 
 #include "wowexec.rcv"

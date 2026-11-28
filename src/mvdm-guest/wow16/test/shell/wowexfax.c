@@ -158,8 +158,11 @@ LONG FAR PASCAL FaxWndProc(HWND hwnd, WORD message, WORD hdc,
                 lRet = (LONG)(*lpfaxinfo->lpControl)(lpfaxinfo->lpDevice,
                                              SETPRINTERDC, (LPSTR)&hdc, 0);
                 if (lRet) {
+                    // EasyFax Ver2.0 support
+                    // Also Procomm+ 3 cover sheets.  Bug #305665
                     lRet = (LONG)(*lpfaxinfo->lpControl)(lpfaxinfo->lpDevice,
-                                             STARTDOC, (LPSTR)"", 0);
+                                             STARTDOC, (LPSTR)lpfaxinfo->szDocName, 0);
+
 #ifdef DEBUG
                     if (lRet < 0) {
                         OutputDebugString((LPSTR) "FaxWndProc, Control STARTDOC Failed\n");

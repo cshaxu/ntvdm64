@@ -2355,3 +2355,5 @@ post-publication targeted checks.
 - [G076-G078 OLE originals](evidence/t485-s1/g076-g078.md) and [receipt](evidence/t485-s1/g076-g078-result.json).
 
 - [G079-G085 source checkpoint](evidence/t485-s1/g079-g085.md), [receipt](evidence/t485-s1/g079-g085-result.json) and [G079 media decision](evidence/t485-s1/g079.md).
+
+- [G086-G088 source delivery](evidence/t485-s1/g086-g088.md), [receipt](evidence/t485-s1/g086-g088-result.json).

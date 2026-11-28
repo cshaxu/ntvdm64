@@ -204,6 +204,7 @@ tddRmodeISRNormalExit:
 	add	[dTickUpdate.lo],ax	; Update total needed to be added
 	adc	[dTickUpdate.hi],bx
 
+ifndef   NEC_98
 	cmp	PS2_MCA,0	; Check for a PS/2 Micro Channel
 	jz	@f
 	in	al,PS2_SysCtrlPortB	; Get current System Control Port status
@@ -211,6 +212,7 @@ tddRmodeISRNormalExit:
 	IO_Delay
 	out	PS2_SysCtrlPortB,al	; Set new System Control Port status
 @@:
+endif   ; NEC_98
 	mov	al,SPECIFIC_EOI	; specific EOI for IRQ 0 interrupt line
 	out	PICDATA,al	; send End-Of-Interrupt to PIC DATA port
 
@@ -344,6 +346,7 @@ tddISR	proc far
 	mov	ds,ax
 	assumes	ds,Data
 
+ifndef  NEC_98
 	cmp	PS2_MCA,0	; Check for a PS/2 Micro Channel
 	jz	@f
 	in	al,PS2_SysCtrlPortB	; Get current System Control Port status
@@ -352,6 +355,7 @@ tddISR	proc far
 	out	PS2_SysCtrlPortB,al	; Set new System Control Port status
 
 @@:
+endif   ; NEC_98
 	inc	[IntCount]	; Ever-increasing Int counter
 	inc	[nInt8Count]	; Number of times int 8 re-entered
 

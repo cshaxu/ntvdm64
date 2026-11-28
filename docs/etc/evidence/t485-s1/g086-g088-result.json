@@ -1,0 +1,170 @@
+{
+  "packet": "T485 S19 P3",
+  "batches": [
+    "G086",
+    "G087",
+    "G088"
+  ],
+  "delivered_total": 149,
+  "s19_delivered": 12,
+  "build_exit": 0,
+  "runtime": "build/t485-s19/runtime3",
+  "publication": [
+    {
+      "sha256": "A35C6C2FB0AA24022BF56D74D45160D0904C156C3D4E4B444A59CD9AF3854BB3",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "A35C6C2FB0AA24022BF56D74D45160D0904C156C3D4E4B444A59CD9AF3854BB3",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "81B39C1C221B8C0395919AADF02FD9367D96C010053A4CC4698E8C8DD03BA6F6",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "81B39C1C221B8C0395919AADF02FD9367D96C010053A4CC4698E8C8DD03BA6F6",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "A1C60CC18000FD9A5474EDE0D68E22D5393E57D096BD5F2D17E9D75E7B5A8F86",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "A1C60CC18000FD9A5474EDE0D68E22D5393E57D096BD5F2D17E9D75E7B5A8F86",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "6BD310D471B42FAA43A4CC4FC93DC576C335EFE7062D710143517F7604F18D24",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "6BD310D471B42FAA43A4CC4FC93DC576C335EFE7062D710143517F7604F18D24",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "6C720703D46756BF9DB08880364DF28A08FFD1FD8A6187958048D66BC3422670",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "6C720703D46756BF9DB08880364DF28A08FFD1FD8A6187958048D66BC3422670",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "4F69343B077F6D626C5355E1483D139651E6657BF6B81CDD96FACB7CE3E7EB5E",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "4F69343B077F6D626C5355E1483D139651E6657BF6B81CDD96FACB7CE3E7EB5E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "DAD8D9498EE55C989350652E26A7014A877F0281EB40E5421AE2900BDC74EB38",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "DAD8D9498EE55C989350652E26A7014A877F0281EB40E5421AE2900BDC74EB38",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "BD9371DC4C69DA686B67D17F281E7EA0F2AF64C277C2058ACFCEF1638967F3E1",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "BD9371DC4C69DA686B67D17F281E7EA0F2AF64C277C2058ACFCEF1638967F3E1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "F44F1E32A4CDFE56D9D65EE61E9AB2CB0ADB9824E222F60C2B8C00732276E11A",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "F44F1E32A4CDFE56D9D65EE61E9AB2CB0ADB9824E222F60C2B8C00732276E11A",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "DB0A2A1C6498A646B22390D484D0125B90B2B1DA0A5CBF3E7B3DBA8C7ADF5CB3",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "DB0A2A1C6498A646B22390D484D0125B90B2B1DA0A5CBF3E7B3DBA8C7ADF5CB3",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "0399F335EBE6B929448F66DC4F049E43E8A391253393DD223500020E354C795C",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "0399F335EBE6B929448F66DC4F049E43E8A391253393DD223500020E354C795C",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "BE91E1DA728BC7D68D8F6CC7363981E42F28E65D17D216360C73A545273D45D0",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "BE91E1DA728BC7D68D8F6CC7363981E42F28E65D17D216360C73A545273D45D0",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "C4D267A903AAADB3862A298BB8D581E2CD3F121A1FF810353E14B5D13C6ED6E8",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "C4D267A903AAADB3862A298BB8D581E2CD3F121A1FF810353E14B5D13C6ED6E8",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "verification": {
+    "entries": 42,
+    "unique_raw_xp_files": 21,
+    "direct_dependencies": 0,
+    "retired": 19,
+    "xp_diff": [
+      0,
+      0
+    ],
+    "host_input_hashes_unchanged": true,
+    "archive_unchanged": true,
+    "original_media": [
+      "WOWEXEC.EXE",
+      "TIMER.DRV"
+    ]
+  },
+  "retained_old_diff": [
+    9,
+    4342
+  ],
+  "xp_diff": [
+    0,
+    0
+  ],
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "archive_sha256": "4f3cbaa2b781fb2b2a7db3678bbbc4732d7ec66ed4994b4f2ffda9def3f5ef80",
+  "full": "not repeated: targeted source-only batch; prior P2 Full25/25"
+}

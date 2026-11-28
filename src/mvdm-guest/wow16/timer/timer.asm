@@ -43,6 +43,9 @@ externW	wProgTime
 externW	wNextTime
 externW	IntCount
 externD	dTickUpdate
+ifdef   NEC_98
+        externB bClockFlag
+endif   ; NEC_98
 
 public	Events,wNextID
 
@@ -284,8 +287,22 @@ tdd_sip_Set_This_Period:
 	call	tddMsToTicks
 
 	or	dx,dx			; Check for overflow of WORD
+ifdef   NEC_98
+        jz      short @f
+        mov     ax,0ffffh
+@@:
+        cmp     byte ptr bClockFlag,0
+        mov     dx,0f000h               ; 5MHz tick count
+        jz      @f
+        mov     dx,0c300h               ; 8MHz tick count
+@@:
+        cmp     ax,dx
+        jc      tdd_sip_period_ok
+        mov     ax,dx                   ; Set to 25msec tick count
+else    ; NEC_98
 	jz	tdd_sip_period_ok
 	xor	ax,ax                   ; Set to 64k instead.
+endif   ; NEC_98
 tdd_sip_period_ok:
 
 	cmp	ax,[wNextTime]		; Compare with last programmed time
@@ -790,9 +807,27 @@ cBegin
 	mov	bx,ax
 	xor	ax,ax
 
+ifdef   NEC_98
+        cmp     byte ptr bClockFlag,0
+        jnz     set_8Mhz
+
+set_5Mhz:
+        ; SI:DI = 2457.6 * 10000h (essentially in 16.16 fixed notation)
+        mov     si,2457         ; 2457 * 10000h
+        mov     di,39321        ; 0.6 * 10000h = 39321.6
+        jmp     short @f
+
+set_8Mhz:
+                                ; 8MHz,16MHz set
+        ; SI:DI = 1996.8 * 10000h (essentially in 16.16 fixed notation)
+        mov     si,1996         ; 1996 * 10000h
+        mov     di,52428        ; 0.8 * 10000h = 52428.8
+@@:
+else    ; NEC_98
 	; SI:DI = 1193.18 * 10000h (essentially in 16.16 fixed notation)
 	mov	si,1193		; 1193 * 10000h
 	mov	di,11796	; 0.18 * 10000h = 11796.48
+endif   ; NEC_98
 
 	call	qdiv		; (T * 10000h) / (DWORD)(1193.18 * 10000h)
 cEnd
@@ -828,6 +863,27 @@ cEnd
 cProc	tddMsToTicks <PUBLIC,NEAR> <>
 
 cBegin
+ifdef   NEC_98
+        cmp     byte ptr bClockFlag,0
+        jnz     set2_8Mhz
+
+set2_5Mhz:
+        mov     dx,39322       ; 2457.6 * 10h = 39321.6
+        jmp     short @f
+
+set2_8Mhz:
+                               ; 8MHz,16MHz set
+        mov     dx,31949       ; 1996.8 * 10h = 31948.8
+
+@@:
+        mul     dx             ; Ms * (WORD)(1996.8 * 10h)
+        shr     ax,4           ; Divide the result by 10h
+        mov     cx,dx          ; Save original first
+        shl     cx,12          ; Keep only the bottom part
+        shr     dx,4           ; Shift top part of return
+        or      ax,cx          ; Put two halves of bottom part together
+
+else    ; NEC_98
 	mov	dx,38182	; 1193.18 * 20h = 38181.76
 	mul	dx		; Ms * (WORD)(1193.18 * 20h)
 	shr	ax,5		; Divide the result by 20h
@@ -835,6 +891,7 @@ cBegin
 	shl	cx,11		; Keep only the bottom part
 	shr	dx,5		; Shift top part of return
 	or	ax,cx		; Put two halves of bottom part together
+endif   ; NEC_98
 cEnd
 
 sEnd	Code286

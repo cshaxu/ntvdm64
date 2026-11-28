@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/timer/messages/usa/timer.rc",
+    "before_sha256": "d5b35717cd7cf35073d41f21ae7dbd2ca422d97231f98f16c6a6649de39e8c0b",
+    "old_tree": "OpenNT",
+    "old_blob": "94c191c88caeef68ef391b7c9b4a4eea6015373b",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g088/001-timer.rc",
+    "target": "src/mvdm-guest/wow16/timer/messages/usa/timer.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/timer/messages/usa/timer.rc",
+    "xp_blob": "94c191c88caeef68ef391b7c9b4a4eea6015373b",
+    "xp_sha256": "7568316d364acd497205bafd35579fec7174d0821f9398b7d15f9094da1c7f8c",
+    "before_vs_old": [
+      1,
+      16
+    ],
+    "before_vs_xp": [
+      1,
+      16
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/timer/messages/usa/timer.rcv",
+    "before_sha256": "88a0816f7e919ca867b69eff037bdca10751a0f71f039837f5540b3fbfdbb14c",
+    "old_tree": "OpenNT",
+    "old_blob": "a2134d499d20256e4901d9aabf2cebfee2942579",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g088/002-timer.rcv",
+    "target": "src/mvdm-guest/wow16/timer/messages/usa/timer.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/timer/messages/usa/timer.rcv",
+    "xp_blob": "4e43776c0ccdbef4bfcfa6a5d2b5e2eea43d41c9",
+    "xp_sha256": "f12de7534146d79f4f4cab3a34101625fd9973ffbf03e4e00cb8975ce6154aa0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]
