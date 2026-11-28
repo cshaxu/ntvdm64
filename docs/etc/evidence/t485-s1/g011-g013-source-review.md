@@ -1,5 +1,9 @@
 # G011-G013 original guest source preparation
 
+This preparation was subsequently delivered by
+[P11](g011-g013.md). The pending statements below describe the original
+preparation checkpoint; P11 records the completed runtime reconciliation.
+
 T485 S16; preparation only, not delivered batches. Reference is local
 winxpscodes Git object a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 All restored files use cat-file blob bytes, including EOF and line endings.

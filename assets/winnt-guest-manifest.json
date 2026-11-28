@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "5ea4c8734568741eb4fa5c533c745c13893a4776de447a78549521c056f6ac55",
+  "archive_sha256": "d8aa1b68c01a8a9282178371a1d45e43e3386df41a1b6e7a94d7a6be87ef38cf",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -38,7 +38,8 @@
     "WINNT/SYSTEM32/DEBUG.EXE",
     "WINNT/SYSTEM32/EDLIN.EXE",
     "WINNT/SYSTEM32/EXE2BIN.EXE",
-    "WINNT/SYSTEM32/SETVER.EXE"
+    "WINNT/SYSTEM32/SETVER.EXE",
+    "WINNT/SYSTEM32/NLSFUNC.EXE"
   ],
   "missing_static_modules": [],
   "files": [
@@ -106,8 +107,8 @@
     {
       "path": "WINNT/SYSTEM32/COUNTRY.SYS",
       "bytes": 27097,
-      "sha256": "9ddf2b738307b5950699513e6b8221e2044bb686487a8c216af7c6fd3f853b54",
-      "source": "preserved-approved-baseline-zip",
+      "sha256": "c20bf3630fb9deee8ae444209b1442652961922e78b4c00e64b9a538a06e2792",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/COUNTRY.SY_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -235,9 +236,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/MEM.EXE",
-      "bytes": 40462,
-      "sha256": "c4582b1e0738f3aaf89e17de0f940caa7e4b3d77a21fccd6ff91b7e075bdf6eb",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 39274,
+      "sha256": "a80dbaa332171e734b4c505c4d81f4d2fc9bed538991c20f69ccf308489a893a",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/MEM.EX_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -787,6 +788,15 @@
       "bytes": 8424,
       "sha256": "edf4009a2ab45a30ae3291b0f8c9585de9a15b6a1262288ae6694d4693cb737e",
       "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/EXE2BIN.EX_",
+      "format": "DOS/data",
+      "module": null,
+      "imports": []
+    },
+    {
+      "path": "WINNT/SYSTEM32/NLSFUNC.EXE",
+      "bytes": 7052,
+      "sha256": "a49e8c6c392f0fd323b52c1fa612420a9fc0258ba59413ccb3d2d19b1f229ee8",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/NLSFUNC.EX_",
       "format": "DOS/data",
       "module": null,
       "imports": []

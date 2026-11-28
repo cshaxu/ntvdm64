@@ -1,0 +1,237 @@
+{
+  "packet": "T485 S16 P11",
+  "batches": [
+    {
+      "batch": "G011",
+      "source_receipt": "g011-sources.json",
+      "retained": 2,
+      "retired": 4,
+      "guest_after_vs_xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "batch": "G012",
+      "source_receipt": "g012-sources.json",
+      "retained": 16,
+      "retired": 15,
+      "guest_after_vs_xp": [
+        0,
+        0
+      ]
+    },
+    {
+      "batch": "G013",
+      "source_receipt": "g013-sources.json",
+      "retained": 8,
+      "retired": 7,
+      "guest_after_vs_xp": [
+        0,
+        0
+      ]
+    }
+  ],
+  "delivered_total": 75,
+  "s16_delivered": 13,
+  "build_exit": 0,
+  "runtime": "build/t485-s16/runtime11",
+  "host_input_hashes_unchanged": true,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "47BF5237124D85735ED2FA1D39941C175FA949CCE0CF7EA6646F26D8E577CBD1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "47BF5237124D85735ED2FA1D39941C175FA949CCE0CF7EA6646F26D8E577CBD1"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "D4F678AEBB8B9DEB939329EE1EF0A57B024A73C9804A740BAACE42709F1E851B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "D4F678AEBB8B9DEB939329EE1EF0A57B024A73C9804A740BAACE42709F1E851B"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "BFBD80758601E692B441C8E60E5866A10279D358BCC561258F130FD5E8C059AB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "BFBD80758601E692B441C8E60E5866A10279D358BCC561258F130FD5E8C059AB"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "8230472872EBF5275332C9F31AEFAAFD17E810DCA5D7F7BF5FAA027F786E91CC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "8230472872EBF5275332C9F31AEFAAFD17E810DCA5D7F7BF5FAA027F786E91CC"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "D0A0B2F75614445A86FA406B1E8D8BCBCEBDC1FA58C26DB7BF158DD61CE0948C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "D0A0B2F75614445A86FA406B1E8D8BCBCEBDC1FA58C26DB7BF158DD61CE0948C"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "67B9D3C50D356229256B1927D032F7AFCA5F79BE7A6F72552C970A5712DD57E9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "67B9D3C50D356229256B1927D032F7AFCA5F79BE7A6F72552C970A5712DD57E9"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "3F0F029A41DC70E50BDA6E84F08AA4670997C62534E0D798E56A373519EBD5C1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "3F0F029A41DC70E50BDA6E84F08AA4670997C62534E0D798E56A373519EBD5C1"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "25B6CECC58B5F750A888D6DA63E78E4C75BAF64A5F06ABFB11BC481278D560AA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "25B6CECC58B5F750A888D6DA63E78E4C75BAF64A5F06ABFB11BC481278D560AA"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "47BCD195D5689793FD1EC162BCD0CD988AEDBBC7C8A1019362C626E012F15544"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "47BCD195D5689793FD1EC162BCD0CD988AEDBBC7C8A1019362C626E012F15544"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "7A1D70F32B7BA973B1E5B7A02346474BDBAC186F0B8FB310780ED6D83F79CA9F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "7A1D70F32B7BA973B1E5B7A02346474BDBAC186F0B8FB310780ED6D83F79CA9F"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "54E18F2596AAB3FD28C598B4BB80D700314F29713B5F4A16AB04A65E041DC4DF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "54E18F2596AAB3FD28C598B4BB80D700314F29713B5F4A16AB04A65E041DC4DF"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "891605F1D726E5339E90270A854229AF392887D45EC36FFD89796445202EE1B3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "891605F1D726E5339E90270A854229AF392887D45EC36FFD89796445202EE1B3"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "A74715D7508A657E59D16E25195430FA822C2AAF38D61B49ECF8830CA6EF985F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "A74715D7508A657E59D16E25195430FA822C2AAF38D61B49ECF8830CA6EF985F"
+    },
+    {
+      "path": "build\\t485-s16\\runtime11\\system32\\MEM.EXE",
+      "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\MEM.EXE",
+      "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+    },
+    {
+      "path": "build\\t485-s16\\runtime11\\system32\\NLSFUNC.EXE",
+      "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NLSFUNC.EXE",
+      "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+    },
+    {
+      "path": "build\\t485-s16\\runtime11\\system32\\COUNTRY.SYS",
+      "sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\COUNTRY.SYS",
+      "sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+    },
+    {
+      "path": "build\\t485-s16\\runtime11\\system32\\LOADFIX.COM",
+      "sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\LOADFIX.COM",
+      "sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+    }
+  ],
+  "archive": {
+    "before_archive_sha256": "5ea4c8734568741eb4fa5c533c745c13893a4776de447a78549521c056f6ac55",
+    "archive_sha256": "d8aa1b68c01a8a9282178371a1d45e43e3386df41a1b6e7a94d7a6be87ef38cf",
+    "changes": [
+      {
+        "path": "WINNT/SYSTEM32/COUNTRY.SYS",
+        "before_sha256": "9ddf2b738307b5950699513e6b8221e2044bb686487a8c216af7c6fd3f853b54",
+        "sha256": "c20bf3630fb9deee8ae444209b1442652961922e78b4c00e64b9a538a06e2792",
+        "bytes": 27097
+      },
+      {
+        "path": "WINNT/SYSTEM32/MEM.EXE",
+        "before_sha256": "c4582b1e0738f3aaf89e17de0f940caa7e4b3d77a21fccd6ff91b7e075bdf6eb",
+        "sha256": "a80dbaa332171e734b4c505c4d81f4d2fc9bed538991c20f69ccf308489a893a",
+        "bytes": 39274
+      },
+      {
+        "path": "WINNT/SYSTEM32/NLSFUNC.EXE",
+        "before_sha256": null,
+        "sha256": "a49e8c6c392f0fd323b52c1fa612420a9fc0258ba59413ccb3d2d19b1f229ee8",
+        "bytes": 7052
+      }
+    ]
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "targeted": [
+    "69 archive/declared host identities",
+    "NLSFUNC original TSR + COMMAND EXIT0",
+    "KB16 original TSR + COMMAND EXIT0",
+    "real native EDIT return, CMD marker and XP MEM conventional-memory output, retained COMMAND exit1"
+  ],
+  "full": "Not rerun: unchanged compiled host; targeted verification for changed guest payloads. P10 Full25/25 remains previous-package checkpoint, not claimed runtime11 Full.",
+  "paired_dependency": "XP COUNTRY.SYS for NLSFUNC; no G018 directory completion credit",
+  "guest_binary_changes": "Original XP SP3 files only; no patch or rebuild"
+}

@@ -9,6 +9,9 @@ the total to63/159; P2/G002 to64/159; P3/G003 to65/159; P4/G004 to66/159; P5/G00
 S16 P10/G010 brings the total to72/159. runtime10-completion is published
 with the host TSR completion fix and verified XP archive core/KB16;
 final-package Full25/25 passed. [P10 receipt](../etc/evidence/t485-s1/g010-result.json).
+P11/G011-G013 brings the total to75/159. runtime11 is now published with
+original XP MEM,NLSFUNC and COUNTRY;cached build,dual publication and
+affected targeted tests passed. [P11](../etc/evidence/t485-s1/g011-g013.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -36,7 +39,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-10/33 directories complete through P10. [G001](../etc/evidence/t485-s1/g001.md):
+13/33 directories complete through P11. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -83,7 +86,7 @@ close source/archive/test identity gaps before completing T485.
 S15 final census1340files/801byte-identical/812nonerror-identical/528different/
 8191points/45674lines;1340XP/0OpenNT in the non-guest population only.
 Full counter reset at S16 P10/runtime10-completion; original-only source
-preparations G011-G020 are not delivered directories. No guest-directory completion
+preparations G014-G020 are not delivered directories. No guest-directory completion
 credit is inferred from paired host dependencies or existing package tests.
 
 ## S15 Closure Record
@@ -178,26 +181,12 @@ approved local source use and ordinary delivery. Required dependencies may be
 imported with the current directory; independent XP additions belong to the
 next T. Source/media provenance and original notice obligations remain.
 
-G011 source-only preparation during frozen runtime10 Full:2 raw XP originals
-and4 retired generated artifacts. Retained old-baseline diff1point/70lines
-becomes XP0/0. Runtime archive reconciliation and delivery remain pending;
-no additional completion credit. Source receipt: `g011-sources.json` in the
-indexed T485 S1 evidence directory.
-
-G012 source-only preparation:16 raw XP originals/relocations and15 retired
-old files. Retained old-baseline diff 9points/5550lines becomes XP0/0.
-Receipt: `g012-sources.json` in T485 S1 evidence. Runtime and delivery pending;
-no additional completion credit. Frozen runtime10 is unchanged.
-
-G013 source-only preparation:8 raw XP originals/relocations and7 retired
-old artifacts. Retained old-baseline diff 1points/114lines becomes XP0/0.
-Receipt: `g013-sources.json` in T485 S1 evidence. Runtime and delivery pending;
-no additional completion credit. Frozen runtime10 is unchanged.
-
-Archive reconciliation for prepared G011-G013: LOADFIX already equals SP3;
-MEM still differs and must be replaced after frozen runtime10 verification;
-NLSFUNC is absent and its approved SP3 original has been extracted for delivery.
-Current Full MEM results do not qualify the future replacement.
+P11 completes G011-G013:26 raw XP files,26 retired entries; source diff is
+XP0/0. LOADFIX already matched SP3;MEM,NLSFUNC and its COUNTRY dependency
+are now original SP3 archive inputs. runtime11 passed34 publication hashes,
+69 media identities,NLSFUNC/KB16 TSR EXIT0 and real native EDIT/CMD/new MEM
+return. All13 host input hashes equal P10. P10 Full is not claimed for the
+new runtime;this P uses affected targeted checks. G018 remains uncredited.
 
 G010 runtime10 Full passed24/24 (690861ms), but KB16 TSR prompt EXIT returned
 1067. The first service-only candidate retained that failure; both attempts
@@ -219,7 +208,7 @@ G014-G016 source preparation is applied while G010's package remains frozen:
 SETVER message header consolidated at the XP path. Retained old-baseline
 diff8points/3130lines becomes XP0/0. Source identities and consumer review:
 [G014-G016](../etc/evidence/t485-s1/g014-g016-source-review.md).
-Runtime reconciliation and delivery remain pending; overall stays72/159.
+Runtime reconciliation and delivery remain pending; overall stays75/159.
 
 G017-G020 source preparation:98 unique raw XP files,61 obsolete entries
 retired,one duplicate HIMEM message source consolidated. Old retained diff
