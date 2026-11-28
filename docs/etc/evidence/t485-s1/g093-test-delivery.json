@@ -1,0 +1,133 @@
+{
+  "packet": "T485 S19 P8",
+  "scope": "Permanent targeted Win16/native/WINOLDAP test; not media admission",
+  "runtime": "build/t485-s19/runtime8",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "742CE9E9DECEC99A99782123A38A944914269F90B7FA5A6FDA4C026BDDE5E277"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "742CE9E9DECEC99A99782123A38A944914269F90B7FA5A6FDA4C026BDDE5E277"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "C3496CF0C5DBB5112740AB7E0E33B205A444EEAD9A40B5DF946D4178B19684BE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "C3496CF0C5DBB5112740AB7E0E33B205A444EEAD9A40B5DF946D4178B19684BE"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "9B34A6BF3B190FD3D6144C8E7EC5E78924BC7E0A324D8246A76FC016F7A808E4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "9B34A6BF3B190FD3D6144C8E7EC5E78924BC7E0A324D8246A76FC016F7A808E4"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "06AC8B4B40837AAF3118FB600BAEA8320662632EF76BE3EF1A835A29DCED27F3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "06AC8B4B40837AAF3118FB600BAEA8320662632EF76BE3EF1A835A29DCED27F3"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "CBACFD320818AFF771D5EED3661331814CC3AAA554E86838FBEDEC7FEF789257"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "CBACFD320818AFF771D5EED3661331814CC3AAA554E86838FBEDEC7FEF789257"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "ADC44B0F161DB23FAAC631DE1A081940DE0F0A2CD359BC2161B72C16816944D4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "ADC44B0F161DB23FAAC631DE1A081940DE0F0A2CD359BC2161B72C16816944D4"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "918B51CB1D5CBA8C3703A77605C71A4289A690CA600D839C49636F8EE74C587E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "918B51CB1D5CBA8C3703A77605C71A4289A690CA600D839C49636F8EE74C587E"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "7B4230421F4CFC07F7B654B51B2E38C9541DCF435A8B1B3E4313393781432A8A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "7B4230421F4CFC07F7B654B51B2E38C9541DCF435A8B1B3E4313393781432A8A"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "9FFE3E13DEE56DEED676EE305394D06C39E27C7A36950C13B5EC936212E8AF5E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "9FFE3E13DEE56DEED676EE305394D06C39E27C7A36950C13B5EC936212E8AF5E"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "A558CCEBEB7D2861885C7632EE076D68BF23307B67B57E6CD6DBB369E87D63D9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "A558CCEBEB7D2861885C7632EE076D68BF23307B67B57E6CD6DBB369E87D63D9"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "935CF97227CF5E33EA029916AEB947F42F6EA08F814D0600EE3938C659D0A2CF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "935CF97227CF5E33EA029916AEB947F42F6EA08F814D0600EE3938C659D0A2CF"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "8B8358569E34FEFA879B4EE14FBAD4A3C405B48ABA8C9ABA40AC69E8D96A486D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "8B8358569E34FEFA879B4EE14FBAD4A3C405B48ABA8C9ABA40AC69E8D96A486D"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "9A8FB30BE0656E26C7A9069FB6E97914D2F0B69E601D6543D85CCE5BF4B9C476"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "9A8FB30BE0656E26C7A9069FB6E97914D2F0B69E601D6543D85CCE5BF4B9C476"
+    }
+  ],
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "archive_changed": false,
+  "host_input_hashes_unchanged": true,
+  "media_identities": 71,
+  "targeted": {
+    "originalModule": "O:\\repos.hobby\\ntvdm64\\build\\t485-s19\\g091-g095\\media\\expanded\\WINOLDAP.MOD",
+    "explicitMediaOverride": true,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "missing_media_rejected_before_build": true,
+  "production_mirror_delta": {
+    "files": 0,
+    "points": 0,
+    "lines": 0
+  },
+  "delivery_count": 157,
+  "s19_delivery_count": 20,
+  "full": "Not rerun; P6 runtime6 Full25/25 retained as earlier checkpoint, not new runtime8 Full"
+}

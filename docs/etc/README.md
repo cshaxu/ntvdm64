@@ -2367,3 +2367,5 @@ post-publication targeted checks.
 - [G096-G097 source delivery](evidence/t485-s1/g096-g097.md), [receipt](evidence/t485-s1/g096-g097-result.json).
 
 - [T485 tracked guest original identity audit](evidence/t485-s1/guest-source-final-identity.md).
+
+- [T485 WINOLDAP targeted test delivery](evidence/t485-s1/g093-test-delivery.md).

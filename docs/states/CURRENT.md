@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P7 delivered:overall157/159;2 media items remain.
+identity verification. S19 P8 targeted-test delivery:overall157/159;2 media items remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -35,10 +35,11 @@ S17-S20 and every remaining migration/capability obligation.
 ## S19 Progress
 
 20/22 fully delivered; G079/G093 media remain open.
-[P7](../etc/evidence/t485-s1/g096-g097.md) restores192 unique XP originals;
-runtime7 cached build,dual26 hashes,71 media identities and source/consumer
-checks passed. Protected Win16 WRITE.EXE and archive unchanged. No guest
-rebuild/patch. Two groups since P6 Full25/25; S19 closure still requires Full.
+[P8](../etc/evidence/t485-s1/g093-test-delivery.md) delivers the permanent
+WINOLDAP targeted test:runtime8 cached build,dual26 hashes,71 media identities,
+original candidate launch/retirement and missing-package rejection pass.
+Formal ZIP unchanged;13 host input hashes match runtime7. No guest rebuild.
+Two source groups since P6 Full25/25; S19 closure still requires Full.
 All97 G source ledgers have been processed:1781 mapped rows,1744 unique
 current declared XP source targets,zero hash mismatches. Independent
 [tracked-tree audit](../etc/evidence/t485-s1/guest-source-final-identity.md)
