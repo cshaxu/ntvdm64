@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S17** (Ordinary Mode), G034-G048.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S17 P1 delivers7 more directories:overall102/159;57 remain.
+identity verification. S17 P2 delivers through G043:overall105/159;54 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,15 +34,13 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S17 Progress
 
-7/15 delivered through G040. [P1](../etc/evidence/t485-s1/g034-g040.md)
-restores97 raw XP originals,retiring27 obsolete products;runtime1 cached
-build,dual28 hashes,71 media and affected source/ROM/DOSX identity checks
-passed. All13 host input hashes equal S16 final. Remaining G041-G048
-read-only snapshots stay under build/t485-s16;preparation is not delivery.
-HPSCAN/MSCDEx move out of the old samples subtree in XP; DOSX486 source
-copies map to original parent sources; actual ROM consumers are identified.
-The selected ROM/RAM images already equal XP and must not be rebuilt.
-Next ordered cohort starts G041; seven entries since the last Full checkpoint.
+10/15 delivered through G043. [P2](../etc/evidence/t485-s1/g041-g043.md)
+restores9 raw XP files, retires5 intermediate products and replaces only
+MSCDEXNT.EXE in winnt.zip with the unchanged XP SP3 original. Runtime2 cached
+build, dual28 publication hashes,71 media identities and Full25/25 passed.
+All13 host build input hashes remain unchanged. [Receipt](../etc/evidence/t485-s1/g041-g043-result.json).
+G044-G048 remain; next batch starts G044. Ten-entry Full checkpoint is complete.
+S17 closure still requires the final package Full; T485 remains active.
 
 ## S16 Closure Record
 

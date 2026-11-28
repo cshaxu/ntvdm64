@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/mvdm-guest/vdd/samples/sample1/fax16/fax16.asm",
+    "before_sha256": "e1cabbfe6c1984f5f4b76a7dcefac2225d87ea0a2b174413f898f4a386a338ae",
+    "old_tree": "OpenNT",
+    "old_blob": "8da465c752936472a40c969c025f90357f54e6f8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g043/001-fax16.asm",
+    "target": "src/mvdm-guest/vdd/samples/sample1/fax16/fax16.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/samples/sample1/fax16/fax16.asm",
+    "xp_blob": "0d8a6d86a11736258e2b215b16abd5d4056e2b5e",
+    "xp_sha256": "b15e04e7e62af2de8357efc953016608442c54a6bd1bdcd691296c39f98dd565",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      696
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/sample1/fax16/makefile",
+    "before_sha256": "b0a5cd5ae96c5f6221984c27ebce4c289b12e16f05c23f0b56776a5da80486b8",
+    "old_tree": "OpenNT",
+    "old_blob": "640ae45d70104ca8f7b247225303d82d2d7c5706",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g043/002-makefile",
+    "target": "src/mvdm-guest/vdd/samples/sample1/fax16/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/samples/sample1/fax16/makefile",
+    "xp_blob": "f8084232085ef5e77c938f7a83e9ad150f7921a4",
+    "xp_sha256": "c471353863148ba2665445ca3fc5c211e4db590b758bbb6853b10f04d6dbef31",
+    "before_vs_old": [
+      1,
+      82
+    ],
+    "before_vs_xp": [
+      1,
+      82
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

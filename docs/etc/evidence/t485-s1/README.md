@@ -397,3 +397,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [S16 closure](s16-closure.md) and [final receipt](g031-g033-result.json).
 
 - [G034-G040 original DOSX/firmware delivery](g034-g040.md) and [receipt](g034-g040-result.json).
+
+- [G041-G043 guest VDD originals](g041-g043.md) and [receipt](g041-g043-result.json).

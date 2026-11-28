@@ -2337,3 +2337,5 @@ post-publication targeted checks.
 - [S16 closure](evidence/t485-s1/s16-closure.md) and [final receipt](evidence/t485-s1/g031-g033-result.json).
 
 - [G034-G040 original DOSX/firmware delivery](evidence/t485-s1/g034-g040.md) and [receipt](evidence/t485-s1/g034-g040-result.json).
+
+- [G041-G043 guest VDD originals](evidence/t485-s1/g041-g043.md) and [receipt](evidence/t485-s1/g041-g043-result.json).

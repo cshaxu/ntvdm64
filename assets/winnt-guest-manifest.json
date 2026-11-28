@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "0cd546d3eddee1ab73ff30d9cb22da1142d807f4d26af694305c3c56975d2ae3",
+  "archive_sha256": "84735a9fae80c3f25ab990dc1dc3f3bd7cc237fd1787cef66b9b346d2bbdcb26",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -256,9 +256,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/mscdexnt.exe",
-      "bytes": 917,
-      "sha256": "b3151a2dfe4a67a6c2e6113071d1f1c713bb78a04adea986fe01540eb96762d0",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 817,
+      "sha256": "76d61639a4178896c62373109f1b1ae2ae28eab472adafba8246ff6254787b08",
+      "source": "XP SP3 Professional original I386/MSCDEXNT.EX_; T485 S17 G042",
       "format": "DOS/data",
       "module": null,
       "imports": []

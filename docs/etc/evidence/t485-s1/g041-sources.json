@@ -1,0 +1,95 @@
+[
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/HPSCAN16.SYS",
+    "before_sha256": "05a0bc699092741948852355dba57b70e14c520eda177f6cbc058d8d539a2866",
+    "old_tree": "opennt-src-2",
+    "old_blob": "6ea7ade7d71e2b141cadbc117a8711b23d4f1abb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g041/001-HPSCAN16.SYS",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/hpscan16.OBJ",
+    "before_sha256": "89349a4cc82bc4fe9658c8a5aa0a7b6e7296403d2cc31ed10066dd2ba92ce90d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9af713d23964cbde5ce4f3153792b8e9ee57093c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g041/002-hpscan16.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/hpscan16.asm",
+    "before_sha256": "2b115015d9c66af34607b5e510d954ff930c713583ff63c4017c0c83368fa168",
+    "old_tree": "OpenNT",
+    "old_blob": "e14029611cde1579a56d75c257a9814b164c407f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g041/003-hpscan16.asm",
+    "target": "src/mvdm-guest/vdd/hpscan/hpscan16.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/hpscan/hpscan16.asm",
+    "xp_blob": "5e121e9694e5e94ca5d44ec03dfa3efd33550101",
+    "xp_sha256": "192a9cfdcca61560305f5884aff2a70910231816ead7b36df0ba91a713a792d6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      274
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/hpscan16.exe",
+    "before_sha256": "6a8f336f374f3fd2562663a85c30d6925e56a4e6362a2ce1a2b224dc4f069990",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e9dbfae85c0a91fbdd988780e369479a4a27df3c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g041/004-hpscan16.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/hpscan16.inc",
+    "before_sha256": "08e6f2f7d449458ef3f66bb6fbfca1492549fe9cdde2aacaca2aac5143925fec",
+    "old_tree": "OpenNT",
+    "old_blob": "6ff4e9ef396de2342f6b977f3e7e09ef5d78dfa6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g041/005-hpscan16.inc",
+    "target": "src/mvdm-guest/vdd/hpscan/hpscan16.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/hpscan/hpscan16.inc",
+    "xp_blob": "1bc4d07ff9440c55143ec12c1ab3fcba6df85796",
+    "xp_sha256": "08de33bc8d4f9f370dda9d2dcbfc182ad0573be8c3b7ddca517387933107d108",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      56
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/hpscan/makefile",
+    "before_sha256": "a307e3a05c50fe0068fee0ed87bba4113a570ec5a762fc1e2a4cfab248250adb",
+    "old_tree": "OpenNT",
+    "old_blob": "a8860fb1fc7aba5750e9b214004a95a4d0470003",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g041/006-makefile",
+    "target": "src/mvdm-guest/vdd/hpscan/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/hpscan/makefile.sub",
+    "xp_blob": "281835f88b845a5e83953a6c6fbbd9de18f882ab",
+    "xp_sha256": "418c3773ec459bb7c482f9c45a22009edb4184320b24b3b422f3eac862e573bc",
+    "before_vs_old": [
+      1,
+      88
+    ],
+    "before_vs_xp": [
+      1,
+      90
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

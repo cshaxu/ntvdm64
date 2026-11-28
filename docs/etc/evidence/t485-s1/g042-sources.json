@@ -1,0 +1,127 @@
+[
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/makefile",
+    "before_sha256": "8b05f3d8069a7673476a9f32f56effbee441d1a14382e435cffcb4215b12008a",
+    "old_tree": "OpenNT",
+    "old_blob": "8879a627f7188bc1b86c7dc844a567c6f599e8d1",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g042/001-makefile",
+    "target": "src/mvdm-guest/vdd/mscdex/tsr/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/tsr/makefile.sub",
+    "xp_blob": "27110af162ea00496690045fca71e6006b245090",
+    "xp_sha256": "cad0afe97799aa1b69df5bb76af8a69aa35aad2392ca8ce108dc9b8f2f9ab09a",
+    "before_vs_old": [
+      1,
+      98
+    ],
+    "before_vs_xp": [
+      1,
+      91
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/messages.inc",
+    "before_sha256": "0323803b2f554e5ca4d8adbaae717996537b972a03fa8800d8026c185aafdaf6",
+    "old_tree": "OpenNT",
+    "old_blob": "90b05d5312cbf2f541be233526fa39de2cd51d33",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/002-messages.inc",
+    "target": "src/mvdm-guest/vdd/mscdex/tsr/messages/usa/messages.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/tsr/messages/usa/messages.inc",
+    "xp_blob": "94ea20e1a70ab907b43a258fa878e9676c9a54dd",
+    "xp_sha256": "7a5a88afc703b89d8416f67396f3f24d3b375eae6685116fd55e9f3dfb4ed3ab",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/mscdexnt.OBJ",
+    "before_sha256": "4f048262256822375e9e57cf181e2d425ee866a123273f3159fe99d7cbd1f37b",
+    "old_tree": "opennt-src-2",
+    "old_blob": "1e457ad54345eb7290fcaed114e7afca93c5a2c3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/003-mscdexnt.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/mscdexnt.asm",
+    "before_sha256": "bda33dc8f48adeab11ca452312b8a74fb7194300c1bd5db450df466f537ca0b1",
+    "old_tree": "OpenNT",
+    "old_blob": "f009b60231a7f4c13ae3bf81e2efb0b161050106",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/004-mscdexnt.asm",
+    "target": "src/mvdm-guest/vdd/mscdex/tsr/mscdexnt.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/tsr/mscdexnt.asm",
+    "xp_blob": "9ae5a0034a7f932b3658b5158e666a7ae4425a1c",
+    "xp_sha256": "0c739757fb56d4d0bbcd09c5385d5e52bcb25de171d399f3987ae9ab2abaa7fd",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      476
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/mscdexnt.exe",
+    "before_sha256": "b3151a2dfe4a67a6c2e6113071d1f1c713bb78a04adea986fe01540eb96762d0",
+    "old_tree": "opennt-src-2",
+    "old_blob": "e0c6f0f949413986b6d1f0ad4411555604519162",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/005-mscdexnt.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/mscdexnt.inc",
+    "before_sha256": "329b698242f683b53c1b283295f3d3b5a2b43b12550b45451fd6537246de259e",
+    "old_tree": "OpenNT",
+    "old_blob": "8084222ac3b4ee0c393108d79262df41f712a7f9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/006-mscdexnt.inc",
+    "target": "src/mvdm-guest/vdd/mscdex/tsr/mscdexnt.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/tsr/mscdexnt.inc",
+    "xp_blob": "7cee3d55e11f73dbdd7e509267949947d63a3179",
+    "xp_sha256": "fadb608cf9627bfebb7d8e547b22806d32a97414f7088a1681bc34afe0e04e4f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      60
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/vdd/samples/mscdex/tsr/messages/usa/messages.inc",
+    "before_sha256": "0323803b2f554e5ca4d8adbaae717996537b972a03fa8800d8026c185aafdaf6",
+    "old_tree": "OpenNT",
+    "old_blob": "90b05d5312cbf2f541be233526fa39de2cd51d33",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g042/007-messages.inc",
+    "target": "src/mvdm-guest/vdd/mscdex/tsr/messages/usa/messages.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/tsr/messages/usa/messages.inc",
+    "xp_blob": "94ea20e1a70ab907b43a258fa878e9676c9a54dd",
+    "xp_sha256": "7a5a88afc703b89d8416f67396f3f24d3b375eae6685116fd55e9f3dfb4ed3ab",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]
