@@ -36,7 +36,11 @@ endif
 ;   that there will be no clash of interrupts with user supplied virtual devices.
 ;
 
-NETWORK_INTERRUPT equ 76h
+ifdef NEC_98
+NETWORK_INTERRUPT equ 0dh
+else
+NETWORK_INTERRUPT equ 72h
+endif
 
 ;
 ; Network Control Block
@@ -44,19 +48,19 @@ NETWORK_INTERRUPT equ 76h
 
 NCBNAMSZ equ 16
 
-ncb 	struc
-    ncb_command db ?	    ; command code		
-    ncb_retcode db ?	    ; return code		
-    ncb_lsn db ?		    ; local session number	
-    ncb_num db ?		    ; number of our network name
-    ncb_buffer dd ? 	    ; address of message buffer
-    ncb_length dw ? 	    ; size of message buffer	
+ncb     struc
+    ncb_command db ?        ; command code
+    ncb_retcode db ?        ; return code
+    ncb_lsn db ?                    ; local session number
+    ncb_num db ?                    ; number of our network name
+    ncb_buffer dd ?         ; address of message buffer
+    ncb_length dw ?         ; size of message buffer
     ncb_callname db NCBNAMSZ dup (?) ; blank-padded name of remote
     ncb_name db NCBNAMSZ dup (?)     ; our blank-padded netname
-    ncb_rto db ?		    ; rcv timeout/retry count	
-    ncb_sto db ?		    ; send timeout/sys timeout
-    ncb_post dd ?		    ; Async notification handle
-    ncb_lana_num db ?	    ; lana (adapter) number	
-    ncb_cmd_cplt db ?	    ; 0xff => commmand pending
-    ncb_reserve db 14 dup (?)	    ; reserved, used by BIOS	
-ncb	ends
+    ncb_rto db ?                    ; rcv timeout/retry count
+    ncb_sto db ?                    ; send timeout/sys timeout
+    ncb_post dd ?                   ; Async notification handle
+    ncb_lana_num db ?       ; lana (adapter) number
+    ncb_cmd_cplt db ?       ; 0xff => commmand pending
+    ncb_reserve db 14 dup (?)       ; reserved, used by BIOS
+ncb     ends

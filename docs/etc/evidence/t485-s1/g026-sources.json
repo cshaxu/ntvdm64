@@ -1,0 +1,400 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/comimsg.inc",
+    "before_sha256": "c006bbcfc0dcfbabded1648f8f0efa1f769cabf9cebcf1ceb8940ae54027c644",
+    "old_tree": "OpenNT",
+    "old_blob": "417847e2b1515e76f338db10cc8024b13fd899a4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/001-comimsg.inc",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/comimsg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/comimsg.inc",
+    "xp_blob": "4155f3423d34349aafa860bdf1ecf988d355f217",
+    "xp_sha256": "7996c982da2efe647a873f7a58de58dfc3cc81edd1e676f60019efd3394a857b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      58
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/comrmsg.inc",
+    "before_sha256": "711e8b6e73fcc7c2cb62c47eca75730bc8779a824cc5b9039bfc4692322435e2",
+    "old_tree": "OpenNT",
+    "old_blob": "e0ac7d214f85de67e2673906397dc43675283c44",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/002-comrmsg.inc",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/comrmsg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/comrmsg.inc",
+    "xp_blob": "2408533fcd22ae7abc5aa4eb67f5f96a96ea3b01",
+    "xp_sha256": "8c393e78cc6e3f7bd5bf9a71582f41d67ade4676d5325890efe32bdea15fb758",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      382
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/denmark.msg",
+    "before_sha256": "0518b0d363eadc6f6ccd0a6b3400fc569b013079ead41df9602677bf18179b31",
+    "old_tree": "OpenNT",
+    "old_blob": "b88556e79113709a45378d931ff05ea6cc2366cb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/003-denmark.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/da/da.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/da/da.msg",
+    "xp_blob": "0ce7d432d0a2d5d8e91550785209704e414ab81e",
+    "xp_sha256": "193c1a4bd2aa88f492115bff94804a63fefbbf4828e0616a8fbecf04ea06ecea",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1896
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/finland.msg",
+    "before_sha256": "26cefa237a9f8367709075423adbcb4a46dd171f96946eef56fb4c0b439c3218",
+    "old_tree": "OpenNT",
+    "old_blob": "9f87fd1cb7bf82ea4497d2263c5d0a7612e74631",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/004-finland.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/fi/fi.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/fi/fi.msg",
+    "xp_blob": "cacd6b8d9027691bcb4e25696e319097b35f7015",
+    "xp_sha256": "98613272b5d7ba07d249332f24df737c4980aa654d83e770a52ce03207cb6602",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1905
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/france.msg",
+    "before_sha256": "440b0e19594465fec26b7196568c66bc7dd442a9340a251abd28eaa2f75dfff4",
+    "old_tree": "OpenNT",
+    "old_blob": "654d1f96fd3c4f8eabee55bb6fb6a14d63bbf29a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/005-france.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/fr/fr.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/fr/fr.msg",
+    "xp_blob": "848137c5e837ebed176a166893b17b5d2ecfc443",
+    "xp_sha256": "0679c3be42572bb981804d9379c7942bfe3192e7466720e78057820b3320d9b3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1914
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/germany.msg",
+    "before_sha256": "ee003a8be717fed880f7177fe99ca05bf7347788c5750207a2d0fd4213f54544",
+    "old_tree": "OpenNT",
+    "old_blob": "d5dc72997e7dd5ba16160b9509f14b02bd6eb414",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/006-germany.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/ger/ger.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/ger/ger.msg",
+    "xp_blob": "47ba9a10c915071ded2360064e8485c05830ca1d",
+    "xp_sha256": "4a90b4d8f09db9e9ee3e0ee004913cb325a00abbd9db2668f7391ffb21d8a2b6",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1936
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/holland.msg",
+    "before_sha256": "d747a9fc011e50ffb3a1da70df6e27fdebcdef379efc26b1873d8e3d00dfd227",
+    "old_tree": "OpenNT",
+    "old_blob": "f8a84d79806e244457b86ac912be06aae290f760",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/007-holland.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/nl/nl.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/nl/nl.msg",
+    "xp_blob": "3ecf281510e55ea94cd64024cbfc33afe51a59bb",
+    "xp_sha256": "f7ecba2e2c154f370e49fa59625b1a746a75ce59cde462e133d0529c084338d8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1913
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/italy.msg",
+    "before_sha256": "4fea9db9283ec25b91f349f1a5b05425ad1f2a19685240104d5182f56cbf0c16",
+    "old_tree": "OpenNT",
+    "old_blob": "b1aa2580f874a87c5c788bdad22604e4b89de87d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/008-italy.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/it/it.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/it/it.msg",
+    "xp_blob": "97a6158b5fad793fb6b29d9b619f37152d23524e",
+    "xp_sha256": "286073f25341cf54d2066177f559727e2298c2248fcaab93f0d31a27741751e5",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1918
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/japan.msg",
+    "before_sha256": "99277569a53e0078ca10da2d551eead407f76a5796addbfad9180de2265d111f",
+    "old_tree": "OpenNT",
+    "old_blob": "51f6492bf2806dea8f64087b6285bdea86917cb0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/009-japan.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/jpn/jpn.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/jpn/jpn.msg",
+    "xp_blob": "7d2ee03c0b5e5b2a4c59b9938f2ebaf3fbd5cdc8",
+    "xp_sha256": "385d01d313a2469666eec8fe61c6d0ad50a44d942c0e64e1f31af564c0f5e2c4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4800
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/loadmsg.msg",
+    "before_sha256": "d13386a68ad285fa2117112d1cc86fc7578a5640aa40cb1bae28e775790358b7",
+    "old_tree": "OpenNT",
+    "old_blob": "6dc6fe6971f67d9f420f69d74feee2d8e6e74dfb",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/010-loadmsg.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/loadmsg.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/loadmsg.msg",
+    "xp_blob": "8adf099f58a91d0b63fbe6bfc0d7c0dff791953d",
+    "xp_sha256": "3a81102919049286da9ab817de914bb546447a0a8e62884f10f92c8dd4b6c89f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      22
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/makefile",
+    "before_sha256": "867a421cc0f0859e769b4a521ca44b70f74781763e358016c025b43d89859fd4",
+    "old_tree": "OpenNT",
+    "old_blob": "b633bce04f964d40dc9e4b990f6568a0dc45c65a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g026/011-makefile",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/nether.msg",
+    "before_sha256": "85921e46aaa061e4dc24b0596d6ca3588647f2e15429cfe9cf9f063056f61219",
+    "old_tree": "OpenNT",
+    "old_blob": "19e244f30fae13e626bc2be64030a2ab2ece7541",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/012-nether.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/nl/nl.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/nl/nl.msg",
+    "xp_blob": "3ecf281510e55ea94cd64024cbfc33afe51a59bb",
+    "xp_sha256": "f7ecba2e2c154f370e49fa59625b1a746a75ce59cde462e133d0529c084338d8",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1878
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/norway.msg",
+    "before_sha256": "d47b0baf978f82a9aff346347d2e14692234af5cb4641e8344367d3e02482006",
+    "old_tree": "OpenNT",
+    "old_blob": "1d2280f5687c1e377df9321ba0c93d96eee26f21",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/013-norway.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/no/no.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/no/no.msg",
+    "xp_blob": "e52a5a653d1ea5fe93169b233dbece25de1af6b4",
+    "xp_sha256": "34d86b98c204cfd0e985d5d8b289ad4dae16cf4dddc1edd7ff9779a609e3af0c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1909
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/portugal.msg",
+    "before_sha256": "f3bd2706a971cd87263408c41c2157105a4f4e7e1f5759d2698ac4704648734e",
+    "old_tree": "OpenNT",
+    "old_blob": "9d951590167a984c61d0ea2c9bce9390e16c3e84",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/014-portugal.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/pt/pt.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/pt/pt.msg",
+    "xp_blob": "b703855a8acedb174e235e9db384556567316203",
+    "xp_sha256": "4b38271f9ff2c486f32d7664de3f9c810d1477d5c505754ead0a6a991a71107c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1905
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/spain.msg",
+    "before_sha256": "5a24f2cf8dea54efd02cc8ad3619b6a9f951dec2e25a186958da4b518ab5585d",
+    "old_tree": "OpenNT",
+    "old_blob": "b0381d79421fe687247c10f843d34a2a53057810",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/015-spain.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/es/es.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/es/es.msg",
+    "xp_blob": "2651d64bde146ce75ca166e0152e4edee00088fa",
+    "xp_sha256": "c325eba2d262b4e2e1afa976d30f7e0c66ce101d16c6d34a73900e7c85b080f2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1907
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/state.rst",
+    "before_sha256": "528fc79d1c1a64e92056f956b0a4ded79d3cc4515a1b0637c5d82d1857b5526a",
+    "old_tree": "OpenNT",
+    "old_blob": "a7a93423832ee2742ce2d666711d522dcf1bd5e4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/016-state.rst",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/sweden.msg",
+    "before_sha256": "8c3855660ec2838b45cbecb83fb1d9dcf37dfebd9f08857525bd223a05b95f23",
+    "old_tree": "OpenNT",
+    "old_blob": "134a629cf3a188b47af51afd931917afca7f883b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/017-sweden.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/sv/sv.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/sv/sv.msg",
+    "xp_blob": "44d3bb8558c692a9a4723d8cd03cd8062d137e6a",
+    "xp_sha256": "fc22d68c950d120264389db544835fc84af4fdefd1480ae68c879a8f6a04773a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1897
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/usa-ibm.msg",
+    "before_sha256": "78d9a1de64be56f5bab7a4833354b58317917e8bf6e2a265718e9b47c0db03f2",
+    "old_tree": "OpenNT",
+    "old_blob": "5841a574c057ea68546777961b55fe74692ec08e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/018-usa-ibm.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/usa.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/usa.msg",
+    "xp_blob": "c3808b3e1bd4cb91d5e7e92e964a6e661c143f97",
+    "xp_sha256": "71ed6ad3bb51095e9dcf1c73000ed40099fc307d791ecb4a566e52187945dde7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1986
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/usa-ms.idx",
+    "before_sha256": "ff460e0cfae6001312acd98556f449144e455dc57b5d54c807c2ea1306a8e1c8",
+    "old_tree": "OpenNT",
+    "old_blob": "e9c53acf6cc01852cd4aea3d8632ddb2512262d7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/019-usa-ms.idx",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/usa.idx",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/usa.idx",
+    "xp_blob": "8d997fda1c8d146ce8e5d0a39cf40c69e1e31a56",
+    "xp_sha256": "e3df461017b65f3ba67baf4b0381003afad6ebfceb563282de8ef305c657c5f0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      36
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/messages/usa-ms.msg",
+    "before_sha256": "c20f76c518d8248f5a9fe47259e80c9ce95f15fff6b86bad1a4d03f65161b037",
+    "old_tree": "OpenNT",
+    "old_blob": "bc5915bfb33c7af5f578a3875725cb54de0a0416",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g026/020-usa-ms.msg",
+    "target": "src/mvdm-guest/dos/v86/messages/usa/usa.msg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/messages/usa/usa.msg",
+    "xp_blob": "c3808b3e1bd4cb91d5e7e92e964a6e661c143f97",
+    "xp_sha256": "71ed6ad3bb51095e9dcf1c73000ed40099fc307d791ecb4a566e52187945dde7",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1528
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

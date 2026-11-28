@@ -2327,3 +2327,7 @@ post-publication targeted checks.
 - [G018-G020 device delivery checkpoint](evidence/t485-s1/g018-g020.md).
 
 - [G018-G020 final delivery receipt](evidence/t485-s1/g018-g020-result.json).
+
+- [G021-G030 original DOS source delivery](evidence/t485-s1/g021-g030.md).
+
+- [G021-G030 final receipt](evidence/t485-s1/g021-g030-result.json).

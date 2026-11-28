@@ -21,6 +21,9 @@ targeted tests passed. [P13](../etc/evidence/t485-s1/g016-g017.md).
 P14/G018-G020 is delivered as runtime14:88 raw XP files,three unchanged
 original device images,32 publication hashes and final Full25/25 passed.
 Overall82/159. [P14](../etc/evidence/t485-s1/g018-g020.md).
+P15/G021-G030 is delivered:230 raw XP originals,86 retired paths,3 duplicate
+mappings;cached build,dual32 hashes,source contract and final Full25/25 passed.
+Overall92/159. [P15](../etc/evidence/t485-s1/g021-g030.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -48,7 +51,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-20/33 directories complete through P14. [G001](../etc/evidence/t485-s1/g001.md):
+30/33 directories complete through P15. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -94,7 +97,7 @@ fixture directories must not silently supply older guest binaries. Audit and
 close source/archive/test identity gaps before completing T485.
 S15 final census1340files/801byte-identical/812nonerror-identical/528different/
 8191points/45674lines;1340XP/0OpenNT in the non-guest population only.
-Full counter reset at S16 P14/runtime14;G001-G020 are delivered directories. No guest-directory completion
+Full counter reset at S16 P15/runtime15;G001-G030 are delivered directories. No guest-directory completion
 credit is inferred from paired host dependencies or existing package tests.
 
 ## S15 Closure Record

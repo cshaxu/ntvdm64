@@ -1,0 +1,105 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/oldnames.lib",
+    "before_sha256": "2dc0c5ee5790c259352dbde9516da8fa366f30e908faa99ecca958b28de5c6f4",
+    "old_tree": "OpenNT",
+    "old_blob": "44162d06c2bd034c544e435c9a867c7989e0133f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/001-oldnames.lib",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/slibce.lib",
+    "before_sha256": "bffc8ca00bc01f52b00d547b2ba3d27567e6f13a06f82dad85e3bcebb9d902e6",
+    "old_tree": "OpenNT",
+    "old_blob": "10b86519d50ab7583b66860d933f13f4853d0919",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/002-slibce.lib",
+    "target": "src/mvdm-guest/dos/v86/lib/slibce.lib",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/lib/slibce.lib",
+    "xp_blob": "cbc61381190e56cbfe41d82af221c9d477a1472d",
+    "xp_sha256": "d077b91d63d051d3333ca53f81cb15b0597cfdb6ec8a7fadc60f76ab6883e24f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      127,
+      3921
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/xmm.lib",
+    "before_sha256": "59915faaf332eb2281d55a5638b11e80516de85139795ea44ff374d303c4485f",
+    "old_tree": "OpenNT",
+    "old_blob": "5722071c4bf64093ab108c4fbacc8cb3e114574d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/003-xmm.lib",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/xmm/makefile",
+    "before_sha256": "2b0369a11d112c8c5d6c09d11a65a5f3ef0d17ce4d8df26136d1afbcb74b705f",
+    "old_tree": "OpenNT",
+    "old_blob": "13e678f5407009f4c3e21f44ed8fd90750fd92f4",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g025/004-makefile",
+    "target": "src/mvdm-guest/dos/v86/lib/xmm/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/lib/xmm/makefile.sub",
+    "xp_blob": "ccdd7e6731094ec111e09ec22158b871cb29373f",
+    "xp_sha256": "9969ca9aac07eec55d5fdad48fda57bb620fe6d4065b5948404976038673b457",
+    "before_vs_old": [
+      1,
+      76
+    ],
+    "before_vs_xp": [
+      1,
+      78
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/xmm/xmm.OBJ",
+    "before_sha256": "790eea366d566724cf5ad2a2c35366c5c1ea90cb333c2b0114f4e4e3822c18b2",
+    "old_tree": "opennt-src-2",
+    "old_blob": "bedecfd489971ab4cffb419d533d2f59714c6d59",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/005-xmm.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/xmm/xmm.asm",
+    "before_sha256": "8afc85f5b69b7781463157cee4054fd0e23873d1345e2dc8a6c57a46dae992a0",
+    "old_tree": "OpenNT",
+    "old_blob": "d0232d52adf53f9bf19bae8e88f65b7bc6c0f174",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/006-xmm.asm",
+    "target": "src/mvdm-guest/dos/v86/lib/xmm/xmm.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/lib/xmm/xmm.asm",
+    "xp_blob": "99675c3274f9ad60cf5fd5c0a415b8dcafcf1d5f",
+    "xp_sha256": "63fa819a2dceb7052e379c7f4c85ff201f7947509d672c8a3e99202b71ad7faf",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      594
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/lib/xmm/xmm.lib",
+    "before_sha256": "59915faaf332eb2281d55a5638b11e80516de85139795ea44ff374d303c4485f",
+    "old_tree": "OpenNT",
+    "old_blob": "5722071c4bf64093ab108c4fbacc8cb3e114574d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g025/007-xmm.lib",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  }
+]

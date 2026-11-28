@@ -1,0 +1,86 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/getsize/getsize.c",
+    "before_sha256": "39d35e722f5f69e154b9bf0cfc4345a6d6e3b792639a93d928d1bcb9a41afe63",
+    "old_tree": "OpenNT",
+    "old_blob": "68fd477920fdf1f9bf3dfed54d0be1accbdf175d",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g030/001-getsize.c",
+    "target": "src/mvdm-guest/dos/v86/tools/src/getsize/getsize.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/getsize/getsize.c",
+    "xp_blob": "ad845b34a8e8c3aa6198c1dff8f51a0d023b85ce",
+    "xp_sha256": "36330912401b40d93be8fb8181a316447b0f4c4f45bb0b59c96405da93a99907",
+    "before_vs_old": [
+      1,
+      410
+    ],
+    "before_vs_xp": [
+      1,
+      410
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/getsize/getsize.def",
+    "before_sha256": "cca1d14426eb8609b3fbd29465510cba4b6db403cf31ee8b5c7e01082a487743",
+    "old_tree": "OpenNT",
+    "old_blob": "5f961c768d312e165e577ae2526e0f604beba5c2",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g030/002-getsize.def",
+    "target": "src/mvdm-guest/dos/v86/tools/src/getsize/getsize.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/getsize/getsize.def",
+    "xp_blob": "f66ab5ef5a31bda56afc193f0cca19325097e4f7",
+    "xp_sha256": "8fb444bd960a6c0743fd357a2791d476e8641f3d2ab2b4659c59bcc691473722",
+    "before_vs_old": [
+      1,
+      14
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/getsize/makefile",
+    "before_sha256": "34a1b39b572f1441eb556128c5c81537aa409aafa7930335abf9a4cd92093050",
+    "old_tree": "OpenNT",
+    "old_blob": "ac264b66c6e788e68fe187bb469ccae2f6068585",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g030/003-makefile",
+    "target": "src/mvdm-guest/dos/v86/tools/src/getsize/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/getsize/makefile",
+    "xp_blob": "ac264b66c6e788e68fe187bb469ccae2f6068585",
+    "xp_sha256": "7775749a262bd1b60de2f5a45956c9aee411727eda04bb57cf34a402441065a3",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/getsize/sources",
+    "before_sha256": "223487a6e344cfba49138096f74ca7bd5a52da18564120ce575f957475021aa1",
+    "old_tree": "OpenNT",
+    "old_blob": "2ab91bb6084145e6db603fa9ba5c57e1c59c1250",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g030/004-sources",
+    "target": "src/mvdm-guest/dos/v86/tools/src/getsize/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/getsize/sources",
+    "xp_blob": "9203a7ee7b78251039d6c8489a24c8dd1f812747",
+    "xp_sha256": "d327f381eddde2cb1f1b1c6ec66cbf28f29f2a9714e250aca1dccfc29b14ef40",
+    "before_vs_old": [
+      1,
+      28
+    ],
+    "before_vs_xp": [
+      1,
+      25
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

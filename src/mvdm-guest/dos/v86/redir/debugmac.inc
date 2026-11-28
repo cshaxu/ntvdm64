@@ -100,6 +100,7 @@ endm
 
 DbgDEBUG macro
         mov     ax,(14 shl 8) + 'D'
+ifndef NEC_98                ;Delete int 10h
         int     10h
         mov     al,'E'
         int     10h
@@ -113,6 +114,7 @@ DbgDEBUG macro
         int     10h
         mov     al,' '
         int     10h
+endif ;NEC_98
 endm
 
 
@@ -134,9 +136,11 @@ endm
 DbgCrLf macro
         push    ax
         mov     ax,(14 shl 8) + 13
+ifndef NEC_98
         int     10h
         mov     al,10
         int     10h
+endif ;NEC_98
         pop     ax
 endm
 
@@ -207,7 +211,9 @@ endif
 l1:     lodsb                   ;; al := next character; si := next character addr
         or      al,al           ;; eof string?
         jz      l2              ;; yes
+ifndef NEC_98
         int     10h             ;; display it to console
+endif   ;NEC_98
         jmp     short l1        ;; go round again
 l2:
 endif
@@ -312,7 +318,9 @@ l1:     rol     ax,4
         add     al,'a'-('9'+1)
 l2:     add     al,'0'
         mov     ah,14
+ifndef NEC_98
         int     10h
+endif ;NEC_98
         mov     ax,dx
         loop    l1
         pop     dx

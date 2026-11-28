@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/redir/usa/redirmsg.inc",
+    "before_sha256": "1c0026ea6010ab68fc13aadb30ac791a7e415541b9a965b330cea54fd0ac6030",
+    "old_tree": "OpenNT",
+    "old_blob": "8c31a07110a0041cc8bffeaf2eb3d89cfb1ee6ad",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g028/001-redirmsg.inc",
+    "target": "src/mvdm-guest/dos/v86/redir/usa/redirmsg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/redir/usa/redirmsg.inc",
+    "xp_blob": "e08574077e7764de674c89f0c02bba0dfced1fde",
+    "xp_sha256": "5cc5ff0ff3db85db10f3d5422a152525f3378d0db2cbf96719d89a81fdc1502b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      90
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

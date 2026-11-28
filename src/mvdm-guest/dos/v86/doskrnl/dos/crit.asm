@@ -44,28 +44,32 @@ Procedure   EcritDisk,NEAR
 	public  EcritSFT
 ECritMEM    LABEL   NEAR
 ECritSFT    LABEL   NEAR
-
-	ret
-;	pushf
-;	cmp	ss:[redir_patch],0
-;	jz	@f
-;	popff
+ifdef NEC_98
 ;
-;	 PUSH	 AX
-;if	DEBUG
-;	SAVE	<ds>
-;	GETDSEG DS
-;	fmt	TypSect,LevReq,<"PDB $x entering DISK">,<CurrentPDB>
-;	RESTORE <ds>
-;    ASSUME DS:nothing
-;endif
-;	MOV	AX,8000h+critDisk
-;	INT	int_ibm
-;	POP	AX
-;	return
-;@@:
-;	popff
-;	ret
+;SR; Check if critical section is to be entered
+;
+	pushf
+	cmp	ss:[redir_patch],0
+	jz	@f
+	popff
+
+        PUSH    AX
+if	DEBUG
+	SAVE	<ds>
+	GETDSEG DS
+	fmt	TypSect,LevReq,<"PDB $x entering DISK">,<CurrentPDB>
+	RESTORE <ds>
+    ASSUME DS:nothing
+endif
+	MOV     AX,8000h+critDisk
+	INT     int_ibm
+	POP     AX
+	return
+@@:
+	popff
+endif   ;NEC_98
+	ret
+
 
 EndProc EcritDisk
 
@@ -75,80 +79,92 @@ Procedure   LcritDisk,NEAR
 	public  LcritSFT
 LCritMEM    LABEL   NEAR
 LCritSFT    LABEL   NEAR
-	ret
-;	pushf
-;	cmp	ss:[redir_patch],0
-;	jz	@f
-;	popff
+ifdef NEC_98
 ;
-;	 PUSH	 AX
-;if	DEBUG
-;	SAVE	<ds>
-;	GETDSEG DS
-;	fmt	TypSect,LevReq,<"PDB $x leaving DISK">,<CurrentPDB>
-;	RESTORE <ds>
-;    ASSUME DS:nothing
-;endif
-;	MOV	AX,8100h+critDisk
-;	INT	int_ibm
-;	POP	AX
-;	return
-;@@:
-;	popff
-;	ret
+;SR; Check if critical section is to be entered
+;
+	pushf
+	cmp	ss:[redir_patch],0
+	jz	@f
+	popff
+
+        PUSH    AX
+if	DEBUG
+	SAVE	<ds>
+	GETDSEG DS
+	fmt	TypSect,LevReq,<"PDB $x leaving DISK">,<CurrentPDB>
+	RESTORE <ds>
+    ASSUME DS:nothing
+endif
+	MOV     AX,8100h+critDisk
+	INT     int_ibm
+	POP     AX
+	return
+@@:
+	popff
+endif   ;NEC_98
+	ret
+
 
 EndProc LcritDisk
 
 
 Procedure   EcritDevice,NEAR
+ifdef NEC_98
+;SR; Check if critical section is to be entered
+;
+	pushf
+	cmp	ss:[redir_patch],0
+	jz	@f
+	popff
+
+        PUSH    AX
+if	DEBUG
+	SAVE	<ds>
+	GETDSEG DS
+	fmt	TypSect,LevReq,<"PDB $x entering DEV">,<CurrentPDB>
+	RESTORE <ds>
+    ASSUME DS:nothing
+endif
+	MOV     AX,8000h+critDevice
+	INT     int_ibm
+	POP     AX
+	return
+@@:
+	popff
+endif   ;NEC_98
 	ret
 
-;	pushf
-;	cmp	ss:[redir_patch],0
-;	jz	@f
-;	popff
-;
-;	 PUSH	 AX
-;if	DEBUG
-;	SAVE	<ds>
-;	GETDSEG DS
-;	fmt	TypSect,LevReq,<"PDB $x entering DEV">,<CurrentPDB>
-;	RESTORE <ds>
-;    ASSUME DS:nothing
-;endif
-;	MOV	AX,8000h+critDevice
-;	INT	int_ibm
-;	POP	AX
-;	return
-;@@:
-;	popff
-;	ret
 
 EndProc EcritDevice
 
 Procedure   LcritDevice,NEAR
+ifdef NEC_98
+;
+;SR; Check if critical section is to be entered
+;
+	pushf
+	cmp	ss:[redir_patch],0
+	jz	@f
+	popff
+
+        PUSH    AX
+if	DEBUG
+	SAVE	<ds>
+	GETDSEG DS
+	fmt	TypSect,LevReq,<"PDB $x leaving DEV">,<CurrentPDB>
+	RESTORE <ds>
+    ASSUME DS:nothing
+endif
+	MOV     AX,8100h+critDevice
+	INT     int_ibm
+	POP     AX
+	return
+@@:
+	popff
+endif   ;NEC_98
 	ret
-;
-;	pushf
-;	cmp	ss:[redir_patch],0
-;	jz	@f
-;	popff
-;
-;	 PUSH	 AX
-;if	DEBUG
-;	SAVE	<ds>
-;	GETDSEG DS
-;	fmt	TypSect,LevReq,<"PDB $x leaving DEV">,<CurrentPDB>
-;	RESTORE <ds>
-;    ASSUME DS:nothing
-;endif
-;	MOV	AX,8100h+critDevice
-;	INT	int_ibm
-;	POP	AX
-;	return
-;@@:
-;	popff
-;	ret
+
 
 EndProc LcritDevice
 

@@ -1,0 +1,663 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/makefile",
+    "before_sha256": "a9e4df903ea2931fd56eba74c5176f173a4d0cfedaf5ba7af3eb0db0b1152a05",
+    "old_tree": "OpenNT",
+    "old_blob": "7f53b1580ad4a2d50741e7a0789339dcb0ce9a56",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g021/001-makefile",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/MSBIO.CL3",
+    "before_sha256": "279d5cf516a39248f910a17e02647f37737b2c4607a6cd119dc7236affed78e2",
+    "old_tree": "OpenNT",
+    "old_blob": "9b9469e3976047414b40cd9230f3b9f2a40b0a22",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/002-MSBIO.CL3",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/MSBIO.CL4",
+    "before_sha256": "3c753ff790aad0f86a84130c8a40a23a420e8ebe842cb7dde442c55e9a525873",
+    "old_tree": "OpenNT",
+    "old_blob": "a1b8ab533649c1aaf4842591fd3dfd268053bbec",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/003-MSBIO.CL4",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/MSBIO.CL5",
+    "before_sha256": "a929484571f630176541f39d8c411d6e924d8cd6358e6bc395f94b23295015d2",
+    "old_tree": "OpenNT",
+    "old_blob": "f12756ecdd3fa2ba6d55fa57c1bf7dd0b36b8a97",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/004-MSBIO.CL5",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/MSBIO.CL6",
+    "before_sha256": "4a23d5d9e82762b4e0fde991c2c0347c1fe33e6097d2f1ed54da9dd6cfbd0440",
+    "old_tree": "OpenNT",
+    "old_blob": "875fa7bf11d06c9b95534332159a304d0659acf3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/005-MSBIO.CL6",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/NTIO.SYS",
+    "before_sha256": "cfc8be16576bb6acd16bb8fc9b2d9a080f544bbfdd2d2d2df07ed908b3ab4937",
+    "old_tree": "OpenNT",
+    "old_blob": "199f260f7c693429ac7709abcc56302aee9d8067",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/006-NTIO.SYS",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/biosbop.inc",
+    "before_sha256": "97855ec4eeb18b454862023b449baccb4b3b649ea9c727fdafab45f865f9158a",
+    "old_tree": "OpenNT",
+    "old_blob": "4bb2b93401cbdcdb2c8db1f045ab1a5207df021e",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/007-biosbop.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/biosbop.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/biosbop.inc",
+    "xp_blob": "57ca401c14a38a4ba9949e3d97f706e2884d8cce",
+    "xp_sha256": "479d564e9ecf1c17946da506c660a3c0f4d28ab6e361a6bc5ab266f612e7bdda",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      20
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/biosseg.inc",
+    "before_sha256": "c124dcc40fd138cae400f993f5730337ee7e23fb50a20e097b09382694f6fc91",
+    "old_tree": "OpenNT",
+    "old_blob": "2302ddce2bcd0c23093b9111acb4b143712f9977",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/008-biosseg.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/biosseg.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/biosseg.inc",
+    "xp_blob": "9e2a5453612966e5771aee0076be01dff306bfab",
+    "xp_sha256": "7b7a008139f5504aeb1c3221e6b8310855d3ba49abb4d3bf5e2bdbb89065852a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      78
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/biostruc.inc",
+    "before_sha256": "63fb257501a0fd9217f68e49d189baa2a42330f3476df352b5737e9bf0c7ac0e",
+    "old_tree": "OpenNT",
+    "old_blob": "0b81f4602afee2e6891a531f0852fc4775ba1941",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/009-biostruc.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/biostruc.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/biostruc.inc",
+    "xp_blob": "5afb16ac98ffe1bac7ce6be06ddf49525e247a22",
+    "xp_sha256": "17f1eb0abbb74605e2c18a7924cccd93adb4987ffd1efeb999e9abd346527e29",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      202
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/devmark.inc",
+    "before_sha256": "3250e13971fc05c4b0389159171921fe56037059d1539cc9bcc9af8c3ce54b20",
+    "old_tree": "OpenNT",
+    "old_blob": "6453242b37bd8939afc3e65947e21fca58e3237d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/010-devmark.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/devmark.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/devmark.inc",
+    "xp_blob": "4b55e6ad868d8f55cc7fe859369188ebdfa2e4b4",
+    "xp_sha256": "c0971fe96907b00e6a38adcbd1e97742d4920119ff61fdf72cf58de9d71d7b45",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      48
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/dosmsg.cmd",
+    "before_sha256": "a7b1387fc13fd1f954cb569755d6211914b6221bb690b6c6e91dceaed2b23a04",
+    "old_tree": "OpenNT",
+    "old_blob": "daa8f61506849948e9924b2c8e6516950daefcef",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g021/011-dosmsg.cmd",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/dosmsg.cmd",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/dosmsg.cmd",
+    "xp_blob": "daa8f61506849948e9924b2c8e6516950daefcef",
+    "xp_sha256": "1cc365056235e3f22b8ef88bd8695b421f4ecf0cc153fafa5bf954e27d1db4e6",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/makefile",
+    "before_sha256": "03c54d48fdf24eece3b664a0a6c625dd649a5ef423173a80f9dfc36be025ddf8",
+    "old_tree": "OpenNT",
+    "old_blob": "f30bfc5b4ec1b3cac35dc492bf0b64de3c9051bd",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g021/012-makefile",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/makefile.sub",
+    "xp_blob": "3f9b200f5cc7223dee0788db47d80389e81420ca",
+    "xp_sha256": "4c9edc1e9fa112c1d55082a070193fa887dba17e04bb2351ec428f9cc5d99952",
+    "before_vs_old": [
+      1,
+      184
+    ],
+    "before_vs_xp": [
+      1,
+      281
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio.lnk",
+    "before_sha256": "9a163dead32e6f7bed5bd283b0b8d68fa28a4dc21c54c5a98e69dda4c0bd9b58",
+    "old_tree": "OpenNT",
+    "old_blob": "9307add29f49d6c61b5f41eaea064f75be70b87b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/013-msbio.lnk",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio.skl",
+    "before_sha256": "2a2fb4d31b19be6e57c45c1677e6c490d3138c7bb235757bd321102787f2b421",
+    "old_tree": "OpenNT",
+    "old_blob": "b3d7ba7c17f95a38f3090473ba239970ebc174a7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/014-msbio.skl",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/usa/msbio.skl",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/usa/msbio.skl",
+    "xp_blob": "3636eba2d6e6aec043cd59da253dc1f06912ece7",
+    "xp_sha256": "86655e6fbef64d66ccfe30f70f253163be62b8991c1ac08c693e7ca5d956a338",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      190
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio1.OBJ",
+    "before_sha256": "0cc9c71a445d3222104cc2efc617dd633c4c8174b42c113bb9b84d0129406a53",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "0f5d8f223d1b4b1fbc04ab9327a6878a7716962a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/015-msbio1.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio1.asm",
+    "before_sha256": "d72a4c94d40210ec1e814a972f23965e50139f65e6f4df43a6e20649dd973a3f",
+    "old_tree": "OpenNT",
+    "old_blob": "0ab0fe57d2a84763f35270e3928c7fffa79d2fd5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/016-msbio1.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio1.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msbio1.asm",
+    "xp_blob": "e115bd0d0531e7e276a17eb3a4faa41f78a1c17e",
+    "xp_sha256": "f75e33495c517905bed9a69df5162b5663a8ad6ce56d9ed4a7eb1f70820e4bbe",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      1910
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msbio_4.lnk",
+    "before_sha256": "8efcecf5e4896d96ed3bf515c078b338d4a2676a24e4c60b7f894009e856d341",
+    "old_tree": "OpenNT",
+    "old_blob": "24914b8553fdf7086647996b5ba38a7c9739ef82",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/017-msbio_4.lnk",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/mschar.OBJ",
+    "before_sha256": "8c2a0b0cfbb846f5b040f1cfc963eff92cc6955892c91965fb532a4a6823cdfe",
+    "old_tree": "opennt-src-2",
+    "old_blob": "c9c756c30119771e7ae6f3125a466a596527a72a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/018-mschar.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/mschar.asm",
+    "before_sha256": "8a8c5bc7c96613392c4176817b7533e1f6533e5b514d25016f1b33394e3fb50a",
+    "old_tree": "OpenNT",
+    "old_blob": "018e5a92c87627127edca950bed10c64aa8e33a0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/019-mschar.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/mschar.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/mschar.asm",
+    "xp_blob": "0692738327557903c6428dd39c730dddbbe8583f",
+    "xp_sha256": "153871118742a9330a175f6ae705143e773e89bf1d0f0528c0457700b20e51fd",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      2156
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msend.OBJ",
+    "before_sha256": "793108938771dd39c2e6dcaaeec32838e74564892e9f2a2582fc318b645608d6",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "fffbf2de6cd9327648086907e729e22ba0aa9ea5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/020-msend.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msend.asm",
+    "before_sha256": "40d639bb0f09814e537a742081b85557d49c2fc1219f0ff6618d823623f88f0a",
+    "old_tree": "OpenNT",
+    "old_blob": "d70740724d0a6d0495e8230152685817a0d7315f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/021-msend.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msend.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msend.asm",
+    "xp_blob": "305cedbe98b62684f993bda05256713e1ca4f0da",
+    "xp_sha256": "59bd9f01752d1529f1f988c07495438c9323f6af30d9522a8fcd97ec6f0f7acb",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      104
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msequ.inc",
+    "before_sha256": "0ac3d8acc22edcfb6889f466dd582479ccab9c7a29928cf55d240ebc9a863a64",
+    "old_tree": "OpenNT",
+    "old_blob": "17ea97f0827a364811a3fa1e611e8b289cd5031f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/022-msequ.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msequ.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msequ.inc",
+    "xp_blob": "bf743846dcc81a1513c663beb381caf1dad6685c",
+    "xp_sha256": "d2b431d113a8ee223abdda0d9192c93b0c96653431fc85c6e0672ad648e7ed7e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      112
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msgroup.inc",
+    "before_sha256": "e07d8de5142451891ed3e2148951b05a7741d7c81e5ab1ef6fe1cd6d9d108967",
+    "old_tree": "OpenNT",
+    "old_blob": "6a459157e872d03b4d7bb730cdbcf44ee9389682",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/023-msgroup.inc",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msgroup.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msgroup.inc",
+    "xp_blob": "605fe1314dc1d026cd6d3ddb3e0c6bde91bc5219",
+    "xp_sha256": "f9b1026a049dc1e8eaab5fb38578e52e6d7585f58c22c74d153606f20748bd2d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      36
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msinit.OBJ",
+    "before_sha256": "f98c55ee77c05c7f3f4e3efcb4de9cd994cbce135258c7b1ca562b7b2da5ff59",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "de8574988c8115ec70379a5340cd52b6300e1853",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/024-msinit.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msinit.asm",
+    "before_sha256": "7acb1d97311d41310530188c80c6850250b997980e214af2dcb8b8200300dc9e",
+    "old_tree": "OpenNT",
+    "old_blob": "9f9959182fbb202fb71b41d8355e28b011b58b69",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/025-msinit.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msinit.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msinit.asm",
+    "xp_blob": "2cc4cde57fa8df03f7c558c29a502729f9486da8",
+    "xp_sha256": "b864f1825f77fd0ff8dd53fb078d02d8fb03b139fa35ba419cc77110fc97656c",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      577
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msint13.OBJ",
+    "before_sha256": "70fbf3387262cfcc73f0768958ca58a7f87932a0c846fb12b61be985fbe7c2a7",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "4c1fc3368f352647614f8eb7aef1f21110b143b7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/026-msint13.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/msint13.asm",
+    "before_sha256": "0eded1f8dfadb5b6229bdf69d9a5b155567a335bda95c8b4f7397e92961663df",
+    "old_tree": "OpenNT",
+    "old_blob": "a0a0930560215296e5e32ef3f6eb7909cebe3121",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/027-msint13.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/msint13.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/msint13.asm",
+    "xp_blob": "a95c05d92e7ea5e835b2ee5d209dea3a675e27b4",
+    "xp_sha256": "0b9e1131a79bcf481feacc25dc27d7487bcdcd7315c4e5172e756695adadf82b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      428
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/ntio.map",
+    "before_sha256": "0a342fbfec58a28cb1142a26d532835c1095b6325e36258efa3d89d5c1802a71",
+    "old_tree": "OpenNT",
+    "old_blob": "88fe680b48b2dae4816a1f13e6e0e3e11cc26632",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/028-ntio.map",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/ntio.sym",
+    "before_sha256": "153c3779c0ca0d379d0503509fecfeedfd8ac181c78e53beb98d5dd5f6902846",
+    "old_tree": "OpenNT",
+    "old_blob": "102e74d6430bd8423a60f2e50bcb9935ecee5ef4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/029-ntio.sym",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spcemm.OBJ",
+    "before_sha256": "23322c9aed67cfe13369cdbfcd11e1e17ce20064e5b2b6808dafa91f6fb62d4c",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "ef38f15d8887d7bfd9d32f02565d6aca0c482c35",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/030-spcemm.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spcemm.asm",
+    "before_sha256": "554d8ff28331a4bce69d99551c9640e62e32718c437926befb17cbe72d831f9d",
+    "old_tree": "OpenNT",
+    "old_blob": "fb313fcecf45cb7469b17c17d7fbedaaad13ba7b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/031-spcemm.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/spcemm.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/spcemm.asm",
+    "xp_blob": "02440d14420cb6456d1ad399aebc120a321f3b9f",
+    "xp_sha256": "810864692c5c7a0f3426747083192147278e4f0bad49f0466d85f30d34f2ee6f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      334
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spckbd.OBJ",
+    "before_sha256": "e1beca01143c4a2c4995dd24f38212372c81d9fcbef5565e4ab3c159e1159722",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "4d90cf71353eb13a65da36b97a1843d285165d03",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/032-spckbd.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spckbd.asm",
+    "before_sha256": "88b642477594da7d51d1f20bec5dc0ac93d9ea7c0a6b862fa69ec4c15c59c6f0",
+    "old_tree": "OpenNT",
+    "old_blob": "ef303f362a64b5cc4abdd07016dfe45a5e96ead3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/033-spckbd.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/spckbd.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/spckbd.asm",
+    "xp_blob": "71ad547de0924cf31e8f06401770ef58c7f0162a",
+    "xp_sha256": "72e4d442546b2e98a55f66998f17723f9f3e3df29ac8ce9b6c5402ff4bd62975",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      4723
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spcmse_4.OBJ",
+    "before_sha256": "2ffb932310fbd40440da61004ea91385c8066f40d36a3c847a5db944039a5ae7",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "77dc7f0bc12d7b514e8054b865c5ab15d420912c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/034-spcmse_4.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/spcmse_4.asm",
+    "before_sha256": "eb5dc7db25a652b0f87e2247931bbd50e4911fb70236a8277b28267d19ae4f3f",
+    "old_tree": "OpenNT",
+    "old_blob": "c7eeee2219176a74447db37e01219f70a001d518",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/035-spcmse_4.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/spcmse.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/spcmse.asm",
+    "xp_blob": "fdc6c17ac3b23c38284e6859b58c509ff8c4b1ee",
+    "xp_sha256": "8f250a4f72b5471bdf0289905d0a5d475730a5020061043e59476a7f1efc42de",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      11103
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysconf.OBJ",
+    "before_sha256": "01247ac26d6cbc5861be672d48ee83eddf234ec374862ab9d904fac93ff70224",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "0b2ea9775329b8a203f474b8fe274dc10d667926",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/036-sysconf.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysconf.asm",
+    "before_sha256": "60bba5ffc49c7c995a33819ce6bc1d3111a4a693b7972d81bb3b146f600bcd7e",
+    "old_tree": "OpenNT",
+    "old_blob": "0956c27bfb9587527279d3710285ec39911e6342",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/037-sysconf.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/sysconf.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/sysconf.asm",
+    "xp_blob": "f5500fbc955647678d8cb1b8736b8b0be9b0d4d9",
+    "xp_sha256": "8b8a1bd2f98f102b9fa866c4b41941baab07947f834ff826e09f8d6280b8f806",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      8215
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysimes.OBJ",
+    "before_sha256": "da6e044ef3e5f373799e683f7ebb167f070608263cded11bdc02a33a144710c1",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "488e86729a4f8b8b76ac18af87e2ce9d3db361c0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/038-sysimes.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysimes.asm",
+    "before_sha256": "c78fd2ddb0e2fc5683d3054ca426976a1dffd72e2adfbbf19a7eea345dc3cf8a",
+    "old_tree": "OpenNT",
+    "old_blob": "cafc7cf516a5d99501bfbbb3901f2d28ce7fd17d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/039-sysimes.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/sysimes.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/sysimes.asm",
+    "xp_blob": "d63157a1d68110c45fd24ef4177670e6cbcfce9f",
+    "xp_sha256": "beba279eeda60dd5f7cb7e10593e69a5b0ed90b9e54acad45d5714d36fdfd875",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      60
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit1.OBJ",
+    "before_sha256": "3c5e1fceb3edb848016e6ef17ce60c7f03f0143510c48ec7c99a8216390b9be8",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "df19fddf513c82c5465bb5084187a1ddb41b0728",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/040-sysinit1.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit1.asm",
+    "before_sha256": "0a0126881dfb6a487d8702bc90c248b57a4079ac1c13452861c5b4f4d5e4b37a",
+    "old_tree": "OpenNT",
+    "old_blob": "5d254f58c2fcdec015d0feae36fa5e45173343ff",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/041-sysinit1.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit1.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/sysinit1.asm",
+    "xp_blob": "133a59de0409e7a4a6df387cbef49e3149332900",
+    "xp_sha256": "cf99afefc4c7c9fc20a9496e4240975c2a690cb951aa661e7f6b42efb685b40e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      8585
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit2.OBJ",
+    "before_sha256": "c646423c0dc21d9b487d1f6916bcd24851f9c1c7ad4215e2978fb91ec2ab3a73",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "a12b9dceb0781f0c5bf732645ee73235398ae667",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/042-sysinit2.OBJ",
+    "target": null,
+    "disposition": "XP-absent legacy generated artifact or build entry; no guest rebuild; original runtime is separately supplied by archive"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit2.asm",
+    "before_sha256": "3b05b35c6c555adb68301dab7df1e3cc886ca160068366326e3d1c88643a37e8",
+    "old_tree": "OpenNT",
+    "old_blob": "a605b15d33110e9809f8e06731b1b9e561d34e76",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g021/043-sysinit2.asm",
+    "target": "src/mvdm-guest/dos/v86/doskrnl/bios/sysinit2.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/doskrnl/bios/sysinit2.asm",
+    "xp_blob": "9b6046ce3f4e4f18ffab85de8aa028b7e4581b0e",
+    "xp_sha256": "816ab2e06c5b8e38d8dd0152e9976965e8f155df14fab9aa567f94b83444a228",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      3603
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]
