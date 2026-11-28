@@ -46,7 +46,7 @@
 
 char far foo[1];        /* force far data seg, make single instance */
 // Does this make sense considering we have code and strings to
-// tell the user they're foolish to run two copies of Dr. Watson?
+// tell the user they're in error to run two copies of Dr. Watson?
 
 
 /******************/
@@ -1259,7 +1259,9 @@ BOOL LoadStringResources(void)
 #error Need to use HUGE pointer for lp and DWORD for cb in LoadStringResources
 #endif
 
-    cbTotal = STRING_COUNT * CCH_MAX_STRING_RESOURCE;
+    cbTotal = STRING_COUNT;
+
+    cbTotal *= CCH_MAX_STRING_RESOURCE;
 
     h = GlobalAlloc(GMEM_FIXED, cbTotal);
 
@@ -1377,7 +1379,7 @@ STATIC int ReadWinIni(void) {
     int n;
     GetWindowsDirectory(logname, sizeof(logname));
     n = strlen(logname);
-    if (n && logname[n-1] != '\\') 
+    if (n && logname[n-1] != '\\')
       strcat(logname, "\\");
     strcat(logname, logFile);
     strcpy(logFile, logname);
@@ -1385,12 +1387,12 @@ STATIC int ReadWinIni(void) {
 
     /* Set default flag values - see DrWatson.h for default values */
   ddFlag = DefFlag;
-  
+
     /* do I really have to print out all this information? */
-  if (GetProfileString(szAppName, "skipinfo", "", line, sizeof(line))) 
+  if (GetProfileString(szAppName, "skipinfo", "", line, sizeof(line)))
     ParseInfo(line, 1);
 
-  if (GetProfileString(szAppName, "showinfo", "", line, sizeof(line))) 
+  if (GetProfileString(szAppName, "showinfo", "", line, sizeof(line)))
     ParseInfo(line, 0);
 
 #if 0

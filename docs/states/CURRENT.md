@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S19** (Ordinary Mode), G076-G097.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P1 delivered:overall140/159;19 remain.
+identity verification. S19 P2 delivered:overall146/159;13 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,12 +34,15 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S19 Progress
 
-3/22 delivered through G078. [P1](../etc/evidence/t485-s1/g076-g078.md)
-restores42 raw XP files and retires17 old products. OLESVR now uses original
-XP SP3 media; actual load/version/invalid-handle checks passed. Runtime1
-cached build,dual28 hashes,71 media identities and source checks passed.
-Non-guest census delta zero; guest reduction35points/44738lines,XP diff0.
-Three entries since S18 final Full25/25. Next G079; S20 remains required.
+9/22 fully delivered: G076-G078,G080-G085. [P2](../etc/evidence/t485-s1/g079-g085.md)
+restores85 raw XP files including G079 source; runtime2 cached build,dual26
+hashes,71 current-media identities,source checks and Full25/25 passed.
+[G079 media](../etc/evidence/t485-s1/g079.md) remains open: current original
+RASAPI16 is not labelled XP and owner decision is pending. It is excluded
+from146/159. No guest rebuild/patch. Next independent directory G086.
+Ten-source-group checkpoint resets here;9 complete plus1 partial. S19 source
+reduction91points/72018lines,including7/3476 partial G079; XP source diff0.
+S20 package/capability closure still required; G079 cannot be silently dropped.
 
 ## S18 Closure Record
 

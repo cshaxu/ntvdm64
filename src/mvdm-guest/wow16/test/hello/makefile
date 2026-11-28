@@ -22,7 +22,7 @@ INCS    = -I..\..\inc
 # in a directory that is greater than 128 chars down the path, even if
 # rc 3.1 is running as an OS/2 app.
 
-PATH    = $(_NTBINDIR)\private\mvdm\tools16;$(PATH)
+PATH    = $(_NTBINDIR)\private\tools16;$(PATH)
 
 AOBJ    = -Ml -t -DDEBUG $(INCS)
 COBJ	= -AS -Gs -Os -W2 -Zp -DDEBUG $(INCS)

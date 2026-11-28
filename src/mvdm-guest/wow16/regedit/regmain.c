@@ -227,7 +227,7 @@ long FAR PASCAL WndProc(HWND hWnd, WORD wMessage, WORD wParam, LONG lParam)
 
       lpfnEditor(hWnd, wMessage, wParam, lParam);
 
-      for(result=DragQueryFile(wParam, -1, NULL, 0), i=0; i<result; ++i) {
+      for(result=DragQueryFile(wParam, (UINT)-1, NULL, 0), i=0; i<result; ++i) {
 	 if(!(hFileName=GlobalAlloc(GMEM_MOVEABLE,
 	       (DWORD)(nFileName=DragQueryFile(wParam, i, NULL, 0)+1))))
 	    continue;
@@ -259,7 +259,7 @@ long FAR PASCAL WndProc(HWND hWnd, WORD wMessage, WORD wParam, LONG lParam)
 
       case ID_FINISHMERGE:
        {
-	 unsigned long (NEAR PASCAL *lpfnSave)();
+     unsigned long (NEAR PASCAL *lpfnSave)(HKEY, PSTR, PSTR);
 
 	 /* If there was a file selected then merge it; otherwise,
 	  * just let lpfnEditor do its cleanup (at the end of the switch)
@@ -492,7 +492,7 @@ int PASCAL WinMain (HANDLE hInst, HANDLE hPrevInstance,
    hAcc = LoadAccelerators(hInstance, wCmdFlags&FLAG_VERBOSE ?
 	 szSDKRegEd : "RegEdit");
 
-   if (lpfnRegisterPenApp = GetProcAddress(GetSystemMetrics(SM_PENWINDOWS),
+   if (lpfnRegisterPenApp = (VOID (FAR PASCAL *)(WORD, BOOL))GetProcAddress(GetSystemMetrics(SM_PENWINDOWS),
 	 "RegisterPenApp"))
        (*lpfnRegisterPenApp)(1, TRUE);
 

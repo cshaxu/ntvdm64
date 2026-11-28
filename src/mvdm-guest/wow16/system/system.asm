@@ -17,15 +17,35 @@
 
 ATT31Loc	EQU    10d0h
 
+ifdef   NEC_98
+IOSYSSEG	EQU	0060H
+LPTABLEOFF	EQU	006CH
+EXLPTABLE	EQU	2C86H		;EXPANDED LPTABLEOFF
+SNGDRV_FLG	EQU	0038H
+
+BIOS_FLAG	EQU	ES:BYTE PTR[0100H]	; offset by seg 40h 
+BIOS_FLAG1	EQU	ES:BYTE PTR[0080H]	;	"
+
+EX_CPU_TYPE	EQU	00001000B
+V30_BIT		EQU	01000000B
+BIT286		EQU	00000001B
+endif   ; NEC_98
+
 MultHIMEM		EQU	43h	; HIMEM.SYS int 2fh multiplex
 MHM_ReqInstall		EQU	00h	; Installation check
 MHM_ReqInstall_Ret	EQU	0FFh	; I'm here Return
 
+ifndef  NEC_98
 externA 	__ROMBIOS
+endif   ; NEC_98
+
 externA 	__0040h
 
 externFP	NoHookDOSCall
 
+ifdef   NEC_98
+externFP	GetPrivateProfileInt	; 930206
+endif   ; NEC_98
 
 ifdef	HPSYSTEM
 ExternNP	<EnableVectra, DisableVectra>	;~~vvr 091989
@@ -64,6 +84,15 @@ externB timerTable
 ;	This code enables/disables the RAM BIOS message:
 ;	"Please insert disk for drive B:"
 ;
+ifdef   NEC_98
+;   WHAT = 3        Coprocessor exception vector information
+;       which is unused.
+;       Returns:
+;         ax = 1 means we must save & restore coprocessor error vector
+;                  ( really,always return 1 )
+;         dx : coprocessor exception interrrupt vector number
+;
+endif   ; NEC_98
 
 ;
 ; The following flag deals with some unpleasantness in the fast boot code.
@@ -137,6 +166,21 @@ globalB		oneDriveFlag,0
 globalW		coProcFlag,0
 globalD 	HiMem,0
 globalW 	DosVer,0
+
+ifdef   NEC_98
+savelptable	db	0
+NDP_CONTROL	DW	0
+
+EMM_DEVICE_NAME	DB	"EMMXXXX0"
+	PUBLIC	EMM_FLAG
+EMM_FLAG	DB	0
+
+DRVCNT		DB	10H		;16 DRIVE
+
+		PUBLIC	reflected
+reflected	DB  0		; 0 not reflected    	930206
+profinit	DB  0		; 0 is no initalized	930206
+endif   ; NEC_98
 
 ;; SingleDriveLoc defaults to the value of SingleDrive (104h) on other
 ;; than AT&T machines.	Otherwise the value is changed during
@@ -266,11 +310,26 @@ DoRem:
 ; or B:, we need to test fBootDrive to see if this drive REALLY
 ; exists.
 
+ifdef   NEC_98
+	push	es		; ins <91.01.14> Y.Ueno
+	mov	ax, 40h		;	"
+	mov	es, ax		;	"
+	push	si		;	"
+	mov	si, Which	;
+	mov	al, byte ptr es:[si+26ch]
+	and	al, 0f0h
+	cmp	al, 0a0h
+	pop	si		;
+	pop	es		;
+	jne	DrivePhantom	;
+	mov	cx,FIXED	;
+else    ; NEC_98
 	cmp	Which, 2	; this isn't likely, but..
 	jae	DrivePhantom	;  there ARE removable hard drives.
 	test	fBootDrive,1	; Must be a floppy, does this system have any?
 	jnz	DrivePhantom	; if 0,
 	jmp	Is9		;  we assume there are none
+endif   ; NEC_98
 
 ; Now check for phantom drives
 
@@ -303,6 +362,9 @@ IsDoneV:
 ; Check removeability with equipment word
 
 OLDRemove:
+ifdef   NEC_98
+	mov	cx,FIXED
+else    ; NEC_98
 	xor	ax,ax
 	or	al,numFloppies	; just one floppy on system?
 	jnz	OLDR1		; no, continue
@@ -312,24 +374,33 @@ OLDR1:
 	mov	cx,FIXED
 	jb	DrivePhantom
 	mov	cx,REMOVEABLE
+endif   ; NEC_98
 	jmp	short DrivePhantom
 
 ; Check phantomness with equipment word
 
 OLDPhantom:
+ifdef   NEC_98
+	jmp	short NoRemap	; No, drive B is real
+else    ; NEC_98
 	cmp	Which,1		; Drive B is only phantom
 	jnz	NoRemap		; Not drive B, so not phantom
 	cmp	numFloppies,0	; Single floppy system?
 	jnz	NoRemap		; No, drive B is real
 	mov	dx,1		; Drive B is really drive A
 	jmp	short SetPhantomRet
+endif   ; NEC_98
 
 ;---------------------------------------------------
 ;
 ;  Single Floppy enable/disable
 ;
 is5:	dec	ax		; floppy enable disable?
+ifdef   NEC_98
+	jnz	is9a		; 	"
+else    ; NEC_98
 	jnz	is9
+endif   ; NEC_98
 
 is5b:	cmp	which,0 	; 0=disable
 	jnz	is6
@@ -345,6 +416,7 @@ is5b:	cmp	which,0 	; 0=disable
 ;;  of code is to locate the bytes and patch them accordingly.
 ;;
 
+ifndef  NEC_98
 	mov	ax,__ROMBIOS		;; is this an AT&T machine ?
 	mov	es,ax			;; look for start of 'OLIVETTI'
 	cmp	es:[0C050h],'LO'
@@ -358,6 +430,7 @@ ATTCheckDone:
 	xor	ah, ah			;  set to drive A: also! (A=0)
 	xchg	ah,es:[bx]
 	mov	oneDriveFlag,ah 	; remember previous setting
+endif   ; NEC_98
 nosingdrv1:
 	jmp	short is9
 
@@ -365,12 +438,34 @@ nosingdrv1:
 
 is6:	cmp	DosVer,0314h		; Below DOS 3.20?
 	jae	nosingdrv2		; No, no ROM diddle
+ifndef  NEC_98
 	mov	ax,__0040h
 	mov	es,ax
 	mov	bx,SingleDriveLoc	;; pointer to value
 	mov	ah,oneDriveFlag
 	mov	es:[bx],ah		;; restore to correct drive
+endif   ; NEC_98
 nosingdrv2:
+ifdef   NEC_98
+is9a:
+	dec	ax
+	jz	is9b	; what == 3 ?
+	jmp	is9
+is9b:
+	push	es
+	mov	ax,40h		; get ROM BIOS segment
+	mov	es,ax
+	test	BIOS_FLAG1,BIT286
+	mov	ax,1
+	jz	I_V30
+	mov	dx,10h		;80286/80386 coprocess error vector
+	jmp	short IOK
+I_V30:
+	mov	dx,16h		;8086/V30 coprocess error vector
+IOK:
+	pop	es
+	jmp	ISDone
+endif
 
 is9:	xor	dx,dx
 	xor	ax,ax
@@ -608,12 +703,40 @@ cEnd
 	assumes ds,nothing
 	assumes es,nothing
 
+ifdef   NEC_98
+sSysIni         db      "system.ini",0          ; name of file.	930206
+sSystem         db      "system",0              ; [system] section.930206
+sTimer          db      "reflecttimer", 0       ; 0 : no 1:yes	930206
+endif   ; NEC_98
+
 cProc	InitSystem,<PUBLIC,FAR>
 cBegin	nogen
 	push	ds
 
 	mov	ds, MyCSDS
 	assumes ds, DATA
+
+ifdef   NEC_98
+  ;930206
+	cmp	[profinit],0
+	jnz	profinitdone
+	inc	[profinit]
+	push	es
+        ; Get keyboard table type from WIN.INI.
+        lea	si, sSystem
+        lea	di, sTimer
+        lea	bx, sSysIni
+        regptr  cssi,cs,si                      ; lpAppName = "keyboard"
+        regptr  csdi,cs,di                      ; lpKeyName = "type"
+        regptr  csbx,cs,bx                      ; lpFile = "SYSTEM.INI"
+	mov	ax, 0				; defualt is not reflect
+	cCall	GetPrivateProfileInt,<cssi, csdi, ax, csbx>
+
+	mov	byte ptr [reflected], al
+	pop	es
+profinitdone:
+  ;930206
+endif   ; NEC_98
 
 	cmp	SystemIsInited,0	; Have we already done this?
 	jnz	no_80x87		; Yes
@@ -628,6 +751,7 @@ ifdef	HPSYSTEM
 	call	EnableVectra		;~~vvr 091889
 endif
 
+ifndef  NEC_98
 	int	11h			; get equipment word
 	push	ax
 	mov	cl,6
@@ -639,12 +763,31 @@ endif
 ; Set fBootDrive
 
 	mov	fBootDrive,al		; bit 0 has boot volume installed flag
+endif   ; NEC_98
 
 ; Set CoProcFlag
 
 	mov	CoProcFlag,0
+ifdef   NEC_98
+	FINIT
+	FINIT
+	delay2	14
+	xor	ax, ax
+	mov	NDP_CONTROL, ax		; clear temp
+	FSTCW	NDP_CONTROL
+	delay2	14
+	and	NDP_CONTROL, 0f3fh	;
+	cmp	NDP_CONTROL, 033fh	;
+	jne	no_80X87
+	FSTSW	NDP_CONTROL
+	delay2	14
+	inc	ax
+	test	NDP_CONTROL, 0b8bfh
+	jnz	no_80X87
+else    ; NEC_98
 	test	al,2			; this is the IBM approved method
 	jz	no_80x87		;   to check for an 8087
+endif   ; NEC_98
 	mov	CoProcFlag,94		; size of save area
 	FNINIT
 no_80x87:
@@ -676,15 +819,20 @@ ifdef	JAPAN
 cProc	JapanInquireSystem,<PUBLIC,FAR>
 	parmW	what
 	parmW	which
+ifdef   NEC_98
+	localW 	WKDRV			; 92.11.17 Win31 NEC
+endif   ; NEC_98
 cBegin
 	mov	ax,what
 	test	ax,ax		; what=1?
 	jnz	jis2		; jump if not
+ifndef  NEC_98
 	mov	ax,which	; get vector number to examine
 	cmp	al,1bh		; try to change 1b?
 	jz	jis1		; jump if so - cannot modify
 	cmp	al,1ch		; try to change 1c?
 	jz	jis1		; jump if so - channot modify
+endif   ; NEC_98
 	mov	ax,1		; OK to modify
 	jmp	jisx
 jis1:
@@ -693,8 +841,22 @@ jis1:
 jis2:
 	dec	ax		; what=2?
 	jnz	jis3		; jump if not
+ifdef   NEC_98
+	mov	ax,3000H	; Get DOS Version
+	int	21H		;
+	cmp	al,05H
+	jb	jis3
+	mov	ah,33H		; Get Boot Drive DOS5
+	mov	al,05H
+	int	21H
+	mov	dh,00h
+	mov	WKDRV,dx
+	mov	ax,WKDRV
+	dec	ax
+else    ; NEC_98
 	mov	ax,2		; drive 'C:' is a default boot drive for
 				; industrial standard PC
+endif   ; NEC_98
 	jmp	jisx
 jis3:
 	mov	ax,-1		; error!

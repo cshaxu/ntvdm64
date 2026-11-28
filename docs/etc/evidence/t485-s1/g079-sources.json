@@ -1,0 +1,209 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/RASAPI16.DLL",
+    "before_sha256": "af31d54e742b4c34f451d40c7405c3198d67a77808d41b559336ad0b9fd49cad",
+    "old_tree": "OpenNT",
+    "old_blob": "677e49b2e360a1c369931db72ad2529975e7e47c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/001-RASAPI16.DLL",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/RASAPI16.RES",
+    "before_sha256": "97b9221a27926a7c905a37ed47d7315516becce97ecb98a2619861ea7ab87f64",
+    "old_tree": "OpenNT",
+    "old_blob": "121f457b4ca52ed7efd3ab95eaa67fa19fed8c9d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/002-RASAPI16.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/bseerr.h",
+    "before_sha256": "d2660a88eb8cb0f9746d9763ec33bdefcd70cdfcbc20409a4fe5407e7f535a61",
+    "old_tree": "OpenNT",
+    "old_blob": "f0c76ad189057b7f5c66966cc2254b6018c51554",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/003-bseerr.h",
+    "target": "src/mvdm-guest/wow16/rasapi16/bseerr.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/bseerr.h",
+    "xp_blob": "f0c76ad189057b7f5c66966cc2254b6018c51554",
+    "xp_sha256": "f96ad71a369c2506dc240caa3218a353f2c6bb808f4dcaedbac1058ea926786b",
+    "before_vs_old": [
+      1,
+      1234
+    ],
+    "before_vs_xp": [
+      1,
+      1234
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/makefile",
+    "before_sha256": "31404923fb8b2bea3811701bc650d682d4390ee16738aa0ec58418c7d2e484eb",
+    "old_tree": "OpenNT",
+    "old_blob": "89f5d297f912fae982aec13786f3d0b90b331e77",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/004-makefile",
+    "target": "src/mvdm-guest/wow16/rasapi16/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/makefile.sub",
+    "xp_blob": "a1aeb5de77852a01f38a4cf6a49621a8a8ea8a7e",
+    "xp_sha256": "299b253fb2712a909924b45662f849a068d62046452159cf8eb8f24b7803a754",
+    "before_vs_old": [
+      1,
+      178
+    ],
+    "before_vs_xp": [
+      1,
+      166
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/ras.h",
+    "before_sha256": "c56e335ab26c85cdba6327fd7f0e178093b7cb7e68f2d4d4ee792759bcc03dcf",
+    "old_tree": "OpenNT",
+    "old_blob": "24cb235584a8c68083156f90e413aa61a79ac0ff",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/005-ras.h",
+    "target": "src/mvdm-guest/wow16/rasapi16/ras.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/ras.h",
+    "xp_blob": "24cb235584a8c68083156f90e413aa61a79ac0ff",
+    "xp_sha256": "6ae9f94474734c64c1ac26570e218d1fa1bf5e56a1766f6d495e41083544099b",
+    "before_vs_old": [
+      1,
+      366
+    ],
+    "before_vs_xp": [
+      1,
+      366
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.c",
+    "before_sha256": "39b3824c07c736a2eae40bff6ec783fea3817c2a2eb6e2a4e71c3e11ec442425",
+    "old_tree": "OpenNT",
+    "old_blob": "65992631d4adde769d13cbed17178def75e19a6e",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/006-rasapi16.c",
+    "target": "src/mvdm-guest/wow16/rasapi16/rasapi16.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/rasapi16.c",
+    "xp_blob": "65992631d4adde769d13cbed17178def75e19a6e",
+    "xp_sha256": "782ba0071941c4764f670f0bcdd97d496f7f827a9a26b8a6759190cbec1b6e73",
+    "before_vs_old": [
+      1,
+      1330
+    ],
+    "before_vs_xp": [
+      1,
+      1330
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.def",
+    "before_sha256": "19d7ad5ba75bf58a9efb6641e3c66416c941288704735273924838943d2913b1",
+    "old_tree": "OpenNT",
+    "old_blob": "0f04f2468097ed53f87caa4b3592676da86e8100",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/007-rasapi16.def",
+    "target": "src/mvdm-guest/wow16/rasapi16/rasapi16.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/rasapi16.def",
+    "xp_blob": "0f04f2468097ed53f87caa4b3592676da86e8100",
+    "xp_sha256": "24e2923cc2bc4f4c53496911ea7b4a86c55d27c796b5d3021346da647289784b",
+    "before_vs_old": [
+      1,
+      44
+    ],
+    "before_vs_xp": [
+      1,
+      44
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.lrf",
+    "before_sha256": "715b04f6d64545fdcdac302002f36657df9b39600bdf316607cf50f104248d49",
+    "old_tree": "opennt-src-2",
+    "old_blob": "87e9661766929958c41dd174f4917b27881be4d0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/008-rasapi16.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.map",
+    "before_sha256": "dc1bbb35f4c92d81cc12c50ca0d57acc3e14190258df99b711f5ed87fb58aac4",
+    "old_tree": "OpenNT",
+    "old_blob": "891559dc43ff11d0a1d99a51895e982b521b2894",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/009-rasapi16.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.obj",
+    "before_sha256": "586c30711b0b20275a387f9880daa0bc7c2dfc8af04bebd404288fe04351b008",
+    "old_tree": "opennt-src-2",
+    "old_blob": "56efb62f51edab12e9581e5313e715ef71bc980c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/010-rasapi16.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.rc",
+    "before_sha256": "4da981b74a78e74d481f83c98d2a62865b16fabbc173771af763fb9841a5643a",
+    "old_tree": "OpenNT",
+    "old_blob": "1ee74a9ea0cc56b653efacaae7ce012682406189",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/011-rasapi16.rc",
+    "target": "src/mvdm-guest/wow16/rasapi16/rasapi16.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/rasapi16.rc",
+    "xp_blob": "1ee74a9ea0cc56b653efacaae7ce012682406189",
+    "xp_sha256": "f08514e48341d7b38e08e402c863a834f7835ec3f14b81a972ef4522665eb643",
+    "before_vs_old": [
+      1,
+      18
+    ],
+    "before_vs_xp": [
+      1,
+      18
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/rasapi16.sym",
+    "before_sha256": "2d43c727998ca1d3be6ca12e06414b8ff0b52657faf3b7b2744dd8b0cc9cc2dc",
+    "old_tree": "OpenNT",
+    "old_blob": "aef626f5ed92a43c9d9e8f734f6ceb2888000d19",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g079/012-rasapi16.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/rasapi16/raserror.h",
+    "before_sha256": "a5739bedd75c02eee62cdefc9d85959bb647f8a8caeba1d52b6efc68339b7d70",
+    "old_tree": "OpenNT",
+    "old_blob": "bfdcd525cd203cd8661a6bd1b1824176ff0e8298",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g079/013-raserror.h",
+    "target": "src/mvdm-guest/wow16/rasapi16/raserror.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/rasapi16/raserror.h",
+    "xp_blob": "bfdcd525cd203cd8661a6bd1b1824176ff0e8298",
+    "xp_sha256": "445d97d2d4085e6bfc98bdbf10c16db4dd5faed7a962f52716a6227c703133c2",
+    "before_vs_old": [
+      1,
+      306
+    ],
+    "before_vs_xp": [
+      1,
+      306
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

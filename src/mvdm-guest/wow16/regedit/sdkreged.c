@@ -23,6 +23,8 @@ extern HWND hWndIds;
 extern HANDLE hAcc;
 extern BOOL fOpenError;
 
+#pragma warning(4:4146)     // unary minus operator applied to unsigned type, result still unsigned
+
 
 VOID NEAR PASCAL MySetSel(HWND hWndList, int index)
 {
@@ -87,7 +89,7 @@ NewSelection:
 
 	       InvalidateRect(hWndIds, NULL, TRUE);
 	    }
-	       
+	
             if((wKey=wNewKey)!=(WORD)SendMessage(hWndIds, LB_GETCURSEL, 0, 0L))
                SendMessage(hWndIds, LB_SETCURSEL, wKey, 0L);
 
@@ -283,7 +285,7 @@ NextLevel:
             dwRGBText = SetTextColor(hDC, GetSysColor(COLOR_HIGHLIGHTTEXT));
          }
 
-         ExtTextOut(hDC, rcTextExt.left+xSpace, rcTextExt.top+1, 
+         ExtTextOut(hDC, rcTextExt.left+xSpace, rcTextExt.top+1,
   	       ETO_CLIPPED | ETO_OPAQUE, &rcTextExt, pKeyName, wSize, 0L);
 
          if(disParam->itemState & ODS_SELECTED) {

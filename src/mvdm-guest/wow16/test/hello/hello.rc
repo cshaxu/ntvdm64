@@ -10,3 +10,5 @@ BEGIN
         MENUITEM "Enum&TaskWindows",    IDM_ENUMTASKWINDOWS
     END
 END
+
+#include "hello.rcv"

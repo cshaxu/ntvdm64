@@ -148,4 +148,4 @@ GetFileSize(
 #endif
 
 #endif // _INC_REG1632
-
+

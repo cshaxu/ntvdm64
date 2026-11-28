@@ -130,7 +130,7 @@ BOOL NEAR PASCAL DoFileOpenDlg(HWND hWnd, WORD wTitle, WORD wFilter,
 	 | OFN_OVERWRITEPROMPT | OFN_ENABLEHOOK;
    lpOfn->lpstrDefExt = NULL;
    lpOfn->lCustData = 0;
-   lpOfn->lpfnHook = MakeProcInstance(MyOpenDlgProc, hInstance);
+   lpOfn->lpfnHook = (UINT (CALLBACK *)(HWND, UINT, WPARAM, LPARAM))MakeProcInstance(MyOpenDlgProc, hInstance);
    lpOfn->lpTemplateName = NULL;
 
    result = bOpen ? GetOpenFileName(lpOfn) : GetSaveFileName(lpOfn);

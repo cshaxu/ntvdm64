@@ -42,7 +42,12 @@ BOOL WINAPI DragQueryPoint(HDROP hDrop, LPPOINT lppt)
 void WINAPI DragFinish(HDROP hDrop)
 {
     GlobalFree((HGLOBAL)hDrop);
-    DragFinishWOW(hDrop);
+
+//  The call to 32-bit DragFinish is not needed as GlobalFree is hooked
+//  and will allow for the release of an alias (see wow32\wshell.c)
+//    DragFinishWOW(hDrop);
+
 }
 
 
+

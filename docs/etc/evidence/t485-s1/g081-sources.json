@@ -1,0 +1,86 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/regedit/messages/usa/regedit.rc",
+    "before_sha256": "06a46b77e6d2faa6b19c40e4e2458785abbc080789900d0d4e473e3cd4c53b61",
+    "old_tree": "OpenNT",
+    "old_blob": "9396881a8bfcbc9364db81bc786fe802db5a9c16",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g081/001-regedit.rc",
+    "target": "src/mvdm-guest/wow16/regedit/messages/usa/regedit.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/regedit/messages/usa/regedit.rc",
+    "xp_blob": "9396881a8bfcbc9364db81bc786fe802db5a9c16",
+    "xp_sha256": "c314bf1b0bed8661aa027a4b7762de0a3b9de88e731bebdc026cabd912545997",
+    "before_vs_old": [
+      1,
+      398
+    ],
+    "before_vs_xp": [
+      1,
+      398
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/regedit/messages/usa/regedit.rcv",
+    "before_sha256": "65f7f6a3e1f89bb6995e3763fd5aceb85c98d1b0329d80a7e9c85ba27b5a87ea",
+    "old_tree": "OpenNT",
+    "old_blob": "94906b59b02624300dbaa29ad6a2e943379d5bcf",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g081/002-regedit.rcv",
+    "target": "src/mvdm-guest/wow16/regedit/messages/usa/regedit.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/regedit/messages/usa/regedit.rcv",
+    "xp_blob": "b355b1da69f4718218c5498d28a9756d5fe3e050",
+    "xp_sha256": "40d77c0aff3b1eb1c9425d33d004ac88970b743a90a8377ddf05cfc28be3b46e",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      34
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/regedit/messages/usa/regload.rcv",
+    "before_sha256": "7eb523d516446301597b7b235906eaca5120517c12c78dc609229d97f5240149",
+    "old_tree": "OpenNT",
+    "old_blob": "8e332ea042c6df4fc8a00db35b8c98cd60faa862",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g081/003-regload.rcv",
+    "target": "src/mvdm-guest/wow16/regedit/messages/usa/regload.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/regedit/messages/usa/regload.rcv",
+    "xp_blob": "0f4aee14c2baddd25d814df3d9d9b45d9a44d121",
+    "xp_sha256": "eb682e77e5e0f6e4ede841c4aecac0a90e4cd6ccca20fc57674dc106e92bfa1b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      34
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/regedit/messages/usa/sdkreged.dlg",
+    "before_sha256": "dc736c2bf2c4ab9cad36ba98cad0d3fe3411a060612175684c4e593b55121738",
+    "old_tree": "OpenNT",
+    "old_blob": "6a2ed96a970356847e8b200148ea824605b2a718",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g081/004-sdkreged.dlg",
+    "target": "src/mvdm-guest/wow16/regedit/messages/usa/sdkreged.dlg",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/regedit/messages/usa/sdkreged.dlg",
+    "xp_blob": "e6405097323335e8b6e4a6a7d01dd7dbc679b063",
+    "xp_sha256": "f1d6002f09d8a447f6aa9525cd79f89468b77a157078e67ca0e4699e551d64cb",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      208
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

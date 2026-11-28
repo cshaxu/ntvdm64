@@ -16,6 +16,12 @@ include system.inc
 include wow.inc
 include wowusr.inc
 include vint.inc
+ifdef   NEC_98
+include timer.inc
+externA 	__ROMBIOS
+endif   ; NEC_98
+
+externFP WOW16Call
 
 ; Interrupt vector to use
 
@@ -46,6 +52,9 @@ enabled 	DB  0		; 0 means int 8 hook not installed
 				; 1 means int 8 hook installed
 				; >1 means inside our int 8 hook
 
+ifdef   NEC_98
+externB		reflected	; 930206
+endif   ; NEC_98
 
 if 0
 ;
@@ -67,6 +76,11 @@ endif
 prevInt8Proc	DD  0		; Previous int 8 interrupt handler
 cms		DD  0		; msec count.
 cmsRound	DW  0		; for rounding off the msec count.
+ifdef   NEC_98
+		DB  '@@@@'
+TIINTFLAG1	DW  0
+TIINTFLAG2	DW  0
+endif   ; NEC_98
 
 sEnd
 
@@ -78,6 +92,29 @@ externW  MyCSDS     ; always in CS (even in ROM)
 ;--- timer hardware service -----------------------
 ;
 noevent:
+ifdef   NEC_98
+	assumes ds, DATA
+	cmp	[reflected],0
+	jne	@f
+
+NoReflect:
+	push	ax
+	mov	al,20h		; eoi
+	out	0,al
+	pop	ax
+	pop	ds
+	iret
+
+@@:	assumes ds,nothing
+	push	ds
+	push	ax
+	mov	ax, __ROMBIOS
+	mov	ds, ax
+	cmp	word ptr ds:[018ah], 1	; Q : timer counter end ?
+	pop	ax
+	pop	ds
+	je	short NoReflect
+endif   ; NEC_98
 	assumes ds, DATA
 	; push address
 	push	word ptr prevInt8Proc[2]
@@ -129,9 +166,21 @@ cBegin nogen
 	jnz	ti0
 	inc	word ptr [cms][2]
 ti0:
+ifdef   NEC_98
+	push	dx		; clear int share reg.
+	push	ax
+	mov	dx,879h
+	in	al,dx
+	pop	ax
+	pop	dx
+endif   ; NEC_98
 	cmp	[enabled],1
 	jne	noevent
 	inc	[enabled]
+ifdef   NEC_98
+	cmp	[reflected],0
+	je	short ti01
+endif   ; NEC_98
 
 	pushf
 
@@ -152,6 +201,37 @@ ti0:
 
 	call	[prevInt8Proc]	; call previous Int 8 routine
 
+ifdef   NEC_98
+	push	ax
+	mask	TIMERMASK
+	mov	al,36h
+	out	timodeset,al		; Timer mode set
+	delay	8253,O-O
+	mov	ax,0f000h		;count(25msec * 2457.6)
+	push	es
+	push	ax
+	mov	ax,40h
+	mov	es,ax
+	test	byte ptr es:[101h],80h	; Q : clock 2.5 MHz ?
+	pop	ax
+	pop	es
+	jz	@f			;5MHz,10MHz,12MHz,20MHz 25MHz set
+	mov	ax,0c300h		;8MHz,16MHz  set
+@@:
+	out	ticntset,al
+	delay	8253,O-O
+	xchg	ah,al
+	out	ticntset,al
+	unmask	TIMERMASK
+	pop	ax
+	jmp	short ti1
+ti01:
+	push	ax
+	mov	al,20h			; eoi
+	out	0,al
+	pop	ax
+endif   ; NEC_98
+
 	public	ti1
 ti1:
 
@@ -169,9 +249,16 @@ end comment ~
 	push	ax
 
 	mov	al,00001011b	; ask for 8259 status
+ifdef   NEC_98
+	out	00h,al
+	jmp	$+2
+	jmp	$+2
+	in	al,00h		; get the status
+else    ; NEC_98
 	out	20h,al
 	jmp	$+2
 	in	al,20h		; get the status
+endif   ; NEC_98
 	or	al,al
 	jnz	TheEnd		; if other pending EOIs, just exit
 
@@ -322,6 +409,29 @@ endif
 	pop	ds
 	mov	dx,codeOFFSET timer_int
 	int	21h
+ifdef   NEC_98
+	mask	TIMERMASK
+	mov	al,36h
+	out	timodeset,al		; Timer mode set
+	delay	8253,O-O
+	mov	ax,0f000h		;count(25msec * 2457.6)
+	push	es
+	push	ax
+	mov	ax,40h
+	mov	es,ax
+	test	byte ptr es:[101h],80h		; Q : clock 2.5 MHz ?
+	pop	ax
+	pop	es
+	jz	@f			;5MHz,10MHz,12MHz,20MHz 25MHz set
+	mov	ax,0c300h		;8MHz,16MHz  set
+@@:
+	out	ticntset,al
+	delay	8253,O-O
+	xchg	ah,al
+	out	ticntset,al
+	unmask	TIMERMASK
+	sti
+endif   ; NEC_98
 edone:
 	pop	ds
 	ret
@@ -359,6 +469,9 @@ cBegin	nogen
 
 	cmp	[enabled],0
 	je	ddone
+ifdef   NEC_98
+	mask	TIMERMASK
+endif   ; NEC_98
 	mov	[enabled],0
 
 ; Restore the timer interrupt vector to point to previous value
@@ -513,6 +626,16 @@ ktnext: add	di,SIZE tiblock
 
 ktexit: mov	cx,ax
 cEnd
+
+ifdef   NEC_98
+LabelFP <PUBLIC, InquireLongInts>
+;------- '88/01/07 -----------------------------------
+	MOV	AX,1
+;	mov	ax,cs:[AT_DOS30]
+;------------------------------------------------------
+	mov	cx,ax
+	retf
+endif   ; NEC_98
 
 sEnd	CODE		; End of code segment
 

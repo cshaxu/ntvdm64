@@ -2353,3 +2353,5 @@ post-publication targeted checks.
 - [G069-G075 multimedia originals](evidence/t485-s1/g069-g075.md), [receipt](evidence/t485-s1/g069-g075-result.json), [S18 closure](evidence/t485-s1/s18-closure.md) and [inventory](evidence/t485-s1/s18-closure-inventory.json).
 
 - [G076-G078 OLE originals](evidence/t485-s1/g076-g078.md) and [receipt](evidence/t485-s1/g076-g078-result.json).
+
+- [G079-G085 source checkpoint](evidence/t485-s1/g079-g085.md), [receipt](evidence/t485-s1/g079-g085-result.json) and [G079 media decision](evidence/t485-s1/g079.md).
