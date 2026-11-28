@@ -48,18 +48,18 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
             szClassName[0] = szItemName[0] = '\0';
             irgchFormats = 0; //always start with 0
             vObjPasteLinkSpecial = vbObjLinkOnly = FALSE;
-            
+
             bObjAvail  = OleQueryCreateFromClip(PROTOCOL, olerender_draw, 0) == OLE_OK;
             bLinkAvail = OleQueryLinkFromClip(PROTOCOL, olerender_draw, 0) == OLE_OK;
 
             if (bObjAvail || bLinkAvail)
             {
-		        GetClipObjectInfo(szClassName, szItemName);
-		        SetWindowText(GetDlgItem(hDlg,IDD_CLIPOWNER), szClassName);
-		        SetWindowText(GetDlgItem(hDlg,IDD_ITEM), szItemName);
+                GetClipObjectInfo(szClassName, szItemName);
+                SetWindowText(GetDlgItem(hDlg,IDD_CLIPOWNER), szClassName);
+                SetWindowText(GetDlgItem(hDlg,IDD_ITEM), szItemName);
             }
             else
-		        ShowWindow(GetDlgItem(hDlg,IDD_SOURCE), SW_HIDE);
+                ShowWindow(GetDlgItem(hDlg,IDD_SOURCE), SW_HIDE);
 
             if (bObjAvail || bLinkAvail)
             /* then there's an object on clipboard */
@@ -81,11 +81,11 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
             /* select what Write would normally take */
             SendMessage(hwndList, LB_SETCURSEL, nWhichToSelect, 0L);
 
-            EnableWindow(GetDlgItem(hDlg, IDD_PASTELINK), bLinkAvail &&  
+            EnableWindow(GetDlgItem(hDlg, IDD_PASTELINK), bLinkAvail &&
                          rgchFormats[nWhichToSelect] != CF_TEXT);
 
             if (!bObjAvail && bLinkAvail)
-            /* then we've got the object format in the list box, but don't want to 
+            /* then we've got the object format in the list box, but don't want to
                enable paste if its selected */
                 EnableWindow(GetDlgItem(hDlg, IDD_PASTE), nWhichToSelect != 0);
 
@@ -95,7 +95,7 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
         case WM_ACTIVATE:
             if (wParam)
                 vhWndMsgBoxParent = hDlg;
-        break; 
+        break;
 
         case WM_SYSCOMMAND:
             switch(wParam & 0xFFF0)
@@ -117,13 +117,13 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
                         return TRUE;
                         case LBN_SELCHANGE:
                             if (!bObjAvail && bLinkAvail)
-                            /*  then we've got the object format in the list box, but don't want to 
+                            /*  then we've got the object format in the list box, but don't want to
                                 enable paste if its selected */
-                                EnableWindow(GetDlgItem(hDlg, IDD_PASTE),  
+                                EnableWindow(GetDlgItem(hDlg, IDD_PASTE),
                                     SendMessage(LOWORD(lParam), LB_GETCURSEL, 0, 0L) != 0);
 
-                            EnableWindow(GetDlgItem(hDlg, IDD_PASTELINK), 
-                                bLinkAvail &&  
+                            EnableWindow(GetDlgItem(hDlg, IDD_PASTELINK),
+                                bLinkAvail &&
                                   (GetFormatClip(SendMessage(LOWORD(lParam), LB_GETCURSEL, 0, 0L)) != CF_TEXT));
                         return TRUE;
                     }
@@ -151,7 +151,7 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
                     }
 
 
-                    if (wParam == IDD_PASTELINK) 
+                    if (wParam == IDD_PASTELINK)
                         if (i > 0)
                             vObjPasteLinkSpecial = TRUE;
                         else
@@ -174,7 +174,7 @@ int FAR PASCAL fnPasteSpecial(HWND hDlg, unsigned message, WORD wParam, LONG lPa
 static int FillListFormat(HWND hwndList, BOOL bObjAvail)
     /* fill hwndList with all the formats available on clipboard */
     /* return index of which format Write would normally take */
-{ 
+{
    WORD cfFormat = NULL;
    int nDefFormat= -1;
    char szFormat[cchMaxSz];
@@ -186,7 +186,7 @@ static int FillListFormat(HWND hwndList, BOOL bObjAvail)
         if (bObjAvail)
             If text comes before native, then text is default.
             else object is default
-        else no object available 
+        else no object available
             if text is there it is the default,
             else default is first come first server of bitmap, metafile or DIB
     **/
@@ -279,12 +279,12 @@ static BOOL GetClipObjectInfo(LPSTR szClass, LPSTR szItem)
 /* return TRUE if error */
 /* only gets ownerlink class, assumes its available */
 {
-	HANDLE hData=NULL;
+    HANDLE hData=NULL;
     LPSTR lpData=NULL;
     BOOL bRetval = TRUE;
     char szFullItem[CBPATHMAX],*pch;
 
-	OpenClipboard( hDOCWINDOW );
+    OpenClipboard( hDOCWINDOW );
 
     if ((hData = GetClipboardData(vcfOwnerLink)) == NULL)
     if ((hData = GetClipboardData(vcfLink)) == NULL)
@@ -306,7 +306,7 @@ static BOOL GetClipObjectInfo(LPSTR szClass, LPSTR szItem)
 
     /* first doc name */
     do
-       *pch++ = *lpData; 
+       *pch++ = *lpData;
     while(*lpData++);
 
     /* second item name (if there) */
@@ -314,17 +314,31 @@ static BOOL GetClipObjectInfo(LPSTR szClass, LPSTR szItem)
     {
         *(pch-1) = ' ';
         do
-            *pch++ = *lpData; 
+            *pch++ = *lpData;
         while(*lpData++);
     }
 
     /* get rid of path.  pch now points to \0 */
+#ifdef DBCS //T-HIROYN 1992.07.13
+    pch = AnsiPrev(szFullItem,pch);				//02/26/93 T-HIROYN
+    while (pch != szFullItem) {
+        if ((*(pch) == '\\') || (*(pch) == ':')) {
+            pch++;
+            break;
+        }
+        else
+            pch = AnsiPrev(szFullItem,pch);
+	}
+    if ((*(pch) == '\\') || (*(pch) == ':'))	//02/26/93 T-HIROYN
+		pch++;
+#else
     --pch;
     while (pch != szFullItem)
         if ((*(pch-1) == '\\') || (*(pch-1) == ':'))
             break;
         else
             --pch;
+#endif
 
     lstrcpy(szItem,(LPSTR)pch);
 
@@ -332,9 +346,9 @@ static BOOL GetClipObjectInfo(LPSTR szClass, LPSTR szItem)
 
     end:
     if (lpData)
-	    GlobalUnlock(hData);
+        GlobalUnlock(hData);
 
-	CloseClipboard();
+    CloseClipboard();
 
     return bRetval;
 }
@@ -352,3 +366,4 @@ static BOOL IsFormatAvailable(WORD cfFormat)
     return bRetval;
 }
 
+

@@ -4,9 +4,9 @@
 
 /* kanji.h ----- kanji primitives forward declaration. */
 
-#ifdef KANJI
+#ifdef DBCS
 
-/***** common definition for Korea, Japan and Taiwan *****/
+/***** common definition for Korea, Japan and Taiwan PRC *****/
 
 /* CHLS (c of half line spacing) used to indicate the default
    line spacing.  Used in createww.c and initmmw.c */
@@ -17,8 +17,8 @@
 #define chlsDefault     chlsOneHalf
 
 
-/* HDC		   KanjiGetDC(HWND);	    */
-/* void FAR PASCAL SetMapperFlags(HDC, long);	*/
+/* HDC             KanjiGetDC(HWND);        */
+/* void FAR PASCAL SetMapperFlags(HDC, long);   */
 /* And the kludge value to be used. */
 #define NEC_HACK      ((long) 0x04)
 
@@ -70,7 +70,7 @@ BOOL     FPasteTooLarge(unsigned long);
 
 /******* KOREA specific definitons *******/
 
-#ifdef	KOREA
+#ifdef  KOREA
 /* Used in GetKanjiMeasurement */
 #define bKanji1Min   0xA1
 /* First byte of a kanji space. */
@@ -80,65 +80,69 @@ BOOL     FPasteTooLarge(unsigned long);
 /* 1 byte kanji period. */
 #define bKanjiKuten 0xA1
 
-#define FKanji1(_ch) (((int) (_ch))>=0x00A1 && ((int) (_ch))<=0x00FE)
+#define FKanji1(_ch) (((int) (_ch))>=0x0081 && ((int) (_ch))<=0x00FE)
+#define FKanji2(_ch) (((int) (_ch))>=0x0041 && ((int) (_ch))<=0x00FE)
+#define FKana(_ch)      (FALSE)
+/* Excludes any kana punctuations. */
+#define FKanaText(_ch)  ((0xB0 <= ((int) (_ch)) && ((int) (_ch)) <= 0xC8) \
+                          || (0xCA <= ((int) (_ch)) && ((int) (_ch)) <= 0xFD))
+#define FKanaPunct(_ch) (0xA1 <= ((int) (_ch)) && ((int) (_ch)) <= 0xA2)
 
 #define FKanjiSpace(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
-				 ((int) (_ch2)) == 0x00A1)
+                                 ((int) (_ch2)) == 0x00A1)
 #define FKanjiQMark(_ch1, _ch2) (((int) (_ch1)) == 0x00A3 && \
-				 ((int) (_ch2)) == 0x00AF)
+                                 ((int) (_ch2)) == 0x00AF)
 #define FKanjiPeriod(_ch1, _ch2) (((int) (_ch1)) == 0x00A3 && \
-				  ((int) (_ch2)) == 0x00AE)
-#define FKanjiBang(_ch1, _ch2)	 (((int) (_ch1)) == 0x00A1 && \
-				  ((int) (_ch2)) == 0x00A1)
+                                  ((int) (_ch2)) == 0x00AE)
+#define FKanjiBang(_ch1, _ch2)   (((int) (_ch1)) == 0x00A1 && \
+                                  ((int) (_ch2)) == 0x00A1)
 #define FKanjiKuten(_ch1, _ch2)  (((int) (_ch1)) == 0x00A1 && \
-				  ((int) (_ch2)) == 0x00A3)
-
-#define KANJI_CHARSET HANGEUL_CHARSET
+                                  ((int) (_ch2)) == 0x00A3)
 
 
 /* Since the higher half of 1-byte character codes are used for
    kanas and the first byte of a kanji character, we will use
    kanji characters for our markers. */
+#define chEMark     ((CHAR) 0xA4)
+#define chStatPage  ((CHAR) 0xBB)
+#if 0
 #define chMark1     ((CHAR) 0xA1)
 #define chEMark     ((CHAR) 0xDF)
 #define chStatPage  ((CHAR) 0xB7)
 #define chStatRH    ((CHAR) 0xB5)
+#endif
 
-#ifdef	CODE_TABLE
+#ifdef  CODE_TABLE
 /* The following tables defines those characters which can be display
    beyond the right margin.
    Refer to FAdmitCh2 function in d_FORM1.c */
 
-#define MPDCHRGCHIDX_MAC    4
-static CHAR mpdchrgchIdx[4] = {0xA1, 0xA3, 0xAA, 0xAB};
-static int  mpdchichMax[4] = {19, 4, 9, 12};
+#define MPDCHRGCHIDX_MAC    2
+static CHAR mpdchrgchIdx[2] = {0xA1, 0xA3};
+static int  mpdchichMax[2] = {13, 12};
 
-static CHAR mpdchrgch[4][19] = {
-	  /* A1 */ {0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA9, 0xAA, 0xAF,
-		    0xB1, 0xB3, 0xB5, 0xB7, 0xB9, 0xBB, 0xBD, 0xC6, 0xC7, 0xC8},
-	  /* A3 */ {0xA2, 0xA9, 0xDD, 0xFD},
-	  /* AA */ {0xA1, 0xA3, 0xA5, 0xA7, 0xA9, 0xC3, 0xE3, 0xE5, 0xE7},
-	  /* AB */ {0xA1, 0xA3, 0xA5, 0xA7, 0xA9, 0xC3, 0xE3, 0xE5,
-		    0xE7, 0xEE, 0xF5, 0xF6}
-			       };
+static CHAR mpdchrgch[2][13] = {
+          /* A1 */ {0xA1, 0xAF, 0xB1, 0xB3, 0xB5, 0xB7, 0xB9, 0xBB, 0xBD, 0xC6, 0xC7, 0xC8, 0xC9},
+          /* A3 */ {0xA1, 0xA2, 0xA5, 0xA7, 0xA9, 0xAC, 0xAE, 0xBA, 0xBB, 0xBF, 0xDD, 0xFD}
+                               };
 
 /* The followin tables specify characters which can exist beyond the
    right margin provided there is a kanji character on its left side
    Refer to FOptAdmitCh2 in d_FORM1.c on how to use them */
 
 #define OPTADMIT2IDX_MAC    1
-static	CHAR OptAdmit2Idx[1] = {0xA3};
-static	int OptAdmit2ichMax[1] = {6};
-static	CHAR mpdchrgchOptAdmit2[1][6] = {
-		{0xA1, 0xAC, 0xAE, 0xBA, 0xBB, 0xBF}
-					};
-#endif	    /* CODE_TABLE */
+static  CHAR OptAdmit2Idx[1] = {0xA3};
+static  int OptAdmit2ichMax[1] = {6};
+static  CHAR mpdchrgchOptAdmit2[1][6] = {
+                {0xA1, 0xAC, 0xAE, 0xBA, 0xBB, 0xBF}
+                                        };
+#endif      /* CODE_TABLE */
 
-#endif	    /* Korea */
+#endif      /* Korea */
 
 /******* JAPAN specific definitons *******/
 
-#ifdef	JAPAN
+#ifdef  JAPAN
 /* Used in GetKanjiMeasurement */
 #define bKanji1Min   0x81
 /* First byte of a kanji space. */
@@ -150,6 +154,10 @@ static	CHAR mpdchrgchOptAdmit2[1][6] = {
 
 #define FKanji1(_ch) ((((int) (_ch))>=0x0081 && ((int) (_ch))<=0x009f)  \
                    || (((int) (_ch))>=0x00e0 && ((int) (_ch))<=0x00fc))
+//T-HIROYN Win3.1
+#define FKanji2(_ch) ((((int) (_ch))>=0x0040 && ((int) (_ch))<=0x007e)  \
+                   || (((int) (_ch))>=0x0080 && ((int) (_ch))<=0x00fc))
+
 #define FKana(_ch)      (0xA0 <= ((int) (_ch)) && ((int) (_ch)) <= 0xdf)
 /* Excludes any kana punctuations. */
 #define FKanaText(_ch)  (0xA6 <= ((int) (_ch)) && ((int) (_ch)) <= 0xDD)
@@ -167,18 +175,24 @@ static	CHAR mpdchrgchOptAdmit2[1][6] = {
 #define FKanjiKuten(_ch1, _ch2)  (((int) (_ch1)) == 0x0081 && \
                                   ((int) (_ch2)) == 0x0042)
 
-#define KANJI_CHARSET SHIFTJIS_CHARSET
-
-
+/* Write 3.1j endmark and pagemark is 1-byte charcter
+ *                              t-Yoshio May 26,92
+ */
+//Win3.1 New Code
+#define chEMark     ((CHAR) 0xA4)
+#define chStatPage  ((CHAR) 0xBB)
 /* Since the higher half of 1-byte character codes are used for
    kanas and the first byte of a kanji character, we will use
    kanji characters for our markers. */
+//Win3.0
+#if 0
 #define chMark1     ((CHAR) 0x81)
 #define chEMark     ((CHAR) 0x9F)
 #define chStatPage  ((CHAR) 0x74)
 #define chStatRH    ((CHAR) 0x72)
+#endif
 
-#ifdef	CODE_TABLE
+#ifdef  CODE_TABLE
 /* The following tables defines those characters which can be display
    beyond the right margin.
    Refer to FAdmitCh2 function in d_FORM1.c */
@@ -198,25 +212,95 @@ static CHAR mpdchrgch[4][24] = {
              /* 0x85 */ {0x41, 0x46, 0x48, 0x7C, 0x9D, 0x9F, 0xA1, 0xA2,
                          0xA3, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB,
                          0xAC, 0xAD, 0xDC, 0xDD}
-			       };
+                               };
 /* The followin tables specify characters which can exist beyond the
    right margin provided there is a kanji character on its left side
    Refer to FOptAdmitCh2 in d_FORM1.c on how to use them */
 
 #define OPTADMIT2IDX_MAC    2
-static	CHAR OptAdmit2Idx[2] = {0x81, 0x85};
-static	int OptAdmit2ichMax[2] = {6,6};
-static	CHAR mpdchrgchOptAdmit2[2][6] = {
+static  CHAR OptAdmit2Idx[2] = {0x81, 0x85};
+static  int OptAdmit2ichMax[2] = {6,6};
+static  CHAR mpdchrgchOptAdmit2[2][6] = {
                         {0x43, 0x44, 0x46, 0x47, 0x48, 0x49},
                         {0x40, 0x49, 0x4A, 0x4B, 0x4D, 0x5E}
-					};
-#endif	    /* CODE_TABLE */
+                                        };
+#endif      /* CODE_TABLE */
 
-#endif	    /* Japan */
+#endif      /* Japan */
+
+/******* PRC specific definitons *******/
+
+
+#ifdef  PRC
+/* Used in GetKanjiMeasurement */
+#define bKanji1Min   0x81
+/* First byte of a kanji space. */
+#define bKanjiSpace1 0xA1
+/* Second byte of a kanji space. */
+#define bKanjiSpace2 0xA1
+/* 1 byte kanji period. */
+#define bKanjiKuten 0x7F
+
+#define FKanji1(_ch) (((int) (_ch))>=0x0081 && ((int) (_ch))<=0x00FE)
+/* Excludes any kana punctuations. */
+#define FKanaText(_ch)  ((0x81 <= ((int) (_ch)) && ((int) (_ch)) <= 0xA0) ||  \
+	                     (0xAA <= ((int) (_ch)) && ((int) (_ch)) <= 0xFE))
+
+#define FKanaPunct(_ch) (0xA1 <= ((int) (_ch)) && ((int) (_ch)) <= 0xA9)
+
+#define FKanjiSpace(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
+                                 ((int) (_ch2)) == 0x00A1)
+#define FKanjiQMark(_ch1, _ch2) (((int) (_ch1)) == 0x00A3 && \
+                                 ((int) (_ch2)) == 0x00BF)
+#define FKanjiPeriod(_ch1, _ch2) (((int) (_ch1)) == 0x00A3 && \
+                                  ((int) (_ch2)) == 0x00AE)
+#define FKanjiBang(_ch1, _ch2)   (((int) (_ch1)) == 0x00A3 && \
+                                  ((int) (_ch2)) == 0x00A1)
+#define FKanjiKuten(_ch1, _ch2)  (((int) (_ch1)) == 0x00A1 && \
+                                  ((int) (_ch2)) == 0x00A2)
+
+
+/* Since the higher half of 1-byte character codes are used for
+   kanas and the first byte of a kanji character, we will use
+   kanji characters for our markers. */
+#define chMark1     ((CHAR) 0xA1)
+#define chEMark     ((CHAR) 0xF4)
+#define chStatPage  ((CHAR) 0x6E)
+#define chStatRH    ((CHAR) 0x72)
+
+#ifdef  CODE_TABLE
+/* The following tables defines those characters which can be display
+   beyond the right margin.
+   Refer to FAdmitCh2 function in d_FORM1.c */
+
+#define MPDCHRGCHIDX_MAC    2
+static CHAR mpdchrgchIdx[2] = {0xA1, 0xA3};
+static int  mpdchichMax[2]  = {11,13};
+
+static CHAR mpdchrgch[2][13] = {
+	            /* 0xA1 */     {0xA2, 0xA3, 0xAF, 0xB1, 0xB3, 0xB5, 0xB7, 
+                                0xB9, 0xBB, 0xBD, 0xBF},
+	            /* 0xA3 */     {0xA1, 0xA2, 0xA7, 0xA9, 0xAC, 0xAE, 0xBA, 
+                                0xBB, 0xBF, 0xDD, 0xE0, 0xFC, 0xFD},
+						       };
+/* The followin tables specify characters which can exist beyond the
+   right margin provided there is a kanji character on its left side
+   Refer to FOptAdmitCh2 in d_FORM1.c on how to use them */
+
+#define OPTADMIT2IDX_MAC    2
+static  CHAR OptAdmit2Idx[2] = {0xA1, 0xA3};
+static  int OptAdmit2ichMax[2] = {1,5};
+static  CHAR mpdchrgchOptAdmit2[2][5] = {
+	                   /* 0xA1 */         { 0xA3 },
+	                   /* 0xA3 */         { 0xA1, 0xAE, 0xBA, 0xBB, 0xBF }
+	                                    };
+#endif      /* CODE_TABLE */
+
+#else  
 
 /******* TAIWAN specific definitons *******/
 
-#ifdef	TAIWAN
+#ifdef  TAIWAN
 /* Used in GetKanjiMeasurement */
 #define bKanji1Min   0xA1
 /* First byte of a kanji space. */
@@ -226,9 +310,9 @@ static	CHAR mpdchrgchOptAdmit2[2][6] = {
 /* 1 byte kanji period. */
 #define bKanjiKuten 0x7F
 
-#define FKanji1(_ch) (((int) (_ch))>=0x00A1 && ((int) (_ch))<=0x00FE)
+#define FKanji1(_ch) (((int) (_ch))>=0x0081 && ((int) (_ch))<=0x00FE)
 /* Excludes any kana punctuations. */
-#define FKanaText(_ch)	(0xA4 <= ((int) (_ch)) && ((int) (_ch)) <= 0xFE)
+#define FKanaText(_ch)  (0xA4 <= ((int) (_ch)) && ((int) (_ch)) <= 0xFE)
 #define FKanaPunct(_ch) (0xA1 <= ((int) (_ch)) && ((int) (_ch)) <= 0xA3)
 
 #define FKanjiSpace(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
@@ -237,12 +321,10 @@ static	CHAR mpdchrgchOptAdmit2[2][6] = {
                                  ((int) (_ch2)) == 0x0048)
 #define FKanjiPeriod(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
                                   ((int) (_ch2)) == 0x0044)
-#define FKanjiBang(_ch1, _ch2)	 (((int) (_ch1)) == 0x00A1 && \
+#define FKanjiBang(_ch1, _ch2)   (((int) (_ch1)) == 0x00A1 && \
                                   ((int) (_ch2)) == 0x0049)
 #define FKanjiKuten(_ch1, _ch2)  (((int) (_ch1)) == 0x00A1 && \
                                   ((int) (_ch2)) == 0x0042)
-
-#define KANJI_CHARSET	CHINESEBIG5_CHARSET
 
 
 /* Since the higher half of 1-byte character codes are used for
@@ -253,7 +335,7 @@ static	CHAR mpdchrgchOptAdmit2[2][6] = {
 #define chStatPage  ((CHAR) 0x6E)
 #define chStatRH    ((CHAR) 0x72)
 
-#ifdef	CODE_TABLE
+#ifdef  CODE_TABLE
 /* The following tables defines those characters which can be display
    beyond the right margin.
    Refer to FAdmitCh2 function in d_FORM1.c */
@@ -263,24 +345,80 @@ static CHAR mpdchrgchIdx[1] = {0xA1};
 static int  mpdchichMax[1] = {24};
 
 static CHAR mpdchrgch[1][24] = {
-			{0x41, 0x42, 0x43, 0x44, 0x46, 0x47, 0x48, 0x49,
-			 0x4A, 0x4D, 0x4E, 0x51, 0x52, 0x53, 0x54, 0x62,
-			 0x66, 0x6A, 0x77, 0x7B, 0x7E, 0xA2, 0xA4, 0xA8}
-			       };
+                        {0x41, 0x42, 0x43, 0x44, 0x46, 0x47, 0x48, 0x49,
+                         0x4A, 0x4D, 0x4E, 0x51, 0x52, 0x53, 0x54, 0x62,
+                         0x66, 0x6A, 0x77, 0x7B, 0x7E, 0xA2, 0xA4, 0xA8}
+                               };
 
 /* The followin tables specify characters which can exist beyond the
    right margin provided there is a kanji character on its left side
    Refer to FOptAdmitCh2 in d_FORM1.c on how to use them */
 
 #define OPTADMIT2IDX_MAC    1
-static	CHAR OptAdmit2Idx[1] = {0xA1};
-static	int OptAdmit2ichMax[1] = {6};
-static	CHAR mpdchrgchOptAdmit2[1][6] = {
-			0x43, 0x44, 0x46, 0x47, 0x48, 0x49,
-					};
-#endif	    /* CODE_TABLE */
+static  CHAR OptAdmit2Idx[1] = {0xA1};
+static  int OptAdmit2ichMax[1] = {6};
+static  CHAR mpdchrgchOptAdmit2[1][6] = {
+                        0x43, 0x44, 0x46, 0x47, 0x48, 0x49,
+                                        };
+#endif      /* CODE_TABLE */
 
-#endif	    /* Taiwan */
+#endif      /* Taiwan */
 
-#endif	    /* Kanji */
+#endif  /* PRC */
 
+#ifdef USA
+#define chMark1     ((CHAR) 0x81)
+#define chStatPage      (CHAR)'\273'
+#define chStatRH        '>'
+#define chEMark         (CHAR)'\244'
+
+
+/* Used in GetKanjiMeasurement */
+#define bKanji1Min   0xA1
+/* First byte of a kanji space. */
+#define bKanjiSpace1 0xA1
+/* Second byte of a kanji space. */
+#define bKanjiSpace2 0xA1
+/* 1 byte kanji period. */
+#define bKanjiKuten 0xA1
+
+#define FKanji1(_ch) (((int) (_ch))>=0x00A1 && ((int) (_ch))<=0x00FE)
+/* Excludes any kana punctuations. */
+#define FKanaText(_ch)  (0xA4 <= ((int) (_ch)) && ((int) (_ch)) <= 0xFE)
+#define FKanaPunct(_ch) (0xA1 <= ((int) (_ch)) && ((int) (_ch)) <= 0xA3)
+
+#define FKanjiSpace(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
+                                 ((int) (_ch2)) == 0x0040)
+#define FKanjiQMark(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
+                                 ((int) (_ch2)) == 0x0048)
+#define FKanjiPeriod(_ch1, _ch2) (((int) (_ch1)) == 0x00A1 && \
+                                  ((int) (_ch2)) == 0x0044)
+#define FKanjiBang(_ch1, _ch2)   (((int) (_ch1)) == 0x00A1 && \
+                                  ((int) (_ch2)) == 0x0049)
+#define FKanjiKuten(_ch1, _ch2)  (((int) (_ch1)) == 0x00A1 && \
+                                  ((int) (_ch2)) == 0x0042)
+
+#ifdef  CODE_TABLE
+/* The following tables defines those characters which can be display
+   beyond the right margin.
+   Refer to FAdmitCh2 function in d_FORM1.c */
+
+#define MPDCHRGCHIDX_MAC    0
+static CHAR mpdchrgchIdx[1] = {0};
+static int  mpdchichMax[1] = {0};
+
+static CHAR mpdchrgch[1][1] = {0};
+
+/* The followin tables specify characters which can exist beyond the
+   right margin provided there is a kanji character on its left side
+   Refer to FOptAdmitCh2 in d_FORM1.c on how to use them */
+
+#define OPTADMIT2IDX_MAC    0
+static  CHAR OptAdmit2Idx[1] = {0};
+static  int OptAdmit2ichMax[1] = {0};
+static  CHAR mpdchrgchOptAdmit2[1][1] = {0};
+#endif      /* CODE_TABLE */
+
+#endif
+
+#endif      /* Kanji */

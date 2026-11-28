@@ -55,6 +55,12 @@
 #include "dbcs.h"
 #endif
 
+#ifdef JAPAN //T-HIROYN Win3.1
+#include "kanji.h"
+int    changeKanjiftc = FALSE;
+int    newKanjiftc = ftcNil;
+#endif
+
 /* E X T E R N A L S */
 
 extern HWND vhWnd;  /* WINDOWS: Handle of the current document display window*/
@@ -182,8 +188,10 @@ int NEAR MdInsUpdInsertW( WORD, WORD, RECT *);
 int NEAR MdInsUpdInsertCh( CHAR, CHAR, RECT *);
 #endif /* ifdef DBCS */
 
-#ifdef	KOREA
-int     IsInterim, WasInterim;
+#ifdef  KOREA
+int     IsInterim = 0;
+int     WasInterim = 0;
+BOOL    fInterim = FALSE; // MSCH bklee 12/22/94
 #endif
 
 
@@ -220,7 +228,7 @@ fail to find a valid vdlIns, and call CpBeginLine, which forces an
 update of the entire screen.
 */
 
-#ifdef KOREA		       /* global to MdUpIns 90.12.28 */
+#ifdef KOREA                   /* global to MdUpIns 90.12.28 */
 int     dxpCh;
 #endif
 
@@ -250,7 +258,16 @@ int kc;         /* Keyboard Character */
  CHAR   chDBCS2 = '\0'; /* Used to hold the second byte of a DBCS character */
 #endif /* DBCS */
 
-#ifdef DBCS			    /* was in JAPAN */
+#ifdef JAPAN //T-HIROYN Win3.1
+RetryAlpha:
+    if(changeKanjiftc) {
+        changeKanjiftc = FALSE;
+        ApplyCLooks(&vchpSel, sprmCFtc, newKanjiftc);
+    }
+    changeKanjiftc = FALSE;
+#endif
+
+#ifdef DBCS                         /* was in JAPAN */
     if( kc == 0x000d )
           kc = 0x000a;
 #endif
@@ -263,12 +280,12 @@ int kc;         /* Keyboard Character */
 
 /* Shut down the caret blink timer -- we don't want its messages or its cost */
 
-#ifndef DBCS			/* was in JAPAN */
+#ifndef DBCS                    /* was in JAPAN */
  KillTimer( vhWnd, tidCaret );
 #endif
 
 #ifdef OLDBACKSPACE
-/* Backspace in Win 3.0 has been changed to function 
+/* Backspace in Win 3.0 has been changed to function
    identically like the Delete key ..pault 6/20/89 */
 
 /* Handle BACKSPACE when there's a selection. DELETE with selection has already
@@ -338,7 +355,7 @@ by edit in FBeginInsert */
                 /* KcInputNextKey will return kcNil if a nonkey */
                 /* event occurs */
     RECT rc;
-#ifndef  KOREA		     /* has been defined globally */
+#ifndef  KOREA               /* has been defined globally */
     int dxpCh;
 #endif
 
@@ -423,6 +440,10 @@ by edit in FBeginInsert */
                 cpDelete = CpFirstSty(cpT, styChar);
                 cchDelete = CpLimSty(cpDelete, styChar) - cpDelete;
 
+#if defined(NEED_FOR_NT351_TAIWAN)  //Removed by bklee //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/24/93
+    if ( cchDelete > 1 && (cpDelete + cchDelete + cchInsBlock) > cpMacCur )
+        cchDelete = 1;
+#endif  TAIWAN
 
 #else
             case kcDelNext: /* Delete following character */
@@ -774,7 +795,7 @@ BadKey:             _beep();
             case kcTab:             /* Tab */
                 kc = chTab;
                 break;
-            default:        
+            default:
 #if WINVER >= 0x300
                 if (kc == kcNonReqHyphen)    /* Substitute for non-required hyphen */
                     {
@@ -795,12 +816,27 @@ BadKey:             _beep();
     if (IsDBCSLeadByte(kc)) {
         /* We are dealing with the first byte of the DBCS character. */
         /* In case of DBCS letter, wInsert is equal to wShow. */
-
-        if ((chDBCS2 = GetDBCSsecond()) != '\0')
+#ifdef JAPAN //T-HIROYN Win3.1
+        if( ftcNil != (newKanjiftc = GetKanjiFtc(&vchpInsert)) ) {   //(menu.c)
+            changeKanjiftc = TRUE;
+            goto EndAlphaMode;
+        }
+#endif
+        if ((chDBCS2 = GetDBCSsecond()) != '\0') {
             mdInsUpd = MdInsUpdInsertW( MAKEWORD(kc, chDBCS2),
                                         MAKEWORD(kc, chDBCS2), &rc );
-    } else
+        }
+    } else {
+#ifdef JAPAN //T-HIROYN Win3.1
+        if (FKana(kc)) {
+            if( ftcNil != (newKanjiftc = GetKanjiFtc(&vchpInsert)) ) {
+                changeKanjiftc = TRUE;
+                goto EndAlphaMode;
+            }
+        }
+#endif
         mdInsUpd = MdInsUpdInsertW( MAKEWORD(0, kc), MAKEWORD(0, chShow), &rc);
+    }
 #else
 /* Insert character kc into the document. Show character chShow (which is
 equal to kc except for cases such as non-breaking space, etc. */
@@ -841,14 +877,14 @@ LInvalIns:
                 pedl->fValid = fFalse;
                 dlT--;
             }
-#ifdef	DBCS	/* was in JAPAN; KenjiK '90-11-03 */
-		// deal with the character beyond end of the line.
-	else
-#ifdef	KOREA  /* protect from displaying picture abnormally */
-	    if(((pedl+1)->cpMin == cpFirstEdit && FOptAdmitCh(kc, chDBCS2))
-		&& !pedl->fGraphics)
+#ifdef  DBCS    /* was in JAPAN; KenjiK '90-11-03 */
+                // deal with the character beyond end of the line.
+        else
+#ifdef  KOREA  /* protect from displaying picture abnormally */
+            if(((pedl+1)->cpMin == cpFirstEdit && FOptAdmitCh(kc, chDBCS2))
+                && !pedl->fGraphics)
 #else
-	    if ((pedl+1)->cpMin == cpFirstEdit && FOptAdmitCh(kc, chDBCS2))
+            if ((pedl+1)->cpMin == cpFirstEdit && FOptAdmitCh(kc, chDBCS2))
 #endif
             {
                 /* We do exactly the same as above, except setting
@@ -871,7 +907,7 @@ LInvalIns:
         }
 #endif
 
-#ifdef	KOREA	/* 90.12.28 sangl */
+#ifdef  KOREA   /* 90.12.28 sangl */
 {
 BOOL    UpNext=FALSE;
 screenup:
@@ -899,7 +935,7 @@ screenup:
                     FUpdateOneDl( dlT + 1 );
                     }
                 }
-#ifdef	KOREA	/* 90.12.28 sangl */
+#ifdef  KOREA   /* 90.12.28 sangl */
             else if (UpNext && ((dlT+1) < wwdCurrentDoc.dlMac))
                         FUpdateOneDl(dlT + 1);
 #endif
@@ -912,14 +948,23 @@ screenup:
             ToggleSel(selCur.cpFirst, selCur.cpLim, fTrue);
             break;
             }   /* end switch (mdInsUpd) */
-#ifdef	KOREA	/* 90.12.28 sangl */
+#ifdef  KOREA   /* 90.12.28 sangl */
     if (IsInterim) {
         if (mdInsUpd>=mdInsUpdOneLine) {
                 ClearInsertLine();
                 vxpCursLine -= dxpCh;
                 DrawInsertLine();
         }
-        while ( ((kc=KcInputNextHan()) < 0xA1) || (kc>0xFE) );
+
+//      while ( ((kc=KcInputNextHan()) < 0xA1) || (kc>0xFE) );
+        while ( (((kc=KcInputNextHan()) < 0x81) || (kc>0xFE)) && (kc != VK_MENU));  // MSCH bklee 12/22/94
+
+        if(kc == VK_MENU) { // MSCH bklee 12/22/94
+           fInterim = IsInterim = 0;
+           ichInsert -= 2;
+           goto nextstep;
+        }
+
         chDBCS2 = GetDBCSsecond();
         mdInsUpd = MdInsUpdInsertW(MAKEWORD(kc, chDBCS2),
                                         MAKEWORD(kc, chDBCS2), &rc);
@@ -933,6 +978,15 @@ screenup:
         }
     }                           /* ex: all consonants */
 }               /* For screenup: 90.12.28 sangl */
+
+nextstep : // MSCH bklee 12/22/94
+
+/*        if(IsInterim && kc == VK_MENU) { // MSCH bklee 12/22/94
+           ClearInsertLine();
+           UpdateWw(wwCur, fFalse);
+           goto EndAlphaMode;
+        } */
+
         if (WasInterim)
           { MSG msg;
             int wp;
@@ -945,11 +999,10 @@ screenup:
                         }
                 WasInterim = 0;
             }
-#endif	/* KOREA */
+#endif  /* KOREA */
     } /* end for */
 
 EndAlphaMode:
-
  Scribble( 7, 'N' );
  EndInsert();       /* Clean Up Insertion Block */
 #ifdef CASHMERE
@@ -988,7 +1041,7 @@ Abort:
 
  blt( &vchpInsert, &vchpSel, cwCHP );
 
-#ifdef	KOREA
+#ifdef  KOREA
  if (WasInterim)
     { MoveLeftRight(kcLeft);
       WasInterim = 0;
@@ -998,6 +1051,12 @@ Abort:
       vfSeeSel = TRUE; /* Tell Idle() to scroll the selection into view */
 #else
  vfSeeSel = TRUE;   /* Tell Idle() to scroll the selection into view */
+#endif
+
+#ifdef JAPAN //T-HIROYN Win3.1
+ if(changeKanjiftc) {
+    goto RetryAlpha;
+ }
 #endif
 }
 
@@ -1014,7 +1073,6 @@ int NEAR FBeginInsert()
         cpInsert = cp;
 
 /* We expect the caller to have deleted the selection already */
-
         Assert (selCur.cpLim == selCur.cpFirst);
 
 /* Use super-fast text insertion unless we are inserting italics */
@@ -1023,6 +1081,7 @@ int NEAR FBeginInsert()
         fGraphics = vpapAbs.fGraphics;
         vfSuperIns = !vchpSel.fItalic;
         vchpSel.fSpecial = fFalse;
+
         NewChpIns(&vchpSel);
 
         ichInsert = 0;  /* Must Set this BEFORE calling Replace */
@@ -1063,9 +1122,9 @@ void NEAR EndInsert()
 #endif
 
         fc = FcWScratch(rgchInsert, ichInsert);
-#if WINVER >= 0x300        
+#if WINVER >= 0x300
         if (!vfSysFull)
-            /* The "tape dispenser bug replication method" has shown that 
+            /* The "tape dispenser bug replication method" has shown that
                holding down a key for 64k presses will cause FcWScratch()
                to run out of scratch-file space and fail.  If we go ahead
                with the Replacement we'll corrupt the piece table, so we
@@ -1142,7 +1201,7 @@ extern int vfInsFontTooTall;
 void NEAR FlushInsert();
 int mdInsUpd;
 
-#ifndef KOREA				/* has been defined globally */
+#ifndef KOREA                           /* has been defined globally */
 int dxpCh;
 #endif
 
@@ -1156,7 +1215,7 @@ int  ichInsertSave;
 int  dcchBlted;
 #endif /* DBCS */
 
-#ifdef	KOREA
+#ifdef  KOREA
         if (IsInterim)
                 ichInsert -= 2;
 #endif
@@ -1178,10 +1237,11 @@ CommSz(rgch);
  if (HIBYTE(wInsert) != '\0') {
     fDBCSChar = TRUE;
 
-#ifdef	KOREA	/* 90.12.28 sangl */
-    if (LOBYTE(HIWORD(vmsgLast.lParam)) == 0xF0)
+#ifdef  KOREA   /* 90.12.28 sangl */
+//  if (LOBYTE(HIWORD(vmsgLast.lParam)) == 0xF0)
+    if (fInterim || LOBYTE(HIWORD(vmsgLast.lParam)) == 0xF0) // MSCH bklee 12/22/94
       {
-        dxpCh = DxpFromCh( wInsert, FALSE );
+        if (IsInterim == 0) dxpCh = DxpFromCh( wInsert, FALSE );  // fix bug #5382
         IsInterim ++;
       }
     else
@@ -1193,7 +1253,7 @@ CommSz(rgch);
 
     if (ichInsert + 1 >= cchInsBlock) { /* Not enough room in the insertion block */
         FlushInsert();
-#ifdef	KOREA
+#ifdef  KOREA
         ichInsertSave = ichInsert;       /* After flush, need to init ichInsertSave */
 #endif
         }
@@ -1256,6 +1316,7 @@ CommSz(rgch);
 
         /* Add a new insertion piece to the doc and we're ready to go again */
     InvalidateCaches( docCur );
+
     FBeginInsert();
     mdInsUpd = mdInsUpdWhole;   /* Must update the whole screen */
     }
@@ -1270,7 +1331,7 @@ CommSz(rgch);
        even when it is a DBCS character, the following call
        to DxpFromCh() is OK. */
 
-#ifdef	KOREA
+#ifdef  KOREA
     if (fDBCSChar)
         dxpCh = DxpFromCh(wShow, FALSE);
     else
@@ -1280,7 +1341,12 @@ CommSz(rgch);
 #endif
 
     if( dxpCh > 0 ){
+// Maybe it's no need so marked off, by chienho
+#if defined(TAIWAN) || defined(KOREA) || defined(PRC)
+//      dxpCh *= IsDBCSLeadByte(chShow) ? 2 : 1;
+#else
         dxpCh *= IsDBCSLeadByte(chShow) ? 2 : 1;
+#endif
         ScrollCurWw( prcScroll, dxpCh, 0 );
     }
 
@@ -1289,13 +1355,15 @@ CommSz(rgch);
              vypBaseIns - vfmiScreen.dypBaseline,
              (LPSTR) &rgchInsert[ichInsertSave],
              dcchBlted = fDBCSChar ? 2 : 1 );
-#ifdef	KOREA	    /* 90.12.28  sangl */
+#ifdef  KOREA       /* 90.12.28  sangl */
     if ( IsInterim )
     {   unsigned kc;
     int dxpdiff;
     SetBkMode( wwdCurrentDoc.hDC, 2);   /* Set to OPAQUR mode */
     do { DrawInsertLine();
-         while ( ((kc=KcInputNextHan()) < 0xA1) || (kc>0xFE) );
+ //        while ( ((kc=KcInputNextHan()) < 0xA1) || (kc>0xFE) );
+         while ( (((kc=KcInputNextHan()) < 0x81) || (kc>0xFE)) && (kc != VK_MENU));  // MSCH bklee 12/22/94
+         if(kc == VK_MENU) return mdInsUpdLines;
          rgchInsert[ichInsertSave] = kc;
          rgchInsert[ichInsertSave+1] = GetDBCSsecond();
          ClearInsertLine();
@@ -1311,12 +1379,13 @@ CommSz(rgch);
                   vxpIns + 1,
                   vypBaseIns - vfmiScreen.dypBaseline,
                   (LPSTR)&rgchInsert[ichInsertSave], 2);
-        } while (LOBYTE(HIWORD(vmsgLast.lParam))==0xF0); /* End of If Hangeul */
+//      } while (LOBYTE(HIWORD(vmsgLast.lParam))==0xF0); /* End of If Hangeul */
+        } while (fInterim || LOBYTE(HIWORD(vmsgLast.lParam))==0xF0); // MSCH bklee 12/22/94
         WasInterim = 1;
         IsInterim = 0;
         SetBkMode(wwdCurrentDoc.hDC, 1); /* Reset to TRANS mode */
       }
-#endif	    /* KOREA */
+#endif      /* KOREA */
 
     vcchBlted += dcchBlted;
 #else
@@ -1347,6 +1416,7 @@ CommSz(rgch);
         if ((dl = vdlIns) < wwdCurrentDoc.dlMac - 1)
             {
             vfli.doc = docNil;
+
             FormatInsLine(); /* Update vfli for vdlIns */
 
             mdInsUpd = (vfli.cpMac != (**wwdCurrentDoc.hdndl) [dl + 1].cpMin) ?
@@ -1370,7 +1440,7 @@ CommSz(rgch);
     /* Do the update only if:  (1) the selection is no longer on
        the current line OR  (2) No char is waiting */
 #ifdef KOREA
-      mdInsUpd = mdInsUpdLines;
+    mdInsUpd = mdInsUpdLines;
 #else
     mdInsUpd = ( (selCur.cpFirst < vfli.cpMin) ||
                  (selCur.cpFirst >= vfli.cpMac) ||
@@ -1399,9 +1469,9 @@ void NEAR FlushInsert()
  typeFC fc = FcWScratch( rgchInsert, ichInsert );
  int    dcpDel;
 
-#if WINVER >= 0x300        
+#if WINVER >= 0x300
  if (!vfSysFull)
-            /* The "tape dispenser bug replication method" has shown that 
+            /* The "tape dispenser bug replication method" has shown that
                holding down a key for 64k presses will cause FcWScratch()
                to run out of scratch-file space and fail.  If we go ahead
                with the Replacement we'll corrupt the piece table, so we
@@ -1423,9 +1493,9 @@ void NEAR FlushInsert()
 #else
  typeFC fc = FcWScratch( rgchInsert, cchInsBlock );
 
-#if WINVER >= 0x300        
+#if WINVER >= 0x300
  if (!vfSysFull)
-            /* The "tape dispenser bug replication method" has shown that 
+            /* The "tape dispenser bug replication method" has shown that
                holding down a key for 64k presses will cause FcWScratch()
                to run out of scratch-file space and fail.  If we go ahead
                with the Replacement we'll corrupt the piece table, so we
@@ -1444,7 +1514,7 @@ void NEAR FlushInsert()
       vpedlAdjustCp->dcpMac += cchInsBlock;
   }
 #endif /* DBCS */
- 
+
  vfInvalid = fTrue;
  ichInsert = 0;
 }
@@ -1628,7 +1698,7 @@ int dl;
 /* next line is invalid if it exists (<dlMac) and
         not following in cp space or not following in yp space
 */
- 
+
  if ( (dl + 1 < wwdCurrentDoc.dlMac) &&
       (!pedl->fValid || (pedl->cpMin != vfli.cpMac) ||
                         (pedl->yp - pedl->dyp != (pedl-1)->yp)))
@@ -1726,4 +1796,3 @@ CHAR near GetDBCSsecond()
     return chDBCS2;
 }
 #endif /* DBCS */
-

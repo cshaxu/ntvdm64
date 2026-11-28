@@ -153,7 +153,7 @@ SetExtStack     proc    near
         pop     bx                      ; and old ss
 
         mov     ss,bx
-        mov     sp,bp                   ; now set up the suckers
+        mov     sp,bp                   ; now set them up
 
         pop     ds                      ; standard epilog stuff
         pop     bp

@@ -29,7 +29,7 @@
     /* UNDO menu string lengths, including terminator */
 #define cchSzUndo   (25)
 
-#endif	/* NOSTRUNDO */
+#endif  /* NOSTRUNDO */
 
 
 
@@ -67,7 +67,7 @@
 #define IDSTRChangelink         0x0033
 #define IDSTRUpdate             0x0034
 #define IDSTRMenuVerbP  0x0035
-#endif             
+#endif
 
 /* commdlg strings */
 #define IDSTROpenfile           0x0060
@@ -90,6 +90,11 @@
 #define IDSTRBackup             0x006f
 #define IDSTRObject             0x0070
 
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+#define IDSTRZen1               0x0071
+#define IDSTRZen2               0x0072
+#endif
+
 /* See ErrorLevel() -- error messages are grouped as follows and then
                        we can quickly determine the severity of an error */
 
@@ -108,6 +113,10 @@
 #define IDPMTAddFont             0x3000
 #define IDPMTTruncateSz          0x3001
 #define IDPMTConvert             0x3002
+
+#if defined(JAPAN) || defined(KOREA)                  // added  09 Jun. 1992  by Hiraisi
+#define IDPMTFontChange          0x3003
+#endif
 
 /***** FOLLOWING MESSAGES ARE "!" LEVEL MESSAGES */
 /* MB_ERREXCL group, from 0x2000 -- 0x2fff */
@@ -135,14 +144,14 @@
 #define IDPMTFailedToLaunchServer           0x2104
 #define IDPMTFailedToActivate               0x2105
 #define IDPMTFailedToUpdate                 0x2106
-#define	IDPMTFailedToDeleteObject	        0x2108
-#define	IDPMTServerBusy		                0x2109
-#define	IDPMTFailedToUpdateLink	            0x210b
+#define IDPMTFailedToDeleteObject               0x2108
+#define IDPMTServerBusy                         0x2109
+#define IDPMTFailedToUpdateLink             0x210b
 #define IDPMTImproperLinkOptionsError       0x210c
 #define IDPMTFailedToCommWithServer         0x210d
-#define	IDPMTFailedToReadObject	            0x210e
-#define	IDPMTFailedToCreateObject	        0x210f
-#define	IDPMTFailedToDraw                   0x2110
+#define IDPMTFailedToReadObject             0x210e
+#define IDPMTFailedToCreateObject               0x210f
+#define IDPMTFailedToDraw                   0x2110
 #define IDPMTInsufficientResources          0x2111
 #define IDPMTOLEError                       0x2112
 #define IDPMTFileContainsObjects            0x2113
@@ -195,6 +204,9 @@
 #define IDPMTSDE2                0x4006
 #define IDPMTFloppyback          0x4007
 #define IDPMTFileback            0x4008
+#if defined(JAPAN)               // added  01/21/93 T-HIROYN
+#define IDPMTNoMemorySel         0x4009
+#endif
 #endif        /* NOSTRERRORS */
 
 
@@ -230,3 +242,10 @@
 #define IDSTRLineDef                        0x7013
 #define IDSTRAltBSDef                       0x7014
 
+#if defined(JAPAN) || defined(KOREA) //T-HIROYN Win3.1
+/* default FontFaceName we use FInitFontEnum() */
+#define IDSdefaultFFN0                      0x7091
+#define IDSdefaultFFN1                      0x7092
+#define IDPMTNotKanjiFont                   0x7093
+#endif
+

@@ -156,6 +156,10 @@ int wm;
 #endif
             }
 
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+        GetImeHiddenTextColors();
+#endif
+
         /* If the bitmap cache is holding a resized metafile, then free the
         cache because the bitmap might contain part of the background that might
         have changed. */
@@ -166,9 +170,9 @@ int wm;
         break;
 
     case WM_WININICHANGE:
-        /* We only care if the "windows", "devices", or "intl" fields have 
+        /* We only care if the "windows", "devices", or "intl" fields have
            changed -- this has been taken care of already, see mmw.c */
-        
+
            if (wWininiChange & wWininiChangeToIntl)
            {
                 extern HWND vhDlgRunning;
@@ -199,7 +203,7 @@ int wm;
                 UpdateRuler();
            }
 
-           if ((wWininiChange & wWininiChangeToDevices) || 
+           if ((wWininiChange & wWininiChangeToDevices) ||
                (wWininiChange & wWininiChangeToWindows))
             {
             /* Reestablish the printer from the profile in case it was the
@@ -264,9 +268,9 @@ int wm;
     case WM_DEVMODECHANGE:
         /* The device mode for some printer has changed; check to see if it was
         our printer. */
-        if (fNotPrinting && hszPrinter != NULL && 
-            (hszDevmodeChangeParam == NULL || 
-                (bltszx(*hszDevmodeChangeParam, (LPSTR)szPrinter ), 
+        if (fNotPrinting && hszPrinter != NULL &&
+            (hszDevmodeChangeParam == NULL ||
+                (bltszx(*hszDevmodeChangeParam, (LPSTR)szPrinter ),
                 WCompSz(szPrinter, &(**hszPrinter)[0]) == 0)))
             {
             extern PRINTDLG PD;  /* Common print dlg structure, initialized in the init code */
@@ -322,4 +326,4 @@ RedrawWindow:
         goto RedrawWindow;
         }   /* end switch */
     }
-
+

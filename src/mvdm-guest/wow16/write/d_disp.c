@@ -56,14 +56,15 @@
 #include "kanji.h"
 #endif
 
-#ifdef	DBCS_IME
+#ifdef  DBCS_IME
 #include    <ime.h>
 
-#ifdef	JAPAN
-BOOL	ConvertEnable = FALSE;
-BOOL	bClearCall = TRUE;
-#endif	    /* JAPAN */
-#endif	    /* DBCS_IME */
+#ifdef  JAPAN
+#include "prmdefs.h"    //IME3.1J
+BOOL    ConvertEnable = FALSE;
+BOOL    bClearCall = TRUE;
+#endif      /* JAPAN */
+#endif      /* DBCS_IME */
 
 #ifdef CASHMERE     /* No VisiMode in WinMemo */
 extern int              vfVisiMode;
@@ -128,11 +129,41 @@ extern int              vfScrollInval; /* means scroll did not take and UpdateWw
 extern BOOL             vfDead;
 extern HRGN             vhrgnClip;
 
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+extern typeCP selUncpFirst;
+extern typeCP selUncpLim;
+extern HANDLE hImeUnAttrib;
+extern int    vfImeHidden;
+
+int     HiddenTextTop = 0;
+int     HiddenTextBottom = 0;
+//if TRUE we are managing IR_UNDETERMINE
+BOOL    whileUndetermine = FALSE;   //12/28/92
+LPSTR   Attrib;
+WORD    AttribPos = 0;
+
+#define IMEDEFCOLORS         6     // IME Define colors
+#define IMESPOT              0     // IME Spot background color
+#define IMESPOTTEXT          1     // IME Spot text color
+#define IMEINPUT             2     // IME Input background color
+#define IMEINPUTTEXT         3     // IME Input text color
+#define IMEOTHER             4     // IME Other background color
+#define IMEOTHERTEXT         5     // IME Other text color
+
+COLORREF   rgbIMEHidden[IMEDEFCOLORS] = {0L,0L,0L,0L,0L,0L};
+
+#endif
+
 
 /* G L O B A L S
 int dlsMac = 0;*/
 #ifdef DBCS
-int donteat = 0;	/* propagate not to eat message */
+int donteat = 0;    /* propagate not to eat message */
+#endif
+
+
+#if defined(TAIWAN) || defined(PRC)    //Daniel/MSTC, 1993/02/25, for jcBoth
+#define FKana(_ch) FALSE
 #endif
 
 
@@ -171,6 +202,19 @@ int fDontDisplay; /* True if we set up dl info but don't display */
     RECT rcOpaque;
 #endif /* SMFONT */
 
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+    extern int vfWordWrap;    /* WordWrap flag : TRUE=ON, FALSE=OFF */
+    extern int iNonWideSpaces;
+    int iRun;
+    typeCP RealcpFirst;
+
+#elif defined(TAIWAN) || defined(PRC)
+    extern int vfWordWrap;    /* WordWrap flag : TRUE=ON, FALSE=OFF */
+    extern int iNonWideSpaces;
+    int iRun;
+    typeCP RealcpFirst;
+#endif
+
 #ifdef DDISP
     CommSzNumNum("    DisplayFli: dl/fDontDisplay ", dl, fDontDisplay);
 #endif
@@ -194,6 +238,9 @@ int fDontDisplay; /* True if we set up dl info but don't display */
         pedl->xpLeft = vfli.xpLeft;
         pedl->xpMac = vfli.xpReal;
         cpMin = pedl->cpMin = vfli.cpMin;
+#ifdef JAPAN
+        RealcpFirst = cpMin;
+#endif
         pedl->dcpMac = (cpMac = vfli.cpMac) - cpMin;
         dyp = pedl->dyp = vfli.dypLine;
         pedl->ichCpMin = vfli.ichCpMin;
@@ -270,7 +317,7 @@ int fDontDisplay; /* True if we set up dl info but don't display */
     PatBlt(hDC, 0, ypLine, xpMac, dyp, BLACKNESS);
     { long int i; for (i=0; i < 500000; i++) ; }
 #endif
-    
+
     /* Calculate dcpMac now, so we might be able to know how much to erase. */
     dcpMac = vfli.fSplat ? vfli.ichMac : vfli.ichReal;
 
@@ -278,7 +325,7 @@ int fDontDisplay; /* True if we set up dl info but don't display */
     dxp = xpSelBar + 1;
     if (!vfli.fGraphics)
         {
-        dxp = xpMac; // clear the whole line 
+        dxp = xpMac; // clear the whole line
         }
     PatBlt(hDC, 0, ypLine, dxp, dyp, ropErase);
 
@@ -362,6 +409,12 @@ Error:
         }
 #endif /* SMFONT */
 
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+    iRun = 0;
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+    iRun = 0;
+#endif
+
     for (dcp = 0; dcp < dcpMac; pchp++)
         {
         /* For all runs do: */
@@ -391,6 +444,7 @@ Error:
                 if (*pch++ == chSpace)
                     ++cBreakRun;
                 }
+
 #ifdef DDISP
             CommSzNum("  dxp=",dxp);
 #endif
@@ -400,6 +454,11 @@ Error:
             {
             int cchDone;
             PCH pch = &vfli.rgch[ichFirst];
+#ifdef JAPAN                  //  added  08 Jul. 1992  by Hiraisi
+            int *pdxpT = &vfli.rgdxp[ichFirst];
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+            int *pdxpT = &vfli.rgdxp[ichFirst];
+#endif
 
             LoadFont(vfli.doc, pchp, mdFontScreen);
             yp = (dyp - (vfli.dypBase + (pchp->hpsPos != 0 ? (pchp->hpsPos <
@@ -408,10 +467,32 @@ Error:
 
             /* Note: tabs and other special characters are guaranteed to come at
             the start of a run. */
+
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+            if( vpapAbs.jc != jcBoth || fTabsKludge )
+                SetTextJustification(vhMDC, dxpExtra * cBreakRun, cBreakRun);
+
+#elif defined(TAIWAN) || defined(PRC) // Daniel/MSTC, 1993/02/25, for jcBoth
+            if( vpapAbs.jc != jcBoth)
+                SetTextJustification(vhMDC, dxpExtra * cBreakRun, cBreakRun);
+
+#else
             SetTextJustification(vhMDC, dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
+
 #ifdef SMFONT
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+            if( vpapAbs.jc != jcBoth || fTabsKludge )
+                SetTextJustification(hDC, dxpExtra * cBreakRun, cBreakRun);
+
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+            if( vpapAbs.jc != jcBoth)
+                SetTextJustification(hDC, dxpExtra * cBreakRun, cBreakRun);
+#else
             SetTextJustification(hDC, dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
 #endif /* SMFONT */
+
             cchDone = 0;
             while (cchDone < cchRun)
                 {
@@ -427,10 +508,37 @@ Error:
                     if (ichFirst + cchDone == vfli.ichFirstWide)
                         {
                         /* Reset the width of the spaces. */
+
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+                        if( vpapAbs.jc != jcBoth || fTabsKludge )
+                            SetTextJustification(vhMDC, ++dxpExtra * cBreakRun,
+                                                 cBreakRun);
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                        if( vpapAbs.jc != jcBoth || fTabsKludge )
+                            SetTextJustification(vhMDC, ++dxpExtra * cBreakRun,
+                                                 cBreakRun);
+
+#else
                         SetTextJustification(vhMDC, ++dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
+
 #ifdef SMFONT
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+                        if( vpapAbs.jc != jcBoth || fTabsKludge )
+                            SetTextJustification(hDC, dxpExtra * cBreakRun,
+                                                 cBreakRun);
+
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                        if( vpapAbs.jc != jcBoth)
+                            SetTextJustification(hDC, dxpExtra * cBreakRun,
+                                                 cBreakRun);
+
+
+#else
                         SetTextJustification(hDC, dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
 #endif /* SMFONT */
+
                         cch = cchRun - cchDone;
                         cchDone = cchRun;
                         }
@@ -509,16 +617,53 @@ Error:
 
                         if (fTabsKludge && ichFirst >= vfli.ichLastTab)
                             {
+
+#ifdef JAPAN                 //  added  19 Jun. 1992  by Hiraisi
+                            if( vpapAbs.jc != jcBoth )
+                                SetTextJustification(vhMDC, (dxpExtra =
+                                  vfli.dxpExtra) * cBreakRun, cBreakRun);
+                            else
+                                dxpExtra = vfli.dxpExtra;
+
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                            if( vpapAbs.jc != jcBoth )
+                                SetTextJustification(vhMDC, (dxpExtra =
+                                  vfli.dxpExtra) * cBreakRun, cBreakRun);
+                            else
+                                dxpExtra = vfli.dxpExtra;
+
+#else
                             SetTextJustification(vhMDC, (dxpExtra =
                               vfli.dxpExtra) * cBreakRun, cBreakRun);
+#endif /* JAPAN */
+
 #ifdef SMFONT
+#ifdef JAPAN                 //  added  19 Jun. 1992  by Hiraisi
+                            if( vpapAbs.jc != jcBoth )
+                                SetTextJustification(hDC, dxpExtra * cBreakRun,
+                                                     cBreakRun);
+
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                            if( vpapAbs.jc != jcBoth )
+                                SetTextJustification(hDC, dxpExtra * cBreakRun,
+                                                     cBreakRun);
+#else
                             SetTextJustification(hDC, dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
 #endif /* SMFONT */
+
                             fTabsKludge = FALSE;
                             }
                         dxp -= vfli.rgdxp[ichFirst];
                         pch++;
                         cch--;
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+                        iRun++;
+                        pdxpT++;
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                        iRun++;
+                        pdxpT++;
+#endif
                         goto EndLoop;
 
 #ifdef CASHMERE
@@ -563,20 +708,27 @@ DrawSpecial:
 #endif /* SMFONT */
                         break;
 
-#ifdef	DBCS
-		    case chMark1:
-			if(*(pch+1) == chEMark)
-			{	/* This run only contains EndMark */
-                    	rcOpaque.right += dxp + vfmiScreen.dxpOverhang;
-			ExtTextOut(hDC, xp, (yp>0?(ypLine+yp):ypLine),
-				   2, (LPRECT)&rcOpaque,(LPSTR)pch, cch, (LPSTR)NULL);
-			pch += cch;
-			cch = 0;
-			xp += dxp;
-                    	rcOpaque.left 
-                    	= (rcOpaque.right = xp) + vfmiScreen.dxpOverhang;
-			}
-			  /* else fall through */
+#ifdef  DBCS
+#if !defined(JAPAN) && !defined(KOREA)
+/* Write ver3.1j endmark is 1charcter t-yoshio May 26,92*/
+            case chMark1:
+            if(*(pch+1) == chEMark)
+            {   /* This run only contains EndMark */
+                        rcOpaque.right += dxp + vfmiScreen.dxpOverhang;
+#if defined (TAIWAN) || defined(PRC)  // solve italic font overhang truncation problem, MSTC - pisuih, 2/19/93
+            TextOut(hDC, xp, (yp>0?(ypLine+yp):ypLine), (LPSTR)pch, cch );
+#else
+            ExtTextOut(hDC, xp, (yp>0?(ypLine+yp):ypLine),
+                   2, (LPRECT)&rcOpaque,(LPSTR)pch, cch, (LPSTR)NULL);
+#endif
+            pch += cch;
+            cch = 0;
+            xp += dxp;
+                        rcOpaque.left
+                        = (rcOpaque.right = xp) + vfmiScreen.dxpOverhang;
+            }
+              /* else fall through */
+#endif /*JAPAN*/
 #endif
                     default:
                         goto EndLoop;
@@ -595,6 +747,9 @@ DrawSpecial:
 #endif /* SMFONT */
                     pch++;
                     cch--;
+#ifdef JAPAN                  //  added  09 Jul. 1992  by Hiraisi
+                    pdxpT++;
+#endif
                     }
 EndLoop:
 
@@ -615,11 +770,291 @@ EndLoop:
                 OutputDebugString(msg);
             }
 #endif
-                    /* Output cch characters starting at pch */
-                    TextOut(hDC, xp, ypLine+yp, pch, cch);
 
+#ifdef JAPAN                  //  added  19 Jun. 1992  by Hiraisi
+                    if( vpapAbs.jc == jcBoth&&!fTabsKludge ) {
+                        CHAR *ptr1, *ptr2;
+                        int  len,   cnt;
+                        int  iExtra, iSpace, iWid;
+                        BOOL bFlag;
+
+                        typeCP RealcpEnd;
+
+                        ptr2 = pch;
+
+                        for( cnt=0 ; cnt < cch ; ) {
+                            ptr1 = ptr2;
+                            iExtra = dxpExtra;
+                            iWid = len = 0;
+                            bFlag = TRUE;
+                            if( IsDBCSLeadByte(*ptr2) ) {
+                                for( ; cnt < cch ; ) {
+                                    iWid += *pdxpT;
+                                    pdxpT += 2;
+                                    cnt += 2;
+                                    len += 2;
+                                    iRun += 2;
+                                    ptr2 += 2;
+                                    if( --iNonWideSpaces == 0 ) {
+                                        dxpExtra++;
+                                        break;
+                                    }
+                                    if( iRun == dcp - 2 )
+                                        break;
+                                    if( iRun == dcp ) { /* lastDBC(maybe) */
+                                        iExtra = 0;
+                                        break;
+                                    }
+                                    if( !IsDBCSLeadByte(*ptr2) )
+                                        break;
+                                }
+                            }
+                            else {
+                                if( FKana( (int)*ptr2) ) {
+                                    for( ; cnt < cch ; ) {
+                                        iWid += *pdxpT++;
+                                        cnt++;
+                                        len++;
+                                        iRun++;
+                                        ptr2++;
+                                        if( --iNonWideSpaces == 0 ) {
+                                            dxpExtra++;
+                                            break;
+                                        }
+                                        if( iRun == dcp - 1 )
+                                            break;
+                                        if( iRun == dcp ) { /* last SBC(maybe) */
+                                            iExtra = 0;
+                                            break;
+                                        }
+                                        if( !FKana( (int)*ptr2) )
+                                            break;
+                                    }
+                                }
+                                else {
+                                    for( bFlag = FALSE,iSpace = 0; cnt < cch ; ) {
+                                        iWid += *pdxpT++;
+                                        cnt++;
+                                        len++;
+                                        iRun++;
+                                        if( *ptr2++ == chSpace || !vfWordWrap ) {
+                                            iSpace++;
+                                            if( --iNonWideSpaces == 0 ) {
+                                                dxpExtra++;
+                                                break;
+                                            }
+                                        }
+                                        if( iRun == dcp - 1 )
+                                            break;
+                                        if( iRun == dcp ) { /* lastSBC(maybe) */
+                                            iExtra = 0;
+                                            break;
+                                        }
+                                        if( IsDBCSLeadByte(*ptr2 ) ||
+                                            FKana((int)*ptr2) )
+                                            break;
+                                    }
+                                }
+                            }
+                            if( vfWordWrap && !bFlag ) {
+                                SetTextCharacterExtra( hDC, 0 );
+                                SetTextJustification( hDC,
+                                                      iExtra*iSpace,iSpace);
+                            }
+                            else {
+                                SetTextJustification(hDC,0,0);
+                                SetTextCharacterExtra(hDC,iExtra);
+                            }
+                        /*-TextOut-*/
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+                             /*Undetermine*/
+                             if( (selUncpFirst != selUncpLim) &&
+                                 *ptr1 != chEMark) {
+                                 RealcpEnd = RealcpFirst + len;
+                                 UndetermineString(hDC, xp, ypLine+yp, ptr1,
+                                  len, RealcpFirst, RealcpEnd);
+                             } else
+                                 TextOut(hDC,xp,ypLine+yp,ptr1,len);
+#else
+                             TextOut(hDC,xp,ypLine+yp,ptr1,len);
+#endif
+                             RealcpFirst+=len;
+                             xp+=iWid;
+                         }
+                    }
+                    else{
+                        iRun += cch;
+                        SetTextCharacterExtra( hDC, 0 );
+                        /*Undetermine*/
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+                        if((selUncpFirst != selUncpLim) && *pch != chEMark)
+                           UndetermineString( hDC, xp, ypLine+yp,
+                           pch, cch, RealcpFirst, RealcpFirst+cch );
+                        else
+                        /* Output cch characters starting at pch */
+                            TextOut(hDC, xp, ypLine+yp, pch, cch);
+#else
+                        /* Output cch characters starting at pch */
+                        TextOut(hDC, xp, ypLine+yp, pch, cch);
+#endif
+                        /* End the line if no more will fit into the window. */
+                        xp += dxp;
+                        RealcpFirst+=cch;
+                    }
+                    if (xp >= xpMac)
+
+
+#elif defined(TAIWAN)  || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                    if( vpapAbs.jc == jcBoth) { //&& !fTabsKludge ) {
+                        CHAR *ptr1, *ptr2;
+                        int  len,   cnt;
+                        int  iExtra, iSpace, iWid;
+                        BOOL bFlag;
+
+                        typeCP RealcpEnd;
+
+                        ptr2 = pch;
+
+                        for( cnt=0 ; cnt < cch ; ) {
+                            ptr1 = ptr2;
+                            iExtra = dxpExtra;
+                            iWid = len = 0;
+                            bFlag = TRUE;
+                            if( IsDBCSLeadByte(*ptr2) ) {
+                                for( ; cnt < cch ; ) {
+                                    iWid += *pdxpT;
+                                    pdxpT += 2;
+                                    cnt += 2;
+                                    len += 2;
+                                    iRun += 2;
+                                    ptr2 += 2;
+                                    if( --iNonWideSpaces == 0 ) {
+                                        dxpExtra++;
+                                        break;
+                                    }
+                                    if( iRun == dcp - 2 )
+                                        break;
+                                    if( iRun == dcp ) { /* lastDBC(maybe) */
+                                        iExtra = 0;
+                                        break;
+                                    }
+                                    if( !IsDBCSLeadByte(*ptr2) )
+                                        break;
+                                }
+                            }
+                            else {
+                                if( FKana( (int)*ptr2) ) {
+                                    for( ; cnt < cch ; ) {
+                                        iWid += *pdxpT++;
+                                        cnt++;
+                                        len++;
+                                        iRun++;
+                                        ptr2++;
+                                        if( --iNonWideSpaces == 0 ) {
+                                            dxpExtra++;
+                                            break;
+                                        }
+                                        if( iRun == dcp - 1 )
+                                            break;
+                                        if( iRun == dcp ) { /* last SBC(maybe) */
+                                            iExtra = 0;
+                                            break;
+                                        }
+                                        if( !FKana( (int)*ptr2) )
+                                            break;
+                                    }
+                                }
+                                else {
+                                    for( bFlag = FALSE,iSpace = 0; cnt < cch ; ) {
+                                        iWid += *pdxpT++;
+                                        cnt++;
+                                        len++;
+                                        iRun++;
+                                        if( *ptr2++ == chSpace || !vfWordWrap ) {
+                                            iSpace++;
+                                            if( --iNonWideSpaces == 0 ) {
+                                                dxpExtra++;
+                                                break;
+                                            }
+                                        }
+                                        if( iRun == dcp - 1 )
+                                            break;
+                                        if( iRun == dcp ) { /* lastSBC(maybe) */
+                                            iExtra = 0;
+                                            break;
+                                        }
+                                        if( IsDBCSLeadByte(*ptr2 ) ||
+                                            FKana((int)*ptr2) )
+                                            break;
+                                    }
+                                }
+                            }
+                            if( vfWordWrap && !bFlag ) {
+                                SetTextCharacterExtra( hDC, 0 );
+                                SetTextJustification( hDC,
+                                                      iExtra*iSpace,iSpace);
+                            }
+                            else {
+                                SetTextJustification(hDC,0,0);
+                                SetTextCharacterExtra(hDC,iExtra);
+                            }
+                        /*-TextOut-*/
+//#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//                             /*Undetermine*/
+//                             if( (selUncpFirst != selUncpLim) &&
+//                                 *ptr1 != chEMark) {
+//                                 RealcpEnd = RealcpFirst + len;
+//                                 UndetermineString(hDC, xp, ypLine+yp, ptr1,
+//                                  len, RealcpFirst, RealcpEnd);
+//                             } else
+//                                 TextOut(hDC,xp,ypLine+yp,ptr1,len);
+//#else
+                             TextOut(hDC,xp,ypLine+yp,ptr1,len);
+//#endif
+                             RealcpFirst+=len;
+                             xp+=iWid;
+                         }
+                    }
+                    else{
+                        iRun += cch;
+                        SetTextCharacterExtra( hDC, 0 );
+                        /*Undetermine*/
+//#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//                        if((selUncpFirst != selUncpLim) && *pch != chEMark)
+//                           UndetermineString( hDC, xp, ypLine+yp,
+//                           pch, cch, RealcpFirst, RealcpFirst+cch );
+//                        else
+//                        /* Output cch characters starting at pch */
+//                            TextOut(hDC, xp, ypLine+yp, pch, cch);
+//#else
+                        /* Output cch characters starting at pch */
+                        TextOut(hDC, xp, ypLine+yp, pch, cch);
+//#endif
+                        /* End the line if no more will fit into the window. */
+                        xp += dxp;
+                        RealcpFirst+=cch;
+                    }
+                    if (xp >= xpMac)
+
+#else
+                    /* Output cch characters starting at pch */
+#if defined(KOREA)
+            if ((cch == 1) && (pch[0] == chEMark))
+            {
+                int iPrevBkMode;
+                iPrevBkMode = SetBkMode(hDC, OPAQUE);
+                TextOut(hDC, xp, ypLine+yp, pch, cch);
+                SetBkMode(hDC, iPrevBkMode);
+            }
+            else
+                TextOut(hDC, xp, ypLine+yp, pch, cch);
+#else
+                    TextOut(hDC, xp, ypLine+yp, pch, cch);
+#endif
                     /* End the line if no more will fit into the window. */
                     if ((xp += dxp) >= xpMac)
+#endif    // JAPAN
+
                         {
                         goto EndLine;
                         }
@@ -712,8 +1147,8 @@ EndLine2:
                 vypCursLine = ypLine + dyp - vfli.dypAfter;
 #else /* not CASHMERE */
 
-#ifdef	DBCS	// Some double byte fonts have bigger character 
-				// face than the line hight.
+#ifdef  DBCS    // Some double byte fonts have bigger character
+                // face than the line hight.
                 vdypCursLine = min(vfli.dypFont, vfli.dypLine - vfli.dypAfter);
 #else
                 vdypCursLine = vfli.dypFont;
@@ -761,11 +1196,11 @@ DidntHighlight:;
         {
         DrawInsertLine();
         }
-#if defined(JAPAN) & defined(DBCS_IME)	  // Set a flag for IME management.
-	else
-	{
-		bClearCall = TRUE;
-	}
+#if defined(JAPAN) & defined(DBCS_IME)    // Set a flag for IME management.
+    else
+    {
+        bClearCall = TRUE;
+    }
 #endif
 
 DrawMark:
@@ -774,7 +1209,7 @@ DrawMark:
         {
 #ifdef SYSENDMARK
 
-#ifdef	DBCS	// prepare buf for double-byte end mark.
+#ifdef  DBCS    // prepare buf for double-byte end mark.
         CHAR               rgch[cchKanji];
 #endif
 
@@ -789,30 +1224,75 @@ DrawMark:
         /* Draw the style character in the standard font. */
         LoadFont(vfli.doc, &chpT, mdFontScreen);
 
-#ifdef	DBCS	// we use double byte end mark.
+#ifdef  DBCS    // we use double byte end mark.
+#if defined(JAPAN) || defined(KOREA)  /*t-yoshio May 26,92*/
+#if defined(KOREA)
+            {
+                int iPrevBkMode;
+                iPrevBkMode = SetBkMode(hDC, OPAQUE);
+                TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
+                        (LPSTR)&chMark, 1);
+                SetBkMode(hDC, iPrevBkMode);
+            }
+#else
+        TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
+                (LPSTR)&chMark, 1);
+#endif
+#else
         rgch[0] = chMark1;
         rgch[1] = chMark;
 
-	rcOpaque.left = 0;
-	rcOpaque.right = DxpFromCh(chMark1,FALSE);
-	rcOpaque.top = ypLine;
-	rcOpaque.bottom = ypLine+dyp;
+    rcOpaque.left = 0;
+    rcOpaque.right = DxpFromCh(chMark1,FALSE);
+    rcOpaque.top = ypLine;
+    rcOpaque.bottom = ypLine+dyp;
 
-	/* When this line string is lower than system font,it remains dust,
-		so we must clip this mark. */
-	ExtTextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
-			ETO_CLIPPED, (LPRECT)&rcOpaque,(LPSTR)rgch, cchKanji, (LPSTR)NULL);
+    /* When this line string is lower than system font,it remains dust,
+        so we must clip this mark. */
+    ExtTextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
+            ETO_CLIPPED, (LPRECT)&rcOpaque,(LPSTR)rgch, cchKanji, (LPSTR)NULL);
+#endif /*JAPAN*/
 #else
 
-        TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline, 
+        TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
                 (LPSTR)&chMark, 1);
-#endif	/* DBCS */
+#endif  /* DBCS */
 
 #else /* ifdef SYSENDMARK */
+
+/*T-HIROYN sync 3.0 disp.c */
+#if 0
         /* Draw the style character in the standard font. */
         LoadFont(vfli.doc, NULL, mdFontScreen);
         TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
           (LPSTR)&chMark, 1);
+#endif
+#if defined(JAPAN) || defined(KOREA)     /* KenjiK '90-10-26 */
+        /* Draw the style character in the standard font. */
+        {
+        CHAR    rgch[cchKanji];
+
+            LoadFont(vfli.doc, NULL, mdFontScreen);
+            rgch[0] = chMark1;
+            rgch[1] = chMark;
+#if defined(KOREA)
+            {
+                int iPrevBkMode;
+                iPrevBkMode = SetBkMode(hDC, OPAQUE);
+        ExtTextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,ETO_CLIPPED, (LPRECT)&rcOpaque,(LPSTR)rgch, cchKanji, (LPSTR)NULL);
+                SetBkMode(hDC, iPrevBkMode);
+            }
+#else
+        ExtTextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,ETO_CLIPPED, (LPRECT)&rcOpaque,(LPSTR)rgch, cchKanji, (LPSTR)NULL);
+#endif
+    }
+#else   /* JAPAN */
+        /* Draw the style character in the standard font. */
+        LoadFont(vfli.doc, NULL, mdFontScreen);
+        TextOut(hDC, 0, ypLine + dyp - vfli.dypBase - vfmiScreen.dypBaseline,
+          (LPSTR)&chMark, 1);
+#endif  /* JAPAN */
+
 #endif /* if-else-def SYSENDMARK */
         }
 
@@ -839,7 +1319,6 @@ int *pdxpFirst;
 #ifdef ENABLE   /* Not used */
     int ichLim = dcpFirst + dcp;
 #endif
-
 
     if (dcp > vfli.ichMac - dcpFirst)
         {   /* This should not be, but is when we have a CR */
@@ -938,7 +1417,7 @@ int ww, fAbortOK;
         return;
         }
 
-	if (!((**hpdocdod)[pwwd->doc].fDisplayable))
+    if (!((**hpdocdod)[pwwd->doc].fDisplayable))
         return;
 
     if (fAbortOK && FImportantMsgPresent())
@@ -946,7 +1425,7 @@ int ww, fAbortOK;
 
 #if 0  // how to get first and last cp's in invalid rect?
 #if defined(OLE)
-    /* 
+    /*
         Load visible objects.  Do it now rather than in DisplayGraphics()
         because here it has less chance of disrupting the state variables
         upon which UpdateWw depends.
@@ -1152,7 +1631,7 @@ Restart1:
 /* true in 3rd param means put off picture redisplay till later */
 /* condition: graphics & not last in picture & not last in y space and
 not in front of a invalid or valid transition in the picture */
-        DisplayFli(ww, dlNew, fLastNotShown = 
+        DisplayFli(ww, dlNew, fLastNotShown =
                   (vfli.fGraphics && vfli.ichCpMac!=0 && ypTop < pwwd->ypMac));
 NextDlNew:;
         }
@@ -1286,8 +1765,8 @@ Returns the amount scrolled. (positive means down). */
 
 FImportantMsgPresent()
 {
-    /*  If the next message is important enough to interrupt a screen update, we
-        return TRUE; if it can wait, we return FALSE */
+/* If the next message is important enough to interrupt a screen update, we
+   return TRUE; if it can wait, we return FALSE */
 
     BOOL fToggledKey;
     extern MSG vmsgLast;
@@ -1306,31 +1785,72 @@ FImportantMsgPresent()
 while (PeekMessage((LPMSG) &vmsgLast, NULL, NULL, NULL, PM_NOREMOVE))
     {
 #if defined(JAPAN) & defined(DBCS_IME)
-/*	If IME Cnv window open,we have to avoid ourselves to get into AlphaMode.
+/*  If IME Cnv window open,we have to avoid ourselves to get into AlphaMode.
 ** So we do getmessage here to fill vmsgLast with app queue message.
 */
-	extern BOOL	bImeCnvOpen;
+    extern BOOL bImeCnvOpen;
 
- 	if( bImeCnvOpen ) {
-    	GetMessage((LPMSG) &vmsgLast, NULL, NULL, NULL);
- 		donteat = TRUE;
- 		return	TRUE;
- 	}
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+    if( bImeCnvOpen || vfImeHidden) {
+#else
+    if( bImeCnvOpen ) {
+#endif  //JAPAN & IME_HIDDEN
+        GetMessage((LPMSG) &vmsgLast, NULL, NULL, NULL);
+        donteat = TRUE;
+        return  TRUE;
+    }
 #endif
+
+/*T-HIROYN sync 3.1 disp.c */
+#if 0
     /* Filter uninteresting or easily handled events */
-    if (fToggledKey = FCheckToggleKeyMessage(&vmsgLast) || 
+    if (fToggledKey = FCheckToggleKeyMessage(&vmsgLast) ||
        (vmsgLast.message == WM_KEYUP && vmsgLast.hwnd == wwdCurrentDoc.wwptr))
         {
 
-	if (((vmsgLast.wParam == VK_MENU) || (vmsgLast.wParam == VK_CONTROL)))
+    if (((vmsgLast.wParam == VK_MENU) || (vmsgLast.wParam == VK_CONTROL)))
             return TRUE;
+#endif
+
+#ifdef JAPAN  // 03/22/93
+#ifdef PENWIN // 03/22/93
+    if (((vmsgLast.message == WM_KEYDOWN) || (vmsgLast.message == WM_KEYUP)
+        || (vmsgLast.message == WM_SYSKEYDOWN) || (vmsgLast.message == WM_SYSKEYUP))
+        && ((vmsgLast.wParam == VK_MENU) || (vmsgLast.wParam == VK_CONTROL)))
+#else //PENWIN
+    if (((vmsgLast.wParam == VK_MENU) || (vmsgLast.wParam == VK_CONTROL)))
+#endif
+#elif defined(KOREA)
+#define VK_PROCESSKEY 0xE5 // New finalize message. bklee.
+// bug #3191, In HWin3.1, WM_NCLBUTTONDOWN message is reached this if statement. 
+// Because HTBOTTOMDOWN's value is same with VK_CONTROL's, we can't resize write window
+    if (((vmsgLast.message == WM_KEYDOWN) || (vmsgLast.message == WM_KEYUP)
+        || (vmsgLast.message == WM_SYSKEYDOWN) || (vmsgLast.message == WM_SYSKEYUP))
+        && ((vmsgLast.wParam == VK_MENU) ||
+            (vmsgLast.wParam == VK_CONTROL) ||
+            (vmsgLast.wParam == VK_PROCESSKEY) ))
+#else //JAPAN
+    if (((vmsgLast.wParam == VK_MENU) || (vmsgLast.wParam == VK_CONTROL)))
+#endif
+    {
+        if (vmsgLast.wParam == VK_CONTROL)
+        {
+            GetMessage((LPMSG) &vmsgLast, NULL, NULL, NULL);
+            SetShiftFlags();
+        }
+        return TRUE;
+    }
+    /* Filter uninteresting or easily handled events */
+    else if (fToggledKey = FCheckToggleKeyMessage(&vmsgLast) ||
+       (vmsgLast.message == WM_KEYUP && vmsgLast.hwnd == wwdCurrentDoc.wwptr))
+        {
 
         /* This is so the Windows keyboard interface mechanism will see toggle
         key and key-up transitions */
         GetMessage((LPMSG) &vmsgLast, NULL, NULL, NULL);
-#ifdef WIN30        
+#ifdef WIN30
         /* PeekMessage has been changed in Win 3.0 so that GetKeyState()
-           called from FCheckToggleKeyMessage() is really only valid if 
+           called from FCheckToggleKeyMessage() is really only valid if
            you've done a PeekMessage(...,PM_REMOVE) or GetMessage() first.
            That is, while the FCheckToggleKeyMessage() call might succeed
            above, it will NOT have set the vfShiftKey/vfCommandKey flags
@@ -1344,19 +1864,19 @@ while (PeekMessage((LPMSG) &vmsgLast, NULL, NULL, NULL, PM_NOREMOVE))
             TranslateMessage((LPMSG)&vmsgLast);
             DispatchMessage((LPMSG)&vmsgLast);
             }
-#ifdef DBCS	/* I hate it */
-	if (vmsgLast.message == WM_CHAR
-#ifdef	JAPAN
-        //  We've been reported by one of OEM about LED not disapearing 
-        // problem. 
+#ifdef DBCS /* I hate it */
+    if (vmsgLast.message == WM_CHAR
+#ifdef  JAPAN
+        //  We've been reported by one of OEM about LED not disapearing
+        // problem.
         //  they know it is bug of write. So I added this code from win2.x
-        // write source. 	27 sep 91 Yutakan
-	   ||  (vmsgLast.message == WM_KEYUP && vmsgLast.wParam == VK_KANA)
+        // write source.    27 sep 91 Yutakan
+       ||  (vmsgLast.message == WM_KEYUP && vmsgLast.wParam == VK_KANA)
 #endif
-#ifdef	KOREA
-	   || vmsgLast.message == WM_INTERIM
+#ifdef  KOREA
+       || vmsgLast.message == WM_INTERIM
 #endif
-	   || vmsgLast.message == WM_KEYDOWN) {
+       || vmsgLast.message == WM_KEYDOWN) {
 
             donteat = TRUE;
             return( TRUE );
@@ -1368,8 +1888,8 @@ while (PeekMessage((LPMSG) &vmsgLast, NULL, NULL, NULL, PM_NOREMOVE))
         switch (vmsgLast.message)
             {
         case WM_MOUSEMOVE:
-#ifdef	KOREA
-	case WM_NCMOUSEMOVE:
+#ifdef  KOREA
+    case WM_NCMOUSEMOVE:
 #endif
             /* Process mouse move messages immediately; they are not really
             important.  NOTE: This assumes that we have not captured all mouse
@@ -1460,6 +1980,7 @@ int fOn;
     dxpRoom = pwwdCur->xpMac - xpSelBar;
     xpMin = pwwdCur->xpMin;
 
+
     for (dlT = 0; dlT < pwwdCur->dlMac; dlT++)
         {
         typeCP cpMin, cpMac; /* line bounds */
@@ -1522,6 +2043,7 @@ int fOn;
             {
             /* vfli should usually be cached already, so will be fast. */
             int yp = pedl->yp;
+
             FormatLine(docCur, cpMin, pedl->ichCpMin, cpMacCur, flmSandMode);
             if (fOn ^ vfInsertOn)
                 {
@@ -1530,7 +2052,6 @@ int fOn;
                     vxpCursLine = xpSelBar + xpFirst - xpMin;
                     vypCursLine = yp - vfli.dypAfter;
                     vdypCursLine = min(vfli.dypFont, vfli.dypLine - vfli.dypAfter);
-
                         /* Start blinking in a while */
                     vfSkipNextBlink = TRUE;
                     }
@@ -1597,18 +2118,22 @@ TurnOffSel()
         }
 }
 
-#ifdef	JAPAN
-	/* We handle IME convert window. */
+#ifdef  JAPAN
 
-int	FontHeight = 0;
-BOOL	bGetFocus = FALSE;
+/* We handle IME convert window. */
+
+//int FontHeight = 0; 01/19/93
+// 03/29/93 int ImePosSize = 0; //01/19/93
+int ImePosSize = 256; //03/29/93 #5484
+BOOL    bGetFocus = FALSE;
 // Handle to the IME communication block - 061491 Yukini
-HANDLE	hImeMem = NULL;
+HANDLE  hImeMem = NULL;
 
 // to prevent unwanted caret traveling - 061591 Yukini
-BOOL	bForceBlock = FALSE;
+BOOL    bForceBlock = FALSE;
 // To avoid ilreagal setting for IME rectangle
-static	BOOL bResetIMERect=FALSE;	
+static  BOOL bResetIMERect=FALSE;
+static  BOOL bDefaultBlock = FALSE; //IME3.1J t-hiroyn
 
 /*
  * ForceImeBlock controls IME input display to the screen.
@@ -1627,19 +2152,42 @@ BOOL bFlag;
     LPIMESTRUCT lpmem;
 
     if (bForceBlock = bFlag) {
-	if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
-	    /* Move bounding rectangle to out of the world */
-	    lpmem->fnc = IME_MOVECONVERTWINDOW;
-	    x = GetSystemMetrics(SM_CXSCREEN);
-	    y = GetSystemMetrics(SM_CYSCREEN);
-	    lpmem->wParam = MCW_SCREEN | MCW_RECT;
-	    lpmem->lParam1 = (DWORD)MAKELONG(x+1,y+1);
-	    lpmem->lParam2 = (DWORD)MAKELONG(x+1,y+1);
-	    lpmem->lParam3 = (DWORD)MAKELONG(x*2,y*2);
-	    GlobalUnlock(hImeMem);
-	    SendIMEMessage(hWnd,MAKELONG(hImeMem,NULL));
-	    bResetIMERect = FALSE;
-	}
+        if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+            /* Move bounding rectangle to out of the world */
+            lpmem->fnc = IME_MOVECONVERTWINDOW;
+            x = GetSystemMetrics(SM_CXSCREEN);
+            y = GetSystemMetrics(SM_CYSCREEN);
+            lpmem->wParam = MCW_SCREEN | MCW_RECT;
+#if 1 //01/19/93
+            lpmem->lParam1 = (DWORD)MAKELONG(x+x/2,y+y/2);
+            lpmem->lParam2 = (DWORD)MAKELONG(x+x/2,y+y/2);
+            lpmem->lParam3 = (DWORD)MAKELONG(x*2,y*2);
+#else
+            lpmem->lParam1 = (DWORD)MAKELONG(x+1,y+1);
+            lpmem->lParam2 = (DWORD)MAKELONG(x+1,y+1);
+            lpmem->lParam3 = (DWORD)MAKELONG(x*2,y*2);
+#endif
+            GlobalUnlock(hImeMem);
+            MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL));
+            bResetIMERect = FALSE;
+        }
+    }
+}
+
+void DefaultImeBlock(hWnd)
+HWND hWnd;
+{
+    LPIMESTRUCT lpmem;
+
+    if (bDefaultBlock == FALSE) {
+        if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+            /* Move bounding rectangle to default */
+            lpmem->fnc = IME_MOVECONVERTWINDOW;
+            lpmem->wParam = MCW_DEFAULT;
+            GlobalUnlock(hImeMem);
+            MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL));
+            bResetIMERect = FALSE;
+        }
     }
 }
 
@@ -1648,131 +2196,350 @@ BOOL bFlag;
  */
 static RECT rcOldRect = {-1, -1, -1, -1};
 static DWORD dwCurpos = -1;
+static WORD      wModeMCW = MCW_DEFAULT;
 
-
-
-
-
-
-void	SetIMEConvertWindow(hWnd,x,y,bFlag)
-HWND	hWnd;
-int	x,y;
-BOOL	bFlag;
+void    SetIMEConvertWindow(hWnd,x,y,bFlag)
+HWND    hWnd;
+int     x,y;
+BOOL    bFlag;
 {
-LPIMESTRUCT lpmem;
-//Yukini:HANDLE	hIMEBlock;
-DWORD dwXY = MAKELONG(x,y);
-RECT rcRect;
-extern BOOL	bImeCnvOpen;	// Yutakan:08/06/91
+    LPIMESTRUCT lpmem;
+    //Yukini:HANDLE hIMEBlock;
+    DWORD dwXY = MAKELONG(x,y);
+    BOOL  bRetSendIme;
+    RECT rcRect;
+    extern BOOL bImeCnvOpen;    // Yutakan:08/06/91
 
-	/* Do nothing if in text drawing to the screen */
-	if (bForceBlock)
-	    return;
+    /* Do nothing if in text drawing to the screen */
+    if (bForceBlock)
+        return;
 
-	/* we allocate the Ime communication area. freeing of this
-	 * area will be done by wrap up routine MmwDestroy() of Quit.C.
-	 * This will improve the performance than previous code. - Yukini
-	 */
-	if (hImeMem == NULL) {
-	    if ((hImeMem = GlobalAlloc(GMEM_MOVEABLE|GMEM_SHARE|GMEM_LOWER,
-				(DWORD)sizeof(IMESTRUCT))) == NULL)
-		return; // something wrong
-	}
-//Yukini:	/* Get comunication area with IME */
-//Yukini:	hIMEBlock=GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE | GMEM_LOWER,
-//Yukini:			(DWORD)sizeof(IMESTRUCT));
-//Yukini:	if(!hIMEBlock)	return;
+    /* we allocate the Ime communication area. freeing of this
+     * area will be done by wrap up routine MmwDestroy() of Quit.C.
+     * This will improve the performance than previous code. - Yukini
+     */
+    if (hImeMem == NULL) {
+        if ((hImeMem = GlobalAlloc(GMEM_MOVEABLE|GMEM_SHARE|GMEM_LOWER,
+                (DWORD)sizeof(IMESTRUCT))) == NULL)
+            return; // something wrong
+    }
+//Yukini:   /* Get comunication area with IME */
+//Yukini:   hIMEBlock=GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE | GMEM_LOWER,
+//Yukini:           (DWORD)sizeof(IMESTRUCT));
+//Yukini:   if(!hIMEBlock)  return;
 
-	if(!bGetFocus)		bFlag = FALSE;
+    if(!bGetFocus)
+        bFlag = FALSE;
 
-	GetWindowRect(hWnd,&rcRect);
-	
-// [yutakan:08/06/91]	IF out of Window Rect, force MCW_DEFAULT.
-//	if(rcRect.top > y || rcRect.bottom < y)	bFlag = TRUE;
+    GetWindowRect(hWnd,&rcRect);
+
+// [yutakan:08/06/91]   IF out of Window Rect, force MCW_DEFAULT.
+//  if(rcRect.top > y || rcRect.bottom < y) bFlag = TRUE;
 //
-	if (bFlag) {
-	
-/*	 Add ResetIMERect check . If we've not done MOVECONVERTWINDOW after 
-**	ForceIMEblock(), don't pass by SendIMEMessage to avoid ilreagal setting 
-**	for bounding rectangle. [Yutakan.]
-*/
-			// bResetIMERect FALSE when just after ForceImeBlock()
-	    if ( bResetIMERect == TRUE 
-	    && dwCurpos == dwXY && EqualRect(&rcRect, &rcOldRect)){
-			//OutputDebugString("Write:optimized\r\n");
-		return;
-	    }
-	} else
-	    dwCurpos = -1;	// invalidate cache
-//Yukini:	lpmem		= (LPIMESTRUCT)GlobalLock(hIMEBlock);
-//Yukini:	lpmem->fnc	= IME_MOVECONVERTWINDOW;
-//Yukini:	lpmem->wParam	= bFlag?MCW_WINDOW:MCW_DEFAULT;
-//Yukini:	lpmem->lParam1	= (DWORD)MAKELONG(x,y);
-//Yukini:	GlobalUnlock(hIMEBlock);
-//Yukini:	SendIMEMessage(hWnd,MAKELONG(hIMEBlock,NULL));
-//Yukini:	GlobalFree(hIMEBlock);
-	if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
-	    lpmem->fnc = IME_MOVECONVERTWINDOW;
-	    if ((lpmem->wParam = bFlag ? MCW_WINDOW : MCW_DEFAULT) == MCW_WINDOW) {
-	        /* update previous state */
-	        dwCurpos = dwXY;
+    if (bFlag) {
 
-	        CopyRect(&rcOldRect, &rcRect);
-	        lpmem->lParam1 = dwXY;
-	    }
-	    GlobalUnlock(hImeMem);
-	    SendIMEMessage(hWnd,MAKELONG(hImeMem,NULL));
-		bResetIMERect = TRUE;	// yutakan:08/06/91
-	}
+/*   Add ResetIMERect check . If we've not done MOVECONVERTWINDOW after
+**  ForceIMEblock(), don't pass by SendIMEMessage to avoid ilreagal setting
+**  for bounding rectangle. [Yutakan.]
+*/
+        // bResetIMERect FALSE when just after ForceImeBlock()
+        if ( bResetIMERect == TRUE
+            && dwCurpos == dwXY && EqualRect(&rcRect, &rcOldRect)){
+            //OutputDebugString("Write:optimized\r\n");
+            return;
+        }
+    } else
+        dwCurpos = -1;  // invalidate cache
+
+//Yukini:   lpmem       = (LPIMESTRUCT)GlobalLock(hIMEBlock);
+//Yukini:   lpmem->fnc  = IME_MOVECONVERTWINDOW;
+//Yukini:   lpmem->wParam   = bFlag?MCW_WINDOW:MCW_DEFAULT;
+//Yukini:   lpmem->lParam1  = (DWORD)MAKELONG(x,y);
+//Yukini:   GlobalUnlock(hIMEBlock);
+//Yukini:   SendIMEMessage(hWnd,MAKELONG(hIMEBlock,NULL));
+//Yukini:   GlobalFree(hIMEBlock);
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+    if(vfImeHidden) {
+        DWORD dwXY1, dwXY2, dwXY3;
+        int     x1,x2,x3,y1,y2,y3;
+        RECT hiRect;
+
+        //12/28/92
+        if(whileUndetermine == TRUE) // we are managing IR_UNDETERMINE
+            return;
+
+        CopyRect(&hiRect, &rcRect);
+
+        if(x < 0) x = 0;
+
+        x1 = x + hiRect.left;
+        y1 = (vypCursLine - vdypCursLine) + hiRect.top;
+
+        if(y1 < 0) y1 = 0;
+
+        x2 = hiRect.left;
+
+        if(HiddenTextTop == 0)
+            y2 = y1;
+        else
+            y2 = hiRect.top + HiddenTextTop;
+
+        x3 = hiRect.right;
+        if(vdypCursLine <= 0)
+            y3 = y1 + (19+1);
+        else {
+            if(HiddenTextBottom == 0)
+                y3 = y1 + (vdypCursLine+1);
+            else
+                y3 = hiRect.top + HiddenTextBottom + 1;
+
+            if(y3 < (y1 + (vdypCursLine+1)))
+                y3 = y1 + (vdypCursLine+1);
+        }
+
+        if(y2 > y1)
+            y2 = y1;
+
+        if(x3 <= x1 || y3 <= y1)
+            goto dontHidden;
+        if(x3 <= x2 || y3 <= y2)
+            goto dontHidden;
+
+        dwXY1 = MAKELONG(x1, y1);
+        dwXY2 = MAKELONG(x2, y2);
+        dwXY3 = MAKELONG(x3, y3);
+
+        if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+            lpmem->fnc = IME_MOVECONVERTWINDOW;
+            lpmem->wParam = MCW_HIDDEN;
+            dwCurpos = dwXY;
+            CopyRect(&rcOldRect, &rcRect);
+            lpmem->lParam1 = dwXY1;
+            lpmem->lParam2 = dwXY2;
+            lpmem->lParam3 = dwXY3;
+            GlobalUnlock(hImeMem);
+            bResetIMERect = TRUE;
+            if(MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL))) {
+                vfImeHidden = 1; //Hidden OK
+                return;
+            } else {
+                vfImeHidden = 0; //Hidden ERR we set MCW_WINDOW
+            }
+        }
+    }
+
+dontHidden:
+    if(selUncpLim > selUncpFirst) {
+        return;
+    }
+#endif
+
+    if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+        lpmem->fnc = IME_MOVECONVERTWINDOW;
+        if ((lpmem->wParam = bFlag ? MCW_WINDOW : MCW_DEFAULT) == MCW_WINDOW) {
+            /* update previous state */
+            dwCurpos = dwXY;
+            CopyRect(&rcOldRect, &rcRect);
+            lpmem->lParam1 = dwXY;
+                        wModeMCW = MCW_WINDOW;  //01/25/93
+        } else {
+                        wModeMCW = MCW_DEFAULT; //01/25/93
+                }
+        GlobalUnlock(hImeMem);
+        if(FALSE == MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL)))
+                        wModeMCW = MCW_DEFAULT; //01/25/93
+
+        bResetIMERect = TRUE;   // yutakan:08/06/91
+    }
+}
+
+HANDLE hImeSetFont = NULL;
+BOOL	bImeFontEx = FALSE; //T-HIROYN 02/25/93
+SetImeFont(HWND hWnd)
+{
+    LPIMESTRUCT lpmem;
+    HANDLE      hImeLogfont;
+    LOGFONT     lf;
+    LPLOGFONT   lpLogfont;
+    HANDLE      hfont;
+
+    void IMEManage(BOOL);
+
+    //Get IME use LOGFONT
+    if (FALSE == GetLogfontImeFont((LPLOGFONT)(&lf)))
+        return;
+
+    if(TRUE == bImeFontEx) {
+        if ((hImeLogfont = GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE | GMEM_LOWER,
+                     (DWORD)sizeof(LOGFONT))) == NULL)
+            return; // something wrong
+
+        if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+            lpmem->fnc = IME_SETCONVERSIONFONTEX;
+            lpmem->lParam1 = 0L;
+            if (lpLogfont = (LPLOGFONT)GlobalLock(hImeLogfont)) {
+                bltbx((LPLOGFONT)(&lf), lpLogfont, sizeof(LOGFONT));
+                lpmem->lParam1 = MAKELONG(hImeLogfont,NULL);
+                GlobalUnlock(hImeLogfont);
+            }
+            GlobalUnlock(hImeMem);
+            MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL));
+        }
+
+        GlobalFree(hImeLogfont);
+
+    } else {
+
+        hfont = CreateFontIndirect(&lf);
+        if (lpmem = (LPIMESTRUCT)GlobalLock(hImeMem)) {
+            lpmem->fnc = IME_SETCONVERSIONFONT;
+            lpmem->wParam = hfont;
+            GlobalUnlock(hImeMem);
+            MySendIMEMessageEx(hWnd,MAKELONG(hImeMem,NULL));
+        }
+
+        // prev font deleate;
+        if(hImeSetFont != NULL) {
+            HDC hdc;
+            HANDLE oldhfont;
+
+            hdc = GetDC(NULL);
+            oldhfont = SelectObject(hdc,hImeSetFont);
+            SelectObject(hdc,oldhfont);
+            DeleteObject(hImeSetFont);
+            ReleaseDC(NULL, hdc);
+        }
+        hImeSetFont = hfont;
+    }
+
+    //display:
+    bResetIMERect = FALSE;
+    IMEManage( FALSE );
+}
+
+int GetLogfontImeFont(lplf)
+LPLOGFONT lplf;
+{
+        extern struct FCE *vpfceScreen;
+    extern struct CHP vchpSel;
+    struct CHP chp;
+
+    blt(&vchpSel, &chp, cwCHP);  /* CHP for use in comparisons */
+
+    //change CHARSET to KANJI_CHARSET
+    {
+                int ftc;
+        if( ftcNil != (ftc = GetKanjiFtc(&chp))) {
+                ApplyCLooks(&chp, sprmCFtc, ftc);
+        }
+    }
+
+        LoadFont(docCur, &chp, mdFontJam);
+    bltbcx(lplf, 0, sizeof(LOGFONT));
+        GetObject(vpfceScreen->hfont, sizeof(LOGFONT), lplf);
+
+        //Ime SETCONVERSIONWINDOW set point (vypCursLine - ImePosSize)
+        ImePosSize = vfmiScreen.dypBaseline + vfli.dypBase;
+
+        if(chp.hpsPos != 0 ) {
+                if (chp.hpsPos < hpsNegMin)
+                        ImePosSize += ypSubSuper;
+                else
+                        ImePosSize -= ypSubSuper;
+        }
+    return TRUE;
 }
 
 void
 IMEManage( bFlag )
-BOOL bFlag;	/* Flag to indicate real default or virtual default in case
-		   of requesting IME convert line to be default. Real default
-		   (value TRUE) is selected when I am loosing the focus. In
-		   this case, IME convert line will be default. Virtual
-		   default (value FALSE) is selected when I lost a caret
-		   position. In this case, IME convert line will be out of
-		   the screen. You can type characters, but not displayed
-		   to the screen correctly. Yukini
-		*/
+BOOL bFlag; /* Flag to indicate real default or virtual default in case
+           of requesting IME convert line to be default. Real default
+           (value TRUE) is selected when I am loosing the focus. In
+           this case, IME convert line will be default. Virtual
+           default (value FALSE) is selected when I lost a caret
+           position. In this case, IME convert line will be out of
+           the screen. You can type characters, but not displayed
+           to the screen correctly. Yukini
+        */
 {
-int	x,y;
-BOOL	bCE = ConvertEnable;
+int x,y;
+BOOL    bCE = ConvertEnable;
 
-		if(!FontHeight)
-		{
-		TEXTMETRIC	tm;
-			GetTextMetrics(wwdCurrentDoc.hDC,&tm);
-			FontHeight = tm.tmHeight;
-		}
+/*IME3.1J
+        if(!FontHeight)
+        {
+        TEXTMETRIC  tm;
+            GetTextMetrics(wwdCurrentDoc.hDC,&tm);
+            FontHeight = tm.tmHeight;
+        }
+*/
+        x = vxpCursLine;
+//        y = vypCursLine-(vdypCursLine+FontHeight)/2; IME3.1J
+//        y = vypCursLine - FontHeight;
 
-		x = vxpCursLine;
-		y = vypCursLine-(vdypCursLine+FontHeight)/2;
+        if(ImePosSize > vdypCursLine)
+            y = vypCursLine - vdypCursLine;
+        else
+            y = vypCursLine - ImePosSize;
 
-		if (x < 0 || y < 0)
-		    bCE = FALSE;	/* Sometime caret position will be
-					   less than zero. Do no set IME
-					   window in this case. Yukini */
+        if (x < 0 || y < 0)
+            bCE = FALSE;    /* Sometime caret position will be
+                       less than zero. Do no set IME
+                       window in this case. Yukini */
 
- 		if (bCE == FALSE && bFlag == FALSE && bForceBlock == FALSE) {
-			// get out of the world, babe.
-			ForceImeBlock( wwdCurrentDoc.wwptr, TRUE );
-			bForceBlock = FALSE;
-// yutakan:08/16/91			dwCurpos = 1;  // invalidate optimize cache
-			dwCurpos = -1;
-		} else
-		    SetIMEConvertWindow(wwdCurrentDoc.wwptr,
-					x,y,bCE);
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+        if (bCE == FALSE && bFlag == FALSE && bForceBlock == FALSE
+            && 0 == vfImeHidden) {
+#else
+        if (bCE == FALSE && bFlag == FALSE && bForceBlock == FALSE) {
+#endif
+            // get out of the world, babe.
+//IME3.1J
+            if( vypCursLine > 0 && ImePosSize > vypCursLine ) {
+                DefaultImeBlock( wwdCurrentDoc.wwptr);  //t-hiroyn
+                bDefaultBlock = TRUE; //IME3.1J
+            } else {
+                ForceImeBlock( wwdCurrentDoc.wwptr, TRUE );
+                bForceBlock = FALSE;
+                bDefaultBlock = FALSE; //IME3.1J
+            }
+// yutakan:08/16/91         dwCurpos = 1;  // invalidate optimize cache
+            dwCurpos = -1;
+        } else {
+            SetIMEConvertWindow(wwdCurrentDoc.wwptr, x, y, bCE);
+            bDefaultBlock = FALSE; //IME3.1J
+        }
 }
+#endif  // JAPAN
 
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IME3.1J call by MENU selecting.
+ChangeImeConversionMode()
+{
+    extern BOOL bImeCnvOpen;
 
-#endif	// JAPAN
+    vfImeHidden = (vfImeHidden ? 0 : 1);
+
+// 12/28/92   if(vfImeHidden)
+//        bImeCnvOpen = TRUE;
+
+    bResetIMERect = FALSE;
+    IMEManage( FALSE );
+}
+#endif
 
 /* D R A W  I N S E R T  L I N E */
 DrawInsertLine()
-{       /* Draw (in Xor mode) a vertical bar at screen position v*CursLine */
+{
+#if defined(JAPAN) & defined(DBCS_IME)
+    extern BOOL bImeCnvOpen;
+#if defined(IME_HIDDEN)
+    extern BOOL ImeClearInsert;
+#endif
+#endif
+
+        /* Draw (in Xor mode) a vertical bar at screen position v*CursLine */
         /* Toggles both the display and the vfInsertOn flag */
         /* Adjustments in cursor draw must be reflected in DisplayFli, above */
 
@@ -1782,9 +2549,41 @@ DrawInsertLine()
             vdypCursLine = vypCursLine - wwdCurrentDoc.ypMin;
 
             /* Tell GDI to invert the caret line */
+
+//#3221 01/25/93
+#if defined(JAPAN) & defined(DBCS_IME)
+#if defined(IME_HIDDEN)
+        if(ImeClearInsert || (bImeCnvOpen && wModeMCW == MCW_WINDOW) ) {
+#else
+        if(bImeCnvOpen && wModeMCW == MCW_WINDOW) {
+#endif
+            if(vfInsertOn) {
+                PatBlt( wwdCurrentDoc.hDC, vxpCursLine,
+                 vypCursLine - vdypCursLine, 2, vdypCursLine , DSTINVERT );
+                vfInsertOn = 1 - vfInsertOn;
+            }
+        } else {
+            PatBlt( wwdCurrentDoc.hDC, vxpCursLine,
+                 vypCursLine - vdypCursLine, 2, vdypCursLine , DSTINVERT );
+            vfInsertOn = 1 - vfInsertOn;
+        }
+#else
         PatBlt( wwdCurrentDoc.hDC, vxpCursLine, vypCursLine - vdypCursLine,
                       2, vdypCursLine , DSTINVERT );
         vfInsertOn = 1 - vfInsertOn;
+#endif
+
+/*T-HIROYN sync 3.0 disp.c */
+#ifdef  JAPAN   /* KenjiK '90-10-30 */
+    if(bClearCall)
+    {
+        if((vxpCursLine>=0) && (vxpCursLine<=wwdCurrentDoc.xpMac)
+        && (vypCursLine>=0) && (vypCursLine<=wwdCurrentDoc.ypMac))
+            ConvertEnable = TRUE;
+
+    }
+    IMEManage( FALSE );
+#endif
 }
 
 
@@ -1796,21 +2595,228 @@ ClearInsertLine()
 #if defined(JAPAN) & defined(DBCS_IME)
 /* So we do some IME manage when clearning the line */
 
-	if((vxpCursLine<0) || (vxpCursLine>=wwdCurrentDoc.xpMac)
-	|| (vypCursLine<0) || (vypCursLine>=wwdCurrentDoc.ypMac)) {
-		ConvertEnable = FALSE;
-		//OutputDebugString("ClearInsertLine\r\n");
-	}
+    if((vxpCursLine<0) || (vxpCursLine>=wwdCurrentDoc.xpMac)
+    || (vypCursLine<0) || (vypCursLine>=wwdCurrentDoc.ypMac)) {
+        ConvertEnable = FALSE;
+        //OutputDebugString("ClearInsertLine\r\n");
+    }
 
-	bClearCall = FALSE;
+    bClearCall = FALSE;
 
-	if ( vfInsertOn)	DrawInsertLine();
-	else			IMEManage( FALSE );
+    if ( vfInsertOn)    DrawInsertLine();
+    else            IMEManage( FALSE );
 
-	bClearCall = TRUE;
+    bClearCall = TRUE;
 
 #else
  if ( vfInsertOn) DrawInsertLine();
 #endif
 }
 
+
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+UndetermineTextOut(HDC hDC, int xp, int yp, PCH ptr, int cch, LPSTR Attrib)
+{
+    int Length;
+    long rgbBack;
+    long rgbText;
+    int  bkMode;
+    PCH ptr1 = ptr;
+    TEXTMETRIC tm;
+
+    GetTextMetrics(hDC, &tm);
+
+    bkMode = SetBkMode(hDC, OPAQUE);
+
+    rgbBack = GetBkColor(hDC);
+    rgbText = GetTextColor(hDC);
+    while( cch ) {
+        switch((*Attrib) & 0x03)
+        {
+            case 1:
+                SetBkColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMESPOT]));
+                SetTextColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMESPOTTEXT]));
+// 12/28/92
+                if(HiddenTextTop == 0)
+                    HiddenTextTop = yp;
+
+                if(HiddenTextTop > yp)
+                    HiddenTextTop = yp;
+
+                if(HiddenTextBottom == 0)
+                    HiddenTextBottom = yp + tm.tmHeight;
+
+                if(HiddenTextBottom > (yp + tm.tmHeight))
+                    HiddenTextBottom = yp + tm.tmHeight;
+                break;
+            case 0:
+                SetBkColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMEINPUT]));
+                SetTextColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMEINPUTTEXT]));
+                break;
+
+            case 2:
+            default:
+                SetBkColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMEOTHER]));
+                SetTextColor(hDC,
+                    GetNearestColor(hDC, rgbIMEHidden[IMEOTHERTEXT]));
+                break;
+        }
+        Length = ( (IsDBCSLeadByte((BYTE)(*ptr1)) ) ? 2 : 1 );
+        TextOut(hDC, xp, yp, ptr1, Length);
+        xp += LOWORD(GetTextExtent(hDC, ptr1, Length));
+        xp-=tm.tmOverhang;
+        ptr1+=Length;
+        Attrib+=Length;
+        AttribPos+=Length;
+        cch-=Length;
+    }
+    SetBkColor(hDC,rgbBack);
+    SetTextColor(hDC,rgbText);
+    SetBkMode(hDC, bkMode);
+}
+UndetermineString(HDC hDC, int xp, int yp, PCH ptr, int cch, typeCP cpFirst,
+                  typeCP cpEnd)
+{
+    int Length;
+    int len = cch;
+    PCH ptr1;
+    TEXTMETRIC tm;
+
+    GetTextMetrics(hDC, &tm);
+    ptr1 = ptr;
+
+    if((cpEnd <= selUncpFirst) || (cpFirst >= selUncpLim))
+        TextOut(hDC, xp, yp, ptr1, len);
+    else {
+        Attrib = GlobalLock(hImeUnAttrib);
+
+        if(cpFirst < selUncpFirst) {
+            Length = selUncpFirst - cpFirst;
+            TextOut(hDC, xp, yp, ptr1, Length);
+            xp+=LOWORD(GetTextExtent(hDC, ptr1, Length));
+            xp-=tm.tmOverhang;
+            len-=Length;
+            ptr1+=Length;
+        }
+        if(selUncpLim <= cpEnd) {
+            if(cpFirst > selUncpFirst) {
+                Length = (int)(selUncpLim - cpFirst);
+                Attrib += (cpFirst-selUncpFirst);
+            }
+            else {
+                Length = (int)(selUncpLim - selUncpFirst);
+            }
+            UndetermineTextOut(hDC, xp, yp, ptr1, Length, Attrib);
+
+            AttribPos = 0;
+            xp+=LOWORD(GetTextExtent(hDC, ptr1, Length));
+            xp-=tm.tmOverhang;
+            ptr1+=Length;
+            len-=Length;
+
+            if ( Length = (int)(cpEnd - selUncpLim) ) {
+                 TextOut(hDC, xp, yp, ptr1, Length);
+            }
+        }
+        else if(Attrib) {
+            if(cpFirst > selUncpFirst) {
+                Attrib += (cpFirst-selUncpFirst);
+            }
+            UndetermineTextOut(hDC, xp, yp, ptr1,len, Attrib);
+        }
+        GlobalUnlock(hImeUnAttrib);
+        Attrib = NULL;
+   }
+}
+
+DoHiddenRectSend()
+{
+    bResetIMERect = FALSE;
+    IMEManage( FALSE );
+}
+
+GetImeHiddenTextColors()
+{
+    COLORREF NEAR PASCAL GetIMEColor(WORD);
+    int i;
+
+    for (i = 0; i < IMEDEFCOLORS; i++)
+      rgbIMEHidden[i] = GetIMEColor(i);
+}
+
+/*
+    GetIMEColor -
+
+    Retrieve IME color scheme from [colors] in win.ini
+*/
+#define MAX_SCHEMESIZE 190
+
+COLORREF NEAR PASCAL GetIMEColor(WORD wIndex)
+{
+
+static char  *pszWinStrings[IMEDEFCOLORS] = {
+                         "IMESpot",
+                         "IMESpotText",
+                         "IMEInput",
+                         "IMEInputText",
+                         "IMEOther",
+                         "IMEOtherText"};
+
+  BYTE szTemp[MAX_SCHEMESIZE];
+  LPBYTE szLP;
+  COLORREF colRGB;
+  int i, v;
+
+  if (wIndex >= IMEDEFCOLORS)
+      return RGB(0,0,0);
+
+  GetProfileString("colors",
+                   pszWinStrings[wIndex],
+                   "",
+                   szTemp,
+                   MAX_SCHEMESIZE);
+
+  if (!lstrlen(szTemp)) {
+      switch(wIndex) {
+          case IMESPOT:
+              return GetSysColor(COLOR_HIGHLIGHTTEXT);
+          case IMESPOTTEXT:
+              return GetSysColor(COLOR_HIGHLIGHT);
+          case IMEINPUT:
+              return GetSysColor(COLOR_WINDOW);
+          case IMEINPUTTEXT:
+              return GetSysColor(COLOR_HIGHLIGHT);
+          case IMEOTHER:
+              return GetSysColor(COLOR_WINDOW);
+          case IMEOTHERTEXT:
+              return GetSysColor(COLOR_HIGHLIGHT);
+      }
+  }
+
+  colRGB = RGB(0,0,0);
+  szLP = szTemp;
+  for (i = 0; i < 3; i++) {
+      v = 0;
+      while(*szLP < '0' || *szLP > '9') szLP++;
+      while(*szLP >= '0' && *szLP <= '9') v = v * 10 + (*szLP++ - '0');
+      switch(i) {
+        case 0:
+            colRGB |= RGB(v,0,0);
+            break;
+        case 1:
+            colRGB |= RGB(0,v,0);
+            break;
+        case 2:
+            colRGB |= RGB(0,0,v);
+            break;
+      }
+  }
+  return colRGB;
+}
+#endif

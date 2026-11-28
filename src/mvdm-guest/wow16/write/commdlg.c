@@ -280,6 +280,15 @@ static MakeFilterString(int iWhichOper)
             fDefFileType = SA_WRITE;
     }
 
+#ifndef JAPAN                  // added  09 Jun. 1992  by Hiraisi
+    /*
+     *  The reason is as follows.
+     *      We don't show the MS-WORD document at list files of type in OPEN
+     *    DIALOG and SAVE (AS) DIALOG in Japan because the file format of
+     *    MS-WORD(JPN) differs from that of WRITE.
+     *      But I modified only this part, because it is easy to restore when
+     *    we show the MS-WORD document at file type lists in those dialogs.
+    */
     /* DOC */
     lstrcpy(lpStr, szDocDescr);
     lpStr += lstrlen(lpStr)+1;
@@ -302,6 +311,7 @@ static MakeFilterString(int iWhichOper)
         nWordText = nCount;
         ++nCount;
     }
+#endif // !JAPAN
 
     /* Text only */
     lstrcpy(lpStr, szTxtDescr);
@@ -417,4 +427,4 @@ DoSaveAsFilenameGet(LPSTR lpstrDefault,LPSTR lpstrFilenameBuf,int *fBackup,int *
     return nRetval;
 }
 
-
+

@@ -44,6 +44,13 @@ extern CHAR (**hszPrDriver)[];
 extern CHAR (**hszPrPort)[];
 extern BOOL vfPrDefault;
 
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+BOOL FAR PASCAL _export fnPrintHook( HWND, UINT, WPARAM, LPARAM );
+extern HANDLE   hMmwModInstance;
+BOOL fWriting = FALSE;
+BOOL bWriting = FALSE;
+#endif    //JAPAN
+
 BOOL vbCollate = TRUE;
 
 static void GetPrNames(BOOL bPrDialog);
@@ -57,10 +64,10 @@ void PrinterSetupDlg(BOOL bGetDevmodeOnly /* not used */)
     PD.Flags |= PD_PRINTSETUP;
     PD.Flags &= ~PD_RETURNDEFAULT;
 
-    if (vfPrDefault && !PD.hDevNames) 
+    if (vfPrDefault && !PD.hDevNames)
         if (PD.hDevMode)
         {
-            /* 
+            /*
                 So dlg will show that default is selected.  Its a pity
                 to do this because hDevMode is perfectly good.  Alternative
                 is to build a DevNames structure which we could do, but
@@ -69,6 +76,13 @@ void PrinterSetupDlg(BOOL bGetDevmodeOnly /* not used */)
             GlobalFree(PD.hDevMode);
             PD.hDevMode = 0;
         }
+
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+    PD.hInstance = NULL;
+    PD.lpPrintTemplateName = (LPCSTR)NULL;
+    PD.Flags    &= ~PD_ENABLEPRINTTEMPLATE;
+    PD.Flags    &= ~PD_ENABLEPRINTHOOK;
+#endif    //JAPAN
 
 TryPrnSetupAgain:
     if (!PrintDlg(&PD))
@@ -116,7 +130,7 @@ TryPrnSetupAgain:
 
     return;
 }
-                
+
 void fnPrPrinter(
     void)
 {
@@ -131,22 +145,26 @@ void fnPrPrinter(
     char szPort[cchMaxFile];
     extern struct SEL       selCur;
     BOOL bDevMode = PD.hDevMode ? TRUE : FALSE;
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+    FARPROC lpfnPrintHook;
+    BOOL bReturn;
+#endif
 
     PD.Flags &= ~(PD_RETURNDEFAULT|PD_PRINTSETUP|PD_SELECTION); /*turn off PRINTSETUP flag */
     if (vbCollate)
-        PD.Flags |= PD_COLLATE;          
+        PD.Flags |= PD_COLLATE;
     else
-        PD.Flags &= ~PD_COLLATE;         
+        PD.Flags &= ~PD_COLLATE;
 
     if (selCur.cpFirst == selCur.cpLim) // no selection
         PD.Flags |= PD_NOSELECTION;
     else
         PD.Flags &= ~PD_NOSELECTION;
 
-    if (vfPrDefault && !PD.hDevNames) 
+    if (vfPrDefault && !PD.hDevNames)
         if (PD.hDevMode)
         {
-            /* 
+            /*
                 So dlg will show that default is selected.  Its a pity
                 to do this beause hDevMode is perfectly good.  Alternative
                 is to build a DevNames structure.
@@ -155,8 +173,21 @@ void fnPrPrinter(
             PD.hDevMode = 0;
         }
 
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+    PD.hInstance = hMmwModInstance;
+    PD.Flags    |= PD_ENABLEPRINTTEMPLATE;
+    PD.lpPrintTemplateName = (LPCSTR)MAKEINTRESOURCE( dlgPrint );
+    PD.Flags    |= PD_ENABLEPRINTHOOK;
+    lpfnPrintHook = MakeProcInstance( fnPrintHook, hMmwModInstance );
+    PD.lpfnPrintHook = (FARPROC)lpfnPrintHook;
+TryPrintAgain:
+    bReturn = PrintDlg(&PD);
+    FreeProcInstance( lpfnPrintHook );
+    if (!bReturn)
+#else
 TryPrintAgain:
     if (!PrintDlg(&PD))
+#endif
     {
         switch (CommDlgExtendedError())
         {
@@ -184,6 +215,10 @@ TryPrintAgain:
             return;
         }
     }
+
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+    fWriting = bWriting;
+#endif
 
     if (PD.Flags & PD_PAGENUMS)     /* Page Range specified? */
     {
@@ -213,7 +248,7 @@ TryPrintAgain:
     vfPrPages = true if print page range else print all pages
     vpgnBegin = starting page number (if vfPrPages)
     vpgnEnd   = ending page number (if vfPrPages)
-    vcCopies  = number of copies to print 
+    vcCopies  = number of copies to print
     vbCollate = whuddya think?
     **/
 
@@ -423,7 +458,7 @@ int *pcpld;
 
 static void GetPrNames(BOOL bPrDialog)
 {
-    HANDLE hPrinter = NULL, hDriver = NULL, hPort = NULL;    
+    HANDLE hPrinter = NULL, hDriver = NULL, hPort = NULL;
     LPDEVNAMES lpDevNames;
     char szPrinter[cchMaxFile], szDriver[cchMaxFile], szPort[cchMaxFile];
     int Len1, Len2, Len3;            /* count of words in each string */
@@ -435,7 +470,7 @@ static void GetPrNames(BOOL bPrDialog)
     lpDevNames = MAKELP(PD.hDevNames,0);
 
     if (lpDevNames == NULL)
-        /* we're screwed */
+        /* we're in trouble */
         return;
 
     lstrcpy(szPrinter, (LPSTR)lpDevNames+lpDevNames->wDeviceOffset);
@@ -445,11 +480,11 @@ static void GetPrNames(BOOL bPrDialog)
         lstrcpy(szPort, (LPSTR)"FILE:");
     else
         lstrcpy(szPort, (LPSTR)lpDevNames+lpDevNames->wOutputOffset);
-    
+
     vfPrDefault = lpDevNames->wDefault & DN_DEFAULTPRN;
 
     if (FNoHeap((hPrinter = (CHAR (**)[])HAllocate(Len1 =
-        CwFromCch(CchSz(szPrinter)))))) 
+        CwFromCch(CchSz(szPrinter))))))
         goto err;
     if (FNoHeap((hDriver = (CHAR (**)[])HAllocate(Len2 =
         CwFromCch(CchSz(szDriver))))))
@@ -545,7 +580,7 @@ BOOL fnPrGetDevmode(void)
                             (LPSTR)NULL,
                             NULL);
 
-    if ((PD.hDevMode = 
+    if ((PD.hDevMode =
         GlobalAlloc(GMEM_MOVEABLE,(DWORD)nCount)) == NULL)
     {
         bRetval = TRUE;
@@ -586,3 +621,39 @@ BOOL fnPrGetDevmode(void)
     return bRetval;
 }
 
+
+#ifdef JAPAN                  //  added  08 Jun. 1992  by Hiraisi
+
+#include <dlgs.h>
+
+BOOL FAR PASCAL _export fnPrintHook( hDlg, uMsg, wParam, lParam )
+HWND hDlg;
+UINT uMsg;
+WPARAM wParam;
+LPARAM lParam;
+{
+    switch( uMsg ){
+    case  WM_INITDIALOG:
+        CheckRadioButton(hDlg, rad4, rad5, fWriting ? rad5 : rad4 );
+        return TRUE;
+    case  WM_COMMAND:
+        switch( wParam ){
+        case  rad4:
+        case  rad5:
+            if( HIWORD(lParam) == BN_CLICKED ){
+                CheckRadioButton(hDlg, rad4, rad5, wParam );
+                bWriting = ( wParam == rad4 ? FALSE : TRUE );
+                return TRUE;
+            }
+        default:
+            break;
+        }
+    default:
+        break;
+    }
+    return FALSE;
+}
+
+#endif
+
+

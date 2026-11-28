@@ -342,7 +342,7 @@ if (!FAccessFn( fn, dty ))   /* HM if error */
     return fnNil;
     }
 
-/* stupid kludge management (6.21.91) v-dougk */
+/* kludge management (6.21.91) v-dougk */
 dty = (dty == dtyNormNoExt) ? dtyNormal : dty;
 
 Assert( (sizeof (struct FIB) == cfcPage) && (cfcPage == cbSector) );
@@ -603,4 +603,4 @@ rgbSprm[2 + iftcSwiss] = FtcScanDocFfn(doc, PffnDefault(FF_SWISS));
 AddSprmCps(rgbSprm, doc, (typeCP)0, (**hpdocdod)[doc].cpMac);
 return(vfSysFull == 0);
 }
-
+

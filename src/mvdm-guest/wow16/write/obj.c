@@ -11,23 +11,23 @@
     file format (and in memory) by a PICINFOX structure.  For OLE
     objects the PICINFOX structure is replaced by the OBJPICINFO
     structure of the same size.
-    
-    OBJPICINFO has a field (lpObjInfo) which is a pointer to another 
-    structure (OBJINFO) which is globally allocated. This structure contains 
+
+    OBJPICINFO has a field (lpObjInfo) which is a pointer to another
+    structure (OBJINFO) which is globally allocated. This structure contains
     info about the object which doesn't need to be stored in the file 
     with the object data.
 
     The object data as obtained from OleSaveToStream() is stored in the
     Write file format immediately following the OBJPICINFO structure.
-    Object data is not actually written to the file until the user 
-    does a File.Save.  For a newly-created object, the OBJPICINFO structure 
-    is the only data saved until that point.  If the object is an 
-    unfinished one from an Insert.Object operation, then not even the 
-    OBJPICINFO structure is saved.  In that case the object is solely 
+    Object data is not actually written to the file until the user
+    does a File.Save.  For a newly-created object, the OBJPICINFO structure
+    is the only data saved until that point.  If the object is an
+    unfinished one from an Insert.Object operation, then not even the
+    OBJPICINFO structure is saved.  In that case the object is solely
     represented by the OBJINFO structure until an OLE_CHANGED or OLE_SAVED
     is received. Then an OBJPICINFO structure is saved to the file.
 
-    The OBJINFO structures are allocated for all objects when the file 
+    The OBJINFO structures are allocated for all objects when the file
     is opened.  This involves writing new OBJPICINFO data to the doc
     (with the new lpObjInfo values) on open.  This makes the doc dirty,
     but we reset the doc dirty flag to make it undirty.
@@ -45,9 +45,9 @@
 
     1)  Writing into the doc as the visible page is being drawn
         (See ObjLoadObjectInDoc() in DisplayGraphics() in picture.c)
-        tends to screw things up.  The drawing code (namely 
-        UpdateWw(), expects certain state variables (like the 
-        pedls and the pwwds) to be constant during a single call 
+        tends to mess things up.  The drawing code (namely
+        UpdateWw(), expects certain state variables (like the
+        pedls and the pwwds) to be constant during a single call
         to UpdateWw().  Writing into the doc alters those variables.
         Workaround uses vfInvalid in ObjSetPicInfo().
     2)  Write does not expect data to be entered other than in data
@@ -57,30 +57,30 @@
     3)  Asynchronicity wreaks havoc on Write.  Since every action
         in Write is affected by the current state, if an action
         occurs out of normal sequence, i.e., occurs in an improper
-        state, then blamo big trouble.  When events happen 
+        state, then blamo big trouble.  When events happen
         recursively state variables cannot be restored without a
         state 'Pushing and Popping' mechanism.
 
         This is especially true for 'cp' variables.  cp's are pointers
         into the document and global cp state variables are ubiguitous.
-        Global cp variables include the selection and undo variables 
+        Global cp variables include the selection and undo variables
         mentioned above, plus many others.  See ObjPopParms() and
         ObjPushParms().
 
-        While waiting for an object to release (see WMsgLoop()) we 
+        While waiting for an object to release (see WMsgLoop()) we
         stub out WM_PAINT message responses using the nBlocking variable.
-        Between document opening and closing we set the doc fDisplayable 
+        Between document opening and closing we set the doc fDisplayable
         flag to FALSE.  NOTE: we ought to do something like this in
         IDPromptBoxSz() -- many of the asynchronicity problems occur
-        when calling MessageBox() (which yields).  
+        when calling MessageBox() (which yields).
 
         Hopefully OLE 2.0 will implement an OleBlockClient() mechanism.
 
 
     Notes on Asynchronicity:  Ole calls that require communication with the
     server may be asynchronous.  The following rules apply:
-    
-    1)  Only one asynchronous call at a time may be made for a given object.  
+
+    1)  Only one asynchronous call at a time may be made for a given object.
     2)  The OleCreate* calls must complete before some synchronous
         calls such as OleGetData().
     3)  All asynchronous activity must be complete before calling
@@ -88,33 +88,33 @@
 
     Asynchronous calls return OLE_WAIT_FOR_RELEASE.  You don't know
     that an asynchronous call has completed until the CallBack function
-    receives an OLE_RELEASE message for that object. If you ignore this 
-    and issue an offending call for the object, the call will 
-    return OLE_BUSY.  
-    
+    receives an OLE_RELEASE message for that object. If you ignore this
+    and issue an offending call for the object, the call will
+    return OLE_BUSY.
+
     We deal with these rules by calling OleQueryReleaseStatus to
     determine whether an object is busy before making any Ole call
-    (see ObjWaitForObject()). If the object is busy then we spin until the 
+    (see ObjWaitForObject()). If the object is busy then we spin until the
     object is not busy.  After 6 seconds we put up a msg box which, depending
     on the flags we set, may allow the user to stop waiting and cancel the
     operation (see notes in fnObjWait()).
 
     Note that the OleCreate calls can fail in 3 different ways that aren't 
     documented (not at this point anyway).
-    
+
     1)  The call returns error immediately.  In this case you mustn't depend
         on the returned lpObject to be NULL.  If it is not NULL, ignore
         it -- it needn't be deleted.
 
     2)  The call returns OLE_WAIT_FOR_RELEASE and eventually you get an
         OLE_RELEASE and OleQueryReleaseError() is != OLE_OK.  In
-        this case you gotta delete the lpObject that was returned by 
+        this case you gotta delete the lpObject that was returned by
         the original call.
 
-    3)  The call completes, but you receive OLE_CLOSED on the object 
-        without receiving OLE_CHANGED.  This indicates that for some 
+    3)  The call completes, but you receive OLE_CLOSED on the object
+        without receiving OLE_CHANGED.  This indicates that for some
         reason the native data could not be obtained from the server.
-        The object must be deleted in this case.  Write currently 
+        The object must be deleted in this case.  Write currently
         handles this properly for Insert.Object (OleCreate), but not
         for other cases (OleCreateFromFile,...).
 
@@ -124,7 +124,7 @@
 
     Cutting, copying and pasting works as follows.  Any object that exists
     in docScrap (where clipboard contents are stored) must be a unique
-    object.  Thus when we copy we clone any objects in the selection. 
+    object.  Thus when we copy we clone any objects in the selection.
     When we cut we needn't clone since the objects have been deleted
     from the document.  When we paste we clone.
 
@@ -165,22 +165,22 @@ LPLPOBJINFO lplpObjInfo = NULL; // array of allocated ObjInfos
 static  BOOL        bSavedDoc=FALSE;
 static  BOOL        bDontFix=FALSE;
 int                 vcObjects=0;  // count in doc. Note limit of 32K!!!
-BOOL	            fOleEnabled=FALSE;
-BOOL	            bKillMe=FALSE;
-OLECLIENTVTBL	    clientTbl = {NULL};
-OLESTREAMVTBL	    streamTbl;
+BOOL                fOleEnabled=FALSE;
+BOOL                bKillMe=FALSE;
+OLECLIENTVTBL       clientTbl = {NULL};
+OLESTREAMVTBL       streamTbl;
 //LPOLECLIENT         lpclient = NULL;
 LPOLESTREAM         lpStream = NULL;
-OLECLIPFORMAT	    vcfLink = 0;
-OLECLIPFORMAT	    vcfOwnerLink = 0;
-OLECLIPFORMAT	    vcfNative = 0;
+OLECLIPFORMAT       vcfLink = 0;
+OLECLIPFORMAT       vcfOwnerLink = 0;
+OLECLIPFORMAT       vcfNative = 0;
 int                 cOleWait = 0;
-HWND		        hwndWait=NULL;
+HWND                hwndWait=NULL;
 BOOL                vbObjLinkOnly;
 int           vObjVerb;
 OBJECTTYPE          votObjSelType;
 ATOM                aNewName=NULL;
-ATOM                aOldName=NULL;    
+ATOM                aOldName=NULL;
 LHCLIENTDOC         lhClientDoc=NULL;
 BOOL                bLinkProps=FALSE;
 FARPROC             lpfnLinkProps=NULL;
@@ -202,10 +202,10 @@ extern  HCURSOR     vhcHourGlass;
 extern int          docUndo;
 extern struct PAP      vpapAbs;
 extern struct DOD (**hpdocdod)[];
-extern struct WWD		rgwwd[];
+extern struct WWD       rgwwd[];
 extern BOOL ferror;
 extern int vfDeactByOtherApp;
-extern HCURSOR		vhcArrow;
+extern HCURSOR      vhcArrow;
 extern HANDLE hStdTargetDevice;
 extern typeCP cpMinCur,cpMacCur;
 
@@ -220,7 +220,7 @@ int FAR PASCAL CallBack(LPOLECLIENT, OLE_NOTIFICATION, LPOLEOBJECT);
 /****************************************************************/
 /******************** STARTUP/SHUTDOWN **************************/
 /****************************************************************/
-BOOL ObjInit(HANDLE hInstance) 
+BOOL ObjInit(HANDLE hInstance)
 {
     int bRetval=TRUE;
 
@@ -236,7 +236,7 @@ BOOL ObjInit(HANDLE hInstance)
 
     ObjSetTargetDevice(FALSE);
 
-    if((lpStream = (LPOLESTREAM)(GlobalLock(hobjStream))) == NULL) 
+    if((lpStream = (LPOLESTREAM)(GlobalLock(hobjStream))) == NULL)
         goto error;
     else
     {
@@ -244,7 +244,7 @@ BOOL ObjInit(HANDLE hInstance)
         lpStream->lpstbl->Get       =  MakeProcInstance( (FARPROC)BufReadStream, hInstance );
         lpStream->lpstbl->Put       =  MakeProcInstance( (FARPROC)BufWriteStream, hInstance);
         //lpStream->lpstbl->Seek      =  MakeProcInstance( (FARPROC)BufPosStream, hInstance);
-    } 
+    }
 
     /* Initialize the registration database */
     RegInit(hINSTANCE);
@@ -289,8 +289,18 @@ void ObjShutDown(void)
 {
     extern HANDLE vhMenu;
 
+#ifdef KKBUGFIX
+//if we close write.exe when write.exe is iconic. GetSubMenu() return NULL
+    if (vhMenu) {
+		HMENU	hsMenu;
+        hsMenu = GetSubMenu(vhMenu,EDIT);
+		if(hsMenu)
+	        DeleteMenu(hsMenu, EDITMENUPOS, MF_BYPOSITION);
+	}
+#else
     if (vhMenu)
         DeleteMenu(GetSubMenu(vhMenu,EDIT), EDITMENUPOS, MF_BYPOSITION);
+#endif
 
     if (hobjStream)
     {
@@ -420,7 +430,7 @@ BOOL ObjFreeObjInfoWithObject(LPOLEOBJECT lpObject)
     /* find slot in lplpObjInfo, free it and NULL it out */
     for (lplpObjTmp = NULL; lplpObjTmp = EnumObjInfos(lplpObjTmp) ;)
     {
-        if ((*lplpObjTmp)->lpobject == lpObject) 
+        if ((*lplpObjTmp)->lpobject == lpObject)
             return ObjDeleteObjInfo(*lplpObjTmp);
     }
 
@@ -446,7 +456,7 @@ BOOL ObjDeleteObjInfo(LPOBJINFO lpOInfo)
         if (*lplpObjTmp == lpOInfo)
             break;
     }
-    
+
     if (lplpObjTmp == NULL) // hmmm, shouldn't happen
     {
         Assert(0);
@@ -578,16 +588,16 @@ BOOL ObjAllocObjInfo(OBJPICINFO *pPicInfo, typeCP cpParaStart, OBJECTTYPE ot, BO
 BOOL ObjCloneObjInfo(OBJPICINFO *pPicInfo, typeCP cpParaStart, szOBJNAME szObjName)
 /* clone pPicInfo->lpObjInfo */
 {
-    if (ObjCopyObjInfo(lpOBJ_QUERY_INFO(pPicInfo), 
-                      &lpOBJ_QUERY_INFO(pPicInfo), 
+    if (ObjCopyObjInfo(lpOBJ_QUERY_INFO(pPicInfo),
+                      &lpOBJ_QUERY_INFO(pPicInfo),
                       szObjName))
             return TRUE;
 
     return FALSE;
 }
 
-BOOL ObjCopyObjInfo(LPOBJINFO lpOldObjInfo, 
-                         LPLPOBJINFO lplpNewObjInfo, 
+BOOL ObjCopyObjInfo(LPOBJINFO lpOldObjInfo,
+                         LPLPOBJINFO lplpNewObjInfo,
                          szOBJNAME szObjName)
 /* lpobject field is NULL'd!  Atoms are cloned, new unique object name */
 {
@@ -677,7 +687,7 @@ LPLPOBJINFO EnumObjInfos(LPLPOBJINFO lplpObjInfoPrev)
     {
         if (*lplpObjInfoPrev == NULL)
             continue;
-        else 
+        else
             return lplpObjInfoPrev;
     }
     return NULL;
@@ -720,11 +730,11 @@ void ObjCollectGarbage()
         if ((doc != docNil) && (**hpdocdod)[doc].hpctb)
         for (cpPicInfo = cpNil;
             ObjPicEnumInRange(&picInfo,doc,cp0,CpMacText(doc),&cpPicInfo);
-            ) 
+            )
             {
                 if (lpOBJ_QUERY_INFO(&picInfo) == NULL)
                     continue;
-        
+
                 fOBJ_INDOC(&picInfo) = TRUE;
             }
     }
@@ -744,14 +754,14 @@ void ObjCollectGarbage()
 
     ObjPopParms(TRUE);
 
-	EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
 }
 
 /****************************************************************/
 /********************** OLE DOCUMENT FUNCTIONS ******************/
 /****************************************************************/
 BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
-/** 
+/**
     Clone objects in docScrap from docOld into szNewDocName.
     Release all objects in docOld.
     Return whether an error occurred.  Error indicates to caller that
@@ -771,7 +781,7 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
     OBJPICINFO picInfo;
     typeCP cpPicInfo;
     extern int              vfScrapIsPic;
-    extern int				docScrap;
+    extern int              docScrap;
     extern int              vfOwnClipboard;
     extern CHAR szUntitled[];
     LPOBJINFO lpObjInfo;
@@ -813,8 +823,8 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
             goto error;
         }
 
-        /** 
-            Clone any objects from docScrap into new doc.  Since this 
+        /**
+            Clone any objects from docScrap into new doc.  Since this
             requires knowing the name of the new doc you
             would think it should go into ObjOpeningDoc, but it can't.
             You have to do it *before* releasing the objects below!
@@ -832,11 +842,11 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
     if ((**hpdocdod)[docOld].fFormatted)
     {
         /* objects are being released/deleted, don't allow display */
-	    (**hpdocdod)[docOld].fDisplayable = FALSE;
+        (**hpdocdod)[docOld].fDisplayable = FALSE;
 
         for (cpPicInfo = cpNil;
             ObjPicEnumInRange(&picInfo,docOld,cp0,CpMacText(docOld),&cpPicInfo);
-            ) 
+            )
         {
             lpObjInfo=lpOBJ_QUERY_INFO(&picInfo);
 
@@ -922,9 +932,9 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
 
     lhClientDoc = lhNewClientDoc;
 
-    /** 
-        Delete all the lpObjInfos having NULL lpobjects (non-NULLs 
-        belong to docScrap).  Make damn sure that ObjOpenedDoc is
+    /**
+        Delete all the lpObjInfos having NULL lpobjects (non-NULLs
+        belong to docScrap).  Make sure that ObjOpenedDoc is
         called if this doc is reopened.  This is the point of no return.
      **/
     for (lplpObjTmp = NULL; lplpObjTmp = EnumObjInfos(lplpObjTmp) ;)
@@ -940,7 +950,7 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
     {
         OleRevokeClientDoc(lhNewClientDoc);
         /**
-            If any objects are in the scrap, they must be made to belong to 
+            If any objects are in the scrap, they must be made to belong to
             lhClientDoc, or be deleted.
         **/
         ObjCloneScrapToNewDoc(lhClientDoc);
@@ -955,8 +965,8 @@ BOOL ObjClosingDoc(int docOld,LPSTR szNewDocName)
 }
 
 BOOL ObjOpenedDoc(int doc)
-/*  
-    Return whether error that precludes continuing with opening this doc. 
+/*
+    Return whether error that precludes continuing with opening this doc.
     If an error, then a new doc *must* be opened via ObjOpenedDoc().  We
         will clean this doc up to closed state if couldn't open it (ie,
         delete all objects and lpObjInfos).
@@ -986,7 +996,7 @@ BOOL ObjOpenedDoc(int doc)
 
     /* drag drop */
     DragAcceptFiles(hDOCWINDOW,TRUE);
-    
+
     if (!lhClientDoc)
         if (ObjError(OleRegisterClientDoc(szDOCCLASS,szUntitled,0L,&lhClientDoc)))
             goto error;
@@ -997,7 +1007,7 @@ BOOL ObjOpenedDoc(int doc)
     {
         for (cpPicInfo = cpNil;
             ObjPicEnumInRange(&picInfo,doc,cp0,CpMacText(doc),&cpPicInfo);
-            ) 
+            )
         {
             if (ObjAllocObjInfo(&picInfo,cpPicInfo,picInfo.objectType,FALSE,NULL))
                 goto error; // this is a real problem condition
@@ -1009,7 +1019,7 @@ BOOL ObjOpenedDoc(int doc)
         }
 
         /* OK to display.  Any error hereafter is not fatal. */
-	    (**hpdocdod)[doc].fDisplayable  = TRUE;
+        (**hpdocdod)[doc].fDisplayable  = TRUE;
 
 #if !defined(SMALL_OLE_UI)
 
@@ -1019,7 +1029,7 @@ BOOL ObjOpenedDoc(int doc)
     if ((**hpdocdod)[doc].fFormatted)
     for (cpPicInfo = cpNil;
          ObjPicEnumInRange(&picInfo,doc,cp0,CpMacText(doc),&cpPicInfo);
-         ) 
+         )
     {
         if (otOBJ_QUERY_TYPE(&picInfo) == LINK)
         if (ObjLoadObjectInDoc(&picInfo, doc, cpPicInfo) != cp0)
@@ -1042,13 +1052,13 @@ BOOL ObjOpenedDoc(int doc)
             {
                 bLinkError = TRUE;
                 fOBJ_BADLINK(&picInfo) = TRUE; // in case didn't get release, gotta set
-                ferror = FALSE; // to reenable error messages 
+                ferror = FALSE; // to reenable error messages
             }
         }
         else /* if load object failed, then give up */
         {
             bLinkError = FALSE; /*  Don't put up Links dialog */
-            goto end;           /*  Not fatal, though they need to reopen doc 
+            goto end;           /*  Not fatal, though they need to reopen doc
                                     after freeing memory */
         }
     }
@@ -1056,7 +1066,7 @@ BOOL ObjOpenedDoc(int doc)
 #endif
     }
     else /* OK to display. */
-	    (**hpdocdod)[doc].fDisplayable  = TRUE;
+        (**hpdocdod)[doc].fDisplayable  = TRUE;
 
     goto end;
 
@@ -1069,12 +1079,12 @@ BOOL ObjOpenedDoc(int doc)
     /* fix 'em */
     {
         if (DialogBox(hINSTANCE, "DTINVALIDLINKS",
-                    hPARENTWINDOW, lpfnInvalidLink) == IDD_CHANGE) 
+                    hPARENTWINDOW, lpfnInvalidLink) == IDD_CHANGE)
             fnObjProperties();
     }
-    
+
     --nBlocking;
-	EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
 
     UPDATE_INVALID();  // let WM_PAINTS get through now that we're no longer blocking
 
@@ -1112,7 +1122,7 @@ void ObjSavedDoc(void)
 }
 
 static BOOL ObjUpdateAllOpenObjects(void)
-/* Update all open embedded objects. Return whether successful.  
+/* Update all open embedded objects. Return whether successful.
    Called on file.close.  */
 {
     OBJPICINFO picInfo;
@@ -1122,7 +1132,7 @@ static BOOL ObjUpdateAllOpenObjects(void)
     StartLongOp();
     for (cpPicInfo = cpNil;
         ObjPicEnumInRange(&picInfo,docCur,cp0,CpMacText(docCur),&cpPicInfo);
-        ) 
+        )
     {
         if (((otOBJ_QUERY_TYPE(&picInfo) == NONE) ||
             (otOBJ_QUERY_TYPE(&picInfo) == EMBEDDED)) &&
@@ -1139,15 +1149,15 @@ static BOOL ObjUpdateAllOpenObjects(void)
     if (FinishAllAsyncs(TRUE))
         bRetval = FALSE;
 
-	EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
     UPDATE_INVALID();  // let WM_PAINTS get through now that we're no longer blocking
     return bRetval;
 }
 
 
 BOOL CloseUnfinishedObjects(BOOL bSaving)
-/**  
-    Used with File.Save or File.Exit.  
+/**
+    Used with File.Save or File.Exit.
     Return TRUE whether should proceed with Save/Exit.
  **/
 {
@@ -1205,14 +1215,14 @@ void ObjRevertedDoc()
 /****************************************************************/
 /*********************** ERROR HANDLING *************************/
 /****************************************************************/
-BOOL FAR 
-ObjError(OLESTATUS olestat) 
+BOOL FAR
+ObjError(OLESTATUS olestat)
 {
     register HWND hWndParent = hPARENTWINDOW;
 
     switch (olestat) {
-	    case OLE_WAIT_FOR_RELEASE:
-	    case OLE_OK:
+        case OLE_WAIT_FOR_RELEASE:
+        case OLE_OK:
             return FALSE;
     }
 
@@ -1231,8 +1241,8 @@ ObjError(OLESTATUS olestat)
         Error(IDPMTWinFailure);
     break;
 
-	case OLE_BUSY:
-	    Error(IDPMTServerBusy);
+    case OLE_BUSY:
+        Error(IDPMTServerBusy);
     break;
 
     case OLE_ERROR_FORMAT:
@@ -1243,20 +1253,20 @@ ObjError(OLESTATUS olestat)
         Error(IDPMTFailedToDraw);
     break;
 
-	default:
+    default:
 #ifdef DEBUG
         ObjPrintError(olestat,FALSE);
 #endif
 
-	    Error(IDPMTOLEError);
-	break;
+        Error(IDPMTOLEError);
+    break;
     }
     return TRUE;
 }
 
 void
 ObjReleaseError(OLE_RELEASE_METHOD rm)
-/*  
+/*
     There's an async problem here, in that the posted message 
     that invokes this routine may be allowed through by Error() which
     isn't reentrant (or at least causes problems when called recursively).
@@ -1267,39 +1277,39 @@ ObjReleaseError(OLE_RELEASE_METHOD rm)
     switch (rm) {
 
     case OLE_DELETE:
-        Error(IDPMTFailedToDeleteObject); 
+        Error(IDPMTFailedToDeleteObject);
     break;
 
     case OLE_LOADFROMSTREAM:
-        Error(IDPMTFailedToReadObject); 
+        Error(IDPMTFailedToReadObject);
     break;
 
     case OLE_LNKPASTE:
     case OLE_EMBPASTE:
-        Error(IDPMTGetFromClipboardFailed); 
+        Error(IDPMTGetFromClipboardFailed);
     break;
 
     case OLE_ACTIVATE:
-        Error(IDPMTFailedToLaunchServer); 
+        Error(IDPMTFailedToLaunchServer);
     break;
 
     case OLE_UPDATE:
-        Error(IDPMTFailedToUpdate); 
+        Error(IDPMTFailedToUpdate);
     break;
 
     case OLE_CREATE:
     case OLE_CREATELINKFROMFILE:
     case OLE_CREATEFROMFILE:
-        Error(IDPMTFailedToCreateObject); 
+        Error(IDPMTFailedToCreateObject);
     break;
 
     case OLE_SETUPDATEOPTIONS:
-        Error(IDPMTImproperLinkOptionsError); 
+        Error(IDPMTImproperLinkOptionsError);
     break;
 
-	default:
-	    Error(IDPMTOLEError);
-	break;
+    default:
+        Error(IDPMTOLEError);
+    break;
     }
 #ifdef DEBUG
         ObjPrintError(rm,TRUE);
@@ -1310,33 +1320,33 @@ ObjReleaseError(OLE_RELEASE_METHOD rm)
 void ObjPrintError(WORD olestat, BOOL bRelease)
 {
     #define szMsgMax       100
-	char szError[szMsgMax];
+    char szError[szMsgMax];
     if (!bRelease)
         wsprintf(szError, "***Ole Error #%d\n\r",olestat);
     else
         wsprintf(szError, "***Ole Release Error on Method #%d\n\r",olestat);
-	OutputDebugString(szError);
+    OutputDebugString(szError);
 }
 #endif
 
 /****************************************************************/
 /***************** ASYNCRONICITY HANDLING ***********************/
 /****************************************************************/
-int FAR PASCAL 
-CallBack(LPOLECLIENT lpclient, 
-         OLE_NOTIFICATION flags, 
+int FAR PASCAL
+CallBack(LPOLECLIENT lpclient,
+         OLE_NOTIFICATION flags,
          LPOLEOBJECT lpObject)
 {
     extern int     vdocParaCache;
     LPOBJINFO lpOInfo = (LPOBJINFO)lpclient;
 
-	switch(flags) 
+    switch(flags)
     {
         case OLE_SAVED:
         case OLE_CLOSED:
         case OLE_CHANGED:
-            /** 
-                Post a message instead of process here because we have to return from 
+            /**
+                Post a message instead of process here because we have to return from
                 CallBack before making any other OLE calls.
               **/
 #ifdef DEBUG
@@ -1349,7 +1359,7 @@ CallBack(LPOLECLIENT lpclient,
 
         case OLE_RELEASE:
         {
-            OLE_RELEASE_METHOD ReleaseMethod = OleQueryReleaseMethod(lpObject); 
+            OLE_RELEASE_METHOD ReleaseMethod = OleQueryReleaseMethod(lpObject);
 
             if (!CheckPointer((LPSTR)lpOInfo,1))
                 return FALSE;
@@ -1374,11 +1384,11 @@ CallBack(LPOLECLIENT lpclient,
                 return FALSE;
             }
 
-		    if (OleQueryReleaseError(lpObject) == OLE_OK) 
+            if (OleQueryReleaseError(lpObject) == OLE_OK)
             {
-			    switch (ReleaseMethod)
+                switch (ReleaseMethod)
                 {
-			        case OLE_SETUPDATEOPTIONS:
+                    case OLE_SETUPDATEOPTIONS:
                     {
                         if (bLinkProps) // we're in Link Properties dialog
                         {
@@ -1388,7 +1398,7 @@ CallBack(LPOLECLIENT lpclient,
                     }
                     break;
 
-			        case OLE_UPDATE:
+                    case OLE_UPDATE:
                         ObjInvalidateObj(lpObject);
                     break;
 
@@ -1408,7 +1418,7 @@ CallBack(LPOLECLIENT lpclient,
                     case OLE_CREATE:
                     case OLE_CREATELINKFROMFILE:
                     case OLE_CREATEFROMFILE:
-                        /* 
+                        /*
                             OleQueryReleaseError won't help us after callback returns
                             so this is how we tell that the object wasn't created.
                         */
@@ -1417,15 +1427,15 @@ CallBack(LPOLECLIENT lpclient,
                     break;
 
                     default:
-		                switch (OleQueryReleaseError(lpObject)) 
+                        switch (OleQueryReleaseError(lpObject))
                         {
-                            case OLE_ERROR_OPEN: 
+                            case OLE_ERROR_OPEN:
                             case OLE_ERROR_ADVISE_NATIVE:
-                            case OLE_ERROR_ADVISE_PICT: 
+                            case OLE_ERROR_ADVISE_PICT:
                             case OLE_ERROR_REQUEST_NATIVE:
                             case OLE_ERROR_REQUEST_PICT:
-                                /** 
-                                    Post a message instead of process here because we have to return from 
+                                /**
+                                    Post a message instead of process here because we have to return from
                                     CallBack before making any other OLE calls.
                                 **/
                                 if (lpOInfo->objectType == LINK)
@@ -1464,10 +1474,10 @@ CallBack(LPOLECLIENT lpclient,
             return TRUE;
         break;
 
-	    default:
-	    break;
-	}
-	return FALSE;
+        default:
+        break;
+    }
+    return FALSE;
 }
 
 void ObjObjectHasChanged(int flags, LPOBJINFO lpObjInfo)
@@ -1478,11 +1488,11 @@ void ObjObjectHasChanged(int flags, LPOBJINFO lpObjInfo)
     OBJPICINFO picInfo;
     LPOLEOBJECT lpObject = lpObjInfo->lpobject;
 
-    /** 
+    /**
     For Embeds (including InsertObject objects):
-        OLE_SAVED   is sent with server File.Update 
+        OLE_SAVED   is sent with server File.Update
                     (set undo if not NONE)
-        OLE_CHANGED is sent with server File.Save or File.Close (?) 
+        OLE_CHANGED is sent with server File.Save or File.Close (?)
                     with update (set undo if not NONE), or when OleSetData()
                     causes a change in the presentation of the object.
         OLE_CLOSED  is sent when doc closes in server (clear undo if set)
@@ -1509,20 +1519,20 @@ void ObjObjectHasChanged(int flags, LPOBJINFO lpObjInfo)
             NoUndo();
             BringWindowToTop(hMAINWINDOW);
         }
-        else 
+        else
         {
-            extern int				vfSeeSel;
+            extern int              vfSeeSel;
 
-	        (**hpdocdod)[docCur].fFormatted	= fTrue;
+            (**hpdocdod)[docCur].fFormatted = fTrue;
 
             /* insert EOL if needed */
             if (cpParaStart > cp0)
             {
-	            ObjCachePara(docCur, cpParaStart - 1);
-	            if (vcpLimParaCache	!= cpParaStart)
+                ObjCachePara(docCur, cpParaStart - 1);
+                if (vcpLimParaCache != cpParaStart)
                 {
                     InsertEolPap(docCur, cpParaStart, &vpapAbs);
-		            cpParaStart += ccpEol;
+                    cpParaStart += ccpEol;
                 }
             }
 
@@ -1533,7 +1543,7 @@ void ObjObjectHasChanged(int flags, LPOBJINFO lpObjInfo)
                 Error(IDPMTFailedToCreateObject);
             NoUndo();
             ObjInvalidatePict(&picInfo,cpParaStart);
-            vfSeeSel = true; /* Tell	Idle() to scroll the selection into	view */
+            vfSeeSel = true; /* Tell    Idle() to scroll the selection into view */
             (**hpdocdod) [docCur].fDirty = TRUE;
         }
     }
@@ -1580,7 +1590,7 @@ void ObjObjectHasChanged(int flags, LPOBJINFO lpObjInfo)
 #endif
             }
 #ifdef UPDATE_UNDO
-            else if (flags == OLE_SAVED) 
+            else if (flags == OLE_SAVED)
             {
                 ObjSetUpdateUndo(&picInfo,docCur,cpParaStart);
                 SetUndo(uacObjUpdate,docCur,cpParaStart,cp0,docNil,cp0,cp0,0);
@@ -1649,18 +1659,18 @@ void ObjHandleBadLink(OLE_RELEASE_METHOD rm, LPOLEOBJECT lpObject)
                 {
                     case OLE_ACTIVATE:
                         StartLongOp();
-                        ObjError(OleActivate(lpObject, 
+                        ObjError(OleActivate(lpObject,
                             fOBJ_QUERY_PLAY(&picInfo),
-                            TRUE, 
-                            TRUE, 
-                            hDOCWINDOW, 
+                            TRUE,
+                            TRUE,
+                            hDOCWINDOW,
                             NULL));
-	                    EndLongOp(vhcArrow);
+                        EndLongOp(vhcArrow);
                     break;
                     case OLE_UPDATE:
                         StartLongOp();
                         ObjError(OleUpdate(lpObject));
-	                    EndLongOp(vhcArrow);
+                        EndLongOp(vhcArrow);
                     break;
                 }
             ObjCachePara(docCache,cpParaCache); // reset state
@@ -1673,8 +1683,8 @@ BOOL ObjWaitForObject(LPOBJINFO lpObjInfo, BOOL bOK2Cancel)
 {
     HCURSOR hCursor = NULL;
     BOOL bRetval;
-    /** 
-        WMsgLoop allows WM_PAINT messages which wreak havoc.  Try to 
+    /**
+        WMsgLoop allows WM_PAINT messages which wreak havoc.  Try to
         recover from the insult.
      **/
     typeCP cpParaCache = vcpFirstParaCache;
@@ -1703,7 +1713,7 @@ BOOL ObjWaitForObject(LPOBJINFO lpObjInfo, BOOL bOK2Cancel)
 
     hCursor = SetCursor(vhcHourGlass);
     StartLongOp();
-    bRetval = WMsgLoop(TRUE,TRUE,bOK2Cancel,lpObject);  
+    bRetval = WMsgLoop(TRUE,TRUE,bOK2Cancel,lpObject);
     if (hCursor)
         EndLongOp(hCursor);
 
@@ -1724,7 +1734,7 @@ BOOL ObjWaitForObject(LPOBJINFO lpObjInfo, BOOL bOK2Cancel)
 
 #if 0
 BOOL ObjObjectSync(LPOBJINFO lpObjInfo, OLESTATUS (FAR PASCAL *lpProc)(LPOLEOBJECT lpObject), BOOL bOK2Cancel)
-/* 
+/*
     This makes an asynchronous call synchronous.  lpProc must have only
     lpObject as argument.  This will block if operation cannot be completed
     or cancelled.
@@ -1766,14 +1776,14 @@ BOOL ObjObjectSync(LPOBJINFO lpObjInfo, OLESTATUS (FAR PASCAL *lpProc)(LPOLEOBJE
 
 static BOOL WMsgLoop
 (
-BOOL fExitOnIdle,		// if true, return as soon as no messages to process
+BOOL fExitOnIdle,       // if true, return as soon as no messages to process
                         // (not used, assumed FALSE).
-BOOL fIgnoreInput,		// if true, ignore keyboard and mouse input
+BOOL fIgnoreInput,      // if true, ignore keyboard and mouse input
 BOOL bOK2Cancel,
-LPOLEOBJECT lpObject    
+LPOLEOBJECT lpObject
 )
-	{
-	MSG		msg;
+    {
+    MSG     msg;
     DWORD GetCurrentTime();
     DWORD cTime=GetCurrentTime();
     BOOL bRetval=FALSE,bBeeped=FALSE;
@@ -1794,11 +1804,11 @@ LPOLEOBJECT lpObject
     StartLongOp();
 
     while (OleQueryReleaseStatus(lpObject) == OLE_BUSY)
-	{
+    {
         /* put up wait dialog after 6 seconds */
         if ((GetCurrentTime() - cTime) > 6000L)
         {
-            // bring up wait dialog. 
+            // bring up wait dialog.
             if (!hwndWait)
             {
                 if (vfDeactByOtherApp)
@@ -1846,61 +1856,61 @@ LPOLEOBJECT lpObject
             }
         }
 
-		if (!PeekMessage (&msg, NULL, 0, 0, PM_REMOVE))
-			{
-			/* No messages, do Idle processing */
+        if (!PeekMessage (&msg, NULL, 0, 0, PM_REMOVE))
+            {
+            /* No messages, do Idle processing */
             /* this is where we'd use ExitOnIdle */
-			}
-		else
-	    {
-			/* The following code will put the app into a
-			sleeping state if the fIgnoreInput flag is set
-			to TRUE.  It will allow Quit, DDE, and any 
-			other non input messages to be passed along 
-			and dispatched but will prohibit the user from
-			interacting with the app.  The user can 
-			Alt-(sh)Tab, Alt-(sh)Esc, and Ctrl-Esc away from the
-			app as well as use any Windows hot keys to 
-			activate other apps */
+            }
+        else
+        {
+            /* The following code will put the app into a
+            sleeping state if the fIgnoreInput flag is set
+            to TRUE.  It will allow Quit, DDE, and any
+            other non input messages to be passed along
+            and dispatched but will prohibit the user from
+            interacting with the app.  The user can
+            Alt-(sh)Tab, Alt-(sh)Esc, and Ctrl-Esc away from the
+            app as well as use any Windows hot keys to
+            activate other apps */
 
             /* if we pass this test, then the message may be one we can ignore */
-			if ((fIgnoreInput) && 
-                (!(vfDeactByOtherApp && 
+            if ((fIgnoreInput) &&
+                (!(vfDeactByOtherApp &&
                   (msg.message == WM_NCLBUTTONDOWN))) &&
-				((msg.message >= WM_NCMOUSEFIRST &&
-				 msg.message <= WM_NCMOUSELAST) ||
-				(msg.message >= WM_KEYFIRST  &&
-				 msg.message <= WM_KEYLAST) ||
-				(msg.message >= WM_MOUSEFIRST &&
-				 msg.message <= WM_MOUSELAST)))
-				{
-				static BOOL fAltCtl = FALSE;
+                ((msg.message >= WM_NCMOUSEFIRST &&
+                 msg.message <= WM_NCMOUSELAST) ||
+                (msg.message >= WM_KEYFIRST  &&
+                 msg.message <= WM_KEYLAST) ||
+                (msg.message >= WM_MOUSEFIRST &&
+                 msg.message <= WM_MOUSELAST)))
+                {
+                static BOOL fAltCtl = FALSE;
 
-				if (msg.message != WM_SYSKEYDOWN)
-					continue; // ignore 
-					
-				if (msg.wParam == VK_MENU)
-					fAltCtl = TRUE;
-				else if (fAltCtl && msg.wParam != VK_SHIFT)
-					{
-					fAltCtl = FALSE;
-					if (msg.wParam != VK_TAB && msg.wParam != VK_ESCAPE)
-					    continue; // ignore 
-					}
-				}
+                if (msg.message != WM_SYSKEYDOWN)
+                    continue; // ignore
+
+                if (msg.wParam == VK_MENU)
+                    fAltCtl = TRUE;
+                else if (fAltCtl && msg.wParam != VK_SHIFT)
+                    {
+                    fAltCtl = FALSE;
+                    if (msg.wParam != VK_TAB && msg.wParam != VK_ESCAPE)
+                        continue; // ignore
+                    }
+                }
 
 
-            if ((vfDeactByOtherApp && 
+            if ((vfDeactByOtherApp &&
                     (msg.message == WM_NCLBUTTONDOWN)))
                 BringWindowToTop(hwndWait ? hwndWait : msg.hwnd);
             else
             {
-			    TranslateMessage ((LPMSG) &msg);
-			    DispatchMessage ((LPMSG) &msg);
+                TranslateMessage ((LPMSG) &msg);
+                DispatchMessage ((LPMSG) &msg);
             }
-		}
-	}
-		
+        }
+    }
+
     Assert(hwndWait == NULL);
 
     if (bBeeped) // then beeped but done before received activation
@@ -1915,36 +1925,36 @@ LPOLEOBJECT lpObject
     --nBlocking;
     --nWaitingForObject;
 
-	EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
 
     Assert(nBlocking >= 0);
-	return bRetval;
+    return bRetval;
 }
 
 void FinishUp(void)
 /* let all pending messages through and return */
-/*  
-    !!! Note that we may accumulate WM_PAINTS.  Caller is responsible for 
-    calling UPDATE_INVALID() to catch up on them!!! 
+/*
+    !!! Note that we may accumulate WM_PAINTS.  Caller is responsible for
+    calling UPDATE_INVALID() to catch up on them!!!
 */
 {
-	MSG		msg;
+    MSG     msg;
 
     /* now allow through all messages posted from callback */
     ++nBlocking; // block WM_PAINTS
-	while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
-	{
-		TranslateMessage ((LPMSG) &msg);
-		DispatchMessage ((LPMSG) &msg);
-	}
+    while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+    {
+        TranslateMessage ((LPMSG) &msg);
+        DispatchMessage ((LPMSG) &msg);
+    }
     --nBlocking;
 
     return FALSE;
 }
 
 BOOL FinishAllAsyncs(BOOL bAllowCancel)
-/*  
-    !!! Note that we may accumulate WM_PAINTS.  Caller is responsible for 
+/*
+    !!! Note that we may accumulate WM_PAINTS.  Caller is responsible for
     calling UPDATE_INVALID() to catch up on them!!!  (see FinishUp())
 */
 {
@@ -2009,6 +2019,11 @@ ObjPushParms(int doc)
 
     selPPSave = selCur;
     Select(selCur.cpFirst,selCur.cpFirst); // this caches para
+//T-HIROYN raid #3538
+#ifdef KKBUGFIX
+	if(docPPSave == docNil)
+		docPPSave = vdocParaCache;
+#endif
     CachePara(docPPSave,cpPPSave);
 }
 
@@ -2027,9 +2042,9 @@ ObjPopParms(BOOL bCache)
 
     if (docPPSave == docCur)
     {
-        if (selPPSave.cpLim > cpMac) 
+        if (selPPSave.cpLim > cpMac)
             selPPSave.cpLim = cpMac;
-        if (cpPPSave > cpMac) 
+        if (cpPPSave > cpMac)
             cpPPSave = cpMac;
     }
 
@@ -2058,7 +2073,7 @@ void ObjCachePara(int doc, typeCP cp)
     **/
     cpMinCur = cp0;
     cpMacCur = cpMac;
-    
+
     if (cp >= cpMac)
         cp = cpMac;
     else if (cp < cp0)
@@ -2109,9 +2124,9 @@ void ObjWriteFixup(int doc, BOOL bStart, typeCP cpStart)
                 selSave.cpLim += dcp;
             }
 
-            if (selSave.cpFirst > cpMac) 
+            if (selSave.cpFirst > cpMac)
                 selSave.cpFirst = selSave.cpLim = cpMac;
-            else if (selSave.cpLim > cpMac) 
+            else if (selSave.cpLim > cpMac)
                 selSave.cpLim = cpMac;
 
             /* this'll cache first para in selection */
@@ -2169,7 +2184,7 @@ void ObjWriteClearState(int doc)
 {
     typeCP cpSave=vcpFirstParaCache;
     int docSave=vdocParaCache;
-    
+
     if (doc == docCur)
     {
         Select(selCur.cpFirst,selCur.cpFirst);  /* Take down sel before we mess with cp's */
@@ -2199,12 +2214,12 @@ BOOL ObjIsValid(LPOLEOBJECT lpobj)
 
     if (OleQueryReleaseStatus(lpobj) == OLE_ERROR_OBJECT)
         return FALSE;
-    
+
 #if 0 // can't depend on this in future version of OLE
     if (!(((LPRAWOBJECT)lpobj)->objId[0] == 'L' && ((LPRAWOBJECT)lpobj)->objId[1] == 'E'))
         return FALSE;
 #endif
-    
+
     return TRUE;
 }
 
@@ -2218,7 +2233,7 @@ LPOBJINFO ObjGetClientInfo(LPOLEOBJECT lpobj)
         Assert(0);
         return NULL;
     }
-    
+
 #if 0 // can't depend on this in future versions of OLE
     if (!CheckPointer((LPSTR)(((LPRAWOBJECT)lpobj)->lpclient), 1))
     {
@@ -2243,7 +2258,7 @@ BOOL ObjSetClientInfo(LPOBJINFO lpObjInfoNew, LPOLEOBJECT lpobj)
         Assert(0);
         return TRUE;
     }
-    
+
     if (*(lpObject->lpvtbl->ObjectLong)(lpObject,OF_SET,(LPLONG)&lpObjInfoNew) == OLE_OK)
         return FALSE;
     else
@@ -2276,7 +2291,7 @@ int ObjMarkInDoc(int doc)
 
     for (cpPicInfo = cpNil,nObjCount=0;
         ObjPicEnumInRange(&picInfo,doc,cp0,CpMacText(doc),&cpPicInfo);
-        ) 
+        )
         {
             if (lpOBJ_QUERY_INFO(&picInfo))
             {
@@ -2300,7 +2315,7 @@ BOOL AllocObjInfos()
         {
             for (cpPicInfo = cpNil;
                 ObjPicEnumInRange(&picInfo,doc,cp0,CpMacText(doc),&cpPicInfo);
-                ) 
+                )
             {
                 if (picInfo.lpObjInfo)
                     continue;
@@ -2333,13 +2348,13 @@ BOOL ObjCloneScrapToNewDoc(LHCLIENTDOC lhNewClientDoc)
 
     for (cpPicInfo = cpNil;
         ObjPicEnumInRange(&picInfo,docScrap,cp0,CpMacText(docScrap),&cpPicInfo);
-    ) 
+    )
     {
         szOBJNAME szObjName;
         LPOBJINFO   lpObjInfo = lpOBJ_QUERY_INFO(&picInfo);
         LPOLEOBJECT lpObject  = lpObjInfo->lpobject;
         OBJPICINFO NewPicInfo = picInfo;
-        
+
 #ifdef DEBUG
     OutputDebugString( (LPSTR) "Cloning object in scrap\n\r");
 #endif
@@ -2352,7 +2367,7 @@ BOOL ObjCloneScrapToNewDoc(LHCLIENTDOC lhNewClientDoc)
             lhNewClientDoc,szObjName,
             &lpOBJ_QUERY_OBJECT(&NewPicInfo))))
             goto error;
-            
+
         if (ObjSetPicInfo(&NewPicInfo, docScrap, cpPicInfo))
             goto error;
 
@@ -2368,7 +2383,7 @@ BOOL ObjCloneScrapToNewDoc(LHCLIENTDOC lhNewClientDoc)
     /* cleanup after failure by deleting docScrap objects */
     for (cpPicInfo = cpNil;
         ObjPicEnumInRange(&picInfo,docScrap,cp0,CpMacText(docScrap),&cpPicInfo);
-    ) 
+    )
     {
         ObjDeleteObject(lpOBJ_QUERY_INFO(&picInfo),TRUE);
     }

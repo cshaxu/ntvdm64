@@ -57,6 +57,10 @@
 #include "kanji.h"
 #endif
 
+#if defined(TAIWAN) || defined(PRC)
+int WINAPI GetFontAssocStatus(HDC);
+#endif
+
 #ifdef DFLI
 #define Dfli(x) x  /* Enable debug-format-line info */
 #else
@@ -73,7 +77,21 @@ static int              ichpFormat;
 static CHAR             mptlcch[] = " .-_";
 #endif /* CASHMERE */
 
-extern int              docHelp;
+#if defined(JAPAN) || defined(KOREA)                  //  added  22 Jun. 1992  by Hiraisi
+int iWidenChar;     /* counter for widened characters except (KANJI) space */
+                    /*   Ex.) DBCS, Japanese KANA */
+int iNonWideSpaces;
+
+#elif defined(TAIWAN) || defined(PRC)//  Daniel/MSTC, 1993/02/25, for jcBoth
+int iWidenChar;     /* counter for widened characters except (KANJI) space */
+                    /*   Ex.) DBCS, Japanese KANA */
+int iNonWideSpaces;
+extern int vfWordWrap;
+#define FKana(_ch)      FALSE
+#endif
+
+/* T-HIROYN sync format.asm */
+/*extern int              docHelp;*/
 extern struct FLI       vfli;
 extern struct CHP       (**vhgchpFormat)[];
 extern int              ichpMacFormat;
@@ -107,6 +125,10 @@ extern struct FMI       vfmiScreen, vfmiPrint;
 extern int              vfOutOfMemory;
 extern CHAR             vchDecimal;  /* "decimal point" character */
 extern int              vzaTabDflt;  /* width of default tab */
+#if defined(JAPAN) || defined(KOREA)
+extern int              vfWordWrap; /*t-Yoshio WordWrap flag*/
+#endif
+
 #ifdef CASHMERE
 extern int              vfVisiMode;
 #endif /* CASHMERE */
@@ -131,7 +153,7 @@ int flm;
     BOOL near FAdmitCh2(CHAR, CHAR);
     BOOL near FOptAdmitCh1(CHAR);
     BOOL near FOptAdmitCh2(CHAR, CHAR);
-	int DBCSDxpFromCh(int,int,int);
+    int DBCSDxpFromCh(int,int,int);
 #endif
 
     struct IFI ifi;
@@ -198,6 +220,15 @@ int flm;
         /* Just did this one */
         return;
         }
+
+#ifdef JAPAN   // added by Hiraisi
+//   When printing, WRITE doesn't redraw the screen.
+{
+    extern BOOL fPrinting;
+    if( fPrinting && !fFlmPrinting )
+        return;
+}
+#endif
 
     Scribble(5, 'F');
     bltc(&vfli, 0, cwFLIBase);
@@ -382,16 +413,18 @@ int flm;
     ifi.xpPr = MultDiv(xaLeft, dxpPrPage, dxaPrPage);
     ifi.xpPrRight = MultDiv(xaRight, dxpPrPage, dxaPrPage);
 
-#ifdef	DBCS				/* was in JAPAN */
+#ifndef JAPAN       // added by Hiraisi (BUG#3542)
+#ifdef  DBCS                /* was in JAPAN */
 /* at least one kanji is displayed */
 /* DxpFromCh() --> DBCSDxpFromCh()   03 Oct 1991 YutakaN */
     {
        int dxpPr;
     if ( ifi.xpPrRight - ifi.xpPr < (dxpPr = DBCSDxpFromCh(bKanjiSpace1,bKanjiSpace2, TRUE) ) )
-	{
-	ifi.xpPrRight = ifi.xpPr + dxpPr + 1;
-	}
+    {
+    ifi.xpPrRight = ifi.xpPr + dxpPr + 1;
     }
+    }
+#endif
 #endif
 
     /* Get a pointer to the tab-stop table. */
@@ -403,8 +436,19 @@ int flm;
     /* Initialize the line height information. */
     dypAscentMac = dypDescentMac = 0;
 
+/*T-HIROYN add from 3.0*/
+#if defined(JAPAN) || defined(KOREA)
+    dypLeadingMac = dypIntLeadingMac = dypPAscentMac = 0;
+#endif /* JAPAN */
+
     /* To tell if there were any tabs */
     ifi.ichLeft = -1;
+
+#if defined(JAPAN) || defined(KOREA)                  //  added  22 Jun. 1992  by Hiraisi
+    iWidenChar=0;
+#elif defined(TAIWAN) || defined(PRC) // Daniel/MSTC, 1993/02/25, for jcBoth
+    iWidenChar=0;
+#endif
 
     /* Get the first run, and away we go... */
     FetchCp(doc, cp, ichCp, fcmBoth + fcmParseCaps);
@@ -436,7 +480,7 @@ int flm;
             int dich;
             BOOL fSizeChanged;
 
-            if (ifi.ich >= ichMaxLine)
+            if (ifi.ich >= ichMaxLine )
             /* End of run because of line length limit has been reached. */
                 {
                 goto DoBreak;
@@ -455,7 +499,7 @@ NullRun:
 #ifdef DBCS
             if (!fOddBoundary)
                 {
-                /* The last fetch did not screw up a sequential access. */
+                /* The last fetch did not mess up a sequential access. */
                 FetchCp(docNil, cpNil, 0, fcmBoth + fcmParseCaps);
                 }
             else
@@ -532,7 +576,7 @@ FirstCps:
                 LoadFont(doc, &chpLocal, mdFontPrint);
                 dypAscent = vfmiPrint.dypAscent + vfmiPrint.dypLeading;
                 dypDescent = vfmiPrint.dypDescent;
-#ifdef DBCS			   /* was in JAPAN */
+#ifdef DBCS            /* was in JAPAN */
                 dypPAscent = vfmiPrint.dypAscent;
                 dypLeading = vfmiPrint.dypLeading;
                 dypIntLeading = vfmiPrint.dypIntLeading;
@@ -543,13 +587,12 @@ FirstCps:
                 LoadFont(doc, &chpLocal, mdFontJam);
                 dypAscent = vfmiScreen.dypAscent + vfmiScreen.dypLeading;
                 dypDescent = vfmiScreen.dypDescent;
-#ifdef DBCS			   /* was in JAPAN */
+#ifdef DBCS            /* was in JAPAN */
                 dypPAscent = vfmiScreen.dypAscent;
                 dypLeading = vfmiScreen.dypLeading;
                 dypIntLeading = vfmiScreen.dypIntLeading;
 #endif
                 }
-
 #ifdef ENABLE   /* BRYANL 8/27/87: New philosophy for handling
                    font selection failures is: font selection
                    ALWAYS succeeds. This prevents FormatLine
@@ -568,7 +611,7 @@ FirstCps:
                 if (chpLocal.hpsPos < hpsNegMin)
                     {
                     dypAscent += ypSubSuperFormat;
-#ifdef DBCS			   /* was in JAPAN */
+#ifdef DBCS            /* was in JAPAN */
                     dypPAscent += ypSubSuperFormat;
 #endif
                     }
@@ -590,7 +633,8 @@ FirstCps:
                 dypAscentMac = dypAscent;
                 fSizeChanged = TRUE;
                 }
-#ifdef DBCS				   /* was in JAPAN */
+
+#ifdef DBCS                /* was in JAPAN */
             if (dypPAscentMac < dypPAscent)
                 {
                 dypPAscentMac = dypPAscent;
@@ -607,7 +651,6 @@ FirstCps:
                 fSizeChanged = TRUE;
                 }
 #endif
-
 
             if (fSizeChanged)
                 {
@@ -643,31 +686,31 @@ FirstCps:
                 the user specifies a line spacing greater than the auto line
                 spacing. */
                     {
-#ifdef DBCS				   /* was in JAPAN */
-#ifdef	TAIWAN
-		    register int dypAuto = dypDescentMac + dypAscentMac;
-		    if (ppap->dyaLine > czaLine)
-			{
-			register int dypUser = imax(MultDiv(ppap->dyaLine,
-			  dypFormat, dyaFormat), 1);
+#ifdef DBCS                /* was in JAPAN */
+#if defined(TAIWAN) || defined(PRC)
+            register int dypAuto = dypDescentMac + dypAscentMac;
+            if (ppap->dyaLine > czaLine)
+            {
+            register int dypUser = imax(MultDiv(ppap->dyaLine,
+              dypFormat, dyaFormat), 1);
 
-			ifi.dypLineSize = max(dypAuto, dypUser);
-			}
-		    else
-			{
-			ifi.dypLineSize = dypAuto;
-			}
-#else	/* TAIWAN */
+            ifi.dypLineSize = max(dypAuto, dypUser);
+            }
+            else
+            {
+            ifi.dypLineSize = dypAuto;
+            }
+#else   /* TAIWAN */
                     register int dypAuto = dypDescentMac + dypAscentMac;
                              int cHalfLine;
-                    		 int dypSingle = dypPAscentMac + dypDescentMac;
+                             int dypSingle = dypPAscentMac + dypDescentMac;
 
                     cHalfLine = (ppap->dyaLine + (czaLine / 4)) / (czaLine / 2);
                     ifi.dypLineSize = (cHalfLine == 3) ? (dypSingle*3)/2  :
                                            ((cHalfLine <= 2) ?
                                                 dypSingle :
                                                 (dypSingle * 2));
-#endif	    /* TAIWAN */
+#endif      /* TAIWAN */
 #else // DBCS
 #ifdef CASHMERE
                     register int dypAuto = dypDescentMac + dypAscentMac +
@@ -692,7 +735,7 @@ FirstCps:
                         {
                         ifi.dypLineSize = dypAuto;
                         }
-#endif	    /* DBCS */
+#endif      /* DBCS */
                     }
 #endif /* not AUTO_SPACING */
 
@@ -716,7 +759,7 @@ OldRun:
 #ifdef DFLI
                 if (*pch == chNRHFile)
                     CommSz("CHNRHFILE at beginning of run");
-#endif                
+#endif
                 if (ichpFormat != ichpMacFormat || FGrowFormatHeap())
                     {
                     register struct CHP *pchp = &(**vhgchpFormat)[ichpFormat -
@@ -760,10 +803,21 @@ OldRun:
                     vfli.ichReal = ifi.ich;
                     vfli.xpReal = ifi.xpReal = ifi.xp;
                     }
-                if (!fFlmPrinting && (doc != docHelp))
+/* T-HIROYN sync fromat.asm */
+/*              if (!fFlmPrinting && (doc != docHelp))*/
+                if (!fFlmPrinting)
                     {
-#ifdef	DBCS					/* was in JAPAN */
-		/* We use Double byte character to chEMark in Japan */
+/*
+ * Write 3.1j endmark is 1-bytecharcter
+ *                       t-Yoshio May 26,92
+ */
+#if defined(JAPAN) || defined(KOREA)
+                    vfli.rgch[ifi.ich] = chEMark;
+                    vfli.xpReal += (vfli.rgdxp[ifi.ich++] = DxpFromCh(chEMark,
+                      false));
+#else
+#ifdef  DBCS                    /* was in JAPAN */
+        /* We use Double byte character to chEMark in Japan */
                     if (ifi.ich + cchKanji > ichMaxLine) {
                         /* vfli.rgch has no room for the two-byte
                            end mark.  Too bad do the break and
@@ -771,27 +825,21 @@ OldRun:
                         goto DoBreak;
                         }
                     vfli.rgch[ifi.ich] = chMark1;
-#ifdef	KOREA	/* for variable width, 90.12.26, by sangl */
-                { unsigned int wd;
-                  wd = (chMark1 << 8) + chEMark;
-                  vfli.xpReal += (vfli.rgdxp[ifi.ich++] = DxpFromCh(wd,false));
-                }
-#else
                     vfli.xpReal += (vfli.rgdxp[ifi.ich++] = DxpFromCh(chMark1,
                       false));
-#endif	/* KOREA */
                     vfli.rgch[ifi.ich] = chEMark;
                     vfli.rgdxp[ifi.ich++] = 0;
 
-#ifndef TAIWAN
-			ifi.dypLineSize += 2;
+#if !defined(TAIWAN) && !defined(PRC)
+            ifi.dypLineSize += 2;
 #endif
 
-#else	 /* DBCS */
+#else    /* DBCS */
                     vfli.rgch[ifi.ich] = chEMark;
                     vfli.xpReal += (vfli.rgdxp[ifi.ich++] = DxpFromCh(chEMark,
                       false));
 #endif
+#endif /*JAPAN*/
                     }
                 vfli.dypLine = ifi.dypLineSize;
                 vfli.dypBase = dypDescentMac;
@@ -840,7 +888,7 @@ OldRun:
                 {
                 if (!FFormatSpecials(&ifi, flm, vsepAbs.nfcPgn))
                     {
-                    if (ifi.chBreak == 0)   /* No breaks in this line */
+                    if (ifi.chBreak == 0 )   /* No breaks in this line */
                         {
                         goto Unbroken;
                         }
@@ -861,24 +909,28 @@ OldRun:
             register int ch = pch[ifi.ichFetch++];
 
 NormChar:
-#ifdef	DBCS
+#ifdef  DBCS
             /* Unless it is a kanji space, we only need to adjust
                by 1 byte. */
             dichSpaceAdjust = 1;
 #endif
-
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+            if (ch == chSpace && vfWordWrap)
+#else
             if (ch == chSpace)
+#endif
+
                 {
                 /* Speed kludge for spaces */
                 ifi.xp += (vfli.rgdxp[ifi.ich] = dxp =
                     fFlmPrinting ? vfmiPrint.dxpSpace : vfmiScreen.dxpSpace);
                 ifi.xpPr += (dxpPr = vfmiPrint.dxpSpace);
                 vfli.rgch[ifi.ich++] = chSpace;
-#ifdef DFLI                
+#ifdef DFLI
                 {
                 char rgch[100];
-                
-                wsprintf(rgch,"  chSpace     , xp==%d/%d, xpPr==%d/%d", 
+
+                wsprintf(rgch,"  chSpace     , xp==%d/%d, xpPr==%d/%d",
                     ifi.xp, ifi.xpRight, ifi.xpPr, ifi.xpPrRight);
                 CommSz(rgch);
                 }
@@ -886,20 +938,25 @@ NormChar:
                 goto BreakOppr;
                 }
 
-#ifndef KOREA
+#ifndef TEMP_KOREA
             /* If the printer width is not in the printer width table, then get
             it. */
             if (ch < chFmiMin || ch >= chFmiMax || (dxpPr =
               vfmiPrint.mpchdxp[ch]) == dxpNil)
                 {
-#ifdef	DBCS
+#ifdef  DBCS
                 /*  Don't pass to DxpFromCh() DBCS LeadByte except for '8140H'.
                 ** Because the function can make elleagal ShiftJIS and pass it
-                ** to GetTextExtent(). GetTextExtent might return SBC space 
-                ** when the code is undefined. this will cause win-hang-up at 
+                ** to GetTextExtent(). GetTextExtent might return SBC space
+                ** when the code is undefined. this will cause win-hang-up at
                 ** formatting line.       yutakan
                 */
+#if defined(TAIWAN) || defined(PRC)  //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+                dxpPr=DBCSDxpFromCh(ch, ( ((cp + ifi.ich) < cpMac) ?
+                                pch[ifi.ichFetch] : 0 ), TRUE);
+#else
                 dxpPr=DBCSDxpFromCh(ch,pch[ifi.ichFetch],TRUE);
+#endif  //TAIWAN
 #else
                 dxpPr = DxpFromCh(ch, TRUE);
 #endif
@@ -914,28 +971,55 @@ NormChar:
             else if (ch < chFmiMin || ch >= chFmiMax ||
                 (dxp = vfmiScreen.mpchdxp[ch]) == dxpNil)
 #ifdef DBCS
+#if defined(TAIWAN) || defined(PRC) //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+            dxp = DBCSDxpFromCh(ch, ( ((cp + ifi.ich) < cpMac) ?
+                                pch[ifi.ichFetch] : 0 ), FALSE);
+#else
 // yutakan:
-		    dxp = DBCSDxpFromCh(ch,pch[ifi.ichFetch],FALSE);
+            dxp = DBCSDxpFromCh(ch,pch[ifi.ichFetch],FALSE);
+#endif  //TAIWAN
 #else
                     dxp = DxpFromCh(ch, FALSE);
-#endif		/* ifdef DBCS */
+#endif      /* ifdef DBCS */
 
-#endif		/* ifndef KOREA */
-#ifdef DBCS				/* was in JAPAN */
+#endif      /* ifndef KOREA */
+#ifdef DBCS             /* was in JAPAN */
+
+//solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+//#ifdef  TAIWAN
+//            if (IsDBCSLeadByte(ch) && !pch[ifi.ichFetch]) {
+//                ifi.xp += (vfli.rgdxp[ifi.ich] = (dxp/2));
+//                ifi.xpPr += (dxpPr/2);
+//                vfli.rgch[ifi.ich++] = ch;
+//                vfli.rgch[ifi.ich] = NULL;
+//                goto OnlyDBCSPaste;
+//            }
+//#endif
+
+/*T-HIROYN add from 3.0*/
+            ifi.xp += (vfli.rgdxp[ifi.ich] = dxp);
+            ifi.xpPr += dxpPr;
+            vfli.rgch[ifi.ich++] = ch;
+#if defined(TAIWAN) || defined(PRC) //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+            // BUG 5477: Echen: add NON FA font, LeadByte + 2nd byte checking
+            if (((cp + ifi.ich) < cpMac) && IsDBCSLeadByte(ch) &&
+                GetFontAssocStatus(vhMDC)) {
+#else
             if (IsDBCSLeadByte(ch)) {
+#endif  //TAIWAN
                 CHAR ch2;
 
                 if (ifi.ich + 1 >= ichMaxLine) {
                     /* It's full.  Do the break without this kanji character. */
-#ifndef KOREA
+#ifndef TEMP_KOREA
                     ifi.ich--;
 #endif
                     ifi.ichFetch--; /* We don't want to skip the first byte. */
-#ifndef KOREA
+#ifndef TEMP_KOREA
                     ifi.xp -= dxp;
                     ifi.xpPr -= dxpPr;
 #endif
-lblFull2:	/* new label of line full case ( for kanji and kana ) */
+lblFull2:   /* new label of line full case ( for kanji and kana ) */
 
                     goto DoBreak;
                     }
@@ -945,7 +1029,7 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                 /* Get the second byte of the kanji character from
                    the current run.  If we run of the current run,
                    use FetchRgch() to staple us over. */
-#ifdef	KOREA		/* for variable width, 90.12.26 by sangl */
+#ifdef  TEMP_KOREA       /* for variable width, 90.12.26 by sangl */
                 vfli.rgch[ifi.ich++] = ch;
 #endif
                 if (ifi.ichFetch == cch)
@@ -972,6 +1056,10 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         fOddBoundary = true;
                         Assert(cchFetch != 0); /* Better fetched something for us. */
 
+#if defined(TAIWAN) || defined(PRC) //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+                        if ( !cchFetch )  goto SingleDBCS;
+#endif  //TAIWAN
+
                         /* Now, let's settle related parameters. */
                         pch = &ch2;
                         cch = cchFetch;
@@ -979,13 +1067,28 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         cchUsed = 0;
 
                         vfli.rgch[ifi.ich] = ch2;
+
+#if defined(TAIWAN) || defined(PRC) //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+                //adjust DBCS char width by the new fetched 2nd byte
+                        {
+                          int       dxpPr2, dxp2;
+
+                          dxpPr2 = DBCSDxpFromCh(ch, ch2, TRUE);
+                          if (fFlmPrinting)   dxp2 = dxpPr2;
+                          else                dxp2 = DBCSDxpFromCh(ch, ch2, FALSE);
+                          vfli.rgdxp[ifi.ich - 1] += (dxp2 - dxp);
+                          ifi.xp += (dxp2 - dxp);
+                          ifi.xpPr += (dxpPr2 - dxpPr);
+                        }
+#endif  //TAIWAN
+
                         }
                     }
                 else
                     {
                     ch2 = vfli.rgch[ifi.ich] = pch[ifi.ichFetch++];
                     }
-#ifdef	KOREA		/* For variable width, 90.12.26 by sangl */
+#ifdef  TEMP_KOREA       /* For variable width, 90.12.26 by sangl */
                 { unsigned int wd;
                   wd = (ch<<8) + ch2;
                   dxpPr = DxpFromCh(wd, TRUE);
@@ -999,16 +1102,21 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                   vfli.rgdxp[ifi.ich++] = 0;
                 }
 #else
-                vfli.rgdxp[ifi.ich++] = 0; /* The second byte has 0 width. */
-#endif	/* KOREA */
-                if (FKanjiSpace(ch, ch2)) {
+                vfli.rgdxp[ifi.ich++] = 0;   /* The second byte has 0 width. */
+#endif  /* KOREA */
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+                if (FKanjiSpace(ch, ch2) && vfWordWrap)
+#else
+                if (FKanjiSpace(ch, ch2))
+#endif
+                    {
                     fKanjiPrevious = true;
                     fKanjiBreakOppr = false; /* Treat it like a regular space. */
                     dichSpaceAdjust = cchKanji;
 
                     goto BreakOppr;
                     }
-                if (ifi.xpPr > ifi.xpPrRight) {
+                if (ifi.xpPr > ifi.xpPrRight )  {
                     fKanjiBreakOppr = false; /* Reset the flag */
                     if (FAdmitCh2(ch, ch2) ||
                         (fKanjiPrevious && FOptAdmitCh2(ch, ch2))) {
@@ -1017,17 +1125,23 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         /* If we already have a hanging character on the    */
                         /* line, we don't want to treat this character as   */
                         /* a hanging one.                                   */
-                        if (!fKanjiHanging) {
+                        if (!fKanjiHanging )
+                            {
                             fKanjiHanging = TRUE;
                             ch = chHyphen;
                             goto BreakOppr;
                             }
                         }
 
-                    ifi.ich--;
+#ifndef JAPAN       // added by Hiraisi (BUG#3542)
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+                    if(vfWordWrap)
+#endif
+                        ifi.ich--;
+#endif
                     /* If this run was the result of an odd boundary run,
                        re-fetch. */
-                    if (fOddBoundary && ifi.ichFetch == 1)
+                    if (fOddBoundary && ifi.ichFetch == 1 )
                         {
                         FetchCp(doc, cpFetchSave, ichFetchSave,
                                 fcmBoth + fcmParseCaps);
@@ -1035,30 +1149,50 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         fOddBoundary = false;
                         pch = vpchFetch;
                         ifi.ichFetch = cch = vcchFetch;
+#ifdef JAPAN        // added by Hiraisi (BUG#3542)
+                        ifi.ichFetch++;
+#endif
                         cchUsed = cchUsedSave;
                         }
+#ifndef JAPAN       // added by Hiraisi (BUG#3542)
                     else
                         {
-                        ifi.ichFetch--;
+#if defined(JAPAN) || defined(KOREA)  /*t-Yoshio*/
+
+                        if(vfWordWrap)
+#endif
+                            ifi.ichFetch--;
+
                         }
+#endif
                     /* ifi.xp and ifi.xpPr hasn't changed yet. */
-		    goto lblFull2;
-#ifdef	KOREA	/* 90.12.26 : For variable width, 90.12.26 by sangl */
+            goto lblFull2;
+#ifdef  TEMP_KOREA   /* 90.12.26 : For variable width, 90.12.26 by sangl */
                     ifi.xp -= dxp;
                     ifi.xpPr -= dxpPr;
-#endif	/* KOREA */
+#endif  /* KOREA */
                     }
+
+#if defined(JAPAN) || defined(KOREA)                  //  added  26 Jun. 1992  by Hiraisi
+                iWidenChar++;
+#elif defined(TAIWAN) || defined(PRC)//Daniel/MSTC, 1993/02/25 , for jcBoth
+                iWidenChar++;
+#endif
+
                 /* Record the line break opportunity while processing
                    it as a regular character at the same time. */
                 fKanjiBreakOppr = true;
                 fKanjiPrevious  = true;
-                /* Go through the break opprotunity processing, then the
-                   default character processing. */
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+                if(!vfWordWrap)
+                    goto DefaultCh;
+
+#endif
                 goto BreakOppr;
                 }
             else {
-#ifdef	JAPAN
-                if (FKana(ch)) {
+#if defined(JAPAN) || defined(KOREA)  /*t-Yoshio add WordWrap flag*/
+                if (FKana(ch) && vfWordWrap) {
                     /* If it is a 1-byte kana letter, we want to treat it
                        in the same way as a kanji letter. */
                     if (ifi.xpPr > ifi.xpPrRight) {
@@ -1076,15 +1210,23 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                             }
                         goto lblFull2;
                         }
+
+#if defined(JAPAN) || defined(KOREA)                  //  added  22 Jun. 1992  by Hiraisi
+
+                    iWidenChar++;
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25 , for jcBoth
+                    iWidenChar++;
+#endif
+
                     fKanjiPrevious  = true;
                     fKanjiBreakOppr = true;
                     /* Go through the break opprotunity processing, then the
                        default character processing. */
                     goto BreakOppr;
                     }
-		else {
-#endif	   /* JAPAN */
-#ifdef	KOREA		/* For variable width by sangl 90.12.26 */
+        else {
+#endif     /* JAPAN */
+#ifdef  TEMP_KOREA       /* For variable width by sangl 90.12.26 */
                     if (ch < chFmiMin || ch >= chFmiMax || (dxpPr =
                         vfmiPrint.mpchdxp[ch]) == dxpNil)
                           {
@@ -1103,7 +1245,12 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                     ifi.xp += (vfli.rgdxp[ifi.ich] = dxp);
                     ifi.xpPr += dxpPr;
                     vfli.rgch[ifi.ich++] = ch;
-#endif	/* KOREA */
+#endif  /* KOREA */
+
+#if defined(TAIWAN) || defined(PRC)  //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+SingleDBCS:
+#endif  //TAIWAN
+
                     if (fKanjiPrevious && FOptAdmitCh1(ch)) {
                         fKanjiPrevious = false;
                         if (ifi.xpPr > ifi.xpPrRight) {
@@ -1131,21 +1278,29 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         fKanjiPrevious = false;
                         }
                     }
-#ifdef	JAPAN
-		}
+#if defined(JAPAN) || defined(KOREA)
+        }
 #endif
 
-#else	/* DBCS */
+#else   /* DBCS */
             ifi.xp += (vfli.rgdxp[ifi.ich] = dxp);
             ifi.xpPr += dxpPr;
             vfli.rgch[ifi.ich++] = ch;
 #endif
 
+#if defined (TAIWAN)
+OnlyDBCSPaste:
+#endif
              /* special case "normal characters" above hyphen */
-
             if (ch > chHyphen)
                 goto DefaultCh;
-
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+            /*Non Word wrap Not Hyphen break*/
+            if(!vfWordWrap) {
+                if (ch == chHyphen)
+                    goto DefaultCh;
+            }
+#endif
             switch (ch)
                 {
 
@@ -1168,8 +1323,8 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
 #ifdef DFLI
                     {
                     char rgch[100];
-                    
-                    wsprintf(rgch,"  OptHyph: width==%d, xpPr==%d/%d\n\r", 
+
+                    wsprintf(rgch,"  OptHyph: width==%d, xpPr==%d/%d\n\r",
                         DxpFromCh(chHyphen,true), ifi.xpPr,ifi.xpPrRight);
                     CommSz(rgch);
                     }
@@ -1283,15 +1438,15 @@ lblFull2:	/* new label of line full case ( for kanji and kana ) */
                         xaPr = MultDiv(ifi.xpPr, dxaPrPage, dxpPrPage);
                         while ((xaTab = ptbd->dxa) != 0)
                             {
-#ifdef DBCS			    /* was in JAPAN */
+#ifdef DBCS             /* was in JAPAN */
                             if (xaTab >= xaRight)
 #else
                             if (xaTab > xaRight)
 #endif
                                 {
                                 /* Don't let tabs extend past right margin. */
-#ifdef DBCS			    /* was in JAPAN */
-				break; // Stop to examin next tab-stop
+#ifdef DBCS             /* was in JAPAN */
+                break; // Stop to examin next tab-stop
 #else
                                 xaTab = xaRight;
 #endif
@@ -1341,6 +1496,12 @@ TabFound:
                         ifi.ichLeft = ifi.ich;
                         ifi.cchSpace = 0;
                         ifi.chBreak = 0;
+#if defined(JAPAN) || defined(KOREA)                  //  added  02 Jul. 1992  by Hiraisi
+                        iWidenChar=0;
+#elif defined(TAIWAN) || defined(PRC) //Daniel/MSTC, 1993/02/25, for jcBoth
+                        iWidenChar=0;
+#endif
+
 Tab0:
                         ifi.fPrevSpace = false;
                         vfli.ichMac = ifi.ich;
@@ -1387,6 +1548,7 @@ Tab0:
 
                         continue;
                         }
+
                     else
                         {
                         ch = chNBSFile;
@@ -1419,18 +1581,18 @@ BreakOppr:
                     vfli.dypFont = dypAscentMac + (vfli.dypBase =
                       dypDescentMac);
                     Dfli(CommSzNumNum("    vfli.xpReal, ichMac ",vfli.xpReal,vfli.ichMac));
-#ifdef	DBCS				/* was in JAPAN */
+
+#ifdef  DBCS                /* was in JAPAN */
                     /* We recorded the kanji break opportunity, go default
                        character processing. */
-                    if (fKanjiBreakOppr) {
+                    if (fKanjiBreakOppr)
+                        {
                         ifi.cBreak = ifi.cchSpace;
                         vfli.ichReal = ifi.ich;
                         vfli.xpReal = ifi.xpReal = ifi.xp;
                         goto DefaultCh;
                         }
 #endif
-
-
                     if (ch == chHyphen || ch == chNRHFile)
                         {
                         Dfli(CommSz("    chHyph/OptHyph catch \n\r"));
@@ -1444,7 +1606,7 @@ BreakOppr:
                             {
                             Dfli(CommSz("!fPrevSpace \n\r"));
                             ifi.cBreak = ifi.cchSpace;
-#ifdef DBCS			/* was in JAPAN */
+#ifdef DBCS         /* was in JAPAN */
                             vfli.ichReal = ifi.ich - dichSpaceAdjust;
                             dichSpaceAdjust = 1;
 #else
@@ -1536,19 +1698,19 @@ DefaultCh:
 
                 default:
 
-#ifdef DFLI                    
+#ifdef DFLI
                     {
                     char rgch[100];
-                    wsprintf(rgch,"  DefaultCh: %c, xp==%d/%d, xpPr==%d/%d\n\r", 
+                    wsprintf(rgch,"  DefaultCh: %c, xp==%d/%d, xpPr==%d/%d\n\r",
                         ch, ifi.xp, ifi.xpRight, ifi.xpPr, ifi.xpPrRight);
                     CommSz(rgch);
                     }
 #endif /* ifdef DFLI */
-#ifdef DBCS		    /* was in JAPAN */
+#ifdef DBCS         /* was in JAPAN */
                     /* Reset the flag for the next character. */
                     fKanjiBreakOppr = false;
 #endif
-                    
+
                     if (ifi.xpPr > ifi.xpPrRight)
 DoBreak:
                         {
@@ -1570,7 +1732,11 @@ Unbroken:
                                 vfli.dypFont = dypAscentMac + (vfli.dypBase =
                                   dypDescentMac);
                                 vfli.dcpDepend = 1;
+#ifdef KKBUGFIX /*t-Yoshio*/
+                                vfli.xpReal = ifi.xpReal = ifi.xp - dxp;
+#else
                                 vfli.xpReal = ifi.xpReal = ifi.xp - (dxp * 2);
+#endif
                                 }
                             else
                                 {
@@ -1669,12 +1835,12 @@ PChar:
                     break;
 
                 }       /* Switch */
-#ifdef DBCS				/* was in KKBUGFIX */
+#ifdef DBCS             /* was in KKBUGFIX */
 //
 // [yutakan:04/02/91]
 //
-				if(vfOutOfMemory == TRUE)
-					return;
+                if(vfOutOfMemory == TRUE)
+                    return;
 #endif
             }
         }       /* for ( ; ; ) */
@@ -1693,15 +1859,16 @@ int flm;
     int ichT;
     int xpLeft;
 
-#ifdef JAPAN
-    /* In the Kanji Write, there is no justified paragraph. */
-    if (pifi->jc == jcBoth)
-        {
-        /* Assert(FALSE); */
-        pifi->jc = jcLeft;
-		dxp = 0;				/* by yutakan / 08/03/91 */
-        }
-#endif /* ifdef JAPAN */
+//  justified paragraph is restored in Windows 3.1J          by Hiraisi
+//#ifdef JAPAN
+//    /* In the Kanji Write, there is no justified paragraph. */
+//    if (pifi->jc == jcBoth)
+//        {
+//        /* Assert(FALSE); */
+//        pifi->jc = jcLeft;
+//      dxp = 0;                /* by yutakan / 08/03/91 */
+//        }
+//#endif /* ifdef JAPAN */
 
 
     xpLeft = pifi->xpLeft;
@@ -1746,11 +1913,16 @@ int flm;
             break;
 
         case jcBoth:
+//#if !defined(JAPAN)                  //  added  22 Jun. 1992  by Hiraisi
+#if !defined(JAPAN) && !defined(TAIWAN) && !defined(PRC) // Daniel/MSTC, 1993/02/25, for jcBoth
+
             if (pifi->cBreak == 0)
                 {
                 /* Ragged edge forced */
                 return;
                 }
+
+#endif
 
             if ((dxp = xpTab - pifi->xpReal) <= 0)
                 {
@@ -1758,9 +1930,12 @@ int flm;
                 return;
                 }
 
+//#if !defined(JAPAN)                  //  added  22 Jun. 1992  by Hiraisi
+#if !defined(JAPAN) && !defined(TAIWAN) && !defined(PRC)//Daniel/MSTC, 1992,02,25, for jcBoth
             pifi->xp += dxp;
             vfli.xpReal += dxp;
             vfli.dxpExtra = dxp / pifi->cBreak;
+#endif
 
             /* Rounding becomes a non-existant issue due to brilliant
             re-thinking.
@@ -1771,6 +1946,319 @@ int flm;
 
                         Bill "Shake" Spear [describing Sand Word] */
                 {
+#ifdef JAPAN                   //  added  22 Jun. 1992  by Hiraisi
+          /*
+           *  In Japan, we examine the buffer from the beginning of the line.
+           *  We find some NULLs in the buffer when a char is deleted,
+           * but we can ignore all of them.
+          */
+                register CHAR *pch;
+                register int *pdxp;
+                CHAR *endPt;
+                int dxpT = dxp;
+                int cxpQuotient;
+                int cNonWideSpaces;
+                int ichLeft;
+
+                if( pifi->ichLeft >= 0 )     /* including some tabs in line */
+                    ichLeft = pifi->ichLeft;
+                else
+                    ichLeft = 0;
+                pch = &vfli.rgch[ichLeft];
+                pdxp = &vfli.rgdxp[ichLeft];
+                endPt = &vfli.rgch[vfli.ichReal];
+
+                if( vfWordWrap ){       /* Word Wrap ON */
+                /*
+                 *  We examine whether there is no break between a non-Japanese
+                 * char and a following Japanese char. The reason is that we
+                 * need to widen the non-Japanese char (except tab and space)
+                 * if we can find no break there.
+                */
+                    for( ; pch<endPt ; ){
+                        if( IsDBCSLeadByte( *pch ) ){
+                            pch+=2;
+                        }
+                        else{
+                            if( *pch != chSpace && *pch != chTab &&
+                                !FKana( *pch ) && *pch != NULL ){
+                                CHAR *ptr;
+
+                                for( ptr = pch+1 ; *ptr == NULL ; ptr++ );
+                                if( IsDBCSLeadByte(*ptr) ){
+                                    iWidenChar++;
+                                    pch+=2;
+                                }
+                                else{
+                                    if( FKana(*ptr) ){
+                                        iWidenChar++;
+                                        pch++;
+                                    }
+                                }
+                            }
+                            pch++;
+                        }
+                    }
+                    /*
+                     *  We decrease iWidenChar if last char of the current line
+                     * is Japanese, because it needs not to be widened.
+                    */
+                    if( *(endPt-1) == NULL ){
+                        for( endPt-- ; *endPt==NULL ; endPt-- );
+                        endPt++;
+                    }
+                    if( IsDBCSLeadByte(*(endPt-2)) ){
+                        iWidenChar--;
+                    }
+                    else{
+                        if( FKana(*(endPt-1)) )
+                            iWidenChar--;
+                    }
+                    iWidenChar += pifi->cBreak;
+                }
+                else{                   /* Word Wrap OFF */
+                    /*  We widen all chars except last char in the line.  */
+                    int iDBCS, ichReal;
+                    for( iDBCS=0, ichReal=vfli.ichReal ; pch<endPt ; pch++ ){
+                        if( IsDBCSLeadByte( *pch ) ){
+                            pch++;
+                            iDBCS++;
+                        }
+                        else{
+                            if( *pch == NULL )
+                                ichReal--;
+                        }
+                    }
+                    iWidenChar = ichReal - ichLeft - iDBCS - 1;
+                }
+                if( iWidenChar == 0 )
+                    return;
+
+                pifi->xp += dxp;
+                vfli.xpReal += dxp;
+                vfli.dxpExtra = dxp / iWidenChar;
+                cNonWideSpaces = iWidenChar - (dxp % iWidenChar);
+                cxpQuotient = vfli.dxpExtra;
+                iNonWideSpaces = cNonWideSpaces;
+
+                vfli.ichFirstWide = 0;
+                vfli.fAdjSpace = fTrue;
+
+                pch = &vfli.rgch[ichLeft];    /* Reset pch */
+                for( ; ; ){
+                   if( IsDBCSLeadByte(*pch) ){
+                      if( vfli.ichFirstWide == 0 ){
+                         int *pdxpT = pdxp;
+                         vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                      }
+                      *pdxp += cxpQuotient;
+                      if( --iWidenChar == 0 )
+                         return;
+                      if( --cNonWideSpaces == 0 )
+                         cxpQuotient++;
+                      pch++;
+                      pdxp++;
+                   }
+                   else{
+                      if( vfWordWrap ){           /* Word Wrap ON */
+                         if( *pch == chSpace || FKana(*pch) ){
+                            if( vfli.ichFirstWide == 0 ){
+                               int *pdxpT = pdxp;
+                               vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                            }
+                            *pdxp += cxpQuotient;
+                            if( --iWidenChar == 0 )
+                               return;
+                            if( --cNonWideSpaces == 0 )
+                                cxpQuotient++;
+                         }
+                         else{
+                            if( *pch != chTab && *pch != NULL ){
+                               CHAR *ptr;
+
+                               /*
+                                *  We examine whether the following char of
+                                * non-Japanese char is Japanese.
+                               */
+                               for( ptr = pch+1 ; *ptr == NULL ; ptr++ );
+                               if( IsDBCSLeadByte(*ptr) || FKana(*ptr) ){
+                                  if( vfli.ichFirstWide == 0 ){
+                                     int *pdxpT = pdxp;
+                                     vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                                  }
+                                  *pdxp += cxpQuotient;
+                                  if( --iWidenChar == 0 )
+                                     return;
+                                  if( --cNonWideSpaces == 0 )
+                                      cxpQuotient++;
+                               }
+                            }
+                         }
+                      }
+                      else{                       /* Word Wrap OFF */
+                         if( *pch != NULL ){
+                            if( vfli.ichFirstWide == 0 ){
+                               int *pdxpT = pdxp;
+                               vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                            }
+                            *pdxp += cxpQuotient;
+                            if( --iWidenChar == 0 )
+                               return;
+                            if( --cNonWideSpaces == 0 )
+                               cxpQuotient++;
+                         }
+                      }
+                   }
+                   pch++;
+                   pdxp++;
+                }
+
+#elif defined(TAIWAN) || defined(PRC)//Daniel/MSTC, 1992/02/25, for jcBoth
+          /*
+           *  In Japan, we examine the buffer from the beginning of the line.
+           *  We find some NULLs in the buffer when a char is deleted,
+           * but we can ignore all of them.
+          */
+      register CHAR *pch;
+      register int *pdxp;
+      CHAR *endPt;
+      int dxpT = dxp;
+      int cxpQuotient;
+      int cNonWideSpaces;
+      int ichLeft;
+
+      if( pifi->ichLeft >= 0 )     /* including some tabs in line */
+          ichLeft = pifi->ichLeft;
+      else ichLeft = 0;
+
+      pch = &vfli.rgch[ichLeft];
+      pdxp = &vfli.rgdxp[ichLeft];
+      endPt = &vfli.rgch[vfli.ichReal];
+
+//      if( vfWordWrap ){       /* Word Wrap ON */
+      /*
+       *  We examine whether there is no break between a non-Japanese
+       * char and a following Japanese char. The reason is that we
+       * need to widen the non-Japanese char (except tab and space)
+       * if we can find no break there.
+      */
+    for( ; pch<endPt ; )
+                {
+      if( IsDBCSLeadByte( *pch ) )  pch+=2;
+      else
+                        {
+         if( *pch != chSpace && *pch != chTab && !FKana( *pch ) && *pch != NULL )
+                                { CHAR *ptr;
+            for( ptr = pch+1 ; *ptr == NULL ; ptr++ );
+            if( IsDBCSLeadByte(*ptr) )
+                                        {
+                                        iWidenChar++;
+               pch+=2;
+               }
+                 else
+                                        {
+               if( FKana(*ptr) )
+                                                {
+                  iWidenChar++;
+                  pch++;
+                  }
+               }
+            }
+            pch++;
+         }
+      }// for
+      /*
+       *  We decrease iWidenChar if last char of the current line
+       * is Japanese, because it needs not to be widened.
+       */
+    if( *(endPt-1) == NULL )
+                {
+      for( endPt-- ; *endPt==NULL ; endPt-- );
+      endPt++;
+      }
+    if( IsDBCSLeadByte(*(endPt-2)) ) iWidenChar--;
+    else
+                {
+      if( FKana(*(endPt-1)) ) iWidenChar--;
+      }
+    iWidenChar += pifi->cBreak;
+//      } // vfWordWrap
+
+    if( iWidenChar == 0 )
+                 return;
+
+      pifi->xp += dxp;
+      vfli.xpReal += dxp;
+      vfli.dxpExtra = dxp / iWidenChar;
+      cNonWideSpaces = iWidenChar - (dxp % iWidenChar);
+      cxpQuotient = vfli.dxpExtra;
+      iNonWideSpaces = cNonWideSpaces;
+
+      vfli.ichFirstWide = 0;
+      vfli.fAdjSpace = fTrue;
+
+      pch = &vfli.rgch[ichLeft];    /* Reset pch */
+      for( ; ; )
+                        {
+         if( IsDBCSLeadByte(*pch) )
+                                {
+            if( vfli.ichFirstWide == 0 )
+                                        {
+               int *pdxpT = pdxp;
+               vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                }
+            *pdxp += cxpQuotient;
+            if( --iWidenChar == 0 )  return;
+            if( --cNonWideSpaces == 0 ) cxpQuotient++;
+            pch++;
+            pdxp++;
+                }
+         else
+                                {
+           // if( vfWordWrap )
+                                 if( 1 )
+                                        {           /* Word Wrap ON */
+               if( *pch == chSpace || FKana(*pch) )
+                                                {
+                  if( vfli.ichFirstWide == 0 )
+                                                        {
+                     int *pdxpT = pdxp;
+                     vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                        }
+                  *pdxp += cxpQuotient;
+                  if( --iWidenChar == 0 ) return;
+                  if( --cNonWideSpaces == 0 ) cxpQuotient++;
+                }
+               else
+                                                {
+                  if( *pch != chTab && *pch != NULL )
+                                                        {
+                     CHAR *ptr;
+
+                     /*
+                      *  We examine whether the following char of
+                      * non-Japanese char is Japanese.
+                     */
+                     for( ptr = pch+1 ; *ptr == NULL ; ptr++ );
+                     if( IsDBCSLeadByte(*ptr) || FKana(*ptr) )
+                                                                {
+                        if( vfli.ichFirstWide == 0 )
+                                                                        {
+                           int *pdxpT = pdxp;
+                           vfli.ichFirstWide = pdxpT - vfli.rgdxp;
+                                }
+                        *pdxp += cxpQuotient;
+                        if( --iWidenChar == 0 ) return;
+                        if( --cNonWideSpaces == 0 ) cxpQuotient++;
+                        }
+                        }
+                } //else : ==chSpace || FKana()
+                    } //Word Wrap On
+                 }
+         pch++;
+         pdxp++;
+              }//for
+#else     // not JAPAN
                 register CHAR *pch = &vfli.rgch[vfli.ichReal];
                 register int *pdxp = &vfli.rgdxp[vfli.ichReal];
                 int dxpT = dxp;
@@ -1785,8 +2273,15 @@ int flm;
                     /* Widen blanks */
                     --pch;
                     --pdxp;
+#if defined(KOREA)
+                    if ((*pch == chSpace) || FKanjiSpace(*pch, *(pch-1)))
+                        {
+                        if (FKanjiSpace(*pch, *(pch-1)))
+                            --pch;
+#else
                     if (*pch == chSpace)
                         {
+#endif
                         if (cWideSpaces-- == 0)
                             {
                             int *pdxpT = pdxp + 1;
@@ -1816,6 +2311,7 @@ int flm;
                         pifi->cBreak--;
                         }
                     }
+#endif    // JAPAN
                 }
         }       /* Switch */
 
@@ -1903,7 +2399,7 @@ int fPrinter;
         case chNewLine:
         case chNRHFile:
             /* the width for these characters aren't really important */
-	    pdxp = (CHAR *)(fPrinter ? &vfmiPrint.dxpSpace : &vfmiScreen.dxpSpace);
+        pdxp = (CHAR *)(fPrinter ? &vfmiPrint.dxpSpace : &vfmiScreen.dxpSpace);
             break;
         default:
             pdxp = &dxpDummy;
@@ -1924,7 +2420,11 @@ int fPrinter;
         }
 
 #ifdef DBCS
+#ifdef KOREA
+    if (*pdxp == dxpNil && IsDBCSLeadByte(HIBYTE(ch)) )
+#else
     if (*pdxp == dxpNil && IsDBCSLeadByte(ch) )
+#endif
         {
         int dxp;
 #else
@@ -1935,7 +2435,10 @@ int fPrinter;
 
 #ifdef DBCS
         struct FMI *pfmi;
+#if 0 /*T-HIROYN*/
         int        rgchT[cchDBCS]; // changed to int (7.23.91) v-dougk
+#endif
+        CHAR       rgchT[cchDBCS]; // changed to int (7.23.91) v-dougk
         int        dxpT;
         int        dxpDBCS;
 
@@ -1943,7 +2446,7 @@ int fPrinter;
         Assert(pfmi->bDummy == dxpNil);
         if (pfmi->dxpDBCS == dxpNil)
             {
-#ifdef	KOREA	/* 90.12.26  For variable width by sangl */
+#ifdef  KOREA   /* 90.12.26  For variable width by sangl */
             rgchT[0] = HIBYTE(ch);
             rgchT[1] = LOBYTE(ch);
 #else
@@ -1955,17 +2458,25 @@ int fPrinter;
                                                  (LPSTR) rgchT, cchDBCS)) :
                             LOWORD(GetTextExtent(vhMDC,
                                                  (LPSTR) rgchT, cchDBCS)));
-#ifndef  KOREA	 /* For variable width by sangl 90.12.26 */
+#ifndef  TEMP_KOREA   /* For variable width by sangl 90.12.26 */
             /* Store in fmi, if it fits. */
             if (0 <= dxpDBCS && dxpDBCS < dxpNil)
+#if defined(JAPAN) || defined(KOREA) || defined(TAIWAN) || defined(PRC)    //Win3.1 BYTE-->WORD
+                pfmi->dxpDBCS = (WORD) dxpDBCS;
+#else
                 pfmi->dxpDBCS = (BYTE) dxpDBCS;
+#endif
 #endif
             return (dxpDBCS - pfmi->dxpOverhang);
             }
         else
             return (pfmi->dxpDBCS - pfmi->dxpOverhang);
         }
+#if defined(KOREA)
+    else if (*pdxp == dxpNil)  {
+#else
     else {
+#endif
         int dxp;
 #endif /* DBCS */
         /* get width from GDI */
@@ -2044,11 +2555,12 @@ int fPrinter;
 
 int DBCSDxpFromCh(ch, ch2, fPrinter)
 int ch;
-int	ch2;
+int ch2;
 int fPrinter;
 {
-    CHAR              *pdxp;
-    CHAR              dxpDummy;
+   /* T-HIROYN sync us 3.1*/
+    int               *pdxp; // changed to int (7.23.91) v-dougk
+    int               dxpDummy; // changed to int (7.23.91) v-dougk
 
     extern int        dxpLogCh;
     extern struct FCE *vpfceScreen;
@@ -2064,7 +2576,7 @@ int fPrinter;
         case chNewLine:
         case chNRHFile:
             /* the width for these characters aren't really important */
-	    pdxp = (CHAR *)(fPrinter ? &vfmiPrint.dxpSpace : &vfmiScreen.dxpSpace);
+        pdxp = (CHAR *)(fPrinter ? &vfmiPrint.dxpSpace : &vfmiScreen.dxpSpace);
             break;
         default:
             pdxp = &dxpDummy;
@@ -2086,56 +2598,98 @@ int fPrinter;
 
 
     if (*pdxp == dxpNil )
-    {
-    int dxp;
-	if( IsDBCSLeadByte(ch) ) {
+       {
+       int dxp;
 
-        struct FMI *pfmi;
-        CHAR       rgchT[cchDBCS];
-        int        dxpT;
-        int        dxpDBCS;
+#if defined(TAIWAN) || defined(PRC) //solve BkSp single byte (>0x80) infinite loop problem, MSTC - pisuih, 2/25/93
+       // BUG 5477: Echen: add NON FA font, LeadByte + 2nd byte checking
+       if( ch2 != 0 && IsDBCSLeadByte(ch) && GetFontAssocStatus(vhMDC))
+#else
+       if( IsDBCSLeadByte(ch) )
+#endif  //TAIWAN
+           {
 
-        pfmi = fPrinter ? (&vfmiPrint) : (&vfmiScreen);
-        Assert(pfmi->bDummy == dxpNil);
-       
-        if(pfmi->dxpDBCS == dxpNil)
-        {
-            /* Get the width from GDI. */
-		rgchT[0] = ch;
-		rgchT[1] = ch2;
-        dxpDBCS = (fPrinter ?
+           struct FMI *pfmi;
+#if defined(TAIWAN) || defined(KOREA) || defined(PRC) //for Bug# 3362, MSTC - pisuih, 2/10/93
+           CHAR       rgchT[cchDBCS << 1];
+           int        dxpOverhang;
+#else
+           CHAR       rgchT[cchDBCS];
+#endif //TAIWAN
+           int        dxpT;
+           int        dxpDBCS;
+
+           pfmi = fPrinter ? (&vfmiPrint) : (&vfmiScreen);
+           Assert(pfmi->bDummy == dxpNil);
+
+#if defined(TAIWAN) || defined(KOREA) || defined(PRC) //fix Italic position error while SBCS's overhang != DBCS's overhang
+                //for Bug# 3362, MSTC - pisuih, 3/4/93
+
+           //fix Go To page too slow, pisuih, 3/4/93
+           if ( (!pfmi->dxpDBCS) || (pfmi->dxpDBCS == dxpNil) )
+           {
+               rgchT[0] = rgchT[2] = ch;
+               rgchT[1] = rgchT[3] = ch2;
+               dxpDBCS = LOWORD(GetTextExtent( (fPrinter ? vhDCPrinter : vhMDC),
+                                                     (LPSTR) rgchT, cchDBCS ));
+               dxpOverhang = (dxpDBCS << 1) - LOWORD( GetTextExtent(
+                  (fPrinter ? vhDCPrinter : vhMDC), (LPSTR) rgchT, cchDBCS << 1 ));
+
+               //for compatible with SBCS's overhang
+               dxpDBCS += (pfmi->dxpOverhang - dxpOverhang);
+
+               /* Store in fmi, if it fits. */
+               if (0 <= dxpDBCS && dxpDBCS < dxpNil)
+                       pfmi->dxpDBCS = (WORD) dxpDBCS;
+
+               return (dxpDBCS - pfmi->dxpOverhang);
+           }
+           else
+               return (pfmi->dxpDBCS - pfmi->dxpOverhang);
+#else
+           if(pfmi->dxpDBCS == dxpNil)
+               {
+               /* Get the width from GDI. */
+           rgchT[0] = ch;
+           rgchT[1] = ch2;
+               dxpDBCS = (fPrinter ?
                             LOWORD(GetTextExtent(vhDCPrinter,
                                                  (LPSTR) rgchT, cchDBCS)) :
                             LOWORD(GetTextExtent(vhMDC,
                                                  (LPSTR) rgchT, cchDBCS)));
-        /* Store in fmi, if it fits. */
-        if (0 <= dxpDBCS && dxpDBCS < dxpNil)
-            pfmi->dxpDBCS = (BYTE) dxpDBCS;
-
-            return (dxpDBCS - pfmi->dxpOverhang);
-        }
-        else
-            return (pfmi->dxpDBCS - pfmi->dxpOverhang);
-    }
-    else {
-        /* get width from GDI */
-        dxp = fPrinter ? LOWORD(GetTextExtent(vhDCPrinter, (LPSTR)&ch, 1)) -
+               /* Store in fmi, if it fits. */
+               if (0 <= dxpDBCS && dxpDBCS < dxpNil)
+#if defined(JAPAN) || defined(KOREA)    //Win3.1 BYTE-->WORD
+                   pfmi->dxpDBCS = (WORD) dxpDBCS;
+#else
+                   pfmi->dxpDBCS = (BYTE) dxpDBCS;
+#endif
+               return (dxpDBCS - pfmi->dxpOverhang);
+               }
+           else
+               return (pfmi->dxpDBCS - pfmi->dxpOverhang);
+#endif //TAIWAN
+           }
+       else
+           {
+           /* get width from GDI */
+           dxp = fPrinter ? LOWORD(GetTextExtent(vhDCPrinter, (LPSTR)&ch, 1)) -
           vfmiPrint.dxpOverhang : LOWORD(GetTextExtent(vhMDC, (LPSTR)&ch, 1)) -
           vfmiScreen.dxpOverhang;
-    }
+           }
+   /*T-HIROYN sync us 3.1*/
+        //(7.24.91) v-dougk if (dxp >= 0 && dxp < dxpNil)
+           {
+           /* only store dxp's that fit in a byte */
+           *pdxp = dxp;
+           }
 
-    if (dxp >= 0 && dxp < dxpNil)
-    {
-        /* only store dxp's that fit in a byte */
-        *pdxp = dxp;
-    }
-
-    return(dxp);
-    }
+       return(dxp);
+       }
 
 
-    return(*pdxp);
-    }
+   return(*pdxp);
+   }
 
 #endif
 
@@ -2368,6 +2922,8 @@ BOOL near FAdmitCh1(ch)
     CHAR    ch;
 {
 #ifdef JAPAN
+    if(!vfWordWrap) /*WordWrap off t-Yoshio*/
+        return FALSE;
     return (
         (ch == 0xA1) ||
         ((0xA3 <= ch) && (ch <= 0xA5)) ||
@@ -2389,6 +2945,10 @@ BOOL near FOptAdmitCh1(ch)
     static CHAR rgchOptAdmit1[]
                     = {0x21, 0x22, 0x27, 0x29, 0x2C, 0x2E, 0x3A, 0x3B,
                        0x3F, 0x5D, 0x7D};
+#if defined(JAPAN) || defined(KOREA)
+    if(!vfWordWrap) /*WordWrap off t-Yoshio*/
+        return FALSE;
+#endif
     return (FSearchChRgch(ch, rgchOptAdmit1,
                           (sizeof(rgchOptAdmit1) / sizeof(CHAR)) - 1));
 }
@@ -2402,8 +2962,12 @@ BOOL near FAdmitCh2(ch1, ch2)
 {
     int   dch=0;
 
+#if defined(JAPAN) || defined(KOREA)
+    if(!vfWordWrap) /*WordWrap off t-Yoshio*/
+        return FALSE;
+#endif
     while((dch < MPDCHRGCHIDX_MAC) && (ch1 != mpdchrgchIdx[dch]))
-	dch++;
+    dch++;
     if (dch < MPDCHRGCHIDX_MAC) {
         return (FSearchChRgch(ch2, mpdchrgch[dch], mpdchichMax[dch] - 1));
         }
@@ -2420,10 +2984,14 @@ BOOL near FOptAdmitCh2(ch1, ch2)
     CHAR    ch1, ch2;
 {
     int i=0;
+#if defined(JAPAN) || defined(KOREA)
+    if(!vfWordWrap) /*WordWrap off t-Yoshio*/
+        return FALSE;
+#endif
     while ((i < OPTADMIT2IDX_MAC) && (ch1 != OptAdmit2Idx[i]))
-	i++;
+    i++;
     if (i < OPTADMIT2IDX_MAC){
-	return (FSearchChRgch(ch2, mpdchrgchOptAdmit2[i], OptAdmit2ichMax[i]));
+    return (FSearchChRgch(ch2, mpdchrgchOptAdmit2[i], OptAdmit2ichMax[i]));
         }
     else {
         return (FALSE);
@@ -2438,6 +3006,10 @@ BOOL near FOptAdmitCh2(ch1, ch2)
 BOOL FOptAdmitCh(ch1, ch2)
     CHAR ch1, ch2;
 {
+#if defined(JAPAN) || defined(KOREA)
+    if(!vfWordWrap) /*WordWrap off t-Yoshio*/
+        return FALSE;
+#endif
     if (ch1 == '\0') {
         return ((ch2 == chSpace) || FAdmitCh1(ch2) || FOptAdmitCh1(ch2));
         }
@@ -2447,6 +3019,3 @@ BOOL FOptAdmitCh(ch1, ch2)
         }
 }
 #endif /* ifdef DBCS */
-
-
-

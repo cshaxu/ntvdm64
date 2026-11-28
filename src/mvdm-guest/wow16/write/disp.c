@@ -126,6 +126,12 @@ int ww;
 int dl;
 int fDontDisplay; /* True if we set up dl info but don't display */
     {
+#ifdef	KOREA  // jinwoo: 92, 9, 28
+ /* process Subscript separatedly from descent */
+#ifdef NODESC
+    extern int isSubs;
+#endif
+#endif
     typeCP dcp;
     typeCP dcpMac;
     struct WWD *pwwd = &rgwwd[ww];
@@ -382,10 +388,36 @@ Error:
             int cchDone;
             PCH pch = &vfli.rgch[ichFirst];
 
+#ifdef	KOREA	//920525 KDLEE;  jinwoo: 92, 9, 28
+#ifdef NODESC
+	    TEXTMETRIC tm;
+#endif
+#endif  //KOREA
             LoadFont(vfli.doc, pchp, mdFontScreen);
+#ifdef	KOREA	      //KDLEE 920525;  jinwoo: 92, 9, 28
+#ifdef NODESC
+	    GetTextMetrics (vhMDC, (LPTEXTMETRIC)&tm);
+
+	    if (tm.tmCharSet==HANGEUL_CHARSET)
+		yp = dyp - (vfli.dypBase/3) -((pchp->hpsPos != 0 ? (pchp->hpsPos <
+			hpsNegMin ? ypSubSuper : -ypSubSuper) : 0)) -
+			vfmiScreen.dypBaseline - (isSubs ? ypSubSuper : 0);
+	    else
+		yp = (dyp - (vfli.dypBase + (pchp->hpsPos != 0 ? (pchp->hpsPos <
+			hpsNegMin ? ypSubSuper : -ypSubSuper) :  0))) -
+			vfmiScreen.dypBaseline - (isSubs ? ypSubSuper : 0);
+#else	/* NODESC */
             yp = (dyp - (vfli.dypBase + (pchp->hpsPos != 0 ? (pchp->hpsPos <
               hpsNegMin ? ypSubSuper : -ypSubSuper) : 0))) -
               vfmiScreen.dypBaseline;
+#endif	/* NODESC */
+#else   /* KOREA */
+
+            yp = (dyp - (vfli.dypBase + (pchp->hpsPos != 0 ? (pchp->hpsPos <
+              hpsNegMin ? ypSubSuper : -ypSubSuper) : 0))) -
+              vfmiScreen.dypBaseline;
+#endif // KOREA  jinwoo: 92, 9, 28
+
 
             /* Note: tabs and other special characters are guaranteed to come at
             the start of a run. */
@@ -1271,7 +1303,12 @@ while (PeekMessage((LPMSG) &vmsgLast, NULL, NULL, NULL, PM_NOREMOVE))
             DispatchMessage((LPMSG)&vmsgLast);
             }
 #ifdef DBCS
+#ifdef KOREA	      /* 90.12.23 by sangl */	// jinwoo: 92, 9, 28
+        if (vmsgLast.message == WM_CHAR || vmsgLast.message == WM_KEYDOWN
+                || vmsgLast.message == WM_INTERIM) {
+#else  /* KOREA */
         if (vmsgLast.message == WM_CHAR || vmsgLast.message == WM_KEYDOWN ) {
+#endif  //KOREA   920525 KDLEE;  jinwoo: 92, 9, 28
             donteat = TRUE;
             return( TRUE );
         } /* else Ok, you are KEYUP message. do normal */
@@ -1534,3 +1571,4 @@ ClearInsertLine()
 {
  if ( vfInsertOn) DrawInsertLine();
 }
+

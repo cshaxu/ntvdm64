@@ -1,0 +1,156 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/WOWDEB.EXE",
+    "before_sha256": "b0156dc5fa0233fc92d577a3988a5be548445347babd841620f1e0c0421d79c0",
+    "old_tree": "OpenNT",
+    "old_blob": "52e647dd9800ee155a867299c3dda76170128ced",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/001-WOWDEB.EXE",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/WOWDEB.RES",
+    "before_sha256": "5490fb1eeae9c3ad5aa7157943d65c895ed05ec347e059499331b87c9795b8da",
+    "old_tree": "OpenNT",
+    "old_blob": "a722e6a16c322d22e625b3161510a3e8575b13b7",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/002-WOWDEB.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/makefile",
+    "before_sha256": "8bd02ad8a2dd996c0acdcc0b78c32f2229b61a471a5b0ff128f8733456ca6ed0",
+    "old_tree": "OpenNT",
+    "old_blob": "f2f375c7f1dc41189d82827f8cda2b45d3ae22bf",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g096/003-makefile",
+    "target": "src/mvdm-guest/wow16/wowdeb/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wowdeb/makefile.sub",
+    "xp_blob": "3302f8a5b4c24a04c7e2c4ca2f7c847c16b8a3f1",
+    "xp_sha256": "828098562a09d507cfd7dc86d22350a0549a2137a5a2e345749cc009c0d5a9fa",
+    "before_vs_old": [
+      1,
+      240
+    ],
+    "before_vs_xp": [
+      1,
+      196
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.c",
+    "before_sha256": "2a4addc6c192099c75b328f722315e49ef0a2ae0df67cb326cbd8a35a9919ffb",
+    "old_tree": "OpenNT",
+    "old_blob": "39efa28099f39b87623826405448d1ae75028c11",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g096/004-wowdeb.c",
+    "target": "src/mvdm-guest/wow16/wowdeb/wowdeb.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wowdeb/wowdeb.c",
+    "xp_blob": "39efa28099f39b87623826405448d1ae75028c11",
+    "xp_sha256": "54ce37088bc3cac3f513670a685d203b50e7378a8ef7a08042ba6dc45faea288",
+    "before_vs_old": [
+      1,
+      404
+    ],
+    "before_vs_xp": [
+      1,
+      404
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.def",
+    "before_sha256": "dec650340062a2b3da2371a1c07abb2266ddcaaed8c0da706729642eb0d07315",
+    "old_tree": "OpenNT",
+    "old_blob": "53823a014335cce950cf6fa72152bbaeec7cbcf3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/005-wowdeb.def",
+    "target": null,
+    "disposition": "Generated DEF: pinned XP wowdeb/makefile.sub echoes name, imports and other declarations"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.lrf",
+    "before_sha256": "d944876a4606b45b7423d01c5adcb0795df3721254cf9d13f98df3c005690b44",
+    "old_tree": "opennt-src-2",
+    "old_blob": "fabff91f161c24df6837ef307c76d3dbdf137a5d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/006-wowdeb.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.map",
+    "before_sha256": "e1fb1285dced0db81494455612b8870aec9cffab9cf9815cf5a19f2f3db50153",
+    "old_tree": "OpenNT",
+    "old_blob": "a1ed8f8a0a6d4b60adde0c51c148fe967fac5090",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/007-wowdeb.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.obj",
+    "before_sha256": "e379cd3ae437c4f52f24f92c73ea33d08312a8876945ad735cb832494fc048f8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9f356a22238e4b7b5129ae4454e3aa9287aa37e3",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/008-wowdeb.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.rc",
+    "before_sha256": "4598fe536f544e7e0adf66ed715137650226605dd8b86c747a76acc45418a964",
+    "old_tree": "OpenNT",
+    "old_blob": "b16d837639e03d67594184bf7500de90b40de70c",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s19/g096/009-wowdeb.rc",
+    "target": "src/mvdm-guest/wow16/wowdeb/wowdeb.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wowdeb/wowdeb.rc",
+    "xp_blob": "b16d837639e03d67594184bf7500de90b40de70c",
+    "xp_sha256": "224d8d353f5afe9e2e223d552ec719fb0aa30986708bc5c88b0382fe1fd4b529",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.rcv",
+    "before_sha256": "2421ece41d9ae785de138d56704c39329fc75a637ccf3e4ac493b12cc2bf7a79",
+    "old_tree": "OpenNT",
+    "old_blob": "517ea2b407380e2eff9177d6dbf9a5c9d974bf22",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/010-wowdeb.rcv",
+    "target": "src/mvdm-guest/wow16/wowdeb/wowdeb.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/wowdeb/wowdeb.rcv",
+    "xp_blob": "8316b7d33a2e6b7cfcf7365a8f5409920a13b98a",
+    "xp_sha256": "eae3d13ac0a33a31e7edd3a9fdb7740765d57c1a26815340d6aae1e49c7f4df2",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      42
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/wowdeb/wowdeb.sym",
+    "before_sha256": "ced464218f2e175d173d12a540c16df7229e088e163f82b6e0298fb337b5fd41",
+    "old_tree": "OpenNT",
+    "old_blob": "52b212120dc1c01028a8b35cb081344782e58f3d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s19/g096/011-wowdeb.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

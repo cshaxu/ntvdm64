@@ -358,7 +358,12 @@ extern BOOL GimmeNewPicinfo(OBJPICINFO *pPicInfo, LPOBJINFO lpObjInfo);
 extern BOOL ObjMakeObjectReady(OBJPICINFO *pPicInfo, int doc, typeCP cpParaStart);
 extern BOOL ObjInitServerInfo(LPOBJINFO lpObjInfo);
 
+#ifdef KOREA
+extern CHAR     szAppName[13];
+#else
 extern CHAR     szAppName[10];
+#endif
+
 extern HWND     vhWndMsgBoxParent,hParentWw,vhWnd;
 extern HANDLE   hMmwModInstance;
 extern int              vdocParaCache;
@@ -412,3 +417,4 @@ typedef RAWOBJECT FAR *LPRAWOBJECT;
 #endif
 
 #endif
+

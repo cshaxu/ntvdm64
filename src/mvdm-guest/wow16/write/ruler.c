@@ -1675,3 +1675,4 @@ RulerMarquee()
         }
     }
 #endif
+

@@ -76,6 +76,10 @@ extern HWND            vhDlgRunningHead;
 extern HANDLE          hParentWw;
 
 
+#ifdef JAPAN //01/21/93
+extern BOOL			   FontChangeDBCS;
+HANDLE hszNoMemorySel = NULL;
+#endif
 HANDLE hszNoMemory = NULL;
 HANDLE hszDirtyDoc = NULL;
 HANDLE hszCantPrint = NULL;
@@ -246,7 +250,14 @@ void Error(IDPMT idpmt)
     switch (idpmt)
         {
     case IDPMTNoMemory:
+#ifdef JAPAN //01/21/93
+		if(FontChangeDBCS)
+	        hMsg = hszNoMemorySel;
+		else
+    	    hMsg = hszNoMemory;
+#else
         hMsg = hszNoMemory;
+#endif
 GetMsg:
         if (hMsg == NULL || (lpch = GlobalLock(hMsg)) == NULL)
             {
@@ -472,7 +483,7 @@ unsigned yaBottom;
     extern int vfDeactByOtherApp;
 
     unsigned rgzaMargin[4];
-#ifndef INEFFLOCKDOWN    
+#ifndef INEFFLOCKDOWN
     extern BOOL far PASCAL DialogBadMargins(HWND, unsigned, WORD, LONG);
     FARPROC lpDialogBadMargins;
 
@@ -496,8 +507,8 @@ unsigned yaBottom;
     /* Create the "error" dialog box. */
     DialogBox(hMmwModInstance, MAKEINTRESOURCE(dlgBadMargins), hWnd,
       lpDialogBadMargins);
-    
-#ifndef INEFFLOCKDOWN    
+
+#ifndef INEFFLOCKDOWN
     FreeProcInstance(lpDialogBadMargins);
 #endif
     }
@@ -779,7 +790,7 @@ int errlevel;
 {
 extern int flashID;
 extern HWND hwndWait;
-BOOL fParentEnable = IsWindowEnabled(hParentWw) || hwndWait; 
+BOOL fParentEnable = IsWindowEnabled(hParentWw) || hwndWait;
 
     MessageBeep(errlevel);
 

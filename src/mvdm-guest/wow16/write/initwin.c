@@ -78,16 +78,16 @@ extern struct FCE rgfce[ifceMax];
 extern struct FCE *vpfceMru;
 extern HCURSOR  vhcHourGlass;
 
-#ifdef PENWIN	// for PenWindows (5/21/91) patlam
+#ifdef PENWIN   // for PenWindows (5/21/91) patlam
 #include <penwin.h>
 
 extern HCURSOR  vhcPen;
 
 extern int (FAR PASCAL *lpfnProcessWriting)(HWND, LPRC);
 extern VOID (FAR PASCAL *lpfnPostVirtualKeyEvent)(WORD, BOOL);
-extern VOID	(FAR PASCAL	*lpfnTPtoDP)(LPPOINT, int);
-extern BOOL	(FAR PASCAL	*lpfnCorrectWriting)(HWND, LPSTR, int, LPRC, DWORD, DWORD);
-extern BOOL	(FAR PASCAL	*lpfnSymbolToCharacter)(LPSYV, int, LPSTR, LPINT);
+extern VOID (FAR PASCAL *lpfnTPtoDP)(LPPOINT, int);
+extern BOOL (FAR PASCAL *lpfnCorrectWriting)(HWND, LPSTR, int, LPRC, DWORD, DWORD);
+extern BOOL (FAR PASCAL *lpfnSymbolToCharacter)(LPSYV, int, LPSTR, LPINT);
 #endif
 
 extern WORD fPrintOnly;
@@ -113,6 +113,21 @@ extern CHAR     szNul[];
 extern CHAR     szWriteProduct[];
 extern CHAR     szBackup[];
 extern int      vfBackupSave;
+
+#if defined(JAPAN) || defined(KOREA)  //Win3.1J
+extern CHAR     szWordWrap[];
+extern int      vfWordWrap; /*t-Yoshio WordWrap flag*/
+#endif
+//IME3.1J
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+extern CHAR     szImeHidden[];
+extern int      vfImeHidden; /*T-HIROYN ImeHidden Mode flag*/
+#endif
+
+#ifdef JAPAN    //01/21/93
+extern HANDLE   hszNoMemorySel;
+#endif
 extern HANDLE   hszNoMemory;
 extern HANDLE   hszDirtyDoc;
 extern HANDLE   hszCantPrint;
@@ -180,12 +195,12 @@ int    cmdShow;
  BOOL fRetVal;
 
 #if defined(OLE)
-    /* 
+    /*
         The only place I'm worrying about this is when we open a file which
         contains objects.  Probably thats not enough, but its something.
         Alas for users of real mode.
     */
-    fOleEnabled = GetWinFlags() & WF_PMODE;	/* Are we in real mode today? */
+    fOleEnabled = GetWinFlags() & WF_PMODE; /* Are we in real mode today? */
 #endif
 
     /* Save the command line in a DS variable so we can pass a NEAR pointer */
@@ -206,6 +221,9 @@ int    cmdShow;
     if ((hszCantRunM = HszCreateIdpmt( IDPMTCantRunM )) == NULL ||
       (hszCantRunF = HszCreateIdpmt( IDPMTCantRunF )) == NULL ||
       (hszWinFailure = HszCreateIdpmt( IDPMTWinFailure )) == NULL ||
+#ifdef JAPAN	//01/21/93
+      (hszNoMemorySel = HszCreateIdpmt( IDPMTNoMemorySel )) == NULL ||
+#endif
       (hszNoMemory = HszCreateIdpmt( IDPMTNoMemory )) == NULL ||
       (hszDirtyDoc  = HszCreateIdpmt( IDPMTDirtyDoc )) == NULL ||
       (hszCantPrint = HszCreateIdpmt( IDPMTCantPrint )) == NULL ||
@@ -215,7 +233,7 @@ int    cmdShow;
         }
 
 #if defined(INTL) && defined(WIN30)
-/*  Initializaton of multi/intl strings.  This is done before anything 
+/*  Initializaton of multi/intl strings.  This is done before anything
     else because many are defaults used for GetProfileString, etc. */
 
     if (!FInitIntlStrings(hInstance))
@@ -227,8 +245,8 @@ int    cmdShow;
          ((vhcArrow = LoadCursor( NULL, IDC_ARROW )) == NULL))
         goto InzFailed;
 
-#ifdef PENWIN	// for PenWindows (5/21/91) patlam
-	vhcPen =vhcIBeam;
+#ifdef PENWIN   // for PenWindows (5/21/91) patlam
+    vhcPen =vhcIBeam;
 #endif
 
 
@@ -281,6 +299,32 @@ int    cmdShow;
     vbLZero  = GetProfileInt((LPSTR)szIntl, (LPSTR)"iLZero", 0);
 
     MergeInit();   /* get message merge characters from resource file */
+#if defined(JAPAN) || defined(KOREA)    /*t-Yoshio*/
+/*
+ *  Get WordWrap switch
+ *      case 1 WordWrap ON(default)
+ *      case 0 WordWrap OFF
+ */
+    vfWordWrap = GetProfileInt((LPSTR)szWriteProduct, (LPSTR)szWordWrap, 1);
+#endif
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IR_UNDETERMINE
+/*
+ *  Get ImeHidden switch
+ *      case 1 Ime Conversion Window MCW_HIDDEN SET
+ *      case 0 Ime Conversion Window MCW_WINDOW SET (default)
+ */
+
+    if (3 == (vfImeHidden = 
+                GetProfileInt((LPSTR)szWriteProduct, (LPSTR)szImeHidden, 3))) {
+// insert machine power get routine someday
+        vfImeHidden = 0;
+    }
+
+    GetImeHiddenTextColors();
+
+#endif
 
 #ifdef FONT_KLUDGE
     AddFontResource( (LPSTR)"helv.fon" );
@@ -308,7 +352,7 @@ int    cmdShow;
             goto InzFailed;
         }
 
-#ifdef INEFFLOCKDOWN    
+#ifdef INEFFLOCKDOWN
     /* Now initialize the pointers to far procedures (thunks). */
     if (!FInitFarprocs( hMmwModInstance ))
         goto InzFailed;
@@ -327,7 +371,7 @@ int    cmdShow;
                       (LPSTR)rgchCmdLine, /* don't pass lpszCmdLine; it will change! ..pault 2/22/90 */
                       WS_TILEDWINDOW,
 #ifdef WIN30
-/* This makes for nicer cascading of Write.exe invocations ..pault */                      
+/* This makes for nicer cascading of Write.exe invocations ..pault */
                       CW_USEDEFAULT,     /* x */
                       CW_USEDEFAULT,            /* y */
                       CW_USEDEFAULT,            /* dx */
@@ -377,34 +421,34 @@ int    cmdShow;
 
     /* Commdlg stuff (3.7.91) D. Kent */
     if (InitCommDlg(0))
-	    goto InzFailed;
+        goto InzFailed;
 
 #ifdef PENWIN
-	if (lpfnRegisterPenApp = GetProcAddress(GetSystemMetrics(SM_PENWINDOWS),
-		                                    "RegisterPenApp"))
+    if (lpfnRegisterPenApp = GetProcAddress(GetSystemMetrics(SM_PENWINDOWS),
+                                            "RegisterPenApp"))
     {
         (*lpfnRegisterPenApp)((WORD)1, fTrue); // be Pen-Enhanced
     }
 
-	{
-	// This assumes no edit controls created in FInitWinInfo
-	HANDLE hLib;
+    {
+    // This assumes no edit controls created in FInitWinInfo
+    HANDLE hLib;
 
-	if (lpfnProcessWriting = GetProcAddress(hLib = GetSystemMetrics(SM_PENWINDOWS),
-		"ProcessWriting"))
-	     {
-		 lpfnPostVirtualKeyEvent = GetProcAddress(hLib, "PostVirtualKeyEvent");
-		 lpfnTPtoDP = GetProcAddress(hLib, "TPtoDP");
-		 lpfnCorrectWriting = GetProcAddress(hLib, "CorrectWriting");
-		 lpfnSymbolToCharacter = GetProcAddress(hLib, "SymbolToCharacter");
+    if (lpfnProcessWriting = GetProcAddress(hLib = GetSystemMetrics(SM_PENWINDOWS),
+        "ProcessWriting"))
+         {
+         lpfnPostVirtualKeyEvent = GetProcAddress(hLib, "PostVirtualKeyEvent");
+         lpfnTPtoDP = GetProcAddress(hLib, "TPtoDP");
+         lpfnCorrectWriting = GetProcAddress(hLib, "CorrectWriting");
+         lpfnSymbolToCharacter = GetProcAddress(hLib, "SymbolToCharacter");
 
-		if ((vhcPen = LoadCursor( NULL, IDC_PEN   )) == NULL)
-	        goto InzFailed;
+        if ((vhcPen = LoadCursor( NULL, IDC_PEN   )) == NULL)
+            goto InzFailed;
          }
-	}
+    }
 
 #endif
-	
+
     /* init fields of the PRINTDLG structure (not used yet) */
     PD.lStructSize    = sizeof(PRINTDLG);
     PD.hwndOwner      = hParentWw;
@@ -420,7 +464,7 @@ int    cmdShow;
 
     /* initialize OLE stuff (1-23-91 dougk) */
     if (!ObjInit(hInstance))
-	goto InzFailed;
+    goto InzFailed;
 
     /* Parse command line; load document & create an "mdoc" child window */
 
@@ -459,6 +503,10 @@ InzFailed:
 
     if (hszWinFailure != NULL)
         GlobalFree( hszWinFailure );
+#ifdef JAPAN 	//01/21/93
+    if (hszNoMemorySel != NULL)
+        GlobalFree( hszNoMemorySel );
+#endif
     if (hszNoMemory != NULL)
         GlobalFree( hszNoMemory );
     if (hszDirtyDoc != NULL)
@@ -471,9 +519,9 @@ InzFailed:
     ferror = vfInitializing = FALSE; /* So the error report is not suppressed */
     if (vfDiskFull || vfSysFull || vfDiskError)
         Error(IDPMTCantRunF);
-    else 
+    else
         Error(IDPMTCantRunM);
-    
+
     fRetVal = FALSE;
     goto FreeMsgs;
 }
@@ -567,9 +615,9 @@ HANDLE hInstance;
 
 #ifdef INEFFLOCKDOWN
 /* I've removed this for Windows 3.0 because (unless reasons come up
-   proving otherwise) it is inefficient for a Win program to lock-down 
+   proving otherwise) it is inefficient for a Win program to lock-down
    so many procedures like this for the entire time the app is running.
-   Originally thought to lock down the entire procedure; now understood only 
+   Originally thought to lock down the entire procedure; now understood only
    to lock down the thunk.  The principle still applies..pault 10/26/89 */
 
 STATIC int NEAR FInitFarprocs( hInstance )
@@ -843,7 +891,11 @@ HANDLE hInstance;
     extern  CHAR    szWriteDocPrompt[25];
     extern  CHAR    szScratchFilePrompt[25];
     extern  CHAR    szSaveFilePrompt[25];
+#if defined(KOREA)  // jinwoo : 10/16/92
+    extern  CHAR    szAppName[13];
+#else
     extern  CHAR    szAppName[10];
+#endif
     extern  CHAR    szUntitled[20];
     extern  CHAR    sziCountryDefault[5];
     extern  CHAR    szWRITEText[30];
@@ -855,6 +907,22 @@ HANDLE hInstance;
     extern  CHAR    szCvtLoadFile[45];
     extern  CHAR    szAltBS[15];
     extern  CHAR    *mputsz[];
+
+#ifdef JAPAN /*t-Yoshio T-HIROYN Win3.1 */
+    extern  CHAR    Zenstr1[256];
+    extern  CHAR    Zenstr2[256];
+// default Font Face Name . We use this FInitFontEnum()
+    extern  CHAR    szDefFFN0[10];
+    extern  CHAR    szDefFFN1[10];
+
+    LoadString(hInstance, IDSTRZen1,(LPSTR)Zenstr1,sizeof(Zenstr1));
+    LoadString(hInstance, IDSTRZen2,(LPSTR)Zenstr2,sizeof(Zenstr2));
+    LoadString(hInstance, IDSdefaultFFN0, (LPSTR)szDefFFN0,sizeof(szDefFFN0));
+    LoadString(hInstance, IDSdefaultFFN1, (LPSTR)szDefFFN1,sizeof(szDefFFN1));
+#elif defined(KOREA)
+    extern  CHAR    Zenstr1[256];
+    LoadString(hInstance, IDSTRZen1,(LPSTR)Zenstr1,sizeof(Zenstr1));
+#endif
 
     if (LoadString(hInstance, IDSTRModeDef,              (LPSTR)szMode,              sizeof(szMode)) &&
         LoadString(hInstance, IDSTRWriteDocPromptDef,    (LPSTR)szWriteDocPrompt,    sizeof(szWriteDocPrompt)) &&

@@ -114,8 +114,8 @@ extern WORD fPrintOnly;
 #endif
 
     /* pen windows */
-	if (lpfnRegisterPenApp)	  // global
-		(*lpfnRegisterPenApp)((WORD)1, fFalse);   // deregister
+    if (lpfnRegisterPenApp)   // global
+        (*lpfnRegisterPenApp)((WORD)1, fFalse);   // deregister
 
     if (PD.hDevMode)
         {
@@ -145,6 +145,9 @@ MmwDestroy()
  extern HFONT vhfPageInfo;
  extern HBITMAP hbmBtn;
  extern HBITMAP hbmMark;
+#ifdef JAPAN 	//01/21/93
+ extern HANDLE hszNoMemorySel;
+#endif
  extern HANDLE hszNoMemory;
  extern HANDLE hszDirtyDoc;
  extern HANDLE hszCantPrint;
@@ -156,7 +159,7 @@ MmwDestroy()
 #ifdef WIN30
     {
     /* We use the help engine so advise it we're going far far away */
-    
+
     CHAR sz[cchMaxFile];
     PchFillPchId(sz, IDSTRHELPF, sizeof(sz));
     WinHelp(hParentWw, (LPSTR)sz, HELP_QUIT, NULL);
@@ -187,6 +190,12 @@ MmwDestroy()
      DeleteObject( hbmMark );
      }
 
+#ifdef JAPAN 	//01/21/93
+ if (hszNoMemorySel != NULL)
+     {
+     GlobalFree( hszNoMemorySel );
+     }
+#endif
  if (hszNoMemory != NULL)
      {
      GlobalFree( hszNoMemory );
@@ -206,13 +215,47 @@ MmwDestroy()
 
 #if defined(JAPAN) & defined(DBCS_IME)
  /* Release Ime communication memory */
- {
-   extern HANDLE hImeMem;
+{
+    extern HANDLE   hImeMem;
+    extern HANDLE   hImeSetFont;
 
-   if (hImeMem)
-       GlobalFree(hImeMem);
- }
+    if (hImeMem)
+        GlobalFree(hImeMem);
+
+    if(hImeSetFont != NULL) {
+        HDC hdc;
+        HANDLE oldhfont;
+
+        hdc = GetDC(NULL);
+        oldhfont = SelectObject(hdc,hImeSetFont);
+        SelectObject(hdc,oldhfont);
+        DeleteObject(hImeSetFont);
+        ReleaseDC(NULL, hdc);
+    }
+}
 #endif
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IR_UNDETERMINE
+ /* Release Ime Undetermin string & attrib memory */
+{
+    extern HANDLE   hImeUnAttrib;
+    extern HANDLE   hImeUnString;
+    extern CHAR     szWriteProduct[];
+    extern CHAR     szImeHidden[];
+    extern int      vfImeHidden; /*T-HIROYN ImeHidden Mode flag*/
+
+    if (hImeUnAttrib)
+        GlobalFree(hImeUnAttrib);
+
+    if (hImeUnString)
+        GlobalFree(hImeUnString);
+
+    WriteProfileString((LPSTR)szWriteProduct, (LPSTR)szImeHidden,
+                vfImeHidden ? (LPSTR)"1" : (LPSTR)"0" );
+}
+#endif
+
 
 #ifdef FONT_KLUDGE
  RemoveFontResource( (LPSTR)"helv.fon" );
@@ -350,5 +393,4 @@ HWND hWnd;
 {
     SendMessage(hWnd, WM_CLOSE, 0, 0L);
 }
-
-
+

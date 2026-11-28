@@ -182,7 +182,7 @@ else
                         }
 
                 /** Some low memory error conditions may cause ppctb to be 
-                    screwed up **/
+                    messed up **/
                 if (ppcd == ppctb->rgpcd)
                 {
                     Assert(0);
@@ -240,7 +240,7 @@ for (ppcd = ppcdBase; ; ++ppcd)
                 return;
                 }
         /** Some low memory error conditions may cause ppctb to be 
-            screwed up **/
+            messed up **/
         else if ((cpLim > cpMac) || (ppcd == (ppctb->rgpcd + ppctb->ipcdMac - 1)))
         {
             Assert(0);
@@ -706,3 +706,4 @@ prun = &rgrun[ifcMin];
 return prun->b;
 }
 #endif  /* BOGUSBL */
+

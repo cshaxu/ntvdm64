@@ -51,7 +51,7 @@
 #include "obj.h"
 #endif
 
-#ifdef INEFFLOCKDOWN    
+#ifdef INEFFLOCKDOWN
     extern FARPROC lpDialogCancelPrint;
     extern FARPROC lpFPrContinue;
 #else
@@ -141,7 +141,7 @@ BOOL fPrint;
 #ifndef INEFFLOCKDOWN
     FARPROC lpDialogCancelPrint = MakeProcInstance(DialogCancelPrint, hMmwModInstance);
     lpFPrContinue = MakeProcInstance(FPrContinue, hMmwModInstance);
-    
+
     if (!lpDialogCancelPrint || !lpFPrContinue)
         goto MemoryAbort;
 #endif
@@ -150,9 +150,9 @@ BOOL fPrint;
 
     /* If we are out of memory, we better bail out now. */
     if (vfOutOfMemory || vhDCPrinter == NULL)
-	{
-	return;
-	}
+    {
+    return;
+    }
 
     /* Disable all other windows. */
     EnableWindow(hParentWw, FALSE);
@@ -169,11 +169,11 @@ BOOL fPrint;
 
     if (fConfirm)
         {
-	/* Reassure the user that we haven't crashed. */
-	StartLongOp();
-	}
+    /* Reassure the user that we haven't crashed. */
+    StartLongOp();
+    }
     else
-	{
+    {
         /* Bring up the dialog box telling the user how to cancel printing or
         repagination. */
         if ((vhWndCancelPrint = CreateDialog(hMmwModInstance, fPrint ?
@@ -181,41 +181,41 @@ BOOL fPrint;
           hParentWw, lpDialogCancelPrint)) == NULL)
             {
 MemoryAbort:
-	    /* Inform the user we cannot print because of a memory failure. */
-	    Error(IDPMTPRFAIL);
-	    vfPrErr = TRUE;
-	    goto Abort;
+        /* Inform the user we cannot print because of a memory failure. */
+        Error(IDPMTPRFAIL);
+        vfPrErr = TRUE;
+        goto Abort;
             }
 
-	/* Immediately halt if the user requests. */
-	if (!(*lpFPrContinue)(NULL, wNotSpooler))
-	    {
-	    goto Abort;
-	    }
-	}
+    /* Immediately halt if the user requests. */
+    if (!(*lpFPrContinue)(NULL, wNotSpooler))
+        {
+        goto Abort;
+        }
+    }
 
     if (fPrint)
-	{
-	/* Get the latest printer DC, in case it has changed. */
-	FreePrinterDC();
-	GetPrinterDC(TRUE);
-	if (!vfPrinterValid)
-	    {
-	    goto MemoryAbort;
-	    }
-	}
+    {
+    /* Get the latest printer DC, in case it has changed. */
+    FreePrinterDC();
+    GetPrinterDC(TRUE);
+    if (!vfPrinterValid)
+        {
+        goto MemoryAbort;
+        }
+    }
 
     /* If we are printing or repaginating without confirmation, then
     immediately halt if the user requests. */
     if (!fConfirm && !(*lpFPrContinue)(NULL, wNotSpooler))
-	{
-	goto Abort;
-	}
+    {
+    goto Abort;
+    }
 
 #if defined(OLE)
-    /*  
-        Load all OLE objects now because loading them 
-        can cause changes in doc layout.  
+    /*
+        Load all OLE objects now because loading them
+        can cause changes in doc layout.
     */
     {
         OBJPICINFO picInfo;
@@ -227,9 +227,9 @@ MemoryAbort:
         {
             if (lpOBJ_QUERY_INFO(&picInfo) == NULL)
             {
-		        Error(IDPMTCantPrint);
+                Error(IDPMTCantPrint);
                 bAbort=TRUE;
-	            break;
+                break;
             }
 
             if (lpOBJ_QUERY_OBJECT(&picInfo) == NULL)
@@ -237,7 +237,7 @@ MemoryAbort:
                 /* put message in status window */
                 if (!bSetMode)
                 {
-	                LoadString(hMmwModInstance, IDSTRLoading, szMode, sizeof(szMode));
+                    LoadString(hMmwModInstance, IDSTRLoading, szMode, sizeof(szMode));
                     DrawMode();
                     bSetMode=TRUE;
                 }
@@ -245,15 +245,15 @@ MemoryAbort:
                 if (ObjLoadObjectInDoc(&picInfo,doc,cpStart) == cp0)
                 {
                     bAbort=TRUE;
-	                break;
+                    break;
                 }
             }
 
             if (!(*lpFPrContinue)(NULL, wNotSpooler))
-	        {
+            {
                 bAbort=TRUE;
-	            break;
-	        }
+                break;
+            }
         }
         Select(selSave.cpFirst,selCur.cpLim); // reset
         if (bAbort)
@@ -300,9 +300,11 @@ MemoryAbort:
 
     /* Ensure that szMode says "Page ". */
     FillStId(stPage, IDSTRChPage, sizeof(stPage));
+#if !defined(KOREA)
     stPage[1] = ChUpper(stPage[1]);
     stPage[stPage[0] + 1] = ' ';
     bltbyte(&stPage[1], szMode, ++stPage[0]);
+#endif
 
     /* Attatch the new page table to the document. */
         {
@@ -319,9 +321,9 @@ MemoryAbort:
     /* If we are printing or repaginating without confirmation, then
     immediately halt if the user requests. */
     if (!fConfirm && !(*lpFPrContinue)(NULL, wNotSpooler))
-	{
-	goto ErrorNoAbort;
-	}
+    {
+    goto ErrorNoAbort;
+    }
 
     if (fPrint)
         {
@@ -331,7 +333,7 @@ MemoryAbort:
         if (!FInitHeaderFooter(TRUE, &pgnFirstHeader, &hrgpldHeader,
           &cpldHeader))
             {
-	    Error(IDPMTPRFAIL);
+        Error(IDPMTPRFAIL);
             goto ErrorNoAbort;
             }
 
@@ -339,14 +341,14 @@ MemoryAbort:
         if (!FInitHeaderFooter(FALSE, &pgnFirstFooter, &hrgpldFooter,
           &cpldFooter))
             {
-	    Error(IDPMTPRFAIL);
+        Error(IDPMTPRFAIL);
             goto ErrorNoAbort;
             }
 
         /* Set the name of the function called to query whether the print should
-	be aborted. */
+    be aborted. */
         Escape(vhDCPrinter, SETABORTPROC, sizeof(FARPROC), (LPSTR)lpFPrContinue,
-	  (LPSTR)NULL);
+      (LPSTR)NULL);
 
         /* Set the printer into draft mode if necessary. */
         if (vfDraftMode)
@@ -359,32 +361,32 @@ MemoryAbort:
         stTitle[0] = GetWindowText(hParentWw, (LPSTR)&stTitle[1],
           sizeof(stTitle) - 1) + 1;
         if ((iEscape = Escape(vhDCPrinter, STARTDOC, stTitle[0],
-	  (LPSTR)&stTitle[1], (LPSTR)NULL)) < 0)
-	    {
+      (LPSTR)&stTitle[1], (LPSTR)NULL)) < 0)
+        {
 ErrorSwitch:
-	    switch (iEscape)
-		{
-	    default:
-		if ((iEscape & SP_NOTREPORTED) == 0)
-		    {
-		    break;
-		    }
-	    case SP_ERROR:
-		Error(IDPMTCantPrint);
-		break;
+        switch (iEscape)
+        {
+        default:
+        if ((iEscape & SP_NOTREPORTED) == 0)
+            {
+            break;
+            }
+        case SP_ERROR:
+        Error(IDPMTCantPrint);
+        break;
 
-	    case SP_APPABORT:
-	    case SP_USERABORT:
-		break;
+        case SP_APPABORT:
+        case SP_USERABORT:
+        break;
 
-	    case SP_OUTOFDISK:
-		Error(IDPMTPrDiskErr);
-		break;
+        case SP_OUTOFDISK:
+        Error(IDPMTPrDiskErr);
+        break;
 
-	    case SP_OUTOFMEMORY:
-		Error(IDPMTPRFAIL);
-		break;
-		}
+        case SP_OUTOFMEMORY:
+        Error(IDPMTPRFAIL);
+        break;
+        }
             goto ErrorNoAbort;
             }
         }
@@ -395,16 +397,16 @@ CommSzSz("Start doc", "");
     /* If we are printing or repaginating without confirmation, then
     immediately halt if the user requests. */
     if (!fConfirm && !(*lpFPrContinue)(NULL, wNotSpooler))
-	{
-	goto Error;
-	}
+    {
+    goto Error;
+    }
 
     // vcCopies is how many times to print each page
     // cCollateCopies is how many times to print the doc
     if (vbCollate && fPrint)
     {
         cCollateCopies = vcCopies;
-        vcCopies = 1;  
+        vcCopies = 1;
     }
     else
         cCollateCopies = 1;
@@ -419,9 +421,9 @@ CommSzSz("Start doc", "");
     lHolder = SETCOPYCOUNT;
     /* Set number of copies the printer can print */
     CopyIncr = vcCopies;
-    if (Escape(vhDCPrinter, QUERYESCSUPPORT, 2, (LPSTR) &lHolder, NULL)) 
+    if (Escape(vhDCPrinter, QUERYESCSUPPORT, 2, (LPSTR) &lHolder, NULL))
         Escape(vhDCPrinter, SETCOPYCOUNT, 2, (LPSTR) &CopyIncr, (LPSTR) &CopyIncr);
-    else 
+    else
         CopyIncr = 1;
 
     do
@@ -448,9 +450,17 @@ CommSzSz("Start doc", "");
                 }
 
             /* Show the page number we are formatting and printing. */
+#if defined(KOREA)
+            pch = &szMode[0];
+            *pch++ = ' ';
+            ncvtu(vpgn, &pch);
+            *pch++ = ' ';
+            bltbyte(&stPage[1], pch, stPage[0]+1);
+#else
             pch = &szMode[stPage[0]];
             ncvtu(vpgn, &pch);
             *pch = '\0';
+#endif
             DrawMode();
 
             /* Let's go through the document page by page. */
@@ -513,17 +523,17 @@ PrintFormat:
                             }
                         else
                             {
-			    if (vfPrErr)
-				{
-				/* Something went wrong; punt. */
-				goto Error;
-				}
-			    else
-				{
-				/* Well, the user wishes to cancel repagination.
-				*/
+                if (vfPrErr)
+                {
+                /* Something went wrong; punt. */
+                goto Error;
+                }
+                else
+                {
+                /* Well, the user wishes to cancel repagination.
+                */
                                 goto CancelRepage;
-				}
+                }
                             }
                         }
 
@@ -616,17 +626,17 @@ BreakPage:
                                 }
                             else
                                 {
-				if (vfPrErr)
-				    {
-				    /* Something went wrong; punt. */
-				    goto Error;
-				    }
-				else
-				    {
-				    /* Well, the user wishes to cancel
-				    repagination.  */
-				    goto CancelRepage;
-				    }
+                if (vfPrErr)
+                    {
+                    /* Something went wrong; punt. */
+                    goto Error;
+                    }
+                else
+                    {
+                    /* Well, the user wishes to cancel
+                    repagination.  */
+                    goto CancelRepage;
+                    }
                                 }
                             }
 
@@ -812,12 +822,12 @@ CommSzSz("End doc", "");
 
 Abort:
     if (fPrint)
-	{
-	/* Create a new IC for the printer. */
-	ResetFont(TRUE);
-	FreePrinterDC();
-	GetPrinterDC(FALSE);
-	}
+    {
+    /* Create a new IC for the printer. */
+    ResetFont(TRUE);
+    FreePrinterDC();
+    GetPrinterDC(FALSE);
+    }
 
     /* Enable all other windows. */
     EnableWindow(hParentWw, TRUE);
@@ -825,16 +835,16 @@ Abort:
 
     if (fConfirm)
         {
-	/* Let the user know that we are finished repaginating. */
-	EndLongOp(vhcIBeam);
-	}
+    /* Let the user know that we are finished repaginating. */
+    EndLongOp(vhcIBeam);
+    }
     else if (vhWndCancelPrint != NULL)
-	{
-	/* Get rid of the dialog box telling the user how to cancel printing or
-	repagination. */
+    {
+    /* Get rid of the dialog box telling the user how to cancel printing or
+    repagination. */
         DestroyWindow(vhWndCancelPrint);
         vhWndCancelPrint = NULL;
-	DispatchPaintMsg();
+    DispatchPaintMsg();
         }
 
 #ifndef INEFFLOCKDOWN
@@ -905,16 +915,16 @@ int iCode;
         return (FALSE);
         }
 
-    /* If we have been called by the spooler then just return TRUE.  
+    /* If we have been called by the spooler then just return TRUE.
        (Calling PeekMessage() at this point might be death.) */
-    
+
     if (iCode != wNotSpooler)
         {
         Assert(iCode == 0 || iCode == SP_OUTOFDISK);
         if (iCode == 0)
             return (TRUE);
         /* else fall through to wait -- we're getting called by GDI while 
-           the spooler frees up some temp files.  this is NOT a genuine 
+           the spooler frees up some temp files.  this is NOT a genuine
            error yet!  12/20/89 ..pault */
         }
 #else
@@ -969,7 +979,7 @@ LONG lParam;
         struct DOD *pdod = &(**hpdocdod)[docCur];
         CHAR *psz = &(**(pdod->hszFile))[0];
 
-        SetDlgItemText(hWnd, idiPrCancelName, 
+        SetDlgItemText(hWnd, idiPrCancelName,
                        (LPSTR)(*psz ? PchStartBaseNameSz(psz) : szUntitled));
         return(TRUE);
         }

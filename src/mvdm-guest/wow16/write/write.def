@@ -6,7 +6,7 @@ NAME            write WINDOWAPI
 DESCRIPTION     'Microsoft WRITE'
 EXETYPE         WINDOWS
 PROTMODE                     
-STUB            '..\BIN\WINSTUB.EXE'
+STUB            'WINSTUB.EXE'
 
 CODE            LOADONCALL MOVEABLE DISCARDABLE
 DATA            MULTIPLE PRELOAD MOVEABLE
@@ -77,3 +77,4 @@ EXPORTS
     fnPasteSpecial      @37
 
 
+

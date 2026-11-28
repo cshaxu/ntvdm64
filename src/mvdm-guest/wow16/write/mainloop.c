@@ -468,6 +468,15 @@ CheckMode()
 #endif /* CASHMERE */
 
     /* Place "Page nnn" in szMode and output to mode field of window. */
+#if defined(KOREA)
+    pch = &szMode[0];
+    *pch++ = chSpace;
+    ncvtu(pgn, &pch);
+    *pch++ = chSpace;
+    FillStId(st, IDSTRChPage, sizeof(st));
+    bltbyte(&st[1], pch, st[0]+1);
+    //*pch = '\0';
+#else
     FillStId(st, IDSTRChPage, sizeof(st));
     st[1] = ChUpper(st[1]);
     bltbyte(&st[1], szMode, st[0]);
@@ -475,6 +484,7 @@ CheckMode()
     *pch++ = chSpace;
     ncvtu(pgn, &pch);
     *pch = '\0';
+#endif
     DrawMode();
 }  /* end CheckMode */
 
@@ -709,3 +719,4 @@ switch (tsk) {
     }
 }
 #endif
+

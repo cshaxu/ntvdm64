@@ -48,6 +48,7 @@
 
 #ifdef  KOREA
 #include <ime.h>
+extern  BOOL fInterim; // MSCH bklee 12/22/94
 #endif
 
 int                     vfAltKey;
@@ -59,6 +60,10 @@ extern int              vfInsertOn;
 extern struct WWD       rgwwd[];
 extern struct SEL       selCur;         /* Current selection (i.e., sel in current ww) */
 extern int vkMinus;
+
+#ifdef JAPAN            //T-HIROYN Win3.1
+int                     KeyAltNum = FALSE;
+#endif
 
 int fnCutEdit();
 int fnCopyEdit();
@@ -96,6 +101,15 @@ register MSG *pmsg;
             #endif
 #endif
         }
+#ifdef JAPAN //T-HIROYN
+        if(vfAltKey){
+            if(pmsg->wParam >= VK_NUMPAD0 && pmsg->wParam <= VK_NUMPAD9 ) {
+                KeyAltNum = TRUE;
+            }
+        } else {
+            KeyAltNum = FALSE;
+        }
+#endif
  }
 return FALSE;
 }
@@ -219,6 +233,12 @@ register MSG *pmsg;
  case WM_INTERIM:
 #endif
  case WM_CHAR:
+#ifdef KOREA
+      if(pmsg->message == WM_INTERIM) // MSCH bklee 12/22/94
+           fInterim = TRUE;
+      else fInterim = FALSE;
+#endif
+
 #ifdef DINPUT
     { char rgch[100];
     wsprintf(rgch,"  KcAlphaKeyMessage(WM_CHAR)  returning kc==%X\n\r",kc);
@@ -237,11 +257,20 @@ register MSG *pmsg;
                 break;
             }
 #endif
+
+#ifdef JAPAN
+    // inhibit form inputing Alt + Numkey T-HIROYN WIN3.1
+    if(KeyAltNum) {
+        _beep();
+        KeyAltNum = FALSE;
+        return kcNil;
+    }
+#endif
     return kc;
  }  /* end switch (msg.message) */
 
 #ifdef DINPUT
-    CommSz("  KcAlphaKeyMessage(not WM_CHAR or WM_KEYDOWN)  returning kc==kcNil"));
+    CommSz("  KcAlphaKeyMessage(not WM_CHAR or WM_KEYDOWN)  returning kc==kcNil");
 #endif
  return kcNil;
 }
@@ -461,6 +490,7 @@ CtrlKey:
                 break;
         }
         cpConversion = selCur.cpFirst;
+        Select( cpConversion, cpConversion+1 );   // 2/9/93
         FetchCp( docCur, cpConversion, 0, fcmChars );
         chDelete = *vpchFetch;
         { HANDLE  hKs;
@@ -479,6 +509,8 @@ CtrlKey:
           GlobalUnlock(hKs);
           if(SendIMEMessage (hParentWw, MAKELONG(hKs,0)))
               selCur.cpLim = selCur.cpFirst + 2;
+          else
+              Select( cpConversion, cpConversion );   // 2/9/93
 
           GlobalFree(hKs);
         }

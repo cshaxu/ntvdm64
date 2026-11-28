@@ -192,6 +192,11 @@ int FSetScreenConstants()
         
         /* Set up the fields in vfmiSysScreen for the later use. */
         vfmiSysScreen.dxpOverhang = tm.tmOverhang;
+#if defined(KOREA)
+        if ((tm.tmPitchAndFamily & 1) == 0)
+               vfmiSysScreen.dxpSpace = tm.tmAveCharWidth;
+        else
+#endif
         vfmiSysScreen.dxpSpace = LOWORD(GetTextExtent(hDC,
                                         (LPSTR)" ", 1)) - tm.tmOverhang;
         vfmiSysScreen.dypAscent = tm.tmAscent;
@@ -312,7 +317,7 @@ BOOL FGetPrinterFromProfile()
 #ifdef WIN30
     /* Don't make the assumption like Write 2 did and just grab ANY printer.
        I know, I know -- there's unnecessary code left down below but didn't
-       want to screw any special case code up ..pault */
+       want to mess any special case code up ..pault */
     if ((pch = index(szPrinter, ',')) == 0)
         goto BailOut;
 #endif
@@ -849,5 +854,6 @@ SetPageSize()
         InvalidateCaches(doc);
         }
     }
-
-
+
+
+

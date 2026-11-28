@@ -43,7 +43,7 @@
 #endif
 
 #if defined(JAPAN) & defined(DBCS_IME)
-#include "prmdefs.h"	    /* IME: use sprmCSame in CmdInsIRString() */
+#include "prmdefs.h"        /* IME: use sprmCSame in CmdInsIRString() */
 #else
 #define NOSTRMERGE
 #define NOSTRUNDO
@@ -57,6 +57,12 @@
 #include "wwdefs.h"
 #include "debug.h"
 
+#if defined(JAPAN) || defined(KOREA) //T-HIROYN Win3.1
+#include "fontdefs.h"
+#include "kanji.h"
+extern struct CHP vchpSel;
+#endif
+
 extern struct WWD   rgwwd[];
 extern int              wwMac;
 extern struct DOD       (**hpdocdod)[];
@@ -65,8 +71,24 @@ extern int              docMac;
 extern int              ferror;
 extern int              docScrap;
 
-#if  defined(JAPAN) & defined(DBCS_IME) 	/* Document for IRSTRING */
+#if  defined(JAPAN) & defined(DBCS_IME)     /* Document for IRSTRING */
 extern int              docIRString;
+#include <ime.h>
+extern int              wwCur;
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+typeCP selUncpFirst = cp0;
+typeCP selUncpLim   = cp0;
+HANDLE hImeUnAttrib = NULL;
+HANDLE hImeUnString = NULL;
+BOOL   ImeClearInsert = FALSE;
+struct CHP vchpHidden;
+extern int     HiddenTextTop;
+extern int     HiddenTextBottom;
+// 12/28/92
+extern BOOL    whileUndetermine; // if TRUE we are managing IR_UNDETERMINE
+#endif
+
 #endif
 
 extern struct PAP       vpapAbs;
@@ -80,7 +102,6 @@ extern int              dxpLogInch;
 extern int              dypLogInch;
 extern int              vfOwnClipboard;
 extern struct FLI       vfli;
-
 
 
 #if WINVER >= 0x300
@@ -161,7 +182,7 @@ if (OpenClipboard( wwdCurrentDoc.wwptr ))
 
         PchFillPchId( sz, IDPMTClipQuest, sizeof(sz) );
 
-        switch ( IdPromptBoxSz( hParentWw, sz, 
+        switch ( IdPromptBoxSz( hParentWw, sz,
                                 MB_OKCANCEL | MB_ICONHAND | MB_SYSTEMMODAL ) )
             {
             default:
@@ -217,7 +238,7 @@ while (cpNow < cpMac)
     LPCHCLIP lpch;
     HANDLE hScrapT;
 
-#ifdef DCLIP    
+#ifdef DCLIP
     {
     char rgch[200];
     wsprintf(rgch,"FWES:cpNow %lu cpMac %lu vccpFetch %d \n\r", cpNow, cpMac, vccpFetch);
@@ -376,8 +397,8 @@ while (cpNow < cpMac)
             dcpLine = ich;
             break;
 #else
-            /* Rather than assign the string a zero length if there is 
-               just one block character in the selection, we make it the 
+            /* Rather than assign the string a zero length if there is
+               just one block character in the selection, we make it the
                ansi block char!  This fixes WINBUG #8150..pault 1/16/90 */
             vfli.rgch [ich] = chBlock;
 #endif
@@ -388,15 +409,15 @@ while (cpNow < cpMac)
 
 #define cbNeeded (lcchHandle + dcpLine + 2)
 
-#ifdef DCLIP    
+#ifdef DCLIP
     {
     char rgch[200];
-    wsprintf(rgch,"FWETS:cbNeeded %lu (lcchHandle %lu, dcpLine %d) \n\r", 
+    wsprintf(rgch,"FWETS:cbNeeded %lu (lcchHandle %lu, dcpLine %d) \n\r",
             cbNeeded, lcchHandle, dcpLine);
     CommSz(rgch);
     }
 #endif
-    
+
     hT = h;
     if ((h=GlobalReAlloc( h, (LONG) cbNeeded, GMEM_MOVEABLE ))==NULL)
         {   /* Could not expand handle */
@@ -410,9 +431,14 @@ while (cpNow < cpMac)
     if (vfli.cpMac > cpMac)
             /* Do not cut the endmark character (but alloc for it to allow
                space for zero-terminating the clipboard string) */
-#ifdef DBCS	
+#ifdef DBCS
 /* We use double byte charactor for END Mark,So we have to go back 2 byte */
-		dcpLine -= 2;
+#if defined(JAPAN) || defined(KOREA)   //T-HIROYN 1992.07.28
+/* In Win31J We use single byte charactor for END Mark */
+    dcpLine--;
+#else
+    dcpLine -= 2;
+#endif
 #else
         dcpLine--;
 #endif
@@ -425,7 +451,7 @@ while (cpNow < cpMac)
     cLine++;
 #endif
 
-#ifdef DCLIP    
+#ifdef DCLIP
     {
     char rgch[200];
     wsprintf(rgch,"      cpNow %lu cpMac %lu lcchHandle %lu dcpLine %d \n\r",
@@ -433,17 +459,17 @@ while (cpNow < cpMac)
     CommSz(rgch);
     }
 #endif
-    
+
     ++lcchHandle;
     cpNow = vfli.cpMac;
     GlobalUnlock( h );
     }
 
  /* SUCCEEDED!  NULL-terminate the string before returning the handle */
-#if WINVER >= 0x300    
+#if WINVER >= 0x300
  /* This means we must alloc one more byte at the end ..pault 1/11/90 */
 
-#ifdef DCLIP    
+#ifdef DCLIP
     {
     char rgch[200];
     wsprintf(rgch,"FWETS:cbNeeded to fit in sz %lu \n\r", lcchHandle+1);
@@ -461,10 +487,10 @@ while (cpNow < cpMac)
  if ((lpch = GlobalLock( h )) == NULL)
     goto Failed;
 
-#if WINVER >= 0x300 
+#if WINVER >= 0x300
 /* It turns out that we're not really representing the contents of the 
    selection correctly.  The user should really ONLY end up at the start
-   of a new line (that is, the last thing "pasted in" was a CRLF sequence) 
+   of a new line (that is, the last thing "pasted in" was a CRLF sequence)
    if they were really at the end of a line!  (Especially a problem when
    pasting 3 lines of text into the CALENDAR Scratchpad)  12/3/89..pault */
 
@@ -512,7 +538,7 @@ int FReadExtScrap()
     /* Get the handle for the highest-priority type available in the clipboard */
 
     /* if !(PasteLink or (PasteSpecial and not CF_TEXT)) */
-    if (!(vbObjLinkOnly || vObjPasteLinkSpecial || 
+    if (!(vbObjLinkOnly || vObjPasteLinkSpecial ||
         (cfObjPasteSpecial && (cfObjPasteSpecial != CF_TEXT))))  // no text handler yet
     /* try to use text format */
     {
@@ -541,9 +567,11 @@ int FReadExtScrap()
 
                     unsigned cch=ulmin(cb,255);    /* <= 255 bytes per pass */
                     int fEol;
+#if defined(JAPAN) || defined(KOREA) //T-HIROYN Win3.1
+                    unsigned ccht;
 
-                    if ((cch = CchReadLineExt((LPCHCLIP) lpch, cch, rgch, &fEol))==0)
-                            /* Reached terminator */
+                    if ((cch = CchReadLineExtDBCS((LPCHCLIP) lpch, cch, rgch,
+                                 &fEol, &ccht))==0) /* Reached terminator */
                     {
                         fOk = TRUE;
                         goto done;
@@ -551,28 +579,54 @@ int FReadExtScrap()
 
                     if (fEol)
                         ppap = vppapNormal;
+#ifdef KKBUGFIX     //  added by Hiraisi (pasted several lines. BUG#2791)
+                    else
+                        ppap = NULL;
+#endif
+
+                    InsertRgch( docScrap, cp, rgch, ccht, &vchpNormal, ppap );
+                    if (fError)      /* an error was reported mid-copy */
+                        goto done;
+
+                    cb -= cch;
+                    cp += (typeCP) ccht;
+                    lpch += cch;
+#else
+                    if ((cch = CchReadLineExt((LPCHCLIP) lpch, cch, rgch,
+                                 &fEol))==0) /* Reached terminator */
+                    {
+                        fOk = TRUE;
+                        goto done;
+                    }
+
+                    if (fEol)
+                        ppap = vppapNormal;
+#ifdef KKBUGFIX     //  added by Hiraisi (pasted several lines. in Japan)
+                    else
+                        ppap = NULL;
+#endif
 
                     InsertRgch( docScrap, cp, rgch, cch, &vchpNormal, ppap );
-
-                    if (fError)                 /* an error was reported mid-copy */
+                    if (fError)      /* an error was reported mid-copy */
                         goto done;
 
                     cb -= cch;
                     cp += (typeCP) cch;
                     lpch += cch;
+#endif
                 }
                 Assert(0); // shouldn't get here
             }
-            else if ((cfObjPasteSpecial != CF_TEXT) && 
+            else if ((cfObjPasteSpecial != CF_TEXT) &&
                       (wFormat == vcfNative)) // make an object
                 /* NOTE: if pastespecial and the format == CF_TEXT, then
-                   we look for the text format regardless of presence of 
+                   we look for the text format regardless of presence of
                    native */
                 break;
         }
     }
 
-    /*  Fell through to here, so didn't find or don't want text, 
+    /*  Fell through to here, so didn't find or don't want text,
         see whether can make an object (static included) */
 
     if (!ObjCreateObjectInClip(&picInfo))
@@ -609,63 +663,63 @@ int FReadExtScrap()
     return fOk;
 }
 
-#if	defined(JAPAN) & defined(DBCS_IME)
+#if defined(JAPAN) & defined(DBCS_IME)
 // We know that this special routine is particularly useful for Japanese IME
 
-CmdInsIRString(int doc)
+//CmdInsIRString(int doc)   T-HIROYN 3.1J
+CmdInsIRString()
 {
-extern struct CHP vchpSel;
-typeCP cp, dcp;
-int	cchAddedEol=0;
-struct CHP chpT;
-extern struct SEL		selCur; 	/* Current Selection */
-extern int				vfSeeSel;
+    extern struct CHP vchpSel;
+    typeCP cp, dcp;
+    struct CHP chpT;
+    extern struct SEL       selCur;     /* Current Selection */
+    extern int              vfSeeSel;
 
-if (!FWriteOk(fwcInsert))
-	return;
+    if (!FWriteOk(fwcInsert))
+        return;
 
-if ((dcp = CpMacText(doc))	== cp0)
-	return;
+    if ((dcp = CpMacText(docIRString))  == cp0)
+        return;
 
-NoUndo();	/* So the Undo doesn't get combined	with previous ops */
+    NoUndo();   /* So the Undo doesn't get combined	with previous ops */
 
-/* Stomp the current selection,	if any */
-if (selCur.cpLim > selCur.cpFirst)
-	DeleteSel();
+    /* Stomp the current selection, if any */
+    if (selCur.cpLim > selCur.cpFirst)
+        DeleteSel();
 
-chpT = vchpSel;
-cp = selCur.cpFirst;
+    chpT = vchpSel;
+    cp = selCur.cpFirst;
 
-CachePara( doc, cp0 );
+    CachePara( docIRString, cp0 );
 
-SetUndo( uacInsert,	docCur,	cp,	dcp, docNil, cpNil,	cp0, 0 );
+    SetUndo( uacInsert, docCur, cp, dcp, docNil, cpNil, cp0, 0 );
 
-SetUndoMenuStr(IDSTRUndoEdit);
-ReplaceCps(docCur, cp , cp0, docIRString, cp0, dcp);
+    SetUndoMenuStr(IDSTRUndoEdit);
+    ReplaceCps(docCur, cp , cp0, docIRString, cp0, dcp);
 
-if (ferror)	/* Not enough memory to	do replace operation */
-	NoUndo();  /* should not be	able to	undo what never	took place */
-else
-	{
-	CHAR rgch[ cchCHP +	1 ];
+    if (ferror) /* Not enough memory to do replace operation */
+        NoUndo();  /* should not be able to undo what never took place */
+    else
+    {
+        CHAR rgch[ cchCHP + 1 ];
 
-	typeCP cpSel=CpFirstSty( cp	+ dcp, styChar );
+        typeCP cpSel=CpFirstSty( cp + dcp, styChar );
 
-	rgch [0] = sprmCSame;
-	bltbyte( &chpT,	&rgch [1], cchCHP );
-	AddSprmCps(	rgch, docCur, cp, cp + dcp );
+        rgch [0] = sprmCSame;
+        bltbyte( &chpT, &rgch [1], cchCHP );
+        AddSprmCps( rgch, docCur, cp, cp + dcp );
 
-	Select(	cpSel, cpSel );
-	vchpSel	= chpT;	/* Preserve	insert point props across this operation */
-	if (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter)
-		{	/* If running head/foot, remove	chSects	& set para props */
-		MakeRunningCps(	docCur,	cp,	dcp	);
-		}
-	if (ferror)
-		NoUndo();
-	}
+        Select( cpSel, cpSel );
+        vchpSel = chpT; /* Preserve insert point props across this operation */
+        if (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter)
+        {   /* If running head/foot, remove chSects & set para props */
+            MakeRunningCps( docCur, cp, dcp );
+        }
+        if (ferror)
+            NoUndo();
+    }
 
-vfSeeSel = true;	/* Tell	Idle() to scroll the selection into	view */
+    vfSeeSel = true;    /* Tell Idle() to scroll the selection into view */
 }
 
 
@@ -679,48 +733,57 @@ HANDLE hIME;
     typeCP cp = cp0;
     extern BOOL fError;
     extern int vfSysFull;
-    int fUnFormattedText =	FALSE;
+    int fUnFormattedText =  FALSE;
     extern void ForceImeBlock();
 
-    ForceImeBlock(hWnd, TRUE);
+    //T-HIROUN 3.1J    ForceImeBlock(hWnd, TRUE);
     //StartLongOp();
     ClearInsertLine();
 
     vfScrapIsPic = false;
     ClobberDoc( docIRString, docNil, cp0, cp0 );
     cb = GlobalSize( hIME );
-    if (lpch = GlobalLock( hIME )) {
-	while(cb > 0) {
-	    unsigned cch = ulmin(cb, 255);
-	    int fEol;
-	    struct PAP *ppap = NULL;
 
-	    if ((cch = CchReadLineExt((LPCHCLIP)lpch,cch,rgch,&fEol)) == 0)
-		break;
-	    if (fEol)
-		ppap = vppapNormal;
-	    InsertRgch(docIRString, cp, rgch, cch, &vchpNormal, ppap );
-	    if (fError) {
-		break;
-	    }
-	    cb -= cch;
-	    cp += (typeCP) cch;
-	    lpch += cch;
-	}
-	GlobalUnlock( hIME );
+    if (lpch = GlobalLock( hIME )) {
+
+        //T-HIROYN  Win3.1
+        //change CHARSET to KANJI_CHARSET
+        {
+            int ftc;
+            if( ftcNil != (ftc = GetKanjiFtc(&vchpSel))) {
+                ApplyCLooks(&vchpSel, sprmCFtc, ftc);
+            }
+        }
+
+        while(cb > 0) {
+            unsigned cch = ulmin(cb, 255);
+            int fEol;
+            struct PAP *ppap = NULL;
+
+            if ((cch = CchReadLineExt((LPCHCLIP)lpch,cch,rgch,&fEol)) == 0)
+                break;
+            if (fEol)
+                ppap = vppapNormal;
+
+            InsertRgch(docIRString, cp, rgch, cch, &vchpNormal, ppap );
+            if (fError) {
+                break;
+            }
+            cb -= cch;
+            cp += (typeCP) cch;
+            lpch += cch;
+        }
+        GlobalUnlock( hIME );
     }
     if (vfSysFull) {
-	ClobberDoc( docIRString, docNil, cp0, cp0 );
+        ClobberDoc( docIRString, docNil, cp0, cp0 );
     }
     fUnFormattedText = !vfScrapIsPic;
-	CmdInsIRString(docIRString);
+    // T-HIROYN 3.1J CmdInsIRString(docIRString);
     //EndLongOp();
-    ForceImeBlock(hWnd, FALSE);
+    // T-HIROYN 3.1J ForceImeBlock(hWnd, FALSE);
 }
 #endif // JAPAN & DBCS_IME
-
-
-
 
 CchReadLineExt( lpch, cbRead, rgch, pfEol)
 LPCHCLIP lpch;
@@ -748,6 +811,69 @@ else
     }
 }
 
+#if defined(JAPAN) || defined(KOREA) //T-HIROYN Win3.1
+CchReadLineExtDBCS( lpch, cbRead, rgch, pfEol, ccht)
+LPCHCLIP lpch;
+int     cbRead;
+CHAR    rgch[];
+int     *pfEol;
+int     *ccht;
+{
+/*Read from lpch to the next eol or null terminator, whichever comes first */
+/*Return number of bytes read (max is 255) and whether there is a eol at end */
+/*The count does not include the null terminator, but does include the eol */
+
+CHAR    *pch;
+int     i, j, ret;
+
+    Assert(cbRead <= 255);
+
+#ifdef KKBUGFIX     //  added by Hiraisi (BUG#2791)
+    *pfEol = FALSE;
+#endif
+    i = j = 0;
+    while( j < cbRead) {
+        if( IsDBCSLeadByte(*lpch) ) {
+            if(j + 2 > cbRead)
+                break;
+            if( FKanji2(*(lpch+1)) ) {
+                rgch[j++] = *lpch++;
+                rgch[j++] = *lpch++;
+                i += 2;
+            } else {
+                lpch++;
+                i++;
+            }
+        } else {
+            /* FOUND Null */
+            if(*lpch == 0)
+                break;
+            rgch[j++] = *lpch;
+            i++;
+            /* FOUND EOL */
+            if(*lpch == chEol)
+#ifdef KKBUGFIX     //  added by Hiraisi (BUG#2791)
+            {
+                *pfEol = TRUE;
+                break;
+            }
+#else
+                break;
+#endif
+            lpch++;
+        }
+    }
+
+    rgch[j] = 0;    /* Null terminate the string (so index will work) */
+                    /* j == set bytes for rgch */
+                    /* i == read bytes from lpch */
+    *ccht = j;
+
+    if(j == 0)
+        i = 0;
+    return(i);
+}
+#endif
 
 
 
@@ -873,7 +999,7 @@ HDC hMDCDst = NULL;
     goto Error;
     }
 
-#ifdef DCLIP    
+#ifdef DCLIP
  {
  char rgch[200];
  wsprintf(rgch,"HMFH: (dst) bmWidthB %lu * bmHeight %lu bmPlanes %lu\n\r",
@@ -906,21 +1032,493 @@ Error:
 
 
 #if WINVER >= 0x300
-    /* Since copying more than 64k to the clipboard is now a real 
-       possibility under protect mode, we really need a good assembler 
+    /* Since copying more than 64k to the clipboard is now a real
+       possibility under protect mode, we really need a good assembler
        bltbh().  We don't copy more than 64k at a time but we do 
-       need to properly handle crossing segment boundaries.  For now 
-       the clipboard is the only place we need this so this C routine 
+       need to properly handle crossing segment boundaries.  For now
+       the clipboard is the only place we need this so this C routine
        will suffice for now ..pault */
 
 void bltbh(HPCH hpchFrom, HPCH hpchTo, int cch)
     {
     HPCH hpchFromLim;
 
-    for (hpchFromLim  = hpchFrom + cch; 
-            hpchFrom < hpchFromLim; 
+    for (hpchFromLim  = hpchFrom + cch;
+            hpchFrom < hpchFromLim;
                 *(hpchTo++) = *(hpchFrom++))
         ;
     }
 #endif
 
+#if defined(JAPAN) & defined(DBCS_IME)
+LONG GetIRString(HWND, LPARAM);
+LONG GetIRStringEx(HWND, LPARAM);
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+
+LONG GetIRUndetermin(HWND, LPARAM);
+
+//IR_UNDETERMINE
+LONG GetIRUndetermin(hWnd, lParam)
+HANDLE    hWnd;
+LONG      lParam;
+{
+    LPUNDETERMINESTRUCT lpUn;
+    HANDLE      hImeUn;
+    LPSTR       lpImeattrbuf, lpImechbuf, lpImeDchbuf;
+    LPSTR       lpAttrib, lpText;
+    UINT        uC, uCurPos, uLen, cb, clen, uDLen;
+    UINT	uDelta = 0; //12/28/92 add
+    HANDLE      hMem;
+    typeCP      cpSel = 0L;
+    typeCP      dcp = 0L;
+    BOOL        bUpdate = FALSE;
+    WORD        lRet = (LONG)FALSE;
+
+    extern int              vfSeeSel;
+
+    ImeClearInsert = FALSE;
+
+    if(NULL == (hImeUn = LOWORD(lParam))) {
+        //Cut prev IME string
+        if(selUncpLim > selUncpFirst) {
+            dcp = selUncpLim - selUncpFirst;
+            Replace(docCur, selUncpFirst, dcp, fnNil, fc0, fc0);
+            selCur.cpFirst = selCur.cpLim = selUncpLim = selUncpFirst;
+
+            HiddenTextTop = 0;              //IME rectangle top
+            HiddenTextBottom = 0;           //IME rectangle bottom
+        }
+        return lRet;
+    }
+
+    // Undetermine string attribute area alloc. when it free is Write close:
+    if (hImeUnAttrib == NULL) {
+        if ((hImeUnAttrib = GlobalAlloc(GMEM_MOVEABLE, 512L)) == NULL)
+            return lRet; // something wrong
+    }
+
+#if 0 //12/28/92 cut
+    // Undetermine string area alloc. when it free is Write close:
+    if (hImeUnString == NULL) {
+        if ((hImeUnString = GlobalAlloc(GMEM_MOVEABLE, 512L)) == NULL)
+            return lRet; // something wrong
+    }
+#endif
+
+    whileUndetermine = TRUE;
+
+    if(selUncpLim == selUncpFirst)
+        SetImeFont(hWnd);
+
+    if (lpUn = (LPUNDETERMINESTRUCT)GlobalLock(hImeUn)) {
+        uCurPos = lpUn->uCursorPos;
+        uC = uCurPos;
+		uDelta = lpUn->uDeltaStart; //12/28/92
+        lpImechbuf = (LPSTR)lpUn;
+        lpImechbuf += lpUn->uUndetTextPos;
+        lpImeattrbuf = (LPSTR)lpUn;
+        lpImeattrbuf += lpUn->uUndetAttrPos;
+        lpImeDchbuf = (LPSTR)lpUn;
+        lpImeDchbuf += lpUn->uDetermineTextPos;
+
+        //Undetermine string length
+        if( lpUn->uUndetTextPos != 0 && lpUn->uUndetTextLen != 0 )
+            uLen = lpUn->uUndetTextLen;
+        else
+            uLen = 0;
+
+        //Determine string length
+        if( lpUn->uDetermineTextPos != 0 &&
+            lpUn->uDetermineTextLen != 0)
+            uDLen = lpUn->uDetermineTextLen;
+        else
+            uDLen = 0;
+
+        //Insert Determin string
+        if( uDLen != 0 ) {
+            if (hMem = GlobalAlloc(GMEM_MOVEABLE, (LONG)(uDLen+1))) {
+                if (lpText = GlobalLock(hMem)) {
+#if 1
+			        struct DOD *pdod;
+
+	                pdod = &(**hpdocdod)[docCur];
+                    pdod->fDirty = true;	//because we don't use undo()
+#endif
+                    //copy string from IME UNDETERMIN struct
+                    lstrcpy(lpText, lpImeDchbuf);
+
+                    //chp Set
+                    vchpSel = vchpHidden;
+
+                    // string set to docIRString
+                    PutImeString( hWnd, hMem);
+
+                    // inset point set
+                    selCur.cpFirst = selUncpFirst;
+
+                    // copy from docIRString to docCur
+                    CmdInsIRStringUndetermin((typeCP)uDLen);
+
+                    bUpdate = TRUE;
+
+                    GlobalUnlock(hMem);
+
+                    lRet = (LONG)TRUE;
+
+                    selUncpFirst += (typeCP)uDLen;
+                    selUncpLim   += (typeCP)uDLen;
+
+                    HiddenTextTop = 0;           //IME rectangle top
+
+                }
+                GlobalFree(hMem);
+            }
+        }
+
+        // cursor position
+        if(uC == -1)
+           uC = uLen;
+
+        // IME IR_UNDETERMIN Mode start or No change
+        if(selUncpFirst == selUncpLim && uLen == 0) {
+            GlobalUnlock(hImeUn);
+            whileUndetermine = FALSE; //12/28/92
+            return lRet;
+        }
+
+        /* prev SELECT doc ? */
+        if (selCur.cpLim > selCur.cpFirst)
+            DeleteSel();
+
+        //First Undetermine string
+        if(selUncpFirst == selUncpLim && uLen != 0) {
+            selUncpFirst = selCur.cpFirst;
+            selUncpLim = selUncpFirst;
+            vchpHidden = vchpSel;
+        }
+
+        clen = 0;
+
+        //Cut prev IME string
+        if(selUncpLim > selUncpFirst) {
+            dcp = selUncpLim - selUncpFirst;
+#if 0 //12/28/92 rep
+            //Compare prev Undetermin string and New Undetermin string
+            if ( lpText = GlobalLock(hImeUnString) ) {
+                if( lpAttrib = GlobalLock(hImeUnAttrib) ){
+
+                    for(clen = 0; ((typeCP)clen < dcp && clen < uLen); clen++) {
+                        if( *(lpText+clen) != *(lpImechbuf+clen)) {
+                            break;
+                        }
+                        if( *(lpAttrib+clen) != *(lpImeattrbuf+clen)) {
+                            break;
+                        }
+                        if(IsDBCSLeadByte(*(lpText+clen))) {
+                            if( *(lpText+clen+1) != *(lpImechbuf+clen+1)) {
+                                break;
+                            }
+                            clen++;
+                        }
+                    }
+
+                    GlobalUnlock(hImeUnAttrib);
+                }
+
+                GlobalUnlock(hImeUnString);
+            }
+#else
+			if(-1 == uDelta)
+				clen = uLen;
+			else
+				clen = uDelta;
+#endif
+            if((typeCP)clen < dcp) {
+                Replace(docCur, selUncpFirst+(typeCP)clen, dcp-(typeCP)clen,
+                         fnNil, fc0, fc0);
+                bUpdate = TRUE;
+            }
+        }
+
+        selUncpLim = selUncpFirst + (typeCP)uLen;
+
+        //Insert New Undetermin string
+        if(uLen != 0 && clen < uLen) {
+            if (hMem = GlobalAlloc(GMEM_MOVEABLE, (LONG)(uLen+1))) {
+                if (lpText = GlobalLock(hMem)) {
+
+                    //copy string from IME UNDETERMIN struct
+                    lstrcpy(lpText, lpImechbuf + clen);
+
+                    //chp Set;
+                    vchpSel = vchpHidden;
+
+                    // string set to docIRString
+                    PutImeString( hWnd, hMem);
+
+                    // inset point set
+                    selCur.cpFirst = selUncpFirst+(typeCP)clen;
+
+                    // copy from docIRString to docCur
+                    CmdInsIRStringUndetermin((typeCP)uC);
+
+                    bUpdate = TRUE;
+
+                    GlobalUnlock(hMem);
+
+                    HiddenTextBottom = 0;           //IME rectangle bottom
+                }
+                GlobalFree(hMem);
+            }
+        } else {
+            //ALL Cut only
+            if(uLen == 0) {
+                selCur.cpFirst = selCur.cpLim = selUncpLim = selUncpFirst;
+                HiddenTextTop = 0;              //IME rectangle top
+                HiddenTextBottom = 0;           //IME rectangle bottom
+            }
+        }
+
+        // save new info
+        //save new Undetermin string;
+#if 0  //12/28/92 cut
+        if (lpText = GlobalLock(hImeUnString)) {
+            bltbcx(lpText, 0, 512);
+            if(uLen < 512)
+                lstrcpy(lpText,lpImechbuf);
+            GlobalUnlock(hImeUnString);
+        }
+#endif
+        //save new Undetermin string Attrib
+        //12/28/92 add
+        if(uLen > 512) {
+            hImeUnAttrib = GlobalReAlloc(hImeUnAttrib, (DWORD)uLen, 0);
+        }
+
+        if(lpAttrib = GlobalLock(hImeUnAttrib)) {
+// 12/28/92 bltbcx(lpAttrib, 0, 512);
+            for(cb = 0;cb < uLen;cb++) {
+                lpAttrib[cb] = lpImeattrbuf[cb];
+            }
+            GlobalUnlock(hImeUnAttrib);
+        }
+
+        //Insert Point set:
+        cpSel=CpFirstSty( selUncpFirst + (typeCP)uC, styChar );
+        Select( cpSel, cpSel );
+
+        //InsertPoint(caret) don`t disp ?
+        if( -1 == uCurPos && selUncpLim > selUncpFirst )
+            ImeClearInsert = TRUE;
+
+		vfSeeSel = true; /* Tell Idle() to scroll the selection into view */
+
+        GlobalUnlock(hImeUn);
+    }
+
+    //text display
+    if(bUpdate) {
+        UpdateWw(wwCur, FALSE);
+// 12/28/92        DoHiddenRectSend();
+    }
+
+    whileUndetermine = FALSE;
+    return lRet;
+}
+
+CmdInsIRStringUndetermin(typeCP cpCc)
+{
+    extern struct CHP vchpSel;
+    typeCP cp, dcp;
+    struct CHP chpT;
+    extern struct SEL       selCur;     /* Current Selection */
+    extern int              vfSeeSel;
+
+    if (!FWriteOk(fwcInsert))
+        return;
+
+    if ((dcp = CpMacText(docIRString))  == cp0)
+        return;
+
+//NNN    NoUndo();   /* So the Undo doesn't get combined with previous ops */
+
+    /* Stomp the current selection, if any */
+//NNN    if (selCur.cpLim > selCur.cpFirst)
+//NNN        DeleteSel();
+
+    chpT = vchpSel;
+    cp = selCur.cpFirst;
+
+    CachePara( docIRString, cp0 );
+
+//NNN    SetUndo( uacInsert, docCur, cp, dcp, docNil, cpNil, cp0, 0 );
+
+//NNN    SetUndoMenuStr(IDSTRUndoEdit);
+    ReplaceCps(docCur, cp , cp0, docIRString, cp0, dcp);
+
+    if (ferror) /* Not enough memory to do replace operation */
+        NoUndo();  /* should not be able to undo what never took place */
+    else
+    {
+        CHAR rgch[ cchCHP + 1 ];
+
+//NNN        typeCP cpSel=CpFirstSty( cp + dcp, styChar );
+//      typeCP cpSel=CpFirstSty( cp + uC, styChar );
+        typeCP cpSel=CpFirstSty( selUncpFirst + cpCc, styChar );
+
+        rgch [0] = sprmCSame;
+        bltbyte( &chpT, &rgch [1], cchCHP );
+        AddSprmCps( rgch, docCur, cp, cp + dcp );
+
+        Select( cpSel, cpSel );
+
+        vchpSel = chpT; /* Preserve insert point props across this operation */
+        if (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter)
+        {   /* If running head/foot, remove chSects & set para props */
+            MakeRunningCps( docCur, cp, dcp );
+        }
+        if (ferror)
+            NoUndo();
+    }
+
+    vfSeeSel = true;    /* Tell Idle() to scroll the selection into view */
+}
+
+UndetermineToDetermine(HWND hWnd)
+{
+    selUncpFirst   = selUncpLim;
+    selCur.cpFirst = selUncpLim;
+    selCur.cpLim   = selUncpLim;
+    ImeClearInsert = FALSE;
+    NoUndo();
+    InvalidateRect(hWnd, (LPRECT)NULL, FALSE);
+    SendIMEVKFLUSHKey(hWnd);
+    HiddenTextTop = 0;              //IME rectangle top
+    HiddenTextBottom = 0;           //IME rectangle bottom
+}
+
+#endif  //End IME_HIDDEN
+
+SendIMEVKFLUSHKey(HWND hWnd)
+{
+    LPIMESTRUCT lpmem;
+    HANDLE      hIMEBlock;
+	WORD	wRet;
+
+    /* Get comunication area with IME */
+    hIMEBlock=GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE | GMEM_LOWER,
+                        (DWORD)sizeof(IMESTRUCT));
+    if(!hIMEBlock)  return;
+
+    lpmem           = (LPIMESTRUCT)GlobalLock(hIMEBlock);
+    lpmem->fnc      = IME_SENDVKEY;
+    lpmem->wParam   = VK_DBE_FLUSHSTRING;
+    lpmem->wCount   = 0;
+
+    GlobalUnlock(hIMEBlock);
+    wRet = MySendIMEMessageEx(hWnd,MAKELONG(hIMEBlock,NULL));
+
+    GlobalFree(hIMEBlock);
+	return wRet;
+}
+
+//New3.1 IR_STRING
+LONG GetIRString(hWnd, lParam)
+HANDLE    hWnd;
+LONG      lParam;
+{
+    HANDLE hMem, hIme;
+    LPSTR lpText, lpIme;
+    UINT uLen;
+    LONG lRet = 0L;
+
+    hIme = LOWORD(lParam);
+
+    if(lpIme = GlobalLock(hIme)) {
+        uLen = lstrlen(lpIme);
+        if (hMem = GlobalAlloc(GMEM_MOVEABLE, (LONG)(uLen+1) )) {
+            if (lpText = GlobalLock(hMem)) {
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+                //Cut Undetermine string
+                if(selUncpLim > selUncpFirst) {
+                    typeCP Undcp;
+                    Undcp = selUncpLim - selUncpFirst;
+                    Replace(docCur, selUncpFirst, Undcp, fnNil, fc0, fc0);
+                    selCur.cpFirst = selUncpLim = selUncpFirst;
+                }
+#endif
+                //ime string copy
+                lstrcpy(lpText, lpIme);
+
+                ForceImeBlock(hWnd, TRUE);
+                PutImeString( hWnd, hMem );
+                CmdInsIRString();
+                ForceImeBlock(hWnd, FALSE);
+                GlobalUnlock(hMem);
+                lRet = 1L;
+            }
+            GlobalFree(hMem);
+        }
+        GlobalUnlock(hIme);
+    }
+    return lRet;
+}
+
+//New3.1 IR_STRINGEX
+
+LONG GetIRStringEX(hWnd, lParam)
+HANDLE    hWnd;
+LONG      lParam;
+{
+    LPSTRINGEXSTRUCT lpString;
+    HANDLE      hIme, hMem;
+    LPSTR       lpImechbuf, lpText;
+    UINT        uLen;
+    LONG        lRet = (LONG)FALSE;
+
+    if(NULL == (hIme = LOWORD(lParam))) {
+        return lRet;
+    }
+
+    if (lpString = (LPSTRINGEXSTRUCT)GlobalLock(hIme)) {
+        lpImechbuf = (LPSTR)lpString;
+        lpImechbuf += lpString->uDeterminePos;
+
+        //Undetermine string length
+        if( lpString->uDeterminePos != 0)
+            uLen = lstrlen(lpImechbuf);
+
+        //Insert Determin string
+        if( uLen != 0 ) {
+            if (hMem = GlobalAlloc(GMEM_MOVEABLE, (LONG)(uLen+1))) {
+                if (lpText = GlobalLock(hMem)) {
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+                    //Cut Undetermine string
+                    if(selUncpLim > selUncpFirst) {
+                        typeCP Undcp;
+                        Undcp = selUncpLim - selUncpFirst;
+                        Replace(docCur, selUncpFirst, Undcp, fnNil, fc0, fc0);
+                        selCur.cpFirst = selUncpLim = selUncpFirst;
+                    }
+#endif
+                    //copy string from IME UNDETERMIN struct
+                    lstrcpy(lpText, lpImechbuf);
+
+                    ForceImeBlock(hWnd, TRUE);
+                    PutImeString( hWnd, hMem );
+                    CmdInsIRString();
+                    ForceImeBlock(hWnd, FALSE);
+                    GlobalUnlock(hMem);
+                    lRet = (LONG)TRUE;
+                }
+                GlobalFree(hMem);
+            }
+        }
+        GlobalUnlock(hIme);
+    }
+    return lRet;
+}
+#endif // JAPAN & DBCS_IME

@@ -587,7 +587,7 @@ int ch;
 		return wbText;
 	default: /* we are using the ANSI char set that windows used */
 #ifdef	KOREA
-		return ((isalpha(ch) || isdigit(ch) || ((ch>0xa1)&&(ch<0xfe)))? wbText : wbPunct);
+		return ((isalpha(ch) || isdigit(ch) || ((ch>0x81)&&(ch<0xfe)))? wbText : wbPunct);
 #else
 		return ((isalpha(ch) || isdigit(ch))? wbText : wbPunct);
 #endif
@@ -642,7 +642,7 @@ int WbFromKanjiChCh(ch1, ch2)
         switch (ch1) {
 	    case 0xa2:
 		if (0xde <= ch2 && ch2 <= 0xe5) {
-		    return wbKanjiText;
+		    return wbText; // wbKanjiText; MSCH bklee 01/26/95
 		    }
 		else {
 		    return wbPunct;
@@ -655,23 +655,48 @@ int WbFromKanjiChCh(ch1, ch2)
 			return wbPunct;
 			}
 		else {
-		    return wbKanjiText;
+		    return wbText; //wbKanjiText;  MSCH bklee 01/26/95
 		    }
 	    default:
-		return wbKanjiText;
+		return wbText; //wbKanjiText; MSCH bklee 01/26/95
 	    }
 	}
 #endif
-#ifdef	TAIWAN
+
+#ifdef PRC   // brucere 11/16/95
+	{
+      switch (ch1) {
+      case 0xA1:
+         return wbPunct;
+
+      case 0xA3:
+         if ((0xA1 <= ch2 && ch2 <= 0xAF) ||
+             (0xBA <= ch2 && ch2 <= 0xC0) || 
+             (0xDB <= ch2 && ch2 <= 0xE0) ||
+             (0xFB <= ch2 && ch2 <= 0xFE)) 
+            return wbPunct;
+         else 
+            return wbKanjiText;
+
+      case 0xA4:
+         if (ch2 == 0x92)
+            return wbPunct;
+         else 
+            return wbKanjiText;
+
+      default:
+   		return wbKanjiText;
+      }
+	}
+#elif	TAIWAN
 	{
 	switch (ch1) {
 	    case 0xA1:
-		if (0x41 <= ch2 && ch2 <= 0xAC) {
+		if (0x41 <= ch2 && ch2 <= 0xAC) 
 		    return wbPunct;
-		    }
-		else {
+		else 
 		    return wbKanjiText;
-		    }
+
 	    default:
 		return wbKanjiText;
 	    }
@@ -682,3 +707,4 @@ int WbFromKanjiChCh(ch1, ch2)
 #endif
 
 
+

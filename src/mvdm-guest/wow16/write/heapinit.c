@@ -190,3 +190,4 @@ CompactHeap()
         }
 
 #endif /* NOT WINHEAP */
+

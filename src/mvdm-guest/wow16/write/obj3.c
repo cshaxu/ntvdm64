@@ -18,13 +18,13 @@
 #include <commdlg.h>
 
 extern BOOL ferror;
-extern HCURSOR          vhcArrow;
+extern HCURSOR      vhcArrow;
 extern  HCURSOR     vhcIBeam;
 extern struct DOD (**hpdocdod)[];
 extern struct PAP      vpapAbs;
 extern struct UAB       vuab;
-extern struct WWD               rgwwd[];
-extern BOOL             bKillMe;
+extern struct WWD       rgwwd[];
+extern BOOL         bKillMe;
 extern BOOL fPropsError;
 extern int docScrap;
 extern int          docUndo;
@@ -45,8 +45,11 @@ BOOL ObjDisplayObjectInDoc(OBJPICINFO far *lpPicInfo,
     if (lpOBJ_QUERY_INFO(lpPicInfo) == NULL)
         return(FALSE);
 
+#ifndef JAPAN  // added by Hiraisi (BUG#2732/WIN31)
+    // If we return here, we can never redraw the object again.
     if (lpOBJ_QUERY_INFO(lpPicInfo)->fCantDisplay)
         return(FALSE);
+#endif  // not JAPAN
 
     if (otOBJ_QUERY_TYPE(lpPicInfo) == NONE)
     switch(otOBJ_QUERY_TYPE(lpPicInfo))
@@ -69,9 +72,20 @@ BOOL ObjDisplayObjectInDoc(OBJPICINFO far *lpPicInfo,
     OutputDebugString( (LPSTR) "Displaying object\n\r");
 #endif
 
+#ifdef JAPAN   // added by Hiraisi (BUG#2732/WIN31)
+    if (lpOBJ_QUERY_INFO(lpPicInfo)->fCantDisplay)
+       bSuccess = (OLE_OK == OleDraw(lpOBJ_QUERY_OBJECT(lpPicInfo),hDC,lpBounds,NULL,NULL));
+    else
+       bSuccess = !ObjError(OleDraw(lpOBJ_QUERY_OBJECT(lpPicInfo),hDC,lpBounds,NULL,NULL));
+    if (!bSuccess)
+        lpOBJ_QUERY_INFO(lpPicInfo)->fCantDisplay = TRUE;
+    else
+        lpOBJ_QUERY_INFO(lpPicInfo)->fCantDisplay = FALSE;
+#else
     bSuccess = !ObjError(OleDraw(lpOBJ_QUERY_OBJECT(lpPicInfo),hDC,lpBounds,NULL,NULL));
     if (!bSuccess)
         lpOBJ_QUERY_INFO(lpPicInfo)->fCantDisplay = TRUE;
+#endif    // JAPAN
     return bSuccess;
 }
 
@@ -142,7 +156,7 @@ void ObjInvalidatePict(OBJPICINFO *pPicInfo, typeCP cp)
     if (FGetPictPedl(&pedl))  // find pedl at selCur.cpFirst;
     {
         ComputePictRect( &rc, pPicInfo, pedl, wwCur );
-            InvalidateRect(hDOCWINDOW, &rc, FALSE);
+        InvalidateRect(hDOCWINDOW, &rc, FALSE);
     }
     MeltHp();
 
@@ -166,7 +180,7 @@ void ObjInvalidateObj(LPOLEOBJECT lpObject)
 /****************************************************************/
 BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
 {
-        LONG        otobject;
+    LONG        otobject;
     szOBJNAME szObjName;
     OLESTATUS olestat;
     BOOL bRetval = FALSE;
@@ -180,7 +194,7 @@ BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
     {
         if (ObjError(OleCreateLinkFromClip(PROTOCOL, (LPOLECLIENT)lpOBJ_QUERY_INFO(pPicInfo),
                     lhClientDoc, szObjName,
-                                    &lpOBJ_QUERY_OBJECT(pPicInfo), olerender_draw, 0)))
+                    &lpOBJ_QUERY_OBJECT(pPicInfo), olerender_draw, 0)))
         {
             lpOBJ_QUERY_OBJECT(pPicInfo) = NULL;
             goto error;
@@ -190,7 +204,7 @@ BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
     {
         if (ObjError(OleCreateLinkFromClip(PROTOCOL, (LPOLECLIENT)lpOBJ_QUERY_INFO(pPicInfo),
                     lhClientDoc, szObjName,
-                                    &lpOBJ_QUERY_OBJECT(pPicInfo), olerender_format, cfObjPasteSpecial)))
+                    &lpOBJ_QUERY_OBJECT(pPicInfo), olerender_format, cfObjPasteSpecial)))
         {
             lpOBJ_QUERY_OBJECT(pPicInfo) = NULL;
             goto error;
@@ -213,7 +227,7 @@ BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
         else // try for embedded
             olestat = OleCreateFromClip(PROTOCOL, (LPOLECLIENT)lpOBJ_QUERY_INFO(pPicInfo),
                                     lhClientDoc, szObjName,
-                                                &lpOBJ_QUERY_OBJECT(pPicInfo), orRender, cfClipFormat);
+                                    &lpOBJ_QUERY_OBJECT(pPicInfo), orRender, cfClipFormat);
 
         switch(olestat)
         {
@@ -221,7 +235,7 @@ BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
                 /* try static protocol */
                 olestat = OleCreateFromClip(SPROTOCOL, (LPOLECLIENT)lpOBJ_QUERY_INFO(pPicInfo),
                                     lhClientDoc, szObjName,
-                                                &lpOBJ_QUERY_OBJECT(pPicInfo), orRender, cfClipFormat);
+                                    &lpOBJ_QUERY_OBJECT(pPicInfo), orRender, cfClipFormat);
                 switch(olestat)
                 {
                     case OLE_ERROR_CLIPBOARD:
@@ -247,7 +261,7 @@ BOOL ObjCreateObjectInClip(OBJPICINFO *pPicInfo)
         }
     }
 
-        /* Figure out what kind of object we have */
+    /* Figure out what kind of object we have */
     if (ObjError(OleQueryType(lpOBJ_QUERY_OBJECT(pPicInfo),&otobject)))
         goto error;
 
@@ -311,10 +325,10 @@ void ObjUpdateMenu(HMENU hMenu)
     int     mfInsertNew  = MF_GRAYED;
     WORD cfFormat = NULL;
     BOOL bIsEmbed=FALSE,bIsLink=FALSE;
-        extern BOOL vfOutOfMemory;
+    extern BOOL vfOutOfMemory;
     extern int vfOwnClipboard;
 
-        if (!vfOutOfMemory)
+    if (!vfOutOfMemory)
     {
         if (vfOwnClipboard)
         {
@@ -574,7 +588,11 @@ BOOL FAR PASCAL fnProperties(HWND hDlg, unsigned msg, WORD wParam, LONG lParam)
                 {
                     if (*lpstrTemp == '\\' || *lpstrTemp == ':')
                         lpstrData = lpstrTemp + 1;
+#ifdef DBCS //T-HIROYN 1992.07.13
+                    lpstrTemp = AnsiNext(lpstrTemp);
+#else
                     lpstrTemp++;
+#endif
                 }
 
                 /* Append the file name */
@@ -651,8 +669,8 @@ BOOL FAR PASCAL fnProperties(HWND hDlg, unsigned msg, WORD wParam, LONG lParam)
             {
                 case IDD_PLAY:
                 case IDD_EDIT:
-                        InvalidateRect(hDOCWINDOW, NULL, TRUE);
-                    if (!bError) // don't leave if there was an error
+                    InvalidateRect(hDOCWINDOW, NULL, TRUE);
+                    if (!bError) // don't leave if there was an error 
                         goto onOut;
             }
         }
@@ -665,7 +683,7 @@ BOOL FAR PASCAL fnProperties(HWND hDlg, unsigned msg, WORD wParam, LONG lParam)
                     if (bDidSomething)
                     {
                         SendMessage(hDlg,WM_DOLINKSCOMMAND,IDD_UNDO,0L);
-                            InvalidateRect(hDOCWINDOW, NULL, TRUE);
+                        InvalidateRect(hDOCWINDOW, NULL, TRUE);
                         bDidSomething = FALSE;  // cause its undone now
                     }
                     // fall through...
@@ -800,7 +818,7 @@ static BOOL DoLinksCommand(WORD wParam, DWORD lParam, HWND hDlg, BOOL *bError)
             }
             else if (fOBJ_QUERY_IN_PROP_LIST(&picInfo) == IN)
             {
-                /** We're enumerating all objects, not just
+                /** We're enumerating all objects, not just 
                     ones in list box **/
                 if (*lpSelected == i)  // selected item
                 {
@@ -908,7 +926,7 @@ static BOOL DoLinksCommand(WORD wParam, DWORD lParam, HWND hDlg, BOOL *bError)
                     Error(IDPMTLinkUnavailable);
                 break;
                 default:
-                        Error(IDPMTOLEError);
+                    Error(IDPMTOLEError);
                 break;
             }
         }
@@ -978,7 +996,7 @@ static BOOL DoLinksCommand(WORD wParam, DWORD lParam, HWND hDlg, BOOL *bError)
     if (hSelected)
         GlobalFree(hSelected);
 
-        EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
 
     return bDidSomething;
 }
@@ -1082,7 +1100,7 @@ BOOL FAR PASCAL fnObjWait(HWND hDlg, unsigned msg, WORD wParam, LONG lParam)
     static LPOLEOBJECT lpObject;
     static LPOBJINFO lpOInfo;
     static BOOL bCanCancel;
-    extern HWND                 hwndWait;
+    extern HWND             hwndWait;
     extern int vfDeactByOtherApp;
     extern int flashID;
 
@@ -1157,7 +1175,7 @@ BOOL FAR PASCAL fnObjWait(HWND hDlg, unsigned msg, WORD wParam, LONG lParam)
         case WM_RUTHRUYET:
         case WM_TIMER:
             /* this is a lot easier than making this modeless */
-            /* we gotta check this because if server dies we don't get
+            /* we gotta check this because if server dies we don't get 
                 an OLE_RELEASE (the 'normal way this dialog is knocked off),
                 rather OleQueryReleaseStatus will return OLE_OK */
             if (OleQueryReleaseStatus(lpObject) != OLE_BUSY)
@@ -1280,7 +1298,7 @@ BOOL ObjCreateObjectInDoc(int doc,typeCP cpParaStart)
 
     lpObjInfo->objectType = NONE;
 
-        //lpObjInfo->aName = AddAtom(szClassName);
+    //lpObjInfo->aName = AddAtom(szClassName);
 
     if (ObjInitServerInfo(lpObjInfo))
         goto err;
@@ -1349,14 +1367,14 @@ void ObjGetDrop(HANDLE hDrop, BOOL bOpenFile)
 
     chpT = vchpSel;
 
-        (**hpdocdod)[docCur].fFormatted = fTrue;
+    (**hpdocdod)[docCur].fFormatted = fTrue;
 
     if (cpFirst > cp0)
     {
-            ObjCachePara(docCur, cpFirst - 1);
-            if (vcpLimParaCache != cpFirst)
+        ObjCachePara(docCur, cpFirst - 1);
+        if (vcpLimParaCache != cpFirst)
         {
-                    cchAddedEol = ccpEol;
+            cchAddedEol = ccpEol;
             InsertEolPap(docCur, selCur.cpFirst, &vpapAbs);
             cpNext += (typeCP)ccpEol;
         }
@@ -1385,7 +1403,7 @@ void ObjGetDrop(HANDLE hDrop, BOOL bOpenFile)
                         szPackage,
                         szFileName, NULL,
                         lhClientDoc, szObjName,
-                                        &lpOBJ_QUERY_OBJECT(&picInfo), olerender_draw, 0)))
+                        &lpOBJ_QUERY_OBJECT(&picInfo), olerender_draw, 0)))
             {
                 bError=TRUE;
                 lpOBJ_QUERY_OBJECT(&picInfo) = NULL;
@@ -1398,7 +1416,7 @@ void ObjGetDrop(HANDLE hDrop, BOOL bOpenFile)
                         szPackage,
                         szFileName,
                         lhClientDoc, szObjName,
-                                        &lpOBJ_QUERY_OBJECT(&picInfo), olerender_draw, 0)))
+                        &lpOBJ_QUERY_OBJECT(&picInfo), olerender_draw, 0)))
             {
                 bError=TRUE;
                 lpOBJ_QUERY_OBJECT(&picInfo) = NULL;
@@ -1434,23 +1452,23 @@ void ObjGetDrop(HANDLE hDrop, BOOL bOpenFile)
     dcp = cpNext-cpFirst;
     if (dcp)
     {
-            cpSel=CpFirstSty(cpFirst + dcp, styChar );
+        cpSel=CpFirstSty(cpFirst + dcp, styChar );
 
-        SetUndo( uacInsert,     docCur, cpFirst, dcp, docNil, cpNil, cp0, 0 );
+        SetUndo( uacInsert, docCur, cpFirst, dcp, docNil, cpNil, cp0, 0 );
         SetUndoMenuStr(IDSTRUndoEdit);
 
-            if (vuab.uac ==     uacReplNS)
-                        /* Special UNDO code for picture paste */
-                    vuab.uac = uacReplPic;
+        if (vuab.uac == uacReplNS)
+            /* Special UNDO code for picture paste */
+            vuab.uac = uacReplPic;
 
-            Select(cpSel, cpSel);
-            vchpSel     = chpT; /* Preserve     insert point props across this operation */
-            if (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter)
-                    {   /* If running head/foot, remove chSects & set para props */
-                    MakeRunningCps(     docCur, cpFirst, dcp    );
-                    }
-            if (ferror)
-                    NoUndo();
+        Select(cpSel, cpSel);
+        vchpSel = chpT; /* Preserve insert point props across this operation */
+        if (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter)
+            {   /* If running head/foot, remove chSects & set para props */
+            MakeRunningCps( docCur, cpFirst, dcp    );
+            }
+        if (ferror)
+            NoUndo();
     }
 
     if (bError)
@@ -1497,7 +1515,7 @@ BOOL fnObjUpdate(LPOBJINFO lpObjInfo)
     StartLongOp();
     if ((bRetval = ObjError(OleUpdate(lpObjInfo->lpobject))))
             Error(IDPMTFailedToUpdate);
-        EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
     return bRetval;
 }
 
@@ -1705,7 +1723,7 @@ BOOL ObjSetTargetDeviceForObject(LPOBJINFO lpObjInfo)
 
     if (PD.hDevMode == NULL)
     {
-        return FALSE;   // punt, couldn't get extdevmode structure.
+        return FALSE;   // punt, couldn't get extdevmode structure.  
                         // device doesn't support it
     }
 
@@ -1739,7 +1757,7 @@ BOOL ObjContainsUnfinished(int doc, typeCP cpFirst, typeCP cpLim)
             }
         }
 
-        EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
     return bRetval;
 }
 #endif
@@ -1791,7 +1809,7 @@ BOOL ObjContainsOpenEmb(int doc, typeCP cpFirst, typeCP cpLim, BOOL bLookForUnfi
                 }
         }
 
-        EndLongOp(vhcArrow);
+    EndLongOp(vhcArrow);
     return bRetval;
 }
 
@@ -1810,7 +1828,7 @@ BOOL ObjDeletionOK(int nMode)
         {
             case OBJ_INSERTING:
                 Error(IDPMTInsertOpenEmb);
-                    return FALSE;
+                return FALSE;
             break;
             case OBJ_CUTTING:
             case OBJ_DELETING:
@@ -1830,7 +1848,7 @@ BOOL ObjDeletionOK(int nMode)
                 /* handle any unfinished objects in selection region */
                 ObjAdjustCpsForDeletion(docCur);
 
-                    return TRUE;
+                return TRUE;
             }
             break;
         }
@@ -1839,7 +1857,7 @@ BOOL ObjDeletionOK(int nMode)
     {
         /* handle any unfinished objects in selection region */
         ObjAdjustCpsForDeletion(docCur);
-            return TRUE;
+        return TRUE;
     }
 }
 
@@ -1970,3 +1988,4 @@ BOOL ObjInitServerInfo(LPOBJINFO lpObjInfo)
 
     return FALSE;
 }
+

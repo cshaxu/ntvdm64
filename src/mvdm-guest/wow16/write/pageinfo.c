@@ -10,7 +10,7 @@
 #include "fmtdefs.h"
 #include "wwdefs.h"
 
-#ifdef	DBCS
+#ifdef  DBCS
 #include "kanji.h"
 #endif
 
@@ -56,14 +56,17 @@ LONG      lParam;
 
             /* Load a font that will fit in the info "window". */
             bltbc(&lf, 0, sizeof(LOGFONT));
-#ifdef WIN30            
+#ifdef WIN30
             /* Don't default to ANY ol' typeface ..pault */
             bltsz(szSystem, lf.lfFaceName);
-#ifdef	DBCS	/* was in JAPAN; KenjiK ' 90-10-25 */
-		/* We use Double Byte Character string,so using font must be
-		  able to show them. */
-	    lf.lfCharSet = KANJI_CHARSET;
-#endif	/* DBCS */
+#ifdef  DBCS    /* was in JAPAN; KenjiK ' 90-10-25 */
+        /* We use Double Byte Character string,so using font must be
+          able to show them. */
+	    lf.lfCharSet = NATIVE_CHARSET;
+// What this is for ?  Teminal Font is not so good ! -- WJPARK
+//            bltbyte ( "Terminal", lf.lfFaceName, LF_FACESIZE);
+
+#endif  /* DBCS */
 
 #endif
             lf.lfHeight = -(dypScrlBar - (GetSystemMetrics(SM_CYBORDER) << 1));
@@ -80,8 +83,14 @@ LONG      lParam;
 
             /* Figure out where to draw the string. */
             GetTextMetrics(ps.hdc, (LPTEXTMETRIC)&tm);
+#ifdef KOREA	// jinwoo: 92, 9, 28
+            // It looks better in Hangeul Windows -- WJPark
+            ypszPageInfo = (dypScrlBar - (tm.tmHeight - tm.tmInternalLeading) +
+              1) >> 1;
+#else
             ypszPageInfo = ((dypScrlBar - (tm.tmHeight - tm.tmInternalLeading) +
               1) >> 1) - tm.tmInternalLeading;
+#endif  // KOREA
             }
 
         /* Draw the "Page nnn" (no longer at the VERY left) */
@@ -94,7 +103,7 @@ BailOut:
         EndPaint(hWnd, (LPPAINTSTRUCT)&ps);
         return(0L);
         }
-    else if (message == WM_RBUTTONDOWN && vfli.rgdxp[1] == 0xFFFE && 
+    else if (message == WM_RBUTTONDOWN && vfli.rgdxp[1] == 0xFFFE &&
             wParam & MK_CONTROL )
         {
         (vfli.rgdxp[1])--;
@@ -153,4 +162,3 @@ CHAR sz[];
         }
     }
 #endif /* SPECIAL */
-

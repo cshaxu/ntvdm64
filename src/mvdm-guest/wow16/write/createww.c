@@ -64,14 +64,21 @@
 #include "dlgdefs.h"
 */
 
-#ifdef	KOREA
+#ifdef  KOREA
 #include    <ime.h>
 #endif
+
+#ifndef JAPAN                 //  added  10 Jun. 1992  by Hiraisi
+/*
+ *    These defines are not referrenced, and "dlgdefs.h" is included
+ *  at the bottom of this file using JAPAN flag.          by Hiraisi
+*/
 
     /* These defines replace dlgdefs.h to combat compiler heap overflows */
 #define idiYes               IDOK
 #define idiNo                3
 #define idiCancel            IDCANCEL
+#endif    //JAPAN
 
     /* These defines replace heapdefs.h and heapdata.h for the same
        irritating reason */
@@ -207,9 +214,16 @@ int doc, ypMin, ypMax;
 /* this is to compensate for the "min" in InvalBand */
     pwwd->ypFirstInval = ypMaxAll;
 
-    return wwMac++;
+#ifdef JAPAN /*May 26,92 t-Yosho*/
+{
+    HDC hdc;
+    hdc = GetDC(pwwd->wwptr);
+    SelectObject(hdc,GetStocKObject(ANSI_VAR_FONT));
+    ReleaseDC(pwwd->wwptr,hdc);
+}
+#endif
 
-#ifdef	KOREA	    /* for level 3, 90.12.12 by Sangl */
+#ifdef  KOREA       /* for level 3, 90.12.12 by Sangl */
   { HANDLE  hKs;
     LPIMESTRUCT  lpKs;
 
@@ -222,6 +236,7 @@ int doc, ypMin, ypMax;
     GlobalFree(hKs);
   }
 #endif
+    return wwMac++;
 } /* end of  W w N e w  */
 
 
@@ -413,6 +428,27 @@ case dtyNormal:
         }
     if (FNoHeap(hffntb = HffntbCreateForFn(fn, &fOldWord)))
         goto ErrFree;
+
+#ifdef JAPAN                  //  added  10 Jun. 1992  by Hiraisi
+{
+    int fnCheckFacename(CHAR *, struct FFNTB **);
+    int fontChg;   // This specifies whether facenames are changed or not.
+
+    if( fn != fnNil && fFormatted ){
+        fontChg = fnCheckFacename( *hszFile[0], hffntb );
+        if( fontChg == docNil ){        // Changing facenames was cancelled.
+            goto ErrFree;
+        }
+        else{
+            if( fontChg == TRUE ){      // Facenames were changed.
+                /* Flag wheter doc has been edited.    30 Jul. */
+                (**hpdocdod)[doc].fDirty = TRUE;
+            }
+        }
+    }
+}
+#endif    //JAPAN
+
     break;
 case dtySsht:
     goto DtyCommon;
@@ -449,7 +485,7 @@ ApplyRHMarginSprm( doc );
 vfTextOnlySave = !fFormatted;
 return doc;
 
-ErrFree:        
+ErrFree:
         FreeH( hsep );
         FreeFfntb( hffntb );
         FreeH(hgtbd);
@@ -632,7 +668,7 @@ if (fn == fnNil || !pfcb->fFormatted)
 #if WINVER >= 0x300
         /* WINBUG 8992: Clean up so don't lose alloc'd memory! ..pault 2/12/90 */
         FreeFfntb(hffntb);
-#endif        
+#endif
         hffntb = HffntbNewDoc(FALSE);
         }
 else if (pn != (pnMac=pfcb->pnMac))
@@ -655,12 +691,12 @@ else if (pn != (pnMac=pfcb->pnMac))
             goto Error;
         iffnMac = *( (int *) pch);
         pch += sizeof (int);
-#ifdef NEWFONTENUM        
+#ifdef NEWFONTENUM
         /* Since we now support multiple charsets, but write 2 and write 1
            documents did not save these in their ffntb's, we have to do an
            extra step now in order to "infer" the proper charset values.  We
            enumerate all the possible fonts, and then as we read in each new
-           document font we try to match it up with what the system knows 
+           document font we try to match it up with what the system knows
            about ..pault 10/18/89 */
         fCloseAfterward = FInitFontEnum(docNil, 32767, FALSE);
 #endif
@@ -679,12 +715,12 @@ else if (pn != (pnMac=pfcb->pnMac))
                     break;          /* Reached end of disk page */
                 else
                     {
-#ifdef NEWFONTENUM                    
+#ifdef NEWFONTENUM
                     /* Having added the chs field to the (RAM) FFN structure,
-                       we now get screwed reading FFN's from the document 
-                       directly.  And because Write was designed very early 
+                       we now have trouble reading FFN's from the document 
+                       directly.  And because Write was designed very early
                        without regard to variable charsets, we can't store 
-                       the charset value along with the fontname, so we have 
+                       the charset value along with the fontname, so we have
                        to infer it! ..pault */
                     CHAR rgbFfn[ibFfnMax];
                     struct FFN *pffn = (struct FFN *)rgbFfn;
@@ -694,12 +730,12 @@ else if (pn != (pnMac=pfcb->pnMac))
                     pffn->ffid = *((FFID *) pch);
                     pffn->chs = ChsInferred(pffn);
                     if (FtcAddFfn(hffntb, pffn) == ftcNil)
-#else                    
+#else
                     if (FtcAddFfn( hffntb, pch += sizeof(int) ) == ftcNil)
 #endif
                         {
 Error:
-#ifdef NEWFONTENUM            
+#ifdef NEWFONTENUM
                         if (fCloseAfterward)
                             EndFontEnum();
 #endif
@@ -735,13 +771,13 @@ else
 #if WINVER >= 0x300
         /* WINBUG 8992: Clean up so don't lose alloc'd memory! ..pault 2/12/90 */
         FreeFfntb(hffntb);
-#endif        
+#endif
         hffntb = HffntbNewDoc(TRUE);
         *pfOldWord = TRUE;
         }
 
 LRet:
-#ifdef NEWFONTENUM            
+#ifdef NEWFONTENUM
             if (fCloseAfterward)
                 EndFontEnum();
 #endif
@@ -762,7 +798,7 @@ if (FNoHeap(hffntb))
         return(hffntb);
 
 /* make sure we at least have a "standard" font */
-#ifdef	KOREA	 /* ROMAN as family of standard font(myoungjo). sangl 91.4.17 */
+#ifdef  KOREA    /* ROMAN as family of standard font(myoungjo). sangl 91.4.17 */
 if (!FEnsurePffn(hffntb, PffnDefault(FF_ROMAN)))
 #else
 if (!FEnsurePffn(hffntb, PffnDefault(FF_DONTCARE)))
@@ -774,7 +810,7 @@ if (!FEnsurePffn(hffntb, PffnDefault(FF_DONTCARE)))
 if (fFullSet)
         /* we need a full set of fonts for word ftc mapping */
         if (!FEnsurePffn(hffntb, PffnDefault(FF_MODERN)) ||
-#ifdef	KOREA
+#ifdef  KOREA
             !FEnsurePffn(hffntb, PffnDefault(FF_DONTCARE)) ||
 #else
             !FEnsurePffn(hffntb, PffnDefault(FF_ROMAN)) ||
@@ -806,8 +842,11 @@ CHAR *szName;
     while (pchEnd >= pchStart)
         {
 #ifdef DBCS
-        if (*pchEnd == '\\' || *pchEnd == ':')
+        if (*pchEnd == '\\' || *pchEnd == ':') {
+            // T-HIROYN 1992.07.31 bug fix
+            pchEnd++;
             break;
+        }
         else if (!IsDBCSLeadByte(*pchEnd))
            *pchEnd = ChUpper(*pchEnd);
       {
@@ -962,3 +1001,89 @@ ValidateHeaderFooter( doc )
     }
 }
 
+#ifdef JAPAN                  //  added  10 Jun. 1992  by Hiraisi
+
+#include "dlgdefs.h"
+BOOL FAR PASCAL _export DialogCvtFont( HWND, UINT, WPARAM, LPARAM );
+
+BOOL FAR PASCAL _export DialogCvtFont( hDlg, uMsg, wParam, lParam )
+HWND   hDlg;
+UINT   uMsg;
+WPARAM wParam;
+LPARAM lParam;
+{
+    switch (uMsg){
+    case WM_INITDIALOG:
+        {
+        char szPrompt[cchMaxSz];
+        CHAR *pch = stBuf;
+
+        if( *pch == '\\' )
+            pch++;
+        MergeStrings(IDPMTFontChange, pch, szPrompt);
+        SetDlgItemText(hDlg, idiChangeFont, (LPSTR)szPrompt);
+        }
+        break;
+    case WM_COMMAND:
+        switch (wParam){
+        case IDOK:
+            EndDialog(hDlg, FALSE);
+            break;
+        case IDCANCEL:
+            EndDialog(hDlg, TRUE);
+            break;
+        default:
+            return(FALSE);
+        }
+        break;
+    default:
+        return(FALSE);
+    }
+    return(TRUE);
+}
+
+/*
+ *    This function checks facenames and removes '@' from "@facename"(s)
+ *  if facenames with '@' are found in doc of WRITE.
+ *      Return : TRUE=deleted ,FALSE=not found ,docNil(-1)=cancelled
+*/
+int fnCheckFacename( sz, hffntb )
+CHAR *sz;
+struct FFNTB **hffntb;
+{
+
+    struct FFNTB *pffntb;
+    struct FFN *pffn;
+    int  ix, len;
+    BOOL bChange, bRet;
+    CHAR *szFfn;
+    CHAR *pch = stBuf;
+    FARPROC lpDialogCvtFont;
+
+    pffntb = *hffntb;
+    bChange = FALSE;
+    for( ix = 0; ix < pffntb->iffnMac; ix++ ){
+        pffn = *pffntb->mpftchffn[ix];
+        szFfn = pffn->szFfn;
+        if( *szFfn == '@' ){
+            if( !bChange ){
+                lpDialogCvtFont = MakeProcInstance(DialogCvtFont,
+                                                   hMmwModInstance);
+                CchCopySz(PchBaseNameInUpper(sz), pch);
+                bRet = DialogBox( hMmwModInstance,
+                                  MAKEINTRESOURCE(dlgChangeFont),
+                                  hParentWw, lpDialogCvtFont);
+                FreeProcInstance(lpDialogCvtFont);
+                if( bRet )
+                    return(docNil);
+
+                bChange = TRUE;
+            }
+            len = CchCopySz( szFfn+1, pffn->szFfn);
+            *(pffn->szFfn+len) = '\0';
+        }
+    }
+
+    return(bChange);
+}
+#endif

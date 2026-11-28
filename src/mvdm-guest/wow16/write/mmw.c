@@ -136,7 +136,7 @@ int    cmdShow;
         DeleteObject( hbmNull );
         _exit( vmsgLast.wParam );
     }
-    else 
+    else
         MainLoop();
 
     DeleteObject( hbmNull );
@@ -160,6 +160,27 @@ LONG      lParam;
     extern BOOL vfWinFailure;
     CHAR szT[cchMaxSz];
     long lReturn = 0L;
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IR_UNDETERMINE
+extern HWND vhWnd;  /* WINDOWS: Handle of the current document display window*/
+extern typeCP selUncpFirst;
+extern typeCP selUncpLim;
+    if(selUncpFirst < selUncpLim) {
+        switch (message) {
+            case WM_INITMENU:
+            case WM_VSCROLL:
+            case WM_HSCROLL:
+                UndetermineToDetermine(vhWnd);
+                break;
+            case WM_SIZE:
+                if(SIZEICONIC == wParam )
+                    UndetermineToDetermine(vhWnd);
+            default:
+                break;  //Fall 
+        }
+    }
+#endif
 
     switch (message)
         {
@@ -241,7 +262,7 @@ LONG      lParam;
                 }
 
             /* did we receive a devmode/winini change that we should process now? */
-            if (wWininiChange != 0) 
+            if (wWininiChange != 0)
                 {
                 Assert(wWininiChange > 0 && wWininiChange < wWininiChangeMax);
                 PostMessage( hWnd, wWndMsgSysChange, WM_WININICHANGE, (LONG) wWininiChange );
@@ -292,11 +313,11 @@ LONG      lParam;
                 vfDeactByOtherApp = vfWinFailure = FALSE;
 
 #ifndef WIN30
-                /* We get into a recursive loop in the situation where we 
-                   have a bad/invalid/nonexistent printer driver because 
-                   GetPrinterDC() calls CreateIC() which will end up sending 
-                   another WM_ACTIVATEAPP!  I think the machinery in Write 
-                   work just fine with a null vhDCPrinter, and will retry 
+                /* We get into a recursive loop in the situation where we
+                   have a bad/invalid/nonexistent printer driver because
+                   GetPrinterDC() calls CreateIC() which will end up sending
+                   another WM_ACTIVATEAPP!  I think the machinery in Write
+                   work just fine with a null vhDCPrinter, and will retry
                    again when it needs to do so ..pault 9/28/89 */
 
                 /* get a DC for the current printer if necessary */
@@ -423,9 +444,9 @@ LONG      lParam;
 
         case WM_WININICHANGE:
             /* We first save away the string passed in lParam,
-               then return because WM_ACTIVATE will cause our 
+               then return because WM_ACTIVATE will cause our
                wWndMsgSysChange message to get posted ..pault */
-            
+
             if (lParam != NULL)
                 {
                 bltszx((LPSTR) lParam, (LPSTR) szT);
@@ -435,20 +456,20 @@ LONG      lParam;
                 if (WCompSz(szT, szWindows) == 0)
                     wWininiChange |= wWininiChangeToWindows;
 
-#ifdef	DBCS		/* was in JAPAN */
-		   //  We have to respond WININICHANGE immediately to deal with 
-		   // dispatch driver. For deleting printer DC, dispatch driver 
-		   // must be available. If do not so, syserr box comes up from 
-		   // GDI module.
+#ifdef  DBCS        /* was in JAPAN */
+           //  We have to respond WININICHANGE immediately to deal with
+           // dispatch driver. For deleting printer DC, dispatch driver
+           // must be available. If do not so, syserr box comes up from
+           // GDI module.
 
                 if (WCompSz(szT, szDevices) == 0) {
-					if( vhWndCancelPrint == NULL ) {
-                		MmwWinSysChange(WM_WININICHANGE);
-            			wWininiChange = 0; // reset
-					}
-					else
-                    	wWininiChange |= wWininiChangeToDevices;
-				}
+                    if( vhWndCancelPrint == NULL ) {
+                        MmwWinSysChange(WM_WININICHANGE);
+                        wWininiChange = 0; // reset
+                    }
+                    else
+                        wWininiChange |= wWininiChangeToDevices;
+                }
 #else
                 if (WCompSz(szT, szDevices) == 0)
                     wWininiChange |= wWininiChangeToDevices;
@@ -456,20 +477,20 @@ LONG      lParam;
 
                 if (WCompSz(szT, szIntl) == 0)
                     wWininiChange |= wWininiChangeToIntl;
-            
+
                 lReturn = TRUE;
                 }
             break;
         case WM_DEVMODECHANGE:
             /* See WM_WININICHANGE above */
-            
+
             if (lParam != NULL)
                 {
                 CHAR (**HszCreate())[];
                 bltszx((LPSTR) lParam, (LPSTR) szT);
 
                 /* was there another change before this? */
-                if (hszDevmodeChangeParam != NULL) 
+                if (hszDevmodeChangeParam != NULL)
                     FreeH(hszDevmodeChangeParam);
                 hszDevmodeChangeParam = HszCreate(szT);
                 vfDevmodeChange = fTrue;
@@ -483,14 +504,14 @@ LONG      lParam;
             PostMessage( hWnd, wWndMsgSysChange, message, (LONG) 0 );
             lReturn = TRUE;
             break;
-        
-		case wWndMsgSysChange:
+
+        case wWndMsgSysChange:
             /* Handle postponed message from windows */
-            
+
 #ifdef DEBUG
             if (wWininiChange != 0)
                 Assert(wWininiChange > 0 && wWininiChange < wWininiChangeMax);
-#endif                
+#endif
                 MmwWinSysChange( wParam );
                 wWininiChange = 0; /* reset */
             lReturn = TRUE;
@@ -657,5 +678,4 @@ static void DrawResizeHole(HWND hWnd, HDC hDC)
     DeleteObject(hbr);
 }
 
-
-
+

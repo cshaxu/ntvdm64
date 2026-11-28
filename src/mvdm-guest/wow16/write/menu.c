@@ -48,6 +48,10 @@
 #include "obj.h"
 #endif
 
+#ifdef JAPAN //T-HIROYN Win3.1
+#include "kanji.h"
+#endif
+
 extern int FAR PASCAL ShellAbout(HWND hWnd, LPSTR szApp, LPSTR szOtherStuff, HICON hIcon);
 
 extern typeCP cpMinCur, cpMacCur;
@@ -87,15 +91,19 @@ extern HWND             vhWndScrap;
 extern fnHelp(void);
 #endif /* ONLINEHELP */
 
-/* These values are comprised of one bit for each menu item in the 
-   applicable menu (for example, there are bitcount(0xfff)==12 menu 
+/* These values are comprised of one bit for each menu item in the
+   applicable menu (for example, there are bitcount(0xfff)==12 menu
    items under Character) ..pault */
 
 static int rgmfAllItems[CMENUS] = {
     0x01ff,  /* FILE */
     0x003f,  /* EDIT */
     0x000f,  /* FIND */
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+    0x03ff,  /* CHARACTER */
+#else
     0x01ff,  /* CHARACTER */
+#endif
     0x01ff,  /* PARA */
     0x001f,  /* DOCU */
     0x000f   /* HELP */
@@ -107,7 +115,11 @@ static int rgmfRunning[CMENUS] = {
     0x0020,        /* FILE -- enable printer-setup only */
     0x003F,        /* EDIT -- everything */
     0x0007,        /* FIND -- enable find/again and change */
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+    0x03ff,        /* CHARACTER -- everything */
+#else
     0x01FF,        /* CHARACTER -- everything */
+#endif
     0x01FF,        /* PARAGRAPH -- everything */
     0x001F,        /* DOCUMENT -- everything */
     0x000f         /* HELP -- everything */
@@ -141,7 +153,7 @@ extern struct UAB vuab;
 extern HWND vhWnd;
 typeCP CpMacText();
 
-int rgmfT[CMENUS]; /* Our workspace for menu greying */
+register int rgmfT[CMENUS]; /* Our workspace for menu greying */
 int imi;
 int imiMin = 0;
 int imiMax = 0;
@@ -157,7 +169,7 @@ if (vfOutOfMemory || vfSysFull || vfDiskError || vfWinFailure)
 #if WINVER >= 0x300
     /* Disable the print stuff, but leave New/Open/Save/SaveAs/Exit */
     rgmfT[FILE] = 0x008f;
-#else    
+#else
     /* Disable everything except Save & SaveAs */
     rgmfT[FILE] = 0x0018;
 #endif
@@ -167,6 +179,22 @@ else
     /* Start with all items or subset if editing running head/foot */
     blt( (wwdCurrentDoc.fEditHeader || wwdCurrentDoc.fEditFooter) ? rgmfRunning
       : rgmfAllItems, rgmfT, CMENUS );
+
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+        {
+            extern int  vfImeHidden;   /*T-HIROYN ImeHidden Mode flag*/
+    
+            if(index == CHARACTER) {
+                /* Version 3.1 or more ok */
+                if(FALSE == GetIMEVersioOk(vhWnd)) {
+                    rgmfT[CHARACTER] = 0x1ff;       //Set Ime mode memu gray
+                    vfImeHidden = 0;
+                }
+                if(TRUE == GetIMEOpenMode(vhWnd))
+                    rgmfT[CHARACTER] = 0x1ff;       //Set Ime mode memu gray
+            }
+        }
+#endif
     }
 
 pflags = &rgmfT[index];
@@ -260,6 +288,15 @@ switch (index)
             && (int)(rgtsv[itsvPosition].wTsv) < 0) ?
              MF_CHECKED : MF_UNCHECKED);
 
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IME3.1J
+{
+        extern int  vfImeHidden;   /*T-HIROYN ImeHidden Mode flag*/
+        CheckMenuItem(hMenu, imiImeHidden,
+           vfImeHidden ? MF_CHECKED : MF_UNCHECKED);
+}
+#endif
+
 #if 0
         /* SetFontMenuItems() pulled on line */
         {
@@ -325,7 +362,7 @@ switch (index)
             for (iffn = 0; iffn < 3; iffn++)
                 {
                 int imi;
-#ifdef	KOREA
+#ifdef  KOREA
                 int i;
                 CHAR rgb[LF_FACESIZE + 8];
 #else
@@ -334,7 +371,7 @@ switch (index)
 
                 if (iffn < viffnMenuMac)
                     {
-#ifdef	KOREA	/* sangl 91.6.19 */
+#ifdef  KOREA   /* sangl 91.6.19 */
                     i = CchCopySz(((struct FFN *)rgffnFontMenu [iffn])->szFfn,
                                &rgb [0]);
                     rgb[i] = '(';
@@ -467,7 +504,11 @@ extern struct UAB vuab;
 extern int idstrCurrentUndo;   /* Current UNDO's string ID */
 extern CHAR szAltBS[];
 
+#ifdef JAPAN //T-HIROYN Win3.1
+static CHAR szUndo[ cchSzUndo + 5];
+#else
 static CHAR szUndo[ cchSzUndo ];
+#endif
 static int idstrUndoCache = -1;
 
 if (vuab.uac == uacNil)
@@ -489,16 +530,26 @@ if (idstrCurrentUndo != idstrUndoCache)
 
     CHAR *PchFillPchId();
     CHAR *pch = szUndo;
-
+#if defined(KOREA)
+    if (idstrCurrentUndo != IDSTRUndoBase)
+        {
+        /* need the tail part */
+        pch = PchFillPchId(pch, idstrCurrentUndo, (int)sizeof(szUndo) );
+        }
+    pch += LoadString(hMmwModInstance, IDSTRUndoBase, (LPSTR)pch,
+                  (int)(szUndo + sizeof(szUndo) - pch));
+    CchCopySz((PCH)szAltBS, pch);
+#else
     pch += LoadString(hMmwModInstance, IDSTRUndoBase, (LPSTR)szUndo,
                   cchSzUndo);
     if (idstrCurrentUndo != IDSTRUndoBase)
         {
         /* need the tail part */
-        pch = PchFillPchId(pch, idstrCurrentUndo, 
+        pch = PchFillPchId(pch, idstrCurrentUndo,
             (int)(szUndo + sizeof(szUndo) - pch));
         }
     CchCopySz((PCH)szAltBS, pch);
+#endif
 
     /* Set the menu */
     ChangeMenu( vhMenu, imiUndo, (LPSTR)szUndo, imiUndo, MF_CHANGE );
@@ -875,7 +926,6 @@ extern CHAR *vpDlgBuf;
 int DialogOk = 0;
 int fQuit = fFalse;
 
-
     if (wParam & fMenuItem)
         {
         switch (wParam & MENUMASK)
@@ -1005,14 +1055,13 @@ int fQuit = fFalse;
 /* the following block has been commentted out because
    the corresponding file(DISP.C) doesn't inlcude MmwCatSt
    routine anymore */
-#if 0
-#ifdef	JAPAN
-			{
-			extern void far MmwCatSt( HWND, BOOL );
-				MmwCatSt(hParentWw, FALSE);
-			}
+
+#if  0
+            {
+            extern void far MmwCatSt( HWND, BOOL );
+                MmwCatSt(hParentWw, FALSE);
+            }
 #endif
-#endif	/* comment out */
 
                 break;
                 }
@@ -1103,14 +1152,25 @@ int fQuit = fFalse;
 #endif
 
 #else
-		DialogOk = NewFont(hParentWw);
+        DialogOk = NewFont(hParentWw);
 #endif
 
 break;
                 }
+#if defined(JAPAN) & defined(IME_HIDDEN) //IME3.1J
+//IME3.1J
+            case imiImeHidden:
+                ChangeImeConversionMode();
+                break;
+#endif
             default:
                 break;
                 }
+
+#if defined(JAPAN) & defined(DBCS_IME) //Win3.1J
+            SetImeFont(vhWnd);
+#endif
+  
             break;
             }
 
@@ -1233,7 +1293,7 @@ LDefaultHelp:
                     {
                         extern CHAR         szMw_icon[];
                         extern  CHAR    szAppName[];
-                        ShellAbout(hParentWw, szAppName, "", 
+                        ShellAbout(hParentWw, szAppName, "",
                             LoadIcon( hMmwModInstance, (LPSTR)szMw_icon ));
                     }
                     break;
@@ -1244,7 +1304,7 @@ LDefaultHelp:
         default:
             if (wParam == imiHelp)
                 {
-#ifdef WIN30                
+#ifdef WIN30
                 wParam = imiIndex;  /* For all Win3 applets, pressing F1
                                        should bring up the Help Index */
 #endif
@@ -1290,3 +1350,72 @@ int iffn;
     }
 #endif
 
+#ifdef JAPAN //Win3.1J
+int KanjiFtc = ftcNil;
+
+GetKanjiFtc(pchp)
+struct CHP *pchp;
+{
+    int ftc;
+    int CharSet;
+
+    CharSet = GetCharSetFromChp(pchp);
+
+    if (NATIVE_CHARSET == CharSet) {
+		KanjiFtc = GetFtcFromPchp(pchp);
+        return(ftcNil);
+    } else {
+        if(KanjiFtc == ftcNil)
+            ftc = SearchKanjiFtc(docCur);    //Get set New szFfn chs
+        else
+            ftc = KanjiFtc;
+        return(ftc);
+    }
+}
+
+GetCharSetFromChp(pchp)
+struct CHP *pchp;
+{
+    TSV rgtsv[itsvchMax];  /* gets attributes and gray flags from CHP, PAP */
+    struct FFN **hffn;
+
+    GetHffn (pchp,rgtsv);  /* load up handle for font name */
+    hffn = (struct FFN **)rgtsv[itsvFfn].wTsv;
+    return((*hffn)->chs);
+}
+
+extern CHAR saveKanjiDefFfn[ibFfnMax];
+
+SearchKanjiFtc(doc)
+/* looks for described font in docs ffntb - returns ftcNil if not found */
+int doc;
+{
+    int ftc;
+    int iffn, iffnMac;
+    struct FFNTB **hffntb;
+    struct FFN ***mpftchffn;
+    struct FFN *pffn;
+
+    ftc = ftcNil;
+    hffntb = HffntbGet(doc);
+    if (hffntb != 0) {
+        mpftchffn = (*hffntb)->mpftchffn;
+        iffnMac = (*hffntb)->iffnMac;
+        for (iffn = 0; iffn < iffnMac; iffn++) {
+            if ( (*mpftchffn[iffn])->chs == NATIVE_CHARSET &&
+                 (*mpftchffn[iffn])->szFfn[0] != chGhost)
+                return(iffn);
+        }
+    }
+
+    pffn = (struct FFN *)saveKanjiDefFfn;
+
+    ftc = FtcChkDocFfn(doc, pffn);
+
+    if (ftc != ftcNil)
+        return(ftc);
+
+    return(ftcNil);
+}
+#endif
+

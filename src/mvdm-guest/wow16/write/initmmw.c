@@ -123,6 +123,11 @@ extern HCURSOR          vhcArrow;
 extern int  vfCanPrint;
 #endif
 
+//Win3.1J
+#if defined(JAPAN) & defined(DBCS_IME) /* Doc for Insert IR_STRING from IME */
+extern int     docIRString;
+#endif
+
 /* G L O B A L S -- used only in here */
 int                     rgwPapNormal[cwPAPBase + cwTBD] = {0};
 
@@ -172,12 +177,12 @@ int i;
     else
     /* Windows Version < 3.10 */
     {
-        /** 
+        /**
             This is heaping kludge upon kludge in the effort to be backwards
             compatible with past kludges.  This is the old macro which with
             Win31 has become a function call. (3.11.91) D. Kent
         **/
-#define LocalHandleDelta(d) ((d) ? (*(pLocalHeap+9) = (d)) : *(pLocalHeap+9)) 
+#define LocalHandleDelta(d) ((d) ? (*(pLocalHeap+9) = (d)) : *(pLocalHeap+9))
         i = LocalHandleDelta(0);
         LocalHandleDelta(i*5); /* make a big finger table */
         vhReservedSpace = LocalAlloc(LHND, cbReserve);
@@ -329,7 +334,7 @@ CHAR *sz;
             MergeStrings (IDPMTBadFileName, sz, szMsg);
             /* if we're being called from a message box, then use it
                as the parent window, otherwise use main write window */
-            IdPromptBoxSz(vhWndMsgBoxParent ? vhWndMsgBoxParent : hParentWw, 
+            IdPromptBoxSz(vhWndMsgBoxParent ? vhWndMsgBoxParent : hParentWw,
                           szMsg, MB_OK | MB_ICONEXCLAMATION | MB_APPLMODAL);
             ferror = TRUE; /* need to flag */
             vfInitializing = TRUE;
@@ -359,7 +364,12 @@ CHAR *sz;
                         save is done with backup.
                       */
 
+#ifdef KKBUGFIX     //  added by Hiraisi (BUG#2816 WIN31) in Japan
+            if ((fWordDoc = TestWordCvt (fn, (HWND)NULL)) == -1  ||
+                 fWordDoc == -2)
+#else
             if ((fWordDoc = TestWordCvt (fn, (HWND)NULL)) == -1)
+#endif
                 goto Untitled;
                 /* if fWordDoc is true, will convert later */
 #endif  /* International version */
@@ -370,7 +380,7 @@ CHAR *sz;
             EndLongOp(vhcArrow);
         }
         else /* Could not open file  */
-        {   
+        {
             if (fPrintOnly)
                 return FALSE;
             else
@@ -558,6 +568,12 @@ STATIC int NEAR FInitDocs()
         while (pdod < pdodLim)
             pdod++->hpctb = 0;  /* Mark all doc entries as free */
         docScrap = DocCreate(fnNil, HszCreate((PCH)""), dtyBuffer);   /* HM */
+
+//Win3.1J
+#if defined(JAPAN) & defined(DBCS_IME) /* Doc for Insert IR_STRING from IME */
+        docIRString = DocCreate(fnNil, HszCreate((PCH)""), dtyBuffer); /* HM */
+#endif
+
         docUndo = DocCreate(fnNil, HszCreate((PCH)""), dtyBuffer);    /* HM */
 #ifdef CASHMERE
         docBuffer = DocCreate(fnNil, HszCreate((PCH)""), dtyBuffer);    /* HM */
@@ -569,6 +585,9 @@ STATIC int NEAR FInitDocs()
         hszReplace = HszCreate((PCH)""); /* No initial replace string */
         hszFlatSearch = HszCreate((PCH)""); /* No initial flattenned search string */
         if (docScrap == docNil || docUndo == docNil ||
+#if defined(JAPAN) & defined(DBCS_IME) /* Doc for Insert IR_STRING from IME */
+        docIRString == docNil ||
+#endif
 #ifdef CASHMERE
             docBuffer == docNil ||
 #endif
@@ -965,4 +984,4 @@ unsigned cb;
     return TRUE;
 }
 #endif
-
+

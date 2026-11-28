@@ -52,6 +52,9 @@
 #include "obj.h"
 #endif
 
+#ifdef JAPAN //T-HIROYN Win3.1
+#include "kanji.h"
+#endif
 
 int NEAR EditHeaderFooter();
 
@@ -67,25 +70,25 @@ extern int vfSeeSel;
 extern struct SEL selCur;
 extern struct PAP vpapAbs;
 extern struct SEP vsepNormal;
-extern HANDLE		vhWnd;
-extern HANDLE		hMmwModInstance;
-extern HANDLE		hParentWw;
+extern HANDLE       vhWnd;
+extern HANDLE       hMmwModInstance;
+extern HANDLE       hParentWw;
 #ifdef INEFFLOCKDOWN
-extern FARPROC		lpDialogRunningHead;
+extern FARPROC      lpDialogRunningHead;
 #else
 BOOL far PASCAL DialogRunningHead(HWND, unsigned, WORD, LONG);
 FARPROC lpDialogRunningHead = NULL;
 #endif
-extern HANDLE		vhDlgRunningHead;
-extern CHAR		stBuf[255];
-extern int		utCur;
-extern int		ferror;
-extern int		vccpFetch;
-extern int		vcchFetch;
-extern CHAR		*vpchFetch;
-extern struct CHP	vchpFetch;
-extern typeCP		vcpLimParaCache;
-extern HWND		vhWndMsgBoxParent;
+extern HANDLE       vhDlgRunningHead;
+extern CHAR     stBuf[255];
+extern int      utCur;
+extern int      ferror;
+extern int      vccpFetch;
+extern int      vcchFetch;
+extern CHAR     *vpchFetch;
+extern struct CHP   vchpFetch;
+extern typeCP       vcpLimParaCache;
+extern HWND     vhWndMsgBoxParent;
 
     /* Min, Max cp's for header, footer */
 typeCP cpMinHeader=cp0;
@@ -99,13 +102,13 @@ typeCP cpMinDocument=cp0;
 
     /* The following variables are used in this module only */
 
-#define cchWinTextSave	80
-static CHAR		(**hszWinTextSave)[]=NULL;
-static struct PAP	*ppapDefault;
+#define cchWinTextSave  80
+static CHAR     (**hszWinTextSave)[]=NULL;
+static struct PAP   *ppapDefault;
 
     /* cpFirst and selection are saved in these during header/footer edit */
-typeCP		 cpFirstDocSave;
-struct SEL	 selDocSave;
+typeCP       cpFirstDocSave;
+struct SEL   selDocSave;
 
 
 HWND vhDlgRunning;
@@ -113,8 +116,8 @@ HWND vhDlgRunning;
 
 
 fnEditRunning(imi)
-{	/* Enter mode so that user is editing the current document's
-	   running header or footer in the same window as he was editing 
+{   /* Enter mode so that user is editing the current document's
+       running header or footer in the same window as he was editing
        the document, with the header/footer info in the dialog box
        NOT currently in focus ..pault */
 
@@ -142,7 +145,7 @@ fnEditRunning(imi)
 
   EditHeaderFooter();
   if (ferror)
-    {	 /* Not enough memory to stabilize the running head environs */
+    {    /* Not enough memory to stabilize the running head environs */
     if (wwdCurrentDoc.fEditHeader)
       wwdCurrentDoc.fEditHeader = FALSE;
     else
@@ -150,8 +153,8 @@ fnEditRunning(imi)
     return;
     }
   vhDlgRunningHead = CreateDialog(hMmwModInstance,
-                                 MAKEINTRESOURCE(wwdCurrentDoc.fEditHeader ? 
-                                                dlgRunningHead : dlgFooter), 
+                                 MAKEINTRESOURCE(wwdCurrentDoc.fEditHeader ?
+                                                dlgRunningHead : dlgFooter),
                                  hParentWw, lpDialogRunningHead);
   if (vhDlgRunningHead)
     {
@@ -220,11 +223,11 @@ int NEAR EditHeaderFooter()
 
     blt( vppapNormal, &papT, cwPAP );
     papT.rhc = (wwdCurrentDoc.fEditHeader) ?
-			 rhcDefault : rhcDefault + RHC_fBottom;
+             rhcDefault : rhcDefault + RHC_fBottom;
 
     InsertEolPap( docCur, cpFirst, &papT );
     if (ferror)
-	return;
+    return;
     ValidateHeaderFooter( docCur );
     cpLim += ccpEol;
     }
@@ -242,23 +245,23 @@ int NEAR EditHeaderFooter()
     Assert( cpLim - cpFirst >= ccpEol );
 
     if ( (cp = cpLim - ccpEol) > cpFirst )
-	{
-	FetchCp( docCur, cp - 1, 0, fcmBoth );
+    {
+    FetchCp( docCur, cp - 1, 0, fcmBoth );
 
-	if ( vccpFetch > 1)
-	    {	/* char run does not end with char before EOL */
-		/* Insert a char, then delete it */
-	    extern struct CHP vchpNormal;
-	    CHAR ch='X';
+    if ( vccpFetch > 1)
+        {   /* char run does not end with char before EOL */
+        /* Insert a char, then delete it */
+        extern struct CHP vchpNormal;
+        CHAR ch='X';
 
-	    InsertRgch( docCur, cp, &ch, 1, &vchpNormal, NULL );
-	    if (ferror)
-		return;
-	    Replace( docCur, cp, (typeCP) 1, fnNil, fc0, fc0 );
-	    if (ferror)
-		return;
-	    }
-	}
+        InsertRgch( docCur, cp, &ch, 1, &vchpNormal, NULL );
+        if (ferror)
+        return;
+        Replace( docCur, cp, (typeCP) 1, fnNil, fc0, fc0 );
+        if (ferror)
+        return;
+        }
+    }
     }
 
 DontEdit:
@@ -289,17 +292,17 @@ DontEdit:
        better to have the head/foot text come up right away instead of waiting
        for the dialog box to come up */
  UpdateDisplay( FALSE );
- vfSeeSel = TRUE;	/* Tell Idle() to scroll the selection into view */
+ vfSeeSel = TRUE;   /* Tell Idle() to scroll the selection into view */
  NoUndo();
- ferror = FALSE;	/* If we got this far, we want to go into running
-			   head mode regardless of errors */
+ ferror = FALSE;    /* If we got this far, we want to go into running
+               head mode regardless of errors */
 }
 
 
 
 
 fnEditDocument()
-{	/* Return to editing document after editing header/footer */
+{   /* Return to editing document after editing header/footer */
  extern HWND hParentWw;
 
  Assert( wwdCurrentDoc.fEditFooter != wwdCurrentDoc.fEditHeader );
@@ -315,7 +318,7 @@ fnEditDocument()
  TrashCache();
 
  ValidateHeaderFooter( docCur );    /* This will update from the results of
-				       the header/footer edit */
+                       the header/footer edit */
  TrashCache();
  wwdCurrentDoc.cpMin = cpMinCur = cpMinDocument;
  wwdCurrentDoc.cpMac = cpMacCur = CpMacText( docCur );
@@ -329,7 +332,7 @@ fnEditDocument()
  Select( selDocSave.cpFirst, selDocSave.cpLim );
 
  Assert( wwdCurrentDoc.cpFirst >= cpMinCur &&
-	 wwdCurrentDoc.cpFirst <= cpMacCur );
+     wwdCurrentDoc.cpFirst <= cpMacCur );
 
  NoUndo();
  vhDlgRunningHead = (HANDLE)NULL;
@@ -339,7 +342,7 @@ fnEditDocument()
 
 
 BOOL far PASCAL DialogRunningHead( hDlg, message, wParam, lParam )
-HWND	hDlg;			/* Handle to the dialog box */
+HWND    hDlg;           /* Handle to the dialog box */
 unsigned message;
 WORD wParam;
 LONG lParam;
@@ -356,25 +359,25 @@ LONG lParam;
     typeCP dcp;
 
     switch (message)
-	{
-	case WM_INITDIALOG:
-	    vhDlgRunning = hDlg;    /* Put dialog handle in a global for
-				       ESC key in document functionality */
-	    CachePara(docCur, selCur.cpFirst);
-	    ppapDefault = &vpapAbs;
+    {
+    case WM_INITDIALOG:
+        vhDlgRunning = hDlg;    /* Put dialog handle in a global for
+                       ESC key in document functionality */
+        CachePara(docCur, selCur.cpFirst);
+        ppapDefault = &vpapAbs;
 
-	    FreezeHp();
-	    /* Get a pointer to the section properties. */
-	    psep = (hsep == NULL) ? &vsepNormal : *hsep;
+        FreezeHp();
+        /* Get a pointer to the section properties. */
+        psep = (hsep == NULL) ? &vsepNormal : *hsep;
 
-	    CheckDlgButton(hDlg, idiRHFirst, (ppapDefault->rhc & RHC_fFirst));
-	    if (wwdCurrentDoc.fEditHeader)
-		{
-		CchExpZa(&pch, psep->yaRH1, utCur, cchMaxNum);
-		}
-	    else /* footer dialog box */
-		{
-#ifdef	KOREA	 /* 91.3.17 want to guarantee Default >= MIN, Sangl */
+        CheckDlgButton(hDlg, idiRHFirst, (ppapDefault->rhc & RHC_fFirst));
+        if (wwdCurrentDoc.fEditHeader)
+        {
+        CchExpZa(&pch, psep->yaRH1, utCur, cchMaxNum);
+        }
+        else /* footer dialog box */
+        {
+#ifdef  KOREA    /* 91.3.17 want to guarantee Default >= MIN, Sangl */
               if (vfPrinterValid)
                 {   extern int dyaPrOffset;
                     extern int dyaPrPage;
@@ -384,62 +387,68 @@ LONG lParam;
               else
                 CchExpZa(&pch, psep->yaMac - psep->yaRH2, utCur, cchMaxNum);
 #else
-		CchExpZa( &pch, psep->yaMac - psep->yaRH2, utCur, cchMaxNum);
+        CchExpZa( &pch, psep->yaMac - psep->yaRH2, utCur, cchMaxNum);
 #endif
-		}
-	    SetDlgItemText(hDlg, idiRHDx, (LPSTR)stBuf);
-	    MeltHp();
-	    break;
+        }
+        SetDlgItemText(hDlg, idiRHDx, (LPSTR)stBuf);
+        MeltHp();
+        break;
 
-	case WM_ACTIVATE:
-	    if (wParam)
-		{
-		vhWndMsgBoxParent = hDlg;
-		}
-	return(FALSE); /* so that we leave the activate message to
-	the dialog manager to take care of setting the focus correctly */
+    case WM_ACTIVATE:
+        if (wParam)
+        {
+        vhWndMsgBoxParent = hDlg;
+        }
+    return(FALSE); /* so that we leave the activate message to
+    the dialog manager to take care of setting the focus correctly */
 
-	case WM_COMMAND:
+    case WM_COMMAND:
             switch (wParam)
-	    {
-	    int dya;
+        {
+        int dya;
 
-	    case idiRHFirst:
-		CheckDlgButton( hDlg, idiRHFirst, !IsDlgButtonChecked(hDlg, idiRHFirst));
+        case idiRHFirst:
+        CheckDlgButton( hDlg, idiRHFirst, !IsDlgButtonChecked(hDlg, idiRHFirst));
         (**hpdocdod) [docCur].fDirty = TRUE;
-		break;
-	    case idiRHInsertPage:
-		if (FWriteOk( fwcInsert ))
-		    {	/* Insert page # at insertion pt */
-		    extern struct CHP vchpFetch, vchpSel;
-		    extern int vfSeeSel;
-		    CHAR ch=schPage;
-		    struct CHP chp;
+        break;
+        case idiRHInsertPage:
+        if (FWriteOk( fwcInsert ))
+            {   /* Insert page # at insertion pt */
+            extern struct CHP vchpFetch, vchpSel;
+            extern int vfSeeSel;
+            CHAR ch=schPage;
+            struct CHP chp;
 
-		    if (selCur.cpFirst == selCur.cpLim)
-			{   /* Sel is insertion point -- get props from
-						       the vchpSel kludge */
-			blt( &vchpSel, &chp, cwCHP );
-			}
-		    else
-			{
-			FetchCp( docCur, selCur.cpFirst, 0, fcmProps );
-			blt( &vchpFetch, &chp, cwCHP );
-			}
+            if (selCur.cpFirst == selCur.cpLim)
+            {   /* Sel is insertion point -- get props from
+                               the vchpSel kludge */
+            blt( &vchpSel, &chp, cwCHP );
+            }
+            else
+            {
+            FetchCp( docCur, selCur.cpFirst, 0, fcmProps );
+            blt( &vchpFetch, &chp, cwCHP );
+            }
 
-		    chp.fSpecial = TRUE;
+            chp.fSpecial = TRUE;
 
-		    SetUndo( uacInsert, docCur, selCur.cpFirst, (typeCP) 1,
-			 docNil, cpNil, cp0, 0 );
-		    InsertRgch( docCur, selCur.cpFirst, &ch, 1, &chp, NULL );
+#ifdef JAPAN //T-HIROYN Win3.1
+            if(NATIVE_CHARSET != GetCharSetFromChp(&chp)) {
+                SetFtcToPchp(&chp, GetKanjiFtc(&chp));
+            }
+#endif
 
-		    vfSeeSel = TRUE;
-		    }
-		break;
+            SetUndo( uacInsert, docCur, selCur.cpFirst, (typeCP) 1,
+             docNil, cpNil, cp0, 0 );
+            InsertRgch( docCur, selCur.cpFirst, &ch, 1, &chp, NULL );
 
-	    case idiRHClear:
-		/* Clear running head/foot */
-		dcp = cpMacCur-cpMinCur;
+            vfSeeSel = TRUE;
+            }
+        break;
+
+        case idiRHClear:
+        /* Clear running head/foot */
+        dcp = cpMacCur-cpMinCur;
 
 #if defined(OLE)
         {
@@ -455,71 +464,71 @@ LONG lParam;
         }
 #endif
 
-		if (dcp > 0 && FWriteOk( fwcDelete ))
-		    {
-		    NoUndo();
-		    SetUndo( uacDelNS, docCur, cpMinCur, dcp,
-			 docNil, cpNil, cp0, 0 );
-		    Replace( docCur, cpMinCur, dcp, fnNil, fc0, fc0 );
-		    }
-		break;
+        if (dcp > 0 && FWriteOk( fwcDelete ))
+            {
+            NoUndo();
+            SetUndo( uacDelNS, docCur, cpMinCur, dcp,
+             docNil, cpNil, cp0, 0 );
+            Replace( docCur, cpMinCur, dcp, fnNil, fc0, fc0 );
+            }
+        break;
 
-	    case idiOk: /* return to document */
+        case idiOk: /* return to document */
 BackToDoc:
-		if (!FPdxaPosIt(&dya, hDlg, idiRHDx))
-		    {
-		    break;
-		    }
-		else if (vfPrinterValid)
-		    {
-		    extern struct SEP vsepNormal;
-		    extern int dxaPrOffset;
-		    extern int dyaPrOffset;
-		    extern int dxaPrPage;
-		    extern int dyaPrPage;
-		    extern struct WWD rgwwd[];
+        if (!FPdxaPosIt(&dya, hDlg, idiRHDx))
+            {
+            break;
+            }
+        else if (vfPrinterValid)
+            {
+            extern struct SEP vsepNormal;
+            extern int dxaPrOffset;
+            extern int dyaPrOffset;
+            extern int dxaPrPage;
+            extern int dyaPrPage;
+            extern struct WWD rgwwd[];
 
-		    int dyaPrBottom = imax(0, vsepNormal.yaMac - dyaPrOffset -
-		      dyaPrPage);
-
-
-		    if (FUserZaLessThanZa(dya, (wwdCurrentDoc.fEditHeader ?
-		      dyaPrOffset : dyaPrBottom)))
-			{
-			int dxaPrRight = imax(0, vsepNormal.xaMac - dxaPrOffset
-			  - dxaPrPage);
-
-			EnableExcept(vhDlgRunningHead, FALSE);
-			ErrorBadMargins(hDlg, dxaPrOffset, dxaPrRight,
-			  dyaPrOffset, dyaPrBottom);
-			EnableExcept(vhDlgRunningHead, TRUE);
-			SelectIdiText(hDlg, idiRHDx);
-			SetFocus(GetDlgItem(hDlg, idiRHDx));
-			break;
-			}
-		    }
+            int dyaPrBottom = imax(0, vsepNormal.yaMac - dyaPrOffset -
+              dyaPrPage);
 
 
-		DoFormatRHText( dya, IsDlgButtonChecked( hDlg, idiRHFirst ) );
-		fnEditDocument();
-		/* force repaint to the whole client area */
-		GetClientRect(vhWnd, (LPRECT)&rc);
-		InvalidateRect(vhWnd, (LPRECT)&rc, FALSE);
-		vhWndMsgBoxParent = (HWND)NULL;
-		DestroyWindow(hDlg);
-		break;
+            if (FUserZaLessThanZa(dya, (wwdCurrentDoc.fEditHeader ?
+              dyaPrOffset : dyaPrBottom)))
+            {
+            int dxaPrRight = imax(0, vsepNormal.xaMac - dxaPrOffset
+              - dxaPrPage);
 
-	    case idiCancel:
-		goto BackToDoc;
-	    default:
-		return(FALSE);
-	    }
-	    break;
+            EnableExcept(vhDlgRunningHead, FALSE);
+            ErrorBadMargins(hDlg, dxaPrOffset, dxaPrRight,
+              dyaPrOffset, dyaPrBottom);
+            EnableExcept(vhDlgRunningHead, TRUE);
+            SelectIdiText(hDlg, idiRHDx);
+            SetFocus(GetDlgItem(hDlg, idiRHDx));
+            break;
+            }
+            }
 
-#if WINVER < 0x300	
+
+        DoFormatRHText( dya, IsDlgButtonChecked( hDlg, idiRHFirst ) );
+        fnEditDocument();
+        /* force repaint to the whole client area */
+        GetClientRect(vhWnd, (LPRECT)&rc);
+        InvalidateRect(vhWnd, (LPRECT)&rc, FALSE);
+        vhWndMsgBoxParent = (HWND)NULL;
+        DestroyWindow(hDlg);
+        break;
+
+        case idiCancel:
+        goto BackToDoc;
+        default:
+        return(FALSE);
+        }
+        break;
+
+#if WINVER < 0x300
     /* Don't really need to process this */
     case WM_CLOSE:
-	    goto BackToDoc;
+        goto BackToDoc;
 #endif
 
 #ifndef INEFFLOCKDOWN
@@ -529,9 +538,9 @@ BackToDoc:
         /* fall through to return false */
 #endif
 
-	default:
-	    return(FALSE);
-	}
+    default:
+        return(FALSE);
+    }
     return(TRUE);
 }
 /* end of DialogRunningHead */
@@ -564,9 +573,9 @@ descriptor. */
 if (hsep == NULL)
     {
     if (FNoHeap(hsep = (struct SEP **)HAllocate(cwSEP)))
-	{
-	return;
-	}
+    {
+    return;
+    }
     blt(&vsepNormal, *hsep, cwSEP);
     (**hpdocdod)[docCur].hsep = hsep;
     }
@@ -608,17 +617,17 @@ AddOneSprm(rgb, FALSE);
 
 
 MakeRunningCps( doc, cp, dcp )
-int	doc;
-typeCP	cp;
-typeCP	dcp;
+int doc;
+typeCP  cp;
+typeCP  dcp;
 {   /* Make the cp range suitable for inclusion in a runninng head or foot.
        This means: (1) Apply a Sprm to the whole thing so it is formatted
        as a running head/foot, (2) Remove any chSects, replacing them
        with Eol's */
  extern struct UAB vuab;
- CHAR	rgb [4];
- int	rhc;
- int	fAdjCpMacCur;
+ CHAR   rgb [4];
+ int    rhc;
+ int    fAdjCpMacCur;
  typeCP cpLimPara;
  typeCP cpT;
  struct SEL selSave;
@@ -636,30 +645,30 @@ typeCP	dcp;
     {
     typeCP cpLastPara=cpLimPara-1;
 
-    Assert( cpLimPara > cpT );	/* Otherwise we are locked in the loop */
+    Assert( cpLimPara > cpT );  /* Otherwise we are locked in the loop */
 
     FetchCp( doc, cpLastPara, 0, fcmChars );
     if (*vpchFetch == chSect)
-	{
-	struct PAP papT;
+    {
+    struct PAP papT;
 
-	CachePara( doc, cpT );
-	papT = vpapAbs;
+    CachePara( doc, cpT );
+    papT = vpapAbs;
 
-	Replace( doc, cpLastPara+ccpEol, (typeCP)1, fnNil, fc0, fc0 );
-	InsertEolPap( doc, cpLastPara, &papT );
+    Replace( doc, cpLastPara+ccpEol, (typeCP)1, fnNil, fc0, fc0 );
+    InsertEolPap( doc, cpLastPara, &papT );
 
-	if (ferror)
-	    {
-	    NoUndo();
-	    break;
-	    }
+    if (ferror)
+        {
+        NoUndo();
+        break;
+        }
 
-	    /* Adjust Undo count to account for extra insertion */
-	vuab.dcp += (typeCP)(ccpEol-1);
-	CachePara( doc, cpT );
-	cpLimPara = vcpLimParaCache;
-	}
+        /* Adjust Undo count to account for extra insertion */
+    vuab.dcp += (typeCP)(ccpEol-1);
+    CachePara( doc, cpT );
+    cpLimPara = vcpLimParaCache;
+    }
     }
 
  /* Apply a Sprm that makes everything a running head/foot */
@@ -668,8 +677,8 @@ typeCP	dcp;
  if (wwdCurrentDoc.fEditFooter)
     rhc += RHC_fBottom;
 
- selCur.cpFirst = cp;			 /* OK to just assign to selCur */
- selCur.cpLim	= cp + dcp;		 /* because AddOneSprm will handle */
+ selCur.cpFirst = cp;            /* OK to just assign to selCur */
+ selCur.cpLim   = cp + dcp;      /* because AddOneSprm will handle */
 
  /* We must temporarily set cpMacCur so that it includes the Eol
     at the end of the header/footer range. Otherwise, AddOneSprm
@@ -682,11 +691,10 @@ typeCP	dcp;
  rgb [0] = sprmPRhc;
  rgb [1] = rhc;
  AddOneSprm(rgb, FALSE);    /* Do not set UNDO; we want to undo the paste,
-			       which will take care of undoing the sprm */
+                   which will take care of undoing the sprm */
  if (fAdjCpMacCur)
      cpMacCur -= ccpEol;
 
  Select( selSave.cpFirst, selCur.cpLim );
 }
-
-
+

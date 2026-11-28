@@ -338,6 +338,12 @@ int fWordDoc;
                 }
 #endif
             }
+#if defined(JAPAN) || defined(KOREA)                  //  added  10 Jun. 1992  by Hiraisi
+           else{
+               bCancelled = TRUE;
+               goto KeepTrying;
+           }
+#endif
         }
 
         KeepTrying:
@@ -879,7 +885,7 @@ CHAR *szName;
 
  if (szFile[0] == '\0')
     {
-#if WINVER >= 0x300            
+#if WINVER >= 0x300
     /* Currently: FNormSzFile  *TAKES*   an OEM sz, and
                               *RETURNS*  an ANSI sz ..pault */
 #endif
@@ -895,16 +901,15 @@ CHAR *szName;
     pch = szPath + lstrlen(szPath) - 1; // point to last character
 
 #ifdef	DBCS
-    do{
-	CHAR	*szptr;
-    	szptr = (CHAR near *)AnsiPrev(szFile,pch);
-	if(szptr == pch)
-	{
-		break;	/* not to get halted. */
-	}
-	pch = szptr;
-    } while(*pch != '\\');
-#else	/* DBCS */
+    while (pch != szPath) {
+        CHAR    *szptr;
+        szptr = (CHAR near *)AnsiPrev(szPath,pch);
+        if (*szptr == '\\')
+            break;
+        else
+                pch = szptr;
+    }
+#else   /* DBCS */
     while (pch != szPath)
         if (*(pch-1) == '\\')
             break;
@@ -915,9 +920,11 @@ CHAR *szName;
 
     lstrcpy(szName,(LPSTR)pch);
 
-#ifdef DBCS 
-    pch=(CHAR near *)AnsiPrev(szFile,pch);
+#ifdef DBCS
+#if !defined(TAIWAN) &&  !defined(PRC)
+    pch=(CHAR near *)AnsiPrev(szPath,pch);
     *pch = '\0';
+#endif
 #else
     *(pch-1) = '\0';
 #endif
@@ -1035,7 +1042,7 @@ ATOM a;
 
 int FpeRenameFile(szFileCur, szFileNew) /* Both filenames expected in ANSI */
 CHAR *szFileCur, *szFileNew;
-{ 
+{
    /* Rename a file.  Return fpeNoErr if successful; error code if not. */
 int fn = FnFromSz( szFileCur );
 int fpe;
@@ -1150,9 +1157,9 @@ HANDLE hNewName;
            as opposed to ANSI, so we must do a conversion.  12/5/89..pault */
         CHAR szNewOem[cchMaxFile];
         AnsiToOem((LPSTR)szNewName, (LPSTR)szNewOem);
-        bltsz( szNewOem, ((POFSTRUCT)((**hpfnfcb) [fn].rgbOpenFileBuf))->szPathName ); 
-#else        
-        bltsz( szNewName, ((POFSTRUCT)((**hpfnfcb) [fn].rgbOpenFileBuf))->szPathName ); 
+        bltsz( szNewOem, ((POFSTRUCT)((**hpfnfcb) [fn].rgbOpenFileBuf))->szPathName );
+#else
+        bltsz( szNewName, ((POFSTRUCT)((**hpfnfcb) [fn].rgbOpenFileBuf))->szPathName );
 #endif
 
 #ifdef ENABLE
@@ -1409,13 +1416,13 @@ register PCH pch2;
 int cch = 0;
 while ((*pch2 = ChUpper(*pch1++)) != 0)
     {
-#ifdef	DBCS	/* KenjiK '90-11-20 */
-	if(IsDBCSLeadByte(*pch2))
-	{
-		pch2++;
-		*pch2 = *pch1++;
-		cch++;
-	}
+#ifdef  DBCS    /* KenjiK '90-11-20 */
+        if(IsDBCSLeadByte(*pch2))
+        {
+                pch2++;
+                *pch2 = *pch1++;
+                cch++;
+        }
 #endif
     pch2++;
     cch++;
@@ -1423,14 +1430,14 @@ while ((*pch2 = ChUpper(*pch1++)) != 0)
 return cch;
 } /* end of  C c h C o p y U p p e r S z  */
 
-#ifdef DBCS	// AnsiNext for near call.
+#ifdef DBCS     // AnsiNext for near call.
 static  char NEAR *MyAnsiNext(char *sz)
 {
-	if(!*sz)				return sz;
-	
-	sz++;
-	if(IsDBCSLeadByte(*sz))	return (sz+1);
-	else					return sz;
+        if(!*sz)                                return sz;
+
+        sz++;
+        if(IsDBCSLeadByte(*sz)) return (sz+1);
+        else                                    return sz;
 }
 #endif
 
@@ -1472,7 +1479,7 @@ BOOL    fSearching;
     if (cchEdit == 2
          && *pchLast == ':')
         /* don't use 0 or will interpret "z:" incorrectly as "z:\" ..pault */
-        ichExt = 1;     
+        ichExt = 1;
     /* how about ".." (also not a file name)? */
     else if (cchEdit == 2
          && (*pchLast == '.' && *(pchLast-1) == '.'))
@@ -1537,16 +1544,16 @@ CHAR *szNormFileName; /* input: normalized file name */
 CHAR *szExtFileName;  /* output: simple file name with extension added to */
 {
     CHAR *pchLast, *pchT;
-#ifdef	DBCS	/* KenjiK(MSKK)	'90-11-20 */
-	for(pchT=szNormFileName;*pchT;pchT++);
-	pchLast = pchT;
-	do {
-		pchT = AnsiPrev(szNormFileName,pchT);
-		if (*pchT == '\\')
-			break;
-	} while(pchT > szNormFileName);
+#ifdef  DBCS    /* KenjiK(MSKK) '90-11-20 */
+        for(pchT=szNormFileName;*pchT;pchT++);
+        pchLast = pchT;
+        do {
+                pchT = AnsiPrev(szNormFileName,pchT);
+                if (*pchT == '\\')
+                        break;
+        } while(pchT > szNormFileName);
 
-#else	/* not DBCS */
+#else   /* not DBCS */
 
     pchLast = pchT = szNormFileName + CchSz(szNormFileName) - 1;
 
@@ -1605,10 +1612,10 @@ void ConvertFromWord ()
        vWordFmtMode=CONVFROMWORD, and saves without renaming the word
        file instead of making an optional backup
 
-       *** as of 12/3/89, FreeUnreferencedFns() is removing the 
+       *** as of 12/3/89, FreeUnreferencedFns() is removing the
        lock on files not referenced by pieces in any documents, so
-       the word doc or text file being converted FROM is not being 
-       "locked" and another app can grab it!  I'm correcting this 
+       the word doc or text file being converted FROM is not being
+       "locked" and another app can grab it!  I'm correcting this
        in FreeUnreferencedFns() ..pault
      */
 
@@ -1665,9 +1672,9 @@ return (FALSE);   /* not a word doc */
 
 fOpenedFormatted = (**hpfnfcb)[fn].fFormatted;  /* used in dialog func */
 
-#ifdef DBCS		/* was in KKBUGFIX */
+#ifdef DBCS             /* was in KKBUGFIX */
 // [yutakan:05/17/91] (I don't know why) sometimes hWnd would be invalid.
-if (!IsWindow(hWnd))	hWnd = hParentWw;
+if (!IsWindow(hWnd))    hWnd = hParentWw;
 #endif
 
 if ((wordVal = (OurDialogBox( hMmwModInstance,
@@ -1676,11 +1683,11 @@ if ((wordVal = (OurDialogBox( hMmwModInstance,
     {
 #if WINVER >= 0x300
     WinFailure();
-#else    
+#else
     Error(IDPMTNoMemory);
 #endif
         }
-      
+
 #ifndef INEFFLOCKDOWN
     FreeProcInstance(lpDialogWordCvt);
 #endif
@@ -1813,7 +1820,7 @@ BOOL WannaDeletePictures(int doc, int fWhichFormat)
 }
 
 BOOL NEAR PASCAL CanReadEveryFile(char *szFilename)
-{  
+{
     extern int fnMac;
     int fn;
     BOOL bRetval=TRUE;
@@ -1829,7 +1836,7 @@ BOOL NEAR PASCAL CanReadEveryFile(char *szFilename)
                 char szMsg[cchMaxSz];
                 ferror = FALSE;
                 MergeStrings (IDPMTCantRead, szFilename, szMsg);
-                IdPromptBoxSz(vhWndMsgBoxParent ? vhWndMsgBoxParent : hParentWw, 
+                IdPromptBoxSz(vhWndMsgBoxParent ? vhWndMsgBoxParent : hParentWw,
                                 szMsg, MB_OK | MB_ICONEXCLAMATION | MB_APPLMODAL);
                 {
                     bRetval = FALSE;
@@ -1842,5 +1849,4 @@ BOOL NEAR PASCAL CanReadEveryFile(char *szFilename)
     MeltHp();
     return bRetval;
 }
-
 

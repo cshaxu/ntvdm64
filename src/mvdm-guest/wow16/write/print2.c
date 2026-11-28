@@ -43,6 +43,9 @@
 #include "debug.h"
 #include "str.h"
 
+#if defined(JAPAN) || defined(KOREA)                  //  added  01 Jul. 1992  by Hiraisi
+#include "kanji.h"
+#endif
 
 BOOL FPrintBand(doc, hrgpld, cpld, prcBand)
 int doc;
@@ -116,6 +119,10 @@ int ypPrint;
     /* This routine prints the line of text stored in the vfli structure at
     position (xpPrint, ypPrint). */
 
+#ifdef	KOREA  // jinwoo: 92, 9, 28
+     /* process Subscript separatedly from descent 920605 KDLEE*/
+    extern int isSubs;
+#endif  /* KOREA */
     extern HDC vhDCPrinter;
     extern struct FLI vfli;
     extern struct DOD (**hpdocdod)[];
@@ -136,12 +143,22 @@ int ypPrint;
     BOOL fTabsKludge = (vfli.ichLastTab >= 0);
     int cBreakRun;              /* break characters in run (no relation to Dick or Jane) */
 
+#if defined(JAPAN) || defined(KOREA)                  //  added  04 Jul. 1992  by Hiraisi
+    extern struct PAP vpapAbs;
+    extern int vfWordWrap;    /* WordWrap flag : TRUE=ON, FALSE=OFF */
+    extern int iNonWideSpaces;
+    int iRun;
+#endif
+
     Scribble(5,'P');
-	Assert(vhDCPrinter);
+    Assert(vhDCPrinter);
 
     pchp = &(**vhgchpFormat)[0];
     dxpExtra = fTabsKludge ? 0 : vfli.dxpExtra;
 
+#if defined(JAPAN) || defined(KOREA)                  //  added  04 Jul. 1992  by Hiraisi
+    iRun = 0;
+#endif
     for (dcp = 0; dcp < vfli.ichReal; pchp++)
         {
         /* For all runs do: */
@@ -177,15 +194,35 @@ int ypPrint;
             {
             int cchDone;
             PCH pch = &vfli.rgch[ichFirst];
+#if defined(JAPAN) || defined(KOREA)                  //  added  08 Jul. 1992  by Hiraisi
+            int *pdxpT = &vfli.rgdxp[ichFirst];
+#endif
 
             LoadFont(vfli.doc, pchp, mdFontPrint);
+#ifdef	KOREA	/* 920605 KDLEE */  // jinwoo: 92, 9, 28
+#ifdef	NODESC
+		yp = ypPrint+vfli.dypLine - (vfli.dypBase + (pchp->hpsPos != 0 ? (pchp->hpsPos <
+		     hpsNegMin ? ypSubSuperPr : -ypSubSuperPr) : 0)) -
+		     vfmiPrint.dypBaseline - ( isSubs ? ypSubSuperPr : 0 );
+#else	/* NODESC */
+            yp = ypPrint + vfli.dypLine - vfli.dypBase - (pchp->hpsPos != 0 ?
+              (pchp->hpsPos < hpsNegMin ? ypSubSuperPr : -ypSubSuperPr) : 0) -
+	      vfmiPrint.dypBaseline;
+#endif	/* NODESC */
+#else   /* KOREA */
             yp = ypPrint + vfli.dypLine - vfli.dypBase - (pchp->hpsPos != 0 ?
               (pchp->hpsPos < hpsNegMin ? ypSubSuperPr : -ypSubSuperPr) : 0) -
               vfmiPrint.dypBaseline;
+#endif  /* KOREA */
 
             /* Note: tabs and other special characters are guaranteed to come at
             the start of a run. */
+#ifdef JAPAN                  //  added  01 Jul. 1992  by Hiraisi
+            if( vpapAbs.jc != jcBoth || fTabsKludge )
+              SetTextJustification(vhDCPrinter, dxpExtra*cBreakRun, cBreakRun);
+#else
             SetTextJustification(vhDCPrinter, dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
             cchDone = 0;
             while (cchDone < cchRun)
                 {
@@ -201,7 +238,12 @@ int ypPrint;
                     if (ichFirst + cchDone == vfli.ichFirstWide)
                         {
                         /* Reset the width of the spaces. */
+#ifdef JAPAN                  //  added  01 Jul. 1992  by Hiraisi
+                        if( vpapAbs.jc != jcBoth || fTabsKludge )
+                            SetTextJustification(vhDCPrinter, ++dxpExtra*cBreakRun, cBreakRun);
+#else
                         SetTextJustification(vhDCPrinter, ++dxpExtra * cBreakRun, cBreakRun);
+#endif /* JAPAN */
                         cch = cchRun - cchDone;
                         cchDone = cchRun;
                         }
@@ -279,13 +321,25 @@ int ypPrint;
 
                         if (fTabsKludge && ichFirst >= vfli.ichLastTab)
                             {
+#ifdef JAPAN                  //  added  01 Jul. 1992  by Hiraisi
+                            if( vpapAbs.jc != jcBoth )
+                                SetTextJustification(vhDCPrinter, (dxpExtra =
+                                       vfli.dxpExtra) *cBreakRun, cBreakRun);
+                            else
+                                dxpExtra = vfli.dxpExtra;
+#else
                             SetTextJustification(vhDCPrinter, (dxpExtra =
                               vfli.dxpExtra) * cBreakRun, cBreakRun);
+#endif /* JAPAN */
                             fTabsKludge = FALSE;
                             }
                         dxp -= vfli.rgdxp[ichFirst];
                         pch++;
                         cch--;
+#if defined(JAPAN) || defined(KOREA)                  //  added  04 Jul. 1992  by Hiraisi
+                        iRun++;
+                        pdxpT++;
+#endif
                         goto EndLoop;
 
 #ifdef CASHMERE
@@ -330,6 +384,9 @@ DrawSpecial:
                     xpPrint += vfli.rgdxp[ichFirst++];
                     pch++;
                     cch--;
+#if defined(JAPAN) || defined(KOREA)                  //  added  09 Jul. 1992  by Hiraisi
+                    pdxpT++;
+#endif
                     }
 EndLoop:
 
@@ -341,8 +398,111 @@ EndLoop:
                 OutputDebugString(msg);
             }
 #endif
+
+#ifdef JAPAN                  //  added  01 Jul. 1992  by Hiraisi
+                if( vpapAbs.jc == jcBoth && !fTabsKludge ){
+                   CHAR *ptr1, *ptr2;
+                   int len, cnt;
+                   int iExtra, iSpace, iWid;
+                   BOOL bFlag;
+                   ptr2 = pch;
+                   for( cnt=0 ; cnt<cch ; ){
+                      ptr1 = ptr2;
+                      iExtra = dxpExtra;
+                      iWid = len = 0;
+                      bFlag = TRUE;
+                      if( IsDBCSLeadByte( *ptr2 ) ){
+                         for( ; cnt<cch ; ){
+                            iWid += *pdxpT;
+                            pdxpT+=2;
+                            cnt+=2;
+                            len += 2;
+                            iRun += 2;
+                            ptr2 += 2;
+                            if( --iNonWideSpaces == 0){
+                               dxpExtra++;
+                               break;
+                            }
+                            if( iRun == dcp-2 )
+                               break;
+                            if( iRun == dcp ){    /* last DBC (maybe) */
+                               iExtra = 0;
+                               break;
+                            }
+                            if( !IsDBCSLeadByte( *ptr2 ) )
+                               break;
+                         }
+                      }
+                      else{
+                         if( FKana( (int)*ptr2 ) ){
+                            for( ; cnt<cch ; ){
+                               iWid += *pdxpT++;
+                               cnt++;
+                               len++;
+                               iRun++;
+                               ptr2++;
+                               if( --iNonWideSpaces == 0){
+                                  dxpExtra++;
+                                  break;
+                               }
+                               if( iRun == dcp-1 )
+                                  break;
+                               if( iRun == dcp ){    /* last SBC (maybe) */
+                                  iExtra = 0;
+                                  break;
+                               }
+                               if( !FKana( (int)*ptr2 ) )
+                                  break;
+                            }
+                         }
+                         else{
+                            for( bFlag=FALSE,iSpace = 0 ; cnt<cch ; ){
+                               iWid += *pdxpT++;
+                               cnt++;
+                               len++;
+                               iRun++;
+                               if( *ptr2++ == chSpace || !vfWordWrap ){
+                                   iSpace++;
+                                   if( --iNonWideSpaces == 0){
+                                       dxpExtra;
+                                       break;
+                                   }
+                               }
+                               if( iRun == dcp-1 )
+                                  break;
+                               if( iRun == dcp ){    /* last SBC (maybe) */
+                                  iExtra = 0;
+                                  break;
+                               }
+                               if( IsDBCSLeadByte( *ptr2 ) ||
+                                  FKana( (int)*ptr2 ) )
+                                  break;
+                            }
+                         }
+                      }
+                      if( vfWordWrap && !bFlag ){
+                         SetTextCharacterExtra( vhDCPrinter, 0 );
+                         SetTextJustification(vhDCPrinter, iExtra*iSpace,
+                                              iSpace);
+                      }
+                      else{
+                         SetTextJustification( vhDCPrinter, 0, 0 );
+                         SetTextCharacterExtra( vhDCPrinter, iExtra );
+                      }
+                      TextOut(vhDCPrinter, xpPrint, yp, ptr1, len);
+                      xpPrint += iWid;
+                   }
+                }
+                else{
+                    iRun += cch;
+                    SetTextCharacterExtra( vhDCPrinter, 0 );
+                    TextOut(vhDCPrinter, xpPrint, yp, pch, cch);
+                    xpPrint += dxp;
+                }
+#else
                 TextOut(vhDCPrinter, xpPrint, yp, (LPSTR)pch, cch);
                 xpPrint += dxp;
+#endif
                 pch += cch;
                 }
             }

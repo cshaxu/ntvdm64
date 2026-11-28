@@ -54,8 +54,8 @@
 extern int          vTune;
 #endif
 
-#ifdef	KOREA		/* Use in KcInputNext..., 90.12.27 sangl */
-extern int	    IsInterim;
+#ifdef  KOREA       /* Use in KcInputNext..., 90.12.27 sangl */
+extern int      IsInterim;
 #endif
 
 extern int          vdlIns;
@@ -81,7 +81,7 @@ extern int          wwMac;
 extern int          vfSeeSel;
 extern int          vfFocus;
 #ifdef DBCS
-extern int	    donteat;	/* see disp.c */
+extern int      donteat;    /* see disp.c */
 #endif
 
 
@@ -204,11 +204,29 @@ CheckEnd:
 
  LoadFont(docCur, &vchpInsert, mdFontChk);
  ferror = FALSE; // running out of memory here is OK.  Must clear this
-                 // or important calls will needlessly fail. 
+                 // or important calls will needlessly fail.
                  // (8.6.91) D. Kent
 
+#ifdef	KOREA	// jinwoo: 92, 9, 28
+/* For y position of display, 920604 KDLEE */
+#ifdef	NODESC
+	{ extern HDC	vhMDC;
+	  TEXTMETRIC	tm;
+
+	  GetTextMetrics (vhMDC, (LPTEXTMETRIC)&tm);
+	  if (tm.tmCharSet==HANGEUL_CHARSET)
+		vypBaseIns = (**wwdCurrentDoc.hdndl) [vdlIns].yp;
+	  else
+		vypBaseIns = (**wwdCurrentDoc.hdndl) [vdlIns].yp - vdypBase;
+	}
+#else  /* NODESC */
+ vypBaseIns = (**wwdCurrentDoc.hdndl) [vdlIns].yp - vdypBase;
+#endif /* NODESC */
+#else   /* KOREA */
 
  vypBaseIns = (**wwdCurrentDoc.hdndl) [vdlIns].yp - vdypBase;
+#endif // KOREA:  jinwoo: 92, 9, 28
+
  dypFontAscent = vfmiScreen.dypAscent + vfmiScreen.dypLeading;
  dypFontDescent = vfmiScreen.dypDescent;
 
@@ -409,7 +427,7 @@ extern int vfAwfulNoise;
 GotMessage:
 #ifdef DBCS
 
-#ifdef	KOREA	/* Need to GetMessage for F-Key during Interim,90.12.27 sangl */
+#ifdef  KOREA   /* Need to GetMessage for F-Key during Interim,90.12.27 sangl */
     if ( ((kc=KcAlphaKeyMessage( &vmsgLast )) != kcNil) || IsInterim)
 #else
     if ((kc=KcAlphaKeyMessage( &vmsgLast )) != kcNil)
@@ -425,53 +443,61 @@ GotMessage:
             case kcAlphaVirtual:
                     /* This means we can't anticipate the key's meaning
                        before translation */
-#ifdef	KOREA	/* Need GetMesssage for direc keys, etc during interim 90.12.26 sangl */
+#ifdef  KOREA   /* Need GetMesssage for direc keys, etc during interim 90.12.26 sangl */
                 if ( FNonAlphaKeyMessage( &vmsgLast, FALSE ) && !IsInterim)
 #else
                 if ( FNonAlphaKeyMessage( &vmsgLast, FALSE ) )
 #endif
                         /* This is a non-alpha key message */
                     return kcNil;
-		if ( !donteat ) {
+        if ( !donteat ) {
                     GetMessage( (LPMSG)&vmsgLast, NULL, 0, 0 );
-		    }
-		else {
-		    /* not eat message because FimportantMsgPresent has
-		    ** eaten KEY_DOWN message 
-		    */
-		    donteat = FALSE;	
-		    }
-		/* 
-		** When KKAPP window open, this message is offten wrong.
-		** we must check it is really WM_KEYDOWN
-	 	*/
-#ifdef	KOREA	/* for level 3, 90.12.26 sangl */
-		if ((vmsgLast.message == WM_CHAR) || (vmsgLast.message == WM_INTERIM)) { 
-#else
-		if ( vmsgLast.message == WM_CHAR ) {
+#ifdef DBCS
+                    // kksuzuka #9193 NECAI95
+                    // got message is WM_KEYDOWN by PeekMessage( )
+                    // but got message is WM_IME_STARTCOMPOSITION by GetMessage()
+                    // We need DispatchMessage( WM_IME_STARTCOMPOSITION ) 
+                    if ( vmsgLast.message == 0x10d ) // WM_IME_STARTCOMPOSITION
+                         DispatchMessage( (LPMSG)&vmsgLast );
 #endif
-		    return vmsgLast.wParam;
-		    }
-		if ( vmsgLast.message != WM_KEYDOWN ) {
-		    return kcNil;
-		    }
+            }
+        else {
+            /* not eat message because FimportantMsgPresent has
+            ** eaten KEY_DOWN message
+            */
+            donteat = FALSE;
+            }
+        /*
+        ** When KKAPP window open, this message is offten wrong.
+        ** we must check it is really WM_KEYDOWN
+        */
+#ifdef  KOREA   /* for level 3, 90.12.26 sangl */
+        if ((vmsgLast.message == WM_CHAR) || (vmsgLast.message == WM_INTERIM)) {
+#else
+        if ( vmsgLast.message == WM_CHAR ) {
+#endif
+            return vmsgLast.wParam;
+            }
+        if ( vmsgLast.message != WM_KEYDOWN ) {
+            return kcNil;
+            }
                 TranslateMessage( &vmsgLast );
                 continue;
             } /* switch kc */
             } /* if keydown */
-	if ( !donteat ) {
+    if ( !donteat ) {
             GetMessage( (LPMSG) &vmsgLast, NULL, 0, 0 );
-#ifdef	KOREA	    /* for level 3, 91.1.21 by Sangl */
-	    if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
+#ifdef  KOREA       /* for level 3, 91.1.21 by Sangl */
+        if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
 #else
-	    if ( vmsgLast.message == WM_CHAR ) {
+        if ( vmsgLast.message == WM_CHAR ) {
 #endif
-		return vmsgLast.wParam;
-	        }
-	    } /* dont eat */
-	else {
-	    donteat = FALSE;
-	    } 
+        return vmsgLast.wParam;
+            }
+        } /* dont eat */
+    else {
+        donteat = FALSE;
+        }
         } /* if kc != kcNil */
 #else
     if ((kc=KcAlphaKeyMessage( &vmsgLast )) != kcNil)
@@ -500,13 +526,13 @@ GotMessage:
     }   /* End of for ( ;; ) loop to process messages */
 }
 
-#ifdef	KOREA		/* 90.12.29 sangl */
+#ifdef  KOREA       /* 90.12.29 sangl */
 KcInputNextHan()
-{		/* Get next available key/event from Windows */
-		/* Returns key code or kcNil if a non-key event */
-		/* Updates the screen if there is time before events arrive */
+{       /* Get next available key/event from Windows */
+        /* Returns key code or kcNil if a non-key event */
+        /* Updates the screen if there is time before events arrive */
 extern HWND vhWnd;  /* WINDOWS: Handle of the current document display window*/
-extern MSG  vmsgLast;	/* WINDOWS: last message gotten */
+extern MSG  vmsgLast;   /* WINDOWS: last message gotten */
 extern int  vfInsLast;
 extern int vfCommandKey;
 extern int vfShiftKey;
@@ -526,26 +552,26 @@ tmp = vmsgLast.wParam;
  for ( ;; )
     {
     if ( FImportantMsgPresent() )
-	goto GotMessage;
+    goto GotMessage;
 
 /* No events waiting -- if none show up for a while, update the screen */
 
-    {	    /* Dawdle for a time, looking for keys, before updating the screen */
+    {       /* Dawdle for a time, looking for keys, before updating the screen */
     unsigned WHsecGetTime();
     unsigned wHsec;
 
     wHsec = WHsecGetTime();
     do
-	{
-	if ( FImportantMsgPresent() )
-	    goto GotMessage;
+    {
+    if ( FImportantMsgPresent() )
+        goto GotMessage;
 
-	}    while ( WHsecGetTime() - wHsec < dwHsecKeyDawdle );
+    }    while ( WHsecGetTime() - wHsec < dwHsecKeyDawdle );
     }
 
 #ifdef DEBUG
     if (vTune)
-	continue;  /* Bag background update while debugging to see how we fare */
+    continue;  /* Bag background update while debugging to see how we fare */
 #endif
 
     if ( FImportantMsgPresent() )
@@ -557,7 +583,7 @@ tmp = vmsgLast.wParam;
     EndLongOp( NULL );*/
 
     if ( FImportantMsgPresent() )
-	goto GotMessage;
+    goto GotMessage;
 
 
     /* Nothing has happened for a while, let's blink the cursor */
@@ -568,86 +594,116 @@ tmp = vmsgLast.wParam;
     unsigned wHsecLastBlink=WHsecGetTime() + wHsecBlink/2;
     KillTimer( vhWnd, tidCaret );
     for ( ;; )
-	{
-	unsigned wHsecT;
+    {
+    unsigned wHsecT;
 
         if ( FImportantMsgPresent() ) {
-	    SetTimer( vhWnd, tidCaret, GetCaretBlinkTime(), (FARPROC)NULL );
-	    goto GotMessage;
-	    }
+        SetTimer( vhWnd, tidCaret, GetCaretBlinkTime(), (FARPROC)NULL );
+        goto GotMessage;
+        }
 
-	/* Another app may have stolen the focus away from us while we called
-	PeekMessage(), in which case we should end Alpha mode. */
+    /* Another app may have stolen the focus away from us while we called
+    PeekMessage(), in which case we should end Alpha mode. */
         if (!vfFocus) {
-	    SetTimer( vhWnd, tidCaret, GetCaretBlinkTime(), (FARPROC)NULL );
-	    return kcNil;
-	    }
+        SetTimer( vhWnd, tidCaret, GetCaretBlinkTime(), (FARPROC)NULL );
+        return kcNil;
+        }
 
-	if ( (wHsecT = WHsecGetTime()) - wHsecLastBlink >= wHsecBlink )
-	    {
-	    DrawInsertLine();
-	    wHsecLastBlink = wHsecT;
-	    }
-	}
+    if ( (wHsecT = WHsecGetTime()) - wHsecLastBlink >= wHsecBlink )
+        {
+        DrawInsertLine();
+        wHsecLastBlink = wHsecT;
+        }
+    }
     }
 
     continue;
 
 GotMessage:
+    {  // MSCH bklee 12/22/94
+       #define VK_PROCESSKEY 0xE5 // New finalize message. bklee.
+       #include "ime.h"
+       MSG msg;
+       extern  BOOL fInterim;
+
+       if (fInterim) {
+           if (PeekMessage ((LPMSG)&msg, vhWnd, WM_KEYDOWN, WM_SYSKEYUP, PM_NOYIELD | PM_NOREMOVE )) {
+               if ( msg.wParam == VK_MENU || msg.wParam == VK_PROCESSKEY )
+                    return VK_MENU;
+               else if( msg.wParam == VK_LEFT || msg.wParam == VK_RIGHT ) {
+                    HANDLE  hIme;
+                    LPIMESTRUCT lpIme;
+                    DWORD dwConversionMode;
+
+                    hIme = GlobalAlloc (GMEM_MOVEABLE|GMEM_DDESHARE,(LONG)sizeof(IMESTRUCT));
+                    if (hIme && (lpIme = (LPIMESTRUCT)GlobalLock(hIme))) {
+                       lpIme->fnc = IME_GETCONVERSIONMODE;
+                       GlobalUnlock(hIme);
+
+                       dwConversionMode = SendIMEMessage (GetFocus(), MAKELONG(hIme,0));
+                       GlobalFree(hIme);
+                    }
+                    if (dwConversionMode & IME_MODE_HANJACONVERT) // Hanja conversion mode
+                        return VK_MENU;
+               }
+           }
+       }
+    }
+
     if( vmsgLast.wParam == VK_EXECUTE )
         vmsgLast.wParam = VK_RETURN;
+
 /* To GetMessage for Func/Ctrl/direc keys, 90.4.4, Sang-Weon */
     if ( ((kc=KcAlphaKeyMessage(&vmsgLast))!=kcNil) || IsInterim )
-	{
+    {
 if( vmsgLast.wParam == VK_EXECUTE )
     return kcNil;
 
-	if (vmsgLast.message == WM_KEYDOWN)
-	    {
-	    switch (kc) {
-	    default:
-		break;
-	    case kcAlphaVirtual:
-		    /* This means we can't anticipate the key's meaning
-		       before translation */
-		if ( FNonAlphaKeyMessage(&vmsgLast, FALSE) && !IsInterim )
-			/* This is a non-alpha key message */
-		    return kcNil;
-		if ( !donteat ) {
-		    GetMessage( (LPMSG)&vmsgLast, NULL, 0, 0 );
-		    }
-		else {
-		    /* not eat message because FimportantMsgPresent has
-		    ** eaten KEY_DOWN message
-		    */
-		    donteat = FALSE;
-		    }
-		/*
-		** When KKAPP window open, this message is offten wrong.
-		** we must check it is really WM_KEYDOWN
-		*/
-		if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
-		    return vmsgLast.wParam;
-		    }
-		if ( vmsgLast.message != WM_KEYDOWN ) {
-		    return kcNil;
-		    }
-		TranslateMessage( &vmsgLast );
-		continue;
-	    } /* switch kc */
-	    } /* if keydown */
-	if ( !donteat ) {
-	    GetMessage( (LPMSG) &vmsgLast, NULL, 0, 0 );
-	    if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
-		return vmsgLast.wParam;
-		}
-	    } /* dont eat */
-	else {
-	    donteat = FALSE;
-	    }
-	} /* if kc != kcNil */
+    if (vmsgLast.message == WM_KEYDOWN)
+        {
+        switch (kc) {
+        default:
+        break;
+        case kcAlphaVirtual:
+            /* This means we can't anticipate the key's meaning
+               before translation */
+        if ( FNonAlphaKeyMessage(&vmsgLast, FALSE) && !IsInterim )
+            /* This is a non-alpha key message */
+            return kcNil;
+        if ( !donteat ) {
+            GetMessage( (LPMSG)&vmsgLast, NULL, 0, 0 );
+            }
+        else {
+            /* not eat message because FimportantMsgPresent has
+            ** eaten KEY_DOWN message
+            */
+            donteat = FALSE;
+            }
+        /*
+        ** When KKAPP window open, this message is offten wrong.
+        ** we must check it is really WM_KEYDOWN
+        */
+        if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
+            return vmsgLast.wParam;
+            }
+        if ( vmsgLast.message != WM_KEYDOWN ) {
+            return kcNil;
+            }
+        TranslateMessage( &vmsgLast );
+        continue;
+        } /* switch kc */
+        } /* if keydown */
+    if ( !donteat ) {
+        GetMessage( (LPMSG) &vmsgLast, NULL, 0, 0 );
+        if ( (vmsgLast.message==WM_CHAR)||(vmsgLast.message==WM_INTERIM) ) {
+        return vmsgLast.wParam;
+        }
+        } /* dont eat */
+    else {
+        donteat = FALSE;
+        }
+    } /* if kc != kcNil */
     return kc;
-    }	/* End of for ( ;; ) loop to process messages */
+    }   /* End of for ( ;; ) loop to process messages */
 }
-#endif	/* ifdef KOREA */
-
+#endif  /* ifdef KOREA */

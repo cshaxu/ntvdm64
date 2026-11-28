@@ -254,18 +254,26 @@ typedef struct FMI      /* font metric information */
         int dypLeading;         /* accent space plus recommended leading */
 #ifdef DBCS
         int dypIntLeading;      /* internal leading */
+#if defined(JAPAN) || defined(KOREA) || defined(TAIWAN) || defined(PRC)
+        WORD dxpDBCS;           /* Win3.1 T-HIROYN change BYTE--> WORD*/
+#else
         BYTE dxpDBCS;           /* width of a DBCS character. */
                                 /* WARNING - This assumes a kanji character
                                              is fixed pitch. */
         BYTE bDummy;            /* To guarantee that this addition
                                    increases the amount by 1 word. */
+#endif /* JAPAN */
 #endif /* DBCS */
         };
 
 #define chFmiMin 0x20
 #ifdef WIN30
    /* Why are we not asking for widths of all characters?  We should. */
-#ifdef	KOREA
+#ifdef  KOREA
+#define chFmiMax 0x80
+#elif defined(TAIWAN)
+#define chFmiMax 0x80
+#elif defined(PRC)
 #define chFmiMax 0x80
 #else
 #define chFmiMax 0x100
@@ -357,6 +365,10 @@ typedef struct {
 #define enumCheckFont 3
 #define enumQuickFaces 4
 
+#ifdef JAPAN
+#define enumFaceNameJapan 128   // T-HIROYN Win3.1 use FontFaceEnum JAPAN only
+#endif
+
 #ifdef NEWFONTENUM
 #define psApprovedMax 48  /* don't know why we don't go up to 64 here; spose
                              that's for "the big boy word processors" ..pault */
@@ -364,4 +376,3 @@ typedef struct {
 
 /* Used in DOPRM.C and FONTENUM.C */
 #define csizeApprovedMax 13
-

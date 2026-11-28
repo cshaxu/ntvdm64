@@ -2363,3 +2363,5 @@ post-publication targeted checks.
 - [G090 original USER delivery](evidence/t485-s1/g090.md), [receipt](evidence/t485-s1/g090-result.json).
 
 - [G091-G095 delivery](evidence/t485-s1/g091-g095.md), [receipt](evidence/t485-s1/g091-g095-result.json), [G093 media](evidence/t485-s1/g093.md).
+
+- [G096-G097 source delivery](evidence/t485-s1/g096-g097.md), [receipt](evidence/t485-s1/g096-g097-result.json).

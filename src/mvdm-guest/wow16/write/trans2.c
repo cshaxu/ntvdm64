@@ -241,7 +241,7 @@ HCURSOR hcAfterward;    /* handle to cursor to display after hourglass */
       || (vWordFmtMode == TRUE) /* convert To Word format? */
 #endif  /* International version */
       || (vfOldWriteFmt))
-    { 
+    {
 
     int fn;
     CHAR (**hsz)[];
@@ -414,11 +414,11 @@ SaveDone:
 
 #if WINVER >= 0x300
  /* We currently have no way to FORGET they had a disk error.
-    So if this whole operation did not have an error and we 
+    So if this whole operation did not have an error and we
     felt there was one beforehand, we do it now ..pault */
  vfDiskError = (!vfDiskError && fSave) ? fFalse : fSave;
 #else
- vfDiskError = fSave;   
+ vfDiskError = fSave;
 #endif
 
 LXFRet:
@@ -768,7 +768,7 @@ if (fFormatted)
         while (vcpFetch < cpMac && !(vfDiskFull || vfDiskError))
                 { /* This could be optimized by allowing multiple runs to point */
                     /* to one fchp. */
-                
+
                 if (CchDiffer(&vchpFetch, &chp, cchCHP) != 0)
                         {
                         FAddRun(fn, &fkp, &pchFprop, &prun, &chp,
@@ -818,7 +818,7 @@ if (fFormatted)
         /* Ensure no pictures in Word documents. This is necessary
            because Word 4.0 uses the fGraphics bit as part of the
            new border type code (btc) property. */
-		if (vWordFmtMode == CONVFROMWORD)
+        if (vWordFmtMode == CONVFROMWORD)
             vpapAbs.fGraphics = FALSE;
 #endif
         FAddRun(fn, &fkp, &pchFprop, &prun, &vpapAbs, vppapNormal,
@@ -845,7 +845,7 @@ if (fFormatted)
                 /* Ensure no pictures in Word documents. This is necessary
                    because Word 4.0 uses the fGraphics bit as part of the
                    new border type code (btc) property. */
-        		if (vWordFmtMode == CONVFROMWORD)
+                if (vWordFmtMode == CONVFROMWORD)
                     vpapAbs.fGraphics = FALSE;
 #endif
 #ifdef BOGUS
@@ -1072,10 +1072,10 @@ if (fFormatted)
                 if (!FNoHeap(hszSsht))
                         {
                         bltbyte(**hszSsht, pfib->szSsht, CchSz(**hszSsht));
-#ifndef STYLES                        
+#ifndef STYLES
 #if WINVER >= 0x300
                         /* Here we WERE allowing the hszSsht from just above
-                           to be overwritten by another alloc!  This code 
+                           to be overwritten by another alloc!  This code
                            really shouldn't even be here because Write knows
                            nothing about style sheets but we want to make as
                            few changes now as possible ..pault 2/12/90 */
@@ -1100,9 +1100,9 @@ AbortWrite:
 
         FreeFfntb(hffntb);
 
-        if (vfDiskFull || vfDiskError) 
+        if (vfDiskFull || vfDiskError)
             fFileFlushed = FALSE;
-        else    
+        else
             fFileFlushed = FFlushFn(fn);
         CloseEveryRfn( TRUE );
 
@@ -1135,9 +1135,9 @@ else
         {
         WriteUnformatted(fn, doc);
         vfnWriting = fnNil;
-        if (vfDiskFull || vfDiskError) 
+        if (vfDiskFull || vfDiskError)
             fFileFlushed = FALSE;
-        else    
+        else
             fFileFlushed = FFlushFn(fn);
         CloseEveryRfn( TRUE );
 
@@ -1210,7 +1210,7 @@ if ((**hpfnfcb)[fnScratch].fcMac > fcBound)  /* worth doing */
     pdod = &(**hpdocdod)[docScrap];
 
 
-#if 0 
+#if 0
         This check was only for speed considerations.  With the 64K
         transcendence we *must* clean docScrap no matter what.
         (7.10.91) v-dougk
@@ -1218,20 +1218,20 @@ if ((**hpfnfcb)[fnScratch].fcMac > fcBound)  /* worth doing */
     if (pdod->cpMac > cpBound) /* too big to be cleaned up */
     {
         Assert(0);
-        /** 
+        /**
             But we don't know if docScrap points into fnScratch.  We only need
             to clear docScrap if it points into fnScratch.  We shouldn't
-            abort here unless we know that docScrap does indeed point into 
+            abort here unless we know that docScrap does indeed point into
             fnScratch.  If it doesn't then we needn't clear it and can proceed
             to clear fnScratch.
 
-            We know that docScratch will not point to any large 
-            OLE object data in fnScratch because object data is never put 
+            We know that docScratch will not point to any large
+            OLE object data in fnScratch because object data is never put
             into fnScratch at a time that the user could select it.
             That is, it is unlikely that the size of docScratch will
             exceed cpBound on account of object data alone.
 
-            Only the presence of large textual data in docScratch 
+            Only the presence of large textual data in docScratch
             is likely to cause this failure.
             (7.10.91) v-dougk
          **/
@@ -1285,7 +1285,7 @@ if ((**hpfnfcb)[fnScratch].fcMac > fcBound)  /* worth doing */
                         CHAR (**hsz)[];
                         CHAR szNew [cchMaxFile];
 
-#if WINVER >= 0x300            
+#if WINVER >= 0x300
             /* Currently: FNormSzFile  *TAKES*   an OEM sz, and
                                       *RETURNS*  an ANSI sz ..pault */
 #endif
@@ -1428,7 +1428,7 @@ CHAR rgbBuf[ cbOpenFileBuf ];
     bltsz( szFile, szBak );
 
 #ifdef INTL /* International version */
-     /* if file has .WRI extension, put Write .BKP extension on, 
+     /* if file has .WRI extension, put Write .BKP extension on,
         otherwise put Word backup extension (.BAK) on instead. */
 
     AppendSzExt( szBak, szExtDoc, TRUE );
@@ -1461,7 +1461,7 @@ CHAR rgbBuf[ cbOpenFileBuf ];
                        branch below. */
 
                 fTryAgain = TRUE;       /* Try a second time if we fail */
-                if (!GetTempFileName( chDriveTempFile, 
+                if (!GetTempFileName( chDriveTempFile,
                                       (LPSTR)(szExtDoc+1), 0, (LPSTR)szBakT))
                     continue;
                 }
@@ -1512,7 +1512,17 @@ CHAR rgbBuf[ cbOpenFileBuf ];
             /* HARDCORE FAILURE: Could not rename file */
 HardCore:
             /* pchSrc <-- ptr to start of filename (sans path) */
-
+#ifdef DBCS //T-HIROYN 1992.07.13
+            pchSrc = &szFile [CchSz( szFile )];
+            while (pchSrc > szFile) {
+                pchSrc = AnsiPrev(szFile,pchSrc);
+                if (*pchSrc == '\\')
+                    {
+                    pchSrc++;
+                    break;
+                    }
+            }
+#else
             pchSrc = &szFile [CchSz( szFile ) - 1];
             while (pchSrc > szFile)
                 if (*(--pchSrc) == '\\')
@@ -1520,6 +1530,7 @@ HardCore:
                     pchSrc++;
                     break;
                     }
+#endif
             Assert( pchSrc > szFile );  /* Always "X:\" in normalized name */
 
             MergeStrings (IDPMTRenameFail, pchSrc, szT);
@@ -1542,7 +1553,7 @@ HardCore:
             }
 
         else if (!fBackup)
-            {   /* Delete this sucker NOW. (!fBackup indicates that the user
+            {   /* Delete this NOW. (!fBackup indicates that the user
                    doesn't care about the backup copy, and Word can't care
                    about its pieces since it doesn't have an fn. So nobody
                    wants it, so we get rid of it) */
@@ -1650,7 +1661,7 @@ int fn;
  if ( hsz != hszTemp )
     FreeH( hsz );
 #if WINVER >= 0x300
- /* Previously we allocated a small block ("") for the 
+ /* Previously we allocated a small block ("") for the
     style sheet but never freed it!  ..pault 2/12/90 */
  if (hszSsht != NULL)
     FreeH(hszSsht);
@@ -1689,7 +1700,7 @@ int fn;
         for (ibp = 0, pbps = mpibpbps; ibp < ibpMax; ibp++,
                                                      pbps++)
                 {
-                if (pbps->fn == fn) 
+                if (pbps->fn == fn)
                     {
                     pbps->fDirty = FALSE;
 #ifdef CKSM
@@ -1800,7 +1811,7 @@ for (iffn = 0; iffn < pffntb->iffnMac; iffn++)
 
 #ifdef NEWFONTENUM
     /* let's just pretend we never added a charset field... pault */
-    cbffn -= sizeof(BYTE); 
+    cbffn -= sizeof(BYTE);
     WriteRgch( fn, &cbffn, sizeof (int) );  /* Write entry size in bytes */
     WriteRgch( fn, &pffn->ffid, cbffn );    /* Write the entry */
 #else
@@ -1870,7 +1881,7 @@ OutSaved(doc)
 int doc;
 {
  extern int docMode;
- extern CHAR szMode[]; 
+ extern CHAR szMode[];
  int NEAR CchExpCp( CHAR *, typeCP );
  char szTmp[cchMaxSz];
 
@@ -1947,3 +1958,4 @@ int doc;
 
 #endif
 
+

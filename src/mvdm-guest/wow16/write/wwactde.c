@@ -365,8 +365,9 @@ int     ww;
                 {
 NoWw:           wwCur = -1;
                 }
-        /* Really stomp this sucker! */
+        /* Really stomp this! */
         ClobberDoc(docUndo, docNil, cp0, cp0);
         NoUndo();
 }
 #endif      /* CASHMERE */
+

@@ -14,7 +14,11 @@
 #define NOCREATESTRUCT
 #define NODRAWTEXT
 #define NOFONT
+
+#ifndef JAPAN
 #define NOGDI
+#endif
+
 #define NOGDICAPMASKS
 #define NOHDC
 #define NOICON
@@ -53,6 +57,12 @@
 #include "wwdefs.h"
 #include "fkpdefs.h"
 #include "fmtdefs.h"
+
+#if defined(JAPAN) || defined(KOREA) //T-HIROYN Win3.1
+#include "kanji.h"
+extern int             vcchFetch;
+#endif
+
 
 #ifdef INEFFLOCKDOWN
 extern FARPROC lpDialogFind;
@@ -106,6 +116,9 @@ extern typeCP           cpWall;
 /* Globals used to store settings of flags.  Used to propose responses. */
 extern BOOL fParaReplace /* = false initially */;
 extern BOOL fReplConfirm /* = TRUE initially */;
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+extern BOOL fSearchDist  /* = true initially */;
+#endif
 extern BOOL fSearchWord /* = false initially */;
 extern BOOL fSearchCase /* = false initially */;
 extern BOOL fSpecialMatch;
@@ -124,8 +137,11 @@ extern HWND      vhWndMsgBoxParent;
 extern HCURSOR   vhcIBeam;
 extern HCURSOR   vhcArrow;
 #ifdef INTL
-extern CHAR	 szAppName[];
-extern CHAR	 szSepName[];
+extern CHAR  szAppName[];
+extern CHAR  szSepName[];
+#endif
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+char    DistSearchString[513];
 #endif
 
 
@@ -143,6 +159,9 @@ BOOL (NEAR FAbort(void));
 #endif
 BOOL (NEAR FWordCp(typeCP, typeCP));
 BOOL (NEAR FChMatch(int, int *, BOOL));
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+BOOL (NEAR J_FChMatch(CHAR, CHAR, int *,int *));
+#endif
 NEAR InsertPapsForReplace(typeFC);
 NEAR DestroyModeless(HWND *);
 NEAR FDlgSzTooLong(HWND, int, CHAR *, int);
@@ -150,16 +169,16 @@ NEAR idiMsgResponse(HWND, int, int);
 
 BOOL CheckEnableButton(HANDLE, HANDLE);
 
-BOOL bInSearchReplace = FALSE;	// avoid close when we are searching!
+BOOL bInSearchReplace = FALSE;  // avoid close when we are searching!
 
 
-#define CmdReplace(fThenFind)	bInSearchReplace = TRUE; \
-				DoReplace(false, fThenFind); \
-				bInSearchReplace = FALSE
+#define CmdReplace(fThenFind)   bInSearchReplace = TRUE; \
+                DoReplace(false, fThenFind); \
+                bInSearchReplace = FALSE
 
-#define CmdReplaceAll()		bInSearchReplace = TRUE; \
-				DoReplace(true, false);	 \
-				bInSearchReplace = FALSE
+#define CmdReplaceAll()     bInSearchReplace = TRUE; \
+                DoReplace(true, false);  \
+                bInSearchReplace = FALSE
 #ifndef NOLA
 static int fAbortSearch = FALSE;
 #endif
@@ -171,9 +190,7 @@ static struct SEL selSave;
 /* Additional variables to handle white-space matching
    for the DBCS space. */
 
-#ifndef KOREA
 static int      cbLastMatch;
-#endif
 
 /* Since CpFirstSty(, styChar) calls on FetchCp(), any assumption
    made about the validity of global variables set by FetchCp()
@@ -220,6 +237,13 @@ SetSpecialMatch();
 if(!FMakeFlat(cch))
     return;
 
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+if(!fSpecialMatch && !fSearchDist)
+{
+    myHantoZen(**hszFlatSearch,DistSearchString,513);
+    cch = CchSz(DistSearchString)-1;
+}
+#endif
 fDidSearch = vfDidSearch;
 cpWallActual = fDidSearch ? CpMin(cpWall, cpMacCur) : cpMacCur;
 cpSearchNext = fDidSearch ? selCur.cpLim : selCur.cpFirst;
@@ -229,7 +253,14 @@ cpSearchLim = (cpSearchNext <= cpWallActual) ? cpWallActual : cpMacCur;
     do
         {
 ContinueSearch:
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+        if(!fSpecialMatch && !fSearchDist)
+            cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,DistSearchString);
+        else
+            cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,**hszFlatSearch);
+#else
         cpSearch=CpSearchSz(cpSearchNext,cpSearchLim,**hszFlatSearch);
+#endif
         if (cpSearch == cpNil)
                 {
 #ifndef NOLA
@@ -269,7 +300,7 @@ SearchFail:             Error(vfDidSearch ? IDPMTSearchDone :
                         goto ContinueSearch;
                         }
                 }
-#ifdef	DBCS		/* was in JAPAN */
+#ifdef  DBCS        /* was in JAPAN */
         cpSearchNext = CpLastStyChar( cpSearch ) + 1;
 #else
         cpSearchNext = CpLastStyChar( cpSearch + 1 );
@@ -345,6 +376,13 @@ SetSpecialMatch();
 if(!FMakeFlat(cch))
     return;
 
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+if(!fSpecialMatch && !fSearchDist)
+{
+    myHantoZen(**hszFlatSearch,DistSearchString,513);
+    cch = CchSz(DistSearchString)-1;
+}
+#endif
 cwReplace = CwFromCch(cchReplace = CchSz(**hszReplace));
 if(FNoHeap(hszRealReplace = (CHAR (**) [])HAllocate(cwReplace)))
     {
@@ -402,7 +440,14 @@ cpSearchNext = cpSearchStart;
         do
             {
 ContinueSearch:
-            cpSearch = CpSearchSz(cpSearchNext, cpSearchLim, **hszFlatSearch);
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+            if(!fSpecialMatch && !fSearchDist)
+                cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,DistSearchString);
+            else
+                cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,**hszFlatSearch);
+#else
+            cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,**hszFlatSearch);
+#endif
             if (cpSearch == cpNil)
                 if ((cpSearchLim == cpWallActual && fDidSearch) || fAbortSearch)
 
@@ -468,7 +513,7 @@ DoneReplacingP:
                         fDidSearch = true;
                         goto ContinueSearch;
                         }
-#ifdef	DBCS		/* was in JAPAN */
+#ifdef  DBCS        /* was in JAPAN */
             cpSearchNext = CpLastStyChar( cpSearch ) + 1;
 #else
             cpSearchNext = CpLastStyChar( cpSearch + 1 );
@@ -561,8 +606,22 @@ DoneReplacingP:
                     ***hszCaseReplace = ChUpper(***hszRealReplace);
                     break;
                 case 2:  /* all characters must be capitalized */
-                    for (ich = 0; ich < cch; ich++)
+#ifdef DBCS //t-Yoshio
+                    for (ich = 0; ich < cch;) {
+            if(!IsDbcsLeadByte((BYTE)(**hszRealReplace)[ich])) {
+                        (**hszCaseReplace)[ich] =
+                            ChUpper((**hszRealReplace)[ich]);
+                ich++;
+            }
+            else {
+                        (**hszCaseReplace)[ich] = (**hszRealReplace)[ich];
+                        (**hszCaseReplace)[ich+1] = (**hszRealReplace)[ich+1];                          ich+=2;
+            }
+            }
+#else
+                    for (ich = 0; ich < cch;ich++)
                         (**hszCaseReplace)[ich] = ChUpper((**hszRealReplace)[ich]);
+#endif
                     break;
                 }
 
@@ -600,9 +659,77 @@ DoneReplacingP:
         Replace(docCur, cpSearch, cp0, fnScratch, fcCaseSz, (typeFC) cch);
         if (ferror) goto MemoryError;
 
+#ifdef JAPAN //T-HIROYN Win3.1
+/* When we replace from ANSI CharSet string to SHIFTJIS CharSet String
+   We needs follows */
+        {
+            struct CHP savechpT;
+            typeCP  cpF, cpFirst, cpLim, kcpF, kcpL;
+            int     cchF;
+            int     kanjiftc;
+            CHAR    *rp;
+            CHAR    ch, bSet;
+            int     cchS, cblen;
+            CHAR    rgch[ cchCHP +  1 ];
+
+            rgch [0] = sprmCSame;
+
+            if(NATIVE_CHARSET != GetCharSetFromChp(&chp)) {
+                kanjiftc = GetKanjiFtc(&chp);
+                savechpT = chp;
+                cpFirst = cpSearch;
+
+                do {
+                    FetchCp(docCur, cpFirst, 0, fcmChars);
+                    cpF = vcpFetch;
+                    cchF = vcchFetch;
+                    rp = vpchFetch;
+
+                    if ((cpF+cchF) < cpSearch + cch)
+                        cpLim = (cpF+cchF);
+                    else
+                        cpLim = cpSearch + cch;
+
+                    cpFirst = kcpL;
+
+                    cchS = 0;
+                    kcpF = cpF;
+
+                    while ( kcpF < cpLim ) {
+                        ch = *rp;
+
+                        bSet = FALSE;
+                        if( FKana(ch) || IsDBCSLeadByte(ch) ) {
+                            cblen = GetKanjiStringLen(cchS, cchF, rp);
+                            bSet = TRUE;
+                        } else {
+                            cblen = GetAlphaStringLen(cchS, cchF, rp);
+                        }
+
+                        kcpL = kcpF + cblen;
+                        cchS += cblen;
+                        rp  += cblen;
+
+                        if(bSet) {
+							SetFtcToPchp(&chp, kanjiftc);
+                            bltbyte( &chp,      &rgch [1], cchCHP );
+                            AddSprmCps(rgch, docCur, kcpF, kcpL);
+                        }
+                        kcpF = kcpL;
+                    }
+					cpFirst = kcpF;
+					
+                } while ((cpF + cchF) < cpSearch + cch );
+                chp = savechpT;
+            }
+        } // END JAPAN
+#endif
+
+
         iLastCase = iCurCase; /* record new capitalization pattern */
 
         /* Now delete the found text from the piece table*/
+
         cpMacSave = cpMacCur;
         Replace(docCur, cpSearch+cch, cpMatchLim - cpSearch, fnNil, fc0, fc0);
         dcp = cpMacSave - cpMacCur; /* Calculate dcp here because picture
@@ -618,7 +745,7 @@ DoneReplacingP:
         cpSearchLim += cch - dcp;
         cpMatchLim += cch - dcp;
         cpWallActual += cch - dcp;
-#ifdef	DBCS			    /* was in JAPAN */
+#ifdef  DBCS                /* was in JAPAN */
         cpSearchNext = cpMatchLim;
 #else
         cpSearchNext = CpLastStyChar( cpMatchLim );
@@ -633,8 +760,16 @@ if (fThenFind)
         do
                 {
 ContinueSearch2:
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+                if(!fSpecialMatch && !fSearchDist)
+                    cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,DistSearchString);
+                else
+                    cpSearch = CpSearchSz(cpSearchNext,cpSearchLim,**hszFlatSearch);
+                if(cpSearch == cpNil)
+#else
                 if ((cpSearch = CpSearchSz(cpSearchNext, cpSearchLim,
                                         **hszFlatSearch)) == cpNil)
+#endif
                         {
                         if ((cpSearchLim == cpWallActual && fDidSearch) ||
                             fAbortSearch)
@@ -661,7 +796,7 @@ ContinueSearch2:
                                 goto ContinueSearch2;
                                 }
                         }
-#ifdef	DBCS				    /* was in JAPAN */
+#ifdef  DBCS                    /* was in JAPAN */
                 cpSearchNext = CpLastStyChar( cpSearch ) + 1;
 #else
                 cpSearchNext = CpLastStyChar( cpSearch + 1 );
@@ -690,7 +825,7 @@ MemoryError:
         selCur.cpLim = selSave.cpLim;
         }
 }
-#ifdef	DBCS
+#ifdef  DBCS
 BOOL fDBCS = FALSE;
 #endif
 
@@ -714,6 +849,10 @@ CHAR *sz;
 #ifdef DBCS
     typeCP cpFound;
     CHAR   rgchT[dcpAvgSent];
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+    CHAR chNext;
+    CHAR dch[3];
+#endif
 #endif
 
 
@@ -725,9 +864,7 @@ CHAR *sz;
     cchMatched = 0;
     pchFetchSave = &rgchT[0];
 
-#ifndef KOREA
     cbLastMatch = 1;
-#endif
 
 #endif
 
@@ -735,29 +872,78 @@ CHAR *sz;
 #ifdef DBCS
     FetchCp(docCur, cpFirst, 0, fcmChars + fcmNoExpand);
     cpFetchSave  = vcpFetch;
+#ifdef JAPAN //raid 4709 bug fix
+    bltbyte(vpchFetch, rgchT, ccpFetchSave =
+	 ((vccpFetch > (dcpAvgSent-2)) ? (dcpAvgSent-2) : vccpFetch));
+
+	{
+        int inc;
+		BOOL bDBCSBreak = FALSE;
+		typeCP	saveVcpFetch;
+        for(inc = 0;inc < ccpFetchSave;inc++) {
+        	if(IsDBCSLeadByte((BYTE)rgchT[inc])) {
+				inc++;
+				if(inc >= ccpFetchSave) {
+					bDBCSBreak = TRUE;
+					break;
+				}
+			}
+        }
+		if(bDBCSBreak) {
+			saveVcpFetch = vcpFetch;
+            FetchCp(docCur, cpFetchSave + ccpFetchSave,
+			 0, fcmChars + fcmNoExpand);
+		    bltbyte(vpchFetch, rgchT+ccpFetchSave,1);
+	        ccpFetchSave++;
+			vcpFetch = saveVcpFetch;
+		}
+    }
+#else //JAPAN
     bltbyte(vpchFetch, rgchT,
             ccpFetchSave = ((vccpFetch > dcpAvgSent) ? dcpAvgSent : vccpFetch));
-
+    if (vccpFetch > dcpAvgSent) {
+        int inc;
+        fDBCS = 0;
+        for(inc = 0;inc < dcpAvgSent;inc++) {
+            if(fDBCS)
+                fDBCS = 0;
+            else
+                fDBCS = IsDBCSLeadByte((BYTE)rgchT[inc]);
+        }
+        if(fDBCS)
+            ccpFetchSave--;
+        fDBCS = 0;
+    }
+#endif //JAPAN
     Assert(cpFetchSave == cpFirst);
 
     cpFetchNext = cpFetchSave + ccpFetchSave;
-#else
+#else //DBCS
     FetchCp(docCur, cpFirst, 0, fcmChars + fcmNoExpand);
     Assert(vcpFetch == cpFirst);
 
     cpFetchNext = vcpFetch + vccpFetch;
-#endif
+#endif //DBCS
 
     fMatchedWhite = false;
 
     for (; ;)
         {
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+cbLastMatch = 1;
+#endif
         if (szSearch[ichPat] == '\0' )
             {{ /* Found it */
 #ifdef DBCS
             typeCP cpFound;
-
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+            if(IsDBCSLeadByte((BYTE)ch))
+                cpMatchLim = vcpFetch+ichDoc - (fMatchedWhite ? 2 : 0);
+            else
+                cpMatchLim = vcpFetch+ichDoc - (fMatchedWhite ? 1 : 0);
+#else
             cpMatchLim = vcpFetch+ichDoc - (fMatchedWhite ? 1 : 0);
+#endif
             cpFound = cpFetchSave + ichDoc - cchMatched;
             if (CpFirstSty(cpFound, styChar) == cpFound) {
                 /* It is on a Kanji boundary.  We really found it. */
@@ -766,10 +952,8 @@ CHAR *sz;
             else {
                 /* The last character did not match, try again
                    excluding the last byte match. */
-#ifndef KOREA
                 cchMatched -= cbLastMatch;
                 cbLastMatch = 1;
-#endif
 
                 fMatchedWhite = false;
                 goto lblNextMatch;
@@ -782,9 +966,9 @@ CHAR *sz;
             }}
 
 #ifdef DBCS
-	if (cpFetchSave + ichDoc >= cpMacSearch)
+    if (cpFetchSave + ichDoc >= cpMacSearch)
 #else
-	if (vcpFetch + ichDoc >= cpMacSearch)
+    if (vcpFetch + ichDoc >= cpMacSearch)
 #endif
             {{ /* Not found */
             if(fMatchedWhite && szSearch[ichPat+2] == '\0')
@@ -799,10 +983,8 @@ CHAR *sz;
                 else {
                     /* The last character did not match, try again
                        excluding the last byte match. */
-#ifndef KOREA
                     cchMatched -= cbLastMatch;
                     cbLastMatch = 1;
-#endif
 
                     fMatchedWhite = false;
                     goto lblNextMatch;
@@ -816,7 +998,7 @@ CHAR *sz;
                 return cpNil;
             }}
 
-#if defined(DBCS) && !defined(KOREA)
+#if defined(DBCS)
         if (ichDoc + cbLastMatch - 1 >= ccpFetchSave)
 #else
         if (ichDoc >= vccpFetch)
@@ -838,15 +1020,57 @@ window may cause another FetchCp before we reach here */
 #ifdef DBCS
             FetchCp(docCur, cpFetchNext, 0, fcmChars + fcmNoExpand);
             cpFetchSave  = vcpFetch;
+
+#ifdef JAPAN //raid 4709 bug fix
+		    bltbyte(vpchFetch, rgchT, ccpFetchSave =
+			 ((vccpFetch > (dcpAvgSent-2)) ? (dcpAvgSent-2) : vccpFetch));
+
+			{
+        		int inc;
+				BOOL bDBCSBreak = FALSE;
+				typeCP	saveVcpFetch;
+		        for(inc = 0;inc < ccpFetchSave;inc++) {
+        			if(IsDBCSLeadByte((BYTE)rgchT[inc])) {
+						inc++;
+						if(inc >= ccpFetchSave) {
+							bDBCSBreak = TRUE;
+							break;
+						}
+					}
+		        }
+				if(bDBCSBreak) {
+					saveVcpFetch = vcpFetch;
+        		    FetchCp(docCur, cpFetchSave + ccpFetchSave,
+					 0, fcmChars + fcmNoExpand);
+				    bltbyte(vpchFetch, rgchT+ccpFetchSave,1);
+			        ccpFetchSave++;
+					vcpFetch = saveVcpFetch;
+				}
+		    }
+#else //JAPAN
             bltbyte(vpchFetch, rgchT,
                     ccpFetchSave = ((vccpFetch > dcpAvgSent) ?
                                       dcpAvgSent : vccpFetch));
 
+            if (vccpFetch > dcpAvgSent) {
+                int inc;
+                fDBCS = 0;
+                for(inc = 0;inc < dcpAvgSent;inc++) {
+                    if(fDBCS)
+                        fDBCS = 0;
+                    else
+                        fDBCS = IsDBCSLeadByte((BYTE)rgchT[inc]);
+                }
+                if(fDBCS)
+                    ccpFetchSave--;
+                fDBCS = 0;
+            }
+#endif //JAPAN
             cpFetchNext = cpFetchSave + ccpFetchSave;
-#else
+#else //DBCS
             FetchCp(docCur, cpFetchNext, 0, fcmChars + fcmNoExpand);
             cpFetchNext = vcpFetch + vccpFetch;
-#endif
+#endif //DBCS
             ichDoc = 0;
             }}
             continue;
@@ -854,10 +1078,20 @@ window may cause another FetchCp before we reach here */
 
 #ifdef DBCS
         ch = pchFetchSave[ichDoc++];
-#ifndef KOREA
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+        if(IsDBCSLeadByte((BYTE)ch))
+        {
+            chNext = pchFetchSave[ichDoc++];
+            cbLastMatch = 2;
+        }
+        else
+        {
+            chNext = pchFetchSave[ichDoc];
+            cbLastMatch = 1;
+        }
+#else
         cbLastMatch = 1;
-#endif
-
+#endif /*JAPAN*/
 #else
         ch = vpchFetch[ichDoc++];
 #endif
@@ -866,15 +1100,33 @@ window may cause another FetchCp before we reach here */
             /* NOTE: this is just ChLower() brought in-line for speed */
 #ifdef DBCS
             if( fDBCS )
+#if defined(KOREA)
+                {
+                    if(!fSearchCase)
+                        if(ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+                        else if (ch == 0xA3 && (chNext >= 0xC1 && chNext <= 0xDA))
+                            chNext = 0x20 + chNext;
+                    fDBCS = FALSE;
+                }
+#else
                 fDBCS = FALSE;
-            else
+#endif
+             else
                 if(!fSearchCase)
-#ifdef TAIWAN
-		  if ( !(  fDBCS = IsDBCSLeadByte( ch )))
+#if defined(TAIWAN) || defined(PRC) 
+          if ( !(  fDBCS = IsDBCSLeadByte( ch )))
 #endif
                     { /* avoid proc call for common cases */
                     if(ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+#ifdef JAPAN /*t-Yoshio*/
+                    if(ch == 0x82 && (chNext >= 0x60 && chNext <= 0x79))
+                        chNext = 0x21 + chNext;
+#elif defined(KOREA)
+                    else if(ch == 0xA3 && (chNext >= 0xC1 && chNext <= 0xDA))
+                        chNext = 0x20 + chNext;
+#else
                     else if(ch < 'a' || ch > 'z') ch = ChLower(ch);
+#endif
                     }
 #else
             if(!fSearchCase)
@@ -883,6 +1135,145 @@ window may cause another FetchCp before we reach here */
                 else if(ch < 'a' || ch > 'z') ch = ChLower(ch);
                 }
 #endif
+#ifdef JAPAN /*t-Yoshio*/
+            if(!fSearchDist)
+            {
+                char han_str[3];
+                han_str[0] = ch;han_str[1] = '\0';han_str[2] = '\0';
+                if(IsDBCSLeadByte((BYTE)ch))
+                {
+                    if(szSearch[ichPat] == ch && szSearch[ichPat+1] == chNext)
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else
+                        fMatched = false;
+                }
+                else
+                {
+                    if(ch >= 0xca && ch <= 0xce)
+                    {
+                        if(!myIsSonant(szSearch[ichPat],szSearch[ichPat+1]))
+                            han_str[1] = '\0';
+                        else if(chNext == 0xde || chNext == 0xdf )
+                        {
+                            han_str[1] = chNext;
+                            han_str[2] = '\0';
+                            cbLastMatch = 2;
+                            ichDoc++;
+                        }
+                        else
+                            han_str[1] = '\0';
+                    }
+                    else if(ch >= 0xa6 && ch <= 0xc4)
+                    {
+                        if(!myIsSonant(szSearch[ichPat],szSearch[ichPat+1]))
+                            han_str[1] = '\0';
+                        else if(chNext == 0xde )
+                        {
+                            han_str[1] = chNext;
+                            han_str[2] = '\0';
+                            cbLastMatch = 2;
+                            ichDoc++;
+                        }
+                        else
+                            han_str[1] = '\0';
+
+                    }
+                    else
+                        han_str[1] = '\0';
+
+                    myHantoZen(han_str,dch,3);
+
+                    if(szSearch[ichPat] == dch[0] && szSearch[ichPat+1] == dch[1])
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else if(ch == chReturn || ch == chNRHFile)
+                        fMatched = true;
+                    else
+                        fMatched = false;
+                }
+            }
+            else
+            {
+                if(IsDBCSLeadByte((BYTE)ch))
+                {
+                    if(szSearch[ichPat] == ch && szSearch[ichPat+1] == chNext)
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else
+                        fMatched = false;
+                }
+                else if(szSearch[ichPat] == ch)
+                {
+                    ichPat++;
+                    fMatched = true;
+                }
+                else if(ch == chReturn || ch == chNRHFile)
+                    fMatched = true;
+                else
+                    fMatched = false;
+            }
+#elif defined(KOREA)
+            if(!fSearchDist)
+            {
+                char han_str[3];
+                han_str[0] = ch;han_str[1] = '\0';han_str[2] = '\0';
+                if(IsDBCSLeadByte((BYTE)ch))
+                {
+                    if(szSearch[ichPat] == ch && szSearch[ichPat+1] == chNext)
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else
+                        fMatched = false;
+                }
+                else
+                {
+                    han_str[1] = '\0';
+
+                    myHantoZen(han_str,dch,3);
+
+                    if(szSearch[ichPat] == dch[0] && szSearch[ichPat+1] == dch[1])
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else if(ch == chReturn || ch == chNRHFile)
+                        fMatched = true;
+                    else
+                        fMatched = false;
+                }
+            }
+            else
+            {
+                if(IsDBCSLeadByte((BYTE)ch))
+                {
+                    if(szSearch[ichPat] == ch && szSearch[ichPat+1] == chNext)
+                    {
+                        ichPat+=2;
+                        fMatched = true;
+                    }
+                    else
+                        fMatched = false;
+                }
+                else if(szSearch[ichPat] == ch)
+                {
+                    ichPat++;
+                    fMatched = true;
+                }
+                else if(ch == chReturn || ch == chNRHFile)
+                    fMatched = true;
+                else
+                    fMatched = false;
+            }
+#else
 
             if(szSearch[ichPat] == ch)
                 {
@@ -893,17 +1284,27 @@ window may cause another FetchCp before we reach here */
                 fMatched = true;
             else
                 fMatched = false;
+#endif
             }
         else
+        {
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+            fMatched = J_FChMatch(ch,chNext,&ichPat,&ichDoc);
+#else
             fMatched = FChMatch(ch, &ichPat, true);
+#endif
+        }
 
 #ifdef DBCS
+//#ifndef JAPAN /*t-Yoshio*/
+#if !defined(JAPAN) && !defined(KOREA) /*t-Yoshio*/  
         fDBCS = IsDBCSLeadByte( ch );
+#endif
 #endif
 
         if(fMatched)
             {
-#if defined(DBCS) && !defined(KOREA)
+#if defined(DBCS)
             cchMatched += cbLastMatch;
 #else
             cchMatched++;
@@ -919,18 +1320,59 @@ lblNextMatch:
 #ifdef DBCS
                 FetchCp(docCur, cpFetchSave + ichDoc, 0, fcmChars + fcmNoExpand);
                 cpFetchSave  = vcpFetch;
+#ifdef JAPAN //raid 4709 bug fix
+			    bltbyte(vpchFetch, rgchT, ccpFetchSave =
+				 ((vccpFetch > (dcpAvgSent-2)) ? (dcpAvgSent-2) : vccpFetch));
+
+				{
+			        int inc;
+					BOOL bDBCSBreak = FALSE;
+					typeCP	saveVcpFetch;
+			        for(inc = 0;inc < ccpFetchSave;inc++) {
+        				if(IsDBCSLeadByte((BYTE)rgchT[inc])) {
+							inc++;
+							if(inc >= ccpFetchSave) {
+								bDBCSBreak = TRUE;
+								break;
+							}
+						}
+			        }
+					if(bDBCSBreak) {
+						saveVcpFetch = vcpFetch;
+            			FetchCp(docCur, cpFetchSave + ccpFetchSave,
+						 0, fcmChars + fcmNoExpand);
+		    			bltbyte(vpchFetch, rgchT+ccpFetchSave,1);
+				        ccpFetchSave++;
+						vcpFetch = saveVcpFetch;
+					}
+			    }
+#else //JAPAN
                 bltbyte(vpchFetch, rgchT,
                         ccpFetchSave = ((vccpFetch > dcpAvgSent) ?
                                           dcpAvgSent : vccpFetch));
 
+                if (vccpFetch > dcpAvgSent) {
+                    int inc;
+                    fDBCS = 0;
+                    for(inc = 0;inc < dcpAvgSent;inc++) {
+                        if(fDBCS)
+                            fDBCS = 0;
+                        else
+                            fDBCS = IsDBCSLeadByte((BYTE)rgchT[inc]);
+                    }
+                    if(fDBCS)
+                        ccpFetchSave--;
+                    fDBCS = 0;
+                }
+#endif //JAPAN
                 cpFetchNext = cpFetchSave + ccpFetchSave;
-#else
+#else //DBCS
                 FetchCp(docCur, vcpFetch + ichDoc, 0, fcmChars + fcmNoExpand);
 
 /* this is for the next FetchCp in this forever loop that used to depend
 on a sequential fetch */
                 cpFetchNext = vcpFetch + vccpFetch;
-#endif
+#endif //DBCS
                 ichDoc = 0;
                 }}
             ichPat = 0;
@@ -959,10 +1401,45 @@ int cch; /*CchSz(**hszSearch)-1*/
 #ifdef DBCS
         for(pch1= **hszSearch, pch2 = **hszFlatSearch;*pch1!='\0';)
             if( IsDBCSLeadByte(*pch1) ) {
+#ifdef JAPAN /*t-Yoshio*/
+                if(*pch1 == 0x82 && (*(pch1+1) >= 0x60 && *(pch1+1) <= 0x79 ))
+                {
+                    *pch2++ = *pch1++;
+                    *pch2++ = 0x21 + *pch1++;
+                }
+                else
+                {
+                    *pch2++ = *pch1++;
+                    *pch2++ = *pch1++;
+                }
+#elif defined(KOREA)
+               if(*pch1 == 0xA3 && (*(pch1+1) >= 0xC1 && *(pch1+1) <= 0xDA))
+                {
+                    *pch2++ = *pch1++;
+                    *pch2++ = 0x20 + *pch1++;
+                }
+                else
+                {
+                    *pch2++ = *pch1++;
+                    *pch2++ = *pch1++;
+                }
+#else
                 *pch2++ = *pch1++;
                 *pch2++ = *pch1++;
+#endif
             } else
+            {
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+                if(*pch1 >= 'A' && *pch1 <= 'Z')
+                {
+                    *pch2 = *pch1 + 0x20; pch1++; pch2++;
+                }
+                else
+                    *pch2++ = *pch1++;
+#else
                 *pch2++ = ChLower(*pch1++);
+#endif
+            }
 #else
         for(pch1= **hszSearch, pch2 = **hszFlatSearch;*pch1!='\0';pch1++,pch2++)
             *pch2 = ChLower(*pch1);
@@ -1020,10 +1497,10 @@ int cch; /*CchSz(**hszReplace)*/
     while((ch = rgch[ich]) != '\0')
         {
 #ifdef DBCS
-		if(IsDBCSLeadByte(ch)){
-			ich +=2;
-			continue;
-		}
+        if(IsDBCSLeadByte(ch)){
+            ich +=2;
+            continue;
+        }
 #endif
         switch(ch)
             {
@@ -1145,7 +1622,11 @@ typeCP cp, dcp;
 CachePara(docCur, cp);
 if (vpapAbs.fGraphics)
         return false;
+#ifdef JAPAN  /*t-Yoshio*/
+if (0)
+#else
 if (fSearchWord)
+#endif
         return FWordCp(cp, dcp);
 return true;
 }
@@ -1178,7 +1659,14 @@ switch (message)
 #ifdef ENABLE /* not sure how cxEditScroll is used */
         cxEditScroll = 0;
 #endif
-        CheckDlgButton(hDlg, idiWholeWord, fSearchWord);
+#ifdef JAPAN /*t-Yoshio*/
+        CheckDlgButton(hDlg,  idiDistinguishDandS, fSearchDist);
+#elif defined(KOREA)
+//bklee CheckDlgButton(hDlg,  idiDistinguishDandS, fSearchDist);
+        CheckDlgButton(hDlg,  idiWholeWord, fSearchWord);
+#else
+        CheckDlgButton(hDlg,  idiWholeWord, fSearchWord);
+#endif
         CheckDlgButton(hDlg, idiMatchCase, fSearchCase);
         cch = CchCopySz(**hszSearch, szBuf);
         if (cch == 0)
@@ -1216,7 +1704,14 @@ switch (message)
                     }
                 break;
 
+#ifdef JAPAN /*t-Yoshio*/
+            case idiDistinguishDandS :
+#elif defined(KOREA)
+            case idiDistinguishDandS :
             case idiWholeWord:
+#else
+            case idiWholeWord:
+#endif
             case idiMatchCase:
                 CheckDlgButton(hDlg, wParam, !IsDlgButtonChecked(hDlg, wParam));
                 break;
@@ -1246,7 +1741,16 @@ switch (message)
                     FreeH(hszSearch);
                     hszSearch = hszSearchT;
                     fSearchCase = IsDlgButtonChecked(hDlg, idiMatchCase);
+#ifdef JAPAN  /*t-Yoshio*/
+                    fSearchWord = 0;
+                    fSearchDist = IsDlgButtonChecked(hDlg, idiDistinguishDandS);
+#elif defined(KOREA)
+//bklee             fSearchDist = IsDlgButtonChecked(hDlg, idiDistinguishDandS);
+                    fSearchDist = 1;
                     fSearchWord = IsDlgButtonChecked(hDlg, idiWholeWord);
+#else
+                    fSearchWord = IsDlgButtonChecked(hDlg, idiWholeWord);
+#endif
                     EnableExcept(vhDlgFind, FALSE);
                     DoSearch();
                     EnableExcept(vhDlgFind, TRUE);
@@ -1255,7 +1759,7 @@ switch (message)
                     }
                 break;
             case idiCancel:
-LCancelFind:                
+LCancelFind:
                 DestroyModeless(&vhDlgFind);
                 break;
             default:
@@ -1264,10 +1768,10 @@ LCancelFind:
         break;
 
     case WM_CLOSE:
-    	if (bInSearchReplace)
-		return TRUE;
+        if (bInSearchReplace)
+        return TRUE;
 
-	goto LCancelFind;
+    goto LCancelFind;
 
 #ifndef INEFFLOCKDOWN
     case WM_NCDESTROY:
@@ -1304,7 +1808,14 @@ switch (message)
         cxEditScroll = 0;
 #endif
         szBuf[0] = '\0';
+#ifdef JAPAN  /*t-Yoshio*/
+        CheckDlgButton(hDlg, idiDistinguishDandS, fSearchDist);
+#elif defined(KOREA)
+//bklee CheckDlgButton(hDlg, idiDistinguishDandS, fSearchDist);
         CheckDlgButton(hDlg, idiWholeWord, fSearchWord);
+#else
+        CheckDlgButton(hDlg, idiWholeWord, fSearchWord);
+#endif
         CheckDlgButton(hDlg, idiMatchCase, fSearchCase);
         cch = CchCopySz(**hszSearch, szBuf);
         SetDlgItemText(hDlg, idiFind, (LPSTR)szBuf);
@@ -1414,7 +1925,16 @@ switch (message)
                 hszReplace = hszReplaceT;
                 /* fReplConfirm = 1;*/
                 fSearchCase = IsDlgButtonChecked(hDlg, idiMatchCase);
+#ifdef JAPAN   /*t-Yoshio*/
+                fSearchWord = 0;
+                fSearchDist = IsDlgButtonChecked(hDlg, idiDistinguishDandS);
+#elif defined(KOREA)
+//bklee         fSearchDist = IsDlgButtonChecked(hDlg, idiDistinguishDandS);
+                fSearchDist = 1;
                 fSearchWord = IsDlgButtonChecked(hDlg, idiWholeWord);
+#else
+                fSearchWord = IsDlgButtonChecked(hDlg, idiWholeWord);
+#endif
                 EnableExcept(vhDlgChange, FALSE);
                 switch (wParam)
                     {
@@ -1448,13 +1968,20 @@ switch (message)
                 PostStatusInCaption(NULL);
                 break;
 
+#ifdef JAPAN /*t-Yoshio*/
+            case idiDistinguishDandS:
+#elif defined(KOREA)
+            case idiDistinguishDandS:
             case idiWholeWord:
+#else
+            case idiWholeWord:
+#endif
             case idiMatchCase:
                 CheckDlgButton(hDlg, wParam, !IsDlgButtonChecked(hDlg, wParam));
                 break;
 
             case idiCancel:
-LCancelChange:                
+LCancelChange:
                 DestroyModeless(&vhDlgChange);
                 break;
 
@@ -1463,7 +1990,7 @@ LCancelChange:
             }
         break;
 
-#if WINVER < 0x300	
+#if WINVER < 0x300
     /* Don't really need to process this */
     case WM_CLOSE:
         goto LCancelChange;
@@ -1474,7 +2001,7 @@ LCancelChange:
         FreeProcInstance(lpDialogChange);
         lpDialogChange = NULL;
         /* fall through to return false */
-#endif      
+#endif
     default:
         return(FALSE);
     }
@@ -1508,8 +2035,8 @@ fnFindText()
                 WinFailure();
                 return;
                 }
-#endif                
-        vhDlgFind = CreateDialog(hMmwModInstance, MAKEINTRESOURCE(dlgFind), 
+#endif
+        vhDlgFind = CreateDialog(hMmwModInstance, MAKEINTRESOURCE(dlgFind),
                                  hParentWw, lpDialogFind);
         if (!vhDlgFind)
 #ifdef WIN30
@@ -1571,7 +2098,7 @@ fnReplaceText()
                 WinFailure();
                 return;
                 }
-#endif                
+#endif
         vhDlgChange = CreateDialog(hMmwModInstance, MAKEINTRESOURCE(dlgChange),
                                    hParentWw, lpDialogChange);
         if (!vhDlgChange)
@@ -1662,7 +2189,7 @@ if (PeekMessage((LPMSG)&msg, (HANDLE)NULL, WM_KEYFIRST, WM_KEYLAST, PM_NOREMOVE)
 #ifdef DBCS
 // It can be true at DBCS that WM_CHAR is the last message.
 //
-	PeekMessage((LPMSG)&msg, hwndMsg, WM_KEYFIRST,WM_KEYLAST,PM_REMOVE);
+    PeekMessage((LPMSG)&msg, hwndMsg, WM_KEYFIRST,WM_KEYLAST,PM_REMOVE);
 #else
         GetMessage((LPMSG)&msg, hwndMsg, WM_KEYFIRST, WM_KEYLAST);
 #endif
@@ -1709,9 +2236,11 @@ typeCP dcp;
             }
         else
             ich++;
-#ifdef	DBCS	/* was in JAPAN; KenjiK '90-12-20 */
-	/* word break is meanless. */
-	if(!IsDBCSLeadByte(vpchFetch[ich]))
+#ifdef  DBCS    /* was in JAPAN; KenjiK '90-12-20 */
+#ifndef KOREA  
+    /* word break is meanless. */
+    if(!IsDBCSLeadByte(vpchFetch[ich]))
+#endif
 #endif
         if(wbPrev == (wbStart = WbFromCh(vpchFetch[ich])))
             {
@@ -1741,9 +2270,11 @@ typeCP dcp;
             }
         else
             ich++;
-#ifdef	DBCS	/* was in JAPAN; KenjiK '90-12-20 */
-	/* word break is meanless. */
-	if(!IsDBCSLeadByte(vpchFetch[ich]))
+#ifdef  DBCS    /* was in JAPAN; KenjiK '90-12-20 */
+#ifndef KOREA 
+    /* word break is meanless. */
+    if(!IsDBCSLeadByte(vpchFetch[ich]))
+#endif
 #endif
         if(vccpFetch != 0 && (wbEnd == (wbLim = WbFromCh(vpchFetch[ich]))))
             {
@@ -1771,15 +2302,13 @@ BOOL fFwd;
 #endif /*DEBUG*/
 #ifdef DBCS
     Assert(fFwd);
-#ifndef KOREA
     cbLastMatch = 1; /* Unless DBCS space. */
-#endif
 
 #endif
 
     /* NOTE: this is just ChLower() brought in-line for speed */
 #ifdef DBCS
-// 		 No need to make lower char for DBCS second byte
+//       No need to make lower char for DBCS second byte
     if(!fDBCS && !fSearchCase && ch >= 'A' && ch <= 'Z' )
 #else
     if(!fSearchCase && ch >= 'A' && ch <= 'Z' )
@@ -1798,7 +2327,8 @@ BOOL fFwd;
             {
             default:
 
-#if defined(DBCS) && !defined(KOREA)
+//#ifdef JAPAN
+#if defined(JAPAN) || defined(KOREA)
                 if(IsDBCSLeadByte(chSearch))
                     cbLastMatch = 2;
 #endif
@@ -2012,4 +2542,219 @@ else
     SetWindowText(hParentWw, (LPSTR)szT);
     }
 }
+#if defined(JAPAN) || defined(KOREA) /*t-Yoshio*/
+BOOL (NEAR J_FChMatch(ch, chNext, pichPat, pichDoc))
+CHAR ch;
+CHAR chNext;
+int *pichPat;
+int *pichDoc;
+{
+    int ich = *pichPat;
+    CHAR chSearch = szSearch[ich];
+    CHAR chSearchNext = szSearch[ich+1];
+    WORD dchSearch;
+    BOOL fPrefixed = false;
+
+    if(!fSearchCase ) {
+#ifdef JANPAN
+        if(ch == 0x82 && chNext >= 0x60 && chNext <= 0x79 )
+            chNext = 0x21 + chNext;
+#else
+        if(ch == 0xA3 && (chNext >= 0xC1 && chNext <= 0xDA))
+            chNext = 0x20 + chNext;
+#endif
+        else if( ch >= 'A' && ch <= 'Z' )
+            ch += 'a' - 'A';
+    }
+
+    for(;;) {
+        if( chSearch == chPrefixMatch ) {
+            if(fPrefixed) {
+                if(ch == chPrefixMatch) {
+                    *pichPat = ich + 1;
+                    return true;
+                }
+                break;
+            }
+            chSearch = chSearchNext;
+            ich++;
+            if(IsDBCSLeadByte(chSearch)) {
+                chSearchNext = szSearch[ich+1];
+                continue;
+            }
+            fPrefixed = true;
+            switch(chSearch)
+            {
+                default:
+                    continue;
+                case chMatchEol:
+                    chSearch = chEol;
+                    break;
+                case chMatchTab:
+                    chSearch = chTab;
+                    break;
+                case chMatchNBSFile:
+                    chSearch = chNBSFile;
+                    break;
+                case chMatchNewLine:
+                    chSearch = chNewLine;
+                    break;
+                case chMatchNRHFile:
+                    chSearch = chNRHFile;
+                    break;
+                case chMatchSect:
+                    chSearch = chSect;
+                    break;
+                case chMatchWhite:
+                    if(IsDBCSLeadByte((BYTE)ch)) {
+#if defined(JAPAN)
+                        if(ch == 0x81 && chNext == 0x40) {
+#else
+                        if(!fSearchDist && (ch == 0xA1 && chNext == 0xA1)) {
+#endif
+                            fMatchedWhite = true;
+                            return true;
+                        }
+                    }
+                    else if( ch == chSpace || ch == chReturn || ch == chEol ||
+                            ch == chNBSFile || ch == chTab || ch == chNewLine || ch == chSect )
+                    {
+                        fMatchedWhite = true;
+                        return true;
+                    }
+                    if(fMatchedWhite) {
+                        if(szSearch[ich+1] =='\0') {
+                            *pichPat = ich + 1;
+                            return true;
+                        }
+                        *pichPat = ich++;
+                        fMatchedWhite = false;
+                        chSearch = szSearch[ich];
+                        chSearchNext = szSearch[ich+1];
+                        break;
+                    }
+#ifdef KOREA
+                        fMatchedWhite = false;
+			return false;
+#else
+                break;
+#endif
+            }
+        }
+        if( chSearch == chMatchAny ) {
+            if(ch == chReturn || ch == chNRHFile)
+                return true;
+            if(!fPrefixed || ch == chMatchAny) {
+                *pichPat = ich + 1;
+                return true;
+            }
+            break;
+        }
+        if(chSearch == chSpace ) {
+            if(ch == chSpace || ch == chNBSFile || (ch == 0x81 && chNext == 0x40)) {
+                *pichPat = ich + 1;
+                return true;
+            }
+            break;
+        }
+        if(chSearch == chHyphen ) {
+            if(ch == chHyphen || ch == chNRHFile || ch == chNBH) {
+                *pichPat = ich + 1;
+                return true;
+            }
+            break;
+        }
+        if(!fSearchDist)
+        {
+            CHAR Doc[3];
+            CHAR Pat[3];
+            CHAR tmp[3];
+            Doc[0] = Doc[1] = Doc[2] = '\0';
+            Pat[0] = Pat[1] = Pat[2] = '\0';
+            if(IsDBCSLeadByte((WORD)chSearch)) {
+                Pat[0] = chSearch;
+                Pat[1] = chSearchNext;
+                ich += 2;
+            }
+            else {
+                tmp[0] = chSearch;
+                tmp[1] = tmp[2] = '\0';
+                if(chSearch >= 0xca && chSearch <= 0xce) {
+                    if(chSearchNext == 0xde || chSearchNext == 0xdf ) {
+                        tmp[1] = chNext;
+                        ich += 1;
+                    }
+                }
+                else if(chSearch >= 0xa6 && chSearch <= 0xc4) {
+                    if(chSearchNext == 0xde ) {
+                        tmp[1] = chNext;
+                        ich += 1;
+                    }
+                }
+                ich += 1;
+                myHantoZen(tmp,Pat,3);
+            }
+            if(IsDBCSLeadByte((BYTE)ch))
+            {
+                if(Pat[0] == ch && Pat[1] == chNext)
+                {
+                    *pichPat = ich;
+                    return  true;
+                }
+                else
+                    return false;
+            }
+            else {
+                tmp[0] = ch;
+                if(ch >= 0xca && ch <= 0xce) {
+                    if(myIsSonant(Pat[0],Pat[1]) && chNext == 0xde || chNext == 0xdf ) {
+                        tmp[1] = chNext;
+                        cbLastMatch = 2;
+                        *pichDoc++;
+                    }
+                }
+                else if(ch >= 0xa6 && ch <= 0xc4) {
+                    if(!myIsSonant(Pat[0],Pat[1]) && chNext == 0xde ) {
+                        tmp[1] = chNext;
+                        cbLastMatch = 2;
+                        *pichDoc++;
+                    }
+                }
+                myHantoZen(tmp,Doc,3);
+
+                if(Pat[0] == Doc[0] && Pat[1] == Doc[1])
+                {
+                    *pichPat = ich;
+                    return true;
+                }
+                else if(ch == chReturn || ch == chNRHFile)
+                    return true;
+                else
+                    return  false;
+            }
+            return false;
+        }
+        if( chSearch == ch) {
+            if(IsDBCSLeadByte((BYTE)ch)) {
+                if(chSearchNext == chNext) {
+                    *pichPat = ich + 2;
+                    return true;
+                }
+                else
+                    return false;
+            }
+            *pichPat = ich + 1;
+            return true;
+        }
+        else if(ch == chReturn || ch == chNRHFile)
+            return true;
+        break;
+    }
+        /*UnMatched*/
+        fMatchedWhite = false;
+        return false;
+}
+#endif
+
+
 
