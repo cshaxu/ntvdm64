@@ -40,8 +40,11 @@ runtime7 cached build,dual26 hashes,71 media identities and source/consumer
 checks passed. Protected Win16 WRITE.EXE and archive unchanged. No guest
 rebuild/patch. Two groups since P6 Full25/25; S19 closure still requires Full.
 All97 G source ledgers have been processed:1781 mapped rows,1744 unique
-current declared XP source targets,zero hash mismatches. This is source
-identity proof, not permission to close media/capability gaps.
+current declared XP source targets,zero hash mismatches. Independent
+[tracked-tree audit](../etc/evidence/t485-s1/guest-source-final-identity.md)
+checks all1746 tracked guest files:all raw XP originals,zero missing/different.
+SP1 EDIT/QBASIC archive originals also match. These are identity proofs,
+not permission to close media/capability gaps.
 S19 source reduction317points/276672lines includes partial G079(7/3476)
 and G093(3/324); XP source diff0.
 [G079](../etc/evidence/t485-s1/g079.md) media disposition and

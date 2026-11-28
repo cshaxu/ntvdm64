@@ -1,0 +1,38 @@
+{
+  "head": "48da6c41ab71035d55031d8fb182994d20114a07",
+  "guest_tree": "8f6a1cf51e10cce968912efec0df1d8bfd32ebee",
+  "xp_commit": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "tracked_files": 1746,
+  "exact": 1746,
+  "missing": [],
+  "different": [],
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "editor_originals": [
+    {
+      "member": "WINNT/EDIT.COM",
+      "source": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/edit.com",
+      "sha256": "e0a0b24fee4037cb050670661c30ad7ecc0ea9483938152fca3d807c443e8a46",
+      "exact": true
+    },
+    {
+      "member": "WINNT/EDIT.HLP",
+      "source": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/edit.hlp",
+      "sha256": "deb09a378b88f46a5ba3c755afe03b9b2b0e18c929d9cdb24003b6bf0caee631",
+      "exact": true
+    },
+    {
+      "member": "WINNT/QBASIC.EXE",
+      "source": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/qbasic.exe",
+      "sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1",
+      "exact": true
+    },
+    {
+      "member": "WINNT/QBASIC.HLP",
+      "source": "Source/XPSP1/NT/base/mvdm/dos/v86/cmd/qbasic/qbasic.hlp",
+      "sha256": "6740dba6966378c317a6273299157db1388d6b5820ecb7a05ab68cf2af96a8db",
+      "exact": true
+    }
+  ],
+  "scope": "Tracked guest source raw identity and original SP1 editor archive identities; not runtime acceptance",
+  "procedure": "git ls-files src/mvdm-guest; fixed XP ls-tree; cat-file --batch raw byte comparison; ZipFile member bytes versus fixed XP git show objects"
+}

@@ -425,3 +425,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G091-G095 delivery](g091-g095.md), [receipt](g091-g095-result.json), [G093 media](g093.md).
 
 - [G096-G097 source delivery](g096-g097.md), [receipt](g096-g097-result.json).
+
+- [Complete tracked guest identity audit](guest-source-final-identity.md), [receipt](guest-source-final-identity.json).
