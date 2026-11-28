@@ -391,3 +391,7 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G021-G030 original DOS source delivery](g021-g030.md).
 
 - [G021-G030 final receipt](g021-g030-result.json).
+
+- [G031-G033 final DOS tools](g031-g033.md) and [S16 source closure inventory](s16-closure-inventory.json).
+
+- [S16 closure](s16-closure.md) and [final receipt](g031-g033-result.json).

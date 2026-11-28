@@ -1,0 +1,86 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/stripdd/makefile",
+    "before_sha256": "34a1b39b572f1441eb556128c5c81537aa409aafa7930335abf9a4cd92093050",
+    "old_tree": "OpenNT",
+    "old_blob": "ac264b66c6e788e68fe187bb469ccae2f6068585",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g032/001-makefile",
+    "target": "src/mvdm-guest/dos/v86/tools/src/stripdd/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/stripdd/makefile",
+    "xp_blob": "ac264b66c6e788e68fe187bb469ccae2f6068585",
+    "xp_sha256": "7775749a262bd1b60de2f5a45956c9aee411727eda04bb57cf34a402441065a3",
+    "before_vs_old": [
+      1,
+      12
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/stripdd/sources",
+    "before_sha256": "3f6dc74093e2ae5274cb5e03bf30fef813baee5c9967bf80e1b2198953c4f17c",
+    "old_tree": "OpenNT",
+    "old_blob": "c842457c70c9f3e5cefd60266feb4b423a1337ec",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g032/002-sources",
+    "target": "src/mvdm-guest/dos/v86/tools/src/stripdd/sources",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/stripdd/sources",
+    "xp_blob": "628381b579b8380bd864749d309cc2b76d6e0406",
+    "xp_sha256": "a8c1d89dcf124ac04803ed6077f0909aa41be24ce1a2902ae3b87a9adb574385",
+    "before_vs_old": [
+      1,
+      28
+    ],
+    "before_vs_xp": [
+      1,
+      25
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/stripdd/stripdd.c",
+    "before_sha256": "7a5e4536964d312c24af6f11ba387b6845c92e089a08d843f72a52c36f0956ff",
+    "old_tree": "OpenNT",
+    "old_blob": "e3c5333a19de84fec4985d25c204b986a235cf91",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g032/003-stripdd.c",
+    "target": "src/mvdm-guest/dos/v86/tools/src/stripdd/stripdd.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/stripdd/stripdd.c",
+    "xp_blob": "e00f50457cec86abc9caa3c19cad0349eb2d1ead",
+    "xp_sha256": "82d2751256345c2d9714948d56e5dd38a6d25de3c2e4246d177214ec4c88e7f0",
+    "before_vs_old": [
+      1,
+      368
+    ],
+    "before_vs_xp": [
+      1,
+      368
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/stripdd/stripdd.def",
+    "before_sha256": "db12d9b5980e83aee6c4bc75bb0816a56e3c46c01eb3b459b28385ade4c59ebc",
+    "old_tree": "OpenNT",
+    "old_blob": "608b997e61ae59422743c94fbae1f6d8b7f3db82",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g032/004-stripdd.def",
+    "target": "src/mvdm-guest/dos/v86/tools/src/stripdd/stripdd.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/stripdd/stripdd.def",
+    "xp_blob": "6cfac0ab3c6be2c5c7b1df29f66a0aea8753ccb0",
+    "xp_sha256": "aa2857e6ade7c8af85bbf1800ab6f6ef5e027056c1cef8f2bfe40bd12ce5c761",
+    "before_vs_old": [
+      1,
+      14
+    ],
+    "before_vs_xp": [
+      1,
+      12
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

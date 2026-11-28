@@ -1,0 +1,86 @@
+[
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.c",
+    "before_sha256": "d41ccc8bb473c1bb4c0fd6a7baf0d19b933602a2c9ef5a5b9660b2f4a79c8163",
+    "old_tree": "OpenNT",
+    "old_blob": "7574465d2484b13223ecbc046da8e04edac597a0",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g031/001-h2inc.c",
+    "target": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/h2inc/h2inc.c",
+    "xp_blob": "7574465d2484b13223ecbc046da8e04edac597a0",
+    "xp_sha256": "c7c8aa7103b818b037b731f294412a85a36a2ef697517f7152bef8de17d757ce",
+    "before_vs_old": [
+      1,
+      4748
+    ],
+    "before_vs_xp": [
+      1,
+      4748
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.def",
+    "before_sha256": "364bba7cb75e4e54c9f2ac8454c633b06c73c3b7dc5cbe5e7ed5c48b05a30116",
+    "old_tree": "OpenNT",
+    "old_blob": "406495db2fa81230b4faeff8d991f7bc06eaec61",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g031/002-h2inc.def",
+    "target": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/h2inc/h2inc.def",
+    "xp_blob": "406495db2fa81230b4faeff8d991f7bc06eaec61",
+    "xp_sha256": "cffd9fd2d0a2c01759dab1a0b68c37065f30cd053a9dcc7fb96533aa1b68debe",
+    "before_vs_old": [
+      1,
+      2
+    ],
+    "before_vs_xp": [
+      1,
+      2
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.doc",
+    "before_sha256": "89f3ff85ca1e1c4f4359065c6a996982ef79b6e39c8c3b0835a93b9439eb29d4",
+    "old_tree": "OpenNT",
+    "old_blob": "662a22495d1bc720bd9d5f091780183cd717f2ba",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s16/g031/003-h2inc.doc",
+    "target": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.doc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/h2inc/h2inc.doc",
+    "xp_blob": "15688d084e7636db6470be51c18cfad5127087f8",
+    "xp_sha256": "1a57831158b09a98e760ee0fe58cd09a09f59175c8ac56a2529f2b8eda46a17b",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      408
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.mak",
+    "before_sha256": "83606d34c4266852cd70ddda991c2c403bb4851dd2be5fb8593078c39e5f229d",
+    "old_tree": "OpenNT",
+    "old_blob": "684fe4b5cbdffd0d11e11dde3ea1ca7641a68c95",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s16/g031/004-h2inc.mak",
+    "target": "src/mvdm-guest/dos/v86/tools/src/h2inc/h2inc.mak",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/dos/v86/tools/src/h2inc/h2inc.mak",
+    "xp_blob": "684fe4b5cbdffd0d11e11dde3ea1ca7641a68c95",
+    "xp_sha256": "c5cb9309bb45cc6ad3a75b7d9d705d4ddb06339504edc9b4fa3a99c9e075b32b",
+    "before_vs_old": [
+      1,
+      54
+    ],
+    "before_vs_xp": [
+      1,
+      54
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]
