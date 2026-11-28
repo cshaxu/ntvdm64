@@ -1,0 +1,219 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/KEYBOARD.RES",
+    "before_sha256": "ed251da372c5d5576b58d7a9cc9e65723ba8061aad7860b0f33add0852f48743",
+    "old_tree": "OpenNT",
+    "old_blob": "cdf3070c4e95404fc98b19be47ad944aceb98c2f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/001-KEYBOARD.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/kbd.def",
+    "before_sha256": "82ab6a0f693e941bb4ed4d5a48abd781b9b2c96e8fb6d34d130cd86415d14170",
+    "old_tree": "OpenNT",
+    "old_blob": "c5961214d5c5b03c072ea8cb2bb7c30ad883261d",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g060/002-kbd.def",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/kbd.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/kbd.def",
+    "xp_blob": "c5961214d5c5b03c072ea8cb2bb7c30ad883261d",
+    "xp_sha256": "3a7425e9b0a719b19724e8d53d860be7ef73c1073b3b900f8fb5807c4b1c2994",
+    "before_vs_old": [
+      1,
+      236
+    ],
+    "before_vs_xp": [
+      1,
+      236
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/kbdlocal.OBJ",
+    "before_sha256": "d2e932115aeeec1f9e2d25f9b4f0c37643fa5c3bd4f4f64ceb158ce5e92c3061",
+    "old_tree": "opennt-src-2",
+    "old_blob": "95cbb6e9e09c1746cc5bc97c7454f7afa563321a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/003-kbdlocal.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/kbdlocal.asm",
+    "before_sha256": "3a0bb0791af49a15936ed8ddc6afb41ce1993081a2fe7f4ac965f0effc3a4aed",
+    "old_tree": "OpenNT",
+    "old_blob": "6f14045c6dd2c1d4c5b6a39ef3d17ae29d8831cc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/004-kbdlocal.asm",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/kbdlocal.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/kbdlocal.asm",
+    "xp_blob": "1cc86140cfef9975179f50cd8b3967f638dfeac8",
+    "xp_sha256": "8ecfecb6ed54c4fe0bd260c9c94c02fd30146792fc06c6398308ccc0e9253980",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      625
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.OBJ",
+    "before_sha256": "cb0ed5449c17b7a140ca2314749e507c146a40f697c81ab99b17e260562c1eac",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d8d83a16f43fb4b420a542f329bc30be053c2588",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/005-keyboard.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.asm",
+    "before_sha256": "279d4bf8de3dbc9849651d93dc1ec5e824a1830506242c5ac1642df701916c75",
+    "old_tree": "OpenNT",
+    "old_blob": "45237e8d03ed9724429f37b7c78dc4e1b360cf7d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/006-keyboard.asm",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/keyboard.asm",
+    "xp_blob": "ea40c88b8f4226351e391838b6b3ce365c43488b",
+    "xp_sha256": "01d1e51f911a6078140982571f6e78023dc2d48579a397cd7ac7403d1709f229",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      323
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.def",
+    "before_sha256": "54493a986e588ece52684d9be94bda34a5e9cfa9b92c0adb7b2ddd5ccea5116b",
+    "old_tree": "OpenNT",
+    "old_blob": "4bbe239c727cfbaaff6d1c15fd3fec1ce0392059",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g060/007-keyboard.def",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/keyboard.def",
+    "xp_blob": "4bbe239c727cfbaaff6d1c15fd3fec1ce0392059",
+    "xp_sha256": "e23804ad1eaa7751f79a252876270fba2a4945b00cb5bf1f70d16e8a3cb1fb53",
+    "before_vs_old": [
+      1,
+      60
+    ],
+    "before_vs_xp": [
+      1,
+      60
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.drv",
+    "before_sha256": "c34d7d8d71453dd7567c6db28958a0d4d11e4b198cfc436f4d430d93a5a3584c",
+    "old_tree": "OpenNT",
+    "old_blob": "90a1b158aba425ec79a97fb51d703df1fa90fe5a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/008-keyboard.drv",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.lrf",
+    "before_sha256": "ed6ef06efbd98051437135f45529eb057246abbecf10eaf6d8dd9a7230585a93",
+    "old_tree": "opennt-src-2",
+    "old_blob": "39bf886c206cfc2289a812255120dfef68d8c7fc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/009-keyboard.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.map",
+    "before_sha256": "9cb0e3dbc4e2835cb4f5b477b45ec926a5545cb9a13390ced38748128c1e9d9b",
+    "old_tree": "OpenNT",
+    "old_blob": "9ed7483c7adb19904e0bcee2d74550e626f92dc5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/010-keyboard.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.rc",
+    "before_sha256": "85ae02330e6fa0d472a448e3186d75b3aaa11cdfc68e71916fdad9cabcf65df0",
+    "old_tree": "OpenNT",
+    "old_blob": "abd869a70ecba257d3e0ffb2a53230918b1fb660",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g060/011-keyboard.rc",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/keyboard.rc",
+    "xp_blob": "abd869a70ecba257d3e0ffb2a53230918b1fb660",
+    "xp_sha256": "5fe8babdf06ffdc94a1683a9ee2703eb0b6189a99bf5e19e829d3f6a6ca20a0d",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.rcv",
+    "before_sha256": "85b7a4631dcebad2e0f195e1ea98018c82cb807799f9652c3b7be79dea73c6fb",
+    "old_tree": "OpenNT",
+    "old_blob": "4073682a63bd7deef37f85e15186a98ae45519de",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/012-keyboard.rcv",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/keyboard.rcv",
+    "xp_blob": "58989318caf9e56ddb8357455c9e3fd90662b47d",
+    "xp_sha256": "2fc127fc329d22f5ad846101f80b6a65dd2b143a998a60cc00290803692ac235",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/keyboard.sym",
+    "before_sha256": "8d0045200467468c40cc8b4877cddcac40e9827fea148393a8af05c0c3768580",
+    "old_tree": "OpenNT",
+    "old_blob": "aba4b1e88a9b5c63fa8ff40b46be74f7131e0582",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g060/013-keyboard.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/keyboard/makefile",
+    "before_sha256": "54658eb605886a0f11ef8f3d351cf3e04db0a63152413774cc5cc1637aca4cf3",
+    "old_tree": "OpenNT",
+    "old_blob": "11ecfe4721f3bd52bc6fcfc4ad650efd30edba38",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g060/014-makefile",
+    "target": "src/mvdm-guest/wow16/drivers/keyboard/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/keyboard/makefile.sub",
+    "xp_blob": "28e63979b22b4a31a95329dd8983b88414d9211e",
+    "xp_sha256": "45b23a98393ee3f3574edd2968e6b21351be5623953364aea25dbd4599abf7c5",
+    "before_vs_old": [
+      1,
+      228
+    ],
+    "before_vs_xp": [
+      1,
+      203
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

@@ -1,0 +1,268 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/CONFIG.BIN",
+    "before_sha256": "1efc7405a1d85c153265e09575f6fca60d60c885b136b7da8fe64520234fc4de",
+    "old_tree": "OpenNT",
+    "old_blob": "5e38192c0d9567622dbeb2e0a7987963a05e6541",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/001-CONFIG.BIN",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/DISPLAY.EXE",
+    "before_sha256": "943c2e3499e64157d11c81c85db7586e13af623044880876b390fbfcfac3cfb6",
+    "old_tree": "OpenNT",
+    "old_blob": "aa959299fed074dfe9f2f06f9ea59c4c2efba73a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/002-DISPLAY.EXE",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/DISPLAY.RES",
+    "before_sha256": "c7b404b5f471b15eb384865ab67442f20786a90a02e16d833f1296b132ff6720",
+    "old_tree": "OpenNT",
+    "old_blob": "06812a77cf26df17deffb908bd7ac80d34113093",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/003-DISPLAY.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/config.LST",
+    "before_sha256": "46504b4494ff94a94c152d579b46337325a620b455185db0b4a58174902b4465",
+    "old_tree": "opennt-src-2",
+    "old_blob": "ccb875f292f3023af1c43d3ee569b1b36e4cfbca",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/004-config.LST",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/config.OBJ",
+    "before_sha256": "46e2aacd437ec16b472a23aaa343f245029393fff6fb93dcc58eff2c9508a5af",
+    "old_tree": "opennt-src-2",
+    "old_blob": "c8e1a995337f63e9cdeaa7fb5a9b007ff3ff7f3c",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/005-config.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/config.asm",
+    "before_sha256": "5459eddfd40b6196f2b4b5219efd816ceb10e252ca8cef04c7f90220e8ad8f7c",
+    "old_tree": "OpenNT",
+    "old_blob": "b2b67cb8698d32ebdca9582ad1d7a4f2b9dfb5f8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/006-config.asm",
+    "target": "src/mvdm-guest/wow16/drivers/display/config.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/config.asm",
+    "xp_blob": "d8b7c3a2a3427a42635d5bb8dd110aabc197165a",
+    "xp_sha256": "0566010ed8ea0129e56162f41b852980ff109a93c07f876df2e7d7af04fe508f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      128
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/config.exe",
+    "before_sha256": "17879142d347be4180e84360ee862095b7b0e88980c22894a9ce4fb011596f16",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "f0cbb2cfeb9d9127416938b7bb7bf6f3d2cb2bc5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/007-config.exe",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.LST",
+    "before_sha256": "fe4137b42c9b4dccbc7ab4fa9b0722224a7f66992379992ddaf24887d842914c",
+    "old_tree": "opennt-src-2",
+    "old_blob": "c74fcc67b31c6da5f31ee7faa34b273752a82ff2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/008-display.LST",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.OBJ",
+    "before_sha256": "fafd24caf3ddf17df051b7ad829f304f824084c6731079216695dee09f8fed60",
+    "old_tree": "opennt-src-2",
+    "old_blob": "f44ce70fb9179c4048a5762a930eb9cdc296ddde",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/009-display.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.asm",
+    "before_sha256": "8daa82330ddbeb3581ccb8e54b822cd72a2da96db0029cc50e68fa6a42de1c1d",
+    "old_tree": "OpenNT",
+    "old_blob": "d13a4502b4883b099a3cfbd2f7c2d2aa619f83fe",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/010-display.asm",
+    "target": "src/mvdm-guest/wow16/drivers/display/display.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/display.asm",
+    "xp_blob": "fd5232814b204161a7d71b1d921eedf46de4bac4",
+    "xp_sha256": "4f94ec03368f0591ac55d18b299167583bd897f32ae2b9791ccf2b502b15cbc0",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      183
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.def",
+    "before_sha256": "a9539c1581e6fdcc62f63bc4403a7080ecc55857893277aa089ac0ddce05ca21",
+    "old_tree": "OpenNT",
+    "old_blob": "175fbfa33501942c2dcbea495e5c1c35b6ecb934",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g059/011-display.def",
+    "target": "src/mvdm-guest/wow16/drivers/display/display.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/display.def",
+    "xp_blob": "a75be14291277f34b13c86f9ff7e0c2770423e3f",
+    "xp_sha256": "918187fa7b5094a64b17ba345462ec0ac3a818753fed5b3c07fb2070aff245fd",
+    "before_vs_old": [
+      1,
+      34
+    ],
+    "before_vs_xp": [
+      1,
+      35
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.lrf",
+    "before_sha256": "b06bbbc02513965d7de17ecd1a9389082e9ef81dd0f49790fc0871e10ecab372",
+    "old_tree": "opennt-src-2",
+    "old_blob": "9682a93c3b16c37c4e8704164587d1365891972b",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/012-display.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.map",
+    "before_sha256": "4d9a931f3c331d78354d9d672c9c756e7775184f824f99eeb98b9e8cc2f2c964",
+    "old_tree": "OpenNT",
+    "old_blob": "9f4df10bd8712a5612f609bca389687adb0e4202",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/013-display.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.rc",
+    "before_sha256": "34e98adea5f0bc3c3723e6c07c5a632ad507787f28cacc403860c53c4a064ebb",
+    "old_tree": "OpenNT",
+    "old_blob": "585d45ccef4215ed462746de3b2847c5bf7e7a28",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g059/014-display.rc",
+    "target": "src/mvdm-guest/wow16/drivers/display/display.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/display.rc",
+    "xp_blob": "585d45ccef4215ed462746de3b2847c5bf7e7a28",
+    "xp_sha256": "1e74520eeadfabd814762a49c81494c62d9d48e486246de5b20f1ac4d4b56dd5",
+    "before_vs_old": [
+      1,
+      16
+    ],
+    "before_vs_xp": [
+      1,
+      16
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.rcv",
+    "before_sha256": "bc3b9098b0a6c3cf78956e7deb61b97410259ed61c73e94db3faec39e0eadde9",
+    "old_tree": "OpenNT",
+    "old_blob": "517d1b262611ae5b2e4eb4edf078b08fe31aceaa",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/015-display.rcv",
+    "target": "src/mvdm-guest/wow16/drivers/display/display.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/display.rcv",
+    "xp_blob": "596a32d4d2ee8792ec1c4fbfbde542961f616b2c",
+    "xp_sha256": "979a9d220e61852cfa87f5658b5d619644aec62be806e49fc186f4aa37529e98",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/display.sym",
+    "before_sha256": "2f74b43251f2fc6ff3269920e4529545d460891f1c8eac344e820662603f4937",
+    "old_tree": "OpenNT",
+    "old_blob": "8cd59f8fe0cd999088a88a6fd37735b41ca70725",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/016-display.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/makefile",
+    "before_sha256": "c234e06726d09f113bce364366b704446fb7ebe5e4c549e8f89ccbecbfa50e19",
+    "old_tree": "OpenNT",
+    "old_blob": "673e1a1ad14afb4560059ceb7ef9231f21577a4a",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g059/017-makefile",
+    "target": "src/mvdm-guest/wow16/drivers/display/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/display/makefile.sub",
+    "xp_blob": "14ac129d5b93b0b2daec24bf289e72a200a25805",
+    "xp_sha256": "2ccc090a6e1e48ab04e41b1de585e6a4fa81777843d91f73da0b61a380b1bc47",
+    "before_vs_old": [
+      1,
+      242
+    ],
+    "before_vs_xp": [
+      1,
+      213
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/vga.drv",
+    "before_sha256": "943c2e3499e64157d11c81c85db7586e13af623044880876b390fbfcfac3cfb6",
+    "old_tree": "OpenNT",
+    "old_blob": "aa959299fed074dfe9f2f06f9ea59c4c2efba73a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/018-vga.drv",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/vga.map",
+    "before_sha256": "4d9a931f3c331d78354d9d672c9c756e7775184f824f99eeb98b9e8cc2f2c964",
+    "old_tree": "OpenNT",
+    "old_blob": "9f4df10bd8712a5612f609bca389687adb0e4202",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/019-vga.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/display/vga.sym",
+    "before_sha256": "2f74b43251f2fc6ff3269920e4529545d460891f1c8eac344e820662603f4937",
+    "old_tree": "OpenNT",
+    "old_blob": "8cd59f8fe0cd999088a88a6fd37735b41ca70725",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g059/020-vga.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

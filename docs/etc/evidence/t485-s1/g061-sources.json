@@ -1,0 +1,187 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/MOUSE.EXE",
+    "before_sha256": "2fa5611bb18edd9c0f35e0a6b479b9d9db17549aed811ab692bd79c3e899f890",
+    "old_tree": "OpenNT",
+    "old_blob": "9b86d801580f267adb3e50e053c78587d3c15c89",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/001-MOUSE.EXE",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/MOUSE.RES",
+    "before_sha256": "51ef8422c756bebc954f94f88609d78b4105fb6c0333e8194178cf49aa20248d",
+    "old_tree": "OpenNT",
+    "old_blob": "dea784fbc50badb0e66610fb5221afff10f8ceda",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/002-MOUSE.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/makefile",
+    "before_sha256": "88400df39f5f0b7d273f598a7df3d6152f611a7819ac1434cec983fb200e8d72",
+    "old_tree": "OpenNT",
+    "old_blob": "20e1807c5e5070c94a07c1b1c3f9c106a83240ef",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g061/003-makefile",
+    "target": "src/mvdm-guest/wow16/drivers/mouse/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/mouse/makefile.sub",
+    "xp_blob": "2677cbc90fa488a3139d938af56cdf121390d4d8",
+    "xp_sha256": "a4cd45731a1bb119593a3d4ef7d7f52b3ab1b0257cd7bfbe2c6418e0f459f5c2",
+    "before_vs_old": [
+      1,
+      220
+    ],
+    "before_vs_xp": [
+      1,
+      184
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.LST",
+    "before_sha256": "a750b5488250f45265e66d51e1c4c69fbda85b68eec8c0cb2c59b79d3853fdcc",
+    "old_tree": "opennt-src-2",
+    "old_blob": "94522a03c1147a5d08ae2a24b1173cf868ca46c4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/004-mouse.LST",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.OBJ",
+    "before_sha256": "57668874405e193ee094321aa6c77b7780771be2ab060098e2868c87cd3e7ce8",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "1abc05ccc3ad265e61e6e1d585bd3a38be8919b4",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/005-mouse.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.asm",
+    "before_sha256": "fcaa2b2421db21f0b86b5fcc9cd8658436e3e32f575825f16b48bdb1b21fc7bb",
+    "old_tree": "OpenNT",
+    "old_blob": "89b0d462471a0c411a8d3d34b2a5c7afdd916999",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/006-mouse.asm",
+    "target": "src/mvdm-guest/wow16/drivers/mouse/mouse.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/mouse/mouse.asm",
+    "xp_blob": "82d26ffd00d5c3d7ac0a4eb430e24bb33ca1bc27",
+    "xp_sha256": "c673ae5bf906da59e3c78cb929d8afe14de8be1f61d640c8a2ed626195761837",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      448
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.def",
+    "before_sha256": "17947523017d793321f13e95019f4958917d32611f8971ba9c81e8f7319ec400",
+    "old_tree": "OpenNT",
+    "old_blob": "05dd6a17949c30433c69a41899cab22759fcb5ca",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g061/007-mouse.def",
+    "target": "src/mvdm-guest/wow16/drivers/mouse/mouse.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/mouse/mouse.def",
+    "xp_blob": "05dd6a17949c30433c69a41899cab22759fcb5ca",
+    "xp_sha256": "b270078d63f9b5843a5565e83faaf868d9f261f05deb9c61f1ef222a96e24087",
+    "before_vs_old": [
+      1,
+      32
+    ],
+    "before_vs_xp": [
+      1,
+      32
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.drv",
+    "before_sha256": "2fa5611bb18edd9c0f35e0a6b479b9d9db17549aed811ab692bd79c3e899f890",
+    "old_tree": "OpenNT",
+    "old_blob": "9b86d801580f267adb3e50e053c78587d3c15c89",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/008-mouse.drv",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.lrf",
+    "before_sha256": "d96e4cdbc836149595651e2a3ec235ce42e090148d955f2b8f854f35b25fa140",
+    "old_tree": "opennt-src-2",
+    "old_blob": "d6a4f3e56788eb30a3a169ae83122bdad83b1872",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/009-mouse.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.map",
+    "before_sha256": "fc2046cca23f82dfce12e6abdea0ba49daf400b00482043e33a1d003cb078d4d",
+    "old_tree": "OpenNT",
+    "old_blob": "d5a556e3ad9905cb9e8f1d4412e482c7fe30365d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/010-mouse.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.rc",
+    "before_sha256": "9928a0ff7c825c1ccce1eff07e2c2752de334996b6716db092cc0ba3ff7bcb28",
+    "old_tree": "OpenNT",
+    "old_blob": "63c7913b7b2453612fcda847a0db3ab1c2fc39d4",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g061/011-mouse.rc",
+    "target": "src/mvdm-guest/wow16/drivers/mouse/mouse.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/mouse/mouse.rc",
+    "xp_blob": "63c7913b7b2453612fcda847a0db3ab1c2fc39d4",
+    "xp_sha256": "811a0f5004d34872592e28bb7962aa5fca01039abd70e94b096ea1ed8690cefd",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.rcv",
+    "before_sha256": "f4b564b4640636fa6d837005406f6d42d29863cf6afeee6f63dd00d293a41da0",
+    "old_tree": "OpenNT",
+    "old_blob": "dfe66d3d5c528d0f5091054fcaa5f622f552fa4f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/012-mouse.rcv",
+    "target": "src/mvdm-guest/wow16/drivers/mouse/mouse.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/mouse/mouse.rcv",
+    "xp_blob": "c18f8290a40390b488386bbd9de2090ddf467d2b",
+    "xp_sha256": "63164ebd589f40fc7776690457c8544fedda89227448c5d6152a0cec2fb7521f",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/mouse/mouse.sym",
+    "before_sha256": "3d3c78bc283521ba0b96f977a2714680e486c9b081ba95c37acb817ca155df09",
+    "old_tree": "OpenNT",
+    "old_blob": "b54d6de8e15b3ad15971a37957754d71029ef7f0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g061/013-mouse.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

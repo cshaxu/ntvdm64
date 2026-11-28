@@ -79,6 +79,13 @@ cBegin
         mov     ax,0
 cEnd
 
+
+; required for AutoSketch
+cProc	CheckCursor,<FAR,PUBLIC,WIN,PASCAL>
+cBegin
+        or     ax,ax  ;do nothing
+cEnd
+
 assumes DS,DATA
 
 assumes DS,NOTHING

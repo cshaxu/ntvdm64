@@ -2345,3 +2345,5 @@ post-publication targeted checks.
 - [G049-G051 original common-dialog cohort](evidence/t485-s1/g049-g051.md) and [receipt](evidence/t485-s1/g049-g051-result.json).
 
 - [G052-G058 original DDEML/COMM cohort](evidence/t485-s1/g052-g058.md) and [receipt](evidence/t485-s1/g052-g058-result.json).
+
+- [G059-G062 original drivers](evidence/t485-s1/g059-g062.md) and [receipt](evidence/t485-s1/g059-g062-result.json).

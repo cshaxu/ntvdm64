@@ -36,15 +36,38 @@ createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
 createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
 defgrp      DGROUP,DATA
 
-; Double byte range values for the Far East.
+; Double byte range values for the East Asia.
 ; The values defined here are for the Rest Of the World.
 ; These values are for the inquireData (KBINFO) structure defined below.
 ; ('KeyInfo' in the Kernel, pState in USER)
 ;
+; KKFIX 10/19/96 #56665
+ifdef JAPAN
+BeginRange1 equ	129		; 81h
+EndRange1   equ	159		; 9Fh
+BeginRange2 equ	224		; E0h
+EndRange2   equ	252		; FCh
+else ; not JAPAN
+ifdef TAIWAN                    ; Big-5 lead byte range, pisuih, 3/16/95'
+BeginRange1     equ     129     ; 81h
+EndRange1       equ     254     ; FEh
+else ; TAIWAN
+ifdef PRC                    ; GB2312 lead byte range, pisuih, 3/16/95'
+BeginRange1     equ     129     ; 81h Change to GBK lead byte, shanxu 2/22/96
+EndRange1       equ     254     ; FEh
+else ; PRC
+ifdef KOREA
+BeginRange1 equ 129
+EndRange1   equ 254
+else ; not KOREA
 BeginRange1 equ 255
 EndRange1   equ 254
+endif ; KOREA
+endif ; PRC
+endif ; TAIWAN
 BeginRange2 equ 255
 EndRange2   equ 254
+endif ; 
 
 sBegin  DATA
 

@@ -23,10 +23,17 @@
     include cmacros.inc
     include windefs.inc
     include vdmtib.inc
+    include dpmi.inc
     .list
 
     __acrtused = 0
     public  __acrtused  ;satisfy external C ref.
+
+ifdef DBCS
+externFP GetSystemDefaultLangID
+endif ; DBCS
+
+externFP WOW16Call
 
 
 createSeg   _TEXT,CODE,WORD,PUBLIC,CODE
@@ -69,11 +76,18 @@ cBegin
         pop     ds                              ; set DS = CS
         int     21h                             ; set the vector
         pop     ds                              ; restore DS
+ifdef DBCS
+        cCall   GetSystemDefaultLangID
+endif ; DBCS
         mov     ax,1
 cEnd
 
 
+ifdef   NEC_98
+INTA0    equ   0h       ;
+else    ; NEC_98
 INTA0    equ   20h      ;X'20' 8259 Interrupt Control Port
+endif   ; NEC_98
 EOI      equ   20h      ;X'20' 8259 End-of-Interrupt ack
 
 public keybd_int
@@ -111,8 +125,7 @@ hungapp_exit:
         pop     ax
         .286p
 
-        mov     ax,4CFFH            ; They said OK to Nuke app.
-        int     21h
+        DPMIBOP HungAppIretAndExit      ; They said OK to Nuke app.
 keybd_int   ENDP
 
 

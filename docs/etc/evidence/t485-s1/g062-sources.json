@@ -1,0 +1,167 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/SOUND.RES",
+    "before_sha256": "d73cfe9df6a7716d4a6469c18dfb65ea2d53178f68f85038f91a3cc4a3ad5ead",
+    "old_tree": "OpenNT",
+    "old_blob": "e6bf12249c72db076f2d36219d5ec7cf613d9d5a",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/001-SOUND.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/makefile",
+    "before_sha256": "655d4dab686593459cb54ef4305eb348cb3dc812b02b61a05a4de049b392b340",
+    "old_tree": "OpenNT",
+    "old_blob": "71554cdc96178b28285606fc6897673cab402345",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g062/002-makefile",
+    "target": "src/mvdm-guest/wow16/drivers/sound/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/sound/makefile.sub",
+    "xp_blob": "b4dcccab0261eac9997b7b2fc69e3c00b300fed2",
+    "xp_sha256": "07f4baaea597d5c18e5268419d258fb482e7e78ee8d5871ee9e9c99b9aad4499",
+    "before_vs_old": [
+      1,
+      218
+    ],
+    "before_vs_xp": [
+      1,
+      184
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.OBJ",
+    "before_sha256": "b5d900cccaf1efe98248e03c1df8d2bbc03d68bf7868fb791792e3bdefb56a4d",
+    "old_tree": "opennt-src-2",
+    "old_blob": "90ae1c69e92ec0d74686a9237ed8a787d60ec615",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/003-sound.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.asm",
+    "before_sha256": "eb4428f4d317591f5683af9c035c611bc88e14f90a5f71f7e166f754ffe02a23",
+    "old_tree": "OpenNT",
+    "old_blob": "c3fbd629a79e084beea380fa6fe7a002c6c8bd26",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/004-sound.asm",
+    "target": "src/mvdm-guest/wow16/drivers/sound/sound.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/sound/sound.asm",
+    "xp_blob": "89b0628d6191ac3c418081431ed43ad4862106e3",
+    "xp_sha256": "29f4d6646daa477779fa4e0206451a6ad6a1c6097c8abff2fa680ccba8d090c3",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      177
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.def",
+    "before_sha256": "19dd3320243e759dd32b822756ac6840fe897194e9ae96abcb6eebfb4b891e98",
+    "old_tree": "OpenNT",
+    "old_blob": "fdb91863d8141d8784b9e19ce97a9499e4e0e663",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g062/005-sound.def",
+    "target": "src/mvdm-guest/wow16/drivers/sound/sound.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/sound/sound.def",
+    "xp_blob": "fdb91863d8141d8784b9e19ce97a9499e4e0e663",
+    "xp_sha256": "c209c1c2cb171f794c166df08c7e043e636f2487e714a6d2cb67682bcc7a2d11",
+    "before_vs_old": [
+      1,
+      54
+    ],
+    "before_vs_xp": [
+      1,
+      54
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.drv",
+    "before_sha256": "d5932cbd4e0155a07d4d0f64c0f8afcdc3aefe90e06e7265c6651b10c2f03801",
+    "old_tree": "OpenNT",
+    "old_blob": "ebae494e2abb2c168c391463187f9c02e7ac72db",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/006-sound.drv",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.lrf",
+    "before_sha256": "52b82e03c0a64a596921cbbdf6f7f3c433cb463f9a476ee975c0aaba303f2cef",
+    "old_tree": "opennt-src-2",
+    "old_blob": "f4ef227542072fe59b35da12b3c91f52e25df385",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/007-sound.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.map",
+    "before_sha256": "07b50e474e458c45ee505a637a93d9ea2a62aba931ad6a335a69d38d05d83425",
+    "old_tree": "OpenNT",
+    "old_blob": "cee20e7a37315b8be09b854e8ec0663f308ae804",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/008-sound.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.rc",
+    "before_sha256": "19b2e7371684be926c69f7649be1d4a185e7a07905099e80d130773c1b246c29",
+    "old_tree": "OpenNT",
+    "old_blob": "1d5afb03dc21e58be90c0ea218d9a12dd22f21ac",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g062/009-sound.rc",
+    "target": "src/mvdm-guest/wow16/drivers/sound/sound.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/sound/sound.rc",
+    "xp_blob": "1d5afb03dc21e58be90c0ea218d9a12dd22f21ac",
+    "xp_sha256": "5ece27399abcba1902b53188195ad6419a32f28a97b11284a7c1efa4447eecc1",
+    "before_vs_old": [
+      1,
+      8
+    ],
+    "before_vs_xp": [
+      1,
+      8
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.rcv",
+    "before_sha256": "f0eca8cb6ba34da40995d8529ebda0d133f278b78d8bfd9126c0f03f3782fac2",
+    "old_tree": "OpenNT",
+    "old_blob": "2d5bfcce9dde08290d64265b6232e19c2ea40a21",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/010-sound.rcv",
+    "target": "src/mvdm-guest/wow16/drivers/sound/sound.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/drivers/sound/sound.rcv",
+    "xp_blob": "2a8856150ead00415b34979b639b4193b8440c8c",
+    "xp_sha256": "b6e0836be08fba1b6b30be7d4b42c5cc6b7727f337fd4872c4ce21d64b829cb4",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/drivers/sound/sound.sym",
+    "before_sha256": "c32403de36f70a00daf725ec24e59f322903df168a3c688ce14989d46707af93",
+    "old_tree": "OpenNT",
+    "old_blob": "f4ecd67e8ba47866344f40f314a41d8ed9698121",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g062/011-sound.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]
