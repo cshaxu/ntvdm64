@@ -118,6 +118,9 @@ static  SZCODE  szWidMapper[]           = "widMessage";
  *                initialization in the DEBUG version
  *
  ****************************************************************************/
+
+#pragma warning(4:4704)
+
 static  void NEAR PASCAL
 DebugInit(
     void
@@ -359,7 +362,7 @@ StackInit(
     gwStackSize = GetPrivateProfileInt( szMMSystem, szStackSize,
                                         DEF_STACK_SIZE, szSystemIni );
 
-    /* make sure value isn't something stupid */
+    /* make sure value isn't something bad */
     if ( gwStackSize < DEF_STACK_SIZE ) {
         gwStackSize = DEF_STACK_SIZE;
     }

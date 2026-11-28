@@ -249,6 +249,13 @@ midiOutGetDevCaps(
 
     V_WPOINTER(lpCaps, wSize, MMSYSERR_INVALPARAM);
 
+    if (ValidateHandle((HMIDIOUT)wDeviceID, TYPE_MIDIOUT)) {
+       return((UINT)midiOMessage((HMIDI)wDeviceID,
+                                 MODM_GETDEVCAPS,
+                                 (DWORD)lpCaps,
+                                 (DWORD)wSize));
+    }
+
     return midiOIDMessage( wDeviceID,
                           MODM_GETDEVCAPS, 0L, (DWORD)lpCaps, (DWORD)wSize);
 }
@@ -301,6 +308,13 @@ midiOutGetVolume(
     )
 {
     V_WPOINTER(lpdwVolume, sizeof(DWORD), MMSYSERR_INVALPARAM);
+
+    if (ValidateHandle((HMIDIOUT)wDeviceID, TYPE_MIDIOUT)) {
+       return((UINT)midiOMessage((HMIDI)wDeviceID,
+                                 MODM_GETVOLUME,
+                                 (DWORD)lpdwVolume,
+                                 0));
+    }
 
     return midiOIDMessage( wDeviceID, MODM_GETVOLUME, 0L, (DWORD)lpdwVolume, 0 );
 }
@@ -358,6 +372,13 @@ midiOutSetVolume(
     DWORD dwVolume
     )
 {
+    if (ValidateHandle((HMIDIOUT)wDeviceID, TYPE_MIDIOUT)) {
+       return((UINT)midiOMessage((HMIDI)wDeviceID,
+                                 MODM_SETVOLUME,
+                                 dwVolume,
+                                 0));
+    }
+
     return midiOIDMessage( wDeviceID, MODM_SETVOLUME, 0L, dwVolume, 0);
 }
 
@@ -1028,9 +1049,9 @@ midiOutCachePatches(
  *   least-significant bit represents physical channel 0; the
  *   most-significant bit represents physical channel 15. For
  *   example, if the patch on key number 60 is used by physical channels 9
- *	 and 15, element 60 would be set to 0x8200.
- *	
- *	 This function applies only to internal MIDI synthesizer devices.
+ *       and 15, element 60 would be set to 0x8200.
+ *
+ *       This function applies only to internal MIDI synthesizer devices.
  *   Not all internal synthesizers support patch caching. Use the
  *   MIDICAPS_CACHE flag to test the <e MIDIOUTCAPS.dwSupport> field of the
  *   <t MIDIOUTCAPS> structure filled by <f midiOutGetDevCaps> to see if the
@@ -1143,6 +1164,13 @@ midiInGetDevCaps(
     }
 
     V_WPOINTER(lpCaps, wSize, MMSYSERR_INVALPARAM);
+
+    if (ValidateHandle((HMIDIIN)wDeviceID, TYPE_MIDIIN)) {
+       return((UINT)midiIMessage((HMIDIIN)wDeviceID,
+                                 MIDM_GETDEVCAPS,
+                                 (DWORD)lpCaps,
+                                 (DWORD)wSize));
+    }
 
     return midiIIDMessage( wDeviceID,
                           MIDM_GETDEVCAPS, 0L, (DWORD)lpCaps, (DWORD)wSize);
@@ -1726,3 +1754,4 @@ midiIDMessage(
                         dwUser, dwParam1, dwParam2, lpProc, 0L, 5L );
 }
 #endif
+

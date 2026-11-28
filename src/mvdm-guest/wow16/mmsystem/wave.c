@@ -192,6 +192,13 @@ waveOutGetDevCaps(
 
     V_WPOINTER(lpCaps, wSize, MMSYSERR_INVALPARAM);
 
+    if (ValidateHandle((HWAVEOUT)wDeviceID, TYPE_WAVEOUT)) {
+       return((UINT)waveOMessage((HWAVE)wDeviceID,
+                                 WODM_GETDEVCAPS,
+                                 (DWORD)lpCaps,
+                                 (DWORD)wSize));
+    }
+
     return waveOIDMessage( wDeviceID, WODM_GETDEVCAPS, 0L,
                           (DWORD)lpCaps, (DWORD)wSize);
 }
@@ -244,6 +251,16 @@ waveOutGetVolume(
     )
 {
     V_WPOINTER(lpdwVolume, sizeof(DWORD), MMSYSERR_INVALPARAM);
+
+    if (ValidateHandle((HWAVEOUT)wDeviceID, TYPE_WAVEOUT)) {
+
+       return ( (UINT)waveOMessage( (HWAVE)wDeviceID,
+                                    WODM_GETVOLUME,
+                                    (DWORD)lpdwVolume,
+                                    0
+                                  ));
+
+    }
 
     return waveOIDMessage( wDeviceID,
                           WODM_GETVOLUME, 0L, (DWORD)lpdwVolume, 0);
@@ -303,7 +320,12 @@ waveOutSetVolume(
     DWORD dwVolume
     )
 {
-    return waveOIDMessage( wDeviceID, WODM_SETVOLUME, 0L, dwVolume, 0);
+
+   if (ValidateHandle((HWAVEOUT)wDeviceID, TYPE_WAVEOUT)) {
+      return((UINT)waveOMessage((HWAVE)wDeviceID, WODM_SETVOLUME, dwVolume, 0));
+   }
+
+   return waveOIDMessage( wDeviceID, WODM_SETVOLUME, 0L, dwVolume, 0);
 }
 
 /*****************************************************************************
@@ -1248,6 +1270,13 @@ waveInGetDevCaps(
 
     V_WPOINTER(lpCaps, wSize, MMSYSERR_INVALPARAM);
 
+    if (ValidateHandle((HWAVEIN)wDeviceID, TYPE_WAVEIN)) {
+       return((UINT)waveIMessage((HWAVE)wDeviceID,
+                                 WIDM_GETDEVCAPS,
+                                 (DWORD)lpCaps,
+                                 (DWORD)wSize));
+    }
+
     return waveIIDMessage( wDeviceID, WIDM_GETDEVCAPS,
                            0L, (DWORD)lpCaps, (DWORD)wSize);
 }
@@ -1772,7 +1801,7 @@ waveInReset(
  * @parm LPMMTIME | lpInfo | Specifies a far pointer to an <t MMTIME>
  *   structure.
  *
- * @parm UINT	| wSize | Specifies the size of the <t MMTIME> structure.
+ * @parm UINT   | wSize | Specifies the size of the <t MMTIME> structure.
  *
  * @rdesc Returns zero if the function was successful.  Otherwise, it returns
  *   an error number.  Possible error returns are:
@@ -1860,3 +1889,4 @@ waveOutGetID(
 
     return MMSYSERR_NOERROR;
 }
+

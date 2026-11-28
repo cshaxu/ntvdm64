@@ -55,14 +55,14 @@ void FAR PASCAL WaveOutNotify(WPARAM wParam, LPARAM lParam)
  * @doc INTERNAL
  *
  * @api BOOL | soundPlay   | Pretty much speaks for itself!
- * 
+ *
  * @parm HGLOBAL | hSound | The sound resource to play.
  *
  * @parm wFlags | UINT | flags controlling sync/async etc.
  *
  *  @flag  SND_SYNC            | play synchronously (default)
  *  @flag  SND_ASYNC           | play asynchronously
- * 
+ *
  * @rdesc Returns TRUE if successful and FALSE on failure.
  ****************************************************************************/
 BOOL NEAR PASCAL soundPlay(HGLOBAL hSound, UINT wFlags)
@@ -90,7 +90,7 @@ BOOL NEAR PASCAL soundPlay(HGLOBAL hSound, UINT wFlags)
  * @doc INTERNAL
  *
  * @api BOOL | soundOpen  | Open the wave device and write a sound to it.
- * 
+ *
  * @parm HGLOBAL | hSound | The sound resource to play.
  *
  * @rdesc Returns TRUE if successful and FALSE on failure.
@@ -118,16 +118,16 @@ BOOL NEAR PASCAL soundOpen(HGLOBAL hSound, UINT wFlags)
 #endif
         return FALSE;
         }
-        
+
     //
     // open the wave device, open any wave device that supports the
     // format
     //
     wErr = waveOutOpen(&hWaveOut,           // returns handle to device
-            WAVE_MAPPER,                    // device id (any device)
+            (UINT)WAVE_MAPPER,                    // device id (any device)
             (LPWAVEFORMAT)lpWavHdr->dwUser, // wave format
             (DWORD)(UINT)hwndNotify,        // callback function
-            0L,                             // callback instance data
+            0L,                      // callback instance data
             WAVE_ALLOWSYNC | CALLBACK_WINDOW);               // flags
 
     if (wErr != 0)
@@ -239,7 +239,7 @@ BOOL NEAR PASCAL soundClose(void)
  * @doc INTERNAL
  *
  * @api void | soundWait | wait for the sound device to complete
- * 
+ *
  * @rdesc none
  ****************************************************************************/
 void NEAR PASCAL soundWait(void)
@@ -273,9 +273,9 @@ void NEAR PASCAL soundFree(HGLOBAL hSound)
  *
  * @api HGLOBAL | soundLoadFile | Loads a specified sound resource from a
  *	file into a global, discardable object.
- * 
- * @parm LPCSTR | lpszFile | The file from which to load the sound resource. 
- * 
+ *
+ * @parm LPCSTR | lpszFile | The file from which to load the sound resource.
+ *
  * @rdesc Returns NULL on failure, GLOBAL HANDLE to a WAVEHDR iff success
  ****************************************************************************/
 HGLOBAL NEAR PASCAL soundLoadFile(LPCSTR szFileName)
@@ -332,7 +332,7 @@ error1:
  *
  * @api HGLOBAL | soundLoadMemory | Loads a user specified sound resource from a
  *	a memory block supplied by the caller.
- * 
+ *
  * @parm LPCSTR | lpMem | Pointer to a memory image of the file
  *
  * @rdesc Returns NULL on failure, GLOBAL HANDLE to a WAVEHDR iff success
@@ -353,7 +353,7 @@ HGLOBAL NEAR PASCAL soundLoadMemory(LPCSTR lpMem)
     //
     // we must assume the memory pointer is correct! (hence the -1l)
     //
-    if (!soundInitWavHdr((LPWAVEHDR)lp, lpMem, -1l))
+    if (!soundInitWavHdr((LPWAVEHDR)lp, lpMem, (DWORD)-1l))
         goto error3;
 
     lp[sizeof(WAVEHDR)] = (char)0;        // No file name for memory file
@@ -372,7 +372,7 @@ error1:
  *
  * @api BOOL | soundInitWavHdr | Initializes a WAVEHDR data structure from a
  *                         pointer to a memory image of a RIFF WAV file.
- * 
+ *
  * @parm LPWAVHDR | lpwh | Pointer to a WAVEHDR
  *
  * @parm LPCSTR | lpMem | Pointer to a memory image of a RIFF WAV file
@@ -387,7 +387,7 @@ BOOL NEAR PASCAL soundInitWavHdr(LPWAVEHDR lpwh, LPCSTR lpMem, DWORD dwLen)
 {
     FPFileHeader fpHead;
     LPWAVEFORMAT lpFmt;
-    LPCSTR	 lpData;        
+    LPCSTR	 lpData;
     DWORD	 dwFileSize,dwCurPos;
     DWORD        dwSize;
 
@@ -421,7 +421,7 @@ BOOL NEAR PASCAL soundInitWavHdr(LPWAVEHDR lpwh, LPCSTR lpMem, DWORD dwLen)
 
     // now we're at the beginning of the 'fmt' chunk data
     lpFmt = (LPWAVEFORMAT) (lpData + sizeof(ChunkHeader));
- 
+
     // scan until we find the 'data' chunk
     lpData = lpData + ((FPChunkHeader)lpData)->dwSize + sizeof(ChunkHeader);
     while( 1 ) {

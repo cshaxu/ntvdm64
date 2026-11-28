@@ -89,8 +89,13 @@ createSeg INTDS,        DataFix, byte, public, DATA
 
 DOS_SetVector           EQU 2500h
 DOS_GetVector           EQU 3500h
+ifdef   NEC_98
+Pic1                    EQU 00h
+Pic2                    EQU 08h
+else    ; NEC_98
 Pic1                    EQU 20h
 Pic2                    EQU 0a0h
+endif   ; NEC_98
 
 sBegin  Data
 staticD dOldVector,0

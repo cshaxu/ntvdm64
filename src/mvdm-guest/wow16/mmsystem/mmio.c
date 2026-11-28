@@ -1458,8 +1458,8 @@ mmioStringToFOURCC(LPCSTR sz, UINT wFlags)
 	LPSTR		pch = (LPSTR) &fcc;
 	int		i;
 
-    V_STRING(sz, -1, NULL);
-	V_FLAGS(wFlags, MMIO_FOURCC_VALID, mmioStringToFOURCC, -1);
+    V_STRING(sz, (UINT)-1, NULL);
+	V_FLAGS(wFlags, MMIO_FOURCC_VALID, mmioStringToFOURCC, (FOURCC)-1);
 
 	for (i = sizeof(FOURCC) - 1; i >= 0; i--)
 	{
@@ -1771,13 +1771,13 @@ mmioExpandMemFile(PMMIO pmmio, LONG lExpand)
 @rdesc	Returns zero if the file was renamed, else the DOS error code.
 */
 
+#pragma warning(4:4035)
+#pragma warning(4:4704)
+
 static	UINT PASCAL NEAR lrename(
 	LPCSTR	lszOrigPath,
 	LPCSTR	lszNewPath)
 {
-        if (0)       // fake out C6 so it does not warn of no return value
-            return 0;
-
 	_asm {
 		push	ds
 		lds	dx, lszOrigPath	; Original name.

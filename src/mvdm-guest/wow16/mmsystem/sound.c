@@ -123,7 +123,7 @@ BOOL WINAPI sndPlaySound(LPCSTR szSoundName, UINT wFlags)
     //
     //  !!! quick exit for no wave devices !!!
     //
-    static UINT wTotalWaveOutDevs = -1;
+    static UINT wTotalWaveOutDevs = (UINT)-1;
 
     if (wTotalWaveOutDevs == -1 ) {
         wTotalWaveOutDevs = waveOutGetNumDevs();

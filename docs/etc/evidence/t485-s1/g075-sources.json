@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/rinc/mmsysver.h",
+    "before_sha256": "44475369fca3892f13d97c05378d0a4196cc97d36f692068eedab4fdfe29967b",
+    "old_tree": "OpenNT",
+    "old_blob": "8ecb05083941c75409dd75716dfd65847c07b673",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g075/001-mmsysver.h",
+    "target": "src/mvdm-guest/wow16/mmsystem/rinc/mmsysver.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/rinc/mmsysver.h",
+    "xp_blob": "8ecb05083941c75409dd75716dfd65847c07b673",
+    "xp_sha256": "4b255474c0b6d2869c4ef30db48d2fd0047cdb8dade6c8f4f565fa3dc254f29b",
+    "before_vs_old": [
+      1,
+      46
+    ],
+    "before_vs_xp": [
+      1,
+      46
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

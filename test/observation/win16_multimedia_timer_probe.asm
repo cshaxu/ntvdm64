@@ -69,6 +69,37 @@ api 1,95
 mov [before-data],ax
 mov word [stop_result-data],3
 call snapshot
+%ifdef MCIOLE
+push word [timer-data]
+push word 0
+push word 10
+api 1,50
+mov [query_ptr-data],ax
+mov [query_ptr+2-data],dx
+or ax,dx
+jz fatal
+push word 0
+push word 0
+push ds
+push word object_window-data
+push ds
+push word object_rect-data
+push ds
+push word object_bounds-data
+call far [query_ptr-data]
+mov [stop_result-data],ax
+mov ax,[object_window-data]
+mov si,object_rect-data
+mov cx,8
+.check_rects:
+or ax,[si]
+add si,2
+loop .check_rects
+mov [final_count-data],ax
+mov ax,[object_guard-data]
+xor ax,0xa5a5
+mov [bad-data],ax
+%endif
 %ifndef LOAD_ONLY
 push word [before-data]
 push word 0
@@ -215,7 +246,15 @@ time_ptr: dd 0
 tick: dw 0
 file: dw 0
 filename: db 'MMTPROB.BIN',0
+%ifdef MCIOLE
+mm_name: db 'MCIOLE16.DLL',0
+object_window: dw 0xa5a5
+object_rect: times 4 dw 0xa5a5
+object_bounds: times 4 dw 0xa5a5
+object_guard: dw 0xa5a5
+%else
 mm_name: db 'MMSYSTEM.DLL',0
+%endif
 dll_name: db 'MMTPROBE.DLL',0
 data_end:
 image_end:

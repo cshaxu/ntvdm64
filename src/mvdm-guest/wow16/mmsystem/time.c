@@ -38,6 +38,10 @@
 
 extern SZCODE  szTimerDrv[];    // see init.c
 
+DWORD dwLastGetTime = 0;        // last TimeGetTime return value can be bigger than system TimeGetTime
+DWORD dwRealLastGetTime = 0;    // last system TimeGetTime return value
+DWORD pfnDelayTimeGetTime = 0;  // 32-bit function that sleeps for 1ms and returns if TimeGetTime flag applied 
+                                // look in timeTimeGetTime and WOWDelayTimeGetTime in wow32                             
 //
 //  Define the init code for this file.
 //
@@ -187,7 +191,7 @@ timeSetEvent(
     timerEvent.wDelay = wDelay;
     timerEvent.wResolution = wResolution;
     timerEvent.lpFunction = lpFunction;
-    timerEvent.dwUser = dwUser;	
+    timerEvent.dwUser = dwUser;  
     timerEvent.wFlags = wFlags;
 
     return (UINT)timeMessage( TDD_SETTIMEREVENT, (LPARAM)(LPVOID)&timerEvent,
@@ -348,7 +352,6 @@ timeKillEvent(
     return (UINT)timeMessage( TDD_KILLTIMEREVENT, (LPARAM)wID, 0L );
 }
 
-
 /******************************Public*Routine******************************\
 * timeGetTime
 *
@@ -369,6 +372,10 @@ timeKillEvent(
 * @xref timeGetSystemTime
 *
 *
+* @comment: on faster machines timeGetTime can return the same value
+* and some apps will take diff (0) to divide and fault  
+* to prevent that call DelayTimeGetTime which will check if it is one
+* of the known apps that do that and sleep if necessary 
 *
 * History:
 * dd-mm-93 - StephenE - Created
@@ -379,7 +386,39 @@ timeGetTime(
     void
     )
 {
-    return timeMessage( TDD_GETSYSTEMTIME, 0L, 0L );
+    DWORD  dwGetTime;
+    DWORD  bDelay = 0;
+
+    if (pfnDelayTimeGetTime == 0) {
+        DWORD hmodWow32;
+        hmodWow32 = LoadLibraryEx32W("wow32.dll", 0, 0);
+        pfnDelayTimeGetTime = GetProcAddress32W(hmodWow32, "WOWDelayTimeGetTime");
+    }
+
+RepeatTGT:
+    dwGetTime = timeMessage( TDD_GETSYSTEMTIME, 0L, 0L );
+    
+    // check if it wrapped around
+    if (dwGetTime < dwRealLastGetTime) {
+        dwLastGetTime = dwRealLastGetTime = dwGetTime;
+        return dwGetTime;
+    }
+    dwRealLastGetTime = dwGetTime;
+    
+    if (dwGetTime == dwLastGetTime) {
+        if (!bDelay) {
+                      
+            bDelay = (DWORD) CallProc32W((LPVOID)pfnDelayTimeGetTime,(DWORD)0,(DWORD)0);        
+            if(bDelay) {
+               goto RepeatTGT;
+            }
+        }
+        else {
+            dwGetTime = ++dwLastGetTime;
+        }
+    } 
+    dwLastGetTime = dwGetTime;
+    return dwGetTime;
 }
 
 

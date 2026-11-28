@@ -10,6 +10,7 @@ guest_probe(win16 DDWORD-self.EXE win16_ddeml_window_word_probe.asm -DSELF_CALLB
 guest_probe(win16 MMTPROBE.DLL win16_multimedia_timer_library.asm)
 guest_probe(win16 MMTPROB.EXE win16_multimedia_timer_probe.asm)
 guest_probe(win16 MMTPROB-load.EXE win16_multimedia_timer_probe.asm -DLOAD_ONLY)
+guest_probe(win16 MMTPROB-mciole.EXE win16_multimedia_timer_probe.asm -DLOAD_ONLY -DMCIOLE)
 guest_probe(win16 MMTPROB-no-timer.EXE win16_multimedia_timer_probe.asm -DNO_TIMER)
 get_property(outputs GLOBAL PROPERTY guest_win16)
 foreach(pair IN ITEMS "PDCANCEL|win16_printdlg_cancel_probe" "PDGPROBE|win16_printdlg_default_probe"

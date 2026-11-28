@@ -1,0 +1,177 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/killwow/KILLWOW.EXE",
+    "before_sha256": "0ce3326b45eb302d26b0ea605109ed4ce5622539153d2209f43986cf2fdb50a3",
+    "old_tree": "OpenNT",
+    "old_blob": "31f7b4b5db7cd29e8317ab3e4205473b55cdd466",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/001-KILLWOW.EXE",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/KILLWOW.RES",
+    "before_sha256": "ed21dcddb7e369fb6c959e1c756f92debc98fd7c909318fc31548287b70ad110",
+    "old_tree": "OpenNT",
+    "old_blob": "0f38255c77f11ecbb004163cf7a37c1194743d3f",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/002-KILLWOW.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/KillWOW.def",
+    "before_sha256": "e43e5d4616ee2603b27d4bab03329fccf4f24575d8462d0b971e098eb8127d5f",
+    "old_tree": "OpenNT",
+    "old_blob": "cc4a733e8c268437934562894685a8808d053bdc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/003-KillWOW.def",
+    "target": null,
+    "disposition": "XP-absent generated DEF: old killwow/makefile explicitly echoes NAME, EXETYPE, CODE/DATA, heap and import; XP makefile.sub owns build"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/KillWOW.map",
+    "before_sha256": "b622557c34848467f55851662de70104a994f81fc1067dc6040177540699b6f5",
+    "old_tree": "OpenNT",
+    "old_blob": "93c06b6d061b478282e838589d0ceb1542b625ac",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/004-KillWOW.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/KillWOW.sym",
+    "before_sha256": "f29c7eb27ff93567ee00daa8c980da940918a46c0711cf7568d0c4237ec480e8",
+    "old_tree": "OpenNT",
+    "old_blob": "5d937dd4d04343791a7341b71289a3e9ca9e7b79",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/005-KillWOW.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.c",
+    "before_sha256": "ec2d3900269a912165b9072a8008046674d835d35118a58db635a92f8f71d685",
+    "old_tree": "OpenNT",
+    "old_blob": "2e367104821cb7b95043f23a0cc295247b004f43",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g069/006-killwow.c",
+    "target": "src/mvdm-guest/wow16/killwow/killwow.c",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/killwow/killwow.c",
+    "xp_blob": "2e367104821cb7b95043f23a0cc295247b004f43",
+    "xp_sha256": "32afa33db00edceb7e3e2148cfc847a867c003f064b0c57973fed34172788998",
+    "before_vs_old": [
+      1,
+      62
+    ],
+    "before_vs_xp": [
+      1,
+      62
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.ico",
+    "before_sha256": "c498e8de03c155a13f39b6e1f23c79e1839f18f47eba4bdde759bfef5583b5bd",
+    "old_tree": "OpenNT",
+    "old_blob": "1ac14e8821046490ce5acd2712a0d76b812cf9bc",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/007-killwow.ico",
+    "target": "src/mvdm-guest/wow16/killwow/killwow.ico",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/killwow/killwow.ico",
+    "xp_blob": "1ac14e8821046490ce5acd2712a0d76b812cf9bc",
+    "xp_sha256": "c498e8de03c155a13f39b6e1f23c79e1839f18f47eba4bdde759bfef5583b5bd",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.lrf",
+    "before_sha256": "57b7ea0ce01e13a9bbf70dcf19e96d602fec33fda1824ba0736bafea8538a2a8",
+    "old_tree": "opennt-src-2",
+    "old_blob": "1e150824a89159fe583db457fdfce3fbb5827c99",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/008-killwow.lrf",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.obj",
+    "before_sha256": "ec1976504eb50d93ad7d0e782d1e0806b2433c89c0b19e568ddc3f70c02c5eb2",
+    "old_tree": "opennt-src-2",
+    "old_blob": "53d353d02fa45ac0d9f2b0585772c116e4abd8bd",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/009-killwow.obj",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.rc",
+    "before_sha256": "5dd9acb70c935f673bd4b2f435270b3bc7848f0e9eb55b24cbbe46c76d7379fe",
+    "old_tree": "OpenNT",
+    "old_blob": "88113eae5aa726ae32bd204bc9f396a4c816c473",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g069/010-killwow.rc",
+    "target": "src/mvdm-guest/wow16/killwow/killwow.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/killwow/killwow.rc",
+    "xp_blob": "88113eae5aa726ae32bd204bc9f396a4c816c473",
+    "xp_sha256": "5fd4b3c4faaffa17e006f67704ae5cd61b969da6f8d915ca17602ca86e4d4049",
+    "before_vs_old": [
+      1,
+      10
+    ],
+    "before_vs_xp": [
+      1,
+      10
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/killwow.rcv",
+    "before_sha256": "2be13fb4616df582d239c19aa510a1b8dd2ff3e4e1704bef8f48eefded3b9b3c",
+    "old_tree": "OpenNT",
+    "old_blob": "987c5c1047ca54c3c1a7c123de273685d4c176a0",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g069/011-killwow.rcv",
+    "target": "src/mvdm-guest/wow16/killwow/killwow.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/killwow/killwow.rcv",
+    "xp_blob": "6d18b54a7b26f49da2e4bb75315cc15c2433de3e",
+    "xp_sha256": "34b76f8b53456c76903c918c1ea9331c41d64ffb4b30e8ca63ce602f3481c4a1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/killwow/makefile",
+    "before_sha256": "6f81daa8f5e5b79e69e473a7c023ae65edbd3bf822e473fb4850935e1de29d91",
+    "old_tree": "OpenNT",
+    "old_blob": "f9dbfc9947a61ffe0544d767a5ee4d7ea6ac3bf9",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g069/012-makefile",
+    "target": "src/mvdm-guest/wow16/killwow/makefile.sub",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/killwow/makefile.sub",
+    "xp_blob": "6fe0c9eca61e49a0c9fc7703c5b0cd2be675fe8e",
+    "xp_sha256": "52c642f72b2e06c5f57ac62b5b63ec66772a49a905b85f12b619538193e9c3c5",
+    "before_vs_old": [
+      1,
+      242
+    ],
+    "before_vs_xp": [
+      1,
+      230
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

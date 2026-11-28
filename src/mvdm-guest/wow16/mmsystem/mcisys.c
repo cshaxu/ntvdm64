@@ -994,7 +994,7 @@ mciLoadDevice(
 
 // Initialize the driver
     DriverOpen.lpstrParams = lpstrParams;
-    DriverOpen.wCustomCommandTable = -1;
+    DriverOpen.wCustomCommandTable = (UINT)-1;
     DriverOpen.wType = 0;
     DriverOpen.wDeviceID = wID;
 
@@ -1361,7 +1361,7 @@ LPMCI_INTERNAL_OPEN_INFO lpOpenInfo)
     if (dwFlags & MCI_OPEN_ELEMENT_ID)
         wID = mciGetDeviceIDFromElementID ((DWORD)lpstrDeviceName,
                                            lpOpen->lpstrDeviceType);
-    else 
+    else
         wID = mciGetDeviceIDInternalEx ((dwFlags & MCI_OPEN_ALIAS ?
                                        lpOpen->lpstrAlias : lpstrDeviceName),
                                        lpOpenInfo->hCallingTask);

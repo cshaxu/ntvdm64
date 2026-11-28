@@ -3,12 +3,14 @@ param([Parameter(Mandatory)][string]$PackageRoot,
  [Parameter(Mandatory)][string]$Observer,
  [Parameter(Mandatory)][string]$BuildRoot,
  [switch]$LoadOnly,
+ [switch]$MciOle,
  [switch]$AppLocalMmsystem,
  [switch]$NoTimer,
  [string]$DebugObserver)
 # Independently authored fixed Win16 DLL callback; original MMSYSTEM unchanged.
 # No Win16 Style modes or original guest build. Owned background invocation only.
 $ErrorActionPreference='Stop'
+if($MciOle -and ($LoadOnly -or $NoTimer -or $AppLocalMmsystem)){throw 'MciOle is an independent probe mode'}
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned root required'}
@@ -32,7 +34,7 @@ try {
  Owned assemble $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x86 win16-probes"') 300
  $cache="$repo/build/.ninja/fixtures-x86/guest-probes/win16"
  Copy-Item "$cache/MMTPROBE.DLL" "$root/MMTPROBE.DLL"
- $variant=if($LoadOnly){'MMTPROB-load'}elseif($NoTimer){'MMTPROB-no-timer'}else{$probe}
+ $variant=if($MciOle){'MMTPROB-mciole'}elseif($LoadOnly){'MMTPROB-load'}elseif($NoTimer){'MMTPROB-no-timer'}else{$probe}
  Copy-Item "$cache/$variant.EXE" "$root/$probe.EXE"
  Get-FileHash $library,"$root/MMTPROBE.DLL"|Export-Csv -NoTypeInformation "$root/library-inputs.csv"
  $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -FreshPackageIdentity
@@ -92,10 +94,15 @@ try {
   if($record.modulePath){$record.moduleHash=(Get-FileHash $record.modulePath).Hash}
  }
  $record|ConvertTo-Json|Set-Content "$root/guest-report.json"
- if($LoadOnly){if($record.timer -lt 32 -or $record.before -lt 32){throw 'Original MMSYSTEM or test DLL failed to load'}}
+ if($MciOle){
+  if($record.timer -lt 32 -or $record.before -lt 32 -or $record.stop -ne 7 -or $record.final -or $record.bad){throw 'MCIOLE original no-active-object contract failed'}
+  $expected=(Get-FileHash "$runtime/system32/MCIOLE16.DLL").Hash
+  if($record.moduleHash -ne $expected){throw 'MCIOLE module differs from original runtime image'}
+  'PASS original MCIOLE load/imports and OleQueryObjPos empty result, cleared output and intact guard'|Set-Content "$root/result.txt"
+ }elseif($LoadOnly){if($record.timer -lt 32 -or $record.before -lt 32){throw 'Original MMSYSTEM or test DLL failed to load'}}
  elseif($NoTimer){if($record.timer -or $record.before -or $record.stop -or $record.final -or $record.bad){throw 'No-event control differs'}}
  elseif(!$record.timer -or $record.before -lt 17 -or $record.stop -ne 0 -or $record.settled -ne $record.final -or $record.bad){throw 'Multimedia callback/cancel contract failed'}
- if(!$LoadOnly -and !$NoTimer){'PASS original Win16 multimedia periodic callback, user data and cancellation'|Set-Content "$root/result.txt"}
+ if(!$MciOle -and !$LoadOnly -and !$NoTimer){'PASS original Win16 multimedia periodic callback, user data and cancellation'|Set-Content "$root/result.txt"}
  '0'|Set-Content "$root/exit.txt"
 } catch { $_|Out-String|Set-Content "$root/failure.txt";'1'|Set-Content "$root/exit.txt";throw }
 finally {

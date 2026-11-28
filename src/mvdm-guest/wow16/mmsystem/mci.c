@@ -1559,7 +1559,7 @@ mciSendStringInternal(
     DWORD   dwReturn, dwFlags = 0;
     LPSTR   lpCommandItem;
     DWORD   dwErr, dwRetType;
-    UINT    wTable = -1;
+    UINT    wTable = (UINT)-1;
     LPSTR    lpstrDeviceName = NULL, lpstrCommandName = NULL;
     LPSTR   FAR *lpstrPointerList = NULL;
     LPSTR   lpstrCommandStart;
@@ -1865,7 +1865,7 @@ mciSendStringInternal(
 
     // We don't need this around anymore
     mciUnlockCommandTable (wTable);
-    wTable = -1;
+    wTable = (UINT)-1;
 
     /* Fill the callback entry */
     lpdwParams[0] = (DWORD)(UINT)hwndCallback;

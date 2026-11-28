@@ -184,7 +184,7 @@ mciRegisterCommandTable(
         if (number_of_command_tables == MAX_COMMAND_TABLES)
         {
             DOUT ("mciRegisterCommandTable: No more tables\r\n");
-            return -1;
+            return (UINT)-1;
         }
         else
            wID = number_of_command_tables++;
@@ -295,18 +295,18 @@ UINT wType)
     if (hResInfo == NULL)
     {
         DOUT ("mciLoadCommandResource:  Cannot find command resource\r\n");
-        return -1;
+        return (UINT)-1;
     }
     if ((hResource = LoadResource (hInstance, hResInfo)) == NULL)
     {
         DOUT ("mciLoadCommandResource:  Cannot load command resource\r\n");
-        return -1;
+        return (UINT)-1;
     }
     if ((lpResource = LockResource (hResource)) == NULL)
     {
         DOUT ("mciLoadCommandResource:  Cannot lock resource\r\n");
         FreeResource (hResource);
-        return -1;
+        return (UINT)-1;
     }
 
 /* Count the number of commands  */
@@ -329,7 +329,7 @@ UINT wType)
         DOUT ("mciLoadCommandResource:  No commands in the specified table\r\n");
         UnlockResource (hResource);
         FreeResource (hResource);
-        return -1;
+        return (UINT)-1;
     }
 
 // Allocate storage for the command table index
@@ -341,7 +341,7 @@ UINT wType)
         DOUT ("mciLoadCommandResource:  cannot allocate command table index\r\n");
         UnlockResource (hResource);
         FreeResource (hResource);
-        return -1;
+        return (UINT)-1;
     }
 
 /* Build Command Table */
@@ -360,7 +360,7 @@ UINT wType)
         else if (wID == MCI_END_COMMAND_LIST)
         {
 // Mark the end of the table
-            *lpwScan = -1;
+            *lpwScan = (UINT)-1;
             break;
         }
         lpScan += wLen;
@@ -394,7 +394,7 @@ UINT wType)
 // Must load table
 // First look up what device type specific table to load for this type
     if (wType < MCI_DEVTYPE_FIRST || wType > MCI_DEVTYPE_LAST)
-        return -1;
+        return (UINT)-1;
 
 // Load string that corresponds to table type
     LoadString (ghInst, table_types[wType - MCI_DEVTYPE_FIRST],
@@ -402,7 +402,7 @@ UINT wType)
 
 //Must be at least one character in type name
     if ((nTypeLen = lstrlen (buf)) < 1)
-        return -1;
+        return (UINT)-1;
 
 // Register the table with MCI
     return mciLoadCommandResource (ghInst, buf, wType);
@@ -743,7 +743,7 @@ UINT FAR* lpwTable)
     wTable = 0;
     lpCommand = FindCommandInTable (wTable, lpstrCommand, lpwMessage);
     if (lpCommand == NULL)
-        wTable = -1;
+        wTable = (UINT)-1;
 
 exit:
     if (lpwTable != NULL)
@@ -820,6 +820,9 @@ mciCheckToken(
  * can be more than 0xFF.  For example, "0:1:2:3" is parsed to 0x03020100.
  *
  */
+
+#pragma warning(4:4146)
+
 STATICFN BOOL PASCAL NEAR
 mciParseInteger(
     LPSTR FAR * lplpstrInput,

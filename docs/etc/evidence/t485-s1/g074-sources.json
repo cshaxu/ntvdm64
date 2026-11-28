@@ -1,0 +1,178 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/MMTASK.RES",
+    "before_sha256": "6f31bb413bcb748bdf4e0f9169f45b72a60cd5177e1d042ffe623ebbd123e6bb",
+    "old_tree": "OpenNT",
+    "old_blob": "4f222e97ebcd7012d45cff79743bd6794e7868c8",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/001-MMTASK.RES",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/MMTASK.TSK",
+    "before_sha256": "76d14010567c7b8fdfbbfed716819b32622977768ab4b14b354ce2471172a2db",
+    "old_tree": "OpenNT",
+    "old_blob": "fe52e1ede28e150b8b9020c4ae1235180ef94c43",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/002-MMTASK.TSK",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/makefile",
+    "before_sha256": "56354d05a85f6aaf050217ed0d56fbb7c9edb663a35ed9a8298febf4014555b8",
+    "old_tree": "OpenNT",
+    "old_blob": "802e5748403cbba572578016b61ad8fe9682a9f5",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/003-makefile",
+    "target": "src/mvdm-guest/wow16/mmsystem/mmtask/makefile",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/mmtask/makefile",
+    "xp_blob": "3e3812f16054f718b21e0f10bcfe90a356acf418",
+    "xp_sha256": "25bc615293b6e1ea5e94498f9cb6ecf1002e88f7ac2c07c185d1d78f1c7d5197",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      241
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.OBJ",
+    "before_sha256": "9ded8806bf9246f12d5cb4d7cc9c0a1d7bca19bf89151b082e25b407524232a3",
+    "old_tree": "opennt-src-2",
+    "old_blob": "550cf2504d26568116f84e547033b6a4dad84ce9",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/004-mmtask.OBJ",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.asm",
+    "before_sha256": "ad9436f2b6f661c99f812524ae6c468a021d05df28db7532205f4d91c60bc2b3",
+    "old_tree": "OpenNT",
+    "old_blob": "3cdda3458b820f7cb266dd5f1372538640f0e582",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/005-mmtask.asm",
+    "target": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.asm",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/mmtask/mmtask.asm",
+    "xp_blob": "c73e50af1a7462d01d6671a514af9da20f2bf5b8",
+    "xp_sha256": "3574841999529c1ed6549d7cb9546b1dfd7e2d4cecde19b68db1f3a4ec40f4b1",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      534
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.def",
+    "before_sha256": "a817d9357c7f122ed87e9277a74bb8bef731ab16b60529477f0cf1d4c217b5d0",
+    "old_tree": "OpenNT",
+    "old_blob": "b5b7ce28af451c943de141ab1ffd7ae95d02b3a0",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g074/006-mmtask.def",
+    "target": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.def",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/mmtask/mmtask.def",
+    "xp_blob": "b5b7ce28af451c943de141ab1ffd7ae95d02b3a0",
+    "xp_sha256": "52753d3bad932bab975941ef80e26effb85b70a0900be122ef10b028611974d6",
+    "before_vs_old": [
+      1,
+      24
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.h",
+    "before_sha256": "73ccdbff8cadb64855ef926bdd6542d611d5fbd8026938620e516cc1638fd1e5",
+    "old_tree": "OpenNT",
+    "old_blob": "717e8fae97c3d1f8f94d7c538c822812b5b9f0a8",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g074/007-mmtask.h",
+    "target": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.h",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/mmtask/mmtask.h",
+    "xp_blob": "717e8fae97c3d1f8f94d7c538c822812b5b9f0a8",
+    "xp_sha256": "0830452a9df993dc5313780763c93dc65e5d044e40c9c483eb808e10abc8000e",
+    "before_vs_old": [
+      1,
+      72
+    ],
+    "before_vs_xp": [
+      1,
+      72
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.map",
+    "before_sha256": "3b3f967262b0365f7454af08d60672b54afbc92fd75b0c075ddffb3252426ac0",
+    "old_tree": "OpenNT",
+    "old_blob": "71af5786e014e7f6ef12049e7d80782fb7d585a6",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/008-mmtask.map",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.rc",
+    "before_sha256": "23ff18144c07fb6a1510dbc8ec97b1f8aa7d71e25a8cbe8276978afd29e7fdae",
+    "old_tree": "OpenNT",
+    "old_blob": "0388fff092a14d8478393ca9e25050085bacbde3",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g074/009-mmtask.rc",
+    "target": "src/mvdm-guest/wow16/mmsystem/messages/usa/mmtask.rc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/messages/usa/mmtask.rc",
+    "xp_blob": "0388fff092a14d8478393ca9e25050085bacbde3",
+    "xp_sha256": "d0af3323f30c0811f64104c3d411551c8a8a0e3a16afce7878091b3f1902a65e",
+    "before_vs_old": [
+      1,
+      4
+    ],
+    "before_vs_xp": [
+      1,
+      4
+    ],
+    "disposition": "Restore XP resource at messages/usa canonical owner and consolidate duplicate old root/mmtask copy"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.rcv",
+    "before_sha256": "a428cbfc7a978d720a9c379dd101e9911538dff290fd8ffc2152e89d8afafd3f",
+    "old_tree": "OpenNT",
+    "old_blob": "68a9a031824af69bb0de95512bad031e5dc33dfe",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/010-mmtask.rcv",
+    "target": "src/mvdm-guest/wow16/mmsystem/messages/usa/mmtask.rcv",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/mmsystem/messages/usa/mmtask.rcv",
+    "xp_blob": "7bea4f228e53a0b89957d983f5db77ffd7451c8c",
+    "xp_sha256": "53eef40f2b2ebe9979b2555a52a0846581656325922e3d3bde82e017ce07441d",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      24
+    ],
+    "disposition": "Restore XP resource at messages/usa canonical owner and consolidate duplicate old root/mmtask copy"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/mmsystem/mmtask/mmtask.sym",
+    "before_sha256": "4ce8bbb003a2b4961c4d426efc3e0051480455c4c7b9416e4b4638aebdf72bcd",
+    "old_tree": "OpenNT",
+    "old_blob": "7a2926c833e48a34670895903fd8a6f0555d62d2",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g074/011-mmtask.sym",
+    "target": null,
+    "disposition": "XP-absent generated artifact; immutable runtime belongs to archive media"
+  }
+]

@@ -499,7 +499,7 @@ UINT WINAPI joySetCapture(HWND hwnd, UINT wId, UINT wPeriod, BOOL bChanged )
     JoyCapture[wId].wPeriod = wPeriod;
     JoyCapture[wId].bChanged = bChanged;
 
-    if (!(JoyCapture[wId].wIDEvent = SetTimer(NULL, 0, wPeriod, joyPollCallback)))
+    if (!(JoyCapture[wId].wIDEvent = SetTimer(NULL, 0, wPeriod, (TIMERPROC)joyPollCallback)))
     {
         DOUT("MMSYSTEM: Couldn't allocate timer in joy.c\r\n");
         return JOYERR_NOCANDO;

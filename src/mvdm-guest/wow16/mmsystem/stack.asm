@@ -70,6 +70,7 @@ DCB_FUNCTION   equ    0003h           ; dwCallback is a FARPROC
         externFP        PostAppMessage      ; in USER
         externFP        CALLPROC32W         ; in Kernel
         externFP        ThunkInit           ; in init.c
+        externFP        WOW16Call           ; in Kernel
 
 ;******************************************************************************
 ;
@@ -243,7 +244,7 @@ cBegin  nogen
         ; with the test described below.
         ;
         ; if we are in 386 mode or better (ie *not* standard mode) then, just
-        ; get the hell out.
+        ; get out.
         ;
 ;       test    cs:[CodeFixWinFlags],WF_WIN286
 ;       jz      stack_enter_retf
@@ -446,7 +447,7 @@ cProc   StackLeave, <FAR, PUBLIC>, <>
 cBegin  nogen
         ;
         ; if we are in 386 mode or better (ie *not* standard mode) then, just
-        ; get the hell out.
+        ; get out.
         ;
 ;       test    cs:[CodeFixWinFlags],WF_WIN286
 ;       jz      stack_leave_retf

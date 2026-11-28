@@ -30,9 +30,6 @@ HEAPSIZE    128
 
 IMPORTS
         _DebugOutput            = KERNEL.328
-;       _HREAD                  = KERNEL.349
-;       _HWRITE                 = KERNEL.350
-;       HMEMCPY                 = KERNEL.348
         LSTRCPYN                = KERNEL.353
         LocalCountFree          = KERNEL.161
         LocalHeapSize           = KERNEL.162

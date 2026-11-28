@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "1e4d75c231f77dab204b7e1dd35ceb4fd909c97b32f43691a89ec3579fd347c9",
+  "archive_sha256": "3d38122574584a45c19e6d32cab30b7bd382d107489c6d6c32d8a7889463cc61",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -408,9 +408,9 @@
     },
     {
       "path": "WINNT/SYSTEM/MMSYSTEM.DLL",
-      "bytes": 86976,
-      "sha256": "080432d0cad660b163d0d231d37603010f7d9366f58570ac7c74d171c518211a",
-      "source": "src\\mvdm\\wow16\\mmsystem\\MMSYSTEM.DLL",
+      "bytes": 68768,
+      "sha256": "4a7378585884e392496c0b62d8ff0c629864204f698ce03b868100a2096f7bdb",
+      "source": "XP SP3 Professional original; T485 S18 G071/G072",
       "format": "NE",
       "module": "MMSYSTEM",
       "imports": [
@@ -460,9 +460,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/MCIOLE16.DLL",
-      "bytes": 9216,
-      "sha256": "0eba8dc565c51c189134d54d691a89209f4f196239e40d062959606b6b14e8a3",
-      "source": "src\\mvdm\\wow16\\mciole\\MCIOLE16.DLL",
+      "bytes": 8192,
+      "sha256": "d8b2bd99ef7ecba30ca5dd705c7a01ee4487bb7ca042ec8aa815be82f4b71ef0",
+      "source": "XP SP3 Professional original; T485 S18 G071/G072",
       "format": "NE",
       "module": "MCIOLE16",
       "imports": [

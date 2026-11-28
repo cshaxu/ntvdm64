@@ -24,7 +24,7 @@
 
 //
 //  fix a conflict will a bad define in MMREG.H that shipped with NT
-//  the define is bogus for some silly Media Vision crap...
+//  the define is bad for some Media Vision things...
 //
 //  why not just build MSMIXMGR with a NEW mmreg.h??
 //

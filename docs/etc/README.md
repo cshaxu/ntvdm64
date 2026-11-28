@@ -2349,3 +2349,5 @@ post-publication targeted checks.
 - [G059-G062 original drivers](evidence/t485-s1/g059-g062.md) and [receipt](evidence/t485-s1/g059-g062-result.json).
 
 - [G063-G068 GDI/kernel31 originals](evidence/t485-s1/g063-g068.md) and [receipt](evidence/t485-s1/g063-g068-result.json).
+
+- [G069-G075 multimedia originals](evidence/t485-s1/g069-g075.md), [receipt](evidence/t485-s1/g069-g075-result.json), [S18 closure](evidence/t485-s1/s18-closure.md) and [inventory](evidence/t485-s1/s18-closure-inventory.json).
