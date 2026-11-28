@@ -10,7 +10,7 @@
 
 char szCommdlgHelp[] = HELPMSGSTRING;
 
-WORD   msgHELP;
+UINT   msgHELP;
 WORD   wWinVer = 0x030A;
 HANDLE hinsCur;
 DWORD  dwExtError;
@@ -35,7 +35,7 @@ LibMain(HANDLE hModule, WORD wDataSeg, WORD cbHeapSize, LPSTR lpstrCmdLine)
     /* common dialogs (provided an owner was declared and the call to  */
     /* RegisterWindowMessage doesn't fail.   27 Feb 1991   clarkc      */
 
-    msgHELP = RegisterWindowMessage((LPSTR) szCommdlgHelp);
+    msgHELP = RegisterWindowMessage(szCommdlgHelp);
 
     return(TRUE);
 }
@@ -101,7 +101,7 @@ void FAR PASCAL MySetObjectOwner(HANDLE hObject)
     if (wWinVer >= 0x030A)
     {
         if ((hMod = GetModuleHandle(szGDI)) != NULL) {
-            lpSetObjOwner = GetProcAddress(hMod, MAKEINTRESOURCE(461));
+            lpSetObjOwner = (VOID (FAR PASCAL *)(HANDLE, HANDLE))GetProcAddress(hMod, MAKEINTRESOURCE(461));
             if (lpSetObjOwner) {
                 (lpSetObjOwner)(hObject, hinsCur);
             }

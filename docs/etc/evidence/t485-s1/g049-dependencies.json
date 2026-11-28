@@ -1,0 +1,16 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/dirs",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/dirs",
+    "xp_blob": "8506af5d4f9723508132f0c412f461dce479d87e",
+    "sha256": "f28131bf889edbf234ebb3783cd051293f875c9818b87d881696f60d04007592",
+    "reason": "XP original root build structure referenced by migrated makefile.sub; guest not rebuilt"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/makefile.inc",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/makefile.inc",
+    "xp_blob": "a49900caecd60540f1f54af5dc2e4961241d1527",
+    "sha256": "907ab7b321003978b021ceff8b7513ddcae256eef85dfdbf745853f790592e0d",
+    "reason": "XP original root build structure referenced by migrated makefile.sub; guest not rebuilt"
+  }
+]

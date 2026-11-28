@@ -3062,7 +3062,7 @@ void ListEditPaint3d(HWND hwnd, BOOL fEdit, int ct)
 					hwndList = GetWindow(hwndParent, GW_CHILD);
 					GetWindowRect(hwndList, (LPRECT) &rcList);		  
 			
-					// Some ugly shit goin' on here!
+					
 					rc.xRight -= rcList.xRight-rcList.xLeft;
 					DrawInsetRect3d(hdc, &rc, dr3Bot|dr3HackBotRight);
 					rc.xRight += rcList.xRight-rcList.xLeft;		

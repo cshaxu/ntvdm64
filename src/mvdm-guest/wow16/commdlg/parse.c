@@ -44,8 +44,8 @@ GetFileTitle(LPCSTR lpszFile, LPSTR lpszTitle, WORD wBufSize)
   nNeeded = (WORD) ParseFile((ULPSTR)lpszFile);
   if (nNeeded >= 0)         /* Is the filename valid? */
     {
-      if ((nNeeded = lstrlen(lpszPtr = lpszFile + nNeeded) + 1)
-                                                        <= (short) wBufSize)
+      lpszPtr = (LPSTR)lpszFile + nNeeded;
+      if ((nNeeded = (short)(lstrlen(lpszPtr) + 1)) <= (short) wBufSize)
         {
           /* ParseFile() fails if wildcards in directory, but OK if in name */
           /* Since they aren't OK here, the check needed here               */
@@ -121,13 +121,13 @@ long ParseFile(ULPSTR lpstrFileName)
 
   if (lpstr != lpstrFileName)
     {
-      lstrcpy(lpstrFileName, lpstr);
+      lstrcpy((LPSTR)lpstrFileName, (LPSTR)lpstr);
       lpstr = lpstrFileName;
     }
 
-  if (*AnsiNext(lpstr) == ':')
+  if (*AnsiNext((LPSTR)lpstr) == ':')
     {
-      char cDrive = (*lpstr | (BYTE) 0x20);  /* make lowercase */
+      unsigned char cDrive = (unsigned char)((*lpstr | (unsigned char) 0x20));  /* make lowercase */
 
 /* This does not test if the drive exists, only if it's legal */
       if ((cDrive < 'a') || (cDrive > 'z'))
@@ -135,14 +135,14 @@ long ParseFile(ULPSTR lpstrFileName)
           nFileOffset = PARSE_INVALIDDRIVE;
           goto FAILURE;
         }
-      lpstr = AnsiNext(AnsiNext(lpstr));
+      lpstr = (ULPSTR)AnsiNext(AnsiNext((LPSTR)lpstr));
     }
 
   if ((*lpstr == '\\') || (*lpstr == '/'))
     {
       if (*++lpstr == chPeriod)               /* cannot have c:\. */
         {
-          if ((*++lpstr != '\\') && (*lpstr != '/'))   /* unless it's stupid */
+          if ((*++lpstr != '\\') && (*lpstr != '/'))   
             {
               if (!*lpstr)        /* it's the root directory */
                   goto MustBeDir;
@@ -309,7 +309,7 @@ long ParseFile(ULPSTR lpstrFileName)
             if (bExt)
               {
                 if (++nExt == 1)
-                    nExtOffset = lpstr - lpstrFileName;
+                    nExtOffset = (short)(lpstr - lpstrFileName);
                 else if (nExt > 3)
                   {
                     nFileOffset = PARSE_EXTENTIONTOOLONG;
@@ -322,7 +322,7 @@ long ParseFile(ULPSTR lpstrFileName)
                   }
               }
             else if (++nFile == 1)
-                nFileOffset = lpstr - lpstrFileName;
+                nFileOffset = (short)(lpstr - lpstrFileName);
             else if (nFile > 8)
               {
                 /* If it's a server name, it can have 11 characters */
@@ -338,7 +338,7 @@ long ParseFile(ULPSTR lpstrFileName)
                   }
               }
 
-            lpstr = AnsiNext(lpstr);
+            lpstr = (ULPSTR)AnsiNext((LPSTR)lpstr);
             break;
         }
     }
@@ -358,11 +358,11 @@ MustBeDir:
     }
 
   if ((*(lpstr - 1) == chPeriod) &&          /* if true, no extention wanted */
-              (*AnsiNext(lpstr-2) == chPeriod))
+              (*AnsiNext((LPSTR)(lpstr-2)) == chPeriod))
       *(lpstr - 1) = '\0';               /* Remove terminating period   */
   else if (!nExt)
 FAILURE:
-      nExtOffset = lpstr - lpstrFileName;
+      nExtOffset = (short)(lpstr - lpstrFileName);
 
   return(MAKELONG(nFileOffset, nExtOffset));
 }

@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S18** (Ordinary Mode), G049-G075.
 S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S17 is complete:overall110/159;49 remain.
+identity verification. S18 P1 delivered:overall113/159;46 remain.
 [S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
 [final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
@@ -34,8 +34,11 @@ S17-S20 and every remaining migration/capability obligation.
 
 ## S18 Progress
 
-0/27 delivered. Read-only inventories are being prepared under build/t485-s18;
-preparation is not migration or delivery. Begin G049 in DIR order. Keep original
+3/27 delivered through G051. [P1](../etc/evidence/t485-s1/g049-g051.md)
+restores67 unique originals plus2 direct dependencies and removes13 obsolete
+products/copies. Runtime1 build,dual26 hashes,71 media identities and affected
+source/consumer checks passed; runtime inputs and archive unchanged. Next G052.
+Three entries since S17 final Full. Keep original
 guest binaries unchanged; reconcile original archive media and actual host
 consumers. Audio/multimedia remains in this scope, not a waived test claim.
 S19 and S20 retain all remaining migration and capability obligations.

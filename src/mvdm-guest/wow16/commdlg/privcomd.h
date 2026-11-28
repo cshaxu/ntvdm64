@@ -74,7 +74,7 @@ extern BOOL bWLO;                /* Running with WLO */
 extern BOOL bDBCS;               /* Running Double-Byte Character Support? */
 extern WORD wWinVer;             /* Windows version */
 extern WORD wDOSVer;             /* DOS version */
-extern WORD msgHELP;             /* Initialized via RegisterWindowMessage */
+extern UINT msgHELP;             /* Initialized via RegisterWindowMessage */
 
 extern DOSDTA  DTAGlobal;
 extern EFCB    VolumeEFCB;

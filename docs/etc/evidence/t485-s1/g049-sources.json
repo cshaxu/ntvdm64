@@ -1,0 +1,54 @@
+[
+  {
+    "path": "src/mvdm-guest/wow16/makefile",
+    "before_sha256": "7c69de49bdbb7ca9fdf5705cee3b4360ac0965a95360059fb443176225fa54fa",
+    "old_tree": "OpenNT",
+    "old_blob": "4d461f4bd48dc1eb0fab48b133af56c3924c6255",
+    "before_equals_old": false,
+    "evidence_dir": "build/t485-s18/g049/001-makefile",
+    "target": null,
+    "disposition": "Obsolete NT4 recursive build entry; XP uses dirs; no current build consumer and original guest is not rebuilt"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/bin/rcpp.err",
+    "before_sha256": "53c4d172d684080c45c1b94f5eeaa7c514ce0147aa2fd2d52cadc29a04671217",
+    "old_tree": "OpenNT",
+    "old_blob": "eb3035e7185524437c8b5875a6e2f3ea03cf5065",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g049/002-rcpp.err",
+    "target": "src/mvdm-guest/wow16/bin/rcpp.err",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/bin/rcpp.err",
+    "xp_blob": "d26c8494d627cccbc55903a08d062543596bc827",
+    "xp_sha256": "37a2ac69c89d1e65c6596cfb3860eee33009b47c1c4ed1360a87a8a7ad78cace",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      1,
+      668
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  },
+  {
+    "path": "src/mvdm-guest/wow16/bin/winstub.exe",
+    "before_sha256": "7fb9c1c6a87ae28d4db1b7abb8b51a651221986cdb3de59cb3e153c3425e847a",
+    "old_tree": "OpenNT-4.5",
+    "old_blob": "69c1aede892eee04552a7292abfe34480aeba56d",
+    "before_equals_old": true,
+    "evidence_dir": "build/t485-s18/g049/003-winstub.exe",
+    "target": "src/mvdm-guest/wow16/bin/winstub.exe",
+    "xp_path": "Source/XPSP1/NT/base/mvdm/wow16/bin/winstub.exe",
+    "xp_blob": "69c1aede892eee04552a7292abfe34480aeba56d",
+    "xp_sha256": "7fb9c1c6a87ae28d4db1b7abb8b51a651221986cdb3de59cb3e153c3425e847a",
+    "before_vs_old": [
+      0,
+      0
+    ],
+    "before_vs_xp": [
+      0,
+      0
+    ],
+    "disposition": "Raw XP original, no guest adaptation"
+  }
+]

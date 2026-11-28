@@ -115,7 +115,7 @@ char szEnumFonts30[] = "EnumFonts";
 char szGDI[]         = "GDI";
 char szPtFormat[]    = "%d";
 
-WORD (FAR PASCAL *glpfnFontHook)(HWND, unsigned, WORD, LONG) = 0;
+UINT (FAR PASCAL *glpfnFontHook)(HWND, UINT, WPARAM, LPARAM) = 0;
 
 void NEAR PASCAL SetStyleSelection(HWND hDlg, LPCHOOSEFONT lpcf, BOOL bInit)
 {
@@ -125,7 +125,7 @@ void NEAR PASCAL SetStyleSelection(HWND hDlg, LPCHOOSEFONT lpcf, BOOL bInit)
             PLOGFONT plf;
             short iSel;
 
-            iSel = CBSetSelFromText(GetDlgItem(hDlg, cmb2), lpcf->lpszStyle);
+            iSel = (short)CBSetSelFromText(GetDlgItem(hDlg, cmb2), lpcf->lpszStyle);
             if (iSel >= 0)
               {
                 plf = (PLOGFONT)(WORD)SendDlgItemMessage(hDlg, cmb2,
@@ -160,9 +160,9 @@ void NEAR PASCAL FixComboHeights(HWND hDlg)
 {
         int height;
 
-        height = (int)SendDlgItemMessage(hDlg, cmb2, CB_GETITEMHEIGHT, -1, 0L);
-        SendDlgItemMessage(hDlg, cmb1, CB_SETITEMHEIGHT, -1, (LONG)height);
-        SendDlgItemMessage(hDlg, cmb3, CB_SETITEMHEIGHT, -1, (LONG)height);
+        height = (int)SendDlgItemMessage(hDlg, cmb2, CB_GETITEMHEIGHT, (WPARAM)-1, 0L);
+        SendDlgItemMessage(hDlg, cmb1, CB_SETITEMHEIGHT, (WPARAM)-1, (LPARAM)height);
+        SendDlgItemMessage(hDlg, cmb3, CB_SETITEMHEIGHT, (WPARAM)-1, (LPARAM)height);
 }
 
 
@@ -213,12 +213,12 @@ BOOL FAR PASCAL FormatCharDlgProc(HWND hDlg, unsigned wMsg, WORD wParam, LONG lP
        lpcf = (LPCHOOSEFONT)*plpcf++;
 
        if (lpcf->Flags & CF_ENABLEHOOK) {
-            if ((wRet = (*lpcf->lpfnHook)(hDlg, wMsg, wParam, lParam)) != 0)
+            if ((wRet = (WORD)(*lpcf->lpfnHook)(hDlg, wMsg, wParam, lParam)) != 0)
                return wRet;
        }
     }
     else if (glpfnFontHook && (wMsg != WM_INITDIALOG)) {
-        if ((wRet = (* glpfnFontHook)(hDlg, wMsg,wParam,lParam)) != 0) {
+        if ((wRet = (WORD)(* glpfnFontHook)(hDlg, wMsg,wParam,lParam)) != 0) {
             return(wRet);
         }
     }
@@ -248,7 +248,9 @@ BOOL FAR PASCAL FormatCharDlgProc(HWND hDlg, unsigned wMsg, WORD wParam, LONG lP
              * which will be copied over to the final LOGFONT (pointed to by
              * CHOOSEFONT) only if <OK> is selected.
              */
-            if (!(plpcf = (LPCHOOSEFONT *)LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(LPCHOOSEFONT)))) {
+
+            plpcf = (LPCHOOSEFONT *)LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(LPCHOOSEFONT));
+            if (!plpcf) {
                 dwExtError = CDERR_MEMALLOCFAILURE;
                 EndDialog(hDlg, FALSE);
                 return FALSE;
@@ -422,7 +424,7 @@ BOOL FAR PASCAL FormatCharDlgProc(HWND hDlg, unsigned wMsg, WORD wParam, LONG lP
 void NEAR PASCAL SelectStyleFromLF(HWND hwnd, LPLOGFONT lplf)
 {
         int i, count, iSel;
-        PLOGFONT plf;
+        LPLOGFONT plf;
         int weight_delta, best_weight_delta = 1000;
         BOOL bIgnoreItalic;
 
@@ -432,7 +434,7 @@ void NEAR PASCAL SelectStyleFromLF(HWND hwnd, LPLOGFONT lplf)
 
 TryAgain:
         for (i = 0; i < count; i++) {
-                plf = (PLOGFONT)SendMessage(hwnd, CB_GETITEMDATA, i, 0L);
+                plf = (LPLOGFONT)SendMessage(hwnd, CB_GETITEMDATA, i, 0L);
 
                 if (bIgnoreItalic ||
                     (plf->lfItalic && lplf->lfItalic) ||
@@ -946,9 +948,9 @@ BOOL NEAR PASCAL GetFontFamily(HWND hDlg, HDC hDC, DWORD dwEnumCode)
 
      hMod = GetModuleHandle(szGDI);
      if (wWinVer < 0x030A)
-         lpEnumFonts = GetProcAddress(hMod, szEnumFonts30);
+         lpEnumFonts = (WORD (FAR PASCAL *)(HDC, LPSTR, FARPROC, VOID FAR *))GetProcAddress(hMod, szEnumFonts30);
      else
-         lpEnumFonts = GetProcAddress(hMod, szEnumFonts31);
+         lpEnumFonts = (WORD (FAR PASCAL *)(HDC, LPSTR, FARPROC, VOID FAR *))GetProcAddress(hMod, szEnumFonts31);
 
      if (!lpEnumFonts)
          return FALSE;
@@ -1047,12 +1049,12 @@ void NEAR PASCAL CBAddSize(HWND hwnd, int pts, LPCHOOSEFONT lpcf)
 int NEAR PASCAL InsertStyleSorted(HWND hwnd, LPSTR lpszStyle, LPLOGFONT lplf)
 {
         int count, i;
-        PLOGFONT plf;
+        LPLOGFONT plf;
 
         count = (int)SendMessage(hwnd, CB_GETCOUNT, 0, 0L);
 
         for (i = 0; i < count; i++) {
-            plf = (PLOGFONT)SendMessage(hwnd, CB_GETITEMDATA, i, 0L);
+            plf = (LPLOGFONT)SendMessage(hwnd, CB_GETITEMDATA, i, 0L);
             if (lplf->lfWeight < plf->lfWeight) {
                 break;
             } else if (lplf->lfWeight == plf->lfWeight) {
@@ -1314,9 +1316,9 @@ BOOL NEAR PASCAL GetFontStylesAndSizes(HWND hDlg, LPCHOOSEFONT lpcf, BOOL bForce
 
      hMod = GetModuleHandle(szGDI);
      if (wWinVer < 0x030A)
-         lpEnumFonts = GetProcAddress(hMod, szEnumFonts30);
+         lpEnumFonts = (WORD (FAR PASCAL *)(HDC, LPSTR, FARPROC, VOID FAR *))GetProcAddress(hMod, szEnumFonts30);
      else
-         lpEnumFonts = GetProcAddress(hMod, szEnumFonts31);
+         lpEnumFonts = (WORD (FAR PASCAL *)(HDC, LPSTR, FARPROC, VOID FAR *))GetProcAddress(hMod, szEnumFonts31);
 
      if (!lpEnumFonts)
          return FALSE;
@@ -1596,8 +1598,8 @@ BOOL NEAR PASCAL DrawColorComboItem(LPDRAWITEMSTRUCT lpdis)
     ExtTextOut(hDC, lpdis->rcItem.left, lpdis->rcItem.top, ETO_OPAQUE, &lpdis->rcItem, NULL, 0, NULL);
 
     /* compute coordinates of color rectangle and draw it */
-    dx = GetSystemMetrics(SM_CXBORDER);
-    dy = GetSystemMetrics(SM_CYBORDER);
+    dx = (WORD)GetSystemMetrics(SM_CXBORDER);
+    dy = (WORD)GetSystemMetrics(SM_CYBORDER);
     rc.top    = lpdis->rcItem.top + dy;
     rc.bottom = lpdis->rcItem.bottom - dy;
     rc.left   = lpdis->rcItem.left + dx;

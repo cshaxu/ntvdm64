@@ -27,6 +27,7 @@ createSeg   _DATA,DATA,WORD,PUBLIC,DATA,DGROUP
 defgrp      DGROUP,DATA
 
 externFP SetWowCommDlg
+externFP WOW16Call
 
 sBegin  DATA
 Reserved        db  16 dup (0)      ;reserved for Windows  //!!!!! what is this
@@ -56,4 +57,3 @@ assumes ES,NOTHING
 sEnd    CODE
 
 end
-

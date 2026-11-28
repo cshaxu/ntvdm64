@@ -401,3 +401,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G041-G043 guest VDD originals](g041-g043.md) and [receipt](g041-g043-result.json).
 
 - [G044-G048 original utilities](g044-g048.md), [receipt](g044-g048-result.json) and [S17 closure](s17-closure.md).
+
+- [G049-G051 original common-dialog cohort](g049-g051.md) and [receipt](g049-g051-result.json).
