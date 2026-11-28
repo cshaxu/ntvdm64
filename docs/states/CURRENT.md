@@ -15,6 +15,9 @@ affected targeted tests passed. [P11](../etc/evidence/t485-s1/g011-g013.md).
 P12/G014-G015 brings the total to77/159. runtime12 is now published with
 pinned XP QBASIC;original BASIC execution,file read/write and exit0 passed.
 SETVER remains the unchanged approved original. [P12](../etc/evidence/t485-s1/g014-g015.md).
+P13/G016-G017 brings the total to79/159. Original SHARE/ANSI are published;
+cached build,30 publication hashes,71 media identities and actual SHARE/ANSI
+targeted tests passed. [P13](../etc/evidence/t485-s1/g016-g017.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md)
 retains S17-S20 and all remaining migration/capability obligations.
 
@@ -42,7 +45,7 @@ retains S17-S20 and all remaining migration/capability obligations.
 
 ## S16 Progress
 
-15/33 directories complete through P12. [G001](../etc/evidence/t485-s1/g001.md):
+17/33 directories complete through P13. [G001](../etc/evidence/t485-s1/g001.md):
 18 exact XP files and1 retired makefile. Four existing archive members advance
 to identical XP SP1/SP3 originals, without adding archive members. Cached
 build, dual publication (26 host and8 guest hashes), WINHELP document/topic
@@ -211,8 +214,8 @@ G014-G016 source preparation is applied while G010's package remains frozen:
 SETVER message header consolidated at the XP path. Retained old-baseline
 diff8points/3130lines becomes XP0/0. Source identities and consumer review:
 [G014-G016](../etc/evidence/t485-s1/g014-g016-source-review.md).
-P12 delivers G014-G015 with runtime12;G016 runtime reconciliation and
-delivery remain pending. Overall77/159.
+P12 delivers G014-G015 with runtime12;P13 delivers G016-G017 with
+runtime13-final. Overall79/159.
 
 G017-G020 source preparation:98 unique raw XP files,61 obsolete entries
 retired,one duplicate HIMEM message source consolidated. Old retained diff

@@ -2321,3 +2321,5 @@ post-publication targeted checks.
 [G014-G016 original guest source preparation](evidence/t485-s1/g014-g016-source-review.md).
 [P12 QBASIC and SETVER delivery](evidence/t485-s1/g014-g015.md).
 [G017-G020 original device source preparation](evidence/t485-s1/g017-g020-source-review.md).
+
+- [G016-G017 SHARE/ANSI delivery](evidence/t485-s1/g016-g017.md) and [receipt](evidence/t485-s1/g016-g017-result.json).

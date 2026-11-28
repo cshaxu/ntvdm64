@@ -1,0 +1,196 @@
+{
+  "packet": "T485 S16 P13",
+  "batches": [
+    "G016",
+    "G017"
+  ],
+  "delivered_total": 79,
+  "s16_delivered": 17,
+  "build_exit": 0,
+  "runtime": "build/t485-s16/runtime13-final",
+  "publication": [
+    {
+      "sha256": "A65C1C9091159D27A446203373F4E221724B0C6ABCD90537E87D61D9A14854E4",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "A65C1C9091159D27A446203373F4E221724B0C6ABCD90537E87D61D9A14854E4",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "478701B674CC9A0CD6CD462280EA456E4C42842D4086CCE933FDA4A1F7CE1246",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "478701B674CC9A0CD6CD462280EA456E4C42842D4086CCE933FDA4A1F7CE1246",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "3AB5DFA0E074A502545814AB18765515759846935E8F3D273BDB0F80413F75C0",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "3AB5DFA0E074A502545814AB18765515759846935E8F3D273BDB0F80413F75C0",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "9230699E8DEE3F3ACD4E0A069EB5F0077A3A84BC13E86761527A64CF7A99723D",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "9230699E8DEE3F3ACD4E0A069EB5F0077A3A84BC13E86761527A64CF7A99723D",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "3DAFA3BB7AF071D17B94A183FCE5680642EC6F8647CF621CA53C485E06C9C616",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "3DAFA3BB7AF071D17B94A183FCE5680642EC6F8647CF621CA53C485E06C9C616",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "3EB2B0A211E299E5100960124A3075FCB755F9402D1CA2E1E6330B8D1E326DB1",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "3EB2B0A211E299E5100960124A3075FCB755F9402D1CA2E1E6330B8D1E326DB1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "43A9BA9810D9A2A2019BC431DE0B89D3DCE5D6B7C595004FBC38CA7F83FCCFA4",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "43A9BA9810D9A2A2019BC431DE0B89D3DCE5D6B7C595004FBC38CA7F83FCCFA4",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "9F43D7822361670F4970AF5F6D8762CE93414BFAD0592F959CB0863571D060F0",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "9F43D7822361670F4970AF5F6D8762CE93414BFAD0592F959CB0863571D060F0",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "68621CB5F6B43ACF6F871EDDE94BAF6ACBB0F03E0B9265C1D70AE63CE0E2D2A9",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "68621CB5F6B43ACF6F871EDDE94BAF6ACBB0F03E0B9265C1D70AE63CE0E2D2A9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "CD22AE4A5B21A387B541C35D4BF249D62AF3148AF0A7E76BAB7645805DA46F5C",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "CD22AE4A5B21A387B541C35D4BF249D62AF3148AF0A7E76BAB7645805DA46F5C",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "3E5756B4C467E714D6B76CB2ADF5B01F8C32DE2597F2619F0C497BE736DEC5CE",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "3E5756B4C467E714D6B76CB2ADF5B01F8C32DE2597F2619F0C497BE736DEC5CE",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "1A36D6B21BE41ED9C36BBCFC9F4EB94D574D19602D6518C9775C50E3D539CB31",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "1A36D6B21BE41ED9C36BBCFC9F4EB94D574D19602D6518C9775C50E3D539CB31",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "56433F7CF6FE96E4D20CEACAEE49474B9D3E6E7E85F11B5E126B810E925CC10D",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "56433F7CF6FE96E4D20CEACAEE49474B9D3E6E7E85F11B5E126B810E925CC10D",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    },
+    {
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+      "path": "build\\t485-s16\\runtime13-final\\system32\\SHARE.EXE"
+    },
+    {
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+      "path": "O:\\WINNT\\SYSTEM32\\SHARE.EXE"
+    },
+    {
+      "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+      "path": "build\\t485-s16\\runtime13-final\\system32\\ANSI.SYS"
+    },
+    {
+      "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+      "path": "O:\\WINNT\\SYSTEM32\\ANSI.SYS"
+    }
+  ],
+  "host_input_hashes_unchanged": true,
+  "archive": {
+    "archive_sha256": "0cd546d3eddee1ab73ff30d9cb22da1142d807f4d26af694305c3c56975d2ae3",
+    "added": [
+      {
+        "path": "WINNT/SYSTEM32/SHARE.EXE",
+        "bytes": 882,
+        "sha256": "69dabbdb754b358ac4fe4b22de04c0e4c93076816f14bb0730caa9fd223996fc",
+        "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/SHARE.EX_",
+        "format": "DOS/data",
+        "module": null,
+        "imports": []
+      },
+      {
+        "path": "WINNT/SYSTEM32/ANSI.SYS",
+        "bytes": 9029,
+        "sha256": "c929c0893bba4c6454632d3408ee4f7661b51cf5c2ce20035dcd4283cd623c85",
+        "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/ANSI.SY_",
+        "format": "DOS/data",
+        "module": null,
+        "imports": []
+      }
+    ],
+    "all_previous_members_unchanged": true
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 812,
+      "nonerror_different": 528,
+      "nonerror_points": 8192,
+      "nonerror_lines": 45674
+    }
+  },
+  "targeted": [
+    "13 raw XP source identities",
+    "71 archive identities",
+    "SHARE exit0",
+    "ANSI absent exit2",
+    "ANSI loaded query and row4,column7 rendering,exit0"
+  ],
+  "failed_attempts": [
+    "Archive case normalization corrected before admission",
+    "Initial publication failed before guest extraction; second rejected reused stage; fresh runtime13-final completed at20:34 after historical20:32 error"
+  ],
+  "full": "Targeted only; P10 Full25/25 remains prior checkpoint"
+}

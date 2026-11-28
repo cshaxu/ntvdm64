@@ -381,3 +381,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 [G014-G016 original guest source preparation](g014-g016-source-review.md).
 [P12 QBASIC and SETVER delivery](g014-g015.md).
 [G017-G020 original device source preparation](g017-g020-source-review.md).
+
+- [G016-G017 SHARE/ANSI delivery](g016-g017.md) and [receipt](g016-g017-result.json).
