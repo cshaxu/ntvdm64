@@ -1,0 +1,302 @@
+{
+  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "ne_images": 35,
+  "static_importers": [],
+  "rows": [
+    {
+      "member": "WINNT/SOL.EXE",
+      "sha256": "68b196c6fd496bac0e2f30f162ee0b4b4d6eb5bfec1af086c8ea759222211f31",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "SHELL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/COMMDLG.DLL",
+      "sha256": "53fa15f8a75dbcba6c4fc51bdb8059d468df62b99622da1381cc0a4798c29e40",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/LZEXPAND.DLL",
+      "sha256": "faf467ce496dd59655ccd91c26c8ea694551f54fa6bbf5f480f398fc54d12fdd",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/MMSYSTEM.DLL",
+      "sha256": "4a7378585884e392496c0b62d8ff0c629864204f698ce03b868100a2096f7bdb",
+      "imports": [
+        "KERNEL",
+        "USER",
+        "KEYBOARD"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/OLECLI.DLL",
+      "sha256": "c4d49a1e05cf3e79a2937393aad24c4f50cd5473590542fe4bb9c6d82c913061",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "SHELL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/OLESVR.DLL",
+      "sha256": "e0cc3f3b516537f4d6a2f0cf70e129b7a39e87d1b53705d6d60a1cc69d0b1d4e",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "SHELL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/TIMER.DRV",
+      "sha256": "8219968dd335fed31f617ec146d65fbf9d5c10681076d3f762b7d1ec264ebdbf",
+      "imports": [
+        "KERNEL",
+        "USER",
+        "MMSYSTEM"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/VER.DLL",
+      "sha256": "6d03cf1e31748149b6d34725e293c5ee4f3bd7ddebe526285fe7ba41a1d1f5b4",
+      "imports": [
+        "LZEXPAND",
+        "KERNEL",
+        "USER",
+        "KEYBOARD"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM/WFWNET.DRV",
+      "sha256": "1ba8df58077ba09b7e3087ccd0503a494d6a6270c046b1e25f2a39331797759e",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/COMM.DRV",
+      "sha256": "ee589c26791b66742f7b5e183a44c56a13053dc584b0dca3fcc20cd87bdca69e",
+      "imports": [
+        "SYSTEM",
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/CTL3DV2.DLL",
+      "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/GDI.EXE",
+      "sha256": "4b9bfeadc6ef5daa48b4861d109355e6bc57e3754b3ec96a5690400cd97e6431",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/KEYBOARD.DRV",
+      "sha256": "7a5740602ef47292583b3ef7f9cc39cb43d3e430cd7b472a84198c6fe3fdd3d4",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/KRNL386.EXE",
+      "sha256": "ed5f8afa0f1dbac7af8fbb4ea95f622bb0e85c95fa81d6533145e692d9c4aa38",
+      "imports": []
+    },
+    {
+      "member": "WINNT/SYSTEM32/LANMAN.DRV",
+      "sha256": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02",
+      "imports": [
+        "USER",
+        "KEYBOARD",
+        "KERNEL",
+        "NETAPI",
+        "pmspl",
+        "GDI"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/MCIOLE16.DLL",
+      "sha256": "d8b2bd99ef7ecba30ca5dd705c7a01ee4487bb7ca042ec8aa815be82f4b71ef0",
+      "imports": [
+        "MMSYSTEM",
+        "OLECLI",
+        "KERNEL",
+        "GDI",
+        "USER",
+        "SHELL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/MOUSE.DRV",
+      "sha256": "2fa5611bb18edd9c0f35e0a6b479b9d9db17549aed811ab692bd79c3e899f890",
+      "imports": []
+    },
+    {
+      "member": "WINNT/SYSTEM32/NETAPI.DLL",
+      "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/PMSPL.DLL",
+      "sha256": "6ccfe02dc29219851b11e64be907b8394f9cd0d5c26f319cb1cfb1f42601bf2c",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/RASAPI16.DLL",
+      "sha256": "af31d54e742b4c34f451d40c7405c3198d67a77808d41b559336ad0b9fd49cad",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/SHELL.DLL",
+      "sha256": "988e406ad8dfa8ebafae9ff86c9631cef97045892813fad570f85f9bbeb44f71",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/SOUND.DRV",
+      "sha256": "4133e6095cdc2a17bd98dc8a845f3738670dfd1a1dc8fcb9ba900b77d9b18efb",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/SYSTEM.DRV",
+      "sha256": "104b6ba95431995bc808768819926246078c2353b2ef10baff99ab07ecdba1c9",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/TOOLHELP.DLL",
+      "sha256": "b673812fdd612b786e89c9a9c23bb4d9f5838444be6d6bb75bc38eecdd00f32d",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/USER.EXE",
+      "sha256": "f7323a28ea709ff05ea0f57268a4bc69400627a7912599fc4beb1ea3f67fcd06",
+      "imports": [
+        "KERNEL",
+        "SYSTEM"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/VGA.DRV",
+      "sha256": "4aa6b6f6598829ba9a02c0abf2de1b622d43b8944824407fc8b03c78b72522e8",
+      "imports": []
+    },
+    {
+      "member": "WINNT/SYSTEM32/WIN87EM.DLL",
+      "sha256": "d3a72576176ca90c8a45512ec68f2a19a715ff0b935886531a3954f90a85c43d",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/WINHELP.EXE",
+      "sha256": "7ad523a8f7183ddd809f6f3251e0e2e6adfc969fab5484ed13c497d92c7abbc6",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "KEYBOARD"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/WINSOCK.DLL",
+      "sha256": "2b22a58572bb65f3fa3be137337613531d192759c48bdc4a8e37ba1911962212",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/WINSPOOL.EXE",
+      "sha256": "b54af935980e4fc146deabdc34cfe62aeb931d4571f35f9dcfcf4ea3d332973b",
+      "imports": [
+        "KERNEL"
+      ]
+    },
+    {
+      "member": "WINNT/SYSTEM32/WOWEXEC.EXE",
+      "sha256": "ab405391d6fc7fe8b1770f4ef95b3191642ce6885a5672e7ce6554ab7bacd562",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "KEYBOARD"
+      ]
+    },
+    {
+      "member": "WINNT/TASKMAN.EXE",
+      "sha256": "57979d822ca64138c8f8da38ce02916f814dd452491541e9f11c8021a1102b44",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/WINMINE.EXE",
+      "sha256": "633c1328922b4092351e0019b1ba1c6d56c0f0fea83824cc8b7e2e731b15e80b",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "SOUND",
+        "SHELL"
+      ]
+    },
+    {
+      "member": "WINNT/WINVER.EXE",
+      "sha256": "4cddd144dda2526a446fac5956f9e604d0d7b101cf6dc37a674e90e63007a03b",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
+    },
+    {
+      "member": "WINNT/WRITE.EXE",
+      "sha256": "eb44b5d5f5a405b6a8cd018b9f790bca2e7e895dad4f7e1f5462ec14ccdaa87a",
+      "imports": [
+        "KERNEL",
+        "GDI",
+        "USER",
+        "KEYBOARD",
+        "OLECLI",
+        "COMMDLG",
+        "SHELL"
+      ]
+    }
+  ],
+  "scope": "NE module-reference tables only; no claim about unshipped apps or dynamic loading"
+}
