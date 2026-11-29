@@ -1,0 +1,12 @@
+[
+  {
+    "path": "src/mvdm-host/README.md",
+    "sha256": "702ddd4ea0c8f424dc216786971298b610dd9e937912d459527965108a341164",
+    "role": "project-owned mirror divergence register; not original source"
+  },
+  {
+    "path": "src/non-mvdm/README.md",
+    "sha256": "e663c625628cca787242060d54e205fa45a1df0112b3eae77145d37bf5d2472b",
+    "role": "project-owned mirror divergence register; not original source"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "src/mvdm-host/softpc.new/base/dos/emm_mngr.c",
+    "current_error": 1624,
+    "reason": "new inner profile assertion; original writeback body remains under expanded outer guard; no original body is masked"
+  },
+  {
+    "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+    "current_error": 303,
+    "reason": "new local guard replaces original unconditional code; all omitted bytes remain counted and require S23 review"
+  },
+  {
+    "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+    "current_error": 253,
+    "reason": "new local guard replaces original unconditional code; all omitted bytes remain counted and require S23 review"
+  }
+]

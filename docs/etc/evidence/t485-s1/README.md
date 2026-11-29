@@ -443,3 +443,7 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [T485 S21 P2 queued audio and DOS DMA](s21-p2-audio-lifecycle.md).
 
 - [T485 S21 closure](s21-closure.md), [final receipt](s21-final-result.json).
+
+- [T485 S22 current census and exclusion review](s22-census-method.md).
+
+- [T485 S22 closure](s22-closure.md), [delivery receipt](s22-final-result.json).

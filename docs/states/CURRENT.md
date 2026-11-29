@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T485 S22** (Ordinary Mode), fresh XP mirror-diff census and register.
+**Active: M0 T485 S23** (Ordinary Mode), mvdm-host XP mirror-diff minimization.
 S21 audio completes with runtime2 final-package Full28/28.
 [Closure](../etc/evidence/t485-s1/s21-closure.md),
 [receipt](../etc/evidence/t485-s1/s21-final-result.json).
@@ -14,30 +14,42 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S22, Ordinary Mode. |
+| Identifier Mode | M0 T485 S23, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner continuous-execution goal and appended S22-S25 audit tasks. S21 final package passes Full28/28; closure commit/push precedes S22 implementation. |
-| Objective | Establish the actual remaining XP mirror differences and an ordered, actionable register for original-first restoration. |
-| Reference Baseline | Fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects; S21 final package; all159 directories migrated. Earlier8192points/45674lines are reference counts, not fresh measurements. |
-| Files And ABI Surface | Tracked mvdm-host, non-mvdm and mvdm-guest identities, source mappings, proven exclusion masks and audit registers. No product ABI change planned in this census S. |
+| Admission And Approval | Owner continuous-execution goal and appended S22-S25 audit tasks. S22 census is complete; its closure delivery precedes S23 implementation. |
+| Objective | Audit every remaining mvdm-host XP difference in S22 order; restore original code wherever feasible and minimize evidence-backed adaptations. |
+| Reference Baseline | Fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects; S21 final package; all159 directories migrated. S22 census8202points/45664lines; mvdm-host7321points/12742lines across429 differing files. |
+| Files And ABI Surface | mvdm-host remaining mirror differences and directly coupled consumers, ordered by s22-files.csv and s22-points.csv. Required original ABI and CCPU behavior remain. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Reconcile Git objects/current hashes, byte-sensitive and nonerror totals, deterministic order and register coverage. S closure requires cached full build, dual publication/hash verification, Full, commit and push; unchanged failed/unexecuted gates only may be retried. |
-| Expected Markers | Every retained mirror mapped to a fixed original, fresh raw/nonerror counts, explicit baseline/exclusion evidence, complete ordered remaining-diff register and synchronized decision backlog. |
+| Verification | Complete each file before its batch; ordinary P cached full build, dual publication, affected tests, commit/push. Every10 completed files and S closure require cached full build, dual publication/hash verification, Full, commit and push; unchanged failed/unexecuted gates only may be retried. |
+| Expected Markers | Every mvdm-host point has restoration or evidence-backed minimal-residual disposition; files, points, totals and pending decisions synchronized; final-package evidence. |
 | Asset Needs | Local fixed XP Git objects, existing source ledgers, current repository and published package. |
 | Constraints | Preserve original guest without patch/rebuild, valid error exclusions and logical lines. Do not inherit necessary-retain conclusions without evidence; no equal-complexity shim transfer. |
-| Non-goals | Functional reductions belong to S23 mvdm-host and S24 non-mvdm; S25 reconciles guest originals and final closure. Win95 restart-to-DOS is outside T485. |
+| Non-goals | Independent non-mvdm review belongs to S24; S25 reconciles guest originals and final closure. Win95 restart-to-DOS is outside T485. |
 | Reporting Requirements | Per-file baseline, nonerror points/lines, before/after/delta, dispositions and evidence, cumulative and total counts; guest counts separate. |
 | Stop Conditions | Missing/ambiguous original or exclusion mapping must be resolved before assigning verified counts; material new boundary or unapproved mirror growth needs owner disposition. |
-| Exit Criteria | Current complete reproducible census and ordered repair register, pending decisions synchronized, required final delivery and architecture/quality self-review completed. |
+| Exit Criteria | All assigned mvdm-host points resolved or explicitly owner-dispositioned, pending decisions synchronized, required final delivery and architecture/quality self-review completed. |
 | Original Owner Request | Append multiple XP mirror-diff audit and simplification S tasks to this T; original-first, evidence-required retention and minimal points/lines. |
 | Similar-Issue Sweep | Missing files, stale hashes, newline/EOF masking, fragmented diffs, invalid error masks, obsolete baseline mappings and circular adaptation justification. |
 
-## S22 Progress
+## S23 Progress
 
-Admitted after S21 verification. Census implementation begins after the S21
-closure delivery is committed and pushed. Component order: mvdm-host,
-non-mvdm, mvdm-guest; within each use DIR path order and original line order.
-No new census results or reduction claims yet.
+Admitted after S22 census. Semantic implementation starts after its closure
+commit/push. First file: src/mvdm-host/dbgdll/dbgdll.c,3points/6lines,
+X00001-X00003. Host review0/429 differing files,0/7321 points; no restoration
+or retention decision yet. Remaining non-mvdm99 differing files/881points
+belong to S24. Full population1340 non-guest,801 byte-identical,812 identical
+and528 different after exclusions;8202points/45664lines.
+
+## S22 Closure Record
+
+[Closure](../etc/evidence/t485-s1/s22-closure.md),
+[receipt](../etc/evidence/t485-s1/s22-final-result.json),
+[registers and method](../etc/evidence/t485-s1/s22-census-method.md).
+All3086 originals mapped;1746 guest files exact. Corrected measurement is
+8202points/45664lines, not a source delta. Source delta0; stale nt_event.c row
+reconciled. All new points unreviewed; pending decision register empty.
+Unchanged runtime2 build/dual26 hashes/Full28 reused under no-repeat rule.
 
 ## S21 Closure Record
 

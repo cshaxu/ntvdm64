@@ -1,0 +1,299 @@
+{
+  "head": "d6b847247f0aa733c7a25bf8b1ede29f44d96fd0",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "script_sha256": "2d6191daadb7d07fce34ad0aec706ca7a18daee0423df14f94f1ad1cde742ec3",
+  "input_ledger_sha256": "869e87048aa5f65e033d8a89a7448f1cbe933f564cf3773db858754aec4aa597",
+  "tracked": 3088,
+  "measured": 3086,
+  "metadata": 2,
+  "unresolved": 0,
+  "missing_from_old": [],
+  "absent_from_tree": [],
+  "counts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 644,
+      "nonerror_identical": 644,
+      "nonerror_points": 7321,
+      "nonerror_lines": 12742
+    },
+    "src/non-mvdm": {
+      "files": 267,
+      "byte_identical": 157,
+      "nonerror_identical": 168,
+      "nonerror_points": 881,
+      "nonerror_lines": 32922
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "status": "lexical census complete; semantic review and decisions remain pending",
+  "non_guest": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 812,
+    "nonerror_different": 528,
+    "nonerror_points": 8202,
+    "nonerror_lines": 45664
+  },
+  "metric_reconciliation": [
+    {
+      "path": "src/mvdm-host/dos/dem/demhndl.c",
+      "before_points": 15,
+      "before_lines": 60,
+      "after_points": 16,
+      "after_lines": 62,
+      "delta": {
+        "points": 1,
+        "lines": 2
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c",
+      "before_points": 394,
+      "before_lines": 629,
+      "after_points": 395,
+      "after_lines": 650,
+      "delta": {
+        "points": 1,
+        "lines": 21
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/cga.c",
+      "before_points": 54,
+      "before_lines": 70,
+      "after_points": 54,
+      "after_lines": 55,
+      "delta": {
+        "points": 0,
+        "lines": -15
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "before_points": 76,
+      "before_lines": 173,
+      "after_points": 76,
+      "after_lines": 83,
+      "delta": {
+        "points": 0,
+        "lines": -90
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_vide.c",
+      "before_points": 117,
+      "before_lines": 134,
+      "after_points": 117,
+      "after_lines": 129,
+      "delta": {
+        "points": 0,
+        "lines": -5
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "before_points": 55,
+      "before_lines": 122,
+      "after_points": 55,
+      "after_lines": 59,
+      "delta": {
+        "points": 0,
+        "lines": -63
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egawrtm0.c",
+      "before_points": 39,
+      "before_lines": 54,
+      "after_points": 38,
+      "after_lines": 45,
+      "delta": {
+        "points": -1,
+        "lines": -9
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+      "before_points": 51,
+      "before_lines": 77,
+      "after_points": 51,
+      "after_lines": 63,
+      "delta": {
+        "points": 0,
+        "lines": -14
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/video.c",
+      "before_points": 583,
+      "before_lines": 642,
+      "after_points": 583,
+      "after_lines": 632,
+      "delta": {
+        "points": 0,
+        "lines": -10
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fulsc.c",
+      "before_points": 252,
+      "before_lines": 317,
+      "after_points": 251,
+      "after_lines": 329,
+      "delta": {
+        "points": -1,
+        "lines": 12
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "before_points": 34,
+      "before_lines": 64,
+      "after_points": 34,
+      "after_lines": 104,
+      "delta": {
+        "points": 0,
+        "lines": 40
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+      "before_points": 18,
+      "before_lines": 24,
+      "after_points": 18,
+      "after_lines": 32,
+      "delta": {
+        "points": 0,
+        "lines": 8
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkfileio.c",
+      "before_points": 12,
+      "before_lines": 24,
+      "after_points": 12,
+      "after_lines": 28,
+      "delta": {
+        "points": 0,
+        "lines": 4
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+      "before_points": 24,
+      "before_lines": 3908,
+      "after_points": 22,
+      "after_lines": 3936,
+      "delta": {
+        "points": -2,
+        "lines": 28
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/public/internal/base/inc/smbgtpt.h",
+      "before_points": 17,
+      "before_lines": 17,
+      "after_points": 20,
+      "after_lines": 29,
+      "delta": {
+        "points": 3,
+        "lines": 12
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/ntrtl.h",
+      "before_points": 17,
+      "before_lines": 155,
+      "after_points": 21,
+      "after_lines": 159,
+      "delta": {
+        "points": 4,
+        "lines": 4
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/vddsvc.h",
+      "before_points": 13,
+      "before_lines": 25,
+      "after_points": 16,
+      "after_lines": 28,
+      "delta": {
+        "points": 3,
+        "lines": 3
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/vdmdbg.h",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 2,
+      "after_lines": 2,
+      "delta": {
+        "points": 1,
+        "lines": 1
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/usercli.h",
+      "before_points": 28,
+      "before_lines": 245,
+      "after_points": 29,
+      "after_lines": 247,
+      "delta": {
+        "points": 1,
+        "lines": 2
+      },
+      "source_changed": false
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+      "before_points": 23,
+      "before_lines": 6285,
+      "after_points": 23,
+      "after_lines": 6344,
+      "delta": {
+        "points": 0,
+        "lines": 59
+      },
+      "source_changed": false
+    }
+  ],
+  "source_change_delta": {
+    "files": 0,
+    "points": 0,
+    "lines": 0
+  },
+  "decision_status": "All remaining points unreviewed in this new audit; no retention approvals inferred from prior ledgers",
+  "registers": {
+    "s22-files.csv": "67a70f23022fbd37ae6464e07a21cbeaf9b3774cbb5d7030044155a4280bedb8",
+    "s22-points.csv": "ed3c47b6c4259d058971541a72fbfb079df4710e9e30ffc949da2e11febbc626",
+    "s22-exclusions.json": "1cd60c31ab84091dfb5978566701cf4e4b22e2aaa19d08fe3b2445b98f0d49d0",
+    "s22-nonexclusions.json": "3d85c275ab6f51652a265bdbb78ff0321737c697bace66a77b5beb6a07476c30",
+    "s22-metadata.json": "595985a68688fbd1a37596dd1587f09dddf9196a3f5a800330c4c2430514afd8"
+  }
+}
