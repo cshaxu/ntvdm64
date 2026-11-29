@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$PackageRoot,
  [Parameter(Mandatory)][string]$Observer,
  [Parameter(Mandatory)][string]$BuildRoot,
- [ValidateSet('shell','hook','word','caret','clipreject','keyboard','media','vdd','optical')][string]$Case='hook',
+ [ValidateSet('shell','hook','word','caret','clipreject','keyboard','media','dosaudio','vdd','optical')][string]$Case='hook',
  [switch]$LeaveHookInstalled,
  [string]$CompilerEnvironment,
  [ValidateSet(15,3,131,49153,49154)][int]$ClipboardFormat=15,
@@ -34,11 +34,13 @@ try {
  $label=[regex]::Match((Get-Content "$root/token.out" -Raw),'S-1-16-\d+').Value
  if($label -ne 'S-1-16-8192'){throw 'Require desktop-capable medium token'}
  @{pid=$PID;host=(Get-Process -Id $PID).Path;integrity=$label;script_sha256=(Get-FileHash $PSCommandPath).Hash}|ConvertTo-Json|Set-Content "$root/runner-context.json"
- $extension=if($Case -in @('vdd','optical')){'COM'}else{'EXE'}
+ $extension=if($Case -in @('vdd','optical','dosaudio')){'COM'}else{'EXE'}
  $source="$PSScriptRoot/../observation/win16_${Case}_probe.asm"
  if($Case -eq 'vdd'){$source="$PSScriptRoot/../observation/s44_vdd_bop.asm"}
+ if($Case -eq 'dosaudio'){$source="$PSScriptRoot/../observation/dos_audio_probe.asm"}
  if($Case -eq 'word'){$source="$PSScriptRoot/../observation/win16_window_word_probe.asm"}
  $probe=if($Case -eq 'shell'){'SHLPROBE'}elseif($Case -eq 'word'){'WORDPROB'}elseif($Case -eq 'optical'){'CDPROBE'}elseif($Case -eq 'vdd'){'S44BOP'}elseif($Case -eq 'media'){'MEDPROBE'}elseif($Case -eq 'keyboard'){'KEYPROBE'}elseif($Case -eq 'caret'){'CARETPRB'}elseif($Case -eq 'clipreject'){'CLIPREJ1'}else{'CBTPROB'}
+ if($Case -eq 'dosaudio'){$probe='SBAUDIO'}
  $assembler=(Get-Command nasm.exe).Source
  Owned assemble $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x86 win16-shell-probes"') 300
  $cache="$repo/build/.ninja/fixtures-x86/guest-probes/shell"
@@ -129,7 +131,7 @@ try {
   foreach($arg in @('--exe',$observed,$line,"$root/exceptions.txt")){$info.ArgumentList.Add($arg)}
   Get-FileHash $DebugObserver,"$PSScriptRoot/../observation/wow_exception_observer.c"|Export-Csv -NoTypeInformation "$root/debugger-inputs.csv"
  }
- if($Case -eq 'media'){
+ if($Case -in @('media','dosaudio')){
   Owned audio-build $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x64 audio-output-observer"') 300
   Get-FileHash "$repo/build/.ninja/fixtures-x64/audio-output-observer.exe","$repo/test/observation/audio_output_observer.c"|Export-Csv -NoTypeInformation "$root/audio-inputs.csv"
   $audio=Start-Process "$repo/build/.ninja/fixtures-x64/audio-output-observer.exe" -ArgumentList ('"'+$root+'/audio-ready.txt"') -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root/audio-output.txt" -RedirectStandardError "$root/audio-output.err"
@@ -147,6 +149,11 @@ try {
  $report=Get-Content "$root/observer.txt" -Raw
  if($DebugObserver){throw "Diagnostic debugger run; inspect exceptions, not acceptance"}
  if($process.ExitCode -or $report -notmatch 'result=exited' -or $report -notmatch 'exit=0x00000000'){throw 'Guest/launcher did not complete normally'}
+ if($Case -in @('media','dosaudio')){
+  if(!$audio.WaitForExit(5000)){throw 'Expected rendered tone sequence was not observed'}
+  $audio.WaitForExit()
+  if($audio.ExitCode -or (Get-Content "$root/audio-output.txt" -Raw) -notmatch 'result=PASS'){throw 'Rendered tone sequence failed'}
+ }
  if($Case -eq 'vdd'){
   $text=Get-Content "$root/observer.txt.console.txt" -Raw
   $trace=@(Get-Content "$root/vdd.txt")
@@ -204,8 +211,12 @@ try {
             throw 'Shell parent task changed across success/failure or child identity is not distinct'
         }
         'PASS actual guest ShellExecute success/failure, child execution and parent continuation'|Set-Content "$root/result.txt"
+ }elseif($Case -eq 'dosaudio'){
+  if($bytes.Length -ne 9 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'SBA1' -or $bytes[4] -ne 170 -or $bytes[5] -ne 2 -or $bytes[6] -ne 1 -or ![BitConverter]::ToUInt16($bytes,7)){throw 'DOS DSP reset/version/DMA completion failed'}
+  @{reset=$bytes[4];version='2.01';irqCount=[BitConverter]::ToUInt16($bytes,7);renderedTones='500Hz then1000Hz'}|ConvertTo-Json|Set-Content "$root/guest-report.json"
+  'PASS original DOS SB2 DMA output, rendered tones, completion IRQ and normal exit'|Set-Content "$root/result.txt"
  }elseif($Case -eq 'media'){
-  if($bytes.Length -ne 124 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'MED1'){throw 'Bad media report'}
+  if($bytes.Length -ne 142 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'MED1'){throw 'Bad media report'}
   $values=@(0..10|ForEach-Object {[BitConverter]::ToUInt16($bytes,4+2*$_)})
   @{values=$values;errorText=@($bytes[26..91]);wave=@(0..7|ForEach-Object {[BitConverter]::ToUInt16($bytes,92+2*$_)});midi=@(0..2|ForEach-Object {[BitConverter]::ToUInt16($bytes,108+2*$_)});mciOpen=[BitConverter]::ToUInt32($bytes,114);mciClose=[BitConverter]::ToUInt32($bytes,118);mciDevice=[BitConverter]::ToUInt16($bytes,122)}|ConvertTo-Json -Depth 4|Set-Content "$root/guest-report.json"
   if($values[5] -ne 2 -or $values[6] -ne 2 -or $values[7] -ne 257 -or !$values[8]){throw 'Original multimedia failure contract mismatch'}
@@ -214,11 +225,14 @@ try {
   foreach($offset in @(92,94,96,100,102,104)){if([BitConverter]::ToUInt16($bytes,$offset) -ne 0){throw 'Tone wave operation failed'}}
   $flags=[BitConverter]::ToUInt16($bytes,98)
   if(($flags -band 3) -ne 3 -or ($flags -band 16)){throw 'Tone wave header not completed/prepared or still queued'}
+  $lifecycle=@(0..8|ForEach-Object {[BitConverter]::ToUInt16($bytes,124+2*$_)})
+  $lifecycle|ConvertTo-Json|Set-Content "$root/wave-lifecycle.json"
+  foreach($i in 0,1,5,7,8){if($lifecycle[$i]){throw "Wave lifecycle operation failed: $i"}}
+  if(($lifecycle[2] -band 18) -ne 18 -or ($lifecycle[2] -band 1)){throw 'Second buffer was not genuinely queued'}
+  if($lifecycle[3] -ne 33 -or $lifecycle[4] -ne 33){throw 'Pending wave close/unprepare must report WAVERR_STILLPLAYING'}
+  if(($lifecycle[6] -band 3) -ne 3 -or ($lifecycle[6] -band 16)){throw 'Reset failed to return the queued guest header'}
   if($values[2] -gt 0 -and ([BitConverter]::ToUInt16($bytes,108) -ne 0 -or [BitConverter]::ToUInt16($bytes,110) -ne 0)){throw 'Available MIDI open/close failed'}
   if([BitConverter]::ToUInt32($bytes,114) -ne 0 -or [BitConverter]::ToUInt32($bytes,118) -ne 0 -or ![BitConverter]::ToUInt16($bytes,122)){throw 'MCI waveaudio open/close unavailable or failed'}
-  if(!$audio.WaitForExit(5000)){throw 'Expected rendered tone sequence was not observed'}
-  $audio.WaitForExit()
-  if($audio.ExitCode -or (Get-Content "$root/audio-output.txt" -Raw) -notmatch 'result=PASS'){throw 'Rendered tone sequence failed'}
   'PASS real guest multimedia queries/errors, rendered 500Hz/1000Hz sequence, wave completion/retirement, MIDI open/close and MCI waveaudio open/close; no physical-speaker or input-capture claim' |Set-Content "$root/result.txt"
  }elseif($Case -eq 'keyboard'){
   if($bytes.Length -ne 144 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'KBP1'){throw 'Bad keyboard report'}

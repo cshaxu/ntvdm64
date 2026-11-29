@@ -2379,3 +2379,7 @@ post-publication targeted checks.
 - [T485 S20 closure](evidence/t485-s1/s20-closure.md), [final receipt](evidence/t485-s1/s20-final-result.json).
 
 - [T485 S21 P1 actual audio output](evidence/t485-s1/s21-p1-audio-output.md), [receipt](evidence/t485-s1/s21-p1-audio-output.json).
+
+- [T485 S21 P2 queued audio and DOS DMA](evidence/t485-s1/s21-p2-audio-lifecycle.md).
+
+- [T485 S21 closure](evidence/t485-s1/s21-closure.md), [final receipt](evidence/t485-s1/s21-final-result.json).

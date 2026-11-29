@@ -2,45 +2,52 @@
 
 ## Current Work
 
-**Active: M0 T485 S21** (Ordinary Mode), audio support.
-S20 completes LFN support with runtime2 final-package Full27/27.
-[Closure](../etc/evidence/t485-s1/s20-closure.md),
-[receipt](../etc/evidence/t485-s1/s20-final-result.json).
-All159 migration directories remain complete. T485 continues through S21 audio
-and S22-S25 XP mirror-diff audit/simplification. Win95 restart-to-DOS remains
-outside this T at the end of [Queue](QUEUE.md).
+**Active: M0 T485 S22** (Ordinary Mode), fresh XP mirror-diff census and register.
+S21 audio completes with runtime2 final-package Full28/28.
+[Closure](../etc/evidence/t485-s1/s21-closure.md),
+[receipt](../etc/evidence/t485-s1/s21-final-result.json).
+All159 migration directories remain complete. T485 continues through S22-S25;
+Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 [Working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S21, Ordinary Mode. |
+| Identifier Mode | M0 T485 S22, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner continuous-execution goal and explicit S21 audio allocation after S20 LFN. |
-| Objective | Prove actual guest audio output and lifecycle through existing XP guest, worker and host providers; repair demonstrated defects with minimal adaptation. |
-| Reference Baseline | S20 runtime2 Full27/27, including permanent LFN gate; all159 migration directories complete; fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
-| Files And ABI Surface | Existing WOW multimedia and DOS sound providers, their current host bindings, shared media probe and affected integration runners. Inspect actual callers before changing ownership. |
+| Admission And Approval | Owner continuous-execution goal and appended S22-S25 audit tasks. S21 final package passes Full28/28; closure commit/push precedes S22 implementation. |
+| Objective | Establish the actual remaining XP mirror differences and an ordered, actionable register for original-first restoration. |
+| Reference Baseline | Fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects; S21 final package; all159 directories migrated. Earlier8192points/45674lines are reference counts, not fresh measurements. |
+| Files And ABI Surface | Tracked mvdm-host, non-mvdm and mvdm-guest identities, source mappings, proven exclusion masks and audit registers. No product ABI change planned in this census S. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Each P cached full build, dual publication/hash verification, affected targeted tests, commit and push. Every10 completed files and S closure require final-package Full; unchanged runs retry only failed/unexecuted gates. |
-| Expected Markers | Distinguishable real audio output, actual guest/provider success and completion, close/reset/callback resource lifetime, truthful unavailable-device errors and relevant regression. Silence-buffer completion alone is insufficient. |
-| Asset Needs | Approved original XP media from winnt.zip; existing independent media/timer probes and host output endpoint. Record actual endpoint availability. |
-| Constraints | No original guest patch/rebuild, Computer Use, parallel audio implementation, filename special case or false success when output is unavailable. |
-| Non-goals | LFN is S20; XP residual mirror audit is S22-S25; Win95 restart-to-DOS remains the last Queue candidate. |
-| Reporting Requirements | Brief each bounded change; actual caller/provider and published test identity, supported audio paths and explicit boundaries, mirror census and nonerror delta. |
-| Stop Conditions | Missing required immutable input, unproved ABI or material new boundary, mirror growth outside standing approval; present concrete evidence and bounded options. |
-| Exit Criteria | Actual audio output and lifecycle requirements proven or explicitly owner-dispositioned; coherent final package Full, clean committed/pushed delivery. |
-| Original Owner Request | Support audio through original XP guest binaries without modifying them; preserve minimal mirror diff and component boundaries. |
-| Similar-Issue Sweep | Silent-buffer or no-device false pass, guest/host format conversion, asynchronous callback and buffer lifetime, reset/close cleanup and DOS versus WOW provider ownership. |
+| Verification | Reconcile Git objects/current hashes, byte-sensitive and nonerror totals, deterministic order and register coverage. S closure requires cached full build, dual publication/hash verification, Full, commit and push; unchanged failed/unexecuted gates only may be retried. |
+| Expected Markers | Every retained mirror mapped to a fixed original, fresh raw/nonerror counts, explicit baseline/exclusion evidence, complete ordered remaining-diff register and synchronized decision backlog. |
+| Asset Needs | Local fixed XP Git objects, existing source ledgers, current repository and published package. |
+| Constraints | Preserve original guest without patch/rebuild, valid error exclusions and logical lines. Do not inherit necessary-retain conclusions without evidence; no equal-complexity shim transfer. |
+| Non-goals | Functional reductions belong to S23 mvdm-host and S24 non-mvdm; S25 reconciles guest originals and final closure. Win95 restart-to-DOS is outside T485. |
+| Reporting Requirements | Per-file baseline, nonerror points/lines, before/after/delta, dispositions and evidence, cumulative and total counts; guest counts separate. |
+| Stop Conditions | Missing/ambiguous original or exclusion mapping must be resolved before assigning verified counts; material new boundary or unapproved mirror growth needs owner disposition. |
+| Exit Criteria | Current complete reproducible census and ordered repair register, pending decisions synchronized, required final delivery and architecture/quality self-review completed. |
+| Original Owner Request | Append multiple XP mirror-diff audit and simplification S tasks to this T; original-first, evidence-required retention and minimal points/lines. |
+| Similar-Issue Sweep | Missing files, stale hashes, newline/EOF masking, fragmented diffs, invalid error masks, obsolete baseline mappings and circular adaptation justification. |
 
-## S21 Progress
+## S22 Progress
 
-[P1](../etc/evidence/t485-s1/s21-p1-audio-output.md) extends the existing media
-probe with500Hz/1000Hz output and a test-only render-loopback witness. Final
-runtime1 actual output and guest buffer retirement pass, as do cached build,
-no-playback negative control and dual26 publication hashes. No product,
-mirror or original guest modification. DOS sound and active-playback lifecycle
-remain S21 work; silent-buffer/timer results alone do not close this S.
+Admitted after S21 verification. Census implementation begins after the S21
+closure delivery is committed and pushed. Component order: mvdm-host,
+non-mvdm, mvdm-guest; within each use DIR path order and original line order.
+No new census results or reduction claims yet.
+
+## S21 Closure Record
+
+[Closure](../etc/evidence/t485-s1/s21-closure.md),
+[receipt](../etc/evidence/t485-s1/s21-final-result.json).
+Runtime2 cached build,dual26 host hashes and one uninterrupted Full28/28 pass.
+Actual WOW/DOS PCM output, queued buffer reset/close/reopen, completion IRQ and
+Win16 timer callback/cancel pass. No product/mirror/original guest change.
+MIDI synthesis, physical speaker and input capture are not claimed; Win95
+normal-exit retains its approved boundary. The commit containing this record is the S21 closure delivery.
 
 ## S20 Closure Record
 

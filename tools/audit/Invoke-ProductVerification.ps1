@@ -182,6 +182,7 @@ function Invoke-Gate([string]$Name,[scriptblock]$Body) {
         finally {
             $timings.Add([pscustomobject]@{Gate=$Name;ElapsedMs=$bodyMs;
                 CleanupMs=$cleanup.ElapsedMilliseconds;Passed=($passed -and $cleaned)})
+            $timings.ToArray()|ConvertTo-Json -Depth 4|Set-Content "$log/completed-gates.json"
         }
     }
 }
@@ -221,6 +222,12 @@ try {
                 if($LASTEXITCODE){throw "Counted OEM contract failed: $arch"}
             }
             & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn"
+        }
+        Invoke-Gate 'guest-audio' {
+            foreach($kind in 'media','dosaudio') {
+                & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind"
+            }
+            & "$repo/test/integration/verify-win16-multimedia-timer-probe.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-timer"
         }
         Invoke-Gate 'wow-native-launch' {
             & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch"

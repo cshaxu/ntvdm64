@@ -164,10 +164,51 @@ jb .wave_poll
 .wave_done:
 mov ax,[header+16-data]
 mov [completion_flags-data],ax
+; Queue a second buffer while paused, so busy close/unprepare are deterministic.
+push word [livehandle-data]
+api 3,409
+mov [paused-data],ax
+test ax,ax
+jnz .wave_reset
+push word [livehandle-data]
+push ds
+push word header-data
+push word 32
+api 3,408
+mov [requeued-data],ax
+test ax,ax
+jnz .wave_reset
+mov ax,[header+16-data]
+mov [pending_flags-data],ax
+push word [livehandle-data]
+api 3,405
+mov [busy_close-data],ax
+push word [livehandle-data]
+push ds
+push word header-data
+push word 32
+api 3,407
+mov [busy_unprepare-data],ax
+push word [livehandle-data]
+api 3,410
+mov [restarted-data],ax
 .wave_reset:
 push word [livehandle-data]
 api 3,411
 mov [reset_result-data],ax
+api 2,13
+mov [tick-data],ax
+.reset_poll:
+api 1,29
+test word [header+16-data],1
+jnz .reset_done
+api 2,13
+sub ax,[tick-data]
+cmp ax,2000
+jb .reset_poll
+.reset_done:
+mov ax,[header+16-data]
+mov [reset_flags-data],ax
 push word [livehandle-data]
 push ds
 push word header-data
@@ -177,6 +218,27 @@ mov [unprepared-data],ax
 push word [livehandle-data]
 api 3,405
 mov [closed-data],ax
+test ax,ax
+jnz .wave_end
+; A fresh open/close after reset must not inherit the old queued header.
+push ds
+push word livehandle-data
+push word 0xffff
+push ds
+push word format-data
+push word 0
+push word 0
+push word 0
+push word 0
+push word 0
+push word 0
+api 3,404
+mov [reopened-data],ax
+test ax,ax
+jnz .wave_end
+push word [livehandle-data]
+api 3,405
+mov [reclosed-data],ax
 .wave_end:
 call snapshot
 cmp word [midiout-data],0
@@ -285,6 +347,15 @@ midi_live: dw 0
 mci_opened: dd 0xffffffff
 mci_closed: dd 0xffffffff
 mci_device: dw 0
+paused: dw 0xffff
+requeued: dw 0xffff
+pending_flags: dw 0xffff
+busy_close: dw 0xffff
+busy_unprepare: dw 0xffff
+restarted: dw 0xffff
+reset_flags: dw 0xffff
+reopened: dw 0xffff
+reclosed: dw 0xffff
 report_end:
 mci_parms: dd 0
 dw 0,0
