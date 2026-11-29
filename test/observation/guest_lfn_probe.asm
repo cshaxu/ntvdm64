@@ -71,6 +71,62 @@ mov dx,(directory-data)
 stc
 int 21h
 jc fail
+; Exercise both DOS/WOW directory callback directions before file operations.
+mov word [(phase-data)],11
+mov ax,7147h
+xor dx,dx
+mov si,(cwd_before-data)
+stc
+int 21h
+jc fail
+mov ax,713bh
+mov dx,(directory-data)
+stc
+int 21h
+jc fail
+mov ax,7147h
+xor dx,dx
+mov si,(cwd_after-data)
+stc
+int 21h
+jc fail
+mov si,(cwd_before-data)
+mov di,(cwd_after-data)
+compare_child:
+lodsb
+cmp al,[di]
+jne directory_changed
+inc di
+test al,al
+jnz compare_child
+jmp directory_mismatch
+directory_changed:
+mov ax,713bh
+mov dx,(parent_directory-data)
+stc
+int 21h
+jc fail
+mov ax,7147h
+xor dx,dx
+mov si,(cwd_after-data)
+stc
+int 21h
+jc fail
+mov si,(cwd_before-data)
+mov di,(cwd_after-data)
+compare_parent:
+lodsb
+cmp al,[di]
+jne directory_mismatch
+inc di
+test al,al
+jnz compare_parent
+jmp directory_verified
+directory_mismatch:
+mov ax,0ffffh
+stc
+jmp fail
+directory_verified:
 mov word [(phase-data)],1
 mov ax,716ch
 mov bx,2
@@ -284,6 +340,9 @@ align 16,db 0
 data:
 times 32 db 0
 %endif
+parent_directory: db '..',0
+cwd_before: times 260 db 0
+cwd_after: times 260 db 0
 directory: db 'Long directory created by guest',0
 name1: db 'Long directory created by guest\Long file created by guest.txt',0
 name2: db 'Long directory created by guest\Long file caf',82h,' renamed by guest.txt',0

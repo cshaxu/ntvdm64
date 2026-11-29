@@ -26,7 +26,7 @@ extern PWORD16 pCurTDB, pCurDirOwner;
 LPSTR CurDirs[MAX_DOS_DRIVES] = {NULL};
 
 
-VOID __cdecl DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir);
+VOID DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir);
 VOID DosWowUpdateCDSDir(UCHAR Drive, LPSTR pszDir);
 
 #ifdef DEBUG
@@ -607,7 +607,7 @@ Dumpdir(LPSTR pszfn, LPSTR pszDir, ...)
 
 // returns: current directory as done from the root
 
-BOOL __cdecl DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory)
+BOOL DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory)
 {
    PTDB pTDB;
 
@@ -732,7 +732,7 @@ VOID DosWowUpdateCDSDir(UCHAR Drive, LPSTR pszDir)
 //
 //
 
-VOID __cdecl DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir)
+VOID DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir)
 {
    PTDB pTDB;
 
@@ -1198,7 +1198,7 @@ ULONG FASTCALL WK32DeviceIOCTL(PVDMFRAME pFrame)
 }
 
 
-BOOL __cdecl DosWowDoDirectHDPopup(VOID)
+BOOL DosWowDoDirectHDPopup(VOID)
 {
    BOOL fNoPopupFlag;
 

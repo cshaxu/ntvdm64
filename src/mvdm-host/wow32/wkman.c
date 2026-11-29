@@ -4428,9 +4428,9 @@ ULONG FASTCALL WK32WOWNotifyWOW32(PVDMFRAME pFrame)
 //*****************************************************************************
 
 extern VOID __cdecl demWOWLFNInit(PWOWLFNINIT pLFNInit);
-extern VOID __cdecl DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir);
-extern BOOL __cdecl DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory);
-extern BOOL __cdecl DosWowDoDirectHDPopup(VOID);
+extern VOID DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir);
+extern BOOL DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory);
+extern BOOL DosWowDoDirectHDPopup(VOID);
 #if 0
 extern BOOL DosWowGetCompatFlags(LPDWORD, LPDWORD);
 #endif

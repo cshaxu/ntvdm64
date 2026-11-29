@@ -48,14 +48,15 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review40/429 initial differing host files,292/7321 initial points;
-initial unaudited7029. Approved retains0; pending185 audit points and12 audio
-points,197 pending rows. Partial restoration is not full point elimination.
-Delivered through P16: reduction107points/361lines. Current source population
-1340/801/824/516 files,8108points/45353lines. P16 completes the40-file Full
-checkpoint:28/28 against the final package, with Win95's recorded known-hive
-input control and existing exit-code1 boundary. Current user registry failure
-is separate and not claimed repaired. Next source file follows stack.c in DIR order.
+Ordered source review44/429 differing host files,302/7321initialpoints.
+Five directly coupled WOW points also examined:307initialpoints total,
+7014initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending192audit+12audio=204rows. Partial restoration does
+not eliminate X06688:8lines became2 and its residual remains pending.
+Delivered through P17: reduction115points/374lines; batch delta-8/-13.
+Current population1340files/800byte-identical/824nonerror-identical/516different,
+8100points/45340lines. Last Full checkpoint P16:28/28 at40files with recorded
+Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Diagnostic line drift is not retention evidence; its nine retention opinions
@@ -118,6 +119,20 @@ attributed or repaired. All failed attempts and controlled input identities rema
 Delta-3points/-8lines; cumulative107/361. Commit/push is this receipt's delivery.
 [Receipt](../etc/evidence/t485-s1/s23-p16-result.json).
 [Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+## P17 current delivery
+
+DIR files41-44: xmem.c5/5 to0/0; dbgexp.h1/6 and demexp.h3/13 retained pending
+with real ABI/original-consumer evidence; doswow.h1/6 now specifies original WOW
+stdcall. Restore seven associated provider declarations in wdos.c/wkman.c.
+Use existing shared typedefs for DEM callback storage: new1point/6lines, standing
+small increment approval. Net batch-8points/-13lines. Cached full build0 and
+dual26 hashes verified; real DOS/WOW LFN directory roundtrip, Win16 shell and
+native-launch targeted tests pass. Full remains the P16 checkpoint.
+Initial C2440 exposed duplicate DEM signatures; final shared storage types fix
+that actual ABI mismatch. No guest modification, new callback or algorithm.
+[Review](../etc/evidence/t485-s1/s23-export-headers-review.md).
+[P17 receipt](../etc/evidence/t485-s1/s23-p17-result.json).
+
 ## S22 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s22-closure.md),
@@ -272,10 +287,10 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest current source census at S23 P16:1340files,801byte-identical,
-824nonerror-identical,516different,8108points/45353lines;
-deleted32342/added13011. All use registered pinned XP objects. P16 delta:
-files0/byte-identical0/excluded-identical+1/different-1,points-3,lines-8
-(deleted-1/added-7). Latest completed Full checkpoint is S23 P16,28/28 at40files with recorded Win95 hive inputs.
-Original guest1746 remain byte-exact. Existing Win95 normal-exit boundary
-remains explicit; these results do not claim every guest API is covered.
+Non-guest source census at S23 P17:1340files,800byte-identical,
+824nonerror-identical,516different,8100points/45340lines;
+deleted32338/added13002. All use registered pinned XP objects. P17 delta:
+files0/byte-identical-1/excluded-identical0/different0,points-8,lines-13
+(deleted-4/added-9). Last Full checkpoint P16:28/28 at40files with recorded
+Win95 hive inputs. Original guest1746 remain byte-exact. Existing Win95 exit1
+boundary remains explicit; these results do not claim every guest API covered.

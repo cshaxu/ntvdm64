@@ -72,7 +72,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 75
         return NULL;
     }
     XmemBlock = malloc(sizeof(MEM_DPMI));
@@ -131,7 +130,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 133
         return FALSE;
     }
 
@@ -246,7 +244,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 247
         return FALSE;
     }
 
@@ -297,7 +294,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 297
                 return;
             }
             p2 = p1->Next;
@@ -350,7 +346,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 349
             return;
         }
         p2 = p1->Next;

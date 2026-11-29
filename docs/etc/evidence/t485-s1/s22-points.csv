@@ -181,16 +181,11 @@ X00286,src/mvdm-host/dpmi32/precomp.h,insert,27,27,0,7,pending-owner-decision,Ac
 X00288,src/mvdm-host/dpmi32/stack.c,insert,168,168,0,13,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
 X00289,src/mvdm-host/dpmi32/stack.c,replace,229,242,1,1,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
 X00290,src/mvdm-host/dpmi32/stack.c,insert,247,260,0,2,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
-X00293,src/mvdm-host/dpmi32/xmem.c,insert,75,75,0,1,unreviewed,
-X00294,src/mvdm-host/dpmi32/xmem.c,insert,133,134,0,1,unreviewed,
-X00295,src/mvdm-host/dpmi32/xmem.c,insert,247,249,0,1,unreviewed,
-X00296,src/mvdm-host/dpmi32/xmem.c,insert,297,300,0,1,unreviewed,
-X00297,src/mvdm-host/dpmi32/xmem.c,insert,349,353,0,1,unreviewed,
-X00298,src/mvdm-host/inc/dbgexp.h,replace,17,17,3,3,unreviewed,
-X00299,src/mvdm-host/inc/demexp.h,insert,1,1,0,3,unreviewed,
-X00300,src/mvdm-host/inc/demexp.h,replace,18,21,4,4,unreviewed,
-X00301,src/mvdm-host/inc/demexp.h,replace,23,26,1,1,unreviewed,
-X00302,src/mvdm-host/inc/doswow.h,replace,99,99,3,3,unreviewed,
+X00298,src/mvdm-host/inc/dbgexp.h,replace,17,17,3,3,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
+X00299,src/mvdm-host/inc/demexp.h,insert,1,1,0,3,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
+X00300,src/mvdm-host/inc/demexp.h,replace,18,21,4,4,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
+X00301,src/mvdm-host/inc/demexp.h,replace,23,26,1,1,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
+X00302,src/mvdm-host/inc/doswow.h,replace,99,99,3,3,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
 X00303,src/mvdm-host/inc/memapi.h,replace,27,27,1,1,unreviewed,
 X00304,src/mvdm-host/inc/memapi.h,replace,34,34,1,1,unreviewed,
 X00305,src/mvdm-host/inc/memapi.h,replace,64,64,1,1,unreviewed,
@@ -6451,13 +6446,9 @@ X06559,src/mvdm-host/wow32/wdib.c,replace,376,378,1,1,unreviewed,
 X06560,src/mvdm-host/wow32/wdib.c,insert,667,668,0,1,unreviewed,
 X06561,src/mvdm-host/wow32/wdib.c,insert,668,671,0,1,unreviewed,
 X06562,src/mvdm-host/wow32/wdos.c,replace,15,15,1,1,unreviewed,
-X06563,src/mvdm-host/wow32/wdos.c,replace,29,29,1,1,unreviewed,
-X06564,src/mvdm-host/wow32/wdos.c,replace,610,610,1,1,unreviewed,
-X06565,src/mvdm-host/wow32/wdos.c,replace,735,735,1,1,unreviewed,
 X06566,src/mvdm-host/wow32/wdos.c,replace,775,775,1,1,unreviewed,
 X06567,src/mvdm-host/wow32/wdos.c,insert,1171,1142,0,1,unreviewed,
 X06568,src/mvdm-host/wow32/wdos.c,insert,1172,1145,0,1,unreviewed,
-X06569,src/mvdm-host/wow32/wdos.c,replace,1227,1201,1,1,unreviewed,
 X06570,src/mvdm-host/wow32/wgdi.c,insert,478,478,0,1,unreviewed,
 X06571,src/mvdm-host/wow32/wgdi.c,insert,485,484,0,1,unreviewed,
 X06572,src/mvdm-host/wow32/wgdi31.c,replace,290,290,1,4,unreviewed,
@@ -6576,7 +6567,7 @@ X06684,src/mvdm-host/wow32/wkman.c,replace,4183,4161,1,1,unreviewed,
 X06685,src/mvdm-host/wow32/wkman.c,replace,4188,4166,2,2,unreviewed,
 X06686,src/mvdm-host/wow32/wkman.c,insert,4197,4175,0,1,unreviewed,
 X06687,src/mvdm-host/wow32/wkman.c,insert,4198,4177,0,1,unreviewed,
-X06688,src/mvdm-host/wow32/wkman.c,replace,4450,4430,4,4,unreviewed,
+X06688,src/mvdm-host/wow32/wkman.c,replace,4450,4430,1,1,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
 X06689,src/mvdm-host/wow32/wkman.c,replace,5409,5389,2,2,unreviewed,
 X06690,src/mvdm-host/wow32/wkman.c,replace,5443,5423,2,2,unreviewed,
 X06691,src/mvdm-host/wow32/wkman.c,insert,5581,5438,0,2,unreviewed,
@@ -8107,3 +8098,4 @@ X08215,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,2826,2824,1,1,pendin
 X08216,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2830,2828,0,3,pending,Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md
 X08217,src/mvdm-host/dos/command/cmdenv.c,insert,22,22,0,2,pending-owner-decision,Typed existing WOW initial environment provider interface; s23-command-lines-review.md
 X08218,src/mvdm-host/dos/command/cmdenv.c,insert,402,404,0,12,pending-owner-decision,One WOW SYSTEMROOT projection before XP original capacity negotiation; replaces X00066 duplicate rebuild; s23-command-lines-review.md
+X08219,src/mvdm-host/dos/dem/demlfn.c,replace,2877,2877,3,3,pending-owner-decision,S23 P17 shared callback storage type; C2440 proves default CCPU cdecl conflicts with original WOW stdcall; standing small increment approval

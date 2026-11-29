@@ -1,0 +1,299 @@
+{
+  "scope": "T485 S23 P17 DIR files41-44 and direct callback ABI dependencies",
+  "build_exit": 0,
+  "package": "build/t485-s23/p17/runtime",
+  "publication": [
+    {
+      "sha256": "E387EF2B5DD4E6796F4F28917F2CD388386FAA551CD90E425EF35023C09D2833",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "E387EF2B5DD4E6796F4F28917F2CD388386FAA551CD90E425EF35023C09D2833",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3D0FBD16D498E9FC1189E8F28E7FF8231C715BE01FBA99B7861C7FD1AA1A8C6D",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "3D0FBD16D498E9FC1189E8F28E7FF8231C715BE01FBA99B7861C7FD1AA1A8C6D",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "C5C49C5F3C3E7CF9AE66F7C9C7371F1A5892E732BEFD75E2524E6D5FD760182D",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "C5C49C5F3C3E7CF9AE66F7C9C7371F1A5892E732BEFD75E2524E6D5FD760182D",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "CB8341CB93BA554B73E4B31BFB3441E76F00792104073C4E2192E59417D116D5",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "CB8341CB93BA554B73E4B31BFB3441E76F00792104073C4E2192E59417D116D5",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "C75AEAC82CB62D1D4F79CE4B82364D66CA2F52C8E535DE1E718E522F8C683B90",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "C75AEAC82CB62D1D4F79CE4B82364D66CA2F52C8E535DE1E718E522F8C683B90",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "02E57C454017C20D748EAAC3FAA1BAE4EAF0F814D98556E47EAE915EB3D3D226",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "02E57C454017C20D748EAAC3FAA1BAE4EAF0F814D98556E47EAE915EB3D3D226",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "2E083A1328CD6D22314041E91AF0471F29D14D8CF650D8B87B16FF0C60F35F82",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "2E083A1328CD6D22314041E91AF0471F29D14D8CF650D8B87B16FF0C60F35F82",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "BC69F191942C730A936061CBA80A3165FB02F812FF8D14CFE42C7DACF8C92320",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "BC69F191942C730A936061CBA80A3165FB02F812FF8D14CFE42C7DACF8C92320",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "DC4AD901D9DC67C4954406D74A130F8B986EEEB368268EE079E4ADFDCD30156A",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "DC4AD901D9DC67C4954406D74A130F8B986EEEB368268EE079E4ADFDCD30156A",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "9C05AB80041C281D68CC6CC4558C132A65271CFAC0DE65A92074CCCFFA82E01B",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "9C05AB80041C281D68CC6CC4558C132A65271CFAC0DE65A92074CCCFFA82E01B",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "0D628FE09EB95E479736C2A93FE2468620CA4C23E5B5D17E93B7E250E01E7C59",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "0D628FE09EB95E479736C2A93FE2468620CA4C23E5B5D17E93B7E250E01E7C59",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "38A5582CAA47146CA466F18B84D159E3931A19E5B0C2F35CA45B39532F917F1C",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "38A5582CAA47146CA466F18B84D159E3931A19E5B0C2F35CA45B39532F917F1C",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "DA000098F96339B483D194B3FEAEADB321179EEC98884D9C033146E437D36F06",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "DA000098F96339B483D194B3FEAEADB321179EEC98884D9C033146E437D36F06",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dos/dem/demlfn.c",
+      "original_blob": "ce344ab413db946c9a02908a1468b25ec69c6458",
+      "original_sha256": "afb0a9b4fadadcebceab92d485e81cf55dbd65daa4256c4cdabdac00afb660e2",
+      "current_sha256": "b1dd2babde9bba729c7653482a22c25e9dd00d22df366decff44667f3db1398b",
+      "raw_points": 1,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/xmem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/xmem.c",
+      "original_blob": "536a0c023ed658d72087cbc2c47f80684998228b",
+      "original_sha256": "3a6f7342b4a61026b028241d4bf107f192df9023bc21d8368bd98681370c86b3",
+      "current_sha256": "fa6a18fc2d63128dbd304b5f4e28a69a9431f1173e1988a4ef69b663da409fcf",
+      "raw_points": 5,
+      "raw_lines": 10,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 5
+    },
+    {
+      "path": "src/mvdm-host/inc/dbgexp.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/dbgexp.h",
+      "original_blob": "02c47d2df20ecdfa6286aba1b0b042c976f9939f",
+      "original_sha256": "81015965cca2ec611a851efd64c15d84b369f382b5d414371fc3028dec0a2be8",
+      "current_sha256": "dc3d1a67832acdcb17672e1534023a43ac93b86cdbfca4bf0b10222f64aff9a2",
+      "raw_points": 1,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/demexp.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/demexp.h",
+      "original_blob": "1cc3e1c370227c4d516dce2b154eaf3052d5f966",
+      "original_sha256": "9b551308cefafbbcb46abd0ca0133b2b6f397ad815cf26a0e0c9ec575607e570",
+      "current_sha256": "81334ff0fe5aa501d29e88463f2291123f34a79d6d80ce6f00d3450f49d41c5e",
+      "raw_points": 3,
+      "raw_lines": 13,
+      "nonerror_points": 3,
+      "nonerror_lines": 13,
+      "exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/doswow.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/doswow.h",
+      "original_blob": "7bb94d59b250246be2a61e407c8f501471ddb841",
+      "original_sha256": "092e34bfc97f824e4309061a71d0ea54e707f2dd28bab703f848bae47b95f2e6",
+      "current_sha256": "66153abc079f6b455bd89296f16fd2d1600a3acbdb8028daa118135a014af240",
+      "raw_points": 1,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdos.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdos.c",
+      "original_blob": "b41d2dd22846a314e60d4126eb89d967a5eb7be3",
+      "original_sha256": "b6bfab2cba6e21cb4aa254a86e309dd6bcab0aec73f147b5f5e7f957014c2869",
+      "current_sha256": "19f307e106be3138c4366bdabd47c46f74fed38d29559e370a6e408626aba245",
+      "raw_points": 4,
+      "raw_lines": 36,
+      "nonerror_points": 4,
+      "nonerror_lines": 6,
+      "exclusions": 1
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkman.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkman.c",
+      "original_blob": "25fed1d6614ac12094077bbae2d9d092fec389bf",
+      "original_sha256": "b5523a7616ecc69886f66b8ffdf148f6043b4b3d7618cf8bcb04eca7b8710b41",
+      "current_sha256": "52c37daf3f1a40578dd086c7c11fa6be111c21ed12ac828f8d336fc88912bff4",
+      "raw_points": 78,
+      "raw_lines": 449,
+      "nonerror_points": 77,
+      "nonerror_lines": 180,
+      "exclusions": 23
+    }
+  ],
+  "global_before": {
+    "nonerror_identical": 824,
+    "added": 13011,
+    "points": 8108,
+    "files": 1340,
+    "byte_identical": 801,
+    "deleted": 32342,
+    "nonerror_different": 516,
+    "lines": 45353
+  },
+  "global_after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 824,
+    "nonerror_different": 516,
+    "points": 8100,
+    "lines": 45340,
+    "deleted": 32338,
+    "added": 13002
+  },
+  "delta": {
+    "nonerror_identical": 0,
+    "added": -9,
+    "points": -8,
+    "files": 0,
+    "byte_identical": -1,
+    "deleted": -4,
+    "nonerror_different": 0,
+    "lines": -13
+  },
+  "targeted": {
+    "full": "Not repeated; ordinary substantive P uses affected tests. Last Full P16 at40files.",
+    "wow_native_launch": "build/t485-s23/p17/wow-native-launch",
+    "directory_exit": 0,
+    "base_exit": 0,
+    "callback_symbols": [
+      "_DosWowGetTDBDir@8",
+      "_DosWowUpdateTDBDir@8",
+      "_DosWowDoDirectHDPopup@0"
+    ],
+    "dos_wow_lfn": "build/t485-s23/p17/lfn-directory.log",
+    "map": "build/.ninja/msvc-x86-release/wow32/wow32.dll.map",
+    "wow_shell": "build/t485-s23/p17/wow-shell",
+    "directory_contract": "Get current directory, enter created long-name directory, assert changed, return parent and compare exact original directory before all file-operation checks",
+    "probe": "test/observation/guest_lfn_probe.asm"
+  },
+  "disposition": {
+    "removed": [
+      "X00293",
+      "X00294",
+      "X00295",
+      "X00296",
+      "X00297",
+      "X06563",
+      "X06564",
+      "X06565",
+      "X06569"
+    ],
+    "pending": [
+      "X00298",
+      "X00299",
+      "X00300",
+      "X00301",
+      "X00302",
+      "X06688",
+      "X08219"
+    ],
+    "partial_reduction": "X06688:8 to2 lines; residual pending",
+    "pending_rows": 204
+  },
+  "review": {
+    "new_point": "X08219",
+    "cumulative_delivered_reduction_lines": 374,
+    "unreviewed_initial_points": 7014,
+    "pending_audio": 12,
+    "pending_audit": 192,
+    "examined_initial_points": 307,
+    "ordered_files": 44,
+    "total_initial_points": 7321,
+    "total_files": 429,
+    "approved_retains": 0,
+    "associated_initial_points": 5,
+    "cumulative_delivered_reduction_points": 115,
+    "ordered_initial_points": 302
+  },
+  "guest": {
+    "byte_identical": 1746,
+    "modified": false,
+    "independent_test_probe_changed": true,
+    "files": 1746
+  },
+  "attempts": [
+    "Initial callback restoration build rejected three duplicate DEM default-cdecl pointer signatures (C2440). Use existing PDOSWOW shared types; final build0.",
+    "Existing LFN/shell/native-launch cases pass on final package. Coverage review added mandatory directory roundtrip to existing probe; only affected LFN test rerun and passes both DOS/WOW."
+  ],
+  "quality_review": "One original WOW stdcall callback contract shared with DEM; no new callback, queue, state, exported symbol, algorithm or outward dependency. Original provider declarations restored. Callback registration/lifetime unchanged. Original #error and #line scopes preserved. Narrow new C storage binding records concrete compiler failure; net points and lines both reduced.",
+  "limitations": [
+    "Associated wdos.c/wkman.c remaining points are not claimed fully audited.",
+    "Minimal residuals remain pending owner decisions; implementation approval is not retention approval.",
+    "P16 current-user Win95 registry failure remains separate and unchanged."
+  ],
+  "commit": "Commit containing this receipt"
+}

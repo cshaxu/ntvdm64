@@ -2874,9 +2874,9 @@ typedef enum tagDirType {
 
 // check whether we received this ptr from wow
 
-BOOL (*DosWowGetTDBDir)(UCHAR Drive, LPSTR pCurrentDirectory);
-VOID (*DosWowUpdateTDBDir)(UCHAR Drive, LPSTR pCurrentDirectory);
-BOOL (*DosWowDoDirectHDPopup)(VOID);
+PDOSWOWGETTDBDIR DosWowGetTDBDir;
+PDOSWOWUPDATETDBDIR DosWowUpdateTDBDir;
+PDOSWOWDODIRECTHDPOPUP DosWowDoDirectHDPopup;
 
 // makes sure cds directory is valid
 
