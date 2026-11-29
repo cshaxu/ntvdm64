@@ -1,0 +1,395 @@
+{
+  "mirrorCensus": {
+    "nonErrorIdentical": 812,
+    "nonErrorDifferent": 528,
+    "points": 8192,
+    "total": 1340,
+    "lines": 45674,
+    "byteIdentical": 801
+  },
+  "packet": "T485 S20 P2",
+  "full": {
+    "retained": [
+      {
+        "passed": true,
+        "gate": "guest-media",
+        "evidence": "build/t485-s20/p2/completion-full/guest-media.txt",
+        "sha256": "5DCAAB96C762F21E99A006A7605766B02FE8A91B4C7137EFF67D2DBC302319EF"
+      },
+      {
+        "passed": true,
+        "gate": "startup-presentation",
+        "evidence": "build/t485-s20/p2/completion-full/startup-presentation.txt",
+        "sha256": "EB8C9EC01C3D1DB4DF61123214E33871B613EBE22AEC342B1CEC11E9204E2EB2"
+      },
+      {
+        "passed": true,
+        "gate": "console-font-restore",
+        "evidence": "build/t485-s20/p2/completion-full/console-font-restore.txt",
+        "sha256": "517936028EB910F8991CF5D7D6D149A60A71262B46069E416C69DECE45781800"
+      },
+      {
+        "passed": true,
+        "gate": "console-input-batch",
+        "evidence": "build/t485-s20/p2/completion-full/console-input-batch.txt",
+        "sha256": "FE563EDECFFB9F6577CA5DA86824F301B0DDF1C729ADCDF44F45BA38D7C53108"
+      },
+      {
+        "passed": true,
+        "gate": "ntvdm-export-ordinals",
+        "evidence": "build/t485-s20/p2/completion-full/ntvdm-export-ordinals.txt",
+        "sha256": "97F08B11756897B6734452EF0EB559079AEB0E31E103C1FBF5E00250E991D62D"
+      },
+      {
+        "gate": "win31-standard",
+        "result": {
+          "case": "std-dosonly0",
+          "dosonly": false,
+          "enhanced": false,
+          "probeStarted": true,
+          "progmanAndMode": true,
+          "flags": 21,
+          "hwnd": 4456,
+          "observedDosOnly": 0,
+          "normalExit": true,
+          "serviceLoss": false,
+          "workerClose": false,
+          "consoleClose": false,
+          "exitAccepted": true,
+          "knownExitOne": false,
+          "passed": true,
+          "error": null,
+          "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s20\\p2\\completion-full\\win31-standard\\runtime\\std-dosonly0.observer.txt"
+        },
+        "evidence": "build/t485-s20/p2/completion-full/win31-standard/runtime/matrix-results.json",
+        "sha256": "A5AB8368459E99BE7E935BEDAC421788005D4EBBA121B267B7029DA10D84EA34"
+      },
+      {
+        "gate": "win31-enhanced",
+        "result": {
+          "case": "386-dosonly0",
+          "dosonly": false,
+          "enhanced": true,
+          "probeStarted": true,
+          "progmanAndMode": true,
+          "flags": 2085,
+          "hwnd": 4456,
+          "observedDosOnly": 0,
+          "normalExit": true,
+          "serviceLoss": false,
+          "workerClose": false,
+          "consoleClose": false,
+          "exitAccepted": true,
+          "knownExitOne": false,
+          "passed": true,
+          "error": null,
+          "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s20\\p2\\completion-full\\win31-enhanced\\runtime\\386-dosonly0.observer.txt"
+        },
+        "evidence": "build/t485-s20/p2/completion-full/win31-enhanced/runtime/matrix-results.json",
+        "sha256": "39AC183E80257815FF76F9C22817F8322F3C0B64A9E3891746FA5C0CCEA4F546"
+      },
+      {
+        "gate": "win95",
+        "result": {
+          "case": "386-dosonly0",
+          "dosonly": false,
+          "enhanced": true,
+          "probeStarted": true,
+          "progmanAndMode": true,
+          "flags": 6181,
+          "hwnd": 160,
+          "observedDosOnly": 0,
+          "normalExit": false,
+          "serviceLoss": false,
+          "workerClose": false,
+          "consoleClose": false,
+          "exitAccepted": true,
+          "knownExitOne": true,
+          "passed": true,
+          "error": null,
+          "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s20\\p2\\completion-full\\win95\\runtime\\386-dosonly0.observer.txt"
+        },
+        "evidence": "build/t485-s20/p2/completion-full/win95/runtime/matrix-results.json",
+        "sha256": "9E92926E54CF95936173C03F66F872D021AFF09717C429356DF983551CAB27EF"
+      },
+      {
+        "passed": true,
+        "gate": "wow-native-launch",
+        "evidence": "build/t485-s20/p2/completion-full/wow-native-launch/result.txt",
+        "sha256": "B6F5A9AC1DD0D1470EE82B5C178B52AB3292B261B828F0943D6560C97AA2DC16"
+      },
+      {
+        "passed": true,
+        "gate": "wow-sol-options",
+        "evidence": "build/t485-s20/p2/completion-full/sol-options/result.txt",
+        "sha256": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC"
+      },
+      {
+        "concurrency": {
+          "handlesPerGuest": 2,
+          "scope": "Independent DOS and WOW workers",
+          "simultaneouslyReady": 2
+        },
+        "gate": "guest-lfn",
+        "result": [
+          {
+            "codepage": 437,
+            "result": "PASS",
+            "kind": "COM",
+            "enumerationOemBytes": "exact",
+            "phase": 7,
+            "exit": 0
+          },
+          {
+            "codepage": 437,
+            "result": "PASS",
+            "kind": "EXE",
+            "enumerationOemBytes": "exact",
+            "phase": 7,
+            "exit": 0
+          }
+        ],
+        "evidence": "build/t485-s20/p2/completion-full/guest-lfn/result.json",
+        "sha256": "01B533E6913EB6DFF77B2CBB25FC673A5472BDD6F817BC9DE2C79A85CFB82151"
+      }
+    ],
+    "passed": 27,
+    "resumed": {
+      "Suite": "Full",
+      "ElapsedMs": 353081,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "PreparationMs": 33513,
+      "Gates": [
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 65442,
+          "CleanupMs": 395,
+          "Passed": true
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 41455,
+          "CleanupMs": 373,
+          "Passed": true
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 35698,
+          "CleanupMs": 399,
+          "Passed": true
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 14497,
+          "CleanupMs": 350,
+          "Passed": true
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 9551,
+          "CleanupMs": 356,
+          "Passed": true
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 1395,
+          "CleanupMs": 361,
+          "Passed": true
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12323,
+          "CleanupMs": 432,
+          "Passed": true
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 34413,
+          "CleanupMs": 404,
+          "Passed": true
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 39935,
+          "CleanupMs": 460,
+          "Passed": true
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 3677,
+          "CleanupMs": 368,
+          "Passed": true
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7577,
+          "CleanupMs": 369,
+          "Passed": true
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9905,
+          "CleanupMs": 342,
+          "Passed": true
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 3177,
+          "CleanupMs": 296,
+          "Passed": true
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7165,
+          "CleanupMs": 299,
+          "Passed": true
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 6523,
+          "CleanupMs": 331,
+          "Passed": true
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 20448,
+          "CleanupMs": 374,
+          "Passed": true
+        }
+      ]
+    },
+    "resumeIdentity": {
+      "originalPid": 5932,
+      "remainingGates": 16,
+      "runtime": "build/t485-s20/runtime2",
+      "pid": 16032,
+      "sourceSha256": "79EAD7E786AA75849D8EF707EB81B791BF7C629CDFA03FEC624A3369C8AF8127",
+      "reusedGates": 11,
+      "reason": "Original supervisor absent without terminal receipt; no live observers or O:/tmp product processes"
+    },
+    "total": 27,
+    "initialRunInterrupted": true
+  },
+  "archiveSha256": "85442CFF142348CF20F4FEF15ADA4567D116C03713FAA3828E239165A0C8D586",
+  "runtime": "build/t485-s20/runtime2",
+  "limitations": [
+    "Win95 normal-exit boundary remains owner-approved; restart-to-DOS is queued outside T485",
+    "LFN non-ASCII integration covers CP437; fixture supports CP437/850",
+    "Two independent DOS/WOW workers; no claim about third-party multitaskers within one worker",
+    "Simultaneous cold broker startup failure remains unattributed; accepted LFN concurrency starts its peer after broker establishment"
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "AB95F21A9651F1126CD477CD3999D915485F0E5692336CCD9C375C49679856DF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "AB95F21A9651F1126CD477CD3999D915485F0E5692336CCD9C375C49679856DF"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "5A7A681033D227A0BB003906CDCE8224E03A2D3088BEFAC37E8ED3A379B6BEEF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "5A7A681033D227A0BB003906CDCE8224E03A2D3088BEFAC37E8ED3A379B6BEEF"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "BE49A116DF1B9FCCB7AE9B3193CCEA05C635D9954C8ED73FC6C561241E7EB220"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "BE49A116DF1B9FCCB7AE9B3193CCEA05C635D9954C8ED73FC6C561241E7EB220"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "723E2510B24DAEF9B4279AF6E7B536C37F1653F544195DEFEA1B5C1E487A13FE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "723E2510B24DAEF9B4279AF6E7B536C37F1653F544195DEFEA1B5C1E487A13FE"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "98C5591FBF9024152545F4875DC7C1CE403F81086F396D533C22E19E81FDE130"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "98C5591FBF9024152545F4875DC7C1CE403F81086F396D533C22E19E81FDE130"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "2F95F3B7A90EB918C390D0621E22BC029862E0FB2B4BD243E564A53A5019FA9F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "2F95F3B7A90EB918C390D0621E22BC029862E0FB2B4BD243E564A53A5019FA9F"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "97BB3BA7247AB62CEDDFB910DE8650389E9092087514590FD5A9AE71756813F3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "97BB3BA7247AB62CEDDFB910DE8650389E9092087514590FD5A9AE71756813F3"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "9ADD8C9AF0CC26F859E2E533B699079CFFDEA4BD77BC39B0648E653C43E37E09"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "9ADD8C9AF0CC26F859E2E533B699079CFFDEA4BD77BC39B0648E653C43E37E09"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "0F560F182D2749EF1415422B278D4F20EA0FFBCB76D64EC5176F9F44A0E35B97"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "0F560F182D2749EF1415422B278D4F20EA0FFBCB76D64EC5176F9F44A0E35B97"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "6BBBFBC7E7060EE25C44FAD99D54619EF49D5781FB785BBA8FED1E9F807D3A4F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "6BBBFBC7E7060EE25C44FAD99D54619EF49D5781FB785BBA8FED1E9F807D3A4F"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "6F010DCDF1E63E84AD197B778EC7AD315B1EA64DC448C6FBC85435171DBB6602"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "6F010DCDF1E63E84AD197B778EC7AD315B1EA64DC448C6FBC85435171DBB6602"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "C754F5BD823C4AA08D8D33C97DE9191E14EBB9C1E7E782B22720186D0EC80BB2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "C754F5BD823C4AA08D8D33C97DE9191E14EBB9C1E7E782B22720186D0EC80BB2"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "A488BEED9CBFAD2ACBC0722502099F30F709A3AD8EEF41A6451D95B296503BC2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "A488BEED9CBFAD2ACBC0722502099F30F709A3AD8EEF41A6451D95B296503BC2"
+    }
+  ],
+  "mirrorDelta": {
+    "lines": 0,
+    "files": 0,
+    "points": 0
+  },
+  "buildExit": 0,
+  "sourceParent": "bc1e73c212adfc99154d496a53db112c4e0b351e"
+}

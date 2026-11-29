@@ -433,3 +433,7 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [T485 S19 closure](s19-closure.md), [final receipt](s19-final-result.json), [inventory](s19-closure-inventory.json).
 
 - [T485 S20 P1 counted OEM repair](s20-p1-lfn-oem.md), [receipt](s20-p1-lfn-oem.json).
+
+- [T485 S20 P2 concurrent LFN verification](s20-p2-lfn-concurrency.md).
+
+- [T485 S20 closure](s20-closure.md), [final receipt](s20-final-result.json).

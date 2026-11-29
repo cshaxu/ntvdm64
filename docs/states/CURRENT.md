@@ -2,45 +2,53 @@
 
 ## Current Work
 
-**Active: M0 T485 S20** (Ordinary Mode), LFN support.
-S19 P9 completes159/159 migration directories with runtime9 Full26/26.
-[Closure](../etc/evidence/t485-s1/s19-closure.md),
-[receipt](../etc/evidence/t485-s1/s19-final-result.json).
-T485 is not complete: S20 owns LFN, S21 owns audio, and the owner has appended
-S22-S25 for XP mirror-diff audit/simplification and final closure. Win95 restart-to-DOS
-has moved out of this T to the end of [Queue](QUEUE.md).
-The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their scope.
+**Active: M0 T485 S21** (Ordinary Mode), audio support.
+S20 completes LFN support with runtime2 final-package Full27/27.
+[Closure](../etc/evidence/t485-s1/s20-closure.md),
+[receipt](../etc/evidence/t485-s1/s20-final-result.json).
+All159 migration directories remain complete. T485 continues through S21 audio
+and S22-S25 XP mirror-diff audit/simplification. Win95 restart-to-DOS remains
+outside this T at the end of [Queue](QUEUE.md).
+[Working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S20, Ordinary Mode. |
+| Identifier Mode | M0 T485 S21, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner continuous-execution goal and approved S20 continuation after S19 P9 Full closure. |
-| Objective | Complete LFN create/enumerate/rename/error behavior, long/non-ASCII paths, concurrency and cleanup against original XP guest. |
-| Reference Baseline | S19 P9 runtime9 Full26/26; all159 directories migrated; fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
-| Files And ABI Surface | Existing guest/host filesystem owners, bounded compat bindings, existing private-desktop integration probes and package manifests. Inspect actual owner/caller before changing a boundary. |
+| Admission And Approval | Owner continuous-execution goal and explicit S21 audio allocation after S20 LFN. |
+| Objective | Prove actual guest audio output and lifecycle through existing XP guest, worker and host providers; repair demonstrated defects with minimal adaptation. |
+| Reference Baseline | S20 runtime2 Full27/27, including permanent LFN gate; all159 migration directories complete; fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
+| Files And ABI Surface | Existing WOW multimedia and DOS sound providers, their current host bindings, shared media probe and affected integration runners. Inspect actual callers before changing ownership. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Each P cached full build, dual publication/hash checks, affected targeted tests, commit,push. Every10 completed files and S closure require final-package Full. Unchanged inputs retry only failed/unexecuted gates. |
-| Expected Markers | Real guest LFN create/enumerate/rename/error and long/non-ASCII cases, independent concurrent requests and actual handle/process cleanup. |
-| Asset Needs | Approved original XP archive media and owned Win3.1/Win95 test installations; existing independent probes only. |
-| Constraints | No original guest patch/rebuild; no Computer Use, filename special cases, false LFN flags, synthetic shutdown success, duplicate filesystem/lifecycle state or unrelated architecture expansion. |
-| Non-goals | Audio belongs to S21. Win95 localized Exit-to-DOS PIF and restart/re-entry belong to the final Queue candidate; no original guest modification or unrelated architecture expansion. |
-| Reporting Requirements | Brief each bounded change; actual published test identity, capability gaps, source/provenance and non-guest mirror census with P delta. |
-| Stop Conditions | Missing required immutable input, unproved provider ABI, material new boundary or mirror growth outside standing approval; present concrete evidence and bounded options. |
-| Exit Criteria | LFN requirements proven or explicitly owner-dispositioned; coherent final published package Full, clean committed/pushed tree. No claim of audio or Win95 restart completion. |
-| Original Owner Request | Host supports original XP guest binaries without modification; complete existing-component XP migration and required audio/LFN/modern-host capabilities, avoiding unnecessary repeated validation. |
-| Similar-Issue Sweep | Archive/runtime/test-input divergence, false LFN advertising, encoding and directory enumeration mismatch, handle lifetime and error ownership. |
+| Verification | Each P cached full build, dual publication/hash verification, affected targeted tests, commit and push. Every10 completed files and S closure require final-package Full; unchanged runs retry only failed/unexecuted gates. |
+| Expected Markers | Distinguishable real audio output, actual guest/provider success and completion, close/reset/callback resource lifetime, truthful unavailable-device errors and relevant regression. Silence-buffer completion alone is insufficient. |
+| Asset Needs | Approved original XP media from winnt.zip; existing independent media/timer probes and host output endpoint. Record actual endpoint availability. |
+| Constraints | No original guest patch/rebuild, Computer Use, parallel audio implementation, filename special case or false success when output is unavailable. |
+| Non-goals | LFN is S20; XP residual mirror audit is S22-S25; Win95 restart-to-DOS remains the last Queue candidate. |
+| Reporting Requirements | Brief each bounded change; actual caller/provider and published test identity, supported audio paths and explicit boundaries, mirror census and nonerror delta. |
+| Stop Conditions | Missing required immutable input, unproved ABI or material new boundary, mirror growth outside standing approval; present concrete evidence and bounded options. |
+| Exit Criteria | Actual audio output and lifecycle requirements proven or explicitly owner-dispositioned; coherent final package Full, clean committed/pushed delivery. |
+| Original Owner Request | Support audio through original XP guest binaries without modifying them; preserve minimal mirror diff and component boundaries. |
+| Similar-Issue Sweep | Silent-buffer or no-device false pass, guest/host format conversion, asynchronous callback and buffer lifetime, reset/close cleanup and DOS versus WOW provider ownership. |
 
-## S20 Progress
+## S21 Progress
 
-[S20 P1](../etc/evidence/t485-s1/s20-p1-lfn-oem.md) repairs the counted OEM
-host binding without mirror or guest changes. Cached build,dual26 hashes,
-x86/x64 unit contracts and runtime1 DOS/WOW long-name operations with exact
-OEM bytes pass. Concurrent LFN/error/lifecycle coverage and final S20 Full
-remain open; P1 is not S20 closure. Audio remains S21; S22-S25 retain diff audit.
-Win95 DOS return remains outside this T in the final Queue candidate.
+Admission follows S20 P2 delivery. Existing S18 silent-buffer and timer results
+are supporting evidence only, not proof of distinguishable audio output.
+First inspect and extend the existing media path; do not introduce a duplicate
+multimedia tool or provider. No S21 product modification is claimed yet.
+
+## S20 Closure Record
+
+[Closure](../etc/evidence/t485-s1/s20-closure.md),
+[receipt](../etc/evidence/t485-s1/s20-final-result.json).
+P1 repairs counted OEM output. P2 proves concurrent DOS/WOW LFN searches and
+adds guest-lfn to Full. Runtime2 build,dual26 hashes and Full27/27 pass across
+an interrupted run and remaining-gate resume; no completed gate was rerun.
+No guest/archive/mirror changes. Cold simultaneous broker startup is not
+claimed repaired; Win95 normal-exit remains the approved boundary.
 
 ## S19 Closure Record
 
@@ -170,7 +178,7 @@ Non-guest mirror census:1340files,801byte-identical,812nonerror-identical,
 528different,8192points/45674lines; all1340 use registered XP objects.
 S16 delta:0/0/0/0/+1/0; only nt_event.c's delivered TSR completion ordering
 changes mirror source relative to S15. P16 delta is zero.
-Full checkpoint resets at S16 P16/runtime16. Full25/25 includes real DOS4GW
+Latest Full checkpoint is S20 P2/runtime2,27/27; the earlier S16 Full25/25 includes real DOS4GW
 menu rendering, Win3.1 standard/enhanced and Win95 desktops, SOL Options,
 WOW windows, input/lifecycle and KB16 TSR normal exit. Existing Win95 normal-exit
 boundary remains explicit; this is not a claim of every guest API's coverage.

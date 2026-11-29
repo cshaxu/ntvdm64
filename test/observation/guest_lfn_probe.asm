@@ -132,8 +132,54 @@ stc
 int 21h
 jc fail
 mov [(search-data)],ax
-mov word [(phase-data)],4
+; Keep two independent searches live across the runner's concurrent barrier.
+mov ax,714eh
+mov dx,(pattern-data)
+mov di,(findbuf2-data)
+xor cx,cx
+mov si,1
+stc
+int 21h
+jc fail
+mov [(search2-data)],ax
+cmp ax,[(search-data)]
+je fail
+mov dx,(readyname-data)
+xor cx,cx
+mov ah,3ch
+int 21h
+jc fail
 mov bx,ax
+mov dx,(search-data)
+mov cx,4
+mov ah,40h
+int 21h
+jc fail
+cmp ax,4
+jne fail
+mov ah,3eh
+int 21h
+jc fail
+wait_release:
+%ifdef WOW
+api 1,29
+%else
+int 28h
+%endif
+mov ax,3d00h
+mov dx,(goname-data)
+int 21h
+jnc released
+cmp ax,2
+jne fail
+jmp wait_release
+released:
+mov bx,ax
+mov ah,3eh
+int 21h
+jc fail
+mov word [(phase-data)],4
+mov bx,[(search-data)]
 mov ax,714fh
 mov di,(findbuf2-data)
 mov si,1
@@ -144,6 +190,28 @@ cmp ax,18
 jne fail
 mov ax,71a1h
 mov bx,[(search-data)]
+stc
+int 21h
+jc fail
+; A closed handle must not close or consume the second active search.
+mov ax,71a1h
+mov bx,[(search-data)]
+stc
+int 21h
+jnc fail
+cmp ax,6
+jne fail
+mov ax,714fh
+mov bx,[(search2-data)]
+mov di,(findbuf2-data)
+mov si,1
+stc
+int 21h
+jnc fail
+cmp ax,18
+jne fail
+mov ax,71a1h
+mov bx,[(search2-data)]
 stc
 int 21h
 jc fail
@@ -223,7 +291,10 @@ pattern: db 'Long directory created by guest\Long file*.txt',0
 payload: db 'LFN1'
 reportname: db 'RESULT.BIN',0
 readbuf: times 5 db 0
+readyname: db 'READY.BIN',0
+goname: db 'GO',0
 search: dw 0
+search2: dw 0
 report: db 'LFN1'
 phase: dw 0
 result: dw 0

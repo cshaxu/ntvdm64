@@ -213,6 +213,15 @@ try {
             }
         }
         if($desktopFailures.Count){throw ($desktopFailures -join [Environment]::NewLine)}
+        Invoke-Gate 'guest-lfn' {
+            foreach($arch in 'x86','x64') {
+                & "$repo/tools/build-fixtures.cmd" $arch rtl-counted-oem
+                if($LASTEXITCODE){throw "Counted OEM fixture build failed: $arch"}
+                & "$repo/build/.ninja/fixtures-$arch/rtl-counted-oem.exe"
+                if($LASTEXITCODE){throw "Counted OEM contract failed: $arch"}
+            }
+            & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn"
+        }
         Invoke-Gate 'wow-native-launch' {
             & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch"
         }
