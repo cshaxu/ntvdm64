@@ -1,0 +1,187 @@
+{
+  "scope": "T485 S23 P1 delayed IRQ mask repair",
+  "baseline": "9878f082e1b91cd7e038f7adb7e655dc2b075eb3",
+  "xp_pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "build/t485-s23/runtime1",
+  "build_exit": "0",
+  "publication": "PASS",
+  "published_hashes": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5FD4D16DF022AFC985377635059D7B5A91F0FE9FDF241BA72C335074083A4E9F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5FD4D16DF022AFC985377635059D7B5A91F0FE9FDF241BA72C335074083A4E9F"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "31554F8BFA3BAD3459FDEA2D0A9A9E72D02BD68514942F9D6563FD9F1632F456"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "31554F8BFA3BAD3459FDEA2D0A9A9E72D02BD68514942F9D6563FD9F1632F456"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "0FFD03515783B1704C2DD6D67D7352339529D8406C547C7E59368A86F9D60735"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "0FFD03515783B1704C2DD6D67D7352339529D8406C547C7E59368A86F9D60735"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "92123A5700E017504BE883EEA6B2B62FAD72E6B2D749B6A96CC9F61DB9349362"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "92123A5700E017504BE883EEA6B2B62FAD72E6B2D749B6A96CC9F61DB9349362"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "154D5FD1C40D68BF6BE5E0C715F077AABD408CA5EF167414FA682D6C91B91986"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "154D5FD1C40D68BF6BE5E0C715F077AABD408CA5EF167414FA682D6C91B91986"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "0712196F9B1B5DA2ED49EF808F95F4236A70E824EF16C897E524FC72E9CC440D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "0712196F9B1B5DA2ED49EF808F95F4236A70E824EF16C897E524FC72E9CC440D"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "0A2FD3C869F6BAE0A044BCFBE43049CBD517FCED3D98EADD01C25670DF1C38CF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "0A2FD3C869F6BAE0A044BCFBE43049CBD517FCED3D98EADD01C25670DF1C38CF"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "17EAE9A31976BA4D9A6EDD9CEDAFB84CE6723AB4CD7D3F6142B65EFF36CF1DC0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "17EAE9A31976BA4D9A6EDD9CEDAFB84CE6723AB4CD7D3F6142B65EFF36CF1DC0"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "4013214E24E2AB5661EB2030659A9D3829CA319ABBCECAE99242DD445AB2ECFD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "4013214E24E2AB5661EB2030659A9D3829CA319ABBCECAE99242DD445AB2ECFD"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "D9ACEB84B964642E4D56203789F8E949E6EE47366F68EA9CFAE2A1A8CE63816D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "D9ACEB84B964642E4D56203789F8E949E6EE47366F68EA9CFAE2A1A8CE63816D"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "DE0DBC25E46BAA42B996FAFF4F62DE827416A1B24474316D278923807EF3AACD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "DE0DBC25E46BAA42B996FAFF4F62DE827416A1B24474316D278923807EF3AACD"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "FAA097847E5EEA6C4A3E8D8A0F683A2B56A98C47C45675953F1D886091387280"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "FAA097847E5EEA6C4A3E8D8A0F683A2B56A98C47C45675953F1D886091387280"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "041AE77034CA66C6DBF4FA6D0A1965EA4CD10A97415482DA383ED084C81FDF36"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "041AE77034CA66C6DBF4FA6D0A1965EA4CD10A97415482DA383ED084C81FDF36"
+    }
+  ],
+  "targeted_result": "PASS",
+  "dos_audio": {
+    "version": "2.01",
+    "probeIrqCount": 1,
+    "irqCount": 1,
+    "renderedTones": "500Hz then1000Hz",
+    "reset": 170
+  },
+  "native": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "softpc-delay-heartbeat",
+        "pid": 16164,
+        "exit": 0,
+        "sha256": "C489E4AAC6768533045A6A3C98DB4AA71F1F7954CDFED723C521389CB09E8FC9"
+      },
+      {
+        "name": "softpc-ica-lock",
+        "pid": 15548,
+        "exit": 0,
+        "sha256": "883030717BEB23E3772B9957C326B3B361554C4800A2506543162D4E6936D0F0"
+      }
+    ]
+  },
+  "wow_audio": "PASS real guest multimedia queries/errors, rendered 500Hz/1000Hz sequence, wave completion/retirement, MIDI open/close and MCI waveaudio open/close; no physical-speaker or input-capture claim",
+  "timer": "PASS original Win16 multimedia periodic callback, user data and cancellation",
+  "census": {
+    "head": "9878f082e1b91cd7e038f7adb7e655dc2b075eb3",
+    "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "script_sha256": "2d6191daadb7d07fce34ad0aec706ca7a18daee0423df14f94f1ad1cde742ec3",
+    "input_ledger_sha256": "62f5f42ee890a5e989de73d8655807119aee86e299b47de7e75acdec9180d773",
+    "tracked": 3088,
+    "measured": 3086,
+    "metadata": 2,
+    "unresolved": 0,
+    "missing_from_old": [],
+    "absent_from_tree": [],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 644,
+        "nonerror_identical": 644,
+        "nonerror_points": 7322,
+        "nonerror_lines": 12747
+      },
+      "src/non-mvdm": {
+        "files": 267,
+        "byte_identical": 157,
+        "nonerror_identical": 168,
+        "nonerror_points": 881,
+        "nonerror_lines": 32922
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "status": "lexical census complete; semantic review and decisions remain pending"
+  },
+  "delta": {
+    "nonerror_different": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "points": 1,
+    "files": 0,
+    "lines": 5
+  },
+  "limitation": "Original Win3.1 driver installation remains pending manual validation; no Full rerun claimed",
+  "archive_sha256": "85442CFF142348CF20F4FEF15ADA4567D116C03713FAA3828E239165A0C8D586"
+}

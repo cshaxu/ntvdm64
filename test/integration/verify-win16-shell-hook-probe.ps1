@@ -212,9 +212,9 @@ try {
         }
         'PASS actual guest ShellExecute success/failure, child execution and parent continuation'|Set-Content "$root/result.txt"
  }elseif($Case -eq 'dosaudio'){
-  if($bytes.Length -ne 9 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'SBA1' -or $bytes[4] -ne 170 -or $bytes[5] -ne 2 -or $bytes[6] -ne 1 -or ![BitConverter]::ToUInt16($bytes,7)){throw 'DOS DSP reset/version/DMA completion failed'}
-  @{reset=$bytes[4];version='2.01';irqCount=[BitConverter]::ToUInt16($bytes,7);renderedTones='500Hz then1000Hz'}|ConvertTo-Json|Set-Content "$root/guest-report.json"
-  'PASS original DOS SB2 DMA output, rendered tones, completion IRQ and normal exit'|Set-Content "$root/result.txt"
+  if($bytes.Length -ne 11 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'SBA2' -or $bytes[4] -ne 170 -or $bytes[5] -ne 2 -or $bytes[6] -ne 1 -or ![BitConverter]::ToUInt16($bytes,7) -or [BitConverter]::ToUInt16($bytes,9) -ne 1){throw 'DOS DSP reset/version/F2 delayed IRQ/DMA completion failed'}
+  @{reset=$bytes[4];version='2.01';irqCount=[BitConverter]::ToUInt16($bytes,7);probeIrqCount=[BitConverter]::ToUInt16($bytes,9);renderedTones='500Hz then1000Hz'}|ConvertTo-Json|Set-Content "$root/guest-report.json"
+  'PASS original DOS SB2 F2 delayed IRQ, DMA output, rendered tones, completion IRQ and normal exit'|Set-Content "$root/result.txt"
  }elseif($Case -eq 'media'){
   if($bytes.Length -ne 142 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'MED1'){throw 'Bad media report'}
   $values=@(0..10|ForEach-Object {[BitConverter]::ToUInt16($bytes,4+2*$_)})

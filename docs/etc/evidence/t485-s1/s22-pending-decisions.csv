@@ -1,1 +1,4 @@
 id,path,remaining_points,remaining_lines,necessity_evidence,minimal_alternative,owner_decision
+X00001,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending
+X00002,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending
+X00003,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending

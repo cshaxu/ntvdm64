@@ -59,6 +59,30 @@ in al,21h
 mov [old_mask],al
 and al,0dfh
 out 21h,al
+; Probe the DSP software IRQ separately: F2h uses the delayed IRQ path,
+; whereas DMA completion below uses the immediate path.
+mov al,0f2h
+call write_dsp
+xor ah,ah
+int 1ah
+mov [start_tick],dx
+.wait_probe:
+cmp word [irq_count],0
+jne .probe_done
+int 28h
+xor ah,ah
+int 1ah
+sub dx,[start_tick]
+cmp dx,73
+jb .wait_probe
+jmp .finished
+.probe_done:
+pushf
+cli
+mov ax,[irq_count]
+mov [probe_irq_count],ax
+mov word [irq_count],0
+popf
 pushf
 cli
 mov al,5
@@ -132,6 +156,8 @@ mov ah,3eh
 int 21h
 cmp word [irq_count],0
 je fatal
+cmp word [probe_irq_count],1
+jne fatal
 mov ax,4c00h
 int 21h
 fatal:
@@ -191,10 +217,11 @@ old_vector: dd 0
 old_mask: db 0
 start_tick: dw 0
 filename: db 'SBAUDIO.BIN',0
-report: db 'SBA1'
+report: db 'SBA2'
 reset_reply: db 0
 version: dw 0
 irq_count: dw 0
+probe_irq_count: dw 0
 report_end:
 times 256 db 0
 stack_top:

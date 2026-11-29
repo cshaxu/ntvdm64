@@ -1,7 +1,7 @@
 id,path,kind,original_line,current_line,removed,added,status,decision
-X00001,src/mvdm-host/dbgdll/dbgdll.c,replace,33,33,1,1,unreviewed,
-X00002,src/mvdm-host/dbgdll/dbgdll.c,replace,475,475,1,1,unreviewed,
-X00003,src/mvdm-host/dbgdll/dbgdll.c,replace,484,484,1,1,unreviewed,
+X00001,src/mvdm-host/dbgdll/dbgdll.c,replace,33,33,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
+X00002,src/mvdm-host/dbgdll/dbgdll.c,replace,475,475,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
+X00003,src/mvdm-host/dbgdll/dbgdll.c,replace,484,484,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
 X00004,src/mvdm-host/dbgdll/excptn.c,replace,34,34,6,6,unreviewed,
 X00005,src/mvdm-host/dbgdll/excptn.c,replace,41,41,4,4,unreviewed,
 X00006,src/mvdm-host/dbgdll/excptn.c,replace,124,124,2,2,unreviewed,
@@ -5245,6 +5245,7 @@ X05243,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,279,260,0,1,unreviewed,
 X05244,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,408,369,0,1,unreviewed,
 X05245,src/mvdm-host/softpc.new/host/src/nt_eoi.c,replace,416,378,1,4,unreviewed,
 X05246,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,487,444,0,1,unreviewed,
+X08203,src/mvdm-host/softpc.new/host/src/nt_eoi.c,replace,491,449,1,4,verified-pending-delivery,S23 P1 delayed IRQ bit-mask repair; standing one-point approval; s23-p1-delayed-irq.md
 X05247,src/mvdm-host/softpc.new/host/src/nt_error.c,insert,1,1,0,2,unreviewed,
 X05248,src/mvdm-host/softpc.new/host/src/nt_error.c,insert,61,62,0,1,unreviewed,
 X05249,src/mvdm-host/softpc.new/host/src/nt_error.c,replace,93,95,1,1,unreviewed,

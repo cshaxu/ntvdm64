@@ -446,7 +446,10 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 
     DelayIrqLine &= ~IrqLine;
 
-    ica_restart_interrupts(IrqLine >> 3 ? ICA_SLAVE : ICA_MASTER);
+    if (!(IrqLine & 0xff00) || !ica_restart_interrupts(ICA_SLAVE))
+        if (IrqLine & 0x00ff)
+            ica_restart_interrupts(ICA_MASTER);
+#line 492
 
     host_ica_unlock();
 #endif

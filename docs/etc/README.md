@@ -2387,3 +2387,7 @@ post-publication targeted checks.
 - [T485 S22 current census and exclusion review](evidence/t485-s1/s22-census-method.md).
 
 - [T485 S22 closure](evidence/t485-s1/s22-closure.md), [delivery receipt](evidence/t485-s1/s22-final-result.json).
+
+- [T485 S23 P1 delayed IRQ mask repair](evidence/t485-s1/s23-p1-delayed-irq.md).
+
+- [T485 S23 dbgdll ABI review](evidence/t485-s1/s23-dbgdll-abi.md).

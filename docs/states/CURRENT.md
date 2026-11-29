@@ -34,12 +34,28 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 ## S23 Progress
 
-Admitted after S22 census. Semantic implementation starts after its closure
-commit/push. First file: src/mvdm-host/dbgdll/dbgdll.c,3points/6lines,
-X00001-X00003. Host review0/429 differing files,0/7321 points; no restoration
-or retention decision yet. Remaining non-mvdm99 differing files/881points
-belong to S24. Full population1340 non-guest,801 byte-identical,812 identical
-and528 different after exclusions;8202points/45664lines.
+S23 P1 includes the owner-requested delayed-IRQ repair relayed by the side
+investigation: nt_eoi.c receives an IRQ bit mask but selects a PIC as if it
+were an IRQ number. Preserve locks, delay semantics and original guest bytes;
+extend the existing real-object ICA fixture, then build, dual-publish and
+verify audio plus the original Win3.1 Sound Blaster installation path.
+The installation failure's dynamic connection to DSP F2h remains unproven;
+S21 DMA/WOW passes do not cover that driver installation probe.
+P1 runtime1 is dual-published with26 matching hashes. DOS F2 delayed IRQ,
+DMA output, WOW audio lifecycle and Win16 timer tests pass; the owner will
+perform parallel Win3.1 installation acceptance. [Receipt](../etc/evidence/t485-s1/s23-p1-result.json).
+
+First file dbgdll/dbgdll.c completed its review:3points/6lines remain pending
+owner decision, no restoration. The real /Gz candidate failed imported CCPU
+ABI linkage and was withdrawn; [evidence](../etc/evidence/t485-s1/s23-dbgdll-abi.md).
+Host review1/429 differing files,3/7321 initial points; delivered restorations0,
+local restorations0, approved retains0, pending3, initial unaudited7318.
+Next ordered file is dbgdll/excptn.c,20points/66lines.
+P1's urgent [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) adds
+one authorized point/5lines, X08203, without claiming a whole-file audit.
+Remaining non-mvdm99 differing files/881points belong to S24.
+Current population1340 non-guest,801 byte-identical,812 identical and528
+different after exclusions;8203points/45669lines. Audit reductions0points/0lines.
 
 ## S22 Closure Record
 
@@ -196,10 +212,10 @@ Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Non-guest mirror census:1340files,801byte-identical,812nonerror-identical,
-528different,8192points/45674lines; all1340 use registered XP objects.
-S16 delta:0/0/0/0/+1/0; only nt_event.c's delivered TSR completion ordering
-changes mirror source relative to S15. P16 delta is zero.
-Latest Full checkpoint is S20 P2/runtime2,27/27; the earlier S16 Full25/25 includes real DOS4GW
+528different,8203points/45669lines; all1340 use registered XP objects.
+S23 P1 delta against S22:0/0/0/0/+1/+5, delayed IRQ bit-mask repair.
+Latest Full checkpoint is S21 P2/runtime2,28/28; S23 P1 uses affected targeted
+verification as directed. The earlier S16 Full25/25 includes real DOS4GW
 menu rendering, Win3.1 standard/enhanced and Win95 desktops, SOL Options,
 WOW windows, input/lifecycle and KB16 TSR normal exit. Existing Win95 normal-exit
 boundary remains explicit; this is not a claim of every guest API's coverage.
