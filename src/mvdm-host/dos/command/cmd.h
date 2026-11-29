@@ -23,13 +23,13 @@
 
 #ifdef OS2_16
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_16 platform branch is not selected; see mirror register.
+
 #endif
-#line 28
 
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
+
 #endif
-#line 33
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,35 +40,42 @@
 
 #ifdef WIN_16
 #error DIVERGENCE MVDM-HOST-DIV-600: Unsupported original DOS/Win16 host profile
+
 #endif
-#line 45
 
 #ifdef WIN_32
 #error Unsupported excluded original command host profile
+
+
+
+
+
 #else
-#line 54
 #define TRUE_IF_WIN32   0
 #endif
 
 #ifdef FLAT_32
 #error Unsupported excluded original command host profile
+
+
+
+
 #endif
-#line 64
 
 #ifdef WIN
 #error Unsupported excluded original command host profile
+
 #endif
-#line 69
 
 #ifdef SIGNALS
 #error DIVERGENCE MVDM-HOST-DIV-600: Unsupported original DOS/Win16 host profile
+
 #endif
-#line 74
 
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
+
 #endif
-#line 79
 
 #include <vdmapi.h>
 

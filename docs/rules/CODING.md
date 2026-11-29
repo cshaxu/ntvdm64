@@ -155,6 +155,15 @@ against their defect contract, not presented as performance optimizations.
 
 ## Original mirrors
 
+Owner clarification: diagnostic line-number drift is not an independent
+reason to retain a mirror difference. Retention requires a functional repair
+or a demonstrated boundary needed to integrate original MVDM with the modern
+host. Re-audit already reviewed files under that rule. Preserve correct
+diagnostic locations while recovering original code; where an excluded body
+can retain its original line extent with #error and blank lines, remove the
+external line directives and verify all retained bytes and line positions.
+Do not classify bookkeeping alone as an evidence-backed pending decision.
+
 Owner standing approval (2026-11-21) permits a necessary mirror adaptation
 whose non-`#error` diff increment is exactly one point and fewer than 100 lines,
 without another per-item approval. Measure against the current approved

@@ -24,21 +24,8 @@ X00022,src/mvdm-host/dbgdll/excptn.c,replace,269,269,1,1,pending-owner-decision,
 X00023,src/mvdm-host/dbgdll/excptn.c,replace,293,293,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
 X00024,src/mvdm-host/dbgdll/module.c,replace,147,147,1,1,pending-owner-decision,s23-dbgdll-small-files.md: actual WINAPI consumer and decorated DLL export
 X00026,src/mvdm-host/dbgdll/segment.c,replace,180,180,1,1,pending-owner-decision,s23-dbgdll-small-files.md: actual WINAPI consumer and decorated DLL export
-X00027,src/mvdm-host/dos/command/cmd.h,insert,28,27,0,1,unreviewed,
-X00028,src/mvdm-host/dos/command/cmd.h,insert,33,32,0,1,unreviewed,
-X00029,src/mvdm-host/dos/command/cmd.h,insert,45,44,0,1,unreviewed,
-X00030,src/mvdm-host/dos/command/cmd.h,insert,54,49,0,1,unreviewed,
-X00031,src/mvdm-host/dos/command/cmd.h,insert,64,56,0,1,unreviewed,
-X00032,src/mvdm-host/dos/command/cmd.h,insert,69,61,0,1,unreviewed,
-X00033,src/mvdm-host/dos/command/cmd.h,insert,74,66,0,1,unreviewed,
-X00034,src/mvdm-host/dos/command/cmd.h,insert,79,71,0,1,unreviewed,
-X00035,src/mvdm-host/dos/command/cmdconf.c,insert,12,12,0,2,unreviewed,
-X00036,src/mvdm-host/dos/command/cmdconf.c,insert,182,184,0,1,unreviewed,
-X00037,src/mvdm-host/dos/command/cmdconf.c,replace,302,305,1,1,unreviewed,
-X00038,src/mvdm-host/dos/command/cmdconf.c,insert,788,791,0,1,unreviewed,
-X00039,src/mvdm-host/dos/command/cmddisp.c,insert,67,67,0,1,unreviewed,
-X00040,src/mvdm-host/dos/command/cmddisp.c,insert,73,69,0,1,unreviewed,
-X00041,src/mvdm-host/dos/command/cmddisp.c,insert,74,72,0,1,unreviewed,
+X00035,src/mvdm-host/dos/command/cmdconf.c,insert,12,12,0,2,pending-owner-decision,s23-command-lines-review.md: real guest SHELL path must use loaded package root
+X00037,src/mvdm-host/dos/command/cmdconf.c,replace,302,304,1,1,pending-owner-decision,s23-command-lines-review.md: real guest SHELL path must use loaded package root
 X00042,src/mvdm-host/dos/command/cmdenv.c,replace,589,589,1,1,unreviewed,
 X00043,src/mvdm-host/dos/command/cmdexec.c,insert,18,18,0,9,unreviewed,
 X00044,src/mvdm-host/dos/command/cmdexec.c,replace,312,321,1,1,unreviewed,

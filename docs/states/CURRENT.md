@@ -48,17 +48,23 @@ perform parallel Win3.1 installation acceptance. [Receipt](../etc/evidence/t485-
 First file dbgdll/dbgdll.c completed its review:3points/6lines remain pending
 owner decision, no restoration. The real /Gz candidate failed imported CCPU
 ABI linkage and was withdrawn; [evidence](../etc/evidence/t485-s1/s23-dbgdll-abi.md).
-Host review5/429 initial differing files,26/7321 initial points;
-one format restoration byte-verified, approved retains0, pending25,
-initial unaudited7295. [Exception review](../etc/evidence/t485-s1/s23-excptn-review.md)
+Host review8/429 initial differing files,41/7321 initial points;
+14 format/line points restored (1 previously delivered,13 in P3),
+approved retains0, pending27, initial unaudited7280.
+Owner-directed recheck completed8/8 reviewed files without double counting:
+[recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
+Line drift is not retention evidence; all such pending proposals withdrawn.
+[Exception review](../etc/evidence/t485-s1/s23-excptn-review.md)
 and [three following files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md).
-Next ordered file is dos/command/cmd.h,8points/8lines.
+Next ordered file is dos/command/cmdenv.c,1point/2lines.
 P1's urgent [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) adds
 one authorized point/5lines, X08203, without claiming a whole-file audit.
 Remaining non-mvdm99 differing files/881points belong to S24.
-Current population1340 non-guest,802 byte-identical,813 identical and527
-different after exclusions;8202points/45649lines. Audit reductions1point/20lines.
-P2 is evidence and raw-LF restoration only; installed P1 package is unchanged.
+Current population1340 non-guest,802 byte-identical,815 identical and525
+different after exclusions;8189points/45636lines. Audit reductions14points/33lines.
+P2/P3 contain evidence and nonbehavioral line recovery; installed P1 package
+is unchanged. [P3 census](../etc/evidence/t485-s1/s23-p3-census.json) and
+[command review](../etc/evidence/t485-s1/s23-command-lines-review.md).
 
 ## S22 Closure Record
 
@@ -214,10 +220,11 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest mirror census:1340files,802byte-identical,813nonerror-identical,
-527different,8202points/45649lines; all1340 use registered XP objects.
+Non-guest mirror census:1340files,802byte-identical,815nonerror-identical,
+525different,8189points/45636lines; all1340 use registered XP objects.
 S23 P1 delta against S22:0/0/0/0/+1/+5, delayed IRQ bit-mask repair.
 S23 P2 delta against P1:0/+1/+1/-1/-1/-20, raw resource LF restoration.
+S23 P3 delta against P2:0/0/+2/-2/-13/-13, command line bookkeeping recovery.
 Latest Full checkpoint is S21 P2/runtime2,28/28; S23 P1 uses affected targeted
 verification as directed. The earlier S16 Full25/25 includes real DOS4GW
 menu rendering, Win3.1 standard/enhanced and Win95 desktops, SOL Options,

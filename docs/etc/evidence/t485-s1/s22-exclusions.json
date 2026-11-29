@@ -38,49 +38,49 @@
     "path": "src/mvdm-host/dos/command/cmd.h",
     "original_start": 58,
     "original_end": 62,
-    "current_error": 54,
+    "current_error": 58,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmd.h",
     "original_start": 66,
     "original_end": 67,
-    "current_error": 59,
+    "current_error": 66,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmd.h",
     "original_start": 71,
     "original_end": 72,
-    "current_error": 64,
+    "current_error": 71,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmd.h",
     "original_start": 76,
     "original_end": 77,
-    "current_error": 69,
+    "current_error": 76,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmdconf.c",
     "original_start": 183,
     "original_end": 183,
-    "current_error": 186,
+    "current_error": 185,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmdconf.c",
     "original_start": 193,
     "original_end": 193,
-    "current_error": 196,
+    "current_error": 195,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmddisp.c",
     "original_start": 68,
     "original_end": 72,
-    "current_error": 70,
+    "current_error": 68,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {

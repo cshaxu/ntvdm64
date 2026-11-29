@@ -181,7 +181,6 @@ ErrExit:
 VOID DeleteConfigFiles(VOID)
 {
     if (pchTmpConfigFile)  {
-#line 182
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
@@ -788,7 +787,6 @@ DWORD WriteExpanded(HANDLE hFile,  CHAR *pch, DWORD dwChars)
  *  If one occurs displays warning popup and terminates the vdm.
  *
  */
-#line 788
 void WriteFileAssert(HANDLE hFile, CHAR *pBuff, DWORD dwBytes)
 {
   DWORD dw;

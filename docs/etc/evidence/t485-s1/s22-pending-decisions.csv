@@ -24,3 +24,5 @@ X00022,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, a
 X00023,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
 X00024,src/mvdm-host/dbgdll/module.c,1,2,s23-dbgdll-small-files.md: dbg.c function pointer and NTVDMD map,Existing explicit WINAPI; global Gz changes CCPU import ABI,pending
 X00026,src/mvdm-host/dbgdll/segment.c,1,2,s23-dbgdll-small-files.md: dbg.c function pointer and NTVDMD map,Existing explicit WINAPI; global Gz changes CCPU import ABI,pending
+X00035,src/mvdm-host/dos/command/cmdconf.c,1,2,s23-command-lines-review.md: generated SHELL/COUNTRY consumer and executable-derived provider,Existing inward B directory API; no global API override,pending
+X00037,src/mvdm-host/dos/command/cmdconf.c,1,2,s23-command-lines-review.md: generated SHELL/COUNTRY consumer and executable-derived provider,Existing inward B directory API; no global API override,pending

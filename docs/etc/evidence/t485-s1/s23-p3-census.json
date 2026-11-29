@@ -1,0 +1,36 @@
+{
+  "head": "6e59b9663d6999a64f30b6183f7608e2f4164512",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "script_sha256": "2d6191daadb7d07fce34ad0aec706ca7a18daee0423df14f94f1ad1cde742ec3",
+  "input_ledger_sha256": "cef74be4eee718545047097677dafe895f1fe32d3b9eff0e0dba49b766df629f",
+  "tracked": 3088,
+  "measured": 3086,
+  "metadata": 2,
+  "unresolved": 0,
+  "missing_from_old": [],
+  "absent_from_tree": [],
+  "counts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 645,
+      "nonerror_identical": 647,
+      "nonerror_points": 7308,
+      "nonerror_lines": 12714
+    },
+    "src/non-mvdm": {
+      "files": 267,
+      "byte_identical": 157,
+      "nonerror_identical": 168,
+      "nonerror_points": 881,
+      "nonerror_lines": 32922
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "status": "lexical census complete; semantic review and decisions remain pending"
+}
