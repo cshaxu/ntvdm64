@@ -169,3 +169,64 @@ Guest1746 byte-exact. Current non-guest1340/801/823/517,8125points/45470lines;
 P13 delta-1/-11; cumulative delivered90/244. Original excluded-body layout
 accounts for raw10/68 to9/59; nonerror9/62 to8/51. Governance is rechecked
 with final receipt. [Receipt](s23-p13-result.json).
+
+## P14 file35: dpmi32/i386/dpmi386.c
+
+Fixed XP blob: 2d55fb7da5272e46bc20f8e53580b244e95b7eea. Whole-file
+review covers X00231-X00233; it does not restart prior files. Before raw and
+nonerror measures are 3points/219lines; the final candidate is4points/131lines
+(delta+1point/-88lines). There are no error exclusions. The added point is a
+small diagnostic boundary inside a recovered complete function, not a new
+exclusion or a declaration-fragmentation strategy. Standing approval for a
+single small added point applies; residual necessity remains registered.
+
+### Complete-unit dispositions
+
+- Restore DpmiSetX86Descriptor (XP lines33-123). Previous S7 compilation lacked
+  three types. Two VDMSET types now exist in the migrated vdm.h; the remaining
+  PROCESS_LDT_INFORMATION declaration is copied verbatim from fixed XP
+  public/sdk/inc/nti386.h:492-496 into the existing C-consumed dpmi_host.h.
+  No new type layout, kernel provider, function signature or algorithm is
+  invented. Its native caller remains in the already-excluded native branch;
+  lack of a selected caller does not justify deleting a compilable original.
+- A real complete-file cached build failed with C2065 VDP_LEVEL_ERROR and
+  C4013 VDprint (build/t485-s23/p14/build-attempt1.log). Those macros are under
+  original softpc.h's i386 branch, and VdmDebugLevel has no product definition.
+  Bind only this diagnostic to existing DbgPrint; keep the original error,
+  free and return order. This drops native log-level filtering in an unselected
+  native LDT helper; it does not claim kernel LDT service availability.
+  NtVdmControl's existing STATUS_NOT_IMPLEMENTED boundary remains unchanged.
+  Adding a second diagnostic state/global merely to retain the macro is larger.
+- Sim32pGetVDMPointer, ExpSim32GetVDMPointer and VdmMapFlat remain omitted as distinct complete units. Selected
+  softpc.new/host/src/sim32.c already defines all three production symbols
+  (169,192,229). The native originals return identity linear addresses / the
+  native FlatAddress table and BIOS address0x400. The CCPU provider instead
+  resolves emulated address/video/mapped-memory domains. Restoring both gives
+  duplicate definitions; replacing CCPU with native addresses violates the
+  actual memory contract. No filename-specific behavior or new pointer path.
+- DpmiSetDebugRegisters keeps the original body with the existing B service
+  binding. DpmiGetDebugRegisters uses the actual CCPU capture provider at
+  c_main.c:4686, preserving DR0-DR3/DR6/DR7 ordering. Original
+  ThreadGetDebugContext belongs to native v86 monitor state and has no selected
+  implementation. Its sole current DPMI caller supplies a six-DWORD local array
+  (int31.c:1079); remove the extra NULL guard with no original contract need.
+  The pending output remains required by the actual capture callback. Moving
+  these same lines into an additional wrapper would only hide the difference.
+
+X00231 retains exact existing setter/getter interfaces plus the original line
+mapping. X00232 shrinks to the three proved native-pointer omissions. X00233
+shrinks the getter. New X08219 records only the diagnostic binding. All residuals
+remain pending owner decision, not approved retains or unfinished investigation.
+#line31/114/243 map the preserved original lines after the three insertions or
+omissions; their necessity is bookkeeping, not an independent retention reason.
+No original guest, exception ownership, CPU privilege or descriptor algorithm
+changes. Final-package validation and delivery are recorded in the P14 receipt.
+
+### P14 final verification
+
+Cached full build0, dual26 hashes, debug binding and descriptor fixtures,61
+CCPU/DPMI cases, real Win16 startup/exit and NESticle menu/Escape pass.
+All3086 source hashes agree; guest1746 exact. Non-guest1340/801/823/517,
+8126points/45382lines. Delta+1/-88; cumulative net reduction89/332.
+[Receipt](s23-p14-result.json). No complete restoration is claimed for the
+three partially reduced original points.

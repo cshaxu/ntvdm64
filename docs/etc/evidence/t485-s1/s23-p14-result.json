@@ -1,0 +1,199 @@
+{
+  "scope": "T485 S23 P14 file35 dpmi386.c complete-unit recovery",
+  "build_exit": 0,
+  "first_build_exit": 2,
+  "first_build_evidence": "build/t485-s23/p14/build-attempt1.log",
+  "build": "build/t485-s23/p14/build.log",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "B4ADE398B0E90445D3FC6491565E335DC483D55F2611F1005BBDA5BA6352C88B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "B4ADE398B0E90445D3FC6491565E335DC483D55F2611F1005BBDA5BA6352C88B"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "486BEB05A689DE2B4AB858C06F29BDE32538AE03FF2D607688901B92859D75D4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "486BEB05A689DE2B4AB858C06F29BDE32538AE03FF2D607688901B92859D75D4"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "04824252F7C7D3A35DAA0B96097F3272578BCC04B60AC0AAE38F3F34FD359FB1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "04824252F7C7D3A35DAA0B96097F3272578BCC04B60AC0AAE38F3F34FD359FB1"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "6A8BC1CFBBE4B3C01C7F1DBDB628EA06D810899FD012AF99C2FA4DFDA535FB68"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "6A8BC1CFBBE4B3C01C7F1DBDB628EA06D810899FD012AF99C2FA4DFDA535FB68"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "2E4E76FD08A73A316C26F7FE7D8DCF2A3C2DE65D18AEA6AA9AECE5059A376CED"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "2E4E76FD08A73A316C26F7FE7D8DCF2A3C2DE65D18AEA6AA9AECE5059A376CED"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "4BBDAB9B5275E5F3DE45B8FF2B7AAFD675CFFED9A2C6B0B9E0FB2F045BA5870E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "4BBDAB9B5275E5F3DE45B8FF2B7AAFD675CFFED9A2C6B0B9E0FB2F045BA5870E"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "13406712478D7D7C2B2AD4E01F7BBF5CE441D3419831DDBDDD976D0F3C609449"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "13406712478D7D7C2B2AD4E01F7BBF5CE441D3419831DDBDDD976D0F3C609449"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "0D6B7EA9C7E4CECFDD0B070C06D195F6C29332613B553D9D0EDBD4A857D4E7FE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "0D6B7EA9C7E4CECFDD0B070C06D195F6C29332613B553D9D0EDBD4A857D4E7FE"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "13EF909714961C403579FC8CE72F174EA7D3FCDEFCE9874D21A9FF909ADA627A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "13EF909714961C403579FC8CE72F174EA7D3FCDEFCE9874D21A9FF909ADA627A"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "34F37A5F3E95F01C443FF18FC430A02D04AAF0F961D5ADF557FF599E76A07F7B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "34F37A5F3E95F01C443FF18FC430A02D04AAF0F961D5ADF557FF599E76A07F7B"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "5C7DA4EB34979A3ACE3B2FBBFCC97CF654BF0DC81F6CE9C5D487BA54DDB1887B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "5C7DA4EB34979A3ACE3B2FBBFCC97CF654BF0DC81F6CE9C5D487BA54DDB1887B"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "B5CDCD29748B83BAB6C2079AB736851C5BDAF086A21FA99A6DDA0C1BEF141851"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "B5CDCD29748B83BAB6C2079AB736851C5BDAF086A21FA99A6DDA0C1BEF141851"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "D1E818C26E78423ECCE5016D281E899C42039016EE20D62045C555B9714BE128"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "D1E818C26E78423ECCE5016D281E899C42039016EE20D62045C555B9714BE128"
+    }
+  ],
+  "tests": {
+    "debug_register_binding": "PASS",
+    "descriptor_domain": "PASS",
+    "ccpu_dpmi_cases": 61,
+    "real_win16_start_exit": "PASS",
+    "real_dos4gw_nesticle_menu_escape": "PASS"
+  },
+  "full": "Not repeated: unchanged P12 checkpoint at30 files; next checkpoint40",
+  "mirror_before": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8125,
+    "lines": 45470,
+    "deleted": 32433,
+    "added": 13037
+  },
+  "mirror_after": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "points": 8126,
+    "lines": 45382,
+    "added": 13039,
+    "nonerror_different": 517,
+    "deleted": 32343
+  },
+  "mirror_delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": 1,
+    "lines": -88,
+    "deleted": -90,
+    "added": 2
+  },
+  "file": {
+    "path": "src/mvdm-host/dpmi32/i386/dpmi386.c",
+    "original_blob": "2d55fb7da5272e46bc20f8e53580b244e95b7eea",
+    "sha256": "6180584be6c11b9ef86b30402c4bd4604f8d1946be571b42cc6074b557c81304",
+    "raw_before": [
+      3,
+      219
+    ],
+    "raw_after": [
+      4,
+      131
+    ],
+    "nonerror_before": [
+      3,
+      219
+    ],
+    "nonerror_after": [
+      4,
+      131
+    ],
+    "exclusions": 0,
+    "restored_unit": "DpmiSetX86Descriptor; one native diagnostic bound to existing DbgPrint",
+    "remaining": [
+      "X00231",
+      "X00232",
+      "X00233",
+      "X08219"
+    ]
+  },
+  "review": {
+    "files": 35,
+    "total_files": 429,
+    "initial_points": 233,
+    "total_initial_points": 7321,
+    "unreviewed_initial_points": 7088,
+    "cumulative_delivered_reduction_points": 89,
+    "cumulative_delivered_reduction_lines": 332,
+    "pending_audit": 144,
+    "pending_audio": 12,
+    "approved_retains": 0
+  },
+  "guest": {
+    "files": 1746,
+    "byte_identical": 1746,
+    "modified": false
+  },
+  "quality_review": "No new guard, state, CPU algorithm or outward dependency. Full omitted units individually dispositioned. Original ABI declaration only; native LDT service remains unsupported. Actual selected CCPU provider and sole getter caller checked.",
+  "commit": "Commit containing this receipt"
+}

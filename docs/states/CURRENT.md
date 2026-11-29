@@ -48,12 +48,12 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review34/429 initial differing host files,230/7321 initial points;
-initial unaudited7091. Approved retains0; pending140 audit points (137 original
-plus X08204/X08217/X08218) and12 audio points,152 pending rows. Partial
-consolidation is not counted as complete restoration. P12 final-package verification is complete; its receipt accompanies this commit.
-Delivered audit reduction90points/244lines; current population
-1340/801/823/517 files,8125points/45470lines.
+Source review35/429 initial differing host files,233/7321 initial points;
+initial unaudited7088. Approved retains0; pending144 audit points and12 audio
+points,156 pending rows. Partial restoration is not full point elimination.
+Delivered audit reduction89points/332lines; current population
+1340/801/823/517 files,8126points/45382lines. P14 targeted tests pass;
+P12 remains the30-file Full checkpoint, next checkpoint40.
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -99,6 +99,18 @@ real Win16 startup/exit and NESticle menu/Escape pass. Delta-1point/-11lines;
 cumulative delivered reduction90/244. Current1340/801/823/517,8125/45470.
 [Receipt](../etc/evidence/t485-s1/s23-p13-result.json) accompanies this delivery.
 No local restoration remains unverified; P12 Full checkpoint is not repeated.
+
+## P14 current delivery
+
+File35 dpmi386.c3/219 to4/131: restore complete original descriptor function,
+with one existing diagnostic binding, and remove the extra getter NULL guard.
+Three native pointer units remain omitted with exact CCPU provider evidence.
+Actual first compile failure and minimal recovery are preserved in
+[review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+Cached build0,dual26hashes,debug-register/descriptor fixtures,61 DPMI cases,
+real Win16 and NESticle menu/Escape pass. Delta+1point/-88lines; cumulative
+net reduction89/332. [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
+No local unverified source recovery remains. No original guest changes.
 
 ## S22 Closure Record
 
@@ -254,13 +266,11 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest mirror census:1340files,802byte-identical,815nonerror-identical,
-525different,8189points/45636lines; all1340 use registered XP objects.
-S23 P1 delta against S22:0/0/0/0/+1/+5, delayed IRQ bit-mask repair.
-S23 P2 delta against P1:0/+1/+1/-1/-1/-20, raw resource LF restoration.
-S23 P3 delta against P2:0/0/+2/-2/-13/-13, command line bookkeeping recovery.
-Latest Full checkpoint is S21 P2/runtime2,28/28; S23 P1 uses affected targeted
-verification as directed. The earlier S16 Full25/25 includes real DOS4GW
-menu rendering, Win3.1 standard/enhanced and Win95 desktops, SOL Options,
-WOW windows, input/lifecycle and KB16 TSR normal exit. Existing Win95 normal-exit
-boundary remains explicit; this is not a claim of every guest API's coverage.
+Non-guest mirror census at S23 P14:1340files,801byte-identical,
+823nonerror-identical,517different,8126points/45382lines;
+deleted32343/added13039. All use registered pinned XP objects. P14 delta:
+files0/identical0/excluded-identical0/different0,points+1,lines-88
+(deleted-90/added+2). Latest Full checkpoint is S23 P12,28/28 at30files;
+P14 passes affected targeted tests. Original guest1746 remain byte-exact.
+Existing Win95 normal-exit boundary remains explicit; these results do not
+claim every guest API is covered.

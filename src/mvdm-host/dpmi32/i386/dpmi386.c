@@ -30,6 +30,99 @@ Revision History:
 #include <nt_vdd.h>
 #include "compat/include/dpmi_host.h"
 #include "compat/include/mvdm_cpu_access.h"
+#line 31
+
+
+BOOL
+DpmiSetX86Descriptor(
+    USHORT  SelStart,
+    USHORT  SelCount
+    )
+/*++
+
+Routine Description:
+
+    This function puts descriptors into the real LDT. It uses the client's
+    LDT as a source for the descriptor data.
+
+Arguments:
+
+    SelStart - The first selector in the block of selectors to set
+    SelCount - The number of selectors to set
+
+Return Value:
+
+    This function returns TRUE if successful, FALSE otherwise
+
+--*/
+
+{
+    LDT_ENTRY UNALIGNED *Descriptors = &Ldt[SelStart>>3];
+    PPROCESS_LDT_INFORMATION LdtInformation = NULL;
+    NTSTATUS Status;
+    ULONG ulLdtEntrySize;
+    ULONG Selector0,Selector1;
+
+    ulLdtEntrySize =  SelCount * sizeof(LDT_ENTRY);
+
+    //
+    // If there are only 2 descriptors, set them the fast way
+    //
+    Selector0 = (ULONG)SelStart;
+    if ((SelCount <= 2) && (Selector0 != 0)) {
+        VDMSET_LDT_ENTRIES_DATA ServiceData;
+
+        if (SelCount == 2) {
+            Selector1 = SelStart + sizeof(LDT_ENTRY);
+        } else {
+            Selector1 = 0;
+        }
+        ServiceData.Selector0 = Selector0;
+        ServiceData.Entry0Low = *((PULONG)(&Descriptors[0]));
+        ServiceData.Entry0Hi  = *((PULONG)(&Descriptors[0]) + 1);
+        ServiceData.Selector1 = Selector1;
+        ServiceData.Entry1Low = *((PULONG)(&Descriptors[1]));
+        ServiceData.Entry1Hi  = *((PULONG)(&Descriptors[1]) + 1);
+        Status = NtVdmControl(VdmSetLdtEntries, &ServiceData);
+        if (NT_SUCCESS(Status)) {
+          return TRUE;
+        }
+        return FALSE;
+    }
+
+    LdtInformation = malloc(sizeof(PROCESS_LDT_INFORMATION) + ulLdtEntrySize);
+
+    if (!LdtInformation ) {
+      return FALSE;
+    } else {
+        VDMSET_PROCESS_LDT_INFO_DATA ServiceData;
+
+        LdtInformation->Start = SelStart;
+        LdtInformation->Length = ulLdtEntrySize;
+        CopyMemory(
+            &(LdtInformation->LdtEntries),
+            Descriptors,
+            ulLdtEntrySize
+            );
+
+        ServiceData.LdtInformation = LdtInformation;
+        ServiceData.LdtInformationLength =  sizeof(PROCESS_LDT_INFORMATION) + ulLdtEntrySize;
+        Status = NtVdmControl(VdmSetProcessLdtInfo, &ServiceData);
+
+        if (!NT_SUCCESS(Status)) {
+            DbgPrint("DPMI: Failed to set selectors %lx\n", Status);
+#line 114
+            free(LdtInformation);
+            return FALSE;
+        }
+
+        free(LdtInformation);
+
+        return TRUE;
+    }
+
+}
+
 
 #line 243
 BOOL
@@ -95,7 +188,6 @@ Return Value:
 --*/
 {
     BOOL pending;
-    if (!RegisterPointer) return FALSE;
     mvdm_cpu_access_current()->capture_debug(RegisterPointer, &pending);
     return TRUE;
 }

@@ -2420,3 +2420,4 @@ post-publication targeted checks.
 - [S23 P12 final delivery](evidence/t485-s1/s23-p12-result.json).
 
 - [S23 P13 final delivery](evidence/t485-s1/s23-p13-result.json).
+- [S23 P14 final delivery](evidence/t485-s1/s23-p14-result.json).
