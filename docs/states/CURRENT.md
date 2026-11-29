@@ -2,11 +2,12 @@
 
 ## Current Work
 
-**Active: M0 T485 S20** (Ordinary Mode), package and capability closure.
+**Active: M0 T485 S20** (Ordinary Mode), LFN support.
 S19 P9 completes159/159 migration directories with runtime9 Full26/26.
 [Closure](../etc/evidence/t485-s1/s19-closure.md),
 [receipt](../etc/evidence/t485-s1/s19-final-result.json).
-T485 is not complete: audio,LFN and both Win95 restart obligations remain.
+T485 is not complete: S20 owns LFN and S21 owns audio. Win95 restart-to-DOS
+has moved out of this T to the end of [Queue](QUEUE.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their scope.
 
 ## Active Packet
@@ -16,27 +17,29 @@ The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their sco
 | Identifier Mode | M0 T485 S20, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
 | Admission And Approval | Owner continuous-execution goal and approved S20 continuation after S19 P9 Full closure. |
-| Objective | Qualify and complete audio output/lifecycle, LFN behavior, real Win95 localized Exit-to-DOS PIF and independent DOS-return lifecycle against original XP guest, then close the coherent package. |
+| Objective | Complete LFN create/enumerate/rename/error behavior, long/non-ASCII paths, concurrency and cleanup against original XP guest. |
 | Reference Baseline | S19 P9 runtime9 Full26/26; all159 directories migrated; fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
-| Files And ABI Surface | Existing guest/host filesystem, audio and shutdown owners, bounded compat bindings, existing private-desktop integration probes and package manifests. Inspect actual owner/caller before changing a boundary. |
+| Files And ABI Surface | Existing guest/host filesystem owners, bounded compat bindings, existing private-desktop integration probes and package manifests. Inspect actual owner/caller before changing a boundary. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
 | Verification | Each P cached full build, dual publication/hash checks, affected targeted tests, commit,push. Every10 completed files and S closure require final-package Full. Unchanged inputs retry only failed/unexecuted gates. |
-| Expected Markers | Actual audio completion/output and retirement; LFN create/enumerate/rename/error and long/non-ASCII cases; real Shell localized PIF, interactive DOS return and intended Windows restart; true process cleanup. |
+| Expected Markers | Real guest LFN create/enumerate/rename/error and long/non-ASCII cases, independent concurrent requests and actual handle/process cleanup. |
 | Asset Needs | Approved original XP archive media and owned Win3.1/Win95 test installations; existing independent probes only. |
 | Constraints | No original guest patch/rebuild; no Computer Use, filename special cases, false LFN flags, synthetic shutdown success, duplicate filesystem/lifecycle state or unrelated architecture expansion. |
-| Non-goals | New XP-only components without a demonstrated direct dependency; arbitrary external application support; erasing approved Win95 return-code1 boundary. |
+| Non-goals | Audio belongs to S21. Win95 localized Exit-to-DOS PIF and restart/re-entry belong to the final Queue candidate; no original guest modification or unrelated architecture expansion. |
 | Reporting Requirements | Brief each bounded change; actual published test identity, capability gaps, source/provenance and non-guest mirror census with P delta. |
 | Stop Conditions | Missing required immutable input, unproved provider ABI, material new boundary or mirror growth outside standing approval; present concrete evidence and bounded options. |
-| Exit Criteria | Proposal requirements and both transferred Win95 obligations proven or explicitly owner-dispositioned; coherent final published package Full, clean committed/pushed tree. |
+| Exit Criteria | LFN requirements proven or explicitly owner-dispositioned; coherent final published package Full, clean committed/pushed tree. No claim of audio or Win95 restart completion. |
 | Original Owner Request | Host supports original XP guest binaries without modification; complete existing-component XP migration and required audio/LFN/modern-host capabilities, avoiding unnecessary repeated validation. |
-| Similar-Issue Sweep | Archive/runtime/test-input divergence; fake pass from cleanup; LFN versus Win95 IFS ownership; audio buffer completion versus actual output; shutdown versus restart-to-DOS lifecycle. |
+| Similar-Issue Sweep | Archive/runtime/test-input divergence, false LFN advertising, encoding and directory enumeration mismatch, handle lifetime and error ownership. |
 
 ## S20 Progress
 
-Admitted, implementation not yet started. Retain S18 multimedia API evidence,
-but do not infer every audio requirement passed. Use the original
-[Win95 handoff](../etc/operations/m0-t482-win95-dos-restart-plan.md) for the
-localized PIF and independent downstream transition; neither is waived.
+Owner scope update 2026-11-29: S20 focuses exclusively on LFN. Initial audio
+source/test inspection made no product or test changes; its findings and
+S18 multimedia evidence transfer to planned S21. The existing media probe
+uses silent PCM and does not yet prove actual audio output.
+Win95 restart work and both retained obligations are outside this T;
+see the final [queued proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md).
 
 ## S19 Closure Record
 

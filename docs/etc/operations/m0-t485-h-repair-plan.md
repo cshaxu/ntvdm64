@@ -29,7 +29,8 @@ ROI is qualitative: prevent actual corruption first, establish trustworthy exclu
 | S17 continuation | G034-G048, formerly planned S8. | Original scope retained. | DOSX/SIM16/firmware/guest VDD/utilities and matching host handoffs. |
 | S18 continuation | G049-G075, formerly planned S9. | Original scope retained. | First WOW16 group through multimedia, including actual audio call paths. |
 | S19 continuation | G076-G097, formerly planned S10. | Original scope retained. | Remaining WOW16 packages; reconcile all 159 original migration batches. |
-| S20 continuation | Package/capability closure, formerly planned S11. | Original scope retained. | Audio, LFN, Win95 localized PIF creation and separate restart-to-DOS lifecycle, coherent package, regression and rollback. |
+| S20 continuation | LFN support. | Owner split 2026-11-29. | Actual create/enumerate/rename/errors, long/non-ASCII paths, concurrency and cleanup; coherent publication and Full. |
+| S21 continuation | Audio support and final package closure. | Owner split 2026-11-29. | Actual output and lifecycle, coherent package, applicable regression and rollback; final T485 reconciliation. |
 
 Repair S packets do not increment the 159-directory migration counter: it stays 39/159 until N004 delivers. N004 becomes 40/159 and still triggers the original Full cadence. Owner update 2026-11-26: every S closure additionally requires cached full build, dual publication, Full regression, commit and push irrespective of that counter. Every ten completed audit files also require that full five-step delivery; finish the current file before the checkpoint. Other P batches retain targeted tests. S13 retains its independent reconciliation responsibility. Existing G-series strict original-first policy remains unchanged.
 
@@ -72,3 +73,10 @@ Before admitting S14, every ledger row must have a truthful final state: restore
 Required final regression covers DOS4GW/NESticle startup, DOS/WOW startup/exit, keyboard/typeahead and repeated presentation switching, Win3.1/Win95 DOS-window transitions, CHAIN2/palette/font restoration, OEM paths and affected callback/resource failure cases. Final Full result must identify the published source/artifact/guest identities. Preserve source/media provenance, immutable guest requirements and every later migration/capability obligation. If an external limitation prevents required proof, keep the gate open and record the limitation; only explicit owner scope change can waive it.
 
 S7 lead-provider reassignment: stack.c moves from S8 to S7 for the shared original frame calculator; no snapshot point is added or counted twice. Its former zero-point status is historical, not the new candidate measurement.
+
+## Owner scope update 2026-11-29
+
+Win95 localized Exit-to-DOS PIF and independent DOS-return/re-entry work move
+out of T485 to the last [Queue](../../states/QUEUE.md) candidate. Prior findings
+remain evidence; they no longer block S20, S21 or T485 closure. S20 is LFN only;
+S21 owns audio. Neither split declares those capabilities complete.

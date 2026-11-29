@@ -47,38 +47,15 @@ without claiming the upgrade complete. Existing guest-immutability and source
 rules apply unless the owner separately authorizes a specific change.
 
 
-## Accepted transfer: Win95 restart into MS-DOS
+## Owner scope update: Win95 restart deferred
 
-The owner assigns the unresolved restart-to-MS-DOS work to this package and
-closes its predecessor as investigation/handoff, not a repaired feature. See
-[closure](../history/m0-t482-closure.md),
-[actual evidence](../etc/evidence/m0-t482-dos-restart-investigation.md) and
-[bounded design](../etc/operations/m0-t482-win95-dos-restart-plan.md).
-
-Carry both obligations without dropping either:
-
-1. Trace and supply the filesystem capability required by the real Win95 Shell
-   to create/open its localized Exit-to-DOS PIF. Current guest volume reports
-   maximum component 12, flags 0; long paths fail before DEM CreateFileOem,
-   short-name controls succeed. A host-precreated long-name PIF is insufficient.
-2. Trace and repair the downstream transition independently. A short-name test
-   PIF reaches QUERYENDSESSION/ENDSESSION but does not prove usable DOS return,
-   with both companions on, NTVDM64 off or both off. The exact downstream cause
-   remains unknown; neither timeout nor a single CPU address proves deadlock.
-
-Evaluate XP guest/host changes against the actual Win95 provider contract;
-XP-era LFN support alone is not evidence that Win95 IFS is connected. Preserve
-original guest binaries, error semantics, NTSRV lifecycle authority and one
-justified implementation. No Shell resource patch, filename special case,
-false LFN advertising, forced worker exit or synthetic successful return.
-
-Acceptance must use the real Explorer menu as well as diagnostic controls:
-localized/ASCII long-name access, normal shutdown control, real DOS prompt and
-command/input interaction, intended Windows return/restart, actual process
-cleanup and applicable DOS/WOW/Win3.x regressions. Bind receipts to exact guest,
-package and driver settings. Keep code 1's existing approved boundary separate.
-Do not reuse predecessor diagnostic job exit 0 as runtime success; those jobs
-only prove owned cleanup, except separately identified normal-shutdown controls.
+On 2026-11-29 the owner removes both Win95 restart-to-DOS obligations from
+this package and places them at the end of [Queue](../states/QUEUE.md).
+The [restart proposal](proposal-win95-restart-msdos-investigation-001.md)
+retains real localized Exit-to-DOS PIF creation and the separate interactive
+DOS-return/re-entry transition, with prior evidence and constraints intact.
+Neither is a T485 or S20 exit criterion; neither is claimed repaired.
+General LFN support remains in S20. Audio support belongs to S21.
 
 ## S sequence and owner insertion
 
@@ -90,8 +67,8 @@ remains the sole active-packet authority.
 
 S5 finishes its existing P4. Inserted S6-S13 repair and validate the H series.
 S14 resumes N004-N012; S15 carries N013-N026; S16-S19 retain the original
-G001-G097 groups; S20 retains package/capability closure, including the two
-Win95 restart-to-DOS obligations above. This renumbers only unstarted S
+G001-G097 groups; S20 focuses on LFN support, followed by S21 audio
+support and final coherent-package closure. Win95 restart-to-DOS is queued separately. This renumbers only unstarted S
 packets, does not redo delivered N001-N003, and leaves all 159 directory batch
 IDs, membership, ordering and Full cadence unchanged. N004 requires the
 repair restart gate; S6-S13 do not increase the delivered migration count.
