@@ -131,7 +131,6 @@ mvdm_guest_location_lease bufferLease;
     hFile = GETHANDLE (getAX(),getBP());
     usDS = getDS();
     usDX = getDX();
-    /* DIVERGENCE(MVDM-HOST-DIV-195): copy across noncontiguous guest pages. */
     mvdm_guest_location_set_real_mode(&bufferLocation, usDS, usDX);
     if (!mvdm_guest_location_acquire(&bufferLocation, (DWORD)getCX(),
             GUEST_MEMORY_ACCESS_WRITE, &bufferLease)) {
@@ -270,13 +269,12 @@ HANDLE  hFile;
 DWORD   dwBytesWritten;
 LPVOID  lpBuf;
 LONG    lLoc;
-DWORD	dwErrCode;
+DWORD   dwErrCode;
 mvdm_guest_location bufferLocation;
 mvdm_guest_location_lease bufferLease;
 #line 263
 
     hFile = GETHANDLE (getAX(),getBP());
-    /* DIVERGENCE(MVDM-HOST-DIV-231): copy across noncontiguous guest pages. */
     mvdm_guest_location_set_real_mode(&bufferLocation, getDS(), getDX());
     if (!mvdm_guest_location_acquire(&bufferLocation, (DWORD)getCX(),
         GUEST_MEMORY_ACCESS_READ, &bufferLease)) {
@@ -398,8 +396,9 @@ DWORD   dwLoc;
 
 #if (FILE_BEGIN != 0 || FILE_CURRENT != 1 || FILE_END !=2)
     #error "Win32 values not DOS compatible"
+#
+
 #endif
-#line 376
     hFile =  GETHANDLE (getAX(),getBP());
     lLoc  = (LONG)((((int)getCX()) << 16) + (int)getDX());
 
@@ -568,8 +567,24 @@ VOID demCommit(VOID)
     bRet = FlushFileBuffers(hFile);
 #if DBG
 #error Excluded unsupported DBG profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 562
 
     setCF(0);
 

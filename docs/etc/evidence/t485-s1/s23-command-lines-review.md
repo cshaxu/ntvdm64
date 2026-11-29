@@ -336,3 +336,41 @@ probes (normal and4096-byte enlarged environment) and real EDIT/COMMAND
 return all pass. All ledger hashes and unchanged demgset logical lines
 verified. [Receipt](s23-p8-result.json). Batch delta-32points/-36lines.
 No Full repeated; twentieth completed file triggers the next Full checkpoint.
+
+## P9 demhndl.c twentieth-file review
+
+Fixed XP blob76259e7f80d39a4d20c169c1cc8a0244463a931e. Nonexcluded
+16points/62lines becomes13/54. X00123-X00125 restored: original null
+preprocessor directive/blank line and DBG body extent; retain the same
+#error condition with empty excluded slots, removing extra #line.
+X00112/X00116 remove adaptation comments; X00115 restores original DWORD
+spacing. No read/write/error/ownership behavior changed.
+
+X00110-X00122 retain a single SAS-backed buffer boundary. The rebuilt real
+CCPU low-page test maps adjacent DOS linear pages to noncontiguous physical
+pages: SIM32 direct memcpy returns wrong bytes; SAS lease returns the expected
+four bytes. Final test prints DOS_LOW_PAGE_ALIAS_COUNTEREXAMPLE_OK. This is
+an address-contract counterexample, not a claim of application corruption.
+GetVDMAddr maps only the first address; Win32 read/write requires a contiguous
+range. Existing lease acquisition preserves untouched bytes on short reads.
+Write seek/truncate/disk-full/error/success exits all release this allocation.
+Original named-pipe extended-error writes and broken-pipe EOF remain.
+No speculative error-code repair or new fallback.
+
+Source proof verifies unchanged original statement mappings. One pre-existing
+closing brace at XP309 maps308; no executable statement mapping changes and
+no extra adaptation is justified by that brace. DBG original code is excluded
+from this mapping comparison. All13 remaining points are pending; restored3
+are removed. No new queue/state/provider dependency and no guest change.
+Cached build and dual publication pass; core page test passes. Full PID18968
+is running; final Full pass is not yet claimed.
+
+### P9 final verification
+
+Cached full build0, dual26 publication hashes, rebuilt CCPU page counterexample
+and final-package Full28/28 pass. One Full run; no retries. Actual NESticle
+menu and Escape interaction, Windows desktops, SOL Options, media and all
+selected lifecycle gates pass. [Receipt](s23-p9-result.json). Fresh census
+reconciles all3086 measured ledger hashes/statistics; guest1746 byte-exact.
+P9 delta-3points/-8lines; cumulative delivered audit reduction54/159.
+Current global1340/801/819/521,8161points/45555lines. S23 remains active.

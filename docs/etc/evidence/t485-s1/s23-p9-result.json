@@ -1,0 +1,356 @@
+{
+  "scope": "T485 S23 P9 twentieth-file DEM handle audit checkpoint",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "06BAE10497E4E2A96F6FA363F81228BC4C6DB5CB7A8A03DC3E4A5FE8E83D08FF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "06BAE10497E4E2A96F6FA363F81228BC4C6DB5CB7A8A03DC3E4A5FE8E83D08FF"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "8DE9305DF561A887107D62B728F71632B62D629DF3ED609925C2256921B9F3BA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "8DE9305DF561A887107D62B728F71632B62D629DF3ED609925C2256921B9F3BA"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "EF6219382B678EFB0036FF05CF6103FDBFF31666312EFA98FBD0074CDD6F4F43"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "EF6219382B678EFB0036FF05CF6103FDBFF31666312EFA98FBD0074CDD6F4F43"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "FCB59891BE26E65E845D3D9E9466905738BB7501E0F5512A71A02CFD67F2888E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "FCB59891BE26E65E845D3D9E9466905738BB7501E0F5512A71A02CFD67F2888E"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "CA5D148896EDA7E255282CCB75F6B8CE4E0F54CAC6E090C35723EEE8897285A3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "CA5D148896EDA7E255282CCB75F6B8CE4E0F54CAC6E090C35723EEE8897285A3"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "CFD8BA144AD2AD3B36C0060B3EC94BFC9102BA82CFB69F79B5128764A4C633DE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "CFD8BA144AD2AD3B36C0060B3EC94BFC9102BA82CFB69F79B5128764A4C633DE"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "615A5DDAB6725C4D42920D0D4B8DBA3D9F17C19D3404A0736EC82BBD2088EBEB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "615A5DDAB6725C4D42920D0D4B8DBA3D9F17C19D3404A0736EC82BBD2088EBEB"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "D7422D5C0BDE89DED93FF6CB89C419644EF4D4FB31732DECB402A7F24ADABEAD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "D7422D5C0BDE89DED93FF6CB89C419644EF4D4FB31732DECB402A7F24ADABEAD"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "A2FB6C519B18BF0748D05056BE2F99D9B5B7483FC1D02E07DB75BC597B749055"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "A2FB6C519B18BF0748D05056BE2F99D9B5B7483FC1D02E07DB75BC597B749055"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "42D8A155A024740F2DC0666E1BA24097E51581BD7612FF3C8A12F161D12C8D64"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "42D8A155A024740F2DC0666E1BA24097E51581BD7612FF3C8A12F161D12C8D64"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "BC135ED1FA1F282F0B6C2C11764C764B9FA72D42058A49679F04D5D80ACB703A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "BC135ED1FA1F282F0B6C2C11764C764B9FA72D42058A49679F04D5D80ACB703A"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "AFFB7594FC10707CC003AB754CFC55F4C7A2ED9B364FB3125A402E7AA97261A5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "AFFB7594FC10707CC003AB754CFC55F4C7A2ED9B364FB3125A402E7AA97261A5"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "59B060E5595EFDA0786DDEAC5932DA41FC24A5AC45BD6E5E73C7D6EE592BBC23"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "59B060E5595EFDA0786DDEAC5932DA41FC24A5AC45BD6E5E73C7D6EE592BBC23"
+    }
+  ],
+  "core": "PASS real CCPU low-page SIM32 counterexample and SAS lease correctness",
+  "full_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1156,
+      "CleanupMs": 410,
+      "Passed": true
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 48452,
+      "CleanupMs": 379,
+      "Passed": true
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 80176,
+      "CleanupMs": 384,
+      "Passed": true
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 123856,
+      "CleanupMs": 358,
+      "Passed": true
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 44553,
+      "CleanupMs": 361,
+      "Passed": true
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 112334,
+      "CleanupMs": 375,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-native-launch",
+      "ElapsedMs": 25080,
+      "CleanupMs": 389,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-sol-options",
+      "ElapsedMs": 27995,
+      "CleanupMs": 388,
+      "Passed": true
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 19027,
+      "CleanupMs": 408,
+      "Passed": true
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18652,
+      "CleanupMs": 400,
+      "Passed": true
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19981,
+      "CleanupMs": 367,
+      "Passed": true
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 162,
+      "CleanupMs": 400,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 66271,
+      "CleanupMs": 402,
+      "Passed": true
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41511,
+      "CleanupMs": 391,
+      "Passed": true
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 37119,
+      "CleanupMs": 371,
+      "Passed": true
+    },
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 14715,
+      "CleanupMs": 391,
+      "Passed": true
+    },
+    {
+      "Gate": "native-gui",
+      "ElapsedMs": 9531,
+      "CleanupMs": 370,
+      "Passed": true
+    },
+    {
+      "Gate": "version-negatives",
+      "ElapsedMs": 1393,
+      "CleanupMs": 385,
+      "Passed": true
+    },
+    {
+      "Gate": "strict-dir",
+      "ElapsedMs": 12330,
+      "CleanupMs": 380,
+      "Passed": true
+    },
+    {
+      "Gate": "modern-edit-return",
+      "ElapsedMs": 35096,
+      "CleanupMs": 419,
+      "Passed": true
+    },
+    {
+      "Gate": "cooked-return",
+      "ElapsedMs": 39433,
+      "CleanupMs": 406,
+      "Passed": true
+    },
+    {
+      "Gate": "rapid-relaunch",
+      "ElapsedMs": 3740,
+      "CleanupMs": 385,
+      "Passed": true
+    },
+    {
+      "Gate": "interactive-relaunch",
+      "ElapsedMs": 7305,
+      "CleanupMs": 390,
+      "Passed": true
+    },
+    {
+      "Gate": "session-isolation",
+      "ElapsedMs": 9579,
+      "CleanupMs": 376,
+      "Passed": true
+    },
+    {
+      "Gate": "retirement-wiring",
+      "ElapsedMs": 3596,
+      "CleanupMs": 365,
+      "Passed": true
+    },
+    {
+      "Gate": "keyb-tsr-exit",
+      "ElapsedMs": 7254,
+      "CleanupMs": 361,
+      "Passed": true
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 7402,
+      "CleanupMs": 394,
+      "Passed": true
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20512,
+      "CleanupMs": 342,
+      "Passed": true
+    }
+  ],
+  "full_result": "28/28 PASS; one run, no retries",
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 819,
+      "nonerror_different": 521,
+      "points": 8164,
+      "lines": 45563
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 819,
+      "nonerror_different": 521,
+      "points": 8161,
+      "lines": 45555
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "points": -3,
+      "lines": -8
+    },
+    "baseline": "fixed XP SP1",
+    "guest_files": 1746,
+    "guest_byte_identical": 1746,
+    "unresolved": 0
+  },
+  "file_delta": {
+    "demhndl.c": {
+      "before": [
+        16,
+        62
+      ],
+      "after": [
+        13,
+        54
+      ],
+      "delta": [
+        -3,
+        -8
+      ],
+      "raw_before": [
+        17,
+        81
+      ],
+      "raw_after": [
+        17,
+        84
+      ],
+      "raw_explanation": "Restored excluded DBG line extent changes raw presentation, no functional adaptation growth"
+    }
+  },
+  "source_proof": {
+    "blob": "76259e7f80d39a4d20c169c1cc8a0244463a931e",
+    "sha256": "0421194b7ea8c9c44a6a28831685f61ac88bf31e5ad43d6fb40cdd0e8565b63c",
+    "raw_points": 17,
+    "raw_lines": 84,
+    "nonerror_points": 13,
+    "nonerror_lines": 54,
+    "unchanged_statement_mapping_errors": [],
+    "preexisting_brace_mapping": [
+      [
+        309,
+        328,
+        308
+      ]
+    ],
+    "executable_tokens_unchanged_from_p8": true
+  },
+  "quality_review": "Original-first full file review. 13 residual points have paged Win32 buffer and release evidence; remain pending. Executable tokens unchanged. No new queue/provider/state or guest edit.",
+  "evidence_root": "build\\t485-s23\\p9"
+}

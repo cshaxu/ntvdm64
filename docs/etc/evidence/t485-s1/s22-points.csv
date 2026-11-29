@@ -55,22 +55,19 @@ X00106,src/mvdm-host/dos/dem/demgset.c,insert,28,28,0,4,pending-owner-decision,s
 X00107,src/mvdm-host/dos/dem/demgset.c,insert,564,568,0,2,pending-owner-decision,s23-command-lines-review.md: Original msinit.asm patches DOSWOWDATA then SVC_SETDOSVARLOCATION; retain numeric location for later VMM instance registration; redundant clear removed.
 X00108,src/mvdm-host/dos/dem/demgset.c,replace,656,662,1,1,pending-owner-decision,s23-command-lines-review.md: Original filesystem padding writes VolumeID instead of FileSystemType; NTFS truncation padding corrupts label and leaves filesystem NULs.
 X00109,src/mvdm-host/dos/dem/demgset.c,insert,1009,1015,0,19,pending-owner-decision,s23-command-lines-review.md: INSIGNIA operation6 needs original DOS CDS address/size for AddInstanceItem; XP DEM exposes no such query. SAS range reads preserve paging and reject invalid memory. Removed unsupported zero-segment substitution.
-X00110,src/mvdm-host/dos/dem/demhndl.c,insert,24,24,0,2,unreviewed,
-X00111,src/mvdm-host/dos/dem/demhndl.c,insert,125,127,0,3,unreviewed,
-X00112,src/mvdm-host/dos/dem/demhndl.c,replace,129,134,1,9,unreviewed,
-X00113,src/mvdm-host/dos/dem/demhndl.c,replace,210,223,4,2,unreviewed,
-X00114,src/mvdm-host/dos/dem/demhndl.c,replace,225,236,4,4,unreviewed,
-X00115,src/mvdm-host/dos/dem/demhndl.c,replace,262,273,1,4,unreviewed,
-X00116,src/mvdm-host/dos/dem/demhndl.c,replace,265,279,1,9,unreviewed,
-X00117,src/mvdm-host/dos/dem/demhndl.c,replace,298,320,2,2,unreviewed,
-X00118,src/mvdm-host/dos/dem/demhndl.c,replace,307,329,2,1,unreviewed,
-X00119,src/mvdm-host/dos/dem/demhndl.c,insert,310,331,0,1,unreviewed,
-X00120,src/mvdm-host/dos/dem/demhndl.c,insert,324,346,0,2,unreviewed,
-X00121,src/mvdm-host/dos/dem/demhndl.c,insert,332,356,0,2,unreviewed,
-X00122,src/mvdm-host/dos/dem/demhndl.c,insert,337,363,0,2,unreviewed,
-X00123,src/mvdm-host/dos/dem/demhndl.c,delete,373,401,2,0,unreviewed,
-X00124,src/mvdm-host/dos/dem/demhndl.c,insert,376,402,0,1,unreviewed,
-X00125,src/mvdm-host/dos/dem/demhndl.c,insert,562,572,0,1,unreviewed,
+X00110,src/mvdm-host/dos/dem/demhndl.c,insert,24,24,0,2,pending-owner-decision,s23-command-lines-review.md: Typed numeric location/lease contract for paged DOS buffer.
+X00111,src/mvdm-host/dos/dem/demhndl.c,insert,125,127,0,3,pending-owner-decision,s23-command-lines-review.md: Locals own borrowed buffer lifetime.
+X00112,src/mvdm-host/dos/dem/demhndl.c,replace,129,134,1,8,pending-owner-decision,s23-command-lines-review.md: Real CCPU noncontiguous-page counterexample fails SIM32 direct memcpy; SAS remains.
+X00113,src/mvdm-host/dos/dem/demhndl.c,replace,210,222,4,2,pending-owner-decision,s23-command-lines-review.md: Release failed read buffer before original error dispatch.
+X00114,src/mvdm-host/dos/dem/demhndl.c,replace,225,235,4,4,pending-owner-decision,s23-command-lines-review.md: Commit read buffer through SAS; propagate failed guest write.
+X00115,src/mvdm-host/dos/dem/demhndl.c,insert,263,273,0,3,pending-owner-decision,s23-command-lines-review.md: Original declaration restored; retain lease locals.
+X00116,src/mvdm-host/dos/dem/demhndl.c,replace,265,278,1,8,pending-owner-decision,s23-command-lines-review.md: SAS supplies contiguous host input from noncontiguous guest pages.
+X00117,src/mvdm-host/dos/dem/demhndl.c,replace,298,318,2,2,pending-owner-decision,s23-command-lines-review.md: Seek failure must release owned write buffer.
+X00118,src/mvdm-host/dos/dem/demhndl.c,replace,307,327,2,1,pending-owner-decision,s23-command-lines-review.md: Truncate failure must release owned write buffer.
+X00119,src/mvdm-host/dos/dem/demhndl.c,insert,310,329,0,1,pending-owner-decision,s23-command-lines-review.md: Successful zero-length truncate must release lease.
+X00120,src/mvdm-host/dos/dem/demhndl.c,insert,324,344,0,2,pending-owner-decision,s23-command-lines-review.md: Disk-full DOS success return must release lease.
+X00121,src/mvdm-host/dos/dem/demhndl.c,insert,332,354,0,2,pending-owner-decision,s23-command-lines-review.md: Shared failed-write return releases lease.
+X00122,src/mvdm-host/dos/dem/demhndl.c,insert,337,361,0,2,pending-owner-decision,s23-command-lines-review.md: Successful write return releases lease.
 X00126,src/mvdm-host/dos/dem/demioctl.c,insert,74,70,0,1,unreviewed,
 X00127,src/mvdm-host/dos/dem/demlfn.h,replace,173,173,1,1,unreviewed,
 X00128,src/mvdm-host/dos/dem/demmisc.c,insert,607,603,0,1,unreviewed,
