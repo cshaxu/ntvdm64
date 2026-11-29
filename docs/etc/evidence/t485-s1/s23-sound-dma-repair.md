@@ -127,3 +127,12 @@ duplicated or reordered samples inside these three source sequences. This does
 not certify physical speaker/RDP playback quality or exclude host rendering
 artifacts. The numerical loopback observation found only10/20ms zero runs at
 playback beginnings, not a repeated internal silence pattern.
+
+## Owner acceptance
+
+After runtime4 publication the owner answered the request to check repeated
+TADA playback and remaining roughness with: "验收通过！成功！" (2026-11-29).
+This accepts the current audio repair. The preceding roughness statements record
+the pre-acceptance investigation boundary, not an outstanding owner failure.
+Production repair is committed and pushed as f05121a1c. The owned O:/tmp/qas
+installation has been removed; the original O:/w31 installation was not changed.

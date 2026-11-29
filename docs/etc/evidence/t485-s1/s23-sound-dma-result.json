@@ -165,7 +165,7 @@
     "lines": 45648,
     "nonerrorDifferent": 526
   },
-  "userAcceptance": "WAV/MIDI playback improved; owner reports WAV roughness and second Media Player Play progress stalls. Follow-up open.",
+  "userAcceptance": "2026-11-29: owner accepted runtime4 after repeated TADA playback and roughness check request: 验收通过！成功！",
   "commit": "P5 b9fdf2207bb6e745c282bed66b2bc0f07a88e009",
   "full": "not run by side; main ten-file checkpoint owns Full",
   "diagnosticPcmExact": {
@@ -370,7 +370,7 @@
     "deltaPoints": 0,
     "deltaLines": 3,
     "full": "Not repeated: targeted P delivery",
-    "roughness": "Still under investigation; not declared fixed",
+    "roughness": "Owner accepted runtime4; PCM comparison remains the measured evidence, not a claim of independently characterized RDP audio quality.",
     "pcmComparison": [
       {
         "start": 0,
@@ -387,6 +387,9 @@
         "mismatches": 0,
         "bytes": 27760
       }
-    ]
+    ],
+    "commit": "f05121a1c",
+    "pushed": true,
+    "ownerAcceptance": "验收通过！成功！"
   }
 }

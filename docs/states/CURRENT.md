@@ -42,8 +42,9 @@ specialties pass. [Evidence](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
 This follow-up changes no audit-file completion count; non#error mirror delta
 is0points/+3lines (one guard and two original line mappings), current non-guest
 population1340files/801byte-identical/814identical-after-exclusions/526different,
-8196points/45651lines. WAV roughness is not declared fixed; three submitted
-TADA sequences are byte-correct. Commit/push follows this packet's targeted P cadence.
+8196points/45651lines. Owner accepted runtime4 after repeated-play/roughness
+verification. Three submitted TADA sequences are byte-correct. Repair f05121a1c
+is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
