@@ -196,6 +196,7 @@ if "%TARGET%"=="wow-entry-abi" set "SELECTED=1"
 if "%TARGET%"=="wow-entry-abi" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="logon-environment" set "SELECTED=1"
 if "%TARGET%"=="rtl-counted-oem" set "SELECTED=1"
+if "%TARGET%"=="audio-output-observer" set "SELECTED=1"
 if "%TARGET%"=="guest-lfn" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" if not "%~1"=="x86" exit /b 2

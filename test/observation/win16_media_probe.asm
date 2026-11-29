@@ -1,6 +1,6 @@
 ; Independently authored NE acceptance witness; not replacement guest media.
 ; Original MMSYSTEM public ordinals; independent enumeration/query/error probe.
-; Uses100ms unsigned8-bit silence to test asynchronous wave header retirement.
+; Uses quiet 500Hz then1000Hz unsigned8-bit PCM, half a second each.
 ; No input capture, driver installation or settings mutation.
 bits 16
 org 0
@@ -293,9 +293,17 @@ dw mci_file-data,0
 dd 0
 mci_type: db 'waveaudio',0
 mci_file: db 'T478.WAV',0
-header: dw silence-data,0
-dd 800,0,0,0,0,0,0
-silence: times 800 db 0x80
+header: dw tone-data,0
+dd 8000,0,0,0,0,0,0
+tone:
+%rep 250
+times 8 db 0x90
+times 8 db 0x70
+%endrep
+%rep 500
+times 4 db 0x90
+times 4 db 0x70
+%endrep
 tick: dw 0
 format: dw 1,1
 dd 8000,8000

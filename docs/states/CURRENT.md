@@ -35,10 +35,12 @@ outside this T at the end of [Queue](QUEUE.md).
 
 ## S21 Progress
 
-Admission follows S20 P2 delivery. Existing S18 silent-buffer and timer results
-are supporting evidence only, not proof of distinguishable audio output.
-First inspect and extend the existing media path; do not introduce a duplicate
-multimedia tool or provider. No S21 product modification is claimed yet.
+[P1](../etc/evidence/t485-s1/s21-p1-audio-output.md) extends the existing media
+probe with500Hz/1000Hz output and a test-only render-loopback witness. Final
+runtime1 actual output and guest buffer retirement pass, as do cached build,
+no-playback negative control and dual26 publication hashes. No product,
+mirror or original guest modification. DOS sound and active-playback lifecycle
+remain S21 work; silent-buffer/timer results alone do not close this S.
 
 ## S20 Closure Record
 

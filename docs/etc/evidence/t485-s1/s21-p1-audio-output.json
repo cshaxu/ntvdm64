@@ -1,0 +1,238 @@
+{
+  "packet": "T485 S21 P1",
+  "guest": {
+    "midi": [
+      0,
+      0,
+      678
+    ],
+    "mciDevice": 1,
+    "mciOpen": 0,
+    "values": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      257,
+      1,
+      0,
+      0
+    ],
+    "errorText": [
+      73,
+      110,
+      118,
+      97,
+      108,
+      105,
+      100,
+      32,
+      77,
+      67,
+      73,
+      32,
+      100,
+      101,
+      118,
+      105,
+      99,
+      101,
+      32,
+      73,
+      68,
+      46,
+      32,
+      32,
+      85,
+      115,
+      101,
+      32,
+      116,
+      104,
+      101,
+      32,
+      73,
+      68,
+      32,
+      114,
+      101,
+      116,
+      117,
+      114,
+      110,
+      101,
+      100,
+      32,
+      119,
+      104,
+      101,
+      110,
+      32,
+      111,
+      112,
+      101,
+      110,
+      105,
+      110,
+      103,
+      32,
+      116,
+      104,
+      101,
+      32,
+      77,
+      67,
+      0,
+      165,
+      165
+    ],
+    "wave": [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      678
+    ],
+    "mciClose": 0
+  },
+  "testInputs": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "D998585C1785C9DF07DEF5EEBBBF7D9CE19A94CFC7C3E66E8D7CBA09B0648692",
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\audio-output-observer.exe"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "89D5AA244997AC6DA262D4293F35553168D7D81535B4D2402D85F2D8C2BCD300",
+      "Path": "O:\\repos.hobby\\ntvdm64\\test\\observation\\audio_output_observer.c"
+    }
+  ],
+  "audioOutput": "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2",
+  "archiveSha256": "85442CFF142348CF20F4FEF15ADA4567D116C03713FAA3828E239165A0C8D586",
+  "negative": "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0",
+  "runtime": "build/t485-s21/runtime1",
+  "remaining": [
+    "DOS audio output",
+    "active-playback reset/close and callback lifetime",
+    "final audio gate and S closure Full"
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "09ECC61C23BED6B054C2C9FFE0DAF5118A5E254AA2F92B8D793E65E4D3E0128D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "09ECC61C23BED6B054C2C9FFE0DAF5118A5E254AA2F92B8D793E65E4D3E0128D"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "4882395E13CD141E3C2C6DD4AE24E1B8FE9CCCD97DF2D807D6EFA0C99C46BFA1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "4882395E13CD141E3C2C6DD4AE24E1B8FE9CCCD97DF2D807D6EFA0C99C46BFA1"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "477A30B3686FC240D55DFED2ED37209C0A78CB34751053B93AE2A21123946E0B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "477A30B3686FC240D55DFED2ED37209C0A78CB34751053B93AE2A21123946E0B"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "E676C66B96054F525A7FF85326B790EC0037F23C46D2435D6082B34041E328F9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "E676C66B96054F525A7FF85326B790EC0037F23C46D2435D6082B34041E328F9"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "289BF9EEC7CEA4D79C3F110451CF85D52D5F5F522C70C497C5DB676613942C62"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "289BF9EEC7CEA4D79C3F110451CF85D52D5F5F522C70C497C5DB676613942C62"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "F89494DA5692EFDD852A97ED7636E23067422B3F9059521DF75C8E026EF8A72B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "F89494DA5692EFDD852A97ED7636E23067422B3F9059521DF75C8E026EF8A72B"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "7A04CA1467614212F2A6D3FEAD270663505BD26B3AC9C90770AAE4053E5BECF0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "7A04CA1467614212F2A6D3FEAD270663505BD26B3AC9C90770AAE4053E5BECF0"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "D50EA0A965D73103D02B59C527C8A252C25B0FEE9733AAB9CBE957BD50C50725"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "D50EA0A965D73103D02B59C527C8A252C25B0FEE9733AAB9CBE957BD50C50725"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "AA52E897803CF54CED8C429BD3760421BC38048E3FE0D399424D497BEF2B0FA9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "AA52E897803CF54CED8C429BD3760421BC38048E3FE0D399424D497BEF2B0FA9"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "6CDAF74B652206C92967073E09FF1FA365464B17F8E5E3E2C6773A80204C38D3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "6CDAF74B652206C92967073E09FF1FA365464B17F8E5E3E2C6773A80204C38D3"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "84FF74D801575B8603F5721959F7E8E03847B00086230E6F05BD13BB9F358A9B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "84FF74D801575B8603F5721959F7E8E03847B00086230E6F05BD13BB9F358A9B"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "8290D40C01F543DFC2E3836B09E2AC000601AB2746DA38F01F554DA1225BE7B2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "8290D40C01F543DFC2E3836B09E2AC000601AB2746DA38F01F554DA1225BE7B2"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "0FA972F9374919598DEC816AD4E83BBDC555B6F09C112296C461A8300A4CF2F2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "0FA972F9374919598DEC816AD4E83BBDC555B6F09C112296C461A8300A4CF2F2"
+    }
+  ],
+  "mirrorDelta": {
+    "files": 0,
+    "lines": 0,
+    "points": 0
+  },
+  "buildExit": 0,
+  "audioFormat": "ready rate=48000 channels=2 bits=32"
+}

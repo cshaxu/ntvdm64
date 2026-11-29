@@ -28,7 +28,7 @@ function Owned($name,$exe,$line,$seconds){
  if(!$p.WaitForExit($seconds*1000)){taskkill.exe /PID $p.Id /T /F;throw "Owned deadline $name"}
  $p.WaitForExit();$code=$p.ExitCode;$p.Dispose();$code|Set-Content "$root/$name.exit";if($code){throw "$name failed"}
 }
-$runtime=$null;$scope=$null;$process=$null
+$runtime=$null;$scope=$null;$process=$null;$audio=$null
 try {
  Owned token whoami.exe '/groups /fo csv /nh' 15
  $label=[regex]::Match((Get-Content "$root/token.out" -Raw),'S-1-16-\d+').Value
@@ -129,6 +129,17 @@ try {
   foreach($arg in @('--exe',$observed,$line,"$root/exceptions.txt")){$info.ArgumentList.Add($arg)}
   Get-FileHash $DebugObserver,"$PSScriptRoot/../observation/wow_exception_observer.c"|Export-Csv -NoTypeInformation "$root/debugger-inputs.csv"
  }
+ if($Case -eq 'media'){
+  Owned audio-build $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x64 audio-output-observer"') 300
+  Get-FileHash "$repo/build/.ninja/fixtures-x64/audio-output-observer.exe","$repo/test/observation/audio_output_observer.c"|Export-Csv -NoTypeInformation "$root/audio-inputs.csv"
+  $audio=Start-Process "$repo/build/.ninja/fixtures-x64/audio-output-observer.exe" -ArgumentList ('"'+$root+'/audio-ready.txt"') -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root/audio-output.txt" -RedirectStandardError "$root/audio-output.err"
+  @{pid=$audio.Id;timeoutSeconds=60;endpoint='default render loopback';storesAudio=$false}|ConvertTo-Json|Set-Content "$root/audio-process.json"
+  $ready=[Diagnostics.Stopwatch]::StartNew()
+  while(!(Test-Path "$root/audio-ready.txt")){
+   if($audio.HasExited -or $ready.ElapsedMilliseconds -gt 5000){throw 'Audio output observer could not start'}
+   Start-Sleep -Milliseconds 20
+  }
+ }
  $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
  @{pid=$process.Id;start=$process.StartTime.ToUniversalTime().ToString('o');arguments=@($info.ArgumentList);timeoutSeconds=$(if($DebugObserver){135}else{55})}|ConvertTo-Json|Set-Content "$root/observer.process.json"
  if(!$process.WaitForExit($(if($DebugObserver){135000}else{55000}))){throw 'Owned guest observer deadline'}
@@ -199,14 +210,16 @@ try {
   @{values=$values;errorText=@($bytes[26..91]);wave=@(0..7|ForEach-Object {[BitConverter]::ToUInt16($bytes,92+2*$_)});midi=@(0..2|ForEach-Object {[BitConverter]::ToUInt16($bytes,108+2*$_)});mciOpen=[BitConverter]::ToUInt32($bytes,114);mciClose=[BitConverter]::ToUInt32($bytes,118);mciDevice=[BitConverter]::ToUInt16($bytes,122)}|ConvertTo-Json -Depth 4|Set-Content "$root/guest-report.json"
   if($values[5] -ne 2 -or $values[6] -ne 2 -or $values[7] -ne 257 -or !$values[8]){throw 'Original multimedia failure contract mismatch'}
   if($values[9] -or $values[10] -or $bytes[26] -eq 165 -or $bytes[26] -eq 0 -or $bytes[90] -ne 165 -or $bytes[91] -ne 165){throw 'Query/error buffer or handle ownership mismatch'}
-  if($values[4] -eq 0){
-   foreach($offset in @(92,94,96,100,102,104)){if([BitConverter]::ToUInt16($bytes,$offset) -ne 0){throw 'Silent wave operation failed'}}
-   $flags=[BitConverter]::ToUInt16($bytes,98)
-   if(($flags -band 3) -ne 3 -or ($flags -band 16)){throw 'Silent wave header not completed/prepared or still queued'}
-  }
+  if(!$values[0] -or $values[4] -ne 0){throw 'Audio output device/PCM format unavailable; output acceptance cannot pass'}
+  foreach($offset in @(92,94,96,100,102,104)){if([BitConverter]::ToUInt16($bytes,$offset) -ne 0){throw 'Tone wave operation failed'}}
+  $flags=[BitConverter]::ToUInt16($bytes,98)
+  if(($flags -band 3) -ne 3 -or ($flags -band 16)){throw 'Tone wave header not completed/prepared or still queued'}
   if($values[2] -gt 0 -and ([BitConverter]::ToUInt16($bytes,108) -ne 0 -or [BitConverter]::ToUInt16($bytes,110) -ne 0)){throw 'Available MIDI open/close failed'}
   if([BitConverter]::ToUInt32($bytes,114) -ne 0 -or [BitConverter]::ToUInt32($bytes,118) -ne 0 -or ![BitConverter]::ToUInt16($bytes,122)){throw 'MCI waveaudio open/close unavailable or failed'}
-  'PASS real guest multimedia queries/errors, available silent-wave completion/retirement, MIDI open/close and MCI waveaudio open/close; no input capture claim' |Set-Content "$root/result.txt"
+  if(!$audio.WaitForExit(5000)){throw 'Expected rendered tone sequence was not observed'}
+  $audio.WaitForExit()
+  if($audio.ExitCode -or (Get-Content "$root/audio-output.txt" -Raw) -notmatch 'result=PASS'){throw 'Rendered tone sequence failed'}
+  'PASS real guest multimedia queries/errors, rendered 500Hz/1000Hz sequence, wave completion/retirement, MIDI open/close and MCI waveaudio open/close; no physical-speaker or input-capture claim' |Set-Content "$root/result.txt"
  }elseif($Case -eq 'keyboard'){
   if($bytes.Length -ne 144 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'KBP1'){throw 'Bad keyboard report'}
   $values=@(0..11|ForEach-Object {[BitConverter]::ToUInt16($bytes,4+2*$_)})
@@ -273,6 +286,7 @@ try {
  '0'|Set-Content "$root/exit.txt"
 } catch { $_|Out-String|Set-Content "$root/failure.txt";'1'|Set-Content "$root/exit.txt";throw }
 finally {
+ if($audio){if(!$audio.HasExited){$audio.Kill();$null=$audio.WaitForExit(5000)};$audio.Dispose()}
  if($process){if(!$process.HasExited){taskkill.exe /PID $process.Id /T /F | Out-Null};$process.Dispose()}
  try {if($scope){Stop-IsolatedPackageScope $scope}}finally {
   if($tests -and $probe -and (Test-Path "$tests/$probe.BIN")){Copy-Item "$tests/$probe.BIN" "$root/guest-report.bin" -Force}

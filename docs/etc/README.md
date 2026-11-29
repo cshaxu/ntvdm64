@@ -2377,3 +2377,5 @@ post-publication targeted checks.
 - [T485 S20 P2 concurrent LFN verification](evidence/t485-s1/s20-p2-lfn-concurrency.md).
 
 - [T485 S20 closure](evidence/t485-s1/s20-closure.md), [final receipt](evidence/t485-s1/s20-final-result.json).
+
+- [T485 S21 P1 actual audio output](evidence/t485-s1/s21-p1-audio-output.md), [receipt](evidence/t485-s1/s21-p1-audio-output.json).
