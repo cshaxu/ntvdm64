@@ -32,6 +32,19 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Original Owner Request | Append multiple XP mirror-diff audit and simplification S tasks to this T; original-first, evidence-required retention and minimal points/lines. |
 | Similar-Issue Sweep | Missing files, stale hashes, newline/EOF masking, fragmented diffs, invalid error masks, obsolete baseline mappings and circular adaptation justification. |
 
+## Side audio follow-up
+
+Owner-reported Win31 Media Player second-play stall was reproduced and repaired:
+paused DMA no longer emits a trailing completion IRQ that leaves VPICD IRQ5
+masked. Final runtime4 cached build, dual publication26/26hashes, core regression,
+real Media Player repeated play/normal Windows exit, DOS audio and WOW media
+specialties pass. [Evidence](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
+This follow-up changes no audit-file completion count; non#error mirror delta
+is0points/+3lines (one guard and two original line mappings), current non-guest
+population1340files/801byte-identical/814identical-after-exclusions/526different,
+8196points/45651lines. WAV roughness is not declared fixed; three submitted
+TADA sequences are byte-correct. Commit/push follows this packet's targeted P cadence.
+
 ## S23 Progress
 
 Source review11/429 initial differing host files,63/7321 initial points;

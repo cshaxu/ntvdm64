@@ -8193,5 +8193,5 @@ X08211,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,1442,1439,9,9,pendin
 X08212,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,1453,1450,0,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
 X08213,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,2029,2027,2,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
 X08214,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2032,2029,0,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
-X08215,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,delete,2826,2824,1,0,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
-X08216,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2830,2827,0,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
+X08215,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,2826,2824,1,1,pending,Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md
+X08216,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2830,2828,0,3,pending,Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md

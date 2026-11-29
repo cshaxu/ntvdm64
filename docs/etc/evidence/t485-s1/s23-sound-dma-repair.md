@@ -78,3 +78,52 @@ MCI seek/play loop does not establish actual Media Player repeat behavior.
 This follow-up remains active; do not close the audio repair from the prior
 targeted passes. The isolated original-MPLAYER witness is being checked before
 its timeout is attributed to the product.
+
+## Paused completion IRQ follow-up (2026-11-29)
+
+The original Media Player repeat witness now distinguishes the user-reported
+failure from a window-search failure. With runtime2: first Play transitions
+playing -> stopped; second Play remains playing after4seconds for a1.259second
+TADA.WAV, and Windows does not complete shutdown. The HWND is the original
+Media Player class; WM_COMMAND uses the real Play button handle.
+
+The recorded chain is: driver issues PauseDMA after the first play; the DSP
+thread still completes an already queued block and emits IRQ5; Win31 VPICD
+masks IRQ5 on physical delivery; the EOI hook observes bDspPaused=TRUE and does
+not fetch another block. There is no subsequent unmask. The second play submits
+its first block, but its IRQ remains pending (IMR=B8, IRR=20, ISR=0), so there is
+no EOI/next DMA block. Forcing the PIC mask open would hide this error.
+
+The production change uses the existing bDspPaused flag to suppress this trailing
+completion IRQ after unlocking DspLock. No new queue/state, guest mutation,
+application-name check or PIC bypass is introduced. Existing PauseDMA/ContinueDMA
+scope is unchanged; this does not claim new sample-exact pause/resume support.
+Original diagnostic mappings at2827 and2830 are explicit.
+
+Evidence: build/side-sound-dma/trace-repeat-third.txt (before),
+trace-pause-fixed.txt (candidate), pause-core-before.txt (exit12),
+pause-core-after.txt (pass), w31d/runtime-final4/matrix-results.json,
+final4-player-status.bin and publication4.json. Runtime4 is the final no-log
+package, built cached, published to assets/release and O:/WINNT/SYSTEM32 with
+26matching hashes. Both actual Media Player plays finish; exit music and Windows
+normal exit pass. Real DOS SB/DMA/rendering and WOW wave/MIDI/MCI tests pass.
+
+XP non#error file differences:12points/42lines ->12points/45lines, delta0/+3.
+The three additional difference lines are one conditional line and two #line
+mappings. Global non-guest counts:1340files,801byte-identical,814identical after
+exclusions,526different,8196points/45651lines. Versus P5 all counts are unchanged
+except difference lines+3. No #error branches or guest bytes changed.
+
+WAV roughness is not declared fixed. The final-package loopback gap probe only
+records numerical RMS/zero-run metrics; its old two-tone verdict is inapplicable
+to TADA and is not an acceptance result. Actual PCM comparison remains separate.
+The unrelated arithmetic overshoot candidate has not been applied or claimed as
+the repeat-play root cause.
+
+The follow-up PCM diagnostic confirms three complete27760byte TADA sequences
+(startup and both Media Player plays), each byte-identical to the original WAV.
+Evidence: build/side-sound-dma/repeat-pcm-analysis.json. There are no missing,
+duplicated or reordered samples inside these three source sequences. This does
+not certify physical speaker/RDP playback quality or exclude host rendering
+artifacts. The numerical loopback observation found only10/20ms zero runs at
+playback beginnings, not a repeated internal silence pattern.

@@ -166,12 +166,227 @@
     "nonerrorDifferent": 526
   },
   "userAcceptance": "WAV/MIDI playback improved; owner reports WAV roughness and second Media Player Play progress stalls. Follow-up open.",
-  "commit": "joint P5 pending main-session coordination",
+  "commit": "P5 b9fdf2207bb6e745c282bed66b2bc0f07a88e009",
   "full": "not run by side; main ten-file checkpoint owns Full",
   "diagnosticPcmExact": {
     "wavPcmBytes": 27760,
     "submittedOffset": 10240,
     "mismatchedBytes": 0,
     "durationSeconds": 1.2589569160997733
+  },
+  "pauseFollowup": {
+    "package": "build/side-sound-dma/runtime4",
+    "sourceSha256": "5712C1B03B51502B755C5FD27BCD4CA2282C9178DDC2BA10552E94258ACE401E",
+    "cachedFullBuild": 0,
+    "publicationHashes": [
+      {
+        "path": "assets\\release\\NTVDMD.DLL",
+        "expected": "D64C2A87C94D3FE17B5B0606A27E2FE0D8D85171E387CF571839FA9FD0866489",
+        "actual": "D64C2A87C94D3FE17B5B0606A27E2FE0D8D85171E387CF571839FA9FD0866489",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+        "expected": "D64C2A87C94D3FE17B5B0606A27E2FE0D8D85171E387CF571839FA9FD0866489",
+        "actual": "D64C2A87C94D3FE17B5B0606A27E2FE0D8D85171E387CF571839FA9FD0866489",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\VJOY.DLL",
+        "expected": "989AE50DA8F1A961325595757D1B504FCDE025365F6071045DCDB1CA99501C4F",
+        "actual": "989AE50DA8F1A961325595757D1B504FCDE025365F6071045DCDB1CA99501C4F",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+        "expected": "989AE50DA8F1A961325595757D1B504FCDE025365F6071045DCDB1CA99501C4F",
+        "actual": "989AE50DA8F1A961325595757D1B504FCDE025365F6071045DCDB1CA99501C4F",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\VCDEX.DLL",
+        "expected": "F8AE16F50D511F3495653E912C6CF5C3A0B357DD5897770CE8C6D939A5FE1FC7",
+        "actual": "F8AE16F50D511F3495653E912C6CF5C3A0B357DD5897770CE8C6D939A5FE1FC7",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+        "expected": "F8AE16F50D511F3495653E912C6CF5C3A0B357DD5897770CE8C6D939A5FE1FC7",
+        "actual": "F8AE16F50D511F3495653E912C6CF5C3A0B357DD5897770CE8C6D939A5FE1FC7",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\run16.exe",
+        "expected": "5B07947B493FD10CB7049A9F72582B08BFA2072C7F3363FB4FE9EDF5474FFCEF",
+        "actual": "5B07947B493FD10CB7049A9F72582B08BFA2072C7F3363FB4FE9EDF5474FFCEF",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+        "expected": "5B07947B493FD10CB7049A9F72582B08BFA2072C7F3363FB4FE9EDF5474FFCEF",
+        "actual": "5B07947B493FD10CB7049A9F72582B08BFA2072C7F3363FB4FE9EDF5474FFCEF",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\ntsrv.exe",
+        "expected": "FFB616E6471ACDB40BBFE3C147E1C865D7090BF9DB54CC49654624F896FEAF50",
+        "actual": "FFB616E6471ACDB40BBFE3C147E1C865D7090BF9DB54CC49654624F896FEAF50",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+        "expected": "FFB616E6471ACDB40BBFE3C147E1C865D7090BF9DB54CC49654624F896FEAF50",
+        "actual": "FFB616E6471ACDB40BBFE3C147E1C865D7090BF9DB54CC49654624F896FEAF50",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\ntcon.exe",
+        "expected": "96F448291DA66F99CCCC8173F405EA1D162B23A49AAA3D269F45AFC2F0AFF535",
+        "actual": "96F448291DA66F99CCCC8173F405EA1D162B23A49AAA3D269F45AFC2F0AFF535",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+        "expected": "96F448291DA66F99CCCC8173F405EA1D162B23A49AAA3D269F45AFC2F0AFF535",
+        "actual": "96F448291DA66F99CCCC8173F405EA1D162B23A49AAA3D269F45AFC2F0AFF535",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\ntvdm.exe",
+        "expected": "8C3B00F6F91540527FCC2AD1DFFA5F546B5E5469A6BD206451640DACFDD29692",
+        "actual": "8C3B00F6F91540527FCC2AD1DFFA5F546B5E5469A6BD206451640DACFDD29692",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+        "expected": "8C3B00F6F91540527FCC2AD1DFFA5F546B5E5469A6BD206451640DACFDD29692",
+        "actual": "8C3B00F6F91540527FCC2AD1DFFA5F546B5E5469A6BD206451640DACFDD29692",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\ntvwm.exe",
+        "expected": "FA645D26C2E24EA5B710B1BE97A5AC22C787DDF68309C29F3E7610728CBD719C",
+        "actual": "FA645D26C2E24EA5B710B1BE97A5AC22C787DDF68309C29F3E7610728CBD719C",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+        "expected": "FA645D26C2E24EA5B710B1BE97A5AC22C787DDF68309C29F3E7610728CBD719C",
+        "actual": "FA645D26C2E24EA5B710B1BE97A5AC22C787DDF68309C29F3E7610728CBD719C",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\ntmon.exe",
+        "expected": "030C5DD7A0098B885F5936D764BEDE7C813EB4EEB010E455457E9B4D47F01A7C",
+        "actual": "030C5DD7A0098B885F5936D764BEDE7C813EB4EEB010E455457E9B4D47F01A7C",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+        "expected": "030C5DD7A0098B885F5936D764BEDE7C813EB4EEB010E455457E9B4D47F01A7C",
+        "actual": "030C5DD7A0098B885F5936D764BEDE7C813EB4EEB010E455457E9B4D47F01A7C",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\WOW32.DLL",
+        "expected": "AB9AEB2B0407E1B70D9640D93B2537A550D33C228B693E34480E5B942199BDEA",
+        "actual": "AB9AEB2B0407E1B70D9640D93B2537A550D33C228B693E34480E5B942199BDEA",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+        "expected": "AB9AEB2B0407E1B70D9640D93B2537A550D33C228B693E34480E5B942199BDEA",
+        "actual": "AB9AEB2B0407E1B70D9640D93B2537A550D33C228B693E34480E5B942199BDEA",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\VDMREDIR.DLL",
+        "expected": "D1CFBFEDBEF889C4B1A911F6B4051A4DB47C3FB6D5056F06BB71122598AE4C09",
+        "actual": "D1CFBFEDBEF889C4B1A911F6B4051A4DB47C3FB6D5056F06BB71122598AE4C09",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+        "expected": "D1CFBFEDBEF889C4B1A911F6B4051A4DB47C3FB6D5056F06BB71122598AE4C09",
+        "actual": "D1CFBFEDBEF889C4B1A911F6B4051A4DB47C3FB6D5056F06BB71122598AE4C09",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\nthook32.dll",
+        "expected": "34132B06F43A73E64EA67DA89B23530E2FEAB7DA66590236D1AB8B44971CD8A6",
+        "actual": "34132B06F43A73E64EA67DA89B23530E2FEAB7DA66590236D1AB8B44971CD8A6",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+        "expected": "34132B06F43A73E64EA67DA89B23530E2FEAB7DA66590236D1AB8B44971CD8A6",
+        "actual": "34132B06F43A73E64EA67DA89B23530E2FEAB7DA66590236D1AB8B44971CD8A6",
+        "match": true
+      },
+      {
+        "path": "assets\\release\\nthook64.dll",
+        "expected": "C9BCD9862F49693744BF1C960271E24BA8F80893CB4357D7ABAE9FAF3440975B",
+        "actual": "C9BCD9862F49693744BF1C960271E24BA8F80893CB4357D7ABAE9FAF3440975B",
+        "match": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+        "expected": "C9BCD9862F49693744BF1C960271E24BA8F80893CB4357D7ABAE9FAF3440975B",
+        "actual": "C9BCD9862F49693744BF1C960271E24BA8F80893CB4357D7ABAE9FAF3440975B",
+        "match": true
+      }
+    ],
+    "coreBeforeExit": 12,
+    "coreAfterExit": 0,
+    "mediaPlayerTitles": [
+      "playing",
+      "stopped",
+      "playing",
+      "stopped"
+    ],
+    "win31": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\side-sound-dma\\w31d\\runtime-final4\\386-dosonly0.observer.txt"
+    },
+    "dosAudio": "PASS",
+    "wowMedia": "PASS",
+    "mirrorPoints": 12,
+    "mirrorLines": 45,
+    "deltaPoints": 0,
+    "deltaLines": 3,
+    "full": "Not repeated: targeted P delivery",
+    "roughness": "Still under investigation; not declared fixed",
+    "pcmComparison": [
+      {
+        "start": 0,
+        "mismatches": 0,
+        "bytes": 27760
+      },
+      {
+        "start": 30720,
+        "mismatches": 0,
+        "bytes": 27760
+      },
+      {
+        "start": 61440,
+        "mismatches": 0,
+        "bytes": 27760
+      }
+    ]
   }
 }

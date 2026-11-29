@@ -2821,10 +2821,13 @@ Return Value:
             if (DmaInfo.count == 0xffff) {
                 SetDMAStatus(&DmaInfo, TRUE, TRUE);
             }
+#line 2827
             SbAnswerDMAPosition = FALSE;    // Ordering is important
             bWriteBurstStarted = FALSE;
             UnlockDsp();
-            GenerateInterrupt(0);
+            if (!bDspPaused)
+                GenerateInterrupt(0);
+#line 2830
 
             dprintf3(("rd: Dma Position = %4X, count = %4X", DmaInfo.addr,
                       DmaInfo.count));

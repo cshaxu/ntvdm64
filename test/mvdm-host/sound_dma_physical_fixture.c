@@ -27,7 +27,7 @@ extern ULONG *WaveBlockSizes, BurstSize, DspNextWrite, DspBufferTotalBursts;
 extern DWORD SBBlockSize;
 extern PUCHAR DspBuffer;
 extern DWORD WINAPI DspThreadEntry(void *);
-extern BOOL bExitDMAThread, SbAnswerDMAPosition, bWriteBurstStarted;
+extern BOOL bExitDMAThread, SbAnswerDMAPosition, bWriteBurstStarted, bDspPaused;
 extern HANDLE ThreadStarted, ThreadFinished, DspResetEvent, DspResetDone;
 extern ULONG DspNextRead, NextWaveOutPos;
 extern USHORT StartingDmaAddr, StartingDmaCount;
@@ -52,6 +52,7 @@ static BYTE output[128];
 int main(void)
 {
     session owner;
+    HANDLE paused_thread;
     ULONG tables = 0x1000;
     unsigned pg, reverse, k, i, cases = 0;
     const WORD starts[] = {0x0ff8, 0xfff8, 7};
@@ -121,6 +122,26 @@ int main(void)
     fprintf(stderr,"completion seen=%u held-dsp-lock=%u stale-state=%u\n",
             completion_seen,completion_locked,completion_stale);
     if(completion_seen!=1 || completion_locked || completion_stale) return 9;
+    /* A guest stop must not receive a trailing completion IRQ from an already
+     * submitted block. A fresh auto-init command remains able to start again. */
+    completion_seen = 0;
+    bExitDMAThread = FALSE; bDspPaused = TRUE;
+    DspNextRead = 7; DspNextWrite = 1; NextWaveOutPos = 1;
+    ResetEvent(ThreadStarted); ResetEvent(ThreadFinished);
+    ReleaseSemaphore(DspWaveSem, 1, NULL);
+    paused_thread = CreateThread(NULL, 0, DspThreadEntry, NULL, 0, NULL);
+    if (!paused_thread) return 10;
+    if (WaitForSingleObject(ThreadStarted, 1000) != WAIT_OBJECT_0) return 11;
+    if (WaitForSingleObject(paused_thread, 100) != WAIT_TIMEOUT || completion_seen) {
+        fprintf(stderr, "FAIL paused DMA generated a trailing completion IRQ\n");
+        return 12;
+    }
+    bExitDMAThread = TRUE;
+    SetEvent(DspResetEvent);
+    if (WaitForSingleObject(paused_thread, 1000) != WAIT_OBJECT_0) return 13;
+    CloseHandle(paused_thread);
+    bDspPaused = FALSE;
+    fprintf(stderr, "PASS paused DMA: no trailing completion IRQ\n");
     CloseHandle(ThreadStarted); CloseHandle(ThreadFinished);
     CloseHandle(DspResetEvent); CloseHandle(DspResetDone);
     CloseHandle(DspWaveSem); DeleteCriticalSection(&DspLock);
