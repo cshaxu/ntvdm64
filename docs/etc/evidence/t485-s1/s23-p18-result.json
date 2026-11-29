@@ -1,0 +1,187 @@
+{
+  "scope": "T485 S23 P18 ordered files45-47",
+  "base_commit": "90bd04bda",
+  "package": "build/t485-s23/p18/runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "E443D56460ED63BB72704B3F270C8BDF12F69327061F069E0F93D837D4206D5D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "E443D56460ED63BB72704B3F270C8BDF12F69327061F069E0F93D837D4206D5D"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "3B8F1FAE020851BED7F56D27EDC32BB9E28DE637996738BF570A0E12AA7573C7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "3B8F1FAE020851BED7F56D27EDC32BB9E28DE637996738BF570A0E12AA7573C7"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "B7213C00EE962EF817759D53E9561529867AE6EEA7B1F1438C370EE0227AD368"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "B7213C00EE962EF817759D53E9561529867AE6EEA7B1F1438C370EE0227AD368"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "CBE0A7E79DF2F07401A764CDD0CB03DD8DF217CB6B9BB66C7F9095749EA0E44B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "CBE0A7E79DF2F07401A764CDD0CB03DD8DF217CB6B9BB66C7F9095749EA0E44B"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "C8611C04E47398BE4000D0B013FB8252E0FD47EEB0F95906C55C578EBFB71480"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "C8611C04E47398BE4000D0B013FB8252E0FD47EEB0F95906C55C578EBFB71480"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "347E23C407645974518329B5631F338FE891541826357972624EA68DAACFA20D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "347E23C407645974518329B5631F338FE891541826357972624EA68DAACFA20D"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "A11D3F55E510EEE85231815F059A9786B9C0BB0631296DB402872730EB9B82C7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "A11D3F55E510EEE85231815F059A9786B9C0BB0631296DB402872730EB9B82C7"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "1481448A8017993569B14BAC9A2A884BE155351F06F57786D2CF12792F6E56E4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "1481448A8017993569B14BAC9A2A884BE155351F06F57786D2CF12792F6E56E4"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "DB3CE272C7F774661FD6D643657136559A9C03AB6217D7FCE30E8368DF2B503C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "DB3CE272C7F774661FD6D643657136559A9C03AB6217D7FCE30E8368DF2B503C"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "9A11B364A49DBDEF5D53A7A0C91DFBBFBC1FE930F1C16255710B1E401FA0FA2A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "9A11B364A49DBDEF5D53A7A0C91DFBBFBC1FE930F1C16255710B1E401FA0FA2A"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "257C0B0AA78DFF332CBC8B9601A35B99378D0BA27CA89F3B106483468527FEE1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "257C0B0AA78DFF332CBC8B9601A35B99378D0BA27CA89F3B106483468527FEE1"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "732F1C53C9D5A9B67543DA9147D862A6DB4CDB13CB8240F1B6507E0B1ECCEDD3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "732F1C53C9D5A9B67543DA9147D862A6DB4CDB13CB8240F1B6507E0B1ECCEDD3"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "6249F4978995EA838A5B9C6ED2B4FECB1DAF282AE8EF10F007D772E7F3A339B7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "6249F4978995EA838A5B9C6ED2B4FECB1DAF282AE8EF10F007D772E7F3A339B7"
+    }
+  ],
+  "targeted": {
+    "logs": [
+      "build/t485-s23/p18/lfn.log",
+      "build/t485-s23/p18/wow-shell.log",
+      "build/t485-s23/p18/wow-native-launch.log"
+    ],
+    "contract": "DOS/WOW LFN includes directory roundtrip; Win16 shell and native launch",
+    "exit": 0,
+    "full": "Not repeated; last checkpoint P16 at40files; current47",
+    "script": "build/t485-s23/p18/test.ps1"
+  },
+  "census": "build/t485-s23/p18/census",
+  "census_note": "All3086 current source hashes match this census; census-final contains rejected trial and is not final evidence",
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 824,
+    "nonerror_different": 516,
+    "points": 8100,
+    "lines": 45340,
+    "deleted": 32338,
+    "added": 13002
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 825,
+    "nonerror_different": 515,
+    "points": 8099,
+    "lines": 45339,
+    "deleted": 32338,
+    "added": 13001
+  },
+  "delta": {
+    "files": 0,
+    "added": -1,
+    "nonerror_different": -1,
+    "nonerror_identical": 1,
+    "lines": -1,
+    "deleted": 0,
+    "byte_identical": 0,
+    "points": -1
+  },
+  "disposition": {
+    "removed": [
+      "X00308"
+    ],
+    "pending_rows": 235,
+    "ordered_files": 47,
+    "examined_initial_points": 339,
+    "remaining_initial_points": 6982,
+    "rejected_trial": "softpc12 declarations; failed NTVDMD link; restored HEAD bytes"
+  },
+  "rejected_trial": {
+    "restored_to": "P17 exact softpc.h bytes",
+    "exit": 1120,
+    "log": "build/t485-s23/p18/build-attempt1.log",
+    "reason": "NTVDMD uses i386 branch and requires12 WINAPI setters",
+    "published": false
+  },
+  "progress": {
+    "initial_total": 7321,
+    "ordered_files": 47,
+    "delivered_reduction_points": 116,
+    "total_files": 429,
+    "delivered_reduction_lines": 375,
+    "approved": 0,
+    "initial_examined": 339,
+    "remaining_initial": 6982,
+    "pending": 235
+  },
+  "quality": "No new ABI algorithm callback queue or state machine; original error markers retained; mvdm nonexcluded bytes and lines equal XP",
+  "guest": "1746 original source files exact; no guest modified or rebuilt",
+  "commit": "Commit containing this receipt"
+}

@@ -186,38 +186,37 @@ X00299,src/mvdm-host/inc/demexp.h,insert,1,1,0,3,pending-owner-decision,s23-expo
 X00300,src/mvdm-host/inc/demexp.h,replace,18,21,4,4,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
 X00301,src/mvdm-host/inc/demexp.h,replace,23,26,1,1,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
 X00302,src/mvdm-host/inc/doswow.h,replace,99,99,3,3,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
-X00303,src/mvdm-host/inc/memapi.h,replace,27,27,1,1,unreviewed,
-X00304,src/mvdm-host/inc/memapi.h,replace,34,34,1,1,unreviewed,
-X00305,src/mvdm-host/inc/memapi.h,replace,64,64,1,1,unreviewed,
-X00306,src/mvdm-host/inc/memapi.h,replace,71,71,1,1,unreviewed,
-X00307,src/mvdm-host/inc/memapi.h,replace,77,77,1,1,unreviewed,
-X00308,src/mvdm-host/inc/mvdm.h,insert,36,25,0,1,unreviewed,
-X00309,src/mvdm-host/inc/softpc.h,replace,120,120,1,1,unreviewed,
-X00310,src/mvdm-host/inc/softpc.h,replace,130,130,1,1,unreviewed,
-X00311,src/mvdm-host/inc/softpc.h,replace,200,200,1,1,unreviewed,
-X00312,src/mvdm-host/inc/softpc.h,insert,214,214,0,1,unreviewed,
-X00313,src/mvdm-host/inc/softpc.h,replace,215,216,1,2,unreviewed,
-X00314,src/mvdm-host/inc/softpc.h,replace,226,228,3,3,unreviewed,
-X00315,src/mvdm-host/inc/softpc.h,replace,233,235,1,1,unreviewed,
-X00316,src/mvdm-host/inc/softpc.h,replace,579,581,2,2,unreviewed,
-X00317,src/mvdm-host/inc/softpc.h,replace,583,585,1,1,unreviewed,
-X00318,src/mvdm-host/inc/softpc.h,replace,587,589,1,1,unreviewed,
-X00319,src/mvdm-host/inc/softpc.h,replace,591,593,1,1,unreviewed,
-X00320,src/mvdm-host/inc/softpc.h,replace,595,597,1,1,unreviewed,
-X00321,src/mvdm-host/inc/softpc.h,replace,597,599,1,1,unreviewed,
-X00322,src/mvdm-host/inc/softpc.h,replace,599,601,1,1,unreviewed,
-X00323,src/mvdm-host/inc/softpc.h,replace,601,603,1,1,unreviewed,
-X00324,src/mvdm-host/inc/softpc.h,replace,603,605,1,1,unreviewed,
-X00325,src/mvdm-host/inc/softpc.h,replace,608,610,1,1,unreviewed,
-X00326,src/mvdm-host/inc/softpc.h,replace,621,623,1,1,unreviewed,
-X00327,src/mvdm-host/inc/softpc.h,replace,693,695,1,1,unreviewed,
-X00328,src/mvdm-host/inc/softpc.h,replace,717,719,9,9,unreviewed,
-X00329,src/mvdm-host/inc/softpc.h,replace,727,729,9,13,unreviewed,
-X00330,src/mvdm-host/inc/softpc.h,replace,747,753,9,9,unreviewed,
-X00331,src/mvdm-host/inc/softpc.h,replace,757,763,4,4,unreviewed,
-X00332,src/mvdm-host/inc/softpc.h,replace,764,770,4,4,unreviewed,
-X00333,src/mvdm-host/inc/softpc.h,replace,784,790,1,1,unreviewed,
-X00334,src/mvdm-host/inc/softpc.h,replace,798,804,1,1,unreviewed,
+X00303,src/mvdm-host/inc/memapi.h,replace,27,27,1,1,pending-owner-decision,s23-export-headers-review.md P18: actual CCPU cdecl providers and WOW /Gz consumers; retain minimal explicit ABI
+X00304,src/mvdm-host/inc/memapi.h,replace,34,34,1,1,pending-owner-decision,s23-export-headers-review.md P18: actual CCPU cdecl providers and WOW /Gz consumers; retain minimal explicit ABI
+X00305,src/mvdm-host/inc/memapi.h,replace,64,64,1,1,pending-owner-decision,s23-export-headers-review.md P18: actual CCPU cdecl providers and WOW /Gz consumers; retain minimal explicit ABI
+X00306,src/mvdm-host/inc/memapi.h,replace,71,71,1,1,pending-owner-decision,s23-export-headers-review.md P18: actual CCPU cdecl providers and WOW /Gz consumers; retain minimal explicit ABI
+X00307,src/mvdm-host/inc/memapi.h,replace,77,77,1,1,pending-owner-decision,s23-export-headers-review.md P18: actual CCPU cdecl providers and WOW /Gz consumers; retain minimal explicit ABI
+X00309,src/mvdm-host/inc/softpc.h,replace,120,120,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00310,src/mvdm-host/inc/softpc.h,replace,130,130,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00311,src/mvdm-host/inc/softpc.h,replace,200,200,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00312,src/mvdm-host/inc/softpc.h,insert,214,214,0,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00313,src/mvdm-host/inc/softpc.h,replace,215,216,1,2,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00314,src/mvdm-host/inc/softpc.h,replace,226,228,3,3,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00315,src/mvdm-host/inc/softpc.h,replace,233,235,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00316,src/mvdm-host/inc/softpc.h,replace,579,581,2,2,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00317,src/mvdm-host/inc/softpc.h,replace,583,585,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00318,src/mvdm-host/inc/softpc.h,replace,587,589,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00319,src/mvdm-host/inc/softpc.h,replace,591,593,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00320,src/mvdm-host/inc/softpc.h,replace,595,597,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00321,src/mvdm-host/inc/softpc.h,replace,597,599,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00322,src/mvdm-host/inc/softpc.h,replace,599,601,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00323,src/mvdm-host/inc/softpc.h,replace,601,603,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00324,src/mvdm-host/inc/softpc.h,replace,603,605,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00325,src/mvdm-host/inc/softpc.h,replace,608,610,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00326,src/mvdm-host/inc/softpc.h,replace,621,623,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00327,src/mvdm-host/inc/softpc.h,replace,693,695,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00328,src/mvdm-host/inc/softpc.h,replace,717,719,9,9,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00329,src/mvdm-host/inc/softpc.h,replace,727,729,9,13,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00330,src/mvdm-host/inc/softpc.h,replace,747,753,9,9,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00331,src/mvdm-host/inc/softpc.h,replace,757,763,4,4,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00332,src/mvdm-host/inc/softpc.h,replace,764,770,4,4,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00333,src/mvdm-host/inc/softpc.h,replace,784,790,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
+X00334,src/mvdm-host/inc/softpc.h,replace,798,804,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
 X00335,src/mvdm-host/inc/suballoc.h,insert,34,34,0,3,unreviewed,
 X00336,src/mvdm-host/inc/suballoc.h,insert,37,40,0,1,unreviewed,
 X00337,src/mvdm-host/inc/vdmredir.h,insert,72,70,0,1,unreviewed,

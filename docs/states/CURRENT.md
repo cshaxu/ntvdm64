@@ -34,28 +34,21 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 ## Side audio follow-up
 
-Owner-reported Win31 Media Player second-play stall was reproduced and repaired:
-paused DMA no longer emits a trailing completion IRQ that leaves VPICD IRQ5
-masked. Final runtime4 cached build, dual publication26/26hashes, core regression,
-real Media Player repeated play/normal Windows exit, DOS audio and WOW media
-specialties pass. [Evidence](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
-This follow-up changes no audit-file completion count; non#error mirror delta
-is0points/+3lines (one guard and two original line mappings), current non-guest
-population1340files/801byte-identical/814identical-after-exclusions/526different,
-8196points/45651lines. Owner accepted runtime4 after repeated-play/roughness
-verification. Three submitted TADA sequences are byte-correct. Repair f05121a1c
-is pushed; temporary side installation is cleaned.
-
+Runtime4 paused-DMA completion-IRQ repair is delivered and owner accepted repeated
+play and audio quality. Cached build, dual26 hashes, core/DOS/WOW/real Win31
+playback and normal exit passed. No remaining audio acceptance gap.
+[Evidence and original attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
+This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review44/429 differing host files,302/7321initialpoints.
-Five directly coupled WOW points also examined:307initialpoints total,
-7014initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending192audit+12audio=204rows. Partial restoration does
+Ordered source review47/429 differing host files,334/7321initialpoints.
+Five directly coupled WOW points also examined:339initialpoints total,
+6982initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending223audit+12audio=235rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P17: reduction115points/374lines; batch delta-8/-13.
-Current population1340files/800byte-identical/824nonerror-identical/516different,
-8100points/45340lines. Last Full checkpoint P16:28/28 at40files with recorded
+Delivered through P18: reduction116points/375lines; batch delta-1/-1.
+Current population1340files/800byte-identical/825nonerror-identical/515different,
+8099points/45339lines. Last Full checkpoint P16:28/28 at40files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -132,6 +125,17 @@ Initial C2440 exposed duplicate DEM signatures; final shared storage types fix
 that actual ABI mismatch. No guest modification, new callback or algorithm.
 [Review](../etc/evidence/t485-s1/s23-export-headers-review.md).
 [P17 receipt](../etc/evidence/t485-s1/s23-p17-result.json).
+
+## P18 delivery
+
+File45 memapi.h:5points/10lines unchanged; five explicit cdecl declarations
+are minimal CCPU/WOW ABI boundaries, recorded pending. Production source and
+P17 published package unchanged; no redundant runtime verification.
+File46 mvdm.h locally restores1point/1line of formatting; error markers and
+all nonexcluded original bytes/physical lines agree. File47 softpc.h remains26/122: NTVDMD link disproved the i386 declaration
+restoration. Trial reverted, all26 classified pending. Final cached rebuild0, dual26 hashes and DOS/WOW LFN-directory, Win16 shell
+and native-launch specialties pass. [Receipt](../etc/evidence/t485-s1/s23-p18-result.json).
+[Evidence](../etc/evidence/t485-s1/s23-export-headers-review.md).
 
 ## S22 Closure Record
 
@@ -274,12 +278,6 @@ N013-N026 delivered14/14;runtime108 Full24/24. Overall62/159 at S15 end.
 - [T482](../history/m0-t482-closure.md).
 - [T481](../history/m0-t481-closure.md).
 
-## Recent Governance
-
-S16 source closure checks all896 original entries against the fixed XP Git
-catalogue and raw bytes, including retired-path absence and duplicate mappings.
-Current is compacted after closure; per-P history remains indexed, not dropped.
-
 ## Current Technical Baseline
 
 Version0.0.485 retains CCPU and13 host images including NTVDMD.DLL,VCDEX.DLL
@@ -287,10 +285,10 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P17:1340files,800byte-identical,
-824nonerror-identical,516different,8100points/45340lines;
-deleted32338/added13002. All use registered pinned XP objects. P17 delta:
-files0/byte-identical-1/excluded-identical0/different0,points-8,lines-13
-(deleted-4/added-9). Last Full checkpoint P16:28/28 at40files with recorded
+Non-guest source census at S23 P18:1340files,800byte-identical,
+825nonerror-identical,515different,8099points/45339lines;
+deleted32338/added13001. All use registered pinned XP objects. P18 delta:
+files0/byte-identical0/excluded-identical+1/different-1,points-1,lines-1
+(deleted0/added-1). Last Full checkpoint P16:28/28 at40files with recorded
 Win95 hive inputs. Original guest1746 remain byte-exact. Existing Win95 exit1
 boundary remains explicit; these results do not claim every guest API covered.
