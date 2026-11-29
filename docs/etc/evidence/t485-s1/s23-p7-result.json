@@ -1,0 +1,192 @@
+{
+  "scope": "T485 S23 P7 single XP initial environment preparation",
+  "build_exit": 0,
+  "publication": [
+    {
+      "sha256": "B55C32E6C69F33791699E02768FB8ED3B7C81DDE0E744875ED250C3818B4F855",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "B55C32E6C69F33791699E02768FB8ED3B7C81DDE0E744875ED250C3818B4F855",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "FCACD43D8FF297DBA4CAEE6C9CFCA04387B0BC6811A865640CD197AED54E49F5",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "FCACD43D8FF297DBA4CAEE6C9CFCA04387B0BC6811A865640CD197AED54E49F5",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "390899634DE90A8C3F150162433A0034B4AB55D465CFE2E7EC3FAA1910F53E9C",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "390899634DE90A8C3F150162433A0034B4AB55D465CFE2E7EC3FAA1910F53E9C",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "53C018F5B9AB9CBA2DADFF306184FCB097D6E077150F68CA55CD5047C34C94AD",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "53C018F5B9AB9CBA2DADFF306184FCB097D6E077150F68CA55CD5047C34C94AD",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "2609B994181B7E1B44C48A4606FC865257804C006F5ABAA5AA36059D70E5077C",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "2609B994181B7E1B44C48A4606FC865257804C006F5ABAA5AA36059D70E5077C",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "BFF78209A3A8445FF29AB20B1C57A67F8D32B2818078FDAE0413562805387993",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "BFF78209A3A8445FF29AB20B1C57A67F8D32B2818078FDAE0413562805387993",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "0F70536FB27C3B312A12B1A48C120BA246A5827496610B6CB782C43645B3C65C",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "0F70536FB27C3B312A12B1A48C120BA246A5827496610B6CB782C43645B3C65C",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "0022FC741896F00D9556070D615616EF38D780EF66D46A62BFBAD293E7455950",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "0022FC741896F00D9556070D615616EF38D780EF66D46A62BFBAD293E7455950",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "F8538EBA753B2A7BF72D1388A6B1A2C168906A79612D9BA8A72F0C22462A454D",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "F8538EBA753B2A7BF72D1388A6B1A2C168906A79612D9BA8A72F0C22462A454D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "AFE77300CD5FF8449C1B9DFED606B9F37FD45320E571134EA18B526577888523",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "AFE77300CD5FF8449C1B9DFED606B9F37FD45320E571134EA18B526577888523",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "BBC46553D3412444C3E2DE32478C075C1F779718CE0553428CA901D0B1BE06A1",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "BBC46553D3412444C3E2DE32478C075C1F779718CE0553428CA901D0B1BE06A1",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "516DD9CA682A64668F2EB1993A2E76047924B881058E302CE8583424D8FE9B96",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "516DD9CA682A64668F2EB1993A2E76047924B881058E302CE8583424D8FE9B96",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "D8D37B5183470BA44F941CFB9E4A4F80548CED95C2DF9983FA0D58F95B40FA20",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "D8D37B5183470BA44F941CFB9E4A4F80548CED95C2DF9983FA0D58F95B40FA20",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "package": "build/t485-s23/p7/runtime",
+  "tests": {
+    "win16_directory": {
+      "Windows": "Z:\\",
+      "System": "Z:\\SYSTEM",
+      "Kernel": "Z:\\SYSTEM32\\KRNL386.EXE",
+      "ProbeSha256": "18B3AB965C519F994188E0296DB3CF92519AB45B76BB77B732FB4C0C81487F42"
+    },
+    "win16_directory_extra_4096_environment": {
+      "Windows": "Z:\\",
+      "System": "Z:\\SYSTEM",
+      "Kernel": "Z:\\SYSTEM32\\KRNL386.EXE",
+      "ProbeSha256": "18B3AB965C519F994188E0296DB3CF92519AB45B76BB77B732FB4C0C81487F42"
+    },
+    "command_native_edit_return": "PASS real EDIT screen, Ctrl+Q, CMD echo, DOS MEM and launcher completion"
+  },
+  "source_sha256": {
+    "src\\mvdm-host\\dos\\command\\cmdenv.c": "adaa00db401c4542bd83e937a0cb967283b763132202ef1752431cbce43a8ead",
+    "src\\mvdm-host\\dos\\command\\cmdmisc.c": "4a56c81cf3287ac1f28fc770bcdde8eb620492600631b29c97e0758eee0d9625"
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 814,
+      "nonerror_different": 526,
+      "points": 8196,
+      "lines": 45651
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 814,
+      "nonerror_different": 526,
+      "points": 8196,
+      "lines": 45599
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_different": 0,
+      "points": 0,
+      "lines": -52
+    },
+    "baseline": "pinned XP SP1",
+    "guest_files": 1746,
+    "guest_byte_identical": 1746,
+    "unresolved": 0
+  },
+  "file_delta": {
+    "cmdmisc.c": {
+      "before": [
+        8,
+        93
+      ],
+      "after": [
+        6,
+        27
+      ],
+      "delta": [
+        -2,
+        -66
+      ]
+    },
+    "cmdenv.c": {
+      "before": [
+        1,
+        2
+      ],
+      "after": [
+        3,
+        16
+      ],
+      "delta": [
+        2,
+        14
+      ]
+    }
+  },
+  "full": "Not repeated; ordinary P targeted delivery after P5 tenth-file Full checkpoint",
+  "quality_review": "Single original XP environment sizing/copy owner, existing projection provider, original guest unchanged; no new queue/state machine or outward dependency; unchanged XP line mappings checked"
+}

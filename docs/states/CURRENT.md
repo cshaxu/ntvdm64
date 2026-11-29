@@ -48,11 +48,11 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review11/429 initial differing host files,63/7321 initial points;
-initial unaudited7258. P5 validated restorations total19points/63lines, including cmdexec
+Source review12/429 initial differing host files,71/7321 initial points;
+initial unaudited7250. P5 validated restorations total19points/63lines, including cmdexec
 reduction5points/30lines. The commit containing the joint receipt is P5.
-Approved retains0; pending44 audit points (43 original plus X08204) and12
-urgent audio points,56 current pending rows. Partial consolidation is not
+Approved retains0; pending52 audit points (49 original plus X08204/X08217/X08218)
+and12 urgent audio points,64 current pending rows. Partial consolidation is not
 counted as complete restoration.
 
 Owner-directed recheck completed8/8 earlier reviewed files without double
@@ -82,7 +82,17 @@ Documentation governance passes; this record accompanies the joint P5 delivery.
 
 During Full, read-only review of cmdkeyb.c completed: X00063 remains1point/5lines
 for package KB16/KDF lookup and the required NTVDM.REG override contract.
-No source edit; ledger/pending are synchronized. Next ordered file cmdmisc.c.
+No source edit; ledger/pending are synchronized. P7 completes cmdmisc.c:
+8/93 to6/27; coupled cmdenv.c1/2 to3/16, net0points/-52lines. XP's initial
+environment preparation owns WOW projection; the duplicate rebuild is removed.
+Cached full build, dual26 hash publication, two real Win16 directory runs
+(ordinary/+4096byte environment) and native EDIT/COMMAND return pass.
+[Receipt](../etc/evidence/t485-s1/s23-p7-result.json). Logical line checks pass;
+#error and original guest preserved. The commit containing this receipt is P7.
+Cumulative audit diff reduction19points/115lines. Current population remains
+1340/801/814/526 files with8196points/45599lines; P7 delta0points/-52lines.
+Next ordered file is dos/dem/dem.c; the next ten-file Full checkpoint is20.
+
 
 P1's [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) is delivered,
 X08203 adds1point/5lines; the owner confirmed driver installation.
@@ -90,12 +100,10 @@ X08203 adds1point/5lines; the owner confirmed driver installation.
 [audio repair](../etc/evidence/t485-s1/s23-sound-dma-repair.md) fixes physical
 DMA reads/writes and completion lock ordering;12points/42lines, X08205-X08216.
 Its [receipt](../etc/evidence/t485-s1/s23-sound-dma-result.json) records core,
-DOS/WOW, Win3.1 same-open MCI10 cycles and normal-shutdown passes. The owner
-still reports rough WAV output and failed second Media Player playback.
-Those application lifecycle gaps remain under side investigation; audio is
-not closed by these scoped passes. Production source is stable for joint P5.
+DOS/WOW, Win3.1 same-open MCI10 cycles and normal-shutdown passes. The P5 scope was subsequently superseded by P6 and the owner acceptance
+record above; its earlier audio gaps are no longer current unresolved issues.
 
-Current source census:1340 non-guest,801 byte-identical,814 nonerror-identical,
+Historical P5 census:1340 non-guest,801 byte-identical,814 nonerror-identical,
 526 different,8196points/45648lines. P4 delta+7points/+12lines equals cmdexec
 -5/-30 plus audio+12/+42. Final census build/side-sound-dma/census-final has
 zero unresolved mappings; guest1746 remain byte-identical. These counts do

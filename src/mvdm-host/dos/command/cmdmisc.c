@@ -18,7 +18,6 @@
 #include "nt_pif.h"
 #include "nt_uis.h"       // For resource id
 #include "compat/include/guest_location.h"
-#include "compat/include/guest_environment.h"
 #line 20
 
 #if defined(NEC_98)
@@ -467,68 +466,6 @@ LPSTR    pszCmdLine;
     pCMDInfo->NumDrives = nDrives;
 
     //
-    // Get the process's environment into lpszzVDMEnv32 and count
-    // its size into cchVDMEnv32.
-    //
-
-    pEnvStrings = pch = lpszzVDMEnv32 = GetEnvironmentStrings();
-    cchVDMEnv32 = 0;
-    while (pch[0] || pch[1]) {
-        cchVDMEnv32++;
-        pch++;
-    }
-    cchVDMEnv32 += 2;  // two terminating nulls not counted in loop.
-
-    //
-    // Transform environment to suit VDM.  cmdCreateVDMEnvironment
-    // uses lpszzVDMEnv32 and cchVDMEnv32 as the source.
-    //
-
-    if (!cmdCreateVDMEnvironment(&cmdVDMEnvBlk) ||
-        !mvdm_softpc_project_wow_initial_environment(
-            &cmdVDMEnvBlk.lpszzEnv, &cmdVDMEnvBlk.cchEnv)) {
-        RcErrorDialogBox(EG_ENVIRONMENT_ERR, NULL, NULL);
-        TerminateVDM();
-    }
-
-    //
-    // Copy the transformed environment to real mode mem and then free it.
-    //
-
-    if (cmdVDMEnvBlk.cchEnv > FETCHWORD(pCMDInfo->EnvSize)) {
-        ULONG required = cmdVDMEnvBlk.cchEnv;
-
-        free(cmdVDMEnvBlk.lpszzEnv);
-        cmdVDMEnvBlk.lpszzEnv = NULL;
-        cmdVDMEnvBlk.cchEnv = 0;
-        FreeEnvironmentStrings(pEnvStrings);
-        lpszzVDMEnv32 = NULL;
-        cchVDMEnv32 = 0;
-
-        if (required >= 0x8000u) {
-            RcErrorDialogBox(EG_ENVIRONMENT_ERR, NULL, NULL);
-            TerminateVDM();
-            return;
-        }
-
-        setAX((USHORT)required);
-        setCF(1);
-        return;
-    }
-
-    pch = (PVOID)GetVDMAddr(FETCHWORD(pCMDInfo->EnvSeg),0);
-    RtlMoveMemory(pch,
-                  cmdVDMEnvBlk.lpszzEnv,
-                  cmdVDMEnvBlk.cchEnv
-                 );
-    STOREWORD(pCMDInfo->EnvSize,cmdVDMEnvBlk.cchEnv);
-    free(cmdVDMEnvBlk.lpszzEnv);
-    // GetEnvironmentStrings needs us to call its corresponding function
-    // to free the memory it allocated.
-    FreeEnvironmentStrings(pEnvStrings);
-
-    //
-#line 467
     // Get the command line parameter, which consists of a fully
     // qualified short path file name: "-a %SystemRoot%\system32\krnl386.exe".
     //
@@ -640,8 +577,6 @@ DWORD EnvVarLen;
 UINT  DriveType;
 
 
-    /* DIVERGENCE(MVDM-HOST-DIV-009): retain the far address numerically;
-     * no guest pointer is materialized before the known bounded result exists. */
     mvdm_guest_location_set_real_mode(&CurDirLocation, (USHORT)getDS(),
         (USHORT)getSI());
 #line 577
@@ -775,8 +710,62 @@ VOID cmdSaveWorld (VOID)
 {
 #ifdef CHECK_IT_LATER
 #error DIVERGENCE MVDM-HOST-DIV-529: CHECK_IT_LATER platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 750
     return;
 }
 

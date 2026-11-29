@@ -19,6 +19,8 @@
 
 #include <userenv.h>
 #include <userenvp.h>
+#include "compat/include/guest_environment.h"
+#line 22
 
 #define VDM_ENV_INC_SIZE    512
 
@@ -399,6 +401,18 @@ VOID cmdGetInitEnvironment(VOID)
             }
             cchInitEnvironment = 0;
         }
+        if (VDMForWOW && lpszzInitEnvironment != NULL) {
+            ULONG projectedBytes = cchInitEnvironment;
+            if (!mvdm_softpc_project_wow_initial_environment(
+                    &lpszzInitEnvironment, &projectedBytes) ||
+                projectedBytes + cbComSpec >= 0x8000u) {
+                RcErrorDialogBox(EG_ENVIRONMENT_ERR, NULL, NULL);
+                TerminateVDM();
+                return;
+            }
+            cchInitEnvironment = (WORD)projectedBytes;
+        }
+#line 402
     }
     lpszzEnvBuffer = (CHAR *) GetVDMAddr(getES(), 0);
     cchEnvBuffer =  (WORD)getBX() << 4;

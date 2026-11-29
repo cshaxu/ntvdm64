@@ -2404,3 +2404,5 @@ post-publication targeted checks.
 - [T485 S23 Sound Blaster DMA and completion repair](evidence/t485-s1/s23-sound-dma-repair.md), [targeted delivery receipt](evidence/t485-s1/s23-sound-dma-result.json).
 
 - [T485 S23 P5 joint Full delivery receipt](evidence/t485-s1/s23-p5-result.json).
+
+- [T485 S23 P7 XP initial environment delivery](evidence/t485-s1/s23-p7-result.json).

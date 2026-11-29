@@ -211,3 +211,56 @@ build and two preflight failures remain recorded; no passed gate was repeated.
 [Joint receipt](s23-p5-result.json) supplies source identities, all gate results
 and current population/delta. cmdkeyb adds only source-review documentation.
 The audio application lifecycle follow-up remains open.
+
+## P7 cmdmisc.c whole-file candidate
+
+Original blob1d366e5e078eafa7b38cb67074e9cb2deacbe6bf. Source review covers
+X00064-X00071. Local candidate:8points/93lines to6points/27lines; cmdenv.c
+1/2 to3/16, total point delta0 and line delta-52. Not delivered yet.
+`build/t485-s23/p7/census` measures all originals; `line-proof.json` confirms
+zero mismapped unchanged original lines in both files. Guest is unchanged.
+
+X00065 retains MAX_PATH+1 storage: original declared68 bytes but the same
+function advertises261 bytes to GetNextVDMCommand. srvvdm.c validates against
+that advertised capacity and copies CurDirectoryLen; original small storage
+is not safe for admitted longer current directories.
+
+X00066's62-line rebuild derives from older OpenNT GetWowKernelCmdLine; XP
+cmdenv.c::cmdGetInitEnvironment already constructs the initial OEM environment.
+The historical root projection requirement is real (kernel31/ldboot.asm
+reads SYSTEMROOT and appends SYSTEM); the old separate reconstruction is not
+required by it. Candidate moves the existing projection to the completed
+XP initial buffer before the size query/copy. Original COMMAND rdata.asm
+queries with BX0, allocates and recalls SVC_GETINITENVIRONMENT. ULONG temporary
+retains projected size until checking total with COMSPEC below32KiB, then
+commits WORD length. Original allocation/copy/retry owns the flow. Host
+environment is untouched; only WOW's initial guest block is projected.
+GetWowKernelCmdLine is restored at X00066, eliminating duplicate allocation,
+transform and later capacity negotiation. No algorithm is copied into a shim.
+
+X00064 retains only guest_location.h; environment header moves with its
+consumer. X00067-X00070 retain bounded SAS-backed directory writes: sim32.c
+returns the mapping of the starting linear address, not a contiguous lease
+for arbitrary guest pages. ccpusas4.c acquire/release performs the ranged
+copy. The two explanatory comment lines are removed, no new path is added.
+X00071 is removed by keeping the original excluded-body line extent with
+#error and empty slots; the original condition and subsequent line positions
+remain unchanged. Diagnostic mapping is not a reason to retain this point.
+
+Cached full build started as PID22336, build/t485-s23/p7/build.cmd/log and
+build-exit.txt. After build: dual publish, final-package WOW startup/root and
+DOS directory/COMMAND regression, synchronize final ledgers, commit and push.
+Until those pass these are candidate measurements, not new delivered counts.
+
+### P7 final verification
+
+Cached full build exited0; final runtime was dual-published and26 installed
+hashes matched. Existing authored Win16 directory probe passed both ordinary
+and additional4096-byte environment runs, returning the relocated package
+Windows/system/kernel paths. Real native EDIT screen, Ctrl+Q return, CMD echo,
+DOS MEM and launcher completion passed. No original guest rebuilt or changed.
+[Receipt](s23-p7-result.json) records source/package identity and full census.
+X00066 and X00071 removed from active points; X08217-X08218 register the
+smaller sole initial-environment hook. Remaining six cmdmisc points and two
+new cmdenv points stay pending owner disposition. The scope has one original
+environment lifecycle, no new queue/state machine/provider dependency.
