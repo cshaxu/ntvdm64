@@ -1,0 +1,211 @@
+{
+  "scope": "T485 S23 P11 initial DPMI mirror restoration",
+  "build_exit": 0,
+  "publication": [
+    {
+      "sha256": "E59600CF78DE2AFDC82DE91E2AD32472FF1BF1980634C937D383ABB70C5ADD81",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "E59600CF78DE2AFDC82DE91E2AD32472FF1BF1980634C937D383ABB70C5ADD81",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DAB3730C18F2C144ECA7D77D656BD79D9D1F86BBF7E76E5B7F9C39CAAC85B539",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "DAB3730C18F2C144ECA7D77D656BD79D9D1F86BBF7E76E5B7F9C39CAAC85B539",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "0ADB83B4A9C3A567D9959DB709EA2BB94262067F098B8181985C44F7128BA55D",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "0ADB83B4A9C3A567D9959DB709EA2BB94262067F098B8181985C44F7128BA55D",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F52F88F78ED08191998DCB6C5252B193E54D3FA1C7EF572F12CDAC70DE1F69BE",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "F52F88F78ED08191998DCB6C5252B193E54D3FA1C7EF572F12CDAC70DE1F69BE",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "7AE5D1E1EC663DFC75AA53C148B60702AE8E080DF0A8DB17C82FCC98D813BE0A",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "7AE5D1E1EC663DFC75AA53C148B60702AE8E080DF0A8DB17C82FCC98D813BE0A",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "79BA10A37BFFE0C7E111828F227D9E308219F83B94570A25DB13A4A6F9BC3B21",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "79BA10A37BFFE0C7E111828F227D9E308219F83B94570A25DB13A4A6F9BC3B21",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "0118680867EBFDF38D7ECC956904243921BF697B9E72E92F019CD546454708C2",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "0118680867EBFDF38D7ECC956904243921BF697B9E72E92F019CD546454708C2",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "062A33BF6F38280EE9DA678CD958DA502D1A32C5CEE277A8982569FA3E8CBADB",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "062A33BF6F38280EE9DA678CD958DA502D1A32C5CEE277A8982569FA3E8CBADB",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "ABBF75E8D1DD04131352709DA7E4203829D356995A0443B61E9EB7EC4A4348C3",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "ABBF75E8D1DD04131352709DA7E4203829D356995A0443B61E9EB7EC4A4348C3",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "6B0384C587BD48B0DC80E2881D91F2695FAA001C78FF5438A140D4B24174683D",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "6B0384C587BD48B0DC80E2881D91F2695FAA001C78FF5438A140D4B24174683D",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "F9BBDD840E1468E85ACF3C62E53DF8081D67B7A3ECA5E1A4358719DF8470B2A5",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "F9BBDD840E1468E85ACF3C62E53DF8081D67B7A3ECA5E1A4358719DF8470B2A5",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "8EAC676D0C6B7A894C7609948917310F0B4FD75E3A9317C9AB2186C17E050041",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "8EAC676D0C6B7A894C7609948917310F0B4FD75E3A9317C9AB2186C17E050041",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "7241BABD12FB63FDB14F481C4969475B77F4FBC5194EA64A446AD527EEDEBE96",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "7241BABD12FB63FDB14F481C4969475B77F4FBC5194EA64A446AD527EEDEBE96",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "tests": {
+    "descriptor_domain": "PASS final IDT relocation, unpublished/undersized rejection and exhaustive limit comparison",
+    "DPMI_monitor_boundary": "61 cases PASS",
+    "WOW": "PASS real Win16 directory API probe and exit",
+    "DOS4GW_NESticle": "PASS rendered menu and Escape hide/restore"
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 822,
+      "nonerror_different": 518,
+      "points": 8147,
+      "lines": 45532
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 823,
+      "nonerror_different": 517,
+      "points": 8139,
+      "lines": 45513
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 1,
+      "nonerror_different": -1,
+      "points": -8,
+      "lines": -19
+    },
+    "baseline": "fixed XP SP1 raw objects",
+    "guest_files": 1746,
+    "guest_byte_identical": 1746,
+    "unresolved": 0
+  },
+  "file_delta": {
+    "data.c": {
+      "original_blob": "324beba1456cb37f9d9ca461a23158cf50e5d34d",
+      "current_sha256": "6999fc9ca1783d8cc7f7a2cf524fbd115a092afcbf8ecb70c2da4fd58a8a2f07",
+      "before": [
+        3,
+        38
+      ],
+      "after": [
+        1,
+        32
+      ],
+      "raw_before": [
+        4,
+        41
+      ],
+      "raw_after": [
+        2,
+        36
+      ]
+    },
+    "debug.c": {
+      "original_blob": "5ce1aad89f80dc5cdc70f472b7c4b3ff554523a0",
+      "current_sha256": "bdc8aa993a77e0751885e933a7249d0e3e08808f3d58536fec13aed0b52eb250",
+      "before": [
+        3,
+        3
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "raw_before": [
+        3,
+        61
+      ],
+      "raw_after": [
+        2,
+        106
+      ]
+    },
+    "dpmi32.c": {
+      "original_blob": "d6b31d643eed21c87f84996d85104fbe0a24a7ee",
+      "current_sha256": "1f4a6831e530a8621b01311b8f1889a959cd1d98b8ffd7384d4d3cc898ede2a9",
+      "before": [
+        7,
+        18
+      ],
+      "after": [
+        4,
+        8
+      ],
+      "raw_before": [
+        7,
+        25
+      ],
+      "raw_after": [
+        5,
+        18
+      ]
+    }
+  },
+  "quality_review": "Original fast-BOP guard/comments restored. One existing CCPU table and dispatcher boundary retained. No new provider, queue, state or outward dependency. All unchanged original lines verified; original guest unchanged.",
+  "full": "Not repeated; ordinary P after P9 Full checkpoint",
+  "evidence_root": "build\\t485-s23\\p11"
+}

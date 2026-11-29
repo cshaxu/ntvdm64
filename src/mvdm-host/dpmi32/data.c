@@ -126,8 +126,8 @@ USHORT WOWFreeFunc;
 //
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
 #else
-#line 131
 PULONG ExpSelectorLimit = NULL;
 #endif
 
@@ -153,9 +153,6 @@ ULONG DosxIntHandlerIret;
 ULONG DosxIntHandlerIretd;
 ULONG DosxRMReflector;
 
-/* Guest-linear descriptor images consumed separately by CCPU.  The DOSX
- * 53:00 table is a GDT source; original process-LDT publication is a
- * distinct owner. */
 ULONG Cpu40GdtShadowAddress;
 ULONG Cpu40LdtShadowAddress;
 
@@ -164,8 +161,6 @@ DpmiCpu40GetDosxIdtDescriptor(
     PULONG Base,
     PUSHORT Limit
     )
-/* WOW DOSX publishes SEL_IDT after MoveDscrTables relocates the tables.
- * Use that final descriptor in place of the 53:00 construction table. */
 {
     const USHORT DosxIdtSelector = 0x88u; /* pmdefs.inc, IFDEF WOW */
     PLDT_ENTRY Descriptor;
@@ -189,8 +184,8 @@ DpmiCpu40GetDosxIdtDescriptor(
     *Limit = (USHORT)(256u * sizeof(LDT_ENTRY) - 1u);
     return TRUE;
 }
+#line 156
 #endif
-#line 157
 
 VDM_INTERRUPTHANDLER DpmiInterruptHandlers[256] = {0};
 VDM_FAULTHANDLER DpmiFaultHandlers[32] = {0};

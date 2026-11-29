@@ -421,3 +421,49 @@ OEM name identity, EOF and cleanup. [Receipt](s23-p10-result.json). All3086
 measured ledger hashes and census values agree. Original guest1746 byte-exact.
 Full is not repeated after P9 checkpoint. P10 delta-14points/-23lines,
 cumulative delivered audit reduction68points/182lines; source review25/429.
+
+## P11 initial DPMI files
+
+data.c fixed XP324beba1456cb37f9d9ca461a23158cf50e5d34d:3/38 to1/32.
+X00146/X00148 removed by preserving DBG body extent and moving final mapping
+inside the existing CCPU insertion. X00147 retains GDT/LDT numeric bases
+and final DOSX IDT descriptor query; explanatory comments removed.
+Actual original dxboot.asm MoveDscrTables moves tables and frees low memory;
+NSetSegmentDscr later publishes SEL_IDT (pmdefs.inc88h). DpmiInitIDT holds
+the earlier mapped address. CCPU protected entry must consume the final
+descriptor, not that freed source. Separate GDT/LDT images also preserve
+fixed GDT0040 and process LDT free-entry semantics; current writers are
+dpmiselr.c, readers modesw.c/dpmiint.c. No duplicate descriptor algorithm
+or extra provider introduced. Existing exhaustive descriptor-limit fixture
+covers unpublished/moved/undersized descriptors and all raw limits.
+
+debug.c3/3 to0/0: X00149-X00151 removed; all original nonexcluded bytes
+restored with original DBG guard and retained #error.
+
+dpmi32.c7/18 to4/8. Restore original _X86_ fast-BOP guard and comments,
+retaining only DpmiGetFastBopEntry call substitution. The existing wrapper
+returns zero ES/BX/DX for CCPU; original GetFastBopEntryAddress consumes
+NT kernel VDM context and has no CCPU fast-entry provider. CCPU descriptor
+binding remains at original DOSX initialization. Kernel DpmiInfo.Flags
+path stays excluded, while original CurrentAppFlags/RegisterSize remains.
+Early IntelBase and three interrupt hooks must be enabled for CCPU, which
+runs on x86 but does not use the original native monitor; actual guest
+ownership remains checked by existing dpmiint dispatch, not here.
+Remove redundant #line and recover excluded body extent. Original unchanged
+statement mappings verified. Remaining X00154/X00155/X00156/X00158 stay
+pending owner decision; X00152/X00153/X00157 are removed. No new branch,
+queue, state machine or outer dependency. Guest binaries/source unchanged.
+
+Review28/429files,158/7321initialpoints. Local reduction8points/19lines;
+current non-guest1340/801/823/517,8139points/45513lines. Cached build and
+fresh census running; final package verification is still pending.
+
+### P11 final verification
+
+Cached full build0; dual26 hashes match. Descriptor-domain fixture passes
+including exhaustive raw limit comparison; real DPMI monitor boundary61cases
+pass. Final-package Win16 probe executes directory APIs and exits; actual
+NESticle menu pixels and Escape hide/restore pass. [Receipt](s23-p11-result.json).
+All3086 measured ledger hashes/census values agree; guest1746 byte-exact.
+P11 delta-8points/-19lines, cumulative delivered audit reduction76/201.
+Current1340/801/823/517,8139points/45513lines; review28/429files.

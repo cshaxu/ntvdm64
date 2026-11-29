@@ -48,11 +48,11 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review25/429 initial differing host files,145/7321 initial points;
-initial unaudited7176. P5 validated restorations total19points/63lines, including cmdexec
+Source review28/429 initial differing host files,158/7321 initial points;
+initial unaudited7163. P5 validated restorations total19points/63lines, including cmdexec
 reduction5points/30lines. The commit containing the joint receipt is P5.
-Approved retains0; pending77 audit points (74 original plus X08204/X08217/X08218)
-and12 urgent audio points,89 current pending rows. Partial consolidation is not
+Approved retains0; pending82 audit points (79 original plus X08204/X08217/X08218)
+and12 urgent audio points,94 current pending rows. Partial consolidation is not
 counted as complete restoration.
 
 Owner-directed recheck completed8/8 earlier reviewed files without double
@@ -115,7 +115,14 @@ final-package DOS/WOW LFN pass. [Receipt](../etc/evidence/t485-s1/s23-p10-result
 Cumulative delivered audit reduction68points/182lines; no local unverified
 restoration remains. Current non-guest1340/801/822/518,8147points/45532lines.
 Original guest1746 byte-exact. This receipt accompanies P10; next file
-is dpmi32/data.c. S23 and T485 remain active.
+was dpmi32/data.c. S23 and T485 remain active.
+P11 completes data.c3/38 to1/32, debug.c3/3 to0/0 and dpmi32.c7/18 to4/8.
+Cached full build, dual26 hashes, descriptor domain, DPMI boundary61cases,
+real Win16 directory probe and NESticle menu/Escape all pass.
+[Receipt](../etc/evidence/t485-s1/s23-p11-result.json) accompanies P11.
+Cumulative delivered audit reduction76points/201lines; no unverified local
+restoration remains. Current non-guest1340/801/823/517,8139points/45513lines.
+Guest1746 byte-exact. Next ordered file dpmi32.h; S23/T485 remain active.
 
 ## S22 Closure Record
 

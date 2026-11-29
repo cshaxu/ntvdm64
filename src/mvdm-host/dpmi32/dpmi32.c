@@ -100,10 +100,8 @@ Return Value:
     if (Index >= MAX_DPMI_BOP_FUNC) {
         //BUGBUG IMHO, we should fatal exit here
 #if DBG
-#line 103
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 105
         return;
     }
 
@@ -218,9 +216,14 @@ Return Value:
     Ldt       = VdmMapFlat(pdi->InitialLDTSeg, 0, VDM_V86);
     LdtMaxSel = pdi->InitialLDTSize;
     DpmiCpu40BindDescriptorTables();
+#line 218
 
+#ifdef _X86_
+    //
+    // On x86 platforms, return the fast bop address
+    //
     DpmiGetFastBopEntry();
-#line 225
+#endif
 
 }
 
@@ -300,12 +303,12 @@ Notes:
 
     // Only 1 bit defined in dpmi
     CurrentAppFlags = getAX() & DPMI_32BIT;
-#line 304
 #if defined(_X86_) && !defined(CCPU)
-#line 305
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported x86 kernel VDM host path
+
+
+
 #endif
-#line 310
 
     DpmiInitRegisterSize();
 

@@ -2412,3 +2412,5 @@ post-publication targeted checks.
 - [T485 S23 P9 twentieth-file Full delivery](evidence/t485-s1/s23-p9-result.json).
 
 - [T485 S23 P10 remaining DEM delivery](evidence/t485-s1/s23-p10-result.json).
+
+- [T485 S23 P11 initial DPMI delivery](evidence/t485-s1/s23-p11-result.json).
