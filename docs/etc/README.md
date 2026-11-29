@@ -2400,3 +2400,7 @@ post-publication targeted checks.
 - [T485 S23 all-reviewed-files recheck](evidence/t485-s1/s23-reviewed-files-recheck.md).
 
 - [T485 S23 actual USERENV ordinal review](evidence/t485-s1/s23-cmdenv-review.md).
+
+- [T485 S23 Sound Blaster DMA and completion repair](evidence/t485-s1/s23-sound-dma-repair.md), [targeted delivery receipt](evidence/t485-s1/s23-sound-dma-result.json).
+
+- [T485 S23 P5 joint Full delivery receipt](evidence/t485-s1/s23-p5-result.json).

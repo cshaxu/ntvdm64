@@ -19,7 +19,7 @@
 #include "xt.h"
 #include "dma.h"
 #include "nt_eoi.h"
-#include "sim32.h"
+#include "sas.h"
 #include "nt_vdd.h"
 #include "sndblst.h"
 #include "nt_sb.h"
@@ -786,7 +786,7 @@ Return Value:
             ULONG dMAPhysicalAddress;
 
             if ((dMAPhysicalAddress=GetDMATransferAddress()) != -1L) {
-                *(PUCHAR)dMAPhysicalAddress = 0x80;
+                sas_PW8(dMAPhysicalAddress, 0x80);
             }
             GenerateInterrupt(2);
         }
@@ -1112,7 +1112,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        CopyMemory((PVOID)dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
@@ -1132,7 +1132,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        CopyMemory((PVOID)dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
@@ -1388,16 +1388,13 @@ Return Value:
     // convert DMA addr from 20 bit address to physical addr
     //
 
-    i = (((DWORD)DmaInfo.page) << (12 + 16)) + DmaInfo.addr;
-    if ((dmaPhysicalStart = (ULONG)Sim32pGetVDMPointer(i, 0)) == -1L) {
-        dprintf1(("Unable to get transfer address"));
-        return;
-    }
+    dmaPhysicalStart = dma_system_address(SbDmaChannel, DmaInfo.page, DmaInfo.addr);
+#line 1396
 
     dprintf3(("Wt: DMA Virtual= %4X, Physical= %4X, size= %4X BlkSize = %4x",
               DmaInfo.addr, dmaPhysicalStart, DmaInfo.count, SBBlockSize));
 
-    dmaCurrentPosition = dmaPhysicalStart;
+    dmaCurrentPosition = DmaInfo.addr;
 
     //
     // Determine # of bursts in the DMA data block
@@ -1439,17 +1436,18 @@ Return Value:
         // only copy the size needed.
         //
 
-        if (i == bursts - 1) {
-            RtlCopyMemory(DspBuffer + DspNextWrite * BurstSize,
-                          (CONST VOID *)dmaCurrentPosition,
-                          lastBurstSize ? lastBurstSize : BurstSize);
-        } else {
-            RtlCopyMemory(DspBuffer + DspNextWrite * BurstSize,
-                          (CONST VOID *)dmaCurrentPosition,
-                          BurstSize);
-            dmaCurrentPosition += BurstSize;
+        /* DMA addresses are physical, independent of CPU paging. The
+         * 8237 address counter wraps within its page in either direction. */
+        {
+            ULONG byte, count = (i == bursts - 1 && lastBurstSize) ? lastBurstSize : BurstSize;
+            for (byte = 0; byte < count; byte++) {
+                DspBuffer[DspNextWrite * BurstSize + byte] = sas_PR8(
+                    dma_system_address(SbDmaChannel, DmaInfo.page, dmaCurrentPosition));
+                dmaCurrentPosition = (WORD)(dmaCurrentPosition + ((DmaInfo.mode & 0x20) ? -1 : 1));
+            }
         }
 
+#line 1453
         DspNextWrite++;
         DspNextWrite %= DspBufferTotalBursts;
         ReleaseSemaphore(DspWaveSem, 1, NULL); // Let go dsp thread
@@ -2026,9 +2024,9 @@ Return Value:
     //
 
     address = (pDcp->current_address[Chan][1] << 8) | pDcp->current_address[Chan][0];
-    address += ((DWORD)pDmaAdp->pages.page[SbDmaChannel]) << (12 + 16);
-    address = (ULONG)Sim32pGetVDMPointer(address, 0);
+    address = dma_system_address(SbDmaChannel, pDmaAdp->pages.page[SbDmaChannel], address);
 
+#line 2032
     dprintf3(("Physical Transfer address = %8X", (DWORD)address));
     return (address);
 }
@@ -2823,10 +2821,10 @@ Return Value:
             if (DmaInfo.count == 0xffff) {
                 SetDMAStatus(&DmaInfo, TRUE, TRUE);
             }
-            GenerateInterrupt(0);
             SbAnswerDMAPosition = FALSE;    // Ordering is important
             bWriteBurstStarted = FALSE;
             UnlockDsp();
+            GenerateInterrupt(0);
 
             dprintf3(("rd: Dma Position = %4X, count = %4X", DmaInfo.addr,
                       DmaInfo.count));

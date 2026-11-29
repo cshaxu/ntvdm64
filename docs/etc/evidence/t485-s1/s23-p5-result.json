@@ -1,0 +1,399 @@
+{
+  "scope": "T485 S23 P5 joint command restoration and sound DMA/lock repair; tenth-file Full checkpoint",
+  "package": "build/side-sound-dma/runtime2",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "source_sha256": {
+    "src/mvdm-host/dos/command/cmdexec.c": "5339e87e2a9a4d0017b4b09ea5d042ada68856f668c537d83f110da8d66aed87",
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c": "77679320bb6a51728d7db49907f350b32d49664e01365ddbfcb267aa013583ba"
+  },
+  "publication_checks": [
+    {
+      "path": "build/side-sound-dma/runtime2/system32/NTVDMD.DLL",
+      "sha256": "c9d2b22682206cae4f5a47e09cc6603988b9fd4fec9bded520dc830d78746dc4"
+    },
+    {
+      "path": "assets/release/NTVDMD.DLL",
+      "sha256": "c9d2b22682206cae4f5a47e09cc6603988b9fd4fec9bded520dc830d78746dc4"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL",
+      "sha256": "c9d2b22682206cae4f5a47e09cc6603988b9fd4fec9bded520dc830d78746dc4"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/VJOY.DLL",
+      "sha256": "7d05885fee13eae39572e8192dcfe4740fa3d57f0c1de4952fef58becb84403c"
+    },
+    {
+      "path": "assets/release/VJOY.DLL",
+      "sha256": "7d05885fee13eae39572e8192dcfe4740fa3d57f0c1de4952fef58becb84403c"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VJOY.DLL",
+      "sha256": "7d05885fee13eae39572e8192dcfe4740fa3d57f0c1de4952fef58becb84403c"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/VCDEX.DLL",
+      "sha256": "f1ed91ea337d13f5e469a2bee804aeebcb1a6645cf02b6bdb00d42e634960b32"
+    },
+    {
+      "path": "assets/release/VCDEX.DLL",
+      "sha256": "f1ed91ea337d13f5e469a2bee804aeebcb1a6645cf02b6bdb00d42e634960b32"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VCDEX.DLL",
+      "sha256": "f1ed91ea337d13f5e469a2bee804aeebcb1a6645cf02b6bdb00d42e634960b32"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/run16.exe",
+      "sha256": "486aa164bf6ef2f2bdf8d7016964b699d5492f3e63745519fce331f206c67f2f"
+    },
+    {
+      "path": "assets/release/run16.exe",
+      "sha256": "486aa164bf6ef2f2bdf8d7016964b699d5492f3e63745519fce331f206c67f2f"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/run16.exe",
+      "sha256": "486aa164bf6ef2f2bdf8d7016964b699d5492f3e63745519fce331f206c67f2f"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/ntsrv.exe",
+      "sha256": "659242ecc178be7a84bd949c497f6589d1e2599c50e0887868294b80eaca7948"
+    },
+    {
+      "path": "assets/release/ntsrv.exe",
+      "sha256": "659242ecc178be7a84bd949c497f6589d1e2599c50e0887868294b80eaca7948"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntsrv.exe",
+      "sha256": "659242ecc178be7a84bd949c497f6589d1e2599c50e0887868294b80eaca7948"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/ntcon.exe",
+      "sha256": "2775693316eb356ec605ef2e0aa53cd6d9e569c7dc4acf1f53fbbb64e3d96fba"
+    },
+    {
+      "path": "assets/release/ntcon.exe",
+      "sha256": "2775693316eb356ec605ef2e0aa53cd6d9e569c7dc4acf1f53fbbb64e3d96fba"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntcon.exe",
+      "sha256": "2775693316eb356ec605ef2e0aa53cd6d9e569c7dc4acf1f53fbbb64e3d96fba"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/ntvdm.exe",
+      "sha256": "6e48dac007f26cd6a49645006d5f45297f6156ac558822b73249a555c7e021ea"
+    },
+    {
+      "path": "assets/release/ntvdm.exe",
+      "sha256": "6e48dac007f26cd6a49645006d5f45297f6156ac558822b73249a555c7e021ea"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvdm.exe",
+      "sha256": "6e48dac007f26cd6a49645006d5f45297f6156ac558822b73249a555c7e021ea"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/ntvwm.exe",
+      "sha256": "fe46a25303ca61f0e19b0ea8002298af47bf85c3bdab560d98cb9871e0390a0f"
+    },
+    {
+      "path": "assets/release/ntvwm.exe",
+      "sha256": "fe46a25303ca61f0e19b0ea8002298af47bf85c3bdab560d98cb9871e0390a0f"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvwm.exe",
+      "sha256": "fe46a25303ca61f0e19b0ea8002298af47bf85c3bdab560d98cb9871e0390a0f"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/ntmon.exe",
+      "sha256": "6a26839a678216788822bfab66136f7ab331ab344957115cf02b6bd5b66ddaca"
+    },
+    {
+      "path": "assets/release/ntmon.exe",
+      "sha256": "6a26839a678216788822bfab66136f7ab331ab344957115cf02b6bd5b66ddaca"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntmon.exe",
+      "sha256": "6a26839a678216788822bfab66136f7ab331ab344957115cf02b6bd5b66ddaca"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/WOW32.DLL",
+      "sha256": "4cd5b9a44e7233d68652dac9097cb7c6f6dfb60bc659a8b9eebfb2cec0ed34b2"
+    },
+    {
+      "path": "assets/release/WOW32.DLL",
+      "sha256": "4cd5b9a44e7233d68652dac9097cb7c6f6dfb60bc659a8b9eebfb2cec0ed34b2"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/WOW32.DLL",
+      "sha256": "4cd5b9a44e7233d68652dac9097cb7c6f6dfb60bc659a8b9eebfb2cec0ed34b2"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/VDMREDIR.DLL",
+      "sha256": "0e555c35c4dee06ca892749b3512568c57ef96722cc49bdb980e94f884fd7dc2"
+    },
+    {
+      "path": "assets/release/VDMREDIR.DLL",
+      "sha256": "0e555c35c4dee06ca892749b3512568c57ef96722cc49bdb980e94f884fd7dc2"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL",
+      "sha256": "0e555c35c4dee06ca892749b3512568c57ef96722cc49bdb980e94f884fd7dc2"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/nthook32.dll",
+      "sha256": "5797e2e0e6aac0acdd1133d768745e6d9efb53d2992164f4c6dba4ed00b1078b"
+    },
+    {
+      "path": "assets/release/nthook32.dll",
+      "sha256": "5797e2e0e6aac0acdd1133d768745e6d9efb53d2992164f4c6dba4ed00b1078b"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook32.dll",
+      "sha256": "5797e2e0e6aac0acdd1133d768745e6d9efb53d2992164f4c6dba4ed00b1078b"
+    },
+    {
+      "path": "build/side-sound-dma/runtime2/system32/nthook64.dll",
+      "sha256": "7a99c8ce1e72ce9a05ca0012766f5caeff50cb8b87236e542235c27b26e69166"
+    },
+    {
+      "path": "assets/release/nthook64.dll",
+      "sha256": "7a99c8ce1e72ce9a05ca0012766f5caeff50cb8b87236e542235c27b26e69166"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook64.dll",
+      "sha256": "7a99c8ce1e72ce9a05ca0012766f5caeff50cb8b87236e542235c27b26e69166"
+    }
+  ],
+  "full": {
+    "result": "PASS",
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1240,
+        "CleanupMs": 391,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 52326,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 89604,
+        "CleanupMs": 381,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 110010,
+        "CleanupMs": 389,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 53251,
+        "CleanupMs": 404,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 122584,
+        "CleanupMs": 414,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 24716,
+        "CleanupMs": 359,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 25625,
+        "CleanupMs": 374,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18467,
+        "CleanupMs": 370,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 18394,
+        "CleanupMs": 400,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 19624,
+        "CleanupMs": 386,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 190,
+        "CleanupMs": 382,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65642,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 43403,
+        "CleanupMs": 366,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 38136,
+        "CleanupMs": 355,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 14668,
+        "CleanupMs": 409,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9626,
+        "CleanupMs": 373,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1608,
+        "CleanupMs": 382,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12430,
+        "CleanupMs": 360,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35721,
+        "CleanupMs": 407,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 39525,
+        "CleanupMs": 393,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3626,
+        "CleanupMs": 326,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7237,
+        "CleanupMs": 360,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9502,
+        "CleanupMs": 397,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3209,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7516,
+        "CleanupMs": 401,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7035,
+        "CleanupMs": 345,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20477,
+        "CleanupMs": 396,
+        "Passed": true
+      }
+    ],
+    "evidence": "build/t485-s23/p5/completion-full-retry1",
+    "preflight_failures": [
+      "raw vs stamped binary identity comparison; corrected to InputSha256 before gates",
+      "installed broker active; verified O:/WINNT instances stopped before gates"
+    ],
+    "repeat_policy": "No passed gate repeated; same final package throughout"
+  },
+  "mirror_census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 802,
+      "nonerror_identical": 815,
+      "nonerror_different": 525,
+      "points": 8189,
+      "lines": 45636
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 814,
+      "nonerror_different": 526,
+      "points": 8196,
+      "lines": 45648
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": -1,
+      "nonerror_identical": -1,
+      "nonerror_different": 1,
+      "points": 7,
+      "lines": 12
+    },
+    "baseline": "pinned XP SP1; guest1746 remain exact",
+    "cmdexec_delta": {
+      "points": -5,
+      "lines": -30
+    },
+    "audio_delta": {
+      "points": 12,
+      "lines": 42
+    }
+  },
+  "audit": {
+    "files": 11,
+    "initial_files": 429,
+    "points": 63,
+    "initial_points": 7321,
+    "unreviewed": 7258,
+    "pending_audit": 44,
+    "pending_audio": 12,
+    "approved_retains": 0,
+    "restoration_points": 19,
+    "restoration_lines": 63
+  },
+  "limitations": [
+    "Owner WAV artifacts and Media Player second playback remain under side investigation; audio not closed",
+    "Win95 normal-exit boundary remains owner-approved",
+    "cmdkeyb review is source-only unchanged binding evidence, not a new modification"
+  ]
+}

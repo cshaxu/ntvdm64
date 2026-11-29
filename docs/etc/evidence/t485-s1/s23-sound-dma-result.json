@@ -1,0 +1,177 @@
+{
+  "scope": "T485 S23 joint P5 side sound repair",
+  "package": "build/side-sound-dma/runtime2",
+  "productionSourceSha256": "77679320BB6A51728D7DB49907F350B32D49664E01365DDBFCB267AA013583BA",
+  "cachedFullBuild": 0,
+  "publication": "PASS",
+  "publishedHashes": [
+    {
+      "path": "assets/release/NTVDMD.DLL",
+      "sha256": "C9D2B22682206CAE4F5A47E09CC6603988B9FD4FEC9BDED520DC830D78746DC4"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL",
+      "sha256": "C9D2B22682206CAE4F5A47E09CC6603988B9FD4FEC9BDED520DC830D78746DC4"
+    },
+    {
+      "path": "assets/release/VCDEX.DLL",
+      "sha256": "F1ED91EA337D13F5E469A2BEE804AEEBCB1A6645CF02B6BDB00D42E634960B32"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VCDEX.DLL",
+      "sha256": "F1ED91EA337D13F5E469A2BEE804AEEBCB1A6645CF02B6BDB00D42E634960B32"
+    },
+    {
+      "path": "assets/release/VDMREDIR.DLL",
+      "sha256": "0E555C35C4DEE06CA892749B3512568C57EF96722CC49BDB980E94F884FD7DC2"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL",
+      "sha256": "0E555C35C4DEE06CA892749B3512568C57EF96722CC49BDB980E94F884FD7DC2"
+    },
+    {
+      "path": "assets/release/VJOY.DLL",
+      "sha256": "7D05885FEE13EAE39572E8192DCFE4740FA3D57F0C1DE4952FEF58BECB84403C"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VJOY.DLL",
+      "sha256": "7D05885FEE13EAE39572E8192DCFE4740FA3D57F0C1DE4952FEF58BECB84403C"
+    },
+    {
+      "path": "assets/release/WOW32.DLL",
+      "sha256": "4CD5B9A44E7233D68652DAC9097CB7C6F6DFB60BC659A8B9EEBFB2CEC0ED34B2"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/WOW32.DLL",
+      "sha256": "4CD5B9A44E7233D68652DAC9097CB7C6F6DFB60BC659A8B9EEBFB2CEC0ED34B2"
+    },
+    {
+      "path": "assets/release/ntcon.exe",
+      "sha256": "2775693316EB356EC605EF2E0AA53CD6D9E569C7DC4ACF1F53FBBB64E3D96FBA"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntcon.exe",
+      "sha256": "2775693316EB356EC605EF2E0AA53CD6D9E569C7DC4ACF1F53FBBB64E3D96FBA"
+    },
+    {
+      "path": "assets/release/nthook32.dll",
+      "sha256": "5797E2E0E6AAC0ACDD1133D768745E6D9EFB53D2992164F4C6DBA4ED00B1078B"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook32.dll",
+      "sha256": "5797E2E0E6AAC0ACDD1133D768745E6D9EFB53D2992164F4C6DBA4ED00B1078B"
+    },
+    {
+      "path": "assets/release/nthook64.dll",
+      "sha256": "7A99C8CE1E72CE9A05CA0012766F5CAEFF50CB8B87236E542235C27B26E69166"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook64.dll",
+      "sha256": "7A99C8CE1E72CE9A05CA0012766F5CAEFF50CB8B87236E542235C27B26E69166"
+    },
+    {
+      "path": "assets/release/ntmon.exe",
+      "sha256": "6A26839A678216788822BFAB66136F7AB331AB344957115CF02B6BD5B66DDACA"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntmon.exe",
+      "sha256": "6A26839A678216788822BFAB66136F7AB331AB344957115CF02B6BD5B66DDACA"
+    },
+    {
+      "path": "assets/release/ntsrv.exe",
+      "sha256": "659242ECC178BE7A84BD949C497F6589D1E2599C50E0887868294B80EACA7948"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntsrv.exe",
+      "sha256": "659242ECC178BE7A84BD949C497F6589D1E2599C50E0887868294B80EACA7948"
+    },
+    {
+      "path": "assets/release/ntvdm.exe",
+      "sha256": "6E48DAC007F26CD6A49645006D5F45297F6156AC558822B73249A555C7E021EA"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvdm.exe",
+      "sha256": "6E48DAC007F26CD6A49645006D5F45297F6156AC558822B73249A555C7E021EA"
+    },
+    {
+      "path": "assets/release/ntvwm.exe",
+      "sha256": "FE46A25303CA61F0E19B0EA8002298AF47BF85C3BDAB560D98CB9871E0390A0F"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvwm.exe",
+      "sha256": "FE46A25303CA61F0E19B0EA8002298AF47BF85C3BDAB560D98CB9871E0390A0F"
+    },
+    {
+      "path": "assets/release/run16.exe",
+      "sha256": "486AA164BF6EF2F2BDF8D7016964B699D5492F3E63745519FCE331F206C67F2F"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/run16.exe",
+      "sha256": "486AA164BF6EF2F2BDF8D7016964B699D5492F3E63745519FCE331F206C67F2F"
+    }
+  ],
+  "core": "completion seen=1 held-dsp-lock=0 stale-state=0\r\nPASS 12 real DSP/CCPU transfers: paging off/nonidentity, forward/reverse, page/64KiB wrap, partial burst\r\n",
+  "coreBefore": "completion seen=1 held-dsp-lock=1 stale-state=1\r\n",
+  "dosAudio": "PASS original DOS SB2 F2 delayed IRQ, DMA output, rendered tones, completion IRQ and normal exit",
+  "wowMedia": "PASS real guest multimedia queries/errors, rendered 500Hz/1000Hz sequence, wave completion/retirement, MIDI open/close and MCI waveaudio open/close; no physical-speaker or input-capture claim",
+  "win31Mci": {
+    "mciReturn": 0,
+    "start": "2026-11-29T12:44:36.6344856+01:00",
+    "finish": "2026-11-29T12:44:57.7081051+01:00",
+    "cycles": 10,
+    "shutdown": "normal; SystemExit=chimes.wav"
+  },
+  "win31Lifecycle": {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "probeStarted": true,
+    "progmanAndMode": true,
+    "flags": 2085,
+    "hwnd": 4456,
+    "observedDosOnly": 0,
+    "normalExit": true,
+    "serviceLoss": false,
+    "workerClose": false,
+    "consoleClose": false,
+    "exitAccepted": true,
+    "knownExitOne": false,
+    "passed": true,
+    "error": null,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\side-sound-dma\\w31b\\runtime-final\\386-dosonly0.observer.txt"
+  },
+  "mirrorFileDelta": {
+    "beforeLines": 0,
+    "beforePoints": 0,
+    "excludedBranches": 0,
+    "afterLines": 42,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+    "afterPoints": 12
+  },
+  "fullPopulation": {
+    "deltaFromP4": {
+      "nonerrorIdentical": -1,
+      "lines": 12,
+      "nonerrorDifferent": 1,
+      "points": 7,
+      "byteIdentical": -1,
+      "files": 0
+    },
+    "otherSourceDelta": "cmdexec -5points/-30lines owned by main session",
+    "byteIdentical": 801,
+    "points": 8196,
+    "files": 1340,
+    "nonerrorIdentical": 814,
+    "lines": 45648,
+    "nonerrorDifferent": 526
+  },
+  "userAcceptance": "WAV/MIDI playback improved; owner reports WAV roughness and second Media Player Play progress stalls. Follow-up open.",
+  "commit": "joint P5 pending main-session coordination",
+  "full": "not run by side; main ten-file checkpoint owns Full",
+  "diagnosticPcmExact": {
+    "wavPcmBytes": 27760,
+    "submittedOffset": 10240,
+    "mismatchedBytes": 0,
+    "durationSeconds": 1.2589569160997733
+  }
+}

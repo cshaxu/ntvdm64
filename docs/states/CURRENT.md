@@ -34,42 +34,60 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 ## S23 Progress
 
-S23 P1 includes the owner-requested delayed-IRQ repair relayed by the side
-investigation: nt_eoi.c receives an IRQ bit mask but selects a PIC as if it
-were an IRQ number. Preserve locks, delay semantics and original guest bytes;
-extend the existing real-object ICA fixture, then build, dual-publish and
-verify audio plus the original Win3.1 Sound Blaster installation path.
-The installation failure's dynamic connection to DSP F2h remains unproven;
-S21 DMA/WOW passes do not cover that driver installation probe.
-P1 runtime1 is dual-published with26 matching hashes. DOS F2 delayed IRQ,
-DMA output, WOW audio lifecycle and Win16 timer tests pass; the owner will
-perform parallel Win3.1 installation acceptance. [Receipt](../etc/evidence/t485-s1/s23-p1-result.json).
+Source review11/429 initial differing host files,63/7321 initial points;
+initial unaudited7258. P5 validated restorations total19points/63lines, including cmdexec
+reduction5points/30lines. The commit containing the joint receipt is P5.
+Approved retains0; pending44 audit points (43 original plus X08204) and12
+urgent audio points,56 current pending rows. Partial consolidation is not
+counted as complete restoration.
 
-First file dbgdll/dbgdll.c completed its review:3points/6lines remain pending
-owner decision, no restoration. The real /Gz candidate failed imported CCPU
-ABI linkage and was withdrawn; [evidence](../etc/evidence/t485-s1/s23-dbgdll-abi.md).
-Host review9/429 initial differing files,42/7321 initial points;
-14 format/line points restored (1 previously delivered,13 in P3),
-approved retains0, pending28, initial unaudited7279.
-Owner-directed recheck completed8/8 reviewed files without double counting:
-[recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
-Line drift is not retention evidence; all such pending proposals withdrawn.
-[Exception review](../etc/evidence/t485-s1/s23-excptn-review.md)
-and [three following files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md).
-The actual [USERENV export review](../etc/evidence/t485-s1/s23-cmdenv-review.md)
-confirms ordinal125 now denotes an unrelated function. Current ordered file
-is dos/command/cmdexec.c,20points/95lines, under complete-call-chain review;
-its points are not yet counted complete. Completing it triggers the ten-file
-Full checkpoint. The side session currently owns nt_sbdsp.c's audio/DMA repair
-and build/publication; do not run concurrent delivery against the same cache.
-P1's urgent [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) adds
-one authorized point/5lines, X08203, without claiming a whole-file audit.
-Remaining non-mvdm99 differing files/881points belong to S24.
-Current population1340 non-guest,802 byte-identical,815 identical and525
-different after exclusions;8189points/45636lines. Audit reductions14points/33lines.
-P2/P3 contain evidence and nonbehavioral line recovery; installed P1 package
-is unchanged. [P3 census](../etc/evidence/t485-s1/s23-p3-census.json) and
-[command review](../etc/evidence/t485-s1/s23-command-lines-review.md).
+Owner-directed recheck completed8/8 earlier reviewed files without double
+counting: [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
+Diagnostic line drift is not retention evidence; its nine retention opinions
+were withdrawn. [DBG ABI](../etc/evidence/t485-s1/s23-dbgdll-abi.md),
+[exception](../etc/evidence/t485-s1/s23-excptn-review.md),
+[small files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md),
+[USERENV](../etc/evidence/t485-s1/s23-cmdenv-review.md) and
+[command review](../etc/evidence/t485-s1/s23-command-lines-review.md) preserve
+actual functional/ABI/integration evidence for remaining points.
+
+The tenth-file checkpoint is P5: cmdexec.c20points/95lines becomes15/65.
+Original declarations/control flow are restored and unreachable post-capture
+guards removed, retaining actual capture failure handling and owned inputs.
+All unchanged XP lines retain original mapping; no error exclusions change.
+The first cached build is invalidated by concurrent diagnostic source edits
+(build/t485-s23/p5/attempt1-invalidated.json), not delivery evidence.
+The subsequent joint cached build passed and runtime2 is dual-published with
+26 matching installed hashes. cmdexec SHA5339e87e2a9a4d0017b4b09ea5d042ada68856f668c537d83f110da8d66aed87;
+audio SHA77679320bb6a51728d7db49907f350b32d49664e01365ddbfcb267aa013583ba.
+Final runtime2 Full passed28/28, including COMMAND/native return, Windows
+desktops, SOL Options, lifecycle and actual DOS4GW/NESticle.
+[Joint receipt](../etc/evidence/t485-s1/s23-p5-result.json) records identities,
+all gates, preflight failures and census/delta. No passed gate was repeated.
+Documentation governance passes; this record accompanies the joint P5 delivery.
+
+During Full, read-only review of cmdkeyb.c completed: X00063 remains1point/5lines
+for package KB16/KDF lookup and the required NTVDM.REG override contract.
+No source edit; ledger/pending are synchronized. Next ordered file cmdmisc.c.
+
+P1's [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) is delivered,
+X08203 adds1point/5lines; the owner confirmed driver installation.
+[Receipt](../etc/evidence/t485-s1/s23-p1-result.json). The side session's
+[audio repair](../etc/evidence/t485-s1/s23-sound-dma-repair.md) fixes physical
+DMA reads/writes and completion lock ordering;12points/42lines, X08205-X08216.
+Its [receipt](../etc/evidence/t485-s1/s23-sound-dma-result.json) records core,
+DOS/WOW, Win3.1 same-open MCI10 cycles and normal-shutdown passes. The owner
+still reports rough WAV output and failed second Media Player playback.
+Those application lifecycle gaps remain under side investigation; audio is
+not closed by these scoped passes. Production source is stable for joint P5.
+
+Current source census:1340 non-guest,801 byte-identical,814 nonerror-identical,
+526 different,8196points/45648lines. P4 delta+7points/+12lines equals cmdexec
+-5/-30 plus audio+12/+42. Final census build/side-sound-dma/census-final has
+zero unresolved mappings; guest1746 remain byte-identical. These counts do
+not mean all differences are audited or approved. Non-mvdm99 differing files/
+881points remain S24 scope. [P3 census](../etc/evidence/t485-s1/s23-p3-census.json)
+records the earlier delivered1340/802/815/525 files and8189points/45636lines.
 
 ## S22 Closure Record
 

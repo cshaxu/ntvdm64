@@ -63,3 +63,151 @@ unaudited7280. Cumulative reduction14points/33lines; non-guest current total
 Do not call exclusion-only files byte-identical or claim runtime retesting.
 This batch changes no functional token or input binding. The installed P1
 package remains unchanged; mandatory ten-file/S-closure delivery still applies.
+
+## cmdexec.c ongoing review: X00052
+
+Removed the redundant `#line 432`. Reading the fixed XP blob
+`7a04bd1489d810e2ee4f034817e368a61c630244` as raw bytes gives
+20 points/95 lines before and19 points/94 lines after, without exclusions.
+Every remaining non-directive byte and its logical diagnostic line is
+identical before/after. Proof: `build/t485-s23/cmdexec-redundant-line.json`.
+This is a local, nonbehavioral restoration, not a completed-file audit or
+a delivered product change. The whole file remains under review; no build
+or publication has been started for this partial-file change. X00052 is
+removed from the live point list; other IDs are stable and current physical
+positions are updated.
+
+## cmdexec.c local precondition simplification
+
+The next local edit changes the complete-file comparison from20points/95lines
+at entry to20points/75lines. It has not been built, published or runtime-tested.
+X00052 remains eliminated; deleting the redundant post-capture error branch
+splits X00059's alignment, recorded as X08204 at original line555. Thus this
+edit reduces20 diff lines, not20 source lines and not one net diff point.
+Original object:7a04bd1489d810e2ee4f034817e368a61c630244.
+
+Removed repeated failure branches for INTERACTIVE selection, post-capture
+command/environment getters, EXECUTE selection and bounded command replacement.
+Concrete provider evidence is in compat/mvdm_command_native_child.c:
+capture_locations sets active only after all reads succeed; copy_guest_command
+bounds command_bytes to124 including the converted CR; getters return embedded
+arrays; INTERACTIVE has no further input requirement; EXECUTE accepts exactly
+that bounded tail; replace_command accepts the MAX_PATH-bounded buffer already
+checked by cmdExec. No thread is started between capture and these operations.
+The installed provider table is fixed by ntvdm_command_initialize and
+compat_command_install rejects replacing it. The successful path contains no
+finish/unbind/dispose call; termination escapes the current call rather than
+continuing it. Session disposal requires zero registered threads. The session
+cancellation/completion helper definitions have no production call sites in the
+current source search. These are local preconditions, not promises that arbitrary
+callers of the reusable provider can ignore failure.
+
+Guest capture failures, bad COMSPEC, the terminating-NUL MAX_PATH check,
+CreateThread rollback and CreateProcess failure remain. The boundary APIs and
+their validation remain unchanged for other callers. No guest bytes or #error
+regions change. The new #line555 maps the original blank before chDefaultDrive;
+it repairs diagnostic mapping after the justified simplification and is not a
+reason to retain any removed branch. Existing command_capture coverage includes
+successful capture, immutable snapshots, service selection and MAX_PATH cases;
+that historical coverage is not recorded as a pass for this new source.
+
+The worker-side snapshot-failure guards and remaining point dispositions are
+still being checked against the real thread/command-wait chain. This record
+does not close the file or the ten-file checkpoint.
+
+## cmdexec.c complete source review, final local state
+
+Supersedes the intermediate sizes above:20points/95lines to15points/65lines,
+net minus5points/minus30lines. All equal XP lines have their original logical
+line numbers; no error exclusion exists in this file. Raw XP LF is retained.
+Evidence: build/t485-s23/cmdexec-final-source-proof.json.
+
+The native-thread snapshot guards are also removed: lib-win32/thread/thread.c
+invokes the entry only after successful owner binding. The preceding
+GetNextVDMCommand(INCREMENT_REENTER_COUNT) takes the dedicated BasepSetReenterCount
+branch in non-mvdm/base/win32/client/vdm.c; it does not deliver or replace a
+command. The captured inputs remain active until this function finishes them.
+Original handle declarations and conversion/CreateProcess control flow are
+restored. The reusable capture API keeps its general validation.
+
+X00044/X00047/X00048/X00049/X00052 are fully restored. X00051 is consolidated
+with X00050, not counted as a restored functional point. X00059 splits into
+its error conversion and X08204 ownership/mapping fragment. Remaining15points
+are pending owner disposition based on the following explicit boundaries.
+
+| Point | Necessary boundary or repair |
+| --- | --- |
+| X00043 | Thread entry binds host context and cleanup; process binding supplies local standard handles and registered product launch; raw thread lacks TLS owner. |
+| X00045 | Local 12-byte snapshot storage replaces an expired guest mapping across native thread entry. |
+| X00046 | Reads the captured three guest standard handles into native-thread storage before original FETCHDWORD processing. |
+| X00050 | Finishes captured request inputs after CreateProcess consumed them and before child resume permits reentry; adjacent line directive maps original line393. |
+| X00053 | Original GetVDMAddr pointer cannot escape a bounded guest mapping into the detached thread. |
+| X00054 | Thread receives no guest pointer; standard handles are retrieved from owned snapshot. |
+| X00055 | CreateThread failure must release active capture so the next command can capture; original count and console rollback remain. |
+| X00056 | COMSPEC launch captures environment and handles before thread/reentry; original synchronous guest address is not an asynchronous host pointer. |
+| X00057 | Passes owned COMSPEC command storage to cmdExec32 instead of stack-local storage. |
+| X00058 | Captures guest tail/environment/handles through actual SAS leases before native-thread execution; retains original124-byte CR validation and write. |
+| X00059 | Capture can fail on real guest memory access as well as malformed tail; propagate actual error rather than always BAD_FORMAT. |
+| X08204 | Getters select stable owned command/environment arrays; directive maps following original line555 after capture replaces original guest loop. |
+| X00060 | Bad COMSPEC must release active capture or later capture is rejected as already active. |
+| X00061 | Original strict greater-than permits length MAX_PATH then strcat writes NUL out of bounds; >= rejects that exact case and releases capture. |
+| X00062 | EXECUTE service preserves guest command semantics at product launch boundary; bounded replacement copies stack Buffer into owned state before thread entry. |
+
+Source review is complete; build, dual publication, final-package Full and
+commit/push remain outstanding. The tenth reviewed file triggers that Full
+checkpoint. No prior fixture pass is claimed for this new source.
+
+### Independent provider contract check
+
+Existing native fixtures pass167 capture assertions and74 per-request launch
+assertions, including distinct child exit codes65/66, one-shot launch and
+handle rollback. Exact fixture hashes and logs are recorded in
+`build/t485-s23/p5/contract-result.json`. These executables exercise the
+providers, not the modified cmdexec.c entrypoints; they do not replace the
+required final-package Full or turn the local source change into a delivery.
+The first cached build attempt returned0 but concurrent side-session audio
+diagnostic changes invalidate its use as a final production build.
+
+## cmdkeyb.c: X00063 modern-host bindings
+
+Pinned XP blob aa28a9333f45a68771fb0f2b767844a54efeeaed; original SHA256
+6cde7edabd66b4db618ec0cbeac3f943cd259c82f90fe4b529d8a42eb979bd67; current
+80ef34736d842ea160b6c91a3042eca0baf53fe183cbdb5112eba6cd5a13120a.
+Raw-byte comparison has only the five-line insertion before original line20:
+1point/5lines before and after; delta0/0; no excluded branch. All remaining
+original bytes are unchanged and #line20 restores their original mapping.
+
+The original cmdGetKbdLayout and LocateKDF use GetSystemDirectory for KB16.COM
+and KEYBOARD.SYS. On this host neither System32 nor SysWOW64 has KB16.COM;
+the published O:/WINNT/SYSTEM32 copy exists. The existing package-directory
+binding therefore serves an actual modern-host media boundary. Removing it
+would send these original file lookups to a directory without the guest tool.
+
+The Registry binding has a separate product requirement, not a claimed missing
+Windows key: Architecture Rules item21 requires NTVDM.REG overlay values to
+precede the admitted read-only host baseline. This host does have DosKeybCodes
+00000409. Original direct Reg calls would bypass package overrides and
+AlternativeKDFs, not simply become equivalent native reads. The existing
+shadow provider open_section snapshots admitted host keys, while its query
+path checks local values before host_value. cmdkeyb uses that provider for
+DosKeybCodes, DosKeybIDs and WOW AlternativeKDFs. No keyboard algorithm is
+replaced. The existing s45_cmdkeyb_shadow_fixture covers configured/absent/
+malformed inputs and package KDF capacity; it is supporting coverage, not
+a new runtime pass claimed by this source-only review.
+
+Disposition: evidence-backed pending owner decision for the unchanged one
+point. Two typed binding headers plus the local GetSystemDirectory remap
+retain both original call sites. Replacing calls individually scatters the
+same boundary; moving the remap into a new header only moves complexity.
+No source edit is made. The line directive is accounting attached to the
+necessary integration insertion, never an independent retention rationale.
+
+## P5 final delivery evidence
+
+The joint production source above was built by cached full build (exit0),
+dual-published as build/side-sound-dma/runtime2 (26 installed hashes match),
+and passed all28 Full gates on that final package. The initial invalidated
+build and two preflight failures remain recorded; no passed gate was repeated.
+[Joint receipt](s23-p5-result.json) supplies source identities, all gate results
+and current population/delta. cmdkeyb adds only source-review documentation.
+The audio application lifecycle follow-up remains open.

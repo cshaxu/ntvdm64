@@ -318,7 +318,7 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
     VDMINFO VDMInfoForCount;
     STARTUPINFO StartupInfo;
     PROCESS_INFORMATION ProcessInformation;
-    HANDLE hStd16In = (HANDLE)-1,hStd16Out = (HANDLE)-1,hStd16Err = (HANDLE)-1;
+    HANDLE hStd16In,hStd16Out,hStd16Err;
     CHAR CurDirVar [] = "=?:";
     CHAR Buffer [MAX_DIR];
     CHAR *CurDir = Buffer;
@@ -350,8 +350,7 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
         CurDir = NULL;
 
     pStdHandles = (PSTD_HANDLES)SnapshotStdHandles;
-    Status = mvdm_command_native_child_std_handles(SnapshotStdHandles);
-    if (Status) {
+    mvdm_command_native_child_std_handles(SnapshotStdHandles);
 #line 341
     if ((hStd16In = (HANDLE) FETCHDWORD(pStdHandles->hStdIn)) != (HANDLE)-1)
         SetStdHandle (STD_INPUT_HANDLE, hStd16In);
@@ -361,8 +360,6 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
 
     if ((hStd16Err = (HANDLE) FETCHDWORD(pStdHandles->hStdErr)) != (HANDLE)-1)
         SetStdHandle (STD_ERROR_HANDLE, hStd16Err);
-    }
-#line 349
 
     /*
      *  Warning, pEnv32 currently points to an ansi environment.
@@ -375,10 +372,6 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
 
     Env_A.Buffer = NULL;
 
-    if (!Status)
-        SetLastError(ERROR_INVALID_HANDLE);
-    else {
-#line 361
     RtlInitString((PSTRING)&OemString, pCommand32);
     NtStatus = RtlOemStringToUnicodeString(&Unicode,&OemString,TRUE);
     if (NT_SUCCESS(NtStatus)) {
@@ -409,13 +402,11 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
         }
     }
 
-    }
-#line 391
     if (Status == FALSE)
         dwExitCode32 = GetLastError ();
     mvdm_command_native_child_finish();
+#line 393
 
-#line 394
     if (hStd16In != (HANDLE)-1)
         SetStdHandle (STD_INPUT_HANDLE, SCS_hStdIn);
 
@@ -454,7 +445,6 @@ VOID cmdExec32 (PCHAR pCmd32, PCHAR pEnv)
     DWORD dwThreadId;
     HANDLE hThread;
     PSTD_HANDLES pStdHandles;
-#line 432
 
     pCommand32 = pCmd32;
     pEnv32 = pEnv;
@@ -540,13 +530,7 @@ VOID cmdExecComspec32 (VOID)
         setAL((UCHAR)ERROR_INVALID_ADDRESS);
         return;
     }
-    if (!mvdm_command_native_child_select_command_service(
-            MVDM_COMMAND_SERVICE_INTERACTIVE)) {
-        mvdm_command_native_child_abort();
-        setCF(0);
-        setAL((UCHAR)ERROR_INVALID_ADDRESS);
-        return;
-    }
+    mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE);
     pEnv = (PCHAR)mvdm_command_native_child_environment();
 #line 511
 
@@ -582,19 +566,14 @@ VOID cmdExec (VOID)
     if (!mvdm_command_native_child_capture_guest((USHORT)getDS(),
             (USHORT)getSI(), (USHORT)getES(), 0u, (USHORT)getSS(),
             (USHORT)getBP())) {
+#line 551
         setCF(0);
         setAL((UCHAR)GetLastError());
         return;
     }
     pCommandTail = (PCHAR)mvdm_command_native_child_command();
     pEnv = (PCHAR)mvdm_command_native_child_environment();
-    if (pCommandTail == NULL || pEnv == NULL) {
-        mvdm_command_native_child_abort();
-#line 551
-        setCF(0);
-        setAL((UCHAR)ERROR_BAD_FORMAT);
-        return;
-    }
+#line 555
 
     chDefaultDrive = (CHAR)(getAL() + 'A');
 
@@ -622,19 +601,8 @@ VOID cmdExec (VOID)
 
         strcat (Buffer, " /c ");
         strcat (Buffer, pCommandTail);
-        if (!mvdm_command_native_child_select_command_service(
-                MVDM_COMMAND_SERVICE_EXECUTE)) {
-            mvdm_command_native_child_abort();
-            setCF(0);
-            setAL((UCHAR)ERROR_INVALID_ADDRESS);
-            return;
-        }
-        if (!mvdm_command_native_child_replace_command(Buffer)) {
-            mvdm_command_native_child_abort();
-            setCF(0);
-            setAL((UCHAR)ERROR_BAD_FORMAT);
-            return;
-        }
+        mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE);
+        mvdm_command_native_child_replace_command(Buffer);
 #line 578
         cmdExec32 ((PCHAR)mvdm_command_native_child_command(),pEnv);
     }
