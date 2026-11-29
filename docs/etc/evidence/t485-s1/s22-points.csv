@@ -217,13 +217,10 @@ X00331,src/mvdm-host/inc/softpc.h,replace,757,763,4,4,pending-owner-decision,s23
 X00332,src/mvdm-host/inc/softpc.h,replace,764,770,4,4,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
 X00333,src/mvdm-host/inc/softpc.h,replace,784,790,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
 X00334,src/mvdm-host/inc/softpc.h,replace,798,804,1,1,pending-owner-decision,s23-export-headers-review.md P18: NTVDMD LNK1120 proves i386 WINAPI needed; remaining CCPU/WOW boundaries classified
-X00335,src/mvdm-host/inc/suballoc.h,insert,34,34,0,3,unreviewed,
-X00336,src/mvdm-host/inc/suballoc.h,insert,37,40,0,1,unreviewed,
-X00337,src/mvdm-host/inc/vdmredir.h,insert,72,70,0,1,unreviewed,
-X00338,src/mvdm-host/inc/vdmredir.h,replace,95,94,1,1,unreviewed,
-X00339,src/mvdm-host/inc/vdmredir.h,insert,419,410,0,1,unreviewed,
-X00340,src/mvdm-host/inc/vdmredir.h,insert,441,425,0,1,unreviewed,
-X00341,src/mvdm-host/inc/vrnmpipe.h,insert,270,270,0,2,unreviewed,
+X00335,src/mvdm-host/inc/suballoc.h,insert,34,34,0,3,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
+X00336,src/mvdm-host/inc/suballoc.h,insert,37,40,0,1,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
+X00338,src/mvdm-host/inc/vdmredir.h,replace,95,95,1,1,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
+X00341,src/mvdm-host/inc/vrnmpipe.h,insert,270,270,0,2,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
 X00342,src/mvdm-host/inc/wow.h,insert,29,29,0,1,unreviewed,
 X00343,src/mvdm-host/inc/wow.h,insert,39,31,0,1,unreviewed,
 X00344,src/mvdm-host/inc/wow.h,insert,40,34,0,1,unreviewed,

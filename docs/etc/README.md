@@ -2426,3 +2426,5 @@ post-publication targeted checks.
 - [S23 export headers and callback ABI review](evidence/t485-s1/s23-export-headers-review.md).
 - [S23 P17 final delivery](evidence/t485-s1/s23-p17-result.json).
 - [S23 P18 final delivery](evidence/t485-s1/s23-p18-result.json).
+- [S23 allocation and redirector headers](evidence/t485-s1/s23-redirector-header-review.md).
+- [S23 P19 final delivery and50-file Full checkpoint](evidence/t485-s1/s23-p19-result.json).

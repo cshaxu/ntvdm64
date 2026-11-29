@@ -41,14 +41,14 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review47/429 differing host files,334/7321initialpoints.
-Five directly coupled WOW points also examined:339initialpoints total,
-6982initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending223audit+12audio=235rows. Partial restoration does
+Ordered source review50/429 differing host files,341/7321initialpoints.
+Five directly coupled WOW points also examined:346initialpoints total,
+6975initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending227audit+12audio=239rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P18: reduction116points/375lines; batch delta-1/-1.
+Delivered through P19: reduction119points/378lines; batch delta-3/-3.
 Current population1340files/800byte-identical/825nonerror-identical/515different,
-8099points/45339lines. Last Full checkpoint P16:28/28 at40files with recorded
+8096points/45336lines. Last Full checkpoint P19:28/28 at50files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -112,31 +112,18 @@ attributed or repaired. All failed attempts and controlled input identities rema
 Delta-3points/-8lines; cumulative107/361. Commit/push is this receipt's delivery.
 [Receipt](../etc/evidence/t485-s1/s23-p16-result.json).
 [Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
-## P17 current delivery
+## P17-P19 deliveries
 
-DIR files41-44: xmem.c5/5 to0/0; dbgexp.h1/6 and demexp.h3/13 retained pending
-with real ABI/original-consumer evidence; doswow.h1/6 now specifies original WOW
-stdcall. Restore seven associated provider declarations in wdos.c/wkman.c.
-Use existing shared typedefs for DEM callback storage: new1point/6lines, standing
-small increment approval. Net batch-8points/-13lines. Cached full build0 and
-dual26 hashes verified; real DOS/WOW LFN directory roundtrip, Win16 shell and
-native-launch targeted tests pass. Full remains the P16 checkpoint.
-Initial C2440 exposed duplicate DEM signatures; final shared storage types fix
-that actual ABI mismatch. No guest modification, new callback or algorithm.
-[Review](../etc/evidence/t485-s1/s23-export-headers-review.md).
-[P17 receipt](../etc/evidence/t485-s1/s23-p17-result.json).
-
-## P18 delivery
-
-File45 memapi.h:5points/10lines unchanged; five explicit cdecl declarations
-are minimal CCPU/WOW ABI boundaries, recorded pending. Production source and
-P17 published package unchanged; no redundant runtime verification.
-File46 mvdm.h locally restores1point/1line of formatting; error markers and
-all nonexcluded original bytes/physical lines agree. File47 softpc.h remains26/122: NTVDMD link disproved the i386 declaration
-restoration. Trial reverted, all26 classified pending. Final cached rebuild0, dual26 hashes and DOS/WOW LFN-directory, Win16 shell
-and native-launch specialties pass. [Receipt](../etc/evidence/t485-s1/s23-p18-result.json).
-[Evidence](../etc/evidence/t485-s1/s23-export-headers-review.md).
-
+P17: files41-44 and associated WOW callback ABI restoration; build,dual26 and
+three targeted gates passed. Delta-8/-13. [Receipt](../etc/evidence/t485-s1/s23-p17-result.json).
+P18: files45-47; actual NTVDMD link disproved12 setter restorations; trial reverted.
+Build,dual26 and targeted gates passed, delta-1/-1.
+[Receipt](../etc/evidence/t485-s1/s23-p18-result.json).
+P19: files48-50, suballoc2/4 retained, vdmredir4/5 to1/2, vrnmpipe1/2 retained.
+Cached build0; dual26 hashes and50-file Full28/28 passed. Receipt records this commit/push delivery.
+[Review](../etc/evidence/t485-s1/s23-redirector-header-review.md), [receipt](../etc/evidence/t485-s1/s23-p19-result.json).
+Final Win95 test source uses owned q96 copy and sealed P16 passing hive candidates.
+Current DA0 changed and failed the input hash guard before any guest gate. User O:/WINDOWS stays unchanged; no registry repair claim.
 ## S22 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s22-closure.md),
@@ -285,10 +272,15 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P18:1340files,800byte-identical,
-825nonerror-identical,515different,8099points/45339lines;
-deleted32338/added13001. All use registered pinned XP objects. P18 delta:
-files0/byte-identical0/excluded-identical+1/different-1,points-1,lines-1
-(deleted0/added-1). Last Full checkpoint P16:28/28 at40files with recorded
+Non-guest source census at S23 P19:1340files,800byte-identical,
+825nonerror-identical,515different,8096points/45336lines;
+deleted32338/added12998. All use registered pinned XP objects. P19 delta:
+files0/byte-identical0/excluded-identical0/different0,points-3,lines-3
+(deleted0/added-3). Last Full checkpoint P19:28/28 at50files with recorded
 Win95 hive inputs. Original guest1746 remain byte-exact. Existing Win95 exit1
 boundary remains explicit; these results do not claim every guest API covered.
+
+## Recent Governance
+
+No separate governance task is active. P19 preserves the required status sections
+and records mirror census and final-package verification in its delivery receipt.
