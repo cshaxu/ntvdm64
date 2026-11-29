@@ -255,17 +255,16 @@ Notes:
         rc = FALSE;
     }
 
-    if (!rc) return FALSE;
+    *pNewSP = NewSP;
     VdmStackPointer = VdmMapFlat(SegSs, VdmSp, VDM_PM);
     if (!VdmStackPointer) return FALSE;
-    *pNewSP = NewSP;
+#line 247
     *pVdmStackPointer = VdmStackPointer;
     return rc;
 
 }
 
 
-#line 253
 VOID
 EmulateV86Int(
     UCHAR InterruptNumber

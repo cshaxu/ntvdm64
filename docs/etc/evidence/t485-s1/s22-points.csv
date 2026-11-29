@@ -177,13 +177,10 @@ X00282,src/mvdm-host/dpmi32/modesw.c,replace,325,354,1,1,pending-owner-decision,
 X00283,src/mvdm-host/dpmi32/modesw.c,insert,357,386,0,6,pending-owner-decision,Concrete original API/CPU boundary and minimum residual; s23-dpmi-dispatch-review.md P15
 X00284,src/mvdm-host/dpmi32/modesw.c,replace,358,393,3,2,pending-owner-decision,Concrete original API/CPU boundary and minimum residual; s23-dpmi-dispatch-review.md P15
 X00285,src/mvdm-host/dpmi32/modesw.c,replace,586,620,1,1,pending-owner-decision,Concrete original API/CPU boundary and minimum residual; s23-dpmi-dispatch-review.md P15
-X00286,src/mvdm-host/dpmi32/precomp.h,insert,27,27,0,11,unreviewed,
-X00287,src/mvdm-host/dpmi32/savestat.c,insert,128,121,0,1,unreviewed,
-X00288,src/mvdm-host/dpmi32/stack.c,insert,168,168,0,13,unreviewed,
-X00289,src/mvdm-host/dpmi32/stack.c,replace,229,242,1,1,unreviewed,
-X00290,src/mvdm-host/dpmi32/stack.c,insert,245,258,0,3,unreviewed,
-X00291,src/mvdm-host/dpmi32/stack.c,delete,246,262,1,0,unreviewed,
-X00292,src/mvdm-host/dpmi32/stack.c,insert,253,268,0,1,unreviewed,
+X00286,src/mvdm-host/dpmi32/precomp.h,insert,27,27,0,7,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
+X00288,src/mvdm-host/dpmi32/stack.c,insert,168,168,0,13,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
+X00289,src/mvdm-host/dpmi32/stack.c,replace,229,242,1,1,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
+X00290,src/mvdm-host/dpmi32/stack.c,insert,247,260,0,2,pending-owner-decision,Actual CCPU mode/descriptor or handler-width/mapping boundary; s23-dpmi-dispatch-review.md P16
 X00293,src/mvdm-host/dpmi32/xmem.c,insert,75,75,0,1,unreviewed,
 X00294,src/mvdm-host/dpmi32/xmem.c,insert,133,134,0,1,unreviewed,
 X00295,src/mvdm-host/dpmi32/xmem.c,insert,247,249,0,1,unreviewed,

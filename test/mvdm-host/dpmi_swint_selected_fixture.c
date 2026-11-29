@@ -16,6 +16,8 @@ ULONG Cpu40GdtShadowAddress;
 static ULONG active_gdt, active_ldt;
 ULONG c_getGDT_BASE(void) { return active_gdt; }
 ULONG c_getLDT_BASE(void) { return active_ldt; }
+/* This fixture has no WOW page domain; the real domain is exercised separately. */
+int mvdm_softpc_wow_page_domain_owns_gdt(unsigned long base) { (void)base; return 0; }
 extern BOOL __cdecl DpmiFaultHandler(ULONG, ULONG);
 extern void __cdecl DpmiFaultHandlerIret32(void);
 extern void __cdecl DpmiIntHandlerIret32(void);
@@ -33,7 +35,7 @@ static USHORT ss=16,cs=0x20;
 static ULONG sp=0x100,ip=0x30;
 static ULONG flags=0x4321,msw,mock_cr0,mappings,targets,dispatches,iret_reports;
 static ULONG mock_eax,mock_ebp,ldt_publications,mock_cf;
-static BOOL mapping_unavailable,selector_resolves;
+static BOOL mapping_unavailable,selector_resolves,flat_mapping_unavailable;
 USHORT CurrentAppFlags, DosxRmCodeSelector, LockedPMStackSel;
 ULONG LockedPMStackCount;
 ULONG PMLockOrigEIP,PMLockOrigSS,PMLockOrigESP,DosxFaultHandlerIret,DosxFaultHandlerIretd;
@@ -68,7 +70,9 @@ BOOL DbgFault(ULONG number){(void)number;return FALSE;}
 void *WINAPI VdmMapFlat(USHORT selector,ULONG offset,ULONG mode)
 {
     (void)selector;(void)mode;
+    if(flat_mapping_unavailable) return NULL;
     if(offset >= sizeof(memory)) abort();
+    ++mappings;
     return memory + offset;
 }
 
@@ -130,7 +134,9 @@ void mvdm_softpc_report_dpmi_iret16(USHORT bits,USHORT a,USHORT b,USHORT c,USHOR
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);return 1;} }while(0)
 int main(int argc, char **argv){
   unsigned mode, depth, order;
-  ULONG before_fault_maps, before_fault_dispatches;
+  Cpu40GdtShadowAddress=active_gdt=0x1000;
+  Cpu40LdtShadowAddress=active_ldt=0x2000;
+  Idt=descriptors;
   if(argc==2 && !strcmp(argv[1],"--hardware-owner")) {
     msw=1; flags=0x302; sp=0x100; ip=0x30;
     Cpu40GdtShadowAddress=active_gdt=0x1000;
@@ -213,7 +219,7 @@ int main(int argc, char **argv){
   CHECK(DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);
   CHECK(sp==0xfa && *(USHORT *)(memory+0xfa)==0x30);
   msw=1; sp=2; descriptors[2].LimitLow=0xffff;
-  CHECK(!DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);
+  CHECK(!DpmiSwIntHandler(0x31)); CHECK(sp==2 && dispatches==1);
   puts("DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1");
   msw=0;
   flags=0x4321; ss=16;
@@ -294,45 +300,12 @@ int main(int argc, char **argv){
   descriptors[2].HighWord.Bits.LimitHi=0;
   descriptors[2].HighWord.Bits.Granularity=0;
   puts("DPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2");
-  /* Deliberately invalid fixture alias: real CCPU SIM32 does not return
-   * NULL for this valid nonzero selector. Original code does not promise
-   * recovery from a provider violating that contract. Witness host failure
-   * without dispatch, not guest exception delivery. */
-  {
-    BOOL handled=TRUE, host_fault=FALSE;
-    descriptors[2].LimitLow=0xffff;
-    ss=0x17;cs=0x27;sp=0x200;ip=0x1234;flags=0x302;
-    mapping_unavailable=TRUE;
-    __try { handled=DpmiSwIntHandler(0x31); }
-    __except(EXCEPTION_EXECUTE_HANDLER) { host_fault=TRUE; }
-    mapping_unavailable=FALSE;
-    fprintf(stderr,"null_mapping host_fault=%d handled=%d sp=%lx cs=%x ip=%lx flags=%lx\n",
-            host_fault,handled,sp,cs,ip,flags);
-    CHECK(host_fault && sp==0x200 && cs==0x27 && ip==0x1234);
-  }
-  puts("DPMI_SWINT_INVALID_ALIAS_OK host_failure=1 no_dispatch=1");
-  {
-    BOOL host_fault=FALSE,handled=TRUE;
-    descriptors[0].LimitLow=0xffff;
-    ss=0;cs=0x27;sp=0x200;ip=0x1234;flags=0x302;
-    mapping_unavailable=TRUE;selector_resolves=TRUE;
-    __try { handled=DpmiSwIntHandler(0x31); }
-    __except(EXCEPTION_EXECUTE_HANDLER) { host_fault=TRUE; }
-    mapping_unavailable=FALSE;selector_resolves=FALSE;
-    CHECK(host_fault && sp==0x200 && cs==0x27 && ip==0x1234);
-  }
-  /* A resolvable selector and NULL alias may instead be allocation failure;
-   * retain the existing host-failure path instead of reporting a bad selector. */
-  {
-    BOOL host_fault=FALSE;
-    ss=0x17;cs=0x27;sp=0x200;ip=0x1234;flags=0x302;
-    mapping_unavailable=TRUE;selector_resolves=TRUE;
-    __try { (void)DpmiSwIntHandler(0x31); }
-    __except(EXCEPTION_EXECUTE_HANDLER) { host_fault=TRUE; }
-    mapping_unavailable=FALSE;selector_resolves=FALSE;
-    CHECK(host_fault);
-  }
-  puts("DPMI_SWINT_NONSELECTOR_NULL_OK prior_failure=preserved");
+  ss=0x17;cs=0x27;sp=0x100;ip=0x1234;flags=0x302;msw=1;
+  flat_mapping_unavailable=TRUE;
+  CHECK(!DpmiSwIntHandler(0x31));
+  CHECK(sp==0x100 && cs==0x27 && ip==0x1234 && flags==0x302);
+  flat_mapping_unavailable=FALSE;
+  puts("DPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK");
   /* Real selected fault-return body, with controlled register and memory
    * boundaries. Different stack descriptor sizes select SP versus ESP. */
   for (mode=0;mode<2;++mode) for (depth=1;depth<=2;++depth) {

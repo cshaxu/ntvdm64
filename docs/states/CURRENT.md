@@ -48,14 +48,14 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review37/429 initial differing host files,285/7321 initial points;
-initial unaudited7036. Approved retains0; pending181 audit points and12 audio
-points,193 pending rows. Partial restoration is not full point elimination.
-Delivered through P15: reduction104points/353lines. P15 net reduction15/21;
-final cached build,dual publication and targeted gates pass. Current population
-1340/801/823/517 files,8111points/45361lines. P12 remains the30-file Full
-checkpoint; next checkpoint40.
-
+Source review40/429 initial differing host files,292/7321 initial points;
+initial unaudited7029. Approved retains0; pending185 audit points and12 audio
+points,197 pending rows. Partial restoration is not full point elimination.
+Delivered through P16: reduction107points/361lines. Current source population
+1340/801/824/516 files,8108points/45353lines. P16 completes the40-file Full
+checkpoint:28/28 against the final package, with Win95's recorded known-hive
+input control and existing exit-code1 boundary. Current user registry failure
+is separate and not claimed repaired. Next source file follows stack.c in DIR order.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Diagnostic line drift is not retention evidence; its nine retention opinions
@@ -103,6 +103,21 @@ Delta-15points/-21lines; delivered reduction104/353.
 [Receipt](../etc/evidence/t485-s1/s23-p15-result.json).
 [Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
 
+## P16 delivery
+
+Files38-40: precomp.h1/11 to1/7, savestat.c1/1 to0/0, stack.c5/20 to3/17.
+Restored original state-save mapping and stack output order; necessary CPU mode,
+frame-width and NULL-map boundaries remain. Cached full build0, dual26 hashes,
+selected stack/61CCPU cases and final-package Full28/28 pass. Stale test ownership
+premises and local-output-on-FALSE assumptions were corrected, not product code.
+Win95 current registry failed both P16 and unchanged P12. In the owned test copy,
+current SYSTEM.DA0/USER.DA0 exactly reproduced P12's DAT hashes; restoring only
+those inputs let P16 complete actual window/fullscreen roundtrip and accepted
+historical exit1. O:/WINDOWS remains unchanged; exact bad registry value is not
+attributed or repaired. All failed attempts and controlled input identities remain.
+Delta-3points/-8lines; cumulative107/361. Commit/push is this receipt's delivery.
+[Receipt](../etc/evidence/t485-s1/s23-p16-result.json).
+[Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
 ## S22 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s22-closure.md),
@@ -257,10 +272,10 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest current source census at S23 P15:1340files,801byte-identical,
-823nonerror-identical,517different,8111points/45361lines;
-deleted32343/added13018. All use registered pinned XP objects. P15 delta:
-files0/identical0/excluded-identical0/different0,points-15,lines-21
-(deleted0/added-21). Latest Full checkpoint is S23 P12,28/28 at30files.
+Non-guest current source census at S23 P16:1340files,801byte-identical,
+824nonerror-identical,516different,8108points/45353lines;
+deleted32342/added13011. All use registered pinned XP objects. P16 delta:
+files0/byte-identical0/excluded-identical+1/different-1,points-3,lines-8
+(deleted-1/added-7). Latest completed Full checkpoint is S23 P16,28/28 at40files with recorded Win95 hive inputs.
 Original guest1746 remain byte-exact. Existing Win95 normal-exit boundary
 remains explicit; these results do not claim every guest API is covered.

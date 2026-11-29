@@ -338,3 +338,84 @@ Existing131074-case PM-entry and descriptor fixture passes are retained after
 metadata-only correction. No full-suite repeat. Non-guest1340/801/823/517,
 8111points/45361lines;delta-15/-21;cumulative delivered reduction104/353.
 All3086 hashes agree;guest1746 exact. [Receipt](s23-p15-result.json).
+
+## P16 files38-40: DPMI declarations, state and stack
+
+This is the40-file Full checkpoint. All three files and their coupled existing
+fixture changes are complete before cached compilation. No original guest change.
+
+### precomp.h / X00286
+
+Fixed XP blob eb50c9f2e37aba6e61b37457d1eb94d3a520f307. Nonerror1/11 to1/7.
+Remove the CCPU-only outer guard and the redundant local-context ifndef: CCPU is
+the sole selected CPU for this DPMI component; there is no alternate product
+provider to select. The complete cached product build verifies this simpler
+binding rather than preserving an unused conditional configuration.
+
+The remaining getMODE override is necessary because original nt_vdd.h:258 tests
+PE alone. In VM86, PE=1 and VM=1; passing VDM_PM to VdmMapFlat would interpret a
+paragraph as a protected selector. Current CCPU state supplies both bits. The
+empty DECLARE_LocalVdmContext replaces the native TEB/VDM_TIB macro that is not
+provided by the selected non-i386 SoftPC branch. No host TEB emulation is added.
+The three declarations name data.c's GDT/LDT shadows, dpmiselr.c's existing
+binder, and data.c's DOSX IDT descriptor reader. Actual consumers are dpmi32.c,
+dpmiint.c and modesw.c. P12/P13 descriptor ownership evidence proves why native
+host descriptor identity cannot replace them. Moving declarations elsewhere
+would not remove the ABI obligation and would obscure this shared owner.
+
+### savestat.c / X00287
+
+Fixed XP blob656631660f6b85303bb7144bdcb86c1e904617c1. Nonerror1/1 to0/0.
+Preserve the original literal #if0 exclusion; restore its eight-line body extent
+using the existing error marker and blank lines. The following #line128 is then
+redundant and removed. Save/restore function tokens, segment order and state
+stack are unchanged. Raw2/10 to2/14 includes the excluded body's padding;
+this is not restoration of that excluded diagnostic code or a functional growth.
+File is now identical after its one proved error-body exclusion.
+
+### stack.c / X00288-X00292
+
+Fixed XP blob53b1683f878c7d4584330006c4d3d389806dde90. Nonerror5/20 to3/17.
+X00288/X00289 retain one width parameter around the original stack algorithm.
+The old BuildStackFrame wrapper still uses CurrentAppFlags. The software
+interrupt entry instead passes the handler's VDM_INT_32 flag. Application bitness,
+handler frame width and SS default size are separate axes; using app flags for
+all three corrupts mixed-width frames. Existing dpmi_swint_selected_fixture.c
+checks all eight combinations, actual frame contents, and descriptor limits.
+No duplicated stack algorithm or second state machine is introduced.
+
+X00290 is minimized: restore the original *pNewSP assignment and VdmMapFlat
+ordering, remove the extra !rc early return, and retain only a NULL-map check.
+The original code already returns rc for invalid limits, and every actual caller
+uses the stack outputs only after TRUE. Those outputs are caller-local variables,
+not CPU/guest state. Original output writes on failure are not themselves a bug.
+The modern CCPU VdmMapFlat can actually return NULL for absent memory, invalid
+mode/selector, failed page translation or an out-of-range physical address;
+without the remaining check a TRUE result leads callers to write through NULL.
+This is a real provider boundary, not generic defensive hardening.
+
+The existing selected dispatcher fixture now separately returns NULL from its
+VdmMapFlat provider and asserts FALSE with CS/EIP/SP/FLAGS unchanged. Obsolete Sim32 alias cases were removed: the selected stack path no longer calls that provider. The fixture establishes actual DOSX descriptor ownership. Case187 retains invalid-limit/unmapped-stack rejection and CPU-SP checks; local outputs on FALSE are not a consumer contract.
+X00291's deleted original statement is restored. X00292's trailing line anchor
+is replaced by the immediate original247 mapping in the remaining check point;
+there is no independent reason to retain a trailing fragment. No error exclusions
+exist in stack.c. Selected function ownership and original diagnostic mapping
+remain coherent; restoring output order does not weaken frame-limit rejection.
+
+Pending residuals are X00286/X00288/X00289/X00290, not approved retains.
+Removed X00287/X00291/X00292. Source review40/429,292/7321initialpoints,
+7029 unreviewed. Local delta-3points/-8lines; delivery and the final Full result
+are recorded separately. Current non-guest1340/801/824/516,8108/45353.
+
+P16 delivery evidence is [the final receipt](s23-p16-result.json). Full28/28 is a
+consolidated result: retain guest-media/Win31 passes, run outstanding24 gates,
+and rerun only Win95 with documented controls. Current installed registry fails
+both P16 and unchanged P12 before the guest probe. SYSTEM.DA0 and USER.DA0 match
+P12's SYSTEM.DAT and USER.DAT hashes exactly. Only in the owned test copy, those
+two inputs are restored and relocated by the existing PATH95 tool. Current P16
+then passes desktop/probe, actual window/fullscreen roundtrip and accepted exit1.
+This identifies the changed pair of registry inputs as sufficient to explain the
+observed startup failure; it does not identify an individual registry value or
+claim O:/WINDOWS repaired. No guest binary or product code changed for this retry.
+The first duplicate-output preparation rejection and q95 ownership conflict are
+recorded as tests not started, separately from genuine guest protection errors.
