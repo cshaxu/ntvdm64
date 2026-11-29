@@ -48,12 +48,13 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review35/429 initial differing host files,233/7321 initial points;
-initial unaudited7088. Approved retains0; pending144 audit points and12 audio
-points,156 pending rows. Partial restoration is not full point elimination.
-Delivered audit reduction89points/332lines; current population
-1340/801/823/517 files,8126points/45382lines. P14 targeted tests pass;
-P12 remains the30-file Full checkpoint, next checkpoint40.
+Source review37/429 initial differing host files,285/7321 initial points;
+initial unaudited7036. Approved retains0; pending181 audit points and12 audio
+points,193 pending rows. Partial restoration is not full point elimination.
+Delivered through P15: reduction104points/353lines. P15 net reduction15/21;
+final cached build,dual publication and targeted gates pass. Current population
+1340/801/823/517 files,8111points/45361lines. P12 remains the30-file Full
+checkpoint; next checkpoint40.
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -76,41 +77,31 @@ Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
 pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
 checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
-## P12 current delivery
+## Recent S23 deliveries
 
-Files29-30 reviewed: dpmi32.h8/18 unchanged with concrete ABI/CPU evidence;
-dpmiint.c47/256 becomes34/224, delta-13points/-32lines. Original control-flow
-and excluded-body extent restored; redundant metadata/helper guard removed.
+- P12: files29-30, dpmiint.c47/256 to34/224; cached build,dual26 hashes,
+  core61 and Full28/28 passed. Third ten-file checkpoint.
+  [Receipt](../etc/evidence/t485-s1/s23-p12-result.json).
+- P13: files31-34; dpmiselr.c9/62 to8/51; rule/plan synchronization,
+  cached build,dual26,descriptor/core61,real WOW/NESticle passed.
+  [Receipt](../etc/evidence/t485-s1/s23-p13-result.json).
+- P14: file35 dpmi386.c3/219 to4/131; original descriptor function restored
+  with one existing diagnostic binding. Cached build,dual26,debug/descriptor/
+  core61,real WOW/NESticle passed. Commit b7a4124a7 pushed.
+  [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
+
+## P15 current delivery
+
+Files36-37 int21map.c30/60 to19/48 and modesw.c22/68 to18/59.
+Whole-file functional tokens unchanged; twelve original error arms preserved.
+Guard fixture now extracts actual conditions without requiring redundant
+line markers. Real negative preprocessing exposed one necessary rejected-arm
+line anchor; final correction is included, not hidden as a pass.
+Cached final build,dual26 hashes,guards2positive/2negative,core61,real Win16
+and NESticle menu/Escape pass. PM-entry131074 and descriptor passes retained.
+Delta-15points/-21lines; delivered reduction104/353.
+[Receipt](../etc/evidence/t485-s1/s23-p15-result.json).
 [Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
-Sealed cached build0, dual26 hashes,61 core cases and Full28/28 pass.
-[Receipt](../etc/evidence/t485-s1/s23-p12-result.json) identifies final inputs.
-Cumulative delivered audit reduction89points/233lines; no local unverified
-restoration remains. This is the third ten-file Full checkpoint.
-Current non-guest1340/801/823/517,8126points/45481lines. Original guest1746
-remain byte-exact. Initial candidate builds are not final-package evidence.
-
-## P13 current delivery
-
-Files31-34 source review complete. dpmiselr.c9/62 to8/51; three adjacent
-files retain8points/33lines with explicit CPU/allocator evidence. Rule and
-S23-S25 plan synchronization preserves DIR progress, guest identity and prior
-passes; no arbitrary diff target or new parallel ledger. Cached build0, dual26 hashes, descriptor-domain fixture,61 DPMI cases,
-real Win16 startup/exit and NESticle menu/Escape pass. Delta-1point/-11lines;
-cumulative delivered reduction90/244. Current1340/801/823/517,8125/45470.
-[Receipt](../etc/evidence/t485-s1/s23-p13-result.json) accompanies this delivery.
-No local restoration remains unverified; P12 Full checkpoint is not repeated.
-
-## P14 current delivery
-
-File35 dpmi386.c3/219 to4/131: restore complete original descriptor function,
-with one existing diagnostic binding, and remove the extra getter NULL guard.
-Three native pointer units remain omitted with exact CCPU provider evidence.
-Actual first compile failure and minimal recovery are preserved in
-[review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
-Cached build0,dual26hashes,debug-register/descriptor fixtures,61 DPMI cases,
-real Win16 and NESticle menu/Escape pass. Delta+1point/-88lines; cumulative
-net reduction89/332. [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
-No local unverified source recovery remains. No original guest changes.
 
 ## S22 Closure Record
 
@@ -266,11 +257,10 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest mirror census at S23 P14:1340files,801byte-identical,
-823nonerror-identical,517different,8126points/45382lines;
-deleted32343/added13039. All use registered pinned XP objects. P14 delta:
-files0/identical0/excluded-identical0/different0,points+1,lines-88
-(deleted-90/added+2). Latest Full checkpoint is S23 P12,28/28 at30files;
-P14 passes affected targeted tests. Original guest1746 remain byte-exact.
-Existing Win95 normal-exit boundary remains explicit; these results do not
-claim every guest API is covered.
+Non-guest current source census at S23 P15:1340files,801byte-identical,
+823nonerror-identical,517different,8111points/45361lines;
+deleted32343/added13018. All use registered pinned XP objects. P15 delta:
+files0/identical0/excluded-identical0/different0,points-15,lines-21
+(deleted0/added-21). Latest Full checkpoint is S23 P12,28/28 at30files.
+Original guest1746 remain byte-exact. Existing Win95 normal-exit boundary
+remains explicit; these results do not claim every guest API is covered.

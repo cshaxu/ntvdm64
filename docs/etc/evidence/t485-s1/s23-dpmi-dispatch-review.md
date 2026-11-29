@@ -230,3 +230,111 @@ All3086 source hashes agree; guest1746 exact. Non-guest1340/801/823/517,
 8126points/45382lines. Delta+1/-88; cumulative net reduction89/332.
 [Receipt](s23-p14-result.json). No complete restoration is claimed for the
 three partially reduced original points.
+
+## P15 files36-37: INT21 and mode transitions
+
+Both whole files were reviewed before one cached build. This batch preserves
+all selected functional tokens and all original branch conditions/error exclusions.
+Original-body extent is retained as blank space inside the already-excluded
+bodies, allowing redundant diagnostic directives to disappear. No new exclusion,
+function deletion, queue, wrapper or runtime provider is introduced.
+
+### int21map.c: 30points/60lines to19points/48lines
+
+XP blob f796bbff2c998c5fe87a226253054498d832e261. Raw40/99 becomes32/100;
+nonerror delta-11/-12. Raw lines grow by one because excluded-body padding is
+counted raw; it is not a functional increase. All ten original error arms remain
+paired. Prior S9/S38 evidence is rechecked against current consumers, not treated
+as fresh final-package passes. Remaining points have these specific contracts:
+
+- X00234/X00244-X00246: AH59 returns ES:DI, not ES:BX. The original
+  NoTranslation table entry loses the protected descriptor conversion. The
+  existing ReturnESBX translator now selects the correct width-specific DI
+  setter only for AH59. S38's real error-pointer and poisoned high-EDI witness
+  prove the required pointer result; no copied translation algorithm.
+- X00237/X00240/X00242: AH06 and AX0C06 with DL=FF report empty input in ZF;
+  original PASS_CARRY_FLAG_16 restores only CF, discarding DOS's ZF. S38 recorded
+  FLAGS3246 returning3202. AX6300 similarly needs existing ReturnDSSI even with
+  non-DBCS build selection; S38 compared the real and protected returned pointer.
+- X00238/X00239/X00241: save DS/ES and reload unchanged selectors after the
+  real-mode call. CCPU load_pseudo_descr replaces their hidden attributes;
+  DpmiSwitchToProtectedMode restores CS/SS, not those hidden data-segment caches.
+  Do not overwrite selectors deliberately changed by a return-pointer API.
+- X00248-X00250: EXEC AL1 returns eight bytes of SS:SP and CS:IP in the
+  parameter block. Copy only successful load-only results back to their original
+  owner before freeing the bounce buffer. S38 observed A5 sentinels remaining
+  without this copy, and valid returned entry/stack values after it.
+- X00257: IOCTLMap2Bytes must use DS:DX/EDX. Original DS:0 discards the actual
+  caller offset. X00258/X00259/X00261 admit the existing DOS metadata pairs
+  46/66 and47/67 and map their25/2-byte packets. X00262 initializes format42's
+  length to5/7 based on packet flags rather than using uninitialized Length.
+  test/observation/dpmi_ioctl_boundary.c records actual buffer lengths and
+  balance around the real translator, with a test-only device token and no disk
+  writes. These are packet-contract fixes, not application-name exceptions.
+- X00263: a32-bit track packet's selector at+13 lies outside the13-byte
+  BufferedPBlock copy. Read it from the original ParameterBlock instead; the
+  offset still comes from the copied bytes. Retaining the original read would
+  access outside that copy. The existing controlled track witness checks transfer.
+
+Removed X00235/X00236/X00243/X00247/X00251-X00256/X00260. One explanatory
+comment is recorded here instead. All19 residual points remain pending.
+
+### modesw.c: 22points/68lines to18points/59lines
+
+XP blob ffcdfdb86acae2f1daee0686a70b5b190e099fea. Nonerror delta-4/-9.
+Two original kernel-i386 arms remain excluded, with no predicate expansion.
+The retained contracts were checked against current CCPU, DOSX and page owner:
+
+- X00264/X00265: exact prototypes and B page-domain leave operation. The
+  actual callbacks at ntvdm-exe/softpc/mvdm_dpmi_binding.c register B's
+  mvdm_softpc_wow_page_domain.c implementations. Leave restores DOSX GDT and
+  disables PG before real-mode access; reenter restores CR3/PG and WOW GDT.
+  This is an existing selected address-domain boundary, not F forwarding.
+- X00266/X00267/X00268/X00272/X00285: host _X86_ does not mean native V86
+  monitor. Retain original software branches for CCPU. c_setMSW changes CR0;
+  it does not reset CPL or all data/stack caches. load_pseudo_descr resets
+  limit/write/read/expand-down/default-width/DPL; original SS-limit-only update
+  leaves other protected attributes live. The callback path also retains the
+  original emulator IOPL handling. Two positive and two negative guard checks
+  continue validating selected/rejected branches and original error lines.
+- X00271/X00276: RF/NT must clear before PE. Existing PM-entry contract checks
+  131074 flag combinations/order cases; it is a sequencing fixture, not proof
+  of CPU execution. Existing real CCPU and DOSX package tests supplement it.
+- X00277/X00278: select DOSX GDT/IDT and enter PE before loading protected
+  selectors; then restore WOW page ownership. Reuse the current IDT-provider
+  and separate GDT/LDT shadows. S6 real WINMINE trace and selector-domain
+  counterexamples prove native descriptor/identity assumptions insufficient.
+- X00279-X00284: change mode before selector loads, and SS before ESP when
+  returning protected. CCPU load_stack_seg checks PE/VM and either loads a
+  paragraph base or validates the protected descriptor. Ordering therefore
+  changes address/validation semantics; moving only line directives is safe,
+  restoring native ordering is not. Existing PM-entry/descriptor cases apply.
+
+Removed X00270/X00273-X00275. X00269 retains only the rejected-arm line anchor. Inline register-index comments were
+removed without changing function tokens. The guard fixture generator formerly
+matched exact redundant #line strings. It now extracts each actual condition
+through its endif and verifies the named rejection, supplying the known original
+start line to the generated fixture. No test is removed or weakened to a pass.
+All18 residual points remain pending owner decision.
+
+The local proof and census are under build/t485-s23/p15. File review37/429,
+285/7321initial points,7036 unreviewed. Pending181 audit+12audio=193;
+approved retains0. Final net-15points/-21lines; final package verification
+and publication identities belong to the P15 receipt. Guest1746 unchanged.
+
+The first negative guard check correctly rejected the native branch but reported
+116 rather than110: a #line in a skipped arm is ignored by the preprocessor.
+Restore that arm's own #line110 and shorten its blank span; the selected code
+and selected logical lines stay unchanged. Initial text-only mapping was
+insufficient; the actual failed compiler output is retained. This is metadata
+for the already-proved kernel boundary, not independent justification to keep
+any functional difference. Final guard checks use the corrected source.
+
+### P15 final verification
+
+Final cached build0,dual26 hashes,actual branch guards2positive/2negative,
+61CCPU/DPMI cases,real Win16 startup/exit and NESticle menu/Escape pass.
+Existing131074-case PM-entry and descriptor fixture passes are retained after
+metadata-only correction. No full-suite repeat. Non-guest1340/801/823/517,
+8111points/45361lines;delta-15/-21;cumulative delivered reduction104/353.
+All3086 hashes agree;guest1746 exact. [Receipt](s23-p15-result.json).

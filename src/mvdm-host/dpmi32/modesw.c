@@ -107,25 +107,44 @@ Return Value:
 #line 101
     setMSW(getMSW() & ~MSW_PE);
 
-#line 103
 #if !defined(_X86_) || defined(CCPU)
     //BUGBUG This is a workaround to reload a 64k limit into SS for the
     // emulator, now that we are in real mode.
     // Not doing this would cause the emulator to do a hardware reset
     setCPL(0);
-    load_pseudo_descr(2); /* SS */
-    load_pseudo_descr(3); /* DS */
-    load_pseudo_descr(0); /* ES */
-    load_pseudo_descr(4); /* FS */
-    load_pseudo_descr(5); /* GS */
+    load_pseudo_descr(2);
+    load_pseudo_descr(3);
+    load_pseudo_descr(0);
+    load_pseudo_descr(4);
+    load_pseudo_descr(5);
 
 #line 109
 #else
 #line 110
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor
-#line 134
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 135
 
     setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_IN_V86, 0, 0);
@@ -158,20 +177,38 @@ Return Value:
 #line 163
     setMSW(getMSW() | MSW_PE);
 
-#line 165
 #if !defined(_X86_) || defined(CCPU)
     //BUGBUG This is a workaround to make sure the emulator goes back
     // to privilege level 3 now that we are in protect mode.
     // Not doing this would cause an access violation in dpmi32.
     setCPL(3);
 
-#line 171
 #else
-#line 172
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor
-#line 196
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 197
 
 #line 200
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_IN_PM, 0, 0);
@@ -231,7 +268,6 @@ Return Value:
     setFS((USHORT)0);
 
     (void)mvdm_softpc_wow_page_domain_reenter_protected();
-#line 246
 
 }
 

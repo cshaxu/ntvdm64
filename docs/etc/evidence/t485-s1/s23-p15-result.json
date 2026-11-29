@@ -1,0 +1,280 @@
+{
+  "scope": "T485 S23 P15 complete files36-37",
+  "build_exit": 0,
+  "package": "build/t485-s23/p15/runtime-final",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "408E3BF561B0C23634151C325A8B06C0F759C7189F31634A6F7F4449F221B558"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "408E3BF561B0C23634151C325A8B06C0F759C7189F31634A6F7F4449F221B558"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "FFD0A1A39A5DEA3F3AF6DE711FDEB90985169584A32A7074D32D81BCC0A5C516"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "FFD0A1A39A5DEA3F3AF6DE711FDEB90985169584A32A7074D32D81BCC0A5C516"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "DC9B7B59E0F6A44819C9FC00265E6D58DA2A20A6D7F0FAC47D3F44A28C6C4842"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "DC9B7B59E0F6A44819C9FC00265E6D58DA2A20A6D7F0FAC47D3F44A28C6C4842"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "4E53C8CBAA42856B81DDCCB3CAE0D6C4E852FD94D1712EB59272F9F1C2D0DF02"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "4E53C8CBAA42856B81DDCCB3CAE0D6C4E852FD94D1712EB59272F9F1C2D0DF02"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "C244801F3367EB3C8E9930EA647E784E29373F72856C5BE61F1BF55CA9D6ED32"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "C244801F3367EB3C8E9930EA647E784E29373F72856C5BE61F1BF55CA9D6ED32"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "A677A866ABAB8C97EBFE55E6A0CF927250DED181D615B1313EF90E64717D169B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "A677A866ABAB8C97EBFE55E6A0CF927250DED181D615B1313EF90E64717D169B"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "934EB318DE0A565C68544AD83FA1A46E6D9851C1AFA79CF1C79FC2D2C8DEF0E7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "934EB318DE0A565C68544AD83FA1A46E6D9851C1AFA79CF1C79FC2D2C8DEF0E7"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "FDFA096F2528B74AF4670A70F289E15B518BBCD43C78CFC97ECFFECD9E2EB066"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "FDFA096F2528B74AF4670A70F289E15B518BBCD43C78CFC97ECFFECD9E2EB066"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "317F4E179FA3FEADDAE5A35F07849382B29732F1291F452632B1808FB3A7DE19"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "317F4E179FA3FEADDAE5A35F07849382B29732F1291F452632B1808FB3A7DE19"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "535D76A891D94A701BDEB9F9E0A4EF3E2ECBFB56885C64774E9EF92C05E3FCCC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "535D76A891D94A701BDEB9F9E0A4EF3E2ECBFB56885C64774E9EF92C05E3FCCC"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "57D7F283039F22DA1F3BE22550247D914F5C2358ED72F50B99E8C43F2549562E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "57D7F283039F22DA1F3BE22550247D914F5C2358ED72F50B99E8C43F2549562E"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "6FE314829C2A2F118917E64AE180EE1C58D1E062965C9C35F162FA4F98EAC9DE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "6FE314829C2A2F118917E64AE180EE1C58D1E062965C9C35F162FA4F98EAC9DE"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "1AE0A204773D9903894DE6C7239EBDB247B2F64E4970922046239286B5A16BE0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "1AE0A204773D9903894DE6C7239EBDB247B2F64E4970922046239286B5A16BE0"
+    }
+  ],
+  "tests": {
+    "pm_entry_cases": 131074,
+    "pm_entry_failures": 0,
+    "descriptor_domain": "PASS",
+    "modesw_guards": "2 selected + 2 original-line rejection PASS",
+    "ccpu_dpmi_cases": 61,
+    "real_win16": "PASS",
+    "real_dos4gw_menu_escape": "PASS"
+  },
+  "full": "P12 30-file checkpoint retained; next Full at40 completed files",
+  "mirror_before": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "points": 8126,
+    "lines": 45382,
+    "added": 13039,
+    "nonerror_different": 517,
+    "deleted": 32343
+  },
+  "mirror_after": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8111,
+    "lines": 45361,
+    "deleted": 32343,
+    "added": 13018
+  },
+  "mirror_delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "points": -15,
+    "lines": -21,
+    "added": -21,
+    "nonerror_different": 0,
+    "deleted": 0
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/dpmi32/int21map.c",
+      "original_blob": "f796bbff2c998c5fe87a226253054498d832e261",
+      "sha256": "acbd6410ce71bd9983ea9d3103df07855ccf7a449c7985acb684f7a72d2d8af2",
+      "raw_before": [
+        40,
+        99
+      ],
+      "raw_after": [
+        32,
+        100
+      ],
+      "nonerror_before": [
+        30,
+        60
+      ],
+      "nonerror_after": [
+        19,
+        48
+      ],
+      "exclusions": 10
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/modesw.c",
+      "original_blob": "ffcdfdb86acae2f1daee0686a70b5b190e099fea",
+      "sha256": "54a5c77f24ea07cb038e0827dec9530d727bdcbd1faea049ba9396e652ca61cd",
+      "raw_before": [
+        21,
+        120
+      ],
+      "raw_after": [
+        23,
+        142
+      ],
+      "nonerror_before": [
+        22,
+        68
+      ],
+      "nonerror_after": [
+        18,
+        59
+      ],
+      "exclusions": 2
+    }
+  ],
+  "disposition": {
+    "removed": [
+      "X00235",
+      "X00236",
+      "X00243",
+      "X00247",
+      "X00251",
+      "X00252",
+      "X00253",
+      "X00254",
+      "X00255",
+      "X00256",
+      "X00260",
+      "X00270",
+      "X00273",
+      "X00274",
+      "X00275"
+    ],
+    "pending": [
+      "X00234",
+      "X00237",
+      "X00238",
+      "X00239",
+      "X00240",
+      "X00241",
+      "X00242",
+      "X00244",
+      "X00245",
+      "X00246",
+      "X00248",
+      "X00249",
+      "X00250",
+      "X00257",
+      "X00258",
+      "X00259",
+      "X00261",
+      "X00262",
+      "X00263",
+      "X00264",
+      "X00265",
+      "X00266",
+      "X00267",
+      "X00268",
+      "X00269",
+      "X00271",
+      "X00272",
+      "X00276",
+      "X00277",
+      "X00278",
+      "X00279",
+      "X00280",
+      "X00281",
+      "X00282",
+      "X00283",
+      "X00284",
+      "X00285"
+    ]
+  },
+  "review": {
+    "files": 37,
+    "total_files": 429,
+    "initial_points": 285,
+    "total_initial_points": 7321,
+    "unreviewed_initial_points": 7036,
+    "cumulative_delivered_reduction_points": 104,
+    "cumulative_delivered_reduction_lines": 353,
+    "pending_audit": 181,
+    "pending_audio": 12,
+    "approved_retains": 0
+  },
+  "guest": {
+    "files": 1746,
+    "byte_identical": 1746,
+    "modified": false
+  },
+  "quality_review": "Functional tokens unchanged;12 existing exclusions retained. No new runtime branch/provider/state. Fixture extracts real software-first conditions and asserts actual negative compiler lines. Residual API contracts individually recorded.",
+  "attempts": [
+    "First copy incomplete; restaging same root rejected; same staged package copy resumed.",
+    "First native negative branch emitted116 instead of110; restored rejected-arm anchor and rebuilt final package.",
+    "First final test launch preceded manifest completion and stopped before tests; retried after process exit and manifest existence.",
+    "Already-passing descriptor/PM sequencing fixtures retained after metadata-only correction; affected guards and previously unexecuted gates pass on final inputs."
+  ],
+  "commit": "Commit containing this receipt"
+}
