@@ -2398,3 +2398,5 @@ post-publication targeted checks.
 
 - [T485 S23 corrected command-file review](evidence/t485-s1/s23-command-lines-review.md).
 - [T485 S23 all-reviewed-files recheck](evidence/t485-s1/s23-reviewed-files-recheck.md).
+
+- [T485 S23 actual USERENV ordinal review](evidence/t485-s1/s23-cmdenv-review.md).

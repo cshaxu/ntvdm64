@@ -26,7 +26,7 @@ X00024,src/mvdm-host/dbgdll/module.c,replace,147,147,1,1,pending-owner-decision,
 X00026,src/mvdm-host/dbgdll/segment.c,replace,180,180,1,1,pending-owner-decision,s23-dbgdll-small-files.md: actual WINAPI consumer and decorated DLL export
 X00035,src/mvdm-host/dos/command/cmdconf.c,insert,12,12,0,2,pending-owner-decision,s23-command-lines-review.md: real guest SHELL path must use loaded package root
 X00037,src/mvdm-host/dos/command/cmdconf.c,replace,302,304,1,1,pending-owner-decision,s23-command-lines-review.md: real guest SHELL path must use loaded package root
-X00042,src/mvdm-host/dos/command/cmdenv.c,replace,589,589,1,1,unreviewed,
+X00042,src/mvdm-host/dos/command/cmdenv.c,replace,589,589,1,1,pending-owner-decision,"s23-cmdenv-review.md: actual x86 USERENV ordinal125 is ForceSyncFgPolicy, not directory API"
 X00043,src/mvdm-host/dos/command/cmdexec.c,insert,18,18,0,9,unreviewed,
 X00044,src/mvdm-host/dos/command/cmdexec.c,replace,312,321,1,1,unreviewed,
 X00045,src/mvdm-host/dos/command/cmdexec.c,insert,322,331,0,2,unreviewed,

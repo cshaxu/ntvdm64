@@ -48,15 +48,20 @@ perform parallel Win3.1 installation acceptance. [Receipt](../etc/evidence/t485-
 First file dbgdll/dbgdll.c completed its review:3points/6lines remain pending
 owner decision, no restoration. The real /Gz candidate failed imported CCPU
 ABI linkage and was withdrawn; [evidence](../etc/evidence/t485-s1/s23-dbgdll-abi.md).
-Host review8/429 initial differing files,41/7321 initial points;
+Host review9/429 initial differing files,42/7321 initial points;
 14 format/line points restored (1 previously delivered,13 in P3),
-approved retains0, pending27, initial unaudited7280.
+approved retains0, pending28, initial unaudited7279.
 Owner-directed recheck completed8/8 reviewed files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Line drift is not retention evidence; all such pending proposals withdrawn.
 [Exception review](../etc/evidence/t485-s1/s23-excptn-review.md)
 and [three following files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md).
-Next ordered file is dos/command/cmdenv.c,1point/2lines.
+The actual [USERENV export review](../etc/evidence/t485-s1/s23-cmdenv-review.md)
+confirms ordinal125 now denotes an unrelated function. Current ordered file
+is dos/command/cmdexec.c,20points/95lines, under complete-call-chain review;
+its points are not yet counted complete. Completing it triggers the ten-file
+Full checkpoint. The side session currently owns nt_sbdsp.c's audio/DMA repair
+and build/publication; do not run concurrent delivery against the same cache.
 P1's urgent [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) adds
 one authorized point/5lines, X08203, without claiming a whole-file audit.
 Remaining non-mvdm99 differing files/881points belong to S24.
