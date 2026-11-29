@@ -2369,3 +2369,5 @@ post-publication targeted checks.
 - [T485 tracked guest original identity audit](evidence/t485-s1/guest-source-final-identity.md).
 
 - [T485 WINOLDAP targeted test delivery](evidence/t485-s1/g093-test-delivery.md).
+
+- [T485 S19 closure](evidence/t485-s1/s19-closure.md), [final receipt](evidence/t485-s1/s19-final-result.json), [inventory](evidence/t485-s1/s19-closure-inventory.json).

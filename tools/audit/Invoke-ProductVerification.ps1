@@ -213,6 +213,9 @@ try {
             }
         }
         if($desktopFailures.Count){throw ($desktopFailures -join [Environment]::NewLine)}
+        Invoke-Gate 'wow-native-launch' {
+            & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch"
+        }
         Invoke-Gate 'wow-sol-options' {
             & "$repo/test/integration/verify-wow-sol-options.ps1" -PackageRoot $sourceRuntime -BuildRoot "$log/sol-options" -NoTrace
         }

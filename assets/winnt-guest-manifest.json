@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "8cdf6dbbbdd5a8c4311d1e432e1bac09a4f52132293ac8f5119d8e006949d368",
+  "archive_sha256": "85442cff142348cf20f4fef15ada4567d116c03713faa3828e239165a0c8d586",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -18,7 +18,6 @@
     "WINNT/SYSTEM32/NETAPI.DLL",
     "WINNT/SYSTEM/OLESVR.DLL",
     "WINNT/SYSTEM32/PMSPL.DLL",
-    "WINNT/SYSTEM32/RASAPI16.DLL",
     "WINNT/SYSTEM/TIMER.DRV",
     "WINNT/SYSTEM32/TOOLHELP.DLL",
     "WINNT/SYSTEM32/VCDEX.DLL",
@@ -41,7 +40,8 @@
     "WINNT/SYSTEM32/SETVER.EXE",
     "WINNT/SYSTEM32/NLSFUNC.EXE",
     "WINNT/SYSTEM32/SHARE.EXE",
-    "WINNT/SYSTEM32/ANSI.SYS"
+    "WINNT/SYSTEM32/ANSI.SYS",
+    "WINNT/SYSTEM32/WINOLDAP.MOD"
   ],
   "missing_static_modules": [],
   "files": [
@@ -475,18 +475,6 @@
       ]
     },
     {
-      "path": "WINNT/SYSTEM32/RASAPI16.DLL",
-      "bytes": 4960,
-      "sha256": "af31d54e742b4c34f451d40c7405c3198d67a77808d41b559336ad0b9fd49cad",
-      "source": "src\\mvdm\\wow16\\rasapi16\\RASAPI16.DLL",
-      "format": "NE",
-      "module": "RASAPI16",
-      "imports": [
-        "KERNEL",
-        "USER"
-      ]
-    },
-    {
       "path": "WINNT/SYSTEM32/CTL3DV2.DLL",
       "bytes": 27200,
       "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
@@ -829,6 +817,18 @@
       "format": "DOS/data",
       "module": null,
       "imports": []
+    },
+    {
+      "path": "WINNT/SYSTEM32/WINOLDAP.MOD",
+      "bytes": 2080,
+      "sha256": "506718e946b08b485e637dccd62bd786b242618045dfd2f51e8fd6de830a29dd",
+      "source": "Approved XP SP3 Professional original I386/WINOLDAP.MO_; T485 S19 G093",
+      "format": "NE",
+      "module": "WINOLDAP",
+      "imports": [
+        "KERNEL",
+        "USER"
+      ]
     }
   ],
   "acceptance": "Byte-identical preserved guest inputs and static NE closure; historical native tools retained without functional certification.",

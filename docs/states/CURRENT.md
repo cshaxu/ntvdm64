@@ -2,57 +2,52 @@
 
 ## Current Work
 
-**Active: M0 T485 S19** (Ordinary Mode), G076-G097.
-S16 completed G001-G033 with runtime16 final Full25/25 and original guest
-identity verification. S19 P8 targeted-test delivery:overall157/159;2 media items remain.
-[S16 closure](../etc/evidence/t485-s1/s16-closure.md) and
-[final receipt](../etc/evidence/t485-s1/g031-g033-result.json) retain evidence.
-The [working plan](../etc/operations/m0-t485-h-repair-plan.md) preserves
-S17-S20 and every remaining migration/capability obligation.
+**Active: M0 T485 S20** (Ordinary Mode), package and capability closure.
+S19 P9 completes159/159 migration directories with runtime9 Full26/26.
+[Closure](../etc/evidence/t485-s1/s19-closure.md),
+[receipt](../etc/evidence/t485-s1/s19-final-result.json).
+T485 is not complete: audio,LFN and both Win95 restart obligations remain.
+The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their scope.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S19, Ordinary Mode. |
+| Identifier Mode | M0 T485 S20, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Standing owner continuous-execution approval; S18 P5 closes G049-G075 with runtime5 Full25/25 and admits the next DIR cohort. |
-| Objective | Reconcile G076-G097 existing guest components with pinned XP SP1 and required original media/host counterparts, preserving zero guest binary modifications. |
-| Reference Baseline | S18 P5/runtime5; XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89; registered OpenNT original for not-yet-migrated files. |
-| Files And ABI Surface | G076-G097:22 directories,832 frozen entries; remaining WOW16 packages and their actual media/host boundaries. Required counterparts move with their consumer. |
+| Admission And Approval | Owner continuous-execution goal and approved S20 continuation after S19 P9 Full closure. |
+| Objective | Qualify and complete audio output/lifecycle, LFN behavior, real Win95 localized Exit-to-DOS PIF and independent DOS-return lifecycle against original XP guest, then close the coherent package. |
+| Reference Baseline | S19 P9 runtime9 Full26/26; all159 directories migrated; fixed XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
+| Files And ABI Surface | Existing guest/host filesystem, audio and shutdown owners, bounded compat bindings, existing private-desktop integration probes and package manifests. Inspect actual owner/caller before changing a boundary. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Each P cached full build, dual publication/hash checks, affected targeted tests, commit,push. Ten-entry checkpoints and S closure require final-package Full. On unchanged inputs retry only failures/unexecuted gates. |
-| Expected Markers | Fixed Git identities and three-way comparisons; missing XP paths relocated or retired with evidence; original runtime archive identities; selected host ABI and actual affected guest boundaries verified. |
-| Asset Needs | Pinned local XP SP1 source; approved English x86 Professional SP3 media. Keep original guest binaries and ROM bytes unchanged. |
-| Constraints | DIR order, whole-file original restoration, minimal evidenced mirror diff, original guards/#error/#line; no Computer Use or guest rebuild/patch. Preserve unrelated work. |
-| Non-goals | Independent XP-only components belong to next T unless required by the current import. No new scheduler/backend or unrelated redesign. |
-| Reporting Requirements | Batch scope and functional changes before work; after work original-relative points/lines, current non-guest census and commit delta, exact migration/verification/publication state. |
-| Stop Conditions | Missing required original input, unsupported required ABI, unexplained regression or material unapproved boundary/mirror growth; resolve within authority or seek a bounded decision. |
-| Exit Criteria | All22 directories reconciled, dependencies and minimality recorded; original archive inputs used; final coherent published package Full passed; clean committed/pushed tree. |
-| Original Owner Request | Complete existing-component XP baseline migration through G097, host adapts to untouched original guest; avoid unnecessary repeated validation; retain later capability obligations. |
-| Similar-Issue Sweep | XP-absent generated products, moved source owners, duplicate intermediates, line endings/EOF, firmware consumers, archive/runtime divergence and false pass/skip claims. |
+| Verification | Each P cached full build, dual publication/hash checks, affected targeted tests, commit,push. Every10 completed files and S closure require final-package Full. Unchanged inputs retry only failed/unexecuted gates. |
+| Expected Markers | Actual audio completion/output and retirement; LFN create/enumerate/rename/error and long/non-ASCII cases; real Shell localized PIF, interactive DOS return and intended Windows restart; true process cleanup. |
+| Asset Needs | Approved original XP archive media and owned Win3.1/Win95 test installations; existing independent probes only. |
+| Constraints | No original guest patch/rebuild; no Computer Use, filename special cases, false LFN flags, synthetic shutdown success, duplicate filesystem/lifecycle state or unrelated architecture expansion. |
+| Non-goals | New XP-only components without a demonstrated direct dependency; arbitrary external application support; erasing approved Win95 return-code1 boundary. |
+| Reporting Requirements | Brief each bounded change; actual published test identity, capability gaps, source/provenance and non-guest mirror census with P delta. |
+| Stop Conditions | Missing required immutable input, unproved provider ABI, material new boundary or mirror growth outside standing approval; present concrete evidence and bounded options. |
+| Exit Criteria | Proposal requirements and both transferred Win95 obligations proven or explicitly owner-dispositioned; coherent final published package Full, clean committed/pushed tree. |
+| Original Owner Request | Host supports original XP guest binaries without modification; complete existing-component XP migration and required audio/LFN/modern-host capabilities, avoiding unnecessary repeated validation. |
+| Similar-Issue Sweep | Archive/runtime/test-input divergence; fake pass from cleanup; LFN versus Win95 IFS ownership; audio buffer completion versus actual output; shutdown versus restart-to-DOS lifecycle. |
 
-## S19 Progress
+## S20 Progress
 
-20/22 fully delivered; G079/G093 media remain open.
-[P8](../etc/evidence/t485-s1/g093-test-delivery.md) delivers the permanent
-WINOLDAP targeted test:runtime8 cached build,dual26 hashes,71 media identities,
-original candidate launch/retirement and missing-package rejection pass.
-Formal ZIP unchanged;13 host input hashes match runtime7. No guest rebuild.
-Two source groups since P6 Full25/25; S19 closure still requires Full.
-All97 G source ledgers have been processed:1781 mapped rows,1744 unique
-current declared XP source targets,zero hash mismatches. Independent
-[tracked-tree audit](../etc/evidence/t485-s1/guest-source-final-identity.md)
-checks all1746 tracked guest files:all raw XP originals,zero missing/different.
-SP1 EDIT/QBASIC archive originals also match. These are identity proofs,
-not permission to close media/capability gaps.
-S19 source reduction317points/276672lines includes partial G079(7/3476)
-and G093(3/324); XP source diff0.
-[G079](../etc/evidence/t485-s1/g079.md) media disposition and
-[G093](../etc/evidence/t485-s1/g093.md) original WINOLDAP archive admission
-remain pending owner decisions and final-package verification. G093 isolated
-XP-module WinExec/native output/module-retirement check passes; formal archive
-unchanged. Neither counts in157/159. S20 package/capability closure remains required.
+Admitted, implementation not yet started. Retain S18 multimedia API evidence,
+but do not infer every audio requirement passed. Use the original
+[Win95 handoff](../etc/operations/m0-t482-win95-dos-restart-plan.md) for the
+localized PIF and independent downstream transition; neither is waived.
+
+## S19 Closure Record
+
+[Closure](../etc/evidence/t485-s1/s19-closure.md),
+[inventory](../etc/evidence/t485-s1/s19-closure-inventory.json),
+[receipt](../etc/evidence/t485-s1/s19-final-result.json).
+22/22 directories;532 unique raw XP files,294 retired paths,6 duplicate mappings.
+Final runtime9 build,dual28 hashes,71 media identities and Full26/26 passed.
+Owner-approved original WINOLDAP added and old RASAPI16 runtime removed.
+All1746 tracked guest files are raw XP originals; no guest rebuild or patch.
+Non-guest census1340/801/812/528 files,8192points/45674lines; final P delta0.
 
 ## S18 Closure Record
 
