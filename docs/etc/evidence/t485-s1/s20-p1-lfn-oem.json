@@ -1,0 +1,177 @@
+{
+  "packet": "T485 S20 P1",
+  "build_exit": 0,
+  "runtime": "build/t485-s20/runtime1",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "10D98ED0B898D35D990798C8B5297D078F669730FCEB7D0C7E565B5CF5D85B34"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "10D98ED0B898D35D990798C8B5297D078F669730FCEB7D0C7E565B5CF5D85B34"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "BE03C31FE836965E39E0BFEBB408B95869C3F315752C9569E57F18FE683EC991"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "BE03C31FE836965E39E0BFEBB408B95869C3F315752C9569E57F18FE683EC991"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "04FC5DB275EBD486EE519518E2A37F60F75979EA27EB150C2FBAD11ECA66FB96"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "04FC5DB275EBD486EE519518E2A37F60F75979EA27EB150C2FBAD11ECA66FB96"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "D44FED79D55C45D9D04A13EC68C3CBE9617E7C6A1ADF6D7B90406E0DD0818CF8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "D44FED79D55C45D9D04A13EC68C3CBE9617E7C6A1ADF6D7B90406E0DD0818CF8"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "AD1D4C1D654C4DEC798A26C2D60B1247C14E3E2F3B512C56C0ACFF1E3B66BADB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "AD1D4C1D654C4DEC798A26C2D60B1247C14E3E2F3B512C56C0ACFF1E3B66BADB"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "B550D1A823520A782157BB1CCB421F73ED9FA9660DD0273D3F79A49F5B5B9C57"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "B550D1A823520A782157BB1CCB421F73ED9FA9660DD0273D3F79A49F5B5B9C57"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "753BF0EC8ADD4A3E0E175F02BAC09F4AF0585E4563CD894D5618BF37351744E2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "753BF0EC8ADD4A3E0E175F02BAC09F4AF0585E4563CD894D5618BF37351744E2"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "4C252A09CA07DA72928CACD111063FCE37B031E67E35D7DEBFFA0147BA0AA94F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "4C252A09CA07DA72928CACD111063FCE37B031E67E35D7DEBFFA0147BA0AA94F"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "8E1982E87C78710932D02E23107BAFBE0313F027D390ED213D9B2A4E4A531F6B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "8E1982E87C78710932D02E23107BAFBE0313F027D390ED213D9B2A4E4A531F6B"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "35E69793E21E18623EE0F4367741CC0CE13E5043E18B1A3012728CC2A84D6891"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "35E69793E21E18623EE0F4367741CC0CE13E5043E18B1A3012728CC2A84D6891"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "6C45690FB3D7AE650D36D119886088B7168E38B8836E283DDCB97198681361D6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "6C45690FB3D7AE650D36D119886088B7168E38B8836E283DDCB97198681361D6"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "D130BCC13F4C4B8621DBE884DEA931EF92EEFBF0A6472F05AAE1A3BFBCA1FB2F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "D130BCC13F4C4B8621DBE884DEA931EF92EEFBF0A6472F05AAE1A3BFBCA1FB2F"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "DD8E495BE3BCE644136E746C5E47C97328609B5547498A115A7FD515E142F90C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "DD8E495BE3BCE644136E746C5E47C97328609B5547498A115A7FD515E142F90C"
+    }
+  ],
+  "unit_x86": "PASS counted OEM bytes, exact fit, overflow, allocation, empty input, terminator distinction and conversion errors",
+  "unit_x64": "PASS counted OEM bytes, exact fit, overflow, allocation, empty input, terminator distinction and conversion errors",
+  "guest": [
+    {
+      "enumerationOemBytes": "exact",
+      "codepage": 437,
+      "result": "PASS",
+      "phase": 7,
+      "kind": "COM",
+      "exit": 0
+    },
+    {
+      "enumerationOemBytes": "exact",
+      "codepage": 437,
+      "result": "PASS",
+      "phase": 7,
+      "kind": "EXE",
+      "exit": 0
+    }
+  ],
+  "original_failure": {
+    "package": "build/t485-s19/runtime9",
+    "cases": [
+      {
+        "case": "lfn-expanded",
+        "operations_complete": true,
+        "exit": 0,
+        "input_nonascii_hex": "82",
+        "enumerated_name_hex": "4c6f6e672066696c6520636166e92072656e616d65642062792067756573742e747874",
+        "guest_codepage": 437,
+        "encoding_roundtrip": "FAIL"
+      },
+      {
+        "case": "lfn-wow",
+        "operations_complete": true,
+        "exit": 0,
+        "input_nonascii_hex": "82",
+        "enumerated_name_hex": "4c6f6e672066696c6520636166e92072656e616d65642062792067756573742e747874",
+        "guest_codepage": 437,
+        "encoding_roundtrip": "FAIL"
+      }
+    ],
+    "native_control": {
+      "GetOEMCP": 437,
+      "GetACP": 1252,
+      "character": "U+00E9",
+      "counted_oem_output_hex": "E9",
+      "status": 0,
+      "process_arch": "x64"
+    },
+    "product_binding": "ntvdm.exe.map imports RtlUnicodeStringToCountedOemString from ntdll; RtlOemStringToUnicodeString and non-counted output already use compat Win32 CP_OEMCP",
+    "xp_contract": "base/ntos/rtl/nls.c:817 OEM counted, no implicit terminator; conversion failure detectable",
+    "next": "Verify x86 native control and repair shared compat counted-OEM binding with original size/allocation/error contract; retain DEM mirror unchanged",
+    "product_changes": false
+  },
+  "native_x86": "bits=32 oem=437 ansi=1252 status=0 byte=E9",
+  "mirror_delta": {
+    "files": 0,
+    "points": 0,
+    "lines": 0
+  },
+  "remaining": [
+    "concurrent LFN instances and handle lifecycle",
+    "complete S20 error/coverage review",
+    "S20 final Full closure"
+  ]
+}

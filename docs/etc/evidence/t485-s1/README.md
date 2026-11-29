@@ -431,3 +431,5 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [G093 permanent targeted test delivery](g093-test-delivery.md), [receipt](g093-test-delivery.json).
 
 - [T485 S19 closure](s19-closure.md), [final receipt](s19-final-result.json), [inventory](s19-closure-inventory.json).
+
+- [T485 S20 P1 counted OEM repair](s20-p1-lfn-oem.md), [receipt](s20-p1-lfn-oem.json).

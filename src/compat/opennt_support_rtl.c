@@ -186,15 +186,25 @@ static NTSTATUS opennt_support_convert_to_unicode(PUNICODE_STRING destination, P
     return 0;
 }
 
-static NTSTATUS opennt_support_convert_from_unicode(PANSI_STRING destination, PCUNICODE_STRING source, UINT code_page, BOOLEAN allocate)
+static NTSTATUS opennt_support_convert_from_unicode(PANSI_STRING destination, PCUNICODE_STRING source, UINT code_page, BOOLEAN allocate, BOOLEAN counted)
 {
     int bytes;
     SIZE_T needed;
+    BOOL used_default = FALSE;
+    BOOL *default_result = counted && GetOEMCP() != CP_UTF8 ? &used_default : NULL;
     if (destination == NULL || source == NULL || (source->Length != 0 && source->Buffer == NULL) || (source->Length % sizeof(WCHAR)) != 0) return STATUS_INVALID_PARAMETER;
     bytes = WideCharToMultiByte(code_page, 0, source->Buffer, source->Length / sizeof(WCHAR), NULL, 0, NULL, NULL);
     if (bytes == 0 && source->Length != 0) return opennt_support_last_error_status();
-    needed = (SIZE_T)bytes + 1u;
-    if (needed > USHRT_MAX) return STATUS_BUFFER_OVERFLOW;
+    /* XP counted strings have no implicit terminator, including exact-fit
+     * buffers. Empty counted input clears the descriptor without allocating. */
+    if (counted && bytes == 0) {
+        destination->Length = destination->MaximumLength = 0;
+        destination->Buffer = NULL;
+        return 0;
+    }
+    needed = (SIZE_T)bytes + (counted ? 0u : 1u);
+    if (needed > USHRT_MAX) return counted ? STATUS_INVALID_PARAMETER_2 : STATUS_BUFFER_OVERFLOW;
+    if (counted) destination->Length = (USHORT)bytes;
     if (allocate) {
         destination->Buffer = (PCHAR)HeapAlloc(GetProcessHeap(), 0, needed);
         if (destination->Buffer == NULL) return STATUS_NO_MEMORY;
@@ -202,11 +212,18 @@ static NTSTATUS opennt_support_convert_from_unicode(PANSI_STRING destination, PC
     } else if (destination->Buffer == NULL || destination->MaximumLength < needed) {
         return STATUS_BUFFER_OVERFLOW;
     }
-    if (bytes != 0 && WideCharToMultiByte(code_page, 0, source->Buffer, source->Length / sizeof(WCHAR), destination->Buffer, bytes, NULL, NULL) != bytes) {
+    if (bytes != 0 && WideCharToMultiByte(code_page, 0, source->Buffer, source->Length / sizeof(WCHAR), destination->Buffer, bytes, NULL, default_result) != bytes) {
         if (allocate) RtlFreeAnsiString(destination);
         return opennt_support_last_error_status();
     }
-    destination->Buffer[bytes] = '\0';
+    if (used_default) {
+        if (allocate) {
+            HeapFree(GetProcessHeap(), 0, destination->Buffer);
+            destination->Buffer = NULL;
+        }
+        return STATUS_UNMAPPABLE_CHARACTER;
+    }
+    if (!counted) destination->Buffer[bytes] = '\0';
     destination->Length = (USHORT)bytes;
     return 0;
 }
@@ -246,8 +263,12 @@ NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING destination, PCOEM_ST
     return opennt_support_convert_to_unicode(destination, source, CP_OEMCP, allocate);
 }
 NTSTATUS NTAPI RtlAnsiStringToUnicodeString(PUNICODE_STRING destination, PCANSI_STRING source, BOOLEAN allocate) { return opennt_support_convert_to_unicode(destination, (PCOEM_STRING)source, CP_ACP, allocate); }
-NTSTATUS NTAPI RtlUnicodeStringToOemString(POEM_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode((PANSI_STRING)destination, source, CP_OEMCP, allocate); }
-NTSTATUS NTAPI RtlUnicodeStringToAnsiString(PANSI_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode(destination, source, CP_ACP, allocate); }
+NTSTATUS NTAPI RtlUnicodeStringToOemString(POEM_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode((PANSI_STRING)destination, source, CP_OEMCP, allocate, FALSE); }
+NTSTATUS NTAPI RtlUnicodeStringToAnsiString(PANSI_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode(destination, source, CP_ACP, allocate, FALSE); }
+/* Keep the counted OEM API on the same public code-page provider as the
+ * other OEM conversions. Modern NTDLL returned ANSI bytes in the reached
+ * LFN path; the guest requires OEM bytes and unmappable-character status. */
+NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(POEM_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode((PANSI_STRING)destination, source, CP_OEMCP, allocate, TRUE); }
 VOID NTAPI RtlFreeUnicodeString(PUNICODE_STRING value) { if (value != NULL && value->Buffer != NULL) HeapFree(GetProcessHeap(), 0, value->Buffer); if (value != NULL) { value->Buffer = NULL; value->Length = value->MaximumLength = 0; } }
 VOID NTAPI RtlFreeOemString(POEM_STRING value) { RtlFreeAnsiString((PANSI_STRING)value); }
 VOID NTAPI RtlFreeAnsiString(PANSI_STRING value) { if (value != NULL && value->Buffer != NULL) HeapFree(GetProcessHeap(), 0, value->Buffer); if (value != NULL) { value->Buffer = NULL; value->Length = value->MaximumLength = 0; } }

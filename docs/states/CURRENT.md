@@ -35,12 +35,12 @@ The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their sco
 
 ## S20 Progress
 
-Owner scope update 2026-11-29: S20 focuses exclusively on LFN. Initial audio
-source/test inspection made no product or test changes; its findings and
-S18 multimedia evidence transfer to planned S21. The existing media probe
-uses silent PCM and does not yet prove actual audio output.
-Win95 restart work and both retained obligations are outside this T;
-see the final [queued proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md).
+[S20 P1](../etc/evidence/t485-s1/s20-p1-lfn-oem.md) repairs the counted OEM
+host binding without mirror or guest changes. Cached build,dual26 hashes,
+x86/x64 unit contracts and runtime1 DOS/WOW long-name operations with exact
+OEM bytes pass. Concurrent LFN/error/lifecycle coverage and final S20 Full
+remain open; P1 is not S20 closure. Audio remains S21; S22-S25 retain diff audit.
+Win95 DOS return remains outside this T in the final Queue candidate.
 
 ## S19 Closure Record
 
