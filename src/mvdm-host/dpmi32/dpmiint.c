@@ -43,13 +43,11 @@ Comments:
 extern ULONG c_getCS_BASE(void), c_getCS_LIMIT(void);
 extern USHORT c_getCS_AR(void);
 extern int c_getCPL(void);
-extern int c_getVM(void);
 extern VOID IN8(PULONG, ULONG), IN16(PULONG, ULONG), IN32(PULONG, ULONG);
 extern VOID OUT8(ULONG, ULONG), OUT16(ULONG, ULONG), OUT32(ULONG, ULONG);
 extern void ccpu386CompleteInstruction(void);
 #include "compat/include/monitor_context.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
-/* DIVERGENCE: original TIB storage/projections remain with its DPMI owner. */
 VDM_TIB VdmTib = {0};
 static void monitor_printer_view(mvdm_monitor_printer_view *view)
 {
@@ -152,11 +150,25 @@ Routine Description:
 
     DBGTRACE((USHORT)(VDMTR_TYPE_DPMI_SI | IntNumber), Sel, Offset);
 
-#line 116
 #if defined(_X86_) && !defined(CCPU)
 #error Unsupported kernel VDM interrupt registration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif      //_X86_
-#line 135
 
     return TRUE;
 }
@@ -495,10 +507,8 @@ Notes:
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM stack publication
 #endif
-#line 473
 }
 
-/* DOSX initialization alone does not grant ownership of a guest VMM's CPU. */
 static BOOL
 DpmiOwnsContext(VOID)
 {
@@ -568,16 +578,12 @@ Return Value:
         if (!SEGMENT_IS_PRESENT(Handlers[IntNumber].CsSelector)) {
             return FALSE;
         }
-        /* DIVERGENCE(MVDM-HOST-DIV-481): PushInt selects the return frame
-         * width from the registered handler flags. */
         BOOL WideFrame = (Handlers[IntNumber].Flags & VDM_INT_32) != 0;
         if (!BuildStackFrameWithWidth(3, WideFrame, &VdmStackPointer, &NewSP)) {
             return FALSE;
         }
-        /* A rejected frame does not commit the monitor's flag updates. */
         setEFLAGS(SaveEFLAGS & ~EFLAGS_TF_MASK);
         if (WideFrame) {
-#line 536
 
             *(PDWORD16)(VdmStackPointer-4) =  SaveEFLAGS;
             *(PDWORD16)(VdmStackPointer-8) =  getCS();
@@ -590,15 +596,20 @@ Return Value:
             *(PWORD16)(VdmStackPointer-4) = (WORD) getCS();
             *(PWORD16)(VdmStackPointer-6) = (WORD) getEIP();
             setEIP((DWORD)LOWORD(Handlers[IntNumber].Eip));
+#line 551
         }
         setESP(NewSP);
         setCS(Handlers[IntNumber].CsSelector);
 
-#line 555
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 564
     }
 
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_DISPATCH_INT, (USHORT)IntNumber, 0);
@@ -723,11 +734,34 @@ Routine Description:
     //
     // Fast iret (without executing final 16-bit iret)
     //
-#line 682
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM interrupt return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 710
     if (EndUseLockedPMStack()) {
         ULONG NewEIP, NewEFLAGS, NewCS;
 
@@ -743,11 +777,9 @@ Routine Description:
         // Pass 6 to BuildStackFrame since 6 words = 3 dwords
         //
         if (!BuildStackFrame(6, &VdmStackPointer, &NewSP)) {
-#line 725
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 728
             DpmiFaultHandler(STACK_FAULT, 0);
             return;
         }
@@ -813,8 +845,28 @@ Routine Description:
 #line 791
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM interrupt return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 815
     if (EndUseLockedPMStack()) {
         ULONG NewEIP, NewCS, NewEFLAGS;
 
@@ -824,11 +876,9 @@ Routine Description:
 
 
         if (!BuildStackFrame(3, &VdmStackPointer, &NewSP)) {
-#line 824
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 827
             DpmiFaultHandler(STACK_FAULT, 0);
             return;
         }
@@ -913,10 +963,14 @@ Return Value:
     SaveEFLAGS = getEFLAGS();
     SaveEIP = getEIP();
     SaveCS  = getCS();
-    if ((IntNumber == 13 || IntNumber == 6) && DpmiEmulateInstruction()) return TRUE;
+#line 911
+    if ((IntNumber == 13) || (IntNumber == 6)) {
+        if (DpmiEmulateInstruction()) {
+            return TRUE;
+        }
+    }
 
-    if (!SEGMENT_IS_PRESENT(Handlers[IntNumber].CsSelector)) { 
-#line 918
+    if (!SEGMENT_IS_PRESENT(Handlers[IntNumber].CsSelector)) {
         return FALSE;
     }
 
@@ -940,8 +994,8 @@ Return Value:
     if (!BuildStackFrame(8, &VdmStackPointer, &NewSP)) {
         //BUGBUG Check for double fault
         EndUseLockedPMStack();
-        /* EndUseLockedPMStack restores the outer stack only at depth 0. */
         setESP(SaveESP);
+#line 941
         return FALSE;
     }
 
@@ -973,11 +1027,15 @@ Return Value:
 
     setCS(Handlers[IntNumber].CsSelector);
 
-#line 969
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 978
 
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_DISPATCH_FAULT, (USHORT)IntNumber, 0);
     return TRUE;
@@ -1165,8 +1223,6 @@ Return Value:
 }
 
 #if !defined(_X86_) || defined(CCPU)
-#if defined(CPU_40_STYLE) && defined(CCPU)
-/* Read through the active CS cache and page mapping. Reject lookup failures. */
 static BOOL
 DpmiMappedCodeByte(ULONG Base, ULONG Offset, PUCHAR Value)
 {
@@ -1194,7 +1250,6 @@ DpmiNextCodeByte(ULONG Offset, PULONG Length, PUCHAR Value)
     ++*Length;
     return TRUE;
 }
-#endif
 #line 1164
 BOOL
 DpmiEmulateInstruction(
@@ -1229,7 +1284,6 @@ Return Value:
 #line 1192
     BOOL bReturn = FALSE;
 
-    /* Validate instruction prefixes and operands before dispatching side effects. */
     for (;;) {
         if (!DpmiNextCodeByte(Offset, &Length, &Opcode))
             return FALSE;

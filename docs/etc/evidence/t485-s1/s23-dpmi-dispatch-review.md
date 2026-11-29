@@ -1,0 +1,116 @@
+# S23 P12 DPMI declaration and dispatch review
+
+Fixed XP SP1: a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+Files 29 and 30 in the current ordered host audit. This is source review;
+final-package delivery evidence is recorded separately. Original guest unchanged.
+
+## dpmi32.h
+
+XP blob48f7629d2d40005a89ff21f20476bfc09c876923. Eight points/18 changed
+lines remain. No source edit and no declaration moved into another component.
+
+- X00159 selects the original emulator globals rather than the native kernel
+  VDM TIB fields. data.c owns these globals; stack.c/DOSX initialization and
+  interrupt returns consume them. Restoring only _X86_ selects different state
+  storage because the host compiler is x86 but the guest CPU is CCPU.
+- X00160/X00161 retain the original LDT definition for non-x86 and avoid a
+  second definition on x86. The actual SDK10.0.22621.0 winnt.h:8334 defines
+  _LDT_ENTRY. The original outer non-x86 arm did not include it on x86;
+  admitting the emulator arm requires this narrow guard, not a copied type.
+- X00162 must read the guest descriptor, not execute host LSL against the
+  same numeric selector. Consumers: buffer.c and dpmiselr.c.
+- X00163 must reload CCPU segment caches after descriptor changes. Original
+  FlushSelectorCache in dpmiselr.c reloads CS/DS/ES/FS/GS/SS as applicable;
+  restoring the native TRUE macro removes those updates. int31.c and
+  dpmiselr.c are actual callers.
+- X00164 exposes GetDescriptorMapping to CCPU. SetShadowDescriptorEntries
+  uses it for guest DIB/WinG mappings that are not IntelBase-plus-offset.
+- X00165 declares the shared explicit-width frame calculator. Software INT
+  frame width comes from the registered handler, independently of application
+  and stack widths; existing BuildStackFrame remains the original-ABI wrapper.
+  Real fixture case187 covers all application/frame/stack width combinations
+  and rejected frames. Removing the prototype loses the exact caller ABI;
+  replacing the call with the wrapper loses independent handler width.
+- X00166 selects FlushSelectorCache's VOID prototype in the opposite arm
+  from DpmiSetX86Descriptor. It cannot be assessed as only the unused latter
+  declaration: restoring the guard removes the actual cache-refresh prototype.
+
+These are pending owner decisions, not owner-approved retains. Existing line
+corrections accompany actual declaration insertions; line drift alone is not
+necessity evidence. No broader SDK/type replacement is introduced.
+
+## dpmiint.c
+
+XP blob0893ad911182976ad213fba7f9917236cbb741a3.
+Restore original nested exception-emulation dispatch, harmless formatting and
+original excluded-body extent. Remove redundant diagnostic directives, unused
+c_getVM declaration and added explanatory comments. Remove the extra local
+CPU_40_STYLE/CCPU helper guard: the original enclosing emulator arm already
+selects this implementation and its caller unconditionally uses the helpers.
+This removes a redundant conditional, not a new supported CPU configuration.
+
+Remaining functional groups and their concrete consumers:
+
+- X00167: CPU/device declarations, single VdmTib storage and synchronous
+  printer view. mvdm_standalone_worker binds the provider before worker entry;
+  compat/mvdm_vdm_tib binds the current host TEB to that record and
+  mvdm_monitor_printer consumes the typed view. Original private kernel TEB
+  storage is not the standalone modern host provider. Case184 covers record,
+  printer mode/buffer ownership and thread binding. No queue or second state.
+- X00168/X00171/X00186/X00190/X00194: native kernel VDM registration,
+  publication and fast-return paths are not CCPU providers. Keep original
+  emulator callbacks/guest IRET path and the original conditional structure;
+  excluded native bodies remain #error. Their guards remain measured diffs.
+- X00170: original 32-bit fault reflector writes CS at frame+4 then overwrites
+  it with FLAGS at frame+4. FLAGS belongs at +8 in the 12-byte IRET frame.
+  Retain this concrete frame-layout bug fix, not a generic safety check.
+- X00173/X00174/X00183/X00195: one DOSX ownership predicate shared by all
+  three dispatch entries. LDT/IDT initialization and active GDT/LDT identity
+  must match; WOW mapping ownership is resolved by its existing page domain.
+  Initial DOSX setup alone does not give it ownership of a later guest VMM.
+  Case185 exercises uninitialized/mismatched contexts through all entries;
+  original Win31/Win95 desktop and fullscreen regressions are Full gates.
+- X00175-X00180: preserve registered-handler frame width, full stack-pointer
+  result and defer FLAGS updates until frame acceptance. The original wrapper
+  uses CurrentAppFlags, which is a different width source. Rejected dispatch
+  must leave CPU state untouched. Existing case187 validates the calculator;
+  Full supplies actual guest transitions, not just synthetic frame evidence.
+- X00184/X00185/X00196/X00198/X00199: delay FLAGS mutation until acceptance;
+  successful instruction emulation keeps pre-fault FLAGS semantics. A failed
+  nested fault frame restores saved ESP because EndUseLockedPMStack restores
+  the outer stack only at depth zero. Case185 covers rejected frame/state.
+- X00202-X00213: bounded fetch from the active guest code mapping; decode
+  complete scalar CLI/STI/IN/OUT before side effects, use existing CPU/device
+  providers, advance the actual decoded length and preserve IRQ/debug boundary.
+  A contiguous host alias is not guest paged instruction memory. Real DOS4GW
+  CPL3/IOPL0 STI is documented by the earlier GOOD/BAD experiment; the original
+  emulator lacks the needed scalar handling. Existing cases181/182 cover48
+  scalar combinations and16 boundary/rejection cases, including cross-page
+  fetch, length15, unsupported/LOCK instructions and no premature port I/O.
+  Cases177-180/183 cover completion/trap/IRQ semantics; actual NESticle menu
+  is required in Full. Unsupported string I/O and privileged instructions are
+  still rejected; this review does not claim newly implemented capability.
+
+All residual line directives are metadata attached to retained adaptations,
+not independent justification for retaining functional differences. The audit
+removes the now-redundant ones after original control-flow/layout restoration.
+The original emulator implementation and eight #error arms remain; no guest
+change, new outer dependency, queue, duplicate implementation or ABI added.
+
+## Verification boundary
+
+Initial builds/publications preceded the final redundant-directive sweep and
+are intermediate candidates only. The sealed source, runtime-sealed package,
+census-sealed and final Full receipt are the only final-delivery identities.
+No complete Full was run on the intermediate candidates.
+
+## Final verification
+
+Cached full build0; dual26 installed hashes match runtime-sealed. Core61cases
+and Full28/28 pass without whole-suite retry. Original guest1746 byte-exact;
+all3086 source hashes agree with census. dpmiint.c47/256 to34/224, net-13/-32;
+raw51/346 to55/352 because excluded-body extent was recovered. All eight
+exclusion mappings resolve. Header8/18 unchanged. Cumulative audit reduction
+89points/233lines; review30/429files and213/7321initialpoints. Remaining42
+points in these two files are pending owner decision, not approved retains.
+[Receipt](s23-p12-result.json).

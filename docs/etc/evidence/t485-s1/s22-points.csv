@@ -78,61 +78,48 @@ X00154,src/mvdm-host/dpmi32/dpmi32.c,insert,218,218,0,2,pending-owner-decision,s
 X00155,src/mvdm-host/dpmi32/dpmi32.c,replace,223,225,1,1,pending-owner-decision,s23-command-lines-review.md: Existing wrapper returns unsupported fast-BOP registers for CCPU; original target requires kernel VDM context. Original guard/comments restored.
 X00156,src/mvdm-host/dpmi32/dpmi32.c,replace,304,306,1,1,pending-owner-decision,s23-command-lines-review.md: Kernel VDM TEB/VDM-state app flag publication unavailable for CCPU; original CurrentAppFlags/register-size path remains.
 X00158,src/mvdm-host/dpmi32/dpmi32.c,replace,380,382,1,1,pending-owner-decision,s23-command-lines-review.md: CCPU on x86 requires non-monitor IntelBase initialization and interrupt/fault hook registration.
-X00159,src/mvdm-host/dpmi32/dpmi32.h,replace,138,138,1,1,unreviewed,
-X00160,src/mvdm-host/dpmi32/dpmi32.h,insert,198,198,0,2,unreviewed,
-X00161,src/mvdm-host/dpmi32/dpmi32.h,insert,222,224,0,2,unreviewed,
-X00162,src/mvdm-host/dpmi32/dpmi32.h,replace,268,272,1,1,unreviewed,
-X00163,src/mvdm-host/dpmi32/dpmi32.h,replace,313,317,1,1,unreviewed,
-X00164,src/mvdm-host/dpmi32/dpmi32.h,replace,481,485,1,1,unreviewed,
-X00165,src/mvdm-host/dpmi32/dpmi32.h,insert,659,663,0,4,unreviewed,
-X00166,src/mvdm-host/dpmi32/dpmi32.h,replace,762,770,1,1,unreviewed,
-X00167,src/mvdm-host/dpmi32/dpmiint.c,insert,42,42,0,39,unreviewed,
-X00168,src/mvdm-host/dpmi32/dpmiint.c,replace,116,155,1,2,unreviewed,
-X00169,src/mvdm-host/dpmi32/dpmiint.c,insert,135,159,0,1,unreviewed,
-X00170,src/mvdm-host/dpmi32/dpmiint.c,replace,313,338,1,1,unreviewed,
-X00171,src/mvdm-host/dpmi32/dpmiint.c,replace,469,494,2,2,unreviewed,
-X00172,src/mvdm-host/dpmi32/dpmiint.c,insert,473,498,0,1,unreviewed,
-X00173,src/mvdm-host/dpmi32/dpmiint.c,insert,475,501,0,12,unreviewed,
-X00174,src/mvdm-host/dpmi32/dpmiint.c,insert,521,559,0,3,unreviewed,
-X00175,src/mvdm-host/dpmi32/dpmiint.c,replace,525,566,1,1,unreviewed,
-X00176,src/mvdm-host/dpmi32/dpmiint.c,replace,530,571,2,4,unreviewed,
-X00177,src/mvdm-host/dpmi32/dpmiint.c,replace,534,577,2,4,unreviewed,
-X00178,src/mvdm-host/dpmi32/dpmiint.c,replace,541,586,2,1,unreviewed,
-X00179,src/mvdm-host/dpmi32/dpmiint.c,delete,549,593,2,0,unreviewed,
-X00180,src/mvdm-host/dpmi32/dpmiint.c,replace,552,594,1,1,unreviewed,
-X00181,src/mvdm-host/dpmi32/dpmiint.c,insert,555,597,0,1,unreviewed,
-X00182,src/mvdm-host/dpmi32/dpmiint.c,insert,564,601,0,1,unreviewed,
-X00183,src/mvdm-host/dpmi32/dpmiint.c,insert,607,645,0,3,unreviewed,
-X00184,src/mvdm-host/dpmi32/dpmiint.c,replace,610,651,1,1,unreviewed,
-X00185,src/mvdm-host/dpmi32/dpmiint.c,insert,618,659,0,3,unreviewed,
-X00186,src/mvdm-host/dpmi32/dpmiint.c,replace,682,726,1,2,unreviewed,
-X00187,src/mvdm-host/dpmi32/dpmiint.c,insert,710,730,0,1,unreviewed,
-X00188,src/mvdm-host/dpmi32/dpmiint.c,insert,725,746,0,1,unreviewed,
-X00189,src/mvdm-host/dpmi32/dpmiint.c,insert,728,750,0,1,unreviewed,
-X00190,src/mvdm-host/dpmi32/dpmiint.c,replace,790,813,2,2,unreviewed,
-X00191,src/mvdm-host/dpmi32/dpmiint.c,insert,815,817,0,1,unreviewed,
-X00192,src/mvdm-host/dpmi32/dpmiint.c,insert,824,827,0,1,unreviewed,
-X00193,src/mvdm-host/dpmi32/dpmiint.c,insert,827,831,0,1,unreviewed,
-X00194,src/mvdm-host/dpmi32/dpmiint.c,replace,851,856,1,1,unreviewed,
-X00195,src/mvdm-host/dpmi32/dpmiint.c,insert,903,908,0,2,unreviewed,
-X00196,src/mvdm-host/dpmi32/dpmiint.c,replace,909,916,1,1,unreviewed,
-X00197,src/mvdm-host/dpmi32/dpmiint.c,replace,911,918,7,2,unreviewed,
-X00198,src/mvdm-host/dpmi32/dpmiint.c,insert,941,943,0,2,unreviewed,
-X00199,src/mvdm-host/dpmi32/dpmiint.c,insert,943,947,0,3,unreviewed,
-X00200,src/mvdm-host/dpmi32/dpmiint.c,insert,969,976,0,1,unreviewed,
-X00201,src/mvdm-host/dpmi32/dpmiint.c,insert,978,980,0,1,unreviewed,
-X00202,src/mvdm-host/dpmi32/dpmiint.c,replace,1159,1162,1,23,unreviewed,
-X00203,src/mvdm-host/dpmi32/dpmiint.c,replace,1163,1188,1,11,unreviewed,
-X00204,src/mvdm-host/dpmi32/dpmiint.c,replace,1190,1225,2,5,unreviewed,
-X00205,src/mvdm-host/dpmi32/dpmiint.c,replace,1194,1232,7,11,unreviewed,
-X00206,src/mvdm-host/dpmi32/dpmiint.c,replace,1202,1244,2,1,unreviewed,
-X00207,src/mvdm-host/dpmi32/dpmiint.c,replace,1205,1246,2,32,unreviewed,
-X00208,src/mvdm-host/dpmi32/dpmiint.c,replace,1209,1280,1,9,unreviewed,
-X00209,src/mvdm-host/dpmi32/dpmiint.c,replace,1219,1298,1,1,unreviewed,
-X00210,src/mvdm-host/dpmi32/dpmiint.c,replace,1221,1300,1,1,unreviewed,
-X00211,src/mvdm-host/dpmi32/dpmiint.c,replace,1226,1305,2,2,unreviewed,
-X00212,src/mvdm-host/dpmi32/dpmiint.c,replace,1229,1308,1,1,unreviewed,
-X00213,src/mvdm-host/dpmi32/dpmiint.c,insert,1236,1315,0,7,unreviewed,
+X00159,src/mvdm-host/dpmi32/dpmi32.h,replace,138,138,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00160,src/mvdm-host/dpmi32/dpmi32.h,insert,198,198,0,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00161,src/mvdm-host/dpmi32/dpmi32.h,insert,222,224,0,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00162,src/mvdm-host/dpmi32/dpmi32.h,replace,268,272,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00163,src/mvdm-host/dpmi32/dpmi32.h,replace,313,317,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00164,src/mvdm-host/dpmi32/dpmi32.h,replace,481,485,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00165,src/mvdm-host/dpmi32/dpmi32.h,insert,659,663,0,4,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00166,src/mvdm-host/dpmi32/dpmi32.h,replace,762,770,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00167,src/mvdm-host/dpmi32/dpmiint.c,insert,42,42,0,37,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00168,src/mvdm-host/dpmi32/dpmiint.c,replace,116,153,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00170,src/mvdm-host/dpmi32/dpmiint.c,replace,313,350,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00171,src/mvdm-host/dpmi32/dpmiint.c,replace,469,506,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00173,src/mvdm-host/dpmi32/dpmiint.c,insert,475,512,0,11,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00174,src/mvdm-host/dpmi32/dpmiint.c,insert,521,569,0,3,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00175,src/mvdm-host/dpmi32/dpmiint.c,replace,525,576,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00176,src/mvdm-host/dpmi32/dpmiint.c,replace,530,581,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00177,src/mvdm-host/dpmi32/dpmiint.c,replace,534,585,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00178,src/mvdm-host/dpmi32/dpmiint.c,replace,541,592,2,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00179,src/mvdm-host/dpmi32/dpmiint.c,replace,549,599,2,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00180,src/mvdm-host/dpmi32/dpmiint.c,replace,552,601,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00183,src/mvdm-host/dpmi32/dpmiint.c,insert,607,656,0,3,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00184,src/mvdm-host/dpmi32/dpmiint.c,replace,610,662,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00185,src/mvdm-host/dpmi32/dpmiint.c,insert,618,670,0,3,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00186,src/mvdm-host/dpmi32/dpmiint.c,replace,682,737,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00190,src/mvdm-host/dpmi32/dpmiint.c,replace,790,845,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00194,src/mvdm-host/dpmi32/dpmiint.c,replace,851,906,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00195,src/mvdm-host/dpmi32/dpmiint.c,insert,903,958,0,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00196,src/mvdm-host/dpmi32/dpmiint.c,replace,909,966,2,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00198,src/mvdm-host/dpmi32/dpmiint.c,insert,941,997,0,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00199,src/mvdm-host/dpmi32/dpmiint.c,insert,943,1001,0,3,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00202,src/mvdm-host/dpmi32/dpmiint.c,replace,1159,1220,1,21,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00203,src/mvdm-host/dpmi32/dpmiint.c,replace,1163,1244,1,10,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00204,src/mvdm-host/dpmi32/dpmiint.c,replace,1190,1280,2,5,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00205,src/mvdm-host/dpmi32/dpmiint.c,replace,1194,1287,7,10,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00206,src/mvdm-host/dpmi32/dpmiint.c,replace,1202,1298,2,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00207,src/mvdm-host/dpmi32/dpmiint.c,replace,1205,1300,2,32,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00208,src/mvdm-host/dpmi32/dpmiint.c,replace,1209,1334,1,9,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00209,src/mvdm-host/dpmi32/dpmiint.c,replace,1219,1352,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00210,src/mvdm-host/dpmi32/dpmiint.c,replace,1221,1354,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00211,src/mvdm-host/dpmi32/dpmiint.c,replace,1226,1359,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00212,src/mvdm-host/dpmi32/dpmiint.c,replace,1229,1362,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
+X00213,src/mvdm-host/dpmi32/dpmiint.c,insert,1236,1369,0,7,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
 X00214,src/mvdm-host/dpmi32/dpmiint.h,replace,23,23,1,1,unreviewed,
 X00215,src/mvdm-host/dpmi32/dpmiint.h,replace,25,25,1,1,unreviewed,
 X00216,src/mvdm-host/dpmi32/dpmiint.h,replace,27,27,1,1,unreviewed,

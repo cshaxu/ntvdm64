@@ -1,0 +1,445 @@
+{
+  "scope": "T485 S23 P12 files29-30 DPMI mirror minimization and Full checkpoint",
+  "build_exit": 0,
+  "runtime": "build/t485-s23/p12/runtime-sealed",
+  "publication": [
+    {
+      "sha256": "288DF83214712D9C8CA634B9650BF173DDA0B60B0C22FA5628A753EA2CFA79FE",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "288DF83214712D9C8CA634B9650BF173DDA0B60B0C22FA5628A753EA2CFA79FE",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "820E3857554183EE1952877ECD176243BF21887DE64BBBCD13EF2B7686089E64",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "820E3857554183EE1952877ECD176243BF21887DE64BBBCD13EF2B7686089E64",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "CC55B2AE081BA0E21A80AA8E4A8D66601395CEC873CD1FA24746CBBCAAA2151F",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "CC55B2AE081BA0E21A80AA8E4A8D66601395CEC873CD1FA24746CBBCAAA2151F",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "AF0976BE80E0B3D30CC80DE4569081A4B20DE5D3E23FA1CCF9CD97F6D69EDB60",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "AF0976BE80E0B3D30CC80DE4569081A4B20DE5D3E23FA1CCF9CD97F6D69EDB60",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "F102B8BB10A36C51A494F517E863C88929C61FA1DA765DB6BFA4B4CE74232047",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "F102B8BB10A36C51A494F517E863C88929C61FA1DA765DB6BFA4B4CE74232047",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "96F1E64956A34729AFCBECB7C0179883F02EA13EB98BB51039B77412F4CC8F1A",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "96F1E64956A34729AFCBECB7C0179883F02EA13EB98BB51039B77412F4CC8F1A",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "96FD90365F7FEFF1D7C030B9EB9CE825151ED41C7A0708FF14FD7320FB095FBD",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "96FD90365F7FEFF1D7C030B9EB9CE825151ED41C7A0708FF14FD7320FB095FBD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "2866F077B100B7642EF6A7ADC053C4FDDA90C5F18AD38A8F6A4D0CBFCFF64B77",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "2866F077B100B7642EF6A7ADC053C4FDDA90C5F18AD38A8F6A4D0CBFCFF64B77",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "1EBDB3236BDF3F036EB09DE2E85F5D3FEAEC3FF053A4F8A7CFAA0F5FC63EC980",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "1EBDB3236BDF3F036EB09DE2E85F5D3FEAEC3FF053A4F8A7CFAA0F5FC63EC980",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "64AD49E827F813CEB308998B67560389A6AEE7128E94A55597E10FEAF0B3BC95",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "64AD49E827F813CEB308998B67560389A6AEE7128E94A55597E10FEAF0B3BC95",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "5D51B0DB0B1E681D33E3F3EAFD83B3BB9628CAE86932678EB81C7DD9F69A619B",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "5D51B0DB0B1E681D33E3F3EAFD83B3BB9628CAE86932678EB81C7DD9F69A619B",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "8D6640D09776981F0BA0B264F611415ADC2EF8ACB9C627E976BC8E07B80386F7",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "8D6640D09776981F0BA0B264F611415ADC2EF8ACB9C627E976BC8E07B80386F7",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "E1AF0E5F6C2E102B9B78F0DE887EA2D733D52F3699E359826412AAA27B66EA4C",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "E1AF0E5F6C2E102B9B78F0DE887EA2D733D52F3699E359826412AAA27B66EA4C",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "full_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1276,
+      "CleanupMs": 362,
+      "Passed": true
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 50232,
+      "CleanupMs": 314,
+      "Passed": true
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 80984,
+      "CleanupMs": 343,
+      "Passed": true
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 103031,
+      "CleanupMs": 354,
+      "Passed": true
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 49410,
+      "CleanupMs": 360,
+      "Passed": true
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 115385,
+      "CleanupMs": 409,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-native-launch",
+      "ElapsedMs": 23342,
+      "CleanupMs": 327,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-sol-options",
+      "ElapsedMs": 23556,
+      "CleanupMs": 400,
+      "Passed": true
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18713,
+      "CleanupMs": 373,
+      "Passed": true
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 17896,
+      "CleanupMs": 386,
+      "Passed": true
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 20144,
+      "CleanupMs": 396,
+      "Passed": true
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 163,
+      "CleanupMs": 437,
+      "Passed": true
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65986,
+      "CleanupMs": 384,
+      "Passed": true
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 42174,
+      "CleanupMs": 303,
+      "Passed": true
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 37327,
+      "CleanupMs": 357,
+      "Passed": true
+    },
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 14809,
+      "CleanupMs": 357,
+      "Passed": true
+    },
+    {
+      "Gate": "native-gui",
+      "ElapsedMs": 9356,
+      "CleanupMs": 291,
+      "Passed": true
+    },
+    {
+      "Gate": "version-negatives",
+      "ElapsedMs": 1426,
+      "CleanupMs": 401,
+      "Passed": true
+    },
+    {
+      "Gate": "strict-dir",
+      "ElapsedMs": 12322,
+      "CleanupMs": 473,
+      "Passed": true
+    },
+    {
+      "Gate": "modern-edit-return",
+      "ElapsedMs": 35245,
+      "CleanupMs": 379,
+      "Passed": true
+    },
+    {
+      "Gate": "cooked-return",
+      "ElapsedMs": 40115,
+      "CleanupMs": 399,
+      "Passed": true
+    },
+    {
+      "Gate": "rapid-relaunch",
+      "ElapsedMs": 3703,
+      "CleanupMs": 363,
+      "Passed": true
+    },
+    {
+      "Gate": "interactive-relaunch",
+      "ElapsedMs": 7542,
+      "CleanupMs": 402,
+      "Passed": true
+    },
+    {
+      "Gate": "session-isolation",
+      "ElapsedMs": 9839,
+      "CleanupMs": 387,
+      "Passed": true
+    },
+    {
+      "Gate": "retirement-wiring",
+      "ElapsedMs": 3217,
+      "CleanupMs": 302,
+      "Passed": true
+    },
+    {
+      "Gate": "keyb-tsr-exit",
+      "ElapsedMs": 6767,
+      "CleanupMs": 349,
+      "Passed": true
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 6663,
+      "CleanupMs": 322,
+      "Passed": true
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20248,
+      "CleanupMs": 329,
+      "Passed": true
+    }
+  ],
+  "core": "61 real CCPU/DPMI boundary cases pass",
+  "source_proof": {
+    "source_sha256": "ee544b47a359ed0ec4171a71b842cf08cafb8c306062304774dbbd3d42dcb4f8",
+    "normalized_selected_tokens_equal": true,
+    "explicit_changes": [
+      "remove unused c_getVM prototype",
+      "remove redundant local CCPU guard while original enclosing emulator arm remains",
+      "restore equivalent XP nested short-circuit branch"
+    ],
+    "original_exclusion_arms": 8,
+    "guest_modified": false
+  },
+  "files": [
+    {
+      "order": 72,
+      "path": "src/mvdm-host/dpmi32/dpmi32.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmi32.h",
+      "original_blob": "48f7629d2d40005a89ff21f20476bfc09c876923",
+      "original_sha256": "755dfd9a38fb7d2a9733c9ae92398d454a8cc87670d0604ff334d2706522463d",
+      "current_sha256": "d7838caa642482033a411b0871af86b9026cd63380d64ce0f19da5d12ead242b",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 8,
+      "raw_lines": 18,
+      "nonerror_points": 8,
+      "nonerror_lines": 18,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 73,
+      "path": "src/mvdm-host/dpmi32/dpmiint.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmiint.c",
+      "original_blob": "0893ad911182976ad213fba7f9917236cbb741a3",
+      "original_sha256": "90e2f48596e42aa4786676145130d952f382eafadf81e658aa12ee8d0b826104",
+      "current_sha256": "ee544b47a359ed0ec4171a71b842cf08cafb8c306062304774dbbd3d42dcb4f8",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 55,
+      "raw_lines": 352,
+      "nonerror_points": 34,
+      "nonerror_lines": 224,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "mirror_before": {
+    "non_guest": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8139,
+    "lines": 45513
+  },
+  "mirror_after": {
+    "non_guest": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8126,
+    "lines": 45481
+  },
+  "mirror_delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -13,
+    "lines": -32
+  },
+  "dpmiint_raw_before": {
+    "points": 51,
+    "lines": 346
+  },
+  "dpmiint_raw_after": {
+    "points": 55,
+    "lines": 352
+  },
+  "raw_explanation": "Original excluded-body line extent recovered; excluded content remains error, with all eight mappings resolved. Nonexcluded differences decrease.",
+  "disposition": {
+    "removed": [
+      "X00169",
+      "X00172",
+      "X00181",
+      "X00182",
+      "X00187",
+      "X00188",
+      "X00189",
+      "X00191",
+      "X00192",
+      "X00193",
+      "X00197",
+      "X00200",
+      "X00201"
+    ],
+    "remaining": [
+      "X00159",
+      "X00160",
+      "X00161",
+      "X00162",
+      "X00163",
+      "X00164",
+      "X00165",
+      "X00166",
+      "X00167",
+      "X00168",
+      "X00170",
+      "X00171",
+      "X00173",
+      "X00174",
+      "X00175",
+      "X00176",
+      "X00177",
+      "X00178",
+      "X00179",
+      "X00180",
+      "X00183",
+      "X00184",
+      "X00185",
+      "X00186",
+      "X00190",
+      "X00194",
+      "X00195",
+      "X00196",
+      "X00198",
+      "X00199",
+      "X00202",
+      "X00203",
+      "X00204",
+      "X00205",
+      "X00206",
+      "X00207",
+      "X00208",
+      "X00209",
+      "X00210",
+      "X00211",
+      "X00212",
+      "X00213"
+    ]
+  },
+  "review": {
+    "files": 30,
+    "initial_files": 429,
+    "points": 213,
+    "initial_points": 7321,
+    "unreviewed": 7108,
+    "pending_audit_points": 124,
+    "pending_audio_points": 12,
+    "approved_retains": 0,
+    "cumulative_delivered_reduction_points": 89,
+    "cumulative_delivered_reduction_lines": 233
+  },
+  "guest": {
+    "files": 1746,
+    "byte_identical": 1746,
+    "modified": false
+  },
+  "limitations": [
+    "Audit completion is not owner approval of residual differences.",
+    "Intermediate builds/publications are not final delivery evidence.",
+    "Unsupported privileged/string instruction cases remain rejected; no new runtime capability claimed."
+  ],
+  "quality_review": "No new outer dependency, duplicate state machine, queue or algorithm. Existing synchronous providers and original emulator path remain. Selected token comparison passes after explicitly accounted equivalent branch and redundant declaration/guard changes.",
+  "commit": "Commit containing this receipt"
+}

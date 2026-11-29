@@ -48,81 +48,46 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review28/429 initial differing host files,158/7321 initial points;
-initial unaudited7163. P5 validated restorations total19points/63lines, including cmdexec
-reduction5points/30lines. The commit containing the joint receipt is P5.
-Approved retains0; pending82 audit points (79 original plus X08204/X08217/X08218)
-and12 urgent audio points,94 current pending rows. Partial consolidation is not
-counted as complete restoration.
+Source review30/429 initial differing host files,213/7321 initial points;
+initial unaudited7108. Approved retains0; pending124 audit points (121 original
+plus X08204/X08217/X08218) and12 audio points,136 pending rows. Partial
+consolidation is not counted as complete restoration. P12 final-package verification is complete; its receipt accompanies this commit.
+Delivered audit reduction89points/233lines; current population
+1340/801/823/517 files,8126points/45481lines.
 
-Owner-directed recheck completed8/8 earlier reviewed files without double
-counting: [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
+Owner-directed recheck completed8/8 earlier files without double counting:
+[recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Diagnostic line drift is not retention evidence; its nine retention opinions
-were withdrawn. [DBG ABI](../etc/evidence/t485-s1/s23-dbgdll-abi.md),
+were withdrawn. Actual functional/ABI evidence and per-point changes are in
+[command review](../etc/evidence/t485-s1/s23-command-lines-review.md),
+[DBG ABI](../etc/evidence/t485-s1/s23-dbgdll-abi.md),
 [exception](../etc/evidence/t485-s1/s23-excptn-review.md),
-[small files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md),
-[USERENV](../etc/evidence/t485-s1/s23-cmdenv-review.md) and
-[command review](../etc/evidence/t485-s1/s23-command-lines-review.md) preserve
-actual functional/ABI/integration evidence for remaining points.
+[small files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md) and
+[USERENV](../etc/evidence/t485-s1/s23-cmdenv-review.md).
 
-The tenth-file checkpoint is P5: cmdexec.c20points/95lines becomes15/65.
-Original declarations/control flow are restored and unreachable post-capture
-guards removed, retaining actual capture failure handling and owned inputs.
-All unchanged XP lines retain original mapping; no error exclusions change.
-The first cached build is invalidated by concurrent diagnostic source edits
-(build/t485-s23/p5/attempt1-invalidated.json), not delivery evidence.
-The subsequent joint cached build passed and runtime2 is dual-published with
-26 matching installed hashes. cmdexec SHA5339e87e2a9a4d0017b4b09ea5d042ada68856f668c537d83f110da8d66aed87;
-audio SHA77679320bb6a51728d7db49907f350b32d49664e01365ddbfcb267aa013583ba.
-Final runtime2 Full passed28/28, including COMMAND/native return, Windows
-desktops, SOL Options, lifecycle and actual DOS4GW/NESticle.
-[Joint receipt](../etc/evidence/t485-s1/s23-p5-result.json) records identities,
-all gates, preflight failures and census/delta. No passed gate was repeated.
-Documentation governance passes; this record accompanies the joint P5 delivery.
+Completed ten-file Full checkpoints: [P5](../etc/evidence/t485-s1/s23-p5-result.json)
+and [P9](../etc/evidence/t485-s1/s23-p9-result.json), each final-package28/28.
+Ordinary targeted deliveries: [P7](../etc/evidence/t485-s1/s23-p7-result.json),
+[P8](../etc/evidence/t485-s1/s23-p8-result.json),
+[P10](../etc/evidence/t485-s1/s23-p10-result.json),
+[P11](../etc/evidence/t485-s1/s23-p11-result.json). Each receipt preserves its
+source/package identity, dual-publication verification and actual tests.
+Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
+pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
+checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
-During Full, read-only review of cmdkeyb.c completed: X00063 remains1point/5lines
-for package KB16/KDF lookup and the required NTVDM.REG override contract.
-No source edit; ledger/pending are synchronized. P7 completes cmdmisc.c:
-8/93 to6/27; coupled cmdenv.c1/2 to3/16, net0points/-52lines. XP's initial
-environment preparation owns WOW projection; the duplicate rebuild is removed.
-Cached full build, dual26 hash publication, two real Win16 directory runs
-(ordinary/+4096byte environment) and native EDIT/COMMAND return pass.
-[Receipt](../etc/evidence/t485-s1/s23-p7-result.json). Logical line checks pass;
-#error and original guest preserved. The commit containing this receipt is P7.
-Cumulative audit diff reduction19points/115lines. Current population remains
-1340/801/814/526 files with8196points/45599lines; P7 delta0points/-52lines.
-P8 completes seven DEM files: dem.c4/6 to2/4; dem.h6/6, demdasd.c12/12,
-demdisp.c2/2, demerror.c4/4 and demfile.c6/6 each to0/0; demgset.c4/31 to4/27.
-Original exclusion conditions, #error and logical line mappings remain.
-Directory registration no longer clears before overwrite or substitutes a
-zero far-pointer segment. Original guest is unchanged. Cached full build,
-dual publication26/26hashes, rebuilt directory-state fixture, two real Win16
-directory runs and native EDIT/COMMAND return all pass.
-[Receipt](../etc/evidence/t485-s1/s23-p8-result.json). This receipt accompanies P8.
-P8 reduction32points/36lines; cumulative delivered audit reduction51/151.
-Current non-guest1340/801/819/521 files,8164points/45563lines.
-P9 demhndl.c completes the twentieth-file checkpoint:16/62 to13/54.
-Cached full build, dual26 publication hashes, rebuilt CCPU page test and
-final-package Full28/28 pass in one run. [Receipt](../etc/evidence/t485-s1/s23-p9-result.json).
-Cumulative delivered audit reduction54points/159lines; no local unverified
-restoration remains. Current non-guest1340/801/819/521,8161points/45555lines.
-Original guest1746 files remain byte-exact. Next ordered file demioctl.c.
-This receipt accompanies P9; S23 and T485 remain active.
-P10 completes demioctl.c1/1 to0/0, demlfn.h1/2 retained with actual
-stdcall-import evidence, demmisc.c1/1 and demmsg.c1/1 to0/0, and demsrch.c
-16/39 to5/19. Cached full build, dual26 hashes, directory reset115/115 and
-final-package DOS/WOW LFN pass. [Receipt](../etc/evidence/t485-s1/s23-p10-result.json).
-Cumulative delivered audit reduction68points/182lines; no local unverified
-restoration remains. Current non-guest1340/801/822/518,8147points/45532lines.
-Original guest1746 byte-exact. This receipt accompanies P10; next file
-was dpmi32/data.c. S23 and T485 remain active.
-P11 completes data.c3/38 to1/32, debug.c3/3 to0/0 and dpmi32.c7/18 to4/8.
-Cached full build, dual26 hashes, descriptor domain, DPMI boundary61cases,
-real Win16 directory probe and NESticle menu/Escape all pass.
-[Receipt](../etc/evidence/t485-s1/s23-p11-result.json) accompanies P11.
-Cumulative delivered audit reduction76points/201lines; no unverified local
-restoration remains. Current non-guest1340/801/823/517,8139points/45513lines.
-Guest1746 byte-exact. Next ordered file dpmi32.h; S23/T485 remain active.
+## P12 current delivery
+
+Files29-30 reviewed: dpmi32.h8/18 unchanged with concrete ABI/CPU evidence;
+dpmiint.c47/256 becomes34/224, delta-13points/-32lines. Original control-flow
+and excluded-body extent restored; redundant metadata/helper guard removed.
+[Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+Sealed cached build0, dual26 hashes,61 core cases and Full28/28 pass.
+[Receipt](../etc/evidence/t485-s1/s23-p12-result.json) identifies final inputs.
+Cumulative delivered audit reduction89points/233lines; no local unverified
+restoration remains. This is the third ten-file Full checkpoint.
+Current non-guest1340/801/823/517,8126points/45481lines. Original guest1746
+remain byte-exact. Initial candidate builds are not final-package evidence.
 
 ## S22 Closure Record
 
