@@ -30,7 +30,11 @@ ROI is qualitative: prevent actual corruption first, establish trustworthy exclu
 | S18 continuation | G049-G075, formerly planned S9. | Original scope retained. | First WOW16 group through multimedia, including actual audio call paths. |
 | S19 continuation | G076-G097, formerly planned S10. | Original scope retained. | Remaining WOW16 packages; reconcile all 159 original migration batches. |
 | S20 continuation | LFN support. | Owner split 2026-11-29. | Actual create/enumerate/rename/errors, long/non-ASCII paths, concurrency and cleanup; coherent publication and Full. |
-| S21 continuation | Audio support and final package closure. | Owner split 2026-11-29. | Actual output and lifecycle, coherent package, applicable regression and rollback; final T485 reconciliation. |
+| S21 continuation | Audio support. | Owner split 2026-11-29. | Actual output and lifecycle, coherent package, applicable regression and rollback. |
+| S22 appended | Establish the current XP mirror-diff census and ordered repair register. | Owner addition 2026-11-29. | Pinned XP raw Git objects, current hashes, proven exclusion masks, file/point order, synchronized pending decisions; no reuse of stale necessary-retain conclusions. |
+| S23 appended | Audit and simplify mvdm-host residual XP differences. | Follow S22 DIR file order and original line order. | Restore whole original units whenever feasible; minimize proved necessary adaptations and deliver each complete-file batch. |
+| S24 appended | Audit and simplify non-mvdm residual XP differences. | Follow S22 DIR file order and original line order. | Same original-first evidence standard; retain original C1/C2 connections and approved DLL ABI boundaries. |
+| S25 appended | Reconcile mvdm-guest originals and close the final XP diff/package audit. | Last component, then consolidated closure. | Hash-fast-path byte-identical guest files, restore any unjustified residual source/metadata difference without guest rebuild; final census/backlog reconciliation and published-package Full. |
 
 Repair S packets do not increment the 159-directory migration counter: it stays 39/159 until N004 delivers. N004 becomes 40/159 and still triggers the original Full cadence. Owner update 2026-11-26: every S closure additionally requires cached full build, dual publication, Full regression, commit and push irrespective of that counter. Every ten completed audit files also require that full five-step delivery; finish the current file before the checkpoint. Other P batches retain targeted tests. S13 retains its independent reconciliation responsibility. Existing G-series strict original-first policy remains unchanged.
 
@@ -80,3 +84,42 @@ Win95 localized Exit-to-DOS PIF and independent DOS-return/re-entry work move
 out of T485 to the last [Queue](../../states/QUEUE.md) candidate. Prior findings
 remain evidence; they no longer block S20, S21 or T485 closure. S20 is LFN only;
 S21 owns audio. Neither split declares those capabilities complete.
+
+## Appended XP mirror-diff audit scope
+
+Owner addition 2026-11-29: execute S22-S25 after S20 LFN and S21 audio.
+These are future S packets inside T485, not new Queue T candidates. Only
+Current admits one active S. T485 closure moves after S25; S21 cannot close it.
+
+Use XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects.
+Freeze the actual census at S22 admission, including S20/S21 changes; earlier
+8192-point/45674-line totals are a historical starting reference, not a fresh
+measurement. Component order is mvdm-host, non-mvdm, mvdm-guest; within each,
+use deterministic DIR relative-path order and original line order per file.
+Include all remaining differences, including previously approved retains.
+Already byte-identical files need identity confirmation, not repeated manual
+code review. Do not re-audit bodies already correctly excluded by #error.
+
+Presume original code valid. Restore complete code units, including unused
+retained-branch code, unless concrete bug, compile/ABI or integration evidence
+requires a difference. Current adapters depending on themselves are not proof.
+Minimize both non-excluded points and lines without fragmenting deletions or
+moving equivalent complexity into compat/shims. Preserve original conditional
+structure and #line. Qualified residuals stay in the synchronized pending
+backlog; missing evidence must be investigated, not relabelled necessary.
+Apply current approval rules to increases; this plan grants no blanket waiver.
+
+Report each file at entry and exit: baseline identity, original-relative
+non-excluded points/lines and delta, disposition and proof, excluded-branch
+and #line status, delivery state, cumulative files/points/lines restored and
+remaining. Each mirror-changing commit also reports the full non-guest census:
+total, byte-identical, identical/different after exclusions, residual points
+and lines, with before/after/delta. Guest counts are separate.
+
+Complete all reducible points in a file before building its cumulative batch.
+Use cached full build, dual publication, targeted tests, commit and push for
+ordinary substantive P delivery; every ten completed files and every S closure
+require Full on the final published package. Without code/input changes retry
+only failed/unexecuted gates. Preserve all original guest binaries unmodified.
+S25 consolidates actual final identities and evidence; audit completion alone
+never substitutes for restored-and-delivered code or accepted residuals.

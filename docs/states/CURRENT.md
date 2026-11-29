@@ -6,7 +6,8 @@
 S19 P9 completes159/159 migration directories with runtime9 Full26/26.
 [Closure](../etc/evidence/t485-s1/s19-closure.md),
 [receipt](../etc/evidence/t485-s1/s19-final-result.json).
-T485 is not complete: S20 owns LFN and S21 owns audio. Win95 restart-to-DOS
+T485 is not complete: S20 owns LFN, S21 owns audio, and the owner has appended
+S22-S25 for XP mirror-diff audit/simplification and final closure. Win95 restart-to-DOS
 has moved out of this T to the end of [Queue](QUEUE.md).
 The [working plan](../etc/operations/m0-t485-h-repair-plan.md) retains their scope.
 
