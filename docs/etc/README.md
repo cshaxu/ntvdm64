@@ -2418,3 +2418,5 @@ post-publication targeted checks.
 - [S23 DPMI dispatch review](evidence/t485-s1/s23-dpmi-dispatch-review.md).
 
 - [S23 P12 final delivery](evidence/t485-s1/s23-p12-result.json).
+
+- [S23 P13 final delivery](evidence/t485-s1/s23-p13-result.json).

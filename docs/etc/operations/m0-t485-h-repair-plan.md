@@ -32,9 +32,9 @@ ROI is qualitative: prevent actual corruption first, establish trustworthy exclu
 | S20 continuation | LFN support. | Owner split 2026-11-29. | Actual create/enumerate/rename/errors, long/non-ASCII paths, concurrency and cleanup; coherent publication and Full. |
 | S21 continuation | Audio support. | Owner split 2026-11-29. | Actual output and lifecycle, coherent package, applicable regression and rollback. |
 | S22 appended | Establish the current XP mirror-diff census and ordered repair register. | Owner addition 2026-11-29. | Pinned XP raw Git objects, current hashes, proven exclusion masks, file/point order, synchronized pending decisions; no reuse of stale necessary-retain conclusions. |
-| S23 appended | Audit and simplify mvdm-host residual XP differences. | Follow S22 DIR file order and original line order. | Restore whole original units whenever feasible; minimize proved necessary adaptations and deliver each complete-file batch. |
-| S24 appended | Audit and simplify non-mvdm residual XP differences. | Follow S22 DIR file order and original line order. | Same original-first evidence standard; retain original C1/C2 connections and approved DLL ABI boundaries. |
-| S25 appended | Reconcile mvdm-guest originals and close the final XP diff/package audit. | Last component, then consolidated closure. | Hash-fast-path byte-identical guest files, restore any unjustified residual source/metadata difference without guest rebuild; final census/backlog reconciliation and published-package Full. |
+| S23 appended | Audit and simplify mvdm-host residual XP differences. | Follow S22 DIR file order and original line order. | Continue current progress; restore complete original units, batch mechanical line fragments within each file, and minimize individually evidenced functional adaptations. |
+| S24 appended | Audit and simplify non-mvdm residual XP differences. | Follow S22 DIR file order and original line order. | Audit USER/OLE unconditional omissions by complete function/declaration/table; retain original C1/C2 and DLL ABI boundaries only with concrete evidence. |
+| S25 appended | Reconcile mvdm-guest originals and close the final XP diff/package audit. | Last component, then consolidated closure. | Verify original guest and final mirror/package identities, register completeness and historical same-metric reconciliation; final published-package Full. No guest rebuild. |
 
 Repair S packets do not increment the 159-directory migration counter: it stays 39/159 until N004 delivers. N004 becomes 40/159 and still triggers the original Full cadence. Owner update 2026-11-26: every S closure additionally requires cached full build, dual publication, Full regression, commit and push irrespective of that counter. Every ten completed audit files also require that full five-step delivery; finish the current file before the checkpoint. Other P batches retain targeted tests. S13 retains its independent reconciliation responsibility. Existing G-series strict original-first policy remains unchanged.
 
@@ -88,7 +88,7 @@ S21 owns audio. Neither split declares those capabilities complete.
 ## Appended XP mirror-diff audit scope
 
 Owner addition 2026-11-29: execute S22-S25 after S20 LFN and S21 audio.
-These are future S packets inside T485, not new Queue T candidates. Only
+These are sequential S packets inside T485, not new Queue T candidates. Only
 Current admits one active S. T485 closure moves after S25; S21 cannot close it.
 
 Use XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects.
@@ -123,3 +123,38 @@ require Full on the final published package. Without code/input changes retry
 only failed/unexecuted gates. Preserve all original guest binaries unmodified.
 S25 consolidates actual final identities and evidence; audit completion alone
 never substitutes for restored-and-delivered code or accepted residuals.
+
+### Owner clarification: continue existing progress and reconcile metrics
+
+Apply EXECUTION's current raw-byte-sensitive primary metric, excluding only
+proved original #error bodies; include newline/EOF/#line differences. Auxiliary
+format/line/source classifications are separate and independently aligned
+figures are not additive. No forced26k target. Closure requires evidence for
+every residual and no omitted harmless restoration, not a chosen total.
+
+S23 continues the existing mvdm-host DIR cursor; S24 follows non-mvdm DIR order
+and individually checks omitted USER/OLE functions, declaration groups and
+tables. S25 reconciles guest originals, final source/runtime manifests, complete
+registers and historical scale using matching populations/baselines/metrics.
+Do not restart completed files or reset delivered progress. Reuse valid evidence;
+recheck only invalid conclusions/direct dependencies. No new parallel ledger.
+
+Retained differences must separately justify responsibility, why original code
+cannot meet it, and why the specific adaptation is minimal. Unused/uncompiled
+code and diagnostic line drift cannot justify deletion or retention. Complete
+mechanical recovery once per file; investigate semantic differences individually.
+No new exclusion guards to conceal omissions, text deletion to merge blocks,
+or complexity shifted into shims. Mirror retirement is a separate architecture
+decision, not restoration. Pending decisions exclude unfinished investigations.
+
+Retain ordinary substantive-batch small five-step delivery, every-ten-file and
+S-closure Full checkpoints, complete-file-before-build, and failed/unexecuted-only
+retry for unchanged inputs. This rule synchronization alone requires no new
+whole-repository validation. Preserve all existing verified progress and packages.
+
+Historical evidence is not a replacement for current census: T483 S8's1903points/
+26243lines was not the last OpenNT baseline; later S19/S20 recorded574/815lines.
+P8's8164/45567 snapshot and independent#line classification use their own scope.
+The USER/OLE omission scope, baseline changes, formatting and later edits all
+need reconciliation; no precise share of the19324line gap has been established.
+N008 thoputil.cxx5096-to3936 is a1160line reduction, not3936 newly added XP lines.

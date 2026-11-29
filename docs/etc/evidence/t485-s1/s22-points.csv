@@ -120,23 +120,22 @@ X00210,src/mvdm-host/dpmi32/dpmiint.c,replace,1221,1354,1,1,pending-owner-decisi
 X00211,src/mvdm-host/dpmi32/dpmiint.c,replace,1226,1359,2,2,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
 X00212,src/mvdm-host/dpmi32/dpmiint.c,replace,1229,1362,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
 X00213,src/mvdm-host/dpmi32/dpmiint.c,insert,1236,1369,0,7,pending-owner-decision,s23-dpmi-dispatch-review.md: documented CPU/ABI/dispatch boundary; residual adaptation remains pending.
-X00214,src/mvdm-host/dpmi32/dpmiint.h,replace,23,23,1,1,unreviewed,
-X00215,src/mvdm-host/dpmi32/dpmiint.h,replace,25,25,1,1,unreviewed,
-X00216,src/mvdm-host/dpmi32/dpmiint.h,replace,27,27,1,1,unreviewed,
-X00217,src/mvdm-host/dpmi32/dpmimemr.c,replace,64,64,3,2,unreviewed,
-X00218,src/mvdm-host/dpmi32/dpmimemr.c,replace,113,112,3,2,unreviewed,
-X00219,src/mvdm-host/dpmi32/dpmimemr.c,replace,165,163,5,2,unreviewed,
-X00220,src/mvdm-host/dpmi32/dpmimemr.c,replace,237,232,6,2,unreviewed,
-X00221,src/mvdm-host/dpmi32/dpmimscr.c,replace,48,48,1,1,unreviewed,
-X00222,src/mvdm-host/dpmi32/dpmiselr.c,replace,36,36,1,6,unreviewed,
-X00223,src/mvdm-host/dpmi32/dpmiselr.c,replace,209,214,1,1,unreviewed,
-X00224,src/mvdm-host/dpmi32/dpmiselr.c,insert,220,225,0,6,unreviewed,
-X00225,src/mvdm-host/dpmi32/dpmiselr.c,replace,226,237,1,2,unreviewed,
-X00226,src/mvdm-host/dpmi32/dpmiselr.c,insert,231,241,0,1,unreviewed,
-X00227,src/mvdm-host/dpmi32/dpmiselr.c,replace,234,245,1,1,unreviewed,
-X00228,src/mvdm-host/dpmi32/dpmiselr.c,replace,298,309,1,1,unreviewed,
-X00229,src/mvdm-host/dpmi32/dpmiselr.c,insert,482,493,0,2,unreviewed,
-X00230,src/mvdm-host/dpmi32/dpmiselr.c,insert,484,497,0,37,unreviewed,
+X00214,src/mvdm-host/dpmi32/dpmiint.h,replace,23,23,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00215,src/mvdm-host/dpmi32/dpmiint.h,replace,25,25,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00216,src/mvdm-host/dpmi32/dpmiint.h,replace,27,27,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00217,src/mvdm-host/dpmi32/dpmimemr.c,replace,64,64,3,2,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00218,src/mvdm-host/dpmi32/dpmimemr.c,replace,113,112,3,2,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00219,src/mvdm-host/dpmi32/dpmimemr.c,replace,165,163,5,2,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00220,src/mvdm-host/dpmi32/dpmimemr.c,replace,237,232,6,2,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00221,src/mvdm-host/dpmi32/dpmimscr.c,replace,48,48,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00222,src/mvdm-host/dpmi32/dpmiselr.c,replace,36,36,1,6,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00223,src/mvdm-host/dpmi32/dpmiselr.c,replace,209,214,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00224,src/mvdm-host/dpmi32/dpmiselr.c,insert,220,225,0,5,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00225,src/mvdm-host/dpmi32/dpmiselr.c,replace,226,236,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00227,src/mvdm-host/dpmi32/dpmiselr.c,replace,234,244,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00228,src/mvdm-host/dpmi32/dpmiselr.c,replace,298,308,1,1,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00229,src/mvdm-host/dpmi32/dpmiselr.c,insert,482,492,0,2,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
+X00230,src/mvdm-host/dpmi32/dpmiselr.c,insert,484,496,0,29,pending-owner-decision,s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending.
 X00231,src/mvdm-host/dpmi32/i386/dpmi386.c,insert,31,31,0,2,unreviewed,
 X00232,src/mvdm-host/dpmi32/i386/dpmi386.c,replace,32,34,211,1,unreviewed,
 X00233,src/mvdm-host/dpmi32/i386/dpmi386.c,replace,305,97,1,4,unreviewed,

@@ -224,7 +224,6 @@ Return Value:
             FlatAddress[Sel >> 3] = Base;
             if (Cpu40LdtShadowAddress)
                 ((PLDT_ENTRY)(IntelBase + Cpu40LdtShadowAddress))[Sel >> 3] = Ldt[Sel >> 3];
-            /* GDT 0040 is host-owned, independent of the same LDT index. */
             if (Cpu40GdtShadowAddress && Sel != 0x40)
                 ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[Sel >> 3] = Ldt[Sel >> 3];
 #line 220
@@ -234,11 +233,11 @@ Return Value:
         }
     }
 
-#line 226
 #if defined(_X86_) && !defined(CCPU)
 #error Unsupported native kernel LDT publication
+
+
 #endif
-#line 231
 }
 
 
@@ -496,7 +495,6 @@ Return Value:
 
 VOID DpmiCpu40BindDescriptorTables(VOID)
 {
-    /* Separate published DOSX GDT and process LDT descriptor images. */
     if (!Cpu40GdtShadowAddress || !Cpu40LdtShadowAddress) {
         ULONG Address = 0;
         ULONG Size = 2u * LDT_SIZE * sizeof(LDT_ENTRY);
@@ -510,20 +508,13 @@ VOID DpmiCpu40BindDescriptorTables(VOID)
         Cpu40LdtShadowAddress = Address + LDT_SIZE * sizeof(LDT_ENTRY);
         RtlCopyMemory((PVOID)(IntelBase + Cpu40GdtShadowAddress), Ldt,
             (LdtMaxSel & SEL_INDEX_MASK) + sizeof(LDT_ENTRY));
-        /* NT supplies fixed GDT 0040 before DOSX's early FSTI. Publish it
-         * only in our DOSX shadow; the reserved source slot is uninitialized. */
         {
             static const LDT_ENTRY BiosData = {0xffff, 0x0400, {{0, STD_DATA, 0, 0}}};
             ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[0x40 >> 3] = BiosData;
         }
-        /* DOSX/KRNL386's Ldt stores free-selector links in unused entries.
-         * In CCPU those words would cause #GP instead of a not-present fault.
-         * The process LDT starts empty; the existing descriptor setters fill it. */
         RtlZeroMemory((PVOID)(IntelBase + Cpu40LdtShadowAddress),
             LDT_SIZE * sizeof(LDT_ENTRY));
     }
-    /* The LDTR selector is an internal-validity token; DOSX neither sees nor
-     * consumes it. */
     setLDT_SELECTOR(4);
     setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,
         (ULONG)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));

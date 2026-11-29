@@ -24,7 +24,7 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Verification | Complete each file before its batch; ordinary P cached full build, dual publication, affected tests, commit/push. Every10 completed files and S closure require cached full build, dual publication/hash verification, Full, commit and push; unchanged failed/unexecuted gates only may be retried. |
 | Expected Markers | Every mvdm-host point has restoration or evidence-backed minimal-residual disposition; files, points, totals and pending decisions synchronized; final-package evidence. |
 | Asset Needs | Local fixed XP Git objects, existing source ledgers, current repository and published package. |
-| Constraints | Preserve original guest without patch/rebuild, valid error exclusions and logical lines. Do not inherit necessary-retain conclusions without evidence; no equal-complexity shim transfer. |
+| Constraints | Preserve original guest and proved error exclusions. Raw-byte-sensitive census includes newline/EOF/#line. Review complete omitted units; separately prove responsibility, original limitation and minimal adaptation. Batch mechanical recovery per file; no circular evidence, diagnostic-line retention rationale or complexity transfer. Continue current DIR cursor and valid evidence, without restarting the audit. |
 | Non-goals | Independent non-mvdm review belongs to S24; S25 reconciles guest originals and final closure. Win95 restart-to-DOS is outside T485. |
 | Reporting Requirements | Per-file baseline, nonerror points/lines, before/after/delta, dispositions and evidence, cumulative and total counts; guest counts separate. |
 | Stop Conditions | Missing/ambiguous original or exclusion mapping must be resolved before assigning verified counts; material new boundary or unapproved mirror growth needs owner disposition. |
@@ -48,12 +48,12 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review30/429 initial differing host files,213/7321 initial points;
-initial unaudited7108. Approved retains0; pending124 audit points (121 original
-plus X08204/X08217/X08218) and12 audio points,136 pending rows. Partial
+Source review34/429 initial differing host files,230/7321 initial points;
+initial unaudited7091. Approved retains0; pending140 audit points (137 original
+plus X08204/X08217/X08218) and12 audio points,152 pending rows. Partial
 consolidation is not counted as complete restoration. P12 final-package verification is complete; its receipt accompanies this commit.
-Delivered audit reduction89points/233lines; current population
-1340/801/823/517 files,8126points/45481lines.
+Delivered audit reduction90points/244lines; current population
+1340/801/823/517 files,8125points/45470lines.
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -88,6 +88,17 @@ Cumulative delivered audit reduction89points/233lines; no local unverified
 restoration remains. This is the third ten-file Full checkpoint.
 Current non-guest1340/801/823/517,8126points/45481lines. Original guest1746
 remain byte-exact. Initial candidate builds are not final-package evidence.
+
+## P13 current delivery
+
+Files31-34 source review complete. dpmiselr.c9/62 to8/51; three adjacent
+files retain8points/33lines with explicit CPU/allocator evidence. Rule and
+S23-S25 plan synchronization preserves DIR progress, guest identity and prior
+passes; no arbitrary diff target or new parallel ledger. Cached build0, dual26 hashes, descriptor-domain fixture,61 DPMI cases,
+real Win16 startup/exit and NESticle menu/Escape pass. Delta-1point/-11lines;
+cumulative delivered reduction90/244. Current1340/801/823/517,8125/45470.
+[Receipt](../etc/evidence/t485-s1/s23-p13-result.json) accompanies this delivery.
+No local restoration remains unverified; P12 Full checkpoint is not repeated.
 
 ## S22 Closure Record
 

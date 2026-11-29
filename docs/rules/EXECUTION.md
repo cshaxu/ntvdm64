@@ -871,26 +871,53 @@ reduction against the fixed re-audit source baseline. State the file population
 and line-accounting convention, report diagnostic #line changes separately,
 and never substitute total source lines or sum overlapping historical batches.
 
-Owner diff-point reporting clarification: retain every existing report field.
-For each completed file also report original-relative lexical difference-block
-counts before/after and their net reduction, using the same pinned original,
-CRLF normalization, terminal-empty-line convention and SequenceMatcher
-(autojunk=False) as the line metric, ignoring diagnostic #line directives.
-Each non-equal opcode is one block; no context-line grouping is applied.
-Keep required #error bodies in this lexical count. Separately report register
-points completely restored/confirmed, residual pending points and policy
-exclusions. A shorter diff, a merged block, or a partial restoration does not
-prove a complete register point disappeared. Distinguish local candidates from
-delivered results, and do not inflate audited progress for metric backfills.
+### Current mirror measurement and complete-unit evidence
 
-Owner excluded-body reporting clarification: retain prior progress and total
-mirror-diff metrics, but show residual differences separately after normalizing
-proven excluded branch bodies to the same #error in original and current.
-Do not expand those excluded bodies in owner-facing diff reports once their
-original conditional structure and logical lines are verified. Unconditional
-function omissions and omitted selected-branch statements are not #error
-exclusions; report their purpose and evidence explicitly. State normalization
-and do not add counts from independently aligned lexical diff metrics.
+The current primary metric is raw-byte-sensitive comparison against each
+registered original object, excluding only proved original conditional branch
+bodies replaced by #error. Count line endings, terminal newline/EOF and #line.
+Report total files, byte-identical files, identical/different after exclusions,
+difference blocks, added/deleted lines and their sum, with batch delta.
+Use the same alignment for before/after totals. Each non-equal SequenceMatcher
+(autojunk=False) operation is one block; context grouping is not the metric.
+
+Earlier instructions to normalize CRLF, ignore diagnostic #line or normalize
+terminal empty lines apply only when reconciling the historical measurements
+that used those conventions. They are not the current primary metric. Separate
+auxiliary classifications may identify newline, formatting, #line and remaining
+source differences. Independently realigned metrics cannot be added or
+subtracted to manufacture a unified total or hide raw differences.
+
+Unconditional omissions must identify complete functions, declaration groups
+and data tables, with a disposition for each unit. An excluded whole USER
+kernel or OLE subsystem is not evidence that every omitted unit must disappear.
+Unused, uncompiled or no-product-caller status alone is not deletion evidence.
+Restore original units when they do not break modern-host integration.
+
+For each retained difference distinguish three claims: the responsibility is
+needed; the original cannot provide it at the actual boundary; this particular
+minimal difference is necessary. Require actual compile/ABI failure, observed
+functional defect or a concrete integration boundary. Existing adaptations
+relying on themselves and diagnostic line drift are not retention evidence.
+
+Batch equivalent mechanical restoration and checks within the complete current
+file; do not repeatedly investigate the same #line pattern. Mixed semantic
+changes still need individual evidence. Continue DIR order and reuse valid
+completed evidence; revisit only invalid conclusions and direct dependencies,
+without restarting the whole audit or creating parallel registers.
+
+Never invent exclusion guards to hide unconditional omissions, delete original
+text to merge blocks, or transfer equal complexity to compat/shims. Retiring
+an entire mirror file requires a separate architectural decision and is not
+original-code restoration. No arbitrary target diff total replaces correctness.
+
+Every file-end report lists restored code units, remaining adaptations and
+omissions, concrete necessity/minimality evidence, before/after points and
+added/deleted lines, cumulative/global totals and verification/delivery state.
+Unresolved investigation prevents file completion. Pending decisions contain
+only proved non-restorable, minimized residuals. Audit completion is neither
+restoration delivery nor approval to retain. Report fully restored register
+points separately from partial reduction or merged alignment blocks.
 
 ### Mirror minimization: block count and line count
 

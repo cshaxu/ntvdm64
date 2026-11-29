@@ -1,0 +1,268 @@
+{
+  "scope": "T485 S23 P13 files31-34 and execution-rule synchronization",
+  "build_exit": 0,
+  "publication": [
+    {
+      "sha256": "49A606AC54CF2EDFD3E4E846251920D4EFD053ACE38EFDE49BBCECD1DBC3CDEB",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "49A606AC54CF2EDFD3E4E846251920D4EFD053ACE38EFDE49BBCECD1DBC3CDEB",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "9ACEDFEB4A1A5AF91EF97EC7074BD1DFF215D205DA8B058F00502B93CDF3313D",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "9ACEDFEB4A1A5AF91EF97EC7074BD1DFF215D205DA8B058F00502B93CDF3313D",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "AAE9E0307EB143E993389AD3C688FD00C8FB719F40F6A6B897180554BCAEC76B",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "AAE9E0307EB143E993389AD3C688FD00C8FB719F40F6A6B897180554BCAEC76B",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "1EAB886FB321F56D06958D5AE1CCFB70F84A4A14D1EEB12D210F2724DF2CEF69",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "1EAB886FB321F56D06958D5AE1CCFB70F84A4A14D1EEB12D210F2724DF2CEF69",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "C8733FBD42C9A0BA11D8ED13771FCA84F5F87412012445B815ABA88A15445EE4",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "C8733FBD42C9A0BA11D8ED13771FCA84F5F87412012445B815ABA88A15445EE4",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "6CB0686F26081729C62DAA39D631DD0D8D7E7E940DC5DF1FFACDE931E62FB6C9",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "6CB0686F26081729C62DAA39D631DD0D8D7E7E940DC5DF1FFACDE931E62FB6C9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "CCC9EC4A8C4CC1F5269091F088F797F95EE75E958CC6E8F1C5623D391BE5176C",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "CCC9EC4A8C4CC1F5269091F088F797F95EE75E958CC6E8F1C5623D391BE5176C",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "8714E8C1F95AD05F1D3A700A162FA83713077123E5634288D2D920CB6794B048",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "8714E8C1F95AD05F1D3A700A162FA83713077123E5634288D2D920CB6794B048",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "ADF6F8E1DF760A417FFF41F8140E7D50ABD5D162C91895741F2925F35E2E39E4",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "ADF6F8E1DF760A417FFF41F8140E7D50ABD5D162C91895741F2925F35E2E39E4",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "4FEF0FACB3F904EE35E9E74500FF47CC5A0604DEB8D66456DD9C2D24000F18AA",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "4FEF0FACB3F904EE35E9E74500FF47CC5A0604DEB8D66456DD9C2D24000F18AA",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "B9EAB75555E541F73E269C9DCACAA7CF052411DC42558676A823EF9D76DD2070",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "B9EAB75555E541F73E269C9DCACAA7CF052411DC42558676A823EF9D76DD2070",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "CEB48D2364590DE34E9D49921A046BE08C6414223183B9780289A0C8B60F5D1E",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "CEB48D2364590DE34E9D49921A046BE08C6414223183B9780289A0C8B60F5D1E",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "E2EB778DA7206C782E450E03D155A3743B8ED7BD4B5D3E8ED9EE5569DF886696",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "E2EB778DA7206C782E450E03D155A3743B8ED7BD4B5D3E8ED9EE5569DF886696",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "runtime": "build\\t485-s23\\p13\\runtime",
+  "tests": {
+    "descriptor_domain": "PASS",
+    "real_ccpu_dpmi_boundary": "61 cases PASS",
+    "real_win16_directory_start_exit": "PASS",
+    "real_dos4gw_nesticle_menu_escape": "PASS",
+    "Full": "P12 checkpoint reused; ordinary P targeted scope, no Full rerun"
+  },
+  "source_proof": {
+    "selected_tokens_identical": true,
+    "sha256": "2df014fc78864f6ff229b76bb593488fd61a9bf1f5ca922373fe9ca81cb3ca7a",
+    "ledger_files_verified": 3086
+  },
+  "files": [
+    {
+      "order": 74,
+      "path": "src/mvdm-host/dpmi32/dpmiint.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmiint.h",
+      "original_blob": "888670dbd19438fdbba88196e8bcf0e8dcb8adb6",
+      "original_sha256": "315e785423d87b56e1ef6bb5b0deec7d5e74604a9fdf63c4ea7521d29d09cfca",
+      "current_sha256": "f14452e77c840364afacb1b4cf4a6eb87f291ab2a0e1adf3a0f889999f0e3ce4",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 6,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 75,
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmimemr.c",
+      "original_blob": "91f681de005a657430673d065823ebac4cd62c46",
+      "original_sha256": "b3ebacf8ffc93678b0e68b227fa659747b3c808c51ba220af115f8e50d3fc9f2",
+      "current_sha256": "0387b17dcdc5785cefc3fd24c6b1bdf8370bce6463e71fd8863a0efa669f6202",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 4,
+      "raw_lines": 25,
+      "nonerror_points": 4,
+      "nonerror_lines": 25,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 76,
+      "path": "src/mvdm-host/dpmi32/dpmimscr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmimscr.c",
+      "original_blob": "5054639bf1a45674dc2f45be031f812a105c223e",
+      "original_sha256": "06a41a9a05ab13cfbf8633470b1ebdf3e36690ea6fbdbd7e945f6a281bf23d69",
+      "current_sha256": "3b08968f43235b1a3291a309e39cb4520c920f8dbbf9b93a48a25a2d0901b117",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 77,
+      "path": "src/mvdm-host/dpmi32/dpmiselr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmiselr.c",
+      "original_blob": "e8641305844f909e98746e223cd577272c6437b6",
+      "original_sha256": "2aebd22a69fed0bb0ebd34a8f71bcb925e89cbbf42664de97d9f016831de72e9",
+      "current_sha256": "2df014fc78864f6ff229b76bb593488fd61a9bf1f5ca922373fe9ca81cb3ca7a",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 59,
+      "nonerror_points": 8,
+      "nonerror_lines": 51,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "mirror_before": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8126,
+    "lines": 45481,
+    "deleted": 32433,
+    "added": 13048
+  },
+  "mirror_after": {
+    "files": 1340,
+    "byte_identical": 801,
+    "nonerror_identical": 823,
+    "nonerror_different": 517,
+    "points": 8125,
+    "lines": 45470,
+    "deleted": 32433,
+    "added": 13037
+  },
+  "mirror_delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -1,
+    "lines": -11,
+    "deleted": 0,
+    "added": -11
+  },
+  "disposition": {
+    "removed": [
+      "X00226"
+    ],
+    "remaining": [
+      "X00214",
+      "X00215",
+      "X00216",
+      "X00217",
+      "X00218",
+      "X00219",
+      "X00220",
+      "X00221",
+      "X00222",
+      "X00223",
+      "X00224",
+      "X00225",
+      "X00227",
+      "X00228",
+      "X00229",
+      "X00230"
+    ]
+  },
+  "raw_dpmiselr": {
+    "before_points": 10,
+    "before_lines": 68,
+    "after_points": 9,
+    "after_lines": 59
+  },
+  "review": {
+    "files": 34,
+    "total_files": 429,
+    "initial_points": 230,
+    "total_initial_points": 7321,
+    "unreviewed_initial_points": 7091,
+    "cumulative_delivered_reduction_points": 90,
+    "cumulative_delivered_reduction_lines": 244,
+    "pending_audit": 140,
+    "pending_audio": 12,
+    "approved_retains": 0
+  },
+  "guest": {
+    "files": 1746,
+    "byte_identical": 1746,
+    "modified": false
+  },
+  "quality_review": "Selected code tokens identical; original two error arms paired. No new ABI, branch, provider, queue or outer dependency. Shared-pool and CCPU original-boundary evidence revalidated; no whole-audit restart.",
+  "execution_note": "Initial test-launch automatic approval expired before execution. Revalidated absence of a test PID, then launched one final run; no failed product result was hidden.",
+  "commit": "Commit containing this receipt"
+}

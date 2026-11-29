@@ -114,3 +114,58 @@ exclusion mappings resolve. Header8/18 unchanged. Cumulative audit reduction
 89points/233lines; review30/429files and213/7321initialpoints. Remaining42
 points in these two files are pending owner decision, not approved retains.
 [Receipt](s23-p12-result.json).
+
+## P13 files31-34
+
+No audit restart: this continues the existing DIR cursor. Current EXECUTION
+clarification is synchronized into S23-S25 and CURRENT; old normalized metrics
+are historical reconciliation only, not the primary byte-sensitive census.
+
+- dpmiint.h XP888670dbd19438fdbba88196e8bcf0e8dcb8adb6:3/6 unchanged.
+  X00214 admits the original register tables to the CCPU build; DpmiOp0f
+  consumes them. X00215/X00216 correct register-index3 from ECX to EBX;
+  x86 ModRM encoding3 denotes EBX. Original restoration writes/reads the
+  wrong register. Existing real instruction cases exercise this table.
+- dpmimemr.c XP91f681de005a657430673d065823ebac4cd62c46:4/25 unchanged.
+  X00217-X00220 select ExtMemSA for allocation/free/reallocation/query as one
+  ownership domain. Actual current XMS compile flags omit i386; original
+  XMSInit first reserves the configured XMS span through VdmAllocateVirtualMemory,
+  then suballocates it. The generic Vdm provider's exhausted result is NO_MEMORY,
+  not NOT_IMPLEMENTED, so original DPMI calls cannot fall back to that reserved
+  pool. Redirecting shared Vdm APIs also changes WOW/EMS consumers; it is not
+  an equivalent smaller fix. No new allocator or copied fallback algorithm.
+  Historical T407/S9 evidence is reused only after checking current XMS flags,
+  XMSInit and nt_mem provider bodies. Four operations must remain coherent.
+- dpmimscr.c XP5054639bf1a45674dc2f45be031f812a105c223e:1/2 unchanged.
+  X00221 selects original emulator zero BX/DX/ES rather than native kernel
+  GetFastBopEntryAddress. Actual CCPU initialization invokes it; P11 checked
+  the same consumer. No new investigation of the already-proved boundary.
+- dpmiselr.c XPe8641305844f909e98746e223cd577272c6437b6:9/62 to8/51.
+  X00226 removed; X00225 reduced. Restore excluded native-body extent and
+  remove redundant line directives in one whole-file pass. Added explanation
+  comments are recorded here instead. Selected executable/preprocessor token
+  sequence remains identical after stripping comments/line metadata.
+  X00222 supplies exact CPU/cache prototypes and emulator mapping-list guard;
+  X00223/X00227/X00228 select original CCPU mapping/cache algorithms instead
+  of native kernel operations. X00225 retains native LDT-publication exclusion.
+  X00224/X00229/X00230 publish/rebind separate DOSX GDT/process LDT images.
+  Original dxboot moves/frees descriptor storage; GDT0040 is the fixed BIOS
+  data selector; process LDT free-list words must not become present CPU
+  descriptors. Existing descriptor-domain and monitor cases186/187 exercise
+  these actual providers and widths. No second algorithm or outer dependency.
+
+All16 residual points remain pending owner decision, not approved retains.
+No original guest changed. Source review34/429files,230/7321initialpoints;
+remaining7091. P13 local delta-1point/-11lines; cumulative would be90/244
+once final package tests and delivery complete. Non-guest1340/801/823/517,
+8125points/45470lines. Two error arms remain correctly paired.
+
+### P13 final verification
+
+Cached full build0 and dual26 hashes pass. Rebuilt descriptor-domain fixture
+and61 real CCPU/DPMI cases pass; final-package Win16 directory/startup/exit and
+actual NESticle menu/Escape pass. All3086 current source hashes and census agree.
+Guest1746 byte-exact. Current non-guest1340/801/823/517,8125points/45470lines;
+P13 delta-1/-11; cumulative delivered90/244. Original excluded-body layout
+accounts for raw10/68 to9/59; nonerror9/62 to8/51. Governance is rechecked
+with final receipt. [Receipt](s23-p13-result.json).
