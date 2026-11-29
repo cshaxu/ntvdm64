@@ -48,14 +48,17 @@ perform parallel Win3.1 installation acceptance. [Receipt](../etc/evidence/t485-
 First file dbgdll/dbgdll.c completed its review:3points/6lines remain pending
 owner decision, no restoration. The real /Gz candidate failed imported CCPU
 ABI linkage and was withdrawn; [evidence](../etc/evidence/t485-s1/s23-dbgdll-abi.md).
-Host review1/429 differing files,3/7321 initial points; delivered restorations0,
-local restorations0, approved retains0, pending3, initial unaudited7318.
-Next ordered file is dbgdll/excptn.c,20points/66lines.
+Host review5/429 initial differing files,26/7321 initial points;
+one format restoration byte-verified, approved retains0, pending25,
+initial unaudited7295. [Exception review](../etc/evidence/t485-s1/s23-excptn-review.md)
+and [three following files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md).
+Next ordered file is dos/command/cmd.h,8points/8lines.
 P1's urgent [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) adds
 one authorized point/5lines, X08203, without claiming a whole-file audit.
 Remaining non-mvdm99 differing files/881points belong to S24.
-Current population1340 non-guest,801 byte-identical,812 identical and528
-different after exclusions;8203points/45669lines. Audit reductions0points/0lines.
+Current population1340 non-guest,802 byte-identical,813 identical and527
+different after exclusions;8202points/45649lines. Audit reductions1point/20lines.
+P2 is evidence and raw-LF restoration only; installed P1 package is unchanged.
 
 ## S22 Closure Record
 
@@ -211,9 +214,10 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest mirror census:1340files,801byte-identical,812nonerror-identical,
-528different,8203points/45669lines; all1340 use registered XP objects.
+Non-guest mirror census:1340files,802byte-identical,813nonerror-identical,
+527different,8202points/45649lines; all1340 use registered XP objects.
 S23 P1 delta against S22:0/0/0/0/+1/+5, delayed IRQ bit-mask repair.
+S23 P2 delta against P1:0/+1/+1/-1/-1/-20, raw resource LF restoration.
 Latest Full checkpoint is S21 P2/runtime2,28/28; S23 P1 uses affected targeted
 verification as directed. The earlier S16 Full25/25 includes real DOS4GW
 menu rendering, Win3.1 standard/enhanced and Win95 desktops, SOL Options,

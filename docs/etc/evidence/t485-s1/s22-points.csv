@@ -2,29 +2,28 @@ id,path,kind,original_line,current_line,removed,added,status,decision
 X00001,src/mvdm-host/dbgdll/dbgdll.c,replace,33,33,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
 X00002,src/mvdm-host/dbgdll/dbgdll.c,replace,475,475,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
 X00003,src/mvdm-host/dbgdll/dbgdll.c,replace,484,484,1,1,pending-owner-decision,Real /Gz candidate fails 25 imported symbols; cdecl setFS/setGS incompatible. Three explicit DLL ABI annotations are smaller; s23-dbgdll-abi.md
-X00004,src/mvdm-host/dbgdll/excptn.c,replace,34,34,6,6,unreviewed,
-X00005,src/mvdm-host/dbgdll/excptn.c,replace,41,41,4,4,unreviewed,
-X00006,src/mvdm-host/dbgdll/excptn.c,replace,124,124,2,2,unreviewed,
-X00007,src/mvdm-host/dbgdll/excptn.c,replace,142,142,1,1,unreviewed,
-X00008,src/mvdm-host/dbgdll/excptn.c,replace,145,145,1,1,unreviewed,
-X00009,src/mvdm-host/dbgdll/excptn.c,replace,148,148,1,1,unreviewed,
-X00010,src/mvdm-host/dbgdll/excptn.c,replace,151,151,1,1,unreviewed,
-X00011,src/mvdm-host/dbgdll/excptn.c,replace,154,154,1,1,unreviewed,
-X00012,src/mvdm-host/dbgdll/excptn.c,replace,157,157,1,1,unreviewed,
-X00013,src/mvdm-host/dbgdll/excptn.c,replace,160,160,1,1,unreviewed,
-X00014,src/mvdm-host/dbgdll/excptn.c,replace,163,163,1,1,unreviewed,
-X00015,src/mvdm-host/dbgdll/excptn.c,replace,166,166,1,1,unreviewed,
-X00016,src/mvdm-host/dbgdll/excptn.c,replace,169,169,1,1,unreviewed,
-X00017,src/mvdm-host/dbgdll/excptn.c,replace,213,213,4,4,unreviewed,
-X00018,src/mvdm-host/dbgdll/excptn.c,replace,234,234,2,2,unreviewed,
-X00019,src/mvdm-host/dbgdll/excptn.c,replace,258,258,1,1,unreviewed,
-X00020,src/mvdm-host/dbgdll/excptn.c,replace,263,263,1,1,unreviewed,
-X00021,src/mvdm-host/dbgdll/excptn.c,replace,266,266,1,1,unreviewed,
-X00022,src/mvdm-host/dbgdll/excptn.c,replace,269,269,1,1,unreviewed,
-X00023,src/mvdm-host/dbgdll/excptn.c,replace,293,293,1,1,unreviewed,
-X00024,src/mvdm-host/dbgdll/module.c,replace,147,147,1,1,unreviewed,
-X00025,src/mvdm-host/dbgdll/ntvdmd.rc,replace,1,1,10,10,unreviewed,
-X00026,src/mvdm-host/dbgdll/segment.c,replace,180,180,1,1,unreviewed,
+X00004,src/mvdm-host/dbgdll/excptn.c,replace,34,34,6,6,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00005,src/mvdm-host/dbgdll/excptn.c,replace,41,41,4,4,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00006,src/mvdm-host/dbgdll/excptn.c,replace,124,124,2,2,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00007,src/mvdm-host/dbgdll/excptn.c,replace,142,142,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00008,src/mvdm-host/dbgdll/excptn.c,replace,145,145,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00009,src/mvdm-host/dbgdll/excptn.c,replace,148,148,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00010,src/mvdm-host/dbgdll/excptn.c,replace,151,151,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00011,src/mvdm-host/dbgdll/excptn.c,replace,154,154,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00012,src/mvdm-host/dbgdll/excptn.c,replace,157,157,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00013,src/mvdm-host/dbgdll/excptn.c,replace,160,160,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00014,src/mvdm-host/dbgdll/excptn.c,replace,163,163,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00015,src/mvdm-host/dbgdll/excptn.c,replace,166,166,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00016,src/mvdm-host/dbgdll/excptn.c,replace,169,169,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00017,src/mvdm-host/dbgdll/excptn.c,replace,213,213,4,4,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00018,src/mvdm-host/dbgdll/excptn.c,replace,234,234,2,2,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00019,src/mvdm-host/dbgdll/excptn.c,replace,258,258,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00020,src/mvdm-host/dbgdll/excptn.c,replace,263,263,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00021,src/mvdm-host/dbgdll/excptn.c,replace,266,266,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00022,src/mvdm-host/dbgdll/excptn.c,replace,269,269,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00023,src/mvdm-host/dbgdll/excptn.c,replace,293,293,1,1,pending-owner-decision,s23-excptn-review.md: original non-MONITOR pointer is NULL; actual CCPU accessors and DLL ABI required
+X00024,src/mvdm-host/dbgdll/module.c,replace,147,147,1,1,pending-owner-decision,s23-dbgdll-small-files.md: actual WINAPI consumer and decorated DLL export
+X00026,src/mvdm-host/dbgdll/segment.c,replace,180,180,1,1,pending-owner-decision,s23-dbgdll-small-files.md: actual WINAPI consumer and decorated DLL export
 X00027,src/mvdm-host/dos/command/cmd.h,insert,28,27,0,1,unreviewed,
 X00028,src/mvdm-host/dos/command/cmd.h,insert,33,32,0,1,unreviewed,
 X00029,src/mvdm-host/dos/command/cmd.h,insert,45,44,0,1,unreviewed,

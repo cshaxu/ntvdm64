@@ -2391,3 +2391,7 @@ post-publication targeted checks.
 - [T485 S23 P1 delayed IRQ mask repair](evidence/t485-s1/s23-p1-delayed-irq.md).
 
 - [T485 S23 dbgdll ABI review](evidence/t485-s1/s23-dbgdll-abi.md).
+
+- [T485 S23 excptn complete-file review](evidence/t485-s1/s23-excptn-review.md).
+
+- [T485 S23 module, resource and segment reviews](evidence/t485-s1/s23-dbgdll-small-files.md).

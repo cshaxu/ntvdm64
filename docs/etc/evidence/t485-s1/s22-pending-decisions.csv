@@ -2,3 +2,25 @@ id,path,remaining_points,remaining_lines,necessity_evidence,minimal_alternative,
 X00001,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending
 X00002,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending
 X00003,src/mvdm-host/dbgdll/dbgdll.c,1,2,s23-dbgdll-abi.md: actual /Gz link fails; CCPU cdecl imports including setFS/setGS,Retain existing explicit WINAPI; no additional import adapter,pending
+X00004,src/mvdm-host/dbgdll/excptn.c,1,12,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00005,src/mvdm-host/dbgdll/excptn.c,1,8,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00006,src/mvdm-host/dbgdll/excptn.c,1,4,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00007,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00008,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00009,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00010,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00011,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00012,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00013,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00014,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00015,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00016,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00017,src/mvdm-host/dbgdll/excptn.c,1,8,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00018,src/mvdm-host/dbgdll/excptn.c,1,4,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00019,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00020,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00021,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00022,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00023,src/mvdm-host/dbgdll/excptn.c,1,2,"s23-excptn-review.md; original stub, actual link map and debugger caller",Existing original CPU accessors; no shadow context or extra shim,pending
+X00024,src/mvdm-host/dbgdll/module.c,1,2,s23-dbgdll-small-files.md: dbg.c function pointer and NTVDMD map,Existing explicit WINAPI; global Gz changes CCPU import ABI,pending
+X00026,src/mvdm-host/dbgdll/segment.c,1,2,s23-dbgdll-small-files.md: dbg.c function pointer and NTVDMD map,Existing explicit WINAPI; global Gz changes CCPU import ABI,pending
