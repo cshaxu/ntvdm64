@@ -165,8 +165,10 @@ SECURITY_ATTRIBUTES sa;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 172
 
     //
     // the DOS filename must be 'canonicalized': forward slashes (/) must be
@@ -552,8 +554,10 @@ DWORD   retval;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 561
 
     if (retval = demFileDelete(lpFileName)){
         demClientError(INVALID_HANDLE_VALUE, *lpFileName);
@@ -599,8 +603,10 @@ DWORD   dwAttr;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 610
 
 
     if(getAL() == 0){
@@ -674,8 +680,10 @@ LPSTR   lpSrc,lpDst;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 687
 
     // DOS rename fails accross drives with 11h error code
     // This following check is OK even for UNC names and SUBST drives.
@@ -782,8 +790,10 @@ DWORD   dwLastError;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 797
 
     dwDesiredAccess = GENERIC_WRITE | GENERIC_READ;
     sa.nLength = sizeof (SECURITY_ATTRIBUTES);
@@ -960,8 +970,10 @@ CHAR    szFileName[MAX_PATH];
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 977
 
 
     // If path exists then we always can open NUL file in this directory,

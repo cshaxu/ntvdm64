@@ -2406,3 +2406,5 @@ post-publication targeted checks.
 - [T485 S23 P5 joint Full delivery receipt](evidence/t485-s1/s23-p5-result.json).
 
 - [T485 S23 P7 XP initial environment delivery](evidence/t485-s1/s23-p7-result.json).
+
+- [T485 S23 P8 DEM recovery delivery](evidence/t485-s1/s23-p8-result.json).

@@ -264,3 +264,75 @@ X00066 and X00071 removed from active points; X08217-X08218 register the
 smaller sole initial-environment hook. Remaining six cmdmisc points and two
 new cmdenv points stay pending owner disposition. The scope has one original
 environment lifecycle, no new queue/state machine/provider dependency.
+
+## P8 accumulated nonbehavioral DEM line recovery
+
+dem.c original3b31fa4e16cd888591b03c20db83f0f95898e998:4points/6lines becomes
+2points/4lines. X00073/X00075 are removed by eliminating an already redundant
+directive and keeping the original excluded-body line extent. Both #error
+directives remain. X00072/X00074 remain pending as one typed package path
+provider and its call. demmisc.c::demLoadDos appends NTDOS.SYS to the selected
+directory and opens it. Actual System32/SysWOW64 lack that file; the published
+package contains it. NtvdmGetSystemDirectoryA derives the loaded image's
+package and preserves caller capacity/error shape. No extra lookup path or
+new adapter is proposed; diagnostic lines alone do not justify retention.
+
+dem.h original60f9b29496dfa7115643c9e685dd4d013e4ea1d4:6points/6lines becomes
+0/0 after exclusions. X00076-X00081 removed. Reconstruct original source then
+replace only each validated excluded body with its same #error plus blank
+line slots. All other original bytes are preserved, including conditionals.
+`build/t485-s23/p8/line-proof.json` verifies both files' unchanged original
+lines have correct logical positions. No active code or binding changes.
+These eight point/eight line reductions accumulate under the owner's format
+rule; no independent runtime pass or publication is claimed yet.
+
+### Four following DEM files
+
+In DIR order demdasd.c12/12, demdisp.c2/2, demerror.c4/4 and demfile.c6/6
+all become0/0 nonexcluded differences. X00082-X00105 are removed from the
+active point list; none were necessary functional adaptations. Restore original
+bytes outside validated DBG exclusion bodies and retain each original body
+extent using its existing #error and blank slots. Original conditionals,
+active algorithms, diagnostic positions, line endings and EOF are preserved.
+The source proof and pinned blobs for the last three are recorded in
+build/t485-s23/p8/dem-format-proof.json; the unified census2 verifies all four.
+Total local P8 reduction is32points/32lines in six files. No extra runtime
+claim: these are accumulated nonbehavioral changes, pending next delivery.
+Current non-guest1340files,801 byte-identical,819 nonerror-identical,521different,
+8164points/45567lines. Guest1746 remain byte-identical. Review18/429files,
+105/7321initialpoints; initial unreviewed7216. Next file demgset.c4/31.
+
+## P8 demgset.c complete source review
+
+XP blob3d93465b80f86cac35a3b820c9d16577ca763d16;4points/31lines becomes
+4points/27lines. X00106-X00109 remain pending with concrete evidence:
+NTVDM.REG BootDir is consumed by demGetBootDrive (existing S45 fixtures);
+INSIGNIA Device_Init operation6 receives CDS address/size and submits it to
+VMM AddInstanceItem. Original demSetDosVarLocation only retains SFT data,
+not a later CDS query. Retain numeric DOSWOWDATA registration and resolve
+its live far pointer through SAS, not a retained mapped host pointer.
+Original msinit.asm patches the full CDS far pointer before this SVC.
+Remove the zero-segment substitution; a zero segment is not permission to
+borrow the registration segment. Existing directory fixture now verifies
+that distinction. Preserve failed DOSWOWDATA/CDS reads and epoch rejection.
+Registration overwrites location and both epochs together. The pre-call
+clear is redundant: failed context validation also prevents query; an
+existing valid registration requires no new allocation before overwrite.
+Remove that clear and its comment, retaining explicit lifecycle clear API.
+X00108 corrects a demonstrable original bug: filesystem-name NUL padding
+writes the volume label. A label ABCDEFGHIJK with filesystem NTFS would
+lose label characters4-7 while the filesystem tail remains NUL. The fix
+writes the filesystem array, without changing API or error handling.
+No #error exclusions; existing #line564 preserves unchanged original mapping.
+No second path or transferred complexity. Cached build PID15776 started;
+final-package verification and publication still pending at this record.
+
+### P8 delivered verification
+
+Cached full build exited0. Dual publication has26 matching hashes. Rebuilt
+directory-state fixture passes, including zero-segment far pointer, failed
+reads, session isolation and epoch expiry. Final-package Win16 directory
+probes (normal and4096-byte enlarged environment) and real EDIT/COMMAND
+return all pass. All ledger hashes and unchanged demgset logical lines
+verified. [Receipt](s23-p8-result.json). Batch delta-32points/-36lines.
+No Full repeated; twentieth completed file triggers the next Full checkpoint.

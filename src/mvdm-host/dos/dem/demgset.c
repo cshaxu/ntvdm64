@@ -565,8 +565,6 @@ VOID demSetDTALocation (VOID)
 
     pDosWowData = (PDOSWOWDATA) GetVDMAddr(getDS(),getSI());
     pSFTHead    = (PDOSSF) GetVDMAddr(getDS(),(WORD)pDosWowData->lpSftAddr);
-    /* DIVERGENCE MVDM-HOST-DIV-892: retain DOSWOWDATA for session directory queries. */
-    mvdm_command_guest_state_clear_doswow();
     (void)mvdm_command_guest_state_register_doswow(getDS(), getSI());
 #line 564
     return;
@@ -1020,15 +1018,13 @@ int dem_command_directory_instance(guest_memory_lease_context *memory,
     uint32_t *linear_out, uint32_t *bytes_out)
 {
     DOSWOWDATA doswow;
-    uint32_t far_value, segment, linear;
+    uint32_t far_value, linear;
     uint8_t check[sizeof(CDS)];
     if (!ccpu_guest_memory_copy(memory, epoch,
             ((uint32_t)registered_segment << 4) + offset,
             (uint8_t *)&doswow, sizeof(doswow), 0)) return 0;
     far_value = doswow.lpCDSBuffer;
-    segment = far_value >> 16;
-    if (!segment) segment = registered_segment;
-    linear = (segment << 4) + (far_value & 0xffffu);
+    linear = ((far_value >> 16) << 4) + (far_value & 0xffffu);
     if (!ccpu_guest_memory_copy(memory, epoch,
             linear, check, sizeof(check), 0)) return 0;
     *linear_out = linear;

@@ -48,11 +48,11 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review12/429 initial differing host files,71/7321 initial points;
-initial unaudited7250. P5 validated restorations total19points/63lines, including cmdexec
+Source review19/429 initial differing host files,109/7321 initial points;
+initial unaudited7212. P5 validated restorations total19points/63lines, including cmdexec
 reduction5points/30lines. The commit containing the joint receipt is P5.
-Approved retains0; pending52 audit points (49 original plus X08204/X08217/X08218)
-and12 urgent audio points,64 current pending rows. Partial consolidation is not
+Approved retains0; pending58 audit points (55 original plus X08204/X08217/X08218)
+and12 urgent audio points,70 current pending rows. Partial consolidation is not
 counted as complete restoration.
 
 Owner-directed recheck completed8/8 earlier reviewed files without double
@@ -91,25 +91,17 @@ Cached full build, dual26 hash publication, two real Win16 directory runs
 #error and original guest preserved. The commit containing this receipt is P7.
 Cumulative audit diff reduction19points/115lines. Current population remains
 1340/801/814/526 files with8196points/45599lines; P7 delta0points/-52lines.
-Next ordered file is dos/dem/dem.c; the next ten-file Full checkpoint is20.
-
-
-P1's [IRQ repair](../etc/evidence/t485-s1/s23-p1-delayed-irq.md) is delivered,
-X08203 adds1point/5lines; the owner confirmed driver installation.
-[Receipt](../etc/evidence/t485-s1/s23-p1-result.json). The side session's
-[audio repair](../etc/evidence/t485-s1/s23-sound-dma-repair.md) fixes physical
-DMA reads/writes and completion lock ordering;12points/42lines, X08205-X08216.
-Its [receipt](../etc/evidence/t485-s1/s23-sound-dma-result.json) records core,
-DOS/WOW, Win3.1 same-open MCI10 cycles and normal-shutdown passes. The P5 scope was subsequently superseded by P6 and the owner acceptance
-record above; its earlier audio gaps are no longer current unresolved issues.
-
-Historical P5 census:1340 non-guest,801 byte-identical,814 nonerror-identical,
-526 different,8196points/45648lines. P4 delta+7points/+12lines equals cmdexec
--5/-30 plus audio+12/+42. Final census build/side-sound-dma/census-final has
-zero unresolved mappings; guest1746 remain byte-identical. These counts do
-not mean all differences are audited or approved. Non-mvdm99 differing files/
-881points remain S24 scope. [P3 census](../etc/evidence/t485-s1/s23-p3-census.json)
-records the earlier delivered1340/802/815/525 files and8189points/45636lines.
+P8 completes seven DEM files: dem.c4/6 to2/4; dem.h6/6, demdasd.c12/12,
+demdisp.c2/2, demerror.c4/4 and demfile.c6/6 each to0/0; demgset.c4/31 to4/27.
+Original exclusion conditions, #error and logical line mappings remain.
+Directory registration no longer clears before overwrite or substitutes a
+zero far-pointer segment. Original guest is unchanged. Cached full build,
+dual publication26/26hashes, rebuilt directory-state fixture, two real Win16
+directory runs and native EDIT/COMMAND return all pass.
+[Receipt](../etc/evidence/t485-s1/s23-p8-result.json). This receipt accompanies P8.
+P8 reduction32points/36lines; cumulative delivered audit reduction51/151.
+Current non-guest1340/801/819/521 files,8164points/45563lines.
+Next ordered file demhndl.c is the twentieth-file Full checkpoint.
 
 ## S22 Closure Record
 

@@ -1,0 +1,249 @@
+{
+  "scope": "T485 S23 P8 original DEM layout and directory far-pointer semantics",
+  "build_exit": 0,
+  "publication": [
+    {
+      "sha256": "787C9BB5F102F8114C6FCCFF4FDBBA61E5ED10A646819DA2305BEE1F88945C7D",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "787C9BB5F102F8114C6FCCFF4FDBBA61E5ED10A646819DA2305BEE1F88945C7D",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "4EE0A69B8B5E796CC03C87494AE6ED510AF5BF7C12089CC5B86F3F18ADBF2733",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "4EE0A69B8B5E796CC03C87494AE6ED510AF5BF7C12089CC5B86F3F18ADBF2733",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "CC8C21DB72A7FCDE6734D2FE1AB27099063C0FA6E7D8BA75A2E1955CF36CC674",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "CC8C21DB72A7FCDE6734D2FE1AB27099063C0FA6E7D8BA75A2E1955CF36CC674",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "10095B5EE161ADD5C56F1469CF3D35AD4C98D80DE7D3D816093F6C40856CEE54",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "10095B5EE161ADD5C56F1469CF3D35AD4C98D80DE7D3D816093F6C40856CEE54",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "112B6C09A71AB2D0642D0A62F0B8127A4BE2DD4C27DEAD8B4B6E2F7C21D414F5",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "112B6C09A71AB2D0642D0A62F0B8127A4BE2DD4C27DEAD8B4B6E2F7C21D414F5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "C95E28B3369A25ACE495B64D6265B3C7BF9CEC00D5DF3DCA8D6AEAF9AF7C982E",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "C95E28B3369A25ACE495B64D6265B3C7BF9CEC00D5DF3DCA8D6AEAF9AF7C982E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "B994851718093079EDF1293064FBA82F7139D6FEFD5C1D80250A2209D0528553",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "B994851718093079EDF1293064FBA82F7139D6FEFD5C1D80250A2209D0528553",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "88D4ACFE5BA58AA8D82F464A0678E7556B431161E68641D3B730FDE8B42A950D",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "88D4ACFE5BA58AA8D82F464A0678E7556B431161E68641D3B730FDE8B42A950D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "84E3C71265C0851A28899E9DD43AD1DB1291767DED006171FD5D57A5222664E1",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "84E3C71265C0851A28899E9DD43AD1DB1291767DED006171FD5D57A5222664E1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "BF5F9ED22FB718CBFECA86A65ADD53C4BCF969C3EA0860D82B13F1601BE91A3E",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "BF5F9ED22FB718CBFECA86A65ADD53C4BCF969C3EA0860D82B13F1601BE91A3E",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "77B4CF99CD6E73C493924E548DEBB43F6BD4051E89777DBCFD88FDF12A9939E8",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "77B4CF99CD6E73C493924E548DEBB43F6BD4051E89777DBCFD88FDF12A9939E8",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "AD47D540D4548B412804466A9AF35CDF21019C2DA41A6670E067328E60495631",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "AD47D540D4548B412804466A9AF35CDF21019C2DA41A6670E067328E60495631",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "53EA8F4877EC127600E090D7C40E182B781E61F30F6AA5308913646DF158AD34",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "53EA8F4877EC127600E090D7C40E182B781E61F30F6AA5308913646DF158AD34",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "tests": {
+    "directory_state_fixture": 0,
+    "Win16_directory_normal": "PASS",
+    "Win16_directory_large_environment": "PASS",
+    "native_EDIT_COMMAND_return": "PASS"
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 814,
+      "nonerror_different": 526,
+      "points": 8196,
+      "lines": 45599
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 819,
+      "nonerror_different": 521,
+      "points": 8164,
+      "lines": 45563
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 5,
+      "nonerror_different": -5,
+      "points": -32,
+      "lines": -36
+    },
+    "baseline": "pinned XP SP1",
+    "guest_files": 1746,
+    "guest_byte_identical": 1746,
+    "unresolved": 0
+  },
+  "file_delta": {
+    "dem.c": {
+      "before": [
+        4,
+        6
+      ],
+      "after": [
+        2,
+        4
+      ],
+      "delta": [
+        -2,
+        -2
+      ]
+    },
+    "dem.h": {
+      "before": [
+        6,
+        6
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "delta": [
+        -6,
+        -6
+      ]
+    },
+    "demdasd.c": {
+      "before": [
+        12,
+        12
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "delta": [
+        -12,
+        -12
+      ]
+    },
+    "demdisp.c": {
+      "before": [
+        2,
+        2
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "delta": [
+        -2,
+        -2
+      ]
+    },
+    "demerror.c": {
+      "before": [
+        4,
+        4
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "delta": [
+        -4,
+        -4
+      ]
+    },
+    "demfile.c": {
+      "before": [
+        6,
+        6
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "delta": [
+        -6,
+        -6
+      ]
+    },
+    "demgset.c": {
+      "before": [
+        4,
+        31
+      ],
+      "after": [
+        4,
+        27
+      ],
+      "delta": [
+        0,
+        -4
+      ]
+    }
+  },
+  "proof": "build/t485-s23/p8/demgset-proof.json; census2 and per-file original line proofs; all ledger hashes verified",
+  "full": "Not repeated: ordinary P before twentieth-file checkpoint",
+  "quality_review": "No new provider, queue, state machine or outward dependency. Existing numeric location/epoch contract and failed-read checks retained. Original guest unchanged."
+}

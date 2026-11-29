@@ -26,13 +26,13 @@
 
 #ifdef OS2_16
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_16 platform branch is not selected; see mirror register.
+
 #endif
-#line 31
 
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
+
 #endif
-#line 36
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -43,8 +43,8 @@
 
 #ifdef WIN_16
 #error Unsupported excluded original DEM host configuration
+
 #endif
-#line 48
 
 #ifdef WIN_32
 #define WIN
@@ -73,13 +73,13 @@
 
 #ifdef SIGNALS
 #error Unsupported excluded original DEM host configuration
+
 #endif
-#line 78
 
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
+
 #endif
-#line 83
 #define SIGHIT(flChk)   ((iSigCheck++ & 0x7FF)?(flSignals & (flChk)):(kbhit(),(flSignals & (flChk))))
 
 #include <oemuni.h>
@@ -245,8 +245,9 @@ VOID ConvNwPathToDosPath   (CHAR *,CHAR *);
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #else
-#line 251
 
 #define demPrintMsg(x)
 

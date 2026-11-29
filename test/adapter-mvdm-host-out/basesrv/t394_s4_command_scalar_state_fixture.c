@@ -79,7 +79,7 @@ int main(void)
     fail_address = 0xffffffffu;
     if (!mvdm_command_guest_state_register_doswow(0x10u, 0x200u) ||
         !mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
-        directory != 0x500u || directory_bytes != 71u) return 15;
+        directory != 0x400u || directory_bytes != 71u) return 15;
     if (!mvdm_command_guest_state_register_doswow(0u, 0x300u)) return 16;
     /* DOS may patch the segment later; resolve the live far pointer. */
     first_memory.bytes[0x308u] = 0x20;

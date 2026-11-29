@@ -94,12 +94,10 @@ VOID demDasdInit(VOID)
 
 VOID demAbsRead (VOID)
 {
-#line 97
 #if DBG
-#line 98
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
 #endif
-#line 101
     demAbsReadWrite(FALSE);
 }
 
@@ -129,12 +127,10 @@ VOID demAbsRead (VOID)
 
 VOID demAbsWrite(VOID)
 {
-#line 130
 #if DBG
-#line 131
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
 #endif
-#line 134
     demAbsReadWrite(TRUE);
 }
 
@@ -174,12 +170,17 @@ VOID demAbsReadWrite(BOOL IsWrite)
         setCF(1);
         return;
     }
-#line 173
 #if DBG
-#line 174
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 184
 
     if (IsWrite)
         SectorsReturned = demDasdWrite(pBDS,
@@ -197,12 +198,12 @@ VOID demAbsReadWrite(BOOL IsWrite)
                                       );
    if (SectorsReturned != Sectors) {
         LastError = GetLastError();
-#line 201
 #if DBG
-#line 202
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 207
         setAX(demWinErrorToDosError(LastError));
         setCF(1);
         return;

@@ -56,15 +56,35 @@ ULONG iSvc;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DBG
-#line 75
 
     (apfnSVC [iSvc])();
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 88
     return;
 }
 
@@ -126,8 +146,10 @@ ULONG ulErrCode;
        {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 153
         if (bSetRegs) {
             setAX((USHORT)ulErrCode);
             }
@@ -152,8 +174,13 @@ ULONG ulErrCode;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 184
         // Save Away Information for possible retry operation
         demSaveHardErrInfo ();
 
