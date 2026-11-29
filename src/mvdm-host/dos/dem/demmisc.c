@@ -599,8 +599,11 @@ void SignalSegmentNotice(WORD  wType,
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 607
 
     // Send it to the debugger
     DbgSegmentNotice(wType, wModuleSeg, wLoadSeg, wNewSeg, lpModuleName, ach, dwImageLen);

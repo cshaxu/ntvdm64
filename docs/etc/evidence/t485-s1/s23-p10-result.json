@@ -1,0 +1,249 @@
+{
+  "scope": "T485 S23 P10 remaining DEM minimization",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "096275D4FEA69260933A54E7063B4AB8D5ED27D874F355588DFE69FA50561B11"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "096275D4FEA69260933A54E7063B4AB8D5ED27D874F355588DFE69FA50561B11"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "4560328F103D939A3D34EA9CA430F5DC302F63C3C07049A7B9F11CEFED7D757E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "4560328F103D939A3D34EA9CA430F5DC302F63C3C07049A7B9F11CEFED7D757E"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "9A9CB9BC134FBC02498437B41588CE26BA28318591A87A20DB43DE40BD377DC8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "9A9CB9BC134FBC02498437B41588CE26BA28318591A87A20DB43DE40BD377DC8"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "9537B83408293017ED295132CC1F503901F83DCC881F9E41E6293AB2DB419E00"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "9537B83408293017ED295132CC1F503901F83DCC881F9E41E6293AB2DB419E00"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "540B5B7C3FE6537676A316E2FBAD840D48D6AC03B0EA6A033E5ED364F14BD86E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "540B5B7C3FE6537676A316E2FBAD840D48D6AC03B0EA6A033E5ED364F14BD86E"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "00E0A371419B61869E993CD8521D94C301BB7AC668763A67A1EEDF2FB858F79C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "00E0A371419B61869E993CD8521D94C301BB7AC668763A67A1EEDF2FB858F79C"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "FC2E35023289F467A25A3ABEDAE27B6502FA33FF1CA002CAE70F1B140EC80A74"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "FC2E35023289F467A25A3ABEDAE27B6502FA33FF1CA002CAE70F1B140EC80A74"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "BEA8FB54E82AB63CBE09039B835CF9C4120AC5ABC3DC90D49D8541611548DDD3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "BEA8FB54E82AB63CBE09039B835CF9C4120AC5ABC3DC90D49D8541611548DDD3"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "7C90F8942DCCFF2C94EFEFFCBF6515C3EC065F4BA84EBAEF8C6A7D86FE718EF7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "7C90F8942DCCFF2C94EFEFFCBF6515C3EC065F4BA84EBAEF8C6A7D86FE718EF7"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "111BDD5579E2EECC809E6BD0ADAE41500D249B9F7A751CDEBD2E9ADCED36DD18"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "111BDD5579E2EECC809E6BD0ADAE41500D249B9F7A751CDEBD2E9ADCED36DD18"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "A108CCF49389CCB7C615D1A4194B5BD366A23EA280D75E1CD6E1A45AE938352A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "A108CCF49389CCB7C615D1A4194B5BD366A23EA280D75E1CD6E1A45AE938352A"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "60B5F82A0C1E39C1AC0ECE09926BFACD13170E8A8D99243F9384D7712657563E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "60B5F82A0C1E39C1AC0ECE09926BFACD13170E8A8D99243F9384D7712657563E"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "E191B38A579FA8D79836D221E13C2C8AB72E0691D413E1108615A9DF7D71C0B5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "E191B38A579FA8D79836D221E13C2C8AB72E0691D413E1108615A9DF7D71C0B5"
+    }
+  ],
+  "tests": {
+    "directory_reset": "115 assertions, 0 failures; actual production functions and real filesystem",
+    "guest_LFN": "PASS DOS/WOW create-write-rename-read-enumerate-EOF-delete-missing-cleanup"
+  },
+  "census": {
+    "before": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 819,
+      "nonerror_different": 521,
+      "points": 8161,
+      "lines": 45555
+    },
+    "after": {
+      "files": 1340,
+      "byte_identical": 801,
+      "nonerror_identical": 822,
+      "nonerror_different": 518,
+      "points": 8147,
+      "lines": 45532
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 3,
+      "nonerror_different": -3,
+      "points": -14,
+      "lines": -23
+    },
+    "baseline": "fixed XP SP1 raw objects",
+    "guest_files": 1746,
+    "guest_byte_identical": 1746,
+    "unresolved": 0
+  },
+  "file_delta": {
+    "demioctl.c": {
+      "original_blob": "6d245666061019407ee9624040ae97597b814b21",
+      "current_sha256": "daea82d4ea7606078ee3a003b0ec015edf481fd709989b065b07dcacd35e41e1",
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "raw_before": [
+        2,
+        7
+      ],
+      "raw_after": [
+        1,
+        10
+      ]
+    },
+    "demlfn.h": {
+      "original_blob": "0bc515eea516615736e03b9f94411bca4ba70f39",
+      "current_sha256": "c76518c83f6d0b9d97d4c6e4808c08cdfd1a0e1660b185576bb6d302abdf78ee",
+      "before": [
+        1,
+        2
+      ],
+      "after": [
+        1,
+        2
+      ],
+      "raw_before": [
+        1,
+        2
+      ],
+      "raw_after": [
+        1,
+        2
+      ]
+    },
+    "demmisc.c": {
+      "original_blob": "b32856cc59bb0e935af40294f30ff11d9ac1dd64",
+      "current_sha256": "4804643f51f8e09d4fd42db97ca08859b9ce2ce137fc04d677caea42636c3e2d",
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "raw_before": [
+        2,
+        7
+      ],
+      "raw_after": [
+        1,
+        10
+      ]
+    },
+    "demmsg.c": {
+      "original_blob": "69d10975f7da1349f74665aa16dbeab2a76190e5",
+      "current_sha256": "bfbabe8f5881886ffa0de8542c40a99d03a6ee692890f7242fbbbd1eec2e1695",
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "raw_before": [
+        2,
+        42
+      ],
+      "raw_after": [
+        6,
+        66
+      ]
+    },
+    "demsrch.c": {
+      "original_blob": "b420fd2cc504a85d01175956f8162588d41c6a14",
+      "current_sha256": "619c152ef2e6094f6c4e646128d729b804dae654d78dd7fafc3113a7e3fee480",
+      "before": [
+        16,
+        39
+      ],
+      "after": [
+        5,
+        19
+      ],
+      "raw_before": [
+        27,
+        107
+      ],
+      "raw_after": [
+        17,
+        131
+      ]
+    }
+  },
+  "quality_review": "Four edited units have unchanged executable tokens. Exclusion conditions preserved. No new dependencies, queue, state or guest edits. Six residuals remain pending with direct ABI/runtime evidence.",
+  "full": "Not repeated; targeted ordinary P after P9 twentieth-file Full28/28",
+  "evidence_root": "build\\t485-s23\\p10"
+}

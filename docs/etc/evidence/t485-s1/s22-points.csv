@@ -68,26 +68,12 @@ X00119,src/mvdm-host/dos/dem/demhndl.c,insert,310,329,0,1,pending-owner-decision
 X00120,src/mvdm-host/dos/dem/demhndl.c,insert,324,344,0,2,pending-owner-decision,s23-command-lines-review.md: Disk-full DOS success return must release lease.
 X00121,src/mvdm-host/dos/dem/demhndl.c,insert,332,354,0,2,pending-owner-decision,s23-command-lines-review.md: Shared failed-write return releases lease.
 X00122,src/mvdm-host/dos/dem/demhndl.c,insert,337,361,0,2,pending-owner-decision,s23-command-lines-review.md: Successful write return releases lease.
-X00126,src/mvdm-host/dos/dem/demioctl.c,insert,74,70,0,1,unreviewed,
-X00127,src/mvdm-host/dos/dem/demlfn.h,replace,173,173,1,1,unreviewed,
-X00128,src/mvdm-host/dos/dem/demmisc.c,insert,607,603,0,1,unreviewed,
-X00129,src/mvdm-host/dos/dem/demmsg.c,insert,49,10,0,1,unreviewed,
-X00130,src/mvdm-host/dos/dem/demsrch.c,insert,22,22,0,2,unreviewed,
-X00131,src/mvdm-host/dos/dem/demsrch.c,insert,59,61,0,4,unreviewed,
-X00132,src/mvdm-host/dos/dem/demsrch.c,insert,314,309,0,1,unreviewed,
-X00133,src/mvdm-host/dos/dem/demsrch.c,insert,476,469,0,1,unreviewed,
-X00134,src/mvdm-host/dos/dem/demsrch.c,insert,551,542,0,1,unreviewed,
-X00135,src/mvdm-host/dos/dem/demsrch.c,insert,655,644,0,1,unreviewed,
-X00136,src/mvdm-host/dos/dem/demsrch.c,insert,1179,1161,0,1,unreviewed,
-X00137,src/mvdm-host/dos/dem/demsrch.c,insert,1210,1190,0,1,unreviewed,
-X00138,src/mvdm-host/dos/dem/demsrch.c,insert,1248,1229,0,11,unreviewed,
-X00139,src/mvdm-host/dos/dem/demsrch.c,insert,1249,1241,0,2,unreviewed,
-X00140,src/mvdm-host/dos/dem/demsrch.c,insert,1376,1370,0,9,unreviewed,
-X00141,src/mvdm-host/dos/dem/demsrch.c,insert,1382,1382,0,1,unreviewed,
-X00142,src/mvdm-host/dos/dem/demsrch.c,insert,1499,1497,0,1,unreviewed,
-X00143,src/mvdm-host/dos/dem/demsrch.c,insert,1603,1599,0,1,unreviewed,
-X00144,src/mvdm-host/dos/dem/demsrch.c,insert,2189,2183,0,1,unreviewed,
-X00145,src/mvdm-host/dos/dem/demsrch.c,insert,2307,2299,0,1,unreviewed,
+X00127,src/mvdm-host/dos/dem/demlfn.h,replace,173,173,1,1,pending-owner-decision,s23-command-lines-review.md: Real demlfn object imports stdcall Rtl converters @12 under default cdecl; one NTAPI pointer annotation preserves mixed ABI.
+X00130,src/mvdm-host/dos/dem/demsrch.c,insert,22,22,0,2,pending-owner-decision,s23-command-lines-review.md: Typed interface for bounded directory restart state; same original enumeration lifecycle.
+X00131,src/mvdm-host/dos/dem/demsrch.c,insert,59,61,0,2,pending-owner-decision,s23-command-lines-review.md: One retained successor name/index survives existing buffer reclamation without retaining handle/buffer.
+X00138,src/mvdm-host/dos/dem/demsrch.c,insert,1248,1252,0,6,pending-owner-decision,s23-command-lines-review.md: Underlying enumeration can end while buffered successor remains; normal terminal status must permit reopen after reclamation.
+X00139,src/mvdm-host/dos/dem/demsrch.c,insert,1249,1259,0,2,pending-owner-decision,s23-command-lines-review.md: Capture the actual first unconsumed entry before freeing the original buffer.
+X00140,src/mvdm-host/dos/dem/demsrch.c,insert,1376,1388,0,7,pending-owner-decision,s23-command-lines-review.md: Original slow reset fails after deleted anchor; bounded surviving successor retry preserves continuation without guessing.
 X00146,src/mvdm-host/dpmi32/data.c,insert,131,130,0,1,unreviewed,
 X00147,src/mvdm-host/dpmi32/data.c,insert,156,156,0,36,unreviewed,
 X00148,src/mvdm-host/dpmi32/data.c,insert,157,193,0,1,unreviewed,

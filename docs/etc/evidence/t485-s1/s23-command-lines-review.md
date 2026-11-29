@@ -374,3 +374,50 @@ selected lifecycle gates pass. [Receipt](s23-p9-result.json). Fresh census
 reconciles all3086 measured ledger hashes/statistics; guest1746 byte-exact.
 P9 delta-3points/-8lines; cumulative delivered audit reduction54/159.
 Current global1340/801/819/521,8161points/45555lines. S23 remains active.
+
+## P10 remaining DEM files
+
+Ordered review21-25 covers demioctl.c, demlfn.h, demmisc.c, demmsg.c,
+and demsrch.c. X00126/X00128/X00129 are restored: preserve existing
+#error and original DBG body extent, remove standalone line directives.
+Each becomes0/0 after exclusions; no guest or active logic changes.
+
+X00127 demlfn.h remains1point/2lines. Production demlfn uses default cdecl
+(no /Gz). Its actual object imports _RtlAnsiStringToUnicodeString@12 and
+_RtlOemStringToUnicodeString@12, while local _DemUnicodeStringToAnsiString
+and _DemUnicodeStringToOemString are cdecl. Original unannotated source
+conversion pointer would use caller stack cleanup against stdcall targets.
+Keep the single NTAPI annotation; changing the whole unit convention would
+also change local APIs. No new shim. Actual evidence:
+build/t485-s23/p10/demlfn-symbols.txt and production build.ninja flags.
+
+demsrch.c16points/39lines becomes5/19. X00130/X00131/X00138/X00139/X00140
+remain, with necessary line correction moved into existing insertion ranges.
+X00132-X00137/X00141-X00145 removed. Original conditions/error bodies stay
+excluded. Original nonexcluded statement mappings verified.
+
+Functional necessity: FileFindLast can reach end while an unconsumed buffer
+remains. Reclamation closes the handle and discards that buffer; keeping the
+end status would suppress reopening. Restore success only for normal end with
+a remaining successor, preserving other errors. On reopen the original slow
+FileFindReset seeks the last returned name/index. If that file was deleted,
+it cannot locate a surviving buffered successor. One bounded name/index hint
+retains only the first unconsumed entry and retries only the original terminal
+not-found statuses. Mismatched/missing hint does not guess a successor.
+The existing dem_directory_reset_test directly includes production demsrch.c,
+uses real filesystem/NtVdmControl, and covers six scenarios, double close,
+resource counts and error returns. This is provider evidence, not a guest
+INT21 claim. Final-package guest LFN test supplies separate execution evidence.
+
+All four edited source units retain identical executable tokens. Combined
+local reduction14points/23lines; review25/429files and145/7321initialpoints.
+Cached build and fresh census running; no new delivery pass claimed yet.
+
+### P10 final verification
+
+Cached full build0; dual26 hashes match. Actual directory reset test115
+assertions/0failures; final-package DOS and WOW LFN operations pass, including
+OEM name identity, EOF and cleanup. [Receipt](s23-p10-result.json). All3086
+measured ledger hashes and census values agree. Original guest1746 byte-exact.
+Full is not repeated after P9 checkpoint. P10 delta-14points/-23lines,
+cumulative delivered audit reduction68points/182lines; source review25/429.

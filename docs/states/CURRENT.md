@@ -48,11 +48,11 @@ is pushed; temporary side installation is cleaned.
 
 ## S23 Progress
 
-Source review20/429 initial differing host files,125/7321 initial points;
-initial unaudited7196. P5 validated restorations total19points/63lines, including cmdexec
+Source review25/429 initial differing host files,145/7321 initial points;
+initial unaudited7176. P5 validated restorations total19points/63lines, including cmdexec
 reduction5points/30lines. The commit containing the joint receipt is P5.
-Approved retains0; pending71 audit points (68 original plus X08204/X08217/X08218)
-and12 urgent audio points,83 current pending rows. Partial consolidation is not
+Approved retains0; pending77 audit points (74 original plus X08204/X08217/X08218)
+and12 urgent audio points,89 current pending rows. Partial consolidation is not
 counted as complete restoration.
 
 Owner-directed recheck completed8/8 earlier reviewed files without double
@@ -108,6 +108,14 @@ Cumulative delivered audit reduction54points/159lines; no local unverified
 restoration remains. Current non-guest1340/801/819/521,8161points/45555lines.
 Original guest1746 files remain byte-exact. Next ordered file demioctl.c.
 This receipt accompanies P9; S23 and T485 remain active.
+P10 completes demioctl.c1/1 to0/0, demlfn.h1/2 retained with actual
+stdcall-import evidence, demmisc.c1/1 and demmsg.c1/1 to0/0, and demsrch.c
+16/39 to5/19. Cached full build, dual26 hashes, directory reset115/115 and
+final-package DOS/WOW LFN pass. [Receipt](../etc/evidence/t485-s1/s23-p10-result.json).
+Cumulative delivered audit reduction68points/182lines; no local unverified
+restoration remains. Current non-guest1340/801/822/518,8147points/45532lines.
+Original guest1746 byte-exact. This receipt accompanies P10; next file
+is dpmi32/data.c. S23 and T485 remain active.
 
 ## S22 Closure Record
 

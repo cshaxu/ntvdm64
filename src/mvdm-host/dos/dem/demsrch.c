@@ -58,8 +58,6 @@ typedef struct _FILEFINDLIST {
     PVOID          FindBufferNext;
     ULONG          FindBufferLength;
     FFINDDOSDATA   DosData;
-    /* DIVERGENCE(MVDM-HOST-DIV-362): bounded restart hint when a buffered
-     * successor survives reclamation but the remembered entry is deleted. */
     DEM_RESTART_HINT RestartHint;
 #line 59
     USHORT         usSrchAttr;
@@ -305,8 +303,18 @@ DWORD demFileFindFirst (
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 314
 
     STOREDWORD(pDta->FFindId,0);
     STOREDWORD(pDta->pFFindEntry,0);
@@ -465,8 +473,10 @@ DWORD demFileFindNext (
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 476
 
     SearchAttr = pFFindEntry->usSrchAttr;
 
@@ -538,8 +548,10 @@ VOID demFindFirstFCB (VOID)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 551
 
     pFCBSrchBuf = (PSRCHBUF) GetVDMAddr (getDS(),getSI());
     pDirEnt = &pFCBSrchBuf->DirEnt;
@@ -640,8 +652,10 @@ VOID demFindNextFCB (VOID)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 655
 
     SearchAttr = getAL() ? getDL() : 0;
 
@@ -1157,8 +1171,15 @@ FileFindOpen(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 1179
 
 
          //
@@ -1186,8 +1207,10 @@ FFOFinallyExit:;
          if (!NT_SUCCESS(Status)) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1210
 
              FileFindClose(pFFindEntry);
              RtlFreeUnicodeString(PathName);
@@ -1226,17 +1249,12 @@ FileFindClose(
 
     pFFindEntry->DirectoryHandle = 0;
 
-    /* DIVERGENCE(MVDM-HOST-DIV-360): reaching the end of the underlying
-     * directory does not mean that the retained buffer was consumed.  If
-     * reclamation discards unconsumed entries, the next search must reopen
-     * and reset rather than treating the old end status as final. */
     if (pFFindEntry->FindBufferNext &&
         (pFFindEntry->LastQueryStatus == STATUS_NO_MORE_FILES ||
          pFFindEntry->LastQueryStatus == STATUS_NO_SUCH_FILE)) {
         pFFindEntry->LastQueryStatus = STATUS_SUCCESS;
     }
-    /* DIVERGENCE(MVDM-HOST-DIV-362): retain only the first unconsumed
-     * directory entry, not the discarded buffer or directory handle. */
+#line 1248
     if (pFFindEntry->FindBufferBase) {
         DemCaptureRestartHint(&pFFindEntry->RestartHint, pFFindEntry->FindBufferNext);
 #line 1249
@@ -1367,19 +1385,19 @@ FileFindReset(
                             );
 
            if (!NT_SUCCESS(Status)) {
-               /* DIVERGENCE(MVDM-HOST-DIV-362): retry only a missing
-                * anchor at end of enumeration, leaving a matching hint
-                * unconsumed for the original FileFindNext. */
                if (pFFindEntry->RestartHint.Length &&
                    (Status == STATUS_NO_MORE_FILES || Status == STATUS_NO_SUCH_FILE)) {
                    return DemFindRestartHint(&pFFindEntry->RestartHint,
                        pFFindEntry->DirectoryHandle, pFFindEntry->FindBufferBase,
                        pFFindEntry->FindBufferLength, &pFFindEntry->FindBufferNext);
                }
+#line 1376
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1382
                return Status;
                }
            }
@@ -1493,8 +1511,10 @@ FileFindLast(
        if (Status == STATUS_NO_MORE_FILES || Status == STATUS_NO_SUCH_FILE) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1499
            return Status;
            }
 
@@ -1595,8 +1615,10 @@ FileFindNext(
            if (!NT_SUCCESS(Status)) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1603
                return Status;
                }
            }
@@ -2179,8 +2201,10 @@ VOID FillFCBSrchBuf(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 2189
 
     // Copy file name (Max Name = 8 and Max ext = 3)
     if ((pDot = strchr(pFFindDD->cFileName,'.')) == NULL) {
@@ -2295,8 +2319,10 @@ FillSrchDta(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 2307
 
     strncpy(pDta->achFileName,pFFindDD->cFileName, 13);
 
