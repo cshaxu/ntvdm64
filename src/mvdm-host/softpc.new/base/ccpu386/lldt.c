@@ -53,7 +53,6 @@ IFN1(
 #else
 #error Unsupported excluded original configuration
 #endif /* DONT_CLEAR_LDTR_ON_INVALID */
-#line 56
 #ifndef DONT_CLEAR_LDT_BL_ON_INVALID
       /* Make the C-CPU behave like the assembler CPU with respect
        * to LDT base and limit when the selector is set to NULL 

@@ -33,7 +33,17 @@ INVLPG CPU Functions.
 
 
 #ifdef SPC486
-
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* SPC486 */
-#line 50

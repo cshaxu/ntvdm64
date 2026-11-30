@@ -103,8 +103,11 @@ IRET()
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
 #error Unsupported excluded original configuration
+
+
+
+
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 111
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it

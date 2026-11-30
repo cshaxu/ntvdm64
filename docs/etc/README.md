@@ -2451,3 +2451,5 @@ post-publication targeted checks.
 - [S23 P29 final SAS delivery receipt](evidence/t485-s1/s23-p29-result.json).
 - [S23 P30 CPU interfaces and FPU review](evidence/t485-s1/s23-cpu-interface-fpu-review.md).
 - [S23 P30 final110-file Full receipt](evidence/t485-s1/s23-p30-result.json).
+- [S23 P31 IRET and descriptor review](evidence/t485-s1/s23-iret-descriptor-review.md).
+- [S23 P31 delivery receipt](evidence/t485-s1/s23-p31-result.json).

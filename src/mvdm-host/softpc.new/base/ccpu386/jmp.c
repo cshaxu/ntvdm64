@@ -48,8 +48,8 @@ JMPF
    )
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 53
    {
    IU16  new_cs;	/* The destination */
    IU32 new_ip;
@@ -68,10 +68,16 @@ JMPF
       /* Real Mode or V86 Mode */
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 81
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -140,10 +146,11 @@ IFN1(
 
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-
 #error Unsupported excluded original configuration
+
+
+
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 154
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
