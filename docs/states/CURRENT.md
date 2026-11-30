@@ -48,30 +48,27 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review226/429 differing host files,3112/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:3119initialpoints total,
-4202initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending569audit+12audio=581rows. Partial restoration does
+Ordered source review230/429 differing host files,3167/7321initialpoints.
+Seven directly coupled points (five WOW, two startup) examined:3174initialpoints total,
+4147initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending570audit+12audio=582rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
+P53 delivered files227-230:original support/system layout and redundant sound
+declaration restored. Batch-54/-55; cumulative reduction2605points/3167lines.
+Cached build0,dual26,final-package Full32/32 passed; checkpoint230,next240.
+Census1340/797/960/380,5690points/43912lines; pending582; guest1746 exact.
+[Review](../etc/evidence/t485-s1/s23-support-system-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p53-result.json).
 P52 delivered files223-226 plus two coupled startup points:original value argc
 chain restored. Batch-74/-79; cumulative reduction2551points/3112lines.
 Final cached build0,runtime-final dual26,Product8/8 startup/DOS/WOW passed.
 Census1340/797/957/383,5744points/43967lines; pending581. Guest1746 exact.
 [Review](../etc/evidence/t485-s1/s23-support-entry-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p52-result.json).
-P51 delivered files221-222:mouse.c26/26 to0/0; mouse_io.c395/650 to46/193.
-Batch-375points/-483lines; cumulative reduction2477points/3033lines.
-Cached build0, dual26 hashes, mouse core/callback and real Win31/Win95
-fullscreen roundtrips plus NESticle graphics pass. Original guest1746 exact.
-Current census1340/797/954/386,5818points/44046lines; pending579.
-Last Full checkpoint220 remains; next230. No whole Full rerun this P.
-[Review](../etc/evidence/t485-s1/s23-mouse-io-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p51-result.json).
-Last Full checkpoint220: [P50](../etc/evidence/t485-s1/s23-p50-result.json)
-cached build0,dual26,controller/PIC90/0,Full32/32. Next checkpoint230.
+Earlier P51 mouse delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p51-result.json).
+Previous checkpoint220 remains in [P50](../etc/evidence/t485-s1/s23-p50-result.json).
 Win31/95 WAV/MIDI and DOS/WOW audio remain included; Win95 exit1 bounded.
-[P49](../etc/evidence/t485-s1/s23-p49-result.json) and
-[P42 RMM/MIDI](../etc/evidence/t485-s1/s23-p42-result.json) retain earlier evidence.
+[P42 RMM/MIDI](../etc/evidence/t485-s1/s23-p42-result.json) retains earlier evidence.
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -291,11 +288,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P52:1340files,797byte-identical,
-957nonerror-identical,383different,5744points/43967lines;
-deleted33241/added10726. All use pinned XP raw objects.
-P52 versus P51:files0/byte-identical0/excluded-identical+3/different-3,
-points-74/lines-79(deleted-5/added-74). Final build0,dual26,Product8/8 passed.
+Non-guest source census at S23 P53:1340files,797byte-identical,
+960nonerror-identical,380different,5690points/43912lines;
+deleted33241/added10671. All use pinned XP raw objects.
+P53 versus P52:files0/byte-identical0/excluded-identical+3/different-3,
+points-54/lines-55(deleted0/added-55). Build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

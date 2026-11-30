@@ -22,8 +22,12 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 31
 
 /*
  *      System include files
@@ -47,8 +51,10 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif   //NEC_98
-#line 58
 /*
  * ============================================================================
  * Local static data and defines
@@ -132,8 +138,8 @@ GLOBAL  void dma_post   IFN0()
                         /* put the channels into their correct mode */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else    //NEC_98
-#line 143
                         if (dma_logical_channel(cntrl, chan) == DMA_CASCADE_CHANNEL)
                                 adaptor.controller[cntrl].mode[chan].bits.mode = DMA_CASCADE_MODE;
                         else
@@ -187,8 +193,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 }
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else    //NEC_98
-#line 199
                 *value = dcp->current_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last];
                 dcp->first_last ^= 1;
                 break;
@@ -215,8 +222,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                 }
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else    //NEC_98
-#line 228
                 *value = dcp->current_count[(port-DMA_CH0_COUNT)/2][dcp->first_last];
                 dcp->first_last ^= 1;
                 break;
@@ -274,7 +282,6 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 285
         if (/*port >= DMA_PORT_START &&*/  port <= DMA_PORT_END)
         {
                 dcp = &adaptor.controller[DMA_CONTROLLER];
@@ -301,8 +308,10 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
         case    DMA_CH3_ADDRESS:
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else    //NEC_98
-#line 315
                 dcp->current_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last] = value;
                 dcp->base_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last] = value;
                 dcp->first_last ^= 1;
@@ -328,8 +337,10 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
         case    DMA_CH3_COUNT:
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else    //NEC_98
-#line 344
                 dcp->current_count[(port-DMA_CH0_COUNT)/2][dcp->first_last] = value;
                 dcp->base_count[(port-DMA_CH0_COUNT)/2][dcp->first_last] = value;
                 dcp->first_last ^= 1;
@@ -459,8 +470,15 @@ GLOBAL  void dma_page_inb       IFN2(io_addr, port, half_word *, value)
                 break;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 482
         case    DMA_CH1_PAGE_REG:
                 *value = adaptor.pages.page[DMA_SDLC_CHANNEL];
                 break;
@@ -535,8 +553,19 @@ GLOBAL  void dma_page_outb      IFN2(io_addr, port, half_word, value)
                 break;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 569
         case    DMA_CH1_PAGE_REG:
                 adaptor.pages.page[DMA_SDLC_CHANNEL] = value;
                 break;
@@ -880,8 +909,23 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
                 {
 #ifndef PM
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* nPM */
-#line 929
                         sas_PWS(dma_addr, (host_addr) hw_buffer, length);
 
                 }
@@ -890,8 +934,24 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
                         /*  decrement case - check for writing to ROM */
 #ifndef PM
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* nPM */
-#line 955
                         bwd_dest_copy_to_M((half_word *)hw_buffer, dma_addr, length);
 
                 }
@@ -936,8 +996,12 @@ LOCAL   void    bwd_dest_copy_from_M    IFN3(sys_addr, s, host_addr, d,
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1005
 
 GLOBAL  void dma_init   IFN0()
 {
@@ -960,8 +1024,8 @@ GLOBAL  void dma_init   IFN0()
         /* connect the DMA Controller chips to the I/O bus */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else    //NEC_98
-#line 1029
         for (port = DMA_PORT_START; port <= DMA_PORT_END; port++)
                 io_connect_port(port, DMA_ADAPTOR, IO_READ_WRITE);
         for (port = DMA1_PORT_START; port <= DMA1_PORT_END; port++)
@@ -975,8 +1039,8 @@ GLOBAL  void dma_init   IFN0()
         /* connect the DMA Page Register chip to the I/O bus */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else     //NEC_98
-#line 1044
         for (port = DMA_PAGE_PORT_START; port <= DMA_PAGE_PORT_END; port++)
                 io_connect_port(port, DMA_PAGE_ADAPTOR, IO_READ_WRITE);
 #endif   //NEC_98

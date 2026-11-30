@@ -32,27 +32,27 @@
 #ifdef NOVELL
 #error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
 #endif
-#line 35
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
 #endif /* GISP_SVGA */
-#line 39
 #ifdef LICENSING
 #error DIVERGENCE MVDM-HOST-DIV-531: LICENSING branch is not selected; see mirror register.
 #endif
-#line 42
 #include "emm.h"
 #include "sndblst.h"
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 53
 
 IMPORT VOID host_applClose IPT0();
 IMPORT VOID host_terminate IPT0();
-IMPORT VOID SbTerminate IPT0();
-#line 56
 
 void terminate()
 {
@@ -73,25 +73,25 @@ void terminate()
 #ifdef MSWDVR
 #error Unsupported excluded original configuration
 #endif
-#line 73
 
 #ifdef SWIN_SNDBLST_NULL
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_SNDBLST_NULL platform branch is not selected; see mirror register.
 #else
-#line 77
         SbTerminate();
 #endif /* SWIN_SNDBLST_NULL */
 
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
 #endif /* GISP_SVGA */
-#line 85
 
         /* terminate COM and LPT devices */
 #ifdef  PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
+
+
 #else
-#line 92
         for (i = 0 ; i < NUM_PARALLEL_PORTS; i++)
                 config_activate((IU8)(C_LPT1_NAME + i), FALSE);
 
@@ -109,7 +109,6 @@ void terminate()
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 109
 
 #ifdef LIM
         host_deinitialise_EM(); /* free memory or file used by EM */
@@ -119,11 +118,9 @@ void terminate()
 #ifdef FLOPPY_B
 #error Unsupported excluded original configuration
 #endif /* FLOPPY_B */
-#line 118
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
 #endif /* SLAVEPC */
-#line 121
 
         /*
          * Do any cpu-specific termination bits.
@@ -131,17 +128,14 @@ void terminate()
 #ifdef CPU_30_STYLE
 #error Excluded original CPU_30_STYLE branch
 #endif
-#line 128
 
 #ifdef NOVELL
 #error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
 #endif
-#line 132
 
 #ifdef LICENSING
 #error DIVERGENCE MVDM-HOST-DIV-531: LICENSING branch is not selected; see mirror register.
 #endif
-#line 136
         /*
          * Do any host-specific termination bits.
          */

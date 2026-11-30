@@ -1,7 +1,9 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif   //NEC_98
-#line 7
 #include "windows.h"   /* included for Sleep() */
 
 
@@ -45,12 +47,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 50
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 59
 
 
 /*
@@ -87,13 +92,12 @@
  */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else   //NEC_98
-#line 97
 
 #ifdef XTSFD
 #error Unsupported excluded original configuration
 #endif
-#line 101
 
 
 #ifdef NTVDM
@@ -103,10 +107,12 @@ BOOL UpDateInProgress(void);
 IMPORT VOID host_init_bda_timer(void);
 
 #else
-
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 116
 
 #ifdef ANSI
 LOCAL void get_host_timestamp(word *, word *, half_word *);
@@ -115,8 +121,10 @@ LOCAL void TimeToTicks(int, int, int, word *, word *);
 LOCAL void get_host_time(int *, int *, int *);
 #else
 #error Unsupported excluded original configuration
+
+
+
 #endif /* ANSI */
-#line 128
 #endif   //NEC_98
 
 #define TICKS_PER_HOUR      65543L
@@ -133,8 +141,149 @@ void time_of_day()
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 287
 
     /*
      * BIOS function to return the number of PC interrupts since boot.
@@ -152,7 +301,6 @@ void time_of_day()
 #ifdef BSD4_2
 #error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
 #endif
-#line 304
 
     switch (getAH()) {
 	case 0x00:			/* Get time	*/
@@ -170,8 +318,47 @@ void time_of_day()
 
 #else   /* ! NTVDM */
 #error Excluded unsupported non-NTVDM alternative
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* NTVDM */
-#line 362
 
 	    break;
 
@@ -186,15 +373,19 @@ void time_of_day()
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 381
 	    break;
 	case 2:	/* read the real time clock	*/
 
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM time service profile
+
+
 #endif
-#line 389
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -207,8 +398,22 @@ void time_of_day()
 		}
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM time service profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 417
 		break;
 
 	case 3:	/* Set the real time clock	*/
@@ -235,8 +440,9 @@ void time_of_day()
 
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM time service profile
+
+
 #endif
-#line 446
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -249,8 +455,22 @@ void time_of_day()
 		}
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM time service profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 474
 		break;
 
 	case 5:	/* Set the date into the real time clock	*/
@@ -281,7 +501,6 @@ void time_of_day()
 #ifdef BSD4_2
 #error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
 #endif
-#line 504
 			return;
 		}
 		if( UPDATE_IN_PROGRESS )
@@ -313,8 +532,19 @@ void time_of_day()
 
 #ifdef XTSFD
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 548
         default:
             ; /* Do nothing */
 #endif
@@ -324,14 +554,28 @@ void time_of_day()
 #ifdef BSD4_2
 #error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
 #endif
-#line 557
 #endif   //NEC_98
 }
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif   //NEC_98
-#line 579
 
 void time_int()
 {
@@ -340,10 +584,89 @@ void time_int()
      * NT port does everything in 16 bit int08 handler
      */
 #ifndef NTVDM
-
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* NTVDM */
-#line 670
 #endif   //NEC_98
 }
 
@@ -361,8 +684,265 @@ void time_int()
  */
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* ifndef NTVDM */
-#line 946
 
 
 void time_of_day_init()
@@ -370,8 +950,36 @@ void time_of_day_init()
 #ifndef NEC_98
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM */
-#line 983
 #endif   //NEC_98
 }
 
