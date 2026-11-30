@@ -487,3 +487,21 @@ replacements do not require repeated owner approval. Record original input
 identity and package changes, preserve unrelated files, and perform the
 applicable delivery verification. This authorizes original-file replacement,
 not modification or rebuilding of original guest binaries.
+
+### Owner-directed Win95 SoftPC sound import (2026-11-29)
+
+The owner explicitly requests importing the working adjacent SoftPC sound fix
+and validating it in this NTVDM project. The input is the local pinned SoftPC
+revision 6d142b6a99132cb12d1f64e188ad334adcd54c6c. The raw PCM/synchronization
+closure is owned by src/lib-softpc and bound by its import.json; builds verify
+those hashes and do not depend on the adjacent repository. The existing
+lib-nxvm import is unchanged. DSP/mixer derivation and the NTVDM PCM adapter
+are registered in evidence/win95-softpc-sound-derivation.json.
+
+This scope permits the existing DSP owner to replace its old host-thread
+playback with the proven PCM and executor-event implementation. NTVDM keeps
+its DMA, EOI, CPU-event and worker lifecycle owners. Standalone SoftPC snapshot
+machinery is not imported. Original-relative XP differences remain measured
+against the XP baseline; this attribution does not turn deleted original code
+into byte-identical or automatically excluded content. Original Windows guest
+binaries and installation media are not changed by this source import.

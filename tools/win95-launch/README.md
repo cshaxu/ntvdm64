@@ -54,3 +54,17 @@ APPLY.CMD and configuration by the installed WIN.CMD --install/--remove,
 matching win31-setup's dynamic launcher model. No new MULTITASK.INI backup,
 hash or staging records are generated. UNAPPLY accepts existing original INI
 backups only for removal of old installations; it does not call another tool.
+
+The launch profile uses a compact DOS environment by default for original
+Win95 sound-driver compatibility. It retains COMSPEC, SYSTEMROOT, WINDIR,
+WINBOOTDIR, PATH, TEMP, TMP, BLASTER and SOUND; AUTOEXEC then applies the
+installation paths. Other inherited variables are cleared in the guest only.
+The host launcher's environment is unchanged. Native commands invoked later
+from a DOS window still follow the existing DOS-environment conversion rules,
+so they do not automatically regain the removed variables.
+
+Use `PATCH\WIN.CMD --inherit-env` to retain all inherited guest variables.
+Large inherited environments can prevent original Win95 sound drivers from
+initializing. The compact generator refuses names or multiline SET output it
+cannot safely represent as DOS batch commands before publishing configuration.
+This is a launch configuration change, not a patch to guest driver binaries.

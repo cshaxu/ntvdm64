@@ -1,0 +1,8 @@
+# Exact input snapshots: retain bytes bound by inputs.json.
+audio-frequency-observer.c -text -whitespace
+audio-frequency-watch.ps1 -text -whitespace
+watch-lifecycle-clock-aligned.ps1 -text -whitespace
+verify-audio-frequency.ps1 -text -whitespace
+envcount.asm -text -whitespace
+mci95-timed.asm -text -whitespace
+TADA.WAV -text -whitespace

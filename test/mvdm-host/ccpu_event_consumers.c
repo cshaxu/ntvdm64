@@ -14,11 +14,13 @@ typedef long IS32;
 #define IFN1(t,n) (t n)
 
 static volatile LONG cpu_interrupt_map;
-static unsigned resets, ticks, sad, steps;
+static unsigned resets, ticks, sad, steps, io_calls;
+static int io_reassert;
 static int interrupt_enabled;
 #include "notification_body.inc"
 static void c_cpu_reset(void) { ++resets; }
 static void host_timer_event(void) { ++ticks; }
+static void host_sigio_event(void) { ++io_calls; if (io_reassert) { io_reassert=0; c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); } }
 static void force_yoda(void) { ++sad; }
 #define GET_IF() interrupt_enabled
 #define SYNCH_TICK() do { if (++steps == 1) c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK); assert(steps < 4); } while (0)
@@ -91,6 +93,20 @@ int main(void) {
   assert(hook_calls == 2);
   hook_handled = 1; c_cpu_raise_event(CPU_HW_INT_MASK);
   irq_consumer(); assert(hook_calls == 3 && deliveries == 2);
-  puts("PASS: extracted HALT/RESET/timer/SAD/INTR and IRQ callback-boundary consumers; not full CPU/PIC execution");
+  cpu_interrupt_map=0;
+  c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); reset_consumer();
+  assert(io_calls==1 && !(c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  reset_consumer(); assert(io_calls==1);
+  io_reassert=1; c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); reset_consumer();
+  assert(io_calls==2 && (c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  reset_consumer(); assert(io_calls==3);
+  c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK | CPU_SIGIO_EXCEPTION_MASK);
+  halt_consumer(); assert(io_calls==3);
+  reset_consumer(); assert(io_calls==3 && (c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  reset_consumer(); assert(io_calls==4);
+  cpu_interrupt_map=0; steps=0;
+  c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); halt_consumer(); assert(io_calls==5);
+  reset_consumer();
+  puts("PASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution");
   return 0;
 }

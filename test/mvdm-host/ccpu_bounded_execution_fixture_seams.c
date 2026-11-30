@@ -26,6 +26,7 @@ void copyROM(void) {}
 /* The original nt_cpu.c host_simulate body is linked with the fixture.  The
  * D6 FE program exits before its recursive BIOS path is reached. */
 void host_timer_event(void) {}
+void host_sigio_event(void) { abort(); }
 void LIM_b_write(void) {}
 void LIM_w_write(void) {}
 void host_exint_hook(void) {}

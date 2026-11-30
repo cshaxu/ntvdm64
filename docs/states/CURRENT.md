@@ -39,6 +39,13 @@ play and audio quality. Cached build, dual26 hashes, core/DOS/WOW/real Win31
 playback and normal exit passed. No remaining audio acceptance gap.
 [Evidence and original attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
 This independent repair does not increase ordered audit-file completion counts.
+
+## Win95 sound repair
+
+Dual-published; real install reenabled. CPU2304/0 and40MCI/two-tone checks pass.
+Known exit1 remains. [Receipt](../etc/evidence/win95-softpc-sound-result.json)
+records backups, source census and limitations; P40 Full is not reused.
+
 ## S23 Progress
 
 Ordered source review140/429 differing host files,1843/7321initialpoints.
@@ -54,10 +61,9 @@ is byte-identical. Population1340files/800byte-identical/888nonerror-identical/
 P40 sevid001.c25points/50lines unchanged, all25 residuals individually
 qualified pending owner; no complete original restoration this batch.
 Original guest unchanged. Separate unchained mode1 string defect remains.
-Later side-session audio changes remain uncommitted and outside this Full;
+The separate Win95 audio delivery remains outside the P40 Full;
 current worktree1340files/798byte-identical/886nonerror-identical/454different,
-6912points/45299lines; delta+80/+1361 versus tested P40. Side owner publishes
-and commits separately after P40; no new-package validation inferred.
+6912points/45299lines; delta+80/+1361 versus tested P40. Its separate verification is linked below; no P40 Full coverage inferred.
 [Review](../etc/evidence/t485-s1/s23-sevid001-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p40-result.json).
 
@@ -294,8 +300,8 @@ deleted32337/added11601. All use registered pinned XP objects. P40 delta:
 files0/byte-identical0/excluded-identical0/different0,points0,lines0
 (deleted0/added0). Cached build0, dual26 hashes, CVIDC and140-file Full28/28
 passed. Original guest1746 remain byte-exact. Last Full P40 at140files;
-existing Win95 sealed input/exit1 boundary remains. Later uncommitted audio
-worktree:1340files/798byte-identical/886nonerror-identical/454different,
+existing Win95 sealed input/exit1 boundary remains. Separate audio delivery source:
+1340files/798byte-identical/886nonerror-identical/454different,
 6912points/45299lines; its+80points/+1361lines are outside P40 delivery.
 
 ## Recent Governance

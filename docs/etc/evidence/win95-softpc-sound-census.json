@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "88b618e4e",
+  "baseline": "T485 S23 P40 published source",
+  "sourceHashesReverified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 888,
+    "points": 6832,
+    "lines": 43938,
+    "nonerror_different": 452
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 886,
+    "points": 6912,
+    "lines": 45299,
+    "nonerror_different": 454
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": -2,
+    "nonerror_identical": -2,
+    "points": 80,
+    "lines": 1361,
+    "nonerror_different": 2
+  },
+  "guest": {
+    "files": 1746,
+    "byte_identical": 1746,
+    "nonerror_identical": 1746,
+    "nonerror_points": 0,
+    "nonerror_lines": 0
+  },
+  "importAddition": "13 pinned SoftPC PCM/sync library files are separate non-XP imported inputs, not additions to the XP mirror population",
+  "baselineTransitions": [],
+  "mirrorAdditions": [],
+  "mirrorRemovals": [],
+  "scope": "Owner-directed SoftPC sound import; ordered audit progress unchanged"
+}

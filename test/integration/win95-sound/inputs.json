@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "sha256": "F1A2CC12BA0689FB1C2723A16F305D3324B1B6C02F56C8D98EFA15AE170603BD",
+      "verifiedRunInput": "O:\\assets\\win95-launch-investigation-20261129\\verify-audio-frequency.ps1",
+      "path": "verify-audio-frequency.ps1"
+    },
+    {
+      "sha256": "2F288918FC77B9D9C3C77A2D920DF7B6992558BB1CA0BD381C4C3A12F52BDEF0",
+      "verifiedRunInput": "O:\\assets\\win95-launch-investigation-20261129\\audio-frequency-watch.ps1",
+      "path": "audio-frequency-watch.ps1"
+    },
+    {
+      "sha256": "3DB2569A907747BF5AB2509DED9EFAFF935ABA1BCC96FF1C645436D0EF69D95A",
+      "verifiedRunInput": "O:\\assets\\win95-launch-investigation-20261129\\watch-lifecycle-clock-aligned.ps1",
+      "path": "watch-lifecycle-clock-aligned.ps1"
+    },
+    {
+      "sha256": "768810D0EA2DB78818CF9D2EDB7DD29573BC6A6568478AA1AC9EB353267584EC",
+      "verifiedRunInput": "O:\\assets\\win95-launch-investigation-20261129\\audio-frequency-observer.c",
+      "path": "audio-frequency-observer.c"
+    },
+    {
+      "sha256": "218492697DF1DF4E46B8EEF1884B2DF300D7CB5946000B4CEC01C09396981148",
+      "verifiedRunInput": "O:\\assets\\win95-launch-investigation-20261129\\envcount.asm",
+      "path": "envcount.asm"
+    },
+    {
+      "sha256": "1F9777AA926904295D7B27DE5ADAD8D8A21CA10C433B6A85DEB761D6106D7DDC",
+      "verifiedRunInput": "O:\\repos.hobby\\ntvdm64\\build\\win95-sound-lifecycle-fixture\\mci95-timed.asm",
+      "path": "mci95-timed.asm"
+    },
+    {
+      "sha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "verifiedRunInput": "O:\\repos.hobby\\ntvdm64\\build\\win95-sound-audio-fixture\\TADA.WAV",
+      "path": "TADA.WAV"
+    }
+  ],
+  "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A",
+  "run": "build/win95-softpc-delivery/win95",
+  "purpose": "Exact input snapshots of the successful main-package Win95 sound run; existing absolute runtime paths intentionally preserved."
+}

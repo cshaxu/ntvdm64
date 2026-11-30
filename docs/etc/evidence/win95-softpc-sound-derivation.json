@@ -1,0 +1,73 @@
+{
+  "revision": "6d142b6a99132cb12d1f64e188ad334adcd54c6c",
+  "scope": "Owner-directed Win95 SoftPC sound repair import; not ordered audit closure",
+  "limitations": [
+    "XP remains the mirror baseline; SoftPC derivation does not reset original-relative difference counts.",
+    "Arbitrary pause/resume and snapshot support are not claimed. Known Win95 exit1 remains distinct from normal exit0."
+  ],
+  "files": [
+    {
+      "sourcePath": "src/app-softpc/compat/sb_pcm.c",
+      "sourceSha256": "0e69e37396d9cce75cf89880a1387ccb79475c1fd58349e85fad4f0df843cc6d",
+      "path": "src/compat/sb_pcm.c",
+      "sha256": "2d072b1ed026de4a5379282570ef85a15ac79956d98e7278ae81c956f710cb14",
+      "adaptation": "Executor notification adapted to existing CCPU SIGIO; NT headers and executor service entry."
+    },
+    {
+      "sourcePath": "src/app-softpc/compat/sb_pcm.h",
+      "sourceSha256": "aa684014860ef519d0475f41a278fef8cbca561efac865b0fa9e2b94a5a3a374",
+      "path": "src/compat/sb_pcm.h",
+      "sha256": "aa684014860ef519d0475f41a278fef8cbca561efac865b0fa9e2b94a5a3a374",
+      "adaptation": "Exact upstream header."
+    },
+    {
+      "sourcePath": "src/app-softpc/softpc.new/host/src/nt_sbdsp.c",
+      "sourceSha256": "7b365f7b192ac4a67710cd31778127fe3f7c814ffe91b072d6a51afde46cb1b1",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "sha256": "6009bc84d1dbc8bb5e7b69ad94558085694e411234fc721b700cd8efe135e5c2",
+      "adaptation": "DSP implementation derived from SoftPC; NT DMA/EOI/quick-event owners retained; standalone snapshot serialization omitted; NT startup/cleanup wrappers retained."
+    },
+    {
+      "sourcePath": "src/app-softpc/softpc.new/host/src/nt_sbmxr.c",
+      "sourceSha256": "5db0866bea0406e22beaa54a7f930553519094e848ada9681b5048870323fcb1",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "sha256": "bcdd0000f450d249ba426cf0e8bc473c1c3da1e49322b88512a1ed31021e0996",
+      "adaptation": "Gain helpers and apply calls only; existing NT register and MIDI owner retained."
+    }
+  ],
+  "rawImportManifest": "src/lib-softpc/import.json",
+  "sourceRepository": "O:\\repos.hobby\\softpc",
+  "diagnosticAnchors": [
+    {
+      "currentDirectiveLine": 2073,
+      "originalNextLine": 2184,
+      "nextLine": "        if (DspMode == Single) {"
+    },
+    {
+      "currentDirectiveLine": 2107,
+      "originalNextLine": 2218,
+      "nextLine": "#if DESCENT"
+    },
+    {
+      "currentDirectiveLine": 2111,
+      "originalNextLine": 2230,
+      "nextLine": "        }"
+    },
+    {
+      "currentDirectiveLine": 2115,
+      "originalNextLine": 2233,
+      "nextLine": "#if 0"
+    },
+    {
+      "currentDirectiveLine": 2119,
+      "originalNextLine": 2268,
+      "nextLine": "        dprintf2((\"voffset = %x inc = %x\\n\", offset, DspVirtualInc));"
+    },
+    {
+      "currentDirectiveLine": 2267,
+      "originalNextLine": 2921,
+      "nextLine": ""
+    }
+  ],
+  "review": "All six retained DSP #line targets match the fixed XP original next line. Three error exclusions remain limited to original DESCENT/constant-false bodies in the census; the replaced thread implementation is counted as a functional difference. CPU SIGIO delivers on the executor; original reset priority is retained. Adapter callback only signals the executor, removing the stream/ICA inverse lock order."
+}

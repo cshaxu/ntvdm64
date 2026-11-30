@@ -11,6 +11,7 @@
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
+#include "compat/sb_pcm.h"
 #include <windows.h>
 #include "insignia.h"
 #include "host_def.h"
@@ -18,11 +19,12 @@
 #include "ica.h"
 #include "xt.h"
 #include "dma.h"
-#include "nt_eoi.h"
 #include "sas.h"
-#include "nt_vdd.h"
 #include "sndblst.h"
 #include "nt_sb.h"
+#include "nt_eoi.h"
+#include "quick_ev.h"
+
 
 /*****************************************************************************
 *
@@ -89,7 +91,6 @@ BOOL            bHighSpeedMode = FALSE; // Are we in High Speed transfer mode?
 
 ULONG           DspNextRead;
 ULONG           DspNextWrite;
-PUCHAR          DspBuffer;
 ULONG           DspBufferTotalBursts;
 ULONG           DspBufferSize;
 
@@ -120,6 +121,15 @@ ULONG           EndingDmaValue;
 // DMA globals to speed up dma update
 //
 
+typedef struct _VDD_DMA_INFO {
+    WORD    addr;
+    WORD    count;
+    WORD    page;
+    BYTE    status;
+    BYTE    mode;
+    BYTE    mask;
+} VDD_DMA_INFO, *PVDD_DMA_INFO;
+
 VDD_DMA_INFO DmaInfo;
 
 DMA_ADAPT    *pDmaAdp;
@@ -135,6 +145,23 @@ typedef enum {
 } DSP_MODE;
 
 DSP_MODE DspMode;
+
+static IU8 DspBuffer[65536];
+static IU32 DspTransferSize, DspTransferQueued, DspTransferConsumed;
+static q_ev_handle DspCompletionEvent;
+static IU32 DspCompletionRate, DspCompletionChecks;
+static lib_u64 DspHostOrigin, DspHostEpoch;
+static DSP_MODE DspTransferMode;
+static lib_status DspTransferStatus;
+static IBOOL DspResetOutput;
+static IU32 DspOutputRate;
+static IBOOL DspSpeakerEnabled = TRUE;
+static IBOOL DspEoiRegistered;
+static IBOOL DspOutputSuspended;
+static DWORD blockSize;
+static BYTE TableMungeData;
+static BOOL TableMungeFirstByte = TRUE; // munging first or second byte
+static void DspCompleteBlock(long unused);
 
 //
 //
@@ -167,7 +194,8 @@ enum {
     BlockSizeSecondByteWrite,
     BlockSizeFirstByteRead,
     BlockSizeSecondByteRead,
-    MidiOutPoll
+    MidiOutPoll,
+    UnsupportedMidiUart
 }
 DSPWriteState = WriteCommand; // state of current command/data being written
 
@@ -261,7 +289,7 @@ SetDMAStatus(
     BOOL tc
     );
 
-VOID
+static IBOOL
 DmaDataToDsp(
     DSP_MODE mode
     );
@@ -291,233 +319,318 @@ GetWaveOutPosition(
     PULONG pPos
     );
 
-BOOL
-GenerateHdrs(
-    ULONG BlockSize
-    )
+lib_status DspCloseOutput(void);
+IU16 MixerGetVoiceGain(void);
+static lib_status DspProcessBlock(void);
+static lib_status DspPrepareOutput(void);
+static lib_status DspArmCompletion(IU32 rate);
+static void DspCancelTransfer(void);
 
-/*++
-
-Routine Description:
-
-    This function allocates memory for DspBuffer and header.  It also free
-    allocated memory.  This routine is caled when we need to resize the Dspbuffer .
-
-Arguments:
-
-    BlockSize - the Size of the DspBuffer
-
-Return Value:
-
-    Success or failure.
-
---*/
-
+void StopDspTransfer(IBOOL reset)
 {
-    BYTE *pDataInit;
-    ULONG i;
+    lib_status status;
+    ExitAutoMode();
+    DspCancelTransfer();
+    host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
+    ica_clear_int(ICA_MASTER, SbInterrupt);
+    status = reset ? DspCloseOutput() :
+        (DspOutputRate != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
+    DspTransferStatus = status;
+    DspResetOutput = FALSE;
+    if (reset) bDspActive = FALSE;
+}
 
-    //
-    // Align the blocksize on Page boundary
-    //
+lib_status DspGetStatus(void)
+{
+    return DspTransferStatus;
+}
 
-    BlockSize = (( BlockSize + PageSize - 1) / PageSize) * PageSize;
-    dprintf2(("Genereate Header size %x", BlockSize));
-
-    //
-    // Free allocated buffers, if any
-    //
-
-    if (DspBuffer) {
-        VirtualFree(DspBuffer, 0, MEM_RELEASE);
+lib_status DspServiceTransfer(void)
+{
+    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
+    if (DspOutputSuspended || bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
+        return LIB_STATUS_OK;
+    DspTransferStatus = DspProcessBlock();
+    if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
+        DspTransferStatus = DspArmCompletion(DspOutputRate);
+        if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
+            ExitAutoMode();
     }
-    if (WaveHdrs) {
-        VirtualFree(WaveHdrs,  0, MEM_RELEASE);
-    }
-    if (WaveBlockSizes) {
-        VirtualFree(WaveBlockSizes,  0, MEM_RELEASE);
-    }
+    return DspTransferStatus;
+}
 
-    //
-    // malloc DspBuffer and determine total number of bursts supported
-    // by the buffer.
-    //
+static void AutoInitEoiHook(int irq, int count)
+{
+    if (irq != SbInterrupt || count < 0 || DspMode != Auto ||
+        bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
+        DspTransferSize != 0) return;
+    DspTransferStatus = DspPrepareOutput();
+    if (DspTransferStatus == LIB_STATUS_OK && DmaDataToDsp(Auto))
+        DspServiceTransfer();
+}
 
-    DspBuffer = (UCHAR *) VirtualAlloc(NULL,
-                                       BlockSize,
-                                       MEM_RESERVE | MEM_COMMIT,
-                                       PAGE_READWRITE);
-    if (DspBuffer == NULL) {
-        dprintf1(("Unable to allocate DspBuffer memory"));
+static IBOOL StartDspTransfer(DSP_MODE mode)
+{
+    lib_status status;
+    if ((mode != Single && mode != Auto) || DspTransferStatus != LIB_STATUS_OK)
+        return FALSE;
+    if (!bDspActive) bExitAuto = FALSE;
+    if (mode == Single) ExitAutoMode();
+    DspCancelTransfer();
+    status = DspPrepareOutput();
+    if (status == LIB_STATUS_OK && (mode == Single || DspMode != Auto))
+        status = softpc_sb_pcm_clear();
+    if (status == LIB_STATUS_OK && mode == Auto && !DspEoiRegistered) {
+        if (RegisterEOIHook(SbInterrupt, AutoInitEoiHook)) DspEoiRegistered = TRUE;
+        else status = LIB_STATUS_INVALID_STATE;
+    }
+    if (status != LIB_STATUS_OK) {
+        StopDspTransfer(TRUE);
+        DspTransferStatus = status;
         return FALSE;
     }
-
-    DspBufferTotalBursts = BlockSize / BurstSize;
-
-    //
-    // malloc WaveHdrs
-    //
-
-    WaveHdrs = (WAVEHDR *) VirtualAlloc(NULL,
-                                        DspBufferTotalBursts * sizeof(WAVEHDR),
-                                        MEM_RESERVE | MEM_COMMIT,
-                                        PAGE_READWRITE);
-    if (WaveHdrs == NULL) {
-        dprintf1(("Unable to allocate WaveHdr memory"));
-        VirtualFree(DspBuffer, 0, MEM_RELEASE);
-        DspBuffer = NULL;
-        return FALSE;
-    }
-
-    WaveBlockSizes = (ULONG *) VirtualAlloc(NULL,
-                                            DspBufferTotalBursts * sizeof(ULONG),
-                                            MEM_RESERVE | MEM_COMMIT,
-                                            PAGE_READWRITE);
-    if (WaveBlockSizes == NULL) {
-        dprintf1(("Unable to allocate WaveBlockSize  memory"));
-        VirtualFree(DspBuffer, 0, MEM_RELEASE);
-        VirtualFree(WaveHdrs,  0, MEM_RELEASE);
-        DspBuffer = NULL;
-        WaveHdrs = NULL;
-        return FALSE;
-    }
-
-    //
-    // Initialize WaveHdrs
-    //
-
-    pDataInit = DspBuffer;
-    for (i = 0; i < DspBufferTotalBursts; i++) {
-        WaveHdrs[i].dwBufferLength = BurstSize;
-        WaveHdrs[i].lpData =  pDataInit;
-        WaveHdrs[i].dwFlags = 0;        // Must be zero to call PrepareHeader
-        WaveHdrs[i].dwLoops = 0;
-        WaveHdrs[i].dwUser  = 0;
-        pDataInit = (BYTE *) ((ULONG)pDataInit + BurstSize);
-    }
-
-    DspBufferSize = BlockSize;
-    DspNextRead = DspBufferTotalBursts - 1;
-    DspNextWrite = 0;
-
+    bDspActive = TRUE;
+    bDspPaused = FALSE;
+    DspMode = mode;
+    if (DmaDataToDsp(mode)) return DspServiceTransfer() == LIB_STATUS_OK;
     return TRUE;
 }
 
-BOOL
-PrepareWaveInitialization(
-    VOID
-    )
-
-/*++
-
-Routine Description:
-
-    This function initializes the required resources for playing wave music.
-    It does not actually initialize the wave out device.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    Success or failure.
-
---*/
-
+lib_status DspCloseOutput(void)
 {
-    BYTE *pDataInit;
-    ULONG i;
-    SYSTEM_INFO SystemInfo;
-
-    if (PageSize == 0) {
-        GetSystemInfo(&SystemInfo);
-        PageSize = SystemInfo.dwPageSize;
-        InitializeCriticalSection(&DspLock);
-
-        //
-        // Initialize DMA globals
-        //
-
-        pDmaAdp  = dmaGetAdaptor();
-        pDcp     = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
-        Chan     = dma_physical_channel(SbDmaChannel);
+    lib_status status = softpc_sb_pcm_close();
+    if (status == LIB_STATUS_OK) {
+        DspOutputRate = 0;
+        DspSpeakerEnabled = TRUE;
+        DspOutputSuspended = FALSE;
     }
+    return status;
+}
 
-    //
-    // Allocate WaveOut resources
-    //
-
-    BurstSize = AUTO_BLOCK_SIZE;
-    if (GenerateHdrs(MAX_WAVE_BYTES)) {
-
-        //
-        // create wave synchronization events
-        //
-
-        DspWaveSem = CreateSemaphore(NULL, 0, 100, NULL);
-        ThreadStarted = CreateEvent(NULL, FALSE, FALSE, NULL);
-        ThreadFinished = CreateEvent(NULL, FALSE, FALSE, NULL);
-        DspResetEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-        DspResetDone = CreateEvent(NULL, FALSE, FALSE, NULL);
-        DspWavePlayed = CreateEvent(NULL, FALSE, FALSE, NULL);
-        return TRUE;
+void DspSetRunning(IBOOL running)
+{
+    lib_audio_pcm_progress progress;
+    lib_u64 origin, played;
+    IU32 queued;
+    if (DspOutputRate == 0 || DspTransferStatus != LIB_STATUS_OK ||
+        DspOutputSuspended == !running) return;
+    if (!running) {
+        queued = DspTransferQueued - DspTransferConsumed;
+        if (queued != 0) {
+            DspTransferStatus = softpc_sb_pcm_progress(&progress);
+            if (DspTransferStatus != LIB_STATUS_OK) return;
+            if (progress.accepted_frames < queued ||
+                (DspCompletionEvent != 0 && progress.epoch != DspHostEpoch)) {
+                DspTransferStatus = LIB_STATUS_INVALID_STATE;
+                return;
+            }
+            origin = progress.accepted_frames - queued;
+            played = progress.consumed_frames > origin ?
+                progress.consumed_frames - origin : 0;
+            DspTransferConsumed += played < queued ? (IU32)played : queued;
+        }
+        DspTransferStatus = softpc_sb_pcm_set_active(LIB_FALSE);
+        if (DspTransferStatus != LIB_STATUS_OK) return;
+        if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
+        DspCompletionEvent = 0;
+        DspTransferQueued = DspTransferConsumed;
+        bWriteBurstStarted = FALSE;
+        DspOutputSuspended = TRUE;
     } else {
-        return FALSE;
+        DspTransferStatus = softpc_sb_pcm_set_active(LIB_TRUE);
+        if (DspTransferStatus != LIB_STATUS_OK) return;
+        DspOutputSuspended = FALSE;
+        DspServiceTransfer();
     }
 }
 
-VOID
-CleanUpWave(
-    VOID
-    )
-
-/*++
-
-Routine Description:
-
-    This function cleans up the dsp process.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+static lib_status DspPrepareOutput(void)
 {
-    //
-    // stop any active threads
-    //
+    IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
+    lib_status status;
+    if (rate == 0) return LIB_STATUS_INVALID_STATE;
+    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
+    if (rate != DspOutputRate) {
+        status = DspCloseOutput();
+        if (status != LIB_STATUS_OK) return status;
+        status = softpc_sb_pcm_open(rate, MixerGetVoiceGain());
+        if (status != LIB_STATUS_OK) return status;
+        DspOutputRate = rate;
+    }
+    TimeConstant = 0xffff;
+    if (DspResetOutput) {
+        status = softpc_sb_pcm_clear();
+        if (status != LIB_STATUS_OK) return status;
+        DspResetOutput = FALSE;
+    }
+    return LIB_STATUS_OK;
+}
 
-    bDspReset = TRUE;
-    bExitDMAThread = TRUE;
-    ResetDSP();
+void SbApplyMixer(void)
+{
 
-    //
-    // close synchronization events
-    //
+    if (DspOutputRate != 0 && DspTransferStatus == LIB_STATUS_OK)
+        DspTransferStatus = softpc_sb_pcm_set_gain(
+            DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
+}
 
-    CloseHandle(DspWaveSem);
-    CloseHandle(ThreadStarted);
-    CloseHandle(ThreadFinished);
-    CloseHandle(DspResetEvent);
-    CloseHandle(DspResetDone);
-    CloseHandle(DspWavePlayed);
 
-    //
-    // Release memory resources
-    //
+static lib_status DspScheduleCompletion(IU32 samples_minus_one)
+{
+    lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
+        DspCompletionRate + 1ull) * 1000ull;
+    if (delay > 0xffffffffull) return LIB_STATUS_LIMIT_EXCEEDED;
+    DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
+    if (DspCompletionEvent == 0 || DspCompletionEvent == 1) {
+        DspCompletionEvent = 0;
+        return LIB_STATUS_IO_ERROR;
+    }
+    return LIB_STATUS_OK;
+}
 
-    VirtualFree(DspBuffer, 0, MEM_RELEASE);
-    VirtualFree(WaveBlockSizes, 0, MEM_RELEASE);
-    VirtualFree(WaveHdrs,  0, MEM_RELEASE);
-    WaveHdrs = NULL;
-    WaveBlockSizes = NULL;
-    DspBuffer = NULL;
+static lib_status DspArmCompletion(IU32 rate)
+{
+    lib_audio_pcm_progress progress;
+    lib_status status;
+    IU32 size;
+    if (!bWriteBurstStarted || DspTransferSize == 0 || DspCompletionEvent != 0)
+        return LIB_STATUS_INVALID_STATE;
+    if (rate == 0) return LIB_STATUS_INVALID_ARGUMENT;
+    status = softpc_sb_pcm_progress(&progress);
+    if (status != LIB_STATUS_OK) return status;
+    size = DspTransferSize - DspTransferConsumed;
+    if (progress.accepted_frames < size) return LIB_STATUS_INVALID_STATE;
+    DspHostOrigin = progress.accepted_frames - size;
+    DspHostEpoch = progress.epoch;
+    DspCompletionRate = rate;
+    DspCompletionChecks = PreviousWaveOutPos = 0;
+    size = size != 0 ? size - 1 : 0;
+    if (DspTransferMode == Auto) {
+        if (size < 0x400) size += size / 8;
+        else if (size > 0x1800) size -= AUTO_BLOCK_SIZE;
+    } else {
+        bHighSpeedMode = FALSE;
+    }
+    return DspScheduleCompletion(size);
+}
+
+static void DspCancelTransfer(void)
+{
+    if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
+    DspCompletionEvent = 0;
+    DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
+    DspTransferStatus = LIB_STATUS_OK;
+    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+}
+
+static void DspCompleteBlock(long unused)
+{
+    lib_audio_pcm_progress progress;
+    lib_u64 played;
+    IU32 remaining;
+    UNUSED(unused);
+    DspCompletionEvent = 0;
+    if (DspTransferStatus != LIB_STATUS_OK) return;
+    DspTransferStatus = softpc_sb_pcm_progress(&progress);
+    if (DspTransferStatus != LIB_STATUS_OK) return;
+    if (progress.epoch != DspHostEpoch) {
+        DspTransferStatus = LIB_STATUS_INVALID_STATE;
+        return;
+    }
+    if (PreviousWaveOutPos != 0) {
+        played = progress.consumed_frames > DspHostOrigin ?
+            progress.consumed_frames - DspHostOrigin : 0;
+        played += DspTransferConsumed;
+        remaining = played >= DspTransferSize ? 0 : DspTransferSize - (IU32)played;
+        if (remaining > (DspTransferMode == Single ? 4u : 0x20u)) {
+            if (++DspCompletionChecks < 10) {
+                DspTransferStatus = DspScheduleCompletion(remaining);
+                return;
+            }
+            DspResetOutput = TRUE;
+        }
+    }
+    DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
+    DmaInfo.addr = (IU16)((DmaInfo.mode & 0x20) ?
+        StartingDmaAddr - DspTransferSize : StartingDmaAddr + DspTransferSize);
+    SetDMACountAddr(&DmaInfo);
+    if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
+    GenerateInterrupt(0);
+    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+    DspTransferSize = DspTransferQueued = DspTransferConsumed = 0;
+}
+
+static IBOOL DmaDataToDsp(DSP_MODE mode)
+{
+    IU32 i;
+    IU16 address;
+    if (DspCompletionEvent != 0) return FALSE;
+    if (mode == Auto && bDspReset) return FALSE;
+    QueryDMA(&DmaInfo);
+    if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
+        (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
+    if (SBBlockSize >= sizeof(DspBuffer)) return FALSE;
+    StartingDmaAddr = DmaInfo.addr;
+    StartingDmaCount = DmaInfo.count;
+    DspTransferSize = SBBlockSize + 1;
+    DspTransferQueued = 0;
+    DspTransferConsumed = 0;
+    DspTransferMode = mode;
+    DspTransferStatus = LIB_STATUS_OK;
+    SbAnswerDMAPosition = SBBlockSize > 0xff;
+    bWriteBurstStarted = FALSE;
+    address = StartingDmaAddr;
+    for (i = 0; i < DspTransferSize; ++i) {
+        sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspBuffer[i], 1);
+        address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
+    }
+
+    if (DspNumberDmaQueries == 0) {
+        DspVirtualInc = DspTransferSize >> 4;
+    } else {
+        DspVirtualInc = DspTransferSize / DspNumberDmaQueries;
+        if (DspTransferSize > 0x400) {
+            if (DspVirtualInc < 5) DspVirtualInc = 5;
+            else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
+        } else if (DspVirtualInc > DspTransferSize / 4) {
+            DspVirtualInc = DspTransferSize / 4;
+        }
+    }
+    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
+                                        // need to fall back to original value.
+
+    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
+    DspNumberDmaQueries = 0;
+    return TRUE;
+}
+
+static lib_status DspProcessBlock(void)
+{
+    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
+    while (DspTransferQueued < DspTransferSize) {
+        IU32 count = DspTransferSize - DspTransferQueued;
+        lib_u32 accepted = 0;
+        lib_status status;
+        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
+            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
+        status = softpc_sb_pcm_write(DspBuffer + DspTransferQueued, count, &accepted);
+        if (accepted > count) return LIB_STATUS_IO_ERROR;
+        DspTransferQueued += accepted;
+        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
+        if (status != LIB_STATUS_OK) return status;
+        if (accepted == 0) return LIB_STATUS_IO_ERROR;
+    }
+    if (DspTransferSize != 0) bWriteBurstStarted = TRUE;
+    return LIB_STATUS_OK;
+}
+
+IBOOL SbInitializeDMA(void)
+{
+    if (SbDmaChannel >= DMA_CONTROLLER_CHANNELS) return FALSE;
+    pDmaAdp = dmaGetAdaptor();
+    pDcp = &pDmaAdp->controller[dma_physical_controller(SbDmaChannel)];
+    Chan = dma_physical_channel(SbDmaChannel);
+    return TRUE;
 }
 
 VOID
@@ -676,8 +789,6 @@ Return Value:
 --*/
 
 {
-    static DWORD blockSize;
-
     switch (DSPWriteState) {
     case WriteCommand:
         dprintf0(("wt CMD"));
@@ -686,8 +797,10 @@ Return Value:
 
     case MidiOutPoll:
         dprintf0(("wt MIDI Byte"));
-        BufferMidi(data);
         DSPWriteState = WriteCommand;
+        break;
+
+    case UnsupportedMidiUart:
         break;
 
     case CardIdent:
@@ -754,7 +867,10 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                if (dmaInfo.mode & 0x20)
+                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
+                else
+                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
 
                 SetDMACountAddr(&dmaInfo);
 
@@ -765,8 +881,7 @@ Return Value:
             GenerateInterrupt(2);  // 2ms to play the 0x10 bytes data
             break;
         }
-        DisplaySbMode(DISPLAY_SINGLE);
-        StartDspDmaThread(Single);
+        StartDspTransfer(Single);
         break;
 
     case BlockSizeFirstByteRead:
@@ -786,7 +901,8 @@ Return Value:
             ULONG dMAPhysicalAddress;
 
             if ((dMAPhysicalAddress=GetDMATransferAddress()) != -1L) {
-                sas_PW8(dMAPhysicalAddress, 0x80);
+                BYTE silence = 0x80;
+                sas_PWS(dMAPhysicalAddress, &silence, 1);
             }
             GenerateInterrupt(2);
         }
@@ -849,6 +965,17 @@ Return Value:
 
 {
     switch (command) {
+    case MIDI_WRITE_POLL:
+        DSPWriteState = MidiOutPoll;
+        break;
+
+    case MIDI_READ_POLL_WRITE_POLL_UART:
+    case MIDI_READ_INTERRUPT_WRITE_POLL_UART:
+    case MIDI_READ_TIMESTAMP_POLL_WRITE_POLL_UART:
+    case MIDI_READ_TIMESTAMP_INTERRUPT_WRITE_POLL_UART:
+        DSPWriteState = UnsupportedMidiUart;
+        break;
+
     case DSP_GET_VERSION:
         dprintf2(("Cmd-GetVer"));
         DSPReadState = FirstVersionByte;
@@ -923,8 +1050,7 @@ Return Value:
     case DSP_WRITE_HS:
         dprintf2(("Cmd- DSP HS OUT"));
         bHighSpeedMode = TRUE;
-        DisplaySbMode(DISPLAY_HS_SINGLE);
-        StartDspDmaThread(Single);
+        StartDspTransfer(Single);
         break;
 
     case DSP_WRITE_AUTO:
@@ -940,7 +1066,10 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                if (dmaInfo.mode & 0x20)
+                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
+                else
+                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
 
                 SetDMACountAddr(&dmaInfo);
 
@@ -951,15 +1080,13 @@ Return Value:
             GenerateInterrupt(2);  // 2ms to play the 0x10 bytes
             break;
         }
-        DisplaySbMode(DISPLAY_AUTO);
-        StartDspDmaThread(Auto);
+        StartDspTransfer(Auto);
         break;
 
     case DSP_WRITE_HS_AUTO:
         dprintf2(("Cmd-DSP HS OUT AUTO"));
         bHighSpeedMode = TRUE;
-        DisplaySbMode(DISPLAY_HS_AUTO);
-        StartDspDmaThread(Auto);
+        StartDspTransfer(Auto);
         break;
 
     case DSP_READ:
@@ -995,17 +1122,7 @@ Return Value:
 --*/
 
 {
-    //
-    // Wait till DSP thread recognize the reset command
-    //
-
-    if (bDspActive) {
-        SetEvent(DspResetEvent);
-        if (bExitDMAThread) {
-            //ReleaseSemaphore(DspWaveSem, 1, NULL); // Let go dsp thread
-            WaitForSingleObject(DspResetDone, INFINITE);
-        }
-    }
+    StopDspTransfer(bExitDMAThread);
 
     if (bExitDMAThread) {
 
@@ -1017,17 +1134,11 @@ Return Value:
         // Stop any active DMA threads.  Need to wait till the thread exit.
         //
 
-        StopDspDmaThread(TRUE);
 
         //
         // Set events and globals to initial state
         //
 
-        CloseHandle(DspWaveSem);
-        DspWaveSem=CreateSemaphore(NULL, 0, 100, NULL);
-        ResetEvent(ThreadStarted);
-        ResetEvent(ThreadFinished);
-        ResetEvent(DspResetEvent);
 
         HWaveOut = NULL;
         TimeConstant = 0xA6;   //(256 - 1000000/11025)
@@ -1044,8 +1155,6 @@ Return Value:
     DspNextWrite = 0;
     bDspPaused = FALSE;
     bDspReset = FALSE;
-    ResetEvent(DspResetDone);
-    ResetEvent(DspWavePlayed);
     NextWaveOutPos = 0;
 
     //
@@ -1054,6 +1163,7 @@ Return Value:
 
     DSPReadState = Reset;
     DSPWriteState = WriteCommand;
+    ResetState = ResetNotStarted;
 
     //
     // To start accept command again.
@@ -1086,8 +1196,6 @@ Return Value:
 --*/
 
 {
-    static BYTE TableMungeData;
-    static BOOL TableMungeFirstByte = TRUE; // munging first or second byte
     BYTE comp, dataCopy;
     VDD_DMA_INFO dMAInfo;
     ULONG dMAPhysicalAddress;
@@ -1112,12 +1220,12 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PW8(dMAPhysicalAddress, data);
+        sas_PWS(dMAPhysicalAddress, &data, 1);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr = dMAInfo.addr + 1;
+        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
         SetDMACountAddr(&dMAInfo);
         TableMungeFirstByte = FALSE;
     } else {
@@ -1132,12 +1240,12 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PW8(dMAPhysicalAddress, data);
+        sas_PWS(dMAPhysicalAddress, &data, 1);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr = dMAInfo.addr + 1;
+        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
         SetDMACountAddr(&dMAInfo);
         if (dMAInfo.count==0xFFFF) {
             SetDMAStatus(&dMAInfo, FALSE, TRUE);
@@ -1274,199 +1382,6 @@ Return Value:
 }
 
 VOID
-AutoInitEoiHook(
-    int IrqLine,
-    int CallCount
-    )
-
-/*++
-
-Routine Description:
-
-    THis function is the callback function when application EOI SB_INTERRUPT line.
-    This routine is ONLY used for auto-init mode. Note we try to do the Dam transfer
-    in apps' context to better sync up the sound with apps.
-
-Arguments:
-
-    IrqLine - the irq line for the EOI command
-
-    CallCout - not use
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    if (SetWaveFormat()) {
-
-        //
-        // If wave format changed, we need to unprepare headers, close the
-        // current wave device and reopen a new one.
-        //
-
-        dprintf2(("auto init CHANGING Wave Out device"));
-        CloseWaveDevice();
-        if (HWaveOut == NULL) {
-            OpenWaveDevice((DWORD)0);
-            PrepareHeaders();
-        }
-    }
-
-    if (bDspPaused == FALSE) {
-        DmaDataToDsp(Auto);
-    }
-}
-
-VOID
-DmaDataToDsp(
-    DSP_MODE Mode
-    )
-
-/*++
-
-Routine Description:
-
-    This function transfers app's wave data from DMA buffer to our internal
-    wave buffer.
-
-Arguments:
-
-    Mode - specifies the dsp mode for the transfer.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    LONG i, bursts, lastBurstSize;
-    DWORD dmaPhysicalStart;       // the starting address for this transfer
-    DWORD dmaCurrentPosition;     // where we are currently reading from
-    ULONG intIndex;               // the size of the DMA memory-1
-    UCHAR mask;
-
-    //
-    // If Auto-init mode check for reset to exit HS auto-init mode or real reset
-    // Since in Auto-init mode, we most likely are in reader context.
-    //
-
-    if (DspMode == Auto) {
-        if (bDspReset) {
-            return;
-        }
-    }
-
-    LockDsp();
-    QueryDMA(&DmaInfo);
-    StartingDmaAddr = DmaInfo.addr;
-    StartingDmaCount = DmaInfo.count;
-    if (SBBlockSize > 0xff) {
-        SbAnswerDMAPosition = TRUE;
-    }
-    UnlockDsp();
-
-    //
-    // Remember the dma state to update dma controller addr and count later
-    //
-
-    mask = 1 << SbDmaChannel;
-    if (DmaInfo.count == 0xFFFF || DmaInfo.count == 0 || (DmaInfo.mask & mask)) {
-
-        //
-        // Nothing to do.
-        //
-        return;
-    }
-
-    dprintf2(("Wt: xfer DMA data to DspBuffer"));
-
-    //
-    // convert DMA addr from 20 bit address to physical addr
-    //
-
-    dmaPhysicalStart = dma_system_address(SbDmaChannel, DmaInfo.page, DmaInfo.addr);
-#line 1396
-
-    dprintf3(("Wt: DMA Virtual= %4X, Physical= %4X, size= %4X BlkSize = %4x",
-              DmaInfo.addr, dmaPhysicalStart, DmaInfo.count, SBBlockSize));
-
-    dmaCurrentPosition = DmaInfo.addr;
-
-    //
-    // Determine # of bursts in the DMA data block
-    //
-
-    bursts = (SBBlockSize + 1) / BurstSize;
-    if (lastBurstSize = (SBBlockSize + 1) % BurstSize) {
-        bursts++;
-    }
-    WaveBlockSizes[DspNextWrite] = SBBlockSize; // Remember the block size
-
-    if (WaveHdrs[DspNextWrite].dwFlags & WHDR_INQUEUE) {
-
-        //
-        // we have use all the wave headers.
-        // This is a rare case, we will simply reset the WaveOut device.
-        // NOTE, this should never happen.  But, I have seen case(s) that one
-        // or two blocks in the middle of DspBuffer have the WHDR_INQUEUE bit
-        // set.  This could be because apps pause DMA before the previous wave
-        // data is played and restart dsp with new wave data.
-        // If we are not running out of header, we will reset it until we have
-        // to such that the sound can be played longer.
-        //
-
-        ResetWaveDevice();
-        //if (WaveHdrs[DspNextWrite].dwFlags & WHDR_INQUEUE) _asm { int 3}
-    }
-
-    //
-    // Copy the BlockSize data from DMA buffer to DspBuffer.
-    //
-
-    for (i = 0; i < bursts; i++) {
-
-        dprintf2(("Write: Current burst Block at %x", DspNextWrite));
-
-        //
-        // copy the current burst to dspbuffer.  If this is the last burst
-        // only copy the size needed.
-        //
-
-        /* DMA addresses are physical, independent of CPU paging. The
-         * 8237 address counter wraps within its page in either direction. */
-        {
-            ULONG byte, count = (i == bursts - 1 && lastBurstSize) ? lastBurstSize : BurstSize;
-            for (byte = 0; byte < count; byte++) {
-                DspBuffer[DspNextWrite * BurstSize + byte] = sas_PR8(
-                    dma_system_address(SbDmaChannel, DmaInfo.page, dmaCurrentPosition));
-                dmaCurrentPosition = (WORD)(dmaCurrentPosition + ((DmaInfo.mode & 0x20) ? -1 : 1));
-            }
-        }
-
-#line 1453
-        DspNextWrite++;
-        DspNextWrite %= DspBufferTotalBursts;
-        ReleaseSemaphore(DspWaveSem, 1, NULL); // Let go dsp thread
-
-    }
-
-
-    //
-    // Give reader thread a break except when the blocksize is small.
-    //
-
-    if (SBBlockSize >= 0x1ff) {
-
-        Sleep(0);
-    }
-
-}
-
-VOID
 SetSpeaker(
     BOOL On
     )
@@ -1488,16 +1403,9 @@ Return Value:
 --*/
 
 {
-    if (HWaveOut) {
-        if (On) {
-            if (PreviousWaveVol == 0) {
-                SetWaveOutVolume((DWORD)0xffffffffUL);
-            }
-        } else {
-            SetWaveOutVolume((DWORD)0x00000000UL);
-        }
-    }
-    return;
+    if (DspOutputRate == 0) return;
+    DspSpeakerEnabled = On;
+    SbApplyMixer();
 }
 
 VOID
@@ -1529,15 +1437,6 @@ Return Value:
 
     bDspPaused = TRUE;
 
-    if (DspMode == Single && SbAnswerDMAPosition) {
-        if (GetWaveOutPosition(&position)) {
-            position -= StartingWaveOutPos;
-            position = SBBlockSize + 1 - position;
-            if (position > BurstSize / 2) {
-                Sleep(0);
-            }
-        }
-    }
 }
 
 VOID
@@ -2024,9 +1923,9 @@ Return Value:
     //
 
     address = (pDcp->current_address[Chan][1] << 8) | pDcp->current_address[Chan][0];
-    address = dma_system_address(SbDmaChannel, pDmaAdp->pages.page[SbDmaChannel], address);
+    address = dma_system_address(SbDmaChannel,
+        pDmaAdp->pages.page[SbDmaChannel], address);
 
-#line 2032
     dprintf3(("Physical Transfer address = %8X", (DWORD)address));
     return (address);
 }
@@ -2144,21 +2043,12 @@ Return Value:
     ULONG offset;       // the amount of sound really played
     ULONG virtOffset;   // the amount of sound virtually/expectedly played
 
-    if (HWaveOut && SbAnswerDMAPosition) {
-        while (!bWriteBurstStarted) {
-            Sleep(0);
-        }
-        LockDsp();
+    if (bDspActive && SbAnswerDMAPosition && bWriteBurstStarted) {
         dprintf3(("SbGetDMAPosition"));
         DspNumberDmaQueries++;
-
-        //
-        // SbAnswerDMAPosition may change to FALSE after LockDsp()
-        //
-        if (SbAnswerDMAPosition == FALSE) {
-            UnlockDsp();
-            return;
-        }
+        offset = (IU16)((DmaInfo.mode & 0x20) ?
+            StartingDmaAddr - DmaInfo.addr : DmaInfo.addr - StartingDmaAddr);
+        offset += DspVirtualInc;
         if (SBBlockSize < 0x400) {
 
             //
@@ -2166,24 +2056,25 @@ Return Value:
             // do not update PreviousWaveOutPos .
             //
 
-            offset = DmaInfo.addr + DspVirtualInc - StartingDmaAddr;
             if (offset < (SBBlockSize * 3 / 4)) {
-                DmaInfo.addr += (USHORT)DspVirtualInc;
+                if (DmaInfo.mode & 0x20)
+                    DmaInfo.addr -= (IU16)DspVirtualInc;
+                else
+                    DmaInfo.addr += (USHORT)DspVirtualInc;
                 DmaInfo.count -= (USHORT)DspVirtualInc;
                 dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
                 SetDMACountAddr(&DmaInfo);
             } else {
                 Sleep(0);
             }
-            UnlockDsp();
             return;
         }
 #if 1
+#line 2184
         if (DspMode == Single) {
             PreviousWaveOutPos++;
         }
 
-        offset = DmaInfo.addr - StartingDmaAddr + DspVirtualInc;
 
         //
         // The algorithm used here is weird but it seems to work.
@@ -2213,69 +2104,32 @@ Return Value:
         }
         if (DspVirtualIncx > 0x80) {
             Sleep(0);
+#line 2218
 #if DESCENT
-        } else {
-            DspVirtualInc -= 0x5;
-            if (DspVirtualInc > 0xf0000000) {           // don't overdone it
-                DspVirtualIncx -= 0x8;
-                if (DspVirtualIncx > 0xf0000000) {
-                    DspVirtualInc = 1;
-                } else {
-                    DspVirtualInc = DspVirtualIncx;
-                }
-            }
+#error "Unsupported SoftPC mirror configuration: DESCENT"
 #endif
+#line 2230
         }
         Sleep(0);
 #endif
+#line 2233
 #if 0
-    if (SBBlockSize > 0x800) {
-        Sleep(0);
-    }
-        PreviousWaveOutPos++;
-        offset = DmaInfo.addr + DspVirtualInc - StartingDmaAddr;
-        if (offset < (SBBlockSize / 2)) {
-            DmaInfo.addr += (USHORT)DspVirtualInc;
-            DmaInfo.count -= (USHORT)DspVirtualInc;
-            dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
-            SetDMACountAddr(&DmaInfo);
-            //if (offset > (SBBlockSize / 2)) {
-            //    Sleep(0);
-            //}
-        } else if (offset > (SBBlockSize - 0x20)) {
-              //Sleep(0);
-              DmaInfo.addr = StartingDmaAddr + (USHORT)(SBBlockSize - 0x8);
-              DmaInfo.count = StartingDmaCount - (USHORT)(SBBlockSize - 0x8);
-              dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
-              SetDMACountAddr(&DmaInfo);
-              Sleep(0);
-              Sleep(0);
-        } else {
-            //Sleep(0);
-            DmaInfo.addr = StartingDmaAddr + (USHORT)offset;
-            DmaInfo.count = StartingDmaCount - (USHORT)offset;
-            dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
-            SetDMACountAddr(&DmaInfo);
-            Sleep(0);
-            Sleep(0);
-        }
-        UnlockDsp();
-        Sleep(0);
-        return;
+#error "Unsupported SoftPC mirror configuration: constant false"
 #endif
+#line 2268
         dprintf2(("voffset = %x inc = %x\n", offset, DspVirtualInc));
 
         //
         // Now update the dma controller with our emulation/real position
         //
 
-        DmaInfo.addr = StartingDmaAddr + (USHORT)offset;
+        DmaInfo.addr = (DmaInfo.mode & 0x20) ?
+            StartingDmaAddr - (IU16)offset : StartingDmaAddr + (IU16)offset;
         DmaInfo.count = StartingDmaCount - (USHORT)offset;
 
         SetDMACountAddr(&DmaInfo);
         dprintf3(("INB: AFT Cnt= %x, Addr= %x\n", DmaInfo.count, DmaInfo.addr));
 
-        UnlockDsp();
 
     }
 }
@@ -2339,149 +2193,6 @@ Return Value:
     return (mmResult == MMSYSERR_NOERROR);
 }
 
-VOID
-DspProcessBlock(
-    DSP_MODE Mode
-    )
-
-/*++
-
-Routine Description:
-
-    This function processes a single block of data as defined by the SB block
-    transfer size.
-
-Arguments:
-
-    PreviousHeader - specifies the index of previous header
-
-    TotalNumberOfHeaders - specifies the total number of header prepared.
-
-    BlockSIze - specifies the DSP block transfer size
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    ULONG i;
-    ULONG size;
-    LONG leftToPlay;
-    USHORT dmaVirtualStart;       // what the app thinks the addr is for this transfer
-    ULONG dmaSize;                // the size of the DMA memory-1
-
-    DspNextRead = (DspNextRead + 1) % DspBufferTotalBursts;
-    leftToPlay = WaveBlockSizes[DspNextRead] + 1;
-
-    //
-    // Set up playing position so apps can keep track of the progress.
-    // For auto-init, we try not to reset wave out device.  But it is possible
-    // that when we get waveout position, the whole wave samples are not completely
-    // played.  The StartingWaveOutPos will not be the real starting postion
-    // for the new samples.  So, we have code to compute what supposed to be.
-    //
-
-    if (DspMode == Single) {
-        ResetWaveDevice();
-        GetWaveOutPosition(&StartingWaveOutPos);
-    } else { // auto-init
-        if (NextWaveOutPos == 0) {   // NextWaveOutPos == 0 indicates resetting postion
-            ResetWaveDevice();
-            GetWaveOutPosition(&StartingWaveOutPos);
-        } else {
-            StartingWaveOutPos = NextWaveOutPos;
-        }
-        NextWaveOutPos = StartingWaveOutPos + leftToPlay;
-    }
-
-    PreviousWaveOutPos = StartingWaveOutPos;
-    if (NextWaveOutPos > 0xfff00000) {
-
-        //
-        // if sound position wrapped, reset device and position.
-        //
-
-        NextWaveOutPos = 0;
-    }
-
-    //
-    // Compute virtual incr between dma queries.  It is based on the number of queries
-    // made by app while playing previous SBBlocksize samples.
-    //
-
-    if (DspNumberDmaQueries == 0) {
-        DspVirtualInc = leftToPlay >> 4;
-    } else {
-        DspVirtualInc = leftToPlay / DspNumberDmaQueries;
-        if (leftToPlay > 0x400) {
-
-            //
-            // Try to limit the virtual incr such that it won't be too small and too big.
-            // Note, the incr is dynamic.  It will be adjusted based on real sound playing
-            // rate.
-            //
-
-            if (DspVirtualInc < 5) {
-                DspVirtualInc = 5;
-            } else if (DspVirtualInc > 0x200) {
-                DspVirtualInc = 0x200;
-            }
-        } else {
-
-            //
-            // For small block, we will not do any real sound position queries.  So, the
-            // virtual incr is totally based on the data we got from playing last block samples.
-            //
-
-            if (DspVirtualInc > ((ULONG)leftToPlay / 4)) {
-                DspVirtualInc = (ULONG)leftToPlay / 4;
-            }
-        }
-    }
-
-    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
-                                        // need to fall back to original value.
-
-    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
-    DspNumberDmaQueries = 0;            // Reset number queries for current block.
-
-    //
-    // Now we are ready to queue samples to mm drivers.
-    //
-
-    while (leftToPlay > 0) {
-
-        if (leftToPlay < (LONG)BurstSize) {
-            size = leftToPlay;
-            leftToPlay = 0;
-        } else {
-            size = BurstSize;
-            leftToPlay -= (LONG)BurstSize;
-        }
-
-        //
-        // if not reset, Queue next buffer.
-        // Note, we don't return immediately if bDspReset == TRUE.
-        // We just don't queue the data to MM driver.  So we can sync up
-        // the DspNextRead with DspNextWrite and DspWaveSem.
-        //
-
-        if (!bDspReset) {
-            WriteBurst(size);
-        }
-
-        if (leftToPlay) {
-            DspNextRead = (DspNextRead + 1) % DspBufferTotalBursts;
-            WaitForSingleObject(DspWaveSem, INFINITE);
-        }
-    }
-    if (!bDspReset) {
-        bWriteBurstStarted = TRUE;
-    }
-    return;
-}
 
 VOID
 PrepareHeaders(
@@ -2550,375 +2261,10 @@ Return Value:
     }
 }
 
-BOOL
-StartDspDmaThread(
-    DSP_MODE Mode
-    )
-
-/*++
-
-Routine Description:
-
-    This function starts DSP single-cycle or Auto-Init DMA transfer
-
-Arguments:
-
-    Mode - specifies Single-Cycle or Auto-Init mode
-
-Return Value:
-
-    TRUE - starts successfully.
-    FALSE - otherwise
-
---*/
-
-{
-    HANDLE tHandle; // handle to single thread
-    DWORD id;
-    ULONG i;
-
-    bWriteBurstStarted = FALSE;
-
-    if (!bDspActive) {
-        if (!(tHandle = CreateThread(NULL, 0, DspThreadEntry, NULL,
-                                     CREATE_SUSPENDED, &id))) {
-
-            dprintf1(("Create Dsp DMA thread failed code %d", GetLastError()));
-            return (FALSE);
-
-        } else {
-            //
-            // set synchronization events to a known state
-            //
-            bDspActive = TRUE;
-            bExitAuto = FALSE;
-            DspNextRead = DspBufferTotalBursts - 1;
-            DspNextWrite = 0;
-
-            CloseHandle(DspWaveSem);
-            DspWaveSem=CreateSemaphore(NULL, 0, 100, NULL);
-            if(!SetThreadPriority(tHandle, THREAD_PRIORITY_HIGHEST)) {
-                dprintf1(("Unable to set thread priority"));
-            }
-            ResumeThread(tHandle);
-            CloseHandle(tHandle);
-            WaitForSingleObject(ThreadStarted, INFINITE);
-        }
-    }
-
-    //
-    // If the new requested BlockSize is bigger than our allocated buffer,
-    // resize our buffer. Note, we need to wait till the MM driver is done
-    // with the buffer and then resize it.
-    // Also the DspBuffer should be at least one BurstSize greater than the
-    // SBBlockSize + 1 to make sure waitfor header event won't deadlock.
-    //
-
-    if ((SBBlockSize + 1) > (DspBufferSize - BurstSize)) {
-        if (HWaveOut) {
-            WaitOnWaveOutIdle();
-            UnprepareHeaders();
-        }
-        GenerateHdrs(SBBlockSize + BurstSize + 1);
-        if (HWaveOut) {
-            PrepareHeaders();
-        }
-    }
-    if (Mode == Auto) {
-
-        //
-        // Close and open wave out device only if necessary.  Because, some apps
-        // use DmaPause to pauseDma and resume dma by do auto-init dsp out.
-        //
-
-        if (HWaveOut == NULL || TimeConstant != 0xffff) {
-
-            //
-            // We need to close the current WaveOut device and reopen a new one.
-            //
-
-            CloseWaveDevice();
-
-            SetWaveFormat();
-            OpenWaveDevice((DWORD)0);
-
-            //
-            // call WaveOut device to Prepare WaveHdrs
-            //
-
-            PrepareHeaders();
-
-            //
-            // Next register for IRET hook on the ISR so we can get
-            // notification to process next block of data
-            //
-
-            RegisterEOIHook(SbInterrupt, AutoInitEoiHook);
-            //ica_iret_hook_control(ICA_MASTER, SbInterrupt, TRUE);
-        }
-
-        DspMode = Auto;
-
-    } else {
-        if (DspMode == Auto) {
-            ExitAutoMode();
-        }
-        DspMode = Single;
-    }
-    bDspPaused = FALSE;
-    DmaDataToDsp(DspMode);
-    return (TRUE);
-}
-
-VOID
-StopDspDmaThread(
-    BOOL wait
-    )
-
-/*++
-
-Routine Description:
-
-    This function stops DSP DMA thread. Should always be called with TRUE,
-    except if process exiting as wait causes deadlock.
-
-Arguments:
-
-    Wait - specifies if we should wait for the thread exit.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-
-    if (bDspActive) {
-        dprintf2(("Stopping DSP DMA thread"));
-
-        ReleaseSemaphore(DspWaveSem, 1, NULL);
-        if (wait) {
-            dprintf3(("Waiting for thread to exit"));
-            WaitForSingleObject(ThreadFinished, INFINITE);
-            dprintf3(("thread has exited"));
-        }
-    }
-}
-
-DWORD WINAPI
-DspThreadEntry(
-    LPVOID context
-    )
-
-/*++
-
-Routine Description:
-
-    This function handles DSP single-cycle or Auto-Init DMA transfer
-
-Arguments:
-
-    context - specifies init context.  Not used.
-
-Return Value:
-
-    always returns 0
-
---*/
-
-{
-    BOOL WaveFormatChanged;
-    ULONG i, offset;
-    HANDLE handles[2];
-    HANDLE handle;
-    DWORD rc, interruptDelay = INFINITE, position;
-    ULONG loopCount = 0;
-
-    bDspActive = TRUE;
-    SetEvent(ThreadStarted);
-
-    //
-    // Wait for ANY of the following events
-    //
-
-    handles[0] = DspWaveSem;
-    handles[1] = DspResetEvent;
-
-    while (!bExitDMAThread) {
-
-        //
-        // Wait until app wants to transfer more data
-        //
-
-        dprintf2(("Rd: Waiting for wave semaphore with Delay = %x", interruptDelay));
-
-        rc = WaitForMultipleObjects(2, handles, FALSE, interruptDelay);
-        if (rc == WAIT_TIMEOUT) {
-            //
-            // Block of sound played
-            //
-
-            LockDsp();
-
-            if (PreviousWaveOutPos != StartingWaveOutPos) {
-
-                //
-                // Interrupt delay expires.
-                // Make sure we are not too far out of sync with real sound playback
-                // And we only do this if the app is watching the dma count
-                //
-
-                if (GetWaveOutPosition(&position)) {
-                    if (position < StartingWaveOutPos) {
-                        dprintf1(("rd:sound pos is backward"));
-                        position = StartingWaveOutPos; // resync
-                    }
-                    offset = position - StartingWaveOutPos;
-                    offset = SBBlockSize + 1 - offset;
-                    dprintf2(("rd: Samples left %x, pos = %x, spos = %x\n", offset, position, StartingWaveOutPos));
-                    if (offset > EndingDmaValue) {
-                        interruptDelay = COMPUTE_INTERRUPT_DELAY(offset);
-                        dprintf2(("rd: more interrupt delay %x ...\n", interruptDelay));
-                        loopCount++;
-                        if (loopCount < 10) {
-                            UnlockDsp();
-                            continue;
-                        } else {
-                            NextWaveOutPos = 0;     // force reset waveout device
-                        }
-                    } else {
 #if 0
-                        //
-                        // If app is monitoring DMA progress, give it a chance
-                        // to get close end of block DMA count
-                        //
-
-                        if (DmaInfo.count != StartingDmaCount) {
-                            DmaInfo.count = (WORD)(StartingDmaCount - SBBlockSize + 8);
-                            DmaInfo.addr  = (WORD)(StartingDmaAddr + SBBlockSize - 8);
-                            SetDMACountAddr(&DmaInfo);
-                            SbAnswerDMAPosition = FALSE;
-                            UnlockDsp();
-                            Sleep(0);
-                            LockDsp();
-                            dprintf3(("Reader Thread2"));
-                        }
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
-                    }
-                }
-            }
-
-
-            //
-            // Update DMA controller and generate interrupt.
-            //
-
-            loopCount = 0;
-            DmaInfo.count = (WORD)(StartingDmaCount - (SBBlockSize + 1));
-            DmaInfo.addr  = (WORD)(StartingDmaAddr + SBBlockSize + 1);
-            SetDMACountAddr(&DmaInfo);
-            if (DmaInfo.count == 0xffff) {
-                SetDMAStatus(&DmaInfo, TRUE, TRUE);
-            }
-#line 2827
-            SbAnswerDMAPosition = FALSE;    // Ordering is important
-            bWriteBurstStarted = FALSE;
-            UnlockDsp();
-            if (!bDspPaused)
-                GenerateInterrupt(0);
-#line 2830
-
-            dprintf3(("rd: Dma Position = %4X, count = %4X", DmaInfo.addr,
-                      DmaInfo.count));
-            interruptDelay = INFINITE;
-            continue;
-        }
-
-        interruptDelay = INFINITE;
-        if (bDspReset) {        // Dsp reset event
-            if (DspMode == Auto) {
-                ExitAutoMode();
-            }
-            continue;
-        }
-
-        dprintf2(("Rd: Wave semaphore received"));
-
-        if (DspMode == Single) {
-
-            WaveFormatChanged = SetWaveFormat();
-
-            //
-            // If wave format changed, we need to unprepare headers, close the
-            // current wave device and reopen a new one.
-            //
-
-            if (WaveFormatChanged) {
-
-                dprintf2(("Single-Cycle CHANGING Wave Out device"));
-                CloseWaveDevice();
-            }
-
-            if (HWaveOut == NULL) {
-                OpenWaveDevice((DWORD)0);
-                PrepareHeaders();
-            }
-
-            //
-            // Send the block of data to MM driver
-            //
-
-            DspProcessBlock(Single);
-
-            //
-            // Once we are done with a block transfer, we automatically exit the
-            // HighSpeed mode no matter the transfer was aborted or completed.
-            //
-
-            EndingDmaValue = 0x4;
-            bHighSpeedMode = FALSE;
-
-            interruptDelay = COMPUTE_INTERRUPT_DELAY(SBBlockSize);
-
-        } else { // Auto-Init mode
-            ULONG size;;
-
-            DspProcessBlock(Auto);
-            if (bExitAuto) {
-                ExitAutoMode();
-            }
-            EndingDmaValue = 0x20;
-
-            size = SBBlockSize;
-            if (SBBlockSize < 0x400) {
-                size += SBBlockSize / 8;
-            } else if (SBBlockSize > 0x1800) {
-                size -= BurstSize;
-            }
-            interruptDelay = COMPUTE_INTERRUPT_DELAY(size);
-            //if (interruptDelay < 0x10) {
-            //    interruptDelay = 0x10;
-            //}
-        } // Single / Auto
-
-        dprintf2(("Interrupt Delay = %x\n", interruptDelay));
-    }  // while !bExitThread
-
-    SetEvent(DspResetDone);
-
-    //
-    // Clean up Waveout device and headers if necessary
-    //
-
-    CloseWaveDevice();
-
-    bDspActive = FALSE;
-    SetEvent(ThreadFinished);
-    RemoveEOIHook(SbInterrupt, AutoInitEoiHook);
-    dprintf2(("Dsp DMA thread is exiting"));
-    return (0);
-}
+#line 2921
 
 VOID
 ExitAutoMode (
@@ -2956,8 +2302,22 @@ Return Value:
     //
 
     RemoveEOIHook(SbInterrupt, AutoInitEoiHook);
+    DspEoiRegistered = FALSE;
     //ica_iret_hook_control(ICA_MASTER, SbInterrupt, FALSE);
     NextWaveOutPos = 0;
     dprintf2(("Auto-Init block done"));
 }
 
+
+/* NTVDM lifecycle names retain the imported executor-owned DSP implementation. */
+BOOL PrepareWaveInitialization(VOID)
+{
+    if (PageSize == 0) { InitializeCriticalSection(&DspLock); PageSize = 4096; }
+    return SbInitializeDMA();
+}
+VOID CleanUpWave(VOID)
+{
+    bDspReset = TRUE;
+    bExitDMAThread = TRUE;
+    ResetDSP();
+}

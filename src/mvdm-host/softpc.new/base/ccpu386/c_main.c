@@ -56,6 +56,7 @@ Actual worker routines are spun off elsewhere.
 #include <ica.h>
 #include <timer.h>
 #include <compat/include/mvdm_softpc_ccpu_wait.h>
+extern void host_sigio_event(void);
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
 extern void EDL_fast_bop(ULONG immed);
@@ -631,6 +632,16 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
    else								\
       SET_EIP(GET_EIP() + DIFF_INST_BYTE(x, p_start));
 
+/* Keep sequential EIP separate from operand-sized taken targets. */
+#define CONDITIONAL_TRANSFER(handler) \
+   { IU32 branch_next = GET_EIP() + DIFF_INST_BYTE(p, p_start); \
+     SET_EIP(branch_next); \
+     (*(handler))(ops[0].sng); \
+     if (!took_relative_jump && CCPU_save_EIP < 0x10000 && GET_CS_AR_X() == USE16) \
+        SET_EIP(branch_next & WORD_MASK); \
+   }
+
+#line 585
 /* mark host format IP as inoperative */
 #define CANCEL_HOST_IP()					\
    quick_mode = FALSE;	\
@@ -1385,8 +1396,8 @@ TYPE0F80:
 	    {
 	    D_Jd(0);
 	    }
-	 UPDATE_INTEL_IP_USE_OP_SIZE(p);
-	 (*inst32)(ops[0].sng);
+
+	 CONDITIONAL_TRANSFER(inst32);
 	 CANCEL_HOST_IP();
 #ifdef SYNCH_BOTH_WAYS
 	 took_relative_jump = TRUE;
@@ -2367,7 +2378,7 @@ TYPE40:
 TYPE70:
 
       D_Jb(0);
-      UPDATE_INTEL_IP_USE_OP_SIZE(p);
+
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 
@@ -2413,7 +2424,7 @@ TYPE70:
 
 
 #endif	/* PIG */
-      (*inst32)(ops[0].sng);
+      CONDITIONAL_TRANSFER(inst32);
       CANCEL_HOST_IP();
 
 #ifdef PIG
@@ -3742,14 +3753,14 @@ TYPED4:
 TYPEE0:
 
       D_Jb(0);
-      UPDATE_INTEL_IP_USE_OP_SIZE(p);
+
       if ( GET_ADDRESS_SIZE() == USE16 )
 	 {
-	 (*inst32)(ops[0].sng);
+	 CONDITIONAL_TRANSFER(inst32);
 	 }
       else   /* USE32 */
 	 {
-	 (*inst232)(ops[0].sng);
+	 CONDITIONAL_TRANSFER(inst232);
 	 }
       CANCEL_HOST_IP();
 
@@ -4041,6 +4052,8 @@ TYPEE8:
 	 if ( c_cpu_event_snapshot() & CPU_RESET_EXCEPTION_MASK )
 	    break;
 
+	 if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
+	    host_sigio_event();
 	 /* An enabled INTR ends the halt state. */
 	 if ( GET_IF() && (c_cpu_event_snapshot() & CPU_HW_INT_MASK) )
 	    break;
@@ -4407,6 +4420,9 @@ CPU_RESTORED_RESET:
       SET_POP_DISP(0);
       goto NEXT_INST;
       }
+
+   if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
+      host_sigio_event();
 
    /* Action Insignia (ie non Intel) Processing. <<<<<<<<<<<<<<< */
 

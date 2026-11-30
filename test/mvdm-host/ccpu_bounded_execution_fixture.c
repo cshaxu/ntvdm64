@@ -428,6 +428,66 @@ static int fixture_high_linear_page(void)
         goto done;
     }
     puts("CCPU_HIGH_LINEAR_CLOCK_INSTRUCTIONS_OK");
+    /* Conditional control-flow matrix: real CCPU, explicit stop addresses. */
+    {
+        static const unsigned false_flags[16]={0,0x800,0,1,0,0x40,0,1,0,0x80,0,4,0,0x80,0,0x40};
+        unsigned cs32, op32, addr32, taken, location, kind, direction, j, n, total=0, failures=0;
+        char report[160];
+        extern void c_setZF(int32_t), c_setOF(int32_t), c_setSF(int32_t), c_setPF(int32_t);
+        extern int32_t c_getZF(void), c_getOF(void), c_getSF(void), c_getPF(void);
+        for(cs32=0;cs32<2;cs32++) for(op32=0;op32<2;op32++)
+        for(addr32=0;addr32<2;addr32++) for(taken=0;taken<2;taken++)
+        for(location=0;location<2;location++) for(direction=0;direction<2;direction++) for(kind=0;kind<36;kind++) {
+            IU8 code[16]; IU32 start_ip=location?0xfffeu:0x19000u;
+            IU32 next_ip, target, stops[4], count=0x12340001u, expected_count, flags;
+            IU32 displacement=direction?0xfffffff0u:16u;
+            unsigned op=kind<32 ? kind%16 : kind-32;
+            n=0;
+            if(op32!=cs32) code[n++]=0x66;
+            if(addr32!=cs32) code[n++]=0x67;
+            if(kind<16) code[n++]=(IU8)(0x70+op);
+            else if(kind<32) {code[n++]=0x0f;code[n++]=(IU8)(0x80+op);}
+            else code[n++]=(IU8)(0xe0+op);
+            code[n++]=(IU8)displacement;
+            if(kind>=16 && kind<32) {
+                code[n++]=(IU8)(displacement>>8);
+                if(op32) {code[n++]=(IU8)(displacement>>16);code[n++]=(IU8)(displacement>>24);}
+            }
+            flags=kind<32?false_flags[op^(taken?1:0)]:(op==1?0x40:0);
+            if(kind>=32) {
+                if(op==3) count=taken?0:1;
+                else count=taken?2:1;
+                if(!addr32) count|=0x12340000u;
+            }
+            expected_count=count;
+            if(kind>=32 && op!=3) expected_count=addr32?count-1:(count&0xffff0000u)|((count-1)&0xffffu);
+            next_ip=start_ip+n;
+            target=taken?next_ip+displacement:next_ip;
+            if(taken && !op32) target&=0xffffu;
+            if(!taken && !cs32 && start_ip<0x10000u) target&=0xffffu;
+            stops[0]=next_ip;stops[1]=next_ip+displacement;stops[2]=next_ip&0xffffu;stops[3]=(next_ip+displacement)&0xffffu;
+            for(j=0;j<4;j++) {c_sas_store(stops[j],0xd6);c_sas_store(stops[j]+1,0xfe);}
+            for(j=0;j<n;j++) c_sas_store(start_ip+j,code[j]);
+            phy_w32(allocation+4u*4096u+0x1cu,cs32?0x00cffa00u:0x008ffa00u);
+            (void)c_setCS(0x1bu);
+            c_setCF(flags&1);c_setPF((flags>>2)&1);c_setZF((flags>>6)&1);
+            c_setSF((flags>>7)&1);c_setOF((flags>>11)&1);
+            c_setECX(count);c_setEIP(start_ip);host_simulate();
+            if(c_getEIP()!=target+2 || c_getECX()!=expected_count ||
+               c_getCF()!=(int)(flags&1) || c_getPF()!=(int)((flags>>2)&1) ||
+               c_getZF()!=(int)((flags>>6)&1) || c_getSF()!=(int)((flags>>7)&1) ||
+               c_getOF()!=(int)((flags>>11)&1)) {
+                fprintf(stderr,"conditional matrix failed cs32=%u op32=%u addr32=%u taken=%u start=%08x direction=%u kind=%u eip=%08x expected=%08x ecx=%08x expected_ecx=%08x\n",
+                    cs32,op32,addr32,taken,start_ip,direction,kind,c_getEIP(),target+2,c_getECX(),expected_count);failures++;
+            }
+            total++;
+        }
+        sprintf(report,"CCPU_CONDITIONAL_TRANSFER_MATRIX cases=%u failures=%u legacy_high_ip16_included=1\r\n",total,failures);
+        if(!fixture_stdout(report) || failures) goto done;
+        phy_w32(allocation + 4u * 4096u + 0x1cu, 0x0000fa00u);
+        (void)c_setCS(0x1bu); c_setIP(0x8000u);
+    }
+
     /* The current lease adapter accepts mapped high linear addresses and
      * enforces CPU page permissions. Keep the physical alias for publishing. */
     if (!mvdm_softpc_guest_memory_acquire(linear, 4u,

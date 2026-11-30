@@ -1,0 +1,71 @@
+{
+  "sourceRepository": "O:/repos.hobby/softpc",
+  "revision": "6d142b6a99132cb12d1f64e188ad334adcd54c6c",
+  "files": [
+    {
+      "path": "lib/audio/pcm/stream.c",
+      "sha256": "11e8b1a6ca80c94879ecf3c7e2732c4e8e0824d659ac9eb7596902f27a3ebf5b",
+      "compile": true
+    },
+    {
+      "path": "lib/audio/pcm/stream.h",
+      "sha256": "a257ab65bc8e35cb8f5d345d8e1be58ff6fe22f0d92c26427bc92999b55f46aa",
+      "compile": false
+    },
+    {
+      "path": "lib/audio/pcm/stream_interface.h",
+      "sha256": "d5dcfc4a76515f543b3a47b684e3a63e947b9086483fcdbefb072be487757cc0",
+      "compile": false
+    },
+    {
+      "path": "lib/audio/pcm/win32/stream.c",
+      "sha256": "263b2d3f0eb28f41871d0b9d120c111c408ab0b8d70dcfd4ab891e5adcd73281",
+      "compile": true
+    },
+    {
+      "path": "lib/base/sync.c",
+      "sha256": "1f4b176855a47f46f4850faae2fb4bb75367c210a7a1bcccee7571d9ff7170c6",
+      "compile": true
+    },
+    {
+      "path": "lib/base/sync.h",
+      "sha256": "6bd490041eed0a423d9a0835bfe4b89847de0cf14ecfe73735a7cd715e54b4c8",
+      "compile": false
+    },
+    {
+      "path": "lib/base/sync_interface.h",
+      "sha256": "c867b4e6ae002570773d08f1fec9a9c30cc46c5f5863bd7e7f06501f01653d37",
+      "compile": false
+    },
+    {
+      "path": "lib/base/win32/sync.c",
+      "sha256": "da9c7497de92ef08610980d4f2d4d6a827070d0c26e601a5a560b7e4c8497d18",
+      "compile": true
+    },
+    {
+      "path": "lib/types/atomic.h",
+      "sha256": "616285a73f5dde8b8792ea345ac996a7f877d8549b3b618c527d4aeff4975a2f",
+      "compile": false
+    },
+    {
+      "path": "lib/types/types_interface.h",
+      "sha256": "b4f0f0f9438823cd978ed5ae173cce8f52759e8ef1ea9f4a41e668cae8318616",
+      "compile": false
+    },
+    {
+      "path": "lib/types/win32/audio.h",
+      "sha256": "24cfa2585beb4218239489937a5f58060968fa7843f794add8fbce793ddee2e7",
+      "compile": false
+    },
+    {
+      "path": "lib/types/win32/scalar.h",
+      "sha256": "28e8fcb83d1b853efa591b02e07db747637789b20032ea86266eb744ce109e87",
+      "compile": false
+    },
+    {
+      "path": "lib/types/win32/sync.h",
+      "sha256": "b700c04df5576d805baf08a023202b24f3acc850b776ae7e4c04e0e698498a1a",
+      "compile": false
+    }
+  ]
+}

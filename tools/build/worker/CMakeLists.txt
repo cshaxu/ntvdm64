@@ -37,6 +37,7 @@ add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
 include(native-inputs.cmake)
 include(profiles.cmake)
 include(nxvm.cmake)
+include(softpc-pcm.cmake)
 include(source-groups.cmake)
 include(units.cmake)
 include(observation-tests.cmake)

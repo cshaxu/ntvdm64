@@ -39,6 +39,16 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%PATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%compat95.sys /ROOT=%ROOT%%LOGO_OPTION%
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
+rem Keep Win95's DOS environment within the observed sound-compatible range.
+rem Keep the host environment; only generate guest SET commands in this profile.
+if /i not "%~1"=="--inherit-env" (
+  set | "%SystemRoot%\System32\findstr.exe" /r /i /v /c:"^[a-z_][a-z_0-9()]*=" >nul
+  if errorlevel 2 (echo Cannot validate DOS environment names.& goto cleanup)
+  if not errorlevel 1 (echo Cannot represent the environment in DOS SET commands.& goto cleanup)
+  for /f "tokens=1 delims==" %%E in ('set') do (
+    if /i not "%%E"=="COMSPEC" if /i not "%%E"=="SYSTEMROOT" if /i not "%%E"=="WINDIR" if /i not "%%E"=="WINBOOTDIR" if /i not "%%E"=="PATH" if /i not "%%E"=="TEMP" if /i not "%%E"=="TMP" if /i not "%%E"=="BLASTER" if /i not "%%E"=="SOUND" >>"%WORK%\AUTOEXEC.NT" echo SET %%E=
+  )
+)
 >>"%WORK%\AUTOEXEC.NT" echo SET windir=%ROOT%
 >>"%WORK%\AUTOEXEC.NT" echo SET winbootdir=%ROOT%
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%PATCH%TEMP

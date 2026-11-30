@@ -112,6 +112,7 @@ ResetAll(
 // DSP commands - MIDI
 //
 
+#define MIDI_READ_TIMESTAMP_POLL_WRITE_POLL_UART        0x36
 #define MIDI_READ_POLL                          0x30
 #define MIDI_READ_INTERRUPT                     0x31
 #define MIDI_READ_TIMESTAMP_POLL        0x32

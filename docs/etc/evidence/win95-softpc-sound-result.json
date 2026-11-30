@@ -1,0 +1,304 @@
+{
+  "buildExit": 0,
+  "hashesVerified": true,
+  "components": 13,
+  "publicationPending": false,
+  "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A",
+  "modifiedMirrorFiles": [
+    {
+      "order": 227,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/c_main.c",
+      "original_blob": "24b5582a5e7536f35cfbe600f050d6032536c587",
+      "original_sha256": "68a2e734e6761f7df3d30866fb849e65fb872b544105645f3a947e890e2284e0",
+      "current_sha256": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 150,
+      "raw_lines": 1195,
+      "nonerror_points": 47,
+      "nonerror_lines": 195,
+      "exclusions": 75,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 617,
+      "path": "src/mvdm-host/softpc.new/base/inc/sndblst.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/sndblst.h",
+      "original_blob": "274e295145f6dbb3ef08c3318e0ecac6cb2cbf70",
+      "original_sha256": "35b5225c531deb47037fbe676a9057c427137b46c988863e15701eb3fa74a353",
+      "current_sha256": "5637a6693811c0f524432c153ef759a481f0274c7bbe19a3770688046233287e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 1,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 780,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "6009bc84d1dbc8bb5e7b69ad94558085694e411234fc721b700cd8efe135e5c2",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 79,
+      "raw_lines": 1417,
+      "nonerror_points": 76,
+      "nonerror_lines": 1356,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 783,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+      "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+      "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+      "current_sha256": "bcdd0000f450d249ba426cf0e8bc473c1c3da1e49322b88512a1ed31021e0996",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 17,
+      "nonerror_points": 4,
+      "nonerror_lines": 17,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 797,
+      "path": "src/mvdm-host/softpc.new/host/src/stubs.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/stubs.c",
+      "original_blob": "568c16a3f40649c3df57b04bedb38a786114241d",
+      "original_sha256": "4fbdb473938bd4ee6a449257bea5ba160cacbf1c9d3d137f5763fbd627f36b2d",
+      "current_sha256": "90b565b034a7f23accee0af985c4c389b062e121106049505b150134c1de25ed",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 19,
+      "raw_lines": 295,
+      "nonerror_points": 11,
+      "nonerror_lines": 12,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "stageExit": 0,
+  "runtimePending": false,
+  "runtime": {
+    "isolatedCopyRemoved": true,
+    "matrix": {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "interaction": "pending",
+      "passed": false
+    },
+    "audioPassed": true,
+    "mciCalls": 40,
+    "exit": 0,
+    "mciErrors": 0
+  },
+  "publication": {
+    "guestConfigurationUnchanged": true,
+    "backup": "build/win95-softpc-delivery/prepublication",
+    "exit": 0,
+    "verifiedHashes": 26
+  },
+  "currentMainCpu": {
+    "conditionalCases": 2304,
+    "exit": 0,
+    "conditionalFailures": 0,
+    "log": "build/win95-softpc-delivery/cpu.log"
+  },
+  "installedCopy": {
+    "mciCalls": 40,
+    "audioPassed": true,
+    "matrix": {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "interaction": "pending",
+      "passed": false
+    },
+    "exit": 0,
+    "mciErrors": 0,
+    "copyRemoved": true,
+    "realInstalledHashesUnchanged": true,
+    "source": "O:/WINDOWS"
+  },
+  "publicationFiles": [
+    {
+      "sha256": "456F8B76683D194B95AC3FF8431ABF3E9DF4B7EAA934F7A20DBFE82F44F5079C",
+      "path": "assets\\release\\NTVDMD.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "456F8B76683D194B95AC3FF8431ABF3E9DF4B7EAA934F7A20DBFE82F44F5079C",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "7CA2844BEAE598D6FC290C0E79E8187317847481600599CB6CF664672B13A40A",
+      "path": "assets\\release\\VJOY.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "7CA2844BEAE598D6FC290C0E79E8187317847481600599CB6CF664672B13A40A",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "3BD4CA9611334FE3C6D476FFC6B5482BD88FC99A5FB953DB2A5FA9655BE376BE",
+      "path": "assets\\release\\VCDEX.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "3BD4CA9611334FE3C6D476FFC6B5482BD88FC99A5FB953DB2A5FA9655BE376BE",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "2C9084ACF812BCF1643491C8FBD694BF1161E5A46B6D1BF3F5E51CA4A89272FB",
+      "path": "assets\\release\\run16.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "2C9084ACF812BCF1643491C8FBD694BF1161E5A46B6D1BF3F5E51CA4A89272FB",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "EDC0028C6086642643830DF182D3F2BA260096821255D5C35FF17C28B0478CA3",
+      "path": "assets\\release\\ntsrv.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "EDC0028C6086642643830DF182D3F2BA260096821255D5C35FF17C28B0478CA3",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "248B6DC31799DC52B6B9E46956B0DE1A69170C668CE702DD43D75398FF9FA709",
+      "path": "assets\\release\\ntcon.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "248B6DC31799DC52B6B9E46956B0DE1A69170C668CE702DD43D75398FF9FA709",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "84E75633760CDFD17CDE179B3B3FA08160D091BCF805A869A80AA32D748E609B",
+      "path": "assets\\release\\ntvdm.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "84E75633760CDFD17CDE179B3B3FA08160D091BCF805A869A80AA32D748E609B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "6571E3616B58175AEA5F138346C2929BAF9EC8EAAB79D7F5F4ED0F804863F3F6",
+      "path": "assets\\release\\ntvwm.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "6571E3616B58175AEA5F138346C2929BAF9EC8EAAB79D7F5F4ED0F804863F3F6",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "D7D79D668D7135DAFAF665F9ACD7C50CE7FEB94E1C636BFA0AF5869194E7070A",
+      "path": "assets\\release\\ntmon.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "D7D79D668D7135DAFAF665F9ACD7C50CE7FEB94E1C636BFA0AF5869194E7070A",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "25138644106722EE4084DBF8C04B8C448D6709A238DD8137C354D9829788C8C8",
+      "path": "assets\\release\\WOW32.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "25138644106722EE4084DBF8C04B8C448D6709A238DD8137C354D9829788C8C8",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "F496F0DF399895F80C86C4C0C1BAD33ABE315E3D89D37DB056A3513362805EDB",
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "F496F0DF399895F80C86C4C0C1BAD33ABE315E3D89D37DB056A3513362805EDB",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "0852C774ABA9EF40A058330676BE932A8A75DBCD0D4FD433903E91970BAA859F",
+      "path": "assets\\release\\nthook32.dll",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "0852C774ABA9EF40A058330676BE932A8A75DBCD0D4FD433903E91970BAA859F",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "EBF1BAFCBDE2771ADA8759CDD94E188CFF3DFB10FC26B61A2C2C73A3220B8FDA",
+      "path": "assets\\release\\nthook64.dll",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    },
+    {
+      "sha256": "EBF1BAFCBDE2771ADA8759CDD94E188CFF3DFB10FC26B61A2C2C73A3220B8FDA",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "packageId": "7A48A1EB-07B5-4D1E-97F5-AD5675465D4A"
+    }
+  ],
+  "installationChanges": [
+    {
+      "path": "O:/WINDOWS/SYSTEM.DAT",
+      "afterSha256": "B76AF970750B16FE81ABDA31AD885E901403095AA7BFCFA46C51AAC77B16416F",
+      "attributes": 39,
+      "beforeSha256": "8F74874E4070786FA49FA84AE9DE1D856EB18CB6687A6209B1705EF170B1449E"
+    },
+    {
+      "path": "O:/WINDOWS/PATCH/WIN.CMD",
+      "afterSha256": "F917C0704EB2478DC42BB9D591454942BFFCB8CB31CABCD3B757CA94C259616C",
+      "attributes": 32,
+      "beforeSha256": "13D0D3E049D488D58DEBEE08292A279F1F29DE02EC136F96B25FEF75CA2E84A4"
+    }
+  ],
+  "mirrorCensus": "win95-softpc-sound-census.json",
+  "derivation": "win95-softpc-sound-derivation.json",
+  "scope": "Owner-directed Win95 SoftPC sound repair; does not advance ordered T485 audit",
+  "fullRegression": "P40 Full is not claimed for this package; affected current-main CPU and two real Win95 runs are recorded",
+  "limitations": [
+    "Existing accepted Win95 exit1 boundary, not normal exit0.",
+    "No arbitrary pause/resume, snapshot or restart-to-DOS claim."
+  ],
+  "commit": "Commit containing this receipt",
+  "governance": {
+    "passed": true,
+    "log": "build/win95-softpc-delivery/governance-retry.log",
+    "initialFailure": "Unquoted evidence path included sentence punctuation; fixed quoting. No product change.",
+    "currentCompacted": true
+  }
+}
