@@ -221,24 +221,21 @@ X00335,src/mvdm-host/inc/suballoc.h,insert,34,34,0,3,pending-owner-decision,"s23
 X00336,src/mvdm-host/inc/suballoc.h,insert,37,40,0,1,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
 X00338,src/mvdm-host/inc/vdmredir.h,replace,95,95,1,1,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
 X00341,src/mvdm-host/inc/vrnmpipe.h,insert,270,270,0,2,pending-owner-decision,"s23-redirector-header-review.md: concrete page alignment, SP3 interrupt pairing or async guest lifetime boundary"
-X00482,src/mvdm-host/oemuni/file.c,insert,517,516,0,1,unreviewed,
-X00483,src/mvdm-host/oemuni/file.c,insert,558,556,0,1,unreviewed,
-X00484,src/mvdm-host/oemuni/file.c,insert,560,559,0,8,unreviewed,
-X00485,src/mvdm-host/oemuni/file.c,replace,581,586,1,2,unreviewed,
-X00486,src/mvdm-host/oemuni/file.c,insert,583,589,0,1,unreviewed,
-X00487,src/mvdm-host/oemuni/file.c,replace,636,641,1,1,unreviewed,
-X00488,src/mvdm-host/oemuni/file.c,insert,638,643,0,1,unreviewed,
-X00489,src/mvdm-host/oemuni/file.c,replace,639,645,1,1,unreviewed,
-X00490,src/mvdm-host/oemuni/file.c,replace,651,657,1,1,unreviewed,
-X00491,src/mvdm-host/oemuni/file.c,replace,927,933,1,1,unreviewed,
-X00492,src/mvdm-host/oemuni/file.c,replace,929,935,1,1,unreviewed,
-X00493,src/mvdm-host/oemuni/file.c,insert,1093,1099,0,2,unreviewed,
-X00494,src/mvdm-host/oemuni/file.c,insert,1094,1102,0,1,unreviewed,
-X00495,src/mvdm-host/oemuni/file.c,replace,1098,1107,1,1,unreviewed,
-X00496,src/mvdm-host/oemuni/file.c,replace,1108,1117,1,1,unreviewed,
-X00497,src/mvdm-host/oemuni/file.c,replace,1116,1125,1,1,unreviewed,
-X00498,src/mvdm-host/oemuni/file.c,replace,1126,1135,1,7,unreviewed,
-X00499,src/mvdm-host/oemuni/file.c,insert,1128,1143,0,1,unreviewed,
+X00484,src/mvdm-host/oemuni/file.c,insert,560,560,0,8,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00485,src/mvdm-host/oemuni/file.c,replace,581,589,1,2,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00486,src/mvdm-host/oemuni/file.c,insert,583,592,0,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00487,src/mvdm-host/oemuni/file.c,replace,636,646,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00489,src/mvdm-host/oemuni/file.c,replace,639,649,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00490,src/mvdm-host/oemuni/file.c,replace,651,661,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00491,src/mvdm-host/oemuni/file.c,replace,927,937,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00492,src/mvdm-host/oemuni/file.c,replace,929,939,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00493,src/mvdm-host/oemuni/file.c,insert,1093,1103,0,2,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00494,src/mvdm-host/oemuni/file.c,insert,1094,1106,0,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00495,src/mvdm-host/oemuni/file.c,replace,1098,1111,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00496,src/mvdm-host/oemuni/file.c,replace,1108,1121,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00497,src/mvdm-host/oemuni/file.c,replace,1116,1129,1,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00498,src/mvdm-host/oemuni/file.c,replace,1126,1139,1,7,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
+X00499,src/mvdm-host/oemuni/file.c,insert,1128,1147,0,1,pending-owner-decision,"s23-oem-file-review.md: reproduced DBCS byte counts, capacity canaries, USHORT limits and conversion failure contracts"
 X00500,src/mvdm-host/oemuni/process.c,replace,140,140,1,1,unreviewed,
 X00501,src/mvdm-host/oemuni/process.c,replace,191,191,1,5,unreviewed,
 X00502,src/mvdm-host/oemuni/process.c,replace,200,204,1,1,unreviewed,

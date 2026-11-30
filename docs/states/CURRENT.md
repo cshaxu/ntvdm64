@@ -41,14 +41,14 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review60/429 differing host files,481/7321initialpoints.
-Five directly coupled WOW points also examined:486initialpoints total,
-6835initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending227audit+12audio=239rows. Partial restoration does
+Ordered source review61/429 differing host files,499/7321initialpoints.
+Five directly coupled WOW points also examined:504initialpoints total,
+6817initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending242audit+12audio=254rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P20: reduction259points/518lines; batch delta-140/-140.
+Delivered through P21: reduction262points/521lines; batch delta-3/-3.
 Current population1340files/800byte-identical/835nonerror-identical/505different,
-7956points/45196lines. Last Full checkpoint P20:28/28 at60files with recorded
+7953points/45193lines. Last Full checkpoint P20:28/28 at60files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -94,19 +94,14 @@ and [review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
 
 ## P16 delivery
 
-Files38-40: precomp.h1/11 to1/7, savestat.c1/1 to0/0, stack.c5/20 to3/17.
-Restored original state-save mapping and stack output order; necessary CPU mode,
-frame-width and NULL-map boundaries remain. Cached full build0, dual26 hashes,
-selected stack/61CCPU cases and final-package Full28/28 pass. Stale test ownership
-premises and local-output-on-FALSE assumptions were corrected, not product code.
-Win95 current registry failed both P16 and unchanged P12. In the owned test copy,
-current SYSTEM.DA0/USER.DA0 exactly reproduced P12's DAT hashes; restoring only
-those inputs let P16 complete actual window/fullscreen roundtrip and accepted
-historical exit1. O:/WINDOWS remains unchanged; exact bad registry value is not
-attributed or repaired. All failed attempts and controlled input identities remain.
-Delta-3points/-8lines; cumulative107/361. Commit/push is this receipt's delivery.
-[Receipt](../etc/evidence/t485-s1/s23-p16-result.json).
-[Review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+Files38-40 precomp.h1/11 to1/7, savestat.c1/1 to0/0, stack.c5/20 to3/17.
+Build,dual26,selected stack/CCPU and Full28/28 passed; delta-3/-8.
+Win95 user registry failed both P16 and unchanged P12; owned-copy known hive
+inputs passed actual window/fullscreen roundtrip with accepted exit1.
+User registry remains unchanged and is not claimed repaired. Detailed controls,
+failed attempts and fixture corrections: [receipt](../etc/evidence/t485-s1/s23-p16-result.json)
+and [review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+
 ## P17-P19 deliveries
 
 P17: files41-44 and associated WOW callback ABI restoration; build,dual26 and
@@ -125,6 +120,13 @@ Files51-60 WOW shared headers:140points/140lines to0/0; original nonexcluded
 bytes and line positions restored, all existing error markers preserved.
 Cached full build0, dual26 hashes and60-file Full28/28 passed.
 [Review](../etc/evidence/t485-s1/s23-wow-header-lines-review.md), [receipt](../etc/evidence/t485-s1/s23-p20-result.json).
+
+## P21 delivery
+
+File61 oemuni/file.c18/43 to15/40. Three independent line markers restored;
+DBCS length, capacity and conversion-error repairs have reproduced failures.
+Cached build0, dual26 hashes, three OEM fixtures and real DOS/WOW LFN passed.
+[Review](../etc/evidence/t485-s1/s23-oem-file-review.md), [receipt](../etc/evidence/t485-s1/s23-p21-result.json).
 
 ## S22 Closure Record
 
@@ -274,13 +276,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P20:1340files,800byte-identical,
-835nonerror-identical,505different,7956points/45196lines;
-deleted32338/added12858. All use registered pinned XP objects. P20 delta:
-files0/byte-identical0/excluded-identical+10/different-10,points-140,lines-140
-(deleted0/added-140). Last Full checkpoint P20:28/28 at60files with recorded
-Win95 hive inputs. Original guest1746 remain byte-exact. Existing Win95 exit1
-boundary remains explicit; these results do not claim every guest API covered.
+Non-guest source census at S23 P21:1340files,800byte-identical,
+835nonerror-identical,505different,7953points/45193lines;
+deleted32338/added12855. All use registered pinned XP objects. P21 delta:
+files0/byte-identical0/excluded-identical0/different0,points-3,lines-3
+(deleted0/added-3). Last Full checkpoint P20:28/28 at60files; P21's affected
+OEM and real DOS/WOW LFN tests passed on the final package. Original guest1746
+remain byte-exact. Win95 recorded hive/exit1 boundaries remain explicit.
 
 ## Recent Governance
 

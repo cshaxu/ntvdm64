@@ -512,8 +512,8 @@ Routine Description:
     ULONG UnicodeLength;
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
+
 #endif
-#line 517
     UNICODE_STRING UnicodeString;
     UNICODE_STRING UnicodeResult;
     OEM_STRING OemString;
@@ -552,8 +552,9 @@ Routine Description:
                         );
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
+
+
 #else
-#line 558
     UnicodeLength >>= 1;
 #endif
     if ( UnicodeLength && UnicodeLength < MAX_PATH ) {
@@ -582,6 +583,8 @@ Routine Description:
                 else {
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
+
+
 #else
                     UnicodeResult.Length = (USHORT)((FilePart - Ubuff)*sizeof(WCHAR));
                     *lpFilePart = (PSZ)(RtlUnicodeStringToOemSize(&UnicodeResult)-1);
@@ -637,10 +640,11 @@ Routine Description:
 
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
+
+
 #else
     if ( nBufferLength >= RtlUnicodeStringToOemSize(Unicode) ) {
 #endif
-#line 638
         OemString.Buffer = lpBuffer;
         OemString.MaximumLength = (USHORT)min(nBufferLength,65535);
         Status = RtlUnicodeStringToOemString(&OemString,Unicode,FALSE);

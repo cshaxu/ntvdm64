@@ -1,0 +1,201 @@
+{
+  "scope": "T485 S23 P21 ordered file61 OEM file conversions",
+  "base_commit": "bee9af639",
+  "package": "build\\t485-s23\\p21\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "29ED8CDDEB9A825CD051FD0FCFBD43BFFA671C94DDE568B35649F85D16CCC0C5",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "29ED8CDDEB9A825CD051FD0FCFBD43BFFA671C94DDE568B35649F85D16CCC0C5",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "62022CE28A129D5BC9F30EA476C8A49FA7B9B8FF38E738CD4627F6273E93FAB6",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "62022CE28A129D5BC9F30EA476C8A49FA7B9B8FF38E738CD4627F6273E93FAB6",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "820D28AC91B36E12F3ED8F41C3578E3FEF0DE2466BC48204C90A3F6EBEF1EF27",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "820D28AC91B36E12F3ED8F41C3578E3FEF0DE2466BC48204C90A3F6EBEF1EF27",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "93653BE88F89827BD52BCD3DCDE6DAC6B9A0543D947EBCA8B3D6BBAB37DD31DA",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "93653BE88F89827BD52BCD3DCDE6DAC6B9A0543D947EBCA8B3D6BBAB37DD31DA",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "72A2F77ED0392E5D5691B1366104F7BCD2EB66157683D6A001ADA69C18F204DF",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "72A2F77ED0392E5D5691B1366104F7BCD2EB66157683D6A001ADA69C18F204DF",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "2F5E25AD8F9447B9C25DC50457D343EB4D2650B43666E2B8312AEF280BB98ABD",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "2F5E25AD8F9447B9C25DC50457D343EB4D2650B43666E2B8312AEF280BB98ABD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "F12C69AF49D3947B8DC0358197B47ED8141B7D7939104ECEDD530353093DFF1C",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "F12C69AF49D3947B8DC0358197B47ED8141B7D7939104ECEDD530353093DFF1C",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "B30A0AF81DE847BE10792463B5BAD10B84265EB59335BD19ED7D50869D6CFD42",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "B30A0AF81DE847BE10792463B5BAD10B84265EB59335BD19ED7D50869D6CFD42",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "6A4944B378EC97D8D04C3D648101F5C289DC83FF79E9417D96A66515A0E67B3B",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "6A4944B378EC97D8D04C3D648101F5C289DC83FF79E9417D96A66515A0E67B3B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "C84A75148D491F6B5B44DB2D5B7C165C83A1FAD9A79C3857B61B051222DD44D3",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "C84A75148D491F6B5B44DB2D5B7C165C83A1FAD9A79C3857B61B051222DD44D3",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "5DDA3400EEBAD1835017E143F75593324FD17AB51825DF46C45333F734059B2F",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "5DDA3400EEBAD1835017E143F75593324FD17AB51825DF46C45333F734059B2F",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "EFCFAF9BC0DE9D2985614173D69A85EE95B3A854669D149A0168C4AF2A4B86FF",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "EFCFAF9BC0DE9D2985614173D69A85EE95B3A854669D149A0168C4AF2A4B86FF",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "3319E632DEE1B3589FCCBE68F5B7CA5BDA8FB6828891BC21B1B8E29CF0BE312B",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "3319E632DEE1B3589FCCBE68F5B7CA5BDA8FB6828891BC21B1B8E29CF0BE312B",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "census": "build\\t485-s23\\p21\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 835,
+    "nonerror_different": 505,
+    "points": 7956,
+    "lines": 45196,
+    "deleted": 32338,
+    "added": 12858
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 835,
+    "nonerror_different": 505,
+    "points": 7953,
+    "lines": 45193,
+    "deleted": 32338,
+    "added": 12855
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -3,
+    "lines": -3,
+    "deleted": 0,
+    "added": -3
+  },
+  "file": {
+    "path": "src/mvdm-host/oemuni/file.c",
+    "original_blob": "95d3abaa91cc43653f73448a4731207e10ae5d1a",
+    "before_points": 18,
+    "before_lines": 43,
+    "after_points": 15,
+    "after_lines": 40
+  },
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p21\\test.ps1",
+    "fixtures": [
+      "oemuni-family-fixture",
+      "oemuni-failure-fixture",
+      "oemuni-dbcs-fixture"
+    ],
+    "logs": [
+      "build\\t485-s23\\p21\\oem-family.log",
+      "build\\t485-s23\\p21\\oem-failure.log",
+      "build\\t485-s23\\p21\\oem-dbcs.log",
+      "build\\t485-s23\\p21\\lfn.log"
+    ],
+    "real": "DOS and WOW LFN create/write/rename/read/enumeration/EOF/delete/missing/cleanup",
+    "full": "Last checkpoint P20 final-package28/28 at60files; not repeated for this ordinary targeted P"
+  },
+  "disposition": {
+    "removed": [
+      "X00482",
+      "X00483",
+      "X00488"
+    ],
+    "pending_rows": 254,
+    "ordered_files": 61,
+    "ordered_initial_points": 499,
+    "initial_examined": 504,
+    "initial_remaining": 6817
+  },
+  "progress": {
+    "ordered_files": 61,
+    "total_files": 429,
+    "initial_examined": 504,
+    "initial_total": 7321,
+    "remaining_initial": 6817,
+    "pending": 254,
+    "approved": 0,
+    "delivered_reduction_points": 262,
+    "delivered_reduction_lines": 521
+  },
+  "attempts": [
+    "Broad oem-tests collection failed building three PIF fixtures using obsolete PIFEXTHDR and font-retry DEM projection missing DEM_CREATE_NEW/ATTR_ALL/ATTR_IGNORE/DOS_ATTR_MASK. No fixture runtime gate had run.",
+    "Existing exact family/failure/dbcs targets rebuilt and passed, followed by real DOS/WOW LFN; unrelated collection targets are not claimed passed."
+  ],
+  "quality": "Original OEM algorithms and actual DBCS/capacity corrections retained. No new dependency, queue, state, guest edit or algorithm duplication. Three independent line markers removed; five error markers preserved. Meaningful source is unchanged.",
+  "guest": "1746 raw XP originals unchanged; no original guest modified or rebuilt",
+  "commit": "Commit containing this receipt",
+  "governance": "build/t485-s23/p21/governance.log: passed"
+}
