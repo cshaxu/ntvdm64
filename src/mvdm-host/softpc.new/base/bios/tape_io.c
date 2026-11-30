@@ -1,7 +1,9 @@
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
 #endif // JAPAN && i386
-#line 7
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -22,9 +24,13 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
 
-#line 34
 /*
  *    O/S include files.
  */
@@ -33,7 +39,6 @@
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
 #endif // JAPAN && i386
-#line 42
 /*
  * SoftPC include files
  */
@@ -60,8 +65,16 @@ extern void xmsDisableA20Wrapping(void);
 
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
+
+
+
+
+
+
 #endif // JAPAN && i386
-#line 78
 LOCAL q_ev_handle wait_event_handle = (q_ev_handle)0;
 
 /* Call back routine that needs to set a user's flag byte */
@@ -82,7 +95,6 @@ void cassette_io()
 IMPORT void retrieve_descr_fields IPT4(half_word *, AR, sys_addr *, base,
 	sys_addr *, limit, sys_addr, descr_addr);
 #endif	/* not CPU_30_STYLE */
-#line 98
 half_word cmos_u_m_s_hi;
 half_word cmos_u_m_s_lo;
 sys_addr gdt;
@@ -93,26 +105,23 @@ sys_addr  target;
 sys_addr      source_limit;
 sys_addr      target_limit;
 #endif
-#line 108
 sys_addr  target_base;
 sys_addr byte_count;   /* Max size is 0x8000 * 2 = 10000 */
 #ifdef CPU_30_STYLE
 #error Excluded unsupported CPU30 descriptor path
+
 #else
-#line 114
 half_word source_AR;
 half_word target_AR;
 #endif /* CPU_30_STYLE */
 #endif /* PM */
 
-#line 119
 	half_word	mask,		/* interrupt mask			*/
 			alarm;		/* value read from alarm register	*/	
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif /* NTVDM & MONITOR */
-#line 125
         /*
          *	Determine function
          */
@@ -131,7 +140,6 @@ half_word target_AR;
 #if 0 /* I'm sure we've all had enough of this one */
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
 #endif
-#line 143
 #ifdef PM
                 outb(CMOS_PORT, CMOS_U_M_S_LO);
                 inb(CMOS_DATA, &cmos_u_m_s_lo);
@@ -141,18 +149,102 @@ half_word target_AR;
                 setAL(cmos_u_m_s_lo);
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
 #endif // JAPAN && i386
 #else
 #error Unsupported excluded original configuration
 #endif /* PM */
-#line 159
 		break;
         case INT15_MOVE_BLOCK:
 #ifdef PM
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN && i386
-#line 248
                /* Unlike the real PC we don't have to go into protected
                   mode in order to address memory above 1MB, thanks to
                   the wonders of C this function becomes much simpler
@@ -164,8 +256,18 @@ half_word target_AR;
 
 #ifdef CPU_30_STYLE
 #error Excluded unsupported CPU_30_STYLE configuration
+
+
+
+
+
+
+
+
+
+
+
 #else /* CPU_30_STYLE */
-#line 271
 		/* retrieve descriptor information for source */
 		retrieve_descr_fields(&source_AR, &source_base, &source_limit, source);
 
@@ -173,7 +275,6 @@ half_word target_AR;
 		retrieve_descr_fields(&target_AR, &target_base, &target_limit, target);
 #endif /* CPU_30_STYLE */
 
-#line 278
 		/* make word count into a byte count */
 		byte_count = getCX() << 1;
 
@@ -199,8 +300,9 @@ half_word target_AR;
 			xmsEnableA20Wrapping();
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif /* NTVDM */
-#line 306
 		}
 		else
 			sas_move_words_forward ( source_base, target_base, byte_count >> 1);
@@ -212,8 +314,8 @@ half_word target_AR;
 		setIF(1);
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 319
 		break;
 
         case INT15_VIRTUAL_MODE:
@@ -277,8 +379,8 @@ half_word target_AR;
 
 #else
 #error Unsupported excluded original configuration
+
 #endif	/* PM */
-#line 384
                 break;
 
 	case INT15_INTERRUPT_COMPLETE:
@@ -286,38 +388,58 @@ half_word target_AR;
 	case INT15_CONFIGURATION:
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #else
-#line 393
 		setES( getCS() );
 		setBX( CONF_TABLE_OFFSET );
 #endif
-#line 396
 		setAH( 0 );
 		setCF( 0 );
 		break;
 
 #ifdef	SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
 #endif	/* SPC486 */
 
-#line 409
 	/* Keyboard intercept 0x4f, wait_event 83, wait 86 are all no longer
 	 * passed through from ROM.
 	 */
 
 #ifdef JAPAN
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN
-#line 428
 	default:
 		/*
 		 *	All other functions invalid.
 		 */			
 #ifndef	PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif	/* PROD */
 
-#line 443
 		/* Fall through */
 
 	case INT15_JOYSTICK:
@@ -332,4 +454,99 @@ half_word target_AR;
 
 #if defined(JAPAN) && defined(i386)
 #error Unsupported Japanese DOS/V BIOS configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN && i386

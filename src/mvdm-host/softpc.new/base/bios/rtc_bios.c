@@ -41,10 +41,26 @@ DESCRIPTION	:
 =======================================================================
 */
 #ifdef MONITOR
-
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 64
 
 
 

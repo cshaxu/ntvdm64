@@ -267,37 +267,11 @@ X00528,src/mvdm-host/oemuni/process.c,insert,902,960,0,2,pending-owner-decision,
 X00529,src/mvdm-host/oemuni/process.c,insert,903,963,0,5,pending-owner-decision,s23-oem-bios-review.md: original OEM byte/capacity/failure defects or CCPU direct continuation contract
 X00688,src/mvdm-host/softpc.new/base/bios/reset.c,replace,782,782,1,1,pending-owner-decision,s23-oem-bios-review.md: original OEM byte/capacity/failure defects or CCPU direct continuation contract
 X00692,src/mvdm-host/softpc.new/base/bios/reset.c,replace,846,846,1,1,pending-owner-decision,s23-oem-bios-review.md: original OEM byte/capacity/failure defects or CCPU direct continuation contract
-X00778,src/mvdm-host/softpc.new/base/bios/rom_basc.c,insert,24,19,0,1,unreviewed,
-X00779,src/mvdm-host/softpc.new/base/bios/rtc_bios.c,insert,64,47,0,1,unreviewed,
-X00780,src/mvdm-host/softpc.new/base/bios/slave_bs.c,insert,36,36,0,1,unreviewed,
-X00781,src/mvdm-host/softpc.new/base/bios/slave_bs.c,insert,45,41,0,1,unreviewed,
-X00782,src/mvdm-host/softpc.new/base/bios/slave_bs.c,replace,110,107,1,1,unreviewed,
-X00783,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,7,4,0,1,unreviewed,
-X00784,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,34,27,0,1,unreviewed,
-X00785,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,42,36,0,1,unreviewed,
-X00786,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,78,64,0,1,unreviewed,
-X00787,src/mvdm-host/softpc.new/base/bios/tape_io.c,replace,96,83,1,1,unreviewed,
-X00788,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,98,85,0,1,unreviewed,
-X00789,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,108,96,0,1,unreviewed,
-X00790,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,114,102,0,1,unreviewed,
-X00791,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,119,108,0,1,unreviewed,
-X00792,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,125,115,0,1,unreviewed,
-X00793,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,143,134,0,1,unreviewed,
-X00794,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,159,148,0,1,unreviewed,
-X00795,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,248,155,0,1,unreviewed,
-X00796,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,271,168,0,1,unreviewed,
-X00797,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,278,176,0,1,unreviewed,
-X00798,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,306,203,0,1,unreviewed,
-X00799,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,319,216,0,1,unreviewed,
-X00800,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,384,281,0,1,unreviewed,
-X00801,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,393,290,0,1,unreviewed,
-X00802,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,396,294,0,1,unreviewed,
-X00803,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,409,303,0,1,unreviewed,
-X00804,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,428,311,0,1,unreviewed,
-X00805,src/mvdm-host/softpc.new/base/bios/tape_io.c,insert,443,320,0,1,unreviewed,
-X00806,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,36,36,0,2,unreviewed,
-X00807,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,408,410,0,2,unreviewed,
-X00808,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,820,824,0,5,unreviewed,
+X00782,src/mvdm-host/softpc.new/base/bios/slave_bs.c,replace,110,110,1,1,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
+X00787,src/mvdm-host/softpc.new/base/bios/tape_io.c,replace,96,96,1,1,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
+X00806,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,36,36,0,2,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
+X00807,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,408,410,0,2,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
+X00808,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,820,824,0,5,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
 X00809,src/mvdm-host/softpc.new/base/ccpu386/bound.c,insert,48,44,0,1,unreviewed,
 X00810,src/mvdm-host/softpc.new/base/ccpu386/bound.c,insert,49,47,0,1,unreviewed,
 X00811,src/mvdm-host/softpc.new/base/ccpu386/bswap.c,insert,35,35,0,1,unreviewed,

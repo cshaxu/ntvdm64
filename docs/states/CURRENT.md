@@ -41,14 +41,14 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review70/429 differing host files,777/7321initialpoints.
-Five directly coupled WOW points also examined:782initialpoints total,
-6539initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending273audit+12audio=285rows. Partial restoration does
+Ordered source review75/429 differing host files,808/7321initialpoints.
+Five directly coupled WOW points also examined:813initialpoints total,
+6508initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending278audit+12audio=290rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P22: reduction509points/820lines; batch delta-247/-299.
-Current population1340files/800byte-identical/842nonerror-identical/498different,
-7706points/44894lines. Last Full checkpoint P22:28/28 at70files with recorded
+Delivered through P23: reduction535points/846lines; batch delta-26/-26.
+Current population1340files/800byte-identical/844nonerror-identical/496different,
+7680points/44868lines. Last Full checkpoint P22:28/28 at70files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -84,23 +84,12 @@ checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
   core61,real WOW/NESticle passed. Commit b7a4124a7 pushed.
   [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
 
-## P15 delivery
+## P15-P16 deliveries
 
-Files36-37: int21map.c30/60 to19/48; modesw.c22/68 to18/59.
-Build, dual26 hashes, guard/core/real Win16 and NESticle checks passed.
-Delta-15points/-21lines; cumulative104/353. Failed attempts and corrected
-negative diagnostic mapping remain in the [receipt](../etc/evidence/t485-s1/s23-p15-result.json)
-and [review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
-
-## P16 delivery
-
-Files38-40 precomp.h1/11 to1/7, savestat.c1/1 to0/0, stack.c5/20 to3/17.
-Build,dual26,selected stack/CCPU and Full28/28 passed; delta-3/-8.
-Win95 user registry failed both P16 and unchanged P12; owned-copy known hive
-inputs passed actual window/fullscreen roundtrip with accepted exit1.
-User registry remains unchanged and is not claimed repaired. Detailed controls,
-failed attempts and fixture corrections: [receipt](../etc/evidence/t485-s1/s23-p16-result.json)
-and [review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
+Files36-40 delivered. P15 targeted gates and P16 Full28/28 passed; original
+failed candidates, Win95 hive controls and accepted exit1 remain recorded:
+[P15](../etc/evidence/t485-s1/s23-p15-result.json),
+[P16](../etc/evidence/t485-s1/s23-p16-result.json).
 
 ## P17-P19 deliveries
 
@@ -132,6 +121,14 @@ Two reset CPU40 guards and29 OEM functional points remain pending; historical
 DOSX labels are not treated as current XP runtime proof. Cached build0,
 dual26 hashes, four OEM fixtures and final-package Full28/28 passed.
 [Review](../etc/evidence/t485-s1/s23-oem-bios-review.md), [receipt](../etc/evidence/t485-s1/s23-p22-result.json).
+
+## P23 delivery
+
+Files71-75:26points/26lines removed; five functional/ABI points pending.
+Cached build0, dual26 hashes, PIC/NIDDB contracts and real Win31 enhanced
+window/fullscreen roundtrip passed. virtual.c reviewed without source changes.
+[Review](../etc/evidence/t485-s1/s23-bios-tail-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p23-result.json).
 
 ## S22 Closure Record
 
@@ -281,13 +278,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P22:1340files,800byte-identical,
-842nonerror-identical,498different,7706points/44894lines;
-deleted32335/added12559. All use registered pinned XP objects. P22 delta:
-files0/byte-identical0/excluded-identical+7/different-7,points-247,lines-299
-(deleted-3/added-296). Cached build0, dual26 and four OEM fixtures passed;
-70-file Full28/28 passed. Original guest1746 remain byte-exact. Existing
-Win95 sealed-input/exit1 boundaries remain explicit.
+Non-guest source census at S23 P23:1340files,800byte-identical,
+844nonerror-identical,496different,7680points/44868lines;
+deleted32335/added12533. All use registered pinned XP objects. P23 delta:
+files0/byte-identical0/excluded-identical+2/different-2,points-26,lines-26
+(deleted0/added-26). Cached build0, dual26 and PIC/NIDDB/real Win31 targeted
+checks passed. Last Full P22:28/28 at70files. Original guest1746 remain
+byte-exact. Existing Win95 sealed-input/exit1 boundaries remain explicit.
 
 ## Recent Governance
 

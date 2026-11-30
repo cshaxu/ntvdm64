@@ -1,0 +1,285 @@
+{
+  "scope": "T485 S23 P23 complete ordered files71-75",
+  "base_commit": "63a68edfd",
+  "package": "build\\t485-s23\\p23\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "FBA34F350CE86AF79FF92A3F2AEB4EC0110AD6736C44BB56F6D463AA246C305D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "FBA34F350CE86AF79FF92A3F2AEB4EC0110AD6736C44BB56F6D463AA246C305D"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "00238C626C2E69E6112FA1C3777D3628F7A2E3466286CABE7EFAEB0AD7CF4995"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "00238C626C2E69E6112FA1C3777D3628F7A2E3466286CABE7EFAEB0AD7CF4995"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "052F1125299EE3701956F91CF11D10FC7E1A533FC157BF0F6E5B53EA5DAB01FE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "052F1125299EE3701956F91CF11D10FC7E1A533FC157BF0F6E5B53EA5DAB01FE"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "458438FD69C5572CEBC64D2F858F431AF98C83BA2670783597F41B54553AAA0E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "458438FD69C5572CEBC64D2F858F431AF98C83BA2670783597F41B54553AAA0E"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "748423672DBA0BEF5CA46F6C6CEF42D3F756B8C4ADCC5D57934ABAF312F3859F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "748423672DBA0BEF5CA46F6C6CEF42D3F756B8C4ADCC5D57934ABAF312F3859F"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "9E36B1298ABC66A959416B66C22272AE2AE0706052507D9DF0F7C889DB27085A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "9E36B1298ABC66A959416B66C22272AE2AE0706052507D9DF0F7C889DB27085A"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "79F2639E87A717ED1188315C0C2658B58DAFB33D9CAB6AE36BFDD52396048720"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "79F2639E87A717ED1188315C0C2658B58DAFB33D9CAB6AE36BFDD52396048720"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "9A5F11AAEF8B1337C8D0A0BD8AD45A45D86535D5E16FC9FBA9D87606D0D8DB9F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "9A5F11AAEF8B1337C8D0A0BD8AD45A45D86535D5E16FC9FBA9D87606D0D8DB9F"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "90FD2D479053D819C2E7B17A8768A4BD6A92C10DCB601CE093F90E0A9D0D60D1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "90FD2D479053D819C2E7B17A8768A4BD6A92C10DCB601CE093F90E0A9D0D60D1"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "5B01E79A697A0F2EB3218807C7F98455AA7AC31E67336B98985686510A8C965A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "5B01E79A697A0F2EB3218807C7F98455AA7AC31E67336B98985686510A8C965A"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "604E395B508873A310BB723898FCEA4DC073FB9FACB8B2B9509AFD0243436249"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "604E395B508873A310BB723898FCEA4DC073FB9FACB8B2B9509AFD0243436249"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "D06370D3E98AC327945CE16C79E44B2470E04F6FA44DCE7D794E6ACF7E93ED50"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "D06370D3E98AC327945CE16C79E44B2470E04F6FA44DCE7D794E6ACF7E93ED50"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "A5762019CAE0227AD4D9D9B1DE0460EA4A9BD8E7E1341DE58F4C7AFBB7ED2154"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "A5762019CAE0227AD4D9D9B1DE0460EA4A9BD8E7E1341DE58F4C7AFBB7ED2154"
+    }
+  ],
+  "census": "build\\t485-s23\\p23\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 842,
+    "nonerror_different": 498,
+    "points": 7706,
+    "lines": 44894,
+    "deleted": 32335,
+    "added": 12559
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 844,
+    "nonerror_different": 496,
+    "points": 7680,
+    "lines": 44868,
+    "deleted": 32335,
+    "added": 12533
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -26,
+    "lines": -26,
+    "deleted": 0,
+    "added": -26
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/rom_basc.c",
+      "original_blob": "25b534921b8730062d5c78882868bbf686510895",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 2,
+      "before_raw_lines": 8,
+      "after_raw_points": 1,
+      "after_raw_lines": 12,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/rtc_bios.c",
+      "original_blob": "85e43278cb6d648c658082eadf0a769b63eeb5fb",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 2,
+      "before_raw_lines": 20,
+      "after_raw_points": 4,
+      "after_raw_lines": 30,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/slave_bs.c",
+      "original_blob": "adad257050880566077cc7c4db8e8b64ba8428a7",
+      "before_points": 3,
+      "before_lines": 4,
+      "after_points": 1,
+      "after_lines": 2,
+      "before_raw_points": 5,
+      "before_raw_lines": 13,
+      "after_raw_points": 3,
+      "after_raw_lines": 16,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/tape_io.c",
+      "original_blob": "cd3a49ebc1e2f9e74fcf9b54cd7bb7d55e262d22",
+      "before_points": 23,
+      "before_lines": 24,
+      "after_points": 1,
+      "after_lines": 2,
+      "before_raw_points": 42,
+      "before_raw_lines": 301,
+      "after_raw_points": 42,
+      "after_raw_lines": 472,
+      "exclusions": 19,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/virtual.c",
+      "original_blob": "19cd34034b25adc8cdd8cc36105e650159619781",
+      "before_points": 3,
+      "before_lines": 9,
+      "after_points": 3,
+      "after_lines": 9,
+      "before_raw_points": 5,
+      "before_raw_lines": 13,
+      "after_raw_points": 5,
+      "after_raw_lines": 13,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p23\\test.ps1",
+    "slave": "build\\t485-s23\\p23\\slave\\result.json",
+    "pic": "build\\t485-s23\\p23\\pic.log",
+    "niddb_rollback": "build\\t485-s23\\p23\\niddb-rollback.log",
+    "niddb_identity": [
+      "build\\t485-s23\\p23\\niddb-valid.log",
+      "build\\t485-s23\\p23\\niddb-stale.log",
+      "build\\t485-s23\\p23\\niddb-out-of-range.log",
+      "build\\t485-s23\\p23\\niddb-active-stale.log"
+    ],
+    "real_win31": "build\\t485-s23\\p23\\win31-enhanced\\runtime\\matrix-results.json"
+  },
+  "full": "Last required checkpoint P22 final-package28/28 at70files; no repeat for this ordinary P",
+  "disposition": {
+    "removed": [
+      "X00778",
+      "X00779",
+      "X00780",
+      "X00781",
+      "X00783",
+      "X00784",
+      "X00785",
+      "X00786",
+      "X00788",
+      "X00789",
+      "X00790",
+      "X00791",
+      "X00792",
+      "X00793",
+      "X00794",
+      "X00795",
+      "X00796",
+      "X00797",
+      "X00798",
+      "X00799",
+      "X00800",
+      "X00801",
+      "X00802",
+      "X00803",
+      "X00804",
+      "X00805"
+    ],
+    "pending_rows": 290,
+    "ordered_files": 75,
+    "ordered_initial_points": 808,
+    "initial_examined": 813,
+    "initial_remaining": 6508
+  },
+  "progress": {
+    "ordered_files": 75,
+    "total_files": 429,
+    "initial_examined": 813,
+    "initial_total": 7321,
+    "remaining_initial": 6508,
+    "pending": 290,
+    "approved": 0,
+    "delivered_reduction_points": 535,
+    "delivered_reduction_lines": 846
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Four complete files regain original physical layout, virtual.c reviewed unchanged. Meaningful source/error markers unchanged. Five minimal functional/ABI residuals remain pending. No new callback, queue, state or dependency.",
+  "limitations": [
+    "PIC and NIDDB object fixtures control CPU/allocation boundaries; they do not establish every concurrent guest schedule. Real Win31 covers the final package desktop and window/fullscreen path.",
+    "Descriptor declaration is a verified provider/storage ABI consistency requirement, not an assertion of an immediate runtime failure from the historical prototype on every compiler."
+  ],
+  "commit": "Commit containing this receipt"
+}
