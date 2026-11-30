@@ -2484,3 +2484,4 @@ post-publication targeted checks.
 - [S23 P42 final150-file Full and RMM/MIDI delivery](evidence/t485-s1/s23-p42-result.json).
 - [S23 debug/disk original layout recovery](evidence/t485-s1/s23-debug-disk-layout-review.md) and [per-file identities](evidence/t485-s1/s23-debug-disk-layout-points.json).
 - [S23 P43 final160-file Full receipt](evidence/t485-s1/s23-p43-result.json).
+- [S23 GFI/EMS original layout and CCPU boundary](evidence/t485-s1/s23-ems-layout-review.md) and [identities/points](evidence/t485-s1/s23-ems-layout-points.json).

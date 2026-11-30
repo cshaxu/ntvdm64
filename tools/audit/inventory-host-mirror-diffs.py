@@ -126,6 +126,9 @@ for index, path in enumerate(paths, 1):
         body = [i for i in range(start+1,end) if cl[i].strip() and not re.match(rb'^\s*#\s*line\b',cl[i])]
         if len(body)!=1 or body[0] not in errors:
             continue
+        if path=='src/mvdm-host/softpc.new/base/dos/emm_mngr.c' and cl[body[0]].strip()==b'#error Excluded unsupported non-NTVDM LIM writeback profile':
+            nonexclusions.append(dict(path=path,current_error=body[0]+1,reason='local profile assertion; original writeback body remains selected for CCPU; no original body is masked'))
+            used.add(body[0]); continue
         pair=ua.get(key); proof='exact conditional ancestry and arm ordinal'
         candidates=[(a,b) for a,b in ua.values() if paired_guard(ul[a])==paired_guard(cl[start]) and (a+1==logical[start] or b+1==logical[end] or a+2==logical[body[0]])]
         if len(set(candidates))==1:
@@ -147,11 +150,6 @@ for index, path in enumerate(paths, 1):
         for i in errors:
             if i not in used:
                 nonexclusions.append(dict(path=path,current_error=i+1,reason='new local guard replaces original unconditional code; all omitted bytes remain counted and require S23 review'))
-                used.add(i)
-    if path=='src/mvdm-host/softpc.new/base/dos/emm_mngr.c':
-        for i in errors:
-            if i not in used and cl[i].strip()==b'#error Excluded unsupported non-NTVDM LIM writeback profile':
-                nonexclusions.append(dict(path=path,current_error=i+1,reason='new inner profile assertion; original writeback body remains under expanded outer guard; no original body is masked'))
                 used.add(i)
     unmatched = [i+1 for i in errors if i not in used]
     if unmatched:

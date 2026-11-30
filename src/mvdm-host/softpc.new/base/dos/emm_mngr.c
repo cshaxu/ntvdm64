@@ -65,8 +65,12 @@ AMMENDMENTS	:
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 74
 
 
 
@@ -86,7 +90,6 @@ AMMENDMENTS	:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 93
 #include "timer.h"
 
 #ifdef NTVDM
@@ -188,8 +191,42 @@ boolean lim_page_frame_init(PLIM_CONFIG_DATA lim_config_data)
 }
 #else
 #error Non-NTVDM BIOS or EMS provider is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 230
 
 /*
 ===========================================================================
@@ -240,15 +277,17 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 
 #ifdef	macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
+
 #endif	/* macintosh */
-#line 284
 
 	/* Initialise EMM variables	*/
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #else
-#line 291
 	EM_start = physical_page[0];
 	EM_end =  physical_page[0] + EMM_PAGE_SIZE * 4;
 #endif
@@ -278,8 +317,46 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 	set_no_pages(0, 0);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* NTVDM */
-#line 360
 
 	/*
 	 *	Set up necessary variables in Top level EMM function code
@@ -303,8 +380,8 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 			       );
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 385
 
 	sure_note_trace3(LIM_VERBOSE,"initialised EMM, total pages= %#x, pages above 640= %#x, pages below 640 = %#x",no_phys_pages, pages_above_640, pages_below_640);
 
@@ -517,7 +594,6 @@ GLOBAL boolean handle_ok IFN1(short, handle_no)
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 597
 
 		sure_note_trace1(LIM_VERBOSE,"invalid handle %d",handle_no);
 		return(FALSE);
@@ -890,8 +966,107 @@ GLOBAL int free_page IFN1(short, EM_page_no)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* !NTVDM */
-#line 1070
 
 /*
 ========================================================================
@@ -943,14 +1118,73 @@ GLOBAL int map_page IFN2(short, EM_page_no,
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1148
 
 	}
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1188
 	if(host_map_page(EM_page_no, segment) != SUCCESS)
 		return(FAILURE);
 
@@ -1004,8 +1238,11 @@ GLOBAL int unmap_page IFN1(unsigned char, physical_page_no)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1246
 
 	if(host_unmap_page(segment, EM_page_no) != SUCCESS)
 		return(FAILURE);
@@ -1111,7 +1348,6 @@ GLOBAL int save_map IFN5(short, handle_no,
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 1351
 			offset += 2;
 		}
 		read_intel_word(src_segment, src_offset, (word *)&no_to_save);
@@ -1173,8 +1409,12 @@ GLOBAL int restore_map (short handle_no,
 			short pages_in[])
 #else
 #error Excluded unsupported non-ANSI or LARGE_FRAME host profile
+
+
+
+
+
 #endif	/* ANSI */
-#line 1418
 {
 	short	i,		/* loop counter				*/
 		new_page,	/* page number read from map		*/
@@ -1193,7 +1433,6 @@ GLOBAL int restore_map (short handle_no,
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif /* NTVDM */
-#line 1436
 				return(FAILURE);
 		}
 		old_page = EM_page_mapped[i];
@@ -1208,7 +1447,6 @@ GLOBAL int restore_map (short handle_no,
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 1450
 			pages_out[i] = old_page;
 		else
 			pages_out[i] = EMPTY;
@@ -1218,7 +1456,6 @@ GLOBAL int restore_map (short handle_no,
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 1459
 			pages_in[i] = new_page;
 		else
 			pages_in[i] = EMPTY;
@@ -1428,8 +1665,12 @@ DESCRIPTION	:
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1674
 
 GLOBAL short get_total_pages IFN0()
 {
@@ -1438,8 +1679,12 @@ GLOBAL short get_total_pages IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1688
 
 GLOBAL short get_unallocated_pages IFN0()
 {
@@ -1453,7 +1698,6 @@ GLOBAL unsigned short get_base_address IFN0()
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 1701
 }
 
 GLOBAL short get_total_handles IFN0()
@@ -1486,8 +1730,11 @@ GLOBAL short get_segment_page_no(unsigned short segment)
 {
 #if defined(LARGE_FRAME) && !defined(MONITOR)
 #error Excluded unsupported non-ANSI or LARGE_FRAME host profile
+
+
+
+
 #else
-#line 1738
 	return((segment - physical_page[0]) / EMM_PAGE_SIZE);
 #endif
 
@@ -1511,8 +1758,19 @@ GLOBAL boolean altreg_set_ok(unsigned short set)
 
 #if defined (NTVDM) && defined(MONITOR) && !defined(PROD)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1774
 
 /* allocate a free alt mapping register set */
 
@@ -1619,10 +1877,9 @@ GLOBAL boolean activate_altreg_set(unsigned short set, short * page_in)
 }
 #endif	/* NTVDM */
 
-#if !defined(NTVDM) || defined(CCPU)
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM LIM writeback profile
-#endif
+#elif defined(CCPU)
 #line 1881
 
 /*
@@ -1817,6 +2074,56 @@ LIM_str_write IFN2( sys_addr, intel_addr, ULONG, length )
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* !PROD	*/
-#line 2126
 #endif 	/* LIM		*/

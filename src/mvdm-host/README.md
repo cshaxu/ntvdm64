@@ -3599,3 +3599,10 @@ T485 S23 P42 X08221: nt_sbmid.c publishes the completed MIDI command's aligned
 ring endpoint before calling the original WinMM sender. The original sender
 otherwise withholds the final complete command; real assembler exit4 becomes0.
 No new queue/state. See [MIDI evidence](../../docs/etc/evidence/t485-s1/s23-rmm-compatibility.md).
+
+T485 S23 P44: emm_mngr.c retains the original LIM writeback bodies required
+by ccpusas4.c SAS_MM_LIM byte/word stores under NTVDM+CCPU. Restore the
+original ifndef NTVDM framework with the existing rejected-profile error
+and one elif CCPU, replacing the nested guard. Final nonerror difference is
+1 point/3 lines; original algorithm and ABI unchanged. Original INT67 Mapping
+and CallReturn tests pass. Evidence: docs/etc/evidence/t485-s1/s23-ems-layout-review.md.

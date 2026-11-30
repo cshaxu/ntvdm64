@@ -48,16 +48,21 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review160/429 differing host files,2016/7321initialpoints.
-Five directly coupled WOW points also examined:2021initialpoints total,
-5300initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending488audit+12audio=500rows. Partial restoration does
+Ordered source review164/429 differing host files,2056/7321initialpoints.
+Five directly coupled WOW points also examined:2061initialpoints total,
+5260initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending489audit+12audio=501rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-P43 delivery: files151-160 restore135points/135lines. Audit cumulative
-reduction1534points/1951lines; pending500 unchanged.
-Cached full build0,dual26 hashes and Full32/32 passed; guest1746 exact.
-Current census1340files/797byte-identical/900nonerror-identical/440different,
-6761points/45128lines. P43 versus P42:-135points/-135lines.
+P44 delivery: files161-164 remove39points/39lines; one minimized original
+CCPU EMS provider condition remains pending. Cached full build0,dual26 hashes,
+real guest EMS Mapping/CallReturn and final source/guest identities passed.
+Audit cumulative reduction1573points/1990lines; pending501.
+Current census1340files/797byte-identical/903nonerror-identical/437different,
+6722points/45089lines. P44 versus P43:-39points/-39lines.
+[Review](../etc/evidence/t485-s1/s23-ems-layout-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p44-result.json).
+P43 files151-160 removed135points/135lines and its final-package Full32/32
+passed. [Prior receipt](../etc/evidence/t485-s1/s23-p43-result.json).
 Last completed Full checkpoint160files; next170.
 RMM/SB/MIDI remain; Win31/95 WAV/MIDI and existing DOS/WOW audio passed.
 Win95 exit1 remains bounded. No selected behavior or component dependency changed.
@@ -294,11 +299,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P43:1340files,797byte-identical,
-900nonerror-identical,440different,6761points/45128lines;
-deleted33275/added11853. All use pinned XP raw objects.
-P43 versus P42:files0/byte-identical0/excluded-identical+10/different-10,
-points-135/lines-135(deleted0/added-135). Cached build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P44:1340files,797byte-identical,
+903nonerror-identical,437different,6722points/45089lines;
+deleted33275/added11814. All use pinned XP raw objects.
+P44 versus P43:files0/byte-identical0/excluded-identical+3/different-3,
+points-39/lines-39(deleted0/added-39). Cached build0,dual26,EMS2/2 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

@@ -1,0 +1,428 @@
+{
+  "scope": "T485 S23 P44 files161-164; original GFI layout and minimal original CCPU EMS provider condition",
+  "base_commit": "e818d3235",
+  "package": "build\\t485-s23\\p44\\runtime",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "64656E7BEF940BA118E0929FBF1D5965D82A1BA2A0579C1AFECB85FF3413B52C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "64656E7BEF940BA118E0929FBF1D5965D82A1BA2A0579C1AFECB85FF3413B52C"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "91322B688123CFE2171BDFC27DC5AAB227B129C5E5481BB4D05F836AE5D2C57A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "91322B688123CFE2171BDFC27DC5AAB227B129C5E5481BB4D05F836AE5D2C57A"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "63453A9AB604AA344A506353155F7CF550EED7836490C4ECA584C084A1D4A61E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "63453A9AB604AA344A506353155F7CF550EED7836490C4ECA584C084A1D4A61E"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "93B133291B6DAFFF337EECDB121B7648CEBA942036B42CADED7E96792BF31BEB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "93B133291B6DAFFF337EECDB121B7648CEBA942036B42CADED7E96792BF31BEB"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "3E1F6EEC813E80D9FF17F30130351E96F3D9A07EC978C36ED138995F5BBA1D0E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "3E1F6EEC813E80D9FF17F30130351E96F3D9A07EC978C36ED138995F5BBA1D0E"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "4DF82F618D26E59078A6531322D6E3194087ED765977B3B2D386E7F4C0AB0F82"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "4DF82F618D26E59078A6531322D6E3194087ED765977B3B2D386E7F4C0AB0F82"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "F1BEFB4792DF676F849A4CDF35546A51810EE4B51C75E70CB5E19A794A71E5B1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "F1BEFB4792DF676F849A4CDF35546A51810EE4B51C75E70CB5E19A794A71E5B1"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "4E80988844AE664037F2D5FF4469800AC8A045EF2F062A5802F55EBE6BBA9248"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "4E80988844AE664037F2D5FF4469800AC8A045EF2F062A5802F55EBE6BBA9248"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "7F8167C515D624EAEB0C912AD718AD43FE2DD6B47C3969818D62E202E492E2C6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "7F8167C515D624EAEB0C912AD718AD43FE2DD6B47C3969818D62E202E492E2C6"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "18DC50811055F90F33B264D652EB2CD4FF0FF3CDB68CB0119239BD412FC6C6E2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "18DC50811055F90F33B264D652EB2CD4FF0FF3CDB68CB0119239BD412FC6C6E2"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "E70D97E0EBE7AE469D4361092BA6DE82F3BE574F696B53DE191249BC97614A57"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "E70D97E0EBE7AE469D4361092BA6DE82F3BE574F696B53DE191249BC97614A57"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "8EE46C1787B30F2A8AE7F36D740390E2B0C40CED8F3AA53E317A51D4C6427AFD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "8EE46C1787B30F2A8AE7F36D740390E2B0C40CED8F3AA53E317A51D4C6427AFD"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "E9D9CD455E72B6C03E9CEBD5D5622E969B8B6580BA92B596A2F8A5965FB02007"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "E9D9CD455E72B6C03E9CEBD5D5622E969B8B6580BA92B596A2F8A5965FB02007"
+    }
+  ],
+  "targeted_tests": [
+    {
+      "case": "Mapping",
+      "result": "PASS independent COM -> original INT67 Mapping; marker=EMS MAP SWITCH ALIAS UNMAP MOVE EXCHANGE WINDOW FREE PASS; normal launcher exit; no original guest or profile edit",
+      "evidence": "build\\t485-s23\\p44\\ems-Mapping",
+      "exit": 0
+    },
+    {
+      "case": "CallReturn",
+      "result": "PASS independent COM -> original INT67 CallReturn; marker=T430_EMS_CALL_RETURN_STACK_MAP_OK; normal launcher exit; no original guest or profile edit",
+      "evidence": "build\\t485-s23\\p44\\ems-CallReturn",
+      "exit": 0
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "guest_byte_identical": 1746,
+  "isolation": [
+    {
+      "name": "NTVDMD.DLL",
+      "published_sha256": "64656e7bef940ba118e0929fbf1d5965d82a1ba2a0579c1afecb85ff3413b52c",
+      "test_sha256": "30a92c7fdc644411a7bbfd66588b51442112276f656c37d850431323fb592837",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VCDEX.DLL",
+      "published_sha256": "63453a9ab604aa344a506353155f7cf550eed7836490c4eca584c084a1d4a61e",
+      "test_sha256": "af7842934aa0fd00737d003ccad7e02926b485c8105bcd18f9db549955d77f3b",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "published_sha256": "e70d97e0ebe7ae469d4361092ba6de82f3be574f696b53de191249bc97614a57",
+      "test_sha256": "4fad51b916e33728886127942551dfc9b26d80c01896af05d96b954711104d09",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VJOY.DLL",
+      "published_sha256": "91322b688123cfe2171bdfc27dc5aab227b129c5e5481bb4d05f836ae5d2c57a",
+      "test_sha256": "f8e015c58c307880e3129e43643c7fda2735bae9e7b55c994f887f226e0a37ce",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "WOW32.DLL",
+      "published_sha256": "18dc50811055f90f33b264d652eb2cd4ff0ff3cdb68cb0119239bd412fc6c6e2",
+      "test_sha256": "320f430fe91879a720384676883d6f3db7aaf62ff7697c5a59c1ac8033513f5f",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntcon.exe",
+      "published_sha256": "4df82f618d26e59078a6531322d6e3194087ed765977b3b2d386e7f4c0ab0f82",
+      "test_sha256": "2b83e601cdfaa9f81f7eddde590baebcdb31d943a4e100aa9f5d5ee63566dca9",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "nthook32.dll",
+      "published_sha256": "8ee46c1787b30f2a8ae7f36d740390e2b0c40ced8f3aa53e317a51d4c6427afd",
+      "test_sha256": "ecfc26b0fbe9fcaacef9454945ae7df3851eccf66ebd5cd61e7e3df446b4fc5f",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "nthook64.dll",
+      "published_sha256": "e9d9cd455e72b6c03e9cebd5d5622e969b8b6580ba92b596a2f8a5965fb02007",
+      "test_sha256": "a7b9a871b440630e702a5fba5b7fb0df281587426c7455ced2f7a6cfa893e0ad",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntmon.exe",
+      "published_sha256": "7f8167c515d624eaeb0c912ad718ad43fe2dd6b47c3969818d62e202e492e2c6",
+      "test_sha256": "30958c69ca15d992978c4ae788d5d42df1becb0f9f2730a9f34b34dd1774b2a0",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntsrv.exe",
+      "published_sha256": "3e1f6eec813e80d9ff17f30130351e96f3d9a07ec978c36ed138995f5bba1d0e",
+      "test_sha256": "0f68bb0a9682123cf31a5a46aa8142958a91de16f8a6fa2a9bbcdc25570c1576",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntvdm.exe",
+      "published_sha256": "f1befb4792df676f849a4cdf35546a51810ee4b51c75e70cb5e19a794a71e5b1",
+      "test_sha256": "43146d7d1d9f021ba2523dbfd76c367b18bd54a146f1cee792bba91e5ceff8eb",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntvwm.exe",
+      "published_sha256": "4e80988844ae664037f2d5ff4469800ac8a045ef2f062a5802f55ebe6bba9248",
+      "test_sha256": "c4107400329e0541f57574ee5a1a504d65a348dd87939c4c8cedd401a6ddc592",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "run16.exe",
+      "published_sha256": "93b133291b6dafff337eecdb121b7648ceba942036b42caded7e96792bf31beb",
+      "test_sha256": "876f95cc35486627edb812a37012e844c78074248c3b4632ba8a57ec163b5623",
+      "published_uuid_bytes": "86892e38976ac7459dd360bef8b09ae8",
+      "test_uuid_bytes": "b679ae4bd6d8104d8c7dad5083d68fa4",
+      "only_uuid_changed": true
+    }
+  ],
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/dos/emm_mngr.c",
+      "original_blob": "06cbc774f095bfe6fe5d860e4db288efc11ba69c",
+      "original_sha256": "925e46e35fd4e212161994368ec347445352efa1565362a545315d28e15d908f",
+      "before": "646163ed2bb9ff62c21fbd8afb464e04c0a4cf7381c0b0d3f4b51478e0f829c1",
+      "after": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+      "error_count": 24,
+      "selected_original_code_unchanged": true,
+      "original_retained_bytes": true,
+      "guard_truth_table": [
+        {
+          "NTVDM": false,
+          "CCPU": false,
+          "before": "error",
+          "after": "error"
+        },
+        {
+          "NTVDM": false,
+          "CCPU": true,
+          "before": "error",
+          "after": "error"
+        },
+        {
+          "NTVDM": true,
+          "CCPU": false,
+          "before": "excluded",
+          "after": "excluded"
+        },
+        {
+          "NTVDM": true,
+          "CCPU": true,
+          "before": "body",
+          "after": "body"
+        }
+      ],
+      "diagnostic_anchor": 1881,
+      "before_nonerror_points": 25,
+      "before_nonerror_lines": 27,
+      "provider_evidence": [
+        "ccpusas4.c:815 LIM_b_write",
+        "ccpusas4.c:873 LIM_w_write"
+      ],
+      "status": "source verified; final build and EMS test pending",
+      "after_nonerror_points": 1,
+      "after_nonerror_lines": 3,
+      "fixed_previous_exclusions": 23,
+      "after_census": {
+        "order": 550,
+        "path": "src/mvdm-host/softpc.new/base/dos/emm_mngr.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/dos/emm_mngr.c",
+        "original_blob": "06cbc774f095bfe6fe5d860e4db288efc11ba69c",
+        "original_sha256": "925e46e35fd4e212161994368ec347445352efa1565362a545315d28e15d908f",
+        "current_sha256": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 76,
+        "raw_lines": 601,
+        "nonerror_points": 1,
+        "nonerror_lines": 3,
+        "exclusions": 23,
+        "unresolved_exclusions": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/gfi_mpty.c",
+      "original_blob": "6767698205cce6da3a586b2283283c417bf7093a",
+      "original_sha256": "ed31f747a67892278b2f9a27ef63361617b8deaffa4d51459f71983eb554d125",
+      "before": "6e42881f38968b06deba85154e75988053bc518308fc7905485afeee49fbc56a",
+      "after": "5982c36e1b22063f6fd5b5ad279ad923206239e44918de54e629d375001aaee0",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 12,
+      "before_nonerror_points": 12,
+      "before_nonerror_lines": 12,
+      "after_nonerror_points": 0,
+      "after_nonerror_lines": 0,
+      "after_census": {
+        "order": 543,
+        "path": "src/mvdm-host/softpc.new/base/disks/gfi_mpty.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/disks/gfi_mpty.c",
+        "original_blob": "6767698205cce6da3a586b2283283c417bf7093a",
+        "original_sha256": "ed31f747a67892278b2f9a27ef63361617b8deaffa4d51459f71983eb554d125",
+        "current_sha256": "5982c36e1b22063f6fd5b5ad279ad923206239e44918de54e629d375001aaee0",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 12,
+        "raw_lines": 58,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 12,
+        "unresolved_exclusions": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/gfi_sflp.c",
+      "original_blob": "d90e23be6f4788907a2bcd14e68a06e3b15642c9",
+      "original_sha256": "1a34284219d81b1902c50dee401fd009027cedf0845ce0976883443464f93e3e",
+      "before": "01254bd15c43c9cf6227f24a5376b0f4089ab9ded1f0f6a59c5e45a2c634eea9",
+      "after": "b632b8b5ef86aecd21c55c92f9f261afa899c02106e4074f858c212f801ea671",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 1,
+      "before_nonerror_points": 1,
+      "before_nonerror_lines": 1,
+      "after_nonerror_points": 0,
+      "after_nonerror_lines": 0,
+      "after_census": {
+        "order": 544,
+        "path": "src/mvdm-host/softpc.new/base/disks/gfi_sflp.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/disks/gfi_sflp.c",
+        "original_blob": "d90e23be6f4788907a2bcd14e68a06e3b15642c9",
+        "original_sha256": "1a34284219d81b1902c50dee401fd009027cedf0845ce0976883443464f93e3e",
+        "current_sha256": "b632b8b5ef86aecd21c55c92f9f261afa899c02106e4074f858c212f801ea671",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 1478,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/gfi_test.c",
+      "original_blob": "71cfec0c499ffe87bc28ad1d6f22598de7c102d1",
+      "original_sha256": "4b9d54564deb10bd2a15093ab0418be55a7dbb89bfafb43de6beb9b8316c0a3f",
+      "before": "0799b9d8ef158654e72dc9d7fde3fe7e3e056648134ee766f60e8e5959de97b0",
+      "after": "88fcd2165419104c745fb683c870c7ae07f9ddc20702d6c4f19e960d23ec17cb",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 2,
+      "before_nonerror_points": 2,
+      "before_nonerror_lines": 2,
+      "after_nonerror_points": 0,
+      "after_nonerror_lines": 0,
+      "after_census": {
+        "order": 545,
+        "path": "src/mvdm-host/softpc.new/base/disks/gfi_test.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/disks/gfi_test.c",
+        "original_blob": "71cfec0c499ffe87bc28ad1d6f22598de7c102d1",
+        "original_sha256": "4b9d54564deb10bd2a15093ab0418be55a7dbb89bfafb43de6beb9b8316c0a3f",
+        "current_sha256": "88fcd2165419104c745fb683c870c7ae07f9ddc20702d6c4f19e960d23ec17cb",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 17,
+        "raw_lines": 496,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      }
+    }
+  ],
+  "census": {
+    "non_guest_files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 903,
+    "nonerror_different": 437,
+    "nonerror_points": 6722,
+    "nonerror_lines": 45089,
+    "removed_lines": 33275,
+    "added_lines": 11814
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 3,
+    "nonerror_different": -3,
+    "points": -39,
+    "lines": -39,
+    "removed_lines": 0,
+    "added_lines": -39
+  },
+  "progress": {
+    "ordered_files": 164,
+    "total_files": 429,
+    "initial_examined": 2061,
+    "initial_total": 7321,
+    "remaining_initial": 5260,
+    "pending": 501,
+    "approved": 0,
+    "delivered_reduction_points": 1573,
+    "delivered_reduction_lines": 1990
+  },
+  "limitations": [
+    "P43 Full32 remains previous-package evidence; next mandated Full at170 files",
+    "LIM boundary remains a pending minimized retention decision, not owner-approved retention",
+    "No original guest modified or rebuilt"
+  ],
+  "commit": "Commit containing this receipt",
+  "governance_exit": 0,
+  "diff_check_exit": 0
+}
