@@ -4,9 +4,14 @@ Use a copy of the original installation media in a short DOS directory, for
 example `O:\ewin203`. Run these commands from a native CMD prompt:
 
 ```bat
-APPLY.CMD O:\ewin203
+APPLY.CMD
 O:\ewin203\PATCH\SETUP.CMD
 ```
+
+APPLY.CMD, UNAPPLY.CMD and SETUP.CMD take no command-line arguments, matching
+win101-setup and win31-setup. Run APPLY.CMD and enter `O:\ewin203` at its
+directory prompt, then run the prepared PATCH\SETUP.CMD. To restore the media,
+run UNAPPLY.CMD and enter the directory at its prompt.
 
 `run16.exe` must be on PATH. In the original Setup select the actual installation
 directory (for example `O:\w203`), IBM-compatible computer, IBM VGA display,
@@ -35,11 +40,6 @@ the invoking shell's environment. The DOS AUTOEXEC also sets a short PATH.
 The original SETVER utility configures only WIN200.BIN to report DOS 3.20;
 this selects Windows 2.03's existing DOS-version path. System-wide DOS settings,
 other setup packages, host images and winnt.zip are unchanged.
-
-For an automated caller, set WIN203_UNATTENDED=1 to omit the final pause and
-supply SETUP.CMD with the installation directory as its first argument. Original
-Setup remains interactive; that argument must match the directory selected in
-Setup. RUN16 may contain an absolute launcher path for an isolated runtime.
 
 See [verification](../../docs/etc/evidence/win203-setup.md) for exact media,
 mouse contract, tested behavior and remaining manual acceptance scope.

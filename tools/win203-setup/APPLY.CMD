@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
-set "TARGET=%~1"
+set "TARGET="
 set "RESULT=1"
 for %%I in ("%~dp0..\..\assets\release") do set "RELEASE=%%~fI"
 echo Windows 2.03 patch preparation
 echo.
-if not defined TARGET set /p "TARGET=Target Windows 2.03 installation-media directory: "
+set /p "TARGET=Target Windows 2.03 installation-media directory: "
 if not defined TARGET (
   echo No directory entered.
   set "RESULT=64"
@@ -97,7 +97,7 @@ set "RESULT=0"
 :done
 echo.
 echo Patch preparation exit code: %RESULT%
-if not defined WIN203_UNATTENDED pause
+pause
 exit /b %RESULT%
 
 :hash_failure

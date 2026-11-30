@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-set "TARGET=%~1"
-if not defined TARGET set /p "TARGET=Target prepared Windows 2.03 installation-media directory: "
+set "TARGET="
+set /p "TARGET=Target prepared Windows 2.03 installation-media directory: "
 if not defined TARGET exit /b 64
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 if not exist "%TARGET%\MOUSE.DRV.BAK" (echo Missing MOUSE.DRV.BAK.& exit /b 2)

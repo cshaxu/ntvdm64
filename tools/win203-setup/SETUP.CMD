@@ -48,8 +48,8 @@ set "RESULT=%errorlevel%"
 popd
 echo Original Setup returned %RESULT%
 if not "%RESULT%"=="0" goto cleanup
-set "INSTALL_ROOT=%~1"
-if not defined INSTALL_ROOT set /p "INSTALL_ROOT=If installation completed, enter its actual directory; otherwise press Enter to finish: "
+set "INSTALL_ROOT="
+set /p "INSTALL_ROOT=If installation completed, enter its actual directory; otherwise press Enter to finish: "
 if not defined INSTALL_ROOT goto cleanup
 call :configure_installed "%INSTALL_ROOT%" || set "RESULT=1"
 goto cleanup
@@ -129,5 +129,5 @@ set "RESULT=1"
 del /q "%PATCH%\SETUP.PIF" "%PATCH%\CONFIG.NT" "%PATCH%\AUTOEXEC.NT" 2>nul
 rmdir "%PATCH%\TEMP" 2>nul
 echo Setup exit code: %RESULT%
-if not defined WIN203_UNATTENDED pause
+pause
 exit /b %RESULT%
