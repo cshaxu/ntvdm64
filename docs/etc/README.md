@@ -2469,3 +2469,5 @@ post-publication targeted checks.
 - [S23 P38 final delivery receipt](evidence/t485-s1/s23-p38-result.json).
 - [S23 generated read-rule review](evidence/t485-s1/s23-sevid000-review.md) and [individual points](evidence/t485-s1/s23-sevid000-points.json).
 - [S23 P39 final delivery receipt](evidence/t485-s1/s23-p39-result.json).
+- [S23 backward read-rule review](evidence/t485-s1/s23-sevid001-review.md) and [individual points](evidence/t485-s1/s23-sevid001-points.json).
+- [S23 P40 final140-file Full receipt](evidence/t485-s1/s23-p40-result.json).

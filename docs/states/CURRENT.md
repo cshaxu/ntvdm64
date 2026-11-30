@@ -41,22 +41,25 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review139/429 differing host files,1818/7321initialpoints.
-Five directly coupled WOW points also examined:1823initialpoints total,
-5498initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending440audit+12audio=452rows. Partial restoration does
+Ordered source review140/429 differing host files,1843/7321initialpoints.
+Five directly coupled WOW points also examined:1848initialpoints total,
+5473initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending465audit+12audio=477rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P39: reduction1383points/1776lines; batch delta-1/+4.
-Cached build0, dual26 hashes, real CCPU CVIDC vector/SAS fixture and Win31
-window/fullscreen/normal-exit integration passed. CHAIN4 mode1 WORD512cases
-changed from320mismatches to0. Generated CPU binding remains byte-identical.
-Population1340files/800byte-identical/888nonerror-identical/452different,
-6832points/43938lines. Last Full P34 at130files passed28/28; next140files.
-P39 sevid000.c64points/132lines to63/136; no complete original restoration.
-X01814 merges into X01813, not counted as restored; residuals remain pending.
+Delivered through P40: reduction1383points/1776lines; batch delta0/0.
+Cached build0, dual26 hashes, real CCPU CVIDC vector/SAS fixture and140-file
+Full28/28 passed. CHAIN4 WORD512cases remain0mismatches. Generated CPU binding
+is byte-identical. Population1340files/800byte-identical/888nonerror-identical/
+452different,6832points/43938lines. Last Full P40 at140files; next150files.
+P40 sevid001.c25points/50lines unchanged, all25 residuals individually
+qualified pending owner; no complete original restoration this batch.
 Original guest unchanged. Separate unchained mode1 string defect remains.
-[Review](../etc/evidence/t485-s1/s23-sevid000-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p39-result.json).
+Later side-session audio changes remain uncommitted and outside this Full;
+current worktree1340files/798byte-identical/886nonerror-identical/454different,
+6912points/45299lines; delta+80/+1361 versus tested P40. Side owner publishes
+and commits separately after P40; no new-package validation inferred.
+[Review](../etc/evidence/t485-s1/s23-sevid001-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p40-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -285,13 +288,15 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P39:1340files,800byte-identical,
+Non-guest source census at S23 P40:1340files,800byte-identical,
 888nonerror-identical,452different,6832points/43938lines;
-deleted32337/added11601. All use registered pinned XP objects. P39 delta:
-files0/byte-identical0/excluded-identical0/different0,points-1,lines+4
-(deleted+2/added+2). Cached build0, dual26 hashes, CVIDC and Win31 enhanced
-fullscreen/normal-exit checks passed. Original guest1746 remain byte-exact.
-Last Full P34 at130files28/28; existing Win95 input/exit1 boundary remains.
+deleted32337/added11601. All use registered pinned XP objects. P40 delta:
+files0/byte-identical0/excluded-identical0/different0,points0,lines0
+(deleted0/added0). Cached build0, dual26 hashes, CVIDC and140-file Full28/28
+passed. Original guest1746 remain byte-exact. Last Full P40 at140files;
+existing Win95 sealed input/exit1 boundary remains. Later uncommitted audio
+worktree:1340files/798byte-identical/886nonerror-identical/454different,
+6912points/45299lines; its+80points/+1361lines are outside P40 delivery.
 
 ## Recent Governance
 

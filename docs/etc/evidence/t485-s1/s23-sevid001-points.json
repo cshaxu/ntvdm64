@@ -1,0 +1,412 @@
+[
+  {
+    "historical_id": "T483-R0573",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "For mapping f(a)=4*(a&~1)+(a&1), backward even-to-odd distance is7, not3.",
+    "control": "string cases=128 failures=56",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01819",
+    "original_line": 1166,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0574",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "Host passes CPU offset (eaOff minus gvi_pc_low_regen); original base+offset does not map the shared four-plane backing. Current f(a) does.",
+    "control": "string cases=128 failures=128",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01820",
+    "original_line": 1170,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0575",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "Destination-forward branch must alternate backward source distances1/7; XOR6 performs this, XOR2 instead gives3/5.",
+    "control": "string cases=128 failures=48",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01821",
+    "original_line": 1191,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0577",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "Destination-backward branch independently needs source distances1/7; original XOR2 breaks this.",
+    "control": "string cases=128 failures=48",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01822",
+    "original_line": 1218,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0578",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "After reading, adding7 corrects the decremented next-source pointer to select the last accessed shared plane cell; original3 selects wrong latch cell for half the starts/counts.",
+    "control": "string cases=128 failures=64",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01823",
+    "original_line": 1226,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0579",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0573-r0579-backward-string-review.json",
+    "reason": "Final latch starts at shared8-byte CHAIN2 cell base; original4-byte alignment selects gap planes for half the starts/counts.",
+    "control": "string cases=128 failures=64",
+    "scope": "Probe plane layout alone is not necessity proof: cross-mode visibility requirement and actual call ABI provide independent support. No fresh guest reproduction claimed. Source direction decreases independently of destination direction. Each control restores only listed point on R0572-restored baseline.",
+    "id": "X01824",
+    "original_line": 1228,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0581",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Backward even-to-odd physical distance is7 under shared f(a)=4*(a&~1)+(a&1),not3.",
+    "control": "stringloop cases=512 failures=112",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01825",
+    "original_line": 1478,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0582",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Extracted CPU address>>1 must scale8 to preserve shared-plane A0 gap;original scale4 aliases compact positions.",
+    "control": "stringloop cases=512 failures=512",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01826",
+    "original_line": 1487,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0583",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Address calculation must retain original CPU parity as selected lane;original assignment drops it.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01827",
+    "original_line": 1492,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0584",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes.",
+    "control": "stringloop cases=512 failures=128",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01828",
+    "original_line": 1505,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0585",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01829",
+    "original_line": 1509,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0586",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes.",
+    "control": "stringloop cases=512 failures=128",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01830",
+    "original_line": 1517,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0587",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01831",
+    "original_line": 1520,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0588",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Destination-forward loop requires source strides1/7,alternated with XOR6;original XOR2 gives wrong subsequent source.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01832",
+    "original_line": 1532,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0590",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes.",
+    "control": "stringloop cases=512 failures=128",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01833",
+    "original_line": 1550,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0591",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01834",
+    "original_line": 1554,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0592",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes.",
+    "control": "stringloop cases=512 failures=128",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01835",
+    "original_line": 1562,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0593",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01836",
+    "original_line": 1565,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0594",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Destination-backward loop independently requires XOR6 for source strides1/7.",
+    "control": "stringloop cases=512 failures=192",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01837",
+    "original_line": 1577,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0595",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Post-loop correction7 recovers last accessed8byte shared cell before latch alignment;original3 gives wrong cell.",
+    "control": "stringloop cases=512 failures=256",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01838",
+    "original_line": 1585,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0596",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0581-r0596-mode1-backward-review.json",
+    "reason": "Final shared-plane latch aligns8bytes;original4byte mask can select unused gap half.",
+    "control": "stringloop cases=512 failures=256",
+    "scope": [
+      "CHAIN2 updater does not itself populate shared colour_comp/dont_care;do not claim these offsets alone establish correct general CHAIN2 state ownership.",
+      "Tests use actual UNCHAINED5/10 -> CHAIN2 uniform15/0 states;qualified restoration counterexamples,not exhaustive correctness.",
+      "Cross-mode shared plane requirement independently documented in m0-t479-s9-delivery.md and R0502;test layout by itself is not necessity proof.",
+      "S_2122 source references contain table/wrapper/declaration only;loop has no guest callbacks;no nested generated continuation identified.",
+      "No length-zero or new guest runtime acceptance claimed."
+    ],
+    "id": "X01839",
+    "original_line": 1587,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0597",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0597-r0604-final-backward-review.json",
+    "reason": "Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output.",
+    "control": "laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=64 nonzero_output_bytes=2304",
+    "scope": [
+      "No guest reproduction claimed;actual production provider linked with existing host fixture seams.",
+      "UNCHAINED512/512 failure is a known baseline width defect,not a passed test;zero exit means collector completed.",
+      "Restoring ineffective offsets does not fix width defect;do not claim complete mode1 restoration.",
+      "No external callback in S_2124;intermediate scratch does not escape as output. Shared latch and final source position are unchanged."
+    ],
+    "id": "X01840",
+    "original_line": 1640,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0598",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0597-r0604-final-backward-review.json",
+    "reason": "Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output.",
+    "control": "laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=128 nonzero_output_bytes=2304",
+    "scope": [
+      "No guest reproduction claimed;actual production provider linked with existing host fixture seams.",
+      "UNCHAINED512/512 failure is a known baseline width defect,not a passed test;zero exit means collector completed.",
+      "Restoring ineffective offsets does not fix width defect;do not claim complete mode1 restoration.",
+      "No external callback in S_2124;intermediate scratch does not escape as output. Shared latch and final source position are unchanged."
+    ],
+    "id": "X01841",
+    "original_line": 1644,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0599",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0597-r0604-final-backward-review.json",
+    "reason": "Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output.",
+    "control": "laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=64 nonzero_output_bytes=2304",
+    "scope": [
+      "No guest reproduction claimed;actual production provider linked with existing host fixture seams.",
+      "UNCHAINED512/512 failure is a known baseline width defect,not a passed test;zero exit means collector completed.",
+      "Restoring ineffective offsets does not fix width defect;do not claim complete mode1 restoration.",
+      "No external callback in S_2124;intermediate scratch does not escape as output. Shared latch and final source position are unchanged."
+    ],
+    "id": "X01842",
+    "original_line": 1670,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  },
+  {
+    "historical_id": "T483-R0600",
+    "source": "artifacts/mvdm-audit/t483-remaining-reaudit/r0597-r0604-final-backward-review.json",
+    "reason": "Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output.",
+    "control": "laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=128 nonzero_output_bytes=2304",
+    "scope": [
+      "No guest reproduction claimed;actual production provider linked with existing host fixture seams.",
+      "UNCHAINED512/512 failure is a known baseline width defect,not a passed test;zero exit means collector completed.",
+      "Restoring ineffective offsets does not fix width defect;do not claim complete mode1 restoration.",
+      "No external callback in S_2124;intermediate scratch does not escape as output. Shared latch and final source position are unchanged."
+    ],
+    "id": "X01843",
+    "original_line": 1674,
+    "remaining_points": 1,
+    "remaining_lines": 2,
+    "disposition": "evidence-backed minimal residual pending owner"
+  }
+]
