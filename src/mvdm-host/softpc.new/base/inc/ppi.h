@@ -32,5 +32,6 @@ extern void ppi_inb(io_addr,half_word *);
 extern void ppi_outb(io_addr,half_word);
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 38

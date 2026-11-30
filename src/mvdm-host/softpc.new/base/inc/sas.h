@@ -43,10 +43,18 @@ typedef enum  {
 #define SAS_MAX_TYPE		SAS_DANGEROUS
 
 #else /* CPU_40_STYLE */
-
 #error DIVERGENCE MVDM-HOST-DIV-514: non-CPU40 branch is not selected for these consumers; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif /* CPU_40_STYLE else */
-#line 58
 
 #define SAS_TYPE_TO_STRING(type) (\
 		((type) == SAS_RAM)? "RAM" :\
@@ -101,8 +109,166 @@ extern host_addr Start_of_M_area;       /* host addr (char *) of start of M */
 extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #else /* CPU_40_STYLE */
 #error DIVERGENCE MVDM-HOST-DIV-616: unsupported non-CPU40 SAS interface
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* ! CPU_40_STYLE */
-#line 272
 
 /********************************************************/
 /* this marco is used as a replacement for cpu_sw_interrupt */
@@ -128,10 +294,14 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 /* Memory bounds for the colour graphics adaptor */
 
 #ifdef BACK_M
-
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+
+
+
+
+
+
 #else
-#line 305
 
 #ifndef HERC_REGEN_BUFF
 #define CGA_REGEN_BUFF	0xB8000L
@@ -167,8 +337,8 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 342
 #define BIOS_START_OFFSET	0x0000L
 #define BIOS1_END_SEGMENT	0xF000L
 #define BIOS1_END_OFFSET 	0x7000L 	/* End of 1st half of ROM */
@@ -180,7 +350,6 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 353
 #define	BASIC_ROM		0xFE000L	/* Start of Basic Rom */
 #define ROM_START		0xC0000L	/* Start of Expansion ROM @ 768k */
 #endif // !NEC_98
@@ -193,8 +362,8 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 367
 
 /*
  * The follwoing are the offsets for the entry points to the
@@ -214,8 +383,8 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #define VIDEO_IO_OFFSET		0xF065
 #else		/* GISP_SVGA */
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
 #endif		/* GISP_SVGA  */
-#line 388
 #define VIDEO_IO_RE_ENTRY	0xF06C
 #define MEMORY_SIZE_OFFSET	0xF841
 #define EQUIPMENT_OFFSET	0xF84D
@@ -306,7 +475,6 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #else	 	/* GISP_SVGA */
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
 #endif		/* GISP_SVGA */
-#line 478
 
 /* Off set info for EGA character tables */
 #define EGA_CGMN_OFF	0x2230
@@ -551,13 +719,11 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #ifdef STINGER
 #error Unsupported excluded original configuration
 #else		/* ~STINGER */
-#line 722
 #ifdef V7VGA
 #define EGA_ROM_END		0xC5000L	/* end of EGA BIOS ROM +1 */
 #else
 #error Unsupported excluded original configuration
 #endif /* V7VGA */
-#line 727
 #endif		/* STINGER */
 #endif		/* EGG */
 
@@ -576,10 +742,260 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 
 #else		/* GISP_SVGA */
-
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* GISP_SVGA */
-#line 999
 
 /*
  * Offsets for a set of instructions that are used in virtualisation
@@ -627,15 +1043,44 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 /* Union for accessing an entry in the Interrupt Vector table */
 #ifdef BACK_M
-
 #error Excluded unsupported BACK_M configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* BACK_M */
-#line 1072
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 1084
 
 #ifdef LITTLEND
 typedef union   {
@@ -651,7 +1096,150 @@ typedef union   {
 #endif /* BACK_M */
 
 #if defined(NEC_98)
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1246

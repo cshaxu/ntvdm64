@@ -35,12 +35,222 @@ typedef union {
 #endif
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 45
 #else //NEC_98
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //NEC_98
-#line 254
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -56,13 +266,41 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif
-#line 279
 
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else   /* NTVDM */
-#line 304
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -76,8 +314,14 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 325
 
 #endif  /* ifdef NTVDM */
 
@@ -97,8 +341,18 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 356
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -115,8 +369,17 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 383
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -132,7 +395,6 @@ typedef union {
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
 #else
-#line 398
 		 HALF_WORD_BIT_FIELD pad:1;
 #endif
 	       } bits;
@@ -140,8 +402,23 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 422
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -160,17 +437,80 @@ typedef union {
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 453
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 481
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 514
 
 /* register select code definitions follow: */
 
@@ -180,7 +520,6 @@ typedef union {
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
 #endif
-#line 523
 #define RS232_LCR	3
 #define RS232_MCR	4
 #define RS232_LSR	5
@@ -201,8 +540,17 @@ typedef union {
 
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 554
 
 #define OFF 0
 #define ON 1
@@ -213,7 +561,6 @@ typedef union {
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
 #endif
-#line 564
 
 #define RLS_INT 3     /* receiver line status interrupt ID */
 #define RDA_INT 2     /* data available interrupt ID */
@@ -235,8 +582,8 @@ typedef union {
 #define PARITYENABLE_OFF 0  /* line control setting for parity disabled */
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 587
 
 #ifdef NTVDM
 // collision with winbase.h PARITY_ODD define
@@ -244,8 +591,8 @@ typedef union {
 #define EVENPARITY_EVEN 1 /* line control setting for even parity */
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 596
 
 #define PARITY_STICK 1  /* line control setting for stick(y) parity */
 
@@ -253,8 +600,9 @@ typedef union {
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 606
 #define COM1 0
 #define COM2 1
 #if (NUM_SERIAL_PORTS > 2)
@@ -265,8 +613,10 @@ typedef union {
 
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
+
+
+
 #endif
-#line 620
 
 /*
  * ============================================================================
@@ -291,7 +641,6 @@ extern void com_save_txbyte IPT1(CHAR,value);
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
 #endif	/* PS_FLUSHING */
-#line 644
 
 #ifdef NTVDM
 extern void com_lsr_change(int adapter);
@@ -299,8 +648,14 @@ extern void com_lsr_change(int adapter);
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 659
 #if (NUM_SERIAL_PORTS > 2)
 #define	adapter_for_port(port) \
 	(((port & 0x300) == 0x300) ? \
@@ -311,19 +666,26 @@ extern void com_lsr_change(int adapter);
 #ifdef SHORT_TRACE
 #error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
 #endif
-#line 669
 
 #else
-
 #error Unsupported excluded original configuration
+
+
+
+
+
+
 #endif /* more than 2 serial ports */
-#line 679
 #endif // !NEC_98
 
 #ifdef IRET_HOOKS
 #error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
+
+
+
+
+
 #endif /* IRET_HOOKS */
-#line 689
 
 /* BCN 2730 define generic macros which can be SVID3 or old style
  * in either case the structure used should be a termios
@@ -331,8 +693,9 @@ extern void com_lsr_change(int adapter);
 
 #ifdef SVID3_TCGET
 #error DIVERGENCE MVDM-HOST-DIV-536: SVID3_TCGET branch is not selected; see mirror register.
+
+
 #else
-#line 699
 #define	TCGET TCGETA
 #define	TCSET TCSETA
 #define	TCSETF TCSETAF

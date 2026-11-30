@@ -252,11 +252,9 @@
 #else
 #error Unsupported excluded original configuration
 #endif /* VGG */
-#line 255
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 258
 
 
 /*
@@ -791,8 +789,27 @@ IMPORT HOSTMOUSEFUNCS	*working_mouse_funcs;
 	
 #else	/* HOST_MOUSE */
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* HOST_MOUSE */
-#line 813
 
 #ifdef NTVDM
 VOID host_enable_delta_motion IPT0();
@@ -800,7 +817,6 @@ VOID host_disable_delta_motion IPT0();
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
 #else
-#line 820
 extern  void mouse_video_mode_changed(int new_mode);
 #endif
 
@@ -966,7 +982,6 @@ typedef struct
 #ifdef	MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
 #endif	/* MOUSE_16_BIT */ 
-#line 985
 
 #ifdef EGG
 #ifndef REAL_VGA
@@ -995,7 +1010,6 @@ typedef struct
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif /* HERC */
-#line 1013
    boolean           MM_IN_cursor_EM_disabled;
    MOUSE_BYTE_ADDRESS MM_IN_saved_text_address;
    enum { MOUSE_SAVED_TEXT, MOUSE_SAVED_EGA, MOUSE_SAVED_VGA, MOUSE_SAVED_CGA } MM_IN_saved_cursor_kind;
@@ -1106,7 +1120,6 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #ifdef	MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
 #endif	/* MOUSE_16_BIT */ 
-#line 1117
 
 #ifdef EGG
 #ifndef REAL_VGA
@@ -1134,6 +1147,5 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif /* HERC */
-#line 1144
 
 #define cursor_EM_disabled         ((*mm_handle)->MM_IN_cursor_EM_disabled)

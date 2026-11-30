@@ -21,8 +21,20 @@
 /* Mouse port number definitions. */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 38
 #define MOUSE_PORT_0		0x023c
 #define MOUSE_PORT_1		0x023d
 #define MOUSE_PORT_2		0x023e

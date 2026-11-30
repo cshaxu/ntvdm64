@@ -30,21 +30,29 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 43
 #ifdef ANSI
 extern	void printer_init(int);
 extern	void printer_post(int);
 extern	void printer_status_changed(int);
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 52
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
 #endif	/* PS_FLUSHING */
-#line 56
 
 /*
  * The following 6 defines refer to the address in the BIOS data area

@@ -34,5 +34,18 @@ extern void AT_kbd_post IPT0();
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 52

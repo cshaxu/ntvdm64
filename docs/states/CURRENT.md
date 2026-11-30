@@ -48,23 +48,21 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review200/429 differing host files,2230/7321initialpoints.
-Five directly coupled WOW points also examined:2235initialpoints total,
-5086initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending491audit+12audio=503rows. Partial restoration does
+Ordered source review210/429 differing host files,2290/7321initialpoints.
+Five directly coupled WOW points also examined:2295initialpoints total,
+5026initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending493audit+12audio=505rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-P48 delivery: files191-200 restore34points/34lines. Audit cumulative
-reduction1745points/2162lines; pending502 to503; X02213 remains1point/2lines.
-Cached full build0,dual26 hashes and Full32/32 passed; guest1746 exact.
-Current census1340files/797byte-identical/937nonerror-identical/403different,
-6550points/44917lines. P48 versus P47:-34points/-34lines.
-Last completed Full checkpoint200files; next210.
-RMM/SB/MIDI remain; Win31/95 WAV/MIDI and existing DOS/WOW audio passed.
-Win95 exit1 remains bounded. No selected behavior or component dependency changed.
-[Review](../etc/evidence/t485-s1/s23-host-irq-headers-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p48-result.json).
-P42 RMM/MIDI repair and initial Full32 evidence remain in
-[its receipt](../etc/evidence/t485-s1/s23-p42-result.json).
+P49 delivery: files201-210 restore58points/58lines. Audit cumulative
+reduction1803points/2220lines; pending503 to505; mouse_io.h retains2/6.
+Cached full build0, dual26 hashes and Full32/32 passed; guest1746 exact.
+Current census1340/797/946/394,6492points/44859lines; P49 delta-58/-58.
+Last completed Full checkpoint210files; next220.
+RMM/SB/MIDI and Win31/95 WAV/MIDI plus DOS/WOW audio remain covered.
+Win95 exit1 remains bounded. No selected behavior or dependency changed.
+[Review](../etc/evidence/t485-s1/s23-mouse-interface-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p49-result.json).
+P42 RMM/MIDI repair evidence remains in [its receipt](../etc/evidence/t485-s1/s23-p42-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -100,26 +98,16 @@ checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
   core61,real WOW/NESticle passed. Commit b7a4124a7 pushed.
   [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
 
-## P15-P16 deliveries
+## P15-P21 deliveries
 
-Files36-40 delivered. P15 targeted gates and P16 Full28/28 passed; original
-failed candidates, Win95 hive controls and accepted exit1 remain recorded:
+Files36-61 delivered with targeted checks and ten-file Full checkpoints.
+Original attempts and package identities remain in receipts
 [P15](../etc/evidence/t485-s1/s23-p15-result.json),
-[P16](../etc/evidence/t485-s1/s23-p16-result.json).
-
-## P17-P19 deliveries
-
-Files41-50 delivered; P17/P18 targeted gates passed, P19 Full28/28 passed.
-Receipts preserve source/package identities, rejected setter-restoration trial,
-Win95 sealed hive controls and accepted exit1 boundary:
+[P16](../etc/evidence/t485-s1/s23-p16-result.json),
 [P17](../etc/evidence/t485-s1/s23-p17-result.json),
 [P18](../etc/evidence/t485-s1/s23-p18-result.json),
-[P19](../etc/evidence/t485-s1/s23-p19-result.json).
-
-## P20-P21 deliveries
-
-Files51-61: P20 Full28/28, P21 OEM/real LFN targeted tests passed.
-[P20](../etc/evidence/t485-s1/s23-p20-result.json),
+[P19](../etc/evidence/t485-s1/s23-p19-result.json),
+[P20](../etc/evidence/t485-s1/s23-p20-result.json) and
 [P21](../etc/evidence/t485-s1/s23-p21-result.json).
 
 ## P22 delivery
@@ -294,11 +282,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P48:1340files,797byte-identical,
-937nonerror-identical,403different,6550points/44917lines;
-deleted33275/added11642. All use pinned XP raw objects.
-P48 versus P47:files0/byte-identical0/excluded-identical+9/different-9,
-points-34/lines-34(deleted0/added-34). Cached build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P49:1340files,797byte-identical,
+946nonerror-identical,394different,6492points/44859lines;
+deleted33275/added11584. All use pinned XP raw objects.
+P49 versus P48:files0/byte-identical0/excluded-identical+9/different-9,
+points-58/lines-58(deleted0/added-58). Cached build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

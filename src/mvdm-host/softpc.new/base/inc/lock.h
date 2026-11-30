@@ -30,7 +30,11 @@ extern boolean host_check_for_lock(int);
 extern void host_clear_lock(int);
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif /* ANSI */
-#line 39
 extern int host_get_hostname_from_stat IPT4(struct stat *,filestat, CHAR *,hostname, CHAR *, pathname, int, fd);
 IMPORT BOOL host_ping_lockd_for_file IPT1(CHAR *,path);
