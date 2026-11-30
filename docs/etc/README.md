@@ -2436,3 +2436,5 @@ post-publication targeted checks.
 - [S23 P22 final delivery and70-file Full checkpoint](evidence/t485-s1/s23-p22-result.json).
 - [S23 BIOS tail full-file review](evidence/t485-s1/s23-bios-tail-review.md).
 - [S23 P23 targeted delivery](evidence/t485-s1/s23-p23-result.json).
+- [S23 CPU entry files76-80 review](evidence/t485-s1/s23-cpu-entry-review.md).
+- [S23 P24 final delivery and80-file Full checkpoint](evidence/t485-s1/s23-p24-result.json).

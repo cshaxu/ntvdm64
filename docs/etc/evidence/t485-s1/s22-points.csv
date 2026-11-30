@@ -272,16 +272,11 @@ X00787,src/mvdm-host/softpc.new/base/bios/tape_io.c,replace,96,96,1,1,pending-ow
 X00806,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,36,36,0,2,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
 X00807,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,408,410,0,2,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
 X00808,src/mvdm-host/softpc.new/base/bios/virtual.c,insert,820,824,0,5,pending-owner-decision,"s23-bios-tail-review.md: PIC command port, descriptor output ABI, NIDDB allocation and invalid-owner contracts"
-X00809,src/mvdm-host/softpc.new/base/ccpu386/bound.c,insert,48,44,0,1,unreviewed,
-X00810,src/mvdm-host/softpc.new/base/ccpu386/bound.c,insert,49,47,0,1,unreviewed,
-X00811,src/mvdm-host/softpc.new/base/ccpu386/bswap.c,insert,35,35,0,1,unreviewed,
-X00812,src/mvdm-host/softpc.new/base/ccpu386/bswap.c,insert,64,37,0,1,unreviewed,
-X00813,src/mvdm-host/softpc.new/base/ccpu386/bswap.c,insert,65,40,0,1,unreviewed,
-X00814,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c,insert,370,370,0,10,unreviewed,
-X00815,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h,insert,99,99,0,2,unreviewed,
-X00816,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,74,74,0,2,unreviewed,
-X00817,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,270,272,0,2,unreviewed,
-X00818,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,343,347,0,2,unreviewed,
+X00814,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c,insert,370,370,0,10,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
+X00815,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h,insert,99,99,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
+X00816,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,74,74,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
+X00817,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,270,272,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
+X00818,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,343,347,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
 X00819,src/mvdm-host/softpc.new/base/ccpu386/c_debug.h,insert,18,18,0,2,unreviewed,
 X00820,src/mvdm-host/softpc.new/base/ccpu386/c_getset.c,insert,291,35,0,1,unreviewed,
 X00821,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,38,38,0,1,unreviewed,
