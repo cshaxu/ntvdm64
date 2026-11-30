@@ -4,7 +4,6 @@
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
 #endif
-#line 7
 
 extern BOOL   VDMForWOW;
 extern BOOL   fSeparateWow;

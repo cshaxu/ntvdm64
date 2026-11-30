@@ -277,8 +277,26 @@ void MS_bop_1(void) {
     (*WOWDispatchEntry)();
 #else
 #error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* CPU_40_STYLE */
-#line 293
 }
 
 
@@ -318,12 +336,10 @@ void MS_bop_3(void)
 
 void MS_bop_4(void)
 {
-    half_word Command;
+    ULONG Command;
     IMPORT BOOL CmdDispatch(ULONG);
     extern int mvdm_vm_command_enter(IU32 service);
-
-    sas_load( ((ULONG)getCS()<<4) + getIP(), &Command);
-#line 336
+    Command = (ULONG)(*(PUCHAR)VdmMapFlat(getCS(), getIP(), VDM_V86));
     setIP((USHORT)(getIP() + 1));
     if (mvdm_vm_command_enter(Command)) return;
 #line 337
@@ -363,8 +379,21 @@ ULONG DefaultVrInitialized() {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 388
 MYFARPROC VrDispatch;
 MYFARPROC VrInitialized = DefaultVrInitialized;
 MYFARPROC VrReadNamedPipe;
@@ -461,8 +490,8 @@ returnError:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
 #endif
-#line 486
     }
 
     //
@@ -642,8 +671,8 @@ void MS_bop_A(void)
             WakeUpNow();
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 665
 }
 
 
@@ -677,8 +706,23 @@ void MS_bop_D(void)
 {
 #ifdef MONITOR
 #error Excluded unsupported monitor IRET BOP
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 715
     illegal_bop();
 #endif
 
@@ -713,9 +757,10 @@ void MS_bop_F(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
 
-#line 753
     kb_setup_vectors();
 
     //
@@ -745,11 +790,18 @@ void MS_bop_F(void)
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
 #endif
 
 #endif // !NEC_98
 
-#line 794
     /*
      * Now that spckbd is loaded, and the ivt rom vectors are hooked
      * we can allow hw interrupts.
@@ -934,4 +986,33 @@ void ISV_DispatchCall (void)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-601: unsupported hardware-host FPU save path
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //i386

@@ -1,0 +1,281 @@
+{
+  "scope": "T485 S23 P58 files271-279; original COMMAND fetch restoration and layout recovery",
+  "base_commit": "057e92ce4a6137322f998b86da707d32ebdff2c4",
+  "package": "build\\t485-s23\\p58\\runtime",
+  "isolated_package": "build\\t485-s23\\p58\\isolated-runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "38996DE8B79F6FB10BF0E0708673E3A1EF57EC1C9DCF7734A9F21EE8C760ABE8",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "38996DE8B79F6FB10BF0E0708673E3A1EF57EC1C9DCF7734A9F21EE8C760ABE8",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "F6A06E5015538659E1B457B62EB42BA623BF231548FCFFDA9C8CBD4C12444D4E",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "F6A06E5015538659E1B457B62EB42BA623BF231548FCFFDA9C8CBD4C12444D4E",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "BD5AFFA14438251262559BC2AAED9AA87A7ED1E1B7721EA0E1E3A637690B729A",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "BD5AFFA14438251262559BC2AAED9AA87A7ED1E1B7721EA0E1E3A637690B729A",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "692289FB91CBFD70F172AEC6C6507DC4368B6A9D6AB5166B10DD54BBC7D6BE8D",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "692289FB91CBFD70F172AEC6C6507DC4368B6A9D6AB5166B10DD54BBC7D6BE8D",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "9C78CA057F82EC89E85586F92C3462B1516D72B29D08D25C93600EAB1DCB98B5",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "9C78CA057F82EC89E85586F92C3462B1516D72B29D08D25C93600EAB1DCB98B5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "605B32EA325FA19096B318E9772C99C109C93EDDD01BD819B33ED4CF639560FE",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "605B32EA325FA19096B318E9772C99C109C93EDDD01BD819B33ED4CF639560FE",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "E7FD23F92B8C3A3621F1B9B79355DBAA8517556BBBB7AEAA50800A7AA5857701",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "E7FD23F92B8C3A3621F1B9B79355DBAA8517556BBBB7AEAA50800A7AA5857701",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "6548C5B9D5EE50C3CBCECD037B59305F0A27C5DE92073BE4CE3E35D9AC17B31C",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "6548C5B9D5EE50C3CBCECD037B59305F0A27C5DE92073BE4CE3E35D9AC17B31C",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "31A80AE52A2D0DDA11A99C17CBC02D07A2E391AF2F345D6BC250BB362EEF7552",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "31A80AE52A2D0DDA11A99C17CBC02D07A2E391AF2F345D6BC250BB362EEF7552",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "4472E9B83467651925A2E2B7DFDC48C3B6E56A00B91225FC66F4DA7FBB1EFDAB",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "4472E9B83467651925A2E2B7DFDC48C3B6E56A00B91225FC66F4DA7FBB1EFDAB",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "5DDB1E2640BEAD471502CCE6B2EB24BE3D40D8F595CF80424DE22BF00009EB4C",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "5DDB1E2640BEAD471502CCE6B2EB24BE3D40D8F595CF80424DE22BF00009EB4C",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "208E3824882977DEC3A996290A6E3C2CE97EE8752768325C4F2E849087615862",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "208E3824882977DEC3A996290A6E3C2CE97EE8752768325C4F2E849087615862",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "CCE0C381A398A9251C1462F5596D9672534C495C97D200F02304FBA462CD8D83",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "CCE0C381A398A9251C1462F5596D9672534C495C97D200F02304FBA462CD8D83",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "product_passed": 8,
+    "product_required": 8,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1136,
+        "CleanupMs": 398,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19802,
+        "CleanupMs": 409,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 19628,
+        "CleanupMs": 329,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 19413,
+        "CleanupMs": 368,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 171,
+        "CleanupMs": 345,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66196,
+        "CleanupMs": 410,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45322,
+        "CleanupMs": 334,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 41549,
+        "CleanupMs": 373,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ],
+    "evidence": "build\\t485-s23\\p58\\product\\completed-gates.json",
+    "guest_roundtrip": [
+      "win31-enhanced",
+      "win95"
+    ]
+  },
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 983,
+    "nonerror_different": 357,
+    "points": 3908,
+    "lines": 42035,
+    "deleted": 33241,
+    "added": 8794
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 989,
+    "nonerror_different": 351,
+    "points": 3848,
+    "lines": 41968,
+    "deleted": 33240,
+    "added": 8728
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 6,
+    "nonerror_different": -6,
+    "points": -60,
+    "lines": -67,
+    "deleted": -1,
+    "added": -66
+  },
+  "census": {
+    "path": "build\\t485-s23\\p58\\census-checkpoint279\\summary.json",
+    "sha256": "2a61834d2323cc41c855f33cd04d4bba94835543a1b585109febfa10c0fddab3",
+    "current_hashes_verified": 3086,
+    "guest_byte_exact": 1746
+  },
+  "proof": {
+    "path": "docs\\etc\\evidence\\t485-s1\\s23-host-graphics-headers-points.json",
+    "sha256": "fcb9d2f12404f1bbc3fb0fcaa0fb403368840f43367219dd885305b12dcc78f7"
+  },
+  "progress": {
+    "ordered_files": 279,
+    "total_files": 429,
+    "ordered_initial_points": 5147,
+    "coupled_initial_points": 7,
+    "initial_examined": 5154,
+    "initial_total": 7321,
+    "remaining_initial": 2167,
+    "pending": 720,
+    "approved": 0,
+    "delivered_reduction_points": 4447,
+    "delivered_reduction_lines": 5111,
+    "last_full_checkpoint": 270,
+    "next_full_checkpoint": 280
+  },
+  "quality": "Complete-file original layout recovery and original ULONG/VdmMapFlat COMMAND fetch restored. Fifteen minimal functional/ABI binding residuals remain pending owner disposition.",
+  "limitations": [
+    "Win95 exit1 remains accepted boundary, not normal0.",
+    "Original guest unchanged; no physical speaker claim.",
+    "S23 remains active with150 files remaining.",
+    "Other-chat Win30/addon changes are preserved outside this delivery."
+  ],
+  "commit": "Commit containing this receipt"
+}

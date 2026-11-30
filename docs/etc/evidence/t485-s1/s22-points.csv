@@ -693,81 +693,21 @@ X05032,src/mvdm-host/softpc.new/host/inc/host_cpu.h,delete,130,131,1,0,pending-o
 X05037,src/mvdm-host/softpc.new/host/inc/host_cpu.h,replace,320,320,1,1,pending-owner-decision,"s23-host-headers-review.md: Original physical line layout restored; only little-endian reg overlay and conflicting host_simulate macro omission remain; historical exhaustive ABI and actual compile evidence rechecked against current consumers; P57 cached build0, dual26 and final-package Full32/32 passed; residual pending owner decision"
 X05041,src/mvdm-host/softpc.new/host/inc/host_def.h,replace,39,39,1,1,pending-owner-decision,"s23-host-headers-review.md: Original physical layout restored; CCPU40 CpuH selection and CPU30 macro omission retained at existing boundary; actual compile/provider evidence reviewed, P57 cached build0, dual26 and final-package Full32/32 passed; residual pending owner decision"
 X05049,src/mvdm-host/softpc.new/host/inc/host_def.h,replace,149,149,1,1,pending-owner-decision,"s23-host-headers-review.md: Original physical layout restored; CCPU40 CpuH selection and CPU30 macro omission retained at existing boundary; actual compile/provider evidence reviewed, P57 cached build0, dual26 and final-package Full32/32 passed; residual pending owner decision"
-X05073,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,80,80,0,1,unreviewed,
-X05074,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,115,115,0,1,unreviewed,
-X05075,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,127,125,0,1,unreviewed,
-X05076,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,260,248,0,1,unreviewed,
-X05077,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,291,269,0,1,unreviewed,
-X05078,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,471,406,0,1,unreviewed,
-X05079,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,494,411,0,1,unreviewed,
-X05080,src/mvdm-host/softpc.new/host/inc/nt_graph.h,insert,527,443,0,1,unreviewed,
-X05081,src/mvdm-host/softpc.new/host/inc/nt_pif.h,insert,104,103,0,1,unreviewed,
-X05082,src/mvdm-host/softpc.new/host/inc/nt_pif.h,insert,389,178,0,1,unreviewed,
-X05083,src/mvdm-host/softpc.new/host/inc/nt_reset.h,insert,7,7,0,1,unreviewed,
-X05084,src/mvdm-host/softpc.new/host/inc/sim32.h,insert,50,50,0,1,unreviewed,
-X05085,src/mvdm-host/softpc.new/host/inc/sim32.h,insert,83,73,0,1,unreviewed,
-X05086,src/mvdm-host/softpc.new/host/src/config.c,insert,26,26,0,2,unreviewed,
-X05087,src/mvdm-host/softpc.new/host/src/config.c,insert,60,60,0,1,unreviewed,
-X05088,src/mvdm-host/softpc.new/host/src/config.c,insert,120,80,0,1,unreviewed,
-X05089,src/mvdm-host/softpc.new/host/src/config.c,insert,155,111,0,1,unreviewed,
-X05090,src/mvdm-host/softpc.new/host/src/config.c,insert,207,163,0,1,unreviewed,
-X05091,src/mvdm-host/softpc.new/host/src/config.c,insert,294,211,0,1,unreviewed,
-X05092,src/mvdm-host/softpc.new/host/src/config.c,insert,459,245,0,1,unreviewed,
-X05093,src/mvdm-host/softpc.new/host/src/config.c,insert,531,266,0,1,unreviewed,
-X05094,src/mvdm-host/softpc.new/host/src/config.c,insert,572,299,0,1,unreviewed,
-X05095,src/mvdm-host/softpc.new/host/src/config.c,insert,755,467,0,1,unreviewed,
-X05096,src/mvdm-host/softpc.new/host/src/config.c,insert,813,525,0,1,unreviewed,
-X05097,src/mvdm-host/softpc.new/host/src/config.c,insert,834,544,0,1,unreviewed,
-X05098,src/mvdm-host/softpc.new/host/src/config.c,insert,900,562,0,1,unreviewed,
-X05099,src/mvdm-host/softpc.new/host/src/config.c,insert,948,601,0,1,unreviewed,
-X05100,src/mvdm-host/softpc.new/host/src/config.c,insert,1100,726,0,1,unreviewed,
-X05101,src/mvdm-host/softpc.new/host/src/config.c,insert,1197,802,0,1,unreviewed,
-X05102,src/mvdm-host/softpc.new/host/src/config.c,insert,1326,853,0,1,unreviewed,
-X05103,src/mvdm-host/softpc.new/host/src/config.c,insert,1458,864,0,1,unreviewed,
-X05104,src/mvdm-host/softpc.new/host/src/config.c,insert,1549,938,0,1,unreviewed,
-X05105,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,23,19,0,2,unreviewed,
-X05106,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,24,23,0,1,unreviewed,
-X05107,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,30,30,0,1,unreviewed,
-X05108,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,79,61,0,2,unreviewed,
-X05109,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,80,65,0,1,unreviewed,
-X05110,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,97,83,0,1,unreviewed,
-X05111,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,99,86,0,1,unreviewed,
-X05112,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,118,104,0,2,unreviewed,
-X05113,src/mvdm-host/softpc.new/host/src/copy_fnc.c,replace,119,108,1,2,unreviewed,
-X05114,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,124,114,0,1,unreviewed,
-X05115,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,185,172,0,2,unreviewed,
-X05116,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,186,176,0,1,unreviewed,
-X05117,src/mvdm-host/softpc.new/host/src/copy_fnc.c,insert,195,186,0,1,unreviewed,
-X05118,src/mvdm-host/softpc.new/host/src/cpucstbs.c,insert,32,6,0,1,unreviewed,
-X05119,src/mvdm-host/softpc.new/host/src/fprt.c,insert,9,9,0,1,unreviewed,
-X05120,src/mvdm-host/softpc.new/host/src/fprt.c,insert,23,18,0,1,unreviewed,
-X05121,src/mvdm-host/softpc.new/host/src/fprt.c,insert,65,31,0,1,unreviewed,
-X05122,src/mvdm-host/softpc.new/host/src/fprt.c,insert,69,35,0,1,unreviewed,
-X05123,src/mvdm-host/softpc.new/host/src/fprt.c,insert,140,49,0,1,unreviewed,
-X05124,src/mvdm-host/softpc.new/host/src/fprt.c,insert,158,59,0,1,unreviewed,
-X05125,src/mvdm-host/softpc.new/host/src/fprt.c,insert,231,133,0,1,unreviewed,
-X05126,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,73,73,0,2,unreviewed,
-X05127,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,105,107,1,1,unreviewed,
-X05128,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,173,175,2,2,unreviewed,
-X05129,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,181,183,0,5,unreviewed,
-X05130,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,203,210,1,1,unreviewed,
-X05131,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,257,264,1,1,unreviewed,
-X05132,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,293,281,0,1,unreviewed,
-X05133,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,332,321,1,1,unreviewed,
-X05134,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,334,323,0,1,unreviewed,
-X05135,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,335,325,1,2,unreviewed,
-X05136,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,337,328,0,2,unreviewed,
-X05137,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,388,367,0,1,unreviewed,
-X05138,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,466,446,1,1,unreviewed,
-X05139,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,486,465,0,1,unreviewed,
-X05140,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,583,563,1,3,unreviewed,
-X05141,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,607,589,1,1,unreviewed,
-X05142,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,665,646,0,1,unreviewed,
-X05143,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,715,681,0,1,unreviewed,
-X05144,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,753,718,0,1,unreviewed,
-X05145,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,794,752,0,1,unreviewed,
-X05146,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,893,852,1,1,unreviewed,
-X05147,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,912,871,1,1,unreviewed,
+X05086,src/mvdm-host/softpc.new/host/src/config.c,insert,26,26,0,2,source-reviewed-residual-local,s23-host-graphics-headers-review.md: Registry overlay binding required by architecture rule21: original config reads LPT_timeout/size/wowsize; native Registry bypasses NTVDM.REG. Original algorithm and defaults retained. Mechanical restoration only; no new runtime claim
+X05113,src/mvdm-host/softpc.new/host/src/copy_fnc.c,replace,119,119,1,1,source-reviewed-residual-local,s23-host-graphics-headers-review.md: Original layout restored; one byte-count correction retained. XP DWORD-pointer subtraction supplies bytes incorrectly to RtlFillMemoryUlong and byte-pointer advance; source ABI and historical132-case negative control prove short fill. Mechanical changes only; no new runtime claim
+X05126,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,73,73,0,2,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05127,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,105,107,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05128,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,173,175,2,2,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05129,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,181,183,0,5,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05130,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,203,210,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05131,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,257,264,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05134,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,334,341,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05136,src/mvdm-host/softpc.new/host/src/nt_bop.c,insert,337,344,0,2,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05138,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,466,475,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05140,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,583,592,1,3,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05141,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,607,618,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05146,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,893,904,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
+X05147,src/mvdm-host/softpc.new/host/src/nt_bop.c,replace,912,923,1,1,source-reviewed-residual-local,"s23-host-graphics-headers-review.md: Original COMMAND type and VdmMapFlat fetch restored; standalone line fragments removed. Residuals: actual DLL calling convention/types, WOW fixed-address/GDT domain, registered VM admission, V86 address mode and FreeLibrary lifetime. See per-point evidence in review. Final build and runtime verification pending"
 X05148,src/mvdm-host/softpc.new/host/src/nt_cga.c,insert,45,43,0,1,unreviewed,
 X05149,src/mvdm-host/softpc.new/host/src/nt_cga.c,insert,46,46,0,1,unreviewed,
 X05150,src/mvdm-host/softpc.new/host/src/nt_cga.c,insert,93,53,0,1,unreviewed,

@@ -47,7 +47,6 @@ UCHAR *Sim32pGetVDMPointer(ULONG addr, UCHAR pm);
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-509: MONITOR branch is not selected for these consumers; see mirror register.
 #else
-#line 50
 /********************************************************/
 #ifdef ANSI
 /* Sas/gmi Sim32 crossovers */
@@ -69,8 +68,18 @@ extern void sas_clear_map(void);
 
 #else   /*ANSI*/
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif /* ANSI */
-#line 83
 
 /* Microsoft sas extensions */
 extern IMEMBLOCK *sas_mem_map ();

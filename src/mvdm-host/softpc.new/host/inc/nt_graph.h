@@ -77,7 +77,6 @@ typedef struct
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
 #endif
-#line 80
     WORD	ScreenSizeX;
     WORD	ScreenSizeY;
     HANDLE	AltOutputHandle;
@@ -111,18 +110,20 @@ typedef struct
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 115
 #define SCALE(value) ((host_screen_scale * (value)) >> 1)
 #define UNSCALE(value) (((value) << 1) / host_screen_scale)
 #endif // !NEC_98
 #define MAX_SCALE(value) ((value) << 1)
 
 #else   /* BIGWIN */
-
 #error Unsupported excluded original configuration
+
+
+
+
 #endif /* BIGWIN */
-#line 127
 
 /*@ACW=======================================================================
 Define to access the Console Window handle from VDMConsoleOperation.
@@ -244,8 +245,18 @@ typedef struct
 {
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 260
         void (*cga_text)();
         void (*cga_med_graph)();
         void (*cga_hi_graph)();
@@ -265,8 +276,18 @@ typedef struct
 {
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 291
         void (*cga_text)();
         void (*cga_med_graph)();
         void (*cga_hi_graph)();
@@ -402,13 +423,74 @@ extern void nt_v7vga_mono_hi_graph_huge(int offset, int screen_x, int screen_y,
 #endif /* V7VGA */
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 471
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-509: MONITOR branch is not selected for these consumers; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 494
 
 void high_stretch3(unsigned char *buffer, int length);
 void high_stretch4(unsigned char *buffer, int length);
@@ -439,8 +521,9 @@ void SetupConsoleMode(void);
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-509: MONITOR branch is not selected for these consumers; see mirror register.
+
+
 #endif /* MONITOR */
-#line 527
 
 void do_new_cursor(void);
 void textResize(void);
