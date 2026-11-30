@@ -186,7 +186,6 @@ IMPORT	void	c_cpu_simulate	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 189
 IMPORT	void	cpu_simulate	IPT0();
 #endif /*PROD*/
 
@@ -200,7 +199,6 @@ IMPORT	void	c_cpu_interrupt	IPT2(CPU_INT_TYPE, intType, IU16, intNum);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 202
 IMPORT	void	cpu_interrupt	IPT2(CPU_INT_TYPE, intType, IU16, intNum);
 #endif /*PROD*/
 
@@ -214,7 +212,6 @@ IMPORT	void	c_cpu_clearHwInt	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 215
 IMPORT	void	cpu_clearHwInt	IPT0();
 #endif /*PROD*/
 
@@ -228,7 +225,6 @@ IMPORT	void	c_cpu_EOA_hook	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 228
 IMPORT	void	cpu_EOA_hook	IPT0();
 #endif /*PROD*/
 
@@ -242,7 +238,6 @@ IMPORT	void	c_cpu_terminate	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 241
 IMPORT	void	cpu_terminate	IPT0();
 #endif /*PROD*/
 
@@ -256,7 +251,6 @@ IMPORT	void	c_cpu_init	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 254
 IMPORT	void	cpu_init	IPT0();
 #endif /*PROD*/
 
@@ -270,7 +264,6 @@ IMPORT	void	c_cpu_q_ev_set_count	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 267
 IMPORT	void	host_q_ev_set_count	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -284,7 +277,6 @@ IMPORT	IU32	c_cpu_q_ev_get_count	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 280
 IMPORT	IU32	host_q_ev_get_count	IPT0();
 #endif /*PROD*/
 
@@ -298,7 +290,6 @@ IMPORT	IU32	c_cpu_calc_q_ev_inst_for_time	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 293
 IMPORT	IU32	host_calc_q_ev_inst_for_time	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -312,7 +303,6 @@ IMPORT	void	c_cpu_init_ios_in	IPT4(IHP, InTables, IHP, OutTables, IUH, maxAdapto
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 306
 IMPORT	void	cpu_init_ios_in	IPT4(IHP, InTables, IHP, OutTables, IUH, maxAdaptor, IU16, portMask);
 #endif /*PROD*/
 
@@ -326,7 +316,6 @@ IMPORT	void	c_cpu_define_inb	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 319
 IMPORT	void	ios_define_inb	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -340,7 +329,6 @@ IMPORT	void	c_cpu_define_inw	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 332
 IMPORT	void	ios_define_inw	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -354,7 +342,6 @@ IMPORT	void	c_cpu_define_ind	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 345
 IMPORT	void	ios_define_ind	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -368,7 +355,6 @@ IMPORT	void	c_cpu_define_outb	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 358
 IMPORT	void	ios_define_outb	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -382,7 +368,6 @@ IMPORT	void	c_cpu_define_outw	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 371
 IMPORT	void	ios_define_outw	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -396,7 +381,6 @@ IMPORT	void	c_cpu_define_outd	IPT2(IUH, adaptor, IHP, func);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 384
 IMPORT	void	ios_define_outd	IPT2(IUH, adaptor, IHP, func);
 #endif /*PROD*/
 
@@ -410,7 +394,6 @@ IMPORT	void	c_setAL	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 397
 IMPORT	void	setAL	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -424,7 +407,6 @@ IMPORT	void	c_setAH	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 410
 IMPORT	void	setAH	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -438,7 +420,6 @@ IMPORT	void	c_setAX	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 423
 IMPORT	void	setAX	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -452,7 +433,6 @@ IMPORT	void	c_setEAX	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 436
 IMPORT	void	setEAX	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -466,7 +446,6 @@ IMPORT	void	c_setBL	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 449
 IMPORT	void	setBL	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -480,7 +459,6 @@ IMPORT	void	c_setBH	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 462
 IMPORT	void	setBH	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -494,7 +472,6 @@ IMPORT	void	c_setBX	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 475
 IMPORT	void	setBX	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -508,7 +485,6 @@ IMPORT	void	c_setEBX	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 488
 IMPORT	void	setEBX	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -522,7 +498,6 @@ IMPORT	void	c_setCL	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 501
 IMPORT	void	setCL	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -536,7 +511,6 @@ IMPORT	void	c_setCH	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 514
 IMPORT	void	setCH	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -550,7 +524,6 @@ IMPORT	void	c_setCX	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 527
 IMPORT	void	setCX	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -564,7 +537,6 @@ IMPORT	void	c_setECX	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 540
 IMPORT	void	setECX	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -578,7 +550,6 @@ IMPORT	void	c_setDL	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 553
 IMPORT	void	setDL	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -592,7 +563,6 @@ IMPORT	void	c_setDH	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 566
 IMPORT	void	setDH	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -606,7 +576,6 @@ IMPORT	void	c_setDX	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 579
 IMPORT	void	setDX	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -620,7 +589,6 @@ IMPORT	void	c_setEDX	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 592
 IMPORT	void	setEDX	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -634,7 +602,6 @@ IMPORT	void	c_setSI	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 605
 IMPORT	void	setSI	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -648,7 +615,6 @@ IMPORT	void	c_setESI	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 618
 IMPORT	void	setESI	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -662,7 +628,6 @@ IMPORT	void	c_setDI	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 631
 IMPORT	void	setDI	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -676,7 +641,6 @@ IMPORT	void	c_setEDI	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 644
 IMPORT	void	setEDI	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -690,7 +654,6 @@ IMPORT	void	c_setSP	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 657
 IMPORT	void	setSP	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -704,7 +667,6 @@ IMPORT	void	c_setESP	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 670
 IMPORT	void	setESP	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -718,7 +680,6 @@ IMPORT	void	c_setBP	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 683
 IMPORT	void	setBP	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -732,7 +693,6 @@ IMPORT	void	c_setEBP	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 696
 IMPORT	void	setEBP	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -746,7 +706,6 @@ IMPORT	void	c_setIP	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 709
 IMPORT	void	setIP	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -760,7 +719,6 @@ IMPORT	void	c_setEIP	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 722
 IMPORT	void	setEIP	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -774,7 +732,6 @@ IMPORT	IUH	c_setCS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 735
 IMPORT	IUH	setCS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -788,7 +745,6 @@ IMPORT	IUH	c_setSS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 748
 IMPORT	IUH	setSS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -802,7 +758,6 @@ IMPORT	IUH	c_setDS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 761
 IMPORT	IUH	setDS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -816,7 +771,6 @@ IMPORT	IUH	c_setES	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 774
 IMPORT	IUH	setES	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -830,7 +784,6 @@ IMPORT	IUH	c_setFS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 787
 IMPORT	IUH	setFS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -844,7 +797,6 @@ IMPORT	IUH	c_setGS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 800
 IMPORT	IUH	setGS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -858,7 +810,6 @@ IMPORT	void	c_setEFLAGS	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 813
 IMPORT	void	setEFLAGS	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -872,7 +823,6 @@ IMPORT	void	c_setSTATUS	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 826
 IMPORT	void	setSTATUS	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -886,7 +836,6 @@ IMPORT	void	c_setIOPL	IPT1(IU8, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 839
 IMPORT	void	setIOPL	IPT1(IU8, val);
 #endif /*PROD*/
 
@@ -900,7 +849,6 @@ IMPORT	void	c_setMSW	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 852
 IMPORT	void	setMSW	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -914,7 +862,6 @@ IMPORT	void	c_setCR0	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 865
 IMPORT	void	setCR0	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -928,7 +875,6 @@ IMPORT	void	c_setCR2	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 878
 IMPORT	void	setCR2	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -942,7 +888,6 @@ IMPORT	void	c_setCR3	IPT1(IU32, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 891
 IMPORT	void	setCR3	IPT1(IU32, val);
 #endif /*PROD*/
 
@@ -956,7 +901,6 @@ IMPORT	void	c_setCF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 904
 IMPORT	void	setCF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -970,7 +914,6 @@ IMPORT	void	c_setPF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 917
 IMPORT	void	setPF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -984,7 +927,6 @@ IMPORT	void	c_setAF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 930
 IMPORT	void	setAF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -998,7 +940,6 @@ IMPORT	void	c_setZF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 943
 IMPORT	void	setZF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1012,7 +953,6 @@ IMPORT	void	c_setSF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 956
 IMPORT	void	setSF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1026,7 +966,6 @@ IMPORT	void	c_setTF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 969
 IMPORT	void	setTF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1040,7 +979,6 @@ IMPORT	void	c_setIF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 982
 IMPORT	void	setIF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1054,7 +992,6 @@ IMPORT	void	c_setDF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 995
 IMPORT	void	setDF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1068,7 +1005,6 @@ IMPORT	void	c_setOF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1008
 IMPORT	void	setOF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1082,7 +1018,6 @@ IMPORT	void	c_setNT	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1021
 IMPORT	void	setNT	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1096,7 +1031,6 @@ IMPORT	void	c_setRF	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1034
 IMPORT	void	setRF	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1110,7 +1044,6 @@ IMPORT	void	c_setVM	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1047
 IMPORT	void	setVM	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1124,7 +1057,6 @@ IMPORT	void	c_setAC	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1060
 IMPORT	void	setAC	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1138,7 +1070,6 @@ IMPORT	void	c_setPE	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1073
 IMPORT	void	setPE	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1152,7 +1083,6 @@ IMPORT	void	c_setMP	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1086
 IMPORT	void	setMP	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1166,7 +1096,6 @@ IMPORT	void	c_setEM	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1099
 IMPORT	void	setEM	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1180,7 +1109,6 @@ IMPORT	void	c_setTS	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1112
 IMPORT	void	setTS	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1194,7 +1122,6 @@ IMPORT	void	c_setPG	IPT1(IBOOL, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1125
 IMPORT	void	setPG	IPT1(IBOOL, val);
 #endif /*PROD*/
 
@@ -1208,7 +1135,6 @@ IMPORT	void	c_setLDT_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1138
 IMPORT	void	setLDT_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -1222,7 +1148,6 @@ IMPORT	void	c_setTR_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1151
 IMPORT	void	setTR_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -1236,7 +1161,6 @@ IMPORT	IU8	c_getAL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1164
 IMPORT	IU8	getAL	IPT0();
 #endif /*PROD*/
 
@@ -1250,7 +1174,6 @@ IMPORT	IU8	c_getAH	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1177
 IMPORT	IU8	getAH	IPT0();
 #endif /*PROD*/
 
@@ -1264,7 +1187,6 @@ IMPORT	IU16	c_getAX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1190
 IMPORT	IU16	getAX	IPT0();
 #endif /*PROD*/
 
@@ -1278,7 +1200,6 @@ IMPORT	IU32	c_getEAX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1203
 IMPORT	IU32	getEAX	IPT0();
 #endif /*PROD*/
 
@@ -1292,7 +1213,6 @@ IMPORT	IU8	c_getBL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1216
 IMPORT	IU8	getBL	IPT0();
 #endif /*PROD*/
 
@@ -1306,7 +1226,6 @@ IMPORT	IU8	c_getBH	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1229
 IMPORT	IU8	getBH	IPT0();
 #endif /*PROD*/
 
@@ -1320,7 +1239,6 @@ IMPORT	IU16	c_getBX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1242
 IMPORT	IU16	getBX	IPT0();
 #endif /*PROD*/
 
@@ -1334,7 +1252,6 @@ IMPORT	IU32	c_getEBX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1255
 IMPORT	IU32	getEBX	IPT0();
 #endif /*PROD*/
 
@@ -1348,7 +1265,6 @@ IMPORT	IU8	c_getCL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1268
 IMPORT	IU8	getCL	IPT0();
 #endif /*PROD*/
 
@@ -1362,7 +1278,6 @@ IMPORT	IU8	c_getCH	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1281
 IMPORT	IU8	getCH	IPT0();
 #endif /*PROD*/
 
@@ -1376,7 +1291,6 @@ IMPORT	IU16	c_getCX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1294
 IMPORT	IU16	getCX	IPT0();
 #endif /*PROD*/
 
@@ -1390,7 +1304,6 @@ IMPORT	IU32	c_getECX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1307
 IMPORT	IU32	getECX	IPT0();
 #endif /*PROD*/
 
@@ -1404,7 +1317,6 @@ IMPORT	IU8	c_getDL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1320
 IMPORT	IU8	getDL	IPT0();
 #endif /*PROD*/
 
@@ -1418,7 +1330,6 @@ IMPORT	IU8	c_getDH	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1333
 IMPORT	IU8	getDH	IPT0();
 #endif /*PROD*/
 
@@ -1432,7 +1343,6 @@ IMPORT	IU16	c_getDX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1346
 IMPORT	IU16	getDX	IPT0();
 #endif /*PROD*/
 
@@ -1446,7 +1356,6 @@ IMPORT	IU32	c_getEDX	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1359
 IMPORT	IU32	getEDX	IPT0();
 #endif /*PROD*/
 
@@ -1460,7 +1369,6 @@ IMPORT	IU16	c_getSI	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1372
 IMPORT	IU16	getSI	IPT0();
 #endif /*PROD*/
 
@@ -1474,7 +1382,6 @@ IMPORT	IU32	c_getESI	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1385
 IMPORT	IU32	getESI	IPT0();
 #endif /*PROD*/
 
@@ -1488,7 +1395,6 @@ IMPORT	IU16	c_getDI	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1398
 IMPORT	IU16	getDI	IPT0();
 #endif /*PROD*/
 
@@ -1502,7 +1408,6 @@ IMPORT	IU32	c_getEDI	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1411
 IMPORT	IU32	getEDI	IPT0();
 #endif /*PROD*/
 
@@ -1516,7 +1421,6 @@ IMPORT	IU16	c_getSP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1424
 IMPORT	IU16	getSP	IPT0();
 #endif /*PROD*/
 
@@ -1530,7 +1434,6 @@ IMPORT	IU32	c_getESP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1437
 IMPORT	IU32	getESP	IPT0();
 #endif /*PROD*/
 
@@ -1544,7 +1447,6 @@ IMPORT	IU16	c_getBP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1450
 IMPORT	IU16	getBP	IPT0();
 #endif /*PROD*/
 
@@ -1558,7 +1460,6 @@ IMPORT	IU32	c_getEBP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1463
 IMPORT	IU32	getEBP	IPT0();
 #endif /*PROD*/
 
@@ -1572,7 +1473,6 @@ IMPORT	IU16	c_getIP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1476
 IMPORT	IU16	getIP	IPT0();
 #endif /*PROD*/
 
@@ -1586,7 +1486,6 @@ IMPORT	IU32	c_getEIP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1489
 IMPORT	IU32	getEIP	IPT0();
 #endif /*PROD*/
 
@@ -1600,7 +1499,6 @@ IMPORT	IU16	c_getCS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1502
 IMPORT	IU16	getCS	IPT0();
 #endif /*PROD*/
 
@@ -1614,7 +1512,6 @@ IMPORT	IU16	c_getSS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1515
 IMPORT	IU16	getSS	IPT0();
 #endif /*PROD*/
 
@@ -1628,7 +1525,6 @@ IMPORT	IU16	c_getDS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1528
 IMPORT	IU16	getDS	IPT0();
 #endif /*PROD*/
 
@@ -1642,7 +1538,6 @@ IMPORT	IU16	c_getES	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1541
 IMPORT	IU16	getES	IPT0();
 #endif /*PROD*/
 
@@ -1656,7 +1551,6 @@ IMPORT	IU16	c_getFS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1554
 IMPORT	IU16	getFS	IPT0();
 #endif /*PROD*/
 
@@ -1670,7 +1564,6 @@ IMPORT	IU16	c_getGS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1567
 IMPORT	IU16	getGS	IPT0();
 #endif /*PROD*/
 
@@ -1684,7 +1577,6 @@ IMPORT	IU32	c_getEFLAGS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1580
 IMPORT	IU32	getEFLAGS	IPT0();
 #endif /*PROD*/
 
@@ -1698,7 +1590,6 @@ IMPORT	IU16	c_getSTATUS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1593
 IMPORT	IU16	getSTATUS	IPT0();
 #endif /*PROD*/
 
@@ -1712,7 +1603,6 @@ IMPORT	IU8	c_getIOPL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1606
 IMPORT	IU8	getIOPL	IPT0();
 #endif /*PROD*/
 
@@ -1726,7 +1616,6 @@ IMPORT	IU16	c_getMSW	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1619
 IMPORT	IU16	getMSW	IPT0();
 #endif /*PROD*/
 
@@ -1740,7 +1629,6 @@ IMPORT	IU32	c_getCR0	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1632
 IMPORT	IU32	getCR0	IPT0();
 #endif /*PROD*/
 
@@ -1754,7 +1642,6 @@ IMPORT	IU32	c_getCR2	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1645
 IMPORT	IU32	getCR2	IPT0();
 #endif /*PROD*/
 
@@ -1768,7 +1655,6 @@ IMPORT	IU32	c_getCR3	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1658
 IMPORT	IU32	getCR3	IPT0();
 #endif /*PROD*/
 
@@ -1782,7 +1668,6 @@ IMPORT	IBOOL	c_getCF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1671
 IMPORT	IBOOL	getCF	IPT0();
 #endif /*PROD*/
 
@@ -1796,7 +1681,6 @@ IMPORT	IBOOL	c_getPF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1684
 IMPORT	IBOOL	getPF	IPT0();
 #endif /*PROD*/
 
@@ -1810,7 +1694,6 @@ IMPORT	IBOOL	c_getAF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1697
 IMPORT	IBOOL	getAF	IPT0();
 #endif /*PROD*/
 
@@ -1824,7 +1707,6 @@ IMPORT	IBOOL	c_getZF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1710
 IMPORT	IBOOL	getZF	IPT0();
 #endif /*PROD*/
 
@@ -1838,7 +1720,6 @@ IMPORT	IBOOL	c_getSF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1723
 IMPORT	IBOOL	getSF	IPT0();
 #endif /*PROD*/
 
@@ -1852,7 +1733,6 @@ IMPORT	IBOOL	c_getTF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1736
 IMPORT	IBOOL	getTF	IPT0();
 #endif /*PROD*/
 
@@ -1866,7 +1746,6 @@ IMPORT	IBOOL	c_getIF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1749
 IMPORT	IBOOL	getIF	IPT0();
 #endif /*PROD*/
 
@@ -1880,7 +1759,6 @@ IMPORT	IBOOL	c_getDF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1762
 IMPORT	IBOOL	getDF	IPT0();
 #endif /*PROD*/
 
@@ -1894,7 +1772,6 @@ IMPORT	IBOOL	c_getOF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1775
 IMPORT	IBOOL	getOF	IPT0();
 #endif /*PROD*/
 
@@ -1908,7 +1785,6 @@ IMPORT	IBOOL	c_getNT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1788
 IMPORT	IBOOL	getNT	IPT0();
 #endif /*PROD*/
 
@@ -1922,7 +1798,6 @@ IMPORT	IBOOL	c_getRF	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1801
 IMPORT	IBOOL	getRF	IPT0();
 #endif /*PROD*/
 
@@ -1936,7 +1811,6 @@ IMPORT	IBOOL	c_getVM	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1814
 IMPORT	IBOOL	getVM	IPT0();
 #endif /*PROD*/
 
@@ -1950,7 +1824,6 @@ IMPORT	IBOOL	c_getAC	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1827
 IMPORT	IBOOL	getAC	IPT0();
 #endif /*PROD*/
 
@@ -1964,7 +1837,6 @@ IMPORT	IBOOL	c_getPE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1840
 IMPORT	IBOOL	getPE	IPT0();
 #endif /*PROD*/
 
@@ -1978,7 +1850,6 @@ IMPORT	IBOOL	c_getMP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1853
 IMPORT	IBOOL	getMP	IPT0();
 #endif /*PROD*/
 
@@ -1992,7 +1863,6 @@ IMPORT	IBOOL	c_getEM	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1866
 IMPORT	IBOOL	getEM	IPT0();
 #endif /*PROD*/
 
@@ -2006,7 +1876,6 @@ IMPORT	IBOOL	c_getTS	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1879
 IMPORT	IBOOL	getTS	IPT0();
 #endif /*PROD*/
 
@@ -2020,7 +1889,6 @@ IMPORT	IBOOL	c_getET	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1892
 IMPORT	IBOOL	getET	IPT0();
 #endif /*PROD*/
 
@@ -2034,7 +1902,6 @@ IMPORT	IBOOL	c_getNE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1905
 IMPORT	IBOOL	getNE	IPT0();
 #endif /*PROD*/
 
@@ -2048,7 +1915,6 @@ IMPORT	IBOOL	c_getWP	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1918
 IMPORT	IBOOL	getWP	IPT0();
 #endif /*PROD*/
 
@@ -2062,7 +1928,6 @@ IMPORT	IBOOL	c_getPG	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1931
 IMPORT	IBOOL	getPG	IPT0();
 #endif /*PROD*/
 
@@ -2076,7 +1941,6 @@ IMPORT	IU32	c_getGDT_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1944
 IMPORT	IU32	getGDT_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2090,7 +1954,6 @@ IMPORT	IU16	c_getGDT_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1957
 IMPORT	IU16	getGDT_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2104,7 +1967,6 @@ IMPORT	IU32	c_getIDT_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1970
 IMPORT	IU32	getIDT_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2118,7 +1980,6 @@ IMPORT	IU16	c_getIDT_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1983
 IMPORT	IU16	getIDT_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2132,7 +1993,6 @@ IMPORT	IU16	c_getLDT_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 1996
 IMPORT	IU16	getLDT_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2146,7 +2006,6 @@ IMPORT	IU32	c_getLDT_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2009
 IMPORT	IU32	getLDT_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2160,7 +2019,6 @@ IMPORT	IU32	c_getLDT_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2022
 IMPORT	IU32	getLDT_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2174,7 +2032,6 @@ IMPORT	IU16	c_getTR_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2035
 IMPORT	IU16	getTR_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2188,7 +2045,6 @@ IMPORT	IU32	c_getTR_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2048
 IMPORT	IU32	getTR_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2202,7 +2058,6 @@ IMPORT	IU32	c_getTR_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2061
 IMPORT	IU32	getTR_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2216,7 +2071,6 @@ IMPORT	IU16	c_getTR_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2074
 IMPORT	IU16	getTR_AR	IPT0();
 #endif /*PROD*/
 
@@ -2230,7 +2084,6 @@ IMPORT	IUH	host_get_q_calib_val	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2087
 IMPORT	IUH	host_get_q_calib_val	IPT0();
 #endif /*PROD*/
 
@@ -2244,7 +2097,6 @@ IMPORT	IUH	host_get_jump_restart	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2100
 IMPORT	IUH	host_get_jump_restart	IPT0();
 #endif /*PROD*/
 
@@ -2258,7 +2110,6 @@ IMPORT	void	host_set_jump_restart	IPT1(IUH, initialVal);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2113
 IMPORT	void	host_set_jump_restart	IPT1(IUH, initialVal);
 #endif /*PROD*/
 
@@ -2272,7 +2123,6 @@ IMPORT	void	setEOIEnableAddr	IPT1(IU8 *, initialVal);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2126
 IMPORT	void	setEOIEnableAddr	IPT1(IU8 *, initialVal);
 #endif /*PROD*/
 
@@ -2286,7 +2136,6 @@ IMPORT	void	setAddProfileDataPtr	IPT1(IHP, initialVal);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2139
 IMPORT	void	setAddProfileDataPtr	IPT1(IHP, initialVal);
 #endif /*PROD*/
 
@@ -2300,7 +2149,6 @@ IMPORT	void	setMaxProfileDataAddr	IPT1(IHP, initialVal);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2152
 IMPORT	void	setMaxProfileDataAddr	IPT1(IHP, initialVal);
 #endif /*PROD*/
 
@@ -2314,7 +2162,6 @@ IMPORT	IHP	getAddProfileDataAddr	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2165
 IMPORT	IHP	getAddProfileDataAddr	IPT0();
 #endif /*PROD*/
 
@@ -2328,7 +2175,6 @@ IMPORT	void	PurgeLostIretHookLine	IPT1(IU16, lineNum);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2178
 IMPORT	void	PurgeLostIretHookLine	IPT1(IU16, lineNum);
 #endif /*PROD*/
 
@@ -2404,7 +2250,6 @@ IMPORT	IHP	c_getSadInfoTable	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2253
 IMPORT	IHP	getSadInfoTable	IPT0();
 #endif /*PROD*/
 
@@ -2418,7 +2263,6 @@ IMPORT	IBOOL	c_setGDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2266
 IMPORT	IBOOL	setGDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #endif /*PROD*/
 
@@ -2432,7 +2276,6 @@ IMPORT	IBOOL	c_setIDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2279
 IMPORT	IBOOL	setIDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #endif /*PROD*/
 
@@ -2446,7 +2289,6 @@ IMPORT	IBOOL	c_setLDT_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2292
 IMPORT	IBOOL	setLDT_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #endif /*PROD*/
 
@@ -2460,7 +2302,6 @@ IMPORT	IBOOL	c_setTR_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2305
 IMPORT	IBOOL	setTR_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #endif /*PROD*/
 
@@ -2474,7 +2315,6 @@ IMPORT	IBOOL	c_setTR_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2318
 IMPORT	IBOOL	setTR_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2488,7 +2328,6 @@ IMPORT	IBOOL	c_setCS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2331
 IMPORT	IBOOL	setCS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2502,7 +2341,6 @@ IMPORT	IBOOL	c_setSS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2344
 IMPORT	IBOOL	setSS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2516,7 +2354,6 @@ IMPORT	IBOOL	c_setDS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2357
 IMPORT	IBOOL	setDS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2530,7 +2367,6 @@ IMPORT	IBOOL	c_setES_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2370
 IMPORT	IBOOL	setES_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2544,7 +2380,6 @@ IMPORT	IBOOL	c_setFS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2383
 IMPORT	IBOOL	setFS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2558,7 +2393,6 @@ IMPORT	IBOOL	c_setGS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2396
 IMPORT	IBOOL	setGS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #endif /*PROD*/
 
@@ -2572,7 +2406,6 @@ IMPORT	void	c_setCS_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2409
 IMPORT	void	setCS_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2586,7 +2419,6 @@ IMPORT	void	c_setSS_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2422
 IMPORT	void	setSS_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2600,7 +2432,6 @@ IMPORT	void	c_setDS_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2435
 IMPORT	void	setDS_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2614,7 +2445,6 @@ IMPORT	void	c_setES_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2448
 IMPORT	void	setES_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2628,7 +2458,6 @@ IMPORT	void	c_setFS_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2461
 IMPORT	void	setFS_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2642,7 +2471,6 @@ IMPORT	void	c_setGS_SELECTOR	IPT1(IU16, val);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2474
 IMPORT	void	setGS_SELECTOR	IPT1(IU16, val);
 #endif /*PROD*/
 
@@ -2656,7 +2484,6 @@ IMPORT	IU16	c_getCS_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2487
 IMPORT	IU16	getCS_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2670,7 +2497,6 @@ IMPORT	IU16	c_getSS_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2500
 IMPORT	IU16	getSS_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2684,7 +2510,6 @@ IMPORT	IU16	c_getDS_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2513
 IMPORT	IU16	getDS_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2698,7 +2523,6 @@ IMPORT	IU16	c_getES_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2526
 IMPORT	IU16	getES_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2712,7 +2536,6 @@ IMPORT	IU16	c_getFS_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2539
 IMPORT	IU16	getFS_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2726,7 +2549,6 @@ IMPORT	IU16	c_getGS_SELECTOR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2552
 IMPORT	IU16	getGS_SELECTOR	IPT0();
 #endif /*PROD*/
 
@@ -2740,7 +2562,6 @@ IMPORT	IU32	c_getCS_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2565
 IMPORT	IU32	getCS_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2754,7 +2575,6 @@ IMPORT	IU32	c_getSS_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2578
 IMPORT	IU32	getSS_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2768,7 +2588,6 @@ IMPORT	IU32	c_getDS_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2591
 IMPORT	IU32	getDS_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2782,7 +2601,6 @@ IMPORT	IU32	c_getES_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2604
 IMPORT	IU32	getES_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2796,7 +2614,6 @@ IMPORT	IU32	c_getFS_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2617
 IMPORT	IU32	getFS_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2810,7 +2627,6 @@ IMPORT	IU32	c_getGS_BASE	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2630
 IMPORT	IU32	getGS_BASE	IPT0();
 #endif /*PROD*/
 
@@ -2824,7 +2640,6 @@ IMPORT	IU32	c_getCS_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2643
 IMPORT	IU32	getCS_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2838,7 +2653,6 @@ IMPORT	IU32	c_getSS_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2656
 IMPORT	IU32	getSS_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2852,7 +2666,6 @@ IMPORT	IU32	c_getDS_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2669
 IMPORT	IU32	getDS_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2866,7 +2679,6 @@ IMPORT	IU32	c_getES_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2682
 IMPORT	IU32	getES_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2880,7 +2692,6 @@ IMPORT	IU32	c_getFS_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2695
 IMPORT	IU32	getFS_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2894,7 +2705,6 @@ IMPORT	IU32	c_getGS_LIMIT	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2708
 IMPORT	IU32	getGS_LIMIT	IPT0();
 #endif /*PROD*/
 
@@ -2908,7 +2718,6 @@ IMPORT	IU16	c_getCS_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2721
 IMPORT	IU16	getCS_AR	IPT0();
 #endif /*PROD*/
 
@@ -2922,7 +2731,6 @@ IMPORT	IU16	c_getSS_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2734
 IMPORT	IU16	getSS_AR	IPT0();
 #endif /*PROD*/
 
@@ -2936,7 +2744,6 @@ IMPORT	IU16	c_getDS_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2747
 IMPORT	IU16	getDS_AR	IPT0();
 #endif /*PROD*/
 
@@ -2950,7 +2757,6 @@ IMPORT	IU16	c_getES_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2760
 IMPORT	IU16	getES_AR	IPT0();
 #endif /*PROD*/
 
@@ -2964,7 +2770,6 @@ IMPORT	IU16	c_getFS_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2773
 IMPORT	IU16	getFS_AR	IPT0();
 #endif /*PROD*/
 
@@ -2978,7 +2783,6 @@ IMPORT	IU16	c_getGS_AR	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2786
 IMPORT	IU16	getGS_AR	IPT0();
 #endif /*PROD*/
 
@@ -2992,7 +2796,6 @@ IMPORT	IUH	c_getCPL	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2799
 IMPORT	IUH	getCPL	IPT0();
 #endif /*PROD*/
 
@@ -3006,7 +2809,6 @@ IMPORT	void	c_setCPL	IPT1(IUH, prot);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2812
 IMPORT	void	setCPL	IPT1(IUH, prot);
 #endif /*PROD*/
 
@@ -3020,7 +2822,6 @@ IMPORT	void	c_getCpuState	IPT1(TypeCpuStateRECptr, state);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2825
 IMPORT	void	getCpuState	IPT1(TypeCpuStateRECptr, state);
 #endif /*PROD*/
 
@@ -3034,7 +2835,6 @@ IMPORT	void	c_setCpuState	IPT1(TypeCpuStateRECptr, state);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2838
 IMPORT	void	setCpuState	IPT1(TypeCpuStateRECptr, state);
 #endif /*PROD*/
 
@@ -3048,7 +2848,6 @@ IMPORT	void	c_InitNanoCpu	IPT1(IU32, variety);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2851
 IMPORT	void	initNanoCpu	IPT1(IU32, variety);
 #endif /*PROD*/
 
@@ -3062,7 +2861,6 @@ IMPORT	void	c_PrepareBlocksToCompile	IPT1(IU32, variety);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2864
 IMPORT	void	prepareBlocksToCompile	IPT1(IU32, variety);
 #endif /*PROD*/
 
@@ -3076,7 +2874,6 @@ IMPORT	void	c_setRegConstraint	IPT2(IU32, regId, IU8, constraintType);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2877
 IMPORT	void	setRegConstraint	IPT2(IU32, regId, IU8, constraintType);
 #endif /*PROD*/
 
@@ -3090,7 +2887,6 @@ IMPORT	void	c_growRecPool	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2890
 IMPORT	void	growRecPool	IPT0();
 #endif /*PROD*/
 
@@ -3103,7 +2899,6 @@ IMPORT	void	growRecPool	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2902
 IMPORT	void	BpiCompileBPI	IPT1(char *, instructions);
 #endif /*PROD*/
 
@@ -3117,7 +2912,6 @@ IMPORT	void	c_trashIntelRegisters	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2915
 IMPORT	void	trashIntelregisters	IPT0();
 #endif /*PROD*/
 
@@ -3130,7 +2924,6 @@ IMPORT	void	trashIntelregisters	IPT0();
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2927
 IMPORT	void	FmDeleteAllStructures	IPT1(IU32, newCR0);
 #endif /*PROD*/
 
@@ -3143,7 +2936,6 @@ IMPORT	void	FmDeleteAllStructures	IPT1(IU32, newCR0);
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2939
 IMPORT	TypeConstraintBitMapRECptr	constraintsFromUnivEpcPtr	IPT1(TypeEntryPointCacheRECptr, univ);
 #endif /*PROD*/
 
@@ -3156,7 +2948,6 @@ IMPORT	TypeConstraintBitMapRECptr	constraintsFromUnivEpcPtr	IPT1(TypeEntryPointC
 #ifdef PROD
 #error Excluded unsupported non-CCPU PROD configuration
 #else /* PROD */
-#line 2951
 IMPORT	TypeConstraintBitMapRECptr	constraintsFromUnivHandle	IPT1(IU16, handle);
 #endif /*PROD*/
 

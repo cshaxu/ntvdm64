@@ -2461,3 +2461,5 @@ post-publication targeted checks.
 - [S23 P34 final130-file Full receipt](evidence/t485-s1/s23-p34-result.json).
 - [S23 P35 communication layout review](evidence/t485-s1/s23-comms-layout-review.md).
 - [S23 P35 final delivery receipt](evidence/t485-s1/s23-p35-result.json).
+- [S23 P36 CVIDC CPU header review](evidence/t485-s1/s23-cvidc-cpu-header-review.md).
+- [S23 P36 final delivery receipt](evidence/t485-s1/s23-p36-result.json).

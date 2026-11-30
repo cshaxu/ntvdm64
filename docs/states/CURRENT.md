@@ -41,21 +41,20 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review134/429 differing host files,1536/7321initialpoints.
-Five directly coupled WOW points also examined:1541initialpoints total,
-5780initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Ordered source review135/429 differing host files,1745/7321initialpoints.
+Five directly coupled WOW points also examined:1750initialpoints total,
+5571initialpoints unreviewed. New X08219 ABI storage binding is separate.
 Approved retains0; pending370audit+12audio=382rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P35: reduction1171points/1554lines; batch delta-171/-171.
-Cached build0, dual26 hashes and real Win31 enhanced desktop/fullscreen
-roundtrip/normal-exit passed. Population1340files/800byte-identical/
-886nonerror-identical/454different,7044points/44160lines.
+Delivered through P36: reduction1380points/1763lines; batch delta-209/-209.
+Cached build0, dual26 hashes and real CCPU CVIDC vector/SAS boundary fixture
+passed; generated production CPU binding is byte-identical. Population1340files/
+800byte-identical/887nonerror-identical/453different,6835points/43951lines.
 Last Full P34 at130files passed28/28; next mandatory checkpoint140files.
-P35 complete files com.c,printer.c,printer_.c,rs232_io.c; three reach zero
-nonerror differences. One empty original NEC arm error/mapping conflict remains
-pending, not claimed a functional repair. Original guest unchanged.
-[Review](../etc/evidence/t485-s1/s23-comms-layout-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p35-result.json).
+P36 complete file cvidc/cpu4gen.h has zero nonerror difference and no new
+pending decision. Original guest unchanged.
+[Review](../etc/evidence/t485-s1/s23-cvidc-cpu-header-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p36-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -284,13 +283,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P35:1340files,800byte-identical,
-886nonerror-identical,454different,7044points/44160lines;
-deleted32335/added11825. All use registered pinned XP objects. P35 delta:
-files0/byte-identical0/excluded-identical+3/different-3,points-171,lines-171
-(deleted0/added-171). Cached build0, dual26 hashes and published Win31 enhanced
-roundtrip/normal-exit passed. Original guest1746 remain byte-exact.
-Last Full P34 at130files passed28/28; existing Win95 input/exit1 boundary remains.
+Non-guest source census at S23 P36:1340files,800byte-identical,
+887nonerror-identical,453different,6835points/43951lines;
+deleted32335/added11616. All use registered pinned XP objects. P36 delta:
+files0/byte-identical0/excluded-identical+1/different-1,points-209,lines-209
+(deleted0/added-209). Cached build0, dual26 hashes and CVIDC vector/SAS tests
+passed. Original guest1746 remain byte-exact. Last Full P34 at130files28/28;
+existing Win95 input/exit1 boundary remains.
 
 ## Recent Governance
 

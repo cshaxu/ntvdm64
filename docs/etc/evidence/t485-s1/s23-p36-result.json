@@ -1,0 +1,425 @@
+{
+  "scope": "T485 S23 P36 complete ordered file135",
+  "base_commit": "7d55b1457",
+  "package": "build\\t485-s23\\p36\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "19BFE1AC3E23C56068D531CAB5F05B104631B654799B7835D85DBF8CA837DEBB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "19BFE1AC3E23C56068D531CAB5F05B104631B654799B7835D85DBF8CA837DEBB"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "5C3EF18C2B1798B9D8C9C686249AF62510D926FE41CB58581957F25F6FA729D7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "5C3EF18C2B1798B9D8C9C686249AF62510D926FE41CB58581957F25F6FA729D7"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "F9767F17D04D23C73740CF1EC6CC46DB12ED677BE580C4C6A728B651EBA813EE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "F9767F17D04D23C73740CF1EC6CC46DB12ED677BE580C4C6A728B651EBA813EE"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "F3EF4DBC5B6E157157EADEC07DFDDDCA472929FF1722D8D34912748CF626957B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "F3EF4DBC5B6E157157EADEC07DFDDDCA472929FF1722D8D34912748CF626957B"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "26A119D3BA7E0AF08D4CD0152AC7C7283DB39828D3E99D960F90810D97D8E62A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "26A119D3BA7E0AF08D4CD0152AC7C7283DB39828D3E99D960F90810D97D8E62A"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "C1E830B3C2A664060A28B1E32DAA121EDA40A6F96FEC3733A8AACEC68AE2AB5F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "C1E830B3C2A664060A28B1E32DAA121EDA40A6F96FEC3733A8AACEC68AE2AB5F"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "5B1C7A5557ECF44898C3B5974EF50BB1D408FA059B48B516E5B09D5D7DFA700C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "5B1C7A5557ECF44898C3B5974EF50BB1D408FA059B48B516E5B09D5D7DFA700C"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "E493A01DEE7719FA2B8F96AE4FCB2372484779077FC12A7B1ABF21FA5417FD99"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "E493A01DEE7719FA2B8F96AE4FCB2372484779077FC12A7B1ABF21FA5417FD99"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "778C74329A33D69376894076CBBB3D309DAD1976C7B8592A3C553972A1BC1C84"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "778C74329A33D69376894076CBBB3D309DAD1976C7B8592A3C553972A1BC1C84"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "DFF8919F53F81AD349700FB4E97B3A9E251B260A205A62DD0456EC3D301B2737"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "DFF8919F53F81AD349700FB4E97B3A9E251B260A205A62DD0456EC3D301B2737"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "115ABF829790D895645B01E3F04FFDAB3103BCD3A95D5E7EC0620FAA175AC25E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "115ABF829790D895645B01E3F04FFDAB3103BCD3A95D5E7EC0620FAA175AC25E"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "3360ABF92C8F7C5A314A25AC50D26CCEA4A39B04B5912878E3E695968A26013A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "3360ABF92C8F7C5A314A25AC50D26CCEA4A39B04B5912878E3E695968A26013A"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "91AD1DBA40D0059AB297037AF040171452A0260C35BB4DA8360AF0E2A5C127E9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "91AD1DBA40D0059AB297037AF040171452A0260C35BB4DA8360AF0E2A5C127E9"
+    }
+  ],
+  "census": "build\\t485-s23\\p36\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 886,
+    "nonerror_different": 454,
+    "points": 7044,
+    "lines": 44160,
+    "deleted": 32335,
+    "added": 11825
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 887,
+    "nonerror_different": 453,
+    "points": 6835,
+    "lines": 43951,
+    "deleted": 32335,
+    "added": 11616
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 1,
+    "nonerror_different": -1,
+    "points": -209,
+    "lines": -209,
+    "deleted": 0,
+    "added": -209
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/cpu4gen.h",
+      "original_blob": "a5051d0914302d6e67145586e53ca33f9a90194e",
+      "current_sha256": "dc9153ef3d0ab7fda132ecba83f4b7555b555ecc9e63ffdd5ac75d372f617867",
+      "before_points": 209,
+      "before_lines": 209,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 418,
+      "before_raw_lines": 627,
+      "after_raw_points": 209,
+      "after_raw_lines": 418,
+      "exclusions": 209,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p36\\test.ps1",
+    "fixtures": [
+      "real CCPU CVIDC vector/SAS boundary fixture"
+    ],
+    "generated_binding": {
+      "before": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "after": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "identical": true
+    }
+  },
+  "full": {
+    "rerun": false,
+    "last_checkpoint": "P34 at130files28/28; next140files"
+  },
+  "mapping": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/cpu4gen.h",
+      "original_blob": "a5051d0914302d6e67145586e53ca33f9a90194e",
+      "before": "a7ec7d81e5e7b8ab92afc40f5658d3bcf61016d2b9fec37146f94c4286a8be3b",
+      "after": "dc9153ef3d0ab7fda132ecba83f4b7555b555ecc9e63ffdd5ac75d372f617867",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 209,
+      "removed_line_points": 209
+    }
+  ],
+  "disposition": {
+    "removed": [
+      "X01537",
+      "X01538",
+      "X01539",
+      "X01540",
+      "X01541",
+      "X01542",
+      "X01543",
+      "X01544",
+      "X01545",
+      "X01546",
+      "X01547",
+      "X01548",
+      "X01549",
+      "X01550",
+      "X01551",
+      "X01552",
+      "X01553",
+      "X01554",
+      "X01555",
+      "X01556",
+      "X01557",
+      "X01558",
+      "X01559",
+      "X01560",
+      "X01561",
+      "X01562",
+      "X01563",
+      "X01564",
+      "X01565",
+      "X01566",
+      "X01567",
+      "X01568",
+      "X01569",
+      "X01570",
+      "X01571",
+      "X01572",
+      "X01573",
+      "X01574",
+      "X01575",
+      "X01576",
+      "X01577",
+      "X01578",
+      "X01579",
+      "X01580",
+      "X01581",
+      "X01582",
+      "X01583",
+      "X01584",
+      "X01585",
+      "X01586",
+      "X01587",
+      "X01588",
+      "X01589",
+      "X01590",
+      "X01591",
+      "X01592",
+      "X01593",
+      "X01594",
+      "X01595",
+      "X01596",
+      "X01597",
+      "X01598",
+      "X01599",
+      "X01600",
+      "X01601",
+      "X01602",
+      "X01603",
+      "X01604",
+      "X01605",
+      "X01606",
+      "X01607",
+      "X01608",
+      "X01609",
+      "X01610",
+      "X01611",
+      "X01612",
+      "X01613",
+      "X01614",
+      "X01615",
+      "X01616",
+      "X01617",
+      "X01618",
+      "X01619",
+      "X01620",
+      "X01621",
+      "X01622",
+      "X01623",
+      "X01624",
+      "X01625",
+      "X01626",
+      "X01627",
+      "X01628",
+      "X01629",
+      "X01630",
+      "X01631",
+      "X01632",
+      "X01633",
+      "X01634",
+      "X01635",
+      "X01636",
+      "X01637",
+      "X01638",
+      "X01639",
+      "X01640",
+      "X01641",
+      "X01642",
+      "X01643",
+      "X01644",
+      "X01645",
+      "X01646",
+      "X01647",
+      "X01648",
+      "X01649",
+      "X01650",
+      "X01651",
+      "X01652",
+      "X01653",
+      "X01654",
+      "X01655",
+      "X01656",
+      "X01657",
+      "X01658",
+      "X01659",
+      "X01660",
+      "X01661",
+      "X01662",
+      "X01663",
+      "X01664",
+      "X01665",
+      "X01666",
+      "X01667",
+      "X01668",
+      "X01669",
+      "X01670",
+      "X01671",
+      "X01672",
+      "X01673",
+      "X01674",
+      "X01675",
+      "X01676",
+      "X01677",
+      "X01678",
+      "X01679",
+      "X01680",
+      "X01681",
+      "X01682",
+      "X01683",
+      "X01684",
+      "X01685",
+      "X01686",
+      "X01687",
+      "X01688",
+      "X01689",
+      "X01690",
+      "X01691",
+      "X01692",
+      "X01693",
+      "X01694",
+      "X01695",
+      "X01696",
+      "X01697",
+      "X01698",
+      "X01699",
+      "X01700",
+      "X01701",
+      "X01702",
+      "X01703",
+      "X01704",
+      "X01705",
+      "X01706",
+      "X01707",
+      "X01708",
+      "X01709",
+      "X01710",
+      "X01711",
+      "X01712",
+      "X01713",
+      "X01714",
+      "X01715",
+      "X01716",
+      "X01717",
+      "X01718",
+      "X01719",
+      "X01720",
+      "X01721",
+      "X01722",
+      "X01723",
+      "X01724",
+      "X01725",
+      "X01726",
+      "X01727",
+      "X01728",
+      "X01729",
+      "X01730",
+      "X01731",
+      "X01732",
+      "X01733",
+      "X01734",
+      "X01735",
+      "X01736",
+      "X01737",
+      "X01738",
+      "X01739",
+      "X01740",
+      "X01741",
+      "X01742",
+      "X01743",
+      "X01744",
+      "X01745"
+    ],
+    "pending_rows": 382,
+    "ordered_files": 135,
+    "ordered_initial_points": 1745,
+    "initial_examined": 1750,
+    "initial_remaining": 5571
+  },
+  "progress": {
+    "ordered_files": 135,
+    "total_files": 429,
+    "initial_examined": 1750,
+    "initial_total": 7321,
+    "remaining_initial": 5571,
+    "pending": 382,
+    "approved": 0,
+    "delivered_reduction_points": 1380,
+    "delivered_reduction_lines": 1763
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Original complete nonexcluded CPU vector interface restored with unchanged meaningful content and209 original error guards. No new ABI or algorithm.",
+  "limitations": [
+    "CVIDC fixture asserts explicit boundary cases, not exhaustive VGA modes."
+  ],
+  "commit": "Commit containing this receipt"
+}
