@@ -2485,3 +2485,5 @@ post-publication targeted checks.
 - [S23 debug/disk original layout recovery](evidence/t485-s1/s23-debug-disk-layout-review.md) and [per-file identities](evidence/t485-s1/s23-debug-disk-layout-points.json).
 - [S23 P43 final160-file Full receipt](evidence/t485-s1/s23-p43-result.json).
 - [S23 GFI/EMS original layout and CCPU boundary](evidence/t485-s1/s23-ems-layout-review.md) and [identities/points](evidence/t485-s1/s23-ems-layout-points.json).
+- [S23 base header original layout](evidence/t485-s1/s23-base-headers-layout-review.md) and [identities/points](evidence/t485-s1/s23-base-headers-layout-points.json).
+- [S23 P45 final170-file Full receipt](evidence/t485-s1/s23-p45-result.json).

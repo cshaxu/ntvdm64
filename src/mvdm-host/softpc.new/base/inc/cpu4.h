@@ -65,8 +65,13 @@ IMPORT void		cpuEnableInterrupts IPT1(IBOOL, yes_or_no);
 
 #ifdef IRET_HOOKS
 #error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif /* IRET_HOOKS */
-#line 75
 
 /*
  * These functions get the (E)IP or (E)SP correctly whatever size stack
@@ -78,7 +83,6 @@ IMPORT void		cpuEnableInterrupts IPT1(IBOOL, yes_or_no);
 #ifdef GISP_CPU
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
 #else
-#line 86
 #define GetInstructionPointer getEIP
 #endif
 extern IU32 GetStackPointer IPT0();
@@ -86,8 +90,19 @@ extern IU32 GetStackPointer IPT0();
 
 #ifdef IRET_HOOKS
 #error Excluded unsupported IRET_HOOKS configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* IRET_HOOKS */
-#line 106
 
 /*
  * This function lets ios.c determine whether it is OK for it to go
@@ -114,6 +129,6 @@ GLOBAL char *a_getNpxStackReg	IPT2(IU32, reg_num, char *, buffer);
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #endif /* PIG */
-#line 134
 #endif /* !CCPU */

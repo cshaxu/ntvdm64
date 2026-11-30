@@ -185,12 +185,10 @@ extern void (*BIOS[]) IPT0();
 #ifdef PTY
 #error Unsupported excluded original configuration
 #endif
-#line 188
 
 #ifdef GEN_DRVR
 #error Unsupported excluded original configuration
 #endif
-#line 192
 
 #ifdef LIM
 extern void emm_init IPT0();
@@ -201,12 +199,12 @@ extern void return_from_call IPT0();
 #ifdef SUSPEND
 #error Unsupported excluded original configuration
 #endif
-#line 202
 
 #ifdef CDROM
 #error Unsupported excluded original configuration
+
+
 #endif /* CDROM */
-#line 208
 
 extern void worm_init IPT0();
 extern void worm_io IPT0();
@@ -216,8 +214,13 @@ extern void cmd_load IPT0();
 
 #ifdef DPMI
 #error Unsupported excluded original configuration
+
+
+
+
+
+
 #endif
-#line 224
 
 extern void reset IPT0();
 extern void illegal_bop IPT0();
@@ -248,7 +251,6 @@ extern void Get_build_id IPT0();
 #ifdef WIN_VTD
 #error Unsupported excluded original configuration
 #endif /* WIN_VTD */
-#line 254
 
 #ifdef EGG
 extern void ega_video_io IPT0();
@@ -291,69 +293,89 @@ extern void bootstrap3 IPT0();
 
 #ifdef NOVELL
 #error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 313
 
 #ifdef	MSWDVR
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
-#line 321
 
 #ifdef	NOVELL_IPX
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 327
 
 #ifdef	NOVELL_TCPIP
 #error Unsupported excluded original configuration
+
 #endif
-#line 332
 
 #ifdef WINSOCK
 #error Unsupported excluded original configuration
 #endif /* WINSOCK */
-#line 336
 
 #ifdef SWINAPI
 #error DIVERGENCE MVDM-HOST-DIV-529: SWINAPI platform branch is not selected; see mirror register.
+
+
 #endif /* SWINAPI */
-#line 342
 
 #if	defined(SOFTWIN_API) || defined(SWIN_HFX)
 #error Unsupported excluded original configuration
+
 #endif	/* SOFTWIN_API or SWIN_HFX */
-#line 347
 
 #if	defined(SOFTWIN_API)
 #error DIVERGENCE MVDM-HOST-DIV-528: SOFTWIN_API platform branch is not selected; see mirror register.
 #endif	/* SOFTWIN_API */
-#line 351
 
 #ifdef SWIN_HAW
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HAW platform branch is not selected; see mirror register.
 #endif	/* SWIN_HAW */
-#line 355
 
 #ifdef ANSI
 extern void host_reset(void);
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif /* ! NTVDM */
-#line 361
 extern void display_string(char *);
 extern void clear_string(void);
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif /* ANSI */
-#line 371
 
 #ifdef ANSI
 extern void smeg_collect_data(void);
 extern void smeg_freeze_data(void);
 #else
 #error Unsupported excluded original configuration
+
 #endif /* ANSI */
-#line 379
 
 extern void softpc_version IPT0();
 
@@ -376,26 +398,203 @@ extern void MS_HDos_bop(void);
 #ifdef GISP_CPU
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
 #endif	/* GISP_CPU */
-#line 401
 
 #ifdef HFX
 #error Unsupported excluded original configuration
 #endif /* HFX */
-#line 405
 
 #ifdef DOS_APP_LIC
 #error DIVERGENCE MVDM-HOST-DIV-531: DOS_APP_LIC branch is not selected; see mirror register.
 #endif
-#line 409
 
 IMPORT int soft_reset;
 
 #if	defined(SPC386) && defined(WDCTRL_BOP)
 #error Unsupported excluded original configuration
 #endif	/* SPC386 && WDCTRL_BOP */
-#line 415
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 601

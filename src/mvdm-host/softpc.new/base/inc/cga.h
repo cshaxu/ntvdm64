@@ -22,13 +22,26 @@
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif
-#line 25
 
 
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 45
 
 #ifdef BIT_ORDER2
 typedef union                       /* Template for character attributes     */
@@ -57,8 +70,8 @@ typedef union                       /* Template for character attributes     */
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
 #endif
-#line 75
 
 extern void cga_init	IPT0();
 extern void cga_term	IPT0();
@@ -86,5 +99,14 @@ extern	CGA_GLOBS	CGA_GLOBALS;
 
 #if !defined(EGG) && !defined(A_VID) && !defined(C_VID)
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #endif	/* !EGG */
-#line 113

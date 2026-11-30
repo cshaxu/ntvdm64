@@ -26,7 +26,6 @@
 #ifndef SUCCESS
 #error Excluded unsupported missing SUCCESS control-BOP profile
 #endif
-#line 29
 
 #define ERR_NO_FUNCTION		1	/* Function not implemented. */
 #define ERR_WRONG_HOST		2	/* Function call was for a different
@@ -61,7 +60,6 @@ typedef struct
 #ifndef NULL
 #error Excluded unsupported missing NULL control-BOP profile
 #endif
-#line 63
 /*
  * ============================================================================
  * External declarations and macros
@@ -73,5 +71,9 @@ extern control_bop_array host_bop_table[];
 
 #if defined(DUMB_TERMINAL) && !defined(NO_SERIAL_UIF)
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif /* DUMB_TERMINAL && !SERIAL_UIF */
-#line 80

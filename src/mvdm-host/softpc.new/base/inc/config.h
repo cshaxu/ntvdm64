@@ -82,8 +82,9 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 #define C_FILE_DEFAULT		0
 #ifdef macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
 #else	/* macintosh */
-#line 88
 #define C_DEVICE_DEFAULT	1
 #endif	/* macintosh */
 #define C_PIPE_DEFAULT		3
@@ -268,7 +269,6 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 #if !defined(NTVDM) && !defined(macintosh)
 #error Excluded unsupported non-NTVDM or SWITCHNPX profile
 #endif
-#line 272
 
 #if defined(NTVDM)
 #define C_VDMLPT1_NAME		140
@@ -410,7 +410,6 @@ extern CHAR ptr_to_empty[];
 #ifdef SWITCHNPX
 #error Excluded unsupported non-NTVDM or SWITCHNPX profile
 #endif /* SWITCHNPX */
-#line 413
 
 /* Dumb Terminal UIF Flag */
 extern IBOOL Config_has_been_edited;

@@ -23,7 +23,6 @@
 #ifdef lint
 #error DIVERGENCE MVDM-HOST-DIV-536: lint branch is not selected; see mirror register.
 #else	/* !lint */
-#line 26
 #define UNUSED(x)
 #endif	/* lint */
 #endif	/* UNUSED */
@@ -47,12 +46,10 @@
 #ifndef TRUE
 #error Excluded unsupported missing TRUE base profile
 #endif
-#line 49
 
 #ifndef FALSE
 #error Excluded unsupported missing FALSE base profile
 #endif
-#line 53
 
 #define	PRIVATETYPE		/* documents private typedefs local to a source file */
 /*

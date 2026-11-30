@@ -48,26 +48,21 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review164/429 differing host files,2056/7321initialpoints.
-Five directly coupled WOW points also examined:2061initialpoints total,
-5260initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Ordered source review170/429 differing host files,2096/7321initialpoints.
+Five directly coupled WOW points also examined:2101initialpoints total,
+5220initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
 Approved retains0; pending489audit+12audio=501rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-P44 delivery: files161-164 remove39points/39lines; one minimized original
-CCPU EMS provider condition remains pending. Cached full build0,dual26 hashes,
-real guest EMS Mapping/CallReturn and final source/guest identities passed.
-Audit cumulative reduction1573points/1990lines; pending501.
-Current census1340files/797byte-identical/903nonerror-identical/437different,
-6722points/45089lines. P44 versus P43:-39points/-39lines.
-[Review](../etc/evidence/t485-s1/s23-ems-layout-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p44-result.json).
-P43 files151-160 removed135points/135lines and its final-package Full32/32
-passed. [Prior receipt](../etc/evidence/t485-s1/s23-p43-result.json).
-Last completed Full checkpoint160files; next170.
+P45 delivery: files165-170 restore40points/40lines. Audit cumulative
+reduction1613points/2030lines; pending501 unchanged.
+Cached full build0,dual26 hashes and Full32/32 passed; guest1746 exact.
+Current census1340files/797byte-identical/909nonerror-identical/431different,
+6682points/45049lines. P45 versus P44:-40points/-40lines.
+Last completed Full checkpoint170files; next180.
 RMM/SB/MIDI remain; Win31/95 WAV/MIDI and existing DOS/WOW audio passed.
 Win95 exit1 remains bounded. No selected behavior or component dependency changed.
-[Review](../etc/evidence/t485-s1/s23-debug-disk-layout-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p43-result.json).
+[Review](../etc/evidence/t485-s1/s23-base-headers-layout-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p45-result.json).
 P42 RMM/MIDI repair and initial Full32 evidence remain in
 [its receipt](../etc/evidence/t485-s1/s23-p42-result.json).
 
@@ -299,11 +294,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P44:1340files,797byte-identical,
-903nonerror-identical,437different,6722points/45089lines;
-deleted33275/added11814. All use pinned XP raw objects.
-P44 versus P43:files0/byte-identical0/excluded-identical+3/different-3,
-points-39/lines-39(deleted0/added-39). Cached build0,dual26,EMS2/2 passed.
+Non-guest source census at S23 P45:1340files,797byte-identical,
+909nonerror-identical,431different,6682points/45049lines;
+deleted33275/added11774. All use pinned XP raw objects.
+P45 versus P44:files0/byte-identical0/excluded-identical+6/different-6,
+points-40/lines-40(deleted0/added-40). Cached build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance
