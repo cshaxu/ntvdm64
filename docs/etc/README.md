@@ -2432,3 +2432,5 @@ post-publication targeted checks.
 - [S23 P20 final delivery and60-file Full checkpoint](evidence/t485-s1/s23-p20-result.json).
 - [S23 P21 OEM file conversion review](evidence/t485-s1/s23-oem-file-review.md).
 - [S23 P21 final OEM delivery](evidence/t485-s1/s23-p21-result.json).
+- [S23 P22 OEM process and BIOS full-file review](evidence/t485-s1/s23-oem-bios-review.md).
+- [S23 P22 final delivery and70-file Full checkpoint](evidence/t485-s1/s23-p22-result.json).

@@ -17,12 +17,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 20
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 29
 
 
 /*
@@ -43,20 +46,109 @@
 #include "debug.h"
 
 #ifndef	PROD
-
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif	/* PROD */
-#line 57
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
-#line 61
 
 void illegal_bop()
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 154
 }

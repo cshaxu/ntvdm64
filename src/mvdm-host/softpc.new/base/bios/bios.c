@@ -19,12 +19,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 22
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 31
 
 
 /*
@@ -49,7 +52,6 @@
 #ifdef SWIN_HFX
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HFX platform branch is not selected; see mirror register.
 #endif
-#line 55
 
 
 #ifdef RDCHK
@@ -61,7 +63,6 @@ extern void get_lar IPT0();
 #else
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 66
 
 /*
    Traps for BOP's requiring virtualisation.
@@ -69,7 +70,6 @@ extern void get_lar IPT0();
 #ifdef SWIN_HFX
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HFX platform branch is not selected; see mirror register.
 #endif
-#line 73
 LOCAL void v_mouse_install1	IFN0() { SWAP_INSTANCE; mouse_install1(); }
 LOCAL void v_mouse_install2	IFN0() { SWAP_INSTANCE; mouse_install2(); }
 LOCAL void v_mouse_io_interrupt	IFN0() { SWAP_INSTANCE; mouse_io_interrupt(); }
@@ -83,34 +83,33 @@ LOCAL void v_host_mouse_install2 IFN0() {SWAP_INSTANCE; host_mouse_install2(); }
 #endif /* XWINDOW || NTVDM */
 #ifdef HFX
 #error Unsupported excluded original configuration
+
 #endif	/* HFX */
-#line 88
 LOCAL void v_mouse_EM_callback	IFN0() { SWAP_INSTANCE; mouse_EM_callback(); }
 
 #ifdef PROFILE
 #error DIVERGENCE MVDM-HOST-DIV-531: PROFILE branch is not selected; see mirror register.
+
 #endif
-#line 94
 
 #ifdef SIGNAL_PROFILING
 #error DIVERGENCE MVDM-HOST-DIV-529: SIGNAL_PROFILING platform branch is not selected; see mirror register.
+
+
 #endif
-#line 100
 
 #if !defined(PROD) && defined(CPU_40_STYLE)
 #error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
 #endif
-#line 104
 
 #if defined(CPU_40_STYLE) && !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
-#line 108
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 113
 
 #ifdef NTVDM
 void rtc_int(void);
@@ -125,25 +124,43 @@ void (*BIOS[])() = {
 #ifdef DOS_APP_LIC
 #error DIVERGENCE MVDM-HOST-DIV-531: DOS_APP_LIC branch is not selected; see mirror register.
 #else
-#line 127
 			illegal_bop,   	/* BOP 03 */
 #endif	/* DOS_APP_LIC */
 #ifdef WDCTRL_BOP
 #error Unsupported excluded WDCTRL_BOP configuration
 #else   /* WDCTRL_BOP */
-#line 132
 			illegal_bop,	/* BOP 04 */
 #endif	/* WDCTRL_BOP */
 #if !defined(PROD) && defined(CPU_40_STYLE)
 #error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
 #else
-#line 137
 			illegal_bop,	/* BOP 05 */
 #endif	/* !PROD && CPU_40_STYLE */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 BIOS configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 164
 			illegal_op_int,	/* BOP 06 */
 			illegal_dvr_bop,/* BOP 07 */
 #if defined(NTVDM) || defined(CPU_40_STYLE)
@@ -151,7 +168,6 @@ void (*BIOS[])() = {
 #else /* !(NTVDM || CPU_40_STYLE) */
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif /* !(NTVDM || CPU_40_STYLE) */
-#line 171
 			keyboard_int,  	/* BOP 09 */
 			illegal_bop,   	/* BOP 0A */
 			illegal_bop,   	/* BOP 0B */
@@ -178,7 +194,6 @@ void (*BIOS[])() = {
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 197
 			time_of_day,	/* BOP 1A */
 			illegal_bop,	/* BOP 1B */
 			illegal_bop,	/* BOP 1C */
@@ -189,14 +204,12 @@ void (*BIOS[])() = {
 #if  defined(RDCHK) && !defined(PROD)
 #error Unsupported excluded original BIOS configuration
 #else
-#line 207
 			illegal_bop,	/* BOP 20 */
 #endif
 			Get_build_id,	/* BOP 21 */
 #ifdef WIN_VTD
 #error Unsupported excluded original BIOS configuration
 #else
-#line 213
 			illegal_bop,	/* BOP 22 */
 #endif /* WIN_VTD */
 			illegal_bop,	/* BOP 23 */
@@ -204,7 +217,6 @@ void (*BIOS[])() = {
 #if defined(CPU_40_STYLE) && !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #else
-#line 220
 			illegal_bop,	/* BOP 25 */
 #endif /* CPU_40_STYLE */
 			illegal_bop,	/* BOP 26 */
@@ -214,23 +226,25 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP 2A */
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #else /* NTVDM */
-#line 231
                         illegal_bop,    /* BOP 2B */
                         illegal_bop,    /* BOP 2C */
 #endif /* NTVDM */
 			illegal_bop,	/* BOP 2D */
 #ifdef HFX
 #error Unsupported excluded original HFX BIOS configuration
+
 #else
-#line 239
 			illegal_bop,	/* BOP 2E */
 			illegal_bop,	/* BOP 2F */
 #endif
 #ifdef DPMI
 #error Unsupported excluded original DPMI BIOS configuration
+
+
+
 #else
-#line 248
 			illegal_bop,	/* BOP 30 */
 			illegal_bop,	/* BOP 31 */
 			illegal_bop,	/* BOP 32 */
@@ -238,8 +252,26 @@ void (*BIOS[])() = {
 #endif /* DPMI */
 #ifdef NOVELL
 #error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else	/* NOVELL */
-#line 275
 			illegal_bop,	/* BOP 34 */
 			illegal_bop,	/* BOP 35 */
 			illegal_bop,	/* BOP 36 */
@@ -256,7 +288,6 @@ void (*BIOS[])() = {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 BIOS configuration
 #else  // !NEC_98
-#line 291
 			diskette_io,	/* BOP 40 */
 #endif // !NEC_98
 			illegal_bop,	/* BOP 41 */
@@ -265,18 +296,17 @@ void (*BIOS[])() = {
 #else
 #error DIVERGENCE MVDM-HOST-DIV-540: non-EGG branch is not selected; see mirror register.
 #endif
-#line 299
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 BIOS configuration
 #else  // !NEC_98
-#line 302
 #ifdef JAPAN
 #error Unsupported Japanese DOS/V BIOS configuration
 #elif defined(KOREA) // !JAPAN
-#line 305
 #error Unsupported Korean DOS BIOS configuration
+
+
+
 #else // !KOREA
-#line 310
 			illegal_bop,	/* BOP 43 */
 #endif // !KOREA
 #endif // !NEC_98
@@ -287,8 +317,9 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP 48 */
 #ifdef DPMI
 #error Unsupported excluded original DPMI BIOS configuration
+
+
 #else
-#line 323
 			illegal_bop,	/* BOP 49 */
 			illegal_bop,	/* BOP 4A */
 			illegal_bop,	/* BOP 4B */
@@ -320,22 +351,47 @@ void (*BIOS[])() = {
 			MS_bop_F,	/* BOP 5F - MS reserved */
 #else
 #error Non-NTVDM BIOS or EMS provider is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* NTVDM */
-#line 383
 			softpc_version,	/* BOP 60 */
 			illegal_bop,	/* BOP 61 */
 			illegal_bop,	/* BOP 62 */
 #ifdef PTY
 #error Unsupported excluded original PTY BIOS configuration
 #else
-#line 389
 			illegal_bop,	/* BOP 63 */
 #endif
 			illegal_bop,	/* BOP 64 */
 #ifdef PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
 #else
-#line 395
 			illegal_bop,	/* BOP 65 */
 #endif
 #ifdef LIM
@@ -344,25 +400,24 @@ void (*BIOS[])() = {
 			return_from_call, /* BOP 68 */
 #else			
 #error DIVERGENCE MVDM-HOST-DIV-540: non-LIM branch is not selected; see mirror register.
+
+
 #endif			
-#line 406
 #ifdef SUSPEND
 #error Unsupported excluded original SUSPEND BIOS configuration
+
 #else
-#line 410
 			illegal_bop,	/* BOP 69 */
 			illegal_bop,	/* BOP 6A */
 #endif
 #ifdef GEN_DRVR
 #error Unsupported excluded original GEN_DRVR BIOS configuration
 #else
-#line 416
 			illegal_bop,	/* BOP 6B */
 #endif
 #ifdef SUSPEND
 #error Unsupported excluded original SUSPEND BIOS configuration
 #else
-#line 421
 			illegal_bop,	/* BOP 6C */
 #endif
 			illegal_bop,	/* BOP 6D */
@@ -370,20 +425,24 @@ void (*BIOS[])() = {
 #ifdef CDROM
 #error Unsupported excluded original CDROM BIOS configuration
 #else
-#line 428
 			illegal_bop,	/* BOP 6F */
 #endif
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 BIOS configuration
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 441
 #ifdef NTVDM
                         rtc_int,        /* BOP 70 */
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 446
                         re_direct,      /* BOP 71 */
 			D11_int,	/* BOP 72 */
 			D11_int,	/* BOP 73 */
@@ -394,8 +453,8 @@ void (*BIOS[])() = {
 #endif // !NEC_98
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #else /* NTVDM */
-#line 458
 			illegal_bop,	/* BOP 78 */
 			illegal_bop,	/* BOP 79 */
 #endif /* NTVDM */
@@ -429,13 +488,15 @@ void (*BIOS[])() = {
 			illegal_bop,	 /* BOP 92 */
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif
-#line 494
 
 #ifdef SWINAPI
 #error DIVERGENCE MVDM-HOST-DIV-529: SWINAPI platform branch is not selected; see mirror register.
+
+
 #else /* SWINAPI */
-#line 500
 
 			illegal_bop,	/* BOP 93 */
 			illegal_bop,	/* BOP 94 */
@@ -446,8 +507,10 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP 97 */
 #ifdef MSWDVR
 #error Unsupported excluded original BIOS configuration
+
+
+
 #else
-#line 514
 			illegal_bop,	/* BOP 98 */
 			illegal_bop,	/* BOP 99 */
 			illegal_bop,	/* BOP 9A */
@@ -455,28 +518,28 @@ void (*BIOS[])() = {
 #endif
 #if	defined(SOFTWIN_API) || defined(SWIN_HFX)
 #error Unsupported excluded original SoftWindows BIOS configuration
+
 #else
-#line 523
 			illegal_bop,	/* BOP 9C */
 			illegal_bop,	/* BOP 9D */
 #endif	/* SOFTWIN_API or SWIN_HFX */
 #if	defined(SOFTWIN_API)
 #error DIVERGENCE MVDM-HOST-DIV-528: SOFTWIN_API platform branch is not selected; see mirror register.
 #else
-#line 529
 			illegal_bop,	/* BOP 9E */
 #endif	/* SOFTWIN_API */
 #ifdef SWIN_HAW
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HAW platform branch is not selected; see mirror register.
 #else
-#line 534
 			illegal_bop,	/* BOP 9F */
 #endif /* SWIN_HAW */
 
 #ifdef	NOVELL_IPX
 #error Unsupported excluded original BIOS configuration
+
+
+
 #else	/* NOVELL_IPX */
-#line 543
 			illegal_bop,	/* BOP A0 */
 			illegal_bop,	/* BOP A1 */
 			illegal_bop,	/* BOP A2 */
@@ -485,8 +548,8 @@ void (*BIOS[])() = {
 
 #ifdef	NOVELL_TCPIP
 #error Unsupported excluded original BIOS configuration
+
 #else	/* NOVELL_TCPIP */
-#line 553
 
 			illegal_bop,	/* BOP A4 */
 			illegal_bop,	/* BOP A5 */
@@ -495,8 +558,8 @@ void (*BIOS[])() = {
 
 #ifdef WINSOCK
 #error Unsupported excluded original BIOS configuration
+
 #else /* WINSOCK */
-#line 563
                         illegal_bop,    /* BOP A6 */
                         illegal_bop,    /* BOP A7 */
 #endif /* WINSOCK */
@@ -504,8 +567,9 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP A9 */
 #ifdef SWIN_HFX
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HFX platform branch is not selected; see mirror register.
+
+
 #else
-#line 573
 			illegal_bop,	/* BOP AA */
 			illegal_bop,	/* BOP AB */
 			illegal_bop,	/* BOP AC */
@@ -513,8 +577,10 @@ void (*BIOS[])() = {
 
 #ifdef	MSWDVR
 #error Unsupported excluded original BIOS configuration
+
+
+
 #else
-#line 584
 			illegal_bop,	/* BOP AD */
 			illegal_bop,	/* BOP AE */
 			illegal_bop,	/* BOP AF */
@@ -526,7 +592,6 @@ void (*BIOS[])() = {
 #else
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 595
 			illegal_bop,	/* BOP B2 */
 			illegal_bop,	/* BOP B3 */
 			illegal_bop,	/* BOP B4 */
@@ -554,8 +619,13 @@ void (*BIOS[])() = {
 			v_host_mouse_install2,	/* BOP C9 */ /* host_mouse_install2 */
 #else
 #error Unsupported excluded original host mouse configuration
+
+
+
+
+
+
 #endif /* defined(XWINDOW) || defined(NTVDM) */
-#line 629
 			illegal_bop,	/* BOP CA */
 			illegal_bop,	/* BOP CB */
 			illegal_bop,	/* BOP CC */
@@ -564,8 +634,8 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP CF */
 #ifdef PROFILE
 #error DIVERGENCE MVDM-HOST-DIV-531: PROFILE branch is not selected; see mirror register.
+
 #else
-#line 639
 			illegal_bop,	/* BOP D0 */
 			illegal_bop,	/* BOP D1 */
 #endif
@@ -573,8 +643,9 @@ void (*BIOS[])() = {
 			illegal_bop,	/* BOP D3 */
 #ifdef SIGNAL_PROFILING
 #error DIVERGENCE MVDM-HOST-DIV-529: SIGNAL_PROFILING platform branch is not selected; see mirror register.
+
+
 #else
-#line 649
 			illegal_bop,	/* BOP D4 */
 			illegal_bop,	/* BOP D5 */
 			illegal_bop,	/* BOP D6 */
@@ -615,8 +686,8 @@ void (*BIOS[])() = {
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #else
-#line 691
 			illegal_bop,	/* BOP F8 */
 			illegal_bop,	/* BOP F9 */
 #endif
@@ -629,19 +700,29 @@ void (*BIOS[])() = {
 #else
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif	/* NTVDM && MONITOR */
-#line 703
 #if !defined(LDBIOS) && !defined(CPU_30_STYLE)
                         host_unsimulate,/* BOP FE */
 #else
 #error Excluded unsupported LDBIOS or CPU30 BIOS continuation
+
+
+
+
 #endif	/* !LDBIOS && !CPU_30_STYLE */
-#line 712
 
 #else /* ndef GISP_CPU */
-
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_CPU alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif	/* GISP_CPU */
-#line 726
 
                         control_bop     /* BOP FF */
 			/* Don't put anymore entries after FF because
@@ -653,5 +734,210 @@ void (*BIOS[])() = {
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PROD */
-#line 944

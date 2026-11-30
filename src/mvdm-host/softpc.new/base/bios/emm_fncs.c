@@ -3,8 +3,10 @@
 
 #ifdef	SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
+
+
+
 #endif
-#line 10
 
 /*			INSIGNIA MODULE SPECIFICATION
 			-----------------------------
@@ -67,8 +69,12 @@ AMMENDMENTS	:
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 78
 
 
 #include <stdio.h>
@@ -89,7 +95,6 @@ AMMENDMENTS	:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 98
 #include "timer.h"
 #include <error.h>
 #include "gisp_sas.h"
@@ -98,7 +103,6 @@ AMMENDMENTS	:
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 106
 
 /*	Forward Declarations		*/
 
@@ -109,7 +113,6 @@ IMPORT void host_get_access_key IPT1(unsigned short *, access_key);
 #if defined(A2CPU) && defined(DELTA)
 #error Excluded unsupported A2CPU configuration
 #endif /* A2CPU && DELTA */
-#line 116
 
 /*	Local Variables			*/
 static short	map_on_return[MAX_NO_PAGES];	/* list of pages to be	*/
@@ -127,13 +130,15 @@ static unsigned short alt_map_segment,	/* segment address of map array	*/
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
 #endif
-#line 137
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 142
 
 /* 	Internal Function Declarations	*/
 
@@ -172,13 +177,12 @@ LOCAL void Increment_Address IPT4(unsigned short *,seg_or_page,
 			      unsigned char, memory_type);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 182
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 186
 
 void (*emm_func[]) () = {
 	Get_Status,
@@ -213,21 +217,54 @@ void (*emm_func[]) () = {
 	Enable_Disable_OSE_Function_Set_Functions
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 222
 	};
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 262
 
 /* Defintion of this is non-standard */
 
 #ifndef min
 #error Unsupported configuration: min must be provided by the host headers
 #endif
-#line 268
 
 /*
 ===========================================================================
@@ -253,7 +290,6 @@ GLOBAL void emm_io IFN0()
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 293
 	if(getAH() >= MIN_FUNC_NO && getAH() <= MAX_FUNC_NO) {
 #endif // !NEC_98
 
@@ -264,19 +300,23 @@ GLOBAL void emm_io IFN0()
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
+
 #endif
-#line 306
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else  // !NEC_98
-#line 312
 		(*emm_func[func_num])();	
 #endif // !NEC_98
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
+
 #endif
-#line 320
 
 		if (getAH() != SUCCESS) {
 			sure_note_trace5(LIM_VERBOSE, "func %s failed - AX %#x BX %#x CX %#x DX %#x\n",
@@ -295,8 +335,12 @@ GLOBAL void emm_io IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 344
 
 /*
 ===========================================================================
@@ -323,13 +367,25 @@ GLOBAL void emm_init IFN0()
 
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif /* GISP_SVGA */
-#line 381
 
 #ifdef	SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 389
 	
 #if	defined(SUN_VA) || defined(NTVDM)
 	SHORT limSize, backFill;
@@ -339,10 +395,59 @@ GLOBAL void emm_init IFN0()
 	offset68 = getDX();
 
 #ifdef	SUN_VA
-
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* SUN_VA	*/
-#line 451
 #ifdef NTVDM	/* Similar to SUN_VA but without command line sizing */
 	if ((limSize = (SHORT)config_inquire(C_LIM_SIZE, NULL)) && get_no_phys_pages())
 	{
@@ -376,7 +481,6 @@ GLOBAL void emm_init IFN0()
 #if defined(A2CPU) && defined(DELTA)
 #error Excluded unsupported A2CPU configuration
 #endif /* A2CPU && DELTA */
-#line 484
 	}	
 	return;
 }	
@@ -384,8 +488,12 @@ GLOBAL void emm_init IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 497
 
 /*
 ===========================================================================
@@ -2239,7 +2347,6 @@ LOCAL void Get_Hardware_Configuration_Array IFN0()
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 2350
 
 			offset += 2;
 			write_intel_word(segment, offset, context_save_area_size);
@@ -2473,8 +2580,103 @@ LOCAL void Alternate_Map_Register_Support IFN0()
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2680
 
 }
 
@@ -2598,17 +2800,66 @@ GLOBAL void reset_emm_funcs IFN0()
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 2803
 
 	return;
 }
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 2848
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2865
 #endif /* LIM */

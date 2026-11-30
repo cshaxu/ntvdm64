@@ -41,14 +41,14 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review61/429 differing host files,499/7321initialpoints.
-Five directly coupled WOW points also examined:504initialpoints total,
-6817initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending242audit+12audio=254rows. Partial restoration does
+Ordered source review70/429 differing host files,777/7321initialpoints.
+Five directly coupled WOW points also examined:782initialpoints total,
+6539initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending273audit+12audio=285rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P21: reduction262points/521lines; batch delta-3/-3.
-Current population1340files/800byte-identical/835nonerror-identical/505different,
-7953points/45193lines. Last Full checkpoint P20:28/28 at60files with recorded
+Delivered through P22: reduction509points/820lines; batch delta-247/-299.
+Current population1340files/800byte-identical/842nonerror-identical/498different,
+7706points/44894lines. Last Full checkpoint P22:28/28 at70files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -104,16 +104,13 @@ and [review](../etc/evidence/t485-s1/s23-dpmi-dispatch-review.md).
 
 ## P17-P19 deliveries
 
-P17: files41-44 and associated WOW callback ABI restoration; build,dual26 and
-three targeted gates passed. Delta-8/-13. [Receipt](../etc/evidence/t485-s1/s23-p17-result.json).
-P18: files45-47; actual NTVDMD link disproved12 setter restorations; trial reverted.
-Build,dual26 and targeted gates passed, delta-1/-1.
-[Receipt](../etc/evidence/t485-s1/s23-p18-result.json).
-P19: files48-50, suballoc2/4 retained, vdmredir4/5 to1/2, vrnmpipe1/2 retained.
-Cached build0; dual26 hashes and50-file Full28/28 passed. Receipt records this commit/push delivery.
-[Review](../etc/evidence/t485-s1/s23-redirector-header-review.md), [receipt](../etc/evidence/t485-s1/s23-p19-result.json).
-Final Win95 test source uses owned q96 copy and sealed P16 passing hive candidates.
-Current DA0 changed and failed the input hash guard before any guest gate. User O:/WINDOWS stays unchanged; no registry repair claim.
+Files41-50 delivered; P17/P18 targeted gates passed, P19 Full28/28 passed.
+Receipts preserve source/package identities, rejected setter-restoration trial,
+Win95 sealed hive controls and accepted exit1 boundary:
+[P17](../etc/evidence/t485-s1/s23-p17-result.json),
+[P18](../etc/evidence/t485-s1/s23-p18-result.json),
+[P19](../etc/evidence/t485-s1/s23-p19-result.json).
+
 ## P20 checkpoint
 
 Files51-60 WOW shared headers:140points/140lines to0/0; original nonexcluded
@@ -127,6 +124,14 @@ File61 oemuni/file.c18/43 to15/40. Three independent line markers restored;
 DBCS length, capacity and conversion-error repairs have reproduced failures.
 Cached build0, dual26 hashes, three OEM fixtures and real DOS/WOW LFN passed.
 [Review](../etc/evidence/t485-s1/s23-oem-file-review.md), [receipt](../etc/evidence/t485-s1/s23-p21-result.json).
+
+## P22 delivery
+
+Files62-70 OEM process and BIOS:247points/299lines removed, no semantic change.
+Two reset CPU40 guards and29 OEM functional points remain pending; historical
+DOSX labels are not treated as current XP runtime proof. Cached build0,
+dual26 hashes, four OEM fixtures and final-package Full28/28 passed.
+[Review](../etc/evidence/t485-s1/s23-oem-bios-review.md), [receipt](../etc/evidence/t485-s1/s23-p22-result.json).
 
 ## S22 Closure Record
 
@@ -276,13 +281,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P21:1340files,800byte-identical,
-835nonerror-identical,505different,7953points/45193lines;
-deleted32338/added12855. All use registered pinned XP objects. P21 delta:
-files0/byte-identical0/excluded-identical0/different0,points-3,lines-3
-(deleted0/added-3). Last Full checkpoint P20:28/28 at60files; P21's affected
-OEM and real DOS/WOW LFN tests passed on the final package. Original guest1746
-remain byte-exact. Win95 recorded hive/exit1 boundaries remain explicit.
+Non-guest source census at S23 P22:1340files,800byte-identical,
+842nonerror-identical,498different,7706points/44894lines;
+deleted32335/added12559. All use registered pinned XP objects. P22 delta:
+files0/byte-identical0/excluded-identical+7/different-7,points-247,lines-299
+(deleted-3/added-296). Cached build0, dual26 and four OEM fixtures passed;
+70-file Full28/28 passed. Original guest1746 remain byte-exact. Existing
+Win95 sealed-input/exit1 boundaries remain explicit.
 
 ## Recent Governance
 
