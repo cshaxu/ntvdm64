@@ -114,7 +114,6 @@ IFN4(
 #else /* SET_UNDEFINED_SHxD_FLAG */
 #error Unsupported excluded original configuration
 #endif /* SET_UNDEFINED_SHxD_FLAG */
-#line 117
       }
 
    /* Set undefined flag(s) */

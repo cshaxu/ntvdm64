@@ -41,20 +41,21 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review120/429 differing host files,1350/7321initialpoints.
-Five directly coupled WOW points also examined:1355initialpoints total,
-5966initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending367audit+12audio=379rows. Partial restoration does
+Ordered source review125/429 differing host files,1357/7321initialpoints.
+Five directly coupled WOW points also examined:1362initialpoints total,
+5959initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending369audit+12audio=381rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P32: reduction988points/1371lines; batch delta-6/-6.
-Cached build0, dual26 hashes, real CCPU native unwind/DPMI tests and120-file
-Full28/28 passed. Population1340files/800byte-identical/875nonerror-identical/
-465different,7227points/44343lines. Last Full P32 at120files; existing Win95
-sealed input/exit1 boundary remains. Original guest unchanged.
-P32 complete files localfm.c,lxs.c,mov.c,ntthread.c; two have zero nonerror
-difference, six vector-layout/native-thread boundary points remain pending.
-[Review](../etc/evidence/t485-s1/s23-vector-thread-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p32-result.json).
+Delivered through P33: reduction993points/1376lines; batch delta-5/-5.
+Cached build0, dual26 hashes, CCPU stack36/far-fault/HALT/DPMI61 and published
+Win31 enhanced fullscreen roundtrip/NESticle passed. Population1340files/
+800byte-identical/878nonerror-identical/462different,7222points/44338lines.
+Last Full P32 at120files passed28/28; next mandatory checkpoint130files.
+Original guest unchanged. P33 complete files ntthread.h,out.c,ret.c,sgdt.c,
+shld.c; three have zero nonerror difference. Thread interface and RETF width
+correction remain pending, with explicit type/historical-contract evidence.
+[Review](../etc/evidence/t485-s1/s23-thread-return-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p33-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -283,13 +284,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P32:1340files,800byte-identical,
-875nonerror-identical,465different,7227points/44343lines;
-deleted32335/added12008. All use registered pinned XP objects. P32 delta:
-files0/byte-identical0/excluded-identical+2/different-2,points-6,lines-6
-(deleted0/added-6). Cached build0, dual26 hashes, native unwind/DPMI cases and
-120-file Full28/28 passed. Original guest1746 remain byte-exact.
-Existing Win95 sealed input/exit1 boundary remains.
+Non-guest source census at S23 P33:1340files,800byte-identical,
+878nonerror-identical,462different,7222points/44338lines;
+deleted32335/added12003. All use registered pinned XP objects. P33 delta:
+files0/byte-identical0/excluded-identical+3/different-3,points-5,lines-5
+(deleted0/added-5). Cached build0, dual26 hashes, CPU targeted and published
+Win31 roundtrip/NESticle passed. Original guest1746 remain byte-exact.
+Last Full P32 at120files passed28/28; existing Win95 input/exit1 boundary remains.
 
 ## Recent Governance
 
