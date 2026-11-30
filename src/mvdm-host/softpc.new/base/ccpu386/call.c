@@ -45,8 +45,8 @@ CALLF
    )
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 50
    {
    IU16  new_cs;	/* The destination */
    IU32 new_ip;
@@ -87,8 +87,11 @@ CALLF
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
 #error Unsupported excluded original configuration
+
+
+
+
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 95
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -253,8 +256,10 @@ IFN1(
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
 #error Unsupported excluded original configuration
+
+
+
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 263
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -264,8 +269,13 @@ IFN1(
 
 #ifdef TAKE_PROT_MODE_LIMIT_FAULT
 #error Optional CCPU protected-mode limit profile is not supported
+
+
+
+
+
+
 #endif /* TAKE_PROT_MODE_LIMIT_FAULT */
-#line 279
 
       /* The Soft486 EDL CPU does not take Protected Mode limit failues
        * for the instructions with relative offsets, Jxx, LOOPxx, JCXZ,
@@ -309,8 +319,10 @@ IFN1(
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
 #error Unsupported excluded original configuration
+
+
+
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 326
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -320,8 +332,13 @@ IFN1(
 
 #ifdef TAKE_PROT_MODE_LIMIT_FAULT
 #error Optional CCPU protected-mode limit profile is not supported
+
+
+
+
+
+
 #endif /* TAKE_PROT_MODE_LIMIT_FAULT */
-#line 342
 
       /* The Soft486 EDL CPU does not take Protected Mode limit failues
        * for the instructions with relative offsets, Jxx, LOOPxx, JCXZ,

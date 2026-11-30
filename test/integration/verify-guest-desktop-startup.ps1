@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$InstallSource,
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$OutputRoot,
+    [string]$ProbeInstallRoot,
     [switch]$DosFullscreenRoundtrip
 )
 $ErrorActionPreference='Stop'
@@ -13,7 +14,8 @@ $is95=$Case -eq 'win95'
 $version=if($is95){'95'}else{'31'}
 $mode=if($Case -eq 'win31-standard'){'std'}else{'386'}
 $prepare="$PSScriptRoot/ntvdm64-386/New-Win${version}ProbeCopy.ps1"
-$copy=& $prepare -InstallSource $InstallSource -InstallRoot "O:/tmp/q$version" -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
+if(!$ProbeInstallRoot){$ProbeInstallRoot="O:/tmp/q$version"}
+$copy=& $prepare -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
 try {
     $options=if($is95){@()}elseif($mode -eq 'std'){@('1')}else{@('2')}
     & "$repo/tools/select-guest-launch.cmd" $copy.Destination $copy.Task $version 0 0 install @options *> "$OutputRoot/select.log"

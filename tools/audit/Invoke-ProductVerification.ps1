@@ -7,6 +7,7 @@ param(
     [ValidateSet('Product','Control','Full')][string]$Suite='Full',
     [string]$Win31InstallRoot='O:\w31',
     [string]$Win95InstallRoot='O:\WINDOWS',
+    [string]$Win95ProbeRoot,
     [string]$GuestFixture,
     [switch]$XpGuestMedia,
     [string]$Dos4gwFixtureRoot='O:\WINNT',
@@ -207,7 +208,9 @@ try {
             try {
                 Invoke-Gate $desktop {
                     $install=if($desktop -eq 'win95'){$Win95InstallRoot}else{$Win31InstallRoot}
-                    & "$repo/test/integration/verify-guest-desktop-startup.ps1" -Case $desktop -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$desktop" -DosFullscreenRoundtrip:($desktop -ne 'win31-standard')
+                    $probeOptions=@{}
+                    if($desktop -eq 'win95' -and $Win95ProbeRoot){$probeOptions.ProbeInstallRoot=$Win95ProbeRoot}
+                    & "$repo/test/integration/verify-guest-desktop-startup.ps1" -Case $desktop -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$desktop" -DosFullscreenRoundtrip:($desktop -ne 'win31-standard') @probeOptions
                 }
             } catch {
                 $desktopFailures+="${desktop}: $($_.Exception.Message)"

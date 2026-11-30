@@ -141,10 +141,11 @@ IFN1(
       new_dest &= WORD_MASK;
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-
 #error Unsupported excluded original configuration
+
+
+
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 149
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -153,10 +154,23 @@ IFN1(
        */
 
 #ifdef TAKE_PROT_MODE_LIMIT_FAILURE
-
 #error Optional CCPU relative-jump limit profile is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* TAKE_PROT_MODE_LIMIT_FAILURE */
-#line 174
 
 #endif	/* TAKE_REAL_MODE_LIMIT_FAULT */
 

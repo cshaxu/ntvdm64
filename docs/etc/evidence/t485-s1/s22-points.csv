@@ -327,28 +327,18 @@ X00991,src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,replace,1085,1100,1,1,pen
 X00992,src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,replace,1110,1125,1,1,pending-owner-decision,"s23-cpu-operand-review.md: original cross-page mapping/user rights, segment-transfer length contradiction and signed bit address counterexamples"
 X01031,src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c,insert,29,29,0,2,pending-owner-decision,s23-cpu-task-review.md: actual TSS T-bit trap once before first instruction with sticky DR6 retained; exact shared event declaration
 X01034,src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c,insert,506,508,0,2,pending-owner-decision,s23-cpu-task-review.md: actual TSS T-bit trap once before first instruction with sticky DR6 retained; exact shared event declaration
-X01036,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,replace,43,43,1,1,unreviewed,
-X01037,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,168,165,0,1,unreviewed,
-X01038,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,253,251,0,2,unreviewed,
-X01039,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,255,255,0,2,unreviewed,
-X01040,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,313,315,0,2,unreviewed,
-X01041,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,315,319,0,2,unreviewed,
-X01042,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,374,380,0,2,unreviewed,
-X01043,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,376,384,0,2,unreviewed,
-X01044,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,438,448,0,2,unreviewed,
-X01045,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,441,453,0,2,unreviewed,
-X01046,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,584,598,0,2,unreviewed,
-X01047,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,587,603,0,2,unreviewed,
-X01048,src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c,insert,149,147,0,1,unreviewed,
-X01049,src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c,insert,174,159,0,1,unreviewed,
-X01050,src/mvdm-host/softpc.new/base/ccpu386/c_xtrn.c,insert,25,25,0,1,unreviewed,
-X01051,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,50,49,0,1,unreviewed,
-X01052,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,95,91,0,1,unreviewed,
-X01053,src/mvdm-host/softpc.new/base/ccpu386/call.c,replace,200,197,1,1,unreviewed,
-X01054,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,263,257,0,1,unreviewed,
-X01055,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,279,268,0,1,unreviewed,
-X01056,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,326,313,0,1,unreviewed,
-X01057,src/mvdm-host/softpc.new/base/ccpu386/call.c,insert,342,324,0,1,unreviewed,
+X01036,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,replace,43,43,1,1,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01038,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,253,253,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01039,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,255,257,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01040,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,313,317,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01041,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,315,321,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01042,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,374,382,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01043,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,376,386,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01044,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,438,450,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01045,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,441,455,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01046,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,584,600,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01047,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,587,605,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
+X01053,src/mvdm-host/softpc.new/base/ccpu386/call.c,replace,200,200,1,1,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
 X01058,src/mvdm-host/softpc.new/base/ccpu386/ccpupig.c,insert,321,19,0,1,unreviewed,
 X01059,src/mvdm-host/softpc.new/base/ccpu386/ccpupig.h,insert,168,16,0,1,unreviewed,
 X01060,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,32,26,0,1,unreviewed,

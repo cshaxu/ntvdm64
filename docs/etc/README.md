@@ -2444,3 +2444,5 @@ post-publication targeted checks.
 - [S23 P26 final90-file Full receipt](evidence/t485-s1/s23-p26-result.json).
 - [S23 task-switch and segment files91-96 review](evidence/t485-s1/s23-cpu-task-review.md).
 - [S23 P27 final delivery receipt](evidence/t485-s1/s23-p27-result.json).
+- [S23 exception and far-transfer files97-100 review](evidence/t485-s1/s23-cpu-exception-review.md).
+- [S23 P28 final100-file Full receipt](evidence/t485-s1/s23-p28-result.json).

@@ -160,9 +160,11 @@ LOCAL VOID check_for_shutdown IFN1(IU16, xcode)
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #endif	/* PIG */
 
-#line 168
       /* then carry on */
       c_cpu_continue();   /* DOES NOT RETURN */
       }
