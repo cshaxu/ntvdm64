@@ -363,13 +363,6 @@ X01349,src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,insert,187,193,0,25,pend
 X01350,src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,insert,252,283,0,5,pending-owner-decision,s23-vector-thread-review.md: actual layout compiler/link controls; native unwind negative control and DPMI completed-instruction retirement evidence
 X01351,src/mvdm-host/softpc.new/base/ccpu386/ntthread.h,insert,10,10,0,3,pending-owner-decision,s23-thread-return-review.md: typed void ABI and shared completion identifier; P32 actual native unwind/DPMI provider evidence
 X01354,src/mvdm-host/softpc.new/base/ccpu386/ret.c,replace,208,208,1,1,pending-owner-decision,s23-thread-return-review.md: historical RET SS:eSP contract and actual original-condition two-case failure; modern SDM limitation explicit
-X01358,src/mvdm-host/softpc.new/base/ccpu386/shrd.c,insert,119,119,0,1,unreviewed,
-X01359,src/mvdm-host/softpc.new/base/ccpu386/sidt.c,insert,45,44,0,1,unreviewed,
-X01360,src/mvdm-host/softpc.new/base/ccpu386/sidt.c,insert,68,67,0,1,unreviewed,
-X01361,src/mvdm-host/softpc.new/base/ccpu386/wbinvd.c,insert,46,38,0,1,unreviewed,
-X01362,src/mvdm-host/softpc.new/base/ccpu386/xadd.c,insert,60,40,0,1,unreviewed,
-X01363,src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,insert,31,31,0,1,unreviewed,
-X01364,src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,insert,4858,4848,0,1,unreviewed,
 X01365,src/mvdm-host/softpc.new/base/comms/com.c,insert,18,18,0,1,unreviewed,
 X01366,src/mvdm-host/softpc.new/base/comms/com.c,insert,27,23,0,1,unreviewed,
 X01367,src/mvdm-host/softpc.new/base/comms/com.c,insert,36,33,0,1,unreviewed,

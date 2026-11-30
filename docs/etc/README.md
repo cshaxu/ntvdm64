@@ -2457,3 +2457,5 @@ post-publication targeted checks.
 - [S23 P32 final120-file Full receipt](evidence/t485-s1/s23-p32-result.json).
 - [S23 P33 thread header and RETF review](evidence/t485-s1/s23-thread-return-review.md).
 - [S23 P33 delivery receipt](evidence/t485-s1/s23-p33-result.json).
+- [S23 P34 CPU tail layout review](evidence/t485-s1/s23-cpu-tail-layout-review.md).
+- [S23 P34 final130-file Full receipt](evidence/t485-s1/s23-p34-result.json).
