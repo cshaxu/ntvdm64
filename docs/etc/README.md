@@ -2482,3 +2482,5 @@ post-publication targeted checks.
 - [S23 debug-file branch-layout restoration](evidence/t485-s1/s23-debug-prefix-review.md) and [point identities](evidence/t485-s1/s23-debug-prefix-points.json).
 - [S23 RMM/compat95 binding](evidence/t485-s1/s23-rmm-compatibility.md): DOS7 metadata mismatch, scoped repair and verification state.
 - [S23 P42 final150-file Full and RMM/MIDI delivery](evidence/t485-s1/s23-p42-result.json).
+- [S23 debug/disk original layout recovery](evidence/t485-s1/s23-debug-disk-layout-review.md) and [per-file identities](evidence/t485-s1/s23-debug-disk-layout-points.json).
+- [S23 P43 final160-file Full receipt](evidence/t485-s1/s23-p43-result.json).

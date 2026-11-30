@@ -29,12 +29,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 32
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 41
 
 
 /*
@@ -151,8 +154,8 @@ IFN2(FDC_CMD_BLOCK *,command_block,FDC_RESULT_BLOCK *,result_block)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 159
 
     if (get_type_cmd(command_block) == FDC_SPECIFY)
     {
@@ -183,8 +186,8 @@ GLOBAL SHORT gfi_drive_on IFN1(UTINY,drive)
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 191
 
     /*
      * Route to the correct module.
@@ -197,8 +200,8 @@ GLOBAL SHORT gfi_drive_off IFN1(UTINY,drive)
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 205
 
     /*
      * Route to the correct module.
@@ -216,8 +219,8 @@ GLOBAL SHORT gfi_reset IFN2(FDC_RESULT_BLOCK *,result_block, UTINY, drive)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 224
 
     /*
      * Reset the appropriate drive.
@@ -244,8 +247,8 @@ GLOBAL SHORT gfi_high IFN2(UTINY,drive,half_word,datarate)
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 252
 
     /*
      * Route to the correct module.
@@ -259,8 +262,8 @@ GLOBAL SHORT gfi_drive_type IFN1(UTINY,drive)
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 267
 
     /*
      * Route to the correct module.
@@ -273,8 +276,8 @@ GLOBAL SHORT gfi_change IFN1(UTINY,drive)
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 281
 
     /*
      * Route to the correct module.
@@ -290,8 +293,9 @@ IFN4(UTINY, hostID, ConfigValues *,vals, NameTable *,table, CHAR *,err)
 	UNUSED(table);
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
+
+
 #endif /* SLAVEPC */
-#line 299
 
 	return host_gfi_rdiskette_valid(hostID, vals, err);
 }
@@ -301,8 +305,11 @@ gfi_floppy_change IFN2(UTINY, hostID, BOOL, apply)
 {
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
+
+
+
+
 #endif /* SLAVEPC */
-#line 313
 
 	host_gfi_rdiskette_change(hostID, apply);
 }
@@ -312,8 +319,8 @@ gfi_floppy_active IFN3(UTINY, hostID, BOOL, active, CHAR *,err)
 {
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
+
 #endif /* SLAVEPC */
-#line 324
 
 	return host_gfi_rdiskette_active(hostID, active, err);
 }
@@ -323,16 +330,38 @@ gfi_attach_adapter IFN2(UTINY, adapter, BOOL, attach)
 {
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* SLAVEPC */
-#line 353
 
 	config_activate((UTINY)(C_FLOPPY_A_DEVICE + adapter), attach);
 }
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 365
 
 /*
  * Initialize the GFI module.  Fill the function table with the GFI

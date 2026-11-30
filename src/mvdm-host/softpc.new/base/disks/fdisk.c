@@ -216,8 +216,12 @@ IMPORT	int	soft_reset;
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 225
 
 #include <stdio.h>
 #include TypesH
@@ -376,8 +380,21 @@ static int      disktobuffer(long);
 static int      buffertodisk(long);
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif				/* ANSI */
-#line 398
 
 /*
  * -----------------------------------------------------------------------
@@ -1483,7 +1500,6 @@ GLOBAL VOID fdisk_inb IFN2(io_addr, port, UTINY *,value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1503
 				break;
 			default:
 				dt1(DHW | PORTIO, 0, "inb on port %x(hex)\n", port)
@@ -1499,13 +1515,29 @@ GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 {
 #ifdef	JOKER
 #error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else	/* JOKER */
-#line 1537
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #endif
-#line 1541
 		switch (port)
 	{
 	case TFBASE:
@@ -1516,13 +1548,12 @@ GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
 #endif
-#line 1553
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
 #else
-#line 1557
 		dt1(DHW | PORTIO, INW_TRACE_HNDL, "inw on sector buffer", *value)
 #endif
 			break;
@@ -1552,7 +1583,6 @@ GLOBAL VOID fdisk_outb IFN2(io_addr, port, UTINY, value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1586
 		break;
 	case TFPCMP:
 		dt2(DHW | PORTIO, 0, "outb to port %x(hex),val %x(hex)\n",
@@ -1613,14 +1643,13 @@ GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #endif
-#line 1646
 		switch (port)
 	{
 	case TFBASE:
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
 #else
-#line 1653
 		dt1(DHW | PORTIO, OUTW_TRACE_HNDL, "outw to sector buffer",
 		    (unsigned) value)
 #endif
@@ -1631,8 +1660,8 @@ GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
 #endif
-#line 1665
 
 			break;
 	default:
@@ -1687,7 +1716,6 @@ GLOBAL VOID fdisk_ioattach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1719
 		patch_rom(DPB0, (unsigned char) (ncyls & 0xff));
 		patch_rom(DPB0+1, (unsigned char) (ncyls >> 8));
 		patch_rom(DPB0+2, nheads);
@@ -1695,7 +1723,6 @@ GLOBAL VOID fdisk_ioattach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1726
 		dt1(DHW | IOAD, 0, "drive 0 wiredup, total cyls %d\n",
 		    (unsigned) ncyls)
 	}
@@ -1717,7 +1744,6 @@ GLOBAL VOID fdisk_ioattach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1747
 		patch_rom(DPB1, (unsigned char)(ncyls & 0xff));
 		patch_rom(DPB1 + 1, (unsigned char)((ncyls >> 8)));
 		patch_rom(DPB1+2, nheads);
@@ -1725,7 +1751,6 @@ GLOBAL VOID fdisk_ioattach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1754
 		dt1(DHW | IOAD, 0, "drive 1 wiredup, total cyls %d\n",
 		    (unsigned) ncyls)
 	}
@@ -1756,7 +1781,6 @@ GLOBAL VOID fdisk_iodetach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1784
 		patch_rom(DPB0, 0);
 		patch_rom(DPB0 + 1, 0);
 		patch_rom(DPB0 + 2, 0);
@@ -1764,7 +1788,6 @@ GLOBAL VOID fdisk_iodetach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1791
 		dt0(DHW | IOAD, 0, "drive 0 unplugged\n")
 	}
 	if (drives[1].physattached)
@@ -1778,7 +1801,6 @@ GLOBAL VOID fdisk_iodetach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1804
 		patch_rom(DPB1, 0);
 		patch_rom(DPB1 + 1, 0);
 		patch_rom(DPB1 + 2, 0);
@@ -1786,7 +1808,6 @@ GLOBAL VOID fdisk_iodetach IFN0()
 #ifdef REAL_ROM
 #error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
 #endif
-#line 1811
 		dt0(DHW | IOAD, 0, "drive 1 unplugged\n")
 	}
 #endif // !NEC_98
@@ -1828,10 +1849,21 @@ GLOBAL VOID fdisk_physattach IFN1(int,driveno)
 }
 
 #ifdef macintosh
-
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* macintosh */
-#line 1867
 
 GLOBAL VOID fdisk_reset IFN0()
 {

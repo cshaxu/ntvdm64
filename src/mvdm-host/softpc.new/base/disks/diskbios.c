@@ -1,7 +1,9 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 7
 #include "insignia.h"
 #include "host_def.h"
 
@@ -22,12 +24,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 27
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 36
 
 /* includes */
 #include <stdio.h>
@@ -49,7 +54,6 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 57
 
 /* disk status BIOS variable location */
 #define DISK_STATUS1 0x474
@@ -74,8 +78,62 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 137
 /* command parameters structure */
 /* use ints to allow the compiler to chose the fastest type */
 typedef struct _com
@@ -116,8 +174,10 @@ LOCAL int tfstatus;
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 181
 
 /*
 * non-zero if drive 1 does not exist
@@ -161,8 +221,14 @@ LOCAL void hd_reset IPT2(int, drive, int, diag);
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 232
 /********************************************************/
 /* POST & DEBUG defines*/
 
@@ -223,10 +289,97 @@ DESCRIPTION	  : 	reads the CMOS to see if any disks.
 void disk_post IFN0()
 {
 #if defined(NEC_98)
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 383
 	UTINY diag;
 	UTINY disks;
 	UTINY ndisks;
@@ -381,8 +534,200 @@ LOCAL void hd_reset IFN2(int, drive, int, diag)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif				/* nPROD */
-#line 731
 
 
 /********************************************************/
@@ -393,12 +738,32 @@ LOCAL void (*disk_func[]) (void) =
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 741
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 767
 	disk_reset,		/* 0x00 */
 	return_status,		/* 0x01 */
 	disk_read,		/* 0x02 */
@@ -427,8 +792,60 @@ LOCAL void (*disk_func[]) (void) =
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* nPROD */
-#line 849
 
 /* Fixed disk BIOS mainline */
 void disk_io IFN0()
@@ -436,16 +853,42 @@ void disk_io IFN0()
 	register int BIOS_command;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 858
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 865
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 892
 
 #ifndef NEC_98
 	IDLE_disk();
@@ -457,15 +900,36 @@ void disk_io IFN0()
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 903
 	BIOS_command = getAH ();
 #endif // !NEC_98
 
 #ifndef PROD
-
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 933
 
 #ifndef NEC_98
 	/* clear up the status before we kick off */
@@ -476,8 +940,56 @@ void disk_io IFN0()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 993
 	/* setup our command structure from the remaining registers */
 	com.drive = getDL () & 0x7f;
 	com.sectors = getAL ();
@@ -505,8 +1017,17 @@ void disk_io IFN0()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1031
 	/* call our function if sensible ie the drive requested exists */
 	/* and the BIOS command is in a sensible range */
 	if (check_drive (com.drive)
@@ -523,8 +1044,23 @@ void disk_io IFN0()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1064
 	/* setup the applications return */
 	if (BIOS_command != 0x15)
 		setAH (rstatus ());
@@ -538,8 +1074,11 @@ void disk_io IFN0()
 		 */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif /* PROD */
-#line 1082
 		setCF (1);	/* cmd fails */
 	}
 	else
@@ -555,7 +1094,6 @@ LOCAL void badcmd IFN0()
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 1097
 	wstatus (STATUS_BAD_COMMAND);
 #endif // !NEC_98
 }
@@ -605,8 +1143,105 @@ LOCAL void disk_read IFN0()
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1245
 	long offset;
 	host_addr inbuf;
 	sys_addr pdata;
@@ -653,8 +1288,104 @@ LOCAL void disk_write IFN0()
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1389
 	long offset;
 	host_addr outbuf;
 	sys_addr pdata;
@@ -703,8 +1434,47 @@ LOCAL void disk_write IFN0()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1478
 /*0x04 disk verify sector */
 LOCAL void disk_verify IFN0()
 {
@@ -1088,13 +1858,283 @@ GLOBAL void fast_disk_bios_detach IFN1(int, drive)
 
 
 #ifdef WDCTRL_BOP
-
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* WDCTRL_BOP */
-#line 2090
 
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2141

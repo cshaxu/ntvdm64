@@ -46,12 +46,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 49
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 58
 
 
 /*
@@ -165,7 +168,6 @@ static half_word fdc_result_count;
 #ifdef macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
 #else
-#line 171
 static char fla_ndma_buffer[8192];
 #endif
 static int fla_ndma_buffer_count;
@@ -177,8 +179,18 @@ static int fla_ndma_sector_size;
 
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 194
 
 #ifdef BIT_ORDER2
 typedef union {
@@ -424,8 +436,11 @@ void fla_inb IFN2(io_addr, port, half_word *,value)
 	}
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 444
     }
     else
     {
@@ -699,8 +714,8 @@ void fla_outb IFN2(io_addr, port, half_word, value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 719
 
     fla_busy = FALSE;
 
@@ -805,10 +820,82 @@ static void fla_atomicxqt IFN0()
 }
 
 #else    /* NTVDM */
-
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif    /* NTVDM */
-#line 899
 
 
 static void fdc_request_write_data_to_cpu IFN0()
@@ -1047,8 +1134,12 @@ static void fla_ndma_unbump_sectid IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1143
 
 void fla_init IFN0()
 {
