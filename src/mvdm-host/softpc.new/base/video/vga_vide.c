@@ -24,8 +24,12 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 33
 
 /*
  *    O/S include files.
@@ -63,7 +67,6 @@
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 70
 
 #include "host_gfx.h"
 
@@ -145,10 +148,15 @@ int table;      /* Which table to use */
     rgb_struct rgb;
 
 #ifdef  macintosh
-
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #else   /* macintosh */
-#line 160
 
     switch (table)
     {
@@ -175,10 +183,11 @@ int table;      /* Which table to use */
     }
 
 #ifdef  macintosh
-
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
+
 #endif  /* macintosh */
-#line 191
 #endif  //NEC_98
 }
 
@@ -250,8 +259,10 @@ GLOBAL VOID vga_write_dot
 #ifndef NEC_98
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+
+
+
 #else
-#line 266
         long screen_offset;
         UTINY bank;
 
@@ -284,8 +295,21 @@ GLOBAL VOID vga_sensible_graph_scroll_up
         lines *= char_height;
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 313
         dest = sas_w_at_no_check(VID_ADDR)+ row*col_incr*char_height+col;
         source = dest+lines*col_incr;
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
@@ -326,8 +350,22 @@ GLOBAL VOID vga_sensible_graph_scroll_down
         lines *= char_height;
 #ifdef REAL_VGA
 #error Excluded unsupported REAL_VGA configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 369
         dest = sas_w_at_no_check(VID_ADDR)+ row*col_incr*char_height+col;
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
         if(screen_updated)
@@ -371,7 +409,6 @@ GLOBAL VOID vga_read_attrib_char IFN3(LONG, col, LONG, row, LONG, page)
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 412
         screen = &EGA_plane0123[row*scan_length*char_height+8*col];
 #endif  /* REAL_VGA */
         for(i=0;i<char_height;i++)
@@ -401,7 +438,6 @@ GLOBAL VOID vga_read_dot IFN3(LONG, page, LONG, pixcol, LONG, row)
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 441
         screen = &EGA_plane0123[8*row*sas_w_at_no_check(VID_COLS)+pixcol];
 #endif  /* REAL_VGA */
         setAL(*screen) ; /* WOW - that's easy!! */
@@ -660,7 +696,6 @@ void vga_disp_func()
 #if defined(NTVDM) && defined(X86GFX)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif  /* NTVDM & X86GFX */
-#line 699
 
         /* check that we really are a VGA */
 #ifndef HERC
@@ -668,7 +703,6 @@ void vga_disp_func()
 #else
 #error DIVERGENCE MVDM-HOST-DIV-523: HERC alternative is not selected; see mirror register.
 #endif  /* HERC */
-#line 706
         {
                 /* we are not -so this function is not implemented */
                 not_imp();
@@ -677,8 +711,8 @@ void vga_disp_func()
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
 #endif  /* HERC */
-#line 716
         video_mode = sas_hw_at_no_check(vd_video_mode);
 #ifdef V7VGA
         if ((video_mode == 1) && extensions_controller.foreground_latch_1)
@@ -693,8 +727,8 @@ void vga_disp_func()
  */
 #if defined(NTVDM) && defined(X86GFX)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #else
-#line 732
         sas_storew(buf,INT10_1B_DATA);
         sas_storew(buf+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
@@ -731,8 +765,8 @@ void vga_disp_func()
         }
 #else
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+
 #endif /* V7VGA */
-#line 770
         sas_store(buf+0x2A, (IU8)(get_scanlines()));
 
         outb(EGA_SEQ_INDEX,3);
@@ -758,8 +792,43 @@ void vga_disp_func()
         setAX(0x1B); /* We did it! */
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* HERC */
-#line 832
 #endif  //NEC_98
 }
 

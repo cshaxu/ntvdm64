@@ -142,9 +142,11 @@ try {
   @{pid=$audio.Id;timeoutSeconds=60;endpoint='default render loopback';storesAudio=$false}|ConvertTo-Json|Set-Content "$root/audio-process.json"
   $ready=[Diagnostics.Stopwatch]::StartNew()
   while(!(Test-Path "$root/audio-ready.txt")){
-   if($audio.HasExited -or $ready.ElapsedMilliseconds -gt 5000){throw 'Audio output observer could not start'}
+   if($audio.HasExited){throw "Audio output observer exited before ready: $($audio.ExitCode)"}
+   if($ready.ElapsedMilliseconds -gt 30000){throw 'Audio output observer startup exceeded 30 seconds'}
    Start-Sleep -Milliseconds 20
   }
+  @{readyMs=$ready.ElapsedMilliseconds;deadlineMs=30000}|ConvertTo-Json|Set-Content "$root/audio-startup.json"
  }
  $process=[Diagnostics.Process]::Start($info);$null=$process.Handle
  @{pid=$process.Id;start=$process.StartTime.ToUniversalTime().ToString('o');arguments=@($info.ArgumentList);timeoutSeconds=$(if($DebugObserver){135}else{55})}|ConvertTo-Json|Set-Content "$root/observer.process.json"

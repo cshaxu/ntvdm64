@@ -2503,6 +2503,7 @@ post-publication targeted checks.
 - [S23 mouse I/O complete-file review](evidence/t485-s1/s23-mouse-io-review.md) and [point identities](evidence/t485-s1/s23-mouse-io-points.json).
 - [S23 P51 mouse restoration delivery receipt](evidence/t485-s1/s23-p51-result.json).
 - [Win2.03 setup independent delivery evidence](evidence/win203-setup.md).
+- [Win3.0 setup delivery and Win203 option revalidation](evidence/win30-setup.md) and [receipt](evidence/win30-setup-result.json).
 - [S23 support entry/layout review](evidence/t485-s1/s23-support-entry-review.md) and [point identities](evidence/t485-s1/s23-support-entry-points.json).
 - [S23 P52 original argc chain delivery receipt](evidence/t485-s1/s23-p52-result.json).
 - [S23 support/system review](evidence/t485-s1/s23-support-system-review.md) and [point identities](evidence/t485-s1/s23-support-system-points.json).
@@ -2514,3 +2515,5 @@ post-publication targeted checks.
 - [S23 desktop and audio prerequisite classification](evidence/t485-s1/s23-test-environment-review.md).
 
 - [S23 P55 final-package receipt](evidence/t485-s1/s23-p55-result.json).
+- [S23 GVI review](evidence/t485-s1/s23-video-gvi-review.md) and [point evidence](evidence/t485-s1/s23-video-gvi-points.json).
+- [Win3.0 side investigation; incomplete candidate evidence](evidence/win30/investigation.md).

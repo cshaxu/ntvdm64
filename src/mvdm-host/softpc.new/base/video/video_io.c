@@ -19,8 +19,12 @@
 #ifndef NEC_98
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 28
 #endif // !NEC_98
 
 
@@ -43,8 +47,52 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 96
 
 #define check_video_func(AH)	(AH < EGA_FUNC_SIZE)
 

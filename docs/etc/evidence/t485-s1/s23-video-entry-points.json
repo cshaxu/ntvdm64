@@ -8941,7 +8941,7 @@
     "points": -636,
     "lines": -643
   },
-  "delivery": "Cached full build0, dual26 publication and consolidated final-package Full32/32 passed. Initial Win95 failures and tool preparation failures retained; commit/push pending.",
+  "delivery": "Delivered0ee0fac07: cached full build, dual26 publication, consolidated Full32/32, governance, commit and push",
   "measurement_note": "Final complete population recount: build/t485-s23/p55/census-checkpoint250; raw-byte-sensitive nonerror totals confirmed with zero unresolved exclusions",
   "virtual_crtc_evidence": {
     "commit": "c3df64bdf0ec31d4760d5434c5b8129b5d2bc373",

@@ -1,8 +1,6 @@
 #if (defined(JAPAN) || defined(KOREA)) && !defined(i386)
-#line 2
 #include <windows.h>
 #endif // (JAPAN || KOREA)&& !i386
-#line 4
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -47,9 +45,7 @@
 
 
 #ifndef NEC_98
-#line 48
 #ifdef SEGMENTATION
-#line 49
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -57,9 +53,7 @@
 
 
 #endif
-#line 56
 #endif // !NEC_98
-#line 57
 
 
 /*
@@ -88,66 +82,49 @@
 #include "video.h"
 #include "cga.h"
 #ifdef	EGG
-#line 85
 #include "egacpu.h"
 #include "egaports.h"
 #endif	/* EGG */
-#line 88
 #include "equip.h"
 #include "debug.h"
 #include "timer.h"
 #ifndef PROD
-#line 92
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 94
 #include "egavideo.h"
 #include "host_gfx.h"
 #include "cpu_vid.h"
 #include "ga_defs.h"
 #if defined(JAPAN) || defined(KOREA)
-#line 99
 #include <conapi.h>
 #include "nt_graph.h" // for SetConsoleEUDC()
 #include "egagraph.h" // for SetVram()
 #endif // JAPAN || KOREA
-#line 103
 
 #if defined(NEC_98)
-#line 105
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 107
 
 #ifdef	EGG
-#line 109
 #define	VD_ROWS_ON_SCREEN	sas_hw_at_no_check(vd_rows_on_screen)
 #else
-#line 111
 #error DIVERGENCE MVDM-HOST-DIV-540: non-EGG branch is not selected; see mirror register.
 #endif	/* EGG */
-#line 113
 
 
 #ifndef NEC_98
-#line 116
 #ifdef NTVDM
-#line 117
 short		stream_io_dirty_count_32 = 0;
 half_word  *	stream_io_buffer = NULL;
 boolean 	stream_io_enabled = FALSE;
 word		stream_io_buffer_size = 0;
 word  * 	stream_io_dirty_count_ptr = NULL;
 #ifdef MONITOR
-#line 123
 sys_addr	stream_io_bios_busy_sysaddr;
 #endif
-#line 125
 
 #endif
-#line 127
 #endif // !NEC_98
-#line 128
 
 
 
@@ -162,16 +139,12 @@ sys_addr	stream_io_bios_busy_sysaddr;
  * mode behind the BIOS's back.
  */
 #if defined(NEC_98)
-#line 142
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 144
 GLOBAL sys_addr video_pc_low_regen,video_pc_high_regen;
 #endif // !NEC_98
-#line 146
 
 #if defined(JAPAN) || defined(KOREA)
-#line 148
 GLOBAL byte Int10Flag[80*50];
 GLOBAL byte NtInt10Flag[80*50];
 
@@ -194,10 +167,8 @@ GLOBAL int DosvVramSize;
 #define DOSV_VRAM_SIZE 8000               // 8/6/1993 V-KazuyS
 GLOBAL word textAttr;                   // for screen attributes
 #endif
-#line 170
 
 #ifdef JAPAN
-#line 172
 GLOBAL int  Int10FlagCnt = 0;
 
 // #4183: status line of oakv(DOS/V FEP) doesn't disappear -yasuho
@@ -214,11 +185,84 @@ GLOBAL half_word IMEStatusLines;
 
 /* internal function declarations */
 #if defined(NEC_98)
-#line 186
 #error Unsupported NEC PC-98 configuration
-#line 263
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 264
 LOCAL sys_addr 	extend_addr IPT1(sys_addr,addr);
 LOCAL half_word fgcolmask IPT1(word, rawchar);
 LOCAL word 	expand_byte IPT1(word, lobyte);
@@ -227,11 +271,10 @@ LOCAL void 	M6845_reg_init IPT2(half_word, mode, word, base);
 LOCAL void 	vd_dummy IPT0();
 
 #ifdef HERC
-#line 272
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-#line 275
+
+
 #endif /* HERC */
-#line 276
 
 void (*video_func[]) () = {
 				vd_set_mode,
@@ -252,15 +295,12 @@ void (*video_func[]) () = {
 				vd_get_mode,
 				vd_dummy,
 #ifdef HERC
-#line 296
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-#line 298
+
 #else /* !HERC */
-#line 299
 				vd_dummy,
 				vd_dummy,
 #endif /* HERC */
-#line 302
 				vd_write_string,
 				vd_dummy,
 				vd_dummy,
@@ -270,20 +310,15 @@ void (*video_func[]) () = {
 				vd_dummy,
 				vd_dummy,
 #ifdef VGG
-#line 311
 				vga_disp_func,
 #else /* !VGG */
-#line 313
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
 #endif /* VGG */
-#line 315
 				vd_dummy,
 			   };
 #endif // !NEC_98
-#line 318
 
 #ifndef NEC_98
-#line 320
 unsigned char   valid_modes[] =
         {
                 ALL_MODES,              /* Mode 0. */
@@ -327,16 +362,13 @@ MODE_ENTRY vd_mode_table[] = {
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,80,2,2,/* 640x350 EGA 'mono' */
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,80,16,2,/* 640x350 EGA 16 colour */
 #ifdef VGG
-#line 363
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,80,2,1,/* 640x480 EGA++ 2 colour */
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,80,16,1,/* 640x480 EGA++ 16 colour */
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,40,256,1,/* 320x200 VGA 256 colour */
 #endif
-#line 367
 	};
 
 #ifdef V7VGA
-#line 370
 MODE_ENTRY vd_ext_text_table[] = {
 	0xB8000L, 0xBFFFFL, VD_CLEAR_TEXT,VD_BAD_MODE,80,16,8,/* 80x43 V7VGA 16 colour */
 	0xB8000L, 0xBFFFFL, VD_CLEAR_TEXT,VD_BAD_MODE,132,16,8,/* 132x25 V7VGA 16 colour */
@@ -359,7 +391,6 @@ MODE_ENTRY vd_ext_graph_table[] = {
 	0xA0000L, 0xAFFFFL, VD_CLEAR_GRAPHICS,VD_BAD_MODE,100,256,1,/* 800x600 V7VGA 256 colour */
 	};
 #endif /* V7VGA */
-#line 392
 
 /*
  * Macros to calculate the offset from the start of the screen buffer
@@ -393,7 +424,6 @@ LOCAL void sensible_graph_scroll_down IPT6(int, t_row, int, l_col, int, rowsdiff
 LOCAL void kinky_scroll_up IPT7(int, t_row, int, l_col, int, rowsdiff, int, colsdiff, int, lines, int, attr, int, vd_cols_on_screen);
 LOCAL void kinky_scroll_down IPT7(int, t_row, int, l_col, int, rowsdiff, int, colsdiff, int, lines, int, attr, int, vd_cols_on_screen);
 #endif // !NEC_98
-#line 425
 
 /*
  * ============================================================================
@@ -402,7 +432,6 @@ LOCAL void kinky_scroll_down IPT7(int, t_row, int, l_col, int, rowsdiff, int, co
  */
 
 #ifdef JAPAN
-#line 433
 GLOBAL int dbcs_first[0x100] = {
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, // 0x
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
@@ -433,20 +462,16 @@ GLOBAL int dbcs_first[0x100] = {
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, // Dx
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
 #if defined(NEC_98)
-#line 463
 #error Unsupported NEC PC-98 configuration
-#line 465
+
 #else  // !NEC_98
-#line 466
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  // Ex
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,
 #endif // !NEC_98
-#line 469
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  // Fx
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  FALSE, FALSE, FALSE
 	};
 #elif defined(KOREA) // JAPAN
-#line 473
 GLOBAL int dbcs_first[0x100] = {
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, // 0x
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
@@ -482,10 +507,8 @@ GLOBAL int dbcs_first[0x100] = {
                 TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  FALSE
         };
 #endif // KOREA
-#line 508
 
 #if defined(JAPAN) || defined(KOREA)
-#line 510
 GLOBAL int BOPFromDispFlag = FALSE;
 GLOBAL int BOPFromNtDisp1Flag = FALSE;
 GLOBAL sys_addr DBCSVectorAddr = 0;
@@ -495,31 +518,25 @@ GLOBAL int DBCSVectorLen = 0;
 int is_us_mode()
 {
 #if defined(NEC_98)
-#line 519
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 521
     if ( ( BOPFromDispFlag == TRUE ) &&  DBCSVectorAddr != 0 &&
 	 ( sas_w_at_no_check(DBCSVectorAddr) != 0x00 ) )
         return FALSE;   // Not US mode
     else
         return TRUE;    // US mode
 #endif // !NEC_98
-#line 527
 }
 
 #ifndef NEC_98
-#line 530
 void SetDBCSVector( int CP )
 {
     int i, j;
     sys_addr ptr;
 
 #ifdef JAPAN_DBG
-#line 536
     DbgPrint( " SetDBCSVector(%d) BOPFromDispFlag=%d, BOPFromNtDisp1Flag=%d\n", CP, BOPFromDispFlag, BOPFromNtDisp1Flag );
 #endif
-#line 538
 
     if ( !BOPFromDispFlag && !BOPFromNtDisp1Flag )
         return;
@@ -575,7 +592,6 @@ void SetVram()
 {
 
 #ifdef i386
-#line 593
     if ( !is_us_mode() ) {
         // set_up_screen_ptr() vga_mode.c
         set_screen_ptr( (byte *)DosvVramPtr );
@@ -590,10 +606,8 @@ void SetVram()
         set_screen_length( DosvVramSize );
 
 #ifdef JAPAN_DBG
-#line 607
         DbgPrint( "NTVDM: SetVram() video_pc_low_regen %x, high %x, gvi_pc_low_regen %x, high %x len%d\n", video_pc_low_regen, video_pc_high_regen, gvi_pc_low_regen, gvi_pc_high_regen, get_screen_length() );
 #endif
-#line 609
     }
     else {
         // set_up_screen_ptr() vga_mode.c
@@ -609,13 +623,10 @@ void SetVram()
         set_screen_length(get_offset_per_line()*get_screen_height()/get_char_height());
 
 #ifdef JAPAN_DBG
-#line 624
         DbgPrint( "NTVDM: SetVram() video_pc_low_regen %x, high %x, gvi_pc_low_regen %x, high %x len%d\n", video_pc_low_regen, video_pc_high_regen, gvi_pc_low_regen, gvi_pc_high_regen, get_screen_length() );
 #endif
-#line 626
     }
 #endif // i386
-#line 628
 }
 
 // IME will change status line with set mode
@@ -625,10 +636,8 @@ void SetModeForIME()
     half_word video_mode;
     extern UINT ConsoleOutputCP;
 #ifdef X86GFX
-#line 637
     extern word int10_seg, int10_caller;
 #endif // X86GFX
-#line 639
 
     if (!BOPFromDispFlag)
         return;
@@ -644,15 +653,12 @@ void SetModeForIME()
         sas_store_no_check( SetModeFlagPtr, 1 );
         setAX((word)video_mode);    /* IME expects setmode */
 #ifdef X86GFX
-#line 654
         exec_sw_interrupt( int10_seg, int10_caller );
 #else // !X86GFX
-#line 656
         setCS(VIDEO_IO_SEGMENT);
         setIP(VIDEO_IO_RE_ENTRY);
         host_simulate();
 #endif // !X86GFX
-#line 660
         sas_store_no_check( SetModeFlagPtr, 0 );
         setCS(CS_save);             /* Restore CS,IP */
         setIP(IP_save);
@@ -661,21 +667,16 @@ void SetModeForIME()
     PrevCP = ConsoleOutputCP;
 }
 #endif // !NEC_98
-#line 668
 #endif // JAPAN || KOREA
-#line 669
 
 #ifndef NEC_98
-#line 671
 GLOBAL VOID
 simple_bios_byte_wrt IFN2(ULONG, ch, ULONG, ch_addr)
 {
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr) = (UTINY)ch;
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#line 676
 #error Unsupported excluded original configuration
 #endif	/* not EGG or C_VID or A_VID */
-#line 678
 }
 
 GLOBAL VOID
@@ -684,10 +685,8 @@ simple_bios_word_wrt IFN2(ULONG, ch_attr, ULONG, ch_addr)
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr) = (UTINY)ch_attr;
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr + 1) = (UTINY)(ch_attr >> 8);
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#line 686
 #error Unsupported excluded original configuration
 #endif	/* not EGG or C_VID or A_VID */
-#line 688
 }
 
 /*
@@ -717,10 +716,8 @@ GLOBAL void vd_set_mode IFN0()
     if ((half_word)current_video_mode > VD_MAX_MODE ||
 	vd_mode_table[current_video_mode].mode_control_val == VD_BAD_MODE) {
 #ifndef PROD
-#line 717
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 719
         return;
     }
     if (equip_flag.bits.video_mode == VIDEO_MODE_80X25_BW) {
@@ -744,16 +741,14 @@ GLOBAL void vd_set_mode IFN0()
 	     * Clear the video area
 	     */
 #ifdef REAL_VGA
-#line 742
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 745
+
+
 #else
-#line 746
 	    sas_fillsw(video_pc_low_regen,
 				vd_mode_table[sas_hw_at_no_check(vd_video_mode)].clear_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif
-#line 750
 
 	    /*
 	     * Force a redraw
@@ -772,10 +767,8 @@ GLOBAL void vd_set_mode IFN0()
     }
 
 #ifdef EGG
-#line 768
     sas_store_no_check(vd_rows_on_screen, 24);
 #endif
-#line 770
     sas_store_no_check (vd_current_page , 0);
 
     /*
@@ -802,15 +795,12 @@ GLOBAL void vd_set_mode IFN0()
      * Clear the video area
      */
 #ifdef REAL_VGA
-#line 796
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 798
+
 #else
-#line 799
     sas_fillsw(video_pc_low_regen, vd_mode_table[sas_hw_at_no_check(vd_video_mode)].clear_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif
-#line 802
 
     /*
      * re-enable video for this mode
@@ -893,7 +883,6 @@ GLOBAL void vd_set_cursor_position IFN0()
     vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 
 #if defined(JAPAN) || defined(KOREA)
-#line 884
     // for assist calc installer
     // assist calc installer doesn't set BH register to 0
     // In MS-DOS/V it was only support page number == 0
@@ -906,10 +895,8 @@ GLOBAL void vd_set_cursor_position IFN0()
     else
         sas_storew_no_check(VID_CURPOS+(getBH()*2), getDX());
 #else // !JAPAN && !KOREA
-#line 896
     sas_storew_no_check(VID_CURPOS+(getBH()*2), getDX());
 #endif // !JAPAN && !KOREA
-#line 898
 
     if (sas_hw_at_no_check(vd_current_page) == getBH()) {           /* display if this page */
 
@@ -980,10 +967,8 @@ GLOBAL void vd_get_light_pen IFN0()
     }
     else {		        /* not supported */
 #ifndef PROD
-#line 968
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 970
     }
 }
 
@@ -999,10 +984,8 @@ GLOBAL void vd_set_active_page IFN0()
     word cur_pos,vd_addr_6845,vd_crt_start,vd_cols_on_screen;
     half_word vd_cursor_col, vd_cursor_row;
 #ifdef V7VGA
-#line 985
     UTINY bank;
 #endif
-#line 987
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -1020,7 +1003,6 @@ GLOBAL void vd_set_active_page IFN0()
     sas_store_no_check (vd_current_page , getAL());
 
 #ifdef V7VGA
-#line 1004
 	/*
 	 *	This function is used by the Video 7 to set the bank for the
 	 *	hi-res V7 graphics modes.
@@ -1036,7 +1018,6 @@ GLOBAL void vd_set_active_page IFN0()
 		return;
 	}
 #endif /* V7VGA */
-#line 1019
 
     /* start of screen */
     vd_crt_start = sas_w_at_no_check(VID_LEN) * sas_hw_at_no_check(vd_current_page);
@@ -1097,10 +1078,8 @@ GLOBAL void vd_scroll_up IFN0()
     int t_row,b_row,l_col,r_col,lines,attr;
     int rowsdiff,colsdiff;
 #ifdef JAPAN
-#line 1079
     int text_flag = 0;
 #endif // JAPAN
-#line 1081
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -1115,7 +1094,6 @@ GLOBAL void vd_scroll_up IFN0()
     attr = getBH();
 
 #ifdef	JAPAN
-#line 1095
     // #4183: status line of oakv(DOS/V FEP) doesn't disappear -yasuho
     // $disp.sys is also be able to scroll in IME status lines.
     if (!is_us_mode()) {
@@ -1130,14 +1108,12 @@ GLOBAL void vd_scroll_up IFN0()
 	    t_row = VD_ROWS_ON_SCREEN;
     }
 #else // !JAPAN
-#line 1109
     if(b_row > VD_ROWS_ON_SCREEN)
 		b_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 
     if(t_row > VD_ROWS_ON_SCREEN)
 		t_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 #endif // !JAPAN
-#line 1115
 
     if (r_col < l_col)		/* some dipstick has got their left & right mixed up */
     {
@@ -1147,13 +1123,11 @@ GLOBAL void vd_scroll_up IFN0()
     }
 
 #ifdef JAPAN
-#line 1124
     // for HANAKO v2 installer, it sets DL to 0x80 ( >=vd_cols_on_screen)
     // And when app set DL=0x4f, text_scroll should be run
     if ( r_col == 0x80 || r_col == 0x4f)
         text_flag = 1;
 #endif // JAPAN
-#line 1129
     if ( r_col >= vd_cols_on_screen )
     	r_col = vd_cols_on_screen-1;
 
@@ -1165,28 +1139,21 @@ GLOBAL void vd_scroll_up IFN0()
 	lines = rowsdiff;
     }
 #ifdef JAPAN
-#line 1140
     // for HANAKO v2 installer, it sets DL to 0x80 ( >=vd_cols_on_screen )
     if(r_col == vd_cols_on_screen-1 && !text_flag)
 #else // !JAPAN
-#line 1143
     if(r_col == vd_cols_on_screen-1)
 #endif // !JAPAN
-#line 1145
     {
 #ifdef EGG
-#line 1147
 	if(ega_mode())
     		ega_sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  ifdef VGG
-#line 1150
 	else if(vga_256_mode())
     		vga_sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  endif
-#line 1153
 	else
 #endif
-#line 1155
     	kinky_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr,vd_cols_on_screen);
     }
     else
@@ -1194,25 +1161,19 @@ GLOBAL void vd_scroll_up IFN0()
 	if(alpha_num_mode())
     		sensible_text_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGG
-#line 1162
 #  ifdef VGG
-#line 1163
 	else if(vga_256_mode())
     		vga_sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  endif
-#line 1166
 	else if(ega_mode())
     		ega_sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #endif
-#line 1169
 	else
     		sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGA_DUMP
-#line 1172
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-#line 1174
+
 #endif
-#line 1175
     /*
      * re-enable video for this mode, if on a CGA adaptor (fixes ROUND42 bug).
      */
@@ -1220,12 +1181,10 @@ GLOBAL void vd_scroll_up IFN0()
     	outb(CGA_CONTROL_REG, vd_mode_table[sas_hw_at_no_check(vd_video_mode)].mode_control_val);
     }
 #ifdef	JAPAN
-#line 1182
     // mskkbug#2757 works2.5 garbage remains after exiting install -yasuho
     // We need flush screen when scroll the screen.
     Int10FlagCnt++;
 #endif // JAPAN
-#line 1186
 }
 
 /*
@@ -1236,27 +1195,22 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 {
     register sys_addr	source, dest;
 #if !defined(i386) && defined(JAPAN)
-#line 1196
     register sys_addr sourceV, destV;
     int                 linesdiff;
     word attrW = (word)((attr << 8)|' ');
 #endif // !i386 && JAPAN
-#line 1200
     register int	col_incr,i;
     boolean 		screen_updated = FALSE;
     int			vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 #ifdef JAPAN
-#line 1204
     // for mskkbug #875
     byte *p = &Int10Flag[t_row * vd_cols_on_screen + l_col];
 #endif // JAPAN
-#line 1207
 
 
 	/* Set origin of data movement for calculating screen refresh */
 
 #if defined(JAPAN) && defined(i386)
-#line 1212
     // mode73h support
     if ( !is_us_mode() && ( sas_hw_at_no_check (DosvModePtr) == 0x73 ) ) {
        source = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row)*2 + video_pc_low_regen;
@@ -1269,22 +1223,17 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
     }
 #else // !JAPAN || !i386
     source = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row) + vd_text_mode().start_addr;
-#line 1224
 #if !defined(i386) && defined(JAPAN)
-#line 1225
     sourceV = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row) + DosvVramPtr;
 #endif // !i386 && JAPAN
-#line 1227
     col_incr = sas_w_at_no_check(VID_COLS) * 2;	/* offset to next line */
 #endif // !JAPAN || !i386
-#line 1229
 
 	/* Try to scroll the adaptor memory & host screen. */
 
 	if( source >= get_screen_base() )
 	{
 #if defined(JAPAN) && defined(i386)
-#line 1235
 	    // mode73h support
 	    if ( !is_us_mode() && ( sas_hw_at_no_check (DosvModePtr) == 0x73 ) ) {
                 screen_updated = (*update_alg.scroll_up)(source,4*colsdiff,rowsdiff,attr,lines,0);
@@ -1293,18 +1242,14 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
                 screen_updated = (*update_alg.scroll_up)(source,2*colsdiff,rowsdiff,attr,lines,0);
             }
 #else // !JAPAN || !i386
-#line 1243
 	    screen_updated = (*update_alg.scroll_up)(source,2*colsdiff,rowsdiff,attr,lines,0);
 #endif // !JAPAN || i386
-#line 1245
 	}
 
     dest = source;
 #if !defined(i386) && defined(JAPAN)
-#line 1249
     destV = sourceV;
 #endif // !i386 && JAPAN
-#line 1251
 /*
  * We dont need to move data which would be scrolled off the
  * window. So point source at the first line which needs to
@@ -1315,25 +1260,19 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
  */
     source += lines*col_incr;	
 #if !defined(i386) && defined(JAPAN)
-#line 1261
     sourceV += lines*col_incr;
     linesdiff = vd_cols_on_screen * lines;
 #endif // !i386 && JAPAN
-#line 1264
     for(i = 0; i < rowsdiff-lines; i++)
     {
 #ifdef REAL_VGA
-#line 1267
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1269
 #ifdef JAPAN
-#line 1270
 		// for RAID #875
 		if( !screen_updated ) {
 		    // mode73h support
 #ifdef i386
-#line 1274
 		    if ( !is_us_mode() && (sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
 	  	        sas_move_bytes_forward (source, dest, colsdiff*4);
                     }
@@ -1342,76 +1281,58 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
                     }
 
 #else // !i386
-#line 1282
 	    sas_move_bytes_forward (source, dest, colsdiff*2);
 	    if ( !is_us_mode() )
 	      sas_move_bytes_forward (sourceV, destV, colsdiff*2);
 #endif // !i386
-#line 1286
                     {
                         register int i;
 
                         for ( i = 0; i < colsdiff; i++ ) {
 #ifdef i386
-#line 1291
                             p[i] = ( p[i+vd_cols_on_screen] | INT10_CHANGED );
 #else // !i386
-#line 1293
 //I think this is correct!!
                             p[i] = ( p[i+linesdiff] | INT10_CHANGED );
 #endif // !i386
-#line 1296
                         }
                     }
                 }
 #else // !JAPAN
-#line 1300
 		if( !screen_updated )
 			sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif // !JAPAN
-#line 1303
 #endif
-#line 1304
 
 		/* next line */
 		source += col_incr;
 		dest += col_incr;
 #ifdef JAPAN
-#line 1309
 #if !defined(i386)
-#line 1310
 		sourceV += col_incr;
 		destV += col_incr;
 #endif // !i386
-#line 1313
                 p += vd_cols_on_screen;
 #endif // JAPAN
-#line 1315
     }
 
 /* moved all the data we were going to move - blank the cleared region */
 
 #if !defined(i386) && defined(JAPAN)
-#line 1320
     if( sas_hw_at_no_check(DosvModePtr) == 0x73 )
       attrW = 0;
 #endif // !i386 && JAPAN
-#line 1323
 
     while(lines--)
     {
 #ifdef REAL_VGA
-#line 1327
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1329
 #ifdef JAPAN
-#line 1330
 		// for mskkbug #875
 		if( !screen_updated ) {
 		// mode73h support
 #ifdef i386
-#line 1334
 		    if ( !is_us_mode() && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
                         unsigned long *destptr = (unsigned long *)dest;
                         int i;
@@ -1424,20 +1345,16 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 		        sas_fillsw(dest, (attr << 8)|' ', colsdiff);
                     }
 #else // !i386
-#line 1346
                     sas_fillsw(dest, (attr << 8)|' ', colsdiff);
 		    //add Apr. 18 1994 DosvVram holds extended attributes
 		    if ( !is_us_mode() )
 		      sas_fillsw(destV, attrW, colsdiff);
 #endif // !i386
-#line 1351
 #ifdef i386
-#line 1352
 // "p" (Int10Flag) is on 32 bit address space, so we must no use "sas" function
 // to access 32 bit address.
                     sas_fills( (sys_addr)p, ( INT10_SBCS | INT10_CHANGED ), colsdiff );
 #else // !i386
-#line 1356
                     {
 		      register int i = colsdiff;
 		      register byte *pp = p;
@@ -1446,27 +1363,19 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
 		      }
 		    }
 #endif // !i386
-#line 1364
                 }
 #else // !JAPAN
-#line 1366
 		if( !screen_updated )
 			sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif // !JAPAN
-#line 1369
 #endif
-#line 1370
 		dest += col_incr;
 #ifdef JAPAN
-#line 1372
 #if !defined(i386)
-#line 1373
 		destV += col_incr;
 #endif // !i386
-#line 1375
                 p += vd_cols_on_screen;
 #endif // JAPAN
-#line 1377
     }
 }
 
@@ -1517,24 +1426,18 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 	for(i = 0; i < rowsdiff-lines; i++)
 	{
 #ifdef REAL_VGA
-#line 1427
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1429
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
-#line 1431
 		/*
 		 * graphics mode has to cope with odd bank as well
 		 */
 #ifdef REAL_VGA
-#line 1435
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1437
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
-#line 1439
 		source += SCAN_LINE_LENGTH;
 		dest += SCAN_LINE_LENGTH;
 	}
@@ -1544,15 +1447,12 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 	while( lines-- )
 	{
 #ifdef REAL_VGA
-#line 1448
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 1450
+
 #else
-#line 1451
 		sas_fills(dest, (IU8)attr, colsdiff);
 		sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
-#line 1454
 		dest += SCAN_LINE_LENGTH;
 	}
 }
@@ -1584,14 +1484,12 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 	rowsdiff *= 4;		/* 8 scans per char - 4 per bank */
 	lines *= 4;		/* scan lines */
 #ifdef NTVDM
-#line 1485
 	/* mode 4 and 5 have 40 rows with 4 pixels/byte while
 	 * mode 6 has 80 rows with 8 pixels/byte.
 	 * They have the same line increment value
 	 */
 	col_incr = SCAN_LINE_LENGTH;
 #endif
-#line 1491
 	if (sas_hw_at_no_check(vd_video_mode) != 6) {
 	    colsdiff *= 2;		/* 4 pixels/byte */
 	    /* set origin of data movement for calculating screen refresh */
@@ -1604,10 +1502,8 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 
     default:
 #ifndef PROD
-#line 1503
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1505
 	;
     }
 
@@ -1625,13 +1521,10 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
     if (is_alpha) {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#line 1522
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1524
 		sas_move_bytes_forward (source,dest, colsdiff*2);
 #endif
-#line 1526
 	        /* next line */
 	        source += col_incr;
 	        dest += col_incr;
@@ -1640,24 +1533,18 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
      else {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#line 1534
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1536
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
-#line 1538
 	        /*
 	         * graphics mode has to cope with odd bank as well
 	         */
 #ifdef REAL_VGA
-#line 1542
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1544
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
-#line 1546
 	        source += SCAN_LINE_LENGTH;
 	        dest += SCAN_LINE_LENGTH;
 	    }
@@ -1672,13 +1559,10 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 		lines = 0; /* force termination */
 	    }
 #ifdef REAL_VGA
-#line 1560
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1562
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
-#line 1564
 	    dest += col_incr;
         }
     }
@@ -1686,15 +1570,12 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 
 	while( lines-- ) {
 #ifdef REAL_VGA
-#line 1571
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 1573
+
 #else
-#line 1574
 	    sas_fills(dest, (IU8)attr, colsdiff);
 	    sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
-#line 1577
 	    dest += SCAN_LINE_LENGTH;
 	}
     }
@@ -1723,10 +1604,8 @@ GLOBAL void vd_scroll_down IFN0()
     int t_row,b_row,l_col,r_col,lines,attr;
     int rowsdiff,colsdiff;
 #ifdef JAPAN
-#line 1605
     int text_flag = 0;
 #endif // JAPAN
-#line 1607
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -1741,7 +1620,6 @@ GLOBAL void vd_scroll_down IFN0()
     attr = getBH();
 
 #ifdef	JAPAN
-#line 1621
     // #4183: status line of oakv(DOS/V FEP) doesn't disappear 12/11/93 yasuho
     // $disp.sys is also be able to scroll in IME status lines.
     if (!is_us_mode()) {
@@ -1756,14 +1634,12 @@ GLOBAL void vd_scroll_down IFN0()
 	    t_row = VD_ROWS_ON_SCREEN;
     }
 #else // !JAPAN
-#line 1635
     if(b_row > VD_ROWS_ON_SCREEN)
 		b_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 
     if(t_row > VD_ROWS_ON_SCREEN)
 		t_row = VD_ROWS_ON_SCREEN; /* trim to screen size */
 #endif // !JAPAN
-#line 1641
 
     if (r_col < l_col)		/* some dipstick has got their left & right mixed up */
     {
@@ -1773,13 +1649,11 @@ GLOBAL void vd_scroll_down IFN0()
     }
 
 #ifdef JAPAN
-#line 1650
     // for HANAKO v2 installer, it sets DL to 0x80 ( >=vd_cols_on_screen)
     // And when app set DL=0x4f, text_scroll should be run
     if ( r_col == 0x80 || r_col == 0x4f)
         text_flag = 1;
 #endif // JAPAN
-#line 1655
     if ( r_col >= vd_cols_on_screen )
     	r_col = vd_cols_on_screen-1;
 
@@ -1791,52 +1665,39 @@ GLOBAL void vd_scroll_down IFN0()
 	lines = rowsdiff;
     }
 #ifdef JAPAN
-#line 1666
     // for HANAKO v2 installer
     if(r_col == vd_cols_on_screen-1 && !text_flag)
 #else // !JAPAN
-#line 1669
     if(r_col == vd_cols_on_screen-1)
 #endif // !JAPAN
-#line 1671
 #ifdef EGG
-#line 1672
 	if(ega_mode())
     		ega_sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  ifdef VGG
-#line 1675
 	else if(vga_256_mode())
     		vga_sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  endif
-#line 1678
 	else
 #endif
-#line 1680
     	kinky_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr,vd_cols_on_screen);
     else
     {
 	if(alpha_num_mode())
     		sensible_text_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGG
-#line 1686
 	else if(ega_mode())
     		ega_sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  ifdef VGG
-#line 1689
 	else if(vga_256_mode())
     		vga_sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #  endif
-#line 1692
 #endif
-#line 1693
 	else
     		sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGA_DUMP
-#line 1696
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-#line 1698
+
 #endif
-#line 1699
     /*
      * re-enable video for this mode, if on a CGA adaptor (fixes ROUND42 bug).
      */
@@ -1844,37 +1705,30 @@ GLOBAL void vd_scroll_down IFN0()
     	outb(CGA_CONTROL_REG, vd_mode_table[sas_hw_at_no_check(vd_video_mode)].mode_control_val);
     }
 #ifdef	JAPAN
-#line 1706
     // mskkbug#2757: works2.5: garbage remains after exiting install -yasuho
     // We need flush screen when scroll the screen.
     Int10FlagCnt++;
 #endif // JAPAN
-#line 1710
 }
 
 LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff, int, colsdiff, int, lines, int, attr)
 {
     register sys_addr	source, dest;
 #if !defined(i386) && defined(JAPAN)
-#line 1716
     register sys_addr	sourceV, destV;
     int                 linesdiff;
     word attrW = (word)((attr << 8)|' ');
 #endif // !i386 && JAPAN
-#line 1720
     register int	col_incr;
     register int	i;
     boolean		screen_updated = FALSE;
     int			vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 #ifdef JAPAN
-#line 1725
     // for mskkbug #875
     byte *p = &Int10Flag[ (t_row+rowsdiff-1) * vd_cols_on_screen + l_col];
 #endif // JAPAN
-#line 1728
 
 #if defined(JAPAN) && defined(i386)
-#line 1730
     // mode73h support
     if ( !is_us_mode() && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
        source = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row)*2 + video_pc_low_regen;
@@ -1887,22 +1741,17 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
     }
 #else // !JAPAN || !i386
 	source = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row) + vd_text_mode().start_addr;
-#line 1742
 	col_incr = sas_w_at_no_check(VID_COLS) * 2;
 #if !defined(i386) && defined(JAPAN)
-#line 1744
 	sourceV = sas_w_at_no_check(VID_ADDR) + vd_page_offset(l_col, t_row) + DosvVramPtr;
 #endif // !i386 && JAPAN
-#line 1746
 #endif // !386 || !JAPAN
-#line 1747
 
 	/* Try to scroll the adaptor memory & host screen. */
 
 	if( source >= get_screen_base() )
 	{
 #if defined(JAPAN) && defined(i386)
-#line 1753
             // mode73h support
 	    if ( !is_us_mode() && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
                 screen_updated = (*update_alg.scroll_up)(source,4*colsdiff,rowsdiff,attr,lines,0);
@@ -1911,21 +1760,17 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
                 screen_updated = (*update_alg.scroll_up)(source,2*colsdiff,rowsdiff,attr,lines,0);
             }
 #else // !JAPAN || !i386
-#line 1761
 	    screen_updated = (*update_alg.scroll_down)(source,2*colsdiff,rowsdiff,attr,lines,0);
 #endif // !JAPAN || !i386
-#line 1763
 	}
 
     dest = source + (rowsdiff-1)*col_incr;
     source = dest - lines*col_incr;
 #if !defined(i386) && defined(JAPAN)
-#line 1768
     destV = sourceV + (rowsdiff-1)*col_incr;
     sourceV = destV - lines*col_incr;
     linesdiff = vd_cols_on_screen * lines;
 #endif // !i386 && JAPAN
-#line 1772
 /*
  * NB if we are just doing a clear area, the scrolling 'for' loop will terminate immediately
  */
@@ -1933,17 +1778,13 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 	for(i = 0; i < rowsdiff-lines; i++)
 	{
 #ifdef REAL_VGA
-#line 1779
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1781
 #ifdef JAPAN
-#line 1782
 		// for mskkbug #875
 		if( !screen_updated ) {
 		// mode73h support
 #ifdef i386
-#line 1786
 		    if ( !is_us_mode() && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
 	  	        sas_move_bytes_forward (source, dest, colsdiff*4);
                     }
@@ -1952,74 +1793,56 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
                     }
 
 #else // !i386
-#line 1794
 		    sas_move_bytes_forward (source, dest, colsdiff*2);
 		    if ( !is_us_mode())
 		      sas_move_bytes_forward( sourceV, destV, colsdiff*2);
 #endif // !i386
-#line 1798
                     {
                         register int i;
 
                         for ( i = 0; i < colsdiff; i++ ) {
 #ifdef i386
-#line 1803
                             p[i] = ( p[i - vd_cols_on_screen] | INT10_CHANGED );
 #else // !i386
-#line 1805
 			    //I think this is correct!!
                             p[i] = ( p[i - linesdiff] | INT10_CHANGED );
 #endif // !i386
-#line 1808
                         }
                     }
                 }
 #else // !JAPAN
-#line 1812
 		if( !screen_updated )
 			sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif // !JAPAN
-#line 1815
 #endif
-#line 1816
 		source -= col_incr;
 		dest -= col_incr;
 #ifdef JAPAN
-#line 1819
 #if !defined(i386)
-#line 1820
 		sourceV -= col_incr;
 		destV -= col_incr;
 #endif // !i386
-#line 1823
                 p -= vd_cols_on_screen;
 #endif // JAPAN
-#line 1825
 	}
 
     /* moved all the data we were going to move - blank the cleared region */
 
 #if !defined(i386) && defined(JAPAN)
-#line 1830
     if( sas_hw_at_no_check(DosvModePtr) == 0x73 )
       attrW = 0;
 #endif // !i386 && JAPAN
-#line 1833
 
 	while(lines--)
 	{
 #ifdef REAL_VGA
-#line 1837
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 1839
 #ifdef JAPAN
-#line 1840
 		// for mskkbug #875
 		if( !screen_updated ) {
 		// mode73h support
 #ifdef i386
-#line 1844
 //"dest" is on DOS address space, so we must use "sas" function to access it.
 		    if ( !is_us_mode() && (sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
                         unsigned long *destptr = (unsigned long*)dest;
@@ -2033,19 +1856,15 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
  		        sas_fillsw(dest, (attr << 8)|' ', colsdiff);
                     }
 #else // !i386
-#line 1857
 		        sas_fillsw(dest, (attr << 8)|' ', colsdiff);
                     if ( !is_us_mode() )
 		        sas_fillsw(destV, attrW, colsdiff);
 #endif // !i386
-#line 1861
 #ifdef i386
-#line 1862
 // "p" (Int10Flag) is on 32 bit address space, so we must no use "sas" function
 // to access 32 bit address.
                     sas_fills( (sys_addr)p, ( INT10_SBCS | INT10_CHANGED ), colsdiff );
 #else // !i386
-#line 1866
                     {	
 		      register int i = colsdiff;
 		      register byte *pp = p;
@@ -2054,27 +1873,19 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 		      }
 		    }
 #endif // !i386
-#line 1874
                 }
 #else // !JAPAN
-#line 1876
 		if( !screen_updated )
 			sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif // !JAPAN
-#line 1879
 #endif
-#line 1880
 		dest -= col_incr;
 #ifdef JAPAN
-#line 1882
 #if !defined(i386)
-#line 1883
 		destV -= col_incr;
 #endif // !i386
-#line 1885
                 p -= vd_cols_on_screen;
 #endif // JAPAN
-#line 1887
 	}
 }
 
@@ -2122,15 +1933,12 @@ LOCAL void sensible_graph_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff
 		 */
 
 #ifdef REAL_VGA
-#line 1934
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 1936
+
 #else
-#line 1937
 		sas_move_bytes_forward (source, dest, colsdiff);
 		sas_move_bytes_forward (source+ODD_OFF, dest+ODD_OFF, colsdiff);
 #endif
-#line 1940
 		source -= SCAN_LINE_LENGTH;
 		dest -= SCAN_LINE_LENGTH;
 	}
@@ -2140,15 +1948,12 @@ LOCAL void sensible_graph_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff
 	while( lines-- )
 	{
 #ifdef REAL_VGA
-#line 1949
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 1951
+
 #else
-#line 1952
 		sas_fills(dest, (IU8)attr, colsdiff);
 		sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
-#line 1955
 		dest -= SCAN_LINE_LENGTH;
 	}
 }
@@ -2184,10 +1989,8 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 
     default:
 #ifndef PROD
-#line 1990
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1992
 	;
     }
 
@@ -2203,13 +2006,10 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 	if (is_alpha) {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#line 2007
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2009
 		sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif
-#line 2011
 	        source -= col_incr;
 	        dest -= col_incr;
 	    }
@@ -2217,24 +2017,18 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 	else {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#line 2018
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2020
 		sas_move_bytes_forward (source, dest, colsdiff);
 #endif
-#line 2022
 	        /*
 	         * graphics mode has to do odd & even banks
 	         */
 #ifdef REAL_VGA
-#line 2026
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2028
 		sas_move_bytes_forward (source+ODD_OFF, dest+ODD_OFF, colsdiff);
 #endif
-#line 2030
 	        source -= col_incr;
 	        dest -= col_incr;
 	    }
@@ -2245,13 +2039,10 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
     if (is_alpha) {		/* alpha blank */
 	while(lines--) {
 #ifdef REAL_VGA
-#line 2040
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2042
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
-#line 2044
 	    dest -= col_incr;
         }
     }
@@ -2259,15 +2050,12 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 
 	while(lines--) {
 #ifdef REAL_VGA
-#line 2051
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 2053
+
 #else
-#line 2054
 	    sas_fills(dest, (IU8)attr, colsdiff);
 	    sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
-#line 2057
 	    dest -= col_incr;
 	}
     }
@@ -2304,37 +2092,29 @@ GLOBAL void vd_read_attrib_char IFN0()
 
    if (alpha_num_mode()) {		/* alpha */
 #if defined(JAPAN) && defined(i386)
-#line 2093
       // mode73h support
       if ( ( !is_us_mode() ) && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) )
         cpos = video_pc_low_regen + vd_cursor_offset(getBH()) * 2;
       else
 #endif // JAPAN && i386
 	cpos = vd_text_mode().start_addr + vd_cursor_offset(getBH());
-#line 2099
 #ifdef A2CPU
-#line 2100
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-#line 2103
+
+
 #else
-#line 2104
 	sas_loadw(cpos,&chattr);
 #endif /* A2CPU */
-#line 2106
 	setAX(chattr);			/* hmm that was easy */
     }
 #ifdef EGG
-#line 2109
     else if(ega_mode())
 	ega_read_attrib_char(vd_cursor_col,vd_cursor_row,getBH());
 #  ifdef VGG
-#line 2112
     else if(vga_256_mode())
 	vga_read_attrib_char(vd_cursor_col,vd_cursor_row,getBH());
 #  endif
-#line 2115
 #endif
-#line 2116
     else {
 	/*
 	 * graphics not so easy - have to build 8 byte string with all
@@ -2376,16 +2156,13 @@ GLOBAL void vd_read_attrib_char IFN0()
 	    }
 	}
 #ifdef EGG
-#line 2157
 	if(video_adapter == EGA || video_adapter == VGA)
 	    cgen = extend_addr(EGA_FONT_INT*4);
 	else
 	    cgen = CHAR_GEN_ADDR;			/* match in char generator */
 #else
-#line 2162
 #error DIVERGENCE MVDM-HOST-DIV-540: non-EGG branch is not selected; see mirror register.
 #endif
-#line 2164
 	if (cgen != 0)
 		for(i = 0; i < CHARS_IN_GEN; i++) {
 			sas_loads (cgen, tmp, sizeof(tmp));
@@ -2440,11 +2217,9 @@ GLOBAL void vd_write_char_attrib IFN0()
     word vd_cols_on_screen;
     half_word vd_cursor_col, vd_cursor_row;
 #ifdef JAPAN
-#line 2218
     word vram_addr;
     static int DBCSState = FALSE;
 #endif // JAPAN
-#line 2221
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -2456,78 +2231,58 @@ GLOBAL void vd_write_char_attrib IFN0()
     if (alpha_num_mode())
     {
 #ifdef JAPAN
-#line 2232
 	    // stress test sets cursor over 25line
             if ( !is_us_mode() ) {
                 if ( vd_cursor_row > 25 )
                     return; // we can't write VRAM!!
             }
 #ifdef i386
-#line 2238
 	    // mode73h support
 	    if ( ( !is_us_mode() ) && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) )
                 cpos = vd_cursor_offset(getBH()) * 2;
             else
 #endif // !i386
-#line 2243
 #endif // JAPAN
-#line 2244
 		cpos = vd_cursor_offset(getBH());
 
 #ifdef JAPAN
-#line 2247
 		// Int10Flag set
                 Int10FlagCnt++;
                 vram_addr = vd_page_offset(vd_cursor_col,vd_cursor_row)/2;
 #endif // JAPAN
-#line 2251
 		/* place in memory */
 
 #ifdef REAL_VGA
-#line 2254
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2256
 		for(i = 0; i < getCX(); i++)
 		{
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined(GISP_SVGA)/* No Ega planes... */
-#line 2259
 #error Excluded unsupported original monitor or GISP video pointer
 #else
-#line 2261
 #ifdef	EGG
-#line 2262
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
-#line 2264
 				|| (getVM())	/* if we are in V86 mode, the memory may be mapped... */
 #endif
-#line 2266
 				)
 				sas_storew(vd_text_mode().start_addr + cpos, (getBL() << 8) | getAL());
 			else
 #endif	/* EGG */
-#line 2270
 				(*bios_ch2_word_wrt_fn)( (getBL() << 8) | getAL(), cpos );
 #endif	/* NTVDM & MONITOR */
-#line 2272
 #if defined(JAPAN) && defined(i386)
-#line 2273
 		    // mode73h support
 		    if ( ( !is_us_mode() ) && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) )
                         cpos += 4;
                     else
 #endif // JAPAN && i386
-#line 2278
 			cpos += 2;
 #ifdef JAPAN
-#line 2280
 		        // Int10Flag set
 #if 0
-#line 2282
                         DbgPrint( "vd_write_char_attrib: Int10Flag Offset=%04X\n", vram_addr );
 #endif
-#line 2284
                         if ( DBCSState ) {
                             Int10Flag[vram_addr] = INT10_DBCS_TRAILING | INT10_CHANGED;
                             DBCSState = FALSE;
@@ -2540,23 +2295,17 @@ GLOBAL void vd_write_char_attrib IFN0()
                         }
                         vram_addr++;
 #endif // JAPAN
-#line 2296
 		}
 #endif
-#line 2298
     }
 #ifdef EGG
-#line 2300
     else if(ega_mode())
 	ega_graphics_write_char(vd_cursor_col,vd_cursor_row,getAL(),getBL(),getBH(),getCX());
 #  ifdef VGG
-#line 2303
     else if(vga_256_mode())
 	vga_graphics_write_char(vd_cursor_col,vd_cursor_row,getAL(),getBL(),getBH(),getCX());
 #  endif
-#line 2306
 #endif
-#line 2307
     else
 	/* rather more long winded - call common routine as vd_write_char() */
 	graphics_write_char(vd_cursor_col, vd_cursor_row, getAL(), getBL(), getCX());
@@ -2580,11 +2329,9 @@ GLOBAL void vd_write_char IFN0()
     word vd_cols_on_screen;
     half_word vd_cursor_col, vd_cursor_row;
 #ifdef JAPAN
-#line 2330
     static int DBCSState = FALSE;
     word vram_addr;
 #endif // JAPAN
-#line 2333
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -2600,74 +2347,56 @@ GLOBAL void vd_write_char IFN0()
 	if (alpha_num_mode())
 	{
 #ifdef JAPAN
-#line 2348
 	    // stress test sets cursor over 25line
             if ( !is_us_mode() ) {
                 if ( vd_cursor_row > 25 )
                     return; // we can't write VRAM!!
             }
 #ifdef i386
-#line 2354
 	    // mode73h support
 	    if ( ( !is_us_mode() ) && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) )
                 cpos = vd_cursor_offset(getBH()) * 2;
             else
 #endif // i386
-#line 2359
 #endif // JAPAN
-#line 2360
 		cpos = vd_cursor_offset(getBH());
 #ifdef JAPAN
-#line 2362
 	        // Int10Flag set
                 Int10FlagCnt++;
                 //vram_addr = vd_cursor_offset(getBH()) >> 1;
                 vram_addr = vd_page_offset(vd_cursor_col,vd_cursor_row)/2; //7/23/1993 V-KazuyS
 #endif // JAPAN
-#line 2367
 
 		/* store in memory, skipping attribute bytes */
 
 		for(i = 0; i < getCX(); i++)
 		{
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )
-#line 2373
 #error Excluded unsupported original monitor or GISP video pointer
 #else
-#line 2375
 #ifdef	EGG
-#line 2376
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
-#line 2378
 				|| (getVM())	/* if we are in V86 mode, the memory may be mapped... */
 #endif
-#line 2380
 				)
 				sas_store(vd_text_mode().start_addr + cpos, getAL());
 			else
 #endif	/* EGG */
-#line 2384
 				(*bios_ch2_byte_wrt_fn)( getAL(), cpos );
 #endif	/* NTVDM & MONITOR */
-#line 2386
 #if defined(JAPAN) && defined(i386)
-#line 2387
 		    // mode73h support
 		    if ( ( !is_us_mode() ) && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) )
                         cpos += 4;
                     else
 #endif // JAPAN && i386
-#line 2392
 			cpos += 2;
 #ifdef JAPAN
-#line 2394
 			// Int10Flag set
 #if 0
-#line 2396
                         DbgPrint( "vd_write_char(%d,%d): Int10Flag Offset=%04X\n", vd_cursor_row, vd_cursor_col, vram_addr );
 #endif
-#line 2398
                         if ( DBCSState ) {
                             Int10Flag[vram_addr] = INT10_DBCS_TRAILING | INT10_CHANGED;
                             DBCSState = FALSE;
@@ -2680,7 +2409,6 @@ GLOBAL void vd_write_char IFN0()
                         }
                         vram_addr++;
 #endif // JAPAN
-#line 2410
 		}
 	}
 
@@ -2692,17 +2420,13 @@ GLOBAL void vd_write_char IFN0()
      * attribute gleaned from that.
      */
 #ifdef EGG
-#line 2421
     else if(ega_mode())
 	ega_graphics_write_char(vd_cursor_col,vd_cursor_row,getAL(),getBL(),getBH(),getCX());
 #  ifdef VGG
-#line 2424
     else if(vga_256_mode())
 	vga_graphics_write_char(vd_cursor_col,vd_cursor_row,getAL(),getBL(),getBH(),getCX());
 #  endif
-#line 2427
 #endif
-#line 2428
     else
 	graphics_write_char(vd_cursor_col, vd_cursor_row, getAL(), getBL(), getCX());
 }
@@ -2755,23 +2479,19 @@ GLOBAL void vd_write_dot IFN0()
     half_word  right_just, bitmask;
 
 #ifdef EGG
-#line 2480
     if(ega_mode())
     {
 	ega_write_dot(getAL(),getBH(),getCX(),getDX());
 	return;
     }
 #  ifdef VGG
-#line 2486
     else if(vga_256_mode())
     {
 	vga_write_dot(getAL(),getBH(),getCX(),getDX());
 	return;
     }
 #  endif
-#line 2492
 #endif
-#line 2493
     dotpos = getDL();			/* row */
 
     if (dotpos & 1)			/* set up for odd or even banks */
@@ -2797,7 +2517,6 @@ GLOBAL void vd_write_dot IFN0()
 		bitmask = (0xC0 >> right_just); /* bits of interest */
 
 #ifdef EGG
-#line 2518
 		/*
 		 * EGA & VGA can be told which byte has changed, CGA is
 		 * only told that screen has changed.
@@ -2806,7 +2525,6 @@ GLOBAL void vd_write_dot IFN0()
     			(*update_alg.mark_byte) ( dotpos );
 		else
 #endif
-#line 2526
 			setVideodirty_total(getVideodirty_total() + 2);
 
 		/*
@@ -2817,7 +2535,6 @@ GLOBAL void vd_write_dot IFN0()
 		if( getAL() & 0x80 )
 		{
 #ifdef	EGG
-#line 2536
 			if( video_adapter != CGA )
 			{
 				lsb = dotpos & 1;
@@ -2829,7 +2546,6 @@ GLOBAL void vd_write_dot IFN0()
 			}
 			else
 #endif	/* EGG */
-#line 2547
 			{
 				data = *(UTINY *) get_screen_ptr( dotpos );	
 				*(UTINY *) get_screen_ptr( dotpos ) =
@@ -2839,7 +2555,6 @@ GLOBAL void vd_write_dot IFN0()
 		else
 		{
 #ifdef	EGG
-#line 2556
 			if( video_adapter != CGA )
 			{
 				lsb = dotpos & 1;
@@ -2852,7 +2567,6 @@ GLOBAL void vd_write_dot IFN0()
 			}
 			else
 #endif	/* EGG */
-#line 2568
 			{
 				data = *(UTINY *) get_screen_ptr( dotpos );	
 				*(UTINY *) get_screen_ptr( dotpos ) =
@@ -2871,7 +2585,6 @@ GLOBAL void vd_write_dot IFN0()
 		bitmask = (0x80 >> right_just);
 
 #ifdef EGG
-#line 2586
 		/*
 		 * EGA & VGA can be told which byte has changed, CGA is
 		 * only told that screen has changed.
@@ -2880,7 +2593,6 @@ GLOBAL void vd_write_dot IFN0()
     			(*update_alg.mark_byte) ( dotpos );
 		else
 #endif
-#line 2594
 			setVideodirty_total(getVideodirty_total() + 2);
 
 		/*
@@ -2891,7 +2603,6 @@ GLOBAL void vd_write_dot IFN0()
 		if( getAL() & 0x80 )
 		{
 #ifdef	EGG
-#line 2604
 			if( video_adapter != CGA )
 			{
 				data = EGA_planes[dotpos << 2];
@@ -2899,7 +2610,6 @@ GLOBAL void vd_write_dot IFN0()
 			}
 			else
 #endif	/* EGG */
-#line 2611
 			{
 				data = *(UTINY *) get_screen_ptr( dotpos );	
 				*(UTINY *) get_screen_ptr( dotpos ) =
@@ -2909,7 +2619,6 @@ GLOBAL void vd_write_dot IFN0()
 		else
 		{
 #ifdef	EGG
-#line 2620
 			if( video_adapter != CGA )
 			{
 				data = EGA_planes[dotpos << 2];
@@ -2918,7 +2627,6 @@ GLOBAL void vd_write_dot IFN0()
 			}
 			else
 #endif	/* EGG */
-#line 2628
 			{
 				data = *(UTINY *) get_screen_ptr( dotpos );	
 				*(UTINY *) get_screen_ptr( dotpos ) =
@@ -2945,23 +2653,19 @@ GLOBAL void vd_read_dot IFN0()
     half_word  right_just, bitmask, data;
 
 #ifdef EGG
-#line 2654
     if(ega_mode())
     {
 	ega_read_dot(getBH(),getCX(),getDX());
 	return;
     }
 #  ifdef VGG
-#line 2660
     else if(vga_256_mode())
     {
 	vga_read_dot(getBH(),getCX(),getDX());
 	return;
     }
 #  endif
-#line 2666
 #endif
-#line 2667
     dotpos = getDL();			/* row */
     if (dotpos & 1)			/* set up for odd or even banks */
 	dotpos = ODD_OFF-40 + 40 * dotpos;
@@ -2993,17 +2697,20 @@ GLOBAL void vd_read_dot IFN0()
 
 
 #ifdef CPU_40_STYLE
-#line 2698
 
 /* Optimisations are not possible, IO virtualisation may be active. */
 #define OUTB(port, val) outb(port, val)
 
 #else
-#line 2703
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-#line 2711
+
+
+
+
+
+
+
 #endif /* CPU_40_STYLE */
-#line 2712
 
 GLOBAL void vd_write_teletype IFN0()
 {
@@ -3024,27 +2731,20 @@ GLOBAL void vd_write_teletype IFN0()
     register half_word	vd_cursor_row,vd_cursor_col;
     word 		vd_cols_on_screen;
 #ifdef ANSI
-#line 2732
      IMPORT VOID (**get_outb_ptr(io_addr))(io_addr address, half_word value);
 #else
-#line 2734
 #error Unsupported excluded original configuration
 #endif
-#line 2736
 #ifdef NTVDM
-#line 2737
      void (** hack)(io_addr address, half_word value);
 #endif
-#line 2739
 
     unsigned short savedAX, savedBX, savedCX, savedIP, savedCS, savedDX;
     unsigned short re_entrant = FALSE;
 #ifdef JAPAN
-#line 2743
     static short dbcs_status = FALSE;
     half_word	 move_cursor_lines = 0;
 #endif // JAPAN
-#line 2746
 
     /* Load internal variables with the values stored in BIOS
      * data area.
@@ -3060,7 +2760,6 @@ GLOBAL void vd_write_teletype IFN0()
     vd_cols_on_screen = sas_w_at_no_check(VID_COLS);
 
 #if defined(NTVDM) && defined(MONITOR)
-#line 2761
         /*
         ** Tim August 92, Microsoft. Need to change this test, cos INT 10
         ** vector now points into the NTIO.SYS driver on X86.
@@ -3071,17 +2770,23 @@ GLOBAL void vd_write_teletype IFN0()
                 re_entrant = (sas_w_at_no_check(0x42) != int10_seg);
         }
 #else
-#line 2771
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-#line 2782
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2783
 
     vd_cursor_col = sas_hw_at_no_check(current_cursor_col);
     vd_cursor_row = sas_hw_at_no_check(current_cursor_row);
 
 #ifdef JAPAN
-#line 2788
 	if ( dbcs_status == FALSE ) {
 	    if ( is_dbcs_first(ch) ) {
 		if ( vd_cursor_col + 1 == vd_cols_on_screen ) {
@@ -3105,7 +2810,6 @@ GLOBAL void vd_write_teletype IFN0()
 	}
 
 #endif // JAPAN
-#line 2811
     /*
      * First check to see if it is a control character and if so action
      * it here rather than call the write char function.
@@ -3128,13 +2832,10 @@ GLOBAL void vd_write_teletype IFN0()
 	 * it ignores LF off the top of the screen.
 	 */
 #ifdef JAPAN
-#line 2833
 	// scroll problem when start VDM 24line with $IAS.SYS
 #ifdef JAPAN_DBG
-#line 2835
 // DbgPrint("LF---vd_row=%d, VD_ROWS=%d\n", vd_cursor_row, VD_ROWS_ON_SCREEN );
 #endif
-#line 2837
 	if (vd_cursor_row > VD_ROWS_ON_SCREEN) {
                 move_cursor_lines = vd_cursor_row - VD_ROWS_ON_SCREEN;
                 if ( move_cursor_lines >= VD_ROWS_ON_SCREEN )   // 8/28/1993
@@ -3144,7 +2845,6 @@ GLOBAL void vd_write_teletype IFN0()
         }
         else
 #endif // JAPAN
-#line 2846
 	if (vd_cursor_row == VD_ROWS_ON_SCREEN)
 		scroll_required = TRUE;
 	else
@@ -3157,10 +2857,8 @@ GLOBAL void vd_write_teletype IFN0()
 
     default:
 #ifdef JAPAN
-#line 2858
 write_char:
 #endif // JAPAN
-#line 2860
         /*
          * It's a real character, place it in the regen buffer.
          */
@@ -3179,7 +2877,6 @@ write_char:
                  setCX(1);
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 2878
                 /*
                 ** Tim August 92 Microsoft. INT 10 caller code is now
                 ** in NTIO.SYS
@@ -3190,11 +2887,11 @@ write_char:
                         exec_sw_interrupt( int10_seg, int10_caller );
                 }
 #else
-#line 2888
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-#line 2892
+
+
+
 #endif	/* NTVDM & MONITOR */
-#line 2893
 
 		/*
 		 * Note: Always make sure CS comes before IP
@@ -3208,15 +2905,12 @@ write_char:
             else
 	    {
 #if defined(JAPAN) && defined(i386)
-#line 2906
 	// alpha always uses EGA plane.
 	// mode73h support
 	if( !is_us_mode() && ( sas_hw_at_no_check(DosvModePtr) == 0x73 ) ) {
 #ifdef JAPAN_DBG
-#line 2910
                  DbgPrint( "@" );
 #endif
-#line 2912
 	         ch_addr = sas_w_at_no_check(VID_ADDR) +
                               vd_page_offset(vd_cursor_col,vd_cursor_row) * 2;
         }
@@ -3225,11 +2919,9 @@ write_char:
                               vd_page_offset(vd_cursor_col,vd_cursor_row);
         }
 #else // !JAPAN || !i386
-#line 2920
 	         ch_addr = sas_w_at_no_check(VID_ADDR) +
                               vd_page_offset(vd_cursor_col,vd_cursor_row);
 #endif // !JAPAN && !i386
-#line 2923
 
 		/*
 		 *	Call the C code to do the biz rather than brothel
@@ -3237,40 +2929,29 @@ write_char:
 		 */
 
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )
-#line 2930
 #error Excluded unsupported original monitor or GISP video pointer
 #else
-#line 2932
 #ifdef	EGG
-#line 2933
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
 #ifdef CPU_40_STYLE
-#line 2935
 				|| (getVM())	/* if we are in V86 mode, the memory may be mapped... */
 #endif
-#line 2937
 				)
 				sas_store(vd_text_mode().start_addr + ch_addr, ch);
 			else
 #endif	/* EGG */
-#line 2941
 				(*bios_ch2_byte_wrt_fn)( ch, ch_addr );
 #endif	/* ( NTVDM & MONITOR ) | GISP_SVGA */
-#line 2943
 	    }
 	}
 #ifdef EGG
-#line 2946
 	else if(ega_mode())
             ega_graphics_write_char(vd_cursor_col, vd_cursor_row, ch, getBL(),sas_hw_at_no_check(vd_current_page), 1);
 #  ifdef VGG
-#line 2949
 	else if(vga_256_mode())
             vga_graphics_write_char(vd_cursor_col, vd_cursor_row, ch, getBL(),sas_hw_at_no_check(vd_current_page), 1);
 #  endif
-#line 2952
 #endif
-#line 2953
         else
             graphics_write_char(vd_cursor_col, vd_cursor_row, ch, getBL(), 1);
 
@@ -3287,13 +2968,10 @@ write_char:
 	     * only if there was a line wrap.
 	     */
 #ifdef JAPAN
-#line 2969
 	    // scroll problem when start VDM 24line with $IAS.SYS
 #ifdef JAPAN_DBG
-#line 2971
 // DbgPrint("col==80 --vd_row=%d, VD_ROWS=%d\n", vd_cursor_row, VD_ROWS_ON_SCREEN );
 #endif
-#line 2973
 	    if (vd_cursor_row > VD_ROWS_ON_SCREEN) {
                 move_cursor_lines = vd_cursor_row - VD_ROWS_ON_SCREEN;
                 if ( move_cursor_lines >= VD_ROWS_ON_SCREEN )   // 8/28/1993
@@ -3303,7 +2981,6 @@ write_char:
             }
             else
 #endif // JAPAN
-#line 2982
 	    if (vd_cursor_row == VD_ROWS_ON_SCREEN)
 		scroll_required = TRUE;
 	    else
@@ -3328,11 +3005,21 @@ write_char:
     if(alpha_num_mode())
     {
 #ifdef REAL_VGA
-#line 3006
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 3020
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 3021
 	if(re_entrant)
         {
              savedAX = getAX();
@@ -3347,7 +3034,6 @@ write_char:
              setDL(vd_cursor_col);
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 3035
                 /*
                 ** Tim August 92 Microsoft. INT 10 caller code is now
                 ** in NTIO.SYS
@@ -3358,11 +3044,11 @@ write_char:
                         exec_sw_interrupt( int10_seg, int10_caller );
                 }
 #else
-#line 3045
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-#line 3049
+
+
+
 #endif	/* NTVDM & MONITOR */
-#line 3050
 
 		/*
 		 * Note: Always make sure CS comes before IP
@@ -3399,7 +3085,6 @@ write_char:
 
         }
 #endif
-#line 3086
     }
     else {
 		/*
@@ -3417,22 +3102,17 @@ write_char:
 	 */
 	if (alpha_num_mode()) {
 #ifdef A2CPU
-#line 3103
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-#line 3106
+
+
 #else
 		sas_load( vd_text_mode().start_addr + sas_w_at_no_check(VID_ADDR)+vd_page_offset(vd_cursor_col,vd_cursor_row) + 1, &attrib);
-#line 3108
 #endif /* A2CPU */
-#line 3109
 
 #ifdef JAPAN
-#line 3111
 #ifdef JAPAN_DBG
-#line 3112
 //               DbgPrint("Scroll_required!!!\n" );
 #endif
-#line 3114
 		sensible_text_scroll_up( 0, 0,
                                     VD_ROWS_ON_SCREEN + 1 + move_cursor_lines,
                                     vd_cols_on_screen,
@@ -3442,34 +3122,27 @@ write_char:
 		// 12/9/93 yasuho
 		Int10FlagCnt++;
 #else // !JAPAN
-#line 3123
 		sensible_text_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,attrib);
 #endif // !JAPAN
-#line 3125
 
 	}
 #ifdef EGG
-#line 3128
 	else if(ega_mode())
 		ega_sensible_graph_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,0);
 #  ifdef VGG
-#line 3131
 	else if(vga_256_mode())
 		vga_sensible_graph_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,0);
 #  endif
-#line 3134
 #endif
-#line 3135
 	else 	/* graphics mode */
 
 		sensible_graph_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,0);
 
 #ifdef EGA_DUMP
-#line 3140
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-#line 3143
+
+
 #endif
-#line 3144
 
     }
 }
@@ -3497,12 +3170,9 @@ GLOBAL void vd_write_string IFN0()
 	sys_addr ptr;
 	boolean ctl;
 #ifdef NTVDM
-#line 3171
 	word	count, avail;
 #endif
-#line 3173
 #ifdef JAPAN
-#line 3174
 	// Big fix for multiplan
 	// ntraid:mskkbug#2784: Title of VJE-PEN is strange
 	// ntraid:mskkbug#3014: VJE-PEN: function keys don't work on windowed
@@ -3510,12 +3180,10 @@ GLOBAL void vd_write_string IFN0()
 	// Don't broken AX, BX, DX register !!
         IU16 saveAX, saveBX, saveDX;
 #endif // JAPAN
-#line 3181
 
 	op = getAL();
 
 #ifdef NTVDM
-#line 3185
         if (op == 0xff)                 /* Special for MS */
         {
 
@@ -3572,19 +3240,15 @@ GLOBAL void vd_write_string IFN0()
         }
 
 #ifdef X86GFX
-#line 3241
     else if (op == 0xfe) {
 	    disable_stream_io();
 	    return;
 	}
 #endif
-#line 3246
 
 #endif	/* NTVDM */
-#line 3248
 
 #ifdef JAPAN
-#line 3250
 	// DOS/V function support
 	if ( op == 0x10 ) {
 	    unsigned short *Offset;
@@ -3599,19 +3263,16 @@ GLOBAL void vd_write_string IFN0()
 
             // mode73h support
 #ifdef i386
-#line 3264
 	    if ( !is_us_mode() && (sas_hw_at_no_check(DosvModePtr) == 0x73) )
                 Offset = (unsigned short*)get_screen_ptr( row * get_bytes_per_line()*2 + (col * 4) );
             else
                 Offset = (unsigned short*)get_screen_ptr( row * get_bytes_per_line() + (col * 2) );
 #else // !i386
-#line 3269
 	    if( is_us_mode() )
 	      return;          //In us mode, do nothing
 
 	    Offset = get_screen_ptr( row * get_bytes_per_line()*2 + (col * 4) );
 #endif  // !i386
-#line 3274
 
 	    //assert1( len >= 0, "vd_write_string len=%x\n", len );
 	    //DbgPrint( "\nread_str len=%d ADDR:%04x ", len, addr );
@@ -3620,16 +3281,13 @@ GLOBAL void vd_write_string IFN0()
 		//DbgPrint( " %04x", (*Offset) );
 		addr += 2;
 #ifdef i386
-#line 3282
 		if ( !is_us_mode() && (sas_hw_at_no_check(DosvModePtr) == 0x73) )
                     Offset += 2;
                 else
 		    Offset++;
 #else // !i386
-#line 3287
                 Offset += 2;
 #endif  // !i386
-#line 3289
 	    }
 	    return;
 	}
@@ -3640,14 +3298,11 @@ GLOBAL void vd_write_string IFN0()
 	    unsigned long addr;
 
 #ifdef i386
-#line 3299
 	    if ( sas_hw_at_no_check(DosvModePtr) != 0x73 || is_us_mode() )
 #else // !i386
-#line 3301
             if ( is_us_mode() )
 	        // In us mode, videomode 73h has no meaning.
 #endif  // !i386     REAL DOS/V acts like this.
-#line 3304
                 return;
 
 	    // DbgPrint( "\nNTVDM: INT 10 AH=13, AL=%02x\n", op );
@@ -3672,12 +3327,10 @@ GLOBAL void vd_write_string IFN0()
 	else if ( op == 0x20 ) {
 	    // copy from original routine, and delete ctl check
 #ifndef i386
-#line 3328
 	    if( is_us_mode() )
 	      return;        // In us mode, do nothing.
 
 #endif // !i386
-#line 3332
 	    ptr = effective_addr( getES(), getBP() );
 	    col = getDL();
 	    row = getDH();
@@ -3721,16 +3374,13 @@ GLOBAL void vd_write_string IFN0()
 	    unsigned short *Offset;
 
 #ifdef i386
-#line 3375
 	    if ( sas_hw_at_no_check(DosvModePtr) != 0x73 || is_us_mode() )
 	        return;
 #else // !i386
-#line 3378
 	    register sys_addr Vptr = DosvVramPtr;
 	    if( is_us_mode() ) //In us mode, videomode 73h is meanless.
                 return;
 #endif // !i386
-#line 3382
 
 	    ptr = effective_addr( getES(), getBP() );
 	    col = getDL();
@@ -3741,11 +3391,9 @@ GLOBAL void vd_write_string IFN0()
 	    saveDX = getDX();
 	    Offset = (unsigned short*)get_screen_ptr( row * (get_bytes_per_line()*2) + (col * 4) );
 #ifndef i386
-#line 3392
 	    // we now use DosvVram to hold extended attribute
 	    Vptr += row * get_bytes_per_line() + (col *2);
 #endif // !i386
-#line 3395
 	    vd_get_cursor_position();
 	    save_col = getDL(); save_row = getDH();
 	    setCX( 1 );
@@ -3760,11 +3408,9 @@ GLOBAL void vd_write_string IFN0()
                 Offset++;
                 *Offset = sas_w_at_no_check( ptr );
 #ifndef i386
-#line 3409
 		sas_move_bytes_forward(ptr, Vptr, 2);
 		Vptr += 2;
 #endif // !i386
-#line 3412
                 ptr += 2;                      // Attrib 2 byte
                 Offset++;
 
@@ -3786,7 +3432,6 @@ GLOBAL void vd_write_string IFN0()
             return;
 	}
 #endif // JAPAN
-#line 3433
 	ptr =  effective_addr(getES(),getBP()) ;
 	col = getDL();
 	row = getDH();
@@ -3949,21 +3594,17 @@ GLOBAL void graphics_write_char IFN5(half_word, x, half_word, y, half_word, wcha
         if ( (char_addr = extend_addr(4*BIOS_EXTEND_CHAR)) == 0)
         {
 #ifndef PROD
-#line 3595
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 3597
             return;
         }
         else
             char_addr += (wchar - 128) * CHAR_MAP_SIZE;
     }
 #ifdef EGG
-#line 3603
     else if(video_adapter == EGA || video_adapter == VGA)
 	char_addr = extend_addr(EGA_FONT_INT*4)+ CHAR_MAP_SIZE *wchar;
 #endif
-#line 3606
     else
         char_addr = CHAR_GEN_ADDR+ CHAR_MAP_SIZE *wchar;	/* point to entry in std set */
 
@@ -4075,14 +3716,34 @@ LOCAL void vd_dummy IFN0()
 }
 
 #ifdef REAL_VGA
-#line 3717
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 3742
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 3743
 
 #ifdef SEGMENTATION
-#line 3745
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -4090,7 +3751,6 @@ LOCAL void vd_dummy IFN0()
 
 
 #endif
-#line 3752
 
 GLOBAL void video_init IFN0()
 {
@@ -4098,10 +3758,8 @@ GLOBAL void video_init IFN0()
     word vd_addr_6845;
     word curmod;
 #ifdef HERC
-#line 3759
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif /* HERC */
-#line 3761
 
 
     /*
@@ -4119,13 +3777,20 @@ GLOBAL void video_init IFN0()
 		video_pc_high_regen = MDA_REGEN_END;
 		break;
 #ifdef HERC
-#line 3778
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-#line 3790
+
+
+
+
+
+
+
+
+
+
+
 #endif /* HERC */
-#line 3791
 #ifdef EGG
-#line 3792
     	case EGA:
     	case VGA:
         	mode = 0x3;
@@ -4138,7 +3803,6 @@ GLOBAL void video_init IFN0()
 		return;
 		break;
 #endif
-#line 3804
 	default:	/* Presumably CGA */
 		video_pc_low_regen = CGA_REGEN_START;
 		video_pc_high_regen = CGA_REGEN_END;
@@ -4157,27 +3821,141 @@ GLOBAL void video_init IFN0()
 }
 
 #ifdef HERC
-#line 3822
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-#line 3938
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* HERC */
-#line 3939
 
 #ifdef NTVDM
-#line 3941
 void enable_stream_io(void)
 {
 #ifdef MONITOR
-#line 3944
 /* for non RISC machine the buffer is from 16bits code bop from spckbd.asm */
     host_enable_stream_io();
     stream_io_enabled = TRUE;
 #else
-#line 3948
 #error Excluded unsupported original non-MONITOR stream buffer allocation
-#line 3956
+
+
+
+
+
+
+
 #endif
-#line 3957
 
 }
 
@@ -4188,21 +3966,16 @@ void disable_stream_io(void)
     stream_io_enabled = FALSE;
     host_disable_stream_io();
 #ifndef MONITOR
-#line 3967
 #error Excluded unsupported original non-MONITOR stream buffer release
 #endif
-#line 3969
 }
 #endif
-#line 3971
 
 #if defined(JAPAN) || defined(KOREA)
-#line 3973
 
 //;;;;;;;;;;;;;;;;;;; MS-DOS/V BOP ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 #ifdef i386
-#line 3977
 #define CONSOLE_BUFSIZE (80*50*2*2)
 GLOBAL byte FromConsoleOutput[CONSOLE_BUFSIZE];
 
@@ -4210,7 +3983,6 @@ GLOBAL int FromConsoleOutputFlag=FALSE;
 
 GLOBAL byte SaveDosvVram[DOSV_VRAM_SIZE];
 #endif // i386
-#line 3984
 
 // use GetStringBitmap()
 #define BITMAPBUFSIZ 128
@@ -4298,10 +4070,8 @@ void LoadBitmapFont()
 
     // first 8x16, 8x19 font
 #ifdef JAPAN_DBG
-#line 4071
     DbgPrint( "NTVDM:Loading NTFONT 8x16,8x19\n" );
 #endif
-#line 4073
     GetVerticallineFlag( VFlag );
     SelectObject( hdcVDM, hFont16 );
     psb = (LPSTRINGBITMAP)sb;
@@ -4324,10 +4094,8 @@ void LoadBitmapFont()
 
     // second 12x24 font
 #ifdef JAPAN_DBG
-#line 4095
     DbgPrint( "NTVDM:Loading NTFONT 12x24\n" );
 #endif
-#line 4097
     SelectObject( hdcVDM, hFont24 );
     psb = (LPSTRINGBITMAP)sb;
     code[1] = '\0';
@@ -4348,10 +4116,8 @@ void LoadBitmapFont()
         }
     }
 #ifdef JAPAN_DBG
-#line 4117
     DbgPrint( "NTVDM:Loading font... end\n" );
 #endif
-#line 4119
 }
 
 // This is only stub routine
@@ -4390,13 +4156,11 @@ void GetBitmap()
     PFONT24CACHE pCache24;
 
 #ifdef JAPAN_DBG
-#line 4157
     DbgPrint( "NTFONT BOP 02\n" );
     DbgPrint( "ES:SI=%x:%x\n", getES(), getSI() );
     DbgPrint( "BH,BL=%x,%x\n", getBH(), getBL() );
     DbgPrint( "CH,CL=%x,%x\n", getCH(), getCL() );
 #endif
-#line 4162
 
     width = getBH();
     height = getBL();
@@ -4508,13 +4272,11 @@ void SetBitmap()
     COORD cFontSize;
 
 #ifdef JAPAN_DBG
-#line 4273
     DbgPrint( "NTFONT BOP 03\n" );
     DbgPrint( "ES:SI=%x:%x\n", getES(), getSI() );
     DbgPrint( "BH,BL=%x,%x\n", getBH(), getBL() );
     DbgPrint( "CH,CL=%x,%x\n", getCH(), getCL() );
 #endif
-#line 4278
 
     width = getBH();
     height = getBL();
@@ -4661,13 +4423,10 @@ void GenerateBitmap()
  *
  */
 #if defined(JAPAN)
-#line 4424
 void MS_DosV_bop IFN0()
 #else // JAPAN
-#line 4426
 void MS_HDos_bop IFN0()
 #endif // KOREA
-#line 4428
 {
     int op;
 
@@ -4694,12 +4453,10 @@ void MS_HDos_bop IFN0()
                 int N;
                 int i;
 #ifdef JAPAN_DBG
-#line 4454
                 DbgPrint( "NTFONT BOP 00\n" );
                 DbgPrint( "ES:SI=%x:%x\n", getES(), getSI() );
                 DbgPrint( "CX=%x\n", getCX() );
 #endif
-#line 4458
                 if ( VDMForWOW ) {
                     setCF(1);
                     return;
@@ -4735,10 +4492,8 @@ void MS_HDos_bop IFN0()
 	case 0x01:
 	    // Load font image from Gre
 #ifdef JAPAN_DBG
-#line 4493
             DbgPrint( "NTFONT BOP 01\n" );
 #endif
-#line 4495
             if ( VDMForWOW ) {
                 setCF(1);
                 return;
@@ -4757,10 +4512,8 @@ void MS_HDos_bop IFN0()
 
 	case 0x03:
 #ifdef JAPAN_DBG
-#line 4513
             //DbgPrint( "NTFONT BOP 03 CH:CL=%02x:%02x\n", getCH(), getCL() );
 #endif
-#line 4515
             if ( VDMForWOW ) {
                 setCF(1);
                 return;
@@ -4771,10 +4524,8 @@ void MS_HDos_bop IFN0()
 
 	case 0x10:
 #ifdef JAPAN_DBG
-#line 4525
 	    DbgPrint( "NTVDM: DBCS vector address=%04x:%04x\n", getDS(), getSI() );
 #endif
-#line 4527
 	    {
 		// NOTE: This routine is called ONLY ONE from $NtDisp1.sys !
 		sys_addr ptr;
@@ -4795,19 +4546,15 @@ void MS_HDos_bop IFN0()
 	        BOPFromNtDisp1Flag = TRUE;
 
 #ifdef JAPAN_DBG
-#line 4547
                 DbgPrint( "BOP from $NTDISP1\n" );
 #endif
-#line 4549
 	    }
 	    break;
 
 	case 0x20:
 #ifdef JAPAN_DBG
-#line 4554
 	    DbgPrint( "NTVDM: Information packet address=%04x:%04x\n", getDS(), getSI() );
 #endif
-#line 4556
 	    /* information packet is
 	     *
 	     *   offset	bytes	mode	information
@@ -4822,11 +4569,9 @@ void MS_HDos_bop IFN0()
 		extern UINT ConsoleInputCP;
 		extern UINT ConsoleOutputCP;
 #ifdef i386
-#line 4570
 		extern word useHostInt10;
 		extern word int10_seg;
 #endif
-#line 4573
 
 		ptr =  effective_addr(getDS(),getSI());
 
@@ -4838,57 +4583,44 @@ void MS_HDos_bop IFN0()
 		// because $disp.sys doesn't have get_vram_size function, now.
                 DosvVramSize = DOSV_VRAM_SIZE;
 #ifdef JAPAN_DBG
-#line 4584
                 DbgPrint( "NTVDM:DosvVirtualTextVRAM addr = %04x:%04x\n", DosvVramSeg, DosvVramOff );
 #endif
-#line 4586
 
                 DosvModeOff = sas_w_at_no_check( ptr+0x06 );
                 DosvModeSeg = sas_w_at_no_check( ptr+0x08 );
                 DosvModePtr = effective_addr( DosvModeSeg, DosvModeOff );
 #ifdef JAPAN_DBG
-#line 4591
                 DbgPrint( "NTVDM:DosvVideoMode addr = %04x:%04x\n", DosvModeSeg, DosvModeOff );
 #endif
-#line 4593
 
 #ifndef i386	// !!! remeber to change DISP_WIN.SYS since it relies on this.
-#line 4595
 		sas_storew_no_check( ptr+0x0a, 0 );
 		sas_storew_no_check( ptr+0x0c, 0 );
 #else
-#line 4598
 	        sas_storew_no_check( ptr+0x0a, useHostInt10 );
 	        sas_storew_no_check( ptr+0x0c, int10_seg );
 #endif
-#line 4601
 
 
                 NtConsoleFlagOff = sas_w_at_no_check( ptr+0x0e );
                 NtConsoleFlagSeg = sas_w_at_no_check( ptr+0x10 );
                 NtConsoleFlagPtr = effective_addr( NtConsoleFlagSeg, NtConsoleFlagOff );
 #ifdef JAPAN_DBG
-#line 4607
                 DbgPrint( "NTVDM:ConsoleFlagAddr = %04x:%04x\n", NtConsoleFlagSeg, NtConsoleFlagOff );
 #endif
-#line 4609
 
 #ifdef i386
-#line 4611
 // RISC never use following value.
 // Swtich to fullscreen, call these address..
                 DispInitOff = sas_w_at_no_check( ptr+0x12 );
                 DispInitSeg = sas_w_at_no_check( ptr+0x14 );
 #ifdef JAPAN_DBG
-#line 4616
                 DbgPrint( "NTVDM:Disp Init Addr = %04x:%04x\n", DispInitSeg, DispInitOff );
 #endif
-#line 4618
 
 		FullScreenResumeOff = sas_w_at_no_check(ptr + 0x16);
 		FullScreenResumeSeg = sas_w_at_no_check(ptr + 0x18);
 #endif // !i386
-#line 4622
                 SetModeFlagPtr = effective_addr(
                                        sas_w_at_no_check( ptr+0x1c ),
                                        sas_w_at_no_check( ptr+0x1a ));
@@ -4899,15 +4631,12 @@ void MS_HDos_bop IFN0()
                 PrevCP = ConsoleOutputCP;
 
 #ifdef JAPAN_DBG
-#line 4632
                 DbgPrint( "BOP from $NTDISP2\n" );
 #endif
-#line 4634
 	    }
 	    break;
 
 #ifdef i386
-#line 4638
         case 0x21:
 		// Vram save restore function
 		// AL == 00 save
@@ -4930,25 +4659,20 @@ void MS_HDos_bop IFN0()
                     //for ( i = 0; i < 2; i++ ) {
                         if ( FromConsoleOutputFlag ) {
 #ifdef JAPAN_DBG
-#line 4660
                             DbgPrint( "NTVDM: MS-DOS/V BOP 21\n" );
 #endif
-#line 4662
 #ifdef i386
-#line 4663
 //FromConsoleOutput is on 32bit address space not on DOS address space.
 			    sas_move_bytes_forward((sys_addr) FromConsoleOutput,
 						   (sys_addr) ptr,
 						   (sys_addr) count
 						  );
 #else
-#line 4669
 			    sas_stores_from_transbuf(ptr,
 					       (host_addr) FromConsoleOutput,
 					       (sys_addr) count
 						  );
 #endif
-#line 4674
                             FromConsoleOutputFlag = FALSE;
                             break;
                         }
@@ -4965,10 +4689,8 @@ void MS_HDos_bop IFN0()
 
                 if ( op == 0x00 ) {       // save function
 #ifdef JAPAN_DBG
-#line 4690
                     DbgPrint( "NTVDM:MS_DOSV_BOP 0x21, %02x %04x:%04x(%04x)\n", op, getES(), getDI(), count );
 #endif
-#line 4692
 //SaveDosvVram is on 32bit address space not on DOS address space.
 		    sas_loads_to_transbuf(ptr,
 					  (host_addr)SaveDosvVram,
@@ -4978,10 +4700,8 @@ void MS_HDos_bop IFN0()
                 }
                 else if ( op == 0x01 ) {  // restore function
 #ifdef JAPAN_DBG
-#line 4701
                     DbgPrint( "NTVDM:MS_DOSV_BOP 0x21, %02x %04x:%04x(%04x)\n", op, getES(), getDI(), count );
 #endif
-#line 4703
 // DEC-J comment
 // SaveDosvVram is on 32bit address space not on DOS address space.
 // for C7 PWB.
@@ -5003,7 +4723,6 @@ void MS_HDos_bop IFN0()
             }
             break;
 #endif // i386
-#line 4724
 
 	case 0x22:
 	    // #3176: vz display white letter on white screen
@@ -5020,17 +4739,14 @@ void MS_HDos_bop IFN0()
 		op = getAL();
 		ptr = effective_addr(getES(), getDI());
 #ifdef	VGG
-#line 4740
 		if (op == 0x00) { // get from simulated value for windowed
 			get_cur_pal_and_DAC(ptr);
 		}
 #endif	//VGG
-#line 4744
 	    }
 	    break;
 
 #if !defined(KOREA)
-#line 4748
 	case 0x23:
 	    // #4183: status line of oakv(DOS/V FEP) doesn't disappear
 	    // 12/11/93 yasuho
@@ -5042,7 +4758,6 @@ void MS_HDos_bop IFN0()
 	    }
 	    break;
 #endif
-#line 4759
 
         // kksuzuka #6168 screen attributes for DOS fullscreen
 	case 0x24:
@@ -5057,7 +4772,6 @@ void MS_HDos_bop IFN0()
 	    break;
 
 #if !defined(KOREA)
-#line 4773
         case 0xff:
             // Int10 Function FF
             // ES: Vram seg, DI: Vram Off, CX:counter
@@ -5067,10 +4781,8 @@ void MS_HDos_bop IFN0()
                 int DBCSState = FALSE;
                 register  char *p;
 #ifndef i386
-#line 4782
 	        register sys_addr V_vram = effective_addr(getES(),getDI());
 #endif // !i386
-#line 4784
 
                 if ( is_us_mode() ) {
                     setCF(1);
@@ -5078,27 +4790,21 @@ void MS_HDos_bop IFN0()
                 }
 		if ( sas_hw_at_no_check(DosvModePtr) != 0x03 ) {
 #ifdef JAPAN_DBG
-#line 4791
                     DbgPrint( "NTVDM: mode != 0x03, int10 FF not support\n" );
 #endif
-#line 4793
                     setCF(1);
                     return;
                 }
 #if 0
-#line 4797
                 DbgPrint( "Addr %04x:%04x, CX=%x, ", getES(), getDI(), getCX() );
                 DbgPrint( "%d, %d, CX=%d\n", getDI() < 160 ? 0 : getDI()/160,
                       getDI() < 160 ? 0 : (getDI() - (getDI()/160)*160)/2, getCX() );
 #endif
-#line 4801
                 Int10FlagCnt++;
                 vram_addr = getDI() >> 1;
 #ifdef i386
-#line 4804
                 p = get_screen_ptr( getDI() );
 #else // !i386 uses the EGA plane.
-#line 4806
                 p = get_screen_ptr( getDI()<<1 );
 
 		// for speed up!!
@@ -5106,16 +4812,12 @@ void MS_HDos_bop IFN0()
                 if( vram_addr + i > DOSV_VRAM_SIZE / 2 ){
                     i = DOSV_VRAM_SIZE / 2 - vram_addr;
 #ifdef JAPAN_DBG
-#line 4813
                     DbgPrint("NTVDM:Int10 FF over VRAM(DI)=%04x\n", getDI() );
 #endif
-#line 4815
                 }
 #endif // !i386
-#line 4817
 
 #ifdef i386
-#line 4819
                 for ( i = 0; i < getCX(); i++ ) {
                         if ( vram_addr >= DOSV_VRAM_SIZE/2 ) {
                             DbgPrint("NTVDM:Int10 FF over VRAM(DI)=%04x\n", getDI() );
@@ -5123,7 +4825,6 @@ void MS_HDos_bop IFN0()
                         }
                         else if ( DBCSState ) {
 #else // !i386
-#line 4826
 		//for speed up!!
                 while( i-- ) {
 		  sas_loadw(V_vram++, (word *)p);
@@ -5131,7 +4832,6 @@ void MS_HDos_bop IFN0()
 		  setVideodirty_total(getVideodirty_total() + 2);
                         if ( DBCSState ) {
 #endif // !i386
-#line 4833
                             Int10Flag[vram_addr] = INT10_DBCS_TRAILING | INT10_CHANGED;
                             DBCSState = FALSE;
                         }
@@ -5143,13 +4843,10 @@ void MS_HDos_bop IFN0()
                         }
                         vram_addr++;
 #ifdef i386
-#line 4844
                         p += 2;
 #else // !i386 uses the EGA plane.
-#line 4846
 			p += 4;
 #endif  // !i386
-#line 4848
                 }
                 // Last char check! for Vz
                 if ( DBCSState && ( vram_addr % 80 != 0 ) )
@@ -5158,7 +4855,6 @@ void MS_HDos_bop IFN0()
             }
             break;
 #endif
-#line 4856
 
 	default:
 		DbgPrint("NTVDM: Not support MS-DOS/V BOP:%d\n", op );
@@ -5170,7 +4866,6 @@ void MS_HDos_bop IFN0()
 
 // mskkbug #3176 vz display white letter on white screen -yasuho
 #ifdef	VGG
-#line 4867
 static void get_cur_pal_and_DAC(ptr)
 	sys_addr	ptr;
 {
@@ -5206,17 +4901,722 @@ static void get_cur_pal_and_DAC(ptr)
 	}
 }
 #endif	//VGG
-#line 4902
 
 //;;;;;;;;;;;;;;;;;;; end of MS-DOS/V BOP ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 #endif // JAPAN
-#line 4905
 
 #endif // !NEC_98
-#line 4907
 #if defined(NEC_98)
-#line 4908
 #error Unsupported NEC PC-98 configuration
-#line 5620
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 5621

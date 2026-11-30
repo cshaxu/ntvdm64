@@ -45,11 +45,13 @@
 #include "sas.h"
 
 #ifdef SEGMENTATION
-#line 48
 #error Excluded unsupported SEGMENTATION configuration
-#line 54
+
+
+
+
+
 #endif
-#line 55
 
 
 IMPORT	struct	sequencer sequencer;
@@ -114,7 +116,6 @@ v7vga_func_6f()
 		setAH(2);
 		/* setCF(1) ?? */
 #endif  //NEC_98
-#line 119
 }
 
 /*(
@@ -144,7 +145,6 @@ v7vga_inquire()
 	setAX(0x6f6f);
 	setBX(0x5637);
 #endif  //NEC_98
-#line 148
 }
 
 /*(
@@ -177,7 +177,6 @@ v7vga_get_info()
 	/* Status register information */
 	setAH(0x04); /* Bit 5 = 0 -> colour. Bit 4 = 0 -> hi-res. Bit 0 = 0 -> display enabled. */
 #endif  //NEC_98
-#line 180
 }
 
 /*(
@@ -254,7 +253,6 @@ v7vga_get_mode_and_screen_res()
 			setCX(get_screen_height()/get_pc_pix_height());
 	}
 #endif  //NEC_98
-#line 256
 }
 
 /*(
@@ -287,10 +285,8 @@ v7vga_extended_set_mode()
 	ULONG font_offset;
 	word clr_char;
 #ifndef PROD
-#line 288
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 290
 	set_host_pix_height(1);
 	set_banking( 0, 0 );
 
@@ -456,27 +452,21 @@ v7vga_extended_set_mode()
 		else
 			clr_char = vd_mode_table[video_mode].clear_char;
 #ifdef REAL_VGA
-#line 455
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-#line 457
+
 #else
-#line 458
     	sas_fillsw(video_pc_low_regen, clr_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif
-#line 461
     }
     inb(EGA_IPSTAT1_REG,&temp_word);
     outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);	/* re-enable video */
-#line 465
     mouse_video_mode_changed(video_mode);
 #line 464
 #ifndef PROD
-#line 465
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 468
 }
 
 /*(
@@ -509,7 +499,6 @@ v7vga_select_autoswitch_mode()
 ***/
 	setAH(0x2);
 #endif  //NEC_98
-#line 500
 }
 
 /*(
@@ -544,7 +533,6 @@ v7vga_get_memory_configuration()
 	setBX(0x7070);
 	setCX(0x0);
 #endif  //NEC_98
-#line 534
 }
 
 #endif /* V7VGA */

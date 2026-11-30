@@ -40,8 +40,12 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 49
 
 
 /*
@@ -65,7 +69,6 @@
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif
-#line 72
 #include "debug.h"
 #include "gfx_upd.h"
 #ifdef EGG
@@ -88,7 +91,6 @@ extern int soft_reset;  /* Defined in reset.c                       */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 94
 DISPLAY_GLOBS	PCDisplay;
 #endif  //NEC_98
 int text_blk_size;	/* In TEXT mode the size of a dirty block   */
@@ -158,13 +160,24 @@ void	recalc_screen_params IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 169
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
 #else   //NEC_98
-#line 181
 void gvi_init IFN1(half_word, v_adapter)
 {
     int screen_height;
@@ -178,13 +191,13 @@ void gvi_init IFN1(half_word, v_adapter)
         switch (video_adapter) {
 #ifdef DUMB_TERMINAL
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+
+
 #endif /* DUMB_TERMINAL */
-#line 197
         case CGA:
 #ifdef CGAMONO 
 #error DIVERGENCE MVDM-HOST-DIV-531: CGAMONO branch is not selected; see mirror register.
 #endif 
-#line 201
             cga_term();
             break;
 #ifdef EGG
@@ -199,13 +212,14 @@ void gvi_init IFN1(half_word, v_adapter)
 #endif
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
 #endif
-#line 218
         default:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 223
 	    break;
         }
 
@@ -219,14 +233,15 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef CGAMONO  
 #error DIVERGENCE MVDM-HOST-DIV-531: CGAMONO branch is not selected; see mirror register.
 #endif
-#line 236
 	screen_height = CGA_HEIGHT;
         video_adapter = v_adapter;
         break;
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
+
 #endif
-#line 245
 #ifdef EGG
     case EGA:
 	screen_height = EGA_HEIGHT;
@@ -246,26 +261,31 @@ void gvi_init IFN1(half_word, v_adapter)
 
 #ifdef GORE
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+
+
+
+
+
 #endif /* GORE */
-#line 270
 
 /* Setting all these variables should be done in the appropriate xxx_init() */
     switch (video_adapter) {
 #ifdef DUMB_TERMINAL
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+
+
 #endif /* DUMB_TERMINAL */
-#line 278
     case CGA:
 #ifdef CGAMONO  
 #error DIVERGENCE MVDM-HOST-DIV-531: CGAMONO branch is not selected; see mirror register.
 #endif
-#line 282
         cga_init();
         break;
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
 #endif
-#line 289
 #ifdef EGG
     case EGA:
 	ega_init();
@@ -288,7 +308,6 @@ void gvi_init IFN1(half_word, v_adapter)
 #ifdef EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
 #endif
-#line 311
 }
 
 
@@ -297,19 +316,20 @@ void gvi_term IFN0()
     switch (video_adapter) {
 #ifdef DUMB_TERMINAL
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+
+
 #endif /* DUMB_TERMINAL */
-#line 322
     case CGA:
 #ifdef CGAMONO  
 #error DIVERGENCE MVDM-HOST-DIV-531: CGAMONO branch is not selected; see mirror register.
 #endif
-#line 326
         cga_term();
         break;
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
 #endif
-#line 333
 #ifdef EGG
     case EGA:
 	ega_term();
@@ -325,14 +345,13 @@ void gvi_term IFN0()
     default:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 350
 	break;
     }
 
 #ifdef GORE
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #endif /* GORE */
-#line 356
 }
 #endif  //NEC_98
