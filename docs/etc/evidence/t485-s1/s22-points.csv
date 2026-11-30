@@ -277,156 +277,45 @@ X00815,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h,insert,99,99,0,2,pending-o
 X00816,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,74,74,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
 X00817,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,270,272,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
 X00818,src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,insert,343,347,0,2,pending-owner-decision,"s23-cpu-entry-review.md: narrow descriptor callback, actual missing prototype diagnostic and new-debug-event versus DR6 contract"
-X00819,src/mvdm-host/softpc.new/base/ccpu386/c_debug.h,insert,18,18,0,2,unreviewed,
-X00820,src/mvdm-host/softpc.new/base/ccpu386/c_getset.c,insert,291,35,0,1,unreviewed,
-X00821,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,38,38,0,1,unreviewed,
-X00822,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,238,230,0,1,unreviewed,
-X00823,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,257,249,0,1,unreviewed,
-X00824,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,266,257,0,1,unreviewed,
-X00825,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,329,320,0,1,unreviewed,
-X00826,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,338,328,0,1,unreviewed,
-X00827,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,404,394,0,1,unreviewed,
-X00828,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,461,450,0,1,unreviewed,
-X00829,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,499,480,0,1,unreviewed,
-X00830,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,506,484,0,1,unreviewed,
-X00831,src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,insert,515,494,0,1,unreviewed,
-X00832,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,28,28,0,1,unreviewed,
-X00833,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,37,38,0,1,unreviewed,
-X00834,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,38,40,0,2,unreviewed,
-X00835,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,41,45,0,2,unreviewed,
-X00836,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,52,58,0,6,unreviewed,
-X00837,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,53,65,0,1,unreviewed,
-X00838,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,164,172,0,1,unreviewed,
-X00839,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,205,210,0,1,unreviewed,
-X00840,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,213,218,0,1,unreviewed,
-X00841,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,225,231,0,1,unreviewed,
-X00842,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,229,236,0,1,unreviewed,
-X00843,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,233,241,0,1,unreviewed,
-X00844,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,251,260,1,26,unreviewed,
-X00845,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,306,320,0,1,unreviewed,
-X00846,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,311,326,0,1,unreviewed,
-X00847,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,336,349,0,1,unreviewed,
-X00848,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,339,353,0,1,unreviewed,
-X00849,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,498,492,0,1,unreviewed,
-X00850,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,538,511,0,1,unreviewed,
-X00851,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,546,516,0,9,unreviewed,
-X00852,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,547,526,0,10,unreviewed,
-X00853,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,598,584,0,1,unreviewed,
-X00854,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,607,589,0,1,unreviewed,
-X00855,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,616,599,0,1,unreviewed,
-X00856,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,639,618,0,1,unreviewed,
-X00857,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,768,745,0,1,unreviewed,
-X00858,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,770,748,1,5,unreviewed,
-X00859,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,775,757,0,1,unreviewed,
-X00860,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,783,761,0,1,unreviewed,
-X00861,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,787,766,0,1,unreviewed,
-X00862,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,796,776,0,1,unreviewed,
-X00863,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,803,784,0,1,unreviewed,
-X00864,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,808,789,0,1,unreviewed,
-X00865,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1106,1082,0,1,unreviewed,
-X00866,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1109,1086,0,1,unreviewed,
-X00867,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1229,1203,0,1,unreviewed,
-X00868,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1232,1207,0,1,unreviewed,
-X00869,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1243,1215,0,1,unreviewed,
-X00870,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1246,1219,0,1,unreviewed,
-X00871,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1254,1226,0,1,unreviewed,
-X00872,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1256,1229,0,1,unreviewed,
-X00873,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1340,1314,0,1,unreviewed,
-X00874,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1406,1381,0,1,unreviewed,
-X00875,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1478,1454,0,1,unreviewed,
-X00876,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1537,1506,0,1,unreviewed,
-X00877,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1540,1510,0,1,unreviewed,
-X00878,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1567,1518,0,1,unreviewed,
-X00879,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1570,1522,0,1,unreviewed,
-X00880,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1576,1529,0,1,unreviewed,
-X00881,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1578,1532,0,1,unreviewed,
-X00882,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1646,1601,0,1,unreviewed,
-X00883,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1648,1604,0,1,unreviewed,
-X00884,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1717,1665,0,1,unreviewed,
-X00885,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1720,1669,0,1,unreviewed,
-X00886,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1749,1677,0,1,unreviewed,
-X00887,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1752,1681,0,1,unreviewed,
-X00888,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1781,1696,0,1,unreviewed,
-X00889,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,1784,1700,0,1,unreviewed,
-X00890,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2202,2119,0,1,unreviewed,
-X00891,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2243,2161,0,1,unreviewed,
-X00892,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2266,2185,0,1,unreviewed,
-X00893,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2307,2227,0,1,unreviewed,
-X00894,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2362,2241,0,1,unreviewed,
-X00895,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2387,2248,0,1,unreviewed,
-X00896,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,2848,2697,0,1,unreviewed,
-X00897,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3324,3169,0,1,unreviewed,
-X00898,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3340,3178,0,1,unreviewed,
-X00899,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3357,3196,0,1,unreviewed,
-X00900,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3513,3345,0,1,unreviewed,
-X00901,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3648,3481,0,1,unreviewed,
-X00902,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3681,3512,0,1,unreviewed,
-X00903,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3724,3537,0,1,unreviewed,
-X00904,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3752,3566,0,1,unreviewed,
-X00905,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3769,3584,0,1,unreviewed,
-X00906,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3781,3597,0,1,unreviewed,
-X00907,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3806,3614,0,1,unreviewed,
-X00908,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3808,3617,0,1,unreviewed,
-X00909,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3832,3642,0,1,unreviewed,
-X00910,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3880,3691,0,1,unreviewed,
-X00911,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3897,3709,0,1,unreviewed,
-X00912,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3909,3722,0,1,unreviewed,
-X00913,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3925,3739,0,1,unreviewed,
-X00914,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3951,3766,0,1,unreviewed,
-X00915,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3987,3803,1,1,unreviewed,
-X00916,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3991,3807,1,1,unreviewed,
-X00917,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3995,3811,1,1,unreviewed,
-X00918,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3997,3813,1,1,unreviewed,
-X00919,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4009,3821,0,1,unreviewed,
-X00920,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4011,3824,0,4,unreviewed,
-X00921,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4016,3833,0,1,unreviewed,
-X00922,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4203,4017,0,1,unreviewed,
-X00923,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4332,4147,0,2,unreviewed,
-X00924,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4338,4155,1,2,unreviewed,
-X00925,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4340,4158,1,1,unreviewed,
-X00926,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4356,4174,1,2,unreviewed,
-X00927,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4358,4177,1,1,unreviewed,
-X00928,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4362,4181,1,1,unreviewed,
-X00929,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4364,4183,1,1,unreviewed,
-X00930,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4382,4201,3,2,unreviewed,
-X00931,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4393,4211,1,1,unreviewed,
-X00932,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4402,4220,0,1,unreviewed,
-X00933,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4403,4222,1,1,unreviewed,
-X00934,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4412,4231,0,1,unreviewed,
-X00935,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4413,4233,6,12,unreviewed,
-X00936,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4444,4250,0,1,unreviewed,
-X00937,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4488,4255,0,1,unreviewed,
-X00938,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4492,4260,0,14,unreviewed,
-X00939,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4499,4278,0,1,unreviewed,
-X00940,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4524,4304,1,1,unreviewed,
-X00941,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4530,4310,0,1,unreviewed,
-X00942,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4617,4398,0,1,unreviewed,
-X00943,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4641,4423,0,1,unreviewed,
-X00944,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4644,4427,0,1,unreviewed,
-X00945,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4647,4431,0,1,unreviewed,
-X00946,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4684,4446,0,1,unreviewed,
-X00947,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4688,4451,0,1,unreviewed,
-X00948,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4710,4474,1,1,unreviewed,
-X00949,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4713,4477,1,1,unreviewed,
-X00950,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4716,4480,1,1,unreviewed,
-X00951,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4719,4483,1,1,unreviewed,
-X00952,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4722,4486,1,1,unreviewed,
-X00953,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4726,4490,0,2,unreviewed,
-X00954,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4741,4507,0,1,unreviewed,
-X00955,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4778,4544,0,1,unreviewed,
-X00956,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4783,4550,0,3,unreviewed,
-X00957,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4803,4573,0,1,unreviewed,
-X00958,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4805,4576,0,1,unreviewed,
-X00959,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4817,4588,0,1,unreviewed,
-X00960,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4833,4605,0,2,unreviewed,
-X00961,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4839,4613,1,3,unreviewed,
-X00962,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4843,4619,0,1,unreviewed,
-X00963,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4847,4624,0,4,unreviewed,
-X00964,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4855,4636,0,2,unreviewed,
-X00965,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4860,4643,0,1,unreviewed,
-X00966,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4887,4659,0,1,unreviewed,
-X00967,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4924,4667,0,1,unreviewed,
-X00968,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4941,4685,0,9,unreviewed,
+X00819,src/mvdm-host/softpc.new/base/ccpu386/c_debug.h,insert,18,18,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00834,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,38,38,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00835,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,41,43,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00836,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,52,56,0,7,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00844,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,251,262,1,20,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00851,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,546,576,0,9,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00852,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,547,586,0,10,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00858,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,770,819,1,6,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00915,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3987,4041,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00916,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3991,4045,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00917,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3995,4049,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00918,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3997,4051,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00920,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4011,4065,0,4,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00923,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4332,4390,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00924,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4338,4398,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00925,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4340,4400,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00926,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4356,4416,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00927,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4358,4418,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00928,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4362,4422,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00929,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4364,4424,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00930,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4382,4442,3,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00931,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4393,4452,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00933,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4403,4462,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00934,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4412,4471,0,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00935,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4413,4473,6,12,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00938,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4492,4558,0,14,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00940,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4524,4604,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00948,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4710,4790,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00949,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4713,4793,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00950,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4716,4796,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00951,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4719,4799,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00952,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4722,4802,1,1,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00953,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4726,4806,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00956,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4783,4865,0,3,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00960,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4833,4918,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00961,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,4839,4926,1,4,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00963,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4847,4937,0,4,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00964,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4855,4949,0,2,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
+X00968,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4941,5037,0,9,pending-owner-decision,"s23-cpu-main-review.md: exact prototypes, concurrent event ownership, DPMI retirement, debug event and abnormal CPU frame cleanup"
 X00969,src/mvdm-host/softpc.new/base/ccpu386/c_main.h,insert,131,131,0,1,unreviewed,
 X00970,src/mvdm-host/softpc.new/base/ccpu386/c_main.h,insert,179,171,0,1,unreviewed,
 X00971,src/mvdm-host/softpc.new/base/ccpu386/c_main.h,insert,226,215,0,1,unreviewed,

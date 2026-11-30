@@ -25,7 +25,6 @@ Actual worker routines are spun off elsewhere.
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif	/* PIG */
-#line 28
 #include CpuH
 /* #include "event.h" */	/* Event Manager         */
 #include  <bios.h>	/* need access to bop */
@@ -35,7 +34,6 @@ Actual worker routines are spun off elsewhere.
 #include <ntthread.h>
 #endif
 
-#line 37
 #include <c_main.h>	/* C CPU definitions-interfaces */
 #include <c_addr.h>	/* C CPU address calculation contract */
 #line 38
@@ -61,8 +59,8 @@ Actual worker routines are spun off elsewhere.
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
 extern void EDL_fast_bop(ULONG immed);
+#line 52
 
-#line 53
 #include  <aaa.h>	/* The workers */
 #include  <aad.h>	/*     ...     */
 #include  <aam.h>	/*     ...     */
@@ -167,9 +165,13 @@ extern void EDL_fast_bop(ULONG immed);
 
 #ifdef CPU_486
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif /* CPU_486 */
 
-#line 164
 #define FIX_BT_BUG	/* Of course we want the bug fixed! */
 
 #define SYNCH_BOTH_WAYS	/* Do a PIG_SYNCH() on not-taken conditionals as well */
@@ -205,17 +207,20 @@ typedef union
 
 #else /* BIGEND */
 #error Unsupported excluded original configuration
+
+
+
+
 #endif /* LITTLEND */
 
-#line 205
 /* CPU hardware interrupt definitions */
 #define CPU_HW_INT_MASK         (1 << 0)
 
 #ifdef SFELLOW
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
 #endif	/* SFELLOW */
 
-#line 213
 /* CPU hardware interrupt definitions */
 #define CPU_HW_INT_MASK         (1 << 0)
 
@@ -228,17 +233,14 @@ typedef union
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
 #endif	/* SFELLOW */
 
-#line 225
 LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
 #else
-#line 229
 LOCAL IUM32	cpu_interrupt_map = 0;
 #endif	/* SFELLOW */
 
 
-#line 233
 GLOBAL IBOOL took_relative_jump;
 extern IBOOL NpxIntrNeeded;
 GLOBAL IBOOL took_absolute_toc;
@@ -261,12 +263,6 @@ GLOBAL VOID clear_any_thingies IFN0()
 		~(LONG)CPU_SIGALRM_EXCEPTION_MASK);
 }
 
-/* DIVERGENCE(MVDM-HOST-DIV-214): CPU40 receives timer, reset, host-I/O and
- * PIC notifications from host threads.  The original 32-bit source used
- * ordinary read/modify/write operations on this shared bit map, which can
- * lose an unrelated notification on current preemptive hosts.  Keep the
- * original event bits and their consumers, but make snapshot, raise and
- * consume atomic.  This is not a PIC, BIOS, or guest-state replacement. */
 LOCAL IUM32 c_cpu_event_snapshot IFN0()
 {
    return (IUM32)InterlockedCompareExchange(
@@ -315,15 +311,33 @@ LOCAL BOOL quick_mode = FALSE;	/* true if no special processing (trap
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 
-#line 306
 #define	PIG_SYNCH(action)			\
 	SYNCH_TICK();				\
 	/* No pig operations */
 
 #endif	/* PIG */
-#line 311
 /*
    Recursive CPU variables. Exception Handling.
    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -345,12 +359,13 @@ LOCAL jmp_buf next_inst[FRAMES];
  */
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #else	/* !PIG */
-#line 336
 #define	CHECK_PREFIX_LENGTH()
 #endif	/* PIG */
 
-#line 339
 /*
    The emulation register set.
    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -487,9 +502,29 @@ IMPORT VOID dispatch_q_event();
 #ifndef SFELLOW
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else	/* !SYNCH_TIMERS */
 
-#line 498
 #define SYNCH_TICK()	/* Nothing */
 
 #define QUICK_EVENT_TICK() 				\
@@ -506,11 +541,36 @@ IMPORT VOID dispatch_q_event();
 #endif /* SYNCH_TIMERS */
 #else	/* SFELLOW */
 #error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* SFELLOW */
 
-#line 538
 #ifdef SFELLOW
 #error Excluded unsupported SFELLOW configuration
+
+
+
+
 #endif	/* SFELLOW */
 
 static BOOL debug_context_resume_check;
@@ -580,13 +640,19 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
 /*    and set up end of page marker          */
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #else /* !PIG */
-#line 598
 GLOBAL UTINY *CCPU_M;
 #ifdef BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+
+
+
+
+
 #else
-#line 607
 #define SETUP_HOST_IP(x)							\
    ip_phy_addr = usr_chk_byte(GET_CS_BASE() + GET_EIP(), PG_R) &		\
 		    SasWrapMask;						\
@@ -596,7 +662,6 @@ GLOBAL UTINY *CCPU_M;
 #endif /* BACK_M */
 #endif /* PIG */
 
-#line 616
 GLOBAL INT   m_seg[3];		/* Memory Operand segment reg. index. */
 GLOBAL ULONG m_off[3];		/* Memory Operand offset. */
 GLOBAL ULONG m_la[3];		/* Memory Operand Linear Addr. */
@@ -613,9 +678,13 @@ GLOBAL ULONG m_pa2[3];		/* Memory Operand(2) Physical Addr. */
 
 #if defined(PIG) && defined(SFELLOW)
 #error Excluded unsupported PIG configuration
+
+
+
+
+
 #endif /* PIG && SFELLOW */
 
-#line 639
 extern void InitNpx IPT1(IBOOL, disable);
 
 /*
@@ -740,9 +809,11 @@ IFN1(
    took_absolute_toc = FALSE;
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #endif	/* PIG */
 
-#line 768
    /* somewhere for exceptions to return to */
 #ifdef NTVDM
    if (setjmp(*ccpu386ThrdExptnPtr()) == CCPU_COMPLETED_INSTRUCTION) {
@@ -750,20 +821,23 @@ IFN1(
       CCPU_save_EIP = GET_EIP();
       goto HOST_INSTRUCTION_COMPLETE;
    }
+#line 771
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
 
-#line 775
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+
+
+
+
+
 #else /* SYNCH_TIMERS */
-#line 783
    /* go slow until we are sure we can go fast */
    quick_mode = FALSE;
 #endif /* SYNCH_TIMERS */
 
-#line 787
    goto NEXT_INST;
 
 DO_INST:
@@ -773,7 +847,6 @@ DO_INST:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #else	/* PIG */
-#line 796
    if ( do_condition_checks )
       {
       check_I();
@@ -781,12 +854,11 @@ DO_INST:
       }
 #endif	/* !PIG */
 
-#line 803
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #endif
 
-#line 808
    QUICK_EVENT_TICK();
 
    /* save beginning of the current instruction */
@@ -1078,12 +1150,16 @@ TYPE0F01_2:
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
 #else
-#line 1106
 	    Int6();
 #endif /* SPC486 */
 
-#line 1109
 	    break;
 	    } /* end switch ( GET_XXX(modRM) ) */
 	 break;
@@ -1199,34 +1275,38 @@ TYPE0F02:
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
 #else
-#line 1229
 	 Int6();
 #endif /* SPC486 */
 
-#line 1232
 	 break;
 
       case  0x09:   /* T0 WBINVD */
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
 #else
-#line 1243
 	 Int6();
 #endif /* SPC486 */
 
-#line 1246
 	 break;
 
       case  0x0f:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #else
-#line 1254
 	 Int6();
 #endif /* PIG */
-#line 1256
 	 break;
 
       case  0x20:   /* T4 MOV Rd Cd */
@@ -1311,7 +1391,6 @@ TYPE0F80:
 #ifdef SYNCH_BOTH_WAYS
 	 took_relative_jump = TRUE;
 #endif	/* SYNCH_BOTH_WAYS */
-#line 1340
 	 if (took_relative_jump)
 	 {
 		 PIG_SYNCH(CHECK_ALL);
@@ -1378,7 +1457,6 @@ TYPE0F90:
 #ifndef FIX_BT_BUG
 #error Unsupported excluded original configuration
 #endif
-#line 1406
 	 modRM = GET_INST_BYTE(p);
 	 if ( GET_OPERAND_SIZE() == USE16 )
 	    {
@@ -1451,7 +1529,6 @@ TYPE0FA5:
 #ifndef FIX_BT_BUG
 #error Unsupported excluded original configuration
 #endif
-#line 1478
 TYPE0FAB:
 	 modRM = GET_INST_BYTE(p);
 	 if ( GET_OPERAND_SIZE() == USE16 )
@@ -1502,34 +1579,56 @@ TYPE0FAB:
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
 #else
-#line 1537
 	 Int6();
 #endif /* SPC486 */
 
-#line 1540
 	 break;
 
       case  0xb1:   /* T5 CMPXCHG Ev Gv */
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1567
 	 Int6();
 #endif /* SPC486 */
 
-#line 1570
 	 break;
 
       case  0xb2:   /* T4 LSS Gv Mp */   instp32p32 = LSS;   goto TYPEC4;
 #ifndef FIX_BT_BUG
 #error Unsupported excluded original configuration
 #else
-#line 1576
       case  0xb3:   /* T5 BTR Ev Gv */   instp32328 = BTR;   goto TYPE0FAB;
 #endif
-#line 1578
       case  0xb4:   /* T4 LFS Gv Mp */   instp32p32 = LFS;   goto TYPEC4;
       case  0xb5:   /* T4 LGS Gv Mp */   instp32p32 = LGS;   goto TYPEC4;
 
@@ -1598,10 +1697,8 @@ TYPE0FAB:
 #ifndef FIX_BT_BUG
 #error Unsupported excluded original configuration
 #else
-#line 1646
 	 goto TYPE0FAB;
 #endif
-#line 1648
       case  0xbc:   /* T5 BSF Gv Ev */
 	 modRM = GET_INST_BYTE(p);
 	 if ( GET_OPERAND_SIZE() == USE16 )
@@ -1661,24 +1758,51 @@ TYPE0FAB:
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
 #else
-#line 1717
 	 Int6();
 #endif /* SPC486 */
 
-#line 1720
 	 break;
 
       case  0xc1:   /* T8 XADD Ev Gv */
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1749
 	 Int6();
 #endif /* SPC486 */
 
-#line 1752
 	 break;
 
       case  0xc8:   /* T1 BSWAP Hv */
@@ -1692,12 +1816,25 @@ TYPE0FAB:
 
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1781
 	 Int6();
 #endif /* SPC486 */
 
-#line 1784
 	 break;
 	 } /* end switch ( opcode ) 0F */
       break;
@@ -2116,7 +2253,6 @@ TYPE40:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 2202
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
       break;
@@ -2158,7 +2294,6 @@ TYPE40:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 2243
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
       break;
@@ -2182,7 +2317,6 @@ TYPE40:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 2266
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -2224,7 +2358,6 @@ TYPE40:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 2307
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -2237,15 +2370,74 @@ TYPE70:
       UPDATE_INTEL_IP_USE_OP_SIZE(p);
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PIG */
-#line 2362
       (*inst32)(ops[0].sng);
       CANCEL_HOST_IP();
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PIG */
-#line 2387
       break;
 
    case 0x71:   /* T2 JNO  Jb */   inst32 = JNO;    goto TYPE70;
@@ -2692,9 +2884,21 @@ TYPE9A:
 	 }
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PIG */
 
-#line 2848
       quick_mode = FALSE;
       break;
    }
@@ -3165,8 +3369,12 @@ TYPEC4:
           immed |= ops[0].sng;
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
 #else	/* PIG */
-#line 3324
 	  UPDATE_INTEL_IP(p);
           if ((immed & 0xff) == 0xfe)
           {
@@ -3174,8 +3382,15 @@ TYPEC4:
 		  {
 #if defined(SFELLOW)
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif /* SFELLOW */
-#line 3340
 		  case 0xfe:
 			  c_cpu_unsimulate();
 			  /* Never returns (?) */
@@ -3193,7 +3408,6 @@ TYPEC4:
           CANCEL_HOST_IP();
 	  SYNCH_TICK();
 #endif	/* PIG */
-#line 3357
           break;
       }
       if ( GET_OPERAND_SIZE() == USE16 )
@@ -3340,9 +3554,16 @@ TYPEC4:
       /* Dont do interrupt checks etc after an IRET */
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif /* PIG */
 
-#line 3513
       goto NEXT_INST;
       break;
 
@@ -3478,7 +3699,6 @@ TYPED4:
       in_C = 0;
       CANCEL_HOST_IP();
 #endif	/* PIG */
-#line 3648
       SYNCH_TICK();
       break;
 
@@ -3507,9 +3727,11 @@ TYPED4:
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #endif	/* PIG */
 
-#line 3681
 	modRM = GET_INST_BYTE(p);
 	ZFRSRVD(((opcode-0xd8)*0x100) + modRM);
       break;
@@ -3533,8 +3755,26 @@ TYPEE0:
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PIG */
-#line 3724
       break;
 
    case 0xe1:   /* T2 LOOPE  Jb */
@@ -3563,7 +3803,6 @@ TYPEE0:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3752
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
       break;
@@ -3581,7 +3820,6 @@ TYPEE0:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3769
          PIG_SYNCH(CHECK_NO_AX);
 	 }
       else   /* USE32 */
@@ -3594,7 +3832,6 @@ TYPEE0:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3781
 	 PIG_SYNCH(CHECK_NO_EAX);
 	 }
       quick_mode = FALSE;
@@ -3610,11 +3847,18 @@ TYPEE0:
       OUT8(ops[0].sng, ops[1].sng);
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #else
-#line 3806
       SYNCH_TICK();
 #endif
-#line 3808
       break;
 
    case 0xe7:   /* T6 OUTW Ib F(e)ax */
@@ -3639,7 +3883,6 @@ TYPEE0:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3832
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -3688,7 +3931,6 @@ TYPEE8:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3880
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
       break;
@@ -3706,7 +3948,6 @@ TYPEE8:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3897
          PIG_SYNCH(CHECK_NO_AX);
 	 }
       else   /* USE32 */
@@ -3719,7 +3960,6 @@ TYPEE8:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3909
          PIG_SYNCH(CHECK_NO_EAX);
 	 }
       quick_mode = FALSE;
@@ -3736,7 +3976,6 @@ TYPEE8:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3925
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -3763,7 +4002,6 @@ TYPEE8:
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 3951
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
       break;
@@ -3816,9 +4054,12 @@ TYPEE8:
 
 #ifndef	PROD
 #error DIVERGENCE MVDM-HOST-DIV-502: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif	/* PROD */
 
-#line 4009
          SYNCH_TICK();
          QUICK_EVENT_TICK();
 
@@ -3830,7 +4071,6 @@ TYPEE8:
 
 #endif	/* PIG */
 
-#line 4016
       break;
 
    case 0xf5:   /* T0 CMC */
@@ -4013,8 +4253,11 @@ TYPEF7_6:
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
 #endif /* PIG */
-#line 4203
       goto NEXT_INST;
 
    case 0xfc:   /* T0 CLD */
@@ -4153,7 +4396,6 @@ HOST_INSTRUCTION_COMPLETE:
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif /* SYNCH_TIMERS */
    if (c_cpu_take_event(CPU_RESET_EXCEPTION_MASK))
-#line 4339
       {
 CPU_RESTORED_RESET:
       c_cpu_reset();
@@ -4172,7 +4414,6 @@ CPU_RESTORED_RESET:
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif /* SYNCH_TIMERS */
    if (c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK))
-#line 4357
       {
 #line 4359
       host_timer_event();
@@ -4217,7 +4458,6 @@ CPU_RESTORED_RESET:
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif /* SYNCH_TIMERS */
-#line 4402
 #ifndef SFELLOW
    if (GET_IF() && c_cpu_take_event(CPU_HW_INT_MASK))
       {
@@ -4245,14 +4485,72 @@ CPU_RESTORED_RESET:
       }
 #else	/* SFELLOW */
 #error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* SFELLOW */
 
-#line 4444
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PIG */
 
-#line 4488
 NEXT_INST:
 
    CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
@@ -4273,9 +4571,11 @@ NEXT_INST:
 #line 4492
 #if defined(SFELLOW) && !defined(PROD)
 #error Unsupported excluded original configuration
+
+
+
 #endif	/* SFELLOW && !PROD */
 
-#line 4499
    /* Reset default mode */
    SET_OPERAND_SIZE(GET_CS_AR_X());
    SET_ADDRESS_SIZE(GET_CS_AR_X());
@@ -4307,7 +4607,6 @@ NEXT_INST:
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 4530
 	)
       {
 	quick_mode = TRUE;
@@ -4395,7 +4694,6 @@ LOCAL VOID
 
 #endif	/* SFELLOW */
 
-#line 4617
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* Set up new page for fast Instruction Decoding.                     */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -4420,15 +4718,12 @@ LOCAL VOID
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #else /* PIG */
-#line 4641
 #ifdef BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
 #else
-#line 4644
       return *(*q)++;
 #endif /* BACK_M */
 #endif /* PIG */
-#line 4647
       }
 
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -4441,14 +4736,35 @@ LOCAL VOID
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PIG */
 
-#line 4684
 #ifdef NTVDM
       ccpu386InitThreadStuff();
 #endif
 
-#line 4688
       c_cpu_reset();
       SET_POP_DISP(0);
       doing_contributory = FALSE;
@@ -4504,7 +4820,6 @@ LOCAL VOID
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #endif /* SPC486 */
-#line 4741
       SET_RF(0); SET_VM(0); SET_NT(0); SET_IOPL(0);
       SET_PF(0); SET_CF(0); SET_AF(0); SET_ZF(0); SET_SF(0); SET_OF(0);
       SET_TF(0); SET_IF(0); SET_DF(0);
@@ -4539,9 +4854,9 @@ LOCAL VOID
       SET_CR(CR_STAT, 0);
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
+
 #endif /* SPC486 */
 
-#line 4778
       SET_DR(DR_DAR0, 0);   /* Really Undefined */
       SET_DR(DR_DAR1, 0);   /* Really Undefined */
       SET_DR(DR_DAR2, 0);   /* Really Undefined */
@@ -4570,10 +4885,8 @@ LOCAL VOID
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 4803
       SET_EDX(0x00000303);	/* Give component ID : revision ID */
 #endif
-#line 4805
       SET_EBX(0);   /* Really Undefined */
       SET_ESP(0);	/* Really Undefined */
       SET_EBP(0);   /* Really Undefined */
@@ -4583,9 +4896,9 @@ LOCAL VOID
 
 #if defined(SWITCHNPX)
 #error Unsupported excluded original configuration
+
 #endif	/* SWITCHNPX */
 
-#line 4817
       if ( disableNpx )
 	 SET_ET(0);
       else
@@ -4613,10 +4926,10 @@ LOCAL VOID
       frame = ccpu386SimulatePtr();
       __try {
       if ( setjmp(*frame) == 0)
+#line 4840
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 4843
 	 {
 	 in_C = 0;
 	 ccpu(FALSE);
@@ -4640,7 +4953,6 @@ LOCAL VOID
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 4860
       }
 
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -4655,16 +4967,56 @@ LOCAL VOID
       ccpu386Unsimulate();
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 4887
       }
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-499: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PIG */
 
 
-#line 4924
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* End of application hook.                                           */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

@@ -35,7 +35,6 @@ Interrupt Support.
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 38
 
 /*
    Prototype our internal functions.
@@ -226,8 +225,16 @@ IFN4(
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
-#line 238
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
@@ -245,16 +252,17 @@ IFN4(
       {
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 257
 	 flags |= BIT16_MASK;   /* SET RF bit */
 #endif
       }
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif /* PIG */
-#line 266
          spush(flags);
 
       spush16((IU32)GET_CS_SELECTOR());
@@ -316,16 +324,17 @@ IFN4(
          {
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 329
 	    flags |= BIT16_MASK;   /* SET RF bit */
 #endif
          }
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif /* PIG */
-#line 338
 	    spush(flags);
 
 
@@ -390,8 +399,8 @@ IFN4(
          {
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 404
 	    flags |= BIT16_MASK;   /* SET RF bit */
 #endif
          }
@@ -446,8 +455,9 @@ IFN4(
 	 /* push old flags */
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif /* PIG */
-#line 461
 	    spush(flags);
 
 	 /* push return address */
@@ -476,12 +486,23 @@ IFN4(
    EXT = INTERNAL;
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #else /* !PIG */
-#line 499
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+
+
+
+
 #endif /* SYNCH_TIMERS */
-#line 506
 #endif /* PIG */
    /* mark successful end to interrupt */
    doing_fault = FALSE;
@@ -491,5 +512,4 @@ IFN4(
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif /* PIG */
-#line 515
    }
