@@ -17,12 +17,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 20
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 29
 
 
 /*
@@ -40,7 +43,6 @@
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 46
 #include "debug.h"
 
 /*
@@ -67,7 +69,6 @@ static boolean gate_2_was_low = TRUE;	/* state of timer 2 gate */
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 72
 
 /*
  * ============================================================================
@@ -137,8 +138,17 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 152
 
 		/*
 		 * Now gate the ppi signal to the timer.
@@ -174,8 +184,12 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 193
 
 void ppi_init IFN0()
 {

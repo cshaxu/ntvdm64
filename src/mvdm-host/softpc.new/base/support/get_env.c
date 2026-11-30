@@ -38,12 +38,46 @@
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 41
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-591: non-NTVDM branch is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 81
 
 
 GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
@@ -53,8 +87,8 @@ GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 92
 
 	value = default_value;
 	env = host_getenv(name);
@@ -64,15 +98,25 @@ GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
             value = _stricmp(env, "TRUE") == 0;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 110
 
         }
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 120
 
 	return (value);
 }
@@ -85,8 +129,8 @@ GLOBAL ISM32 ISM32getenv IFN2(char *, name, ISM32, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 134
 
 	value = default_value;
 	env = host_getenv(name);
@@ -98,13 +142,14 @@ GLOBAL ISM32 ISM32getenv IFN2(char *, name, ISM32, default_value)
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 145
         }
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
 #endif
-#line 153
 	return (value);
 }
 
@@ -116,8 +161,8 @@ GLOBAL char *STRINGgetenv IFN2(char *, name, char *, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 166
 
 	value = default_value;
 	env = host_getenv(name);
@@ -127,12 +172,16 @@ GLOBAL char *STRINGgetenv IFN2(char *, name, char *, default_value)
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 175
         }
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 186
 	return (value);
 }

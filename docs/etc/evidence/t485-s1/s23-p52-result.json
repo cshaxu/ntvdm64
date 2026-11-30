@@ -1,0 +1,341 @@
+{
+  "scope": "T485 S23 P52 ordered files223-226 and two coupled startup points; restore original argc contract",
+  "base_commit": "83c91dddb",
+  "package": "build\\t485-s23\\p52\\runtime-final",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted": {
+    "suite": "Product",
+    "exit": 0,
+    "passed": 8,
+    "required": 8,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1182,
+        "CleanupMs": 401,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18451,
+        "CleanupMs": 386,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 16924,
+        "CleanupMs": 362,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17396,
+        "CleanupMs": 360,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 190,
+        "CleanupMs": 358,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65156,
+        "CleanupMs": 302,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45526,
+        "CleanupMs": 368,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 40637,
+        "CleanupMs": 392,
+        "Passed": true
+      }
+    ]
+  },
+  "identities": {
+    "source_hashes_verified": 3086,
+    "guest_byte_identical": 1746,
+    "publication": [
+      {
+        "path": "assets\\release\\NTVDMD.DLL",
+        "sha256": "724C372A6A9B32BDADDEACFB9CF65CED018D7A8741209C3C79EFA682995DC38B"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+        "sha256": "724C372A6A9B32BDADDEACFB9CF65CED018D7A8741209C3C79EFA682995DC38B"
+      },
+      {
+        "path": "assets\\release\\VJOY.DLL",
+        "sha256": "26ADBCA3B50BAD39B46516B4820396DA90CFBF299A31F00A6C70B2E9097C4156"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+        "sha256": "26ADBCA3B50BAD39B46516B4820396DA90CFBF299A31F00A6C70B2E9097C4156"
+      },
+      {
+        "path": "assets\\release\\VCDEX.DLL",
+        "sha256": "2B8F2498240136D3A5E73103EDF1983BEB0B42430C6B0643223A0A5BF85280DE"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+        "sha256": "2B8F2498240136D3A5E73103EDF1983BEB0B42430C6B0643223A0A5BF85280DE"
+      },
+      {
+        "path": "assets\\release\\run16.exe",
+        "sha256": "785C3D2090175F62D3B771FDE0E69CF7416A9BDE726531442999812ABFC70F84"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+        "sha256": "785C3D2090175F62D3B771FDE0E69CF7416A9BDE726531442999812ABFC70F84"
+      },
+      {
+        "path": "assets\\release\\ntsrv.exe",
+        "sha256": "FB1A8738735689A2E66921929D8C4439BC07AAE121F6E85CA895BE3DD4CFCF1B"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+        "sha256": "FB1A8738735689A2E66921929D8C4439BC07AAE121F6E85CA895BE3DD4CFCF1B"
+      },
+      {
+        "path": "assets\\release\\ntcon.exe",
+        "sha256": "33618B196380AEC1F8FCB34D12AEB26A002ECE7763111F51FE904AE08291F130"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+        "sha256": "33618B196380AEC1F8FCB34D12AEB26A002ECE7763111F51FE904AE08291F130"
+      },
+      {
+        "path": "assets\\release\\ntvdm.exe",
+        "sha256": "AEFB024DB14F6B9BA5575BD1E6A61C24EE25C11F63BDB29EA2650B025413B839"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+        "sha256": "AEFB024DB14F6B9BA5575BD1E6A61C24EE25C11F63BDB29EA2650B025413B839"
+      },
+      {
+        "path": "assets\\release\\ntvwm.exe",
+        "sha256": "7F652B029A50697582D026F9A34AE6F4FA385BA07A336EB2B7232D5B65B77CD9"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+        "sha256": "7F652B029A50697582D026F9A34AE6F4FA385BA07A336EB2B7232D5B65B77CD9"
+      },
+      {
+        "path": "assets\\release\\ntmon.exe",
+        "sha256": "F4B25E1A8BE5E1A32B8BBD9D81EE9C42CBCFDA24366C80153EC688DD26F7A7F2"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+        "sha256": "F4B25E1A8BE5E1A32B8BBD9D81EE9C42CBCFDA24366C80153EC688DD26F7A7F2"
+      },
+      {
+        "path": "assets\\release\\WOW32.DLL",
+        "sha256": "41257BFE724FD6B2662329C8153F51A098EB8C07CB732C34EAAC37D254E7E42B"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+        "sha256": "41257BFE724FD6B2662329C8153F51A098EB8C07CB732C34EAAC37D254E7E42B"
+      },
+      {
+        "path": "assets\\release\\VDMREDIR.DLL",
+        "sha256": "7182E33A2587BE355052E8056D5C2175E136A119D97F2087B456DCC937A7F768"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+        "sha256": "7182E33A2587BE355052E8056D5C2175E136A119D97F2087B456DCC937A7F768"
+      },
+      {
+        "path": "assets\\release\\nthook32.dll",
+        "sha256": "59633C353A570DDA41BC6D657D820E08DBA324624637BC15360969C3B59392BB"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+        "sha256": "59633C353A570DDA41BC6D657D820E08DBA324624637BC15360969C3B59392BB"
+      },
+      {
+        "path": "assets\\release\\nthook64.dll",
+        "sha256": "7CB1074EA612221F8AD9C5F7744DD5FCCE37857EAA4E2E0EE26246B706F57299"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+        "sha256": "7CB1074EA612221F8AD9C5F7744DD5FCCE37857EAA4E2E0EE26246B706F57299"
+      }
+    ],
+    "isolation": [
+      {
+        "name": "NTVDMD.DLL",
+        "published_sha256": "724c372a6a9b32bdaddeacfb9cf65ced018d7a8741209c3c79efa682995dc38b",
+        "test_sha256": "f065aead95afb33482154a7292a5248cca89933f3600ee7ea97dd69a98a628b2",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VCDEX.DLL",
+        "published_sha256": "2b8f2498240136d3a5e73103edf1983beb0b42430c6b0643223a0a5bf85280de",
+        "test_sha256": "45b16a0cd7f8ae8bd5e073f331eb47ea14b745c52f00cb5e559aaff3d7cd51a4",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "published_sha256": "7182e33a2587be355052e8056d5c2175e136a119d97f2087b456dcc937a7f768",
+        "test_sha256": "b700146dc25b35d388951c93eee9818195e55a8b90f86180e7a270ed5222ba6c",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VJOY.DLL",
+        "published_sha256": "26adbca3b50bad39b46516b4820396da90cfbf299a31f00a6c70b2e9097c4156",
+        "test_sha256": "69c91002ae04fdcd8f60604ea085c0078e395a618cd673d32d50258d54dc384f",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "WOW32.DLL",
+        "published_sha256": "41257bfe724fd6b2662329c8153f51a098eb8c07cb732c34eaac37d254e7e42b",
+        "test_sha256": "1f8b4f84f24a5659ea8ec65fc26d8da4fcb2ce47bb0ba377e2f2fc57e98b0594",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntcon.exe",
+        "published_sha256": "33618b196380aec1f8fcb34d12aeb26a002ece7763111f51fe904ae08291f130",
+        "test_sha256": "76c3432da40b9a7627c54fb41e2a0d88b16e15744363ad90c282150d61ba3f2c",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook32.dll",
+        "published_sha256": "59633c353a570dda41bc6d657d820e08dba324624637bc15360969c3b59392bb",
+        "test_sha256": "2c012cb36773a1c36ba45b3c4ff8dd2c57a9de9ffb3f34381e96d4a559424736",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook64.dll",
+        "published_sha256": "7cb1074ea612221f8ad9c5f7744dd5fcce37857eaa4e2e0ee26246b706f57299",
+        "test_sha256": "5d61093588d8a7282cb300d93c1f864eff5bd9d297d6923fe7897d366885bafe",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntmon.exe",
+        "published_sha256": "f4b25e1a8be5e1a32b8bbd9d81ee9c42cbcfda24366c80153ec688dd26f7a7f2",
+        "test_sha256": "5c5b6748a77871c06801bf00960212cc5da50e56ee43bf4a0816ffd3888bbcf9",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntsrv.exe",
+        "published_sha256": "fb1a8738735689a2e66921929d8c4439bc07aae121f6e85ca895be3dd4cfcf1b",
+        "test_sha256": "5fecff2b78949cddafc3ec0aec18e181aa41352567689938564bee198b29ffd3",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvdm.exe",
+        "published_sha256": "aefb024db14f6b9ba5575bd1e6a61c24ee25c11f63bdb29ea2650b025413b839",
+        "test_sha256": "f7c9649565c0284166c647998c7e1f56746d43e42e59327809f14e3fb528a8c3",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvwm.exe",
+        "published_sha256": "7f652b029a50697582d026f9a34ae6f4fa385ba07a336eb2b7232d5b65b77cd9",
+        "test_sha256": "4b37a9424942e5f12ed39d112476d4c614fc1ed3aee6a85a324c70a95a602847",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "run16.exe",
+        "published_sha256": "785c3d2090175f62d3b771fde0e69cf7416a9bde726531442999812abfc70f84",
+        "test_sha256": "ac3d8dc2ca19162e77b86b8ca500dd72531e804fc4790d8cc5212199953a4bf3",
+        "published_uuid_bytes": "ffb55dc2738d2542af9619481b7a54be",
+        "test_uuid_bytes": "2dd79510fcb76d43815f389fee2cbf9a",
+        "only_uuid_changed": true
+      }
+    ]
+  },
+  "autonomous_source": {
+    "path": "src/ntvdm-exe/softpc/mvdm_standalone_worker.c",
+    "sha256": "f8e55b5f4bb3d811137146a5dd469aa18eb50b481649700421a78f653464d818"
+  },
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 954,
+    "nonerror_different": 386,
+    "points": 5818,
+    "lines": 44046,
+    "deleted": 33246,
+    "added": 10800
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 957,
+    "nonerror_different": 383,
+    "points": 5744,
+    "lines": 43967,
+    "deleted": 33241,
+    "added": 10726
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 3,
+    "nonerror_different": -3,
+    "points": -74,
+    "lines": -79,
+    "deleted": -5,
+    "added": -74
+  },
+  "proof": {
+    "path": "docs/etc/evidence/t485-s1/s23-support-entry-points.json",
+    "sha256": "3e424c61981cf524aa827a87448073311a288a5cbda68a3e2fad83405d654b5c"
+  },
+  "progress": {
+    "ordered_files": 226,
+    "total_files": 429,
+    "ordered_initial_points": 3112,
+    "coupled_initial_points": 7,
+    "initial_examined": 3119,
+    "initial_total": 7321,
+    "remaining_initial": 4202,
+    "pending": 581,
+    "approved": 0,
+    "delivered_reduction_points": 2551,
+    "delivered_reduction_lines": 3112,
+    "last_full_checkpoint": 220,
+    "next_full_checkpoint": 230
+  },
+  "intermediate_candidate": "build.exit/publish.exit/runtime are earlier pointer-prepare candidate evidence only; final source unified full F/prepare/host_main value chain and was rebuilt/republished before tests",
+  "quality": "Three pure-layout files restored outside original exclusions. Main restores original by-value declaration, pargc assignment and both original initialization calls. Existing prepare/run boundary releases borrowed pargc before return. Sole F caller and C prepare synchronize by value; no new queue/callback/storage.",
+  "limitations": [
+    "X03111 and X06170 are evidenced pending residuals, not owner-approved retention.",
+    "Coupled ntvdm.c independent points remain at its later DIR cursor; not counted as a completed file.",
+    "No observed pargc crash claimed; no runtime reader found.",
+    "No new Full claim; Product targets the affected entry/lifecycle chain."
+  ],
+  "commit": "Commit containing this receipt"
+}

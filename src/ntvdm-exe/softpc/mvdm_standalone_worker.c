@@ -232,11 +232,11 @@ fail:
     return error;
 }
 
-int __cdecl mvdm_softpc_prepare(int *argc, char **argv);
+int __cdecl mvdm_softpc_prepare(int argc, char **argv);
 int softpc_run_initialized(void);
 LONG VdmUnhandledExceptionFilter(PEXCEPTION_POINTERS exception);
 
-static int run_softpc(int *argc, char **argv)
+static int run_softpc(int argc, char **argv)
 {
     int result = mvdm_softpc_prepare(argc, argv);
     if (result != 0)
@@ -261,7 +261,7 @@ int main(int argc, char **argv)
         return (int)error;
 
     if (setjmp(worker_session.termination_escape) == 0)
-        result = run_softpc(&argc, argv);
+        result = run_softpc(argc, argv);
     else
         result = (int)worker_session.completion_code;
 

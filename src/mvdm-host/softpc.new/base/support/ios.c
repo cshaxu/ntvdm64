@@ -17,8 +17,12 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 26
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,15 +70,15 @@ BOOL HostUndefinedIo(WORD IoAddress);
  */
 #ifdef	MAC68K
 #error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
+
 #else
-#line 75
 GLOBAL char	Ios_in_adapter_table[PC_IO_MEM_SIZE];
 GLOBAL char	Ios_out_adapter_table[PC_IO_MEM_SIZE];
 #endif	/* MAC68K */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif /* PROD */
-#line 82
 
 /*
  *	Ios_xxx_function - These tables are indexed by the adapter ID obtained
@@ -160,8 +164,19 @@ LOCAL void io_empty_inb IFN2(io_addr, io_address, half_word *, value)
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 180
 
 #ifdef NTVDM
     //
@@ -200,8 +215,20 @@ LOCAL void io_empty_outb IFN2(io_addr, io_address, half_word, value)
 	UNUSED(io_address);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 232
 
 #ifdef NTVDM
     //
@@ -241,8 +268,8 @@ LOCAL void generic_inw IFN2(io_addr, io_address, word *, value)
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
 #endif				/* BIGEND */
-#line 273
 }
 
 /*
@@ -289,8 +316,8 @@ LOCAL void generic_ind IFN2(io_addr, io_address, double_word *, value)
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
 #endif				/* BIGEND */
-#line 321
 }
 #endif /* SPC386 */
 
@@ -329,8 +356,8 @@ LOCAL void generic_outd IFN2(io_addr, io_address, double_word, value)
 /* MS NT monitor uses these string routines {in,out}s{b,w} string io support */
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #endif	/* NTVDM & MONITOR */
-#line 361
 
 LOCAL void generic_insb IFN3(io_addr, io_address, half_word *, valarray,
 	word, count)
@@ -434,8 +461,35 @@ LOCAL VOID generic_outsd IFN3(io_addr, io_address, double_word *, valarray, word
 /* ensure any more LOCAL routines remain LOCAL */
 #if defined(NTVDM) && defined(MONITOR)
 #error Excluded unsupported monitor IOS carrier
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* NTVDM & MONITOR */
-#line 493
 
 /*
  *
@@ -467,15 +521,14 @@ GLOBAL void	inb IFN2(io_addr, io_address, half_word *, value)
 
 #ifdef EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
+
 #endif
-#line 526
 
 #ifdef VIRTUALISATION
 
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif	/* SYNCH_TIMERS */
-#line 532
 
 	if (IOVirtualised(io_address, &value32, BIOS_INB_OFFSET, (sizeof(IU8))))
 	{
@@ -509,8 +562,8 @@ GLOBAL void	outb IFN2(io_addr, io_address, half_word, value)
 
 #ifdef EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
+
 #endif
-#line 567
 
 	sub_note_trace2( IOS_VERBOSE, "outb( %x, %x )", io_address, value );
 
@@ -546,15 +599,14 @@ GLOBAL void	inw IFN2(io_addr, io_address, word *, value)
 
 #ifdef EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
+
 #endif
-#line 604
 
 #ifdef VIRTUALISATION
 
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif	/* SYNCH_TIMERS */
-#line 610
 
 	if (IOVirtualised(io_address, &value32, BIOS_INW_OFFSET, (sizeof(IU16))))
 	{
@@ -587,8 +639,8 @@ GLOBAL void	outw IFN2(io_addr, io_address, word, value)
 
 #ifdef EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
+
 #endif
-#line 644
 
 	sub_note_trace2( IOS_VERBOSE, "outw( %x, %x )", io_address, value );
 
@@ -628,7 +680,6 @@ GLOBAL void	ind IFN2(io_addr, io_address, IU32 *, value)
 #ifdef SYNCH_TIMERS
 #error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
 #endif	/* SYNCH_TIMERS */
-#line 683
 
 	if (IOVirtualised(io_address, &value32, BIOS_IND_OFFSET, (sizeof(IU32))))
 	{
@@ -691,8 +742,9 @@ io_define_inb(half_word adapter,
 	void (*func) IPT2(io_addr, io_address, half_word *, value))
 #else
 #error Unsupported excluded original configuration
+
+
 #endif	/* ANSI */
-#line 748
 {
 	Ios_inb_function[adapter]  = FAST_FUNC_ADDR(func);
 	Ios_inw_function[adapter]  = FAST_FUNC_ADDR(generic_inw);
@@ -875,8 +927,16 @@ GLOBAL IBOOL	io_connect_port IFN3(io_addr, io_address, half_word, adapter,
 }
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif
-#line 940
 
 
 /*(
@@ -901,8 +961,12 @@ GLOBAL void     io_disconnect_port IFN2(io_addr, io_address, half_word, adapter)
 }
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
 #endif	/* NTVDM */
-#line 970
 
 
 /*(
@@ -933,8 +997,12 @@ GLOBAL IOS_FUNC_OUTB *get_outb_ptr IFN1(io_addr, io_address)
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1006
 
 /*(
 ================================ io_init ===================================
@@ -957,13 +1025,24 @@ GLOBAL void	io_init IFN0()
 
 #ifdef	MAC68K
 #error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
+
+
+
 #endif	/* MAC68K */
-#line 1032
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 1046
 
 	for (i = 0; i < PC_IO_MEM_SIZE; i++){
 	    Ios_in_adapter_table[i] = EMPTY_ADAPTOR;
@@ -978,7 +1057,6 @@ GLOBAL char GetExtIoInAdapter (io_addr ioaddr)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1060
     return EMPTY_ADAPTOR;
 }
 
@@ -987,7 +1065,6 @@ GLOBAL char GetExtIoOutAdapter (io_addr ioaddr)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1068
     return EMPTY_ADAPTOR;
 }
 #endif /* NTVDM */

@@ -34,9 +34,9 @@ PCPUENVVAR CpuEnvVarListHead=NULL;
 #line 30
 
 
-INT host_main(INT *argc, CHAR **argv);  // located in base\support\main.c
+INT host_main(INT argc, CHAR **argv);  // located in base\support\main.c
 
-int __cdecl mvdm_softpc_prepare(int *argc, CHAR ** argv)
+int __cdecl mvdm_softpc_prepare(int argc, CHAR ** argv)
 {
    int ret=-1;
 
