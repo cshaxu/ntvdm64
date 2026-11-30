@@ -18,3 +18,18 @@ resides in `tools/win95-launch` and `tools/win95-path`; do not add a runtime
 consumer or treat these tools as guest inputs.
 
 The separate src/addon/path95 component produces path95.exe for path repair.
+
+## RMM compatibility binding
+
+`prepare-rmm INPUT OUTPUT` and `restore-rmm INPUT OUTPUT` require fresh output
+paths. The registered RMM.PDR is 13221 bytes, SHA256
+`209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
+Two ranges change: file offsets 0x2686 (2 bytes) and 0x26A9 (15 bytes).
+The first calls compat95's private E79C query instead of DOS AX=0803; the
+second removes the separate DOS AH=52 query because E79C returns both views.
+The bound hash is
+`B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B`.
+LE fixups, object sizes and all other bytes remain original. This bound image
+requires the paired compat95 provider; it is not a standalone DOS7 update.
+Neither Microsoft binary is committed here. The file regression is
+`test/integration/verify-win95-rmm-binding.ps1`; runtime acceptance is separate.

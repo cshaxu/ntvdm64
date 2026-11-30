@@ -10,14 +10,16 @@ $oldPath=$env:PATH
 try {
  $env:PATH="O:\winnt\system32;$oldPath"
  foreach($mode in 0,1){ foreach($drivers in 0,1){
-  $target=Join-Path $root "w$mode$drivers";New-Item -ItemType Directory "$target/SYSTEM" -Force|Out-Null
-  foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE'){Copy-Item "$source/$name" "$target/$name"}
+  $target=Join-Path $root "w$mode$drivers";New-Item -ItemType Directory "$target/SYSTEM/IOSUBSYS" -Force|Out-Null
+  foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/IOSUBSYS/RMM.PDR'){Copy-Item "$source/$name" "$target/$name"}
+  $rmmBefore=(Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash
   Copy-Item "$repo/assets/release/MOUSE31.DRV" "$target/SYSTEM/MOUSE.DRV"
   [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`nmouse.drv=MOUSE.DRV`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
   $ini=(Get-FileHash "$target/SYSTEM.INI").Hash
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
   & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode.log"
   if($LASTEXITCODE){throw "Mode $mode apply failed; see apply$mode.log"}
+  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne 'B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B' -or (Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR.W95LAUNCH.BAK").Hash -ne $rmmBefore){throw 'RMM preparation/recovery identity mismatch'}
   $shim=Join-Path $root "shim$mode$drivers";New-Item -ItemType Directory $shim|Out-Null
   [IO.File]::WriteAllText("$shim/run16.cmd","@echo off`r`nexit /b 0`r`n")
   [IO.File]::WriteAllText("$root/input.txt","$mode`r`n$drivers`r`n",[Text.Encoding]::ASCII)
@@ -39,10 +41,11 @@ try {
   & cmd.exe /d /c "`"$repo/tools/win95-launch/UNAPPLY.CMD`" < `"$root/input.txt`"" *> "$root/unapply$mode.log"
   if($LASTEXITCODE){throw "Mode $mode unapply failed; see unapply$mode.log"}
   if((Get-FileHash "$target/SYSTEM.INI").Hash -ne $ini){throw "Mode $mode failed to restore SYSTEM.INI"}
+  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -ne $rmmBefore -or (Test-Path "$target/SYSTEM/IOSUBSYS/RMM.PDR.W95LAUNCH.BAK")){throw 'RMM removal did not restore the input'}
  }
  }
- $target=Join-Path $root 'existing';New-Item -ItemType Directory "$target/SYSTEM","$target/PATCH" -Force|Out-Null
- foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE'){Copy-Item "$source/$name" "$target/$name"}
+ $target=Join-Path $root 'existing';New-Item -ItemType Directory "$target/SYSTEM/IOSUBSYS","$target/PATCH" -Force|Out-Null
+ foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/IOSUBSYS/RMM.PDR'){Copy-Item "$source/$name" "$target/$name"}
  [IO.File]::WriteAllText("$target/SYSTEM.INI","[386Enh]`r`ndevice=PATCH\NTVDM64.386`r`n",[Text.Encoding]::ASCII)
  [IO.File]::WriteAllText("$target/PATCH/NTVDM64.386",'owner data')
  [IO.File]::WriteAllText("$root/input.txt","$target`r`n1`r`n",[Text.Encoding]::ASCII)

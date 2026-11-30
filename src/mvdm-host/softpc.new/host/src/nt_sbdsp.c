@@ -797,6 +797,7 @@ Return Value:
 
     case MidiOutPoll:
         dprintf0(("wt MIDI Byte"));
+        BufferMidi(data);
         DSPWriteState = WriteCommand;
         break;
 

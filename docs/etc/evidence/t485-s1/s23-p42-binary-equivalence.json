@@ -1,0 +1,522 @@
+[
+  {
+    "file": "NTVDMD.DLL",
+    "before": "a711dfd2c44b00e8c092fae3a911384ec77b91acf1aa00dcddab803b7bea08ad",
+    "after": "bbfdc67050c6e8cdc184a48b73dd6a82edc55722d296044174f6e8fff854819b",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        264,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        12116,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        14532,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        264,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        12116,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        14532,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "VJOY.DLL",
+    "before": "519e885201bcde469d468fd00e98f925e079d6687369d7cd505aa693bedc5afa",
+    "after": "5d9f8aa4ab84267022f24945b6792c3a7941c2be087a6f85f1d5a24b879450fa",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        232,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        2632,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        4292,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        232,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        2632,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        4292,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "VCDEX.DLL",
+    "before": "e9e671cacfa37d44b8fc29b6bdfefecc8fccd50c26bb251818f563fb5c4428d7",
+    "after": "a077a1858fae6cfd43cbfadf88692ecc733300927a8a3160a4bb8e4873ff4245",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        240,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        6484,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        8388,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        240,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        6484,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        8388,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "run16.exe",
+    "before": "3cca0527f32298f5204b0b0f544d390ae8f34b7d50c7fdd8ac8e8b7507045aac",
+    "after": "382c6fa57fe7f4756fd26d6684a222480e1bde7cceb15eef3462aa5d58899882",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        215236,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        374908,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        215236,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        374908,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "ntsrv.exe",
+    "before": "ef924228dff0ab7e1a7016a0f878515ebace8165a19e2a1dea5ef883a2a8e8e1",
+    "after": "4b076d4f9db7d7b3d703945d4072c110af32d8a1918ce84826895410aa9effac",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        305796,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        479356,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        305796,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        479356,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "ntcon.exe",
+    "before": "0c780a515d0c81e45c7b8fae640dc12b8469384f7f66eccdeba55a4ddea78d32",
+    "after": "163321f6a2cb1e7e552bc4fa951f6096ee48a970efcdd3b67233037b208045c3",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        248,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        252164,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        420988,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        248,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        252164,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        420988,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "ntvdm.exe",
+    "before": "eea69cb2b571e45ac174e6e6f3b77d461c86be8637986459006d9bc168e4c038",
+    "after": "37b1bbc96d0a1701c8a9299fc9e228fd5ca27f9a8aee94f6498f88572ce86b63",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        288,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        1791884,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        1991560,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        288,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        1791884,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        1991560,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "ntvwm.exe",
+    "before": "c66e91d6fd40d67f4f3f224315cefce9c5c4683e77a3f8d4819ef35b2aa8ca3b",
+    "after": "108c4afcdaba5802c5d4a581c653c9852e7feda9fb6e58394b7b862ad7cd1c6c",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        248,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        227812,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        390268,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        248,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        227812,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        390268,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "ntmon.exe",
+    "before": "2a735a907283a610c2eee5cdd93a3e0493d143db553806e2c96b2c907f58ce24",
+    "after": "1e2a0e9261a9bc72ea10462fe3df7736f45a133721fb1afc47204abfbae4c0aa",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        148212,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        166524,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        256,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        148212,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        166524,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "WOW32.DLL",
+    "before": "350f71a79830af65ac1c1be1a9411573001414c7c3acb76fcb7e9447f59b1e40",
+    "after": "174ee6bb64229cd5eef5e9a6bbe0d522d88790585c459dfba915d3572c25a9b7",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        296,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        692356,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        758292,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        296,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        692356,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        758292,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "VDMREDIR.DLL",
+    "before": "14e1fd4cde6a7f05efbd0b3514189885c64569437e2cab20ea8ec2baac5572bf",
+    "after": "eb44e35008e9adc1bbea8bf84c234b423fe0b205d06bd872c74bdedf3bb6d162",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        126260,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        268484,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        126260,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        268484,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "nthook32.dll",
+    "before": "78f2127ade34638ad481b39b7e75739f37ad4194223cf456ef8d54590ce4f28f",
+    "after": "14d0487955fb100bc30abafabf7ef5f6fdbaf8ddd81cc9d4e50b8a0c4618b9dd",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        134772,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        276092,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        134772,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        276092,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  },
+  {
+    "file": "nthook64.dll",
+    "before": "7aa3ede5bb316a2d3ad44d9f69b42ec8c7d98a272f9360b04af789deffdd4a1a",
+    "after": "b6bd38cd4933786914b0267e07a2eaac971ecbd855edc20a80f8abdd4fea58a5",
+    "equal_except_identity_timestamps": true,
+    "before_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        168916,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        324732,
+        16,
+        "embedded package UUID"
+      ]
+    ],
+    "after_ranges": [
+      [
+        272,
+        4,
+        "COFF timestamp"
+      ],
+      [
+        168916,
+        4,
+        "debug directory timestamp"
+      ],
+      [
+        324732,
+        16,
+        "embedded package UUID"
+      ]
+    ]
+  }
+]

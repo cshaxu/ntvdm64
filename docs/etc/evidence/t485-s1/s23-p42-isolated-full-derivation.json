@@ -1,0 +1,106 @@
+[
+  {
+    "name": "NTVDMD.DLL",
+    "published_sha256": "bbfdc67050c6e8cdc184a48b73dd6a82edc55722d296044174f6e8fff854819b",
+    "test_sha256": "b32fa7f1f65380e0330ab0e902cc4bea8696e9dcb7e195ea53edcc51592177ab",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "VJOY.DLL",
+    "published_sha256": "5d9f8aa4ab84267022f24945b6792c3a7941c2be087a6f85f1d5a24b879450fa",
+    "test_sha256": "3b63fd5bdb0ce2f534854f1388dfc77ef1e3dde4e169e3f728f1f94154f74eb4",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "VCDEX.DLL",
+    "published_sha256": "a077a1858fae6cfd43cbfadf88692ecc733300927a8a3160a4bb8e4873ff4245",
+    "test_sha256": "9cc058776d2f445344a6f5b4f10f9ad71f802d2e23856b0c64eef3ca43817a35",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "run16.exe",
+    "published_sha256": "382c6fa57fe7f4756fd26d6684a222480e1bde7cceb15eef3462aa5d58899882",
+    "test_sha256": "24fa61d0baea0f609009bb61d67b15da6176223c7eff495d9311ac581db2cc39",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "ntsrv.exe",
+    "published_sha256": "4b076d4f9db7d7b3d703945d4072c110af32d8a1918ce84826895410aa9effac",
+    "test_sha256": "87e56ed81a89bf134fc3531484d4495bbae135b048598e9bf0bbda321f6c66af",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "ntcon.exe",
+    "published_sha256": "163321f6a2cb1e7e552bc4fa951f6096ee48a970efcdd3b67233037b208045c3",
+    "test_sha256": "a4bcbd4ded295efde4dceab10681e6bcec6d67eff9bf7c97f111f7edd8b4840e",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "ntvdm.exe",
+    "published_sha256": "37b1bbc96d0a1701c8a9299fc9e228fd5ca27f9a8aee94f6498f88572ce86b63",
+    "test_sha256": "eaeed2dd18bd27a1ef241353870ff162dc7b7b433251384071ec1eafedf56088",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "ntvwm.exe",
+    "published_sha256": "108c4afcdaba5802c5d4a581c653c9852e7feda9fb6e58394b7b862ad7cd1c6c",
+    "test_sha256": "961c8d3d1800a22a91350d9fb6d6e75d42259120f57b2e1b9eb4df1b1747a771",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "ntmon.exe",
+    "published_sha256": "1e2a0e9261a9bc72ea10462fe3df7736f45a133721fb1afc47204abfbae4c0aa",
+    "test_sha256": "2ae342253c851597d891fe3f5295242d9408bd6e5627c3008b321f2f2d9f30c4",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "WOW32.DLL",
+    "published_sha256": "174ee6bb64229cd5eef5e9a6bbe0d522d88790585c459dfba915d3572c25a9b7",
+    "test_sha256": "29de6b16bc284da99be794d57676c843ec17a0107e4f06f8abbafd6eb244cb04",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "VDMREDIR.DLL",
+    "published_sha256": "eb44e35008e9adc1bbea8bf84c234b423fe0b205d06bd872c74bdedf3bb6d162",
+    "test_sha256": "5458dc38e3a013947685900f65c894c1217fe669b391d2247fc5393a1c1bc57b",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "nthook32.dll",
+    "published_sha256": "14d0487955fb100bc30abafabf7ef5f6fdbaf8ddd81cc9d4e50b8a0c4618b9dd",
+    "test_sha256": "4f210249e4df9850a39fa97958e89c9e9dc1afe23768b501a7d0e89f2654582b",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  },
+  {
+    "name": "nthook64.dll",
+    "published_sha256": "b6bd38cd4933786914b0267e07a2eaac971ecbd855edc20a80f8abdd4fea58a5",
+    "test_sha256": "625312214fdb65c0d104eb14fed2b1ed9807fa0d3128514f1b9798dce386916a",
+    "published_uuid": "6FF9B176-EDDC-47F7-BC44-252D3A788453",
+    "test_uuid": "19A482EC-826D-4FC7-9301-BB98D82AAC9B",
+    "only_uuid_changed": true
+  }
+]

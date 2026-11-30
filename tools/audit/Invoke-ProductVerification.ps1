@@ -227,11 +227,26 @@ try {
             & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn"
         }
         Invoke-Gate 'guest-audio' {
+            & "$repo/tools/build-fixtures.cmd" x86 sound-midi
+            if($LASTEXITCODE){throw 'MIDI assembler fixture build failed'}
+            & "$repo/build/.ninja/msvc-x86-release/worker/sound-midi.exe"
+            if($LASTEXITCODE){throw 'MIDI assembler completion contract failed'}
             foreach($kind in 'media','dosaudio') {
                 & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind"
             }
             & "$repo/test/integration/verify-win16-multimedia-timer-probe.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-timer"
         }
+        $windowsAudioFailures=@()
+        foreach($version in '31','95'){foreach($kind in 'wav','midi'){
+            $gate="win$version-$kind"
+            try {
+                Invoke-Gate $gate {
+                    $install=if($version -eq '95'){$Win95InstallRoot}else{$Win31InstallRoot}
+                    & "$repo/test/integration/verify-guest-windows-audio.ps1" -Version $version -Kind $kind -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$gate"
+                }
+            } catch {$windowsAudioFailures+="${gate}: $($_.Exception.Message)"}
+        }}
+        if($windowsAudioFailures.Count){throw ($windowsAudioFailures -join [Environment]::NewLine)}
         Invoke-Gate 'wow-native-launch' {
             & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch"
         }

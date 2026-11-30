@@ -8,7 +8,9 @@ set "WINDOWS=%ROOT%\WINDOWS"
 set "SYSTEM=%WINDOWS%\SYSTEM"
 set "PATCH=%WINDOWS%\PATCH"
 for %%I in ("%~dp0..\..\assets\release") do set "RELEASE=%%~fI"
-mkdir "%SYSTEM%" "%PATCH%\TEMP" || exit /b 2
+mkdir "%SYSTEM%\IOSUBSYS" "%PATCH%\TEMP" || exit /b 2
+>"%SYSTEM%\IOSUBSYS\RMM.PDR" echo installed-rmm
+>"%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" echo original-rmm
 >"%SYSTEM%\VMM32.VXD" echo installed-vmm
 >"%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" echo original-vmm
 >"%SYSTEM%\MOUSE.DRV.W95LAUNCH.BAK" echo original-mouse
@@ -25,6 +27,8 @@ if /i "%~2"=="legacy" (
 echo %WINDOWS%| call "%~dp0..\..\tools\win95-launch\UNAPPLY.CMD" || exit /b 4
 findstr /x /c:"original-vmm" "%SYSTEM%\VMM32.VXD" >nul || exit /b 5
 findstr /x /c:"original-mouse" "%SYSTEM%\MOUSE.DRV" >nul || exit /b 6
+findstr /x /c:"original-rmm" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 11
+if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" exit /b 12
 if exist "%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" exit /b 7
 if exist "%SYSTEM%\MOUSE.DRV.W95LAUNCH.BAK" exit /b 8
 if exist "%PATCH%\" exit /b 9

@@ -158,3 +158,10 @@ P8's8164/45567 snapshot and independent#line classification use their own scope.
 The USER/OLE omission scope, baseline changes, formatting and later edits all
 need reconciliation; no precise share of the19324line gap has been established.
 N008 thoputil.cxx5096-to3936 is a1160line reduction, not3936 newly added XP lines.
+
+Owner update 2026-11-30: Full must retain the existing DOS and WOW audio gates
+and additionally verify actual WAV and MIDI playback under both Win3.1 and
+Win95. Record all four guest-system playback results separately; API success
+or DOS/WOW playback does not substitute for actual guest-system audio output.
+Keep SB and MIDI drivers installed. Preserve unaffected successful gates and
+retry failed or newly added gates under the existing package-identity rules.

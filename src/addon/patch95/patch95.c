@@ -18,6 +18,8 @@
 #define KERNEL_PATCHED "716E9F4E5A2C33F7221F550750FCF46190C8D6C6A6766C3D791EBC897D569C77"
 #define SETVER_ORIGINAL "7D8B0765C302358117186D93283AB70D2D0DC72852757AFB4CFEECA69FD74653"
 #define SETVER_PATCHED "84DD1839E2A08BC9958411560052DFFD10B99C8BA2580062A564D90EE3A9E145"
+#define RMM_ORIGINAL "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0"
+#define RMM_PATCHED "B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B"
 static WORD word(const BYTE *p){return (WORD)(p[0]|p[1]<<8);}
 static DWORD dword(const BYTE *p){return (DWORD)p[0]|(DWORD)p[1]<<8|(DWORD)p[2]<<16|(DWORD)p[3]<<24;}
 static void put32(BYTE *p,DWORD n){unsigned i;for(i=0;i<4;i++){p[i]=(BYTE)n;n>>=8;}}
@@ -55,7 +57,27 @@ static int prepare_setver(const wchar_t *source,const wchar_t *destination){BYTE
  f=CreateFileW(destination,GENERIC_WRITE,0,0,CREATE_NEW,0,0);if(f==INVALID_HANDLE_VALUE)goto done;
  if(!WriteFile(f,data,size,&written,0)||written!=size||!FlushFileBuffers(f)){CloseHandle(f);f=INVALID_HANDLE_VALUE;DeleteFileW(destination);goto done;}result=0;
 done:if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"patch95: unsupported SETVER identity or destination exists\n");return result;}
+/* RMM's two DOS7 metadata queries become one compat95-private query. The
+ * remaining code, LE fixups and object sizes are unchanged. Reverse uses the
+ * same ranges, and verifies the entire original identity before writing. */
+static int prepare_rmm(const wchar_t *source,const wchar_t *destination,BOOL restore){
+ BYTE *data=0;DWORD size,written;HANDLE f=INVALID_HANDLE_VALUE;char hash[65];int result=1;
+ struct Delta set[]={
+  {0x2686,"0308","9CE7"},
+  {0x26a9,"C6451D52B821000000CD2084000100","909090909090909090909090909090"}};
+ const char *from=restore?RMM_PATCHED:RMM_ORIGINAL,*to=restore?RMM_ORIGINAL:RMM_PATCHED;
+ unsigned i;
+ if(!read_all(source,&data,&size)||!digest(data,size,hash))goto done;
+ if(!_stricmp(hash,from)){
+  if(restore)for(i=0;i<ARRAYSIZE(set);i++){const char *p=set[i].before;set[i].before=set[i].after;set[i].after=p;}
+  if(!changes(data,size,set,ARRAYSIZE(set))||!digest(data,size,hash)||_stricmp(hash,to))goto done;
+ }else if(_stricmp(hash,to))goto done;
+ f=CreateFileW(destination,GENERIC_WRITE,0,0,CREATE_NEW,0,0);if(f==INVALID_HANDLE_VALUE)goto done;
+ if(!WriteFile(f,data,size,&written,0)||written!=size||!FlushFileBuffers(f)){CloseHandle(f);f=INVALID_HANDLE_VALUE;DeleteFileW(destination);goto done;}result=0;
+done:if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"patch95: unsupported RMM identity or destination exists\n");return result;}
 int wmain(int argc,wchar_t **argv){BYTE *input=0,*raw=0,*output=0;DWORD size,total,at,count,head,i,written,cursor,first,last,n;BYTE old[8192];char hash[65];HANDLE file=INVALID_HANDLE_VALUE;int result=1;
+ if(argc==4&&!wcscmp(argv[1],L"prepare-rmm"))return prepare_rmm(argv[2],argv[3],FALSE);
+ if(argc==4&&!wcscmp(argv[1],L"restore-rmm"))return prepare_rmm(argv[2],argv[3],TRUE);
  if(argc==4&&!wcscmp(argv[1],L"prepare-kernel"))return prepare_kernel(argv[2],argv[3]);
  if(argc==4&&!wcscmp(argv[1],L"prepare-setver"))return prepare_setver(argv[2],argv[3]);
  if(argc!=4||wcscmp(argv[1],L"prepare")){fwprintf(stderr,L"patch95.EXE prepare INPUT-VMM32 OUTPUT-VMM32\n");return 64;}

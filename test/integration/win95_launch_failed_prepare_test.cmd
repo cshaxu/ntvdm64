@@ -5,7 +5,8 @@ if not defined ROOT exit /b 64
 for %%I in ("%ROOT%") do set "ROOT=%%~fI"
 if exist "%ROOT%" exit /b 64
 set "WINDOWS=%ROOT%\WINDOWS"
-mkdir "%WINDOWS%\SYSTEM" || exit /b 2
+mkdir "%WINDOWS%\SYSTEM\IOSUBSYS" || exit /b 2
+>"%WINDOWS%\SYSTEM\IOSUBSYS\RMM.PDR" echo fixture-rmm
 >"%WINDOWS%\WIN.COM" echo fixture
 >"%WINDOWS%\SYSTEM\VMM32.VXD" echo unsupported fixture
 >"%WINDOWS%\SYSTEM\KRNL386.EXE" echo fixture-kernel

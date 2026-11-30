@@ -25,6 +25,7 @@ if exist "%MOUSE_PATH%.BAK" (
   move /y "%MOUSE_PATH%.W95LAUNCH.BAK" "%MOUSE_PATH%" >nul || exit /b 5
 )
 :restore_cores
+if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 5
 for %%F in (VMM32.VXD KRNL386.EXE) do if exist "%SYSTEM%\%%F.W95LAUNCH.BAK" move /y "%SYSTEM%\%%F.W95LAUNCH.BAK" "%SYSTEM%\%%F" >nul || exit /b 5
 if exist "%PATCH%\" rmdir /s /q "%PATCH%" || exit /b 5
 echo Windows 95 restoration finished.

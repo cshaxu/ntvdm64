@@ -1,0 +1,479 @@
+{
+  "status": "complete",
+  "required": 32,
+  "passed": 32,
+  "remaining": [],
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1668,
+      "CleanupMs": 519,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full"
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 54553,
+      "CleanupMs": 494,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full"
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 95335,
+      "CleanupMs": 401,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full"
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 54254,
+      "CleanupMs": 552,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 130978,
+      "CleanupMs": 433,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder",
+      "affected_revalidation": [
+        "build\\t485-s23\\p42\\audio-boundary\\media",
+        "build\\t485-s23\\p42\\audio-boundary\\dosaudio"
+      ],
+      "core_midi": "build\\t485-s23\\p42\\midi-boundary-fixture.log",
+      "timer": "Existing passed multimedia-timer evidence retained: no timer/provider/fixture change"
+    },
+    {
+      "Gate": "wow-native-launch",
+      "ElapsedMs": 26332,
+      "CleanupMs": 454,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "wow-sol-options",
+      "ElapsedMs": 26165,
+      "CleanupMs": 445,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 19993,
+      "CleanupMs": 414,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 19617,
+      "CleanupMs": 532,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 21402,
+      "CleanupMs": 502,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 330,
+      "CleanupMs": 517,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 67295,
+      "CleanupMs": 565,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 62109,
+      "CleanupMs": 579,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 58964,
+      "CleanupMs": 608,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 20485,
+      "CleanupMs": 614,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "native-gui",
+      "ElapsedMs": 20142,
+      "CleanupMs": 701,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "version-negatives",
+      "ElapsedMs": 3165,
+      "CleanupMs": 670,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "strict-dir",
+      "ElapsedMs": 12612,
+      "CleanupMs": 696,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "modern-edit-return",
+      "ElapsedMs": 50792,
+      "CleanupMs": 653,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "cooked-return",
+      "ElapsedMs": 40357,
+      "CleanupMs": 659,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "rapid-relaunch",
+      "ElapsedMs": 10524,
+      "CleanupMs": 653,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "interactive-relaunch",
+      "ElapsedMs": 8987,
+      "CleanupMs": 536,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "session-isolation",
+      "ElapsedMs": 12212,
+      "CleanupMs": 617,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "retirement-wiring",
+      "ElapsedMs": 7104,
+      "CleanupMs": 579,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "keyb-tsr-exit",
+      "ElapsedMs": 11070,
+      "CleanupMs": 614,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 11178,
+      "CleanupMs": 729,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 24191,
+      "CleanupMs": 612,
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\full-isolated-remainder"
+    },
+    {
+      "scope": "published RMM/compat95 installed-copy; existing isolated package UUID derivation; accepted Win95 exit1",
+      "Passed": true,
+      "Gate": "win95",
+      "evidence": "build/t485-s23/p42/win95-rmm-published"
+    },
+    {
+      "Gate": "win31-midi",
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\audio-boundary\\win31-midi",
+      "result": {
+        "result": "pass",
+        "version": "31",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "AA740056090E13F49996F7FD7565E12AE8F091D18056E2E77FBEAE5BF24C4F84",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": true,
+        "knownExitOne": false,
+        "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+      }
+    },
+    {
+      "Gate": "win95-midi",
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\audio-boundary\\win95-midi",
+      "result": {
+        "result": "pass",
+        "version": "95",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "AA740056090E13F49996F7FD7565E12AE8F091D18056E2E77FBEAE5BF24C4F84",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+      }
+    },
+    {
+      "Gate": "win31-wav",
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\audio-boundary\\win31-wav",
+      "result": {
+        "result": "pass",
+        "version": "31",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "3058CD666CFACDD84C9143D061A2349E3BA0A7EB6F0267412640050B1B91CDC3",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": true,
+        "knownExitOne": false,
+        "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+      }
+    },
+    {
+      "Gate": "win95-wav",
+      "Passed": true,
+      "evidence": "build\\t485-s23\\p42\\audio-boundary\\win95-wav",
+      "result": {
+        "result": "pass",
+        "version": "95",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "3058CD666CFACDD84C9143D061A2349E3BA0A7EB6F0267412640050B1B91CDC3",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+      }
+    }
+  ],
+  "initial_failed": [
+    {
+      "Gate": "win31-wav",
+      "Passed": false,
+      "evidence": "build/t485-s23/p42/audio-new/win31-wav",
+      "reason": "MCI play returned320; retry passed with startup settling"
+    },
+    {
+      "Gate": "win31-midi",
+      "Passed": false,
+      "evidence": "build/t485-s23/p42/audio-new/win31-midi",
+      "reason": "MCI play wait did not finish before runtime deadline"
+    },
+    {
+      "Gate": "win95-midi",
+      "Passed": false,
+      "evidence": "build/t485-s23/p42/audio-new/win95-midi",
+      "reason": "MCI operations passed; expected rendered tones not recognized"
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 264837,
+      "CleanupMs": 566,
+      "Passed": false
+    }
+  ],
+  "derivation": "s23-p42-isolated-full-derivation.json",
+  "midi_retries": [
+    {
+      "Gate": "win95-midi",
+      "Passed": false,
+      "evidence": "build/t485-s23/p42/audio-retry1/win95-midi",
+      "reason": "MCI and retirement passed; audible signal and both tone components present, consecutive spectral criterion failed"
+    },
+    {
+      "Gate": "win95-midi",
+      "Passed": false,
+      "evidence": "build/t485-s23/p42/audio-retry2/win95-midi",
+      "reason": "MCI open/seek passed; actual guest exception0D blue screen captured during play; runtime timeout"
+    }
+  ],
+  "notes": "Consolidated Full: prior passing unaffected gates retained; final MIDI changes revalidate four guest Windows audio gates and DOS/WOW media. No whole-Full rerun. Original failures retained, including Win95 blue-screen attempt; no general crash cure claimed.",
+  "final_package": "build\\t485-s23\\p42\\runtime-midi2",
+  "affected_audio_tests": [
+    {
+      "passed": true,
+      "case": "win31-midi",
+      "finish": "2026-11-30T10:45:50.369543Z",
+      "start": "2026-11-30T10:44:20.5393441Z"
+    },
+    {
+      "passed": true,
+      "case": "win31-midi-port",
+      "finish": "2026-11-30T10:47:15.0488291Z",
+      "start": "2026-11-30T10:45:50.3719046Z"
+    },
+    {
+      "passed": true,
+      "case": "win95-midi",
+      "finish": "2026-11-30T10:49:03.5100432Z",
+      "start": "2026-11-30T10:47:15.0504841Z"
+    },
+    {
+      "passed": true,
+      "case": "win31-wav",
+      "finish": "2026-11-30T10:50:28.2659564Z",
+      "start": "2026-11-30T10:49:03.5116593Z"
+    },
+    {
+      "passed": true,
+      "case": "win95-wav",
+      "finish": "2026-11-30T10:52:14.0050103Z",
+      "start": "2026-11-30T10:50:28.2674773Z"
+    },
+    {
+      "passed": true,
+      "case": "media",
+      "finish": "2026-11-30T10:52:56.343728Z",
+      "start": "2026-11-30T10:52:14.0066123Z"
+    },
+    {
+      "passed": true,
+      "case": "dosaudio",
+      "finish": "2026-11-30T10:53:37.0699174Z",
+      "start": "2026-11-30T10:52:56.3452965Z"
+    }
+  ],
+  "affected_gate_analysis": "Only two host behavior changes since previous P42 Full package: restored DspWrite MidiOutPoll forwarding and completed BufferMidi boundary. No CPU, PIC, DMA, scheduler, frontend, broker, loader, timer, window or cleanup logic changes. RMM installed-copy boot/roundtrip passed separately. Default W31CHECK binary unchanged. Non-audio gates retain prior inputs/evidence under the no-unrelated-rerun rule.",
+  "final_isolation": [
+    {
+      "name": "NTVDMD.DLL",
+      "published_sha256": "b93e38b9c1236f70a798613e97b26874c5cab5286b5c9c032bee13bfdfdf7c28",
+      "test_sha256": "1665ef7444ba8040cd9915f47abd7b714e6321130ffafaa816e1036507052ea0",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VCDEX.DLL",
+      "published_sha256": "6ae0d5ae8f9654cb82b2f277cc93666458126734e8b0b6a14ae6f72aa25df0c8",
+      "test_sha256": "a503fd2d3e8915db5e06aa6586c12bc214720ef8bc3fb26485aedae52eacf012",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "published_sha256": "61d41ab2dc02d2583ed9d6796ea138387cb31e2708a302ca471908a21d5d4726",
+      "test_sha256": "cac6ac44485b88a1827fbb353cf6b1ccf640333c8d3b853a0eb2250567d34aa8",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "VJOY.DLL",
+      "published_sha256": "cd27d047018a00ccbd69448799907267b879eec03b86d77a562dee1d2b024614",
+      "test_sha256": "0eabfe22758651b20228fd5baa080600376661b92775e622961258673fde69b6",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "WOW32.DLL",
+      "published_sha256": "17b26d9930cdd2917b84bfeff76f9daabdffd5c095beb102ca27050dd60c69de",
+      "test_sha256": "4e701365e7a157ecd2814e022f91ebf4816f4d25ac9b0b9ffb0fa88f058d03fe",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntcon.exe",
+      "published_sha256": "20bb5bd60f50a7c7ce70a5e7cce06fafd922ea5306ecc275b6e939ddb2f16f6d",
+      "test_sha256": "a454b771af018fa88ffb172da6220a4c62d1178a696c091c8e255f87ce12e457",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "nthook32.dll",
+      "published_sha256": "4bf7336264776d2608076d93888e15d4f078dbe454fa8d3728c9acecb6e0e217",
+      "test_sha256": "302d35ce086a9358be1e22c72505c789b8f6573a08bee8f639cdd795fe7257ae",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "nthook64.dll",
+      "published_sha256": "cf578094b29dce494edd8b052eb2d6acb327a5bf552aef11a471b086f2e7938e",
+      "test_sha256": "cfda0cded8e1b1e7e7a97c95dfe3683f3a128a0019af6ac5d41050549127614a",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntmon.exe",
+      "published_sha256": "98a0e43bb2d13f81197fbda7d60ccc32fd7bea4d000453dcf091aa9c2cea0370",
+      "test_sha256": "815aae75d948662a0b72944d308aa6762be76e548eab2779f4b187b44c4254f0",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntsrv.exe",
+      "published_sha256": "990757ebd999d099173a2e3c631e536d60e510642d6aff3bcaeff7f0c81d7c5b",
+      "test_sha256": "5d1aaabef11c6ee335d8ed7142a8a0422565bdd256cbf68911e86e8d7f737a0c",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntvdm.exe",
+      "published_sha256": "08148423bf22638b86a14b41185879ec9df1e7b8bc772ee626a83240dc8c5abb",
+      "test_sha256": "bf532bd6b5cbcaf77cd64b233cdc76c4c08a18d55642c8d75f8b3be6c695eba4",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "ntvwm.exe",
+      "published_sha256": "8555afbf10f6e6ce636f3bfcda0a1034ef582bee0e154a7080dfca67601a55ef",
+      "test_sha256": "a42afdcef39dd36d8ef41699b912fcc15d3d211b6f9e664a137fde9904208994",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    },
+    {
+      "name": "run16.exe",
+      "published_sha256": "71ad7341772ccbecc92a53a38337a12c9808f842f2fde1898a456a217644e01d",
+      "test_sha256": "bf587e8bafdf42ec2b7eb7577dafdfcdcf69167922b26f2f78202946dd99700d",
+      "published_uuid_bytes": "d37b7efa135787479e18e44a2caea06a",
+      "test_uuid_bytes": "30ffc90ac4cc35449ed64da2d11bc70e",
+      "only_uuid_changed": true
+    }
+  ]
+}

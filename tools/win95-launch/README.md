@@ -17,7 +17,12 @@ Package runtime uses only CMD and released addon tools. Materials come from
 `SETVER.EXE` and the two drivers. The existing identity-checked preparation of
 `SYSTEM\VMM32.VXD` and `SYSTEM\KRNL386.EXE`, their adjacent
 `.W95LAUNCH.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
-No new guest binary patch is introduced by the dynamic launcher.
+The owner-approved RMM binding also prepares `SYSTEM\IOSUBSYS\RMM.PDR`,
+retaining its adjacent `.W95LAUNCH.BAK`. It binds the registered original's
+DOS7 metadata queries to compat95's private block-mapping capability view.
+RMM remains installed; SB/MIDI and the ordinary DOS CDS are unchanged. Unknown
+RMM identities stop preparation. Failed preparation and UNAPPLY restore the
+original. This file-level NTDOS profile does not supply raw DOS7 block devices.
 
 Mouse setup itself does not edit `SYSTEM.INI`. The tool reads only the
 `[boot]` `mouse.drv` value, resolves its active driver, and replaces that file

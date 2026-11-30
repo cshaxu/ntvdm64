@@ -42,27 +42,29 @@ This independent repair does not increase ordered audit-file completion counts.
 
 ## Win95 sound repair
 
-Dual-published; real install reenabled. CPU2304/0 and40MCI/two-tone checks pass.
+Dual-published; owner accepted WAV/MIDI. CPU2304/0 and40MCI/two-tone pass.
 Known exit1 remains. [Receipt](../etc/evidence/win95-softpc-sound-result.json)
 records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review145/429 differing host files,1873/7321initialpoints.
-Five directly coupled WOW points also examined:1878initialpoints total,
-5443initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending487audit+12audio=499rows. Partial restoration does
+Ordered source review150/429 differing host files,1881/7321initialpoints.
+Five directly coupled WOW points also examined:1886initialpoints total,
+5435initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending488audit+12audio=500rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P41: audit-batch reduction1391points/1808lines;
-P41 delta-8points/-32lines versus delivered audio ec0f49b70.
-Files141-145 complete. [Reachability correction](../etc/evidence/t485-s1/s23-cvidc-bulk-restoration.md)
-withdraws8initial retention opinions;22residual points remain pending.
-Cached build0,dual26 hashes,real CCPU/SAS fixture and final-package Win31
-window/fullscreen roundtrip plus normal exit passed. No guest change.
-Current census1340files/798byte-identical/886nonerror-identical/454different,
-6904points/45267lines. Audio's separate+80/+1361 delta is not P41's change.
-Last Full P40 at140files28/28; next150files. P41 did not rerun Full.
-[Receipt](../etc/evidence/t485-s1/s23-p41-result.json).
+P42 delivery: files146-150 restore8points/8lines.
+Audit-batch reduction1399points/1816lines; MIDI separately nets0points/+4lines.
+Cached build0,dual26,core MIDI and consolidated Full32/32 pass.
+Four real Win31/95 WAV/MIDI gates and existing DOS/WOW audio pass.
+RMM remains enabled through approved17-byte binding and compat95 private view.
+Win95 exit1 remains bounded. Prior failures retained; no general crash cure claimed.
+Current census1340files/797byte-identical/890nonerror-identical/450different,
+6896points/45263lines. P42 versus P41:-8points/-4lines.
+Last completed Full checkpoint150files; next160. Original guest1746 exact.
+[Review](../etc/evidence/t485-s1/s23-debug-prefix-review.md),
+[repair](../etc/evidence/t485-s1/s23-rmm-compatibility.md),
+[receipt](../etc/evidence/t485-s1/s23-p42-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -288,15 +290,16 @@ N013-N026 delivered14/14;runtime108 Full24/24. Overall62/159 at S15 end.
 
 Version0.0.485 retains CCPU and13 host images including NTVDMD.DLL,VCDEX.DLL
 and VJOY.DLL. Source reference is XP SP1; approved retail media is English
-Professional SP3. No original guest is patched or rebuilt. Runtime archive
+Professional SP3. XP guest media stays original; approved Win95 addon bindings
+are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P41:1340files,798byte-identical,
-886nonerror-identical,454different,6904points/45267lines;
-deleted33276/added11991. All use registered pinned XP objects.
-P41 versus delivered audio ec0f49b70:files0/byte-identical0/excluded-identical0/
-different0,points-8,lines-32(deleted-16/added-16). Cached build0,dual26 hashes and targeted tests passed; P41 delivered. Original guest1746 byte-exact. Last Full P40 at140files28/28;
-next150files. Current audio acceptance is separately recorded above.
+Non-guest source census at S23 P42:1340files,797byte-identical,
+890nonerror-identical,450different,6896points/45263lines;
+deleted33275/added11988. All use pinned XP raw objects.
+P42 versus P41:files0/byte-identical-1/excluded-identical+4/different-4,
+points-8/lines-4(deleted-1/added-3). Cached build0,dual26,Full32/32 passed.
+Original guest1746 exact; approved RMM runtime17bytes separate.
 
 ## Recent Governance
 

@@ -3594,3 +3594,8 @@ Original host_applClose remains in the authorized Console cleanup callback;
 restoring it directly at the caller timed out under the current lifecycle.
 The completion-only candidate is pending validation; see
  docs/etc/evidence/t485-s1/g010.md.
+
+T485 S23 P42 X08221: nt_sbmid.c publishes the completed MIDI command's aligned
+ring endpoint before calling the original WinMM sender. The original sender
+otherwise withholds the final complete command; real assembler exit4 becomes0.
+No new queue/state. See [MIDI evidence](../../docs/etc/evidence/t485-s1/s23-rmm-compatibility.md).

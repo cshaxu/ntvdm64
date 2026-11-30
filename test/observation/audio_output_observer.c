@@ -8,11 +8,29 @@
 #include <mmdeviceapi.h>
 #include <audioclient.h>
 #include <mmreg.h>
+#include <mmsystem.h>
 #include <ks.h>
 #include <ksmedia.h>
 #include <stdio.h>
 #include <math.h>
 #include <string.h>
+
+/* Diagnostic only: locate the dominant band without changing acceptance. */
+static void report_spectrum(const double *values, unsigned count, DWORD rate)
+{
+    double best=0;
+    unsigned frequency=0;
+    for(unsigned hz=100;hz<=2000;hz+=10) {
+        double coefficient=2*cos(6.283185307179586*hz/rate), a=0, b=0;
+        for(unsigned i=0;i<count;i++) {
+            double next=values[i]+coefficient*a-b;
+            b=a; a=next;
+        }
+        double power=a*a+b*b-coefficient*a*b;
+        if(power>best) {best=power;frequency=hz;}
+    }
+    printf("audio-spectrum peak-hz=%u\n",frequency);
+}
 
 /* C bindings for UUIDs declared by the SDK's mmdeviceapi/audioclient IDL. */
 static const GUID enumerator_class={0xbcde0395,0xe52f,0x467c,{0x8e,0x3d,0xc4,0x57,0x92,0x91,0x69,0x2e}};
@@ -45,9 +63,15 @@ int wmain(int argc, wchar_t **argv)
     ULONGLONG deadline;
     unsigned n=0, window=0, phase=0, consecutive=0, accepted[2]={0,0};
     double energy=0, re[2]={0,0}, im[2]={0,0};
+    double peak_rms=0, peak_ratio[2]={0,0};
+    unsigned audible_windows=0;
+    double *values=NULL;
     FILE *ready=NULL;
+    HMIDIOUT midi=NULL;
+    unsigned midi_step=0;
+    ULONGLONG midi_start=0;
     int result=1;
-    if(argc!=2) return 2;
+    if(argc!=2 && (argc!=3 || wcscmp(argv[2],L"--midi-control"))) return 2;
     hr=CoInitializeEx(NULL,COINIT_MULTITHREADED);
     if(FAILED(hr)) goto done;
     initialized=TRUE;
@@ -76,6 +100,8 @@ int wmain(int argc, wchar_t **argv)
         hr=E_NOTIMPL; goto done;
     }
     window=format->nSamplesPerSec/10;
+    values=CoTaskMemAlloc((size_t)window*sizeof(*values));
+    if(!values) {hr=E_OUTOFMEMORY;goto done;}
     hr=IAudioClient_Initialize(client,AUDCLNT_SHAREMODE_SHARED,
         AUDCLNT_STREAMFLAGS_LOOPBACK,1000000,0,format,NULL);
     if(FAILED(hr)) goto done;
@@ -88,8 +114,27 @@ int wmain(int argc, wchar_t **argv)
     fprintf(ready,"ready rate=%lu channels=%u bits=%u\n",
             format->nSamplesPerSec,format->nChannels,format->wBitsPerSample);
     fclose(ready); ready=NULL;
+    /* Optional native control uses the same messages as midi_tones.asm. It
+     * calibrates the observer/synth contract, never substitutes for guest MCI. */
+    if(argc==3) {
+        static const DWORD setup[]={0x0065b0,0x0064b0,0x0206b0,0x0026b0,
+                                   0x7f07b0,0x7f0bb0,0x0050c0,0x4334e0};
+        if(midiOutOpen(&midi,MIDI_MAPPER,0,0,CALLBACK_NULL)!=MMSYSERR_NOERROR) {
+            hr=E_FAIL; goto done;
+        }
+        for(unsigned i=0;i<sizeof(setup)/sizeof(setup[0]);i++)
+            if(midiOutShortMsg(midi,setup[i])!=MMSYSERR_NOERROR) {hr=E_FAIL;goto done;}
+        midi_start=GetTickCount64();
+    }
     deadline=GetTickCount64()+60000;
     while(GetTickCount64()<deadline && phase<2) {
+        if(midi) {
+            static const DWORD times[]={500,1500,1600,2600};
+            static const DWORD notes[]={0x644790,0x004780,0x645390,0x005380};
+            while(midi_step<4 && GetTickCount64()-midi_start>=times[midi_step]) {
+                if(midiOutShortMsg(midi,notes[midi_step++])!=MMSYSERR_NOERROR) {hr=E_FAIL;goto done;}
+            }
+        }
         hr=IAudioCaptureClient_GetNextPacketSize(capture,&packet);
         if(FAILED(hr)) goto done;
         if(!packet) { Sleep(5); continue; }
@@ -102,6 +147,7 @@ int wmain(int argc, wchar_t **argv)
                     v+=sample(data+f*format->nBlockAlign+c*(format->wBitsPerSample/8),
                               format->wBitsPerSample,floating)/format->nChannels;
             energy+=v*v;
+            values[n]=v;
             for(unsigned k=0;k<2;k++) {
                 double a=6.283185307179586*(k?1000:500)*n/format->nSamplesPerSec;
                 re[k]+=v*cos(a); im[k]+=v*sin(a);
@@ -109,6 +155,17 @@ int wmain(int argc, wchar_t **argv)
             if(++n==window) {
                 double power[2], rms=sqrt(energy/n);
                 for(unsigned k=0;k<2;k++) power[k]=2*(re[k]*re[k]+im[k]*im[k])/(n*n);
+                if(rms>peak_rms) peak_rms=rms;
+                if(rms>0.001) {
+                    audible_windows++;
+                    report_spectrum(values,n,format->nSamplesPerSec);
+                    printf("audio-window index=%u rms=%.6f ratio-500=%.6f ratio-1000=%.6f\n",
+                           audible_windows,rms,power[0]/(energy/n),power[1]/(energy/n));
+                    for(unsigned k=0;k<2;k++) {
+                        double ratio=power[k]/(energy/n);
+                        if(ratio>peak_ratio[k]) peak_ratio[k]=ratio;
+                    }
+                }
                 if(phase<2 && rms>0.001 && power[phase]>0.4*energy/n &&
                    power[phase]>4*power[1-phase]) {
                     if(++consecutive>=2) { accepted[phase]=consecutive; phase++; consecutive=0; }
@@ -121,15 +178,19 @@ int wmain(int argc, wchar_t **argv)
     }
     result=phase==2?0:1;
 done:
+    printf("audio-output metrics peak-rms=%.6f audible-windows=%u peak-ratio-500=%.6f peak-ratio-1000=%.6f\n",
+           peak_rms,audible_windows,peak_ratio[0],peak_ratio[1]);
     printf("audio-output result=%s hresult=0x%08lx tones=%u first-windows=%u second-windows=%u\n",
            result==0?"PASS":"FAIL",(unsigned long)hr,phase,accepted[0],accepted[1]);
     if(ready) fclose(ready);
+    if(midi) {midiOutReset(midi);midiOutClose(midi);}
     if(started) IAudioClient_Stop(client);
     if(capture) IAudioCaptureClient_Release(capture);
     if(client) IAudioClient_Release(client);
     if(device) IMMDevice_Release(device);
     if(enumerator) IMMDeviceEnumerator_Release(enumerator);
     if(format) CoTaskMemFree(format);
+    if(values) CoTaskMemFree(values);
     if(initialized) CoUninitialize();
     return result;
 }

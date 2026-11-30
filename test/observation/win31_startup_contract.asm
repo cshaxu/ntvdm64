@@ -33,6 +33,12 @@
 ; Program Manager HWND and GetWinFlags. ExitWindows requests guest shutdown.
 bits 16
 org 0
+%ifdef W31_AUDIO
+%include "win31_audio.inc"
+%endif
+%ifdef W31_MIDI_WARNING
+%include "win31_midi_warning.inc"
+%endif
 db 'MZ'
 dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0x100,0,0,0,0x40,0
 times 0x3c-($-$$) db 0
@@ -43,7 +49,11 @@ dw entries-ne,entries_end-entries
 dd 0
 dw 0x0302,2,0x100,0x1000
 dw 0,1,0,2
+%ifdef W31_AUDIO
+dw 2,3,0
+%else
 dw 2,2,0
+%endif
 dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
 dd 0
 dw 0,4,0
@@ -57,10 +67,16 @@ resident: db 8,'W31CHECK'
 dw 0
 db 0
 modules: dw kernel-imports,user-imports
+%ifdef W31_AUDIO
+dw mmsystem-imports
+%endif
 imports:
 db 0
 kernel: db 6,'KERNEL'
 user: db 4,'USER'
+%ifdef W31_AUDIO
+mmsystem: db 8,'MMSYSTEM'
+%endif
 entries: db 0
 entries_end:
 %assign calls 0
@@ -80,6 +96,9 @@ push di
 api 2,5                          ; InitApp
 test ax,ax
 jz fatal
+%ifdef W31_MIDI_WARNING
+warning_actions
+%endif
 api 1,132                        ; GetWinFlags
 mov [flags-data],ax
 mov [flags+2-data],dx
@@ -523,6 +542,9 @@ api 1,81
 ret
 .finished:
 %endif
+%ifdef W31_AUDIO
+audio_actions
+%endif
 push ds
 push word ready_name-data
 push word 0
@@ -628,6 +650,12 @@ mouse_down: db W31_INSTALL,'\PATCH\MDOWN.BIN',0
 %endif
 %ifdef W31_EDITOR_DATA
 %include W31_EDITOR_DATA
+%endif
+%ifdef W31_AUDIO
+audio_data
+%endif
+%ifdef W31_MIDI_WARNING
+warning_data
 %endif
 data_end:
 image_end:

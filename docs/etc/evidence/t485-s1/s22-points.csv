@@ -485,14 +485,6 @@ X01869,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2848,2848,2,2,pend
 X01871,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1299,1299,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
 X01872,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1718,1718,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
 X01873,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1736,1736,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
-X01874,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,19,19,0,1,unreviewed,
-X01875,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,28,24,0,1,unreviewed,
-X01876,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,194,46,0,1,unreviewed,
-X01877,src/mvdm-host/softpc.new/base/debug/dasm.c,insert,31,26,0,1,unreviewed,
-X01878,src/mvdm-host/softpc.new/base/debug/dasm.c,insert,2948,34,0,1,unreviewed,
-X01879,src/mvdm-host/softpc.new/base/debug/debuggng.c,insert,54,13,0,1,unreviewed,
-X01880,src/mvdm-host/softpc.new/base/debug/ega_dump.c,insert,251,38,0,1,unreviewed,
-X01881,src/mvdm-host/softpc.new/base/debug/pigyoda.c,insert,356,34,0,1,unreviewed,
 X01882,src/mvdm-host/softpc.new/base/debug/profile.c,insert,3325,45,0,1,unreviewed,
 X01883,src/mvdm-host/softpc.new/base/debug/trace.c,insert,30,25,0,1,unreviewed,
 X01884,src/mvdm-host/softpc.new/base/debug/trace.c,insert,71,58,0,1,unreviewed,
@@ -6827,3 +6819,4 @@ X08216,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2830,2828,0,3,pending
 X08217,src/mvdm-host/dos/command/cmdenv.c,insert,22,22,0,2,pending-owner-decision,Typed existing WOW initial environment provider interface; s23-command-lines-review.md
 X08218,src/mvdm-host/dos/command/cmdenv.c,insert,402,404,0,12,pending-owner-decision,One WOW SYSTEMROOT projection before XP original capacity negotiation; replaces X00066 duplicate rebuild; s23-command-lines-review.md
 X08220,src/mvdm-host/dos/dem/demlfn.c,replace,2877,2877,3,3,pending-owner-decision,S23 P17 shared callback storage type; C2440 proves default CCPU cdecl conflicts with original WOW stdcall; standing small increment approval
+X08221,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,insert,672,672,0,5,pending-owner-decision,s23-rmm-compatibility.md and s23-p42-result.json: actual assembler before exit4/after0; final Win31/95 default MIDI reopen and endpoint pass; minimal existing boundary; residual pending review

@@ -8,7 +8,7 @@ directory to compile it.
 
 The owner requested this location and the optional boot-logo feature on
 2026-10-25. This is separate from the active WOW32 packet. Do not modify the
-ten host components, original NTIO/NTDOS or Win95 binaries to build/use it.
+host components or original NTIO/NTDOS to build/use it.
 The already adapted installation's VMM32 consumer bindings remain necessary;
 this driver is not a complete DOS 7 implementation.
 
@@ -31,10 +31,11 @@ The equivalent assembler command, from this source directory, is:
 nasm -f bin -I ./ compat95.asm -o <build-output>/compat95.sys -l <build-output>/compat95.lst
 ```
 
-`tools\build-addon.cmd compat95-control` defines `COMPAT95_NO_LOGO=1`. It reproduces the previously
-installed 2435-byte binary exactly: SHA-256
+`tools\build-addon.cmd compat95-control` defines `COMPAT95_NO_LOGO=1`.
+The historical pre-RMM control was a 2435-byte binary: SHA-256
 `EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156`.
-This provides an independent byte-level control for the source migration.
+That historical identity is source-migration evidence, not the current output
+identity: the RMM provider is included in both current profiles.
 
 ## Compatibility services
 
@@ -45,6 +46,16 @@ refusal and bounded TSR state. They query original NTDOS data rather than
 patching its instructions or reserved data. Existing private diagnostic
 queries E795/E797/E798/E799/E79A/E79B are preserved. Hardware disk boot,
 arbitrary DOS 7 callers and full reboot/TSR history are not supplied.
+
+Owner-approved `patch95 prepare-rmm` pairs the registered RMM.PDR with private
+E79C in `rmm.inc`. The returned immutable-layout view describes 26 drive-letter
+slots with no eligible raw block devices, plus a terminal private DDT node.
+It does not describe whether those letters exist as DOS file-level drives;
+it is not a global AH=52 hook, shadow working directory, or sector-I/O success.
+Original RMM initialization and per-drive rejection use their existing paths.
+The NTDOS DPB list only populates drive/unit/link fields; its per-drive query
+uses placeholder driver addresses. These cannot be exposed as callable DOS7
+block drivers. Ordinary file access and original DOS data remain unchanged.
 
 Provenance is recorded in [provenance.json](provenance.json).  It identifies
 the owner-supplied independent source snapshot and its exact source hashes;

@@ -2479,3 +2479,6 @@ post-publication targeted checks.
 - [S23 CHAIN2 mode2/mode3 review](evidence/t485-s1/s23-sevid018-review.md).
 - [S23 scalar copy review](evidence/t485-s1/s23-sevid019-review.md) and [bulk-only restoration correction](evidence/t485-s1/s23-cvidc-bulk-restoration.md).
 - [S23 P41 final scalar-path restoration delivery](evidence/t485-s1/s23-p41-result.json).
+- [S23 debug-file branch-layout restoration](evidence/t485-s1/s23-debug-prefix-review.md) and [point identities](evidence/t485-s1/s23-debug-prefix-points.json).
+- [S23 RMM/compat95 binding](evidence/t485-s1/s23-rmm-compatibility.md): DOS7 metadata mismatch, scoped repair and verification state.
+- [S23 P42 final150-file Full and RMM/MIDI delivery](evidence/t485-s1/s23-p42-result.json).

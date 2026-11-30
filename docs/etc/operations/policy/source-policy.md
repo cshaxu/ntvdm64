@@ -48,6 +48,17 @@ registry/path relocation and independently authored compatibility/mouse add-ons
 for the user-selected installation root. It is not permission for unrelated
 guest fixes, runtime hot patches or unverified universal-build support.
 
+Owner extension dated 2026-11-30 authorizes a minimal RMM.PDR consumer binding
+in the existing patch95 tool and its independently authored compat95 provider.
+The scope is RMM's DOS7 drive-metadata assumptions on the NTDOS-backed Win95
+profile. Validate exact input identities and byte ranges, preserve recoverable
+originals, reject unknown inputs, and verify rollback. Keep RMM, Sound Blaster
+and MIDI installed; do not replace this repair with disabling RMM. NTIO/NTDOS
+and original installation media remain unchanged. This permits a scoped
+offline RMM adaptation, not a global DOS AH=52 replacement, live-memory patch,
+or claim that other RMM versions are supported. Final acceptance must exercise
+the repaired installed copy with its sound drivers retained.
+
 Owner-scoped T436 exception: after verified ten-CON DOSMGR SFT failure, owner
 explicitly approves adapting the supplied retail WIN386.EXE DOSMGR and the
 previously established retail KRNL386.EXE SFT probe on recoverable installation

@@ -28,6 +28,12 @@ worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib"
   INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" ${host_fixture})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
+worker_unit("obj/tests/sound_midi_fixture.obj"
+  "${NTVDM_REPO}/test/mvdm-host/sound_midi_fixture.c" "${profile_1} /Gy")
+worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
+  "kernel32.lib user32.lib legacy_stdio_definitions.lib"
+  INPUTS "obj/tests/sound_midi_fixture.obj")
+add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
 worker_unit("obj/tests/dem_directory_reset_test.obj"
   "${NTVDM_REPO}/test/mvdm-host/dem_directory_reset_test.c" "${profile_8} /Gy")
 worker_link("dem-directory-reset-test.exe"
