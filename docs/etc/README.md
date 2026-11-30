@@ -2525,3 +2525,6 @@ post-publication targeted checks.
 - [S23 host CGA review](evidence/t485-s1/s23-host-cga-review.md) and [points](evidence/t485-s1/s23-host-cga-points.json).
 
 - [S23 P59 Full checkpoint](evidence/t485-s1/s23-p59-result.json).
+- [S23 P61 serial host restoration](evidence/t485-s1/s23-host-com-review.md).
+
+- [S23 P61 delivery](evidence/t485-s1/s23-p61-result.json).

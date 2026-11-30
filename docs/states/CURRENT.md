@@ -48,9 +48,9 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review280/429 differing host files,5181/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:5188initialpoints total,
-2133initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Ordered source review281/429 differing host files,5188/7321initialpoints.
+Seven directly coupled points (five WOW, two startup) examined:5195initialpoints total,
+2126initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
 Approved retains0; pending714audit+12audio=726rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
@@ -111,9 +111,10 @@ Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
 pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
 checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
-P58 delivered487532a48. P59 file280 -28points/-37lines;
-current3820/41931, cumulative4475/5148; P59 pushed c5d345ccb.
-[Review](../etc/evidence/t485-s1/s23-host-cga-review.md). Build0,dual26,Full32/32; MIDI uses P57 installation now W31-O. W31 failure retained.
+P59 c5d345ccb and P60 addons3f67a8bf9 pushed.
+P61 file281-7/8;3813/41923,total4482/5156. Build0,dual26,Product8/8;
+Win31 desktop/fullscreen retry passed; commit pending.
+[Review](../etc/evidence/t485-s1/s23-host-com-review.md).
 
 ## Recent S23 deliveries
 
@@ -283,12 +284,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P59:1340files,797byte-identical,
-989nonerror-identical,351different,3820points/41931lines;
-deleted33230/added8701. All use pinned XP raw objects.
-P59 versus P58:files0/byte-identical0/excluded-identical0/different0,
-points-28/lines-37(deleted-10/added-27). Build0,dual26,Full32/32.
-[Receipt](../etc/evidence/t485-s1/s23-p59-result.json); last Full280,next290.
+Non-guest source census at S23 P61:1340files,797byte-identical,
+990nonerror-identical,350different,3813points/41923lines;
+deleted33229/added8694. All use pinned XP raw objects.
+P61 versus P59:files0/byte-identical0/excluded-identical+1/different-1,
+points-7/lines-8(deleted-1/added-7).
+[Receipt](../etc/evidence/t485-s1/s23-p61-result.json); last Full280,next290.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

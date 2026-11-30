@@ -714,13 +714,6 @@ X05172,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,463,452,1,1,source-rev
 X05173,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,467,456,3,7,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
 X05176,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,607,600,2,2,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
 X05177,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,623,616,1,1,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
-X05182,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,115,112,0,1,unreviewed,
-X05183,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,474,465,0,1,unreviewed,
-X05184,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,703,664,0,1,unreviewed,
-X05185,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,888,849,0,1,unreviewed,
-X05186,src/mvdm-host/softpc.new/host/src/nt_com.c,replace,992,954,1,1,unreviewed,
-X05187,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,1615,1576,0,1,unreviewed,
-X05188,src/mvdm-host/softpc.new/host/src/nt_com.c,insert,1636,1597,0,1,unreviewed,
 X05189,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,52,50,0,1,unreviewed,
 X05190,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,61,55,0,1,unreviewed,
 X05191,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,106,89,0,1,unreviewed,

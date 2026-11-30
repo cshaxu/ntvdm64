@@ -1,0 +1,194 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "original_blob": "353f7cf871869544bb8f448c33db76c21efa5806",
+      "before": "73016472d381edd0195325430c0f971e3a56172473c79c50e802ccc9ad413e93",
+      "after": "a750937cbe533fa2d54c87f49b960cb0b1d2ba7703ef4e5449bdab79894c1241",
+      "restored_ids": [
+        "X05182",
+        "X05183",
+        "X05184",
+        "X05185",
+        "X05186",
+        "X05187",
+        "X05188"
+      ],
+      "exclusions": [
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 109,
+          "original_end": 112,
+          "current_error": 109,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 373,
+          "original_end": 373,
+          "current_error": 371,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 465,
+          "original_end": 472,
+          "current_error": 463,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 652,
+          "original_end": 652,
+          "current_error": 644,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 669,
+          "original_end": 700,
+          "current_error": 661,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 885,
+          "original_end": 886,
+          "current_error": 847,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 1611,
+          "original_end": 1612,
+          "current_error": 1573,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 1633,
+          "original_end": 1634,
+          "current_error": 1595,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        },
+        {
+          "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+          "original_start": 2014,
+          "original_end": 2047,
+          "current_error": 1976,
+          "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+        }
+      ],
+      "validation": "Final build/runtime pending",
+      "before_nonerror_points": 7,
+      "before_nonerror_lines": 8,
+      "remaining": [],
+      "verification": "All seven differences restored to XP; nine original exclusions preserved. MSVC Win32 long/int are32bit; final cached build and targeted verification pending."
+    }
+  ],
+  "initial_points": [
+    {
+      "id": "X05182",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "115",
+      "current_line": "112",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05183",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "474",
+      "current_line": "465",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05184",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "703",
+      "current_line": "664",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05185",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "888",
+      "current_line": "849",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05186",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "replace",
+      "original_line": "992",
+      "current_line": "954",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05187",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "1615",
+      "current_line": "1576",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05188",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "kind": "insert",
+      "original_line": "1636",
+      "current_line": "1597",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    }
+  ],
+  "restored_ids": [
+    "X05182",
+    "X05183",
+    "X05184",
+    "X05185",
+    "X05186",
+    "X05187",
+    "X05188"
+  ],
+  "residual_ids": [],
+  "nt_com.c_measured": {
+    "order": 752,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_com.c",
+    "original_blob": "353f7cf871869544bb8f448c33db76c21efa5806",
+    "original_sha256": "3f4c13c305b9a5c5a761de50f85cf98b9e2d8e8aea8634284beaf22865bd7888",
+    "current_sha256": "a750937cbe533fa2d54c87f49b960cb0b1d2ba7703ef4e5449bdab79894c1241",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 18,
+    "raw_lines": 154,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 9,
+    "unresolved_exclusions": 0
+  }
+}
