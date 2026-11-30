@@ -387,8 +387,20 @@ IMPORT SYSTEM_TABLE_ADDRESS_REGISTER	CCPU_STAR[];
 #define SET_TF(x)	CCPU_FLAGS[8] = (x)
 #ifdef SFELLOW
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 404
 #define SET_IF(x)	CCPU_FLAGS[9] = (x)
 #endif /* SFELLOW */
 #define SET_DF(x)	CCPU_FLAGS[10] = (x)

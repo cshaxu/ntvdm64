@@ -203,10 +203,27 @@ LOCAL IU32 page_address[NR_TLB_SETS * NR_TLB_ENTRIES * NR_ACCESS_MODES];
  */
 
 #ifdef SPC486
-
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 227
 
 /*                     reqd avail */
 LOCAL BOOL access_check[4] [4] =
@@ -256,10 +273,42 @@ flush_tlb()
    }
 
 #ifdef SPC486
-
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* SPC486 */
-#line 312
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Map linear address to physical address.                            */
@@ -331,7 +380,6 @@ IFN2(
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 383
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
 	    {
@@ -401,7 +449,6 @@ IFN2(
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 452
    if ( access_check[access][comb] )
 #endif /* SPC486 */
       {
@@ -477,8 +524,9 @@ IFN2(
       phy_write_dword(pte_addr, new_pte);
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif
-#line 530
       }
 
    if (new_pde != pde)
@@ -486,8 +534,9 @@ IFN2(
       phy_write_dword(pde_addr, new_pde);
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif
-#line 540
       }
 
    /* return newly cached physical address */
@@ -673,7 +722,6 @@ xtrn2phy IFN3
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 725
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
 	    {
@@ -714,7 +762,6 @@ xtrn2phy IFN3
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 765
    if ( access_check[access][comb] )
 #endif /* SPC486 */
       {
@@ -756,8 +803,9 @@ xtrn2phy IFN3
             phy_write_dword(pte_addr, new_pte);
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
 #endif
-#line 809
             }
          if (new_pde != pde)
             {
@@ -765,8 +813,10 @@ xtrn2phy IFN3
             phy_write_dword(pde_addr, new_pde);
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
 #endif
-#line 820
             }
 	 }
       }
@@ -806,7 +856,98 @@ IFN1(
    }
 
 #ifdef PIG
-
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 954

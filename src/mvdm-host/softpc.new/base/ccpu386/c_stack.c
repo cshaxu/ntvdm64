@@ -29,8 +29,11 @@ Stack (and related SP/BP access) Support.
 
 #if	defined(PIG) && !defined(PROD)
 #error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
+
+
+
+
 #endif	/* PIG && !PROD */
-#line 37
 
 /*
    =====================================================================
@@ -256,8 +259,53 @@ IFN1(
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PIG */
-#line 309
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Push word onto the stack.                                          */
@@ -293,14 +341,49 @@ IFN1(
 #ifdef	PIG_DONT_CHECK_OTHER_WORD_ON_STACK
 #error DIVERGENCE MVDM-HOST-DIV-536: PIG_DONT_CHECK_OTHER_WORD_ON_STACK branch is not selected; see mirror register.
 #endif	/* PIG_DONT_CHECK_OTHER_WORD_ON_STACK */
-#line 344
       }
    }
 
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PIG */
-#line 387
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Temporary Pop word or double word from the stack.                  */
@@ -377,7 +460,6 @@ IFN4(
 #ifdef SPC486
 #error Excluded unsupported SPC486 profile
 #else
-#line 463
 #define XX_error_code 0
 #endif
 
@@ -553,8 +635,45 @@ IFN2(
    }
 
 #ifdef PIG
-
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 679
 

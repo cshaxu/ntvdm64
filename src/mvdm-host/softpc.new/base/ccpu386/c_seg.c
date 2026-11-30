@@ -37,7 +37,6 @@ Segment Register Support.
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Load CS, both selector and hidden cache. Selector must be valid.   */
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-#line 40
 GLOBAL VOID
 load_CS_cache
        	    	    		                    
@@ -75,12 +74,9 @@ IFN3(
       /* Protected Mode */
 
       /* show segment has been accessed (i486 only writes if changed) */
-#line 77
 #ifdef	SPC486
-#line 78
 #error Excluded unsupported SPC486 profile
 #endif	/* SPC486 */
-#line 80
 	 spr_write_byte(descr_addr+5, (IU8)entry->AR | ACCESSED);
       entry->AR |= ACCESSED;
 
@@ -117,12 +113,9 @@ IFN3(
 
    {
    /* show segment has been accessed (i486 only writes if changed) */
-#line 116
 #ifdef	SPC486
-#line 117
 #error Excluded unsupported SPC486 profile
 #endif	/* SPC486 */
-#line 119
       spr_write_byte(descr_addr+5, (IU8)entry->AR | ACCESSED);
    entry->AR |= ACCESSED;
 
@@ -250,7 +243,6 @@ IFN2(
    else
       {
       /* Protected Mode */
-#line 246
       if ( selector_is_null(selector) )
 	 {
 	 /* load is allowed - but later access will fail
@@ -310,12 +302,9 @@ IFN2(
 	    NP(selector, FAULT_LOADDS_NOTPRESENT);
 
 	 /* show segment has been accessed (i486 only writes if changed) */
-#line 305
 #ifdef	SPC486
-#line 306
 #error Excluded unsupported SPC486 profile
 #endif	/* SPC486 */
-#line 308
 	    spr_write_byte(descr_addr+5, (IU8)entry.AR | ACCESSED);
 	 entry.AR |= ACCESSED;
 
