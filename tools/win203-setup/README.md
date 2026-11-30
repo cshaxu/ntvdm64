@@ -49,4 +49,6 @@ It prompts for DOSONLY (0=host commands, 1=guest DOS), default 0, then regenerat
 CONFIG.NT, AUTOEXEC.NT and WIN.PIF using the shared staging/cleanup structure.
 Windows 2.03 does not support enhanced-mode VxDs; there is no NTVDM64.386 switch.
 The mouse driver remains part of the original Setup-assembled installation.
-The new DOSONLY=1 launch choice has not yet received interactive runtime acceptance.
+Both DOSONLY choices have private-desktop startup and normal exit0 evidence.
+DOSONLY=1 also passed mouse system-menu interaction; physical/RDP capture
+remains for owner testing.

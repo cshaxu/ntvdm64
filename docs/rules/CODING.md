@@ -15,6 +15,17 @@ do not conceal general-purpose orchestration in another script mode.
 Independent test/audit runners are outside automatic conversion, but must not
 remain required interpreters in the resulting build/publication chain.
 
+### Windows Setup media backups
+
+Win101, Win203, Win30 and Win31 Setup patch packages preserve each replaced
+media file by renaming it in its original directory to `<original-name>.BAK`.
+Do not store permanent original, adapted or backup copies in PATCH. Temporary
+staging is removed before return. UNAPPLY restores the adjacent backups and
+removes them after successful restoration. Existing backups must never be
+silently overwritten. Keep the no-argument interactive APPLY/UNAPPLY workflow.
+Assume matching current APPLY/UNAPPLY versions. Do not add legacy-layout
+migration or obsolete-copy cleanup paths to these production scripts.
+
 Unit tests follow the tested component and subcomponent under `test/`, e.g.
 `test/common/rpc` and `test/lib-win32/pipe`. A unit may use its target's inner
 dependencies, never reverse-depend on outer product components. Tests of actual

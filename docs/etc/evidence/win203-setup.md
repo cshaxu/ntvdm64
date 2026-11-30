@@ -85,3 +85,15 @@ Prepared installation-media copy: O:\tmp\W2MEDIA\PATCH\SETUP.CMD.
 Tool source: O:\tmp\w203-worktree\tools\win203-setup.
 Owner can test mouse movement/menu selection, application editing/save, and exit
 from the normal desktop. Main worktree merge and owner acceptance remain pending.
+
+## Main-worktree launch-option revalidation
+
+The package is now present in the main worktree. Current WIN.CMD and released
+PIF.EXE were placed into the earlier successful isolated W203 installation.
+With the normal W30RT runtime, both DOSONLY0 and1 reached MS-DOS Executive
+and End Session returned0. DOSONLY1 mouse motion and system-menu click also
+passed. The initial retry correctly rejected that old installation's missing
+PIF.EXE; current SETUP.CMD already copies it. No product repair was needed.
+This reuses the original installation evidence above and verifies the later
+launch menu change, rather than claiming a new Win203 installation run.
+Reports and screenshots are retained in the [Win30 receipt](win30-setup-result.json).

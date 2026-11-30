@@ -1,0 +1,128 @@
+{
+  "scope": "Win30 package and Win203 launch-option validation",
+  "committed": "Commit containing this receipt; owner authorized main-thread audit and push",
+  "setupInstallation": "O:/tmp/W30I12",
+  "setupExit": 0,
+  "finalizationExit": 0,
+  "patchedKernelHashes": {
+    "KERNEL": "69ABF13D7A5CB23B610A9133C5C8703D1C9BE14496695ACDE6F2781BF66CA7EC",
+    "KRNL286": "7501F6A4FAB6E21E862E01878F7DBF6143F09714FEDC8CECE08E93279F235BFF",
+    "KRNL386": "C55A237FAC02669D4AE384DA2609A55A59071C8436FCEA5083C23C971F0F017A",
+    "WIN386": "57A5F3ECA8872EC9DBA5C33286464971CD690390DF378C98C14A5B0089339D42"
+  },
+  "patcherIdempotent": true,
+  "unknownInputRejectedUnchanged": true,
+  "publishedAssets": {
+    "patch30.exe": "EBBB593C154CDD17DB3C36A0CE3A0C599D86D2C1C42B314668F7B495C9BA6FDF",
+    "MOUSE30.DRV": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+    "MOUSE203.DRV": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8",
+    "MOUSE31.DRV": "5FA167B71FB12B69AEE78E9FF8AB46BB82D4A9FED00AAFDE94FAD87592CE9D07",
+    "INSIGNIA.386": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+    "NTVDM64.386": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+    "INI.EXE": "904AD071338C21423E9BC2EFD53E630BCA2706B663F8DC58C6E21749CECD1862",
+    "PIF.EXE": "960CA914C9BD33B69E166516EBE5345091B37542ABB00D99278C1031B3DD7B34",
+    "SZDD.EXE": "935387EAE2DC2A3C4B055CC2B3A6DC3A1CDFA8BC2CC6BF96454CF2C0EED9EF9D"
+  },
+  "userMedia": "O:/ewin30",
+  "sourceMediaUnchanged": true,
+  "evidence": [
+    {
+      "file": "win30/release-final-installed.bmp",
+      "sha256": "C6F34AF5BE91DED5D8413F778914505DE6B9FC12AA449D7FF0CDE57523B6E297"
+    },
+    {
+      "file": "win30/final-standard-menu.bmp",
+      "sha256": "D4EBE42654CCFDAD6A3FCF106309D9BF02D00CC1E3D782484E878CC9216C6927"
+    },
+    {
+      "file": "win30/final-real-menu.bmp",
+      "sha256": "D4EBE42654CCFDAD6A3FCF106309D9BF02D00CC1E3D782484E878CC9216C6927"
+    },
+    {
+      "file": "win30/default-header-menu.bmp",
+      "sha256": "D4EBE42654CCFDAD6A3FCF106309D9BF02D00CC1E3D782484E878CC9216C6927"
+    },
+    {
+      "file": "win30/win203-current-dos0.bmp",
+      "sha256": "4E60B596F0F4827AB991E92E78EAC6AD39083BBA24CF534619E0DA2BC969816E"
+    },
+    {
+      "file": "win30/win203-current-menu2.bmp",
+      "sha256": "93DCB6677BEC9A34002009C3F2B7A438AD86355FF24179C70D932FF82C39201D"
+    },
+    {
+      "file": "win30/setup-final.txt",
+      "sha256": "697BA2A92F88EE1ECE3DBEB03E4DEE48CE2A7337D71DE73F157EB206238D8C6F"
+    },
+    {
+      "file": "win30/launch-mode0-dos0.txt",
+      "sha256": "02ECAE11DA48C539BF2F0752617E7240253CCD4AC862F63F8227BCCEE0A2D204"
+    },
+    {
+      "file": "win30/launch-mode1-dos0.txt",
+      "sha256": "42566CBF3F14FC78DF6EEEC5A3EC5AB6154A071591E66737B7EB78E21BB2171F"
+    },
+    {
+      "file": "win30/launch-mode2-dos0.txt",
+      "sha256": "DBF77D8B57E1666E640264EF972ACC8981B6AA9744A109B8AA4253A610F84EAE"
+    },
+    {
+      "file": "win30/win203-current-dos0.txt",
+      "sha256": "B7734B3A7648DBA8BA4D1B2DE1B3FD3DB5D7D578B3094E873053B211DD3163F6"
+    },
+    {
+      "file": "win30/win203-current-dos1.txt",
+      "sha256": "810B8FE76951574F406785FA598B5D4DE69F449FA6440012AB433F2D6FA31BCD"
+    },
+    {
+      "file": "win30/media-package-result.json",
+      "sha256": "310AC23079D6E8BF3107A62CFDEE88CD034DD076C06B6E2753504AC235F695A8"
+    },
+    {
+      "file": "win30/user-media-result.json",
+      "sha256": "2AC7D7278638A490FD6693DF37908540FF307468B5EA967D526051ACF328DB40"
+    }
+  ],
+  "documentationGovernance": "passed",
+  "documentationRelativeLinks": "passed",
+  "diffCheck": "passed for task-owned files",
+  "temporaryCleanup": {
+    "win30TemporaryTreesRemoved": true,
+    "bytesInRemovedTrees": 166625293,
+    "oldPrivateSetupProcessesStopped": true,
+    "compactEvidenceRetainedInRepository": true
+  },
+  "limits": [
+    "Private input-sink probes; physical/RDP input remains for user testing",
+    "Enhanced VxD checks cover startup/mouse/exit, not exhaustive multitasking",
+    "DOSONLY1 three-mode tests predate external header-byte changes; final Setup and DOSONLY0 verify those changes",
+    "No full host regression or changes to original NTDOS"
+  ],
+  "backupLayoutCorrection": {
+    "target": "O:/ewin30",
+    "backups": [
+      "KERNEL.EXE.BAK",
+      "KRNL286.EXE.BAK",
+      "KRNL386.EXE.BAK",
+      "WIN386.EXE.BAK",
+      "MOUSE.DRV.BAK"
+    ],
+    "patchBackupFiles": 0,
+    "patchedMediaBytesUnchanged": true
+  },
+  "graphicalSetupMouse": {
+    "driver": "MOUSE203.DRV",
+    "runtimeHash": "37B1BBC96D0A1701C8A9299FC9E228FD5CA27F9A8AEE94F6498F88572CE86B63",
+    "pointerMoved": true,
+    "testEnded": "Intentional Setup cancellation after targeted mouse verification",
+    "checkboxClickVerified": true,
+    "userMediaUpdated": true
+  },
+  "mainThreadReview": {
+    "receiptAssetsAndEvidenceHashesVerified": 23,
+    "allAddonManifestSourceAndProductHashesVerified": true,
+    "mirrorChanges": 0,
+    "hostFullRerun": false,
+    "scope": "Existing side delivery adopted with its original package identities and limitations; not retested as P59 host Full. Adjacent backup, preflight, staged replacement and rollback source reviewed."
+  }
+}

@@ -7,6 +7,10 @@ db 'MZ'
 dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0,0,0,0,0x40,0
 times 0x3c-($-$$) db 0
 dd ne
+%ifdef MOUSE30
+; Win3.0's driver loader requires the NE header at the retail 1 KiB offset.
+times 1024-($-$$) db 0
+%endif
 ne:
 db 'NE',5,1
 dw entries-ne,entries_end-entries
@@ -18,7 +22,11 @@ dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
 dd 0
 dw 0,4,0
 db 2,0
+%ifdef MOUSE30
+dw 0,0,0,0x0300
+%else
 dw 0,0,0,0x030a
+%endif
 segments:
 dw (code-$$)/16,code_end-code,0x0140,code_end-code
 dw (data-$$)/16,data_end-data,0x0041,data_end-data

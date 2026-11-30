@@ -112,7 +112,7 @@ pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
 checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
 P58 delivered487532a48. P59 file280 -28points/-37lines;
-current3820/41931, cumulative4475/5148; commit pending.
+current3820/41931, cumulative4475/5148; P59 pushed c5d345ccb.
 [Review](../etc/evidence/t485-s1/s23-host-cga-review.md). Build0,dual26,Full32/32; MIDI uses P57 installation now W31-O. W31 failure retained.
 
 ## Recent S23 deliveries

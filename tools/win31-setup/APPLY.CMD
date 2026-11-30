@@ -37,10 +37,7 @@ fc /b "%WORK%\MOUSE-CHECK.DRV" "%RELEASE%\MOUSE31.DRV" >nul || (set "RESULT=6"& 
 for %%F in (KRNL386 WIN386) do (
   expand.exe "%TARGET%\%%F.EX_" "%WORK%\%%F.EXE" >nul || (set "RESULT=6"& goto cleanup)
   if exist "%TARGET%\%%F.EX_.BAK" (
-    if exist "%PATCH%\%%F.EX_.BAK" fc /b "%TARGET%\%%F.EX_.BAK" "%PATCH%\%%F.EX_.BAK" >nul || (echo Conflicting %%F backups& set "RESULT=5"& goto cleanup)
     expand.exe "%TARGET%\%%F.EX_.BAK" "%WORK%\%%F-RETAIL.EXE" >nul || (set "RESULT=6"& goto cleanup)
-  ) else if exist "%PATCH%\%%F.EX_.BAK" (
-    expand.exe "%PATCH%\%%F.EX_.BAK" "%WORK%\%%F-RETAIL.EXE" >nul || (set "RESULT=6"& goto cleanup)
   ) else (
     copy /y "%WORK%\%%F.EXE" "%WORK%\%%F-RETAIL.EXE" >nul || (set "RESULT=6"& goto cleanup)
   )
@@ -57,18 +54,8 @@ for %%F in (KRNL386 WIN386) do (
   fc /b "%WORK%\%%F.EXE" "%WORK%\%%F-CHECK.EXE" >nul || (set "RESULT=6"& goto cleanup)
   copy /y "%TARGET%\%%F.EX_" "%WORK%\%%F-CURRENT.EX_" >nul || (set "RESULT=6"& goto cleanup)
 )
-for %%F in (KRNL386 WIN386) do (
-  if exist "%PATCH%\%%F-RETAIL.EXE" fc /b "%PATCH%\%%F-RETAIL.EXE" "%WORK%\%%F-RETAIL.EXE" >nul || (echo Preserve unrecognised %%F-RETAIL.EXE& set "RESULT=5"& goto cleanup)
-  if exist "%PATCH%\%%F-ADAPTED.EXE" fc /b "%PATCH%\%%F-ADAPTED.EXE" "%WORK%\%%F.EXE" >nul || (echo Preserve unrecognised %%F-ADAPTED.EXE& set "RESULT=5"& goto cleanup)
-)
-for %%F in (KRNL386 WIN386) do if not exist "%TARGET%\%%F.EX_.BAK" (
-  if exist "%PATCH%\%%F.EX_.BAK" (
-    copy /y "%PATCH%\%%F.EX_.BAK" "%TARGET%\%%F.EX_.BAK" >nul || (set "RESULT=6"& goto cleanup)
-  ) else (
-    copy /y "%WORK%\%%F-CURRENT.EX_" "%TARGET%\%%F.EX_.BAK" >nul || (set "RESULT=6"& goto cleanup)
-  )
-)
-if not exist "%TARGET%\MOUSE.DR_.BAK" copy /y "%WORK%\MOUSE-CURRENT.DR_" "%TARGET%\MOUSE.DR_.BAK" >nul || (set "RESULT=6"& goto cleanup)
+for %%F in (KRNL386 WIN386) do if not exist "%TARGET%\%%F.EX_.BAK" move /y "%TARGET%\%%F.EX_" "%TARGET%\%%F.EX_.BAK" >nul || (set "RESULT=6"& goto rollback)
+if not exist "%TARGET%\MOUSE.DR_.BAK" move /y "%TARGET%\MOUSE.DR_" "%TARGET%\MOUSE.DR_.BAK" >nul || (set "RESULT=6"& goto rollback)
 copy /y "%WORK%\MOUSE.DR_" "%TARGET%\MOUSE.DR_" >nul || (set "RESULT=6"& goto rollback)
 for %%F in (KRNL386 WIN386) do (
   copy /y "%WORK%\%%F.EX_" "%TARGET%\%%F.EX_" >nul || (set "RESULT=6"& goto rollback)
@@ -76,7 +63,6 @@ for %%F in (KRNL386 WIN386) do (
 for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (set "RESULT=6"& goto rollback)
 copy /y "%RELEASE%\PIF.EXE" "%PATCH%\PIF.EXE" >nul || (set "RESULT=6"& goto rollback)
 for %%F in (HASH.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (set "RESULT=6"& goto rollback)
-for %%F in (KRNL386 WIN386) do if exist "%PATCH%\%%F.EX_.BAK" del /q "%PATCH%\%%F.EX_.BAK" || (set "RESULT=6"& goto cleanup)
 set "RESULT=0"
 echo Prepared %PATCH%\SETUP.CMD
 goto cleanup
