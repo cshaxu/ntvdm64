@@ -2428,3 +2428,5 @@ post-publication targeted checks.
 - [S23 P18 final delivery](evidence/t485-s1/s23-p18-result.json).
 - [S23 allocation and redirector headers](evidence/t485-s1/s23-redirector-header-review.md).
 - [S23 P19 final delivery and50-file Full checkpoint](evidence/t485-s1/s23-p19-result.json).
+- [S23 P20 WOW header line recovery](evidence/t485-s1/s23-wow-header-lines-review.md).
+- [S23 P20 final delivery and60-file Full checkpoint](evidence/t485-s1/s23-p20-result.json).

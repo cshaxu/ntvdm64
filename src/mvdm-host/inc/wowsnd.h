@@ -41,8 +41,9 @@
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 47
 
 typedef struct _COUNTVOICENOTES16 {		/* s13 */
     SHORT f1;
@@ -51,18 +52,21 @@ typedef COUNTVOICENOTES16 UNALIGNED *PCOUNTVOICENOTES16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 58
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 64
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 70
 
 typedef struct _SETSOUNDNOISE16 {		/* s7 */
     SHORT f1;
@@ -115,18 +119,21 @@ typedef SETVOICETHRESHOLD16 UNALIGNED *PSETVOICETHRESHOLD16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 125
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 131
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 137
 
 typedef struct _WAITSOUNDSTATE16 {		/* s11 */
     SHORT f1;

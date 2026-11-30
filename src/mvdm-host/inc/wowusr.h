@@ -629,10 +629,10 @@ typedef struct _ANSIUPPERBUFF16 {       /* u437 */
 typedef ANSIUPPERBUFF16 UNALIGNED *PANSIUPPERBUFF16;
 
 #ifdef NULLSTRUCT
-#line 632
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 636
 
 typedef struct _APPENDMENU16 {          /* u411 */
     VPSTR   f4;
@@ -772,10 +772,10 @@ typedef struct _CLIPCURSOR16 {          /* u16 */
 typedef CLIPCURSOR16 UNALIGNED *PCLIPCURSOR16;
 
 #ifdef NULLSTRUCT
-#line 775
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 779
 
 typedef struct _CLOSECOMM16 {           /* u207 */
     VPDWORD f2;  /* added for SetCommEventMask() support */
@@ -826,10 +826,10 @@ typedef struct _COPYRECT16 {            /* u74 */
 typedef COPYRECT16 UNALIGNED *PCOPYRECT16;
 
 #ifdef NULLSTRUCT
-#line 829
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 833
 
 typedef struct _CREATECARET16 {         /* u163 */
     SHORT   f4;
@@ -905,16 +905,16 @@ typedef struct _CREATEICON16 {          /* u407 */
 typedef CREATEICON16 UNALIGNED *PCREATEICON16;
 
 #ifdef NULLSTRUCT
-#line 908
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 912
 
 #ifdef NULLSTRUCT
-#line 914
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 918
 
 typedef struct _CREATEWINDOW16 {        /* u41 */
     VPBYTE  vpParam;
@@ -1024,10 +1024,10 @@ typedef struct _DESKTOPWNDPROC16 {      /* u305 */
 typedef DESKTOPWNDPROC16 UNALIGNED *PDESKTOPWNDPROC16;
 
 #ifdef NULLSTRUCT
-#line 1027
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1031
 
 typedef struct _DESTROYCURSOR16 {       /* u458 */
     HCUR16  f1;
@@ -1086,10 +1086,10 @@ typedef struct _DIALOGBOXPARAM16 {      /* u239 */
 typedef DIALOGBOXPARAM16 UNALIGNED *PDIALOGBOXPARAM16;
 
 #ifdef NULLSTRUCT
-#line 1089
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1093
 
 typedef struct _DISPATCHMESSAGE16 {     /* u114 */
     VPMSG16 f1;
@@ -1196,10 +1196,10 @@ typedef struct _DUMPICON16 {            /* u459 */
 typedef DUMPICON16 UNALIGNED *PDUMPICON16;
 
 #ifdef NULLSTRUCT
-#line 1199
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1203
 
 typedef struct _ENABLECOMMNOTIFICATION16 {     /* u245 */
     SHORT   f4;
@@ -1223,10 +1223,10 @@ typedef struct _ENABLEMENUITEM16 {      /* u155 */
 typedef ENABLEMENUITEM16 UNALIGNED *PENABLEMENUITEM16;
 
 #ifdef NULLSTRUCT
-#line 1226
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1230
 
 typedef struct _ENABLEWINDOW16 {        /* u34 */
     BOOL16  f2;
@@ -1246,10 +1246,10 @@ typedef struct _ENDDIALOG16 {           /* u88 */
 typedef ENDDIALOG16 UNALIGNED *PENDDIALOG16;
 
 #ifdef NULLSTRUCT
-#line 1249
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1253
 
 typedef struct _ENDPAINT16 {            /* u40 */
     VPPAINTSTRUCT16 vpPaint;
@@ -1319,10 +1319,10 @@ typedef struct _EXITWINDOWSEXEC16 {     /* u246 */
 typedef EXITWINDOWSEXEC16 UNALIGNED *PEXITWINDOWSEXEC16;
 
 #ifdef NULLSTRUCT
-#line 1322
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1326
 
 typedef struct _FILEPORTDLGPROC16 {     /* u346 */
     LONG    f4;
@@ -1340,10 +1340,10 @@ typedef struct _FILLRECT16 {            /* u81 */
 typedef FILLRECT16 UNALIGNED *PFILLRECT16;
 
 #ifdef NULLSTRUCT
-#line 1343
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1347
 
 typedef struct _FINDWINDOW16 {          /* u50 */
     VPSTR   f2;
@@ -1371,10 +1371,10 @@ typedef struct _FRAMERECT16 {           /* u83 */
 typedef FRAMERECT16 UNALIGNED *PFRAMERECT16;
 
 #ifdef NULLSTRUCT
-#line 1374
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1378
 
 typedef struct _GETASYNCKEYSTATE16 {        /* u249 */
     SHORT   f1;
@@ -1382,16 +1382,16 @@ typedef struct _GETASYNCKEYSTATE16 {        /* u249 */
 typedef GETASYNCKEYSTATE16 UNALIGNED *PGETASYNCKEYSTATE16;
 
 #ifdef NULLSTRUCT
-#line 1385
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1389
 
 #ifdef NULLSTRUCT
-#line 1391
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1395
 
 typedef struct _GETCARETPOS16 {         /* u183 */
     VPPOINT16 f1;
@@ -1443,16 +1443,16 @@ typedef struct _GETCLIPBOARDFORMATNAME16 {  /* u146 */
 typedef GETCLIPBOARDFORMATNAME16 UNALIGNED *PGETCLIPBOARDFORMATNAME16;
 
 #ifdef NULLSTRUCT
-#line 1446
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1450
 
 #ifdef NULLSTRUCT
-#line 1452
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1456
 
 typedef struct _GETCOMMERROR16 {        /* u203 */
     VPCOMSTAT16 f2;
@@ -1480,10 +1480,10 @@ typedef struct _GETCONTROLBRUSH16 {     /* u326 */
 typedef GETCONTROLBRUSH16 UNALIGNED *PGETCONTROLBRUSH16;
 
 #ifdef NULLSTRUCT
-#line 1483
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1487
 
 typedef struct _GETCURSORPOS16 {        /* u17 */
     VPPOINT16 f1;
@@ -1496,22 +1496,22 @@ typedef struct _GETDC16 {           /* u66 */
 typedef GETDC16 UNALIGNED *PGETDC16;
 
 #ifdef NULLSTRUCT
-#line 1499
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1503
 
 #ifdef NULLSTRUCT
-#line 1505
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1509
 
 #ifdef NULLSTRUCT
-#line 1511
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1515
 
 typedef struct _GETDLGCTRLID16 {        /* u277 */
     HWND16  f1;
@@ -1541,10 +1541,10 @@ typedef struct _GETDLGITEMTEXT16 {      /* u93 */
 typedef GETDLGITEMTEXT16 UNALIGNED *PGETDLGITEMTEXT16;
 
 #ifdef NULLSTRUCT
-#line 1544
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1548
 
 typedef struct _GETFILEPORTNAME16 {     /* u343 */
     VPSTR   f1;
@@ -1552,10 +1552,10 @@ typedef struct _GETFILEPORTNAME16 {     /* u343 */
 typedef GETFILEPORTNAME16 UNALIGNED *PGETFILEPORTNAME16;
 
 #ifdef NULLSTRUCT
-#line 1555
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1559
 
 typedef struct _GETICONID16 {           /* u455 */
     VPSTR  f2;
@@ -1564,10 +1564,10 @@ typedef struct _GETICONID16 {           /* u455 */
 typedef GETICONID16 UNALIGNED *PGETICONID16;
 
 #ifdef NULLSTRUCT
-#line 1567
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1571
 
 typedef struct _GETINTERNALICONHEADER16 {   /* u372 */
     VPSTR   f2;
@@ -1603,10 +1603,10 @@ typedef struct _GETMENU16 {         /* u157 */
 typedef GETMENU16 UNALIGNED *PGETMENU16;
 
 #ifdef NULLSTRUCT
-#line 1606
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1610
 
 typedef struct _GETMENUITEMCOUNT16 {        /* u263 */
     HMENU16 f1;
@@ -1654,16 +1654,16 @@ typedef struct _GETMESSAGE216 {         /* u323 */
 typedef GETMESSAGE216 UNALIGNED *PGETMESSAGE216;
 
 #ifdef NULLSTRUCT
-#line 1657
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1661
 
 #ifdef NULLSTRUCT
-#line 1663
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1667
 
 typedef struct _GETNEXTDLGGROUPITEM16 {     /* u227 */
     BOOL16  f3;
@@ -1734,10 +1734,10 @@ typedef struct _GETSYSCOLOR16 {         /* u180 */
 typedef GETSYSCOLOR16 UNALIGNED *PGETSYSCOLOR16;
 
 #ifdef NULLSTRUCT
-#line 1737
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1741
 
 typedef struct _GETSYSTEMMENU16 {       /* u156 */
     BOOL16  f2;
@@ -1760,16 +1760,16 @@ typedef struct _GETTABBEDTEXTEXTENT16 {     /* u197 */
 typedef GETTABBEDTEXTEXTENT16 UNALIGNED *PGETTABBEDTEXTEXTENT16;
 
 #ifdef NULLSTRUCT
-#line 1763
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1767
 
 #ifdef NULLSTRUCT
-#line 1769
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1773
 
 typedef struct _GETTOPWINDOW16 {        /* u229 */
     HWND16  f1;
@@ -1883,10 +1883,10 @@ typedef struct _GRAYSTRING16 {          /* u185 */
 typedef GRAYSTRING16 UNALIGNED *PGRAYSTRING16;
 
 #ifdef NULLSTRUCT
-#line 1886
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1890
 
 typedef struct _HIDECARET16 {           /* u166 */
     HWND16 f1;
@@ -1902,10 +1902,10 @@ typedef struct _HILITEMENUITEM16 {      /* u162 */
 typedef HILITEMENUITEM16 UNALIGNED *PHILITEMENUITEM16;
 
 #ifdef NULLSTRUCT
-#line 1905
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1909
 
 typedef struct _INFLATERECT16 {         /* u78 */
     SHORT f3;
@@ -1920,10 +1920,10 @@ typedef struct _INITAPP16 {         /* u5 */
 typedef INITAPP16 UNALIGNED *PINITAPP16;
 
 #ifdef NULLSTRUCT
-#line 1923
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 1927
 
 typedef struct _INSERTMENU16 {          /* u410 */
     VPSTR f5;
@@ -2020,10 +2020,10 @@ typedef struct _ISTWOBYTECHARPREFIX16 {     /* u51 */
 typedef ISTWOBYTECHARPREFIX16 UNALIGNED *PISTWOBYTECHARPREFIX16;
 
 #ifdef NULLSTRUCT
-#line 2023
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2027
 
 typedef struct _ISWINDOW16 {            /* u47 */
     HWND16 f1;
@@ -2046,10 +2046,10 @@ typedef struct _ISZOOMED16 {            /* u272 */
 typedef ISZOOMED16 UNALIGNED *PISZOOMED16;
 
 #ifdef NULLSTRUCT
-#line 2049
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2053
 
 typedef struct _KEYBDEVENT16 {          /* u539 */
     DWORD dwExtraInfo;
@@ -2235,10 +2235,10 @@ typedef struct _MODIFYMENU16 {          /* u414 */
 typedef MODIFYMENU16 UNALIGNED *PMODIFYMENU16;
 
 #ifdef NULLSTRUCT
-#line 2238
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2242
 
 typedef struct _MOUSEEVENT16 {          /* u538 */
     DWORD dwExtraInfo;
@@ -2366,10 +2366,10 @@ typedef struct _REGISTERWINDOWMESSAGE16 {   /* u118 */
 typedef REGISTERWINDOWMESSAGE16 UNALIGNED *PREGISTERWINDOWMESSAGE16;
 
 #ifdef NULLSTRUCT
-#line 2369
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2373
 
 typedef struct _RELEASEDC16 {           /* u68 */
     HDC16 f2;
@@ -2391,10 +2391,10 @@ typedef struct _REMOVEPROP16 {          /* u24 */
 typedef REMOVEPROP16 UNALIGNED *PREMOVEPROP16;
 
 #ifdef NULLSTRUCT
-#line 2394
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2398
 
 typedef struct _REPLYMESSAGE16 {        /* u115 */
     LONG f1;
@@ -2919,10 +2919,10 @@ typedef struct _USERSEEUSERDO16 {       /* u216 */
 typedef USERSEEUSERDO16 UNALIGNED *PUSERSEEUSERDO16;
 
 #ifdef NULLSTRUCT
-#line 2922
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2926
 
 typedef struct _VALIDATERECT16 {        /* u127 */
     VPRECT16 f2;
@@ -2937,10 +2937,10 @@ typedef struct _VALIDATERGN16 {         /* u128 */
 typedef VALIDATERGN16 UNALIGNED *PVALIDATERGN16;
 
 #ifdef NULLSTRUCT
-#line 2940
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2944
 
 typedef struct _WINDOWFROMPOINT16 {     /* u30 */
     POINT16 f1;
@@ -2990,10 +2990,10 @@ typedef struct _WVSPRINTF16 {           /* u421 */
 typedef WVSPRINTF16 UNALIGNED *PWVSPRINTF16;
 
 #ifdef NULLSTRUCT
-#line 2993
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
+
+
 #endif
-#line 2997
 
 typedef struct _SETWINDOWSHOOKEX16 {      /* u291 */
     HTASK16 f4;

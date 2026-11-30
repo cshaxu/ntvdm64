@@ -1,0 +1,1975 @@
+{
+  "scope": "T485 S23 P20 ordered files51-60",
+  "base_commit": "57269302f",
+  "package": "build\\t485-s23\\p20\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "EC68C0F99FEEF6711035FC17AC915C0D1E5D3463DD30B0B5EEBCF9A569BF6DB5",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "EC68C0F99FEEF6711035FC17AC915C0D1E5D3463DD30B0B5EEBCF9A569BF6DB5",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "A7AD0CFE481590CF8CD4E40601E9FB92EEDCDE009F629D6CB3DC0F9723A94814",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "A7AD0CFE481590CF8CD4E40601E9FB92EEDCDE009F629D6CB3DC0F9723A94814",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "3BD24BE8F810AAA8D847C2F0E0A972CDCA0147D686487C55CBA69C346CDD6790",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "3BD24BE8F810AAA8D847C2F0E0A972CDCA0147D686487C55CBA69C346CDD6790",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "B1B11863AEB0459E9FBA03DA70474BA13E8444F421D5AF66FDE5E10294B72B05",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "B1B11863AEB0459E9FBA03DA70474BA13E8444F421D5AF66FDE5E10294B72B05",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "5611546D016F2EF0692802D19638AAEAE146760A51A7915ABE90E053D3312230",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "5611546D016F2EF0692802D19638AAEAE146760A51A7915ABE90E053D3312230",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "9F11F9D25A7D1D3EB4CA571D10693E80F055B0A4B4DDDFBAD927CA7A7CA704DD",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "9F11F9D25A7D1D3EB4CA571D10693E80F055B0A4B4DDDFBAD927CA7A7CA704DD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "6ADC60C55AFB7EF04AFE2E386E52EC2154E7E31913EE33B95A1F656CA43E0632",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "6ADC60C55AFB7EF04AFE2E386E52EC2154E7E31913EE33B95A1F656CA43E0632",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "6485E8A48DB7770C663CD686E5C5ADEF2D284D533DB42DD3F00B332A30279903",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "6485E8A48DB7770C663CD686E5C5ADEF2D284D533DB42DD3F00B332A30279903",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "0CCA30BFA78B739CCC88E7EE714573A2FF470940CB1FA357FE3BECD300424600",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "0CCA30BFA78B739CCC88E7EE714573A2FF470940CB1FA357FE3BECD300424600",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "6A2107EB9397181BC571FB873A06491793B0A67E597D46360765D59ED721BEE6",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "6A2107EB9397181BC571FB873A06491793B0A67E597D46360765D59ED721BEE6",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "DBCF186609B4BC6F6F22B94A6C8F4861F73DA0A1066DEEE6096D9D14ECB853A3",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "DBCF186609B4BC6F6F22B94A6C8F4861F73DA0A1066DEEE6096D9D14ECB853A3",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "84DADF6F5C2340670B14378D1A26A77F9449DC11CE5490830935A9B480483B04",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "84DADF6F5C2340670B14378D1A26A77F9449DC11CE5490830935A9B480483B04",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "9641839A97464EA843C3F81DC021D6EB08741A59B9A05574B2DF4AD6899CE8BC",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "9641839A97464EA843C3F81DC021D6EB08741A59B9A05574B2DF4AD6899CE8BC",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "census": "build\\t485-s23\\p20\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 825,
+    "nonerror_different": 515,
+    "points": 8096,
+    "lines": 45336,
+    "deleted": 32338,
+    "added": 12998
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 835,
+    "nonerror_different": 505,
+    "points": 7956,
+    "lines": 45196,
+    "deleted": 32338,
+    "added": 12858
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 10,
+    "nonerror_different": -10,
+    "points": -140,
+    "lines": -140,
+    "deleted": 0,
+    "added": -140
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/inc/wow.h",
+      "original_blob": "59426a2d2dad14dcb7c0c2280abcff2431479b2d",
+      "before_points": 22,
+      "before_lines": 22,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowcomm.h",
+      "original_blob": "0490fef9117fec328e0f088e6bcce0dae65f3da1",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowfax.h",
+      "original_blob": "4a2d8c4219928a51b8332dfdfc3a7e9d19966963",
+      "before_points": 3,
+      "before_lines": 3,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowinfo.h",
+      "original_blob": "c26196a4f88ca82782f3b191cdb8e7176a2e560e",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowkbd.h",
+      "original_blob": "45f0c51a28b89185c3a80c4f571e4f4fd3d47ff3",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowkrn.h",
+      "original_blob": "56e0b6a47ab06fddd63fdb6f61c5486684c55069",
+      "before_points": 13,
+      "before_lines": 13,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowmmcb.h",
+      "original_blob": "b270d4c2404a4467b05fd0680ee1c6b2c1f08ca5",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowmmed.h",
+      "original_blob": "bc26f71ed89b52791425922258df986d717162b9",
+      "before_points": 9,
+      "before_lines": 9,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowsnd.h",
+      "original_blob": "d1a3768b76b68804e3f20242dd2d73ca6bb307b6",
+      "before_points": 7,
+      "before_lines": 7,
+      "after_points": 0,
+      "after_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/inc/wowusr.h",
+      "original_blob": "0396ec944eeb468252b419449d1fae36bf685edd",
+      "before_points": 82,
+      "before_lines": 82,
+      "after_points": 0,
+      "after_lines": 0
+    }
+  ],
+  "full": {
+    "required": 28,
+    "passed": 28,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1161,
+        "CleanupMs": 305,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 46226,
+        "CleanupMs": 353,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 83565,
+        "CleanupMs": 291,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 119993,
+        "CleanupMs": 317,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 43062,
+        "CleanupMs": 325,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 107067,
+        "CleanupMs": 324,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22140,
+        "CleanupMs": 258,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 23645,
+        "CleanupMs": 271,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 16188,
+        "CleanupMs": 347,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 16297,
+        "CleanupMs": 339,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 16827,
+        "CleanupMs": 308,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 154,
+        "CleanupMs": 329,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 64798,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 44055,
+        "CleanupMs": 332,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 39742,
+        "CleanupMs": 286,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15050,
+        "CleanupMs": 285,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9528,
+        "CleanupMs": 288,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1290,
+        "CleanupMs": 372,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12610,
+        "CleanupMs": 320,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 34197,
+        "CleanupMs": 280,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40812,
+        "CleanupMs": 373,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3393,
+        "CleanupMs": 310,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7651,
+        "CleanupMs": 380,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9633,
+        "CleanupMs": 320,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3918,
+        "CleanupMs": 309,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7020,
+        "CleanupMs": 303,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7130,
+        "CleanupMs": 300,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20639,
+        "CleanupMs": 344,
+        "Passed": true
+      }
+    ],
+    "log": "build\\t485-s23\\p20\\full.log",
+    "timings": "build\\t485-s23\\p20\\full\\timings.json",
+    "win95_inputs": "build\\t485-s23\\p20\\win95-input-p16-run2\\restored-hive-inputs.json",
+    "win95_result": "build\\t485-s23\\p20\\full\\win95\\runtime\\matrix-results.json",
+    "first_attempt": "Windows PowerShell could not resolve Get-FileHash during source inventory before any guest copy or product gate; PowerShell7 retry used unchanged code and repeated no passing gate"
+  },
+  "disposition": {
+    "removed": [
+      {
+        "id": "X00342",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "29",
+        "current_line": "29",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00343",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "39",
+        "current_line": "31",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00344",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "40",
+        "current_line": "34",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00345",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "58",
+        "current_line": "53",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00346",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "61",
+        "current_line": "55",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00347",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "62",
+        "current_line": "58",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00348",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "67",
+        "current_line": "64",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00349",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "73",
+        "current_line": "66",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00350",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "74",
+        "current_line": "69",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00351",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "80",
+        "current_line": "76",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00352",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1279",
+        "current_line": "1276",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00353",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1281",
+        "current_line": "1278",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00354",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1282",
+        "current_line": "1281",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00355",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1312",
+        "current_line": "1311",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00356",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1313",
+        "current_line": "1314",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00357",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1320",
+        "current_line": "1322",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00358",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1348",
+        "current_line": "1350",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00359",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1349",
+        "current_line": "1353",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00360",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1359",
+        "current_line": "1364",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00361",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1391",
+        "current_line": "1396",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00362",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1392",
+        "current_line": "1399",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00363",
+        "path": "src/mvdm-host/inc/wow.h",
+        "kind": "insert",
+        "original_line": "1401",
+        "current_line": "1409",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00364",
+        "path": "src/mvdm-host/inc/wowcomm.h",
+        "kind": "insert",
+        "original_line": "20",
+        "current_line": "20",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00365",
+        "path": "src/mvdm-host/inc/wowfax.h",
+        "kind": "insert",
+        "original_line": "66",
+        "current_line": "42",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00366",
+        "path": "src/mvdm-host/inc/wowfax.h",
+        "kind": "insert",
+        "original_line": "104",
+        "current_line": "58",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00367",
+        "path": "src/mvdm-host/inc/wowfax.h",
+        "kind": "insert",
+        "original_line": "167",
+        "current_line": "122",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00368",
+        "path": "src/mvdm-host/inc/wowinfo.h",
+        "kind": "insert",
+        "original_line": "29",
+        "current_line": "23",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00369",
+        "path": "src/mvdm-host/inc/wowkbd.h",
+        "kind": "insert",
+        "original_line": "62",
+        "current_line": "60",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00370",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "283",
+        "current_line": "281",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00371",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "490",
+        "current_line": "487",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00372",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "517",
+        "current_line": "513",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00373",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "543",
+        "current_line": "538",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00374",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "630",
+        "current_line": "624",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00375",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "687",
+        "current_line": "680",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00376",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "694",
+        "current_line": "685",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00377",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "701",
+        "current_line": "690",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00378",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "1172",
+        "current_line": "1160",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00379",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "1403",
+        "current_line": "1390",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00380",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "1546",
+        "current_line": "1532",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00381",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "1557",
+        "current_line": "1542",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00382",
+        "path": "src/mvdm-host/inc/wowkrn.h",
+        "kind": "insert",
+        "original_line": "1564",
+        "current_line": "1548",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00383",
+        "path": "src/mvdm-host/inc/wowmmcb.h",
+        "kind": "insert",
+        "original_line": "24",
+        "current_line": "24",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00384",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "27",
+        "current_line": "26",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00385",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "779",
+        "current_line": "777",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00386",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "816",
+        "current_line": "813",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00387",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "871",
+        "current_line": "867",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00388",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "979",
+        "current_line": "974",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00389",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "1063",
+        "current_line": "1057",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00390",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "1096",
+        "current_line": "1089",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00391",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "1229",
+        "current_line": "1221",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00392",
+        "path": "src/mvdm-host/inc/wowmmed.h",
+        "kind": "insert",
+        "original_line": "1327",
+        "current_line": "1318",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00393",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "47",
+        "current_line": "45",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00394",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "58",
+        "current_line": "55",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00395",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "64",
+        "current_line": "60",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00396",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "70",
+        "current_line": "65",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00397",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "125",
+        "current_line": "119",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00398",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "131",
+        "current_line": "124",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00399",
+        "path": "src/mvdm-host/inc/wowsnd.h",
+        "kind": "insert",
+        "original_line": "137",
+        "current_line": "129",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00400",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "635",
+        "current_line": "632",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00401",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "636",
+        "current_line": "635",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00402",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "778",
+        "current_line": "775",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00403",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "779",
+        "current_line": "778",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00404",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "832",
+        "current_line": "829",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00405",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "833",
+        "current_line": "832",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00406",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "911",
+        "current_line": "908",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00407",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "912",
+        "current_line": "911",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00408",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "917",
+        "current_line": "914",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00409",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "918",
+        "current_line": "917",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00410",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1030",
+        "current_line": "1027",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00411",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1031",
+        "current_line": "1030",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00412",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1092",
+        "current_line": "1089",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00413",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1093",
+        "current_line": "1092",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00414",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1202",
+        "current_line": "1199",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00415",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1203",
+        "current_line": "1202",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00416",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1229",
+        "current_line": "1226",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00417",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1230",
+        "current_line": "1229",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00418",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1252",
+        "current_line": "1249",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00419",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1253",
+        "current_line": "1252",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00420",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1325",
+        "current_line": "1322",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00421",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1326",
+        "current_line": "1325",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00422",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1346",
+        "current_line": "1343",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00423",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1347",
+        "current_line": "1346",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00424",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1377",
+        "current_line": "1374",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00425",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1378",
+        "current_line": "1377",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00426",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1388",
+        "current_line": "1385",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00427",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1389",
+        "current_line": "1388",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00428",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1394",
+        "current_line": "1391",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00429",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1395",
+        "current_line": "1394",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00430",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1449",
+        "current_line": "1446",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00431",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1450",
+        "current_line": "1449",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00432",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1455",
+        "current_line": "1452",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00433",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1456",
+        "current_line": "1455",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00434",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1486",
+        "current_line": "1483",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00435",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1487",
+        "current_line": "1486",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00436",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1502",
+        "current_line": "1499",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00437",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1503",
+        "current_line": "1502",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00438",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1508",
+        "current_line": "1505",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00439",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1509",
+        "current_line": "1508",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00440",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1514",
+        "current_line": "1511",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00441",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1515",
+        "current_line": "1514",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00442",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1547",
+        "current_line": "1544",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00443",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1548",
+        "current_line": "1547",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00444",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1558",
+        "current_line": "1555",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00445",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1559",
+        "current_line": "1558",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00446",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1570",
+        "current_line": "1567",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00447",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1571",
+        "current_line": "1570",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00448",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1609",
+        "current_line": "1606",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00449",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1610",
+        "current_line": "1609",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00450",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1660",
+        "current_line": "1657",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00451",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1661",
+        "current_line": "1660",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00452",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1666",
+        "current_line": "1663",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00453",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1667",
+        "current_line": "1666",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00454",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1740",
+        "current_line": "1737",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00455",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1741",
+        "current_line": "1740",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00456",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1766",
+        "current_line": "1763",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00457",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1767",
+        "current_line": "1766",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00458",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1772",
+        "current_line": "1769",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00459",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1773",
+        "current_line": "1772",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00460",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1889",
+        "current_line": "1886",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00461",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1890",
+        "current_line": "1889",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00462",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1908",
+        "current_line": "1905",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00463",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1909",
+        "current_line": "1908",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00464",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1926",
+        "current_line": "1923",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00465",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "1927",
+        "current_line": "1926",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00466",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2026",
+        "current_line": "2023",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00467",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2027",
+        "current_line": "2026",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00468",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2052",
+        "current_line": "2049",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00469",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2053",
+        "current_line": "2052",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00470",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2241",
+        "current_line": "2238",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00471",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2242",
+        "current_line": "2241",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00472",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2372",
+        "current_line": "2369",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00473",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2373",
+        "current_line": "2372",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00474",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2397",
+        "current_line": "2394",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00475",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2398",
+        "current_line": "2397",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00476",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2925",
+        "current_line": "2922",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00477",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2926",
+        "current_line": "2925",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00478",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2943",
+        "current_line": "2940",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00479",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2944",
+        "current_line": "2943",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00480",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2996",
+        "current_line": "2993",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X00481",
+        "path": "src/mvdm-host/inc/wowusr.h",
+        "kind": "insert",
+        "original_line": "2997",
+        "current_line": "2996",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      }
+    ],
+    "pending_rows": 239,
+    "ordered_files": 60,
+    "ordered_initial_points": 481,
+    "initial_examined": 486,
+    "initial_remaining": 6835
+  },
+  "progress": {
+    "ordered_files": 60,
+    "total_files": 429,
+    "initial_examined": 486,
+    "initial_total": 7321,
+    "remaining_initial": 6835,
+    "pending": 239,
+    "approved": 0,
+    "delivered_reduction_points": 259,
+    "delivered_reduction_lines": 518
+  },
+  "guest": "1746 raw XP sources unchanged; no original guest modified or rebuilt",
+  "quality": "Original nonexcluded bytes and physical positions restored across ten complete files; existing error markers and meaningful content unchanged. No new condition, ABI, algorithm, callback, queue or state machine.",
+  "limitations": [
+    "Win95 uses sealed P16 passing hive inputs in owned copies; current user registry unchanged and not claimed repaired.",
+    "Win95 historical exit1 remains approved boundary, not normal zero exit.",
+    "Audit completion is not approval of pending residuals."
+  ],
+  "commit": "Commit containing this receipt",
+  "governance": "build/t485-s23/p20/governance-compact.log: passed; CURRENT compacted below16KiB with prior evidence links retained"
+}
