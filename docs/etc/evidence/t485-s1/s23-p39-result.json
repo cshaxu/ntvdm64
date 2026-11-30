@@ -1,0 +1,247 @@
+{
+  "scope": "T485 S23 P39 complete ordered file139",
+  "base_commit": "198ba954d",
+  "package": "build\\t485-s23\\p39\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "C8D953774D270B20617CFA3FB1611605D1910271C08BC9C22E974971C5B2FA58",
+      "path": "assets/release/NTVDMD.DLL"
+    },
+    {
+      "sha256": "C8D953774D270B20617CFA3FB1611605D1910271C08BC9C22E974971C5B2FA58",
+      "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL"
+    },
+    {
+      "sha256": "3617193EBD72045FBC26AAE7F4BA127821A7DF82D6B5E3673FB0F2FC0518ED62",
+      "path": "assets/release/VCDEX.DLL"
+    },
+    {
+      "sha256": "3617193EBD72045FBC26AAE7F4BA127821A7DF82D6B5E3673FB0F2FC0518ED62",
+      "path": "O:/WINNT/SYSTEM32/VCDEX.DLL"
+    },
+    {
+      "sha256": "49B04F22555B294EF618D64ACACCF66619878C1BE693EA13C3F8332B36BFEB8C",
+      "path": "assets/release/VDMREDIR.DLL"
+    },
+    {
+      "sha256": "49B04F22555B294EF618D64ACACCF66619878C1BE693EA13C3F8332B36BFEB8C",
+      "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL"
+    },
+    {
+      "sha256": "0BC873F91ED41296787D2D2D18FCA05AE7814FD2369445029754CC4974FC34CB",
+      "path": "assets/release/VJOY.DLL"
+    },
+    {
+      "sha256": "0BC873F91ED41296787D2D2D18FCA05AE7814FD2369445029754CC4974FC34CB",
+      "path": "O:/WINNT/SYSTEM32/VJOY.DLL"
+    },
+    {
+      "sha256": "F4765B73B8FA071453518BE8A3F32C3CA9A530E71E87DC0D9ADF60655371DD81",
+      "path": "assets/release/WOW32.DLL"
+    },
+    {
+      "sha256": "F4765B73B8FA071453518BE8A3F32C3CA9A530E71E87DC0D9ADF60655371DD81",
+      "path": "O:/WINNT/SYSTEM32/WOW32.DLL"
+    },
+    {
+      "sha256": "B277D857E1C6672D899E60EE01C542C2CC4BFDCE03658ED0DDE8C2B3CC4C3B39",
+      "path": "assets/release/ntcon.exe"
+    },
+    {
+      "sha256": "B277D857E1C6672D899E60EE01C542C2CC4BFDCE03658ED0DDE8C2B3CC4C3B39",
+      "path": "O:/WINNT/SYSTEM32/ntcon.exe"
+    },
+    {
+      "sha256": "DE56F6F35C4AD2A7EC9D9972F9BBF23116B3A2436FC06E124448DAA46ED449E5",
+      "path": "assets/release/nthook32.dll"
+    },
+    {
+      "sha256": "DE56F6F35C4AD2A7EC9D9972F9BBF23116B3A2436FC06E124448DAA46ED449E5",
+      "path": "O:/WINNT/SYSTEM32/nthook32.dll"
+    },
+    {
+      "sha256": "18D4914EC4AECE5C9A78F533EFADC1EFABCE65DD932368B955CD715B69B82A54",
+      "path": "assets/release/nthook64.dll"
+    },
+    {
+      "sha256": "18D4914EC4AECE5C9A78F533EFADC1EFABCE65DD932368B955CD715B69B82A54",
+      "path": "O:/WINNT/SYSTEM32/nthook64.dll"
+    },
+    {
+      "sha256": "1F6C675D85A329FAF73D06C70072196B134310CAFC1201203C519F2EECA707FF",
+      "path": "assets/release/ntmon.exe"
+    },
+    {
+      "sha256": "1F6C675D85A329FAF73D06C70072196B134310CAFC1201203C519F2EECA707FF",
+      "path": "O:/WINNT/SYSTEM32/ntmon.exe"
+    },
+    {
+      "sha256": "784D24C9E88A7EE085769394DF70019F7740F3E46BC30F3D14458F03A608A6F4",
+      "path": "assets/release/ntsrv.exe"
+    },
+    {
+      "sha256": "784D24C9E88A7EE085769394DF70019F7740F3E46BC30F3D14458F03A608A6F4",
+      "path": "O:/WINNT/SYSTEM32/ntsrv.exe"
+    },
+    {
+      "sha256": "35E6FFEA2D9D262AB96AEAFE317BBA047C9EE2EFC39AA4B0F99BECDF74B7249F",
+      "path": "assets/release/ntvdm.exe"
+    },
+    {
+      "sha256": "35E6FFEA2D9D262AB96AEAFE317BBA047C9EE2EFC39AA4B0F99BECDF74B7249F",
+      "path": "O:/WINNT/SYSTEM32/ntvdm.exe"
+    },
+    {
+      "sha256": "945489B95FF9418F7AE5059F8E205B592546DA494CDEF4E56954FABC74571781",
+      "path": "assets/release/ntvwm.exe"
+    },
+    {
+      "sha256": "945489B95FF9418F7AE5059F8E205B592546DA494CDEF4E56954FABC74571781",
+      "path": "O:/WINNT/SYSTEM32/ntvwm.exe"
+    },
+    {
+      "sha256": "E06108F8B116D3C97CF7AAD1AD1EB83C4176C9E426FFE1B67681503A10BD2340",
+      "path": "assets/release/run16.exe"
+    },
+    {
+      "sha256": "E06108F8B116D3C97CF7AAD1AD1EB83C4176C9E426FFE1B67681503A10BD2340",
+      "path": "O:/WINNT/SYSTEM32/run16.exe"
+    }
+  ],
+  "census": "build\\t485-s23\\p39\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 888,
+    "nonerror_different": 452,
+    "points": 6833,
+    "lines": 43934,
+    "deleted": 32335,
+    "added": 11599
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 888,
+    "nonerror_different": 452,
+    "points": 6832,
+    "lines": 43938,
+    "deleted": 32337,
+    "added": 11601
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -1,
+    "lines": 4,
+    "deleted": 2,
+    "added": 2
+  },
+  "file": {
+    "order": 482,
+    "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/cvidc/sevid000.c",
+    "original_blob": "097f86dbefa9850772deb198901e74ec0b26751a",
+    "original_sha256": "e2d3d1eb1d08a323c131f18fabe5322a35f8a09f6ae3017fc3793a97ec07c18b",
+    "current_sha256": "9d6bf16cdd4b5475a42662fc676d696810c5f0b318d584e3bc85c26da32dc731",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 63,
+    "raw_lines": 136,
+    "nonerror_points": 63,
+    "nonerror_lines": 136,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "file_before": {
+    "points": 64,
+    "lines": 132
+  },
+  "file_delta": {
+    "points": -1,
+    "lines": 4
+  },
+  "targeted": {
+    "exit": 0,
+    "core": "build\\t485-s23\\p39\\test.ps1",
+    "package": "build\\t485-s23\\p39\\package-test.ps1",
+    "negative": {
+      "cases": 512,
+      "mismatches": 320,
+      "exit": 1
+    },
+    "positive": {
+      "cases": 512,
+      "mismatches": 0,
+      "exit": 0
+    },
+    "generated_binding": {
+      "before": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "after": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "identical": true
+    },
+    "win31_result": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p39\\win31-enhanced\\runtime\\386-dosonly0.observer.txt"
+    },
+    "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1"
+  },
+  "full": {
+    "rerun": false,
+    "last_checkpoint": "P34 at130files28/28; next140files"
+  },
+  "disposition": {
+    "restored": [],
+    "merged": [
+      "X01814"
+    ],
+    "pending_rows": 452,
+    "ordered_files": 139,
+    "ordered_initial_points": 1818,
+    "initial_examined": 1823,
+    "initial_remaining": 5498
+  },
+  "progress": {
+    "ordered_files": 139,
+    "total_files": 429,
+    "initial_examined": 1823,
+    "initial_total": 7321,
+    "remaining_initial": 5498,
+    "pending": 452,
+    "approved": 0,
+    "delivered_reduction_points": 1383,
+    "delivered_reduction_lines": 1776
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Two local expressions replicate actual scalar mask for16bit read. No new interface, provider, branch or state. All other64 initial anchors reviewed using original-identical controls, with concrete residual evidence.",
+  "limitations": [
+    "Known independent original unchained mode1 string defect is not repaired or claimed passing here.",
+    "Historical single-point negative controls are reused for matching original/correction content; not presented as new executions."
+  ],
+  "commit": "Commit containing this receipt",
+  "governance": {
+    "passed": true,
+    "log": "build\\t485-s23\\p39\\governance-retry.log",
+    "initial_failure": "Default cp1252 read double-encoded UTF8 README. Exact encoding transformation reversed with hash-verified backups, preserving current text and progress. No product change or runtime rerun."
+  }
+}

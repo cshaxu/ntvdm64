@@ -6,6 +6,8 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "egacpu.h"
+#include "egaread.h"
+#include "egaports.h"
 #define CPU_PRIVATE
 #include "cpu4.h"
 #include "sas.h"
@@ -167,6 +169,48 @@ static int check_chain2_dword_reads(IU8 *planes)
     setVideodont_care(care);
     return 0;
 }
+static int check_chain4_word_reads(IU8 *planes)
+{
+    const IU8 bytes[] = {0, 0x55, 0xaa, 0xff};
+    READ_STATE saved_read = read_state;
+    IU8 *saved_planes = EGA_planes;
+    IU8 saved_chain = EGA_CPU.chain;
+    ULONG saved_ram = EGA_CPU.ram_enabled;
+    IU8 saved_video_chain = getVideochain();
+    unsigned offset, compare, care, lo, hi, failures = 0, cases = 0;
+    EGA_planes = planes;
+    EGA_CPU.chain = CHAIN4; EGA_CPU.ram_enabled = 1;
+    setVideochain(CHAIN_4); read_state.mode = 1;
+    for (compare = 0; compare < 2; ++compare)
+    for (care = 0; care < 2; ++care) {
+        read_state.colour_compare = compare;
+        read_state.colour_dont_care = care;
+        ega_read_routines_update();
+        CHECK(getVideorplane() == planes);
+        CHECK(getVideocolour_comp() == (compare ? 0 : 0xff));
+        CHECK(getVideodont_care() == (care ? 0 : 0xff));
+        for (offset = 0x100; offset < 0x108; ++offset)
+        for (lo = 0; lo < 4; ++lo)
+        for (hi = 0; hi < 4; ++hi) {
+            IU16 value;
+            planes[offset] = bytes[lo]; planes[offset + 1] = bytes[hi];
+            r1 = (IUH)Gdp; r3 = offset; c_ev_read_ptr.b_read(offset);
+            value = (IU8)r2;
+            r1 = (IUH)Gdp; r3 = offset + 1; c_ev_read_ptr.b_read(offset + 1);
+            value |= (IU16)((IU8)r2 << 8);
+            r1 = (IUH)Gdp; r3 = offset; c_ev_read_ptr.w_read(offset);
+            if ((IU16)r2 != value) ++failures;
+            ++cases;
+        }
+    }
+    read_state = saved_read; EGA_CPU.chain = saved_chain;
+    EGA_CPU.ram_enabled = saved_ram; setVideochain(saved_video_chain);
+    ega_read_routines_update();
+    EGA_planes = saved_planes;
+    fprintf(stderr, "CHAIN4 mode1 word cases=%u mismatches=%u\n", cases, failures);
+    CHECK(cases == 512 && failures == 0);
+    return 0;
+}
 static int check_chain2_rules(IU8 *planes)
 {
     static IU8 expected[4u * 65536u];
@@ -182,8 +226,6 @@ static int check_chain2_rules(IU8 *planes)
             memset(planes,0,0x1000);
             r1=(IUH)Gdp; r3=0x100; read_mode1_evid[1].b_read(0x100);
             CHECK((IU8)r2==(IU8)value);
-            r1=(IUH)Gdp; r3=0x100; read_mode1_evid[2].w_read(0x100);
-            CHECK((IU16)r2==(IU16)value);
         }
         setVideocolour_comp(compare); setVideodont_care(care);
     }
@@ -592,6 +634,8 @@ int main(void)
         setVideoplane_enable(15); setVideoplane_enable_mask(0xffffffffu);
         setVideobit_prot_mask(0xffffffffu);
         __try { CHECK(check_chain2_rules(planes)==0); }
+        __except(report_rule_exception(GetExceptionInformation())) { return 1; }
+        __try { CHECK(check_chain4_word_reads(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
     }
     /* Negative control: the original generated setter reproduces the

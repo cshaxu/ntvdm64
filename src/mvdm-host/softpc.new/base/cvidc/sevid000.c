@@ -2063,9 +2063,9 @@ switch ( id )
 	*((IUH	*)&(r20))	=	(IS32)(1280)	;	
 	*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	=	*((IU32	*)(*((IHPE	*)&(r22)))	)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1376)	;	
-	*((IU16	*)&(r20)	+	REGWORD	)	=	*((IU16	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	^	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
+	*((IU16	*)&(r20)	+	REGWORD	)	=	((IU16)*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) * 0x0101u)	^	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1380)	;	
-	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	|	*((IU16	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;	
+	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	|	((IU16)*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) * 0x0101u)	;	
 	*((IU16	*)(LocalIUH+1)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD	)	;	
 	*((IU16	*)&(r2)	+	REGWORD	)	=	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
 /*J_KILL__*/

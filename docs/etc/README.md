@@ -2467,3 +2467,5 @@ post-publication targeted checks.
 - [S23 P37 final delivery receipt](evidence/t485-s1/s23-p37-result.json).
 - [S23 P38 CVIDC accessor headers review](evidence/t485-s1/s23-cvidc-accessor-headers-review.md).
 - [S23 P38 final delivery receipt](evidence/t485-s1/s23-p38-result.json).
+- [S23 generated read-rule review](evidence/t485-s1/s23-sevid000-review.md) and [individual points](evidence/t485-s1/s23-sevid000-points.json).
+- [S23 P39 final delivery receipt](evidence/t485-s1/s23-p39-result.json).
