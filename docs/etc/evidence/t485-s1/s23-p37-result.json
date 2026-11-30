@@ -1,0 +1,226 @@
+{
+  "scope": "T485 S23 P37 complete ordered file136",
+  "base_commit": "c645f428b",
+  "package": "build\\t485-s23\\p37\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "296CBA3061F502DC95FB4E51135C9A6E227E9AA3C181EB80AE6BA9B9785D65AE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "296CBA3061F502DC95FB4E51135C9A6E227E9AA3C181EB80AE6BA9B9785D65AE"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "66FB96F883E0708D707AAC54E0476F2E7F7A06D147F46C871180E8A60EE7943B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "66FB96F883E0708D707AAC54E0476F2E7F7A06D147F46C871180E8A60EE7943B"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "4C87853034723999A019AE3475B612CE6AE10F7E98936DC79E8C1657523E263F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "4C87853034723999A019AE3475B612CE6AE10F7E98936DC79E8C1657523E263F"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "DC78946D30EEDF812B10247925F38A0DEA544ABE87662A26B2DB947DC6EC60D1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "DC78946D30EEDF812B10247925F38A0DEA544ABE87662A26B2DB947DC6EC60D1"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "E805BA292806135950506A454859F7ADDD2ED40A3F817C28993A5B270E2F3DA4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "E805BA292806135950506A454859F7ADDD2ED40A3F817C28993A5B270E2F3DA4"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "648956D4585A911DCA83939DBB3F3ECDC954CF8213A8E4FEA10AC73F004CC2AF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "648956D4585A911DCA83939DBB3F3ECDC954CF8213A8E4FEA10AC73F004CC2AF"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "563C47D63567460E73BED5009CB268D8C07704EB6F175F80087FCCCE7CDB4872"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "563C47D63567460E73BED5009CB268D8C07704EB6F175F80087FCCCE7CDB4872"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "858CF2EE34473F4E31489315D9EDD0F095A06613D319C5BE207EEC8769E5AC82"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "858CF2EE34473F4E31489315D9EDD0F095A06613D319C5BE207EEC8769E5AC82"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "23A81C352819EBAB26DB4E8E2859AF1BBF7CAA48CC8D24144EBDA3B15125FB11"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "23A81C352819EBAB26DB4E8E2859AF1BBF7CAA48CC8D24144EBDA3B15125FB11"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "61BE45F5B747D7154F99B22BBFF7519F0774CC55090FE66B2620C6FE52CFD320"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "61BE45F5B747D7154F99B22BBFF7519F0774CC55090FE66B2620C6FE52CFD320"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "8738EC98E97B79639AA0EB314DE7D71FEF6A11F08DD3332F94B5EC1F20BD9489"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "8738EC98E97B79639AA0EB314DE7D71FEF6A11F08DD3332F94B5EC1F20BD9489"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "DACC9D4A18BE7EE10C5A05B5144BA8876526146EF36F114AC35AF8AC0AEB73DF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "DACC9D4A18BE7EE10C5A05B5144BA8876526146EF36F114AC35AF8AC0AEB73DF"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "09C73CAB0E0AA71A8CAA7FA9A9B738D4C9C11D29558F968907D118A56E3BAAD2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "09C73CAB0E0AA71A8CAA7FA9A9B738D4C9C11D29558F968907D118A56E3BAAD2"
+    }
+  ],
+  "census": "build\\t485-s23\\p37\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 887,
+    "nonerror_different": 453,
+    "points": 6835,
+    "lines": 43951,
+    "deleted": 32335,
+    "added": 11616
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 887,
+    "nonerror_different": 453,
+    "points": 6834,
+    "lines": 43935,
+    "deleted": 32335,
+    "added": 11600
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -1,
+    "lines": -16,
+    "deleted": 0,
+    "added": -16
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c",
+      "original_blob": "05086a140387bde01378f305c11f7680a2e7372a",
+      "current_sha256": "6e90af8b8a0ee9be242ff3895cabbd95b7d70452128f6d3a6d0a39bfd1276058",
+      "before_points": 5,
+      "before_lines": 102,
+      "after_points": 4,
+      "after_lines": 86,
+      "before_raw_points": 6,
+      "before_raw_lines": 105,
+      "after_raw_points": 5,
+      "after_raw_lines": 90,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p37\\test.ps1",
+    "fixtures": [
+      "real CCPU CVIDC vector/SAS boundary fixture",
+      "Win31 enhanced desktop/fullscreen roundtrip/normal exit"
+    ],
+    "package_script": "build\\t485-s23\\p37\\package-test.ps1",
+    "generated_binding": {
+      "after": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "identical": true,
+      "before": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E"
+    }
+  },
+  "full": {
+    "rerun": false,
+    "last_checkpoint": "P34 at130files28/28; next140files"
+  },
+  "mapping": [
+    {
+      "original_blob": "05086a140387bde01378f305c11f7680a2e7372a",
+      "before": "32a317ce6b913df1c09b928649a174928022a52c55cf592f8caf7796345e14e4",
+      "after": "6e90af8b8a0ee9be242ff3895cabbd95b7d70452128f6d3a6d0a39bfd1276058",
+      "executable_tokens_unchanged": true,
+      "removed_duplicate_declarations": [
+        "C_Video",
+        "Video",
+        "Sas"
+      ],
+      "restored": [
+        "X01749"
+      ],
+      "adaptation_comments_removed": true,
+      "mapping_checked": 621,
+      "mapping_mismatches": []
+    }
+  ],
+  "disposition": {
+    "removed": [
+      "X01749"
+    ],
+    "pending_rows": 386,
+    "ordered_files": 136,
+    "ordered_initial_points": 1750,
+    "initial_examined": 1755,
+    "initial_remaining": 5566
+  },
+  "progress": {
+    "ordered_files": 136,
+    "total_files": 429,
+    "initial_examined": 1755,
+    "initial_total": 7321,
+    "remaining_initial": 5566,
+    "pending": 386,
+    "approved": 0,
+    "delivered_reduction_points": 1381,
+    "delivered_reduction_lines": 1779
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Complete glue review: original non-PROD layout restored, three duplicate declarations and adapter comments removed; executable expressions unchanged. Residual four points have explicit provider/ABI/span evidence, pending owner.",
+  "limitations": [
+    "CVIDC fixture asserts explicit boundary cases, not exhaustive VGA modes."
+  ],
+  "commit": "Commit containing this receipt"
+}

@@ -2463,3 +2463,5 @@ post-publication targeted checks.
 - [S23 P35 final delivery receipt](evidence/t485-s1/s23-p35-result.json).
 - [S23 P36 CVIDC CPU header review](evidence/t485-s1/s23-cvidc-cpu-header-review.md).
 - [S23 P36 final delivery receipt](evidence/t485-s1/s23-p36-result.json).
+- [S23 P37 CVIDC glue review](evidence/t485-s1/s23-cvidc-glue-review.md).
+- [S23 P37 final delivery receipt](evidence/t485-s1/s23-p37-result.json).

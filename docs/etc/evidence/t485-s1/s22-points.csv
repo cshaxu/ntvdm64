@@ -364,11 +364,10 @@ X01350,src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,insert,252,283,0,5,pendi
 X01351,src/mvdm-host/softpc.new/base/ccpu386/ntthread.h,insert,10,10,0,3,pending-owner-decision,s23-thread-return-review.md: typed void ABI and shared completion identifier; P32 actual native unwind/DPMI provider evidence
 X01354,src/mvdm-host/softpc.new/base/ccpu386/ret.c,replace,208,208,1,1,pending-owner-decision,s23-thread-return-review.md: historical RET SS:eSP contract and actual original-condition two-case failure; modern SDM limitation explicit
 X01524,src/mvdm-host/softpc.new/base/comms/printer_.c,insert,3,4,0,1,pending-owner-decision,"s23-comms-layout-review.md: original empty NEC arm has no slot for mandated error; retain one mapping reset pending explicit constraint disposition, not a functional-repair claim"
-X01746,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,55,55,0,17,unreviewed,
-X01747,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,705,722,0,6,unreviewed,
-X01748,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,765,788,0,2,unreviewed,
-X01749,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,775,799,0,1,unreviewed,
-X01750,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,804,829,0,76,unreviewed,
+X01746,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,55,55,0,17,pending-owner-decision,"s23-cvidc-glue-review.md: Original UnchainedMarkString uses inclusive endpoint and marks empty ranges; actual CHAIN2 byte spans require conversion and argument restoration, existing independent span oracle and historical432 controls."
+X01747,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,705,722,0,6,pending-owner-decision,s23-cvidc-glue-review.md: Real gfx_updt CHAIN2 selects4; original selector0-3 leaves earlier simple pointers and no EGA bitmap marks; use original scalar markers.
+X01748,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,765,788,0,2,pending-owner-decision,"s23-cvidc-glue-review.md: Original main/localfm/c_cpu_init leave vector carriers unbound; historical actual-library no-binder exits21, current accessfn dereferences them."
+X01750,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,insert,804,829,0,61,pending-owner-decision,s23-cvidc-glue-review.md: Original zero carriers need finite CCPU/SAS/Video assembly; original setFLAGS has privilege filtering unlike host SetSTATUS; qevnt owns restart and handles zero calibration. Three duplicate original declarations removed.
 X01751,src/mvdm-host/softpc.new/base/cvidc/evidgen.h,insert,94,94,0,4,unreviewed,
 X01752,src/mvdm-host/softpc.new/base/cvidc/evidgen.h,replace,132,136,1,1,unreviewed,
 X01753,src/mvdm-host/softpc.new/base/cvidc/evidgen.h,insert,171,175,0,2,unreviewed,
