@@ -45,8 +45,9 @@ LDS
    )
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 51
    {
    /* load segment selector first */
    MOV_SR((IU32)DS_REG, op2[1]);
@@ -67,8 +68,9 @@ LES
    )
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 74
    {
    /* load segment selector first */
    MOV_SR((IU32)ES_REG, op2[1]);
@@ -89,8 +91,9 @@ LFS
    )
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 97
    {
    /* load segment selector first */
    MOV_SR((IU32)FS_REG, op2[1]);
@@ -111,8 +114,9 @@ LGS
    )
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 120
    {
    /* load segment selector first */
    MOV_SR((IU32)GS_REG, op2[1]);
@@ -133,8 +137,9 @@ LSS
    )
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 143
    {
    /* load segment selector first */
    MOV_SR((IU32)SS_REG, op2[1]);
