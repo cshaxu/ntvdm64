@@ -1,0 +1,274 @@
+{
+  "scope": "T485 S23 P29 complete ordered files101-103",
+  "base_commit": "f20fea354",
+  "package": "build\\t485-s23\\p29\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "36E28A7591BEBA96A66A895422E7C13119C58A1FF5A2E20D0043BBF242EE6C74",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "36E28A7591BEBA96A66A895422E7C13119C58A1FF5A2E20D0043BBF242EE6C74",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "E54E6808D312A9ACB10FCD96E2160C72BC93FC5ADFED39C293D89235B27F1302",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "E54E6808D312A9ACB10FCD96E2160C72BC93FC5ADFED39C293D89235B27F1302",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "3C444E15796318E024C1A6F2E504B64A7A68EC1EDE15BB9CFBA32FEFC8B84546",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "3C444E15796318E024C1A6F2E504B64A7A68EC1EDE15BB9CFBA32FEFC8B84546",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "84F90729ABFCAFB2A2F946EA66BDE5C0D9F36D786CAECC51C9DB0004826C1027",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "84F90729ABFCAFB2A2F946EA66BDE5C0D9F36D786CAECC51C9DB0004826C1027",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "1ED2914AEE874284A623177F639C525ED1E4FBA83F91B2A670BFAF2FE898C98F",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "1ED2914AEE874284A623177F639C525ED1E4FBA83F91B2A670BFAF2FE898C98F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "CD871AB3130F1698C315F43BF3D1272069B984FED32B1EB28D53DE14EDB06FA5",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "CD871AB3130F1698C315F43BF3D1272069B984FED32B1EB28D53DE14EDB06FA5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "A1190EE43FFF80701FBEAF5C73A010D63B4970A895673F43299838F79418698E",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "A1190EE43FFF80701FBEAF5C73A010D63B4970A895673F43299838F79418698E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "FFEE515574FB7F079C693D53B9265556254AE2F804B97F9DBECD4C7043C6B912",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "FFEE515574FB7F079C693D53B9265556254AE2F804B97F9DBECD4C7043C6B912",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "9C3B3E2D9983520BD5795CF84932DCDE36D840D10ECFFD2453F7739E718B216F",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "9C3B3E2D9983520BD5795CF84932DCDE36D840D10ECFFD2453F7739E718B216F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "87D71EC5CA26045B5FF1AAA38FCB63454CA77C43DC862D14AACF3DCD78EA8B58",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "87D71EC5CA26045B5FF1AAA38FCB63454CA77C43DC862D14AACF3DCD78EA8B58",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "EC2F6802CEC15485F3AF3E4F5C384CC8838CB9BFCB5A671D79239412C33C2140",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "EC2F6802CEC15485F3AF3E4F5C384CC8838CB9BFCB5A671D79239412C33C2140",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "5F3AB8B1D9B3B41AD1E914AB2068BEE8FF5FFF4EAE8907F5A871BF1B3A0EA975",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "5F3AB8B1D9B3B41AD1E914AB2068BEE8FF5FFF4EAE8907F5A871BF1B3A0EA975",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "C5D1EEF2A3B4E7ABEE52B30BADF9F84FE649BC9B0350100CDC4EBCC80B40A990",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "C5D1EEF2A3B4E7ABEE52B30BADF9F84FE649BC9B0350100CDC4EBCC80B40A990",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "census": "build\\t485-s23\\p29\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 860,
+    "nonerror_different": 480,
+    "points": 7498,
+    "lines": 44685,
+    "deleted": 32335,
+    "added": 12350
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 862,
+    "nonerror_different": 478,
+    "points": 7468,
+    "lines": 44584,
+    "deleted": 32335,
+    "added": 12249
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -30,
+    "lines": -101,
+    "deleted": 0,
+    "added": -101
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpupig.c",
+      "original_blob": "5ab94513dfa85a0cc094def8e9ed81716f826d30",
+      "current_sha256": "085490dffeb485c904444ea7ecb2955d2c498ea25891b8eab5040da2697c744a",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 2,
+      "before_raw_lines": 305,
+      "after_raw_points": 13,
+      "after_raw_lines": 576,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpupig.h",
+      "original_blob": "1b44a77c8e4aff7396784582758c5843441d5dce",
+      "current_sha256": "2d046f950cb5bda86b23fc1bd5e846d3bacb046fc76abb20aeb759dbd9893478",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 2,
+      "before_raw_lines": 155,
+      "after_raw_points": 25,
+      "after_raw_lines": 260,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "original_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+      "current_sha256": "710c3b2dfffcaaf7b8d8b21f11e3d27ca8e878187704363a5bcc82f6b193ec70",
+      "before_points": 42,
+      "before_lines": 387,
+      "after_points": 14,
+      "after_lines": 288,
+      "before_raw_points": 42,
+      "before_raw_lines": 446,
+      "after_raw_points": 29,
+      "after_raw_lines": 376,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p29\\test.ps1",
+    "fixtures": [
+      "ccpu-bios-access-test",
+      "original-external-memory-test",
+      "physical-mapping-observation-test",
+      "guest-location-test",
+      "guest-memory lease x86/x64 three fixtures each",
+      "dem_file_lifecycle_test"
+    ],
+    "monitor_cases": 61,
+    "win31_enhanced": "build\\t485-s23\\p29\\win31-enhanced",
+    "nesticle": "build\\t485-s23\\p29\\nesticle"
+  },
+  "mapping": [
+    {
+      "file": "ccpusas4.c",
+      "checked": 1581,
+      "mismatches": []
+    }
+  ],
+  "disposition": {
+    "removed": [
+      "X01058",
+      "X01059",
+      "X01060",
+      "X01061",
+      "X01064",
+      "X01065",
+      "X01066",
+      "X01067",
+      "X01068",
+      "X01069",
+      "X01070",
+      "X01071",
+      "X01072",
+      "X01073",
+      "X01074",
+      "X01075",
+      "X01076",
+      "X01077",
+      "X01078",
+      "X01079",
+      "X01080",
+      "X01081",
+      "X01082",
+      "X01084",
+      "X01085",
+      "X01086",
+      "X01087",
+      "X01088",
+      "X01099",
+      "X01100"
+    ],
+    "pending_rows": 371,
+    "ordered_files": 103,
+    "ordered_initial_points": 1101,
+    "initial_examined": 1106,
+    "initial_remaining": 6215
+  },
+  "progress": {
+    "ordered_files": 103,
+    "total_files": 429,
+    "initial_examined": 1106,
+    "initial_total": 7321,
+    "remaining_initial": 6215,
+    "pending": 371,
+    "approved": 0,
+    "delivered_reduction_points": 747,
+    "delivered_reduction_lines": 1130
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Original nonexcluded PIG layouts restored. SAS independent line fragments restored, four uncalled autonomous helpers removed with no replacement shim. Actual CPU and host boundary algorithms preserved; no new provider, state or dependency.",
+  "limitations": [
+    "Ordinary targeted P; latest Full P28 at100 files.",
+    "Historical original mapping/CPL/cast negative controls reused and distinguished from current final-source positives.",
+    "Lease coordination fixtures use synthetic memory; actual SAS CPU and guest execution separately tested.",
+    "Initial CMD script path error terminated before build; recorded launch-failure files, corrected launch completed.",
+    "Residual differences remain pending owner disposition."
+  ],
+  "commit": "Commit containing this receipt"
+}

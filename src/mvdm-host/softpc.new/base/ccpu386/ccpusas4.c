@@ -23,10 +23,13 @@
 #ifdef	CCPU
 
 #ifdef SEGMENTATION
-#line 26
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 33
 
 
 #include <stdio.h>
@@ -138,10 +141,8 @@ LOCAL void bios_write_double IPT2(LIN_ADDR, linAddr, IU32, value);
 GLOBAL IU8 *Start_of_M_area = NULL;
 GLOBAL PHY_ADDR  Length_of_M_area = 0;
 #ifdef BACK_M
-#line 137
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
 #endif
-#line 139
 
 void	    (*temp_func) ();
 
@@ -249,20 +250,44 @@ GLOBAL IBOOL c_SasRegisterVirtualSelectors IFN2(IU16, sel1, IU16, sel2)
  *	Actually a macro that is nothing if CHECK_ACCESS isn't defined.
 )*/
 
-#line 246
 #ifndef CHECK_ACCESS
 #define checkAccess(addr)
 #else
-#line 249
 #error CCPU access-breakpoint profile is not supported
+
+
+
+
+
+
 #endif /* !CHECK_ACCESS else */
-#line 257
 
 #ifndef PROD
-#line 259
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* ndef PROD */
-#line 284
 
 
 /*********** INIT & ADMIN FUNCS  ***********/
@@ -364,13 +389,10 @@ sas_init IFN1(PHY_ADDR, size)
 		IMPORT IU8 *CCPU_M;
 
 #ifdef BACK_M
-#line 385
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
 #else
-#line 387
 		CCPU_M = Start_of_M_area;
 #endif				/* BACK_M */
-#line 389
 	}
 
 	/*
@@ -382,10 +404,8 @@ sas_init IFN1(PHY_ADDR, size)
 
 	Length_of_M_area = size;
 #ifdef BACK_M
-#line 400
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
 #endif
-#line 402
 
 	/* init the ROM (load the bios roms etc) */
 
@@ -778,7 +798,6 @@ IFN2(PHY_ADDR, addr, IU8, val)
 
 	sub_note_trace2(SAS_VERBOSE, "c_sas_store addr=%x, val=%x\n", addr, val);
 
-#line 794
 	addr &= SasWrapMask;
 	checkAccess(addr);
 
@@ -826,7 +845,6 @@ GLOBAL void c_sas_store
 IFN2(LIN_ADDR, addr, IU8, val)
 {
 	sub_note_trace2(SAS_VERBOSE, "c_sas_store addr=%x, val=%x\n", addr, val);
-#line 841
 	bios_write_byte(addr, val);
 }
 
@@ -838,7 +856,6 @@ phy_w16 IFN2(PHY_ADDR, addr, IU16, val)
 
 	sub_note_trace2(SAS_VERBOSE, "c_sas_storew addr=%x, val=%x\n", addr, val);
 
-#line 852
 	addr &= SasWrapMask;
 	checkAccess(addr);
 
@@ -902,7 +919,6 @@ GLOBAL void
 c_sas_storew IFN2(LIN_ADDR, addr, IU16, val)
 {
 	sub_note_trace2(SAS_VERBOSE, "c_sas_storew addr=%x, val=%x\n", addr, val);
-#line 915
 	if ((addr & 0xFFF) <= 0xFFE)
 		bios_write_word(addr, val);
 	else
@@ -918,7 +934,6 @@ IFN2(LIN_ADDR, addr, IU32, val)
 {
 	sub_note_trace2(SAS_VERBOSE, "c_sas_storedw addr=%x, val=%x\n", addr, val);
 
-#line 930
 	if ((addr & 0xFFF) <= 0xFFC)
 		bios_write_double(addr, val);
 	else
@@ -1269,10 +1284,11 @@ c_GetLinAdd IFN1(PHY_ADDR, linAddr)
 		return(c_GetPhyAdd(phyAddr));
 	else {
 #ifndef	PROD
-#line 1280
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1285
 		return(c_GetPhyAdd(0));	/* as good as anything! */
 	}
 }
@@ -1307,14 +1323,13 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 	addr = (PHY_ADDR)translated_address;
 	if (mvdm_softpc_physical_mapping_resolve(addr, &retVal))
 		return(retVal);
+#line 1313
 #ifdef BACK_M
-#line 1314
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+
 #else 
-#line 1317
 	return((IU8 *)((IHPE)Start_of_M_area + (IHPE)addr));
 #endif
-#line 1319
 }
 
 /*
@@ -1428,10 +1443,9 @@ biosDoInst IFN5(IU16, vCS, LIN_ADDR, vEIP, IU32, vEAX, IU16, vDS, IU32, vEDX)
 #ifdef	PROD
 		host_error(EG_OWNUP, ERR_QUIT, "biosDoInst: Virtualisation sequencing failure");
 #else
-#line 1432
 #error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
+
 #endif
-#line 1435
 	}
 
 	result = getEAX();
@@ -1941,10 +1955,8 @@ LOCAL	void	c_sas_not_used	IFN0()
 {
 	always_trace0("c_sas_not_used called");
 #ifndef	PROD
-#line 1944
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1946
 }
 
 
@@ -2161,78 +2173,6 @@ static int mvdm_guest_location_linear_address(
     address = ((uint32_t)location->segment << 4) + location->offset;
     *address_out = address;
     return 1;
-}
-
-int mvdm_guest_location_read_far(mvdm_guest_location const *location,
-    mvdm_guest_location *far_location_out)
-{
-    mvdm_guest_location_lease lease;
-    mvdm_guest_location resolved;
-    uint32_t far_value;
-
-    if (far_location_out == NULL || !mvdm_guest_location_acquire(location,
-        4u, GUEST_MEMORY_ACCESS_READ, &lease)) return 0;
-    far_value = (uint32_t)lease.bytes[0] |
-        ((uint32_t)lease.bytes[1] << 8) |
-        ((uint32_t)lease.bytes[2] << 16) |
-        ((uint32_t)lease.bytes[3] << 24);
-    if (!mvdm_guest_location_release(&lease, 0) ||
-        !mvdm_guest_location_from_far_value(&resolved, far_value)) return 0;
-    *far_location_out = resolved;
-    return 1;
-}
-
-int mvdm_guest_location_acquire_far(mvdm_guest_location const *location,
-    uint32_t byte_count, uint32_t access,
-    mvdm_guest_location_lease *lease_out)
-{
-    mvdm_guest_location far_location;
-
-    return mvdm_guest_location_read_far(location, &far_location) &&
-        mvdm_guest_location_acquire(&far_location, byte_count, access,
-            lease_out);
-}
-
-int mvdm_guest_location_read_u16(mvdm_guest_location const *location,
-    uint16_t *value_out)
-{
-    mvdm_guest_location_lease lease;
-    uint16_t value;
-
-    if (value_out != NULL) *value_out = 0u;
-    if (value_out == NULL || !mvdm_guest_location_acquire(location, 2u,
-        GUEST_MEMORY_ACCESS_READ, &lease)) return 0;
-    value = (uint16_t)((uint16_t)lease.bytes[0] |
-        ((uint16_t)lease.bytes[1] << 8));
-    if (!mvdm_guest_location_release(&lease, 0)) return 0;
-    *value_out = value;
-    return 1;
-}
-
-int mvdm_guest_location_copy_c_string(mvdm_guest_location const *location,
-    uint8_t *bytes_out, uint32_t capacity, uint32_t *byte_count_out)
-{
-    mvdm_guest_location probe;
-    mvdm_guest_location_lease lease;
-    uint32_t index;
-
-    if (byte_count_out != NULL) *byte_count_out = 0u;
-    if (location == NULL || bytes_out == NULL || byte_count_out == NULL ||
-        capacity == 0u || location->valid != 1u) return 0;
-    probe = *location;
-    for (index = 0u; index < capacity; ++index) {
-        if (!mvdm_guest_location_acquire(&probe, 1u, GUEST_MEMORY_ACCESS_READ,
-            &lease)) return 0;
-        bytes_out[index] = lease.bytes[0];
-        if (!mvdm_guest_location_release(&lease, 0)) return 0;
-        if (bytes_out[index] == 0u) {
-            *byte_count_out = index + 1u;
-            return 1;
-        }
-        if (probe.offset == UINT16_MAX) return 0;
-        ++probe.offset;
-    }
-    return 0;
 }
 
 int mvdm_guest_location_copy_to_guest(mvdm_guest_location const *location,

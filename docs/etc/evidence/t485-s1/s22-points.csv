@@ -339,50 +339,20 @@ X01045,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,441,455,0,2,pendin
 X01046,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,584,600,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
 X01047,src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,insert,587,605,0,2,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
 X01053,src/mvdm-host/softpc.new/base/ccpu386/call.c,replace,200,200,1,1,pending-owner-decision,"s23-cpu-exception-review.md: original unconditional continuation, invalid diagnostic stream and independent target stack width counterexamples"
-X01058,src/mvdm-host/softpc.new/base/ccpu386/ccpupig.c,insert,321,19,0,1,unreviewed,
-X01059,src/mvdm-host/softpc.new/base/ccpu386/ccpupig.h,insert,168,16,0,1,unreviewed,
-X01060,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,32,26,0,1,unreviewed,
-X01061,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,33,29,0,1,unreviewed,
-X01062,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,64,61,0,1,unreviewed,
-X01063,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,65,63,0,6,unreviewed,
-X01064,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,138,141,0,1,unreviewed,
-X01065,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,139,144,0,1,unreviewed,
-X01066,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,246,252,0,1,unreviewed,
-X01067,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,256,256,0,1,unreviewed,
-X01068,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,257,259,0,1,unreviewed,
-X01069,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,283,262,0,1,unreviewed,
-X01070,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,284,265,0,1,unreviewed,
-X01071,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,386,367,0,1,unreviewed,
-X01072,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,387,370,0,1,unreviewed,
-X01073,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,389,373,0,1,unreviewed,
-X01074,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,401,385,0,1,unreviewed,
-X01075,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,402,388,0,1,unreviewed,
-X01076,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,794,781,0,1,unreviewed,
-X01077,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,841,829,0,1,unreviewed,
-X01078,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,852,841,0,1,unreviewed,
-X01079,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,915,905,0,1,unreviewed,
-X01080,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,930,921,0,1,unreviewed,
-X01081,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1284,1272,0,1,unreviewed,
-X01082,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1285,1275,0,1,unreviewed,
-X01083,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1313,1304,0,6,unreviewed,
-X01084,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1316,1311,0,1,unreviewed,
-X01085,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1317,1314,0,1,unreviewed,
-X01086,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1319,1317,0,1,unreviewed,
-X01087,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1434,1431,0,1,unreviewed,
-X01088,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1435,1434,0,1,unreviewed,
-X01089,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1580,1580,1,1,unreviewed,
-X01090,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1645,1645,1,1,unreviewed,
-X01091,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1673,1673,1,1,unreviewed,
-X01092,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1679,1679,1,1,unreviewed,
-X01093,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1709,1709,1,1,unreviewed,
-X01094,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1737,1737,1,1,unreviewed,
-X01095,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1743,1743,1,1,unreviewed,
-X01096,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1774,1774,1,1,unreviewed,
-X01097,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1838,1838,1,1,unreviewed,
-X01098,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1902,1902,1,1,unreviewed,
-X01099,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1945,1944,0,1,unreviewed,
-X01100,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1946,1947,0,1,unreviewed,
-X01101,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1960,1962,0,326,unreviewed,
+X01062,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,64,64,0,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01063,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,65,66,0,6,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01083,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1313,1320,0,7,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01089,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1580,1594,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01090,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1645,1659,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01091,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1673,1687,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01092,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1679,1693,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01093,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1709,1723,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01094,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1737,1751,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01095,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1743,1757,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01096,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1774,1788,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01097,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1838,1852,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01098,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,1902,1916,1,1,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
+X01101,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,1960,1974,0,254,pending-owner-decision,s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts
 X01102,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.h,insert,32,32,0,1,unreviewed,
 X01103,src/mvdm-host/softpc.new/base/ccpu386/cmpxchg.c,insert,123,40,0,1,unreviewed,
 X01104,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,insert,199,194,0,1,unreviewed,

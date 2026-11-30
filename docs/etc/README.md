@@ -2446,3 +2446,6 @@ post-publication targeted checks.
 - [S23 P27 final delivery receipt](evidence/t485-s1/s23-p27-result.json).
 - [S23 exception and far-transfer files97-100 review](evidence/t485-s1/s23-cpu-exception-review.md).
 - [S23 P28 final100-file Full receipt](evidence/t485-s1/s23-p28-result.json).
+
+- [S23 P29 PIG and SAS whole-file review](evidence/t485-s1/s23-sas-review.md).
+- [S23 P29 final SAS delivery receipt](evidence/t485-s1/s23-p29-result.json).

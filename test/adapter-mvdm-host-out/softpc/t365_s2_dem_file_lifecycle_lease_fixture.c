@@ -50,7 +50,6 @@ int main(void)
     uint16_t handleHigh;
     uint16_t handleLow;
     uintptr_t nativeFile;
-    uint32_t copiedBytes;
     DWORD bytesWritten;
     DWORD bytesRead;
     int result = 1;
@@ -74,9 +73,14 @@ int main(void)
 
     memcpy(memory.bytes + 0x1200u, temporaryPath, strlen(temporaryPath) + 1u);
     if (!mvdm_guest_location_set_real_mode(&pathLocation, 0x0120u, 0u) ||
-        !mvdm_guest_location_copy_c_string(&pathLocation,
-            (uint8_t *)pathCopy, MAX_PATH, &copiedBytes) ||
-        copiedBytes != strlen(temporaryPath) + 1u ||
+        !mvdm_guest_location_acquire(&pathLocation,
+            (uint32_t)strlen(temporaryPath) + 1u, GUEST_MEMORY_ACCESS_READ,
+            &lease)) {
+        result = 2;
+        goto dispose_session;
+    }
+    memcpy(pathCopy, lease.bytes, strlen(temporaryPath) + 1u);
+    if (!mvdm_guest_location_release(&lease, 0) ||
         strcmp(pathCopy, temporaryPath) != 0) {
         result = 2;
         goto dispose_session;
