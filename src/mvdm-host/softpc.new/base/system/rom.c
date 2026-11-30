@@ -41,14 +41,22 @@
 #else	/* ! CCPU */
 #error DIVERGENCE MVDM-HOST-DIV-505: non-CCPU host branch is not selected; see mirror register.
 #endif	/* ! CCPU */
-#line 44
 #endif	/* CPU_40_STYLE */
 
 #if defined(NEC_98)
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 60
 
 #ifndef BIOS1ROM_FILENAME
 #define	BIOS1ROM_FILENAME	"bios1.rom"
@@ -60,7 +68,6 @@
 #else	/* CPU_40_STYLE */
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif	/* CPU_40_STYLE */
-#line 71
 #endif /* BIOS2ROM_FILENAME */
 
 #ifndef EGAROM_FILENAME
@@ -79,8 +86,9 @@
 
 #ifdef 	GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
 #endif
-#line 92
 
 #ifndef ADAPTOR_ROM_START
 #define ADAPTOR_ROM_START	0xc8000
@@ -106,8 +114,8 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif   //NEC_98
-#line 119
 
 /* Current SoftPC verion number */
 #define MAJOR_VER	0x03
@@ -115,8 +123,8 @@
 
 #if defined(macintosh) && defined(A2CPU)
 #error Excluded unsupported A2CPU configuration
+
 #else
-#line 128
 	/* Using sas_scratch_buffer - will get 64K anyway. */
 #define ROM_BUFFER_SIZE 1024*64
 #endif
@@ -129,14 +137,15 @@ extern long host_read_resource (int, char *, host_addr, int ,int);
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 140
 
 extern void host_simulate();
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif   //NEC_98
-#line 149
 
 /*(
  *=========================== patchCheckSum ================================
@@ -180,8 +189,21 @@ patchCheckSum IFN3(PHY_ADDR, start, PHY_ADDR, length, PHY_ADDR, offset)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 207
 
 	signature = sas_PR16(start);
 	if (signature != 0xaa55) {
@@ -230,7 +252,6 @@ GLOBAL void read_video_rom IFN0()
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else /* REAL_VGA */
-#line 255
 	PHY_ADDR romLength = 0;
 
 	switch ((ULONG) config_inquire(C_GFX_ADAPTER, NULL))
@@ -242,8 +263,14 @@ GLOBAL void read_video_rom IFN0()
 		romLength = read_rom (V7VGAROM_FILENAME, EGA_ROM_START);
 #else	/* V7VGA */
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif  /* V7VGA */
-#line 274
 		break;
 #endif	/* VGG */
 
@@ -258,10 +285,14 @@ GLOBAL void read_video_rom IFN0()
 		break;
 
 #else			/* GISP_SVGA */
-
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
+
+
+
+
+
 #endif		/* GISP_SVGA */	
-#line 296
 
 	}
 
@@ -288,8 +319,25 @@ GLOBAL void rom_init IFN0()
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 341
 
 #if !defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) )
 	 /*
@@ -302,11 +350,9 @@ GLOBAL void rom_init IFN0()
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
 #else		/* GISP_SVGA */
-#line 353
 #if	defined(macintosh) && defined(A2CPU)
 #error Excluded unsupported A2CPU configuration
 #else
-#line 356
 	sas_fills( ROM_START, BAD_OP, PC_MEM_SIZE - ROM_START);
 #endif		/* macintosh && A2CPU */
 #endif		/* GISP_SVGA */
@@ -324,8 +370,17 @@ GLOBAL void rom_init IFN0()
 	/* load the rom bios */
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #else		/* GISP_SVGA */
-#line 384
 
 	read_rom (BIOS1ROM_FILENAME, BIOS_START);
 	read_rom (BIOS2ROM_FILENAME, BIOS2_START);
@@ -333,10 +388,31 @@ GLOBAL void rom_init IFN0()
 #endif		/* GISP_SVGA */
 
 #else	/* !NTVDM | (NTVDM & !X86GFX) */
-
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* !NTVDM | (NTVDM & !X86GFX) */
-#line 416
 
 	host_rom_init();
 #endif   //NEC_98
@@ -346,8 +422,34 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 453
 
 #if !(defined(NTVDM) && defined(MONITOR))
 	host_addr tmp;
@@ -359,7 +461,6 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 #if defined(macintosh) && defined(A2CPU)
 #error Excluded unsupported A2CPU configuration
 #else
-#line 464
 	tmp = (host_addr)sas_scratch_address(ROM_BUFFER_SIZE);
 #endif
 
@@ -378,22 +479,67 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 #if defined(macintosh) && defined(A2CPU)
 #error Excluded unsupported A2CPU configuration
 #endif
-#line 482
 
     return( size );
 #else
-
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* !(NTVDM && MONITOR) */
-#line 512
 #endif   //NEC_98
 }
 
 #if defined(NEC_98)
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif   //NEC_98
-#line 543
 
 LOCAL	half_word	do_rom_checksum IFN1(sys_addr, addr)
 {
@@ -501,10 +647,20 @@ GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 	 */
 
 #ifdef macintosh
-
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* macintosh */
-#line 664
 
 	/* The page might not be present (Arrggghhhh!!!!!)
 	** so we can't do anything sensible and must give
@@ -549,10 +705,44 @@ GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 #endif /* GISP_SVGA */
 
 #else	/* CPU_40_STYLE */
-
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* CPU_40_STYLE */
-#line 746
 
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
 }
@@ -586,8 +776,8 @@ GLOBAL void copyROM IFN0()
 LOCAL sys_addr  cur_loc = DOS_SCRATCH_PAD;
 #else		/* GISP_SVGA */
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
 #endif		/* GISP_SVGA */
-#line 781
 
 GLOBAL void display_string IFN1(char *, string_ptr)
 {
@@ -641,7 +831,6 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 834
 		if ((DOS_SCRATCH_PAD_END ^ DOS_SCRATCH_PAD) > 0xfff)
 		{
 			/* The defined DOS scratch pad crosses a page
@@ -668,8 +857,15 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 	*IncCpuPtrLS8(hostPtr) = '\0';
 #else /* CPU_40_STYLE */
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif /* CPU_40_STYLE */
-#line 869
   }
 #endif	/* !NTVDM | !MONITOR | ARCX86 */
 	cur_loc+=strlen(string_ptr);

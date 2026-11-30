@@ -190,8 +190,8 @@ void idle_kybd_poll();
 void idle_tick();
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 195
 
 
 /* -------------------------------------------------------------------
@@ -201,8 +201,17 @@ void idle_tick();
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #else
-#line 215
 #include "vdm.h"
 
 /*  NTVDM
@@ -211,8 +220,9 @@ void idle_tick();
  */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #endif   //NEC_98
-#line 226
 word minFailedPolls = 8;
 word ienabled = 0;
 word ShortIdle=0;
@@ -222,7 +232,6 @@ word IdleNoActivity = 0;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 235
 word *pICounter;
 #endif   //NEC_98
 #define i_counter (*pICounter)
@@ -230,7 +239,6 @@ word *pICounter;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 242
 word *pCharPollsPerTick;
 #endif   //NEC_98
 #define nCharPollsPerTick (*pCharPollsPerTick)
@@ -238,7 +246,6 @@ word *pCharPollsPerTick;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 249
 word *pMinConsecutiveTicks;
 #endif   //NEC_98
 #define minConsecutiveTicks (*pMinConsecutiveTicks)
@@ -258,8 +265,39 @@ PURPOSE         :       called from keyboard BIOS as result of
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM */
-#line 301
 
 #ifdef NTVDM
 /*
@@ -296,8 +334,20 @@ void idle_kybd_poll(void)
 }
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 351
 
 /*
 ======================================================================
@@ -322,8 +372,11 @@ void idle_tick(void)
 	}
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
 #endif
-#line 380
         if (IdleNoActivity)
         {
             /* no graphics or comms/lpt activity has occurred...
@@ -357,8 +410,30 @@ void idle_tick(void)
 
 #else  /* NTVDM */
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 437
 
 /*
 7.INTERMODULE INTERFACE IMPLEMENTATION :
@@ -375,8 +450,8 @@ int event;
 {
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 455
 
 	switch (event)
 	{
@@ -386,14 +461,12 @@ int event;
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
 #endif
-#line 464
 		IdleNoActivity = 1;
                 PrioWaitIfIdle(10);
 		break;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 470
 		/* fall thru to idle init */
 
 	/* initialise flags and counter */
@@ -404,8 +477,9 @@ int event;
                 IdleNoActivity = 1;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif
-#line 483
 		break;
 
 	/* application polling for keyboard input */
@@ -437,7 +511,6 @@ int flag;
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #else
-#line 514
     if (IdleDisabledFromPIF)    /* configured setting overrides normal control*/
 	ienabled = 0;
     else
@@ -446,5 +519,4 @@ int flag;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif  /* NTVDM */
-#line 522
 }

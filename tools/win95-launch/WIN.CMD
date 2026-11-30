@@ -12,7 +12,7 @@ if /i "%~1"=="--remove" goto configure
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
-set /p "MULTITASK=Enable NTVDM64.386 multitask payloads [0=no, 1=yes] (default 0): "
+set /p "MULTITASK=Enable NTVDM64.386 multitask payloads [0=yes, 1=no] (default 0): "
 if not "%MULTITASK%"=="0" if not "%MULTITASK%"=="1" (echo Choose 0 or 1.& exit /b 4)
 :configure
 rem One short-lived staging directory also rejects overlapping reconfiguration.
@@ -22,7 +22,7 @@ set "RESULT=5"
 set "INI_ACTION=select-files"
 set "BASE_DRIVER=on"
 set "MULTITASK_DRIVER=off"
-if "%MULTITASK%"=="1" set "MULTITASK_DRIVER=on"
+if "%MULTITASK%"=="0" set "MULTITASK_DRIVER=on"
 if /i "%~1"=="--install" set "INI_ACTION=install-files"
 if /i "%~1"=="--remove" set "INI_ACTION=remove-files"
 "%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)

@@ -51,7 +51,6 @@
  */
 
 #ifdef SEGMENTATION
-#line 54
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -59,7 +58,6 @@
 
 
 #endif
-#line 61
 
 /*
  *    O/S include files.
@@ -91,21 +89,18 @@
 #include "cpu_vid.h"
 IMPORT void setWritePointers IPT0();
 IMPORT void setReadPointers IPT1(IUH, readset);
+#line 90
 #ifdef  EGG
-#line 91
 #include "egacpu.h"
 #endif  /* EGG */
 #include "video.h"
 #include "ckmalloc.h"
 
 #ifdef REAL_VGA
-#line 97
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 99
 #include "host_gfx.h"
 #endif
-#line 101
 
 
 /*
@@ -127,10 +122,9 @@ static int current_mode = -1;   /* Value of Mode Select at last call    */
  */
 
 #ifdef HUNTER
-#line 122
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
 #endif
-#line 125
 
 static half_word index_reg = 00 ;       /* Index register        */
 
@@ -179,23 +173,39 @@ static void update_cursor_shape IPT0();
 
 
 #ifdef A3CPU
-#line 173
 #error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
 #else
-#line 175
 IMPORT MEM_HANDLERS Glue_writes;
 #endif /* A3CPU */
-#line 177
 IMPORT WRT_POINTERS simple_writes;
 IMPORT READ_POINTERS Glue_reads;
 IMPORT READ_POINTERS read_glue_ptrs;
 IMPORT READ_POINTERS simple_reads;
 
 #ifdef  A2CPU
-#line 183
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* A2CPU */
-#line 206
 
 /*
  *==========================================================================
@@ -365,7 +375,6 @@ else
 
 	*value = 0x00;
 #endif   //NEC_98
-#line 375
 }
 
 
@@ -421,10 +430,8 @@ switch (address) {
     case 0x3D5:
     case 0x3D7:
 #ifdef HUNTER
-#line 430
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif
-#line 432
 
 /*
  * This is the data register, the function to be performed depends on the
@@ -621,10 +628,8 @@ switch (address) {
 		{
 		    Ra_cursor_start = value;
 #ifdef REAL_VGA
-#line 628
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #endif
-#line 630
 		    update_cursor_shape();
 		}
 		break;
@@ -634,10 +639,8 @@ switch (address) {
 		{
 		    Rb_cursor_end = (value & CURSOR_USED_BITS);
 #ifdef REAL_VGA
-#line 639
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #endif
-#line 641
 		    update_cursor_shape();
 		}
 		break;
@@ -658,10 +661,8 @@ switch (address) {
 			screen_refresh_required();
 		}
 #ifdef REAL_VGA
-#line 661
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #endif
-#line 663
 		break;
 
 	    case 0x0D:
@@ -677,10 +678,8 @@ switch (address) {
 			screen_refresh_required();
 		}
 #ifdef REAL_VGA
-#line 678
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #endif
-#line 680
 		break;
 
 	    /*
@@ -745,10 +744,8 @@ switch (address) {
 	 */
 
 #ifdef HUNTER
-#line 744
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif
-#line 746
 	timer_video_enabled = (boolean) (value & VIDEO_ENABLE);
 
 	if (value != current_mode) {
@@ -1093,7 +1090,6 @@ static void set_cga_palette     IFN2(int, screen_mode, int, res)
 	host_set_palette(cga_graph_high,2);
     }
 #endif   //NEC_98
-#line 1090
 }
 
 static void update_cursor_shape IFN0()
@@ -1143,17 +1139,213 @@ static void update_cursor_shape IFN0()
 	host_cursor_size_changed(Ra_cursor_start, Rb_cursor_end);
 
 #endif   //NEC_98
-#line 1139
 }
 
 #if !defined(EGG) && !defined(A3CPU) && !defined(A2CPU) && !defined(C_VID) && !defined(A_VID)
-#line 1142
 #error Unsupported excluded CGA-only configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* not EGG or A3CPU or A2CPU or C_VID or A_VID */
-#line 1344
 
 #ifdef SEGMENTATION
-#line 1346
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -1161,7 +1353,6 @@ static void update_cursor_shape IFN0()
 
 
 #endif
-#line 1353
 
 void cga_init()
 {
@@ -1172,10 +1363,9 @@ IMPORT void Glue_set_vid_wrt_ptrs IPT1(WRT_POINTERS *, handler );
 io_addr i;
 
 #ifdef HUNTER
-#line 1363
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
 #endif
-#line 1366
 
 
 /*
@@ -1204,54 +1394,48 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 /* GISP CPU physically cannot perform read and/or write checks */
 
 #ifdef  JOKER
-#line 1394
 #error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
+
+
+
+
 #else   /* not JOKER */
-#line 1400
 
 
 #ifdef A3CPU
-#line 1403
 #error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
 
 
 
 
 
+
+
+
 #else   /* not A3CPU */
-#line 1413
 #ifdef A2CPU
-#line 1414
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
+
 #else
-#line 1417
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#line 1418
 #error Unsupported excluded CGA-only configuration
 #else
-#line 1420
 	gmi_define_mem(SAS_VIDEO, &Glue_writes);
 	read_pointers = Glue_reads;
 	Glue_set_vid_wrt_ptrs( &simple_writes );
 	Glue_set_vid_rd_ptrs( &simple_reads );
 #endif /* not EGG or C_VID or A_VID */
-#line 1425
 #endif /* A2CPU */
-#line 1426
 #endif /* A3CPU */
-#line 1427
 
 #endif /* JOKER */
-#line 1429
 #endif /* GISP_CPU */
-#line 1430
 
 #ifdef CPU_40_STYLE
 	setVideochain(3);
 	SetWritePointers();
 	SetReadPointers(3);
 #endif  /* CPU_40_STYLE */
-#line 1436
 
 	sas_connect_memory(gvi_pc_low_regen,gvi_pc_high_regen,(half_word)SAS_VIDEO);
 
@@ -1282,7 +1466,6 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 	bios_ch2_byte_wrt_fn = simple_bios_byte_wrt;
 	bios_ch2_word_wrt_fn = simple_bios_word_wrt;
 #endif   //NEC_98
-#line 1466
 }
 
 void cga_term   IFN0()
@@ -1307,14 +1490,29 @@ void cga_term   IFN0()
 	cga_screen_buf = 0;
     }
 #endif   //NEC_98
-#line 1490
 }
 
 
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#line 1494
 #error Unsupported excluded CGA-only configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* not EGG or C_VID or A_VID */
-#line 1515
 #endif  /* !NTVDM | (NTVDM & !X86GFX) */
-#line 1478

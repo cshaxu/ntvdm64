@@ -132,20 +132,24 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 135
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 144
 
 /* these ports have iret hooks enabled automatically - others will have to
  * define hooked_irets as parts of their configuration
  */
 #if !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif
-#line 153
 
 /*
  * SoftPC include files
@@ -162,7 +166,6 @@
 #ifdef NOVELL
 #error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
 #endif /* NOVELL */
-#line 169
 
 /*
  * ============================================================================
@@ -172,8 +175,14 @@
 
 #if !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 186
 
 #if defined (CPU_40_STYLE) || defined (NTVDM)
 #define ICA_INTACK_REJECT       -1
@@ -182,7 +191,6 @@
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 194
 
 /*
  * ============================================================================
@@ -225,8 +233,8 @@ VDMVIRTUALICA VirtualIca[2];
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
 #endif
-#line 238
 
 
 /*
@@ -267,13 +275,38 @@ void
 
 #else   /* !NTVDM */
 #error Excluded unsupported non-NTVDM alternative
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM */
-#line 304
 
 #ifdef HOOKED_IRETS		/* iret hook related variables */
 #error Unsupported excluded original configuration
+
+
 #endif /* HOOKED_IRETS */
-#line 310
 
 
 /*
@@ -334,12 +367,20 @@ IS32 ica_accept IPT1(IU32, adapter);
 #ifdef HOOKED_IRETS
 #error Unsupported excluded original configuration
 #endif
-#line 370
 
 #if !defined (NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 384
 
 /*
  *	Please note that ica_eoi is called by SUN_VA code and thus needs to
@@ -389,8 +430,11 @@ ica_eoi IFN3(IU32, adapter, IS32 *, line, IBOOL, rotate)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 438
 
     if (rotate && (*line >= 0))
 	asp->ica_hipri = (USHORT)((*line + 1) & 0x07);
@@ -441,14 +485,13 @@ ica_scan_irr IFN1(IU32, adapter)
 #ifdef MONITOR
 #error Excluded unsupported monitor PIC interrupt ownership
 #else
-#line 488
     iret_hook_mask = (IU8)(DelayIrqLine >> (adapter << 3));
 #endif
 
 #else  /* !NTVDM */
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 495
 
     /*
      * A bit can only cause an int if it is set in the IRR
@@ -539,7 +582,6 @@ IS32 ica_accept IFN1(IU32, adapter)
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
 #endif
-#line 585
 
 	/* Skip spurious ints. These are any that are caused by clearing an
 	 * int when the cpu has already registered that there is an int to
@@ -557,8 +599,15 @@ IS32 ica_accept IFN1(IU32, adapter)
 
 #if defined(CPU_40_STYLE) && !defined (NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
 #endif /* CPU_40_STYLE */
-#line 611
 
         bit = (1 << line1);
         asp->ica_isr |= bit;
@@ -582,8 +631,11 @@ IS32 ica_accept IFN1(IU32, adapter)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 639
 
     return((IS32)line1);
 }
@@ -606,8 +658,11 @@ ica_interrupt_cpu IFN2(IU32, adapter, IU32, line)
     {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 666
         asp->ica_int_line = line;
 
 	return;
@@ -624,8 +679,11 @@ ica_interrupt_cpu IFN2(IU32, adapter, IU32, line)
     {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 687
 
         /*
          *  Set the 'hardware interrupt' bit in cpu_interrupt_map
@@ -634,14 +692,12 @@ ica_interrupt_cpu IFN2(IU32, adapter, IU32, line)
 #ifndef CPU_40_STYLE	/* No globals in the 4.0 I/F! */
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 695
 
         host_set_hw_int();
 
 #ifdef A2CPU
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
 #endif
-#line 701
 
 #ifdef NTVDM
         /* call wow routine to check for application unable to service ints */
@@ -653,8 +709,11 @@ ica_interrupt_cpu IFN2(IU32, adapter, IU32, line)
     {				/* If ICA is Slave */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 717
         /*
          * Signal the Master ICA.
          * NB. A kludge is used here. We know that we have
@@ -686,7 +745,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif /* nPROD */
-#line 748
     IU32 adapter       = adapter_for_port(port);
     ADAPTER_STATE *asp = &adapter_state[adapter];
 
@@ -696,8 +754,12 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 763
 
     /*
      * If we are in the middle of a Poll command, then respond to it
@@ -722,8 +784,11 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 792
     }
 
     /*
@@ -741,7 +806,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif /* nPROD */		
-#line 809
 	    }
 	    else
 	    {
@@ -749,7 +813,6 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif /* nPROD */		
-#line 816
 	    }
 	else
 	{
@@ -757,13 +820,15 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif /* nPROD */	
-#line 823
 	}
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 832
     }
 }
 
@@ -808,14 +873,16 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 876
     if ((port & 0xfffe) != ICA_PORT_0)
 #endif   //NEC_98
     {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 886
 	return;
     }
 
@@ -826,7 +893,6 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 896
     if (((port & 1) == 0) && (value & 0x10))            /****  ICW1  ****/
 #endif   //NEC_98
     {
@@ -858,8 +924,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 920
         return;
     }
 
@@ -882,15 +948,17 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 942
         if (port & 1)           /* Odd address -> OCW1          */
 #endif   //NEC_98
 	{
 	    asp->ica_imr = value & 0xff;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 953
 	    if (asp->ica_cpu_int)
 	    {
 		/* We might have masked out a pending interrupt */
@@ -919,16 +987,16 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_mode &= ~ICA_RAEOI;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 983
 		break;
 
 	    case 1:		/* Non-specific EOI		*/
 		line = -1;	/* -1 -> highest priority	*/
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 991
 		ica_eoi(adapter, &line, FALSE);
 		break;
 
@@ -939,8 +1007,11 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		line  = value & 0x07;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1006
 		ica_eoi(adapter, &line, FALSE);
 		break;
 
@@ -948,16 +1019,16 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_mode |= ICA_RAEOI;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 1015
 		break;
 
 	    case 5:		/* Rotate on non-specific EOI	*/
 		line = -1;	/* -1 -> non specific		*/
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 1023
 		ica_eoi(adapter, &line, TRUE);
 		break;
 
@@ -965,16 +1036,22 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_hipri = (value + 1) & 0x07;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1035
 		break;
 
 	    case 7:		/* Rotate on specific EOI	*/
 		line  = value & 0x07;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1046
 		ica_eoi(adapter, &line, TRUE);
 		break;
 	    }
@@ -987,8 +1064,11 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_mode = (asp->ica_mode & ~ICA_SMM) | (((IU16)value << 4) & ICA_SMM);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1063
 	    }
 
 	    if (value & ICA_POLL_CMD)	/* We are being polled	*/
@@ -996,8 +1076,8 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_mode |= ICA_POLL;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 1072
 	    }
 	    else
 	    if (value & ICA_RR_CMD)	/* Select IRR or ISR	*/
@@ -1005,8 +1085,11 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		asp->ica_mode = (asp->ica_mode & ~ICA_RIS) | (((IU16)value << 11) & ICA_RIS);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1084
 	    }
 	}
 	break;
@@ -1016,22 +1099,25 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 1093
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
 	{
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1101
 	}
 	else
 	{
 	    asp->ica_base = value & ICA_BASE_MASK;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1112
 	    if (!(asp->ica_mode & ICA_SINGL))
 		sequence[adapter] = 3;
 	    else
@@ -1047,22 +1133,25 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 1127
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
 	{
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1135
 	}
 	else
 	{
 	    asp->ica_ssr = value & 0xff;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1146
 	    if (asp->ica_mode & ICA_IC4)
 		sequence[adapter] = 4;
 	    else
@@ -1075,14 +1164,14 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 1158
         if (!(port & 1))        /* Should be odd address, so check      */
 #endif   //NEC_98
 	{
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1166
 	}
 	else
 	{
@@ -1090,8 +1179,20 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
 		           | (((IU16)value << 4) &  ICA_ICW4_MASK);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1187
 	}
 	sequence[adapter] = 0;
 	break;
@@ -1099,15 +1200,15 @@ void SWPIC_outb IFN2(io_addr, port, IU8, value)
     case -1:		/* Power on but so far uninitialised	*/
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1197
 	break;
 
     default:		/* This cannot happen			*/;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1203
     }
 
     ica_lock_set(0);
@@ -1132,8 +1233,55 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1276
 
     /*
      * vddsvc.h defines the NTVDM exported call to this function as:
@@ -1149,8 +1297,12 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 1297
 
     /*
      * If there is a request already outstanding on this line, then leave
@@ -1168,8 +1320,12 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 1320
 
     /*
      * Check the lock flag. If it is set, then this routine is being called
@@ -1187,13 +1343,41 @@ void SWPIC_hw_interrupt IFN3(IU32, adapter, IU32, line_no, IS32, call_count)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-591: non-NTVDM branch is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1352
 
 #if defined (CPU_40_STYLE) && !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* CPU_40_STYLE */
-#line 1372
 
     /*
      * Now scan the IRR to see if we can raise a CPU interrupt.
@@ -1245,8 +1429,11 @@ void SWPIC_clear_int IFN2(IU32, adapter, IU32, line_no)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1428
 
     host_ica_unlock();
 }
@@ -1270,8 +1457,8 @@ GLOBAL IS32
 ica_intack IFN1(IU32 *, hook_address)
 #else
 #error Unsupported excluded original configuration
+
 #endif	/* HOOKED_IRETS */
-#line 1453
 {
     /*
      * This routine is called by the CPU when it wishes to acknowledge
@@ -1320,8 +1507,17 @@ ica_intack IFN1(IU32 *, hook_address)
 
 #if defined(CPU_40_STYLE) && !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif  /* CPU_40_STYLE */
-#line 1512
 
         line += 8;      /* make in range 8 - 15 for iret hook */
 
@@ -1332,8 +1528,16 @@ ica_intack IFN1(IU32 *, hook_address)
 
 #if defined(CPU_40_STYLE) &&  !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif	/* CPU_40_STYLE */
-#line 1532
 
 	int_no = line + asp->ica_base;
     }
@@ -1343,16 +1547,38 @@ ica_intack IFN1(IU32 *, hook_address)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor PIC IRET address
+
+
+
 #else
-#line 1545
     *hook_address = 0;
 #endif
 
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* !NTVDM */
-#line 1573
 
     host_ica_unlock();		/* real lock if supported */
 
@@ -1362,8 +1588,235 @@ ica_intack IFN1(IU32 *, hook_address)
 
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM PIC profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* !NTVDM */
-#line 1811
 
 
 
@@ -1371,8 +1824,36 @@ ica_intack IFN1(IU32 *, hook_address)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor PIC IRET hook
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1848
 
 /*
  *  obsolete, to be removed... but the current ntvdm emulator libs ref
@@ -1390,21 +1871,201 @@ ica_iret_hook_called IFN1(IU32, abs_line)
 
 #ifdef HOOKED_IRETS
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* HOOKED_IRETS */
-#line 2041
 
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 2051
 
 #define INIT0_ICW1	(IU8)0x11	
 #define INIT0_ICW2	(IU8)0x08	
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else     //NEC_98
-#line 2060
 #define INIT0_ICW3	(IU8)0x04	
 #define INIT0_ICW4      (IU8)0x01
 
@@ -1413,8 +2074,14 @@ ica_iret_hook_called IFN1(IU32, abs_line)
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif /* NTVDM */
-#line 2076
 #endif   //NEC_98
 
 void ica0_post IFN0()
@@ -1439,13 +2106,12 @@ void ica0_init IFN0()
     io_define_outb(ICA0_ADAPTOR, ica_outb);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 2102
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 2106
     for(i = ICA0_PORT_START; i <= ICA0_PORT_END; i++)
 #endif   //NEC_98
         io_connect_port(i, ICA0_ADAPTOR, IO_READ_WRITE);
@@ -1455,8 +2121,24 @@ void ica0_init IFN0()
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* !NTVDM */
-#line 2133
 
 }
 
@@ -1464,8 +2146,11 @@ void ica0_init IFN0()
 #define INIT1_ICW1	(IU8)0x11	
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else     //NEC_98
-#line 2145
 #define INIT1_ICW2	(IU8)0x70	
 #define INIT1_ICW3	(IU8)0x02	
 #define INIT1_ICW4      (IU8)0x01
@@ -1479,10 +2164,8 @@ void ica0_init IFN0()
 #elif ASPI
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #else /* ASPI */	
-#line 2158
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif /* ASPI */
-#line 2160
 #endif   //NEC_98
 
 
@@ -1510,13 +2193,12 @@ void ica1_init IFN0()
     io_define_outb(ICA1_ADAPTOR, ica_outb);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 2189
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 2193
     for(i = ICA1_PORT_START; i <= ICA1_PORT_END; i++)
 #endif   //NEC_98
         io_connect_port(i, ICA1_ADAPTOR, IO_READ_WRITE);
@@ -1525,16 +2207,122 @@ void ica1_init IFN0()
 
 #if defined(CPU_40_STYLE) && !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
 #endif	/* CPU_40_STYLE */
-#line 2206
 
 }
 
 
 #if !defined(PROD)
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* PROD */
-#line 2317
 
 void __stdcall mvdm_public_ica_interrupt(int adapter, int line, int count)
 {

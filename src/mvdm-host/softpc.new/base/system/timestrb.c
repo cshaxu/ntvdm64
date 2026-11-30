@@ -30,8 +30,12 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 39
 
 
 /*
@@ -51,8 +55,8 @@
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
 #endif
-#line 60
 
 #include "host_gfx.h"
 
@@ -73,18 +77,26 @@ void time_strobe()
 #if !defined(REAL_TIMER) && !defined(NTVDM)
 #error Unsupported excluded original configuration
 #endif
-#line 80
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif    
-#line 84
 
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 100
 
         /*
          * Check to see if the screen is currently enabled.
@@ -106,6 +118,5 @@ void time_strobe()
 #ifdef	EGA_DUMP
 #error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
 #endif
-#line 121
 }
 

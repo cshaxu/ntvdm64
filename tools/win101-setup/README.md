@@ -6,7 +6,7 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `assets\release\MOUSE101.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
 `PATCH`.
 
-The media `PATCH` contains exactly `SETUP.CMD`, `PIF.EXE`, `HASH.EXE`, and
+The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`, and
 `SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, and `MOUSE101.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
@@ -17,8 +17,8 @@ CloseOnExit, so each separate PIF session returns to its calling script when
 the target terminates.
 After Setup, enter its actual installed directory to generate the
 self-contained installed `PATCH\WIN.CMD` profile.
-Both the transient Setup profile and installed profile leave DOSONLY disabled;
-both retain the dedicated SETVER device. The original interactive Setup and
+Setup leaves DOSONLY disabled. The installed WIN.CMD prompts for DOSONLY:
+`0` host commands (default), `1` guest DOS. Both retain the dedicated SETVER device. The original interactive Setup and
 installed Windows must be tested on the selected runtime before deployment.
 Their temporary directory is under the corresponding `PATCH\TEMP`, rather than
 the host Windows installation. Setup removes its temporary directory only when
@@ -26,7 +26,7 @@ it is empty; the installed launcher creates its own directory as needed.
 
 Repeat application accepts only the already-installed driver plus its retained
 backup; it refuses a conflicting backup/current pair. No PowerShell script,
-template, JSON manifest, mouse-driver copy, or persistent work directory is
+JSON manifest, mouse-driver copy, or persistent work directory is
 copied into media `PATCH`. Use a short physical DOS-compatible path without
 spaces or shell metacharacters; PIF string fields are bounded. `run16` is
 resolved through `PATH` and no drive path is hard-coded.
@@ -34,3 +34,9 @@ resolved through `PATH` and no drive path is hard-coded.
 To restore prepared media, run `UNAPPLY.CMD` and enter the same media root.
 It restores `MOUSE.DRV` directly from `MOUSE.DRV.BAK` and deletes the entire
 media `PATCH` directory, including any files placed there by the user.
+
+WIN.CMD is copied from the tool package, uses the same option validation and
+staged CONFIG.NT/AUTOEXEC.NT/WIN.PIF regeneration as Win2.03, and takes no user
+arguments. Neither real-mode system offers an enhanced-mode driver switch.
+The new DOSONLY=1 selection requires runtime acceptance; configuration generation
+is checked independently from guest program behavior.

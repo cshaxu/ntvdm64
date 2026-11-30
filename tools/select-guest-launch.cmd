@@ -8,8 +8,10 @@ for /f "delims=abcdefghijklmnopqrstuvwxyz0123456789-" %%L in ("%~8") do exit /b 
 if not "%~7"=="" if not "%~3"=="31" exit /b 2
 if not "%~7"=="" if not "%~7"=="1" if not "%~7"=="2" exit /b 2
 if "%~7"=="1" if not "%~5"=="0" exit /b 2
-set "MODE=2"
+set "MODE=0"
 if "%~7"=="1" set "MODE=1"
+set "DRIVER_CHOICE=1"
+if "%~5"=="1" set "DRIVER_CHOICE=0"
 if not "%~6"=="install" if not "%~6"=="select" exit /b 2
 if not "%~3"=="31" if not "%~3"=="95" exit /b 2
 for %%V in ("%~4" "%~5") do if not "%%~V"=="0" if not "%%~V"=="1" exit /b 2
@@ -40,9 +42,9 @@ mkdir "%SELECTOR%" || exit /b 1
 ) >"%SELECTOR%\run16.cmd"
 if errorlevel 1 exit /b 1
 (
- if "%~3"=="31" echo %MODE%
  echo %~4
- if not "%MODE%"=="1" echo %~5
+ if "%~3"=="31" echo %MODE%
+ if not "%MODE%"=="1" echo %DRIVER_CHOICE%
 ) >"%INPUT%"
 if errorlevel 1 exit /b 1
 set "PATH=%SELECTOR%;%PATH%"

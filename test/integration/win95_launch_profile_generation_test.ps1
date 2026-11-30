@@ -31,7 +31,7 @@ try {
  if(Test-Path "$dest/WIN.PIF"){throw 'Install should not generate a selected PIF'}
  foreach($row in @(@(0,0),@(0,1),@(1,0),@(1,1),@(0,0))){
   $dos,$drivers=$row
-  $inputText="$dos`r`n$drivers`r`n"
+  $inputText="$dos`r`n$([int](!$drivers))`r`n"
   Invoke-CmdFile "$dest/WIN.CMD" $inputText
   $text=(& "$patch/PIF.EXE" show "$dest/WIN.PIF"|Out-String)
   if($LASTEXITCODE){throw 'Invalid PIF'}

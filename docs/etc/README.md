@@ -2507,3 +2507,6 @@ post-publication targeted checks.
 - [S23 P52 original argc chain delivery receipt](evidence/t485-s1/s23-p52-result.json).
 - [S23 support/system review](evidence/t485-s1/s23-support-system-review.md) and [point identities](evidence/t485-s1/s23-support-system-points.json).
 - [S23 P53 support/system Full delivery receipt](evidence/t485-s1/s23-p53-result.json).
+- [S23 system/CGA review](evidence/t485-s1/s23-system-cga-review.md) and [point identities](evidence/t485-s1/s23-system-cga-points.json).
+
+- [S23 P54 delivery receipt](evidence/t485-s1/s23-p54-result.json).

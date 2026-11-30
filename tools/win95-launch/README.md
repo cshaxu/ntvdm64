@@ -2,10 +2,10 @@
 
 `APPLY.CMD` prompts for the installed Windows 95 directory and prepares it.
 It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE` and one `WIN.CMD`
-into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts disabled.
+into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled.
 
 Run the installed `PATCH\WIN.CMD` to choose DOSONLY (`0` host commands,
-`1` guest DOS), then whether to enable NTVDM64.386 multitask payloads (`0` no, `1` yes).
+`1` guest DOS), then whether to enable NTVDM64.386 multitask payloads (`0` yes, `1` no).
 These choices are independent. Each launch generates `CONFIG.NT`,
 `AUTOEXEC.NT` and one `WIN.PIF`, using the same staging and comment-toggle
 approach as win31-setup. Windows 95 has no Standard/Enhanced choice.
@@ -16,9 +16,9 @@ Package runtime uses only CMD and released addon tools. Materials come from
 `assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE31.DRV`,
 `SETVER.EXE` and the two drivers. The existing identity-checked preparation of
 `SYSTEM\VMM32.VXD` and `SYSTEM\KRNL386.EXE`, their adjacent
-`.W95LAUNCH.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
+`.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
 The owner-approved RMM binding also prepares `SYSTEM\IOSUBSYS\RMM.PDR`,
-retaining its adjacent `.W95LAUNCH.BAK`. It binds the registered original's
+retaining its adjacent `.BAK`. It binds the registered original's
 DOS7 metadata queries to compat95's private block-mapping capability view.
 RMM remains installed; SB/MIDI and the ordinary DOS CDS are unchanged. Unknown
 RMM identities stop preparation. Failed preparation and UNAPPLY restore the
@@ -37,8 +37,7 @@ modify the system DOS Prompt PIF or the Start menu PIF.
 UNAPPLY removes the dynamic launcher's two device entries, or restores the
 original SYSTEM.INI backup from the retired standalone multitask installer when present,
 then reads the active mouse path from `SYSTEM.INI` and restores each backup
-that exists, without hash checks. It also accepts legacy `.W95LAUNCH.BAK`
-mouse backups. It deletes the entire `PATCH` directory, including user files
+that exists, without hash checks. It deletes the entire `PATCH` directory, including user files
 and LOGO.SYS; missing backups are skipped. No journal is created or required.
 
 Acceptance is the four DOSONLY/multitask combinations, not merely generation
@@ -73,3 +72,5 @@ Large inherited environments can prevent original Win95 sound drivers from
 initializing. The compact generator refuses names or multiline SET output it
 cannot safely represent as DOS batch commands before publishing configuration.
 This is a launch configuration change, not a patch to guest driver binaries.
+
+All interactive choices default to 0: host commands and enabled multitask payloads.

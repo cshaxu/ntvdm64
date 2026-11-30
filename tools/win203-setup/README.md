@@ -23,7 +23,7 @@ returns, enter the same installation directory. Start Windows with:
 O:\w203\PATCH\WIN.CMD
 ```
 
-The installed PATCH contains WIN.CMD, WIN203.PIF, CONFIG.NT, AUTOEXEC.NT and
+The installed PATCH contains WIN.CMD, PIF.EXE, WIN203.PIF, CONFIG.NT, AUTOEXEC.NT and
 SETVER.EXE. Root WIN.PIF and NT profiles match the Win1.01 package convention.
 The TEMP directory is created when needed. No diagnostic TSR is installed.
 
@@ -43,3 +43,10 @@ other setup packages, host images and winnt.zip are unchanged.
 
 See [verification](../../docs/etc/evidence/win203-setup.md) for exact media,
 mouse contract, tested behavior and remaining manual acceptance scope.
+
+The installed WIN.CMD is copied from the package template, as in Win31/Win95.
+It prompts for DOSONLY (0=host commands, 1=guest DOS), default 0, then regenerates
+CONFIG.NT, AUTOEXEC.NT and WIN.PIF using the shared staging/cleanup structure.
+Windows 2.03 does not support enhanced-mode VxDs; there is no NTVDM64.386 switch.
+The mouse driver remains part of the original Setup-assembled installation.
+The new DOSONLY=1 launch choice has not yet received interactive runtime acceptance.

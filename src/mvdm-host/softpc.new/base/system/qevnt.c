@@ -110,8 +110,10 @@ q_event_init(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 117
 
      host_ica_lock();
 
@@ -203,8 +205,16 @@ add_q_event_t(
 
 #ifdef MONITOR
 #error Excluded unsupported quick-event hardware monitor path
+
+
+
+
+
+
+
+
+
 #else  /* MONITOR */
-#line 218
 
         QEVHANDLE   qevHandle;
         PLIST_ENTRY Next;
@@ -522,8 +532,10 @@ quick_tick_recalibrate(void)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 539
 
      host_ica_lock();
 

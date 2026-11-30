@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$ToolRoot,
-    [Parameter(Mandatory)][string]$BuildRoot
+    [Parameter(Mandatory)][string]$BuildRoot,
+    [ValidateSet('101','203')][string]$Version = '101'
 )
 $ErrorActionPreference = 'Stop'
 $ToolRoot = (Resolve-Path -LiteralPath $ToolRoot).Path
@@ -11,6 +12,8 @@ if ((Join-Path $BuildRoot 'm\PATCH\TEMP\CONFIG.NT').Length -gt 63) {
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $release = Join-Path $repo 'assets/release'
+$displayVersion = if($Version -eq '101'){'1.01'}else{'2.03'}
+$winBin = if($Version -eq '101'){'WIN100'}else{'WIN200'}
 foreach ($name in @('PIF.EXE','HASH.EXE','MOUSE.DRV')) {
     if (Test-Path -LiteralPath (Join-Path $ToolRoot $name)) {
         throw "Win1.01 tool directory must not duplicate released $name"
@@ -28,7 +31,8 @@ if ($LASTEXITCODE -ne 0 -or $closeView -notcontains 'STANDARD.MS_FLAGS=0x10' -or
 function New-Media([string]$Name) {
     $media = Join-Path $BuildRoot $Name
     New-Item -ItemType Directory -Force -Path $media | Out-Null
-    foreach ($name in @('SETUP.EXE','SETUP.LBL','KERNEL.EXE','USER.EXE','GDI.EXE','DISK1','DISK2','DISK3','DISK4','DISK5','MOUSE.DRV')) {
+    $required = if($Version -eq '101'){@('SETUP.EXE','SETUP.LBL','KERNEL.EXE','USER.EXE','GDI.EXE','DISK1','DISK2','DISK3','DISK4','DISK5','MOUSE.DRV')}else{@('SETUP.EXE','SETUP.INF','KERNEL.EXE','USER.EXE','GDI.EXE','MOUSE.DRV')}
+    foreach ($name in $required) {
         [IO.File]::WriteAllBytes((Join-Path $media $name), [Text.Encoding]::ASCII.GetBytes($name))
     }
     return $media
@@ -53,12 +57,13 @@ function Invoke-Setup([string]$Media, [string]$Install, [int]$ExitCode) {
     $fake = Join-Path $bin 'run16.cmd'
     $body = @"
 @echo off
+if /i "%~x1"==".EXE" exit /b 0
 if not exist "%~1" exit /b 91
 if not exist "%~dp1CONFIG.NT" exit /b 93
 findstr /r /i /c:"^[ ]*dosonly[ ]*$" "%~dp1CONFIG.NT" >nul && exit /b 92
-if not "%WIN101_TEST_EXIT%"=="0" exit /b %WIN101_TEST_EXIT%
-mkdir "%WIN101_TEST_INSTALL%" >nul 2>nul
-for %%F in (WIN.COM WIN100.BIN WIN100.OVL SETUP.EXE) do type nul > "%WIN101_TEST_INSTALL%\%%F"
+if not "$ExitCode"=="0" exit /b $ExitCode
+mkdir "$Install" >nul 2>nul
+for %%F in (WIN.COM $winBin.BIN $winBin.OVL SETUP.EXE) do type nul > "$Install\%%F"
 exit /b 0
 "@
     [IO.File]::WriteAllText($fake, $body, [Text.Encoding]::ASCII)
@@ -109,13 +114,13 @@ foreach ($expected in @(
     if (!$applyOutput.Contains($expected)) { throw "APPLY action report missing: $expected" }
 }
 $patch = Join-Path $media 'PATCH'
-foreach ($name in @('SETUP.CMD','PIF.EXE','HASH.EXE','SETVER.EXE')) {
+foreach ($name in @('SETUP.CMD','WIN.CMD','PIF.EXE','HASH.EXE','SETVER.EXE')) {
     if (!(Test-Path -LiteralPath (Join-Path $patch $name) -PathType Leaf)) { throw "PATCH missing $name" }
 }
-if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE') {
+if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE,WIN.CMD') {
     throw 'media PATCH did not contain exactly the declared helpers'
 }
-if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $release 'MOUSE101.DRV')).Hash) {
+if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $release "MOUSE$Version.DRV")).Hash) {
     throw 'media root did not receive the released replacement mouse driver'
 }
 if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV.BAK')).Hash -ne $originalMouse) {
@@ -130,10 +135,10 @@ foreach ($name in @('configure-launch.ps1','run-setup.ps1','win.cmd.template','W
 }
 Invoke-Setup $media $install 0
 if (Test-Path -LiteralPath (Join-Path $patch 'TEMP')) { throw 'successful SETUP.CMD retained TEMP' }
-if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE') {
+if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE,WIN.CMD') {
     throw 'successful SETUP.CMD retained non-helper media PATCH state'
 }
-foreach ($name in @('WIN101.PIF','CONFIG.NT','AUTOEXEC.NT','WIN.CMD','SETVER.EXE')) {
+foreach ($name in @("WIN$Version.PIF",'CONFIG.NT','AUTOEXEC.NT','WIN.CMD','PIF.EXE','SETVER.EXE')) {
     if (!(Test-Path -LiteralPath (Join-Path $install "PATCH\$name") -PathType Leaf)) { throw "installed PATCH missing $name" }
 }
 foreach ($name in @('WIN.PIF','CONFIG.NT','AUTOEXEC.NT')) {
@@ -144,20 +149,45 @@ foreach ($name in @('PATCH\CONFIG.NT','CONFIG.NT')) {
     if ($config -match '(?im)^\s*dosonly\s*$') { throw "Installed profile unexpectedly enables DOSONLY: $name" }
     if ($config -notmatch '(?im)^\s*device=.*SETVER\.EXE\s*$') { throw "Installed profile lost SETVER: $name" }
 }
-$installedPif=& (Join-Path $release 'PIF.EXE') show (Join-Path $install 'PATCH\WIN101.PIF')
+$installedPif=& (Join-Path $release 'PIF.EXE') show (Join-Path $install "PATCH\WIN$Version.PIF")
 if ($LASTEXITCODE -ne 0 -or $installedPif -notcontains 'STANDARD.CLOSE_ON_EXIT=YES') {
     throw 'installed Windows launch PIF must be valid and CloseOnExit'
 }
-if ((Get-Content -LiteralPath (Join-Path $install 'PATCH\WIN.CMD') -Raw) -notmatch '(?im)^call run16 ') {
+if ((Get-Content -LiteralPath (Join-Path $install 'PATCH\WIN.CMD') -Raw) -notmatch '(?im)^call "%RUN16%" ') {
     throw 'installed WIN.CMD does not resolve run16 through PATH'
 }
 $winCmd = Get-Content -LiteralPath (Join-Path $install 'PATCH\WIN.CMD') -Raw
-if ($winCmd -notmatch '(?im)^set "TEMP=%~dp0TEMP"' -or $winCmd -match '(?i)SystemRoot%\\Temp') {
+if ($winCmd -notmatch '(?im)^set "TEMP=%PATCH%TEMP"' -or $winCmd -match '(?i)SystemRoot%\\Temp') {
     throw 'Installed launcher must use its own TEMP directory, not the host Windows directory'
 }
+# A native, single-file hash tool stands in for run16.exe: it verifies that the
+# selected PIF exists and exits without launching guest code. This checks CMD
+# option/profile generation, not Windows execution or DOSONLY scheduling.
+$launchBin=Join-Path $BuildRoot 'launch-bin'
+New-Item -ItemType Directory $launchBin|Out-Null
+Copy-Item (Join-Path $release 'HASH.EXE') "$launchBin/run16.exe"
+$savedPath=$env:PATH
+try {
+ $env:PATH="$launchBin;$env:SystemRoot\System32"
+ foreach($choice in @('', '0', '1', '0')) {
+  [IO.File]::WriteAllText("$BuildRoot/launch-input.txt","$choice`r`n",[Text.Encoding]::ASCII)
+  & cmd.exe /d /c "call `"$install\PATCH\WIN.CMD`" < `"$BuildRoot\launch-input.txt`"" | Out-Null
+  if($LASTEXITCODE){throw 'Installed launcher rejected a valid choice'}
+  $config=Get-Content "$install/PATCH/CONFIG.NT" -Raw
+  if(($config -match '(?im)^dosonly\s*$') -ne ($choice -eq '1')){throw 'Generated DOSONLY selection differs'}
+  if($config -notmatch '(?im)^device=.*SETVER\.EXE\s*$' -or $config -match '(?i)\.386'){throw 'Real-mode profile driver contract differs'}
+  $view=& "$release/PIF.EXE" show "$install/PATCH/WIN.PIF"
+  if($LASTEXITCODE -or $view -notcontains "PROGRAM=$install\WIN.COM"){throw 'Generated WIN.PIF target differs'}
+  if(Test-Path "$install/PATCH/WINCFG"){throw 'Installed launcher retained staging'}
+ }
+ $beforeInvalid=(Get-FileHash "$install/PATCH/WIN.PIF").Hash
+ [IO.File]::WriteAllText("$BuildRoot/launch-input.txt","9`r`n",[Text.Encoding]::ASCII)
+ & cmd.exe /d /c "call `"$install\PATCH\WIN.CMD`" < `"$BuildRoot\launch-input.txt`"" | Out-Null
+ if($LASTEXITCODE -ne 4 -or (Get-FileHash "$install/PATCH/WIN.PIF").Hash -ne $beforeInvalid){throw 'Invalid choice changed the launch profile'}
+} finally {$env:PATH=$savedPath}
 [IO.File]::WriteAllText((Join-Path $patch 'KEEP.TXT'), 'owner content', [Text.Encoding]::ASCII)
 $unapplyOutput = Invoke-Unapply $media
-if (!$unapplyOutput.Contains('Windows 1.01 media restored.')) { throw 'UNAPPLY completion missing' }
+if (!$unapplyOutput.Contains("Windows $displayVersion media restored.")) { throw 'UNAPPLY completion missing' }
 if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne $originalMouse) {
     throw 'UNAPPLY.CMD did not restore the original root driver bytes'
 }
@@ -165,7 +195,9 @@ if (Test-Path -LiteralPath (Join-Path $media 'MOUSE.DRV.BAK')) { throw 'UNAPPLY.
 foreach ($name in @('SETUP.CMD','PIF.EXE','HASH.EXE','SETVER.EXE')) {
     if (Test-Path -LiteralPath (Join-Path $patch $name)) { throw "UNAPPLY.CMD retained helper $name" }
 }
-if (Test-Path -LiteralPath $patch) { throw 'UNAPPLY.CMD retained PATCH directory' }
+if($Version -eq '101') {
+ if (Test-Path -LiteralPath $patch) { throw 'UNAPPLY.CMD retained PATCH directory' }
+} elseif((Get-Content "$patch/KEEP.TXT" -Raw) -cne 'owner content') {throw 'Win2.03 UNAPPLY removed unrelated owner file'}
 Invoke-Unapply $media 2
 
 $failedMedia = New-Media 'f'
@@ -180,4 +212,4 @@ Invoke-Apply $conflictingMedia 5
 if ((Get-FileHash -LiteralPath (Join-Path $conflictingMedia 'MOUSE.DRV')).Hash -ne $beforeConflict) {
     throw 'conflicting backup failure overwrote the original media driver'
 }
-'PASS Win1.01 APPLY/UNAPPLY/SETUP CMD orchestration, generated profile, recovery, and cleanup'
+"PASS Win$displayVersion APPLY/UNAPPLY/SETUP CMD orchestration, generated profile, recovery, and cleanup"

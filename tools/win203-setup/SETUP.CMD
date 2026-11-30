@@ -8,7 +8,7 @@ set "TEMP=%PATCH%\TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || goto work_failure
 
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE) do if not exist "%PATCH%\%%F" goto missing_tool
+for %%F in (WIN.CMD PIF.EXE HASH.EXE SETVER.EXE) do if not exist "%PATCH%\%%F" goto missing_tool
 if not defined RUN16 (
   where /q run16
   if errorlevel 1 (
@@ -96,28 +96,13 @@ copy /y "%ROOT%\PATCH\CONFIG.NT" "%ROOT%\CONFIG.NT" >nul || exit /b 1
 copy /y "%ROOT%\PATCH\AUTOEXEC.NT" "%ROOT%\AUTOEXEC.NT" >nul || exit /b 1
 copy /y "%ROOT%\PATCH\WIN203.PIF" "%ROOT%\WIN.PIF" >nul || exit /b 1
 if exist "%ROOT%\SETUP.EXE" "%PATCH%\PIF.EXE" create "%ROOT%\SETUP.PIF" --title "Windows 2.03 Setup" --program "%ROOT%\SETUP.EXE" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
->"%ROOT%\PATCH\WIN.CMD" (
-  echo @echo off
-  echo setlocal EnableExtensions DisableDelayedExpansion
-  echo where /q run16
-  echo if errorlevel 1 ^(echo Cannot find run16 in PATH.^& exit /b 2^)
-  echo set "TEMP=%%~dp0TEMP"
-  echo set "TMP=%%TEMP%%"
-  echo if not exist "%%TEMP%%\" mkdir "%%TEMP%%" ^|^| exit /b 4
-  echo pushd "%%~dp0.." ^|^| exit /b 3
-  echo set "RUN16="
-  echo for /f "delims=" %%%%I in ^('where run16.exe'^) do if not defined RUN16 set "RUN16=%%%%I"
-  echo set "PATH=%%~dp0..;%%SystemRoot%%\system32"
-  echo call "%%RUN16%%" "%%~dp0WIN203.PIF"
-  echo set "WIN203_RESULT=%%errorlevel%%"
-  echo popd
-  echo exit /b %%WIN203_RESULT%%
-)
+copy /y "%PATCH%\WIN.CMD" "%ROOT%\PATCH\WIN.CMD" >nul || exit /b 1
+copy /y "%PATCH%\PIF.EXE" "%ROOT%\PATCH\PIF.EXE" >nul || exit /b 1
 echo Installed PATCH profile is ready: %ROOT%\PATCH\WIN.CMD
 exit /b 0
 
 :missing_tool
-echo PATCH is incomplete: PIF.EXE, HASH.EXE and SETVER.EXE are required.
+echo PATCH is incomplete: WIN.CMD, PIF.EXE, HASH.EXE and SETVER.EXE are required.
 set "RESULT=2"
 goto cleanup
 

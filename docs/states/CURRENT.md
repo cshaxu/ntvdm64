@@ -48,11 +48,23 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review230/429 differing host files,3167/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:3174initialpoints total,
-4147initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending570audit+12audio=582rows. Partial restoration does
+Ordered source review240/429 differing host files,3459/7321initialpoints.
+Seven directly coupled points (five WOW, two startup) examined:3466initialpoints total,
+3855initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending574audit+12audio=586rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
+P54 files231-240 complete: system/CGA original layout restored;
+PIC cancellation, DLL calling ABI and CGA void prototypes remain pending.
+Batch-288points/-287lines; census1340/797/968/372,5402/43625.
+Cached build0, dual26 and final-package Full32/32 pass; checkpoint240,next250.
+Cumulative reduction2893points/3454lines. Commit/push finalize this batch.
+Owner-directed W31 rename preserves all444 file hashes. Host WAV enumeration
+was zero during SB initialization failures; Remote Audio subsequently returned.
+P53 and P54 then both passed enhanced desktop/fullscreen roundtrip/normal exit.
+No product sound change or SB/MIDI removal; failed attempts remain recorded.
+Joint launch-tool audit/tests pass; unfinished other-session win30-setup is preserved.
+[Review](../etc/evidence/t485-s1/s23-system-cga-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p54-result.json).
 P53 delivered files227-230:original support/system layout and redundant sound
 declaration restored. Batch-54/-55; cumulative reduction2605points/3167lines.
 Cached build0,dual26,final-package Full32/32 passed; checkpoint230,next240.
@@ -104,40 +116,11 @@ checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
   core61,real WOW/NESticle passed. Commit b7a4124a7 pushed.
   [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
 
-## P15-P21 deliveries
+## Earlier S23 deliveries
 
-Files36-61 delivered with targeted checks and ten-file Full checkpoints.
-Original attempts and package identities remain in receipts
-[P15](../etc/evidence/t485-s1/s23-p15-result.json),
-[P16](../etc/evidence/t485-s1/s23-p16-result.json),
-[P17](../etc/evidence/t485-s1/s23-p17-result.json),
-[P18](../etc/evidence/t485-s1/s23-p18-result.json),
-[P19](../etc/evidence/t485-s1/s23-p19-result.json),
-[P20](../etc/evidence/t485-s1/s23-p20-result.json) and
-[P21](../etc/evidence/t485-s1/s23-p21-result.json).
-
-## P22 delivery
-
-Files62-70 OEM process and BIOS:247points/299lines removed, no semantic change.
-Two reset CPU40 guards and29 OEM functional points remain pending; historical
-DOSX labels are not treated as current XP runtime proof. Cached build0,
-dual26 hashes, four OEM fixtures and final-package Full28/28 passed.
-[Review](../etc/evidence/t485-s1/s23-oem-bios-review.md), [receipt](../etc/evidence/t485-s1/s23-p22-result.json).
-
-## P23 delivery
-
-Files71-75:26points/26lines removed; five functional/ABI points pending.
-Cached build0, dual26 hashes, PIC/NIDDB contracts and real Win31 enhanced
-window/fullscreen roundtrip passed. virtual.c reviewed without source changes.
-[Review](../etc/evidence/t485-s1/s23-bios-tail-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p23-result.json).
-
-## P24 delivery
-
-Files76-80:5points/5lines removed; five residual points pending. Original-header
-PUSHF compile proves missing EFLAGS declaration. CPU descriptor/debug chains
-reviewed. Cached build0, dual26 hashes, four CPU tests and Full28/28 passed.
-[Review](../etc/evidence/t485-s1/s23-cpu-entry-review.md), [receipt](../etc/evidence/t485-s1/s23-p24-result.json).
+P15-P24 delivered files36-80 with targeted checks and Full checkpoints.
+Their original attempts, identities and limitations remain in the indexed
+[delivery receipts](../etc/evidence/t485-s1/README.md).
 
 ## S22 Closure Record
 
@@ -288,11 +271,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P53:1340files,797byte-identical,
-960nonerror-identical,380different,5690points/43912lines;
-deleted33241/added10671. All use pinned XP raw objects.
-P53 versus P52:files0/byte-identical0/excluded-identical+3/different-3,
-points-54/lines-55(deleted0/added-55). Build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P54:1340files,797byte-identical,
+968nonerror-identical,372different,5402points/43625lines;
+deleted33241/added10384. All use pinned XP raw objects.
+P54 versus P53:files0/byte-identical0/excluded-identical+8/different-8,
+points-288/lines-287(deleted0/added-287). Build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

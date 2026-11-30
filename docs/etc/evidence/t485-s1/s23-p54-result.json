@@ -1,0 +1,2619 @@
+{
+  "scope": "T485 S23 P54 files231-240 and owner-authorized joint launch-tool audit; 240-file Full checkpoint",
+  "base_commit": "cd85acd78",
+  "package": "build\\t485-s23\\p54\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "full": {
+    "exit": 0,
+    "passed": 32,
+    "required": 32,
+    "gates": [
+      {
+        "evidence": "build\\t485-s23\\p54\\full\\completed-gates.json",
+        "Gate": "guest-media",
+        "ElapsedMs": 1488,
+        "CleanupMs": 413,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "Passed": true,
+        "evidence": "build\\t485-s23\\p54\\desktop-retry-standard\\runtime\\matrix-results.json",
+        "input_relocation": "owned q30 source rebased from original O:/W31"
+      },
+      {
+        "Gate": "win31-enhanced",
+        "Passed": true,
+        "evidence": "build\\t485-s23\\p54\\enhanced-audio-restored\\runtime\\matrix-results.json",
+        "input_relocation": "owned q31 copy of restored O:/W31; Remote Audio available"
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-remainder\\completed-gates.json",
+        "Gate": "win95",
+        "ElapsedMs": 105581,
+        "CleanupMs": 393,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "guest-lfn",
+        "ElapsedMs": 50192,
+        "CleanupMs": 367,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "guest-audio",
+        "ElapsedMs": 153444,
+        "CleanupMs": 377,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "win31-wav",
+        "ElapsedMs": 105243,
+        "CleanupMs": 370,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "win31-midi",
+        "ElapsedMs": 94442,
+        "CleanupMs": 378,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "win95-wav",
+        "ElapsedMs": 120779,
+        "CleanupMs": 425,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "win95-midi",
+        "ElapsedMs": 119443,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 26057,
+        "CleanupMs": 390,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 26112,
+        "CleanupMs": 386,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18229,
+        "CleanupMs": 324,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17938,
+        "CleanupMs": 350,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "console-input-batch",
+        "ElapsedMs": 21234,
+        "CleanupMs": 451,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 187,
+        "CleanupMs": 398,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66498,
+        "CleanupMs": 391,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "Console-17",
+        "ElapsedMs": 44176,
+        "CleanupMs": 312,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "Window-17",
+        "ElapsedMs": 37719,
+        "CleanupMs": 261,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "rpc",
+        "ElapsedMs": 11206,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "native-gui",
+        "ElapsedMs": 8404,
+        "CleanupMs": 423,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "version-negatives",
+        "ElapsedMs": 1414,
+        "CleanupMs": 374,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "strict-dir",
+        "ElapsedMs": 12308,
+        "CleanupMs": 360,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 36150,
+        "CleanupMs": 455,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "cooked-return",
+        "ElapsedMs": 40524,
+        "CleanupMs": 366,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3568,
+        "CleanupMs": 414,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7745,
+        "CleanupMs": 454,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "session-isolation",
+        "ElapsedMs": 9804,
+        "CleanupMs": 319,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3373,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 6989,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7236,
+        "CleanupMs": 359,
+        "Passed": true
+      },
+      {
+        "evidence": "build\\t485-s23\\p54\\full-tail\\completed-gates.json",
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20539,
+        "CleanupMs": 373,
+        "Passed": true
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "full",
+        "Gate": "guest-media",
+        "ElapsedMs": 1488,
+        "CleanupMs": 413,
+        "Passed": true
+      },
+      {
+        "attempt": "full",
+        "Gate": "win31-standard",
+        "ElapsedMs": 98,
+        "CleanupMs": 399,
+        "Passed": false
+      },
+      {
+        "attempt": "full",
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 29,
+        "CleanupMs": 413,
+        "Passed": false
+      },
+      {
+        "attempt": "full",
+        "Gate": "win95",
+        "ElapsedMs": 112124,
+        "CleanupMs": 453,
+        "Passed": true
+      },
+      {
+        "attempt": "full-remainder",
+        "Gate": "win31-standard",
+        "ElapsedMs": 197633,
+        "CleanupMs": 377,
+        "Passed": false
+      },
+      {
+        "attempt": "full-remainder",
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 225204,
+        "CleanupMs": 329,
+        "Passed": false
+      },
+      {
+        "attempt": "full-remainder",
+        "Gate": "win95",
+        "ElapsedMs": 105581,
+        "CleanupMs": 393,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "guest-lfn",
+        "ElapsedMs": 50192,
+        "CleanupMs": 367,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "guest-audio",
+        "ElapsedMs": 153444,
+        "CleanupMs": 377,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "win31-wav",
+        "ElapsedMs": 105243,
+        "CleanupMs": 370,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "win31-midi",
+        "ElapsedMs": 94442,
+        "CleanupMs": 378,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "win95-wav",
+        "ElapsedMs": 120779,
+        "CleanupMs": 425,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "win95-midi",
+        "ElapsedMs": 119443,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 26057,
+        "CleanupMs": 390,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 26112,
+        "CleanupMs": 386,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18229,
+        "CleanupMs": 324,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17938,
+        "CleanupMs": 350,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "console-input-batch",
+        "ElapsedMs": 21234,
+        "CleanupMs": 451,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 187,
+        "CleanupMs": 398,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66498,
+        "CleanupMs": 391,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "Console-17",
+        "ElapsedMs": 44176,
+        "CleanupMs": 312,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "Window-17",
+        "ElapsedMs": 37719,
+        "CleanupMs": 261,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "rpc",
+        "ElapsedMs": 11206,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "native-gui",
+        "ElapsedMs": 8404,
+        "CleanupMs": 423,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "version-negatives",
+        "ElapsedMs": 1414,
+        "CleanupMs": 374,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "strict-dir",
+        "ElapsedMs": 12308,
+        "CleanupMs": 360,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 36150,
+        "CleanupMs": 455,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "cooked-return",
+        "ElapsedMs": 40524,
+        "CleanupMs": 366,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3568,
+        "CleanupMs": 414,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7745,
+        "CleanupMs": 454,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "session-isolation",
+        "ElapsedMs": 9804,
+        "CleanupMs": 319,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3373,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 6989,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7236,
+        "CleanupMs": 359,
+        "Passed": true
+      },
+      {
+        "attempt": "full-tail",
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20539,
+        "CleanupMs": 373,
+        "Passed": true
+      }
+    ]
+  },
+  "identities": {
+    "source_hashes_verified": 3086,
+    "guest_byte_identical": 1746,
+    "publication": [
+      {
+        "sha256": "26052E363F0ED76220FCAF0124D01FB38254C54E6709F74F08E247D0ECD73F4D",
+        "path": "assets\\release\\NTVDMD.DLL"
+      },
+      {
+        "sha256": "26052E363F0ED76220FCAF0124D01FB38254C54E6709F74F08E247D0ECD73F4D",
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+      },
+      {
+        "sha256": "2B35989DC86EFAADDBCB898C7F9B229B0B0CD2BA000058DA9502077A741A3CCE",
+        "path": "assets\\release\\VJOY.DLL"
+      },
+      {
+        "sha256": "2B35989DC86EFAADDBCB898C7F9B229B0B0CD2BA000058DA9502077A741A3CCE",
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+      },
+      {
+        "sha256": "7327B808D9E241304EA48B74C9E929B276BB6AC7DDD8B64DF91646FD6DE2E3C2",
+        "path": "assets\\release\\VCDEX.DLL"
+      },
+      {
+        "sha256": "7327B808D9E241304EA48B74C9E929B276BB6AC7DDD8B64DF91646FD6DE2E3C2",
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+      },
+      {
+        "sha256": "9D279A0147C709353BCA9155265CF1A200AADE65E93499D9B49D36B2B136F9D2",
+        "path": "assets\\release\\run16.exe"
+      },
+      {
+        "sha256": "9D279A0147C709353BCA9155265CF1A200AADE65E93499D9B49D36B2B136F9D2",
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+      },
+      {
+        "sha256": "6E5DE5714975A34E1BC603349C163451A3B635FE7414E3752EF3CC7F5D9F4BCC",
+        "path": "assets\\release\\ntsrv.exe"
+      },
+      {
+        "sha256": "6E5DE5714975A34E1BC603349C163451A3B635FE7414E3752EF3CC7F5D9F4BCC",
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+      },
+      {
+        "sha256": "E4ECFCFD6CE3612CAFC0CB67E96EDD4722D736E742D9597343C6C8E9B2C9157B",
+        "path": "assets\\release\\ntcon.exe"
+      },
+      {
+        "sha256": "E4ECFCFD6CE3612CAFC0CB67E96EDD4722D736E742D9597343C6C8E9B2C9157B",
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+      },
+      {
+        "sha256": "AF3D78867C0B6485F48E00BA80C90710C44170C4B5C42306F992BD3F55C83C2D",
+        "path": "assets\\release\\ntvdm.exe"
+      },
+      {
+        "sha256": "AF3D78867C0B6485F48E00BA80C90710C44170C4B5C42306F992BD3F55C83C2D",
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+      },
+      {
+        "sha256": "AE6E409B1044227695A02C51097A34B39BD822A31E84EAFACC5366A3C7E531F5",
+        "path": "assets\\release\\ntvwm.exe"
+      },
+      {
+        "sha256": "AE6E409B1044227695A02C51097A34B39BD822A31E84EAFACC5366A3C7E531F5",
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+      },
+      {
+        "sha256": "046159697EC8FDCC7DC37E32E9E28438D54B3541697572DD8D8AE4E7B616C492",
+        "path": "assets\\release\\ntmon.exe"
+      },
+      {
+        "sha256": "046159697EC8FDCC7DC37E32E9E28438D54B3541697572DD8D8AE4E7B616C492",
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+      },
+      {
+        "sha256": "7D71472EF7B488F44FF13D7574EF9EA3920D4320E75AD79B69A09D9E96137D01",
+        "path": "assets\\release\\WOW32.DLL"
+      },
+      {
+        "sha256": "7D71472EF7B488F44FF13D7574EF9EA3920D4320E75AD79B69A09D9E96137D01",
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+      },
+      {
+        "sha256": "6A14FB6E229E9CDF5C2ACB7B6536BDF69BFD38C2766D4B0B5C535900B508007F",
+        "path": "assets\\release\\VDMREDIR.DLL"
+      },
+      {
+        "sha256": "6A14FB6E229E9CDF5C2ACB7B6536BDF69BFD38C2766D4B0B5C535900B508007F",
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+      },
+      {
+        "sha256": "141BC9BE2271AD6ADAED75B61BD06E661AFECDE94E723D930BF9F89EEB032F80",
+        "path": "assets\\release\\nthook32.dll"
+      },
+      {
+        "sha256": "141BC9BE2271AD6ADAED75B61BD06E661AFECDE94E723D930BF9F89EEB032F80",
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+      },
+      {
+        "sha256": "69B98629F90E2D4555FC34DA552477E4CCCE9BA5E43F4FA4B221C72F3A3052F7",
+        "path": "assets\\release\\nthook64.dll"
+      },
+      {
+        "sha256": "69B98629F90E2D4555FC34DA552477E4CCCE9BA5E43F4FA4B221C72F3A3052F7",
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+      }
+    ],
+    "isolation": [
+      {
+        "name": "NTVDMD.DLL",
+        "published_sha256": "26052e363f0ed76220fcaf0124d01fb38254c54e6709f74f08e247d0ecd73f4d",
+        "test_sha256": "99efeee37f35dda59512530c652afce7df8e88a4f58df002eb1d6d7ee78c32e2",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VCDEX.DLL",
+        "published_sha256": "7327b808d9e241304ea48b74c9e929b276bb6ac7ddd8b64df91646fd6de2e3c2",
+        "test_sha256": "e0e039c41fec6dd3826efa79322b94708823942f47049b3f94f13fcb265eb3c9",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "published_sha256": "6a14fb6e229e9cdf5c2acb7b6536bdf69bfd38c2766d4b0b5c535900b508007f",
+        "test_sha256": "3abb090c7a1939212d6b3491dac4eacba001361971b67ce30de0af5b66e69972",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VJOY.DLL",
+        "published_sha256": "2b35989dc86efaaddbcb898c7f9b229b0b0cd2ba000058da9502077a741a3cce",
+        "test_sha256": "7c50b488ab484eb50d1ae322c4559db2ad621159fb753c8a4654e7a0b293b645",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "WOW32.DLL",
+        "published_sha256": "7d71472ef7b488f44ff13d7574ef9ea3920d4320e75ad79b69a09d9e96137d01",
+        "test_sha256": "6bec2a7891a93d623706c1c6f75afc99457083171df6b982d6a74cc21b57f67c",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntcon.exe",
+        "published_sha256": "e4ecfcfd6ce3612cafc0cb67e96edd4722d736e742d9597343c6c8e9b2c9157b",
+        "test_sha256": "042bc65ef0d722e094aa6efb5584d227a5ad707f582e7bc6cccf2d1ce55ba8fb",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook32.dll",
+        "published_sha256": "141bc9be2271ad6adaed75b61bd06e661afecde94e723d930bf9f89eeb032f80",
+        "test_sha256": "2471e4137de0f0edd895827df986b154d667c4b2357ed0d393f909d41cb53e27",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook64.dll",
+        "published_sha256": "69b98629f90e2d4555fc34da552477e4ccce9ba5e43f4fa4b221c72f3a3052f7",
+        "test_sha256": "0bd4e035fd96c1ede65895c8fec58e64aced236eb2d6b0b5c9d66ad72ed9fc8c",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntmon.exe",
+        "published_sha256": "046159697ec8fdcc7dc37e32e9e28438d54b3541697572dd8d8ae4e7b616c492",
+        "test_sha256": "3367a366ea95ba047ebf149588308264baeee3ae635f27843aa0cad5b6db07bf",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntsrv.exe",
+        "published_sha256": "6e5de5714975a34e1bc603349c163451a3b635fe7414e3752ef3cc7f5d9f4bcc",
+        "test_sha256": "67a0a9fe62c2dde1695a709bc9f02ab3e8d88a30383cbecc7e2d6823c72006fa",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvdm.exe",
+        "published_sha256": "af3d78867c0b6485f48e00ba80c90710c44170c4b5c42306f992bd3f55c83c2d",
+        "test_sha256": "3d1c76db420978c1b39f8a60d5029f4fd9089a2c7b6ebf9fdc5dcb4969625942",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvwm.exe",
+        "published_sha256": "ae6e409b1044227695a02c51097a34b39bd822a31e84eafacc5366a3c7e531f5",
+        "test_sha256": "88feba26fe10834ed3a566d6fd91f9f8a6e2738f492a838ce514cb92d18a5f5f",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "run16.exe",
+        "published_sha256": "9d279a0147c709353bca9155265cf1a200aade65e93499d9b49d36b2b136f9d2",
+        "test_sha256": "c380691c30cb5f85aa08c36e4a58433677792a52fba0066a48f3a694b3130e04",
+        "published_uuid_bytes": "4d4e2728d1644c47ad8c2faac6022ffb",
+        "test_uuid_bytes": "19884cde46bb034ebbfb65807943d074",
+        "only_uuid_changed": true
+      }
+    ]
+  },
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 960,
+    "nonerror_different": 380,
+    "points": 5690,
+    "lines": 43912,
+    "deleted": 33241,
+    "added": 10671
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 968,
+    "nonerror_different": 372,
+    "points": 5402,
+    "lines": 43625,
+    "deleted": 33241,
+    "added": 10384
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 8,
+    "nonerror_different": -8,
+    "points": -288,
+    "lines": -287,
+    "deleted": 0,
+    "added": -287
+  },
+  "proof": {
+    "path": "docs\\etc\\evidence\\t485-s1\\s23-system-cga-points.json",
+    "sha256": "6bbbf799f540c28e750ac1980c1c68df280b8fbe8d2bfe448863150edf50a8cc"
+  },
+  "progress": {
+    "ordered_files": 240,
+    "total_files": 429,
+    "ordered_initial_points": 3459,
+    "coupled_initial_points": 7,
+    "initial_examined": 3466,
+    "initial_total": 7321,
+    "remaining_initial": 3855,
+    "pending": 586,
+    "approved": 0,
+    "delivered_reduction_points": 2893,
+    "delivered_reduction_lines": 3454,
+    "last_full_checkpoint": 240,
+    "next_full_checkpoint": 250
+  },
+  "tool_tests": {
+    "tool-win31.log": "31ca9a16684fc3c3ffcf2fdc30b8b18a9c3e31cb026404084048f27dab64f870",
+    "tool-win95.log": "d16e768f57a9d0ba36c07e863be026b322dad3611e28c04a9ab638351fe046cf",
+    "realmode-retry-101.log": "6e14d04d0914d30946bee268da8f264b5b647f18dcb93239f66c9f51d2109590",
+    "realmode-retry-203.log": "9e3165c2e85babf5b06fb3c152803609cc238aa3a26c64999e35d71f35244728",
+    "tool-win95-apply-final.log": "34468aeb4587ef421b940a55120a931423998881f18260d32c3c6fcc32bbc4e4"
+  },
+  "environment_reconciliation": {
+    "installation_rename": {
+      "files": {
+        "O:\\W31-O": [
+          {
+            "sha256": "0A9BF4C2B75477B9B55EB391CF9EE65D9E64B3E098E8B13D740835C206784221",
+            "path": "\\_DEFAULT.PIF"
+          },
+          {
+            "sha256": "25EFA883732A2C1779CA0764E442FF8A7C409D82E3D31810DDE409D092E8E436",
+            "path": "\\256COLOR.BMP"
+          },
+          {
+            "sha256": "CCEF94CB12D84F622BC121C0108A57B8DE9413BBB62F6BD9B3850DBC71C54DFA",
+            "path": "\\ACCESSOR.GRP"
+          },
+          {
+            "sha256": "5618E89BEAFFA7F064E4AAD2C9FEEC13E069C40783C19CB937618071D8975A4D",
+            "path": "\\APPS.HLP"
+          },
+          {
+            "sha256": "DCDF0AAA81E93F2900786A802B7D209E2C9DB74C447814437AAEBC04573C8234",
+            "path": "\\ARCADE.BMP"
+          },
+          {
+            "sha256": "CF7EC448EF6D563DC0E7955EDBD56171383E3EB4DBA52F751FD21ED6992164EA",
+            "path": "\\ARCHES.BMP"
+          },
+          {
+            "sha256": "FF737448B25451DA60FE0C780572919D18DDE22301098A023FFA94F652F8A025",
+            "path": "\\ARGYLE.BMP"
+          },
+          {
+            "sha256": "C9D8208881E26511780A4EC9B4349C6F2D8A1F2FE768BF7D5D7F09F8A23DE870",
+            "path": "\\AUTOEXEC.WIN"
+          },
+          {
+            "sha256": "EB5D9E01417868BBCA5CB41607FEFAE58AF98542DD0E352C77CC9D9DCFB573FF",
+            "path": "\\BOOTLOG.TXT"
+          },
+          {
+            "sha256": "09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7",
+            "path": "\\CALC.EXE"
+          },
+          {
+            "sha256": "EAEAACBBD768A9F7239CB7B2B8380E9AC6CEFF4C1B69C25BA51B291E70BA1000",
+            "path": "\\CALC.HLP"
+          },
+          {
+            "sha256": "83D5C8D7C81C93FE09C7B202BA28EB558E92308C7C3F90F910AB731DE849E0CE",
+            "path": "\\CALENDAR.EXE"
+          },
+          {
+            "sha256": "42EDF405D2827D44372A772B2AF5BBC27FDEBFF7A6FFAF504EC099D85E12CB5D",
+            "path": "\\CALENDAR.HLP"
+          },
+          {
+            "sha256": "701441778A02F1B63D2D9C8D6406899FA224FDEA5247362D1527FB37CC84C7F6",
+            "path": "\\CANYON.MID"
+          },
+          {
+            "sha256": "E77DC9767B97CCC0D8186B6281606163C58780009DEA173113DE535A816449F4",
+            "path": "\\CARDFILE.EXE"
+          },
+          {
+            "sha256": "B35E0681CEA68125398B29F0FD39F6BCE72BFAAD4E7A8673A13232E4EFA83E54",
+            "path": "\\CARDFILE.HLP"
+          },
+          {
+            "sha256": "191B2A3EA33C0E12921D41F326AEEECD1181D781D7CA3E8E0111343AD25750ED",
+            "path": "\\CARS.BMP"
+          },
+          {
+            "sha256": "3C093C4D3C42086415CB0BF6A0700BEBB6655DD1003CB798AD6A4A65C313113B",
+            "path": "\\CASTLE.BMP"
+          },
+          {
+            "sha256": "E709C65D7972450D98CFCEF88F9C3DDD1D188CA0E821FF9A7E9D634CCCB721B1",
+            "path": "\\CHARMAP.EXE"
+          },
+          {
+            "sha256": "A88339D4722C177E77E50ABC1E914F671DB6737484AE2776CDD72C16B498EFA9",
+            "path": "\\CHARMAP.HLP"
+          },
+          {
+            "sha256": "84798041819704F56EC141ECF2CDC12B95EB8B2C5B4315BA84CAB89B820E6060",
+            "path": "\\CHIMES.WAV"
+          },
+          {
+            "sha256": "E58CC2B4D8411DEFE97C083DF42523EC6A820C8E49B6C03AEF5CE9383BA3EC57",
+            "path": "\\CHITZ.BMP"
+          },
+          {
+            "sha256": "E30478918DBCBC8B514915B721992F9F76C2E19B72EF0F418DD1BF8B3C38AFD5",
+            "path": "\\CHORD.WAV"
+          },
+          {
+            "sha256": "5773A82995D288FB50CF56A0A40549BB090C99ACEA41E84464803E4972BFC6DB",
+            "path": "\\CLIPBRD.EXE"
+          },
+          {
+            "sha256": "698914B98638F23A40CD347B31B7C7EF38CB3385E014983AE1010B5D18402202",
+            "path": "\\CLIPBRD.HLP"
+          },
+          {
+            "sha256": "5F9B99ACABC9C4D57E6CF984BE9013DF94C2582729F355417600F019148BF2F0",
+            "path": "\\CLOCK.EXE"
+          },
+          {
+            "sha256": "3B55F75E5AF96E703B63141EB1D500F02E8526F1D15E10F46A567F624361711C",
+            "path": "\\CONFIG.WIN"
+          },
+          {
+            "sha256": "BAFF2415103219AEF517E1E9B1B06E77C0155FF9C2317ED713454F27EBD671C4",
+            "path": "\\CONTROL.EXE"
+          },
+          {
+            "sha256": "5B1C180242A41D420207B9BA69618C63ACA9648F07DC5FF19CDD820D9E05FA84",
+            "path": "\\CONTROL.HLP"
+          },
+          {
+            "sha256": "635434B84526EA5F00F38FC349DAA8D4DA325B385885324B3C0F5D0E8F4BC39F",
+            "path": "\\CONTROL.INI"
+          },
+          {
+            "sha256": "B5AD2D751F7CAB05D61B372D6A41CE00A49CA653A9CBFAF6F6E093BF01415CD9",
+            "path": "\\DING.WAV"
+          },
+          {
+            "sha256": "BFCFD8FC138331D5A89FA41F5DE07E0D33E9E3AF36EDC42DD3B805CC8B09E0A5",
+            "path": "\\DOSAPP.INI"
+          },
+          {
+            "sha256": "76D4E2445FF75BBDB5624CEC55D1ED22415B8F8EE985AC491AC0FD535DE2431B",
+            "path": "\\DOSPRMPT.PIF"
+          },
+          {
+            "sha256": "0FA17B12826AE22AF03C579B5D15E117CA6F60E33E5E688D02DE6AF8EDDC9414",
+            "path": "\\DRWATSON.EXE"
+          },
+          {
+            "sha256": "5098147F4CDB41E8BB8C0124A53441941832A77B9B00EC585FBD3FC3AFE34FEE",
+            "path": "\\EGYPT.BMP"
+          },
+          {
+            "sha256": "232BD85FF9B2802805FAFC755F18AA0310AF20D21DD72EF749D9182C5A24462D",
+            "path": "\\EMM386.EXE"
+          },
+          {
+            "sha256": "3859D2C671F075F7E6B18CD967487506784FC77147CB57B5A997139671A748D0",
+            "path": "\\EXPAND.EXE"
+          },
+          {
+            "sha256": "65A5072B2BD68218EFF037A569405F5E19B560621017BAD7FFC2DF5160682582",
+            "path": "\\FLOCK.BMP"
+          },
+          {
+            "sha256": "A368CFA18424603179E4A0CEF013F39B9AA355371A8435A14944C1223E3A5B40",
+            "path": "\\GAMES.GRP"
+          },
+          {
+            "sha256": "610A3AC1C59C5813D21C783082CCFD18D6ADB1C0408410A9FA5A5EFFB0666794",
+            "path": "\\GLOSSARY.HLP"
+          },
+          {
+            "sha256": "47EFED8A4D54BEC75E265BE2FA9803E7C6500E4E2008679DF0F04C9880745BB4",
+            "path": "\\HIMEM.SYS"
+          },
+          {
+            "sha256": "8D1ED52496AD68FE580002EFF98A32DB9E2809F0446EB16D5019FC26B9A233EA",
+            "path": "\\HONEY.BMP"
+          },
+          {
+            "sha256": "A20EB31DEAFD3653736AD3A95CE1782181318515C1643E37DFD7224EE27083F9",
+            "path": "\\LEAVES.BMP"
+          },
+          {
+            "sha256": "466CBB510304BF1CFC0B56110557B1CBF0D391B7F64FD0A5C63F838C3E9FAF53",
+            "path": "\\MAIN.GRP"
+          },
+          {
+            "sha256": "F5C7E90F7F49F889E235B49EE214152293BB3F3A20483D437519A44662E8BA0F",
+            "path": "\\MARBLE.BMP"
+          },
+          {
+            "sha256": "7EA75F55E177A10AC86AE1B7299FA11081BEA17364945CA002770ADB90A10AA5",
+            "path": "\\MORICONS.DLL"
+          },
+          {
+            "sha256": "A9B821CDE9EABF72D50E4A730C64E5793C06D55274D9C4C5A0B7C604A30B207A",
+            "path": "\\MPLAYER.EXE"
+          },
+          {
+            "sha256": "FBA8F4FEC8B32DA982FADA3C26BFF3ACE4D31C539C9FD6F374D2129C87C19DF2",
+            "path": "\\MPLAYER.HLP"
+          },
+          {
+            "sha256": "9FB30B63D5D4A6F15B9A3A554A8E9AD51E6B2ED4A44B6FE07F9576D4937AE345",
+            "path": "\\MPLAYER.INI"
+          },
+          {
+            "sha256": "C1D72C3DEB0053FEA2164B091008A1522279487FF360EA55389D149508CCE9DE",
+            "path": "\\MSD.EXE"
+          },
+          {
+            "sha256": "D2DD082F918EA626B1216FEB832E60F2F130407E08934B5FE47A05949925732B",
+            "path": "\\MSD.INI"
+          },
+          {
+            "sha256": "0007330AFE9D4B8B86145CAC52F204BE0B74FB39AD2FFBD102F2142A0CB731F8",
+            "path": "\\NETWORKS.WRI"
+          },
+          {
+            "sha256": "250A4A99FA40E775121D3E5B30F2A9EC7F2BE48748EFB2937A1D16E5E79E8DE3",
+            "path": "\\NOTEPAD.EXE"
+          },
+          {
+            "sha256": "6CE28484E12D400C6EAA265F17C198DF903B8923F62DB3D1B98447594843B8E8",
+            "path": "\\NOTEPAD.HLP"
+          },
+          {
+            "sha256": "3DC30A6B2314358C07879E5BFA811A0F750EE860A0A557F6A8CD12698BC1E3C9",
+            "path": "\\PACKAGER.EXE"
+          },
+          {
+            "sha256": "364D95DAF90358144A3D7D579A97DEBD6373E06586B71FDDA472CFA6CE7C2D12",
+            "path": "\\PACKAGER.HLP"
+          },
+          {
+            "sha256": "8304E5823EB1971BEAF53F790129CBB760090655A848D4374F5EB73E445379BA",
+            "path": "\\PBRUSH.DLL"
+          },
+          {
+            "sha256": "425A5C38BD24FCB2733304579BA8D9880C9C0D1194A95B3783568D262B974CA8",
+            "path": "\\PBRUSH.EXE"
+          },
+          {
+            "sha256": "8A78314ED84C0FC3F5DEDC468E6E8FFB2D9C324B3129299C548EB9593D145572",
+            "path": "\\PBRUSH.HLP"
+          },
+          {
+            "sha256": "3B2A9212A951241801D4B59F029BF6DBF151A46844BEED4565259BA679A601AD",
+            "path": "\\PIFEDIT.EXE"
+          },
+          {
+            "sha256": "A9B348F0B2F163E32614451B9E2CC699124BC69285E80263761D1D6A23204A14",
+            "path": "\\PIFEDIT.HLP"
+          },
+          {
+            "sha256": "BF54EAA57FD4D8C67A32774698E8F8E0E49BB77DE5312509B030C1E1E168B71B",
+            "path": "\\PRINTERS.WRI"
+          },
+          {
+            "sha256": "4A1854ED330A3E5E87DC324A4A835050C1FBBB8ACD47DF77FBF4B82A49509C8E",
+            "path": "\\PRINTMAN.EXE"
+          },
+          {
+            "sha256": "37DA78E9D3915EF6C6FB8A8E5560C4429CD667DDD00FBE4E78895B3CE6300B95",
+            "path": "\\PRINTMAN.HLP"
+          },
+          {
+            "sha256": "81AB580D6FB9A22D727A58C77125DEB4825186C6656F7368375AD429463D67E4",
+            "path": "\\PROGMAN.EXE"
+          },
+          {
+            "sha256": "D373F42B213E957E5EEB2AB988CD0F0EC1C8C6DA948CB3C20FA7B3B04818D611",
+            "path": "\\PROGMAN.HLP"
+          },
+          {
+            "sha256": "911A01CAF5CBD62328FCCC667D27F2099989C0C5F81EA63F8984ED57137F7ED6",
+            "path": "\\PROGMAN.INI"
+          },
+          {
+            "sha256": "519ACC99DD6018CA1FF6CF5F741100E5271516304138DBA2A6B163E21B7E76B8",
+            "path": "\\RAMDRIVE.SYS"
+          },
+          {
+            "sha256": "A6E8343AC6D151A34550FF9A2884A25D385CA211B91FA7B0BEBD9D919A6B5274",
+            "path": "\\README.WRI"
+          },
+          {
+            "sha256": "0CAD4A682BC9BCAB61B19F6558D582062721E4054734A5FBB65A3468E42B342A",
+            "path": "\\RECORDER.DLL"
+          },
+          {
+            "sha256": "5FE6CA139778E58C24600D79AF2E7419448E77109396652413D16802336463F2",
+            "path": "\\RECORDER.EXE"
+          },
+          {
+            "sha256": "CA9A8E874C7761BA301566753F573099D339120DD2BAC5B8A07CE1ABEDD1E534",
+            "path": "\\RECORDER.HLP"
+          },
+          {
+            "sha256": "237C47A3312E750BC71EDFF1426784978C0E693BE6B0F66C9CAD1A7F3D78EBD3",
+            "path": "\\REDBRICK.BMP"
+          },
+          {
+            "sha256": "C8D62846D64B27582237C2274AC2624C24243438822944DCDC83FFEE83200E3C",
+            "path": "\\REG.DAT"
+          },
+          {
+            "sha256": "6467A2E65AA8B7D0D75B049A83CBE770F83E15234EF2A03D93724FAA11FC3F4A",
+            "path": "\\REGEDIT.EXE"
+          },
+          {
+            "sha256": "1E857DCC7E9EA31B6B8232C8B5F973CBE2DFFBDBCA649756D2A77C520B1020E6",
+            "path": "\\REGEDIT.HLP"
+          },
+          {
+            "sha256": "631789DDC90E8ADDED2FB6EC096F5573DF6683A93FE8C623049C0CC90F6892E5",
+            "path": "\\REGEDITV.HLP"
+          },
+          {
+            "sha256": "7E913F032AE096F6A32A826D5D725BF3AA1972F791509076262AFCC03A9F3793",
+            "path": "\\RIVETS.BMP"
+          },
+          {
+            "sha256": "516B2AB3BB9857BEAD84DA746FD65F8BC8613F0B527EBC6ACE02B5D6CD8C0307",
+            "path": "\\SCRNSAVE.SCR"
+          },
+          {
+            "sha256": "DD5A9288A0267D0476DA5B7697963708B27611B10134410496025D6E4F1FD7CB",
+            "path": "\\SETUP.EXE"
+          },
+          {
+            "sha256": "F38F7E30E16E9013757DF506121B94E7C34101502811A0A7B27C9B543791A91B",
+            "path": "\\SETUP.HLP"
+          },
+          {
+            "sha256": "8FCFAEB2D613B47039073474A07DD2560875477AE091F86AFFBB19533181F8B1",
+            "path": "\\SETUP.TXT"
+          },
+          {
+            "sha256": "9CED9E19DF9E52918F5D37E0273A2985A7A24CC2958F7CE591F32ABF464886ED",
+            "path": "\\SMARTDRV.EXE"
+          },
+          {
+            "sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+            "path": "\\SOL.EXE"
+          },
+          {
+            "sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+            "path": "\\SOL.HLP"
+          },
+          {
+            "sha256": "0236FA2204DDE59067B963BE2C4FB7C09EA71F1AF65186DC4F84998A2599CEEE",
+            "path": "\\SOUNDREC.EXE"
+          },
+          {
+            "sha256": "04C10521117880975269442A51B187FA1AE8C9331AE4C4C9A3C50AE4318DE724",
+            "path": "\\SOUNDREC.HLP"
+          },
+          {
+            "sha256": "1A91CF839EBCCE72192B100179D3CE26AD76A01DDFDC46071FF58F104E307B7C",
+            "path": "\\SQUARES.BMP"
+          },
+          {
+            "sha256": "1D427D376FAB4ECABD90AAA9097BBB5234967E9E0FA1D6D8C0570ED017A500F7",
+            "path": "\\SSFLYWIN.SCR"
+          },
+          {
+            "sha256": "8E69B917966BCF2081C2CADA1948400F67756FF0B4B74DEEA95F97B8881C3D59",
+            "path": "\\SSMARQUE.SCR"
+          },
+          {
+            "sha256": "D845F86583B9D9B442BA6334470EA1C9737E1E8840C28DF861CF021461739E9B",
+            "path": "\\SSMYST.SCR"
+          },
+          {
+            "sha256": "F06862BF4E899E24E222FF7C80FFE24ED42107A8A1FA344CC10F08A4137127CA",
+            "path": "\\SSSTARS.SCR"
+          },
+          {
+            "sha256": "84F0B4BED8D6532D2C322407E003C0E9C5525AD857EE31A26B075C7F7023C08A",
+            "path": "\\STARTUP.GRP"
+          },
+          {
+            "sha256": "FA5D6B3C2C71A184BD912A7EF740CDBB13CE10ECA5680014F3D9A97E052290DF",
+            "path": "\\SYSINI.WRI"
+          },
+          {
+            "sha256": "3E302E4EB24E513D36B6C1D89736A25F8B13D1A7388A1E9B6FBE272B73A57B5E",
+            "path": "\\SYSTEM.INI"
+          },
+          {
+            "sha256": "E78187F27EA746AEE7CEDA0D8DAF701D8D3DC469B24C7B25B71FA32BF773B136",
+            "path": "\\TADA.WAV"
+          },
+          {
+            "sha256": "62F0A5D092B58AFE8299723499B8AA2C5C865A0EACE2C64F880DC8DC6B0669C7",
+            "path": "\\TARTAN.BMP"
+          },
+          {
+            "sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+            "path": "\\TASKMAN.EXE"
+          },
+          {
+            "sha256": "6CF539AF3CE4C1A38455856BA0B6B41B52B8357BBD29E193D606DB480ED1EF65",
+            "path": "\\TERMINAL.EXE"
+          },
+          {
+            "sha256": "57DBF44B753D98CE830FDC7D4E40005CEE16FCA4720334222D7FD7D28AE83621",
+            "path": "\\TERMINAL.HLP"
+          },
+          {
+            "sha256": "C13D1D1BC81CB0FB05704A5DDE5FCF44547E1550DCDDD4F94CB11E4532C45242",
+            "path": "\\THATCH.BMP"
+          },
+          {
+            "sha256": "0E34B06601B2C9056186C937E2BAA8ADF14BD572FD15BC72B8B7FFF679AA2E47",
+            "path": "\\WIN.COM"
+          },
+          {
+            "sha256": "214DBC9AE576175109C1C3064FD25A52AD5ACBA0D758EBDDA2C5E5C3F87BDD2A",
+            "path": "\\WIN.INI"
+          },
+          {
+            "sha256": "FB20B6F0723F1CCD96FC65A6644CA0DB450838A4E7151CFD40057C30914E77E7",
+            "path": "\\WINFILE.EXE"
+          },
+          {
+            "sha256": "42869B3C427B2B66B7946B830D5CB1B7E2D00E4F311345199815A0F37CE4972B",
+            "path": "\\WINFILE.HLP"
+          },
+          {
+            "sha256": "A186D8AA4C580EE1FC83445DC01252A5B5CFCD85C64DAF5B5D91EF7F332AE8A9",
+            "path": "\\WINFILE.INI"
+          },
+          {
+            "sha256": "47626DFFE7795D7EE6EF9BFB057C398B37B21D397CAA5AB0CAD7E7DFFB643170",
+            "path": "\\WINHELP.EXE"
+          },
+          {
+            "sha256": "10560763B50DDC9026A7440B6D33A7BAB6F964DA7767938A96DC7F34AF4025C3",
+            "path": "\\WINHELP.HLP"
+          },
+          {
+            "sha256": "50EB910655181CF36A9FA7D6F606A68D6178CEB91C5ABEE120FC1DC95999DFFB",
+            "path": "\\WININI.WRI"
+          },
+          {
+            "sha256": "3BC4F2FA1C3888A3CB94F95C1C709B441155AC5575EEB073CDED17193D88B30A",
+            "path": "\\WINLOGO.BMP"
+          },
+          {
+            "sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+            "path": "\\WINMINE.EXE"
+          },
+          {
+            "sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+            "path": "\\WINMINE.HLP"
+          },
+          {
+            "sha256": "5C0DCE5BCAA44B368368F914C1528A031847CA5B668C95BF42FD1FEA8269D49E",
+            "path": "\\WINMINE.INI"
+          },
+          {
+            "sha256": "82E9242E6931A066B372C9EAE2B85330FFEBC9E7A941662CBA10D022B0041044",
+            "path": "\\WINTUTOR.DAT"
+          },
+          {
+            "sha256": "9CC9D0B5CE8EA517FFCBF9CC1F0D2E4992379D5247526E419604849BCCF4003A",
+            "path": "\\WINTUTOR.EXE"
+          },
+          {
+            "sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+            "path": "\\WINVER.EXE"
+          },
+          {
+            "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+            "path": "\\WRITE.EXE"
+          },
+          {
+            "sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+            "path": "\\WRITE.HLP"
+          },
+          {
+            "sha256": "16A3017D97C2156DD1371926D7E900CAC89280F933ABBFD61D27474DF5B99B05",
+            "path": "\\ZIGZAG.BMP"
+          },
+          {
+            "sha256": "0217CC0A7090A67022A68A9C35E14D9DC722CF23623DAFE77CDDCBD4BFD1A048",
+            "path": "\\PATCH\\AUTOEXEC.NT"
+          },
+          {
+            "sha256": "65D16D2B325E25DF45CAC7BD1697085A1936FC9230BD173B95C02873D34E0BA2",
+            "path": "\\PATCH\\CONFIG.NT"
+          },
+          {
+            "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+            "path": "\\PATCH\\INSIGNIA.386"
+          },
+          {
+            "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+            "path": "\\PATCH\\NTVDM64.386"
+          },
+          {
+            "sha256": "366BBE4066446EDB680EFB093F1036E16007437C3AC9ADB87C8F5BDEB9E26670",
+            "path": "\\PATCH\\PIF.EXE"
+          },
+          {
+            "sha256": "56E02DDC994263A6A5E7BDD204B59F16BECDD8C96A3B1E224FFC3CBC9B1676C3",
+            "path": "\\PATCH\\WIN.CMD"
+          },
+          {
+            "sha256": "1E1A41C31B87AF0E8DA1B9680A86E523122CB69586D1329F0E360C600F032DAB",
+            "path": "\\PATCH\\WIN.PIF"
+          },
+          {
+            "sha256": "B2FBC2966EEDF4FE7F96A50279778D29A7AC28747C4FEF79EC138ABA013789EC",
+            "path": "\\SYSTEM\\APPS.INF"
+          },
+          {
+            "sha256": "7E60FB4593444E5578497ECFFCA1D0FA07A8516FBF025CD1CBBC8F70C03C0987",
+            "path": "\\SYSTEM\\ARIAL.FOT"
+          },
+          {
+            "sha256": "0A11B9DE6E94E190C0B126C7506903241730E8BE54C2CC45EA79DBB27523B25F",
+            "path": "\\SYSTEM\\ARIAL.TTF"
+          },
+          {
+            "sha256": "0467B8878AFB62AFBF158A36EED5FB1F69A611F8A0F00A0B068E437319BB0965",
+            "path": "\\SYSTEM\\ARIALBD.FOT"
+          },
+          {
+            "sha256": "DE176134AC01C1F860C64E1342FD60565CFE74712D76C44734D827EE6533DD1E",
+            "path": "\\SYSTEM\\ARIALBD.TTF"
+          },
+          {
+            "sha256": "5E28E3D2F694BEAE7B36348959813D701F5892107C46642ACA056AF98BFABCD6",
+            "path": "\\SYSTEM\\ARIALBI.FOT"
+          },
+          {
+            "sha256": "5A611C815A7FA44B1E4F2CDD90F8AADD5532510E062B6F74E077F2006D312FB8",
+            "path": "\\SYSTEM\\ARIALBI.TTF"
+          },
+          {
+            "sha256": "71FC97D4E57DFB2378E710A354C4CD4688265154E5992B5C382CBDA411BAE774",
+            "path": "\\SYSTEM\\ARIALI.FOT"
+          },
+          {
+            "sha256": "221864F0C6F806A823B1E32D540672BBD90D369FB5A6D8096506FA5F168337AB",
+            "path": "\\SYSTEM\\ARIALI.TTF"
+          },
+          {
+            "sha256": "32482989159A4D10AF71599300B99E7C618D768E97832BF7013B78E52FCEA4E9",
+            "path": "\\SYSTEM\\CGA40WOA.FON"
+          },
+          {
+            "sha256": "93E7C6C123D9B53A2D933F63093B4B85302023517F56ABF057F9EF8A94D83B8B",
+            "path": "\\SYSTEM\\CGA80WOA.FON"
+          },
+          {
+            "sha256": "5D320CB5EAF6C2CCAA8BD71ADE1A04BCA810A57F41DB691AE0B6454FE81F0DBF",
+            "path": "\\SYSTEM\\COMM.DRV"
+          },
+          {
+            "sha256": "853574D46A8E0103028354883CC597E762BAFD034B60C15AEDC8CDC097629EC8",
+            "path": "\\SYSTEM\\COMMDLG.DLL"
+          },
+          {
+            "sha256": "882D6A3B00C36F3F4BBD11A8E7AE2FDF833A7DA0252C25029A6FDE128FB5289C",
+            "path": "\\SYSTEM\\CONTROL.INF"
+          },
+          {
+            "sha256": "0DED7B4C8ED65E0C26E42147E06AADC6A7C85FB38DA62F02E5A27D895DA9CC0A",
+            "path": "\\SYSTEM\\COUR.FOT"
+          },
+          {
+            "sha256": "F06C736F7BC00B131437A13FACD9E59978B7E90F58FA64C7C9C480E73D0F57AD",
+            "path": "\\SYSTEM\\COUR.TTF"
+          },
+          {
+            "sha256": "74FDFA197AC27EBEF91A72AE22183571463E197EAEB13BF2FEDC05A32F47825F",
+            "path": "\\SYSTEM\\COURBD.FOT"
+          },
+          {
+            "sha256": "45DD3E0080442C5AE43C70A0EB9A0E5BC8C3CB182FEF7B72EC20B6ED4D4C0997",
+            "path": "\\SYSTEM\\COURBD.TTF"
+          },
+          {
+            "sha256": "8954EF9F745CCD92E59D841B660E4B443D44F81635D421CECD4D4B9B9D1E24AB",
+            "path": "\\SYSTEM\\COURBI.FOT"
+          },
+          {
+            "sha256": "2DCC01B113E9BF8B1C2C817BD10349F36BACA4EA8532ADCACB163153806660BC",
+            "path": "\\SYSTEM\\COURBI.TTF"
+          },
+          {
+            "sha256": "E81D15EF094F997D48CB144375866FB2F5D988B0B93B43C38CF58985E27ACF45",
+            "path": "\\SYSTEM\\COURE.FON"
+          },
+          {
+            "sha256": "12AA98FAE4777AEDAC1F222AE8FDE2AA8AB4E97FD94D22095223C25B1975EB96",
+            "path": "\\SYSTEM\\COURI.FOT"
+          },
+          {
+            "sha256": "71354C3B5EFB76571A0ACFF2734135D5C02ECD40A70D2B8E4E76B8BA0C84FD2A",
+            "path": "\\SYSTEM\\COURI.TTF"
+          },
+          {
+            "sha256": "154FDB4CC30415EB8EE1B5C371EFC9F858482EBACF5886BF1C89BE7D3A27EBB4",
+            "path": "\\SYSTEM\\CPWIN386.CPL"
+          },
+          {
+            "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+            "path": "\\SYSTEM\\DDEML.DLL"
+          },
+          {
+            "sha256": "0DA0D4ED89FD1E8810C7F2CDB5372ABFB02CB3D031ACACC1A5BBC853F879C2BD",
+            "path": "\\SYSTEM\\DOSAPP.FON"
+          },
+          {
+            "sha256": "DFE36CAE683DA95781032811C3AD7951E204EE4408BF7CB731A445DD08584077",
+            "path": "\\SYSTEM\\DOSX.EXE"
+          },
+          {
+            "sha256": "04C72B1C5403D033B823BE118109883416E8EA276C4C45965D1C587D9A8474E6",
+            "path": "\\SYSTEM\\DRIVERS.CPL"
+          },
+          {
+            "sha256": "AD3B84526DD856C68CFFF8CD4820D7945AF82C27B16934555D798A2D4EFAFCAA",
+            "path": "\\SYSTEM\\DSWAP.EXE"
+          },
+          {
+            "sha256": "A0E5DBE96D1CAE29501B481CD98A1EAC5F0F662AA367AA9712A419C3C32F4284",
+            "path": "\\SYSTEM\\EGA40WOA.FON"
+          },
+          {
+            "sha256": "6E7A86167874F989433A264345E5EA6C0E000861CBCA8153858B23D7D35D5ECC",
+            "path": "\\SYSTEM\\EGA80WOA.FON"
+          },
+          {
+            "sha256": "6D28146961AB4733E167B1657289206CE16A856E431F843E4EE3D504836DFB6F",
+            "path": "\\SYSTEM\\GDI.EXE"
+          },
+          {
+            "sha256": "79B053607B314CF068A524EDE0AD27816FFD3CF026A7CD56525ED122E64B40F2",
+            "path": "\\SYSTEM\\KEYBOARD.DRV"
+          },
+          {
+            "sha256": "09A8119B4140B9350C7D79BDD6B3BA7434F3F523DFB3D7D11B2A0A78FCE163DD",
+            "path": "\\SYSTEM\\KRNL286.EXE"
+          },
+          {
+            "sha256": "75E931AE000FB7C70CF686DA6F7D3FCB032FDC0E0A4E3187ED68179B85E2CD4A",
+            "path": "\\SYSTEM\\KRNL386.EXE"
+          },
+          {
+            "sha256": "50912F5698246B38170D32C69FDCB462AB6B4DAC91FFB5AF643115784BC36ACA",
+            "path": "\\SYSTEM\\LANMAN10.386"
+          },
+          {
+            "sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+            "path": "\\SYSTEM\\LZEXPAND.DLL"
+          },
+          {
+            "sha256": "C00B2DBFB876B85EA8BDBC9850E2B2C792C9623AB4E0E0E3BA69B93817901155",
+            "path": "\\SYSTEM\\MAIN.CPL"
+          },
+          {
+            "sha256": "0FDE2D8ECD6F6A852F81C13C93602505D07361DC7BA970CFA696D10D8E20AA15",
+            "path": "\\SYSTEM\\MCISEQ.DRV"
+          },
+          {
+            "sha256": "F9A131DE7ACD1F5B6EAB7E8D941DC929B647DC20E5FC6F2F1771C1B31E1B2BF8",
+            "path": "\\SYSTEM\\MCIWAVE.DRV"
+          },
+          {
+            "sha256": "A4FCEE7DC99D55EC35F1B530B45AA1EC6D7E4CB96CAAF2ADE328205E137785E1",
+            "path": "\\SYSTEM\\MIDIMAP.CFG"
+          },
+          {
+            "sha256": "D2653A1275B57A8181317793BFCE4DB19BD117D1F6AB0E030D1D218539DC2D3B",
+            "path": "\\SYSTEM\\MIDIMAP.DRV"
+          },
+          {
+            "sha256": "B95E240396CCAB42411EEB4447FAE21318D8411C5BC308EAF2CA54F1BDFD300E",
+            "path": "\\SYSTEM\\MMSOUND.DRV"
+          },
+          {
+            "sha256": "4BA0B19B64B3DE4E8C86A4412A8829741F25367D235F363E57508D9579094C86",
+            "path": "\\SYSTEM\\MMSYSTEM.DLL"
+          },
+          {
+            "sha256": "3A7F024E2AFA38DCCC916BB60A0A507DA2F1E344AACC68BEADD7274946A3EB2A",
+            "path": "\\SYSTEM\\MMTASK.TSK"
+          },
+          {
+            "sha256": "B532BC33388B2AA350F1A497485FB63385ADFC9D25094725E4C00BB0BF77628C",
+            "path": "\\SYSTEM\\MODERN.FON"
+          },
+          {
+            "sha256": "5FA167B71FB12B69AEE78E9FF8AB46BB82D4A9FED00AAFDE94FAD87592CE9D07",
+            "path": "\\SYSTEM\\MOUSE.DRV"
+          },
+          {
+            "sha256": "BB56CBCDDB778CC6E772FCF86E8C6D5980B5898A1B226ACA16D77502F3128790",
+            "path": "\\SYSTEM\\MPU401.DRV"
+          },
+          {
+            "sha256": "EA117304FE1D690EECFC9EAE2BC4077B40F1267AEE47E5CEFFA73360D2816DE6",
+            "path": "\\SYSTEM\\MSADLIB.DRV"
+          },
+          {
+            "sha256": "F3A76752B6A257056EC43CD6D43DA5A65244FC5C41F89E2162EF27634ECE54B4",
+            "path": "\\SYSTEM\\OLECLI.DLL"
+          },
+          {
+            "sha256": "ED3B0E6C69CEFCDCF085661BF6A62C7466B108D05E314B0DD173C82F2E505F69",
+            "path": "\\SYSTEM\\OLESVR.DLL"
+          },
+          {
+            "sha256": "25733F3E5DDDEBEA00C32382D6E40438282EA740F23955010CB38C4B1E312297",
+            "path": "\\SYSTEM\\ROMAN.FON"
+          },
+          {
+            "sha256": "EACBFCA9A5EF05A108EF5337C773D82A43398BB8EA177E5EBEEF62934DD75811",
+            "path": "\\SYSTEM\\SCRIPT.FON"
+          },
+          {
+            "sha256": "19BFE5865332CA1F1392BF77950F79DBB7D9E5600F79BC546397567310364FE2",
+            "path": "\\SYSTEM\\SERIFE.FON"
+          },
+          {
+            "sha256": "6EC98D9A1EA4D679A675A7620A38B2371C67CC47E85AD012F895747D3CA8F790",
+            "path": "\\SYSTEM\\SETUP.INF"
+          },
+          {
+            "sha256": "D3CC4E49B6506CD74C93DD21D776CD4E35146B4A3F03DE7415E5649B80085067",
+            "path": "\\SYSTEM\\SETUP.REG"
+          },
+          {
+            "sha256": "667422428E0934D947C9B56D622CFFE6ACD576F8014CA3692D7639D5457044D6",
+            "path": "\\SYSTEM\\SHELL.DLL"
+          },
+          {
+            "sha256": "DE416395301DA32C96BF34625483EA6ECDCDAAEB9FF72CDCA00B5AF4D7092DA9",
+            "path": "\\SYSTEM\\SMALLE.FON"
+          },
+          {
+            "sha256": "CA9FF82E72678555BF49F154AD1A3A24CD6B71F9E82B865909D18983AB83A2AE",
+            "path": "\\SYSTEM\\SND.CPL"
+          },
+          {
+            "sha256": "4A2E3892145047D7A2B8A1E4DF35A4681CD3D6B2DDE73669C4F14CC89A182AFB",
+            "path": "\\SYSTEM\\SNDBLST2.DRV"
+          },
+          {
+            "sha256": "B95E240396CCAB42411EEB4447FAE21318D8411C5BC308EAF2CA54F1BDFD300E",
+            "path": "\\SYSTEM\\SOUND.DRV"
+          },
+          {
+            "sha256": "9B2658673E3C017847F7F6B272D2EC57DFF7C1137567A0643E2057450859A5CE",
+            "path": "\\SYSTEM\\SSERIFE.FON"
+          },
+          {
+            "sha256": "B959D5094670384FDE60C65F04EB1E0CDCEB8208C23B61C2BABA8F1A3921E54F",
+            "path": "\\SYSTEM\\SYMBOL.FOT"
+          },
+          {
+            "sha256": "156026FC0ABE5B03D0BF13F20BE2D9B4E801C572337F41C230B3CF3678F219A0",
+            "path": "\\SYSTEM\\SYMBOL.TTF"
+          },
+          {
+            "sha256": "85EA10F38C3D4C7035D958AF6FEF01D9CEAC1FAAD107CBCACDC4B3AAA24AFE81",
+            "path": "\\SYSTEM\\SYMBOLE.FON"
+          },
+          {
+            "sha256": "F614D8DC0D46206A5C90A85E5F1D842A04DBE78CF7E67F1263EA615BF94CDF7A",
+            "path": "\\SYSTEM\\SYSEDIT.EXE"
+          },
+          {
+            "sha256": "48BADB96FE21A6E6CBF33F97889641443139B082BF78A8D52C0AAF6EAE5612CC",
+            "path": "\\SYSTEM\\SYSTEM.DRV"
+          },
+          {
+            "sha256": "31D554CB5D21A9EFFF204BEAF3759CE9EFBE8A6E6445EDFF4E0CFD6BA7D4DEB8",
+            "path": "\\SYSTEM\\TIMER.DRV"
+          },
+          {
+            "sha256": "095BA48C9721C031B0D32BCE98815C99CCCD931A0577A883F6775C9DB19426F3",
+            "path": "\\SYSTEM\\TIMES.FOT"
+          },
+          {
+            "sha256": "BF4DA6EA8AA6ADBD0514CFA0266068B0363DDBFA185FB41E458C52242A1196E6",
+            "path": "\\SYSTEM\\TIMES.TTF"
+          },
+          {
+            "sha256": "E332D751241D7B650E77515E825CF37A5218902806C000C55CE836EFEA86BA1E",
+            "path": "\\SYSTEM\\TIMESBD.FOT"
+          },
+          {
+            "sha256": "1067890DA1B841BADE2AF4CD77D44F0C9E43ADC970159095EBE00E23405CACF3",
+            "path": "\\SYSTEM\\TIMESBD.TTF"
+          },
+          {
+            "sha256": "2AA6893D65B224D8CD42339D4ADD6E68D9647AC38F83FFD547EDCDD0D2DC451D",
+            "path": "\\SYSTEM\\TIMESBI.FOT"
+          },
+          {
+            "sha256": "1E33623A0096F9F779E87851365C8367199B834BE9BF2B5C960B383EF8D0CBD0",
+            "path": "\\SYSTEM\\TIMESBI.TTF"
+          },
+          {
+            "sha256": "02A6328EEB78CE6728C54430CB763D69F616849B271210883E826240CAFD6EEB",
+            "path": "\\SYSTEM\\TIMESI.FOT"
+          },
+          {
+            "sha256": "26C415A819B299BD6AEBD80A90355BEE7710018852357B728141004235B5ED41",
+            "path": "\\SYSTEM\\TIMESI.TTF"
+          },
+          {
+            "sha256": "274568F7B811539C2D85700617D3624FD63AD6724419295174BD73FD72A1C291",
+            "path": "\\SYSTEM\\TOOLHELP.DLL"
+          },
+          {
+            "sha256": "98036967F8396B387DA431699A9D3BE95EB56FCD0118F529E1FC2F25105EFAC6",
+            "path": "\\SYSTEM\\USER.EXE"
+          },
+          {
+            "sha256": "909A5E6C313DAF4DE4559171E211EF9AE7C5F15D10194F091A91BE8A352F0275",
+            "path": "\\SYSTEM\\V7VDD.386"
+          },
+          {
+            "sha256": "386957C03DE74BFB9951995ACED7B0A01098DF63046ADA7E56EBEA6AA42825C1",
+            "path": "\\SYSTEM\\V7VGA.3GR"
+          },
+          {
+            "sha256": "83032A1386558FF6B4869876ECB7F13824805A6AD987B3E2F10CE49A7CE95A8C",
+            "path": "\\SYSTEM\\V7VGA.DRV"
+          },
+          {
+            "sha256": "1726F89C0BBCFF3C2EB44002E2DECE7233CBAF0253A346A77198972F8AEC2D31",
+            "path": "\\SYSTEM\\VADLIBD.386"
+          },
+          {
+            "sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+            "path": "\\SYSTEM\\VER.DLL"
+          },
+          {
+            "sha256": "6776463CB0C5D8993ADD49B5FE78D945C930F7208799970BC95BFEE3C49B0F6B",
+            "path": "\\SYSTEM\\VGACOLOR.2GR"
+          },
+          {
+            "sha256": "57402D1E89DC0D8368CDE612D720AB4A6A813BFE5E243E9DA2775013E06F2B0F",
+            "path": "\\SYSTEM\\VGAFIX.FON"
+          },
+          {
+            "sha256": "051B595494DB5D2F531386A8A224F52D5E371589CE5D8B7298A5E0C5C4820D64",
+            "path": "\\SYSTEM\\VGALOGO.LGO"
+          },
+          {
+            "sha256": "A34EF5D705BBD0D94575B5F1F9EE0D8C4C325FEE1E4EF47212FEAD5425172945",
+            "path": "\\SYSTEM\\VGALOGO.RLE"
+          },
+          {
+            "sha256": "011326F65E151D83C157EF6FDD23A2D851E8D0F2662D8409EA0B4A142E343A13",
+            "path": "\\SYSTEM\\VGAOEM.FON"
+          },
+          {
+            "sha256": "7BAEFA14EF8EF2355374D0B5061043DD5F4F8C33FF57680366E4A725F91646F8",
+            "path": "\\SYSTEM\\VGASYS.FON"
+          },
+          {
+            "sha256": "89710EC8E49DDA74C1EF2D56ECF5FB3ACD1F745A1B495033A83FC1CCC41875F0",
+            "path": "\\SYSTEM\\VSBD.386"
+          },
+          {
+            "sha256": "EF26B17AA9DE66AE9DBBD43A2694AA62FF6B92945BD917B31421756B1DE231FA",
+            "path": "\\SYSTEM\\VTDAPI.386"
+          },
+          {
+            "sha256": "B4B781BB4382FED4D3154A3A43C8827FCE2B1D91D35A11DF1D18A7B536C3F6C4",
+            "path": "\\SYSTEM\\WIN.CNF"
+          },
+          {
+            "sha256": "C67E667E25E91C65EFB5ACDDEC437DA8B586037DA7DE502228CA8FBD806CF3F8",
+            "path": "\\SYSTEM\\WIN386.EXE"
+          },
+          {
+            "sha256": "94596C841BCD547566814B4502AC077037A2A4230B0699CAE1ACB7192F220AA7",
+            "path": "\\SYSTEM\\WIN386.PS2"
+          },
+          {
+            "sha256": "30D6B965D45EDDF306268C9526B01494DF4841B8B530BAB2654C379E1CF49DB2",
+            "path": "\\SYSTEM\\WIN87EM.DLL"
+          },
+          {
+            "sha256": "28104A851DD77BEFAA561D186295C0756376EED398611615BEDC097179903A6C",
+            "path": "\\SYSTEM\\WINGDING.FOT"
+          },
+          {
+            "sha256": "98152095C6E732083DE5A91780FDE8CCDE66A8C7F2EC7C8505906F550058E3EF",
+            "path": "\\SYSTEM\\WINGDING.TTF"
+          },
+          {
+            "sha256": "20B0C544E692CD4A5F244A71A06895B401D5239A353BDD640646D60F785C076C",
+            "path": "\\SYSTEM\\WINOA386.MOD"
+          },
+          {
+            "sha256": "80657DA18EFE1F24C82D8EE9E33F3F99E9B131E0CB0C324089D6EA6F3AFFBBCD",
+            "path": "\\SYSTEM\\WINOLDAP.MOD"
+          },
+          {
+            "sha256": "0A855D60E7A50D94933E6CC29138ED9C14D288CFF048538CE4F291D436C74262",
+            "path": "\\SYSTEM\\WSWAP.EXE"
+          }
+        ],
+        "O:\\W31": [
+          {
+            "sha256": "F1982D78571CD4D87B80ED5015FE9E77527FCF11F9CDBE39DE8FB1C902DEB57D",
+            "path": "\\_DEFAULT.PIF"
+          },
+          {
+            "sha256": "25EFA883732A2C1779CA0764E442FF8A7C409D82E3D31810DDE409D092E8E436",
+            "path": "\\256COLOR.BMP"
+          },
+          {
+            "sha256": "1C2EBB3CD51FFF5B770FB64659423E7BEA4C03D8C5AFAC96585003BB718BC870",
+            "path": "\\ACCESSOR.GRP"
+          },
+          {
+            "sha256": "5618E89BEAFFA7F064E4AAD2C9FEEC13E069C40783C19CB937618071D8975A4D",
+            "path": "\\APPS.HLP"
+          },
+          {
+            "sha256": "DCDF0AAA81E93F2900786A802B7D209E2C9DB74C447814437AAEBC04573C8234",
+            "path": "\\ARCADE.BMP"
+          },
+          {
+            "sha256": "CF7EC448EF6D563DC0E7955EDBD56171383E3EB4DBA52F751FD21ED6992164EA",
+            "path": "\\ARCHES.BMP"
+          },
+          {
+            "sha256": "FF737448B25451DA60FE0C780572919D18DDE22301098A023FFA94F652F8A025",
+            "path": "\\ARGYLE.BMP"
+          },
+          {
+            "sha256": "C9D8208881E26511780A4EC9B4349C6F2D8A1F2FE768BF7D5D7F09F8A23DE870",
+            "path": "\\AUTOEXEC.WIN"
+          },
+          {
+            "sha256": "EB5D9E01417868BBCA5CB41607FEFAE58AF98542DD0E352C77CC9D9DCFB573FF",
+            "path": "\\BOOTLOG.TXT"
+          },
+          {
+            "sha256": "09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7",
+            "path": "\\CALC.EXE"
+          },
+          {
+            "sha256": "EAEAACBBD768A9F7239CB7B2B8380E9AC6CEFF4C1B69C25BA51B291E70BA1000",
+            "path": "\\CALC.HLP"
+          },
+          {
+            "sha256": "83D5C8D7C81C93FE09C7B202BA28EB558E92308C7C3F90F910AB731DE849E0CE",
+            "path": "\\CALENDAR.EXE"
+          },
+          {
+            "sha256": "42EDF405D2827D44372A772B2AF5BBC27FDEBFF7A6FFAF504EC099D85E12CB5D",
+            "path": "\\CALENDAR.HLP"
+          },
+          {
+            "sha256": "701441778A02F1B63D2D9C8D6406899FA224FDEA5247362D1527FB37CC84C7F6",
+            "path": "\\CANYON.MID"
+          },
+          {
+            "sha256": "E77DC9767B97CCC0D8186B6281606163C58780009DEA173113DE535A816449F4",
+            "path": "\\CARDFILE.EXE"
+          },
+          {
+            "sha256": "B35E0681CEA68125398B29F0FD39F6BCE72BFAAD4E7A8673A13232E4EFA83E54",
+            "path": "\\CARDFILE.HLP"
+          },
+          {
+            "sha256": "191B2A3EA33C0E12921D41F326AEEECD1181D781D7CA3E8E0111343AD25750ED",
+            "path": "\\CARS.BMP"
+          },
+          {
+            "sha256": "3C093C4D3C42086415CB0BF6A0700BEBB6655DD1003CB798AD6A4A65C313113B",
+            "path": "\\CASTLE.BMP"
+          },
+          {
+            "sha256": "E709C65D7972450D98CFCEF88F9C3DDD1D188CA0E821FF9A7E9D634CCCB721B1",
+            "path": "\\CHARMAP.EXE"
+          },
+          {
+            "sha256": "A88339D4722C177E77E50ABC1E914F671DB6737484AE2776CDD72C16B498EFA9",
+            "path": "\\CHARMAP.HLP"
+          },
+          {
+            "sha256": "84798041819704F56EC141ECF2CDC12B95EB8B2C5B4315BA84CAB89B820E6060",
+            "path": "\\CHIMES.WAV"
+          },
+          {
+            "sha256": "E58CC2B4D8411DEFE97C083DF42523EC6A820C8E49B6C03AEF5CE9383BA3EC57",
+            "path": "\\CHITZ.BMP"
+          },
+          {
+            "sha256": "E30478918DBCBC8B514915B721992F9F76C2E19B72EF0F418DD1BF8B3C38AFD5",
+            "path": "\\CHORD.WAV"
+          },
+          {
+            "sha256": "5773A82995D288FB50CF56A0A40549BB090C99ACEA41E84464803E4972BFC6DB",
+            "path": "\\CLIPBRD.EXE"
+          },
+          {
+            "sha256": "698914B98638F23A40CD347B31B7C7EF38CB3385E014983AE1010B5D18402202",
+            "path": "\\CLIPBRD.HLP"
+          },
+          {
+            "sha256": "5F9B99ACABC9C4D57E6CF984BE9013DF94C2582729F355417600F019148BF2F0",
+            "path": "\\CLOCK.EXE"
+          },
+          {
+            "sha256": "3B55F75E5AF96E703B63141EB1D500F02E8526F1D15E10F46A567F624361711C",
+            "path": "\\CONFIG.WIN"
+          },
+          {
+            "sha256": "BAFF2415103219AEF517E1E9B1B06E77C0155FF9C2317ED713454F27EBD671C4",
+            "path": "\\CONTROL.EXE"
+          },
+          {
+            "sha256": "5B1C180242A41D420207B9BA69618C63ACA9648F07DC5FF19CDD820D9E05FA84",
+            "path": "\\CONTROL.HLP"
+          },
+          {
+            "sha256": "5AFA9BA9987196AD8C7573C02DB59393E7C064B9F66CBD230202263DCDD1D57A",
+            "path": "\\CONTROL.INI"
+          },
+          {
+            "sha256": "B5AD2D751F7CAB05D61B372D6A41CE00A49CA653A9CBFAF6F6E093BF01415CD9",
+            "path": "\\DING.WAV"
+          },
+          {
+            "sha256": "F4F38FAB16E6692347DD6AB68A584664B695556C422FD1DB6B28261C7DE699B9",
+            "path": "\\DOSAPP.INI"
+          },
+          {
+            "sha256": "AD051C987158FAF89C670496B8D0C10641E4F408673009C6807A8F55E8D60820",
+            "path": "\\DOSPRMPT.PIF"
+          },
+          {
+            "sha256": "0FA17B12826AE22AF03C579B5D15E117CA6F60E33E5E688D02DE6AF8EDDC9414",
+            "path": "\\DRWATSON.EXE"
+          },
+          {
+            "sha256": "5098147F4CDB41E8BB8C0124A53441941832A77B9B00EC585FBD3FC3AFE34FEE",
+            "path": "\\EGYPT.BMP"
+          },
+          {
+            "sha256": "232BD85FF9B2802805FAFC755F18AA0310AF20D21DD72EF749D9182C5A24462D",
+            "path": "\\EMM386.EXE"
+          },
+          {
+            "sha256": "3859D2C671F075F7E6B18CD967487506784FC77147CB57B5A997139671A748D0",
+            "path": "\\EXPAND.EXE"
+          },
+          {
+            "sha256": "65A5072B2BD68218EFF037A569405F5E19B560621017BAD7FFC2DF5160682582",
+            "path": "\\FLOCK.BMP"
+          },
+          {
+            "sha256": "B1F8A59210130585A198B9DFDFF5E0BB4E49C191166998E04E627582833C8E44",
+            "path": "\\GAMES.GRP"
+          },
+          {
+            "sha256": "610A3AC1C59C5813D21C783082CCFD18D6ADB1C0408410A9FA5A5EFFB0666794",
+            "path": "\\GLOSSARY.HLP"
+          },
+          {
+            "sha256": "47EFED8A4D54BEC75E265BE2FA9803E7C6500E4E2008679DF0F04C9880745BB4",
+            "path": "\\HIMEM.SYS"
+          },
+          {
+            "sha256": "8D1ED52496AD68FE580002EFF98A32DB9E2809F0446EB16D5019FC26B9A233EA",
+            "path": "\\HONEY.BMP"
+          },
+          {
+            "sha256": "A20EB31DEAFD3653736AD3A95CE1782181318515C1643E37DFD7224EE27083F9",
+            "path": "\\LEAVES.BMP"
+          },
+          {
+            "sha256": "E685701FF710113EBD2DECBF8102F293C4BC77F34DC6668552567D3E8A6800A2",
+            "path": "\\MAIN.GRP"
+          },
+          {
+            "sha256": "F5C7E90F7F49F889E235B49EE214152293BB3F3A20483D437519A44662E8BA0F",
+            "path": "\\MARBLE.BMP"
+          },
+          {
+            "sha256": "7EA75F55E177A10AC86AE1B7299FA11081BEA17364945CA002770ADB90A10AA5",
+            "path": "\\MORICONS.DLL"
+          },
+          {
+            "sha256": "A9B821CDE9EABF72D50E4A730C64E5793C06D55274D9C4C5A0B7C604A30B207A",
+            "path": "\\MPLAYER.EXE"
+          },
+          {
+            "sha256": "FBA8F4FEC8B32DA982FADA3C26BFF3ACE4D31C539C9FD6F374D2129C87C19DF2",
+            "path": "\\MPLAYER.HLP"
+          },
+          {
+            "sha256": "C1D72C3DEB0053FEA2164B091008A1522279487FF360EA55389D149508CCE9DE",
+            "path": "\\MSD.EXE"
+          },
+          {
+            "sha256": "D2DD082F918EA626B1216FEB832E60F2F130407E08934B5FE47A05949925732B",
+            "path": "\\MSD.INI"
+          },
+          {
+            "sha256": "0007330AFE9D4B8B86145CAC52F204BE0B74FB39AD2FFBD102F2142A0CB731F8",
+            "path": "\\NETWORKS.WRI"
+          },
+          {
+            "sha256": "250A4A99FA40E775121D3E5B30F2A9EC7F2BE48748EFB2937A1D16E5E79E8DE3",
+            "path": "\\NOTEPAD.EXE"
+          },
+          {
+            "sha256": "6CE28484E12D400C6EAA265F17C198DF903B8923F62DB3D1B98447594843B8E8",
+            "path": "\\NOTEPAD.HLP"
+          },
+          {
+            "sha256": "3DC30A6B2314358C07879E5BFA811A0F750EE860A0A557F6A8CD12698BC1E3C9",
+            "path": "\\PACKAGER.EXE"
+          },
+          {
+            "sha256": "364D95DAF90358144A3D7D579A97DEBD6373E06586B71FDDA472CFA6CE7C2D12",
+            "path": "\\PACKAGER.HLP"
+          },
+          {
+            "sha256": "8304E5823EB1971BEAF53F790129CBB760090655A848D4374F5EB73E445379BA",
+            "path": "\\PBRUSH.DLL"
+          },
+          {
+            "sha256": "425A5C38BD24FCB2733304579BA8D9880C9C0D1194A95B3783568D262B974CA8",
+            "path": "\\PBRUSH.EXE"
+          },
+          {
+            "sha256": "8A78314ED84C0FC3F5DEDC468E6E8FFB2D9C324B3129299C548EB9593D145572",
+            "path": "\\PBRUSH.HLP"
+          },
+          {
+            "sha256": "3B2A9212A951241801D4B59F029BF6DBF151A46844BEED4565259BA679A601AD",
+            "path": "\\PIFEDIT.EXE"
+          },
+          {
+            "sha256": "A9B348F0B2F163E32614451B9E2CC699124BC69285E80263761D1D6A23204A14",
+            "path": "\\PIFEDIT.HLP"
+          },
+          {
+            "sha256": "BF54EAA57FD4D8C67A32774698E8F8E0E49BB77DE5312509B030C1E1E168B71B",
+            "path": "\\PRINTERS.WRI"
+          },
+          {
+            "sha256": "4A1854ED330A3E5E87DC324A4A835050C1FBBB8ACD47DF77FBF4B82A49509C8E",
+            "path": "\\PRINTMAN.EXE"
+          },
+          {
+            "sha256": "37DA78E9D3915EF6C6FB8A8E5560C4429CD667DDD00FBE4E78895B3CE6300B95",
+            "path": "\\PRINTMAN.HLP"
+          },
+          {
+            "sha256": "81AB580D6FB9A22D727A58C77125DEB4825186C6656F7368375AD429463D67E4",
+            "path": "\\PROGMAN.EXE"
+          },
+          {
+            "sha256": "D373F42B213E957E5EEB2AB988CD0F0EC1C8C6DA948CB3C20FA7B3B04818D611",
+            "path": "\\PROGMAN.HLP"
+          },
+          {
+            "sha256": "681DCD84DCE9E15215836978D63E84261F1279C79CB1CD23DDA3F2D6D217DBF8",
+            "path": "\\PROGMAN.INI"
+          },
+          {
+            "sha256": "519ACC99DD6018CA1FF6CF5F741100E5271516304138DBA2A6B163E21B7E76B8",
+            "path": "\\RAMDRIVE.SYS"
+          },
+          {
+            "sha256": "A6E8343AC6D151A34550FF9A2884A25D385CA211B91FA7B0BEBD9D919A6B5274",
+            "path": "\\README.WRI"
+          },
+          {
+            "sha256": "0CAD4A682BC9BCAB61B19F6558D582062721E4054734A5FBB65A3468E42B342A",
+            "path": "\\RECORDER.DLL"
+          },
+          {
+            "sha256": "5FE6CA139778E58C24600D79AF2E7419448E77109396652413D16802336463F2",
+            "path": "\\RECORDER.EXE"
+          },
+          {
+            "sha256": "CA9A8E874C7761BA301566753F573099D339120DD2BAC5B8A07CE1ABEDD1E534",
+            "path": "\\RECORDER.HLP"
+          },
+          {
+            "sha256": "237C47A3312E750BC71EDFF1426784978C0E693BE6B0F66C9CAD1A7F3D78EBD3",
+            "path": "\\REDBRICK.BMP"
+          },
+          {
+            "sha256": "C8D62846D64B27582237C2274AC2624C24243438822944DCDC83FFEE83200E3C",
+            "path": "\\REG.DAT"
+          },
+          {
+            "sha256": "6467A2E65AA8B7D0D75B049A83CBE770F83E15234EF2A03D93724FAA11FC3F4A",
+            "path": "\\REGEDIT.EXE"
+          },
+          {
+            "sha256": "1E857DCC7E9EA31B6B8232C8B5F973CBE2DFFBDBCA649756D2A77C520B1020E6",
+            "path": "\\REGEDIT.HLP"
+          },
+          {
+            "sha256": "631789DDC90E8ADDED2FB6EC096F5573DF6683A93FE8C623049C0CC90F6892E5",
+            "path": "\\REGEDITV.HLP"
+          },
+          {
+            "sha256": "7E913F032AE096F6A32A826D5D725BF3AA1972F791509076262AFCC03A9F3793",
+            "path": "\\RIVETS.BMP"
+          },
+          {
+            "sha256": "516B2AB3BB9857BEAD84DA746FD65F8BC8613F0B527EBC6ACE02B5D6CD8C0307",
+            "path": "\\SCRNSAVE.SCR"
+          },
+          {
+            "sha256": "DD5A9288A0267D0476DA5B7697963708B27611B10134410496025D6E4F1FD7CB",
+            "path": "\\SETUP.EXE"
+          },
+          {
+            "sha256": "F38F7E30E16E9013757DF506121B94E7C34101502811A0A7B27C9B543791A91B",
+            "path": "\\SETUP.HLP"
+          },
+          {
+            "sha256": "8FCFAEB2D613B47039073474A07DD2560875477AE091F86AFFBB19533181F8B1",
+            "path": "\\SETUP.TXT"
+          },
+          {
+            "sha256": "9CED9E19DF9E52918F5D37E0273A2985A7A24CC2958F7CE591F32ABF464886ED",
+            "path": "\\SMARTDRV.EXE"
+          },
+          {
+            "sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+            "path": "\\SOL.EXE"
+          },
+          {
+            "sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+            "path": "\\SOL.HLP"
+          },
+          {
+            "sha256": "0236FA2204DDE59067B963BE2C4FB7C09EA71F1AF65186DC4F84998A2599CEEE",
+            "path": "\\SOUNDREC.EXE"
+          },
+          {
+            "sha256": "04C10521117880975269442A51B187FA1AE8C9331AE4C4C9A3C50AE4318DE724",
+            "path": "\\SOUNDREC.HLP"
+          },
+          {
+            "sha256": "1A91CF839EBCCE72192B100179D3CE26AD76A01DDFDC46071FF58F104E307B7C",
+            "path": "\\SQUARES.BMP"
+          },
+          {
+            "sha256": "1D427D376FAB4ECABD90AAA9097BBB5234967E9E0FA1D6D8C0570ED017A500F7",
+            "path": "\\SSFLYWIN.SCR"
+          },
+          {
+            "sha256": "8E69B917966BCF2081C2CADA1948400F67756FF0B4B74DEEA95F97B8881C3D59",
+            "path": "\\SSMARQUE.SCR"
+          },
+          {
+            "sha256": "D845F86583B9D9B442BA6334470EA1C9737E1E8840C28DF861CF021461739E9B",
+            "path": "\\SSMYST.SCR"
+          },
+          {
+            "sha256": "F06862BF4E899E24E222FF7C80FFE24ED42107A8A1FA344CC10F08A4137127CA",
+            "path": "\\SSSTARS.SCR"
+          },
+          {
+            "sha256": "84F0B4BED8D6532D2C322407E003C0E9C5525AD857EE31A26B075C7F7023C08A",
+            "path": "\\STARTUP.GRP"
+          },
+          {
+            "sha256": "FA5D6B3C2C71A184BD912A7EF740CDBB13CE10ECA5680014F3D9A97E052290DF",
+            "path": "\\SYSINI.WRI"
+          },
+          {
+            "sha256": "4ED25AD168ED3785053C84136376C9F28A87FF1CD236F9BED4BB380C0B36ABA2",
+            "path": "\\SYSTEM.INI"
+          },
+          {
+            "sha256": "E78187F27EA746AEE7CEDA0D8DAF701D8D3DC469B24C7B25B71FA32BF773B136",
+            "path": "\\TADA.WAV"
+          },
+          {
+            "sha256": "62F0A5D092B58AFE8299723499B8AA2C5C865A0EACE2C64F880DC8DC6B0669C7",
+            "path": "\\TARTAN.BMP"
+          },
+          {
+            "sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+            "path": "\\TASKMAN.EXE"
+          },
+          {
+            "sha256": "6CF539AF3CE4C1A38455856BA0B6B41B52B8357BBD29E193D606DB480ED1EF65",
+            "path": "\\TERMINAL.EXE"
+          },
+          {
+            "sha256": "57DBF44B753D98CE830FDC7D4E40005CEE16FCA4720334222D7FD7D28AE83621",
+            "path": "\\TERMINAL.HLP"
+          },
+          {
+            "sha256": "C13D1D1BC81CB0FB05704A5DDE5FCF44547E1550DCDDD4F94CB11E4532C45242",
+            "path": "\\THATCH.BMP"
+          },
+          {
+            "sha256": "0E34B06601B2C9056186C937E2BAA8ADF14BD572FD15BC72B8B7FFF679AA2E47",
+            "path": "\\WIN.COM"
+          },
+          {
+            "sha256": "214DBC9AE576175109C1C3064FD25A52AD5ACBA0D758EBDDA2C5E5C3F87BDD2A",
+            "path": "\\WIN.INI"
+          },
+          {
+            "sha256": "FB20B6F0723F1CCD96FC65A6644CA0DB450838A4E7151CFD40057C30914E77E7",
+            "path": "\\WINFILE.EXE"
+          },
+          {
+            "sha256": "42869B3C427B2B66B7946B830D5CB1B7E2D00E4F311345199815A0F37CE4972B",
+            "path": "\\WINFILE.HLP"
+          },
+          {
+            "sha256": "47626DFFE7795D7EE6EF9BFB057C398B37B21D397CAA5AB0CAD7E7DFFB643170",
+            "path": "\\WINHELP.EXE"
+          },
+          {
+            "sha256": "10560763B50DDC9026A7440B6D33A7BAB6F964DA7767938A96DC7F34AF4025C3",
+            "path": "\\WINHELP.HLP"
+          },
+          {
+            "sha256": "50EB910655181CF36A9FA7D6F606A68D6178CEB91C5ABEE120FC1DC95999DFFB",
+            "path": "\\WININI.WRI"
+          },
+          {
+            "sha256": "3BC4F2FA1C3888A3CB94F95C1C709B441155AC5575EEB073CDED17193D88B30A",
+            "path": "\\WINLOGO.BMP"
+          },
+          {
+            "sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+            "path": "\\WINMINE.EXE"
+          },
+          {
+            "sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+            "path": "\\WINMINE.HLP"
+          },
+          {
+            "sha256": "82E9242E6931A066B372C9EAE2B85330FFEBC9E7A941662CBA10D022B0041044",
+            "path": "\\WINTUTOR.DAT"
+          },
+          {
+            "sha256": "9CC9D0B5CE8EA517FFCBF9CC1F0D2E4992379D5247526E419604849BCCF4003A",
+            "path": "\\WINTUTOR.EXE"
+          },
+          {
+            "sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+            "path": "\\WINVER.EXE"
+          },
+          {
+            "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+            "path": "\\WRITE.EXE"
+          },
+          {
+            "sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+            "path": "\\WRITE.HLP"
+          },
+          {
+            "sha256": "16A3017D97C2156DD1371926D7E900CAC89280F933ABBFD61D27474DF5B99B05",
+            "path": "\\ZIGZAG.BMP"
+          },
+          {
+            "sha256": "0217CC0A7090A67022A68A9C35E14D9DC722CF23623DAFE77CDDCBD4BFD1A048",
+            "path": "\\PATCH\\AUTOEXEC.NT"
+          },
+          {
+            "sha256": "65D16D2B325E25DF45CAC7BD1697085A1936FC9230BD173B95C02873D34E0BA2",
+            "path": "\\PATCH\\CONFIG.NT"
+          },
+          {
+            "sha256": "904AD071338C21423E9BC2EFD53E630BCA2706B663F8DC58C6E21749CECD1862",
+            "path": "\\PATCH\\INI.EXE"
+          },
+          {
+            "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+            "path": "\\PATCH\\INSIGNIA.386"
+          },
+          {
+            "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+            "path": "\\PATCH\\NTVDM64.386"
+          },
+          {
+            "sha256": "960CA914C9BD33B69E166516EBE5345091B37542ABB00D99278C1031B3DD7B34",
+            "path": "\\PATCH\\PIF.EXE"
+          },
+          {
+            "sha256": "DE0991841F9C16C0652331E6FBCAF44F9DF5C01D4D438B22003B80D5A19B1343",
+            "path": "\\PATCH\\WIN.CMD"
+          },
+          {
+            "sha256": "1E1A41C31B87AF0E8DA1B9680A86E523122CB69586D1329F0E360C600F032DAB",
+            "path": "\\PATCH\\WIN.PIF"
+          },
+          {
+            "sha256": "B2FBC2966EEDF4FE7F96A50279778D29A7AC28747C4FEF79EC138ABA013789EC",
+            "path": "\\SYSTEM\\APPS.INF"
+          },
+          {
+            "sha256": "7E60FB4593444E5578497ECFFCA1D0FA07A8516FBF025CD1CBBC8F70C03C0987",
+            "path": "\\SYSTEM\\ARIAL.FOT"
+          },
+          {
+            "sha256": "0A11B9DE6E94E190C0B126C7506903241730E8BE54C2CC45EA79DBB27523B25F",
+            "path": "\\SYSTEM\\ARIAL.TTF"
+          },
+          {
+            "sha256": "0467B8878AFB62AFBF158A36EED5FB1F69A611F8A0F00A0B068E437319BB0965",
+            "path": "\\SYSTEM\\ARIALBD.FOT"
+          },
+          {
+            "sha256": "DE176134AC01C1F860C64E1342FD60565CFE74712D76C44734D827EE6533DD1E",
+            "path": "\\SYSTEM\\ARIALBD.TTF"
+          },
+          {
+            "sha256": "5E28E3D2F694BEAE7B36348959813D701F5892107C46642ACA056AF98BFABCD6",
+            "path": "\\SYSTEM\\ARIALBI.FOT"
+          },
+          {
+            "sha256": "5A611C815A7FA44B1E4F2CDD90F8AADD5532510E062B6F74E077F2006D312FB8",
+            "path": "\\SYSTEM\\ARIALBI.TTF"
+          },
+          {
+            "sha256": "71FC97D4E57DFB2378E710A354C4CD4688265154E5992B5C382CBDA411BAE774",
+            "path": "\\SYSTEM\\ARIALI.FOT"
+          },
+          {
+            "sha256": "221864F0C6F806A823B1E32D540672BBD90D369FB5A6D8096506FA5F168337AB",
+            "path": "\\SYSTEM\\ARIALI.TTF"
+          },
+          {
+            "sha256": "32482989159A4D10AF71599300B99E7C618D768E97832BF7013B78E52FCEA4E9",
+            "path": "\\SYSTEM\\CGA40WOA.FON"
+          },
+          {
+            "sha256": "93E7C6C123D9B53A2D933F63093B4B85302023517F56ABF057F9EF8A94D83B8B",
+            "path": "\\SYSTEM\\CGA80WOA.FON"
+          },
+          {
+            "sha256": "5D320CB5EAF6C2CCAA8BD71ADE1A04BCA810A57F41DB691AE0B6454FE81F0DBF",
+            "path": "\\SYSTEM\\COMM.DRV"
+          },
+          {
+            "sha256": "853574D46A8E0103028354883CC597E762BAFD034B60C15AEDC8CDC097629EC8",
+            "path": "\\SYSTEM\\COMMDLG.DLL"
+          },
+          {
+            "sha256": "882D6A3B00C36F3F4BBD11A8E7AE2FDF833A7DA0252C25029A6FDE128FB5289C",
+            "path": "\\SYSTEM\\CONTROL.INF"
+          },
+          {
+            "sha256": "0DED7B4C8ED65E0C26E42147E06AADC6A7C85FB38DA62F02E5A27D895DA9CC0A",
+            "path": "\\SYSTEM\\COUR.FOT"
+          },
+          {
+            "sha256": "F06C736F7BC00B131437A13FACD9E59978B7E90F58FA64C7C9C480E73D0F57AD",
+            "path": "\\SYSTEM\\COUR.TTF"
+          },
+          {
+            "sha256": "74FDFA197AC27EBEF91A72AE22183571463E197EAEB13BF2FEDC05A32F47825F",
+            "path": "\\SYSTEM\\COURBD.FOT"
+          },
+          {
+            "sha256": "45DD3E0080442C5AE43C70A0EB9A0E5BC8C3CB182FEF7B72EC20B6ED4D4C0997",
+            "path": "\\SYSTEM\\COURBD.TTF"
+          },
+          {
+            "sha256": "8954EF9F745CCD92E59D841B660E4B443D44F81635D421CECD4D4B9B9D1E24AB",
+            "path": "\\SYSTEM\\COURBI.FOT"
+          },
+          {
+            "sha256": "2DCC01B113E9BF8B1C2C817BD10349F36BACA4EA8532ADCACB163153806660BC",
+            "path": "\\SYSTEM\\COURBI.TTF"
+          },
+          {
+            "sha256": "E81D15EF094F997D48CB144375866FB2F5D988B0B93B43C38CF58985E27ACF45",
+            "path": "\\SYSTEM\\COURE.FON"
+          },
+          {
+            "sha256": "12AA98FAE4777AEDAC1F222AE8FDE2AA8AB4E97FD94D22095223C25B1975EB96",
+            "path": "\\SYSTEM\\COURI.FOT"
+          },
+          {
+            "sha256": "71354C3B5EFB76571A0ACFF2734135D5C02ECD40A70D2B8E4E76B8BA0C84FD2A",
+            "path": "\\SYSTEM\\COURI.TTF"
+          },
+          {
+            "sha256": "154FDB4CC30415EB8EE1B5C371EFC9F858482EBACF5886BF1C89BE7D3A27EBB4",
+            "path": "\\SYSTEM\\CPWIN386.CPL"
+          },
+          {
+            "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+            "path": "\\SYSTEM\\DDEML.DLL"
+          },
+          {
+            "sha256": "0DA0D4ED89FD1E8810C7F2CDB5372ABFB02CB3D031ACACC1A5BBC853F879C2BD",
+            "path": "\\SYSTEM\\DOSAPP.FON"
+          },
+          {
+            "sha256": "DFE36CAE683DA95781032811C3AD7951E204EE4408BF7CB731A445DD08584077",
+            "path": "\\SYSTEM\\DOSX.EXE"
+          },
+          {
+            "sha256": "04C72B1C5403D033B823BE118109883416E8EA276C4C45965D1C587D9A8474E6",
+            "path": "\\SYSTEM\\DRIVERS.CPL"
+          },
+          {
+            "sha256": "AD3B84526DD856C68CFFF8CD4820D7945AF82C27B16934555D798A2D4EFAFCAA",
+            "path": "\\SYSTEM\\DSWAP.EXE"
+          },
+          {
+            "sha256": "A0E5DBE96D1CAE29501B481CD98A1EAC5F0F662AA367AA9712A419C3C32F4284",
+            "path": "\\SYSTEM\\EGA40WOA.FON"
+          },
+          {
+            "sha256": "6E7A86167874F989433A264345E5EA6C0E000861CBCA8153858B23D7D35D5ECC",
+            "path": "\\SYSTEM\\EGA80WOA.FON"
+          },
+          {
+            "sha256": "6D28146961AB4733E167B1657289206CE16A856E431F843E4EE3D504836DFB6F",
+            "path": "\\SYSTEM\\GDI.EXE"
+          },
+          {
+            "sha256": "79B053607B314CF068A524EDE0AD27816FFD3CF026A7CD56525ED122E64B40F2",
+            "path": "\\SYSTEM\\KEYBOARD.DRV"
+          },
+          {
+            "sha256": "09A8119B4140B9350C7D79BDD6B3BA7434F3F523DFB3D7D11B2A0A78FCE163DD",
+            "path": "\\SYSTEM\\KRNL286.EXE"
+          },
+          {
+            "sha256": "75E931AE000FB7C70CF686DA6F7D3FCB032FDC0E0A4E3187ED68179B85E2CD4A",
+            "path": "\\SYSTEM\\KRNL386.EXE"
+          },
+          {
+            "sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+            "path": "\\SYSTEM\\LZEXPAND.DLL"
+          },
+          {
+            "sha256": "C00B2DBFB876B85EA8BDBC9850E2B2C792C9623AB4E0E0E3BA69B93817901155",
+            "path": "\\SYSTEM\\MAIN.CPL"
+          },
+          {
+            "sha256": "0FDE2D8ECD6F6A852F81C13C93602505D07361DC7BA970CFA696D10D8E20AA15",
+            "path": "\\SYSTEM\\MCISEQ.DRV"
+          },
+          {
+            "sha256": "F9A131DE7ACD1F5B6EAB7E8D941DC929B647DC20E5FC6F2F1771C1B31E1B2BF8",
+            "path": "\\SYSTEM\\MCIWAVE.DRV"
+          },
+          {
+            "sha256": "3DBCBF55AF144D1484A6FD443A4CE28475AC744325FE5E40D72204F9909AF1EA",
+            "path": "\\SYSTEM\\MIDIMAP.CFG"
+          },
+          {
+            "sha256": "D2653A1275B57A8181317793BFCE4DB19BD117D1F6AB0E030D1D218539DC2D3B",
+            "path": "\\SYSTEM\\MIDIMAP.DRV"
+          },
+          {
+            "sha256": "B95E240396CCAB42411EEB4447FAE21318D8411C5BC308EAF2CA54F1BDFD300E",
+            "path": "\\SYSTEM\\MMSOUND.DRV"
+          },
+          {
+            "sha256": "4BA0B19B64B3DE4E8C86A4412A8829741F25367D235F363E57508D9579094C86",
+            "path": "\\SYSTEM\\MMSYSTEM.DLL"
+          },
+          {
+            "sha256": "3A7F024E2AFA38DCCC916BB60A0A507DA2F1E344AACC68BEADD7274946A3EB2A",
+            "path": "\\SYSTEM\\MMTASK.TSK"
+          },
+          {
+            "sha256": "B532BC33388B2AA350F1A497485FB63385ADFC9D25094725E4C00BB0BF77628C",
+            "path": "\\SYSTEM\\MODERN.FON"
+          },
+          {
+            "sha256": "5FA167B71FB12B69AEE78E9FF8AB46BB82D4A9FED00AAFDE94FAD87592CE9D07",
+            "path": "\\SYSTEM\\MOUSE.DRV"
+          },
+          {
+            "sha256": "F3A76752B6A257056EC43CD6D43DA5A65244FC5C41F89E2162EF27634ECE54B4",
+            "path": "\\SYSTEM\\OLECLI.DLL"
+          },
+          {
+            "sha256": "ED3B0E6C69CEFCDCF085661BF6A62C7466B108D05E314B0DD173C82F2E505F69",
+            "path": "\\SYSTEM\\OLESVR.DLL"
+          },
+          {
+            "sha256": "25733F3E5DDDEBEA00C32382D6E40438282EA740F23955010CB38C4B1E312297",
+            "path": "\\SYSTEM\\ROMAN.FON"
+          },
+          {
+            "sha256": "EACBFCA9A5EF05A108EF5337C773D82A43398BB8EA177E5EBEEF62934DD75811",
+            "path": "\\SYSTEM\\SCRIPT.FON"
+          },
+          {
+            "sha256": "19BFE5865332CA1F1392BF77950F79DBB7D9E5600F79BC546397567310364FE2",
+            "path": "\\SYSTEM\\SERIFE.FON"
+          },
+          {
+            "sha256": "6EC98D9A1EA4D679A675A7620A38B2371C67CC47E85AD012F895747D3CA8F790",
+            "path": "\\SYSTEM\\SETUP.INF"
+          },
+          {
+            "sha256": "D3CC4E49B6506CD74C93DD21D776CD4E35146B4A3F03DE7415E5649B80085067",
+            "path": "\\SYSTEM\\SETUP.REG"
+          },
+          {
+            "sha256": "667422428E0934D947C9B56D622CFFE6ACD576F8014CA3692D7639D5457044D6",
+            "path": "\\SYSTEM\\SHELL.DLL"
+          },
+          {
+            "sha256": "DE416395301DA32C96BF34625483EA6ECDCDAAEB9FF72CDCA00B5AF4D7092DA9",
+            "path": "\\SYSTEM\\SMALLE.FON"
+          },
+          {
+            "sha256": "CA9FF82E72678555BF49F154AD1A3A24CD6B71F9E82B865909D18983AB83A2AE",
+            "path": "\\SYSTEM\\SND.CPL"
+          },
+          {
+            "sha256": "B95E240396CCAB42411EEB4447FAE21318D8411C5BC308EAF2CA54F1BDFD300E",
+            "path": "\\SYSTEM\\SOUND.DRV"
+          },
+          {
+            "sha256": "9B2658673E3C017847F7F6B272D2EC57DFF7C1137567A0643E2057450859A5CE",
+            "path": "\\SYSTEM\\SSERIFE.FON"
+          },
+          {
+            "sha256": "B959D5094670384FDE60C65F04EB1E0CDCEB8208C23B61C2BABA8F1A3921E54F",
+            "path": "\\SYSTEM\\SYMBOL.FOT"
+          },
+          {
+            "sha256": "156026FC0ABE5B03D0BF13F20BE2D9B4E801C572337F41C230B3CF3678F219A0",
+            "path": "\\SYSTEM\\SYMBOL.TTF"
+          },
+          {
+            "sha256": "85EA10F38C3D4C7035D958AF6FEF01D9CEAC1FAAD107CBCACDC4B3AAA24AFE81",
+            "path": "\\SYSTEM\\SYMBOLE.FON"
+          },
+          {
+            "sha256": "F614D8DC0D46206A5C90A85E5F1D842A04DBE78CF7E67F1263EA615BF94CDF7A",
+            "path": "\\SYSTEM\\SYSEDIT.EXE"
+          },
+          {
+            "sha256": "48BADB96FE21A6E6CBF33F97889641443139B082BF78A8D52C0AAF6EAE5612CC",
+            "path": "\\SYSTEM\\SYSTEM.DRV"
+          },
+          {
+            "sha256": "31D554CB5D21A9EFFF204BEAF3759CE9EFBE8A6E6445EDFF4E0CFD6BA7D4DEB8",
+            "path": "\\SYSTEM\\TIMER.DRV"
+          },
+          {
+            "sha256": "095BA48C9721C031B0D32BCE98815C99CCCD931A0577A883F6775C9DB19426F3",
+            "path": "\\SYSTEM\\TIMES.FOT"
+          },
+          {
+            "sha256": "BF4DA6EA8AA6ADBD0514CFA0266068B0363DDBFA185FB41E458C52242A1196E6",
+            "path": "\\SYSTEM\\TIMES.TTF"
+          },
+          {
+            "sha256": "E332D751241D7B650E77515E825CF37A5218902806C000C55CE836EFEA86BA1E",
+            "path": "\\SYSTEM\\TIMESBD.FOT"
+          },
+          {
+            "sha256": "1067890DA1B841BADE2AF4CD77D44F0C9E43ADC970159095EBE00E23405CACF3",
+            "path": "\\SYSTEM\\TIMESBD.TTF"
+          },
+          {
+            "sha256": "2AA6893D65B224D8CD42339D4ADD6E68D9647AC38F83FFD547EDCDD0D2DC451D",
+            "path": "\\SYSTEM\\TIMESBI.FOT"
+          },
+          {
+            "sha256": "1E33623A0096F9F779E87851365C8367199B834BE9BF2B5C960B383EF8D0CBD0",
+            "path": "\\SYSTEM\\TIMESBI.TTF"
+          },
+          {
+            "sha256": "02A6328EEB78CE6728C54430CB763D69F616849B271210883E826240CAFD6EEB",
+            "path": "\\SYSTEM\\TIMESI.FOT"
+          },
+          {
+            "sha256": "26C415A819B299BD6AEBD80A90355BEE7710018852357B728141004235B5ED41",
+            "path": "\\SYSTEM\\TIMESI.TTF"
+          },
+          {
+            "sha256": "274568F7B811539C2D85700617D3624FD63AD6724419295174BD73FD72A1C291",
+            "path": "\\SYSTEM\\TOOLHELP.DLL"
+          },
+          {
+            "sha256": "98036967F8396B387DA431699A9D3BE95EB56FCD0118F529E1FC2F25105EFAC6",
+            "path": "\\SYSTEM\\USER.EXE"
+          },
+          {
+            "sha256": "909A5E6C313DAF4DE4559171E211EF9AE7C5F15D10194F091A91BE8A352F0275",
+            "path": "\\SYSTEM\\V7VDD.386"
+          },
+          {
+            "sha256": "386957C03DE74BFB9951995ACED7B0A01098DF63046ADA7E56EBEA6AA42825C1",
+            "path": "\\SYSTEM\\V7VGA.3GR"
+          },
+          {
+            "sha256": "83032A1386558FF6B4869876ECB7F13824805A6AD987B3E2F10CE49A7CE95A8C",
+            "path": "\\SYSTEM\\V7VGA.DRV"
+          },
+          {
+            "sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+            "path": "\\SYSTEM\\VER.DLL"
+          },
+          {
+            "sha256": "6776463CB0C5D8993ADD49B5FE78D945C930F7208799970BC95BFEE3C49B0F6B",
+            "path": "\\SYSTEM\\VGACOLOR.2GR"
+          },
+          {
+            "sha256": "57402D1E89DC0D8368CDE612D720AB4A6A813BFE5E243E9DA2775013E06F2B0F",
+            "path": "\\SYSTEM\\VGAFIX.FON"
+          },
+          {
+            "sha256": "051B595494DB5D2F531386A8A224F52D5E371589CE5D8B7298A5E0C5C4820D64",
+            "path": "\\SYSTEM\\VGALOGO.LGO"
+          },
+          {
+            "sha256": "A34EF5D705BBD0D94575B5F1F9EE0D8C4C325FEE1E4EF47212FEAD5425172945",
+            "path": "\\SYSTEM\\VGALOGO.RLE"
+          },
+          {
+            "sha256": "011326F65E151D83C157EF6FDD23A2D851E8D0F2662D8409EA0B4A142E343A13",
+            "path": "\\SYSTEM\\VGAOEM.FON"
+          },
+          {
+            "sha256": "7BAEFA14EF8EF2355374D0B5061043DD5F4F8C33FF57680366E4A725F91646F8",
+            "path": "\\SYSTEM\\VGASYS.FON"
+          },
+          {
+            "sha256": "EF26B17AA9DE66AE9DBBD43A2694AA62FF6B92945BD917B31421756B1DE231FA",
+            "path": "\\SYSTEM\\VTDAPI.386"
+          },
+          {
+            "sha256": "B4B781BB4382FED4D3154A3A43C8827FCE2B1D91D35A11DF1D18A7B536C3F6C4",
+            "path": "\\SYSTEM\\WIN.CNF"
+          },
+          {
+            "sha256": "C67E667E25E91C65EFB5ACDDEC437DA8B586037DA7DE502228CA8FBD806CF3F8",
+            "path": "\\SYSTEM\\WIN386.EXE"
+          },
+          {
+            "sha256": "94596C841BCD547566814B4502AC077037A2A4230B0699CAE1ACB7192F220AA7",
+            "path": "\\SYSTEM\\WIN386.PS2"
+          },
+          {
+            "sha256": "30D6B965D45EDDF306268C9526B01494DF4841B8B530BAB2654C379E1CF49DB2",
+            "path": "\\SYSTEM\\WIN87EM.DLL"
+          },
+          {
+            "sha256": "28104A851DD77BEFAA561D186295C0756376EED398611615BEDC097179903A6C",
+            "path": "\\SYSTEM\\WINGDING.FOT"
+          },
+          {
+            "sha256": "98152095C6E732083DE5A91780FDE8CCDE66A8C7F2EC7C8505906F550058E3EF",
+            "path": "\\SYSTEM\\WINGDING.TTF"
+          },
+          {
+            "sha256": "20B0C544E692CD4A5F244A71A06895B401D5239A353BDD640646D60F785C076C",
+            "path": "\\SYSTEM\\WINOA386.MOD"
+          },
+          {
+            "sha256": "80657DA18EFE1F24C82D8EE9E33F3F99E9B131E0CB0C324089D6EA6F3AFFBBCD",
+            "path": "\\SYSTEM\\WINOLDAP.MOD"
+          },
+          {
+            "sha256": "0A855D60E7A50D94933E6CC29138ED9C14D288CFF048538CE4F291D436C74262",
+            "path": "\\SYSTEM\\WSWAP.EXE"
+          }
+        ]
+      },
+      "time": "2026-11-30T17:44:29.7875166Z",
+      "renames": [
+        {
+          "from": "O:\\W31",
+          "files": 218,
+          "allHashesMatch": true,
+          "to": "O:\\W31-NEW"
+        },
+        {
+          "from": "O:\\W31-O",
+          "files": 226,
+          "allHashesMatch": true,
+          "to": "O:\\W31"
+        }
+      ]
+    },
+    "p53_comparison": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p54\\enhanced-p53\\runtime\\386-dosonly0.observer.txt"
+    },
+    "p54_comparison": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p54\\enhanced-audio-restored\\runtime\\386-dosonly0.observer.txt"
+    },
+    "no_wave_endpoint": {
+      "wave_devices": [],
+      "midi_devices": 1
+    },
+    "restored_endpoint": {
+      "wave_devices": [
+        {
+          "index": 0,
+          "result": 0,
+          "name": "Remote Audio",
+          "formats": 1048575,
+          "required": true
+        }
+      ],
+      "midi_devices": 1
+    },
+    "diagnostic": "Temporary DSP trace confirmed repeated successful PrepareWaveInitialization without DSP reset/data/write entry. InitDevices next rejects FindWaveDevice when Windows enumerates no compatible wave endpoint. P53 and P54 both pass after Remote Audio returns. No product sound or guest modification."
+  },
+  "quality": "Original layout restored in ten complete files with identical meaningful code/directives. Four functional/ABI residuals remain pending. Joint launch scripts and their callers use the same current menu choices; existing real-mode setup test is shared rather than duplicated.",
+  "limitations": [
+    "Win1.01/2.03 new DOSONLY=1 option has configuration/orchestration coverage, not interactive guest acceptance.",
+    "Win95 exit1 remains the accepted boundary, not normal0.",
+    "Initial Win31 missing/renamed-install and fullscreen handshake failures remain recorded; passing retry does not erase them.",
+    "S23 remains active; later DIR files are not covered."
+  ],
+  "commit": "Commit containing this receipt"
+}

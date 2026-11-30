@@ -21,12 +21,16 @@ call set "MOUSE_SUFFIX=%%MOUSE_PATH:%TARGET_PREFIX%=%%"
 if /i "%MOUSE_SUFFIX%"=="%MOUSE_PATH%" (echo Mouse path is outside selected Windows directory.& exit /b 5)
 if exist "%MOUSE_PATH%.BAK" (
   move /y "%MOUSE_PATH%.BAK" "%MOUSE_PATH%" >nul || exit /b 5
-) else if exist "%MOUSE_PATH%.W95LAUNCH.BAK" (
-  move /y "%MOUSE_PATH%.W95LAUNCH.BAK" "%MOUSE_PATH%" >nul || exit /b 5
 )
 :restore_cores
-if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 5
-for %%F in (VMM32.VXD KRNL386.EXE) do if exist "%SYSTEM%\%%F.W95LAUNCH.BAK" move /y "%SYSTEM%\%%F.W95LAUNCH.BAK" "%SYSTEM%\%%F" >nul || exit /b 5
+if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
+  move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 5
+)
+for %%F in (VMM32.VXD KRNL386.EXE) do (
+  if exist "%SYSTEM%\%%F.BAK" (
+    move /y "%SYSTEM%\%%F.BAK" "%SYSTEM%\%%F" >nul || exit /b 5
+  )
+)
 if exist "%PATCH%\" rmdir /s /q "%PATCH%" || exit /b 5
 echo Windows 95 restoration finished.
 exit /b 0

@@ -19,10 +19,11 @@ try {
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
   & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode.log"
   if($LASTEXITCODE){throw "Mode $mode apply failed; see apply$mode.log"}
-  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne 'B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B' -or (Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR.W95LAUNCH.BAK").Hash -ne $rmmBefore){throw 'RMM preparation/recovery identity mismatch'}
+  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne 'B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B' -or (Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR.BAK").Hash -ne $rmmBefore){throw 'RMM preparation/recovery identity mismatch'}
   $shim=Join-Path $root "shim$mode$drivers";New-Item -ItemType Directory $shim|Out-Null
   [IO.File]::WriteAllText("$shim/run16.cmd","@echo off`r`nexit /b 0`r`n")
-  [IO.File]::WriteAllText("$root/input.txt","$mode`r`n$drivers`r`n",[Text.Encoding]::ASCII)
+  $driverChoice=1-$drivers
+  [IO.File]::WriteAllText("$root/input.txt","$mode`r`n$driverChoice`r`n",[Text.Encoding]::ASCII)
   $env:PATH="$shim;$oldPath"
   & cmd.exe /d /c "`"$target/PATCH/WIN.CMD`" < `"$root/input.txt`"" *> "$root/select$mode$drivers.log"
   $env:PATH="O:\winnt\system32;$oldPath"
@@ -41,7 +42,7 @@ try {
   & cmd.exe /d /c "`"$repo/tools/win95-launch/UNAPPLY.CMD`" < `"$root/input.txt`"" *> "$root/unapply$mode.log"
   if($LASTEXITCODE){throw "Mode $mode unapply failed; see unapply$mode.log"}
   if((Get-FileHash "$target/SYSTEM.INI").Hash -ne $ini){throw "Mode $mode failed to restore SYSTEM.INI"}
-  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -ne $rmmBefore -or (Test-Path "$target/SYSTEM/IOSUBSYS/RMM.PDR.W95LAUNCH.BAK")){throw 'RMM removal did not restore the input'}
+  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -ne $rmmBefore -or (Test-Path "$target/SYSTEM/IOSUBSYS/RMM.PDR.BAK")){throw 'RMM removal did not restore the input'}
  }
  }
  $target=Join-Path $root 'existing';New-Item -ItemType Directory "$target/SYSTEM/IOSUBSYS","$target/PATCH" -Force|Out-Null

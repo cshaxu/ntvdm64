@@ -17,7 +17,7 @@ for %%F in (SETUP.EXE SETUP.INF KERNEL.EXE USER.EXE GDI.EXE MOUSE.DRV) do if not
   set "RESULT=2"
   goto done
 )
-for %%F in (SETUP.CMD) do if not exist "%~dp0%%F" (
+for %%F in (SETUP.CMD WIN.CMD) do if not exist "%~dp0%%F" (
   echo Tool package is incomplete: %%F
   set "RESULT=3"
   goto done
@@ -75,8 +75,8 @@ if exist "%TARGET%\MOUSE.DRV.BAK" (
     goto done
   )
 )
-for %%F in (SETUP.CMD) do call :announce_profile "%PATCH%\%%F"
-for %%F in (SETUP.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (
+for %%F in (SETUP.CMD WIN.CMD) do call :announce_profile "%PATCH%\%%F"
+for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (
   echo Could not copy %%F.
   set "RESULT=5"
   goto done

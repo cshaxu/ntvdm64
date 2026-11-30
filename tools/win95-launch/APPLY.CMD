@@ -49,15 +49,15 @@ if exist "%MOUSE_PATH%.BAK" (
   echo Existing mouse recovery copy; refusing to take over a prior preparation.
   exit /b 5
 )
-if exist "%SYSTEM%\KRNL386.EXE.W95LAUNCH.BAK" (
+if exist "%SYSTEM%\KRNL386.EXE.BAK" (
   echo Existing kernel recovery copy.
   exit /b 5
 )
-if exist "%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" (
+if exist "%SYSTEM%\VMM32.VXD.BAK" (
   echo Existing VMM32 recovery copy; refusing to take over a prior preparation.
   exit /b 5
 )
-if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" (
+if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
   echo Existing RMM recovery copy; refusing to overwrite it.
   exit /b 5
 )
@@ -77,14 +77,14 @@ if not exist "%PATCH%\KERNEL.W95NEW" goto fail
 "%RELEASE%\patch95.exe" prepare-setver "%RELEASE%\SETVER.EXE" "%PATCH%\SETVER.EXE" || goto fail
 "%RELEASE%\patch95.exe" prepare-rmm "%SYSTEM%\IOSUBSYS\RMM.PDR" "%PATCH%\RMM.W95NEW" || goto fail
 
-move /y "%SYSTEM%\IOSUBSYS\RMM.PDR" "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" >nul || goto fail
+move /y "%SYSTEM%\IOSUBSYS\RMM.PDR" "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" >nul || goto fail
 set "NEW_RMM_BACKUP=1"
 move /y "%PATCH%\RMM.W95NEW" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || goto fail
 
-move /y "%SYSTEM%\VMM32.VXD" "%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" >nul || goto fail
+move /y "%SYSTEM%\VMM32.VXD" "%SYSTEM%\VMM32.VXD.BAK" >nul || goto fail
 set "NEW_VMM_BACKUP=1"
 move /y "%PATCH%\VMM32.W95NEW" "%SYSTEM%\VMM32.VXD" >nul || goto fail
-move /y "%SYSTEM%\KRNL386.EXE" "%SYSTEM%\KRNL386.EXE.W95LAUNCH.BAK" >nul || goto fail
+move /y "%SYSTEM%\KRNL386.EXE" "%SYSTEM%\KRNL386.EXE.BAK" >nul || goto fail
 set "NEW_KERNEL_BACKUP=1"
 move /y "%PATCH%\KERNEL.W95NEW" "%SYSTEM%\KRNL386.EXE" >nul || goto fail
 copy /y "%RELEASE%\compat95.sys" "%PATCH%\compat95.sys" >nul || goto fail
@@ -137,21 +137,21 @@ exit /b 0
 
 :fail
 echo Launch preparation failed; restoring only this run's replacements.
-if defined NEW_RMM_BACKUP if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" (
+if defined NEW_RMM_BACKUP if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
   del /q "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul 2>nul
-  move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.W95LAUNCH.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul
+  move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul
 )
 if defined NEW_MOUSE_BACKUP if exist "%MOUSE_PATH%.BAK" (
   del /q "%MOUSE_PATH%" >nul 2>nul
   move /y "%MOUSE_PATH%.BAK" "%MOUSE_PATH%" >nul
 )
-if defined NEW_KERNEL_BACKUP if exist "%SYSTEM%\KRNL386.EXE.W95LAUNCH.BAK" (
+if defined NEW_KERNEL_BACKUP if exist "%SYSTEM%\KRNL386.EXE.BAK" (
   del /q "%SYSTEM%\KRNL386.EXE" >nul 2>nul
-  move /y "%SYSTEM%\KRNL386.EXE.W95LAUNCH.BAK" "%SYSTEM%\KRNL386.EXE" >nul
+  move /y "%SYSTEM%\KRNL386.EXE.BAK" "%SYSTEM%\KRNL386.EXE" >nul
 )
-if defined NEW_VMM_BACKUP if exist "%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" (
+if defined NEW_VMM_BACKUP if exist "%SYSTEM%\VMM32.VXD.BAK" (
   del /q "%SYSTEM%\VMM32.VXD" >nul 2>nul
-  move /y "%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" "%SYSTEM%\VMM32.VXD" >nul
+  move /y "%SYSTEM%\VMM32.VXD.BAK" "%SYSTEM%\VMM32.VXD" >nul
 )
 for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 VMM32.W95NEW KERNEL.W95NEW RMM.W95NEW SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" >nul 2>nul
 if defined NEW_TEMP rmdir "%PATCH%\TEMP" 2>nul
