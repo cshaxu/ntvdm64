@@ -3,8 +3,7 @@
 ## Status and owner objective
 
 The owner requests `tools/win203-setup`: a Setup patch package that enables
-Windows 2.03 to install and run on the project runtime. This is an unnumbered
-candidate in Queue, not an active task or a claim of compatibility.
+Windows 2.03 to install and run on the project runtime. The owner authorized implementation in an independent worktree. The package is ready for manual acceptance; see the delivery record below.
 Queue owns its current position; the active task remains unchanged.
 
 ## Scope
@@ -32,5 +31,11 @@ At admission, define the bounded implementation and integration-test plan.
 Completion requires a working end-to-end installation and interactive runtime,
 not only script checks or an existing preinstalled image. Follow the current
 cached build, applicable regression, asset/tool publication, manifest, commit
-and push rules. No source import, product repair or release is performed by
-this queue-only update.
+and push rules. Implementation status and the bounded validation results are recorded below.
+
+## Independent implementation (2026-11-30)
+
+Delivered on codex/win203-setup without changing the main active packet. Original
+Setup, mouse menus, Notepad save, normal exit and restart passed. See
+[delivery evidence](../etc/evidence/win203-setup.md). Owner acceptance and main
+worktree integration remain pending; this does not close the main mirror task.

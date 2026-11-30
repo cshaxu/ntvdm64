@@ -7,28 +7,62 @@ db 'MZ'
 dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0,0,0,0,0x40,0
 times 0x3c-($-$$) db 0
 dd ne
+%ifdef MOUSE203
+; Win2 Setup reads the NE module header at file offset 1024.
+times 1024-($-$$) db 0
+%endif
 ne:
 db 'NE',5,1
 dw entries-ne,entries_end-entries
 dd 0
+%ifdef MOUSE203
+dw 0x8000,0,0,0
+%else
 dw 0x8005,2,0,0             ; library, single automatic DS2
+%endif
 dw init-code,1,0,0
+%ifdef MOUSE203
+dw 1,0,nonresident_end-nonresident
+%else
 dw 2,0,0
+%endif
 dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
+%ifdef MOUSE203
+dd nonresident
+dw 3,4,0
+db 0,0
+dw 0,0,0,0
+%else
 dd 0
 dw 0,4,0
 db 2,0
 dw 0,0,0,0x0100
+%endif
 segments:
 dw (code-$$)/16,code_end-code,0x0040,code_end-code
+%ifndef MOUSE203
 dw (data-$$)/16,data_end-data,0x0041,data_end-data
-resources: dw 0,0
+%endif
+resources:
+%ifndef MOUSE203
+dw 0,0
+%endif
 resident: db 5,'MOUSE'
 dw 0
 db 0
 modules:
 imports: db 0
 entries:
+%ifdef MOUSE203
+; Win2 Setup combines movable export bundles into WIN200.BIN.
+db 3,0xff
+db 1,0xcd,0x3f,1
+dw inquire-code
+db 1,0xcd,0x3f,1
+dw enable-code
+db 1,0xcd,0x3f,1
+dw disable-code
+%else
 db 3,1
 db 3
 dw inquire-code
@@ -36,6 +70,7 @@ db 3
 dw enable-code
 db 3
 dw disable-code
+%endif
 db 0
 entries_end:
 align 16,db 0
@@ -68,13 +103,17 @@ init:
 
 ; Export prolog form is recognized by the Windows NE loader's DS fixup.
 %macro win_prolog 0
+%ifndef MOUSE203
     mov ax,ds
     nop
+%endif
     inc bp
     push bp
     mov bp,sp
     push ds
+%ifndef MOUSE203
     mov ds,ax
+%endif
     push si
     push di
 %endmacro
@@ -243,6 +282,15 @@ old_mask: dw 0
 old_proc: dw 0,0
 code_end:
 align 16,db 0
-data: times 16 db 0
+data:
+%ifndef MOUSE203
+times 16 db 0
+%endif
 data_end:
+%ifdef MOUSE203
+nonresident: db 11,'NTVDM Mouse'
+dw 0
+db 0
+nonresident_end:
+%endif
 image_end:

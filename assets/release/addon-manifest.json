@@ -4,7 +4,7 @@
   "file" : "MOUSE101.DRV",
   "id" : "win101",
   "source" : "src/addon/mouse101/mouse101.asm",
-  "sourceSha256" : "0999EA9631BBAE52DAFADFE0A6E4DD8B946DF8136A5D42869573A08C259CAA8E"
+  "sourceSha256" : "7C3E2798D6FD1578DA22E0EE0A9E209196A494F10821AE3872DADEF686670752"
 ,
 "sha256":"DC01039B0FC2B7E9244F31A42A4AAA9ED10613291557B4B6E2695ECE1BA5666E"}
 ,
@@ -73,7 +73,19 @@
   "sourceSha256" : "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F",
   "verifiedScope" : "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified."
 ,
-"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
+"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"},
+{
+  "acceptance": "verified",
+  "file": "MOUSE203.DRV",
+  "id": "win203",
+  "sharedSource": "src/addon/mouse101/mouse101.asm",
+  "sharedSourceSha256": "7C3E2798D6FD1578DA22E0EE0A9E209196A494F10821AE3872DADEF686670752",
+  "source": "src/addon/mouse203/mouse203.asm",
+  "sourceSha256": "75D079AE3A916031639CB364336E16C7B80BE57568708E331068BB61D0D7B357",
+  "sha256": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8",
+  "evidence": "docs/etc/evidence/win203-setup.md",
+  "verifiedScope": "Original Wang 2.03 Setup, IBM VGA startup, INT33 mock36/real11, mouse menus, Notepad save and exit, Windows exit0. Private-desktop input-sink test; physical/RDP acceptance pending."
+}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"138781C69EE89355778C50E10B9937D1494D9DABB3B7F0DBEDE47558F940DAE6","source":"src/addon/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
 ,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"BA83448A48EBDFC9F682F3D95A93045EE7ED765022FF078BCAF46FE7C45C6BB9","source":"src/addon/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}
