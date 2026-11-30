@@ -29,7 +29,6 @@ extern PHY_ADDR SasWrapMask;
 #ifdef BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
 #else	/* BACK_M */
-#line 32
 #define IncCpuPtrLS8(ptr) (ptr)++
 #endif	/* BACK_M */
 #endif	/* PIG */

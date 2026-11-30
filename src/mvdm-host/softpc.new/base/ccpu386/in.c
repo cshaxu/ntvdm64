@@ -88,8 +88,10 @@ IN32 IFN2(
 
 #ifdef SFELLOW
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
+
+
 #else
-#line 95
 	IN16(&temp, op2);
 	*pop1 = temp;
 	IN16(&temp, op2 + 2);

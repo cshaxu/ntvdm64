@@ -41,21 +41,21 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review103/429 differing host files,1101/7321initialpoints.
-Five directly coupled WOW points also examined:1106initialpoints total,
-6215initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending359audit+12audio=371rows. Partial restoration does
+Ordered source review110/429 differing host files,1325/7321initialpoints.
+Five directly coupled WOW points also examined:1330initialpoints total,
+5991initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending360audit+12audio=372rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P29: reduction747points/1130lines; batch delta-30/-101.
-Cached build0, dual26 hashes, targeted CPU/SAS/lease/DEM tests and real
-Win31 enhanced roundtrip/NESticle passed.
-Current population1340files/800byte-identical/862nonerror-identical/478different,
-7468points/44584lines. Last Full checkpoint P28:28/28 at100files with recorded
-Win95 hive input control and accepted exit1; user registry failure not repaired.
-P29 completes ccpupig.c,ccpupig.h,ccpusas4.c; four test-only autonomous helper
-functions removed with direct consumers updated. No original guest changes.
-[Review](../etc/evidence/t485-s1/s23-sas-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p29-result.json).
+Delivered through P30: reduction970points/1353lines; batch delta-223/-223.
+Cached build0, dual26 hashes, real CCPU FIST64/layout tests and110-file
+Full28/28 passed. Population1340files/800byte-identical/868nonerror-identical/
+472different,7245points/44361lines. Last Full P30 at110files; existing Win95
+sealed input/exit1 boundary remains. Original guest unchanged.
+P30 complete files ccpusas4.h,cmpxchg.c,cpu4gen.h,fpu.c,gdpvar.h,in.c,invd.c;
+six have zero nonerror difference, one FIST64 functional repair pending.
+[Review](../etc/evidence/t485-s1/s23-cpu-interface-fpu-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p30-result.json).
+
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Diagnostic line drift is not retention evidence; its nine retention opinions
@@ -283,13 +283,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P29:1340files,800byte-identical,
-862nonerror-identical,478different,7468points/44584lines;
-deleted32335/added12249. All use registered pinned XP objects. P29 delta:
-files0/byte-identical0/excluded-identical+2/different-2,points-30,lines-101
-(deleted0/added-101). Cached build0, dual26 hashes, selected CPU/SAS/lease/DEM
-cases and real Win31 enhanced/NESticle passed. Last Full P28:28/28 at100 files.
-Original guest1746 remain byte-exact. Existing Win95 input/exit1 boundary remains.
+Non-guest source census at S23 P30:1340files,800byte-identical,
+868nonerror-identical,472different,7245points/44361lines;
+deleted32335/added12026. All use registered pinned XP objects. P30 delta:
+files0/byte-identical0/excluded-identical+6/different-6,points-223,lines-223
+(deleted0/added-223). Cached build0, dual26 hashes, FIST64/layout cases and
+110-file Full28/28 passed. Original guest1746 remain byte-exact.
+Existing Win95 sealed input/exit1 boundary remains.
 
 ## Recent Governance
 

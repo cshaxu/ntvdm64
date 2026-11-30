@@ -459,8 +459,30 @@ INTEL_COMP_NC
 
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else	/* !BIGEND */
-#line 486
 LOCAL FPU_I64 BCDLowNibble[] = {
 {0x6fc10000, 0x002386f2},
 {0x107a4000, 0x00005af3},
@@ -1732,8 +1754,19 @@ IU16 exp_value;
 		*/
 #if (HOST_BIAS >= 16383)
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1770
 		/* It's zero either way */
 		if ((mantissa_hi | mantissa_lo) != 0)  {
 			/* It's a denormal */
@@ -1847,8 +1880,9 @@ LOCAL VOID CalcTagword IFN1(FPSTACKENTRY *, FPPtr)
 			tagword |= TAG_ZERO_MASK;
 #if (HOST_BIAS >= 16383)
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 1886
 		}
 	} else {
 		if (((FPHOST *)&(FPPtr->fpvalue))->hiword.exp == HOST_MAX_EXP) {
