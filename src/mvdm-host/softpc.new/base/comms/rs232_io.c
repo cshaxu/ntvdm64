@@ -14,12 +14,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 17
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 26
 
 
 /*
@@ -46,7 +49,6 @@ static word divisors[] = { 1047,768, 384, 192, 96, 48, 24, 12, 6 };
 #if  defined(IP32) || defined(TK43) || defined(macintosh)
 #error Unsupported excluded original configuration
 #else
-#line 52
 static io_addr port;
 #endif
 
@@ -58,7 +60,6 @@ static void return_status()
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 63
 	inb((io_addr)(port + RS232_LSR), (IU8 *)&value);
 	setAH(value);
 	inb((io_addr)(port + RS232_MSR), (IU8 *)&value);
@@ -83,8 +84,15 @@ void rs232_io()
 #endif
 #ifdef BIT_ORDER1
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 96
 
    DIVISOR_LATCH divisor_latch;
    int j;

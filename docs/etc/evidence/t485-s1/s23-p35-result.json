@@ -1,0 +1,457 @@
+{
+  "scope": "T485 S23 P35 complete ordered files131-134",
+  "base_commit": "86cfa6e6f",
+  "package": "build\\t485-s23\\p35\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "27C9F228DEFCF532557632601C9BD26E3CFC39AD4AEE7C57CC78D37058AFCA67",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "27C9F228DEFCF532557632601C9BD26E3CFC39AD4AEE7C57CC78D37058AFCA67",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DF15E94E395153E64C142314EAA260FD72D9CC449793C88C248DE71B8A164DE7",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "DF15E94E395153E64C142314EAA260FD72D9CC449793C88C248DE71B8A164DE7",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "A32C2241AA7E1A259FAD335A477CB97DCDAA8D330B576179EDB4D1D7ACFE3673",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "A32C2241AA7E1A259FAD335A477CB97DCDAA8D330B576179EDB4D1D7ACFE3673",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "2D7E351CDC8CD730D69C985FDFCA280A76149ECD7C97536F09DB7B06FA8C0FDF",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "2D7E351CDC8CD730D69C985FDFCA280A76149ECD7C97536F09DB7B06FA8C0FDF",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "2017A20968AFF2AFF316E7FBF58BFAE177381B3488228663F0508ECD108109BB",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "2017A20968AFF2AFF316E7FBF58BFAE177381B3488228663F0508ECD108109BB",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "93D656F2B1C91E2D5065D5EAE82717DC2B101AEF24775D7782116344163FFBB9",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "93D656F2B1C91E2D5065D5EAE82717DC2B101AEF24775D7782116344163FFBB9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "D70B6DCD28E47C9F6BDC6ED6B7D9A2934F31F5B51B8C9FDEAF68D64FD9719DF0",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "D70B6DCD28E47C9F6BDC6ED6B7D9A2934F31F5B51B8C9FDEAF68D64FD9719DF0",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "B1130B6188B0AE42FD2B11418DEDC3B1105059B8FEFDA6A494D00C4475475110",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "B1130B6188B0AE42FD2B11418DEDC3B1105059B8FEFDA6A494D00C4475475110",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "056421C6E5957A8539D11792D81C79DCBC0B0E414084DEB469307E5FB07158DC",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "056421C6E5957A8539D11792D81C79DCBC0B0E414084DEB469307E5FB07158DC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "E9DA7465E9BFB4FCC715C8F5F46D382599226C9EC502F258AF652B5C42985750",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "E9DA7465E9BFB4FCC715C8F5F46D382599226C9EC502F258AF652B5C42985750",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "7DC6C07EDC1F4ECF0D2ECB42BDF29E6EF1BBF3E6EF6D44EA515EBD15991CFF35",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "7DC6C07EDC1F4ECF0D2ECB42BDF29E6EF1BBF3E6EF6D44EA515EBD15991CFF35",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "D9067FC1843F086DE939ED2B22E1BE312E135A0C8F840935C7CADAE5C592BD4C",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "D9067FC1843F086DE939ED2B22E1BE312E135A0C8F840935C7CADAE5C592BD4C",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "8403C8F0ECF08CA0BDB5CB0925D4E7FF9BD8912372676366CE82E61AC47E8B2E",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "8403C8F0ECF08CA0BDB5CB0925D4E7FF9BD8912372676366CE82E61AC47E8B2E",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "census": "build\\t485-s23\\p35\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 883,
+    "nonerror_different": 457,
+    "points": 7215,
+    "lines": 44331,
+    "deleted": 32335,
+    "added": 11996
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 886,
+    "nonerror_different": 454,
+    "points": 7044,
+    "lines": 44160,
+    "deleted": 32335,
+    "added": 11825
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 3,
+    "nonerror_different": -3,
+    "points": -171,
+    "lines": -171,
+    "deleted": 0,
+    "added": -171
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/com.c",
+      "original_blob": "7cb350bb503a81401dd77a167d7fbb93d8d9969e",
+      "current_sha256": "3ea3bc5f0732766a56c31f0095a2859c7128261151cdf72c231a16214e3f9ed1",
+      "before_points": 115,
+      "before_lines": 115,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 230,
+      "before_raw_lines": 2631,
+      "after_raw_points": 279,
+      "after_raw_lines": 4474,
+      "exclusions": 115,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/printer.c",
+      "original_blob": "60824533776ce3c5938df48724c5ab28f40b5fc2",
+      "current_sha256": "06d0ef79916f2579abf899869755511f44e46eb47d4030040892e9ff63f5f0b0",
+      "before_points": 44,
+      "before_lines": 44,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 88,
+      "before_raw_lines": 378,
+      "after_raw_points": 63,
+      "after_raw_lines": 540,
+      "exclusions": 44,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/printer_.c",
+      "original_blob": "0bf015243f5d79aadd6d3d59ff545483b629454e",
+      "current_sha256": "943ea45f0011967e054abf62d9fe8f7fc0aaac45f88c54ab2741d4d63b440da6",
+      "before_points": 8,
+      "before_lines": 8,
+      "after_points": 1,
+      "after_lines": 1,
+      "before_raw_points": 16,
+      "before_raw_lines": 50,
+      "after_raw_points": 14,
+      "after_raw_lines": 60,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/rs232_io.c",
+      "original_blob": "a9324e77f7f3845d512c88196f5e2fefe61397d2",
+      "current_sha256": "93ad09049f5405ec72ef1e384c74303ac63efead19c2e64874560daf9c22c51b",
+      "before_points": 5,
+      "before_lines": 5,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 10,
+      "before_raw_lines": 28,
+      "after_raw_points": 5,
+      "after_raw_lines": 36,
+      "exclusions": 5,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p35\\package-test.ps1",
+    "fixtures": [
+      "Win31 enhanced desktop, DOS fullscreen roundtrip, normal exit"
+    ]
+  },
+  "full": {
+    "rerun": false,
+    "last_checkpoint": "P34 at130files28/28; next140files"
+  },
+  "mapping": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/com.c",
+      "original_blob": "7cb350bb503a81401dd77a167d7fbb93d8d9969e",
+      "before": "fc18e6e3cd0e0e4c5fa6fd7dadffbef18f4575e5040973fc7bb45dd788b9a8de",
+      "after": "3ea3bc5f0732766a56c31f0095a2859c7128261151cdf72c231a16214e3f9ed1",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 115,
+      "removed_line_points": 115
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/printer.c",
+      "original_blob": "60824533776ce3c5938df48724c5ab28f40b5fc2",
+      "before": "cd680b871efaad264c351ce2fa3c8c47887ba3ca824c4b48a318cd84d74bd601",
+      "after": "06d0ef79916f2579abf899869755511f44e46eb47d4030040892e9ff63f5f0b0",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 44,
+      "removed_line_points": 44
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/printer_.c",
+      "original_blob": "0bf015243f5d79aadd6d3d59ff545483b629454e",
+      "meaningful_content_unchanged": true,
+      "nonexcluded_original_bytes_and_logical_positions": true,
+      "empty_original_arm_requires_preserved_error": true,
+      "remaining_line_directives": 1
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/comms/rs232_io.c",
+      "original_blob": "a9324e77f7f3845d512c88196f5e2fefe61397d2",
+      "before": "6dd56b2db3d6d5886ece490a5f2c66d1e896bf3047e68c426567735db82d8a02",
+      "after": "93ad09049f5405ec72ef1e384c74303ac63efead19c2e64874560daf9c22c51b",
+      "nonexcluded_original_bytes_and_positions": true,
+      "meaningful_content_unchanged": true,
+      "error_count": 5,
+      "removed_line_points": 5
+    }
+  ],
+  "disposition": {
+    "removed": [
+      "X01365",
+      "X01366",
+      "X01367",
+      "X01368",
+      "X01369",
+      "X01370",
+      "X01371",
+      "X01372",
+      "X01373",
+      "X01374",
+      "X01375",
+      "X01376",
+      "X01377",
+      "X01378",
+      "X01379",
+      "X01380",
+      "X01381",
+      "X01382",
+      "X01383",
+      "X01384",
+      "X01385",
+      "X01386",
+      "X01387",
+      "X01388",
+      "X01389",
+      "X01390",
+      "X01391",
+      "X01392",
+      "X01393",
+      "X01394",
+      "X01395",
+      "X01396",
+      "X01397",
+      "X01398",
+      "X01399",
+      "X01400",
+      "X01401",
+      "X01402",
+      "X01403",
+      "X01404",
+      "X01405",
+      "X01406",
+      "X01407",
+      "X01408",
+      "X01409",
+      "X01410",
+      "X01411",
+      "X01412",
+      "X01413",
+      "X01414",
+      "X01415",
+      "X01416",
+      "X01417",
+      "X01418",
+      "X01419",
+      "X01420",
+      "X01421",
+      "X01422",
+      "X01423",
+      "X01424",
+      "X01425",
+      "X01426",
+      "X01427",
+      "X01428",
+      "X01429",
+      "X01430",
+      "X01431",
+      "X01432",
+      "X01433",
+      "X01434",
+      "X01435",
+      "X01436",
+      "X01437",
+      "X01438",
+      "X01439",
+      "X01440",
+      "X01441",
+      "X01442",
+      "X01443",
+      "X01444",
+      "X01445",
+      "X01446",
+      "X01447",
+      "X01448",
+      "X01449",
+      "X01450",
+      "X01451",
+      "X01452",
+      "X01453",
+      "X01454",
+      "X01455",
+      "X01456",
+      "X01457",
+      "X01458",
+      "X01459",
+      "X01460",
+      "X01461",
+      "X01462",
+      "X01463",
+      "X01464",
+      "X01465",
+      "X01466",
+      "X01467",
+      "X01468",
+      "X01469",
+      "X01470",
+      "X01471",
+      "X01472",
+      "X01473",
+      "X01474",
+      "X01475",
+      "X01476",
+      "X01477",
+      "X01478",
+      "X01479",
+      "X01480",
+      "X01481",
+      "X01482",
+      "X01483",
+      "X01484",
+      "X01485",
+      "X01486",
+      "X01487",
+      "X01488",
+      "X01489",
+      "X01490",
+      "X01491",
+      "X01492",
+      "X01493",
+      "X01494",
+      "X01495",
+      "X01496",
+      "X01497",
+      "X01498",
+      "X01499",
+      "X01500",
+      "X01501",
+      "X01502",
+      "X01503",
+      "X01504",
+      "X01505",
+      "X01506",
+      "X01507",
+      "X01508",
+      "X01509",
+      "X01510",
+      "X01511",
+      "X01512",
+      "X01513",
+      "X01514",
+      "X01515",
+      "X01516",
+      "X01517",
+      "X01518",
+      "X01519",
+      "X01520",
+      "X01521",
+      "X01522",
+      "X01523",
+      "X01525",
+      "X01526",
+      "X01527",
+      "X01528",
+      "X01529",
+      "X01530",
+      "X01531",
+      "X01532",
+      "X01533",
+      "X01534",
+      "X01535",
+      "X01536"
+    ],
+    "pending_rows": 382,
+    "ordered_files": 134,
+    "ordered_initial_points": 1536,
+    "initial_examined": 1541,
+    "initial_remaining": 5780
+  },
+  "progress": {
+    "ordered_files": 134,
+    "total_files": 429,
+    "initial_examined": 1541,
+    "initial_total": 7321,
+    "remaining_initial": 5780,
+    "pending": 382,
+    "approved": 0,
+    "delivered_reduction_points": 1171,
+    "delivered_reduction_lines": 1554
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Complete original nonexcluded communication source layouts; meaningful code and original exclusion frameworks unchanged. No algorithm, state, ABI or dependency change.",
+  "limitations": [
+    "No physical UART/printer functional conformance claim.",
+    "X01524 empty NEC arm error/mapping constraint remains pending, not a functional-defect justification.",
+    "An early publication-manifest read preceded staging completion and was unsuccessful; final26 hashes verified after publish exit0."
+  ],
+  "commit": "Commit containing this receipt"
+}

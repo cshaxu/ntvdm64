@@ -69,12 +69,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 72
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 81
 
 
 /*
@@ -85,8 +88,9 @@
 #include TimeH
 #ifdef SYSTEMV
 #error DIVERGENCE MVDM-HOST-DIV-529: SYSTEMV platform branch is not selected; see mirror register.
+
+
 #endif
-#line 94
 
 /*
  * SoftPC include files
@@ -107,7 +111,6 @@
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 114
 
 
 /*
@@ -139,8 +142,28 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 167
 static half_word output_reg[NUM_PARALLEL_PORTS];
 static half_word control_reg[NUM_PARALLEL_PORTS];
 #define NOTBUSY		(IU8)0x80
@@ -217,8 +240,8 @@ sys_addr lp16BitPrtBusy;
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+
 #endif	/* PS_FLUSHING */
-#line 245
 
 
 /*
@@ -240,8 +263,9 @@ sys_addr lp16BitPrtBusy;
  */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 269
 #if defined(NTVDM) && defined(MONITOR)
 
 static BOOL intel_setup = FALSE;
@@ -260,10 +284,17 @@ static sys_addr state_addr;
 #define set_state(adap,val)	(sas_store_no_check(state_addr+(adap),(val)))
 
 #else /* NTVDM && MONITOR */
-
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif /* NTVDM && MONITOR */
-#line 298
 
 static void printer_inb IPT2(io_addr, port, half_word *, value);
 static void printer_outb IPT2(io_addr, port, half_word, value);
@@ -281,7 +312,6 @@ void printer_post IFN1(int,adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 315
 	/*
 	 * Set up BIOS data area.
 	 */
@@ -292,8 +322,16 @@ void printer_post IFN1(int,adapter)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 335
 #if defined(NTVDM) && defined(MONITOR)
 static void lpr_state_outa_event IFN1(long,adapter)
 {
@@ -309,16 +347,25 @@ static void lpr_state_out_event IFN1(long,adapter)
 }
 
 #else	/* NTVDM && MONITOR */
-
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* NTVDM && MONITOR */
-#line 364
 #endif // !NEC_98
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 369
 static void printer_inb IFN2(io_addr,port, half_word *,value)
 #endif // !NEC_98
 {
@@ -343,8 +390,8 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 	{
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 395
 	case DATA_OFFSET:
                 *value = output_reg[adapter];
 #endif // !NEC_98
@@ -352,8 +399,11 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 407
 	case STATUS_OFFSET:
 		switch(get_state(adapter))
 		{
@@ -386,8 +436,8 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
                         lpr_state_out_event(adapter);
 #else
 #error Unsupported excluded delayed printer interrupt configuration
+
 #endif /* DELAYED INTS */
-#line 441
 			break;
     	case STATE_OUTA:
 			notbusy_check(adapter);		/* <chrisP 11Sep91> */
@@ -397,8 +447,8 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 			lpr_state_outa_event(adapter);
 #else
 #error Unsupported excluded delayed printer interrupt configuration
+
 #endif
-#line 452
 			break;
     	default:	
 			note_trace1(PRINTER_VERBOSE,
@@ -410,8 +460,8 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 		break;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 465
 	case CONTROL_OFFSET:
 		*value = get_control(adapter) | CONTROL_REG_MASK;
 		negate(*value, STROBE);
@@ -429,20 +479,22 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 482
 static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 488
 	int	adapter, i;
 	half_word old_control;
 #ifdef PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 498
 
 
 	note_trace2(PRINTER_VERBOSE,"outb to printer port %#x with value %#x",
@@ -489,7 +541,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #if !defined(MONITOR)
 #error Non-MONITOR printer status is not supported
 #else /* NTVDM && !MONITOR */
-#line 544
 			set_status(adapter, 0x7F);
 #endif
 
@@ -508,8 +559,8 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 		{
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 564
 		case DATA_OFFSET:
 #if defined(NTVDM)
 			set_state(adapter, STATE_DATA);
@@ -520,8 +571,46 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 			break;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 614
 
 		case STATUS_OFFSET:
 			/* Not possible */
@@ -534,13 +623,15 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 628
 			if (low_high(old_control, value, INIT_P))
 #ifdef PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
+
+
+
 #else
-#line 635
 				/* this was a call to host_print_doc - <chrisP 28Aug91> */
 				host_reset_print(adapter);
 #endif
@@ -568,16 +659,26 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif	/* PS_FLUSHING */
-#line 670
 				       /*
 				 	* Send the stored internal buffer to
 				 	* the printer
 				 	*/
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
 #else  // !NEC_98
-#line 682
                                 	if(host_print_byte(adapter,output_reg[adapter]) == FALSE)
 					{
 				    		set_status(adapter, (IU8)(get_status(adapter) & ~ERROR)); /* active Low */
@@ -592,7 +693,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #if defined(NTVDM) && !defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #else /* NTVDM && !MONITOR */
-#line 696
 				    		set_status(adapter,
 					       	(IU8)(get_status(adapter) & ~NOTBUSY));
 #endif /* NTVDM && !MONITOR */
@@ -605,12 +705,11 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
 #endif	/* PS_FLUSHING */
-#line 708
 			}
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 713
 			else if (high_low(old_control, value, STROBE)
 				 	&& get_state(adapter) == STATE_OUT)
 #endif // !NEC_98
@@ -618,7 +717,6 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 720
 				if (value & IRQ)
 #endif // !NEC_98
 				{
@@ -631,8 +729,9 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 					 */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 735
 					set_state(adapter, STATE_READY);
 					notbusy_check(adapter);
 #endif // !NEC_98
@@ -654,8 +753,9 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #ifndef NEC_98
 #ifndef	PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 759
 #endif // !NEC_98
 			break;
 		}
@@ -678,7 +778,6 @@ void printer_status_changed IFN1(int,adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 781
 	notbusy_check(adapter);
 #endif // !NEC_98
 }
@@ -692,7 +791,6 @@ void printer_status_changed IFN1(int,adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 794
 static void notbusy_check IFN1(int,adapter)
 #endif // !NEC_98
 {
@@ -720,8 +818,33 @@ static void notbusy_check IFN1(int,adapter)
 	/* <chrisP 11Sep91> allow not busy at leading edge of ack pulse too */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 848
 	if (	 (get_state(adapter) == STATE_READY ||
 #if defined(NTVDM)
 		  get_state(adapter) == STATE_DATA ||
@@ -733,14 +856,13 @@ static void notbusy_check IFN1(int,adapter)
 #if defined(NTVDM) && !defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #else /* NTVDM && !MONITOR */
-#line 859
 		set_status(adapter, (IU8)(get_status(adapter) | NOTBUSY));
 #endif /* NTVDM && !MONITOR */
 
 #ifndef	PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 866
 
 		if (get_control(adapter) & IRQ)
                 {
@@ -751,8 +873,12 @@ static void notbusy_check IFN1(int,adapter)
 }
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 882
 
 /*
 ** Initialise the printer port required.
@@ -761,8 +887,19 @@ void printer_init IFN1(int,adapter)
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 903
 	io_addr i;
 
 	io_define_inb( lpt_adapter[adapter], printer_inb );
@@ -819,8 +956,8 @@ void printer_init IFN1(int,adapter)
 void printer_setup_table(sys_addr table_addr)
 #else /* ANSI */
 #error Excluded unsupported non-ANSI printer configuration
+
 #endif /* ANSI */
-#line 961
 {
 #ifndef NEC_98
     int i;
@@ -880,8 +1017,8 @@ void printer_is_being_closed(int adapter)
 	set_state(adapter, STATE_READY);
 #else
 #error Excluded unsupported non-MONITOR printer configuration
+
 #endif
-#line 1022
 }
 
 #endif
@@ -889,11 +1026,76 @@ void printer_is_being_closed(int adapter)
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PS_FLUSHING */
-#line 1063
 
 #if defined(NEC_98)
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1102

@@ -27,12 +27,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 28
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 37
 
 
 /*
@@ -46,7 +49,6 @@
 #ifdef SYSTEMV
 #error DIVERGENCE MVDM-HOST-DIV-529: SYSTEMV platform branch is not selected; see mirror register.
 #endif
-#line 50
 
 /*
  * SoftPC include files
@@ -66,7 +68,6 @@
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
-#line 69
 
 #if defined(NTVDM)
 void    printer_bop_openclose (int);
@@ -89,7 +90,6 @@ static sys_addr timeout_address[] = {
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
-#line 91
 /*
  * The printer bios consists of three functions:
  *
@@ -118,8 +118,10 @@ void printer_io()
     switch (bopsubfunction) {
 #ifdef MONITOR
 #error Excluded unsupported MONITOR printer BOP profile
+
+
+
 #endif
-#line 123
 
         case 1:
         case 2:
@@ -204,8 +206,26 @@ extern  void  host_lpt_dos_close(int);
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 227
 
 #if defined(NTVDM)
 void printer_bop_openclose(int func)
