@@ -47,16 +47,17 @@
  */
 
 #ifdef SCCSID
-#line 50
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 52
 
 #ifdef SEGMENTATION
-#line 54
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 61
 
 
 /*
@@ -81,10 +82,8 @@
 #include "keyba.h"
 #include "ica.h"
 #ifndef PROD
-#line 85
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 87
 
 #include "debug.h"
 #include "idetect.h"
@@ -168,16 +167,26 @@ LOCAL word rcpu_nop_segment = RCPU_NOP_SEGMENT,
 LOCAL word rcpu_poll_segment = RCPU_POLL_SEGMENT,
 	   rcpu_poll_offset  = RCPU_POLL_OFFSET;
 #else /* GISP_SVGA */
-#line 170
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* GISP_SVGA */
-#line 186
 
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
-#line 188
 #error Excluded unsupported GISP_CPU configuration
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 190
 
 #ifdef NTVDM
 
@@ -228,13 +237,10 @@ extern word * stream_io_dirty_count_ptr;
 extern word stream_io_buffer_size;
 extern sys_addr stream_io_bios_busy_sysaddr;
 #endif // !NEC_98
-#line 240
 
 #else
-#line 242
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif	/* NTVDM */
-#line 244
 
 /*
  * Mix in global defined data as well.
@@ -247,10 +253,14 @@ GLOBAL word rcpu_int1C_off = USER_TIMER_INT_OFFSET;
 GLOBAL word rcpu_int4A_seg = RCPU_INT4A_SEGMENT;
 GLOBAL word rcpu_int4A_off = RCPU_INT4A_OFFSET;
 #else /* GISP_SVGA */
-#line 256
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+
+
+
+
+
+
 #endif /* GISP_SVGA */
-#line 264
 
 GLOBAL word dummy_int_seg = 0;
 GLOBAL word dummy_int_off = 0;
@@ -262,10 +272,9 @@ GLOBAL word int13h_caller_off;
 GLOBAL word int13h_caller_seg;
 #endif /* NTVDM */
 #if defined(JAPAN) && defined(NTVDM) && !defined(NEC_98)
-#line 275
 #error Unsupported platform configuration
+
 #endif // JAPAN, NTVDM, !NEC_98
-#line 278
 
 #if defined(NTVDM) && defined(MONITOR)
 /*
@@ -545,15 +554,40 @@ LOCAL VOID check_indicators IFN1(IBOOL, eoi)
 #endif
 
 #ifdef	GISP_CPU
-#line 557
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif	/* GISP_CPU */
-#line 566
 #else	/* not NTVDM nor GISP_CPU */
-#line 567
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* NTVDM or GISP_CPU */
-#line 591
 
 			/* turn off update indicator and error flag	*/
 			sas_store_no_check (kb_flag_2, (IU8)(sas_hw_at_no_check(kb_flag_2) & ~(KB_PR_LED + KB_ERR)));
@@ -610,23 +644,36 @@ LOCAL VOID K26 IFN0()
 
 
 #ifndef NTVDM
-#line 647
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else	/* NTVDM */
-#line 665
 
 void INT15(void);
 word sp_int15_handler_seg = 0;
 word sp_int15_handler_off = 0;
 
 #endif	/* NTVDM */
-#line 671
 
 #ifndef NTVDM
-#line 673
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #else   /* NTVDM */
-#line 677
 /* NTVDM code size is too large, change this often used macro
  * to a function, as the call overhead is not justified
  */
@@ -637,7 +684,6 @@ void BEEP(char *message)
     K26A();
 }
 #endif	/* NTVDM */
-#line 687
 
 
 
@@ -660,10 +706,37 @@ void BEEP(char *message)
 ** highly speed sensitive!
 */
 #ifndef NTVDM
-#line 709
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else   /* NTVDM */
-#line 740
 
 
 /* <tur> NT's PutInBuffer seems to be slightly different to PutInBufferFunc above. */
@@ -699,16 +772,13 @@ void NtPutInBuffer(half_word s, half_word v)
 
 #define PUT_IN_BUFFER(s, v) NtPutInBuffer(s,v); return
 #endif	/* NTVDM */
-#line 775
 
 
 /* <tur 17-Jun-93> Eurrgh; macros with embedded "return"s! */
 
 #ifndef NTVDM
-#line 780
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif	/* !NTVDM */
-#line 782
 
 LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
 {
@@ -718,13 +788,10 @@ LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
 	}
 	else {
 #ifndef NTVDM
-#line 791
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #else /* NTVDM */
-#line 793
 		NtPutInBuffer(s, v);
 #endif /* !NTVDM */
-#line 795
 	}
 }
 
@@ -748,10 +815,8 @@ LOCAL VOID PAUSE IFN0()
 
 	do {
 #if defined(IRET_HOOKS)  && defined(GISP_CPU)
-#line 818
 #error Excluded unsupported GISP_CPU configuration
 #endif /* IRET_HOOKS && GISP_CPU */
-#line 820
 
 
 #if defined(NTVDM)
@@ -770,10 +835,8 @@ LOCAL VOID PAUSE IFN0()
 }
 
 #ifndef NTVDM
-#line 838
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
-#line 840
 
 /*
 ** All exits from keyboard_int() call this first.
@@ -781,10 +844,10 @@ LOCAL VOID PAUSE IFN0()
 LOCAL void exit_from_kbd_int IFN0()
 {
 #ifndef NTVDM
-#line 847
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif
-#line 851
 	note_trace0( BIOS_KB_VERBOSE, "KBD BIOS - END" );
 	setIF( 0 );
 	FREEKBDHDW();	/* JonLe NTVDM Mod */
@@ -818,10 +881,11 @@ void keyboard_int IFN0()
             }
 #endif
 #ifndef NTVDM
-#line 884
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
 #endif
-#line 889
 	setIF(0);
         note_trace0(BIOS_KB_VERBOSE,"KBD BIOS start");
 
@@ -1120,13 +1184,10 @@ label2:	/* NOT IN HOLD STATE	*/
 		if( (sas_hw_at_no_check(kb_flag) & CTL_SHIFT ) && (code == DEL_KEY) )
                 {
 #ifndef NTVDM
-#line 1187
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #else
-#line 1189
                         K26();
 #endif
-#line 1191
 			exit_from_kbd_int();return;
 		}
 		/* IN ALTERNATE SHIFT, RESET NOT FOUND	*/
@@ -1441,10 +1502,22 @@ void kb_idle_poll()
 void keyboard_io()
 {
 #ifdef JAPAN
-#line 1505
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN
-#line 1521
    switch (getAH()) {
            /*
             * The 16 bit thread has not reached idle status yet
@@ -1453,10 +1526,11 @@ void keyboard_io()
      case 0:
        WaitIfIdle();
 #ifndef NTVDM
-#line 1529
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
 #endif /* NTVDM */
-#line 1534
        break;
 
            /*
@@ -1481,23 +1555,340 @@ void keyboard_io()
        break;
      }
 #if defined(JAPAN)  && !defined(NEC_98)
-#line 1558
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN && !NEC_98
-#line 1573
 }
 
 #else
-#line 1576
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1883
 
 #ifdef SEGMENTATION
-#line 1885
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 1892
 
 void keyboard_post()
 {
@@ -1505,10 +1896,65 @@ void keyboard_post()
      /* Set up BIOS keyboard variables */
 
 #if defined(NEC_98)
-#line 1899
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 1958
 
 /* Initialize the keyboard table pointers */
 	shift_keys = K6;
@@ -1533,7 +1979,6 @@ void keyboard_post()
 	sas_store_no_check (kb_flag_3,KBX);
 	sas_store_no_check (alt_input,0);
 #endif    //NEC_98
-#line 1982
 }
 
 void keyboard_init()
@@ -1545,10 +1990,8 @@ void keyboard_init()
         host_kb_init();
 
 #if defined(CPU_40_STYLE) && !defined (NTVDM)
-#line 1993
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
-#line 1995
 }
 
 
@@ -1628,7 +2071,6 @@ void kb_setup_vectors(void)
    ** version only has two entries; for 40 column text mode and 80
    ** column text mode.
    */
-#line 2072
    useHostInt10  = *pkio_table++;
    sas_store_no_check((sys_addr)(phy_base + useHostInt10), getNtScreenState());
    babyModeTable = (int10_seg << 4) + *pkio_table++;
@@ -1652,10 +2094,8 @@ void kb_setup_vectors(void)
    int13h_caller_seg = KbdSeg;
 
 #if defined(JAPAN) && !defined(NEC_98)
-#line 2095
 #error Unsupported platform configuration
 #endif // JAPAN & !NEC_98
-#line 2097
 
    int13h_vector_off = *pkio_table++;
    int13h_caller_off = *pkio_table++;
@@ -1667,24 +2107,42 @@ void kb_setup_vectors(void)
 #line 2105
    stream_io_bios_busy_sysaddr = effective_addr(KbdSeg, *pkio_table++);
 #ifdef JAPAN
-#line 2107
 #error Unsupported platform configuration
 #endif // JAPAN
 #endif    //NEC_98
-#line 2110
 #ifndef PROD
-#line 2111
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 2115
    TimerInt1CSeg = KbdSeg;
    TimerInt1COff = dummy_int_off;
 
 #else    /* ndef MONITOR */
-#line 2119
 #error Unsupported excluded non-MONITOR keyboard initialization
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 2143
 
     sas_loadw(0x09*4,     &KbdInt09Off);
     sas_loadw(0x09*4 + 2, &KbdInt09Seg);
@@ -1711,10 +2169,8 @@ void UpdateKbdInt15(word Seg,word Off)
     if(int15Off != sp_int15_handler_off || int15Seg != sp_int15_handler_seg)
       {
 #ifndef PROD
-#line 2169
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2171
        sp_int15_handler_off = sp_int15_handler_seg = 0;
        return;
        }

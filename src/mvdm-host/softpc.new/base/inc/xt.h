@@ -30,8 +30,8 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 
 #ifndef TRUE
 #error Unsupported excluded original configuration
+
 #endif /* ! TRUE */
-#line 35
 
 #undef SUCCESS
 #undef FAILURE
@@ -41,7 +41,6 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 #ifndef	NULL
 #error Unsupported excluded original configuration
 #endif
-#line 44
 
 #ifndef NULL_STRING
 #define NULL_STRING	""
@@ -50,7 +49,6 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 #ifdef SOFTWINDOWS
 #error DIVERGENCE MVDM-HOST-DIV-529: SOFTWINDOWS platform branch is not selected; see mirror register.
 #else
-#line 52
 #define SPC_PRODUCT_NAME "SoftPC"
 #endif
 
@@ -74,15 +72,35 @@ typedef enum {EIGHT_BIT, SIXTEEN_BIT, THIRTY_TWO_BIT} SIZE_SPECIFIER;
 
 #ifdef CPU_30_STYLE
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* CPU_30_STYLE */
-#line 93
 /* ========================================================== */
 
 #ifdef A2CPU
-
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif /* A2CPU */
-#line 104
 
 #ifdef CCPU
 extern sys_addr effective_addr IPT2( word, seg, word, ofs);

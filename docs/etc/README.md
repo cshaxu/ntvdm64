@@ -2495,3 +2495,7 @@ post-publication targeted checks.
 - [S23 P48 final200-file Full receipt](evidence/t485-s1/s23-p48-result.json).
 - [S23 mouse interface review](evidence/t485-s1/s23-mouse-interface-review.md) and [point identities](evidence/t485-s1/s23-mouse-interface-points.json).
 - [S23 P49 final210-file Full receipt](evidence/t485-s1/s23-p49-result.json).
+- [S23 time/video header review](evidence/t485-s1/s23-time-video-headers-review.md) and [point identities](evidence/t485-s1/s23-time-video-headers-points.json).
+- [S23 keyboard controller review](evidence/t485-s1/s23-keyba-review.md) and [point identities](evidence/t485-s1/s23-keyba-points.json).
+- [S23 keyboard BIOS address review](evidence/t485-s1/s23-keybd-io-review.md) and [point identities](evidence/t485-s1/s23-keybd-io-points.json).
+- [S23 P50 final220-file Full receipt](evidence/t485-s1/s23-p50-result.json).

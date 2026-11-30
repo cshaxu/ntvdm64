@@ -78,8 +78,8 @@ extern void host_timer2_waveform IPT5(unsigned int, a, unsigned long, b,
 void HostPpiState(half_word);
 #else
 #error Unsupported excluded original configuration
+
 #endif
-#line 83
 extern void host_ring_bell IPT1(long, a);
 extern void host_alarm IPT1(long, a);
 extern unsigned long host_idealAlarm IPT0();
@@ -89,8 +89,8 @@ extern IU32 host_speed IPT1( IU32, ControlMachineNumber );
 extern void host_timer_init IPT0();
 #ifdef SWIN_MOUSE_OPTS
 #error Unsupported excluded original configuration
+
 #else
-#line 94
 extern void host_timer_setup IPT0();
 extern void generic_timer_setup IPT0();
 #endif /* SWIN_MOUSE_OPTS */
@@ -101,7 +101,6 @@ extern void generic_timer_event IPT0();
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif /* HUNTER */
-#line 104
 
 extern int timer_int_enabled;
 extern boolean timer_video_enabled;

@@ -48,21 +48,25 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review210/429 differing host files,2290/7321initialpoints.
-Five directly coupled WOW points also examined:2295initialpoints total,
-5026initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending493audit+12audio=505rows. Partial restoration does
+Ordered source review220/429 differing host files,2617/7321initialpoints.
+Five directly coupled WOW points also examined:2622initialpoints total,
+4699initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending521audit+12audio=533rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-P49 delivery: files201-210 restore58points/58lines. Audit cumulative
-reduction1803points/2220lines; pending503 to505; mouse_io.h retains2/6.
-Cached full build0, dual26 hashes and Full32/32 passed; guest1746 exact.
-Current census1340/797/946/394,6492points/44859lines; P49 delta-58/-58.
-Last completed Full checkpoint210files; next220.
-RMM/SB/MIDI and Win31/95 WAV/MIDI plus DOS/WOW audio remain covered.
-Win95 exit1 remains bounded. No selected behavior or dependency changed.
-[Review](../etc/evidence/t485-s1/s23-mouse-interface-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p49-result.json).
-P42 RMM/MIDI repair evidence remains in [its receipt](../etc/evidence/t485-s1/s23-p42-result.json).
+P50 delivery: files211-220 restore299points/330lines. Audit cumulative
+reduction2102points/2550lines; pending505 to533. timeval.h retains1/2,
+keyba.c24/81 and keybd_io.c3/11; no selected behavior/dependency change.
+Cached full build0, dual26 hashes, controller/PIC90/0 and Full32/32 passed.
+Current census1340/797/953/387,6193points/44529lines; P50 delta-299/-330.
+Last completed Full checkpoint220files; next230.
+Win31/95 WAV/MIDI, DOS/WOW audio and RMM/SB/MIDI remain covered.
+Win95 exit1 remains bounded. Guest1746 exact.
+[Headers](../etc/evidence/t485-s1/s23-time-video-headers-review.md),
+[controller](../etc/evidence/t485-s1/s23-keyba-review.md),
+[keyboard BIOS](../etc/evidence/t485-s1/s23-keybd-io-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p50-result.json).
+P49 delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p49-result.json).
+P42 RMM/MIDI repair remains in [its receipt](../etc/evidence/t485-s1/s23-p42-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -282,11 +286,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P49:1340files,797byte-identical,
-946nonerror-identical,394different,6492points/44859lines;
-deleted33275/added11584. All use pinned XP raw objects.
-P49 versus P48:files0/byte-identical0/excluded-identical+9/different-9,
-points-58/lines-58(deleted0/added-58). Cached build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P50:1340files,797byte-identical,
+953nonerror-identical,387different,6193points/44529lines;
+deleted33275/added11254. All use pinned XP raw objects.
+P50 versus P49:files0/byte-identical0/excluded-identical+7/different-7,
+points-299/lines-330(deleted0/added-330). Cached build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

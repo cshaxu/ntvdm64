@@ -41,17 +41,31 @@
 #define force_yoda() 		/*	*/
 #else
 #error DIVERGENCE MVDM-HOST-DIV-617: unsupported alternate host profile
+
+
 #endif
-#line 47
 
 /*
  * Interface definitions and enums - non-prod only.
  */
 
 #ifndef PROD
-
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* !PROD */
-#line 70
 
 #endif /* !PROD else*/

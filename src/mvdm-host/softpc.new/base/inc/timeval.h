@@ -37,8 +37,17 @@ struct host_timezone {
 
 #ifndef NTVDM
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 51
 
 
 /*
@@ -50,8 +59,8 @@ extern struct host_tm *host_localtime IPT1(time_t *, clock);
 
 #ifndef NTVDM
 #error Unsupported excluded original configuration
+
 #else
-#line 64
 extern void host_GetSysTime(struct host_timeval *);
 #define host_gettimeofday(timeval, timezn) host_GetSysTime((timeval))
 #endif

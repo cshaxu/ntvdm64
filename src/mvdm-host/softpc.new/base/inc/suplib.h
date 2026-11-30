@@ -28,7 +28,6 @@
 #ifdef macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
 #endif
-#line 31
 
 #ifdef NTVDM
 #define PATHSEP_CHAR	'\\'
@@ -37,7 +36,6 @@
 #ifndef PATHSEP_CHAR
 #error Unsupported excluded original configuration
 #endif
-#line 39
 
 #endif /* PATHSEP_CHAR */
 

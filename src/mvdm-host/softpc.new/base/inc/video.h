@@ -62,8 +62,75 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 134
 
 #define	vd_video_mode	0x449
 #define VID_COLS	0x44A	/* vd_cols_on_screen */
@@ -81,7 +148,6 @@
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 151
 
 extern IU8 Video_mode;	/* Shadow copy of BIOS video mode */
 
@@ -146,7 +212,6 @@ IMPORT void vga_int_1C IPT0();
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 215
 #define CGA_FUNC_SIZE	0x14
 
 #define SET_MODE 0
@@ -190,7 +255,6 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 258
 
 /*
  * Mode macros to distinguish between alphanumeric & graphics video modes
@@ -214,8 +278,8 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 	(sas_hw_at_no_check(vd_video_mode) < 0x1a)))
 #else
 #error Unsupported excluded original configuration
+
 #endif /* V7VGA */
-#line 283
 #endif
 
 #ifdef VGG
@@ -224,7 +288,6 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #else
 #error Unsupported excluded original configuration
 #endif /* V7VGA */
-#line 291
 #endif /* VGG */
 
 /*
@@ -258,7 +321,6 @@ IMPORT unsigned char	valid_modes[];
 #else
 #error Unsupported excluded original configuration
 #endif /* V7VGA */
-#line 324
 
 IMPORT VOID (*bios_ch2_byte_wrt_fn) IPT2(ULONG, ch_attr, ULONG, ch_addr);
 IMPORT VOID (*bios_ch2_word_wrt_fn) IPT2(ULONG, ch_attr, ULONG, ch_addr);
