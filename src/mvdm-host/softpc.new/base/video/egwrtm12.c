@@ -121,7 +121,6 @@ SIGNALS ISSUED	  :	NONE
 /* [5.1.1 #DEFINES]							*/
 
 #ifdef SEGMENTATION
-#line 124
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -133,7 +132,6 @@ SIGNALS ISSUED	  :	NONE
 
 
 #endif
-#line 135
 
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 
@@ -156,11 +154,54 @@ SIGNALS ISSUED	  :	NONE
 [7.1 INTERMODULE DATA DEFINITIONS]				*/
 
 #ifdef A_VID
-#line 157
 #error Excluded unsupported original A_VID writer-table profile
-#line 204
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 205
 VOID	ega_mode1_chn_b_write(ULONG, ULONG);
 VOID	ega_mode1_chn_w_write(ULONG, ULONG);
 VOID	ega_mode1_chn_b_fill(ULONG, ULONG, ULONG);
@@ -213,7 +254,6 @@ WRT_POINTERS mode2_handlers =
 
 };
 #endif /* A_VID */
-#line 257
 
 
 GLOBAL VOID
@@ -227,7 +267,6 @@ copy_alternate_bytes IFN3(byte *, start, byte *, end, byte *, source)
 		source += 4;
 	}
 #endif  //NEC_98
-#line 270
 }
 
 GLOBAL VOID
@@ -240,15 +279,12 @@ fill_alternate_bytes IFN3(byte *, start, byte *, end, byte, value )
 		start += 4;	/* advance by longs, writing bytes */
 	}
 #endif  //NEC_98
-#line 282
 }
 
 #ifdef  BIGEND
-#line 285
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-#line 287
+
 #else
-#line 288
 #define first_half(wd)      (wd & 0xff)
 #define sec_half(wd)        ((wd & 0xff00) >> 8)
 #endif
@@ -257,11 +293,9 @@ GLOBAL VOID
 fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 {
 #ifndef NEC_98
-#line 296
 	USHORT swapped;
 
 #ifdef BIGEND
-#line 299
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #endif
 
@@ -285,7 +319,6 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 		while( len-- )
 		{
 #ifdef BIGEND
-#line 322
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #else
 			*dest = data;
@@ -294,12 +327,10 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 		}
 	}
 #endif  //NEC_98
-#line 330
 }
 
 
 #ifdef SEGMENTATION
-#line 334
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -340,7 +371,6 @@ ega_mode1_chn_b_write IFN2(ULONG, value, ULONG, offset )
 
 	update_alg.mark_byte( offset );
 #endif  //NEC_98
-#line 374
 }
 
 VOID
@@ -362,13 +392,13 @@ ega_mode1_chn_w_write IFN2(ULONG, value, ULONG, offset )
 			EGA_plane01[offset + 1] = get_latch1;
 
 		if( getVideoplane_enable() & 1 )
-			EGA_plane01[offset + 8] = get_latch0; 
+			EGA_plane01[offset + 8] = get_latch0;
 
 		if( getVideoplane_enable() & 8 )
 			EGA_plane23[offset + 1] = get_latch3;
 
 		if( getVideoplane_enable() & 4 )
-			EGA_plane23[offset + 8] = get_latch2; 
+			EGA_plane23[offset + 8] = get_latch2;
 	}
 	else		/* even address, low byte in planes 0 and 2 */
 	{
@@ -387,7 +417,6 @@ ega_mode1_chn_w_write IFN2(ULONG, value, ULONG, offset )
 
 	update_alg.mark_word( offset );
 #endif  //NEC_98
-#line 420
 }
 
 /* used by both byte and word mode1 fill */
@@ -503,7 +532,6 @@ ega_mode1_chn_fill IFN2(ULONG, offset, ULONG, count )
 			break;
 	}	/* end of switch on plane23 enabled */
 #endif  //NEC_98
-#line 535
 }
 
 VOID
@@ -517,7 +545,6 @@ ega_mode1_chn_b_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
   ega_mode1_chn_fill( offset, count );
   update_alg.mark_fill( offset, offset + count - 1 );
 #endif  //NEC_98
-#line 548
 }
 
 VOID
@@ -531,7 +558,6 @@ ega_mode1_chn_w_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 	ega_mode1_chn_fill( offset, count );
 	update_alg.mark_fill( offset, offset + count - 1 );
 #endif  //NEC_98
-#line 561
 }
 
 LOCAL VOID
@@ -567,7 +593,6 @@ ega_mode1_chn_move_vid_src IFN5(ULONG, ead, ULONG, eas, ULONG, count,
 
 	copy_alternate_bytes( &EGA_plane[dst], &EGA_plane[end], &EGA_plane[src] );
 #endif  //NEC_98
-#line 596
 }
 
 GLOBAL VOID
@@ -606,7 +631,6 @@ ega_mode1_chn_b_move IFN4(ULONG, ead, ULONG, eas, ULONG, count, ULONG, src_flag 
 
 	update_alg.mark_string( ead, ead + count - 1 );
 #endif  //NEC_98
-#line 634
 }
 
 VOID
@@ -647,7 +671,6 @@ ega_mode1_chn_w_move IFN4(ULONG, ead, ULONG, eas, ULONG, count, ULONG, src_flag)
 
 	update_alg.mark_string( ead, ead + count - 1 );
 #endif  //NEC_98
-#line 674
 }
 
 VOID
@@ -715,7 +738,6 @@ ega_mode2_chn_b_write IFN2(ULONG, value, ULONG, offset )
 
 	update_alg.mark_byte( offset );
 #endif  //NEC_98
-#line 741
 }
 
 VOID
@@ -823,7 +845,6 @@ ega_mode2_chn_w_write IFN2(ULONG, value, ULONG, offset )
 
 	update_alg.mark_word( offset );
 #endif  //NEC_98
-#line 848
 }
 
 VOID
@@ -927,7 +948,6 @@ ega_mode2_chn_b_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 
 	update_alg.mark_fill( offset, offset + count - 1 );
 #endif  //NEC_98
-#line 951
 }
 
 VOID
@@ -1033,7 +1053,6 @@ ega_mode2_chn_w_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 	/* the 3rd parameter is needed by GORE. */
 	update_alg.mark_wfill( offset, offset + count - 1, 0 );
 #endif  //NEC_98
-#line 1056
 }
 
 LOCAL VOID
@@ -1059,10 +1078,9 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 	if(( dst & 1 ) != ( plane & 1 ))	
 	{
 #ifdef BACK_M
-#line 1081
 #error Excluded original BACK_M graphics storage profile
+
 #else
-#line 1084
 		src++;
 		scratch++;
 #endif
@@ -1107,10 +1125,8 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 
 			value = *(UTINY *) src & (1 << plane) ? 0xff : 0;
 #ifdef BACK_M
-#line 1128
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1130
 			src += 2;
 #endif
 
@@ -1132,17 +1148,14 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 
 			EGA_plane[dst] = *(UTINY *) src & (1 << plane) ? 0xff : 0;
 #ifdef BACK_M
-#line 1151
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1153
 			src += 2;
 #endif
 			dst += 4;
 		}
 	}
 #endif  //NEC_98
-#line 1159
 }
 
 /*
@@ -1170,10 +1183,8 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		 */
 
 #ifdef BACK_M
-#line 1186
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1188
 		scr = getVideoscratch();
 #endif
 
@@ -1190,10 +1201,8 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		if( getDF() )
 		{
 #ifdef BACK_M
-#line 1204
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1206
 			eas = eas - count + 1 + w;
 #endif
 			ead = ead - count + 1 + w;
@@ -1214,7 +1223,6 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 
 	update_alg.mark_string( (int) ead, (int) ead + count - 1 );
 #endif  //NEC_98
-#line 1226
 }
 
 VOID
@@ -1228,7 +1236,6 @@ ega_mode2_chn_b_move IFN4(ULONG, ead, ULONG, eas, ULONG, count,
 
   ega_mode2_chn_move(0, (UTINY *) ead, (UTINY *) eas, count, src_flag);
 #endif  //NEC_98
-#line 1239
 }
 
 VOID
@@ -1242,10 +1249,8 @@ ega_mode2_chn_w_move IFN4(ULONG, ead, ULONG, eas, ULONG, count,
 
   ega_mode2_chn_move(1, (UTINY *)ead, (UTINY *)eas, count, src_flag);
 #endif  //NEC_98
-#line 1252
 }
 
 #endif
 
-#line 1256
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */

@@ -91,10 +91,8 @@ GLOBALS		  :	describe what exported data objects are
 #endif /* EGG */
 
 #ifdef GORE
-#line 94
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #endif /* GORE */
-#line 96
 
 #include "ga_mark.h"
 #include "ga_defs.h"
@@ -115,31 +113,36 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#line 116
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 123
 
 #if defined(NEC_98)
-#line 125
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 127
 #if	defined(PROD) || (!defined(EGG))
 #define	init_dirty_recs()		dirty_next = 0
 #else
-#line 130
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #endif
 #endif  //NEC_98
-#line 134
 
 #define	get_dirty_rec_total()		(dirty_next)
 #if defined(NEC_98)
-#line 137
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #else   //NEC_98
-#line 146
 #ifdef VGG
 #if	defined(PROD) || (!defined(EGG))
 #define	add_dirty_rec(line,st,len,off,fr)	{	dirty[dirty_next].line_no = (line); \
@@ -150,56 +153,79 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 						dirty_next++; \
 					}
 #else
-#line 156
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 170
 #else /* VGG */
-#line 171
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* VGG */
 #endif  //NEC_98
-#line 194
 
 #define	get_dirty_line(ind)	(dirty[(ind)].line_no)
 #define	get_dirty_start(ind)	(dirty[(ind)].start)
 #define	get_dirty_end(ind)	(dirty[(ind)].end)
 #define	get_dirty_offset(ind)	(dirty[(ind)].video_copy_offset)
 #if defined(NEC_98)
-#line 200
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else   //NEC_98
-#line 206
 #define clear_dirty()		{setVideodirty_total(0);setVideodirty_low(0x80001);setVideodirty_high(-1);}
 #endif  //NEC_98
-#line 208
 
 #ifdef	NO_STRING_OPERATIONS
-#line 210
 #error Unsupported excluded original configuration
 #else
-#line 177
-#line 212
 #define	SET_VGLOBS_MARK_STRING(func)	setVideomark_string(func);
 #endif	/* NO_STRING_OPERATIONS */
-#line 214
 
 
 /* Parts of update and paint routines assume start of screen memory is on
 a 4-byte boundary. This macro makes this true and reports if it wasn't. */
 #if defined(NEC_98)
-#line 219
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 221
 #ifdef PROD
 #define ALIGN_SCREEN_START(start) (start &= ~3L)
 #else
-#line 224
 #error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
+
+
 #endif	/* PROD */
 #endif  //NEC_98
-#line 229
 
 GLOBAL LONG dirty_curs_offs = -1;		/* GLOBAL for JOKER */
 GLOBAL LONG dirty_curs_x;
@@ -212,14 +238,12 @@ GLOBAL LONG dirty_curs_y;
 /* [5.1.3 PROCEDURE() DECLARATIONS]					*/
 
 	LOCAL boolean simple_update IPT0();
-#line 241
 	boolean	dummy_scroll IPT6(int,dummy1,int,dummy2,int,dummy3,
 			int,dummy4,int,dummy5,int,dummy6);
 #if defined(NTVDM) && defined(MONITOR)
-#line 244
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #endif /* NTVDM & MONITOR */
-#line 247
 
 	LOCAL VOID save_gfx_update_routines IPT0();
 	LOCAL VOID inhibit_gfx_update_routines IPT0();
@@ -234,16 +258,16 @@ GLOBAL LONG dirty_curs_y;
 
 
 #ifdef	HOST_SCREEN_UPDATES
-#line 261
 #error Unsupported excluded original configuration
+
+
+
 #else	/* HOST_SCREEN_UPDATES */
 
-#line 267
 #define	HostUpdatedVGA()	FALSE
 #define	HostUpdatedEGA()	FALSE
 
 #endif	/* HOST_SCREEN_UPDATES */
-#line 271
 
 
 /* -----------------------------------------------------------------------
@@ -252,10 +276,15 @@ GLOBAL LONG dirty_curs_y;
    [5.2.1 INTERNAL DATA DEFINITIONS 					*/
 
 #if defined(NEC_98)
-#line 279
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #else   //NEC_98
-#line 288
 byte *video_copy;		/* video_copy is now allocated in host_init_screen()'s */
 
 #ifndef macintosh
@@ -263,21 +292,15 @@ byte *video_copy;		/* video_copy is now allocated in host_init_screen()'s */
 #ifdef V7VGA
 static	DIRTY_PARTS	dirty[768];
 #else
-#line 295
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
 #endif /* V7VGA */
-#line 297
 #else
-#line 298
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
 #endif
-#line 300
 #else
-#line 301
 #error DIVERGENCE MVDM-HOST-DIV-521: macintosh alternative is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 304
 
 IMPORT half_word bg_col_mask;
 static	int	dirty_next=0;
@@ -313,10 +336,9 @@ static	int	search_video_copy IFN3(int, start_line,
 		add_dirty_rec((int)((ptr-vcopy)/quarter_opl)+start_line,
 		              j<<2, (int)(k-ptr+1)<<2, ptr-video_copy-j,0);
 #else
-#line 339
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
 #endif /* VGG */
-#line 342
 
 		ptr += quarter_opl - j;
 		/*
@@ -325,7 +347,6 @@ static	int	search_video_copy IFN3(int, start_line,
 	}
 	*end_ptr = save;
 #endif  //NEC_98
-#line 350
 	return( get_dirty_rec_total() );
 }
 
@@ -407,7 +428,6 @@ static	int	v7_search_video_copy IFN3(int, start_line,
 	}
 	*end_ptr = save;
 #endif  //NEC_98
-#line 431
 	return( get_dirty_rec_total() );
 }
 #endif /* VGG */
@@ -445,10 +465,9 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 		add_dirty_rec((int)((ptr-vcopy)/quarter_opl)+start_line,
 		              j<<2, (int)(k-ptr+1)<<2, ptr-video_copy-j,0);
 #else
-#line 468
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
 #endif /* VGG */
-#line 471
 		ptr += quarter_opl - j;
 		/*
 		 * Don't clear out the marked area in case the plane wraps
@@ -456,7 +475,6 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 	}
 	*end_ptr = save;
 #endif  //NEC_98
-#line 478
 	return( get_dirty_rec_total() );
 }
 
@@ -526,10 +544,11 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 			cur_start<<3, first_line, cur_end-cur_start,
 			last_line-first_line+1);
 #else
-#line 547
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
+
+
 #endif /* VGG */
-#line 552
 	}
 	/* Clear out video copy */
 	for(i = &dirty[start_rec];i<end_ptr;i++)
@@ -539,32 +558,24 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 #ifdef VGG
 		j =  &video_copy[ i->video_copy_offset+(i->start>>2)+i->v7frig];
 #else
-#line 561
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
 #endif /* VGG */
-#line 563
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
-#line 566
 }
 
 #ifdef BIGEND
-#line 569
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #else
-#line 571
 #define get_char_attr(unsigned_long_ptr)     (((*(unsigned_long_ptr)) & 0xffff))
 #endif
-#line 573
 
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 577
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 579
 
 static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 	int, start_line, int, end_line, int, screen_start)
@@ -602,16 +613,13 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 #ifdef VGG
 				add_dirty_rec(cur_y,j<<2,(k<<1)+2,screen_start+(offset<<1),0);
 #else
-#line 616
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
 #endif /* VGG */
-#line 618
 				break;	/* onto next line */
 			}
 		}
 	}
 #endif  //NEC_98
-#line 623
 	return( get_dirty_rec_total() );
 }
 
@@ -643,16 +651,13 @@ static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 		}
 	}
 #endif  //NEC_98
-#line 654
 }
 
 #endif /* EGG */
 
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
-#line 659
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 661
 
 #endif /* REAL_VGA */
 
@@ -670,7 +675,6 @@ VOID remove_old_cursor IFN0()
 		dirty_curs_offs = -1;
 	}
 #endif  //NEC_98
-#line 678
 }
 
 
@@ -680,7 +684,6 @@ simple_handler IFN0()
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 687
 }
 
 LOCAL	boolean simple_update IFN0()
@@ -688,7 +691,6 @@ LOCAL	boolean simple_update IFN0()
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 694
 	return( FALSE );
 }
 
@@ -703,7 +705,6 @@ LOCAL VOID simple_update_b_move IFN4(UTINY *, laddr, UTINY *, haddr,
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 708
 }
 
 MEM_HANDLERS vid_handlers =
@@ -797,10 +798,8 @@ void	reset_paint_routines IFN0()
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 801
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 803
 
 void	ega_wrap_split_text_update IFN0()
 {
@@ -960,7 +959,6 @@ void	ega_wrap_split_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 962
 }
 
 void	ega_split_text_update IFN0()
@@ -1057,7 +1055,6 @@ void	ega_split_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 1058
 }
 
 void ega_wrap_text_update IFN0()
@@ -1169,7 +1166,6 @@ void ega_wrap_text_update IFN0()
 
 	setVideodirty_total(0);
 #endif  //NEC_98
-#line 1169
 }
 
 void ega_text_update IFN0()
@@ -1242,15 +1238,12 @@ void ega_text_update IFN0()
 
 	host_end_update();
 #endif  //NEC_98
-#line 1241
 }
 #endif /* EGG */
 
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
-#line 1245
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 1247
 
 /*
  * Update the window to look like the regen buffer says it should
@@ -1362,7 +1355,6 @@ void text_update IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1358
 }
 
 /*
@@ -1499,7 +1491,6 @@ cga_graph_update_unchained IFN0()
 
     setVideodirty_total(0);
 #endif  //NEC_98
-#line 1494
 }
 
 #ifdef	EGG
@@ -1666,7 +1657,6 @@ cga_graph_update_chain2 IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1660
 }
 
 LOCAL VOID
@@ -1829,7 +1819,6 @@ cga_graph_update_chain4 IFN0()
 
     host_end_update();
 #endif  //NEC_98
-#line 1822
 }
 #endif	/* EGG */
 
@@ -1852,7 +1841,6 @@ cga_med_graph_update IFN0()
 #endif
 		cga_graph_update_unchained( );
 #endif  //NEC_98
-#line 1844
 }
 
 GLOBAL VOID
@@ -1874,16 +1862,13 @@ cga_hi_graph_update IFN0()
 #endif
 		cga_graph_update_unchained( );
 #endif  //NEC_98
-#line 1865
 }
 
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 1870
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 1872
 
 void	ega_wrap_split_graph_update IFN0()
 {
@@ -1953,7 +1938,6 @@ void	ega_wrap_split_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
-#line 1941
 }
 
 void	ega_split_graph_update IFN0()
@@ -2008,7 +1992,6 @@ void	ega_split_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
-#line 1995
 }
 
 #ifdef VGG
@@ -2083,7 +2066,6 @@ static	void	vga_paint_records IFN2(int, start_rec, int, end_rec)
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
-#line 2069
 }
 
 
@@ -2172,7 +2154,6 @@ void	vga_graph_update IFN0()
 
 	host_end_update();
 #endif  //NEC_98
-#line 2157
 }
 
 void	vga_split_graph_update IFN0()
@@ -2229,7 +2210,6 @@ void	vga_split_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
-#line 2213
 }
 
 #endif /* VGG */
@@ -2302,7 +2282,6 @@ void	ega_graph_update IFN0()
 
 	host_end_update();
 #endif  //NEC_98
-#line 2285
 }
 
 
@@ -2400,16 +2379,13 @@ void	ega_wrap_graph_update IFN0()
 
     	host_end_update();
 #endif  //NEC_98
-#line 2382
 }
 
 #endif /* EGG */
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 2387
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 2389
 
 /*---------------------  Scrolling routines --------------------------*/
 
@@ -2447,7 +2423,6 @@ adjust_cursor IFN7(ULONG, dirn, ULONG, tlx, ULONG, tly, ULONG, width,
 				setVideodirty_total(getVideodirty_total() + 1);
 			}
 #endif  //NEC_98
-#line 2426
 }
 
 /*ARGSUSED5*/
@@ -2502,10 +2477,9 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
  */
 
 #ifdef DUMB_TERMINAL
-#line 2480
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+
 #endif /* DUMB_TERMINAL */
-#line 2483
 
 		/* originally dummy was char [2] */
 		/* unfortunately doing (short) *dummy */
@@ -2538,10 +2512,8 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	    }
 	    width = (int)(top_right_ptr - top_left_ptr + 4);
 #ifdef DUMB_TERMINAL
-#line 2515
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
 #endif /* DUMB_TERMINAL */
-#line 2517
 
 	/* Do the host stuff */
 
@@ -2618,13 +2590,10 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	/* Fill exposed area of buffer */
 
 #ifdef BIGEND
-#line 2593
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #else
-#line 2595
 	data = (attr << 8) | ' ';
 #endif
-#line 2597
 
 	for(i=0;i<lines;i++)
 	{
@@ -2643,7 +2612,6 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 2615
 	return TRUE;
 }
 
@@ -2761,13 +2729,10 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	/* Fill exposed area of buffer */
 
 #ifdef BIGEND
-#line 2732
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #else
-#line 2734
 	data = (attr << 8) | ' ';
 #endif
-#line 2736
 
 	for(i=0;i<lines;i++)
 	{
@@ -2786,7 +2751,6 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 2754
 	return TRUE;
 }
 
@@ -2841,10 +2805,9 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
  */
 
 #ifdef DUMB_TERMINAL
-#line 2808
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+
 #endif /* DUMB_TERMINAL */
-#line 2811
 
 		/* originally dummy was char [2] */
 		/* unfortunately doing (short) *dummy */
@@ -2877,10 +2840,8 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	    }
 	    width = (int)(top_right_ptr - top_left_ptr + 1) << 1;
 #ifdef DUMB_TERMINAL
-#line 2843
 #error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
 #endif /* DUMB_TERMINAL */
-#line 2845
 
 	/* do the host stuff */
 	start_offset = start - get_screen_start()*2 - gvi_pc_low_regen;
@@ -2953,7 +2914,6 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 
 	return TRUE;
 #endif  //NEC_98
-#line 2917
 }
 
 /*ARGSUSED5*/
@@ -3063,7 +3023,6 @@ boolean cga_text_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3026
 	return TRUE;
 }
 
@@ -3168,7 +3127,6 @@ boolean cga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3130
 	return TRUE;
 }
 
@@ -3275,7 +3233,6 @@ boolean cga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3236
 	return TRUE;
 }
 
@@ -3287,10 +3244,8 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#line 3247
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 3249
 
 	UNUSED(dummy);
 	
@@ -3309,7 +3264,6 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3267
 	return(status);
 
 }
@@ -3321,10 +3275,8 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#line 3278
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 3280
 
 	UNUSED(dummy_arg);
 	
@@ -3343,7 +3295,6 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3298
 	return(status);
 
 }
@@ -3374,7 +3325,6 @@ boolean v7vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3328
 	return(status);
 }
 
@@ -3403,7 +3353,6 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3356
 	return(status);
 }
 #endif /* V7VGA */
@@ -3412,10 +3361,13 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3364
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 3371
 
 /*ARGSUSED5*/
 boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
@@ -3424,10 +3376,8 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#line 3379
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 3381
 
 	UNUSED(dummy);
 	
@@ -3447,7 +3397,6 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3400
 	return(status);
 
 }
@@ -3459,10 +3408,8 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#line 3411
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 3413
 	
 	UNUSED(dummy_arg);
 	
@@ -3483,17 +3430,14 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	host_scroll_complete();
 
 #endif  //NEC_98
-#line 3433
 	return(status);
 
 }
 #endif /* EGG */
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3439
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 3441
 
 #endif /* REAL_VGA */
 
@@ -3516,10 +3460,99 @@ boolean	dummy_scroll IFN6(int,dummy1,int,dummy2,int,dummy3,int,
 /*---------------------  End of scrolling routines --------------------------*/
 
 #ifdef GORE
-#line 3463
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* GORE */
-#line 3556
 
 #ifdef	EGG
 /*
@@ -3541,7 +3574,6 @@ GLOBAL VOID cga_mark_byte IFN1(int, addr)
 
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 3577
 }
 
 GLOBAL VOID cga_mark_word IFN1(int, addr)
@@ -3558,7 +3590,6 @@ GLOBAL VOID cga_mark_word IFN1(int, addr)
 
 	setVideodirty_total(getVideodirty_total() + 2);
 #endif  //NEC_98
-#line 3593
 }
 
 GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
@@ -3575,23 +3606,18 @@ GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif  //NEC_98
-#line 3609
 }
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3612
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 3614
 
 GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 {
 #ifndef NEC_98
 #ifdef GORE
-#line 3619
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #else
-#line 3621
 	register int offset = off_in>>2;
 
 	video_copy[offset] = 1;
@@ -3605,18 +3631,15 @@ GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3634
 }
 
 GLOBAL VOID ega_mark_word IFN1(int, addr)
 {
 #ifndef NEC_98
 #ifdef GORE
-#line 3640
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #else
 
-#line 3643
 	register	int	offset1 = addr >> 2;
 	register	int	offset2 = (addr+1) >> 2;
 
@@ -3632,18 +3655,15 @@ GLOBAL VOID ega_mark_word IFN1(int, addr)
 	setVideodirty_total(getVideodirty_total() + 2);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3658
 }
 
 GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 {
 #ifndef NEC_98
 #ifdef GORE
-#line 3664
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #else
 
-#line 3667
 	register	int	offset1 = laddr >> 2;
 	register	int	offset2 = haddr >> 2;
 
@@ -3660,17 +3680,14 @@ GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3683
 }
 
 GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 {
 #ifndef NEC_98
 #ifdef GORE
-#line 3689
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #else
-#line 3691
 	register	int	offset1 = laddr >> 2;
 	register	int	offset2 = haddr >> 2;
 
@@ -3685,50 +3702,44 @@ GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 	setVideodirty_total(getVideodirty_total() + offset2-offset1+1);
 #endif /* GORE */
 #endif  //NEC_98
-#line 3705
 }
 
 #endif /* EGG */
-#line 3708
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3710
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 3712
 
 GLOBAL VOID screen_refresh_required IFN0()
 {
 
 #ifdef GORE
-#line 3717
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #endif /* GORE */
-#line 3719
 
 #if defined(NEC_98)
-#line 3721
 #error Unsupported NEC PC-98 configuration
+
 #else   //NEC_98
-#line 3724
 #ifndef CPU_40_STYLE
-#line 3725
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
+
+
+
 #else
-#line 3733
 	setVideodirty_total(1000000L);
 #endif	/* CPU_40_STYLE */
 #endif  //      NEC_98
-#line 3736
 }
 
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3741
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 3743
 
 LOCAL MARKING_TYPE curr_mark_type;
 
@@ -3748,14 +3759,14 @@ set_mark_funcs IFN0()
 
 #ifndef NEC_98
 #ifndef CPU_40_STYLE	/* EVID */
-#line 3762
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #else	/* CPU_40_STYLE - EVID */
-#line 3767
 			SetMarkPointers(0);
 #endif	/* CPU_40_STYLE - EVID */
 #endif  //NEC_98
-#line 3770
 			break;
 
 #ifndef NEC_98
@@ -3767,22 +3778,27 @@ set_mark_funcs IFN0()
 			update_alg.mark_string = (T_mark_string)cga_mark_string;
 
 #ifndef CPU_40_STYLE	/* EVID */
-#line 3781
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #else	/* CPU_40_STYLE - EVID */
-#line 3786
 			SetMarkPointers(1);
 #endif	/* CPU_40_STYLE - EVID */
-#line 3788
 
 			break;
 
 		case	EGA_GRAPHICS_MARKING:
 #ifdef GORE
-#line 3793
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif /* GORE */
-#line 3802
 
 			update_alg.mark_byte = (T_mark_byte)ega_mark_byte;
 			update_alg.mark_word = (T_mark_word)ega_mark_word;
@@ -3794,20 +3810,20 @@ set_mark_funcs IFN0()
 			{
 				case UNCHAINED:
 #ifdef GORE
-#line 3813
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+
+
+
 #else
-#line 3818
 #ifndef CPU_40_STYLE	/* EVID */
-#line 3819
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #else	/* CPU_40_STYLE - EVID */
-#line 3824
 					SetMarkPointers(2);
 #endif	/* CPU_40_STYLE - EVID */
-#line 3826
 #endif /* GORE */
-#line 3827
 					break;
 
 				case CHAIN2:
@@ -3818,23 +3834,22 @@ set_mark_funcs IFN0()
 #ifdef	VGG
 				case CHAIN4:
 #ifdef GORE
-#line 3837
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+
+
+
 #else
 #ifndef CPU_40_STYLE	/* EVID */
-#line 3843
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #else	/* CPU_40_STYLE - EVID */
-#line 3848
 					SetMarkPointers(3);
 #endif	/* CPU_40_STYLE - EVID */
-#line 3850
 #endif /* GORE */
-#line 3851
 					break;
 #endif	/* VGG */
-#line 3686
-#line 3853
 			}
 
 			break;
@@ -3843,17 +3858,13 @@ set_mark_funcs IFN0()
 			assert1(NO,"Unknown marking type %d", (int) curr_mark_type);
 			break;
 #endif  //NEC_98
-#line 3861
 	}
 }
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
-#line 3864
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 3866
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 3868
 
 GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 		MARKING_TYPE, marking_type, SCROLL_TYPE, scroll_type)
@@ -3868,14 +3879,12 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 #ifndef NEC_98
 		case	TEXT_SCROLL:
 #if defined(NTVDM) && defined(MONITOR)
-#line 3882
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #else
-#line 3885
 			update_alg.scroll_up = text_scroll_up;
 			update_alg.scroll_down = text_scroll_down;
 #endif	/* NTVDM & MONITOR */
-#line 3888
 			break;
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) )	/* remove unneeded code */
 		case	CGA_GRAPH_SCROLL:
@@ -3898,10 +3907,8 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 			break;
 #endif /* V7VGA */
 #endif /* VGG */
-#line 3910
 #endif /* !NTVDM | (NTVDM & !X86GFX) */
 #endif  //NEC_98
-#line 3912
 	}
 
 	curr_mark_type = marking_type;
@@ -3925,10 +3932,8 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 		inhibit_gfx_update_routines();
 }
 #endif /* EGG */
-#line 3935
 
 #endif /* REAL_VGA */
-#line 3937
 
 #ifndef cursor_changed
 void cursor_changed IFN2(int, x, int, y)
@@ -3940,12 +3945,13 @@ void cursor_changed IFN2(int, x, int, y)
 #ifndef NEC_98
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
-#line 3948
 #else
-#line 3949
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 3955
 }
 #endif
 
@@ -3963,18 +3969,234 @@ void base_cursor_shape_changed IFN0()
 
 #ifndef REAL_VGA
 #ifdef HERC
-#line 3972
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 4194
 
 #if defined(VGG) || defined(EGG)
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 4198
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 4200
 
 /* ============================================================================
  * The following routines enable and disable the GFX update routines
@@ -4059,10 +4281,8 @@ GLOBAL void enable_gfx_update_routines IFN0()
 
 #endif /* VGG */
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#line 4284
 #error Excluded unsupported SEGMENTATION configuration
 #endif
-#line 4286
 
 #ifdef NTVDM
 
@@ -4074,10 +4294,1071 @@ int RectDefined;
 int RectTop, RectBottom, RectLeft, RectRight;
 
 #ifdef MONITOR
-#line 4297
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* MONITOR */
-#line 5362
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::: Text handling routines :::::::::::::::::::::::::::*/
@@ -4100,7 +5381,6 @@ void init_text_rect()
     RectDefined = FALSE;       /* No rectangle defined yet */
     ExpandCount = 0;
 #endif  //NEC_98
-#line 5384
 }
 
 /* Add coordinates to rectangle */
@@ -4157,7 +5437,6 @@ void add_to_rect(int screen_start, register int x, register int y, int len)
     RectBottom = y;
     RectRight = endx;
 #endif  //NEC_98
-#line 5440
 }
 
 
@@ -4167,13 +5446,19 @@ void paint_text_rect(int screen_start)
 {
 #ifndef NEC_98
 #ifdef MONITOR
-#line 5457
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
 #else
-#line 5460
     int offset = (RectTop * (get_offset_per_line()<<1)) + (RectLeft<<2);
 #endif
-#line 5462
 
     /* Is there a rectangled defined */
     if(!RectDefined) return;
@@ -4184,20 +5469,16 @@ void paint_text_rect(int screen_start)
 
     (*paint_screen)(offset + screen_start,			/* Start Offset */
 #ifdef MONITOR
-#line 5472
 #error Unsupported excluded original configuration
 #else
-#line 5474
 		   RectLeft*get_pix_char_width(),RectTop*get_host_char_height(),
 #endif
-#line 5476
 		    (RectRight - RectLeft +1)*2,		/* Len */
 		    RectBottom - RectTop +1);			/* Height */
 
     RectDefined = FALSE;	/* Rectangle painted */
     ExpandCount = 0;
 #endif  //NEC_98
-#line 5482
 }
 
 #ifndef MONITOR
@@ -4680,25 +5961,22 @@ void jazz_text_update()
 	host_end_update();
 }
 #endif /* MONITOR */
-#line 5964
 #endif /* NTVDM */
-#line 5965
 #endif /* REAL_VGA */
-#line 5966
 
 extern void host_stream_io_update(half_word *, word);
 
 #ifndef NEC_98
 #ifdef NTVDM
-#line 5971
 void stream_io_update(void)
 {
 
 #ifdef MONITOR
-#line 5975
 #error Unsupported excluded original configuration
+
+
+
 #endif
-#line 5980
 
     if (*stream_io_dirty_count_ptr) {
         host_start_update();
@@ -4711,9 +5989,1104 @@ void stream_io_update(void)
 }
 #endif
 #endif // !NEC_98
-#line 5992
 
 #if defined(NEC_98)
-#line 5994
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //NEC_98

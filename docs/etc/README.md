@@ -2510,3 +2510,7 @@ post-publication targeted checks.
 - [S23 system/CGA review](evidence/t485-s1/s23-system-cga-review.md) and [point identities](evidence/t485-s1/s23-system-cga-points.json).
 
 - [S23 P54 delivery receipt](evidence/t485-s1/s23-p54-result.json).
+- [S23 video entry review](evidence/t485-s1/s23-video-entry-review.md) and [point identities](evidence/t485-s1/s23-video-entry-points.json).
+- [S23 desktop and audio prerequisite classification](evidence/t485-s1/s23-test-environment-review.md).
+
+- [S23 P55 final-package receipt](evidence/t485-s1/s23-p55-result.json).

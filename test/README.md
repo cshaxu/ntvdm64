@@ -49,6 +49,47 @@ must not import individual cases or silently decide their expected result.
 
 ## Basic acceptance and selective execution
 
+### Environment labels: check before diagnosing a product regression
+
+[Environment requirements](environment-requirements.json) classifies every
+Full/Product gate and the standalone interactive test families. Labels are
+capabilities, not a blanket requirement to use RDP:
+
+| Label | Preflight | Recovery before retry |
+| --- | --- | --- |
+| private-desktop | Create and close an owned desktop without switching to it | Restore the runner's desktop/window-station rights; locked or disconnected RDP alone is not proof of failure. |
+| input-desktop | Open input desktop and query pointer access without moving it | Reconnect/unlock the same interactive session when that is the missing capability. |
+| clipboard | Open/close Clipboard without reading, clearing or changing it | Restore access and resolve real contention; error5 is not automatically a product bug. |
+| wave-output | WinMM enumerates an output supporting the original SB formats | Restore the audio endpoint, including RDP audio redirection when Remote Audio is used. Connection status alone is insufficient. |
+| midi-output | WinMM enumerates a MIDI output | Restore the selected MIDI route; actual rendering remains an audio-test assertion. |
+
+Full records required labels, native environment evidence and a separate
+`environment-blocked` status. On an executed gate's failure it probes again;
+`environment-changed` retains both the original error and the missing capability,
+without claiming the environment is the sole cause. Such gates are **not passed** and Full remains
+incomplete. Guest startup inherits wave-output when Win31 SYSTEM.INI enables
+sound; the current Win95 fixture retains SB/MIDI and requires it too.
+Standalone guest startup, guest audio and shared Clipboard entrypoints use
+the same preflight. Other interactive family entrypoints must apply their
+listed capabilities before execution; pure provider mocks need no RDP label.
+
+The existing console-startup-observer supports `--environment-check MASK REPORT`
+without launching a product: bits1 private desktop,2 input desktop,4 Clipboard,
+8 compatible WAV output,16 MIDI output. Exit42 means environment-blocked;
+exit0 establishes prerequisites only. Run in the same session/token as the
+test. It never switches desktops, moves the pointer or plays/captures audio.
+Preflight cannot guarantee a session remains connected: after a GUI/audio
+failure repeat this check before interpreting it as a product regression.
+Keep original failure evidence; restore the missing capability, then retry
+only affected/unexecuted gates with the same package. Do not replay Full or
+restart source-level investigation while an evidenced prerequisite is absent.
+
+P54's concrete precedent: zero WAV devices stopped original SB initialization
+before DSP access; after Remote Audio returned, both P53 and P54 passed desktop,
+fullscreen roundtrip and normal exit. No production sound change was needed.
+This does not excuse failures when prerequisites remain present, nor does it
+turn all timeouts or error5 results into RDP faults.
+
 `tools/audit/Invoke-ProductVerification.ps1 -Suite Full` selects the maintained
 real-product regression contract. Component CMake targets and focused runners
 select unit contracts. Existing source/argument requirements are authoritative;

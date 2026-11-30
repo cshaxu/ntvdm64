@@ -32,6 +32,8 @@ if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
         (Test-Path -LiteralPath $root)){throw 'Require a fresh build-owned evidence root'}
 $null=New-Item -ItemType Directory -Path $root
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+$requirements=if($SharedClipboard){@('input-desktop','clipboard')}else{@('private-desktop')}
+Assert-TestEnvironment $Observer $requirements "$root/environment.txt"
 $runtime=$null;$scope=$null;$process=$null
 $saved=@{}
 foreach($name in @('PATH','TEMP','TMP','MVDM_OBSERVER_PRIVATE_DESKTOP',

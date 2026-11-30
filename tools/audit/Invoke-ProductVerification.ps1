@@ -168,9 +168,32 @@ $variables=@('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_WINDOW_INPUT','MVDM_
     'OPENNT_VERSION_TEST_BUILD','OPENNT_VERSION_TEST_LOGS','OPENNT_VERSION_TEST_RUNTIME',
     'MVDM_OBSERVER_MILESTONE_INPUT','PATH')
 $old=@{};foreach($name in $variables){$old[$name]=[Environment]::GetEnvironmentVariable($name)}
+$environmentRequirements=Get-Content "$repo/test/environment-requirements.json" -Raw|ConvertFrom-Json
 function Invoke-Gate([string]$Name,[scriptblock]$Body) {
-    $watch=[Diagnostics.Stopwatch]::StartNew();$passed=$false
-    try { & $Body;$passed=$true } finally {
+    $entry=$environmentRequirements.gates.PSObject.Properties[$Name]
+    if(!$entry){throw "Gate $Name has no environment classification"}
+    $requirements=@($entry.Value)
+    if($Name -in @('win31-standard','win31-enhanced')){
+        $requirements+=@(Get-GuestAudioRequirements $Win31InstallRoot)
+    }
+    $watch=[Diagnostics.Stopwatch]::StartNew();$passed=$false;$status='failed'
+    $entered=$false;$failure=$null;$environmentFailure=$null
+    try {
+        Assert-TestEnvironment $observerPath $requirements "$log/$Name.environment.txt"
+        $entered=$true
+        & $Body;$passed=$true;$status='passed'
+    } catch {
+        $failure=$_.Exception.Message
+        if($_.Exception.Message -like 'ENVIRONMENT_BLOCKED*'){$status='environment-blocked'}
+        if($entered){
+            try {Assert-TestEnvironment $observerPath $requirements "$log/$Name.environment-after-failure.txt"}
+            catch {
+                $environmentFailure=$_.Exception.Message
+                if($environmentFailure -like 'ENVIRONMENT_BLOCKED*'){$status='environment-changed'}
+            }
+        }
+        throw
+    } finally {
         $watch.Stop()
         $bodyMs=$watch.ElapsedMilliseconds
         $cleanup=[Diagnostics.Stopwatch]::StartNew()
@@ -182,7 +205,9 @@ function Invoke-Gate([string]$Name,[scriptblock]$Body) {
         }
         finally {
             $timings.Add([pscustomobject]@{Gate=$Name;ElapsedMs=$bodyMs;
-                CleanupMs=$cleanup.ElapsedMilliseconds;Passed=($passed -and $cleaned)})
+                CleanupMs=$cleanup.ElapsedMilliseconds;Passed=($passed -and $cleaned);
+                Status=$(if(!$cleaned){'cleanup-failed'}else{$status});EnvironmentRequirements=$requirements;
+                Failure=$failure;EnvironmentFailure=$environmentFailure})
             $timings.ToArray()|ConvertTo-Json -Depth 4|Set-Content "$log/completed-gates.json"
         }
     }

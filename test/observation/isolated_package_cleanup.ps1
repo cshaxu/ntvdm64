@@ -2,6 +2,26 @@
 # Caller creates the scope before starting any case; exact isolated paths are
 # the only cleanup authority, not image names or normal idle deadlines.
 $script:IsolatedPackageCleanupRoot=$PSScriptRoot
+function Assert-TestEnvironment([string]$Observer,[string[]]$Requirements,[string]$ReportPath) {
+    $bits=@{'private-desktop'=1;'input-desktop'=2;'clipboard'=4;'wave-output'=8;'midi-output'=16}
+    $mask=0
+    foreach($tag in $Requirements){
+        if(!$bits.ContainsKey($tag)){throw "Unknown test environment requirement: $tag"}
+        $mask=$mask -bor $bits[$tag]
+    }
+    & $Observer --environment-check $mask $ReportPath
+    $result=$LASTEXITCODE
+    if($result -eq 42){
+        throw "ENVIRONMENT_BLOCKED [$($Requirements -join ',')]: inspect $ReportPath; restore desktop/Clipboard/audio capabilities, then retry only this gate. No product verdict."
+    }
+    if($result){throw "Environment observer failed ($result); rebuild observation-tools. Inspect $ReportPath"}
+}
+function Get-GuestAudioRequirements([string]$InstallRoot,[switch]$Windows95) {
+    if($Windows95 -or (Get-Content -LiteralPath (Join-Path $InstallRoot 'SYSTEM.INI') -Raw) -match '(?im)^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]') {
+        return @('wave-output')
+    }
+    return @()
+}
 function Get-IsolatedFileSha256([string]$LiteralPath) {
     $path=(Resolve-Path -LiteralPath $LiteralPath -ErrorAction Stop).Path
     $algorithm=[Security.Cryptography.SHA256]::Create()

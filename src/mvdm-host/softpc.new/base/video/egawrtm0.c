@@ -179,11 +179,9 @@ typedef	union {
 	unsigned short	as_word;
 	struct {
 #ifdef	BIGEND
-#line 182
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-#line 184
+
 #else
-#line 185
 		unsigned char	lo_byte;
 		unsigned char	hi_byte;
 #endif
@@ -210,13 +208,61 @@ typedef	union {
 /*
 [7.1 INTERMODULE DATA DEFINITIONS]				*/
 
-#line 211
 #ifdef A_VID
-#line 212
 #error Excluded unsupported original A_VID writer-table profile
-#line 265
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 266
 VOID  ega_copy_b_write(ULONG, ULONG);
 VOID  ega_copy_w_write(ULONG, ULONG);
 VOID  ega_copy_b_fill(ULONG, ULONG, ULONG);
@@ -271,7 +317,6 @@ WRT_POINTERS mode0_gen_handlers =
 #endif	/* NO_STRING_OPERATIONS */
 };
 #endif /* A_VID */
-#line 320
 
 /*
 [7.2 INTERMODULE PROCEDURE DEFINITIONS]				*/
@@ -365,20 +410,16 @@ ega_copy_b_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 	}
 }
 #endif  //NEC_98
-#line 413
 
 #ifdef  BIGEND
-#line 415
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-#line 417
+
 #else
 #define first_half(wd)      ((wd) & 0xff)
 #define sec_half(wd)        (((wd) & 0xff00) >> 8)
-#line 420
 #endif
 
 #ifndef NEC_98
-#line 423
 VOID
 ega_copy_w_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 {
@@ -388,10 +429,8 @@ ega_copy_w_fill IFN3(ULONG, value, ULONG, offset, ULONG, count )
 	note_entrance0("ega_copy_w_fill");
 
 #ifdef BIGEND
-#line 432
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
 #endif
-#line 434
 
     count >>= 1;
 
@@ -486,10 +525,8 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 		{
 			dst += w;
 #ifdef BACK_M
-#line 528
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 530
 			eas += w;
 #endif
 		}
@@ -499,10 +536,8 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 		if(forward)
 		{
 #ifdef BACK_M
-#line 539
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 541
 			easinc = 1;
 #endif
 			dstinc = lsbdst ? 3 : 1;
@@ -510,10 +545,8 @@ ega_copy_move IFN6(UTINY *, dst, UTINY *, eas, ULONG, count, ULONG, src_flag,
 		else
 		{
 #ifdef BACK_M
-#line 548
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 550
 			easinc = -1;
 #endif
 			dstinc = lsbdst ? -1 : -3;
@@ -575,7 +608,6 @@ ega_copy_w_move_bwd IFN4(ULONG,  offset, ULONG, eas, ULONG, count,
 	ega_copy_move( (UTINY *)offset, (UTINY *)eas, count << 1, src_flag, 1, FALSE );
 }
 
-#line 611
 VOID
 ega_mode0_chn_b_write IFN2(ULONG, value, ULONG, offset )
 {
@@ -1070,10 +1102,8 @@ ega_mode0_chn_move_ram_src IFN5(UTINY *, eas, LONG, count, UTINY *, ead,
 	if(( offset & 1 ) != ( plane & 1 ))
 	{
 #ifdef BACK_M
-#line 1105
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1107
 		src_offset++;
 #endif
 		offset++;
@@ -1081,10 +1111,8 @@ ega_mode0_chn_move_ram_src IFN5(UTINY *, eas, LONG, count, UTINY *, ead,
 	}
 
 #ifdef BACK_M
-#line 1114
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1116
 	srcinc = 2;
 #endif
 
@@ -1147,10 +1175,8 @@ ega_mode0_chn_move_vid_src IFN7(UTINY *, eas, LONG, count, UTINY *, ead,
 	{
 		eas++;
 #ifdef BACK_M
-#line 1178
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1180
 		scratch++;
 #endif
 		offset++;
@@ -1160,10 +1186,8 @@ ega_mode0_chn_move_vid_src IFN7(UTINY *, eas, LONG, count, UTINY *, ead,
 	src_offset = (ULONG) eas;
 
 #ifdef BACK_M
-#line 1189
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1191
 	srcinc = 2;
 #endif
 	inc = 4;
@@ -1241,10 +1265,8 @@ ega_mode0_chn_move IFN6(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		 */
 
 #ifdef BACK_M
-#line 1268
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1270
 		scratch = getVideoscratch();
 #endif
 
@@ -1273,10 +1295,8 @@ ega_mode0_chn_move IFN6(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		if( !forwards )
 		{
 #ifdef BACK_M
-#line 1298
 #error Excluded original BACK_M graphics storage profile
 #else
-#line 1300
 			eas += - count + 1 + w;
 #endif
 			ead += - count + 1 + w;
@@ -1339,7 +1359,6 @@ ega_mode0_chn_w_move_bwd IFN4(ULONG, ead, ULONG, eas, ULONG, count,
 	ega_mode0_chn_move(1,(UTINY *)ead, (UTINY *)eas, count << 1, src_flag, FALSE );
 }
 
-#line 1362
 VOID
 ega_mode0_chn_w_write IFN2(ULONG, value, ULONG, offset )
 {
@@ -1350,8 +1369,6 @@ ega_mode0_chn_w_write IFN2(ULONG, value, ULONG, offset )
 }
 
 #endif  //NEC_98
-#line 1372
 #endif
 
-#line 1374
 #endif	/* !(NTVDM && MONITOR) */

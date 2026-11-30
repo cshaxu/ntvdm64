@@ -48,29 +48,42 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review240/429 differing host files,3459/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:3466initialpoints total,
-3855initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending574audit+12audio=586rows. Partial restoration does
+Ordered source review250/429 differing host files,4171/7321initialpoints.
+Seven directly coupled points (five WOW, two startup) examined:4178initialpoints total,
+3143initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending650audit+12audio=662rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
+P55 local files241-250: ega_dmmy/ega_mode match nonexcluded XP bytes;
+ega_prts retains its direct void ABI declaration; ega_read retains typed read
+providers. ega_trcr is nonerror-exact; ega_vide retains the proved virtual CRTC
+height repair. ega_writ retains the typed fill/write declarations.
+X03466/X03567/X03660/X03757 and 14 CHAIN2 writer points remain pending.
+Batch-636points/-643lines; local census1340/797/971/369,4766/42982.
+Meaningful product code unchanged; cached build0,dual26 and Full32/32 passed.
+Win95 initial handshake needed28.703s; observer's20s startup wait caused failure.
+Use remaining150s case budget, preserving actual roundtrip/exit checks; only
+the failed gate retried. Original failures retained; Win95 exit1 stays bounded.
+Local cumulative reduction3529/4097; commit/push pending.
+Next DIR file251 is video/gvi.c; checkpoint250 validation complete.
+[Receipt](../etc/evidence/t485-s1/s23-p55-result.json).
+[Review](../etc/evidence/t485-s1/s23-video-entry-review.md),
+[points](../etc/evidence/t485-s1/s23-video-entry-points.json).
 P54 files231-240 complete: system/CGA original layout restored;
 PIC cancellation, DLL calling ABI and CGA void prototypes remain pending.
 Batch-288points/-287lines; census1340/797/968/372,5402/43625.
 Cached build0, dual26 and final-package Full32/32 pass; checkpoint240,next250.
-Cumulative reduction2893points/3454lines. Commit/push finalize this batch.
+Cumulative reduction2893points/3454lines. Delivered08a04e91d, pushed with origin/main0/0.
 Owner-directed W31 rename preserves all444 file hashes. Host WAV enumeration
 was zero during SB initialization failures; Remote Audio subsequently returned.
 P53 and P54 then both passed enhanced desktop/fullscreen roundtrip/normal exit.
 No product sound change or SB/MIDI removal; failed attempts remain recorded.
+Environment labels cover Full32 and interactive test families; native preflight
+and harness checks passed; included in P55 final-package validation.
+[Environment evidence](../etc/evidence/t485-s1/s23-test-environment-review.md).
 Joint launch-tool audit/tests pass; unfinished other-session win30-setup is preserved.
 [Review](../etc/evidence/t485-s1/s23-system-cga-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p54-result.json).
-P53 delivered files227-230:original support/system layout and redundant sound
-declaration restored. Batch-54/-55; cumulative reduction2605points/3167lines.
-Cached build0,dual26,final-package Full32/32 passed; checkpoint230,next240.
-Census1340/797/960/380,5690points/43912lines; pending582; guest1746 exact.
-[Review](../etc/evidence/t485-s1/s23-support-system-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p53-result.json).
+P53 files227-230 delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p53-result.json).
 P52 delivered files223-226 plus two coupled startup points:original value argc
 chain restored. Batch-74/-79; cumulative reduction2551points/3112lines.
 Final cached build0,runtime-final dual26,Product8/8 startup/DOS/WOW passed.
@@ -271,11 +284,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P54:1340files,797byte-identical,
-968nonerror-identical,372different,5402points/43625lines;
-deleted33241/added10384. All use pinned XP raw objects.
-P54 versus P53:files0/byte-identical0/excluded-identical+8/different-8,
-points-288/lines-287(deleted0/added-287). Build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P55:1340files,797byte-identical,
+971nonerror-identical,369different,4766points/42982lines;
+deleted33241/added9741. All use pinned XP raw objects.
+P55 versus P54:files0/byte-identical0/excluded-identical+3/different-3,
+points-636/lines-643(deleted0/added-643). Build0,dual26,Full32/32 passed.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

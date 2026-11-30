@@ -16,6 +16,10 @@ if(!$output.StartsWith("$repo\build\",[StringComparison]::OrdinalIgnoreCase) -or
 New-Item -ItemType Directory $output|Out-Null
 $copy=$null;$audioJob=$null
 try {
+    . "$repo/test/observation/isolated_package_cleanup.ps1"
+    $requirements=@('private-desktop','wave-output')
+    if($Kind -eq 'midi'){$requirements+='midi-output'}
+    Assert-TestEnvironment $Observer $requirements "$output/environment.txt"
     & "$repo/tools/build-fixtures.cmd" x64 audio-output-observer *> "$output/audio-build.txt"
     if($LASTEXITCODE){throw 'Audio endpoint observer build failed'}
     $copy=& "$PSScriptRoot/ntvdm64-386/New-Win${Version}ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -InstallSource $InstallSource -InstallRoot O:/tmp/q95 -OutputRoot "$output/copy"

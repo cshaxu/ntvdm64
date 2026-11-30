@@ -352,10 +352,8 @@ ERROR RECOVERY	  :	none.
 #include	"egaports.h"
 
 #ifdef GORE
-#line 355
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #endif /* GORE */
-#line 357
 
 #include  "ga_mark.h"
 #include  "ga_defs.h"
@@ -369,8 +367,8 @@ IMPORT	void	ega_mode_init IPT0();
 IMPORT	int	get_ega_switch_setting IPT0();
 IMPORT void v7_get_banks IPT2(UTINY *, rd_bank, UTINY *, wrt_bank );
 IMPORT void setMarkPointers IPT1(IUH, markset);
+#line 369
 #ifndef cursor_changed
-#line 370
 IMPORT void cursor_changed IPT2(int, x, int, y);
 #endif /* cursor_changed */
 IMPORT void update_shift_count IPT0();
@@ -393,10 +391,13 @@ LOCAL void	ega_ipstat1_inb IPT2(io_addr, port, half_word *, value);
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#line 392
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 399
 
 GLOBAL VOID ega_gc_outw IPT2(io_addr, port, word, outval);
 
@@ -408,10 +409,318 @@ GLOBAL VOID ega_gc_outw IPT2(io_addr, port, word, outval);
 
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 #ifdef BIT_ORDER1
-#line 410
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 722
 #ifdef BIT_ORDER2
 typedef	union
 {
@@ -751,10 +1060,226 @@ static	INPUT_STAT_REG1	input_status_register_one;
 
 /* The Sequencer Registers */
 #ifdef BIT_ORDER1
-#line 1061
 #error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1281
 
 #ifdef BIT_ORDER2
 static struct
@@ -1203,7 +1728,6 @@ LOCAL void	do_new_cursor IFN0()
 
 	base_cursor_shape_changed();
 #endif   //NEC_98
-#line 1729
 }
 
 /*
@@ -1263,7 +1787,6 @@ LOCAL void	do_chain_majority_decision IFN0()
 
 	current_votes = new_votes;
 #endif   //NEC_98
-#line 1788
 }
 
 
@@ -1279,13 +1802,10 @@ LOCAL void	do_chain_majority_decision IFN0()
 
 struct	EGA_GLOBALS	EGA_GRAPH;
 #if defined(NEC_98)
-#line 1803
 #error Unsupported NEC PC-98 configuration
 #else    //NEC_98
-#line 1805
 struct	EGA_CPU_GLOBALS	EGA_CPU;
 #endif   //NEC_98
-#line 1807
 
 byte 	*EGA_planes;
 
@@ -1303,10 +1823,8 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 #ifndef NEC_98
 	ULONG roffs, woffs;
 #ifdef PIG
-#line 1824
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 1826
 
 #ifdef V7VGA
 	if( get_seq_chain4_mode() && get_chain4_mode() )
@@ -1320,16 +1838,15 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 		woffs = (ULONG)wrt_bank << 18;
 	}
 #else
-#line 1839
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1844
 
 #ifdef PIG
-#line 1846
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif
-#line 1848
 	setVideorplane(EGA_planes + roffs);
 	setVideowplane(EGA_planes + woffs);
 
@@ -1341,11 +1858,9 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 		setVideov7_bank_vid_copy_off(woffs >> 4);
 
 #ifdef GORE
-#line 1859
 #error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
 #endif /* GORE */
 #endif   //NEC_98
-#line 1862
 }
 
 GLOBAL void
@@ -1357,21 +1872,32 @@ update_banking IFN0()
 #ifdef V7VGA
 	v7_get_banks( &rd_bank, &wrt_bank );
 #else
-#line 1873
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
 #endif
-#line 1875
 
 	set_banking( rd_bank, wrt_bank );
 #endif  //NEC_98
-#line 1878
 }
 
 #if defined(NEC_98)
-#line 1881
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //NEC_98
-#line 1899
 
 VOID
 init_vga_globals IFN0()
@@ -1385,19 +1911,17 @@ init_vga_globals IFN0()
 	setVideorotate(0);
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
 #ifndef CPU_40_STYLE	/* EVID */
-#line 1912
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
 #else
-#line 1916
 	SetMarkPointers(0);
 #endif	/* CPU_40_STYLE - EVID */
-#line 1918
 #endif
 
 
 	update_banking();
 #endif  //NEC_98
-#line 1923
 }
 
 void	ega_init IFN0()
@@ -1432,10 +1956,8 @@ void	ega_init IFN0()
 	io_define_out_routines(EGA_GC_ADAP_INDEX, ega_gc_outb_index, ega_gc_outw, NULL, NULL);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#line 1957
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 1959
 
 	io_define_outb(EGA_GC_ADAP_DATA,ega_gc_set_reset);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,NULL);
@@ -1562,7 +2084,6 @@ void	ega_init IFN0()
 	timer_video_enabled = TRUE;
 
 #endif  //NEC_98
-#line 2085
 }
 
 void	ega_term IFN0()
@@ -1637,7 +2158,6 @@ int	index;
 	ega_read_term();
 	ega_write_term();
 #endif  //NEC_98
-#line 2159
 }
 
 LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
@@ -1651,7 +2171,6 @@ LOCAL void	ega_seq_outb_index IFN2(io_addr, port, half_word, value)
 	NON_PROD(sequencer.address.as.abyte = value);
 	io_redefine_outb(EGA_SEQ_ADAP_DATA,ega_seq_regs[value & 7]);
 #endif  //NEC_98
-#line 2172
 }
 
 void	ega_seq_reset IFN2(io_addr, port, half_word, value)
@@ -1673,7 +2192,6 @@ void	ega_seq_reset IFN2(io_addr, port, half_word, value)
 	else
 		 clear_bit_display_disabled(SYNC_RESET);
 #endif  //NEC_98
-#line 2193
 }
 
 void	ega_seq_clock IFN2(io_addr, port, half_word, value)
@@ -1704,7 +2222,6 @@ register unsigned dot_clock;
 		flag_mode_change_required();
 	}
 #endif  //NEC_98
-#line 2223
 }
 
 void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
@@ -1729,7 +2246,6 @@ void	ega_seq_map_mask IFN2(io_addr, port, half_word, value)
 
 	ega_write_routines_update(PLANES_ENABLED);
 #endif  //NEC_98
-#line 2247
 }
 
 void	ega_seq_char_map IFN2(io_addr, port, half_word, value)
@@ -1762,7 +2278,6 @@ register unsigned map_selects;
 		flag_mode_change_required();
 	}
 #endif  //NEC_98
-#line 2279
 }
 
 void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
@@ -1790,7 +2305,6 @@ void	ega_seq_mem_mode IFN2(io_addr, port, half_word, value)
 
 	assert1(sequencer.memory_mode.as_bfld.extended_memory == 1,"Someone is trying to set extended memory to 0 (reg=%x)",value);
 #endif  //NEC_98
-#line 2306
 }
 
 LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
@@ -1861,10 +2375,9 @@ LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 						set_screen_height_med_recal(
 							((CRTC_OVERFLOW*)&new)->as_bfld.vertical_display_enab_end_bit_8 );
 #else
-#line 2376
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
 #endif
-#line 2379
 						flag_mode_change_required();
 					}
 					if (crt_controller.crtc_overflow.as_bfld.line_compare_bit_8 !=
@@ -2099,7 +2612,6 @@ LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 			break;
 	}
 #endif  //NEC_98
-#line 2613
 }
 
 LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
@@ -2148,7 +2660,6 @@ LOCAL void	ega_crtc_inb IFN2(io_addr, port, half_word *, value)
 			break;
 	}
 #endif  //NEC_98
-#line 2661
 }
 
 
@@ -2165,7 +2676,6 @@ void	ega_gc_outb_index IFN2(io_addr, port, half_word, value)
 	io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_regs[value & 15]);
 	Cpu_define_outb(EGA_GC_ADAP_DATA,ega_gc_regs_cpu[value & 15]);
 #endif  //NEC_98
-#line 2677
 }
 
 
@@ -2197,7 +2707,6 @@ GLOBAL VOID ega_gc_outw IFN2(io_addr, port, word, outval)
 
 	(*(ega_gc_regs[value]))((IU16)(port+1), temp.byte.high);
 #endif  //NEC_98
-#line 2708
 }
 
 
@@ -2223,7 +2732,6 @@ register unsigned set_reset;
 		ega_write_routines_update(SET_RESET);
 	}
 #endif  //NEC_98
-#line 2733
 }
 
 void	ega_gc_enable_set IFN2(io_addr, port, half_word, value)
@@ -2247,7 +2755,6 @@ register unsigned en_set_reset;
 		ega_write_routines_update(ENABLE_SET_RESET);
 	}
 #endif  //NEC_98
-#line 2756
 }
 
 void	ega_gc_compare IFN2(io_addr, port, half_word, value)
@@ -2267,7 +2774,6 @@ register unsigned colour_compare;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2775
 }
 
 void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
@@ -2298,7 +2804,6 @@ void	ega_gc_rotate IFN2(io_addr, port, half_word, value)
 	EGA_CPU.fun_or_protection = (value != 0) || write_state.bp;
 	graphics_controller.data_rotate.as.abyte = value;
 #endif  //NEC_98
-#line 2805
 }
 
 void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
@@ -2313,7 +2818,6 @@ void	ega_gc_read_map IFN2(io_addr, port, half_word, value)
 
 	update_shift_count();
 #endif  //NEC_98
-#line 2819
 }
 
 void	ega_gc_mode IFN2(io_addr, port, half_word, value)
@@ -2366,7 +2870,6 @@ MODE new_mode;
 
 	assert0(graphics_controller.mode.as_bfld.test_condition == 0,"Test conditon set");
 #endif  //NEC_98
-#line 2871
 }
 
 void	ega_gc_misc IFN2(io_addr, port, half_word, value)
@@ -2431,7 +2934,6 @@ register unsigned memory_map;
 
 	do_chain_majority_decision();
 #endif  //NEC_98
-#line 2935
 }
 
 void	ega_gc_dont_care IFN2(io_addr, port, half_word, value)
@@ -2451,7 +2953,6 @@ register unsigned colour_dont_care;
 		if (read_state.mode == 1) ega_read_routines_update();
 	}
 #endif  //NEC_98
-#line 2954
 }
 
 /*
@@ -2517,20 +3018,19 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 	state = EGA_CPU.ega_state.mode_0.lookup & masks[EGA_CPU.write_mode];
 
 #ifdef A3CPU
-#line 3019
 #error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
+
+
+
+
 #else
-#line 3025
 #if !(defined(NTVDM) && defined(MONITOR))
-#line 3026
 	Glue_set_vid_wrt_ptrs(&mode_chain_handler_table[EGA_CPU.saved_mode_chain][state]);
 #endif /* !(NTVDM && MONITOR) */
 #endif /* A3CPU */
-#line 3029
 
 	EGA_CPU.saved_state = state;
 #endif  //NEC_98
-#line 3032
 }
 
 
@@ -2547,7 +3047,6 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3048
 	note_entrance2("ega_gc_mask(%x,%x)", port, value);
 
 	/*
@@ -2564,30 +3063,29 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 #ifndef	USE_OLD_MASK_CODE
 		ega_mask_register_changed(/*bit protection :=*/0);
 #else
-#line 3064
 #error Unsupported excluded old EGA mask configuration
+
+
+
 #endif	/* USE_OLD_MASK_CODE */
-#line 3069
 
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = ega_gc_mask_ff;
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#line 3074
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #endif
-#line 3079
 
 		io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_mask_ff);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#line 3083
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 3085
 	}
 #endif  //NEC_98
-#line 3087
 }
 
 /* This version isn't called so often */
@@ -2599,7 +3097,6 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3098
 	note_entrance2("ega_gc_mask(%x,%x)", port, value);
 
 	/*
@@ -2616,30 +3113,29 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 #ifndef	USE_OLD_MASK_CODE
 		ega_mask_register_changed(/*bit protection :=*/1);
 #else
-#line 3114
 #error Unsupported excluded old EGA mask configuration
+
+
+
 #endif	/* USE_OLD_MASK_CODE*/
-#line 3119
 
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = ega_gc_mask;
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#line 3124
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
 #endif
-#line 3129
 
 		io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_mask);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#line 3133
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 #endif
-#line 3135
 	}
 #endif  //NEC_98
-#line 3137
 }
 
 LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
@@ -2649,11 +3145,9 @@ LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
 	UNUSED(port);
 	UNUSED(value);
 #endif
-#line 3146
 	note_entrance2("ega_index_invalid(%x,%x)", port, value);
 	assert1(NO,"Invalid index %d",graphics_controller.address.as_bfld.index);
 #endif  //NEC_98
-#line 3149
 }
 
 LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
@@ -2666,7 +3160,6 @@ LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3161
 	note_entrance2("ega_ac_outb(%x,%x)", port, value);
 	assert1( port == EGA_AC_INDEX_DATA || port == EGA_AC_SECRET, "Bad port %x", port);
 	new.value = value;
@@ -2774,7 +3267,6 @@ LOCAL void	ega_ac_outb IFN2(io_addr, port, half_word, value)
 		}
 	}
 #endif  //NEC_98
-#line 3268
 }
 
 LOCAL void	ega_misc_outb IFN2(io_addr, port, half_word, value)
@@ -2785,7 +3277,6 @@ MISC_OUTPUT_REG new;
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3278
 	note_entrance2("ega_misc_outb(%x,%x)", port, value);
 	assert1(port==EGA_MISC_REG,"Bad port %x",port);
 	new.as.abyte = value;
@@ -2827,7 +3318,6 @@ MISC_OUTPUT_REG new;
 	 * so that correct switch setting can be returned.
 	 */
 #endif  //NEC_98
-#line 3319
 }
 
 LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
@@ -2837,11 +3327,9 @@ LOCAL void	ega_feat_outb IFN2(io_addr, port, half_word, value)
 	UNUSED(port);
 	UNUSED(value);
 #endif
-#line 3328
 	note_entrance2("ega_feat_outb(%x,%x)", port, value);
 	NON_PROD(feature_control_register.as.abyte = value);
 #endif  //NEC_98
-#line 3331
 }
 
 LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
@@ -2850,7 +3338,6 @@ LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3339
 	note_entrance1("ega_ipstat0_inb(%x)", port);
 	input_status_register_zero.as_bfld.switch_sense =
 	
@@ -2862,7 +3349,6 @@ LOCAL void	ega_ipstat0_inb IFN2(io_addr, port, half_word *, value)
 	*value = (half_word)input_status_register_zero.as.abyte;
 	note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 3350
 }
 
 LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
@@ -2930,7 +3416,6 @@ LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
 #ifdef PROD
 	UNUSED(port);
 #endif
-#line 3417
 	note_entrance1("ega_ipstat1_inb(%x)", port);
     note_entrance2("ega_ipstat1_inb(%x,%x)", port, value);
 
@@ -2999,7 +3484,6 @@ LOCAL void	ega_ipstat1_inb IFN2(io_addr, port, half_word *, value)
     }
     note_entrance1("returning %x",*value);
 #endif  //NEC_98
-#line 3485
 }
 
 LOCAL	void	vote_ega_mode IFN0()
@@ -3026,14 +3510,51 @@ LOCAL	void	vote_ega_mode IFN0()
 	}
 	old_votes = votes;
 #endif  //NEC_98
-#line 3511
 }
 
 #ifdef HUNTER
-#line 3514
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* HUNTER */
-#line 3557
 #endif /* EGG */
-#line 3558
 #endif /* REAL_VGA */

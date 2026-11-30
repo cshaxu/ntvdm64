@@ -59,10 +59,8 @@ SccsID = @(#)ega_write.c	1.40 12/15/95 Copyright Insignia Solutions Ltd.
 
 /* [3.1.2 DECLARATIONS]                                                 */
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#line 62
 #error Unsupported excluded EGA diagnostics configuration
 #endif
-#line 64
 
 extern WRT_POINTERS mode0_gen_handlers, mode0_copy_handlers;
 extern WRT_POINTERS mode1_handlers, mode2_handlers;
@@ -74,7 +72,6 @@ extern WRT_POINTERS mode1_handlers, mode2_handlers;
 
 [5.1 LOCAL DECLARATIONS]						*/
 #ifdef SEGMENTATION
-#line 75
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -82,7 +79,6 @@ extern WRT_POINTERS mode1_handlers, mode2_handlers;
 
 
 #endif
-#line 82
 
 #ifndef REAL_VGA
 
@@ -92,12 +88,177 @@ GLOBAL UTINY Last_v7_fg_bg;			/* used by {ev}ga_mask_register_changed() */
 #endif
 
 #ifndef CPU_40_STYLE	/* EVID without introducing EVID define */
-#line 91
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
 
 
 
-	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -138,7 +299,6 @@ GLOBAL UTINY Last_v7_fg_bg;			/* used by {ev}ga_mask_register_changed() */
 
 
 #else	/* CPU_40_STYLE - EVID */
-#line 302
 WRT_POINTERS *mode_chain_handler_table[] = { 0 };
 #ifdef C_VID
 
@@ -161,16 +321,14 @@ MEM_HANDLERS Glue_writes =
 	move_word_fwd_ev_glue,
 };
 #else	/* C_VID */
-#line 322
 #error DIVERGENCE MVDM-HOST-DIV-539: non-C_VID branch is not selected; see mirror register.
+
 #endif	/* CVID */
-#line 325
 WRT_POINTERS dth_md0_writes;
 WRT_POINTERS dth_md2_writes;
 WRT_POINTERS simple_writes;
 WRT_POINTERS dth_md3_writes;
 #endif	/* CPU_40_STYLE - EVID */
-#line 330
 
 IMPORT VOID ega_copy_b_write(ULONG, ULONG);
 IMPORT VOID ega_mode0_chn_b_write(ULONG, ULONG);
@@ -192,12 +350,12 @@ ULONG sr_lookup[16] =
 	0xff000000,0xff0000ff,0xff00ff00,0xff00ffff,
 	0xffff0000,0xffff00ff,0xffffff00,0xffffffff
 #endif
-#line 351
 #ifdef BIGEND
-#line 352
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
+
+
 #endif
-#line 357
 };
 
 GLOBAL VOID
@@ -213,7 +371,6 @@ GLOBAL ULONG calc_data_xor;
 GLOBAL ULONG calc_latch_xor;
 
 #ifdef SEGMENTATION
-#line 372
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -221,25 +378,74 @@ GLOBAL ULONG calc_latch_xor;
 
 
 #endif
-#line 379
 
 #if !(defined(NTVDM) && defined(MONITOR))
 GLOBAL VOID
 Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 {
 
-#line 385
 #ifndef CPU_40_STYLE	/* EVID */
-#line 386
 #error Non-CPU40 video glue is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif 	/* CPU_40_STYLE - EVID */
-#line 443
 }
 #endif /* !(NTVDM && MONITOR) */
-#line 445
 
 #ifdef SEGMENTATION
-#line 447
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -247,7 +453,6 @@ Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 
 
 #endif
-#line 454
 
 /*  Initialize the write module */
 
@@ -272,27 +477,21 @@ ega_write_init IFN0()
 	/* ensure correct write mode in place for initial font writes */
 	SetWritePointers();
 #endif
-#line 478
 
 #ifdef	JOKER
-#line 480
 #error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
+
+
 #else	/* not JOKER */
-#line 484
 
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#line 486
 #error Unsupported excluded EGA diagnostics configuration
 #else
-#line 488
 #ifdef EGATEST
-#line 489
 #error DIVERGENCE MVDM-HOST-DIV-529: EGATEST platform branch is not selected; see mirror register.
 #else
-#line 491
 #ifndef GISP_CPU
 #ifdef A3CPU
-#line 493
 #error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
 
 
@@ -300,19 +499,13 @@ ega_write_init IFN0()
 
 
 #else
-#line 500
 	gmi_define_mem(VIDEO,&Glue_writes);
 	Glue_set_vid_wrt_ptrs( handler );
 #endif /* A3CPU */
-#line 503
 #endif /* GISP_CPU */
-#line 504
 #endif /* EGATEST */
-#line 505
 #endif /* EGA_DUMP || EGA_STAT */
-#line 506
 #endif /* JOKER */
-#line 507
 
 	ega_write_routines_update(WRITE_MODE);
 	ega_write_routines_update(RAM_MOVED);
@@ -321,7 +514,6 @@ ega_write_init IFN0()
 	ega_write_routines_update(ENABLE_SET_RESET);
 	ega_write_routines_update(FUNCTION);
 #endif  //NEC_98
-#line 515
 }
 
 VOID
@@ -341,7 +533,6 @@ ega_write_term IFN0()
 
 	ega_write_routines_update(WRITE_MODE);
 #endif  //NEC_98
-#line 534
 }
 
 
@@ -355,10 +546,8 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 	ULONG mode_and_chain;
 	WRT_POINTERS *handler;
 #ifndef PROD
-#line 547
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 549
 
 	note_entrance1("ega_write_routines_update(%d)",reason);
 
@@ -502,7 +691,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 				 */
 				SetWritePointers();
 #endif
-#line 692
 				always_trace3("Possible unsupported data rotate mode %d chain %d rotate by %d",
 				               EGA_CPU.write_mode,
 					       EGA_CPU.chain, getVideorotate());
@@ -537,7 +725,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 			state = EGA_CPU.ega_state.mode_3.lookup;
 			break;
 #endif /* VGG */
-#line 726
 
 		default:
 			assert1( NO, "Bad write mode %d\n", EGA_CPU.write_mode );
@@ -547,17 +734,14 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef VGG
 	mode_and_chain = (EGA_CPU.chain << 2) + EGA_CPU.write_mode;
 #else
-#line 735
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
 #endif /* VGG */
-#line 737
 
 	if(( EGA_CPU.saved_mode_chain != mode_and_chain )
 		|| ( EGA_CPU.saved_state != state )
 #ifdef V7VGA
 		|| ( Last_v7_fg_bg != fg_bg_control)
 #endif /* V7VGA */
-#line 743
 		)
 	{
 		setVideowrmode(EGA_CPU.write_mode);	/* reset for 'copy case' below */
@@ -572,7 +756,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef CPU_40_STYLE
 						setVideowrmode(4);	/* indicate 'copy case' */
 #endif	/* CPU_40_STYLE */
-#line 757
 						bios_ch2_byte_wrt_fn = ega_copy_b_write;
 						bios_ch2_word_wrt_fn = ega_copy_w_write;
 					}
@@ -633,7 +816,6 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 			}
 			else
 #endif	/* V7VGA */
-#line 817
 				setVideodither(0);	/* disable Evid dither fns */
 
 				handler = &mode_chain_handler_table[mode_and_chain][state];
@@ -642,16 +824,34 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef CPU_40_STYLE
 		SetWritePointers();
 #else  /* CPU_40_STYLE */
-#line 825
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* CPU_40_STYLE */
-#line 849
 
 #ifndef PROD
-#line 851
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 853
 
 		set_mark_funcs();
 
@@ -660,16 +860,10 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef V7VGA
 		Last_v7_fg_bg = fg_bg_control;
 #endif
-#line 600
-#line 861
 	}
 #endif  //NEC_98
-#line 863
 }
 #endif /* REAL VGA */
-#line 865
 #endif /* EGG */
-#line 866
 
 #endif	/* !(NTVDM && MONITOR) */
-#line 606

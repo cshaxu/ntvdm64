@@ -115,20 +115,17 @@ DESCRIPTION       :     describe what (not how) function does
 #include "host_gfx.h"
 #include "idetect.h"
 #ifndef PROD
-#line 118
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 120
 #include "host.h"
 
 #ifdef  GISP_SVGA
-#line 123
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
 #endif          /* GISP_SVGA */
 #if defined(JAPAN) || defined(KOREA)
 #include <conapi.h>
 #endif // JAPAN || KOREA
-#line 129
 
 /* [3.1.2 DECLARATIONS]                                                 */
 
@@ -137,10 +134,9 @@ GLOBAL IU8 Currently_emulated_video_mode = 0;   /* Holds last video mode
                                                  * set through bios */
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 137
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
 #endif
-#line 140
 
 #ifdef NTVDM
 IMPORT int soft_reset;
@@ -172,10 +168,11 @@ static void ega_set_palette(void),ega_alt_sel(void);
 GLOBAL void ega_set_cursor_mode(void);
 static void ega_emul_set_palette(void);
 #else
-#line 171
 #error Unsupported excluded non-ANSI EGA declarations
+
+
+
 #endif /* ANSI */
-#line 176
 static void (*ega_video_func[]) () = {
                                 ega_set_mode,
                                 ega_set_cursor_mode,
@@ -210,7 +207,6 @@ static void (*ega_video_func[]) () = {
 #endif
                            };
 #endif  //NEC_98
-#line 210
 
 static int v7_mode_64_munge[4] ={0, 3, 12, 15};
 IMPORT half_word bg_col_mask;
@@ -265,15 +261,51 @@ UTINY   vga_cursor16_start[17][17] = {
         };
 
 #ifdef  USE_CURSOR_END_TABLES
-#line 264
 #error Unsupported excluded cursor-table configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* USE_CURSOR_END_TABLES */
-#line 305
 #endif  /* VGG */
 
 /* [5.1.1 #DEFINES]                                                     */
 #ifdef SEGMENTATION
-#line 309
 #error Excluded unsupported SEGMENTATION configuration
 
 
@@ -281,7 +313,6 @@ UTINY   vga_cursor16_start[17][17] = {
 
 
 #endif
-#line 316
 
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]                        */
 
@@ -398,7 +429,6 @@ static void do_outb IFN3(int, index,int, ega_reg, byte, value)
         outb((IU16)index,(IU8)ega_reg);
         outb((IU16)(index+1),value);
 #endif  //NEC_98
-#line 432
 }
 
 sys_addr video_effective_addr IFN2(IU16, seg, IU16, offset)
@@ -441,10 +471,8 @@ void low_set_mode IFN1(int, mode)
 #ifndef REAL_VGA
         do_outb(EGA_SEQ_INDEX,0,1);     /* Synchronous reset - turn off Sequencer */
 #else
-#line 474
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
-#line 476
         do_outb(EGA_CRTC_INDEX,0x11,0);
         for(i=0;i<EGA_PARMS_SEQ_SIZE;i++)
         {
@@ -606,10 +634,9 @@ void low_set_mode IFN1(int, mode)
         video_pc_high_regen = vd_mode_table[video_mode].end_addr;
         }
 #else
-#line 637
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+
 #endif /* V7VGA */
-#line 640
 
 #ifdef VGG
     if (video_adapter == VGA) {
@@ -634,7 +661,6 @@ void low_set_mode IFN1(int, mode)
     }
 #endif
 #endif  //NEC_98
-#line 664
 }
 
 /* Load part of a font into EGA font memory. */
@@ -662,15 +688,42 @@ void load_font IFN5
 
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 710
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 717
 #ifdef GISP_SVGA
-#line 718
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #else /* GISP_SVGA */
-#line 727
 
 
         /* Work out where to put the font. */
@@ -689,9 +742,7 @@ void load_font IFN5
                 font_addr += (FONT_MAX_HEIGHT - nbytes);
         }
 #endif  /* GISP_SVGA */
-#line 745
 #endif  /* NTVDM && X86GFX */
-#line 746
 
 /* Finally switch back to the BIOS mode */
         video_mode = sas_hw_at_no_check(vd_video_mode);
@@ -707,7 +758,6 @@ void load_font IFN5
         inb(EGA_IPSTAT1_REG,&temp_word);
         outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);    /* re-enable video */
 #endif  //NEC_98
-#line 761
 }
 
 void recalc_text IFN1(int, height)
@@ -780,7 +830,6 @@ void recalc_text IFN1(int, height)
     else
         do_outb(EGA_CRTC_INDEX,9,(IU8)(height-1)); /* Character height */
 #else
-#line 820
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
         do_outb(EGA_CRTC_INDEX,0xA,(IU8)(height-1));    /* Cursor start */
@@ -861,7 +910,6 @@ void recalc_text IFN1(int, height)
 
         do_outb(EGA_CRTC_INDEX,0x14,(IU8)height); /* Underline scan line - ie no underline */
 #endif  //NEC_98
-#line 900
 }
 
 static void set_graph_font IFN1(int, height)
@@ -886,7 +934,6 @@ static void set_graph_font IFN1(int, height)
         }
         sas_store_no_check(ega_char_height, (IU8)height);
 #endif  //NEC_98
-#line 924
 }
 
 LOCAL VOID
@@ -954,11 +1001,9 @@ write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
                 }
         }
 #else
-#line 991
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 994
 }
 
 void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
@@ -1023,11 +1068,9 @@ void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
                 }
         }
 #else
-#line 1058
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 1061
 }
 
 GLOBAL void ega_set_mode IFN0()
@@ -1044,16 +1087,36 @@ GLOBAL void ega_set_mode IFN0()
 #endif /* V7VGA */
 
 #ifndef PROD
-#line 1077
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1079
 
 #ifdef GISP_SVGA
-#line 1081
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif          /* GISP_SVGA */
-#line 1107
 
 #ifdef V7VGA
         /*
@@ -1207,18 +1270,42 @@ GLOBAL void ega_set_mode IFN0()
 #endif
 
 #ifdef MSWDVR
-#line 1260
 #error Unsupported excluded MSWDVR video configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MSWDVR */
-#line 1276
 
         Currently_emulated_video_mode = video_mode;
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 1280
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM & X86GFX */
-#line 1296
 
         save_addr = follow_ptr(EGA_SAVEPTR);
         if(alpha_num_mode())
@@ -1393,10 +1480,9 @@ GLOBAL void ega_set_mode IFN0()
         if(!get_EGA_no_clear())
         {
 #ifdef REAL_VGA
-#line 1470
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+
 #else /* REAL_VGA */
-#line 1473
 #ifdef JAPAN
    // mode73h support
 #ifdef i386
@@ -1442,7 +1528,6 @@ GLOBAL void ega_set_mode IFN0()
           }
         }
 
-#line 1518
         sas_fillsw(video_pc_low_regen, vd_mode_table[video_mode].clear_char,
                    (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif // !i386
@@ -1491,7 +1576,6 @@ GLOBAL void ega_set_mode IFN0()
             host_mark_screen_refresh();
 #endif /* NTVDM */
 #endif /* REAL_VGA */
-#line 1566
         }
     }
     inb(EGA_IPSTAT1_REG,&temp_word);
@@ -1516,11 +1600,9 @@ GLOBAL void ega_set_mode IFN0()
     mouse_video_mode_changed(video_mode);
 #endif
 #ifndef PROD
-#line 1590
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 1593
 }
 
 /*
@@ -1621,10 +1703,8 @@ GLOBAL void ega_set_cursor_mode IFN0()
            if ( char_height >= 16 ) {
                 start = vga_cursor16_start[end][start];
 #ifdef  USE_CURSOR_END_TABLES
-#line 1693
 #error Unsupported excluded cursor-table configuration
 #else
-#line 1695
                 if ( end && (end > 3 || saved_start > end) )
                         if ( end != 0xF && end >= saved_start
                                         && end <= saved_start + 2 )
@@ -1632,19 +1712,15 @@ GLOBAL void ega_set_cursor_mode IFN0()
                         else
                                 end = 0xF;
 #endif
-#line 1702
            } else {
                 start = vga_cursor8_start[end][start];
 #ifdef  USE_CURSOR_END_TABLES
-#line 1705
 #error Unsupported excluded cursor-table configuration
 #else
-#line 1707
                 if ( end && (end > 3 || saved_start > end)
                          && !(saved_start==6 && end==6) )
                         end = 7;
 #endif
-#line 1711
            }
         } else {
 #endif  /* VGG */
@@ -1683,7 +1759,6 @@ GLOBAL void ega_set_cursor_mode IFN0()
     sas_storew_no_check((sys_addr)VID_CURMOD, getCX());
     setAH(0);
 #endif  //NEC_98
-#line 1749
 }
 
 /* This routine is an approximate conversion of the corresponding IBM BIOS routine.
@@ -1744,7 +1819,6 @@ static void ega_emul_set_palette IFN0()
         }
         outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);    /* re-enable video */
 #endif  //NEC_98
-#line 1809
 }
 
 static void ega_set_palette IFN0()
@@ -1827,14 +1901,12 @@ static void ega_set_palette IFN0()
                                 not_imp();
                         }
 #else
-#line 1891
 #error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+
 #endif
-#line 1894
                         break;
         }
 #endif  //NEC_98
-#line 1897
 }
 
 GLOBAL void ega_char_gen IFN0()
@@ -1865,10 +1937,13 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(getBH());
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 1927
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
 #endif /* NTVDM && X86GFX */
-#line 1934
                         break;
                 case 1:
                 case 0x11:
@@ -1877,10 +1952,8 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(14);
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 1942
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif  /* NTVDM & X86GFX */
-#line 1944
                         break;
                 case 2:
                 case 0x12:
@@ -1889,10 +1962,8 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(8);
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 1952
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif  /* NTVDM & X86GFX */
-#line 1954
                         break;
 #ifdef VGG
                 case 4:
@@ -1902,10 +1973,8 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(16);
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 1963
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif  /* NTVDM & X86GFX */
-#line 1965
                         break;
 #endif  /* VGG */
                 case 0x20:
@@ -1919,39 +1988,63 @@ GLOBAL void ega_char_gen IFN0()
                         break;
                 case 0x22:
 #if defined(NTVDM) && defined(X86GFX)
-#line 1983
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1991
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGMN_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 1994
                         set_graph_font(14);
                         break;
                 case 0x23:
 #if defined(NTVDM) && defined(X86GFX)
-#line 2003
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 2011
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGDDOT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 2014
                         set_graph_font(8);
                         break;
 #ifdef VGG
                 case 0x24:
 #if defined(NTVDM) && defined(X86GFX)
-#line 2024
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 2032
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_HIFONT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
-#line 2035
                         set_graph_font(16);
                         break;
 #endif
@@ -1970,10 +2063,93 @@ GLOBAL void ega_char_gen IFN0()
                                         break;
 
 #if defined(NTVDM) && defined(X86GFX)
-#line 2053
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else   /* NTVDM & X86GFX */
-#line 2140
 
                                 case 2:
                                         setBP(EGA_CGMN_OFF);
@@ -2000,7 +2176,6 @@ GLOBAL void ega_char_gen IFN0()
                                         break;
 #endif  /* VGG */
 #endif  /* NTVDM & X86GFX */
-#line 2166
                                 default:
                                         assert2(FALSE,"Illegal char_gen subfunction %#x %#x",getAL(),getBH());
                         }
@@ -2009,7 +2184,6 @@ GLOBAL void ega_char_gen IFN0()
                         assert1(FALSE,"Illegal char_gen %#x",getAL());
         }
 #endif  //NEC_98
-#line 2174
 }
 
 static void ega_alt_sel IFN0()
@@ -2043,7 +2217,6 @@ static void ega_alt_sel IFN0()
                 }
         }
 #endif  //NEC_98
-#line 2207
 }
 
 
@@ -2096,23 +2269,18 @@ void ega_video_init IFN0()
     }
 #endif  /* !NTVDM | (NTVDM & !X86GFX) | ARCX86 */
 #if defined(NTVDM) && defined(X86GFX)
-#line 2259
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #else
-#line 2261
 #ifdef V7VGA
         if ( video_adapter == VGA )
                 sas_store_no_check(ega_info, 0x70);   /* Clear on mode change, 256K, Extensions allowed, EGA active, emulate cursor */
         else
                 sas_store_no_check(ega_info, 0x60);   /* Clear on mode change, 256K, EGA active, emulate cursor */
 #else   /* V7VGA  -- Macs don't have V7 */
-#line 2267
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
 #endif /* V7VGA */
-#line 2269
 
 #endif /* NTVDM & X86GFX */
-#line 2271
 #if !(defined(NTVDM) && defined(X86GFX))
         /* Some VGA cards eg ET4000, store info here needed for sync.
          * Inherit that info from page 0 copy.
@@ -2128,7 +2296,6 @@ void ega_video_init IFN0()
 /* Set the default mode */
         ega_set_mode();
 #endif  //NEC_98
-#line 2286
 }
 
 void ega_video_io IFN0()
@@ -2151,10 +2318,8 @@ void ega_video_io IFN0()
 #ifdef V7VGA
 #define check_video_func(AH)    ((AH >= 0 && AH < EGA_FUNC_SIZE) || (AH == 0x6f && video_adapter == VGA))
 #else
-#line 2308
 #error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
 #endif
-#line 2310
 
     if (getAH() != 0xff)
         assert1(check_video_func(getAH()),"Illegal EGA VIO:%#x",getAH());
@@ -2172,7 +2337,6 @@ void ega_video_io IFN0()
     else
         setCF(1);
 #endif  //NEC_98
-#line 2327
 }
 
 /***** Routines to handle the EGA graphics modes,called from video.c **********/
@@ -2220,7 +2384,6 @@ void ega_graphics_write_char IFN6(int, col, int, row, int, ch,
         }
 #endif
 #endif  //NEC_98
-#line 2374
 }
 
 void ega_write_dot IFN4(int, colour, int, page, int, pixcol, int, row)
@@ -2268,11 +2431,9 @@ void ega_write_dot IFN4(int, colour, int, page, int, pixcol, int, row)
 
         (*update_alg.mark_byte)(screen_off);
 #else
-#line 2421
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
 #endif  //NEC_98
-#line 2424
 }
 
 void ega_sensible_graph_scroll_up IFN6(int, row,
@@ -2290,10 +2451,8 @@ void ega_sensible_graph_scroll_up IFN6(int, row,
         lines *= char_height;
         source = dest+lines*col_incr;
 #ifdef REAL_VGA
-#line 2441
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #else
-#line 2443
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
 
         if(screen_updated)
@@ -2322,7 +2481,6 @@ void ega_sensible_graph_scroll_up IFN6(int, row,
         }
 #endif
 #endif  //NEC_98
-#line 2471
 }
 
 void ega_sensible_graph_scroll_down IFN6(int, row,
@@ -2339,10 +2497,10 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         rowsdiff *= char_height;
         lines *= char_height;
 #ifdef REAL_VGA
-#line 2487
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+
+
 #else
-#line 2491
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
         if(screen_updated)
                 screen_updated = (*update_alg.scroll_down)(dest,colsdiff,rowsdiff,attr,lines,0);
@@ -2372,7 +2530,6 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         }
 #endif
 #endif  //NEC_98
-#line 2520
 }
 
 /* This is called from vga_video.c as well. */
@@ -2397,7 +2554,6 @@ void search_font IFN2(char *, the_char,int, height)
         else
                 setAL(0); /* Didn't find a character */
 #endif  //NEC_98
-#line 2544
 }
 
 void ega_read_attrib_char IFN3(int, col, int, row, int, page)
@@ -2422,14 +2578,11 @@ void ega_read_attrib_char IFN3(int, col, int, row, int, page)
                 screen_off += sas_w_at_no_check(VID_COLS);
         }
 #else
-#line 2568
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
-#line 2570
         /* Now search the font */
         search_font((char *)the_char,(int)char_height);
 #endif  //NEC_98
-#line 2573
 }
 void ega_read_dot IFN3(int, page, int, col, int, row)
 {
@@ -2440,10 +2593,8 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
         byte val;
         byte mask;
 #ifdef  REAL_VGA
-#line 2583
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
 #endif
-#line 2585
 
 
         /*
@@ -2479,13 +2630,10 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
         val |= ((data & mask) >> shift) << 3;
 
 #else
-#line 2620
 #error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
 #endif
-#line 2622
         setAL(val);
 #endif  //NEC_98
-#line 2624
 }
 
 /*
@@ -2497,10 +2645,8 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
 {
         sys_addr params_addr;
 #if defined(NEC_98)
-#line 2635
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 2637
 /*  get address of the SAVEPTR table, and hence the video params table. */
         *save_addr = follow_ptr(EGA_SAVEPTR);
         params_addr = follow_ptr(*save_addr) + mode*EGA_PARMS_SIZE;
@@ -2561,15 +2707,65 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
                         params_addr += 19*EGA_PARMS_SIZE;
         }
 
-#line 2697
 #if defined(NTVDM) && defined(X86GFX)
-#line 2698
 #error X86GFX EGA mode table path is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM & X86GFX */
-#line 2754
 
 #endif  //NEC_98
-#line 2756
         return params_addr;
 }
 
@@ -2588,10 +2784,8 @@ int get_scanlines IFN0()
 {
         int scanlines,res;
 #if defined(NEC_98)
-#line 2774
 #error Unsupported NEC PC-98 configuration
 #else   //NEC_98
-#line 2776
 
         scanlines = sas_hw_at_no_check(ega_char_height) * sas_hw_at_no_check(vd_rows_on_screen);
 
@@ -2605,7 +2799,6 @@ int get_scanlines IFN0()
                 res = RS480;
 
 #endif  //NEC_98
-#line 2789
         return (res);
 }
 

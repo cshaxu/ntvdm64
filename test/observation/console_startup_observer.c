@@ -8,6 +8,7 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <mmsystem.h>
 #include <tlhelp32.h>
 #include <dbghelp.h>
 #include <stdio.h>
@@ -1300,12 +1301,23 @@ static BOOL roundtrip_key(WORD key)
     records[1]=records[0];records[1].Event.KeyEvent.bKeyDown=FALSE;
     return write_window_key_records(records,2);
 }
-static BOOL roundtrip_start(const char *install)
+static BOOL roundtrip_start(const char *install,DWORD startup_budget_ms)
 {
     char path[MAX_PATH];
+    ULONGLONG started=GetTickCount64();
+    BOOL ready;
     snprintf(path,sizeof(path),"%s\\PATCH\\WINDOW.BIN",install);
-    return wait_for_report_marker_after(path,"WND1",0,20000) &&
-        wait_roundtrip_surface(TRUE) && roundtrip_key('W');
+    ready=wait_for_report_marker_after(path,"WND1",0,startup_budget_ms);
+    record_performance("roundtrip-start","guest-window",GetTickCount64()-started,ready);
+    if(!ready)return FALSE;
+    started=GetTickCount64();
+    ready=wait_roundtrip_surface(TRUE);
+    record_performance("roundtrip-start","graphics-surface",GetTickCount64()-started,ready);
+    if(!ready)return FALSE;
+    started=GetTickCount64();
+    ready=roundtrip_key('W');
+    record_performance("roundtrip-start","window-key-w",GetTickCount64()-started,ready);
+    return ready;
 }
 static BOOL roundtrip_return(const char *install,const char *report_path)
 {
@@ -2234,6 +2246,73 @@ done:
     return ok;
 }
 
+/* Capability checks are test prerequisites, not product acceptance. Never
+ * switch desktops, move the pointer, clear the Clipboard or play audio here. */
+static int observe_environment(const char *flags_text, const char *path)
+{
+    char *end;
+    unsigned long flags = strtoul(flags_text, &end, 10);
+    unsigned long missing = 0;
+    DWORD session = 0;
+    FILE *report;
+    if (!flags_text[0] || *end || flags > 31) return 64;
+    report = fopen(path, "w");
+    if (!report) return 70;
+    ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    fprintf(report, "session=%lu remote-session=%d required=%lu\n",
+            session, GetSystemMetrics(SM_REMOTESESSION), flags);
+    if (flags & 1) {
+        char name[64];
+        HDESK desktop;
+        sprintf_s(name, sizeof(name), "ntvdm-preflight-%lu", GetCurrentProcessId());
+        desktop = CreateDesktopA(name, NULL, NULL, 0,
+                DESKTOP_CREATEWINDOW | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS, NULL);
+        fprintf(report, "private-desktop=%d error=%lu\n", desktop != NULL,
+                desktop ? 0 : GetLastError());
+        if (desktop) CloseDesktop(desktop); else missing |= 1;
+    }
+    if (flags & 2) {
+        POINT point;
+        HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+        BOOL ready = desktop && GetCursorPos(&point);
+        fprintf(report, "input-desktop=%d error=%lu\n", ready,
+                ready ? 0 : GetLastError());
+        if (desktop) CloseDesktop(desktop);
+        if (!ready) missing |= 2;
+    }
+    if (flags & 4) {
+        BOOL ready = OpenClipboard(NULL);
+        fprintf(report, "clipboard=%d error=%lu\n", ready,
+                ready ? 0 : GetLastError());
+        if (ready) CloseClipboard(); else missing |= 4;
+    }
+    if (flags & 24) {
+        typedef UINT (WINAPI *count_fn)(void);
+        typedef MMRESULT (WINAPI *caps_fn)(UINT_PTR, LPWAVEOUTCAPSW, UINT);
+        HMODULE mm = LoadLibraryW(L"winmm.dll");
+        count_fn wave = mm ? (count_fn)GetProcAddress(mm, "waveOutGetNumDevs") : NULL;
+        count_fn midi = mm ? (count_fn)GetProcAddress(mm, "midiOutGetNumDevs") : NULL;
+        caps_fn caps = mm ? (caps_fn)GetProcAddress(mm, "waveOutGetDevCapsW") : NULL;
+        UINT i, count = wave ? wave() : 0, compatible = 0;
+        for (i = 0; caps && i < count; ++i) {
+            WAVEOUTCAPSW wc;
+            if (caps(i, &wc, sizeof(wc)) == MMSYSERR_NOERROR &&
+                    (wc.dwFormats & (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ==
+                    (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ++compatible;
+        }
+        fprintf(report, "wave-devices=%u compatible-wave-devices=%u\n", count, compatible);
+        if ((flags & 8) && !compatible) missing |= 8;
+        count = midi ? midi() : 0;
+        fprintf(report, "midi-devices=%u\n", count);
+        if ((flags & 16) && !count) missing |= 16;
+        if (mm) FreeLibrary(mm);
+    }
+    fprintf(report, "missing=%lu result=%s\n", missing,
+            missing ? "environment-blocked" : "ready");
+    if (fclose(report)) return 70;
+    return missing ? 42 : 0;
+}
+
 int main(int argc, char **argv)
 {
     STARTUPINFOA startup = { sizeof(startup) };
@@ -2326,6 +2405,8 @@ int main(int argc, char **argv)
     FILE *report = NULL;
     int report_failed = 0;
 
+    if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
+        return observe_environment(argv[2], argv[3]);
     if (argc < 4) return 64;
     {
         char delay[16];
@@ -2849,7 +2930,8 @@ int main(int argc, char **argv)
         return 67;
     }
     observation_started_at = GetTickCount();
-    performance_timeline = GetEnvironmentVariableA("MVDM_OBSERVER_PERFORMANCE",NULL,0) != 0;
+    performance_timeline = GetEnvironmentVariableA("MVDM_OBSERVER_PERFORMANCE",NULL,0) != 0 ||
+        GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP",NULL,0) != 0;
     performance_origin = GetTickCount64();
     scripted_target_process = child.hProcess;
     milestone_input = GetEnvironmentVariableA("MVDM_OBSERVER_MILESTONE_INPUT",NULL,0) != 0;
@@ -3134,8 +3216,10 @@ managed_close_done: ;
     {
         char ready_path[MAX_PATH];
         DWORD length=GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_READY",ready_path,sizeof(ready_path));
+        DWORD elapsed=(DWORD)(GetTickCount()-observation_started_at);
+        DWORD startup_budget=elapsed<observation_timeout_ms ? observation_timeout_ms-elapsed : 0;
         if(length && GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP",NULL,0) &&
-           !roundtrip_start(argv[2]))report_failed=1;
+           !roundtrip_start(argv[2],startup_budget))report_failed=1;
         if(length && (report_failed || length>=sizeof(ready_path) || !fullscreen_prompt_chord(ready_path,
             GetEnvironmentVariableA("MVDM_OBSERVER_PROMPT_PAIR",NULL,0) ? "B" : "READY")))report_failed=1;
     }

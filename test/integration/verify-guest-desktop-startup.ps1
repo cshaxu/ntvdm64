@@ -17,6 +17,9 @@ $prepare="$PSScriptRoot/ntvdm64-386/New-Win${version}ProbeCopy.ps1"
 if(!$ProbeInstallRoot){$ProbeInstallRoot="O:/tmp/q$version"}
 $copy=& $prepare -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
 try {
+    . "$repo/test/observation/isolated_package_cleanup.ps1"
+    $requirements=@('private-desktop')+@(Get-GuestAudioRequirements $InstallSource -Windows95:$is95)
+    Assert-TestEnvironment $Observer $requirements "$OutputRoot/environment.txt"
     $options=if($is95){@()}elseif($mode -eq 'std'){@('1')}else{@('2')}
     & "$repo/tools/select-guest-launch.cmd" $copy.Destination $copy.Task $version 0 0 install @options *> "$OutputRoot/select.log"
     if($LASTEXITCODE){throw "Could not select the installed $Case profile"}

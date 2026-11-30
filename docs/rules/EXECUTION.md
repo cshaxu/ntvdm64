@@ -40,6 +40,18 @@ completion from source hashes alone.
 
 ## Full retry scope
 
+Interactive tests must declare their actual environment capabilities in
+test/environment-requirements.json and the applicable entrypoint. Reuse the
+shared native observer preflight for private/input desktop access, real
+Clipboard access and WAV/MIDI endpoints. Do not equate a connected RDP session
+with an available audio endpoint, or require foreground RDP for every private
+desktop test. Record missing prerequisites as environment-blocked, never pass
+or an established product regression. Before debugging a known desktop/audio
+failure, inspect and repeat its native environment check under the same token.
+Restore missing capabilities and retry only affected/unexecuted gates; keep
+prior failures and valid passing evidence. A ready preflight is not runtime
+acceptance and does not rule out later disconnection or a real product defect.
+
 Owner update 2026-11-26: after a Full run, when code has not changed, do not
 rerun the complete suite. Retry only failed gates and retain passing results
 for the same published package and unchanged gate inputs. If a fail-fast run
