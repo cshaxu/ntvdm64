@@ -38,8 +38,17 @@ Provide External Interface to CPU Registers.
 #include <Pigger_c.h>
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #else /* PIG */
-#line 52
 #define	AR_FIXUP
 #endif /* PIG */
 
@@ -1199,8 +1208,47 @@ c_getVM()
 
 #ifdef	SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* SPC486 */
-#line 1252
 
 GLOBAL IU16
 c_getSTATUS()
@@ -1368,8 +1416,17 @@ IFN1(
 
 #ifdef	SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
 #endif	/* SPC486 */
-#line 1430
 
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -1497,8 +1554,65 @@ IFN1(
 
 #ifdef	SPC486
 #error Excluded unsupported SPC486 profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* SPC486 */
-#line 1616
 
 GLOBAL VOID
 c_setPG

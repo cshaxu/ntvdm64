@@ -41,15 +41,19 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review84/429 differing host files,968/7321initialpoints.
-Five directly coupled WOW points also examined:973initialpoints total,
-6348initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending322audit+12audio=334rows. Partial restoration does
+Ordered source review90/429 differing host files,999/7321initialpoints.
+Five directly coupled WOW points also examined:1004initialpoints total,
+6317initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending331audit+12audio=343rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P25: reduction651points/967lines; batch delta-111/-116.
-Current population1340files/800byte-identical/848nonerror-identical/492different,
-7564points/44747lines. Last Full checkpoint P24:28/28 at80files with recorded
+Delivered through P26: reduction673points/985lines; batch delta-22/-18.
+Current population1340files/800byte-identical/853nonerror-identical/487different,
+7542points/44729lines. Last Full checkpoint P26:28/28 at90files with recorded
 Win95 hive input control and accepted exit1; user registry failure not repaired.
+P26 complete-file review: c_main.h,c_mem.h,c_oprnd.h,c_page.c,c_page.h,c_reg.c.
+[Operand review](../etc/evidence/t485-s1/s23-cpu-operand-review.md).
+Cached build0, dual26 hashes, x87 span8/page64 and bit118 cases plus Full28/28 passed.
+[Receipt](../etc/evidence/t485-s1/s23-p26-result.json).
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
 Diagnostic line drift is not retention evidence; its nine retention opinions
@@ -277,16 +281,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P25:1340files,800byte-identical,
-848nonerror-identical,492different,7564points/44747lines;
-deleted32335/added12412. All use registered pinned XP objects. P25 delta:
-files0/byte-identical0/excluded-identical+2/different-2,points-111,lines-116
-(deleted0/added-116). Cached build0, dual26 hashes, six CPU fixtures,61 DPMI
-cases, real Win31 enhanced fullscreen roundtrip and NESticle passed.
-Original guest1746 remain byte-exact. Last Full P24:28/28 at80 files;
-next ten-file checkpoint90. Existing Win95 input/exit1 boundary remains.
-[CPU review](../etc/evidence/t485-s1/s23-cpu-main-review.md),
-[P25 receipt](../etc/evidence/t485-s1/s23-p25-result.json).
+Non-guest source census at S23 P26:1340files,800byte-identical,
+853nonerror-identical,487different,7542points/44729lines;
+deleted32335/added12394. All use registered pinned XP objects. P26 delta:
+files0/byte-identical0/excluded-identical+5/different-5,points-22,lines-18
+(deleted0/added-18). Cached build0, dual26 hashes, selected operand cases
+and90-file Full28/28 passed. Original guest1746 remain byte-exact.
+Existing Win95 sealed input/exit1 boundary remains.
 
 ## Recent Governance
 

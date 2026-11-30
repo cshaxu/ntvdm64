@@ -1,0 +1,478 @@
+{
+  "scope": "T485 S23 P26 complete ordered files85-90",
+  "base_commit": "9b8308326",
+  "package": "build\\t485-s23\\p26\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "AC6867C9B84E1D662E2B3713616460763C7DA93AA42D7AD711E3F393774CF7A6",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "AC6867C9B84E1D662E2B3713616460763C7DA93AA42D7AD711E3F393774CF7A6",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "FF539D56F1401732551F712E78662E9B464136DD81608AC3C376786C26EB4EE5",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "FF539D56F1401732551F712E78662E9B464136DD81608AC3C376786C26EB4EE5",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "F8F5CECFF13AD139D6EF40BF7501FF13899897BDAABE338EE54734B415FB767E",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F8F5CECFF13AD139D6EF40BF7501FF13899897BDAABE338EE54734B415FB767E",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "EFC179A336488E549DF643B9EACF0514AD3C899CCE02EF2755923B2F7CE2627F",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "EFC179A336488E549DF643B9EACF0514AD3C899CCE02EF2755923B2F7CE2627F",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "523D3D01785D842D381CE369F84479073B215890CFCFB17DBA5D960EF2386F01",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "523D3D01785D842D381CE369F84479073B215890CFCFB17DBA5D960EF2386F01",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "A9AFBD8DEE4967DC66C83CB4118E2A30D92B422C64518EDCE35B85A5FEAD9F3D",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "A9AFBD8DEE4967DC66C83CB4118E2A30D92B422C64518EDCE35B85A5FEAD9F3D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "B421E5934F5A9B423607989F9476E43FF819CC08A10D890869B9D4B802182859",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "B421E5934F5A9B423607989F9476E43FF819CC08A10D890869B9D4B802182859",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "403B860A962C96C24C19D5DAE4684E7A4892FE342043736F0B536AEF1824324D",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "403B860A962C96C24C19D5DAE4684E7A4892FE342043736F0B536AEF1824324D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "97086DC319D92EBAA3D3383A49F324D5D9E2782264BAC82C4BCCFF38B847C559",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "97086DC319D92EBAA3D3383A49F324D5D9E2782264BAC82C4BCCFF38B847C559",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "53C1A3A791BB0DA8A71A2A64F229729867D5D224F57C0C6D5EE25DDBAF79A4CE",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "53C1A3A791BB0DA8A71A2A64F229729867D5D224F57C0C6D5EE25DDBAF79A4CE",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "D28A655E13AB5D1A206798DFDE9B0F4CAF8D7AC9A64F33E6DDEFA736659AFC77",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "D28A655E13AB5D1A206798DFDE9B0F4CAF8D7AC9A64F33E6DDEFA736659AFC77",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "7C67397853BFA0888CCF54F2CCDFE0ACBBFF62DDECED2476BA23709F6D1B65A7",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "7C67397853BFA0888CCF54F2CCDFE0ACBBFF62DDECED2476BA23709F6D1B65A7",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "671D6EE00685BBB38E8E7B6581E85EE720E1406158EBBCD93BA79EF29E4D3B38",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "671D6EE00685BBB38E8E7B6581E85EE720E1406158EBBCD93BA79EF29E4D3B38",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "census": "build\\t485-s23\\p26\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 848,
+    "nonerror_different": 492,
+    "points": 7564,
+    "lines": 44747,
+    "deleted": 32335,
+    "added": 12412
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 800,
+    "nonerror_identical": 853,
+    "nonerror_different": 487,
+    "points": 7542,
+    "lines": 44729,
+    "deleted": 32335,
+    "added": 12394
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 5,
+    "nonerror_different": -5,
+    "points": -22,
+    "lines": -18,
+    "deleted": 0,
+    "added": -18
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.h",
+      "original_blob": "77d245ad7e539b63ad37a26412b0a885b4000d71",
+      "before_points": 3,
+      "before_lines": 3,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 6,
+      "before_raw_lines": 24,
+      "after_raw_points": 6,
+      "after_raw_lines": 24,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_mem.h",
+      "original_blob": "e32c388260c2795502a888632c37df11d9f757c3",
+      "before_points": 5,
+      "before_lines": 5,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 10,
+      "before_raw_lines": 27,
+      "after_raw_points": 7,
+      "after_raw_lines": 32,
+      "exclusions": 5,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original_blob": "191b07629bf74712f0c2debcea5341b59ac6aece",
+      "before_points": 16,
+      "before_lines": 34,
+      "after_points": 9,
+      "after_lines": 31,
+      "before_raw_points": 19,
+      "before_raw_lines": 43,
+      "after_raw_points": 12,
+      "after_raw_lines": 43,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_page.c",
+      "original_blob": "540e554f0cb54c8984fd302b0658362c0e7b6a24",
+      "before_points": 2,
+      "before_lines": 2,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 4,
+      "before_raw_lines": 186,
+      "after_raw_points": 10,
+      "after_raw_lines": 330,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_page.h",
+      "original_blob": "1fa17eefba1717c4554a0bc61fb695b192a64359",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 2,
+      "before_raw_lines": 25,
+      "after_raw_points": 3,
+      "after_raw_lines": 42,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_reg.c",
+      "original_blob": "d6541729aa583b84a33d506bfdfd3e39b96f9b9a",
+      "before_points": 4,
+      "before_lines": 4,
+      "after_points": 0,
+      "after_lines": 0,
+      "before_raw_points": 8,
+      "before_raw_lines": 130,
+      "after_raw_points": 16,
+      "after_raw_lines": 208,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "full": {
+    "required": 28,
+    "passed": 28,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1370,
+        "CleanupMs": 399,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 46453,
+        "CleanupMs": 377,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 77945,
+        "CleanupMs": 362,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 121279,
+        "CleanupMs": 318,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 44557,
+        "CleanupMs": 283,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 115012,
+        "CleanupMs": 344,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22447,
+        "CleanupMs": 333,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 23561,
+        "CleanupMs": 269,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 17254,
+        "CleanupMs": 319,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 18533,
+        "CleanupMs": 382,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 20440,
+        "CleanupMs": 364,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 175,
+        "CleanupMs": 353,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66094,
+        "CleanupMs": 332,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 43625,
+        "CleanupMs": 349,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 40423,
+        "CleanupMs": 358,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 14242,
+        "CleanupMs": 326,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 10000,
+        "CleanupMs": 319,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1300,
+        "CleanupMs": 304,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12260,
+        "CleanupMs": 338,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 34630,
+        "CleanupMs": 323,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40582,
+        "CleanupMs": 352,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3508,
+        "CleanupMs": 414,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7739,
+        "CleanupMs": 366,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 10233,
+        "CleanupMs": 287,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3839,
+        "CleanupMs": 324,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 6880,
+        "CleanupMs": 309,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7303,
+        "CleanupMs": 324,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20220,
+        "CleanupMs": 343,
+        "Passed": true
+      }
+    ],
+    "log": "build\\t485-s23\\p26\\full.log",
+    "timings": "build\\t485-s23\\p26\\full\\timings.json",
+    "win95_inputs": "build\\t485-s23\\p26\\win95-input-p16-run2\\restored-hive-inputs.json"
+  },
+  "targeted": {
+    "exit": 0,
+    "script": "build\\t485-s23\\p26\\test.ps1",
+    "fixtures": [
+      "ccpu-x87-span-test:8cases",
+      "ccpu-x87-page-test:64cases",
+      "ccpu-bit-matrix-test:118cases with native oracle"
+    ]
+  },
+  "mapping": {
+    "checked": 887,
+    "mismatches": [
+      [
+        265,
+        280,
+        267,
+        "      limit_check(m_seg[ARG], m_off[ARG], (INT)1, (INT)94);\t\\"
+      ]
+    ]
+  },
+  "disposition": {
+    "removed": [
+      "X00969",
+      "X00970",
+      "X00971",
+      "X00972",
+      "X00973",
+      "X00974",
+      "X00975",
+      "X00976",
+      "X00979",
+      "X00981",
+      "X00983",
+      "X00987",
+      "X00988",
+      "X00989",
+      "X00990",
+      "X00993",
+      "X00994",
+      "X00995",
+      "X00996",
+      "X00997",
+      "X00998",
+      "X00999"
+    ],
+    "pending_rows": 343,
+    "ordered_files": 90,
+    "ordered_initial_points": 999,
+    "initial_examined": 1004,
+    "initial_remaining": 6317
+  },
+  "progress": {
+    "ordered_files": 90,
+    "total_files": 429,
+    "initial_examined": 1004,
+    "initial_total": 7321,
+    "remaining_initial": 6317,
+    "pending": 343,
+    "approved": 0,
+    "delivered_reduction_points": 673,
+    "delivered_reduction_lines": 985
+  },
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "quality": "Five files restore original nonexcluded bytes and positions; operand header preserves real cross-page, span and bit-address repairs while removing and merging mapping fragments. Meaningful content unchanged. No callback, queue, state or dependency added.",
+  "limitations": [
+    "Matching original94-byte statement moved to corrected16-bit branch; map267 is intentional and not an unchanged-source mapping failure.",
+    "x87 focused cases are not full x87 conformance; earlier inconclusive guest probes are not proof.",
+    "Win95 uses sealed owned-copy P16 hives and accepted historical exit1; user registry not repaired."
+  ],
+  "commit": "Commit containing this receipt"
+}

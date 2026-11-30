@@ -215,8 +215,8 @@ operand)
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
       m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, 8)
+#line 210
 
-#line 211
 #define F_E08(ARG)						\
       vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x08);
 
@@ -232,8 +232,8 @@ operand)
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
       m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, 10)
+#line 225
 
-#line 226
 #define F_E0a(ARG)						\
       vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x0a);
 
@@ -253,8 +253,8 @@ operand)
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
       m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, (NPX_ADDRESS_SIZE_32 ? 28 : 14))
+#line 244
 
-#line 245
 #define F_E0e(ARG)						\
       if (NPX_ADDRESS_SIZE_32) {				\
 	vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x1c);	\
@@ -282,8 +282,8 @@ operand)
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
       m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, (NPX_ADDRESS_SIZE_32 ? 108 : 94))
+#line 271
 
-#line 272
 #define F_E5e(ARG)						\
       if (NPX_ADDRESS_SIZE_32) {				\
 	vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x6c);	\
@@ -718,8 +718,8 @@ operand)
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 708
 #define PIG_P_Yb(ARG)						\
    vir_write_byte(m_la[ARG], m_pa[ARG], (IU8)ops[ARG].sng);
 #endif	/* PIG */
@@ -766,8 +766,8 @@ operand)
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 756
 #define PIG_P_Yw(ARG)						\
    vir_write_word(m_la[ARG], m_pa[ARG], (IU16)ops[ARG].sng);
 #endif	/* PIG */
@@ -1068,8 +1068,8 @@ operand)
 
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
 #else
-#line 1058
 #define PIG_P_Yd(ARG)						\
    vir_write_dword(m_la[ARG], m_pa[ARG], (IU32)ops[ARG].sng);
 #endif	/* PIG */

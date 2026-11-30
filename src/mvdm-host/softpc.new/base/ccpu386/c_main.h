@@ -128,7 +128,6 @@ IMPORT IU8 pf_table[];
 #ifdef	PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif	/* PIG */
-#line 131
 
 
 /*
@@ -167,8 +166,16 @@ IMPORT VOID c_cpu_unsimulate IPT0();
 
 #if 0				/* ROG */
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif				/* 0 ROG */
-#line 179
 
 #endif /* !DOUBLE_CPU */
 
@@ -209,8 +216,11 @@ IMPORT VOID c_cpu_unsimulate IPT0();
 #define SZ2MASK(x) ((IU32)0xffffffff >> 32 - x )
 
 #ifdef DOUBLE_CPU
-
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif
-#line 226
 
