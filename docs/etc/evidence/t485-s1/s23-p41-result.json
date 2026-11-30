@@ -1,0 +1,417 @@
+{
+  "scope": "T485 S23 P41 ordered files141-145; original bulk-only cleanup restoration",
+  "base_commit": "ec0f49b70",
+  "package": "build\\t485-s23\\p41\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets/release/NTVDMD.DLL",
+      "sha256": "A711DFD2C44B00E8C092FAE3A911384EC77B91ACF1AA00DCDDAB803B7BEA08AD"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL",
+      "sha256": "A711DFD2C44B00E8C092FAE3A911384EC77B91ACF1AA00DCDDAB803B7BEA08AD"
+    },
+    {
+      "path": "assets/release/VCDEX.DLL",
+      "sha256": "E9E671CACFA37D44B8FC29B6BDFEFECC8FCCD50C26BB251818F563FB5C4428D7"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VCDEX.DLL",
+      "sha256": "E9E671CACFA37D44B8FC29B6BDFEFECC8FCCD50C26BB251818F563FB5C4428D7"
+    },
+    {
+      "path": "assets/release/VDMREDIR.DLL",
+      "sha256": "14E1FD4CDE6A7F05EFBD0B3514189885C64569437E2CAB20EA8EC2BAAC5572BF"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL",
+      "sha256": "14E1FD4CDE6A7F05EFBD0B3514189885C64569437E2CAB20EA8EC2BAAC5572BF"
+    },
+    {
+      "path": "assets/release/VJOY.DLL",
+      "sha256": "519E885201BCDE469D468FD00E98F925E079D6687369D7CD505AA693BEDC5AFA"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/VJOY.DLL",
+      "sha256": "519E885201BCDE469D468FD00E98F925E079D6687369D7CD505AA693BEDC5AFA"
+    },
+    {
+      "path": "assets/release/WOW32.DLL",
+      "sha256": "350F71A79830AF65AC1C1BE1A9411573001414C7C3ACB76FCB7E9447F59B1E40"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/WOW32.DLL",
+      "sha256": "350F71A79830AF65AC1C1BE1A9411573001414C7C3ACB76FCB7E9447F59B1E40"
+    },
+    {
+      "path": "assets/release/ntcon.exe",
+      "sha256": "0C780A515D0C81E45C7B8FAE640DC12B8469384F7F66ECCDEBA55A4DDEA78D32"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntcon.exe",
+      "sha256": "0C780A515D0C81E45C7B8FAE640DC12B8469384F7F66ECCDEBA55A4DDEA78D32"
+    },
+    {
+      "path": "assets/release/nthook32.dll",
+      "sha256": "78F2127ADE34638AD481B39B7E75739F37AD4194223CF456EF8D54590CE4F28F"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook32.dll",
+      "sha256": "78F2127ADE34638AD481B39B7E75739F37AD4194223CF456EF8D54590CE4F28F"
+    },
+    {
+      "path": "assets/release/nthook64.dll",
+      "sha256": "7AA3EDE5BB316A2D3AD44D9F69B42EC8C7D98A272F9360B04AF789DEFFDD4A1A"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/nthook64.dll",
+      "sha256": "7AA3EDE5BB316A2D3AD44D9F69B42EC8C7D98A272F9360B04AF789DEFFDD4A1A"
+    },
+    {
+      "path": "assets/release/ntmon.exe",
+      "sha256": "2A735A907283A610C2EEE5CDD93A3E0493D143DB553806E2C96B2C907F58CE24"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntmon.exe",
+      "sha256": "2A735A907283A610C2EEE5CDD93A3E0493D143DB553806E2C96B2C907F58CE24"
+    },
+    {
+      "path": "assets/release/ntsrv.exe",
+      "sha256": "EF924228DFF0AB7E1A7016A0F878515EBACE8165A19E2A1DEA5EF883A2A8E8E1"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntsrv.exe",
+      "sha256": "EF924228DFF0AB7E1A7016A0F878515EBACE8165A19E2A1DEA5EF883A2A8E8E1"
+    },
+    {
+      "path": "assets/release/ntvdm.exe",
+      "sha256": "EEA69CB2B571E45AC174E6E6F3B77D461C86BE8637986459006D9BC168E4C038"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvdm.exe",
+      "sha256": "EEA69CB2B571E45AC174E6E6F3B77D461C86BE8637986459006D9BC168E4C038"
+    },
+    {
+      "path": "assets/release/ntvwm.exe",
+      "sha256": "C66E91D6FD40D67F4F3F224315CEFCE9C5C4683E77A3F8D4819EF35B2AA8CA3B"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/ntvwm.exe",
+      "sha256": "C66E91D6FD40D67F4F3F224315CEFCE9C5C4683E77A3F8D4819EF35B2AA8CA3B"
+    },
+    {
+      "path": "assets/release/run16.exe",
+      "sha256": "3CCA0527F32298F5204B0B0F544D390AE8F34B7D50C7FDD8AC8E8B7507045AAC"
+    },
+    {
+      "path": "O:/WINNT/SYSTEM32/run16.exe",
+      "sha256": "3CCA0527F32298F5204B0B0F544D390AE8F34B7D50C7FDD8AC8E8B7507045AAC"
+    }
+  ],
+  "census": "build\\t485-s23\\p41\\census",
+  "source_hashes_verified": 3086,
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 886,
+    "points": 6912,
+    "lines": 45299,
+    "nonerror_different": 454,
+    "deleted": 33292,
+    "added": 12007
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 886,
+    "nonerror_different": 454,
+    "points": 6904,
+    "lines": 45267,
+    "deleted": 33276,
+    "added": 11991
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -8,
+    "lines": -32,
+    "deleted": -16,
+    "added": -16
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid004.c",
+      "xp_blob": "45eac7ededaac3e7fddbdac055935f76e89e9bad",
+      "original_sha256": "2475f9a09749173b9d4dde8b947d20af221ffaed4b0fb1db68ed336270e28959",
+      "current_sha256": "bcbbdec8d1154a3696d174c7fcd9f0b955522ad8b56f6ac3f4bf263e79ea106d",
+      "before_points": 3,
+      "before_lines": 6,
+      "after_points": 3,
+      "after_lines": 6,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "error_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "xp_blob": "e75c917a00ae839de1cd3d0f45a0914c0a6d88ff",
+      "original_sha256": "779010fc9ac72e8ffc0c760d434588526e6fb417b467917a43828d3870826794",
+      "current_sha256": "ccf2d683bde3b45441fa598ae98cf72b20de397cf75174274c703666df25e66a",
+      "before_points": 4,
+      "before_lines": 12,
+      "after_points": 3,
+      "after_lines": 8,
+      "delta_points": -1,
+      "delta_lines": -4,
+      "error_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "xp_blob": "091fa34917635d1765ece15cd6e123d6fb8f9c6e",
+      "original_sha256": "c03486571fa8f0954a4a63a22563faebc5732ce5f6bd9133ef6829916ded5a58",
+      "current_sha256": "8a5f2d3b43fe8bbc29fc9e51c2faeffe5162fc75c2758f4e512ba806d908f0d9",
+      "before_points": 11,
+      "before_lines": 36,
+      "after_points": 8,
+      "after_lines": 24,
+      "delta_points": -3,
+      "delta_lines": -12,
+      "error_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "xp_blob": "c0769d8c617c8dfc07ad267fcc91242046d2484b",
+      "original_sha256": "870093e49a0bf12cc26b0b21e8bd0d13cd2d084d0685b3968950351592b37f0a",
+      "current_sha256": "74696db0641d8dbc2fa2aab01193f88fc294ba02bcc323a8e912488707aa05ed",
+      "before_points": 9,
+      "before_lines": 32,
+      "after_points": 5,
+      "after_lines": 16,
+      "delta_points": -4,
+      "delta_lines": -16,
+      "error_exclusions": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid019.c",
+      "xp_blob": "3e3a01dda6faba25a7909a476082b40c008db73d",
+      "original_sha256": "0bc4f7ef4ccf5a3d86db8516cef6cd0bace3f24c839e2c0771bcb1af7a26c06d",
+      "current_sha256": "c763b216c1caef24611efb43faa133423d47a193bf700a870e99ec0c2c125f6c",
+      "before_points": 3,
+      "before_lines": 6,
+      "after_points": 3,
+      "after_lines": 6,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "error_exclusions": 0
+    }
+  ],
+  "restored_ids": [
+    {
+      "id": "X01850",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "kind": "replace",
+      "original_line": "4421",
+      "current_line": "4421",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid016-review.md: wrapper restoration leaks one20byte parent allocation per move; historical source identity reverified"
+    },
+    {
+      "id": "X01852",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "kind": "replace",
+      "original_line": "1234",
+      "current_line": "1234",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid017-review.md: T483-R0613 individual restoration fails; verified identical original and normalized current sources"
+    },
+    {
+      "id": "X01856",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "kind": "replace",
+      "original_line": "2168",
+      "current_line": "2168",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid017-review.md: T483-R0617 individual restoration fails; verified identical original and normalized current sources"
+    },
+    {
+      "id": "X01858",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "kind": "replace",
+      "original_line": "2708",
+      "current_line": "2708",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid017-review.md: T483-R0619 individual restoration fails; verified identical original and normalized current sources"
+    },
+    {
+      "id": "X01862",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "kind": "replace",
+      "original_line": "1172",
+      "current_line": "1172",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid018-review.md: T483-R0623 single restoration fails address or allocation oracle; original and current identities verified"
+    },
+    {
+      "id": "X01864",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "kind": "replace",
+      "original_line": "1712",
+      "current_line": "1712",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid018-review.md: T483-R0625 single restoration fails address or allocation oracle; original and current identities verified"
+    },
+    {
+      "id": "X01868",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "kind": "replace",
+      "original_line": "2659",
+      "current_line": "2659",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid018-review.md: T483-R0629 single restoration fails address or allocation oracle; original and current identities verified"
+    },
+    {
+      "id": "X01870",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "kind": "replace",
+      "original_line": "3199",
+      "current_line": "3199",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-sevid018-review.md: T483-R0631 single restoration fails address or allocation oracle; original and current identities verified"
+    }
+  ],
+  "restoration": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "before_sha256": "344f3acd5df84cd6958a036fd7d08de483bb1b64c4e5c7b949b6598218fdfe33",
+      "after_sha256": "ccf2d683bde3b45441fa598ae98cf72b20de397cf75174274c703666df25e66a",
+      "restored_original_lines": [
+        4421
+      ],
+      "restored_points": 1,
+      "removed_diff_lines": 4,
+      "remaining_points": 3,
+      "remaining_lines": 8,
+      "physical_lines_preserved": true,
+      "error_line_directives_unchanged": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "before_sha256": "5fa7906476b06095f1ee44d02f4f2825758384b72968216041b7dcdd2d55c5c1",
+      "after_sha256": "8a5f2d3b43fe8bbc29fc9e51c2faeffe5162fc75c2758f4e512ba806d908f0d9",
+      "restored_original_lines": [
+        1234,
+        2168,
+        2708
+      ],
+      "restored_points": 3,
+      "removed_diff_lines": 12,
+      "remaining_points": 8,
+      "remaining_lines": 24,
+      "physical_lines_preserved": true,
+      "error_line_directives_unchanged": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "before_sha256": "571665b9963ecccad05efebe5f1d4a03b9c1a0101d27736cb6d0a8ac1f188471",
+      "after_sha256": "74696db0641d8dbc2fa2aab01193f88fc294ba02bcc323a8e912488707aa05ed",
+      "restored_original_lines": [
+        1172,
+        1712,
+        2659,
+        3199
+      ],
+      "restored_points": 4,
+      "removed_diff_lines": 16,
+      "remaining_points": 5,
+      "remaining_lines": 16,
+      "physical_lines_preserved": true,
+      "error_line_directives_unchanged": true
+    }
+  ],
+  "targeted": {
+    "core_exit": 0,
+    "core_log": "build\\t485-s23\\p41\\cvidc.log",
+    "generated_binding": {
+      "identical": true,
+      "before": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+      "after": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E"
+    },
+    "package_exit": 0,
+    "package_log": "build\\t485-s23\\p41\\win31.log",
+    "guest": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p41\\win31-enhanced\\runtime\\386-dosonly0.observer.txt"
+    },
+    "scope": "Real CCPU SAS move/fill and scalar video providers; Win31 enhanced actual DOS window/fullscreen roundtrip and normal exit",
+    "actual_roundtrip": {
+      "path": "build\\t485-s23\\p41\\win31-enhanced\\runtime\\386-dosonly0.observer.txt.roundtrip.txt",
+      "result": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1"
+    }
+  },
+  "full": {
+    "rerun": false,
+    "last_checkpoint": "P40 at140files28/28; next150files",
+    "reason": "Ordinary substantive batch requires affected tests; not a ten-file or S closure checkpoint"
+  },
+  "progress": {
+    "ordered_files": 145,
+    "total_files": 429,
+    "initial_examined": 1878,
+    "initial_total": 7321,
+    "remaining_initial": 5443,
+    "pending": 499,
+    "approved": 0,
+    "delivered_reduction_points": 1391,
+    "delivered_reduction_lines": 1808
+  },
+  "quality": "Restored exact XP calls in unused bulk paths, retained scalar lifetime/address fixes. No added implementation, ABI, dependency, state, callback or exclusion. Eight provisional retention opinions withdrawn after complete production reachability audit.",
+  "guest": "1746 raw XP originals unchanged; no original guest rebuilt",
+  "limitations": [
+    "Historical direct bulk diagnostic failures remain original behavior outside the selected CCPU path; not reported fixed or passed.",
+    "New audio source is inherited from ec0f49b70 and its independent receipt; P40 Full is not claimed for this package.",
+    "Historical negative controls are reused only with recorded source-identity proof; not newly executed."
+  ],
+  "commit": "Commit containing this receipt",
+  "ledger_identity_correction": {
+    "path": "src/mvdm-host/dos/dem/demlfn.c",
+    "historical_alias": "X08219",
+    "current_id": "X08220",
+    "reason": "P17 reused the P14 dpmi386.c diagnostic binding ID; both distinct rows preserved with unique active identities",
+    "source_or_count_delta": 0
+  }
+}

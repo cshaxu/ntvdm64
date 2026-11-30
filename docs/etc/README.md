@@ -2470,6 +2470,12 @@ post-publication targeted checks.
 - [S23 generated read-rule review](evidence/t485-s1/s23-sevid000-review.md) and [individual points](evidence/t485-s1/s23-sevid000-points.json).
 - [S23 P39 final delivery receipt](evidence/t485-s1/s23-p39-result.json).
 - [S23 backward read-rule review](evidence/t485-s1/s23-sevid001-review.md) and [individual points](evidence/t485-s1/s23-sevid001-points.json).
-- [S23 P40 final140-file Full receipt](evidence/t485-s1/s23-p40-result.json).
 
 - [Win95 SoftPC sound import](evidence/win95-softpc-sound.md): published repair, restored installation and exact runtime/source evidence.
+- [S23 P40 final140-file Full receipt](evidence/t485-s1/s23-p40-result.json).
+- [S23 generic VGA rotation review](evidence/t485-s1/s23-sevid004-review.md).
+- [S23 CHAIN2 write and cleanup review](evidence/t485-s1/s23-sevid016-review.md).
+- [S23 CHAIN2 word and mode writes review](evidence/t485-s1/s23-sevid017-review.md).
+- [S23 CHAIN2 mode2/mode3 review](evidence/t485-s1/s23-sevid018-review.md).
+- [S23 scalar copy review](evidence/t485-s1/s23-sevid019-review.md) and [bulk-only restoration correction](evidence/t485-s1/s23-cvidc-bulk-restoration.md).
+- [S23 P41 final scalar-path restoration delivery](evidence/t485-s1/s23-p41-result.json).

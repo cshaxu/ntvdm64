@@ -4418,8 +4418,8 @@ switch ( id )
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_13if_f_id	:
 		L21_13if_f:	;	
-	goto L21_9if_d; /* T88: keep this activation's saved locals. */
-
+	{	extern	IUH	L21_9if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_9if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_8if_f_id	:
 		L21_8if_f:	;	

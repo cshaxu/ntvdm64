@@ -463,36 +463,28 @@ X01842,src/mvdm-host/softpc.new/base/cvidc/sevid001.c,replace,1670,1670,1,1,pend
 laststring chain=2 cases=512 byte_oracle_failures=64 nonzero_output_bytes=2304"
 X01843,src/mvdm-host/softpc.new/base/cvidc/sevid001.c,replace,1674,1674,1,1,pending-owner-decision,"s23-sevid001-points.json: Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output. Historical original-restoration control: laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0
 laststring chain=2 cases=512 byte_oracle_failures=128 nonzero_output_bytes=2304"
-X01844,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,3746,3746,1,1,unreviewed,
-X01845,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,4305,4305,1,1,unreviewed,
-X01846,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,4315,4315,1,1,unreviewed,
-X01847,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4062,4062,1,1,unreviewed,
-X01848,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4070,4070,2,2,unreviewed,
-X01849,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4087,4087,1,1,unreviewed,
-X01850,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4421,4421,2,2,unreviewed,
-X01851,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,883,883,2,2,unreviewed,
-X01852,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1234,1234,2,2,unreviewed,
-X01853,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1809,1809,1,1,unreviewed,
-X01854,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1817,1817,2,2,unreviewed,
-X01855,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1834,1834,1,1,unreviewed,
-X01856,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,2168,2168,2,2,unreviewed,
-X01857,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,2357,2357,2,2,unreviewed,
-X01858,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,2708,2708,2,2,unreviewed,
-X01859,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3311,3311,1,1,unreviewed,
-X01860,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3319,3319,2,2,unreviewed,
-X01861,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3336,3336,1,1,unreviewed,
-X01862,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,1172,1172,2,2,unreviewed,
-X01863,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,1361,1361,2,2,unreviewed,
-X01864,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,1712,1712,2,2,unreviewed,
-X01865,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2300,2300,1,1,unreviewed,
-X01866,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2308,2308,2,2,unreviewed,
-X01867,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2325,2325,1,1,unreviewed,
-X01868,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2659,2659,2,2,unreviewed,
-X01869,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2848,2848,2,2,unreviewed,
-X01870,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,3199,3199,2,2,unreviewed,
-X01871,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1299,1299,1,1,unreviewed,
-X01872,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1718,1718,1,1,unreviewed,
-X01873,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1736,1736,1,1,unreviewed,
+X01844,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,3746,3746,1,1,pending-owner-decision,s23-sevid004-review.md: original scalar rotate0..7 at1404; restoring1407 fails byte real-provider assertion; historical source identity reverified
+X01845,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,4305,4305,1,1,pending-owner-decision,s23-sevid004-review.md: original scalar rotate0..7 at1404; restoring1407 fails word low byte real-provider assertion; historical source identity reverified
+X01846,src/mvdm-host/softpc.new/base/cvidc/sevid004.c,replace,4315,4315,1,1,pending-owner-decision,s23-sevid004-review.md: original scalar rotate0..7 at1404; restoring1407 fails word high byte real-provider assertion; historical source identity reverified
+X01847,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4062,4062,1,1,pending-owner-decision,s23-sevid016-review.md: shift restoration causes8wrong odd stores in16; historical source identity reverified
+X01848,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4070,4070,2,2,pending-owner-decision,s23-sevid016-review.md: wrapper restoration loses parent locals and crashes continuation; historical source identity reverified
+X01849,src/mvdm-host/softpc.new/base/cvidc/sevid016.c,replace,4087,4087,1,1,pending-owner-decision,s23-sevid016-review.md: shift restoration causes8wrong even stores in16; historical source identity reverified
+X01851,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,883,883,2,2,pending-owner-decision,s23-sevid017-review.md: T483-R0612 individual restoration fails; verified identical original and normalized current sources
+X01853,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1809,1809,1,1,pending-owner-decision,s23-sevid017-review.md: T483-R0614 individual restoration fails; verified identical original and normalized current sources
+X01854,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1817,1817,2,2,pending-owner-decision,s23-sevid017-review.md: T483-R0615 individual restoration fails; verified identical original and normalized current sources
+X01855,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,1834,1834,1,1,pending-owner-decision,s23-sevid017-review.md: T483-R0616 individual restoration fails; verified identical original and normalized current sources
+X01857,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,2357,2357,2,2,pending-owner-decision,s23-sevid017-review.md: T483-R0618 individual restoration fails; verified identical original and normalized current sources
+X01859,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3311,3311,1,1,pending-owner-decision,s23-sevid017-review.md: T483-R0620 individual restoration fails; verified identical original and normalized current sources
+X01860,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3319,3319,2,2,pending-owner-decision,s23-sevid017-review.md: T483-R0621 individual restoration fails; verified identical original and normalized current sources
+X01861,src/mvdm-host/softpc.new/base/cvidc/sevid017.c,replace,3336,3336,1,1,pending-owner-decision,s23-sevid017-review.md: T483-R0622 individual restoration fails; verified identical original and normalized current sources
+X01863,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,1361,1361,2,2,pending-owner-decision,s23-sevid018-review.md: T483-R0624 single restoration fails address or allocation oracle; original and current identities verified
+X01865,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2300,2300,1,1,pending-owner-decision,s23-sevid018-review.md: T483-R0626 single restoration fails address or allocation oracle; original and current identities verified
+X01866,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2308,2308,2,2,pending-owner-decision,s23-sevid018-review.md: T483-R0627 single restoration fails address or allocation oracle; original and current identities verified
+X01867,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2325,2325,1,1,pending-owner-decision,s23-sevid018-review.md: T483-R0628 single restoration fails address or allocation oracle; original and current identities verified
+X01869,src/mvdm-host/softpc.new/base/cvidc/sevid018.c,replace,2848,2848,2,2,pending-owner-decision,s23-sevid018-review.md: T483-R0630 single restoration fails address or allocation oracle; original and current identities verified
+X01871,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1299,1299,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
+X01872,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1718,1718,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
+X01873,src/mvdm-host/softpc.new/base/cvidc/sevid019.c,replace,1736,1736,1,1,pending-owner-decision,s23-sevid019-review.md: scalar-copy original-restoration address control fails; local constant is minimal
 X01874,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,19,19,0,1,unreviewed,
 X01875,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,28,24,0,1,unreviewed,
 X01876,src/mvdm-host/softpc.new/base/debug/btrace.c,insert,194,46,0,1,unreviewed,
@@ -6834,4 +6826,4 @@ X08215,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,2826,2824,1,1,pendin
 X08216,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,insert,2830,2828,0,3,pending,Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md
 X08217,src/mvdm-host/dos/command/cmdenv.c,insert,22,22,0,2,pending-owner-decision,Typed existing WOW initial environment provider interface; s23-command-lines-review.md
 X08218,src/mvdm-host/dos/command/cmdenv.c,insert,402,404,0,12,pending-owner-decision,One WOW SYSTEMROOT projection before XP original capacity negotiation; replaces X00066 duplicate rebuild; s23-command-lines-review.md
-X08219,src/mvdm-host/dos/dem/demlfn.c,replace,2877,2877,3,3,pending-owner-decision,S23 P17 shared callback storage type; C2440 proves default CCPU cdecl conflicts with original WOW stdcall; standing small increment approval
+X08220,src/mvdm-host/dos/dem/demlfn.c,replace,2877,2877,3,3,pending-owner-decision,S23 P17 shared callback storage type; C2440 proves default CCPU cdecl conflicts with original WOW stdcall; standing small increment approval

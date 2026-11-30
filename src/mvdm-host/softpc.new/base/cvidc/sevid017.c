@@ -1231,8 +1231,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_26w_t;	
 	case	L21_27w_d_id	:
 		L21_27w_d:	;	
-	goto L21_24if_d; /* T88: keep this activation's saved locals. */
-
+	{	extern	IUH	L21_24if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_24if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_23if_f_id	:
 		L21_23if_f:	;	
@@ -2165,8 +2165,8 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_47if_f_id	:
 		L21_47if_f:	;	
-	goto L21_43if_d; /* T88: keep this activation's saved locals. */
-
+	{	extern	IUH	L21_43if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_43if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_42if_f_id	:
 		L21_42if_f:	;	
@@ -2705,8 +2705,8 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_60w_t;	
 	case	L21_61w_d_id	:
 		L21_61w_d:	;	
-	goto L21_58if_d; /* T88: keep this activation's saved locals. */
-
+	{	extern	IUH	L21_58if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_58if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_57if_f_id	:
 		L21_57if_f:	;	

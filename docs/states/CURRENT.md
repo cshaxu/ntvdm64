@@ -48,24 +48,21 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review140/429 differing host files,1843/7321initialpoints.
-Five directly coupled WOW points also examined:1848initialpoints total,
-5473initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending465audit+12audio=477rows. Partial restoration does
+Ordered source review145/429 differing host files,1873/7321initialpoints.
+Five directly coupled WOW points also examined:1878initialpoints total,
+5443initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending487audit+12audio=499rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P40: reduction1383points/1776lines; batch delta0/0.
-Cached build0, dual26 hashes, real CCPU CVIDC vector/SAS fixture and140-file
-Full28/28 passed. CHAIN4 WORD512cases remain0mismatches. Generated CPU binding
-is byte-identical. Population1340files/800byte-identical/888nonerror-identical/
-452different,6832points/43938lines. Last Full P40 at140files; next150files.
-P40 sevid001.c25points/50lines unchanged, all25 residuals individually
-qualified pending owner; no complete original restoration this batch.
-Original guest unchanged. Separate unchained mode1 string defect remains.
-The separate Win95 audio delivery remains outside the P40 Full;
-current worktree1340files/798byte-identical/886nonerror-identical/454different,
-6912points/45299lines; delta+80/+1361 versus tested P40. Its separate verification is linked below; no P40 Full coverage inferred.
-[Review](../etc/evidence/t485-s1/s23-sevid001-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p40-result.json).
+Delivered through P41: audit-batch reduction1391points/1808lines;
+P41 delta-8points/-32lines versus delivered audio ec0f49b70.
+Files141-145 complete. [Reachability correction](../etc/evidence/t485-s1/s23-cvidc-bulk-restoration.md)
+withdraws8initial retention opinions;22residual points remain pending.
+Cached build0,dual26 hashes,real CCPU/SAS fixture and final-package Win31
+window/fullscreen roundtrip plus normal exit passed. No guest change.
+Current census1340files/798byte-identical/886nonerror-identical/454different,
+6904points/45267lines. Audio's separate+80/+1361 delta is not P41's change.
+Last Full P40 at140files28/28; next150files. P41 did not rerun Full.
+[Receipt](../etc/evidence/t485-s1/s23-p41-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -294,15 +291,12 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P40:1340files,800byte-identical,
-888nonerror-identical,452different,6832points/43938lines;
-deleted32337/added11601. All use registered pinned XP objects. P40 delta:
-files0/byte-identical0/excluded-identical0/different0,points0,lines0
-(deleted0/added0). Cached build0, dual26 hashes, CVIDC and140-file Full28/28
-passed. Original guest1746 remain byte-exact. Last Full P40 at140files;
-existing Win95 sealed input/exit1 boundary remains. Separate audio delivery source:
-1340files/798byte-identical/886nonerror-identical/454different,
-6912points/45299lines; its+80points/+1361lines are outside P40 delivery.
+Non-guest source census at S23 P41:1340files,798byte-identical,
+886nonerror-identical,454different,6904points/45267lines;
+deleted33276/added11991. All use registered pinned XP objects.
+P41 versus delivered audio ec0f49b70:files0/byte-identical0/excluded-identical0/
+different0,points-8,lines-32(deleted-16/added-16). Cached build0,dual26 hashes and targeted tests passed; P41 delivered. Original guest1746 byte-exact. Last Full P40 at140files28/28;
+next150files. Current audio acceptance is separately recorded above.
 
 ## Recent Governance
 

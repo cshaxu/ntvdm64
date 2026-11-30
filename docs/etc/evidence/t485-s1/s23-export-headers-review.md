@@ -225,3 +225,11 @@ Final P18 source delta is only mvdm.h formatting: -1point/-1line. Current global
 339initialpoints examined,6982remaining; pending223audit+12audio=235, approved0.
 Delivered reduction remains115/374 until P18 delivery; local restoration1/1.
 P18 final cached build0, dual26 hashes and all three published-package specialties pass. Delivered reduction116points/375lines; actual batch-1/-1. Failed NTVDMD trial is preserved and reverted. [Receipt](s23-p18-result.json).
+
+## P41 identifier correction
+
+The P17 demlfn.c callback binding is now X08220 in both active registers.
+Its historical alias was X08219, already assigned to the P14 dpmi386.c
+diagnostic binding. Historical receipts retain their original identifiers;
+resolve that alias by path. This corrects identity only, with no source,
+point count, line count or acceptance change.
