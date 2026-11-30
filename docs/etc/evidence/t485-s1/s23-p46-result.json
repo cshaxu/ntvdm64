@@ -1,0 +1,1197 @@
+{
+  "scope": "T485 S23 P46 ordered files171-180; ten-file Full checkpoint",
+  "base_commit": "129e2c9bf",
+  "package": "build\\t485-s23\\p46\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "full": {
+    "exit": 0,
+    "required": 32,
+    "passed": 32,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1114,
+        "CleanupMs": 400,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 49055,
+        "CleanupMs": 419,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 83815,
+        "CleanupMs": 391,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 110484,
+        "CleanupMs": 334,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 45160,
+        "CleanupMs": 341,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 136606,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 86817,
+        "CleanupMs": 392,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 82684,
+        "CleanupMs": 338,
+        "Passed": true
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 105698,
+        "CleanupMs": 316,
+        "Passed": true
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 105393,
+        "CleanupMs": 372,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22650,
+        "CleanupMs": 309,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 24014,
+        "CleanupMs": 279,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 17911,
+        "CleanupMs": 282,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 16721,
+        "CleanupMs": 343,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17032,
+        "CleanupMs": 320,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 150,
+        "CleanupMs": 348,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65234,
+        "CleanupMs": 317,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 46575,
+        "CleanupMs": 356,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 42285,
+        "CleanupMs": 284,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15722,
+        "CleanupMs": 385,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9988,
+        "CleanupMs": 287,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1315,
+        "CleanupMs": 390,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12820,
+        "CleanupMs": 336,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35019,
+        "CleanupMs": 408,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40969,
+        "CleanupMs": 352,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 4058,
+        "CleanupMs": 339,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7705,
+        "CleanupMs": 441,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9566,
+        "CleanupMs": 348,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4372,
+        "CleanupMs": 308,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7520,
+        "CleanupMs": 334,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7797,
+        "CleanupMs": 322,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21037,
+        "CleanupMs": 325,
+        "Passed": true
+      }
+    ],
+    "log": "build\\t485-s23\\p46\\full.log",
+    "timings": "build\\t485-s23\\p46\\full\\timings.json",
+    "win95_source": "O:/WINDOWS current installed copy; approved RMM binding and SB/MIDI retained; accepted exit1"
+  },
+  "identities": {
+    "source_hashes_verified": 3086,
+    "guest_byte_identical": 1746,
+    "publication": [
+      {
+        "sha256": "DB55F2C413F2ED53662E20768469A7BA58572CC1C021D30CE61C3AB3D0FF35D8",
+        "path": "assets\\release\\NTVDMD.DLL"
+      },
+      {
+        "sha256": "DB55F2C413F2ED53662E20768469A7BA58572CC1C021D30CE61C3AB3D0FF35D8",
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+      },
+      {
+        "sha256": "654A938CBD074A0AB115559E3F8CABF9656DD02A35D7DA0148C1560C734DD414",
+        "path": "assets\\release\\VJOY.DLL"
+      },
+      {
+        "sha256": "654A938CBD074A0AB115559E3F8CABF9656DD02A35D7DA0148C1560C734DD414",
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+      },
+      {
+        "sha256": "2F0C8EC154FF5E26E88E891F4888CE8BB833614C87B121F486B74778888B2623",
+        "path": "assets\\release\\VCDEX.DLL"
+      },
+      {
+        "sha256": "2F0C8EC154FF5E26E88E891F4888CE8BB833614C87B121F486B74778888B2623",
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+      },
+      {
+        "sha256": "CA429A0822FE53676B53C9824FAB9D4D2BEDC25EBFE991C97AA7FB86A4616C7D",
+        "path": "assets\\release\\run16.exe"
+      },
+      {
+        "sha256": "CA429A0822FE53676B53C9824FAB9D4D2BEDC25EBFE991C97AA7FB86A4616C7D",
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+      },
+      {
+        "sha256": "DF1F168E2898E960F70A98997BFD888EBE4238AC4BDBDA4DAB033CD3180989A5",
+        "path": "assets\\release\\ntsrv.exe"
+      },
+      {
+        "sha256": "DF1F168E2898E960F70A98997BFD888EBE4238AC4BDBDA4DAB033CD3180989A5",
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+      },
+      {
+        "sha256": "7813EE278988D9C1CC1B39D96DCD2B235BC22D716399EF574B9E1B7520CD6CFF",
+        "path": "assets\\release\\ntcon.exe"
+      },
+      {
+        "sha256": "7813EE278988D9C1CC1B39D96DCD2B235BC22D716399EF574B9E1B7520CD6CFF",
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+      },
+      {
+        "sha256": "0756FEB5215AA18E9E12AF503BCF4AB7A93B375C8603A75C6F0F9215F1C6BC00",
+        "path": "assets\\release\\ntvdm.exe"
+      },
+      {
+        "sha256": "0756FEB5215AA18E9E12AF503BCF4AB7A93B375C8603A75C6F0F9215F1C6BC00",
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+      },
+      {
+        "sha256": "60FF3845DD55AAE937EB87D320D42F4A143B6AB48ADF4C0AC36E9037C94429B3",
+        "path": "assets\\release\\ntvwm.exe"
+      },
+      {
+        "sha256": "60FF3845DD55AAE937EB87D320D42F4A143B6AB48ADF4C0AC36E9037C94429B3",
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+      },
+      {
+        "sha256": "781D44DA3E5F8362012A264198B5E9783E590F358709249314B29A7574A919C6",
+        "path": "assets\\release\\ntmon.exe"
+      },
+      {
+        "sha256": "781D44DA3E5F8362012A264198B5E9783E590F358709249314B29A7574A919C6",
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+      },
+      {
+        "sha256": "3DD25B080398E32B64CB208195103CDF241257EE89B56672AA25EEC4CAF34F9D",
+        "path": "assets\\release\\WOW32.DLL"
+      },
+      {
+        "sha256": "3DD25B080398E32B64CB208195103CDF241257EE89B56672AA25EEC4CAF34F9D",
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+      },
+      {
+        "sha256": "C06CDE1E28BB185155359236FDBB93AE79B16DB6E344D8CD5B01EFD4C57DD557",
+        "path": "assets\\release\\VDMREDIR.DLL"
+      },
+      {
+        "sha256": "C06CDE1E28BB185155359236FDBB93AE79B16DB6E344D8CD5B01EFD4C57DD557",
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+      },
+      {
+        "sha256": "01AAFD874786AD42C6616D545A1A0CCAAB75AF338F288FE688CF43FCF8749055",
+        "path": "assets\\release\\nthook32.dll"
+      },
+      {
+        "sha256": "01AAFD874786AD42C6616D545A1A0CCAAB75AF338F288FE688CF43FCF8749055",
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+      },
+      {
+        "sha256": "38DBECB2C5FED0DE0993F116EB39B89AF7D8AB0DC6914B2961D8E059F343BCC6",
+        "path": "assets\\release\\nthook64.dll"
+      },
+      {
+        "sha256": "38DBECB2C5FED0DE0993F116EB39B89AF7D8AB0DC6914B2961D8E059F343BCC6",
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+      }
+    ],
+    "isolation": [
+      {
+        "name": "NTVDMD.DLL",
+        "published_sha256": "db55f2c413f2ed53662e20768469a7ba58572cc1c021d30ce61c3ab3d0ff35d8",
+        "test_sha256": "de9c513174eed0895295d2deccc0d32ed776b782680dd25df720387e2d434b50",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VCDEX.DLL",
+        "published_sha256": "2f0c8ec154ff5e26e88e891f4888ce8bb833614c87b121f486b74778888b2623",
+        "test_sha256": "161ef8dedcb7eb5a81c58c51d4a5ae4786fcd1e03d6a33c5284c5cd24b0798e0",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "published_sha256": "c06cde1e28bb185155359236fdbb93ae79b16db6e344d8cd5b01efd4c57dd557",
+        "test_sha256": "bb2847400a5e06e5e4459a7496419c95c232ab9b7ee4866bb799ef83475c9a0b",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VJOY.DLL",
+        "published_sha256": "654a938cbd074a0ab115559e3f8cabf9656dd02a35d7da0148c1560c734dd414",
+        "test_sha256": "027e6045ddac5a9332ad1a55cb6cf8bcb95ea3f313b4f81fc4e85207c6679223",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "WOW32.DLL",
+        "published_sha256": "3dd25b080398e32b64cb208195103cdf241257ee89b56672aa25eec4caf34f9d",
+        "test_sha256": "7aede3e2fd8de828b5c854cf87681dfd9f4917005753c937781a160c54609d33",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntcon.exe",
+        "published_sha256": "7813ee278988d9c1cc1b39d96dcd2b235bc22d716399ef574b9e1b7520cd6cff",
+        "test_sha256": "8d0a820ad15110505c2bafc0d0a94b6b835e49c3fd4ee7a1b127eab6b4acf92b",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook32.dll",
+        "published_sha256": "01aafd874786ad42c6616d545a1a0ccaab75af338f288fe688cf43fcf8749055",
+        "test_sha256": "5cfddb2fdcdd7f595ba0e200673359d50b4dd561b0a74bfabcc01d37ce263057",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook64.dll",
+        "published_sha256": "38dbecb2c5fed0de0993f116eb39b89af7d8ab0dc6914b2961d8e059f343bcc6",
+        "test_sha256": "e68d6f7d4dd9ffccb184ef791a0bdcfbd80bef0e5a724cba406d3c7c8f766899",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntmon.exe",
+        "published_sha256": "781d44da3e5f8362012a264198b5e9783e590f358709249314b29a7574a919c6",
+        "test_sha256": "8d0c45c489a25e34fca696d8f14619925894133f91f3553a3e12ac076ecbc594",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntsrv.exe",
+        "published_sha256": "df1f168e2898e960f70a98997bfd888ebe4238ac4bdbda4dab033cd3180989a5",
+        "test_sha256": "0213c20f5da448cd56124a0255b28c3ccab41c2c5bf007a8ffe85f35eb8227ac",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvdm.exe",
+        "published_sha256": "0756feb5215aa18e9e12af503bcf4ab7a93b375c8603a75c6f0f9215f1c6bc00",
+        "test_sha256": "be03671ded31e2887a762147e792c4a692eecc8fe7482cf2858433803dff2a47",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvwm.exe",
+        "published_sha256": "60ff3845dd55aae937eb87d320d42f4a143b6ab48adf4c0ac36e9037c94429b3",
+        "test_sha256": "9a19c2897879da5a71aaedf04de27c49d5c1081fea0ed4e8ada65a72e9843a0f",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "run16.exe",
+        "published_sha256": "ca429a0822fe53676b53c9824fab9d4d2bedc25ebfe991c97aa7fb86a4616c7d",
+        "test_sha256": "db5d194c28d8da0440cb412f30bec84cf00dce62bd9cf07afd7c8514fa6cd4e6",
+        "published_uuid_bytes": "8d086a033767824a9ed54cf8dd736834",
+        "test_uuid_bytes": "2d1a55f91b0ae04ebb515e0b67bb1428",
+        "only_uuid_changed": true
+      }
+    ]
+  },
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 909,
+    "nonerror_different": 431,
+    "points": 6682,
+    "lines": 45049,
+    "deleted": 33275,
+    "added": 11774
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 919,
+    "nonerror_different": 421,
+    "points": 6645,
+    "lines": 45012,
+    "deleted": 33275,
+    "added": 11737
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 10,
+    "nonerror_different": -10,
+    "points": -37,
+    "lines": -37,
+    "deleted": 0,
+    "added": -37
+  },
+  "proof": {
+    "files": [
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/cpu_vid.h",
+        "original_blob": "2550a5fd1a207d167f7d98a87505c668a94badf1",
+        "original_sha256": "5df752f3e978f2e9b3bf0df4acd843148584b711b438933dca4d0d5f77ce542f",
+        "before": "f1a9be9d1db446d576bf3d5ad916bed9130b6f82163a95116bef1883215f4161",
+        "after": "bafb69cd2c531a161dcdf59e5ef51f78df61a1f078edcf963c4c6fc094490f99",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 563,
+          "path": "src/mvdm-host/softpc.new/base/inc/cpu_vid.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/cpu_vid.h",
+          "original_blob": "2550a5fd1a207d167f7d98a87505c668a94badf1",
+          "original_sha256": "5df752f3e978f2e9b3bf0df4acd843148584b711b438933dca4d0d5f77ce542f",
+          "current_sha256": "bafb69cd2c531a161dcdf59e5ef51f78df61a1f078edcf963c4c6fc094490f99",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 5,
+          "raw_lines": 18,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/debug.h",
+        "original_blob": "12e89d088ec85fc1fd3d7a3e261cbefac4c8f26d",
+        "original_sha256": "388f486956e939fd24e9f2b4ba37f71dc8b7506ece928fb878bb68c30e4db618",
+        "before": "abd0eb130eb73addeac4ace9cd57e0d6a07a17ebd7afaf8a0050b9f95c05d859",
+        "after": "9abe3e9f562fd29f470f249945c69e3d271c0b177e5e56ba62568723be555618",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 3,
+        "before_nonerror_points": 3,
+        "before_nonerror_lines": 3,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 564,
+          "path": "src/mvdm-host/softpc.new/base/inc/debug.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/debug.h",
+          "original_blob": "12e89d088ec85fc1fd3d7a3e261cbefac4c8f26d",
+          "original_sha256": "388f486956e939fd24e9f2b4ba37f71dc8b7506ece928fb878bb68c30e4db618",
+          "current_sha256": "9abe3e9f562fd29f470f249945c69e3d271c0b177e5e56ba62568723be555618",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 10,
+          "raw_lines": 522,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "original_blob": "89cf6b26b1ec45501358af53e4404d309bebde43",
+        "original_sha256": "88f5c9d2dbfdb620fcd6ae34346298e0ce31da9132e32edd480648138764660c",
+        "before": "fcdc50c7985c7b740bf46d0620e255254eb9b9b16aced9a51b3f7a886d8d7316",
+        "after": "b59eb0e529c8002caa5afb1506124ae4ef8cb47bbb8ec5e94a6d21b9ea20ae54",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 8,
+        "before_nonerror_points": 8,
+        "before_nonerror_lines": 8,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 565,
+          "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/dma.h",
+          "original_blob": "89cf6b26b1ec45501358af53e4404d309bebde43",
+          "original_sha256": "88f5c9d2dbfdb620fcd6ae34346298e0ce31da9132e32edd480648138764660c",
+          "current_sha256": "b59eb0e529c8002caa5afb1506124ae4ef8cb47bbb8ec5e94a6d21b9ea20ae54",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 11,
+          "raw_lines": 172,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 8,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/dsktrace.h",
+        "original_blob": "85d32f994c2d2941cb071c1e598658ee4baed9cd",
+        "original_sha256": "587ad1ebae181ea51d1373f7c23f3580bf21d63bd8f9e7d141e72eecf2273d60",
+        "before": "0044d68306364390732bc7a644a65c9d3289a66a10228bbba170afe3e829d72c",
+        "after": "faa861fbaadce42b46b70a8d20e7c689642c3adb2d415d8b3185d86628057f07",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 2,
+        "before_nonerror_points": 2,
+        "before_nonerror_lines": 2,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 566,
+          "path": "src/mvdm-host/softpc.new/base/inc/dsktrace.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/dsktrace.h",
+          "original_blob": "85d32f994c2d2941cb071c1e598658ee4baed9cd",
+          "original_sha256": "587ad1ebae181ea51d1373f7c23f3580bf21d63bd8f9e7d141e72eecf2273d60",
+          "current_sha256": "faa861fbaadce42b46b70a8d20e7c689642c3adb2d415d8b3185d86628057f07",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 2,
+          "raw_lines": 38,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 2,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "original_blob": "08f975774f0426f8581106ac393100250fac1ec2",
+        "original_sha256": "17b5cebb9c603a24f179d19df0966026877ea20e70bcc17a1cc2880a0f99bf56",
+        "before": "450c7495d53c958fefddd127c84cc9b0dea67b2095ae1d1d2902c86d8e4c9f49",
+        "after": "16c314195600d49cda0eed5e926fbe834e20e2326470165d3f6f447f6c49f710",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 10,
+        "before_nonerror_points": 10,
+        "before_nonerror_lines": 10,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 568,
+          "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egacpu.h",
+          "original_blob": "08f975774f0426f8581106ac393100250fac1ec2",
+          "original_sha256": "17b5cebb9c603a24f179d19df0966026877ea20e70bcc17a1cc2880a0f99bf56",
+          "current_sha256": "16c314195600d49cda0eed5e926fbe834e20e2326470165d3f6f447f6c49f710",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 20,
+          "raw_lines": 484,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 10,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "original_blob": "bf868d396648c18a338208e8d7f8901864ae03c8",
+        "original_sha256": "376143cae84f8d1965d28e4d82273539fe2a541cf80cf97927eb7223efb60f12",
+        "before": "fab45944fbeb6ae7f6c07deb400bf91b3c010550f101c5aa8cc3004f6eee394a",
+        "after": "9144f39bd60fe0669f3f21a1d2eb6a55412afab80fd199ed24d0d290ecccabb0",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 5,
+        "before_nonerror_points": 5,
+        "before_nonerror_lines": 5,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 569,
+          "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egagraph.h",
+          "original_blob": "bf868d396648c18a338208e8d7f8901864ae03c8",
+          "original_sha256": "376143cae84f8d1965d28e4d82273539fe2a541cf80cf97927eb7223efb60f12",
+          "current_sha256": "9144f39bd60fe0669f3f21a1d2eb6a55412afab80fd199ed24d0d290ecccabb0",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 5,
+          "raw_lines": 24,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 5,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egamode.h",
+        "original_blob": "f3b27d39c87daf0a9f500f547e39dacaa2c07705",
+        "original_sha256": "8c3ac82156131dbec6b892bda14ba2fcae4e883e18777f124960181e429eca45",
+        "before": "7544bb089a129302c9147389cfafc0cdf32ffae0b3ef88ee23c09b8682a65d57",
+        "after": "0e4e418856b919e2b06abe94ea404430ac7dd151ff0032f1cac8e90e83869f9d",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 570,
+          "path": "src/mvdm-host/softpc.new/base/inc/egamode.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egamode.h",
+          "original_blob": "f3b27d39c87daf0a9f500f547e39dacaa2c07705",
+          "original_sha256": "8c3ac82156131dbec6b892bda14ba2fcae4e883e18777f124960181e429eca45",
+          "current_sha256": "0e4e418856b919e2b06abe94ea404430ac7dd151ff0032f1cac8e90e83869f9d",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 1,
+          "raw_lines": 6,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egaports.h",
+        "original_blob": "ba598e4507963ae026fa9a72849441b2fb206cb2",
+        "original_sha256": "03d6bd798cb7701f89d50bd501401d2013ebb9ebfc398a313f5e73ae9141e4f6",
+        "before": "3740bc9d628f9ecd46060d3b9ca424f55816e26eddc9b7758838286206648744",
+        "after": "e2e367eb1351e378ee5f4f9a796eabd65b20b831ab94e0e485fc1942a968039b",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 3,
+        "before_nonerror_points": 3,
+        "before_nonerror_lines": 3,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 571,
+          "path": "src/mvdm-host/softpc.new/base/inc/egaports.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egaports.h",
+          "original_blob": "ba598e4507963ae026fa9a72849441b2fb206cb2",
+          "original_sha256": "03d6bd798cb7701f89d50bd501401d2013ebb9ebfc398a313f5e73ae9141e4f6",
+          "current_sha256": "e2e367eb1351e378ee5f4f9a796eabd65b20b831ab94e0e485fc1942a968039b",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 3,
+          "raw_lines": 24,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egaread.h",
+        "original_blob": "46509f6e378ebedadea8a7bb22b49d8fb842cb43",
+        "original_sha256": "e84f967733ed9e18df9e372a4a2bbf942d4984a685cf12b3410eca07ba973097",
+        "before": "2350a8c3a50e6512add382d3a7c232b945094b5f7611f014401cc4a292142279",
+        "after": "26426c3a19c2fd54a8d1dd9a4e6dd0b8cb0e6c7967f1bce4202f173a142dc5a8",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 572,
+          "path": "src/mvdm-host/softpc.new/base/inc/egaread.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egaread.h",
+          "original_blob": "46509f6e378ebedadea8a7bb22b49d8fb842cb43",
+          "original_sha256": "e84f967733ed9e18df9e372a4a2bbf942d4984a685cf12b3410eca07ba973097",
+          "current_sha256": "26426c3a19c2fd54a8d1dd9a4e6dd0b8cb0e6c7967f1bce4202f173a142dc5a8",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 1,
+          "raw_lines": 8,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/egavideo.h",
+        "original_blob": "aa483e4eec09ea554c913c6025a8ca141166a019",
+        "original_sha256": "7c3428b6b211f9682749de07d41c699e3c1f8d13c13aff59b8b84195dd0c639b",
+        "before": "35f54e05b455aab6cf63791f79d9007dfba05cfebf8e56726d04cde532915bf9",
+        "after": "027f281bc69fa7095b72b5ccc9cb8ce3b89dd9fc94fa5b80fd67befd68c77075",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 3,
+        "before_nonerror_points": 3,
+        "before_nonerror_lines": 3,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 573,
+          "path": "src/mvdm-host/softpc.new/base/inc/egavideo.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/egavideo.h",
+          "original_blob": "aa483e4eec09ea554c913c6025a8ca141166a019",
+          "original_sha256": "7c3428b6b211f9682749de07d41c699e3c1f8d13c13aff59b8b84195dd0c639b",
+          "current_sha256": "027f281bc69fa7095b72b5ccc9cb8ce3b89dd9fc94fa5b80fd67befd68c77075",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 3,
+          "raw_lines": 24,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        }
+      }
+    ],
+    "restored_ids": [
+      {
+        "id": "X02097",
+        "path": "src/mvdm-host/softpc.new/base/inc/cpu_vid.h",
+        "kind": "insert",
+        "original_line": "127",
+        "current_line": "115",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02098",
+        "path": "src/mvdm-host/softpc.new/base/inc/debug.h",
+        "kind": "insert",
+        "original_line": "26",
+        "current_line": "25",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02099",
+        "path": "src/mvdm-host/softpc.new/base/inc/debug.h",
+        "kind": "insert",
+        "original_line": "295",
+        "current_line": "30",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02100",
+        "path": "src/mvdm-host/softpc.new/base/inc/debug.h",
+        "kind": "insert",
+        "original_line": "300",
+        "current_line": "35",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02101",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "155",
+        "current_line": "141",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02102",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "188",
+        "current_line": "164",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02103",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "236",
+        "current_line": "184",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02104",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "261",
+        "current_line": "202",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02105",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "294",
+        "current_line": "236",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02106",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "317",
+        "current_line": "260",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02107",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "360",
+        "current_line": "301",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02108",
+        "path": "src/mvdm-host/softpc.new/base/inc/dma.h",
+        "kind": "insert",
+        "original_line": "407",
+        "current_line": "333",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02109",
+        "path": "src/mvdm-host/softpc.new/base/inc/dsktrace.h",
+        "kind": "insert",
+        "original_line": "101",
+        "current_line": "90",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02110",
+        "path": "src/mvdm-host/softpc.new/base/inc/dsktrace.h",
+        "kind": "insert",
+        "original_line": "118",
+        "current_line": "102",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02111",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "52",
+        "current_line": "25",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02112",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "140",
+        "current_line": "94",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02113",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "146",
+        "current_line": "101",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02114",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "152",
+        "current_line": "108",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02115",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "161",
+        "current_line": "118",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02116",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "186",
+        "current_line": "144",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02117",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "273",
+        "current_line": "151",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02118",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "362",
+        "current_line": "155",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02119",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "486",
+        "current_line": "266",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02120",
+        "path": "src/mvdm-host/softpc.new/base/inc/egacpu.h",
+        "kind": "insert",
+        "original_line": "532",
+        "current_line": "298",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02121",
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "kind": "insert",
+        "original_line": "29",
+        "current_line": "22",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02122",
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "kind": "insert",
+        "original_line": "48",
+        "current_line": "42",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02123",
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "kind": "insert",
+        "original_line": "97",
+        "current_line": "92",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02124",
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "kind": "insert",
+        "original_line": "110",
+        "current_line": "106",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02125",
+        "path": "src/mvdm-host/softpc.new/base/inc/egagraph.h",
+        "kind": "insert",
+        "original_line": "122",
+        "current_line": "119",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02126",
+        "path": "src/mvdm-host/softpc.new/base/inc/egamode.h",
+        "kind": "insert",
+        "original_line": "17",
+        "current_line": "15",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02127",
+        "path": "src/mvdm-host/softpc.new/base/inc/egaports.h",
+        "kind": "insert",
+        "original_line": "26",
+        "current_line": "25",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02128",
+        "path": "src/mvdm-host/softpc.new/base/inc/egaports.h",
+        "kind": "insert",
+        "original_line": "35",
+        "current_line": "33",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02129",
+        "path": "src/mvdm-host/softpc.new/base/inc/egaports.h",
+        "kind": "insert",
+        "original_line": "84",
+        "current_line": "77",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02130",
+        "path": "src/mvdm-host/softpc.new/base/inc/egaread.h",
+        "kind": "insert",
+        "original_line": "14",
+        "current_line": "11",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02131",
+        "path": "src/mvdm-host/softpc.new/base/inc/egavideo.h",
+        "kind": "insert",
+        "original_line": "62",
+        "current_line": "55",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02132",
+        "path": "src/mvdm-host/softpc.new/base/inc/egavideo.h",
+        "kind": "insert",
+        "original_line": "106",
+        "current_line": "98",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02133",
+        "path": "src/mvdm-host/softpc.new/base/inc/egavideo.h",
+        "kind": "insert",
+        "original_line": "110",
+        "current_line": "103",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      }
+    ],
+    "census": [
+      1340,
+      797,
+      919,
+      421,
+      6645,
+      45012
+    ],
+    "unchanged_other_files": true
+  },
+  "progress": {
+    "ordered_files": 180,
+    "total_files": 429,
+    "initial_examined": 2138,
+    "initial_total": 7321,
+    "remaining_initial": 5183,
+    "pending": 501,
+    "approved": 0,
+    "delivered_reduction_points": 1650,
+    "delivered_reduction_lines": 2067
+  },
+  "quality": "All10 files have raw original nonexcluded bytes at original positions. Original conditional skeleton/error exclusions preserved; numeric line directives removed; no selected algorithm, ABI, dependency or lifecycle change.",
+  "limitations": [
+    "Files remain byte-different only inside evidenced original error exclusions.",
+    "Win95 exit1 is accepted, not normal0.",
+    "Audio endpoint witness is not physical-speaker or process-exclusive capture."
+  ],
+  "commit": "Commit containing this receipt",
+  "governance_exit": 0,
+  "diff_check_exit": 0
+}

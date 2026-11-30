@@ -86,8 +86,18 @@
  */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 101
 #define dt0(infoid,hndl,fmt) ;
 #define dt1(infoid,hndl,fmt,i) ;
 #define dt2(infoid,hndl,fmt,i,j) ;
@@ -98,6 +108,11 @@
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 118
 

@@ -18,8 +18,14 @@ typedef	union {
 		unsigned text_mode : 1;
 #else
 #error Excluded unsupported non-VGA endian or video profile
+
+
+
+
+
+
+
 #endif
-#line 29
 	} as_bfld;
 } DISPLAY_STATE;
 
@@ -39,7 +45,6 @@ extern	struct	EGA_GLOBALS {
 #else
 #error Excluded unsupported non-VGA endian or video profile
 #endif
-#line 48
 	int			colours_used;
 	PC_palette		palette[EGA_PALETTE_SIZE];
 	byte			border[3];
@@ -89,7 +94,6 @@ extern PC_palette *DAC;			/* Size is `VGA_DAC_SIZE' */
 #else
 #error Excluded unsupported non-VGA endian or video profile
 #endif /* V7VGA */
-#line 97
 #define	get_prim_font_index()		(EGA_GRAPH.prim_font_index)
 #define	get_sec_font_index()		(EGA_GRAPH.sec_font_index)
 #define	get_underline_start()		(EGA_GRAPH.underline_start)
@@ -103,7 +107,6 @@ extern PC_palette *DAC;			/* Size is `VGA_DAC_SIZE' */
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 110
 #define get_palette_change_required()	(EGA_GRAPH.palette_change_required)
 #endif // !NEC_98
 #define get_palette_val(idx)		(EGA_GRAPH.palette_ind[(idx)])
@@ -116,7 +119,6 @@ extern PC_palette *DAC;			/* Size is `VGA_DAC_SIZE' */
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 122
 #define set_palette_change_required(v)	EGA_GRAPH.palette_change_required = (v)
 #endif // !NEC_98
 #define set_palette_val(idx,val)	EGA_GRAPH.palette_ind[(idx)] = (val)

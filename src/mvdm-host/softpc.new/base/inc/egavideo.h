@@ -51,8 +51,14 @@
 /* Location of font definitions */
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 62
 
 #ifdef VGG
 /* Flags controlling extra bits of VGA BIOS, not in EGA one */
@@ -94,13 +100,13 @@ extern sys_addr find_mode_table(int,sys_addr *);
 extern sys_addr follow_ptr(sys_addr);
 #else
 #error Unsupported excluded original configuration
+
+
 #endif /* ANSI */
-#line 106
 
 #ifdef MSWDVR
 #error Unsupported excluded original configuration
 #endif
-#line 110
 
 #ifdef V7VGA
 IMPORT VOID v7vga_extended_set_mode IPT0();
