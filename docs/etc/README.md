@@ -2465,3 +2465,5 @@ post-publication targeted checks.
 - [S23 P36 final delivery receipt](evidence/t485-s1/s23-p36-result.json).
 - [S23 P37 CVIDC glue review](evidence/t485-s1/s23-cvidc-glue-review.md).
 - [S23 P37 final delivery receipt](evidence/t485-s1/s23-p37-result.json).
+- [S23 P38 CVIDC accessor headers review](evidence/t485-s1/s23-cvidc-accessor-headers-review.md).
+- [S23 P38 final delivery receipt](evidence/t485-s1/s23-p38-result.json).

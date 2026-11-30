@@ -41,21 +41,21 @@ playback and normal exit passed. No remaining audio acceptance gap.
 This independent repair does not increase ordered audit-file completion counts.
 ## S23 Progress
 
-Ordered source review136/429 differing host files,1750/7321initialpoints.
-Five directly coupled WOW points also examined:1755initialpoints total,
-5566initialpoints unreviewed. New X08219 ABI storage binding is separate.
-Approved retains0; pending374audit+12audio=386rows. Partial restoration does
+Ordered source review138/429 differing host files,1754/7321initialpoints.
+Five directly coupled WOW points also examined:1759initialpoints total,
+5562initialpoints unreviewed. New X08219 ABI storage binding is separate.
+Approved retains0; pending377audit+12audio=389rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
-Delivered through P37: reduction1381points/1779lines; batch delta-1/-16.
-Cached build0, dual26 hashes, real CCPU CVIDC vector/SAS and final-package
-Win31 enhanced fullscreen roundtrip/normal exit passed. Population1340files/
-800byte-identical/887nonerror-identical/453different,6834points/43935lines.
+Delivered through P38: reduction1382points/1780lines; batch delta-1/-1.
+Cached build0, dual26 hashes and real CCPU CVIDC vector/SAS boundary fixture
+passed; generated production CPU binding is byte-identical. Population1340files/
+800byte-identical/888nonerror-identical/452different,6833points/43934lines.
 Last Full P34 at130files passed28/28; next mandatory checkpoint140files.
-P37 complete file ev_glue.c5points/102lines becomes4/86; remaining CHAIN2
-span/selection and finite vector binding are minimized and pending owner.
-Original guest unchanged; generated production CPU binding byte-identical.
-[Review](../etc/evidence/t485-s1/s23-cvidc-glue-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p37-result.json).
+P38 complete files evidgen.h and j_c_lang.h; latter reaches zero nonerror diff.
+Accessor header3points/8lines unchanged, coherent original direct-provider
+selection pending owner. Original guest unchanged.
+[Review](../etc/evidence/t485-s1/s23-cvidc-accessor-headers-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p38-result.json).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -284,13 +284,13 @@ and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. No original guest is patched or rebuilt. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P37:1340files,800byte-identical,
-887nonerror-identical,453different,6834points/43935lines;
-deleted32335/added11600. All use registered pinned XP objects. P37 delta:
-files0/byte-identical0/excluded-identical0/different0,points-1,lines-16
-(deleted0/added-16). Cached build0, dual26 hashes, CVIDC vector/SAS and Win31
-fullscreen roundtrip/normal-exit passed. Original guest1746 remain byte-exact.
-Last Full P34 at130files28/28; existing Win95 input/exit1 boundary remains.
+Non-guest source census at S23 P38:1340files,800byte-identical,
+888nonerror-identical,452different,6833points/43934lines;
+deleted32335/added11599. All use registered pinned XP objects. P38 delta:
+files0/byte-identical0/excluded-identical+1/different-1,points-1,lines-1
+(deleted0/added-1). Cached build0, dual26 hashes and CVIDC vector/SAS tests
+passed. Original guest1746 remain byte-exact. Last Full P34 at130files28/28;
+existing Win95 input/exit1 boundary remains.
 
 ## Recent Governance
 

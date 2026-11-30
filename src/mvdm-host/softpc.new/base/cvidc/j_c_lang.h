@@ -41,6 +41,9 @@ extern IUH rolb IPT2(IUH, src, IUH, rots);
 #endif
 #ifdef BIGEND
 #error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 49
 #define __J_C_LANG	/* mark as already included */
