@@ -39,14 +39,15 @@ AMMENDMENTS	:
 
 #else
 #error Unsupported excluded original configuration
+
+
+
 #endif
-#line 46
 
 #define MIN_FUNC_NO		0x40	/* Lowest function code		*/
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
 #else					/* (includes trace options)	*/
-#line 51
 #define	MAX_FUNC_NO		0x5d	/* Highest function code	*/
 #endif
 #define NAME_LENGTH		8	/* Length of handle name	*/
@@ -133,8 +134,8 @@ IMPORT unsigned short get_lim_backfill_segment(void);
 
 #if defined(MONITOR) && !defined(PROD)
 #error DIVERGENCE MVDM-HOST-DIV-518: MONITOR without PROD is not selected in observed consumers; see mirror register.
+
 #endif
-#line 139
 
 #endif
 
@@ -183,7 +184,6 @@ extern int		restore_map(short handle_no, unsigned short segment,
 #else /* ANSI */
 #error Unsupported excluded original configuration
 #endif /* ANSI */
-#line 187
 
 IMPORT VOID LIM_b_write   IPT1(sys_addr, intel_addr);
 IMPORT VOID LIM_str_write IPT2(sys_addr, intel_addr, ULONG, length);
@@ -200,8 +200,8 @@ IMPORT int	reallocate_handle IPT3(short, handle_no,
 				       short, new_page_count);
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
 #endif
-#line 205
 
 
 IMPORT short	get_map_size	IPT0();
@@ -292,10 +292,16 @@ IMPORT int	host_exchg_EM_to_EM	IPT5(int, length,
 
 
 #if defined(X86GFX) && defined(NTVDM)
-
 #error DIVERGENCE MVDM-HOST-DIV-621: unsupported X86GFX EMS mapping profile
+
+
+
+
+
+
+
+
 #else /* (NTVDM AND X86GFX) */
-#line 305
 
 #ifndef host_update_logical_page
 #define host_update_logical_page	host_unmap_page

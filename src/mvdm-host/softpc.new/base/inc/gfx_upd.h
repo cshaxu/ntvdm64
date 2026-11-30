@@ -59,14 +59,27 @@ typedef	struct	{
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif  // NEC_98
-#line 66
 
 typedef enum {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // NEC_98
-#line 83
         EGA_HI_SP,
         EGA_HI_SP_WR,
         EGA_MED_SP,
@@ -113,7 +126,6 @@ typedef struct
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else   // !NEC_98
-#line 129
 	void (*init_screen) IPT0();
 #endif  // !NEC_98
 	void (*init_adaptor) IPT2(int,arg1, int,arg2);
@@ -135,7 +147,6 @@ typedef struct
 #ifdef GISP_SVGA 
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
 #endif		/* GISP_SVGA */
-#line 150
 #ifdef EGG
 	void (*set_paint) IPT2(DISPLAY_MODE,arg1, int,arg2);
 	void (*change_plane_mask) IPT1(int,arg1);
@@ -154,8 +165,13 @@ extern VIDEOFUNCS *working_video_funcs;
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
 #endif  // NEC_98
-#line 175
 
 #define host_init_screen()\
 	(working_video_funcs->init_screen)()
@@ -189,8 +205,8 @@ extern VIDEOFUNCS *working_video_funcs;
 	(working_video_funcs->paint_cursor)(x,y,attr)
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+
 #endif		/* GISP_SVGA */
-#line 210
 #ifdef EGG
 #define host_set_paint_routine(mode,ht)\
 	(working_video_funcs->set_paint)(mode,ht)
@@ -250,7 +266,6 @@ extern UPDATE_ALG update_alg;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 269
 extern byte *video_copy;
 #endif // !NEC_98
 extern MEM_HANDLERS vid_handlers;
@@ -273,7 +288,6 @@ extern	void	text_update IPT0();
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif  // NEC_98
-#line 291
 
 extern	void	cga_med_graph_update IPT0();
 extern	void	cga_hi_graph_update IPT0();
@@ -294,7 +308,6 @@ extern	void	vga_split_graph_update IPT0();
 #if defined(HERC)
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif
-#line 311
 
 extern	boolean	dummy_scroll IPT6(int,dummy1,int,dummy2,int,dummy3,
 				int,dummy4,int,dummy5,int,dummy6);

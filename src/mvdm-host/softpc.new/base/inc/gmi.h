@@ -47,8 +47,11 @@ IMPORT	boolean	gmi_disconnect_mem IPT3(sys_addr, laddr,
 IMPORT	void	gmi_define_mem IPT2(mem_type, type, MEM_HANDLERS *, handlers);
 #else	/* CCPU */
 #error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
+
+
+
+
 #endif	/* CCPU */
-#line 55
 
 #endif /* UNIVERSAL */
 
@@ -61,8 +64,15 @@ IMPORT	void	gmi_define_mem IPT2(mem_type, type, MEM_HANDLERS *, handlers);
 
 #ifdef EGATEST
 #error DIVERGENCE MVDM-HOST-DIV-529: EGATEST platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #else
-#line 76
 #define gmi_redefine_mem(type,handlers) \
 b_write_ptrs[(int)type] = handlers.b_write; \
 w_write_ptrs[(int)type] = handlers.w_write; \

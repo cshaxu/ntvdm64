@@ -21,9 +21,7 @@ static char SccsID[]="@(#)gendrvr.h	1.4 09/24/92 Copyright Insignia Solutions Lt
 #if defined (GEN_DRVR) || defined (CDROM)
 #error Unsupported excluded original configuration
 #endif /* GEN_DRVR || CDROM */
-#line 24
 
 #ifdef GEN_DRVR
 #error Unsupported excluded original configuration
 #endif /* GEN_DRVR */
-#line 28
