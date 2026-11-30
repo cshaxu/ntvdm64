@@ -6,6 +6,13 @@ The owner requests `tools/win203-setup`: a Setup patch package that enables
 Windows 2.03 to install and run on the project runtime. The owner authorized implementation in an independent worktree. The package is ready for manual acceptance; see the delivery record below.
 Queue owns its current position; the active task remains unchanged.
 
+## Source input
+
+The independent delivery used owner-supplied Wang Windows 2.03 OEM media at
+`O:\ewin203`. This records the existing investigation input, not an additional
+product runtime root. The original media was not modified; exact executable
+and installation hashes remain in the linked delivery evidence.
+
 ## Scope
 
 1. Identify the user-supplied Windows 2.03 media and establish the current

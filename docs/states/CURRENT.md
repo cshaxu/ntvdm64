@@ -48,11 +48,19 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review220/429 differing host files,2617/7321initialpoints.
-Five directly coupled WOW points also examined:2622initialpoints total,
-4699initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending521audit+12audio=533rows. Partial restoration does
+Ordered source review222/429 differing host files,3038/7321initialpoints.
+Five directly coupled WOW points also examined:3043initialpoints total,
+4278initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending567audit+12audio=579rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
+P51 delivered files221-222:mouse.c26/26 to0/0; mouse_io.c395/650 to46/193.
+Batch-375points/-483lines; cumulative reduction2477points/3033lines.
+Cached build0, dual26 hashes, mouse core/callback and real Win31/Win95
+fullscreen roundtrips plus NESticle graphics pass. Original guest1746 exact.
+Current census1340/797/954/386,5818points/44046lines; pending579.
+Last Full checkpoint220 remains; next230. No whole Full rerun this P.
+[Review](../etc/evidence/t485-s1/s23-mouse-io-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p51-result.json).
 P50 delivery: files211-220 restore299points/330lines. Audit cumulative
 reduction2102points/2550lines; pending505 to533. timeval.h retains1/2,
 keyba.c24/81 and keybd_io.c3/11; no selected behavior/dependency change.
@@ -286,11 +294,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P50:1340files,797byte-identical,
-953nonerror-identical,387different,6193points/44529lines;
-deleted33275/added11254. All use pinned XP raw objects.
-P50 versus P49:files0/byte-identical0/excluded-identical+7/different-7,
-points-299/lines-330(deleted0/added-330). Cached build0,dual26,Full32/32 passed.
+Non-guest source census at S23 P51:1340files,797byte-identical,
+954nonerror-identical,386different,5818points/44046lines;
+deleted33246/added10800. All use pinned XP raw objects.
+P51 versus P50:files0/byte-identical0/excluded-identical+1/different-1,
+points-375/lines-483(deleted-29/added-454). Cached build0,dual26,targeted pass.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

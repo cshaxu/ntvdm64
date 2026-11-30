@@ -2499,3 +2499,7 @@ post-publication targeted checks.
 - [S23 keyboard controller review](evidence/t485-s1/s23-keyba-review.md) and [point identities](evidence/t485-s1/s23-keyba-points.json).
 - [S23 keyboard BIOS address review](evidence/t485-s1/s23-keybd-io-review.md) and [point identities](evidence/t485-s1/s23-keybd-io-points.json).
 - [S23 P50 final220-file Full receipt](evidence/t485-s1/s23-p50-result.json).
+- [S23 mouse original layout review](evidence/t485-s1/s23-mouse-review.md) and [point identities](evidence/t485-s1/s23-mouse-points.json).
+- [S23 mouse I/O complete-file review](evidence/t485-s1/s23-mouse-io-review.md) and [point identities](evidence/t485-s1/s23-mouse-io-points.json).
+- [S23 P51 mouse restoration delivery receipt](evidence/t485-s1/s23-p51-result.json).
+- [Win2.03 setup independent delivery evidence](evidence/win203-setup.md).

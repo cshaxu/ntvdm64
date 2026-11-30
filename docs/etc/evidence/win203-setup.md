@@ -40,7 +40,9 @@ Rebuilt MOUSE101.DRV is byte-identical to the baseline release.
 
 ## Identities
 
-User media: O:\ewin203, Wang Windows 2.03 OEM. Original media was not changed.
+User media: Wang Windows 2.03 OEM, at the
+[recorded proposal input](../../proposals/proposal-win203-setup-installation-001.md#source-input).
+Original media was not changed.
 SETUP.EXE SHA256: F7E033F85480172B747C99E4790242C04050D7797256D80F0F77DA9F4C2D42CE.
 SETUP.INF SHA256: 74FA5A865873017C8219B5FDEC590CB0EDF0CD766453E33A621D12045A00158F.
 MOUSE203.DRV SHA256: 67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8.

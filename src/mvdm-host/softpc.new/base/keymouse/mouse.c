@@ -30,12 +30,15 @@
 #ifdef SCCSID
 #error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
 #endif
-#line 33
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 42
 
 
 /*
@@ -73,17 +76,23 @@ int delta_x = 0, delta_y = 0;	/* Current mouse delta moves */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 79
 
 static half_word data1_reg = 0,
 		 data2_reg = 0,
 		 mouse_status_reg = 0;
 
 #if defined(NEC_98)
-
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
 #endif    //NEC_98
-#line 96
 static half_word
 		 last_button_left  = 0,
 		 last_button_right = 0;
@@ -102,10 +111,31 @@ static int mouse_inb_toggle = 0;
 void mouse_inb IFN2(io_addr, port, half_word *, value)
 {
 #if defined(NEC_98)
-
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else   //NEC_98
-#line 139
     if (port == MOUSE_PORT_1) {		/* data register */
 
 	/*
@@ -128,8 +158,10 @@ void mouse_inb IFN2(io_addr, port, half_word *, value)
 	    default :
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 165
 		break;
 	}
     }
@@ -150,8 +182,10 @@ void mouse_inb IFN2(io_addr, port, half_word *, value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 189
 #endif    //NEC_98
 }
 
@@ -159,14 +193,103 @@ void mouse_inb IFN2(io_addr, port, half_word *, value)
 void mouse_outb IFN2(io_addr, port, half_word, value)
 {
 #if defined(NEC_98)
-
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else    //NEC_98
-#line 282
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 293
 
 	/*
 	 * Out to an internal register
@@ -190,8 +313,10 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			if ((value & 0x20) && ((mouse_mode_reg & 0x20) == 0)) {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 320
 				/* clear the interrupt */
 				ica_clear_int(AT_CPU_MOUSE_ADAPTER, AT_CPU_MOUSE_INT);
 
@@ -222,8 +347,10 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			else if ((mouse_mode_reg & 0x20) && ((value & 0x20)==0)){
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 354
 			}
 			/*
 			 * Check timer select value (bits 210)
@@ -233,8 +360,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			case 0x0 :		/* 0 Hz INTR low */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 366
 				ica_clear_int(AT_CPU_MOUSE_ADAPTER, AT_CPU_MOUSE_INT);
 				break;
 
@@ -264,8 +392,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 				loadsainterrupts--;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 398
 				/*
 				** AT version is asking for a 100 interrupts.
 				** The AT ica does not handle delayed ints so
@@ -278,14 +407,16 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			case 0x5: /* reserved */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 413
 				break;
 			case 0x6 :		/* 0 Hz INTR hi */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 420
 				ica_hw_interrupt(AT_CPU_MOUSE_ADAPTER,AT_CPU_MOUSE_INT,1);
 				break;
 			case 0x7: /* externally controlled */
@@ -293,8 +424,10 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			default:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 431
 				break;
 
 			}
@@ -308,8 +441,10 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 		if ((address_reg & 0x07) == INTERFACE_CONTROL_REG){
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 448
 		}
 
 	}
@@ -330,8 +465,12 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 474
 
 void mouse_send(Delta_x,Delta_y,left,right)
 int	Delta_x,Delta_y,left,right;
@@ -340,8 +479,8 @@ int	Delta_x,Delta_y,left,right;
 	{
 #if defined(NEC_98)
 #error Unsupported platform configuration
+
 #else    //NEC_98
-#line 484
 		delta_x += Delta_x;
 		delta_y += Delta_y;
 #endif   //NEC_98
@@ -363,21 +502,39 @@ int	Delta_x,Delta_y,left,right;
 		button_right = right;
 #if defined(NEC_98)
 #error Unsupported platform configuration
+
+
+
+
+
+
 #else    //NEC_98
-#line 512
 		ica_hw_interrupt(AT_CPU_MOUSE_ADAPTER,AT_CPU_MOUSE_INT,1);
 #endif   //NEC_98
 	}
 #if defined(NEC_98)
 #error Unsupported platform configuration
+
+
+
+
+
+
+
+
+
+
 #endif    //NEC_98
-#line 528
 }
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
+
+
+
+
+
 #endif
-#line 538
 
 
 void mouse_init IFN0()
@@ -386,8 +543,10 @@ void mouse_init IFN0()
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 550
 
     mouse_inb_toggle = 0;
 
@@ -396,21 +555,30 @@ void mouse_init IFN0()
 
 #if defined(NEC_98)
 #error Unsupported platform configuration
+
+
+
+
+
+
 #else    //NEC_98
-#line 565
     for(p = MOUSE_PORT_START; p <= MOUSE_PORT_END; p++) {
 #endif   //NEC_98
 	io_connect_port(p, MOUSE_ADAPTOR, (IU8)IO_READ_WRITE);
 
 #ifdef KIPPER
 #error Unsupported excluded original configuration
+
+
+
 #endif
-#line 575
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 582
     }
     host_deinstall_host_mouse();
 }
