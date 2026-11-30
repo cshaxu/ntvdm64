@@ -25,7 +25,6 @@
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 28
 
 #ifdef NTVDM
 typedef struct _extioentry {
@@ -38,8 +37,267 @@ typedef struct _extioentry {
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 301
 /*
  * The IO address range for the Monochrome Display Adapter.
  */
@@ -50,8 +308,8 @@ typedef struct _extioentry {
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+
 #endif
-#line 313
 
 /*
  * Memory bounds for the colour graphics adaptor
@@ -316,8 +574,10 @@ typedef struct _extioentry {
 
 #ifdef SWIN_SNDBLST_NULL
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_SNDBLST_NULL platform branch is not selected; see mirror register.
+
+
+
 #endif
-#line 581
 
 /*
  * PCI configuration ports.
@@ -364,7 +624,6 @@ typedef struct _extioentry {
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
 #endif
-#line 627
 #if (NUM_SERIAL_PORTS > 2)
 #define COM3_ADAPTOR            29
 #define COM4_ADAPTOR            30
@@ -397,21 +656,58 @@ typedef struct _extioentry {
 #define NUMBER_SPARE_ADAPTERS   (SPARE_ADAPTER7 - SPARE_ADAPTER1)
 
 #else   /* NTVDM */
-
 #error Unsupported excluded original configuration
-#endif  /* NTVDM */
-#line 677
-#else   /* SFELLOW */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif  /* NTVDM */
+#else   /* SFELLOW */
 #error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /*SFELLOW */
-#line 706
 #endif // !NEC_98
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // !NEC_98
-#line 711
 
 /*
  * The Bit masks for specifying Read/Write access when connecting ports
@@ -454,8 +750,21 @@ IMPORT void     io_define_inb
 
 #ifdef SFELLOW
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* SFELLOW */
-#line 768
 
 IMPORT void     io_define_in_routines
 (
@@ -480,8 +789,21 @@ IMPORT void     io_define_outb
 
 #ifdef SFELLOW
 #error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* SFELLOW */
-#line 807
 
 IMPORT void     io_define_out_routines
 (
@@ -501,8 +823,8 @@ IMPORT IBOOL    io_connect_port IPT3(io_addr, io_address, half_word, adapter,
         half_word, mode);
 #else
 #error Unsupported excluded original configuration
+
 #endif  /* NTVDM */
-#line 828
 
 IMPORT void     io_disconnect_port IPT2(io_addr, io_address, half_word, adapter);
 IMPORT void     io_init IPT0();
@@ -510,8 +832,8 @@ IMPORT void     io_init IPT0();
 /* Externs and macros for io_redefine_inb/outb */
 #ifdef MAC68K
 #error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
+
 #else
-#line 837
 IMPORT char     Ios_in_adapter_table[];
 IMPORT char     Ios_out_adapter_table[];
 #endif

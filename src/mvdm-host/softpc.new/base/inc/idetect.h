@@ -10,8 +10,9 @@
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
 #endif
-#line 16
 
 void    idetect();
 void    idle_set();
@@ -43,8 +44,9 @@ extern word ienabled;
 
 #else
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 50
 
 #define IDLE_tick()             idetect(IDLE_TIME_TICK)
 #define IDLE_poll()             idetect(IDLE_KYBD_POLL)

@@ -189,8 +189,8 @@ IMPORT VOID host_com_close IPT1(int,adapter);
 
 #if defined(NTVDM) && defined(FIFO_ON)
 #error Excluded unsupported FIFO_ON configuration
+
 #endif
-#line 194
 
 IMPORT VOID host_com_read IPT3(int,adapter,UTINY *,value, int *,error_mask);
 IMPORT VOID host_com_write IPT2(int,adapter, char,value);
@@ -208,8 +208,8 @@ extern void host_com_da_int_change(int adapter, int da_int_state, int da_data_st
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+
 #endif	/* PS_FLUSHING */
-#line 213
 
 #ifndef macintosh
 IMPORT void host_com_xon_change IPT2(IU8,hostID, IBOOL,apply);

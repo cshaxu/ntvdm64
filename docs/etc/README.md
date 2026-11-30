@@ -2491,3 +2491,5 @@ post-publication targeted checks.
 - [S23 P46 final180-file Full receipt](evidence/t485-s1/s23-p46-result.json).
 - [S23 memory/video header review](evidence/t485-s1/s23-memory-video-headers-review.md) and [point identities](evidence/t485-s1/s23-memory-video-headers-points.json).
 - [S23 P47 final190-file Full receipt](evidence/t485-s1/s23-p47-result.json).
+- [S23 host/IRQ header review](evidence/t485-s1/s23-host-irq-headers-review.md) and [point identities](evidence/t485-s1/s23-host-irq-headers-points.json).
+- [S23 P48 final200-file Full receipt](evidence/t485-s1/s23-p48-result.json).

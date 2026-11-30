@@ -48,7 +48,6 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 51
 #define CPU_RS232_SEC_INT   	3
 #define CPU_RS232_PRI_INT   	4
 #define CPU_DISK_INT   		5
@@ -57,8 +56,8 @@
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif
-#line 61
 
 /* Different lines for the AT */
 #define CPU_PRINTER2_INT	5
@@ -71,17 +70,14 @@
 #if defined (NOVELL) || defined (NOVELL_IPX)
 #error Unsupported excluded original configuration
 #endif
-#line 73
 
 #if defined (SWIN_HAW) 
 #error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HAW platform branch is not selected; see mirror register.
 #endif
-#line 77
 
 #if defined (ASPI)
 #error Unsupported excluded original configuration
 #endif
-#line 81
 
 #define CPU_AT_NPX_INT		5	/* NPX exception */
 #define CPU_AT_DISK_INT		6
@@ -151,17 +147,117 @@ extern VDMVIRTUALICA VirtualIca[];
 
 #else   /* ndef NTVDM */
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* NTVDM */
-#line 214
 
 
 #if !defined(NTVDM)
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  /* !NTVDM */
-#line 250
 
 #ifdef GISP_CPU
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif /* GISP_CPU */
-#line 263
 

@@ -22,7 +22,6 @@
 #ifdef PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
 #endif
-#line 25
 
 IMPORT	VOID	host_flip_real_floppy_ind IPT2(int, drive, BOOL, active);
 
@@ -47,7 +46,6 @@ extern boolean         host_check_read_access();
 #ifdef SUSPEND
 #error Unsupported excluded original configuration
 #endif
-#line 49
 #ifndef REAL_VGA
 IMPORT VOID memset4 IPT3( IU32, data, ULONG *, laddr, ULONG, count );
 #endif
@@ -55,8 +53,11 @@ IMPORT VOID fill_alternate_bytes IPT3( IS8 *, start, IS8 *, end, IS8, value);
 IMPORT VOID fill_both_bytes IPT3( IU16, data, IU16 *, dest, ULONG, len );
 
 #ifdef	SETUID_ROOT
-
 #error DIVERGENCE MVDM-HOST-DIV-529: SETUID_ROOT platform branch is not selected; see mirror register.
+
+
+
+
+
 #endif	/* SETUID_ROOT */
-#line 63
 

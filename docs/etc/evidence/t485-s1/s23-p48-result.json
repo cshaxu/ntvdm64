@@ -1,0 +1,1227 @@
+{
+  "scope": "T485 S23 P48 ordered files191-200; ten-file Full checkpoint",
+  "base_commit": "3e8ec0cdf",
+  "package": "build\\t485-s23\\p48\\runtime",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "governance_exit": 0,
+  "diff_check_exit": 0,
+  "compile_control_exit": 0,
+  "original_guard_exit": 2,
+  "full": {
+    "exit": 0,
+    "required": 32,
+    "passed": 32,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1151,
+        "CleanupMs": 318,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 49969,
+        "CleanupMs": 372,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 85836,
+        "CleanupMs": 357,
+        "Passed": true
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 104353,
+        "CleanupMs": 330,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 44436,
+        "CleanupMs": 286,
+        "Passed": true
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 137855,
+        "CleanupMs": 402,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 85380,
+        "CleanupMs": 328,
+        "Passed": true
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 88413,
+        "CleanupMs": 381,
+        "Passed": true
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 105463,
+        "CleanupMs": 362,
+        "Passed": true
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 106462,
+        "CleanupMs": 335,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22254,
+        "CleanupMs": 293,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 23938,
+        "CleanupMs": 280,
+        "Passed": true
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 16985,
+        "CleanupMs": 348,
+        "Passed": true
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17082,
+        "CleanupMs": 339,
+        "Passed": true
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17421,
+        "CleanupMs": 343,
+        "Passed": true
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 148,
+        "CleanupMs": 334,
+        "Passed": true
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65185,
+        "CleanupMs": 350,
+        "Passed": true
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 44406,
+        "CleanupMs": 300,
+        "Passed": true
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 42513,
+        "CleanupMs": 290,
+        "Passed": true
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15068,
+        "CleanupMs": 344,
+        "Passed": true
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9859,
+        "CleanupMs": 402,
+        "Passed": true
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1351,
+        "CleanupMs": 376,
+        "Passed": true
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12820,
+        "CleanupMs": 332,
+        "Passed": true
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35355,
+        "CleanupMs": 321,
+        "Passed": true
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 41165,
+        "CleanupMs": 344,
+        "Passed": true
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3458,
+        "CleanupMs": 279,
+        "Passed": true
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7647,
+        "CleanupMs": 343,
+        "Passed": true
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9622,
+        "CleanupMs": 293,
+        "Passed": true
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3958,
+        "CleanupMs": 305,
+        "Passed": true
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7342,
+        "CleanupMs": 335,
+        "Passed": true
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7676,
+        "CleanupMs": 305,
+        "Passed": true
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21064,
+        "CleanupMs": 321,
+        "Passed": true
+      }
+    ],
+    "log": "build\\t485-s23\\p48\\full.log",
+    "timings": "build\\t485-s23\\p48\\full\\timings.json",
+    "win95_source": "O:/WINDOWS current installed copy; approved RMM binding and SB/MIDI retained; accepted exit1"
+  },
+  "identities": {
+    "source_hashes_verified": 3086,
+    "guest_byte_identical": 1746,
+    "publication": [
+      {
+        "path": "assets\\release\\NTVDMD.DLL",
+        "sha256": "FE1400075AB3A20CFFE95939371E6CC28949C5D66CCD04A9B26FEF23C0D817DC"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+        "sha256": "FE1400075AB3A20CFFE95939371E6CC28949C5D66CCD04A9B26FEF23C0D817DC"
+      },
+      {
+        "path": "assets\\release\\VJOY.DLL",
+        "sha256": "E9BFFCAC3093560CC16CFFF8AE284ABE9A503823DBEA2E005123B43BC588FEC5"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+        "sha256": "E9BFFCAC3093560CC16CFFF8AE284ABE9A503823DBEA2E005123B43BC588FEC5"
+      },
+      {
+        "path": "assets\\release\\VCDEX.DLL",
+        "sha256": "4FC6F4623877370154F7D77C4D0A96912CC627B6D1CD54BF522CDCD791588B0A"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+        "sha256": "4FC6F4623877370154F7D77C4D0A96912CC627B6D1CD54BF522CDCD791588B0A"
+      },
+      {
+        "path": "assets\\release\\run16.exe",
+        "sha256": "DFE23C7D48FE5F01420A5E92E19A5553A79549BA179325B9F942BFCF073D1732"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+        "sha256": "DFE23C7D48FE5F01420A5E92E19A5553A79549BA179325B9F942BFCF073D1732"
+      },
+      {
+        "path": "assets\\release\\ntsrv.exe",
+        "sha256": "C6E8C4641A81E0D373DBF57B8143AE98A37E3F8A67D6F0DB92CBD846066D1A24"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+        "sha256": "C6E8C4641A81E0D373DBF57B8143AE98A37E3F8A67D6F0DB92CBD846066D1A24"
+      },
+      {
+        "path": "assets\\release\\ntcon.exe",
+        "sha256": "CA664E678CB8C4748BB010C9D3CFE0B7E9151F85210187A611E63A70B88EDE2A"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+        "sha256": "CA664E678CB8C4748BB010C9D3CFE0B7E9151F85210187A611E63A70B88EDE2A"
+      },
+      {
+        "path": "assets\\release\\ntvdm.exe",
+        "sha256": "742101BFBF7D1A26E4708B19535E2B28CDF5B1A9786874F858AE42F046DC8A7B"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+        "sha256": "742101BFBF7D1A26E4708B19535E2B28CDF5B1A9786874F858AE42F046DC8A7B"
+      },
+      {
+        "path": "assets\\release\\ntvwm.exe",
+        "sha256": "D064681990C1C84099159314A7392FBB1430CB139E0CA307BB9A07FBCEB24C93"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+        "sha256": "D064681990C1C84099159314A7392FBB1430CB139E0CA307BB9A07FBCEB24C93"
+      },
+      {
+        "path": "assets\\release\\ntmon.exe",
+        "sha256": "1A5D34FC490DE9D50F6CFE89C2B75FEF20C98C831DC53FD4414928917372F923"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+        "sha256": "1A5D34FC490DE9D50F6CFE89C2B75FEF20C98C831DC53FD4414928917372F923"
+      },
+      {
+        "path": "assets\\release\\WOW32.DLL",
+        "sha256": "38B573EDE5B76C4DDE5DFE5B5126CE5F111C8A9B13A058B8A58F1700909B83BB"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+        "sha256": "38B573EDE5B76C4DDE5DFE5B5126CE5F111C8A9B13A058B8A58F1700909B83BB"
+      },
+      {
+        "path": "assets\\release\\VDMREDIR.DLL",
+        "sha256": "22DAD5812066C9260322D55A9FA9257732149546740DBFEA41AD124C813D2968"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+        "sha256": "22DAD5812066C9260322D55A9FA9257732149546740DBFEA41AD124C813D2968"
+      },
+      {
+        "path": "assets\\release\\nthook32.dll",
+        "sha256": "DEEB23962C3ED41119AC369B7575BECA9DE39E4558EC5FF5301ACF0D7C8AB945"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+        "sha256": "DEEB23962C3ED41119AC369B7575BECA9DE39E4558EC5FF5301ACF0D7C8AB945"
+      },
+      {
+        "path": "assets\\release\\nthook64.dll",
+        "sha256": "FB0A4D3239FB7FDD5124897D5EDFA8B5E712DE12754ABF9977809652BC00F023"
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+        "sha256": "FB0A4D3239FB7FDD5124897D5EDFA8B5E712DE12754ABF9977809652BC00F023"
+      }
+    ],
+    "isolation": [
+      {
+        "name": "NTVDMD.DLL",
+        "published_sha256": "fe1400075ab3a20cffe95939371e6cc28949c5d66ccd04a9b26fef23c0d817dc",
+        "test_sha256": "6bd1aa1dd24d04d48b1c849bcc4c6117453095cd38f25acf738fc9dfc1dea656",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VCDEX.DLL",
+        "published_sha256": "4fc6f4623877370154f7d77c4d0a96912cc627b6d1cd54bf522cdcd791588b0a",
+        "test_sha256": "9275cf33464161927b4d04e26be933c52d0c847884de4f7ec5d1356042e0fa8d",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "published_sha256": "22dad5812066c9260322d55a9fa9257732149546740dbfea41ad124c813d2968",
+        "test_sha256": "b50c1c7babea70ab094325dcd143a21b0699b471b755887060b61e13fc7de967",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "VJOY.DLL",
+        "published_sha256": "e9bffcac3093560cc16cfff8ae284abe9a503823dbea2e005123b43bc588fec5",
+        "test_sha256": "a33d43cd20d947c97b6e3e4ebd1e54508cdd3ba1f0af7b2db3352963daafddfb",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "WOW32.DLL",
+        "published_sha256": "38b573ede5b76c4dde5dfe5b5126ce5f111c8a9b13a058b8a58f1700909b83bb",
+        "test_sha256": "a485780468c48dd3fca32f16f9d5bafbd00bb8daa369cf4330f9e9bd7004bc96",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntcon.exe",
+        "published_sha256": "ca664e678cb8c4748bb010c9d3cfe0b7e9151f85210187a611e63a70b88ede2a",
+        "test_sha256": "87b25e1c4f6a79daaacb045c720f54e2a67adc651d11c8f100637975cbbefa54",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook32.dll",
+        "published_sha256": "deeb23962c3ed41119ac369b7575beca9de39e4558ec5ff5301acf0d7c8ab945",
+        "test_sha256": "e298102994de7f7672f771e5d45e4a5a870a423adaf19943a48cdc44d56d9f06",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "nthook64.dll",
+        "published_sha256": "fb0a4d3239fb7fdd5124897d5edfa8b5e712de12754abf9977809652bc00f023",
+        "test_sha256": "911b3b24aaf26f21816767008797ffa4e96baef775a7ec0bfbeca6656945fc2c",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntmon.exe",
+        "published_sha256": "1a5d34fc490de9d50f6cfe89c2b75fef20c98c831dc53fd4414928917372f923",
+        "test_sha256": "58a205767bf516ebbb02d808f1d7f8bdb3c7e6231b7f825084429dc0fe501152",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntsrv.exe",
+        "published_sha256": "c6e8c4641a81e0d373dbf57b8143ae98a37e3f8a67d6f0db92cbd846066d1a24",
+        "test_sha256": "0c8001ac4311ee1dfd11d6b520c69d9bd452a6f386f6a274014e5485113baa75",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvdm.exe",
+        "published_sha256": "742101bfbf7d1a26e4708b19535e2b28cdf5b1a9786874f858ae42f046dc8a7b",
+        "test_sha256": "aeb1cebeb41115d047e2dd452e8409f924ec7407c4ef4b7a5641f2dfce16de20",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "ntvwm.exe",
+        "published_sha256": "d064681990c1c84099159314a7392fbb1430cb139e0ca307bb9a07fbceb24c93",
+        "test_sha256": "3cd44c6ba1af8dce07b5a1a0857f44a50d813e4a159b1ce6712064597029248a",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      },
+      {
+        "name": "run16.exe",
+        "published_sha256": "dfe23c7d48fe5f01420a5e92e19a5553a79549ba179325b9f942bfcf073d1732",
+        "test_sha256": "141fbc49c4b33231cd040af1e7820fd58b1784fb4eb26a4d0048e0c36270196e",
+        "published_uuid_bytes": "4bcd7e24c0d979469d1fa15d226c206f",
+        "test_uuid_bytes": "1b868ef27ae6e244b99eb7875e3c4c88",
+        "only_uuid_changed": true
+      }
+    ]
+  },
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 928,
+    "nonerror_different": 412,
+    "points": 6584,
+    "lines": 44951,
+    "deleted": 33275,
+    "added": 11676
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 937,
+    "nonerror_different": 403,
+    "points": 6550,
+    "lines": 44917,
+    "deleted": 33275,
+    "added": 11642
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 9,
+    "nonerror_different": -9,
+    "points": -34,
+    "lines": -34,
+    "deleted": 0,
+    "added": -34
+  },
+  "proof": {
+    "files": [
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/hfx.h",
+        "original_blob": "afd709aa9fc9a4880186ed67ee8f156193a26cff",
+        "original_sha256": "addb65e99536c336df4a63c9400cd20cd2017451c76aeb69ab46b8dbc4b81bd2",
+        "before": "bc147a76886b84f170acab3a38354965ba6afaad04706b3f34aaf18a6ff2d13d",
+        "after": "bf96f87abf8da1fc6ff4c9140db1d20af6fbcd5aa460a3ca0ecb2630d39e5358",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 591,
+          "path": "src/mvdm-host/softpc.new/base/inc/hfx.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/hfx.h",
+          "original_blob": "afd709aa9fc9a4880186ed67ee8f156193a26cff",
+          "original_sha256": "addb65e99536c336df4a63c9400cd20cd2017451c76aeb69ab46b8dbc4b81bd2",
+          "current_sha256": "bf96f87abf8da1fc6ff4c9140db1d20af6fbcd5aa460a3ca0ecb2630d39e5358",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 7,
+          "raw_lines": 1420,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/host.h",
+        "original_blob": "d4eac93ad235992047d403951b2e347b87994436",
+        "original_sha256": "3b5397efd06f83fbe2c31766d250ae807409e174e673812d08b5ad8ae916a716",
+        "before": "809589e9f78d268942da29e9f7486f36d7e66a39fe089fd3c99f83dff5c2b72f",
+        "after": "67d210c5d1957575d51d6734f63dbcc4e8ffba3f92f8b6d14e519f1458affbfa",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 3,
+        "before_nonerror_points": 3,
+        "before_nonerror_lines": 3,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 592,
+          "path": "src/mvdm-host/softpc.new/base/inc/host.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/host.h",
+          "original_blob": "d4eac93ad235992047d403951b2e347b87994436",
+          "original_sha256": "3b5397efd06f83fbe2c31766d250ae807409e174e673812d08b5ad8ae916a716",
+          "current_sha256": "67d210c5d1957575d51d6734f63dbcc4e8ffba3f92f8b6d14e519f1458affbfa",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 4,
+          "raw_lines": 12,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/host_com.h",
+        "original_blob": "1454d4610af8b894d758cc5658088d32507bab64",
+        "original_sha256": "efcdcc996c542a3c726e192bd1d0c1f4b8979d223bd037f7fe1ebe580ea7340f",
+        "before": "19fdabed81f7c93367ab5bf5bd6685f577ef901aeb1645c58d9c135f1899addc",
+        "after": "00a1f4d8e937dc3a913d4448365ac60771500ccbf26d9a8b008fe05e33e999c7",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 2,
+        "before_nonerror_points": 2,
+        "before_nonerror_lines": 2,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 594,
+          "path": "src/mvdm-host/softpc.new/base/inc/host_com.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/host_com.h",
+          "original_blob": "1454d4610af8b894d758cc5658088d32507bab64",
+          "original_sha256": "efcdcc996c542a3c726e192bd1d0c1f4b8979d223bd037f7fe1ebe580ea7340f",
+          "current_sha256": "00a1f4d8e937dc3a913d4448365ac60771500ccbf26d9a8b008fe05e33e999c7",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 2,
+          "raw_lines": 8,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 2,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/host_lpt.h",
+        "original_blob": "26796b63ab27a9bf3b9b0745014da3c4dff4e2b7",
+        "original_sha256": "71e4e9fd3253ecaad3b8209b90d8bf7497bdfc6bad67890d9534d4512c902459",
+        "before": "6bd8fc19e24a68d5482c3b013b2bf331c3ebfa5e0bcff60d90443ea186754a63",
+        "after": "33414da6ca20536820c0421788515f0469c4b08de9b110c340448961667b18d0",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 2,
+        "before_nonerror_points": 2,
+        "before_nonerror_lines": 2,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 596,
+          "path": "src/mvdm-host/softpc.new/base/inc/host_lpt.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/host_lpt.h",
+          "original_blob": "26796b63ab27a9bf3b9b0745014da3c4dff4e2b7",
+          "original_sha256": "71e4e9fd3253ecaad3b8209b90d8bf7497bdfc6bad67890d9534d4512c902459",
+          "current_sha256": "33414da6ca20536820c0421788515f0469c4b08de9b110c340448961667b18d0",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 4,
+          "raw_lines": 28,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 2,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/host_nls.h",
+        "original_blob": "9c07e78db680ba7cd954fc76e4b04ebaf32ccc0e",
+        "original_sha256": "2f435d96cc54753dd5184a51d45adda120f8a7fad613b3b21fbfd44d7f55e5a3",
+        "before": "e997a772cf4af4473ea9de7e3c345e7294481fffe04d0223638a15d11f85105a",
+        "after": "8957854d6be862154883f55a5031e3948f267ba8936de8300afc2b19c61660f0",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 597,
+          "path": "src/mvdm-host/softpc.new/base/inc/host_nls.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/host_nls.h",
+          "original_blob": "9c07e78db680ba7cd954fc76e4b04ebaf32ccc0e",
+          "original_sha256": "2f435d96cc54753dd5184a51d45adda120f8a7fad613b3b21fbfd44d7f55e5a3",
+          "current_sha256": "8957854d6be862154883f55a5031e3948f267ba8936de8300afc2b19c61660f0",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 1,
+          "raw_lines": 6,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/host_sas.h",
+        "original_blob": "8cb7754f2da577d81c012df8c7d519dfc395aaf4",
+        "original_sha256": "00c5ab25083ff6a19ce2ad461c43bb37adbd2aeb241865cc9b3a2c4847ea8d2e",
+        "before": "becb6acf241bf09beff4383cc48ef6c7bfc7c7e41f885a244c672a749e54810f",
+        "after": "d0e5ad18f095e34f3236d353dfd8c4da2b3b32b74c8c2ed807a4adb90df00a74",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 2,
+        "before_nonerror_points": 2,
+        "before_nonerror_lines": 2,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 598,
+          "path": "src/mvdm-host/softpc.new/base/inc/host_sas.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/host_sas.h",
+          "original_blob": "8cb7754f2da577d81c012df8c7d519dfc395aaf4",
+          "original_sha256": "00c5ab25083ff6a19ce2ad461c43bb37adbd2aeb241865cc9b3a2c4847ea8d2e",
+          "current_sha256": "d0e5ad18f095e34f3236d353dfd8c4da2b3b32b74c8c2ed807a4adb90df00a74",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 7,
+          "raw_lines": 332,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 2,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/hunter.h",
+        "original_blob": "1f977a24da16a8b60bbb69ef1da90eba48de721e",
+        "original_sha256": "deb671235433d87e347299b07832c1b9a8261fb0827005baf5fdd0252983e5b5",
+        "before": "d47ee7bd84d926f5a46e72760f9f3aee4bf1b15d760998b49fee1821b939f180",
+        "after": "5f11ef1cd214253448365c74ee22d8bde80c773e73d56f500da361df6c06704f",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 1,
+        "before_nonerror_points": 1,
+        "before_nonerror_lines": 1,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 599,
+          "path": "src/mvdm-host/softpc.new/base/inc/hunter.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/hunter.h",
+          "original_blob": "1f977a24da16a8b60bbb69ef1da90eba48de721e",
+          "original_sha256": "deb671235433d87e347299b07832c1b9a8261fb0827005baf5fdd0252983e5b5",
+          "current_sha256": "5f11ef1cd214253448365c74ee22d8bde80c773e73d56f500da361df6c06704f",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 70,
+          "raw_lines": 1052,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 1,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "original_blob": "a507e40c24feb8bc29110e42152e0547c9eca60e",
+        "original_sha256": "c7d4feeec4957ee0a9cbc60aebfb77936686df9c4109fbcf808e182ff89b8e6f",
+        "before": "bebcc729e389ca3c1b9370a3110c3b59ebc324d6cf09c5f08a389bc8ebd6ca07",
+        "after": "cd4a8cc73a818daf08d3accedd9ce6d355df97000916b71aa72998d06c808f72",
+        "meaningful_content_unchanged": true,
+        "original_selected_logical_lines": true,
+        "error_count": 8,
+        "before_nonerror_points": 9,
+        "before_nonerror_lines": 10,
+        "after_nonerror_points": 1,
+        "after_nonerror_lines": 2,
+        "residual": "X02213: CCPU interrupt enum and legacy macro collision",
+        "after_census": {
+          "order": 600,
+          "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/ica.h",
+          "original_blob": "a507e40c24feb8bc29110e42152e0547c9eca60e",
+          "original_sha256": "c7d4feeec4957ee0a9cbc60aebfb77936686df9c4109fbcf808e182ff89b8e6f",
+          "current_sha256": "cd4a8cc73a818daf08d3accedd9ce6d355df97000916b71aa72998d06c808f72",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 19,
+          "raw_lines": 200,
+          "nonerror_points": 1,
+          "nonerror_lines": 2,
+          "exclusions": 8,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/idetect.h",
+        "original_blob": "0de5831248bc9b71286d444589347a71af4a1594",
+        "original_sha256": "b95cbdd0bc63b85852f0bd71132f0045cae86b5e571dba24816f6f3c6a696c6b",
+        "before": "e6182488c5b76549032516c2a9c1b8c69849dbe67a3f8d1af7d8774a248bda5c",
+        "after": "f41a2fe2d937d26fb8ccfa9a571dead02cb9f395def7176a943b1997eed631cd",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 2,
+        "before_nonerror_points": 2,
+        "before_nonerror_lines": 2,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 601,
+          "path": "src/mvdm-host/softpc.new/base/inc/idetect.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/idetect.h",
+          "original_blob": "0de5831248bc9b71286d444589347a71af4a1594",
+          "original_sha256": "b95cbdd0bc63b85852f0bd71132f0045cae86b5e571dba24816f6f3c6a696c6b",
+          "current_sha256": "f41a2fe2d937d26fb8ccfa9a571dead02cb9f395def7176a943b1997eed631cd",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 2,
+          "raw_lines": 12,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 2,
+          "unresolved_exclusions": 0
+        }
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "original_blob": "145899671b3b829f6e0b71e703b1354156b195e6",
+        "original_sha256": "5cc2d50b2027c42f9fae436f4767507c503bd1eeeef4b26be647f005f4dd9b8d",
+        "before": "4d575e388b723d5578314b6e2b747da63273cdd7310532c16881551ad757d8ca",
+        "after": "a2542ad22ba83e79c45ec1f67947b9354b3831902ef68f5e2d60bedf19fcd692",
+        "nonexcluded_original_bytes_and_positions": true,
+        "meaningful_content_unchanged": true,
+        "error_count": 12,
+        "before_nonerror_points": 12,
+        "before_nonerror_lines": 12,
+        "after_nonerror_points": 0,
+        "after_nonerror_lines": 0,
+        "after_census": {
+          "order": 602,
+          "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/inc/ios.h",
+          "original_blob": "145899671b3b829f6e0b71e703b1354156b195e6",
+          "original_sha256": "5cc2d50b2027c42f9fae436f4767507c503bd1eeeef4b26be647f005f4dd9b8d",
+          "current_sha256": "a2542ad22ba83e79c45ec1f67947b9354b3831902ef68f5e2d60bedf19fcd692",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 66,
+          "raw_lines": 584,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 12,
+          "unresolved_exclusions": 0
+        }
+      }
+    ],
+    "initial_points": [
+      {
+        "id": "X02196",
+        "path": "src/mvdm-host/softpc.new/base/inc/hfx.h",
+        "kind": "insert",
+        "original_line": "739",
+        "current_line": "21",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02197",
+        "path": "src/mvdm-host/softpc.new/base/inc/host.h",
+        "kind": "insert",
+        "original_line": "25",
+        "current_line": "25",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02198",
+        "path": "src/mvdm-host/softpc.new/base/inc/host.h",
+        "kind": "insert",
+        "original_line": "49",
+        "current_line": "50",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02199",
+        "path": "src/mvdm-host/softpc.new/base/inc/host.h",
+        "kind": "insert",
+        "original_line": "63",
+        "current_line": "61",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02200",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_com.h",
+        "kind": "insert",
+        "original_line": "194",
+        "current_line": "193",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02201",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_com.h",
+        "kind": "insert",
+        "original_line": "213",
+        "current_line": "212",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02202",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_lpt.h",
+        "kind": "insert",
+        "original_line": "21",
+        "current_line": "9",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02203",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_lpt.h",
+        "kind": "insert",
+        "original_line": "160",
+        "current_line": "148",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02204",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_nls.h",
+        "kind": "insert",
+        "original_line": "81",
+        "current_line": "79",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02205",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_sas.h",
+        "kind": "insert",
+        "original_line": "67",
+        "current_line": "24",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02206",
+        "path": "src/mvdm-host/softpc.new/base/inc/host_sas.h",
+        "kind": "insert",
+        "original_line": "200",
+        "current_line": "32",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02207",
+        "path": "src/mvdm-host/softpc.new/base/inc/hunter.h",
+        "kind": "insert",
+        "original_line": "615",
+        "current_line": "21",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02208",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "51",
+        "current_line": "51",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02209",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "61",
+        "current_line": "61",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02210",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "73",
+        "current_line": "74",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02211",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "77",
+        "current_line": "79",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02212",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "81",
+        "current_line": "84",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02213",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "replace",
+        "original_line": "86",
+        "current_line": "90",
+        "removed": "1",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02214",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "214",
+        "current_line": "155",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02215",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "250",
+        "current_line": "161",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02216",
+        "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+        "kind": "insert",
+        "original_line": "263",
+        "current_line": "166",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02217",
+        "path": "src/mvdm-host/softpc.new/base/inc/idetect.h",
+        "kind": "insert",
+        "original_line": "16",
+        "current_line": "14",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02218",
+        "path": "src/mvdm-host/softpc.new/base/inc/idetect.h",
+        "kind": "insert",
+        "original_line": "50",
+        "current_line": "47",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02219",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "28",
+        "current_line": "28",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02220",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "301",
+        "current_line": "42",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02221",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "313",
+        "current_line": "54",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02222",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "581",
+        "current_line": "320",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02223",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "627",
+        "current_line": "367",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02224",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "677",
+        "current_line": "403",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02225",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "706",
+        "current_line": "408",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02226",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "711",
+        "current_line": "414",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02227",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "768",
+        "current_line": "458",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02228",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "807",
+        "current_line": "484",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02229",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "828",
+        "current_line": "505",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      },
+      {
+        "id": "X02230",
+        "path": "src/mvdm-host/softpc.new/base/inc/ios.h",
+        "kind": "insert",
+        "original_line": "837",
+        "current_line": "514",
+        "removed": "0",
+        "added": "1",
+        "status": "unreviewed",
+        "decision": ""
+      }
+    ],
+    "restored_ids": [
+      "X02196",
+      "X02197",
+      "X02198",
+      "X02199",
+      "X02200",
+      "X02201",
+      "X02202",
+      "X02203",
+      "X02204",
+      "X02205",
+      "X02206",
+      "X02207",
+      "X02208",
+      "X02209",
+      "X02210",
+      "X02211",
+      "X02212",
+      "X02214",
+      "X02215",
+      "X02216",
+      "X02217",
+      "X02218",
+      "X02219",
+      "X02220",
+      "X02221",
+      "X02222",
+      "X02223",
+      "X02224",
+      "X02225",
+      "X02226",
+      "X02227",
+      "X02228",
+      "X02229",
+      "X02230"
+    ],
+    "residual_ids": [
+      "X02213"
+    ],
+    "after": {
+      "files": 1340,
+      "byte_identical": 797,
+      "nonerror_identical": 937,
+      "nonerror_different": 403,
+      "points": 6550,
+      "lines": 44917,
+      "deleted": 33275,
+      "added": 11642
+    },
+    "unchanged_other_files": true
+  },
+  "progress": {
+    "ordered_files": 200,
+    "total_files": 429,
+    "initial_examined": 2235,
+    "initial_total": 7321,
+    "remaining_initial": 5086,
+    "pending": 503,
+    "approved": 0,
+    "delivered_reduction_points": 1745,
+    "delivered_reduction_lines": 2162
+  },
+  "quality": "Nine files have raw original nonexcluded bytes at original positions; ica.h preserves one CCPU interrupt enum condition. Original conditional skeleton/error exclusions preserved; redundant numeric line directives removed; no selected algorithm, ABI, dependency or lifecycle change.",
+  "limitations": [
+    "Nine files differ only inside existing exclusions; ica.h retains X02213 with evidence, pending owner decision.",
+    "Win95 exit1 is accepted, not normal0.",
+    "Audio endpoint witness is not physical-speaker or process-exclusive capture."
+  ],
+  "commit": "Commit containing this receipt",
+  "compile_evidence": {
+    "control": "build/t485-s23/p48/control.log",
+    "original_guard": "build/t485-s23/p48/original-guard.log",
+    "commands": "build/t485-s23/p48/ica-compile.cmd",
+    "error": "C2196 case value 0 already used",
+    "control_exit": 0,
+    "original_guard_exit": 2
+  }
+}

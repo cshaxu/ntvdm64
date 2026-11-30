@@ -3,10 +3,21 @@
 #ifndef _HOST_LPT_H
 #define _HOST_LPT_H
 #if defined(NEC_98)         // NEC {
-
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 21
 /*[
 	Name:		host_lpt.h
 	Derived From:	Base 2.0
@@ -144,8 +155,8 @@ IMPORT	UCHAR		host_read_printer_status_port(int adapter);
 
 #ifdef PS_FLUSHING
 #error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+
 #endif	/* PS_FLUSHING */
-#line 160
 
 #if defined (NTVDM) && defined(MONITOR)
 IMPORT void host_printer_setup_table(sys_addr table_addr, word nPorts, word * lptStatusPortAddr);
