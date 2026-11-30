@@ -18,7 +18,6 @@
 #ifdef YODA
 #error Excluded unsupported YODA configuration
 #endif
-#line 21
 #ifndef X86GFX
 void GetScaleEvent(void);
 #endif
@@ -47,7 +46,6 @@ void FlushMouseEvents(void);
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
 #endif //X86GFX
-#line 49
 
 VOID KbdResume(VOID);
 ULONG  WaitKbdHdw(ULONG dwTimeOut);

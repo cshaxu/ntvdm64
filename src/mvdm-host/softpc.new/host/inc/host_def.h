@@ -39,7 +39,6 @@
 #if defined(MONITOR) && !defined(CPU_40_STYLE)
 #error Excluded non-CPU40 MONITOR CPU interface
 #else
-#line 42
 #define CpuH "cpu4.h"
 #endif
 
@@ -100,24 +99,18 @@ extern	quick_event_delays	host_delays;
 \***************************************************************/
 #ifndef NUM_PARALLEL_PORTS
 #if defined(NEC_98)
-#line 102
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 104
 #define NUM_PARALLEL_PORTS	3
 #endif // !NEC_98
-#line 106
 #endif /* NUM_PARALLEL_PORTS */
 
 #ifndef NUM_SERIAL_PORTS
 #if defined(NEC_98)
-#line 110
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 112
 #define NUM_SERIAL_PORTS	4
 #endif // !NEC_98
-#line 114
 #endif /* NUM_SERIAL_PORTS */
 
 /***************************************************************\
@@ -153,7 +146,7 @@ extern	quick_event_delays	host_delays;
 
 #define NTVDM	// To enable NT specific base code.
 
-#line 150
+
 #define PM
 
 #if !defined(MONITOR) && !defined(PROD)

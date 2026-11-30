@@ -14,7 +14,6 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 17
 
 /*
  * ==========================================================================
@@ -38,7 +37,6 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else // NEC_98
-#line 40
 #define STATELENGTH             sizeof(VIDEO_HARDWARE_STATE_HEADER)
 #endif // NEC_98
 #define LATCHLENGTH             4
@@ -86,8 +84,25 @@
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* !PROD */
-#line 106
 #define FullScreenTrace0(s)
 #define FullScreenTrace1(s ,p0)
 #define FullScreenTrace2(s, p0, p1)
@@ -129,8 +144,14 @@ IMPORT HANDLE MainThread;
 IMPORT DWORD stateLength;
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 155
 IMPORT PVOID textState; //Tim Nov 92.
 IMPORT WCHAR_STRING videoSection;
 IMPORT WCHAR_STRING textSection;
@@ -141,15 +162,14 @@ IMPORT BOOL BiosModeChange;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
 #endif /* PROD */
-#line 165
 
 extern DWORD savedScreenState;
 extern BOOL  ConsoleInitialised;
 extern BOOL  ConsoleNoUpdates;
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+
 #endif /* X86GFX */
-#line 173
 extern BOOL blocked_in_gfx_mode;
 
 
@@ -187,11 +207,58 @@ IMPORT int  getModeType(VOID);
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 257
 
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-584: hardware X86GFX declarations are not selected
+
+
+
 #endif
-#line 265

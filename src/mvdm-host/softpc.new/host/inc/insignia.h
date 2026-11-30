@@ -37,21 +37,26 @@ DbgPrint(
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
 #error Unsupported excluded original configuration
 #endif
-#line 40
 
 typedef signed char     TINY;            /* 8-bit signed integer */
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
 #error Unsupported excluded original configuration
+
 #endif
-#line 47
 
 typedef unsigned char   UTINY;          /* 8-bit unsigned integer */
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
 #endif
-#line 60
 
 
 typedef double          EXTENDED;       /* >64-bit floating point */
@@ -81,8 +86,8 @@ typedef unsigned int         IUH;	    /* Host register sized unsigned quantity *
 
 #ifndef FALSE
 #error Unsupported excluded original configuration
+
 #endif
-#line 91
 
 #ifndef STRINGIFY
 #define STRINGIFY(x)    #x
@@ -90,19 +95,19 @@ typedef unsigned int         IUH;	    /* Host register sized unsigned quantity *
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)   /* Types already defined by windows */
 #error Unsupported excluded original configuration
+
 #endif
-#line 100
 
 #ifndef NULL
 #error Unsupported excluded original configuration
 #endif
-#line 104
 
 #ifndef BOOL
 #ifdef NT_INCLUDED
 #error Unsupported excluded original configuration
+
+
 #else
-#line 111
 #define BOOL UINT
 #endif
 #endif

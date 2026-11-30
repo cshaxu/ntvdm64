@@ -2517,3 +2517,4 @@ post-publication targeted checks.
 - [S23 P55 final-package receipt](evidence/t485-s1/s23-p55-result.json).
 - [S23 GVI review](evidence/t485-s1/s23-video-gvi-review.md) and [point evidence](evidence/t485-s1/s23-video-gvi-points.json).
 - [Win3.0 side investigation; incomplete candidate evidence](evidence/win30/investigation.md).
+- [S23 host header review](evidence/t485-s1/s23-host-headers-review.md) and [points](evidence/t485-s1/s23-host-headers-points.json).

@@ -32,8 +32,10 @@ extern VDMVIRTUALICA VirtualIca[];
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
 #endif
-#line 39
 
 //from base ica.c
 LONG ica_intack(ULONG *hook_addr);

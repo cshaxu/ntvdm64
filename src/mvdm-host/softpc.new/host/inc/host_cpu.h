@@ -16,8 +16,100 @@
 
 #ifdef CPU_30_STYLE
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* CPU_30_STYLE */
-#line 113
 
 /*
  * ============================================================================
@@ -34,11 +126,8 @@ typedef union
         word    X;
     struct
         {                               /* as two bytes */
-#line 130
         half_word low;
-#line 129
         half_word high;
-#line 131
         word pad;
         } byte;
     struct
@@ -73,8 +162,20 @@ typedef union
 
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif A2CPU
-#line 179
 
 /*
  * ============================================================================
@@ -86,8 +187,10 @@ extern word m_s_w;
 #ifndef EGATEST
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
 #endif A2CPU
-#line 194
 
 
 /*  common READ functions  */
@@ -144,8 +247,12 @@ extern word m_s_w;
 
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
+
 #endif A2CPU
-#line 256
 
 /*  common WRITE functions  */
 #define  setAX(val)     ((*setAX_func) (val))
@@ -200,14 +307,17 @@ extern word m_s_w;
 
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
 #endif A2CPU
-#line 315
 #endif EGATEST
 
 
 
 /*  HOST_SIMULATE function  */
-#line 321
+
 
 /*  common access functions. Load at boot and cpu switch times. */
 /*  common READ functions  */
@@ -264,8 +374,12 @@ extern word             (*getIOPL_func) ();
 
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
+
 #endif A2CPU
-#line 383
 
 
 
@@ -322,8 +436,11 @@ extern void             (*setIOPL_func) ();
 
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
 #endif A2CPU
-#line 444
 
 
 /*  HOST_SIMULATE function  */
@@ -338,7 +455,52 @@ extern void             (*host_simulate_func) ();
  */
 #ifdef A2CPU
 #error Excluded unsupported original A2CPU register carrier
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif A2CPU
-#line 505
 
 #endif /* CPU_30_STYLE */

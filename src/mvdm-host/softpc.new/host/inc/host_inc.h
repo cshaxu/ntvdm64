@@ -69,9 +69,8 @@
 #include <nt_extra.h>
 
 #else   /* !NTVDM */
-
 #error Unsupported excluded original configuration
+
 #endif   /* !NTVDM */
-#line 75
 
 #endif  /* _HOST_INC_H */
