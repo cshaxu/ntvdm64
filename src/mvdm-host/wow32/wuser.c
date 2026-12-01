@@ -17,9 +17,9 @@
 #include "precomp.h"
 #pragma hdrstop
 #include "compat/include/wow_page_domain.h"
+#line 19
 
 
-#line 21
 MODNAME(wuser.c);
 
 extern HANDLE hmodWOW32;
@@ -851,7 +851,7 @@ ULONG FASTCALL WU32GetDC(PVDMFRAME pFrame)
 
     CURRENTPTD()->ulLastDesktophDC = 0;
     
-    ul = GETHDC16(wow_native_GetDC(
+    ul = GETHDC16(GetDC(
                       HWND32(parg16->f1)
                       ));
 
@@ -1405,8 +1405,15 @@ ULONG FASTCALL WU32GrayString(PVDMFRAME pFrame)
 
 #ifdef DOESNT_USER_DO_THIS
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
 #endif
-#line 1415
         ul = GETBOOL16(GrayString(hdc,
                                   HBRUSH32(parg16->f2),
                                   NULL,

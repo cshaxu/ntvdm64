@@ -56,7 +56,11 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed418/429;418delivered,0local,11unreviewed.
+Reviewed420/429;420delivered,0local,9unreviewed.
+P98 files419-420: wumsg.h unchanged1/2; wuser.c5/14->2/11 (-3/-3).
+Original GetDC restored; cached build0,dual26,Full32/32 passed.
+[Receipt](../etc/evidence/t485-s1/s23-p98-result.json).
+[Review](../etc/evidence/t485-s1/s23-wow-user-entry-review.md).
 P97 wumsg.c45/141->32/138 (-13/-3); final cached build0,dual26,Product8/8.
 COPYDATA/DDE/transaction evidence reused for diagnostic-only correction. [Receipt](../etc/evidence/t485-s1/s23-p97-result.json). [Review](../etc/evidence/t485-s1/s23-wow-message-entry-review.md).
 P96 wuman.c: -2points/-2lines; original query/unused-declaration controls
@@ -72,14 +76,14 @@ P94 Clipboard: -6points/-15lines; original descriptor wrapper restored.
 Cached build0,dual26,core controls,Product8/8 and both real OLE cases pass.
 [Review](../etc/evidence/t485-s1/s23-wow-clipboard-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p94-result.json).
-P92 delivered Full32/32; next Full420.
-7277/7321 initial points examined;44unreviewed.
-Cumulative6023points/7712lines; pending1341.
+P98 delivered Full32/32 at420; next Full is S23 closure.
+7283/7321 initial points examined;38unreviewed.
+Cumulative6026points/7715lines; pending1344.
 Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
 [delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
-Approved retains0; pending1341audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1344audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -274,11 +278,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P97:1340files,798byte-identical,
-1060nonerror-identical,280different,2273points/39369lines;
-deleted32350/added7019. All use pinned XP raw objects.
-P97 versus P96: file counts unchanged;points-13/lines-3.
-[Receipt](../etc/evidence/t485-s1/s23-p97-result.json); ordered last Full410,next420.
+Current non-guest source census at S23 P98:1340files,798byte-identical,
+1060nonerror-identical,280different,2270points/39366lines;
+deleted32349/added7017. All use pinned XP raw objects.
+P98 versus P97: file counts unchanged;points-3/lines-3.
+[Receipt](../etc/evidence/t485-s1/s23-p98-result.json); ordered last Full420,next S closure.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance
