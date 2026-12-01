@@ -318,10 +318,8 @@ HDC W32HandleDibDrv (PVPVOID vpbmi16)
         }
 
 #else
-#line 321
 #error Excluded unsupported i386 WOW DIB profile
 #endif
-#line 323
 
         // Finally set the selectors to the new DIB
         Parm16.WndProc.wParam = HIWORD(vpbmi16);
@@ -665,10 +663,8 @@ ULONG FASTCALL WG32CreateDIBSection(PVDMFRAME pFrame)
         }
 
 #else
-#line 666
 #error Excluded unsupported i386 WOW DIB profile
 #endif
-#line 668
 
         // Create a selector array for the bits backed by pvIntelBits
 

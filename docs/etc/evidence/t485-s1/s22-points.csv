@@ -1338,67 +1338,67 @@ X06510,src/mvdm-host/wow32/wcntl32.c,replace,895,906,1,1,pending-owner-decision,
 X06511,src/mvdm-host/wow32/wcntl32.c,replace,901,912,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
 X06512,src/mvdm-host/wow32/wcntl32.c,replace,955,966,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
 X06513,src/mvdm-host/wow32/wcntl32.c,replace,965,976,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
-X06514,src/mvdm-host/wow32/wcommdlg.c,insert,24,24,0,2,unreviewed,
-X06515,src/mvdm-host/wow32/wcommdlg.c,insert,67,37,0,1,unreviewed,
-X06516,src/mvdm-host/wow32/wcommdlg.c,insert,68,40,0,1,unreviewed,
-X06517,src/mvdm-host/wow32/wcommdlg.c,replace,431,404,1,1,unreviewed,
-X06518,src/mvdm-host/wow32/wcommdlg.c,replace,438,411,1,1,unreviewed,
-X06519,src/mvdm-host/wow32/wcommdlg.c,replace,490,463,1,1,unreviewed,
-X06520,src/mvdm-host/wow32/wcommdlg.c,replace,524,497,1,1,unreviewed,
-X06521,src/mvdm-host/wow32/wcommdlg.c,replace,570,543,1,1,unreviewed,
-X06522,src/mvdm-host/wow32/wcommdlg.c,replace,676,649,1,1,unreviewed,
-X06523,src/mvdm-host/wow32/wcommdlg.c,insert,678,651,0,4,unreviewed,
-X06524,src/mvdm-host/wow32/wcommdlg.c,insert,704,681,0,1,unreviewed,
-X06525,src/mvdm-host/wow32/wcommdlg.c,insert,717,685,0,1,unreviewed,
-X06526,src/mvdm-host/wow32/wcommdlg.c,insert,830,799,0,2,unreviewed,
-X06527,src/mvdm-host/wow32/wcommdlg.c,insert,841,812,0,4,unreviewed,
-X06528,src/mvdm-host/wow32/wdde.c,replace,31,31,1,1,unreviewed,
-X06529,src/mvdm-host/wow32/wdde.c,insert,64,64,0,2,unreviewed,
-X06530,src/mvdm-host/wow32/wdde.c,replace,236,238,1,1,unreviewed,
-X06531,src/mvdm-host/wow32/wdde.c,insert,243,245,0,2,unreviewed,
-X06532,src/mvdm-host/wow32/wdde.c,replace,328,332,1,6,unreviewed,
-X06533,src/mvdm-host/wow32/wdde.c,replace,384,393,1,6,unreviewed,
-X06534,src/mvdm-host/wow32/wdde.c,replace,408,422,1,6,unreviewed,
-X06535,src/mvdm-host/wow32/wdde.c,replace,413,432,1,6,unreviewed,
-X06536,src/mvdm-host/wow32/wdde.c,insert,421,445,0,6,unreviewed,
-X06537,src/mvdm-host/wow32/wdde.c,insert,438,468,0,7,unreviewed,
-X06538,src/mvdm-host/wow32/wdde.c,replace,449,486,1,1,unreviewed,
-X06539,src/mvdm-host/wow32/wdde.c,insert,456,493,0,2,unreviewed,
-X06540,src/mvdm-host/wow32/wdde.c,replace,535,574,1,6,unreviewed,
-X06541,src/mvdm-host/wow32/wdde.c,replace,589,633,1,6,unreviewed,
-X06542,src/mvdm-host/wow32/wdde.c,replace,593,642,1,1,unreviewed,
-X06543,src/mvdm-host/wow32/wdde.c,replace,596,645,1,6,unreviewed,
-X06544,src/mvdm-host/wow32/wdde.c,replace,599,653,1,5,unreviewed,
-X06545,src/mvdm-host/wow32/wdde.c,insert,616,674,0,6,unreviewed,
-X06546,src/mvdm-host/wow32/wdde.c,replace,653,717,1,5,unreviewed,
-X06547,src/mvdm-host/wow32/wdde.c,insert,668,736,0,55,unreviewed,
-X06548,src/mvdm-host/wow32/wdde.c,insert,677,800,0,2,unreviewed,
-X06549,src/mvdm-host/wow32/wdde.c,replace,818,943,1,1,unreviewed,
-X06550,src/mvdm-host/wow32/wdde.c,replace,825,950,1,1,unreviewed,
-X06551,src/mvdm-host/wow32/wdde.c,insert,993,1118,0,2,unreviewed,
-X06552,src/mvdm-host/wow32/wdde.c,insert,1013,1140,0,2,unreviewed,
-X06553,src/mvdm-host/wow32/wdde.h,insert,46,46,0,12,unreviewed,
-X06554,src/mvdm-host/wow32/wdde.h,insert,71,83,0,2,unreviewed,
-X06555,src/mvdm-host/wow32/wdde.h,replace,94,108,1,1,unreviewed,
-X06556,src/mvdm-host/wow32/wdde.h,replace,101,115,3,7,unreviewed,
-X06557,src/mvdm-host/wow32/wdib.c,insert,322,321,0,1,unreviewed,
-X06558,src/mvdm-host/wow32/wdib.c,insert,323,324,0,1,unreviewed,
-X06559,src/mvdm-host/wow32/wdib.c,replace,376,378,1,1,unreviewed,
-X06560,src/mvdm-host/wow32/wdib.c,insert,667,668,0,1,unreviewed,
-X06561,src/mvdm-host/wow32/wdib.c,insert,668,671,0,1,unreviewed,
-X06562,src/mvdm-host/wow32/wdos.c,replace,15,15,1,1,unreviewed,
-X06566,src/mvdm-host/wow32/wdos.c,replace,775,775,1,1,unreviewed,
-X06567,src/mvdm-host/wow32/wdos.c,insert,1171,1142,0,1,unreviewed,
-X06568,src/mvdm-host/wow32/wdos.c,insert,1172,1145,0,1,unreviewed,
-X06570,src/mvdm-host/wow32/wgdi.c,insert,478,478,0,1,unreviewed,
-X06571,src/mvdm-host/wow32/wgdi.c,insert,485,484,0,1,unreviewed,
-X06572,src/mvdm-host/wow32/wgdi31.c,replace,290,290,1,4,unreviewed,
-X06573,src/mvdm-host/wow32/wgdi31.c,insert,750,747,0,1,unreviewed,
-X06574,src/mvdm-host/wow32/wgdi31.c,insert,751,750,0,1,unreviewed,
-X06575,src/mvdm-host/wow32/wgmeta.c,insert,281,280,0,1,unreviewed,
-X06576,src/mvdm-host/wow32/wgmeta.c,insert,575,546,0,1,unreviewed,
-X06577,src/mvdm-host/wow32/wgprnset.c,insert,590,561,0,1,unreviewed,
-X06578,src/mvdm-host/wow32/wgtbl.h,insert,24,24,0,1,unreviewed,
+X06514,src/mvdm-host/wow32/wcommdlg.c,insert,24,24,0,2,pending-owner-decision,s23-wcommdlg-review.md: Explicit lifetime interface for captured resources and stack restoration.
+X06515,src/mvdm-host/wow32/wcommdlg.c,insert,67,37,0,1,restored-delivered,P85 s23-wcommdlg-review.md: redundant line directive removed; original conditional extent restored;2856 mappings checked.; P85 build/dual26/core8/Full32 passed
+X06516,src/mvdm-host/wow32/wcommdlg.c,insert,68,40,0,1,restored-delivered,P85 s23-wcommdlg-review.md: redundant line directive removed; original conditional extent restored;2856 mappings checked.; P85 build/dual26/core8/Full32 passed
+X06517,src/mvdm-host/wow32/wcommdlg.c,replace,431,404,1,1,pending-owner-decision,s23-wcommdlg-review.md: Capture allocation before copy failure; original allocator retained.
+X06518,src/mvdm-host/wow32/wcommdlg.c,replace,438,411,1,1,pending-owner-decision,s23-wcommdlg-review.md: Consume captured allocation once on normal/abnormal cleanup.
+X06519,src/mvdm-host/wow32/wcommdlg.c,replace,490,463,1,1,pending-owner-decision,s23-wcommdlg-review.md: Modern native dialog callback requires task admission and copied-view borrow.
+X06520,src/mvdm-host/wow32/wcommdlg.c,replace,524,497,1,1,pending-owner-decision,s23-wcommdlg-review.md: Print setup callback requires the same task/borrow boundary.
+X06521,src/mvdm-host/wow32/wcommdlg.c,replace,570,543,1,1,pending-owner-decision,s23-wcommdlg-review.md: Find/Replace resource destroy must survive neutralized application delivery.
+X06522,src/mvdm-host/wow32/wcommdlg.c,replace,676,649,1,1,pending-owner-decision,s23-wcommdlg-review.md: Early returns require zero cleanup keys; synchronous DDE requires fFree.
+X06523,src/mvdm-host/wow32/wcommdlg.c,insert,678,651,0,4,pending-owner-decision,s23-wcommdlg-review.md: Capture original stack cursor across failed conversion and callback.
+X06524,src/mvdm-host/wow32/wcommdlg.c,insert,704,681,0,1,restored-delivered,P85 s23-wcommdlg-review.md: redundant line directive removed; original conditional extent restored;2856 mappings checked.; P85 build/dual26/core8/Full32 passed
+X06525,src/mvdm-host/wow32/wcommdlg.c,insert,717,685,0,1,restored-delivered,P85 s23-wcommdlg-review.md: redundant line directive removed; original conditional extent restored;2856 mappings checked.; P85 build/dual26/core8/Full32 passed
+X06526,src/mvdm-host/wow32/wcommdlg.c,insert,830,799,0,2,pending-owner-decision,s23-wcommdlg-review.md: Mark completed only after callback and output conversion succeed.
+X06527,src/mvdm-host/wow32/wcommdlg.c,insert,841,812,0,4,pending-owner-decision,s23-wcommdlg-review.md: Finally covers exceptions/direct returns without replaying output writes.
+X06528,src/mvdm-host/wow32/wdde.c,replace,31,31,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06529,src/mvdm-host/wow32/wdde.c,insert,64,64,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06530,src/mvdm-host/wow32/wdde.c,replace,236,238,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06531,src/mvdm-host/wow32/wdde.c,insert,243,245,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06532,src/mvdm-host/wow32/wdde.c,replace,328,332,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06533,src/mvdm-host/wow32/wdde.c,replace,384,393,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06534,src/mvdm-host/wow32/wdde.c,replace,408,422,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06535,src/mvdm-host/wow32/wdde.c,replace,413,432,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06536,src/mvdm-host/wow32/wdde.c,insert,421,445,0,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06537,src/mvdm-host/wow32/wdde.c,insert,438,468,0,7,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06538,src/mvdm-host/wow32/wdde.c,replace,449,486,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06539,src/mvdm-host/wow32/wdde.c,insert,456,493,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06540,src/mvdm-host/wow32/wdde.c,replace,535,574,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06541,src/mvdm-host/wow32/wdde.c,replace,589,633,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06542,src/mvdm-host/wow32/wdde.c,replace,593,642,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06543,src/mvdm-host/wow32/wdde.c,replace,596,645,1,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06544,src/mvdm-host/wow32/wdde.c,replace,599,653,1,5,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06545,src/mvdm-host/wow32/wdde.c,insert,616,674,0,6,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06546,src/mvdm-host/wow32/wdde.c,replace,653,717,1,5,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06547,src/mvdm-host/wow32/wdde.c,insert,668,736,0,55,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06548,src/mvdm-host/wow32/wdde.c,insert,677,800,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06549,src/mvdm-host/wow32/wdde.c,replace,818,943,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06550,src/mvdm-host/wow32/wdde.c,replace,825,950,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06551,src/mvdm-host/wow32/wdde.c,insert,993,1118,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06552,src/mvdm-host/wow32/wdde.c,insert,1013,1140,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06553,src/mvdm-host/wow32/wdde.h,insert,46,46,0,12,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06554,src/mvdm-host/wow32/wdde.h,insert,71,83,0,2,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06555,src/mvdm-host/wow32/wdde.h,replace,94,108,1,1,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06556,src/mvdm-host/wow32/wdde.h,replace,101,115,3,7,pending-owner-decision,"s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544."
+X06557,src/mvdm-host/wow32/wdib.c,insert,322,321,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06558,src/mvdm-host/wow32/wdib.c,insert,323,324,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06559,src/mvdm-host/wow32/wdib.c,replace,376,378,1,1,pending-owner-decision,s23-wdib-wdos-review.md: CreateDIBSection HBITMAP must use DeleteObject after DeleteDC; exact-body native resource-count fixture.
+X06560,src/mvdm-host/wow32/wdib.c,insert,667,668,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06561,src/mvdm-host/wow32/wdib.c,insert,668,671,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06562,src/mvdm-host/wow32/wdos.c,replace,15,15,1,1,pending-owner-decision,s23-wdib-wdos-review.md: WOW /Gz consumer calls actual cdecl DEM provider; use shared demexp declaration.
+X06566,src/mvdm-host/wow32/wdos.c,replace,775,775,1,1,pending-owner-decision,s23-wdib-wdos-review.md: Explicit cdecl matches actual DEM directory provider/import and caller stack cleanup.
+X06567,src/mvdm-host/wow32/wdos.c,insert,1171,1142,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06568,src/mvdm-host/wow32/wdos.c,insert,1172,1145,0,1,restored-delivered,P85 s23-wdib-wdos-review.md: original excluded-body extent restored and redundant diagnostic directive removed; meaningful lines unchanged.; P85 build/dual26/core8/Full32 passed
+X06570,src/mvdm-host/wow32/wgdi.c,insert,478,478,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06571,src/mvdm-host/wow32/wgdi.c,insert,485,484,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06572,src/mvdm-host/wow32/wgdi31.c,replace,290,290,1,4,pending-owner-decision,s23-gdi-layout-review.md: native actual count differs from capacity; preserve tail and avoid zero-result guest mapping.
+X06573,src/mvdm-host/wow32/wgdi31.c,insert,750,747,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06574,src/mvdm-host/wow32/wgdi31.c,insert,751,750,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06575,src/mvdm-host/wow32/wgmeta.c,insert,281,280,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06576,src/mvdm-host/wow32/wgmeta.c,insert,575,546,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
+X06577,src/mvdm-host/wow32/wgprnset.c,insert,590,561,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original selected layout restored; unchanged code and exclusions; all retained diagnostic mappings verified.; P85 build/dual26/core8/Full32 passed
+X06578,src/mvdm-host/wow32/wgtbl.h,insert,24,24,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original selected layout restored; unchanged code and exclusions; all retained diagnostic mappings verified.; P85 build/dual26/core8/Full32 passed
 X06579,src/mvdm-host/wow32/wheap.c,insert,40,38,0,1,unreviewed,
 X06580,src/mvdm-host/wow32/winsockp.h,insert,72,72,0,5,unreviewed,
 X06581,src/mvdm-host/wow32/winsockp.h,insert,76,81,0,3,unreviewed,

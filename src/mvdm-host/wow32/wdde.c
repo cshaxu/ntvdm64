@@ -443,7 +443,6 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
                             FLUSHVDMPTR(vp2, 8, lpMemMeta16);
                             FREEMISCPTR(lpMemMeta16);
                             }
-#line 421
                         }
                         else {
                             fFailed = TRUE;
@@ -651,7 +650,6 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
                             }
 
                             if (!fFailed) {
-#line 599
                                 lpMemMeta32->hMF = (HMETAFILE) hMF32;
                             }
 #line 600

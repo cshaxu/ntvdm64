@@ -276,8 +276,8 @@ ULONG FASTCALL WG32DeleteMetaFile(PVDMFRAME pFrame)
     if (vp = GlobalLock16(parg16->f1,NULL)) {
 #ifdef PARAMETER_VALIDATION_16_RE_ENABLED
 #error Unsupported excluded original configuration
+
 #else
-#line 281
         GETVDMPTR(vp, 1, lpMetaData);
 
         if (IsValidMetaFile16(lpMetaData)) {
@@ -540,7 +540,35 @@ PMFR_Exit:
 }
 
 #if 0  // implemented in gdi.exe
-
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 575

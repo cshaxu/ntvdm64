@@ -2646,3 +2646,13 @@ post-publication targeted checks.
 - [S23 P84 control converter review](evidence/t485-s1/s23-wcntl32-review.md).
 
 - [S23 P84 delivery](evidence/t485-s1/s23-p84-result.json).
+
+- [S23 P85 common-dialog review](evidence/t485-s1/s23-wcommdlg-review.md).
+
+- [S23 P85 DDE ownership review](evidence/t485-s1/s23-wdde-review.md).
+
+- [S23 P85 DIB and DOS review](evidence/t485-s1/s23-wdib-wdos-review.md).
+
+- [S23 P85 GDI layout and kerning review](evidence/t485-s1/s23-gdi-layout-review.md).
+
+- [S23 P85 delivery](evidence/t485-s1/s23-p85-result.json).

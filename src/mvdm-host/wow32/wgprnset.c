@@ -557,5 +557,33 @@ BOOL LoadLibraryAndGetProcAddresses(char *name, DLLENTRYPOINTS *p, int num)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //i386
-#line 590

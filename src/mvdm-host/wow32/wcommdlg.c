@@ -34,10 +34,39 @@ MODNAME(wcommdlg.c);
 // Debugging stuff...
 //
 #if DEBUG
-#line 45
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // !DEBUG
-#line 68
 
 #define WCDDUMPCHOOSECOLORDATA16(p16)
 #define WCDDUMPCHOOSECOLORDATA32(p32)
@@ -678,11 +707,19 @@ Routine Description:
         goto SilentError;
     }
 
-#line 704
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 717
 
     wm32mpex.Parm16.WndProc.hwnd   = GETHWND16(hdlg);
     wm32mpex.Parm16.WndProc.wMsg   = (WORD)uMsg;

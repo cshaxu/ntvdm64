@@ -475,13 +475,13 @@ ULONG FASTCALL WG32CreateIC(PVDMFRAME pFrame)
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
 #endif
-#line 478
 
         if (!WOW32_stricmp(psz1+len-7, "pscript")
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
 #endif
-#line 485
            ) {
 
             LOGDEBUG(LOG_ALWAYS,("WOW32: CreateIC - detected request for Pscript driver\n"));

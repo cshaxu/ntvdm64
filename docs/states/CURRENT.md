@@ -48,19 +48,16 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed350/429 differing host files in DIR order.
-6518/7321 initial points examined;803unreviewed.
+Completed360/429 differing host files in DIR order.
+6579/7321 initial points examined;742unreviewed.
 P71/P72 delivery evidence remains indexed in the receipt collection.
-P73 coupled nt_sbdsp.c delivered:75/1355 to37/529 (-38/-826).
-Build0,dual26,core/DOS/WOW/Win31/Win95 audio passed. Paused-tail IRQ fixed.
+P73 delivered audio repair, -38/-826; build/dual26/core and guest audio passed.
 [Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
-P74 file307 and coupled MIDI/mixer delivered:18/40 to8/24 (-10/-16).
-Build0,dual26,FM/MIDI/VDM tests and65536 mixer combinations passed.
+P74 delivered307 and MIDI/mixer,-10/-16; build/dual26/targeted passed.
 [Receipt](../etc/evidence/t485-s1/s23-p74-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
 P75 files308-309 delivered:11/21 to0/0; build0,dual26,Product and PEB checks pass.
 [Receipt](../etc/evidence/t485-s1/s23-p75-result.json).
-SessionId uses existing B PEB projection; no new provider or guest change.
 [Review](../etc/evidence/t485-s1/s23-host-security-sound-review.md).
 P76 file310 delivered1/3 to0/0; build0,dual26,x86/x64 thread tests,Full32/32.
 [Receipt](../etc/evidence/t485-s1/s23-p76-result.json).
@@ -69,10 +66,12 @@ P81 delivered340,-211/-209; build0,dual26,core3,Full32/32. Next Full350.
 P82 delivered343,-9/-10; build0,dual26,Product8/8,remote4/4,ABI pass; pending914.
 P83 delivered347,-9/-14; build0,dual26,Product8 and WOW3 pass; pending917.
 P84 delivered350:-8/-7; build0,dual26,core6,Full32/32; pending959. Next Full360.
+P85 delivered360: -18/-20; build0,dual26,core8,Full32/32; pending1002.
+Cumulative reduction5659points/7295lines; next Full370.
 P70 delivered301-302 and addon: -13/-26; build0,dual26,Product8/core5/addon pass.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending959audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1002audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -290,11 +289,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P84:1340files,798byte-identical,
-1027nonerror-identical,313different,2654points/39804lines;
-deleted32372/added7432. All use pinned XP raw objects.
-P84 versus P83: file classifications unchanged;points-8/lines-7.
-[Receipt](../etc/evidence/t485-s1/s23-p84-result.json); last Full350,next360.
+Last delivered non-guest source census at S23 P85:1340files,798byte-identical,
+1031nonerror-identical,309different,2636points/39784lines;
+deleted32372/added7412. All use pinned XP raw objects.
+P85 versus P84: nonerror-identical+4/different-4;points-18/lines-20.
+[Receipt](../etc/evidence/t485-s1/s23-p85-result.json); last Full360,next370.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

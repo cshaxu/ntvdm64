@@ -1,0 +1,2351 @@
+{
+  "scope": "T485 S23 P85 files351-360; Full checkpoint360",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1027,
+    "nonerror_different": 313,
+    "points": 2654,
+    "lines": 39804,
+    "deleted": 32372,
+    "added": 7432
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1031,
+    "nonerror_different": 309,
+    "points": 2636,
+    "lines": 39784,
+    "deleted": 32372,
+    "added": 7412
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 4,
+    "nonerror_different": -4,
+    "points": -18,
+    "lines": -20,
+    "deleted": 0,
+    "added": -20
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "core_exit": 0,
+  "full_exit": 0,
+  "publication": [
+    {
+      "sha256": "264285683578200630F7F061C44B151C76F717FD4CA78DC14CC126EF209706D2",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "264285683578200630F7F061C44B151C76F717FD4CA78DC14CC126EF209706D2",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DB124729F14C5BB6D665B2ADB734B8691B33156824F6A4605F255482D6EA3D54",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "DB124729F14C5BB6D665B2ADB734B8691B33156824F6A4605F255482D6EA3D54",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "7E3B47E60F905D902A0A9BA60D1120E96909D9F4E267248A9782DBD829AEA895",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "7E3B47E60F905D902A0A9BA60D1120E96909D9F4E267248A9782DBD829AEA895",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "670D85C7045B4A0E75B01FE0897FEDEAAC288F3A3978CBA4A0E35D66C568C870",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "670D85C7045B4A0E75B01FE0897FEDEAAC288F3A3978CBA4A0E35D66C568C870",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "EE2059273ABBF7127A9FDFDE06A2FAC0A652BAE5CBB2118907070542440637AA",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "EE2059273ABBF7127A9FDFDE06A2FAC0A652BAE5CBB2118907070542440637AA",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "82C4AB83E300619FBE3CF60446431EC4BC7E8E5610681804AC495DD90C9B0AEE",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "82C4AB83E300619FBE3CF60446431EC4BC7E8E5610681804AC495DD90C9B0AEE",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "5205C77AA41E9FB0E970E511D51BD0B7480FA6FBE40CFFBBD2D72497F973D06B",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "5205C77AA41E9FB0E970E511D51BD0B7480FA6FBE40CFFBBD2D72497F973D06B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "F66D625632E77BE55D7F215E67499D4D160D10B1295A8752CAC1CA81F615F6F9",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "F66D625632E77BE55D7F215E67499D4D160D10B1295A8752CAC1CA81F615F6F9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "2352232CB95DEE56016A0FDBD901E6DEC589D1E50D398059139E8DCE20BE3C31",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "2352232CB95DEE56016A0FDBD901E6DEC589D1E50D398059139E8DCE20BE3C31",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "A9A9F25D98973D824720EAD5FFD6D04DA5BA4BFB88ADB383BC161A15DF5F360D",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "A9A9F25D98973D824720EAD5FFD6D04DA5BA4BFB88ADB383BC161A15DF5F360D",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "90BE07DE2522A302DEA83D103FEDCF7C448CDDB9E8EEEB1C90019FC097E9C0AF",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "90BE07DE2522A302DEA83D103FEDCF7C448CDDB9E8EEEB1C90019FC097E9C0AF",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "A4ADB304E1FCDBA4A08D58AE4297EE9BA860423036885A35D6E441FF249E9A2B",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "A4ADB304E1FCDBA4A08D58AE4297EE9BA860423036885A35D6E441FF249E9A2B",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "A2AA724BEF0BD8955F84D300AF19BF5127777BB6EFF7B4CC4B598D3BF396D86A",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "A2AA724BEF0BD8955F84D300AF19BF5127777BB6EFF7B4CC4B598D3BF396D86A",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "core_cases": [
+    {
+      "name": "gdi",
+      "passed": true,
+      "script": "verify-wow-gdi-alias.ps1",
+      "log": "build\\t485-s23\\p85\\core-gdi.log",
+      "sha256": "36cc556f55c53071589b897f60cd219dad393c8265a942af0b8eed9b9c9af0e1"
+    },
+    {
+      "name": "copydata",
+      "passed": true,
+      "script": "verify-wow-copydata-lifetime.ps1",
+      "log": "build\\t485-s23\\p85\\core-copydata.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "dde",
+      "passed": true,
+      "script": "verify-wow-dde-alias.ps1",
+      "log": "build\\t485-s23\\p85\\core-dde.log",
+      "sha256": "1358ad1b1d9ea33e3a68326f4fe093b28514db2460df33e3b8a3c6fdf38dd58f"
+    },
+    {
+      "name": "extension",
+      "passed": true,
+      "script": "verify-wow-native-extension-boundaries.ps1",
+      "log": "build\\t485-s23\\p85\\core-extension.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "callback-ccpu",
+      "passed": true,
+      "script": "verify-wow-callback-abort-ccpu.ps1",
+      "log": "build\\t485-s23\\p85\\core-callback-ccpu.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "message",
+      "passed": true,
+      "script": "verify-wow-message-construction.ps1",
+      "log": "build\\t485-s23\\p85\\core-message.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "dib-failure_cleanup",
+      "passed": true,
+      "script": "tools/build/fixtures/wow-dib-contracts.cmake",
+      "log": "build\\t485-s23\\p85\\core-dib-failure_cleanup.log",
+      "sha256": "f84768a62e23c951c5649a9109cfa26c62f5c4b8db207d24427711bdb3917bf7"
+    },
+    {
+      "name": "dib-retirement",
+      "passed": true,
+      "script": "tools/build/fixtures/wow-dib-contracts.cmake",
+      "log": "build\\t485-s23\\p85\\core-dib-retirement.log",
+      "sha256": "c04add2d6af996f0800a4534b0a60928bdc05fa492a37f09ce69d9af3860ccf6"
+    }
+  ],
+  "full": {
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1370,
+        "CleanupMs": 433,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 46913,
+        "CleanupMs": 366,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 86273,
+        "CleanupMs": 384,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 135212,
+        "CleanupMs": 439,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 44616,
+        "CleanupMs": 364,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 138224,
+        "CleanupMs": 452,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 78451,
+        "CleanupMs": 379,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 82140,
+        "CleanupMs": 434,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 103933,
+        "CleanupMs": 437,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22385,
+        "CleanupMs": 388,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 24353,
+        "CleanupMs": 376,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 17195,
+        "CleanupMs": 473,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17801,
+        "CleanupMs": 443,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17063,
+        "CleanupMs": 400,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 220,
+        "CleanupMs": 415,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66218,
+        "CleanupMs": 454,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 44822,
+        "CleanupMs": 390,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 45453,
+        "CleanupMs": 403,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15454,
+        "CleanupMs": 381,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9181,
+        "CleanupMs": 395,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 2552,
+        "CleanupMs": 464,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12732,
+        "CleanupMs": 418,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35736,
+        "CleanupMs": 425,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40000,
+        "CleanupMs": 404,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3619,
+        "CleanupMs": 415,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7562,
+        "CleanupMs": 438,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9881,
+        "CleanupMs": 424,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4206,
+        "CleanupMs": 434,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7399,
+        "CleanupMs": 416,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 8555,
+        "CleanupMs": 382,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21592,
+        "CleanupMs": 445,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "Passed": true,
+        "evidence": "build\\t485-s23\\p85\\midi-retry\\result.json"
+      }
+    ],
+    "initial": {
+      "Suite": "Full",
+      "ElapsedMs": 890154,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "PreparationMs": 23179,
+      "Gates": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 1370,
+          "CleanupMs": 433,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 46913,
+          "CleanupMs": 366,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-enhanced",
+          "ElapsedMs": 86273,
+          "CleanupMs": 384,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95",
+          "ElapsedMs": 135212,
+          "CleanupMs": 439,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 44616,
+          "CleanupMs": 364,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 138224,
+          "CleanupMs": 452,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-wav",
+          "ElapsedMs": 78451,
+          "CleanupMs": 379,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-midi",
+          "ElapsedMs": 82140,
+          "CleanupMs": 434,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-wav",
+          "ElapsedMs": 103933,
+          "CleanupMs": 437,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-midi",
+          "ElapsedMs": 145210,
+          "CleanupMs": 435,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": "Expected rendered 500Hz/1000Hz sequence was not observed",
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    "remaining": {
+      "Suite": "Full",
+      "ElapsedMs": 466207,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "PreparationMs": 22412,
+      "Gates": [
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 22385,
+          "CleanupMs": 388,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 24353,
+          "CleanupMs": 376,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "startup-presentation",
+          "ElapsedMs": 17195,
+          "CleanupMs": 473,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-font-restore",
+          "ElapsedMs": 17801,
+          "CleanupMs": 443,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 17063,
+          "CleanupMs": 400,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 220,
+          "CleanupMs": 415,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 66218,
+          "CleanupMs": 454,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 44822,
+          "CleanupMs": 390,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 45453,
+          "CleanupMs": 403,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 15454,
+          "CleanupMs": 381,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 9181,
+          "CleanupMs": 395,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 2552,
+          "CleanupMs": 464,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12732,
+          "CleanupMs": 418,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 35736,
+          "CleanupMs": 425,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 40000,
+          "CleanupMs": 404,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 3619,
+          "CleanupMs": 415,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7562,
+          "CleanupMs": 438,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9881,
+          "CleanupMs": 424,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 4206,
+          "CleanupMs": 434,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7399,
+          "CleanupMs": 416,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 8555,
+          "CleanupMs": 382,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 21592,
+          "CleanupMs": 445,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    "retry": {
+      "result": "pass",
+      "version": "95",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "AA740056090E13F49996F7FD7565E12AE8F091D18056E2E77FBEAE5BF24C4F84",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    },
+    "failure": "Expected rendered500/1000Hz sequence absent:500Hz above-threshold windows alternated with below-threshold windows. Native environment ready. No root-cause repair or threshold change claimed.",
+    "same_inputs": true
+  },
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 360,
+  "initial_points_reviewed": 6579,
+  "initial_points_remaining": 742,
+  "pending_decisions": 1002,
+  "cumulative_reduction": {
+    "points": 5659,
+    "lines": 7295
+  },
+  "file_proofs": [
+    {
+      "before": {
+        "order": 894,
+        "path": "src/mvdm-host/wow32/wcommdlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wcommdlg.c",
+        "original_blob": "0ea8a8caca58cf5d38058eb1523e100d49f1f640",
+        "original_sha256": "7b7b93514052315ebcfc9d1fa94fd6f3d0ff46d7f50398e90fd89ffb11a3ebd4",
+        "current_sha256": "85bca4ee893ee6114b3c84178fb394950898bfe7c8da45e2dfae0ed9aad21363",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 15,
+        "raw_lines": 73,
+        "nonerror_points": 14,
+        "nonerror_lines": 28,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 894,
+        "path": "src/mvdm-host/wow32/wcommdlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wcommdlg.c",
+        "original_blob": "0ea8a8caca58cf5d38058eb1523e100d49f1f640",
+        "original_sha256": "7b7b93514052315ebcfc9d1fa94fd6f3d0ff46d7f50398e90fd89ffb11a3ebd4",
+        "current_sha256": "2f3df689382d6dd964422cb1e9509f75548b2d4d27ddac79873a100286409c61",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 23,
+        "raw_lines": 86,
+        "nonerror_points": 10,
+        "nonerror_lines": 24,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 24,
+          "current_line": 24,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "#include \"wow_message_lifetime.h\" /* DIVERGENCE(MVDM-HOST-DIV-349): call-owned share message. */\n#line 24\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 67,
+          "current_line": 37,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 45\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 68,
+          "current_line": 40,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 68\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 431,
+          "current_line": 404,
+          "removed": 1,
+          "added": 1,
+          "old": "            if (!(*plParamNew = malloc16(cb))) {\n",
+          "new": "            if (!(*plParamNew = wow_message_heap32(lpwm32mpex, malloc16(cb)))) { /* DIV-349 */\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 438,
+          "current_line": 411,
+          "removed": 1,
+          "added": 1,
+          "old": "            free16((VPVOID) *plParamNew);\n",
+          "new": "            wow_message_release32(lpwm32mpex); /* DIV-349: consume once. */\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 490,
+          "current_line": 463,
+          "removed": 1,
+          "added": 1,
+          "old": "WCD32DialogProc(HWND hdlg,\n",
+          "new": "WowOriginalDialogProc(HWND hdlg,\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 524,
+          "current_line": 497,
+          "removed": 1,
+          "added": 1,
+          "old": "WCD32PrintSetupDialogProc(HWND hdlg,\n",
+          "new": "WowOriginalPrintSetupDialogProc(HWND hdlg,\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 570,
+          "current_line": 543,
+          "removed": 1,
+          "added": 1,
+          "old": "WCD32FindReplaceDialogProc(HWND hdlg,\n",
+          "new": "WowOriginalFindReplaceDialogProc(HWND hdlg,\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 676,
+          "current_line": 649,
+          "removed": 1,
+          "added": 1,
+          "old": "    WM32MSGPARAMEX  wm32mpex;\n",
+          "new": "    WM32MSGPARAMEX  wm32mpex = { .fFree = TRUE }; /* Synchronous callback owns DDE cleanup. */\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 678,
+          "current_line": 651,
+          "removed": 0,
+          "added": 4,
+          "old": "",
+          "new": "    wow_message_stack stack;\n    wow_message_stack_enter(&stack);\n    __try {\n#line 678\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 704,
+          "current_line": 681,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 704\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 717,
+          "current_line": 685,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 717\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 830,
+          "current_line": 799,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    stack.completed = TRUE; /* DIV-349: after original callback/output conversion. */\n#line 830\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 841,
+          "current_line": 812,
+          "removed": 0,
+          "added": 4,
+          "old": "",
+          "new": "    } __finally {\n        wow_message_finish32(&wm32mpex, &stack);\n    }\n#line 841\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 24,
+          "current_line": 24,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 431,
+          "current_line": 433,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 438,
+          "current_line": 440,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 490,
+          "current_line": 492,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 524,
+          "current_line": 526,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 570,
+          "current_line": 572,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 676,
+          "current_line": 678,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 678,
+          "current_line": 680,
+          "removed": 0,
+          "added": 4
+        },
+        {
+          "kind": "insert",
+          "original_line": 830,
+          "current_line": 836,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 841,
+          "current_line": 849,
+          "removed": 0,
+          "added": 4
+        }
+      ],
+      "checked": 2856,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 898,
+        "path": "src/mvdm-host/wow32/wdde.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdde.c",
+        "original_blob": "02166f930961ef50603e0dda676d190b4549b680",
+        "original_sha256": "41fbc37c8a98c9714def3700d8b268f7c8b1197b67e054f66ac270c5851d4800",
+        "current_sha256": "4d9ab420d6614bc8537b509a4cb9b2494c2dfe87f0788ac1e13ea6b0758b330d",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 25,
+        "raw_lines": 159,
+        "nonerror_points": 25,
+        "nonerror_lines": 159,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 898,
+        "path": "src/mvdm-host/wow32/wdde.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdde.c",
+        "original_blob": "02166f930961ef50603e0dda676d190b4549b680",
+        "original_sha256": "41fbc37c8a98c9714def3700d8b268f7c8b1197b67e054f66ac270c5851d4800",
+        "current_sha256": "84d730b426d08a3643e051a3566fd3e1a9d625798ced32b332a980e66a1183d8",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 25,
+        "raw_lines": 157,
+        "nonerror_points": 25,
+        "nonerror_lines": 157,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "replace",
+          "original_line": 31,
+          "current_line": 31,
+          "removed": 1,
+          "added": 1,
+          "old": "VOID WI32DDEAddInitiator (HAND16 Initiator)\n",
+          "new": "BOOL WI32DDEAddInitiator (HAND16 Initiator)\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 64,
+          "current_line": 64,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    return Node != NULL;\n#line 64\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 236,
+          "current_line": 238,
+          "removed": 1,
+          "added": 1,
+          "old": "HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDdeInfo)\n",
+          "new": "HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDdeInfo, PDDECONVERSION pConversion)\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 243,
+          "current_line": 245,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    BOOL fFailed = FALSE;\n#line 243\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 328,
+          "current_line": 332,
+          "removed": 1,
+          "added": 6,
+          "old": "                    DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hDib16, hDib32, pDdeInfo);\n",
+          "new": "                    if (!hDib16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                        (HAND16)hDib16, hDib32, pDdeInfo)) {\n                        if (hDib16) GlobalUnlockFree16(GlobalLock16(hDib16, NULL));\n                        fFailed = TRUE;\n                    }\n#line 329\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 384,
+          "current_line": 393,
+          "removed": 1,
+          "added": 6,
+          "old": "                            DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hMF16, hMF32, pDdeInfo);\n",
+          "new": "                            if (!hMF16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                                (HAND16)hMF16, hMF32, pDdeInfo)) {\n                                if (hMF16) GlobalUnlockFree16(GlobalLock16(hMF16, NULL));\n                                fFailed = TRUE;\n                            }\n#line 385\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 408,
+          "current_line": 422,
+          "removed": 1,
+          "added": 6,
+          "old": "                            DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hMeta16, hMeta32, pDdeInfo);\n",
+          "new": "                            if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                                (HAND16)hMeta16, hMeta32, pDdeInfo)) {\n                                GlobalUnlockFree16(GlobalLock16(hMeta16, NULL));\n                                fFailed = TRUE;\n                            } else {\n#line 409\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 413,
+          "current_line": 432,
+          "removed": 1,
+          "added": 6,
+          "old": "                                DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hMF16, hMF32, pDdeInfo);\n",
+          "new": "                                if (!hMF16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                                    (HAND16)hMF16, hMF32, pDdeInfo)) {\n                                    if (hMF16) GlobalUnlockFree16(GlobalLock16(hMF16, NULL));\n                                    fFailed = TRUE;\n                                }\n#line 414\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 421,
+          "current_line": 445,
+          "removed": 0,
+          "added": 6,
+          "old": "",
+          "new": "                            }\n#line 421\n                        }\n                        else {\n                            fFailed = TRUE;\n#line 421\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 438,
+          "current_line": 468,
+          "removed": 0,
+          "added": 7,
+          "old": "",
+          "new": "    if (fFailed) {\n        DDERollback16(pConversion, To_hwnd, From_hwnd);\n        if (h16) GlobalUnlockFree16(GlobalLock16(h16, NULL));\n        return (0);\n    }\n\n#line 438\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 449,
+          "current_line": 486,
+          "removed": 1,
+          "added": 1,
+          "old": "HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pDdeInfo)\n",
+          "new": "HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pDdeInfo, PDDECONVERSION pConversion)\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 456,
+          "current_line": 493,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    BOOL fFailed = FALSE;\n#line 456\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 535,
+          "current_line": 574,
+          "removed": 1,
+          "added": 6,
+          "old": "                    DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hDib16, hDib32, pDdeInfo);\n",
+          "new": "                    if (!hDib32 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                        (HAND16)hDib16, hDib32, pDdeInfo)) {\n                        if (hDib32) GlobalFree(hDib32);\n                        fFailed = TRUE;\n                    }\n#line 536\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 589,
+          "current_line": 633,
+          "removed": 1,
+          "added": 6,
+          "old": "                            DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hMeta16, hMeta32, pDdeInfo);\n",
+          "new": "                            if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                                (HAND16)hMeta16, hMeta32, pDdeInfo)) {\n                                GlobalFree(hMeta32);\n                                fFailed = TRUE;\n                            }\n#line 590\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 593,
+          "current_line": 642,
+          "removed": 1,
+          "added": 1,
+          "old": "                            if (hMF16) {\n",
+          "new": "                            if (!fFailed && hMF16) {\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 596,
+          "current_line": 645,
+          "removed": 1,
+          "added": 6,
+          "old": "                                DDEAddhandle(To_hwnd, From_hwnd, (HAND16) hMF16, hMF32, pDdeInfo);\n",
+          "new": "                                if (!hMF32 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,\n                                                    (HAND16)hMF16, hMF32, pDdeInfo)) {\n                                    if (hMF32) DeleteMetaFile(hMF32);\n                                    fFailed = TRUE;\n                                }\n#line 597\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 599,
+          "current_line": 653,
+          "removed": 1,
+          "added": 5,
+          "old": "                            lpMemMeta32->hMF = (HMETAFILE) hMF32;\n",
+          "new": "                            if (!fFailed) {\n#line 599\n                                lpMemMeta32->hMF = (HMETAFILE) hMF32;\n                            }\n#line 600\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 616,
+          "current_line": 674,
+          "removed": 0,
+          "added": 6,
+          "old": "",
+          "new": "    if (fFailed) {\n        DDERollback32(pConversion, To_hwnd, From_hwnd);\n        if (h32) GlobalFree(h32);\n        return (NULL);\n    }\n#line 616\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 653,
+          "current_line": 717,
+          "removed": 1,
+          "added": 5,
+          "old": "            W32MarkDDEHandle (hMem16);\n",
+          "new": "            if (!W32MarkDDEHandle(hMem16)) {\n                DDEDeletehandle(hMem16, hMem32);\n                return (FALSE);\n            }\n#line 654\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 668,
+          "current_line": 736,
+          "removed": 0,
+          "added": 55,
+          "old": "",
+          "new": "BOOL DDETrackhandle(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd,\n                    HAND16 hMem16, HANDLE hMem32, PDDEINFO pDdeInfo)\n{\n    DDECONVERSIONPAIR *pPair;\n\n    if (!DDEAddhandle(To_hwnd, From_hwnd, hMem16, hMem32, pDdeInfo)) {\n        return (FALSE);\n    }\n\n    pPair = &pConversion->Pair[pConversion->Count++];\n    pPair->h16 = hMem16;\n    pPair->h32 = hMem32;\n    pPair->Flags = pDdeInfo->Flags;\n    return (TRUE);\n}\n\n\nVOID DDERollback16(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)\n{\n    while (pConversion->Count) {\n        DDECONVERSIONPAIR *pPair = &pConversion->Pair[--pConversion->Count];\n        if (DDEFindPair32(To_hwnd, From_hwnd, pPair->h16) == pPair->h32) {\n            W32UnMarkDDEHandle(pPair->h16);\n            if (DDEDeletehandle(pPair->h16, pPair->h32)) {\n                GlobalUnlockFree16(GlobalLock16(pPair->h16, NULL));\n            }\n        }\n    }\n}\n\n\nVOID DDERollback32(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)\n{\n    while (pConversion->Count) {\n        DDECONVERSIONPAIR *pPair = &pConversion->Pair[--pConversion->Count];\n        if (DDEFindPair16(To_hwnd, From_hwnd, pPair->h32) == pPair->h16 &&\n                DDEDeletehandle(pPair->h16, pPair->h32)) {\n            if (!DDEFindNode16(pPair->h16)) {\n                W32UnMarkDDEHandle(pPair->h16);\n                if (pPair->Flags & DDE_EXECUTE_FREE_H16) {\n                    GlobalUnlockFree16(GlobalLock16(pPair->h16, NULL));\n                }\n            }\n            if (pPair->Flags & DDE_METAFILE) {\n                DeleteMetaFile(pPair->h32);\n            }\n            else {\n                GlobalFree(pPair->h32);\n            }\n        }\n    }\n}\n\n\n#line 668\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 677,
+          "current_line": 800,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    if (!phTemp1) return (FALSE);\n#line 677\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 818,
+          "current_line": 943,
+          "removed": 1,
+          "added": 1,
+          "old": "VOID W32MarkDDEHandle (HAND16 hMem16)\n",
+          "new": "BOOL W32MarkDDEHandle (HAND16 hMem16)\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 825,
+          "current_line": 950,
+          "removed": 1,
+          "added": 1,
+          "old": "    CallBack16(RET_WOWDDEFREEHANDLE, &Parm16, 0, &vp);\n",
+          "new": "    return CallBack16(RET_WOWDDEFREEHANDLE, &Parm16, 0, &vp);\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 993,
+          "current_line": 1118,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "            (pTemp->Flags & COPYDATA_HEADER) &&\n#line 993\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1013,
+          "current_line": 1140,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "            (pTemp->Flags & COPYDATA_HEADER) &&\n#line 1013\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 31,
+          "current_line": 31,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 64,
+          "current_line": 64,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 236,
+          "current_line": 238,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 243,
+          "current_line": 245,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 328,
+          "current_line": 332,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 384,
+          "current_line": 393,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 408,
+          "current_line": 422,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 413,
+          "current_line": 432,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "insert",
+          "original_line": 421,
+          "current_line": 445,
+          "removed": 0,
+          "added": 5
+        },
+        {
+          "kind": "insert",
+          "original_line": 438,
+          "current_line": 467,
+          "removed": 0,
+          "added": 7
+        },
+        {
+          "kind": "replace",
+          "original_line": 449,
+          "current_line": 485,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 456,
+          "current_line": 492,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 535,
+          "current_line": 573,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 589,
+          "current_line": 632,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 593,
+          "current_line": 641,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 596,
+          "current_line": 644,
+          "removed": 1,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 599,
+          "current_line": 652,
+          "removed": 1,
+          "added": 4
+        },
+        {
+          "kind": "insert",
+          "original_line": 616,
+          "current_line": 672,
+          "removed": 0,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 653,
+          "current_line": 715,
+          "removed": 1,
+          "added": 5
+        },
+        {
+          "kind": "insert",
+          "original_line": 668,
+          "current_line": 734,
+          "removed": 0,
+          "added": 55
+        },
+        {
+          "kind": "insert",
+          "original_line": 677,
+          "current_line": 798,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 818,
+          "current_line": 941,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 825,
+          "current_line": 948,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 993,
+          "current_line": 1116,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 1013,
+          "current_line": 1138,
+          "removed": 0,
+          "added": 2
+        }
+      ],
+      "checked": 894,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 0
+    },
+    {
+      "before": {
+        "order": 900,
+        "path": "src/mvdm-host/wow32/wdib.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdib.c",
+        "original_blob": "272feb1cd56e1b1d41e1f1be205b603cd8d77c70",
+        "original_sha256": "c97729774bba9f97f3c7ab5c3530c91988efe7bd9c304fac5be40e4da68edc9f",
+        "current_sha256": "0f16698b4ebba8a6fb298c9e6c650eef4fce8230fe53021dab72307b6c9279bf",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 10,
+        "nonerror_points": 5,
+        "nonerror_lines": 6,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 900,
+        "path": "src/mvdm-host/wow32/wdib.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdib.c",
+        "original_blob": "272feb1cd56e1b1d41e1f1be205b603cd8d77c70",
+        "original_sha256": "c97729774bba9f97f3c7ab5c3530c91988efe7bd9c304fac5be40e4da68edc9f",
+        "current_sha256": "b0ec201e050c2c437c1f48487312d92f81232d60d2011a01c5ebf828f07c7381",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 3,
+        "raw_lines": 6,
+        "nonerror_points": 1,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 322,
+          "current_line": 321,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 321\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 323,
+          "current_line": 324,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 323\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 376,
+          "current_line": 378,
+          "removed": 1,
+          "added": 1,
+          "old": "                CloseHandle (hbm);\n",
+          "new": "                DeleteObject (hbm);\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 667,
+          "current_line": 668,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 666\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 668,
+          "current_line": 671,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 668\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 376,
+          "current_line": 376,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "checked": 683,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 902,
+        "path": "src/mvdm-host/wow32/wdos.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdos.c",
+        "original_blob": "b41d2dd22846a314e60d4126eb89d967a5eb7be3",
+        "original_sha256": "b6bfab2cba6e21cb4aa254a86e309dd6bcab0aec73f147b5f5e7f957014c2869",
+        "current_sha256": "19f307e106be3138c4366bdabd47c46f74fed38d29559e370a6e408626aba245",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 36,
+        "nonerror_points": 4,
+        "nonerror_lines": 6,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 902,
+        "path": "src/mvdm-host/wow32/wdos.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdos.c",
+        "original_blob": "b41d2dd22846a314e60d4126eb89d967a5eb7be3",
+        "original_sha256": "b6bfab2cba6e21cb4aa254a86e309dd6bcab0aec73f147b5f5e7f957014c2869",
+        "current_sha256": "cda779b0d128004849fe1595e89af8410a74e4e9227a338e643d4e79893f1e76",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 54,
+        "nonerror_points": 2,
+        "nonerror_lines": 4,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "replace",
+          "original_line": 15,
+          "current_line": 15,
+          "removed": 1,
+          "added": 1,
+          "old": "ULONG demClientErrorEx (HANDLE hFile, CHAR chDrive, BOOL bSetRegs);\n",
+          "new": "#include \"demexp.h\"\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 775,
+          "current_line": 775,
+          "removed": 1,
+          "added": 1,
+          "old": "extern NTSTATUS demSetCurrentDirectoryLCDS(UCHAR, LPSTR);\n",
+          "new": "extern NTSTATUS __cdecl demSetCurrentDirectoryLCDS(UCHAR, LPSTR);\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1171,
+          "current_line": 1142,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1142\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1172,
+          "current_line": 1145,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1172\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 15,
+          "current_line": 15,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 775,
+          "current_line": 775,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "checked": 955,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 904,
+        "path": "src/mvdm-host/wow32/wgdi.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgdi.c",
+        "original_blob": "fdc34b30e646285a7bfe18d9cc5431843c2ea85f",
+        "original_sha256": "1cfdd4074e296f0c89b3dae1552bf9be7e56bd00ca7a96e147a4f115a12bae90",
+        "current_sha256": "faa4abdcb1a5a2eee0a73f6200d9b2e0cf5097cb78d1f844882efc116eabe12e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 8,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 904,
+        "path": "src/mvdm-host/wow32/wgdi.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgdi.c",
+        "original_blob": "fdc34b30e646285a7bfe18d9cc5431843c2ea85f",
+        "original_sha256": "1cfdd4074e296f0c89b3dae1552bf9be7e56bd00ca7a96e147a4f115a12bae90",
+        "current_sha256": "5cf2b9e7c3770ba3c380aa74bd9c78d122e25d760128e05f97c3775e4feb5684",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 8,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 478,
+          "current_line": 478,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 478\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 485,
+          "current_line": 484,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 485\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 2830,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 906,
+        "path": "src/mvdm-host/wow32/wgdi31.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgdi31.c",
+        "original_blob": "d16f66ffb1e430b36567e48eed5be4eb8e497dd9",
+        "original_sha256": "37a98798c49f2a5d6296b57aeb76da139fbad01d5a051a991aff68efb385a757",
+        "current_sha256": "b3130e99403ee3dfeb7ea49a0e98bdf735f017fc39f589b92b07a4b37e519e5a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 3,
+        "raw_lines": 14,
+        "nonerror_points": 3,
+        "nonerror_lines": 7,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 906,
+        "path": "src/mvdm-host/wow32/wgdi31.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgdi31.c",
+        "original_blob": "d16f66ffb1e430b36567e48eed5be4eb8e497dd9",
+        "original_sha256": "37a98798c49f2a5d6296b57aeb76da139fbad01d5a051a991aff68efb385a757",
+        "current_sha256": "5d6ad909b4843b540c3e561d632e5e6a243a23297a66fde2ba70d451e5dd2fb1",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 3,
+        "raw_lines": 13,
+        "nonerror_points": 1,
+        "nonerror_lines": 5,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "replace",
+          "original_line": 290,
+          "current_line": 290,
+          "removed": 1,
+          "added": 4,
+          "old": "        putkerningpairs16 (FETCHDWORD(parg16->f3), parg16->f2, lpkrnpair);\n",
+          "new": "        if (ul) {\n            putkerningpairs16 (FETCHDWORD(parg16->f3), ul, lpkrnpair);\n        }\n#line 291\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 750,
+          "current_line": 747,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 744\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 751,
+          "current_line": 750,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 751\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 290,
+          "current_line": 290,
+          "removed": 1,
+          "added": 4
+        }
+      ],
+      "checked": 719,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 912,
+        "path": "src/mvdm-host/wow32/wgmeta.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgmeta.c",
+        "original_blob": "a9d2af3340ee0650a446e8064e61d6bd2feb47ad",
+        "original_sha256": "af7153b453fdff73f7ae4d8b9ac633306e83286de7a8e0b8971bfa0721f42878",
+        "current_sha256": "62155b98ddb36df2f9a86d8c7f51e5036c7071591e1ac113f1383d0e681e9f98",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 36,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 912,
+        "path": "src/mvdm-host/wow32/wgmeta.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgmeta.c",
+        "original_blob": "a9d2af3340ee0650a446e8064e61d6bd2feb47ad",
+        "original_sha256": "af7153b453fdff73f7ae4d8b9ac633306e83286de7a8e0b8971bfa0721f42878",
+        "current_sha256": "6c6cbe7c12af7b85e4577b8dfdfcd62600cd89fec162241bd5d908132ea24c5c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 10,
+        "raw_lines": 48,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 281,
+          "current_line": 280,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 281\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 575,
+          "current_line": 546,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 575\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 406,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 916,
+        "path": "src/mvdm-host/wow32/wgprnset.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgprnset.c",
+        "original_blob": "42cb4ca24ad6218eea386b7c27862982202130f9",
+        "original_sha256": "a1a22f8fd3841449613faa2483d9f6b9c0f4fea787f93eac40d1544fc16a7639",
+        "current_sha256": "9ab1bb5fa566df607fcc6472a4bfda1e17782eb370d9948cfd928f5a01477902",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 32,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 916,
+        "path": "src/mvdm-host/wow32/wgprnset.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgprnset.c",
+        "original_blob": "42cb4ca24ad6218eea386b7c27862982202130f9",
+        "original_sha256": "a1a22f8fd3841449613faa2483d9f6b9c0f4fea787f93eac40d1544fc16a7639",
+        "current_sha256": "e8b3dd0988e9749a6a80b19c0ee985fc3f37cd0bff14b9f1a51ae960b5987b86",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 52,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 590,
+          "current_line": 561,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 590\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 436,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 918,
+        "path": "src/mvdm-host/wow32/wgtbl.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgtbl.h",
+        "original_blob": "1e4db113547d18f23028676421289127d57e3476",
+        "original_sha256": "9ca6b1b9de1e9ce1191597f0efb8fec2d3225044214c7355ab802dfab0bf90ef",
+        "current_sha256": "f056b56ea8d078bc0dbef0ea4851dfec664ef5f6dca2b1d7ff6a1982b1cd1af5",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 3,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 918,
+        "path": "src/mvdm-host/wow32/wgtbl.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgtbl.h",
+        "original_blob": "1e4db113547d18f23028676421289127d57e3476",
+        "original_sha256": "9ca6b1b9de1e9ce1191597f0efb8fec2d3225044214c7355ab802dfab0bf90ef",
+        "current_sha256": "ab1275723ae504a98f55fab7291dc4f459281f84db9535f16ce40d05886213ae",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 1,
+        "raw_lines": 2,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 24,
+          "current_line": 24,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 24\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 17,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    }
+  ],
+  "unchanged_review": [
+    "src/mvdm-host/wow32/wdde.h"
+  ],
+  "commit": "Commit containing this receipt",
+  "limits": "Nine files restore layout only; meaningful source and excluded branch selection unchanged. wdde.h unchanged after complete review.43 remaining points pending owner, not approved.18 whole points restored; two extra lines reduced inside retained wdde.c points. Raw excluded-body layout growth is separately reported per file; main nonerror totals include all selected newline/EOF/#line differences. No original guest changes. Addon/tool consolidation remains P70; this batch does not claim another addon behavior change.",
+  "addon_identity_recheck": {
+    "scope": "Identity recheck of33 P70 moved files; no new addon behavior acceptance claim",
+    "files": [
+      {
+        "path": "src/addon/tools-exe/grp/BUILD.CMD",
+        "sha256": "81c77b244e833dc3753436a132cc0465e7297049abc75cd55eba61690a5207ad",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/grp/grp.c",
+        "sha256": "8e13211f337374038b128cb8f940bed03834afe7f10680a369864cfe1d993b3a",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/grp/README.md",
+        "sha256": "d4c8d2e0ae95db0283a86462a07c6a05a4503e3ad8618dcbeda9c30ac5f87d1f",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/hash/BUILD.CMD",
+        "sha256": "0f6aca22aa2d0f28c1af00b58d7fa8a7d528c68b16e2bdd89f12a9e9e0a9beba",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/hash/hash.c",
+        "sha256": "2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/hash/README.md",
+        "sha256": "8294ab5b52eb41fdeed00d1bf6bfcc3faec5a16fa5a220080952c3322a859ce0",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/ini/ini.c",
+        "sha256": "314367716dbe2d9adca84d3f342423fdda18ec4b9fc62d1c5a3991d3d7eb0af0",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/ini/README.md",
+        "sha256": "d36222355679579cbd9ec966001f761954e0ce9d6ea9d3602ad1fa44689e4f08",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/lnk/BUILD.CMD",
+        "sha256": "955579ac4043d2587a12cdae697a3dc1185434d6c3bff8663f26bcf2c810b0e9",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/lnk/lnk.c",
+        "sha256": "5e7f5b6554d4a20d5e65c49ad266a17b08dedaa3cd93690c4d83d822dccf92b9",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/lnk/README.md",
+        "sha256": "7276f1861f8e84532f8c6f05aa1052086cc0e43bbb521c831ea3064a4de69d87",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/pif/BUILD.CMD",
+        "sha256": "cdfa8710cf2e539c3bea86eda9ab10f1fc9bf62316b5d74bba4bb39bac948002",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/pif/pif.c",
+        "sha256": "f5f0551127dcad9b22e5a94f1bf53648bcfcc3a67f8a4c8c00f4f10885747bfc",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/pif/README.md",
+        "sha256": "1e557f55494e0b8fe4a7b58e9f62663ceaa560e02b1c65471f6a5cf182e4fd12",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/szdd/BUILD.CMD",
+        "sha256": "b43d721c40689ab2caa56e63af0412c8d5b5c24e6ba238acb5aeeca170bf349e",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/tools-exe/szdd/szdd.c",
+        "sha256": "2cba06e0f0132c7a24d3ee643e8d29923a873ee294128f145627d1d5fd97e2a0",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch30/BUILD.CMD",
+        "sha256": "5e622240dc7ff1a64234661b8ae8ae2716c9297ceda9fa597a1d8d1250c29b84",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch30/patch30.c",
+        "sha256": "53143e8c5d592db0bc9a3ee1aacfcd92292753a8b25853f1e86e41ed0ee8bc6f",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch30/README.md",
+        "sha256": "2d34a0452be51a99f64448448896853250c0695a2f3abcb9e5c09cb908e87f6d",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch31/BUILD.CMD",
+        "sha256": "f46bf800603803b357c819dc6f4cd42d94337411df9364a61ed4de3540f5fcaa",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch31/patch31.c",
+        "sha256": "2ccc44725eba2594fda16bc2492cfbefec5106a99c018b4cb41b29a4337ae092",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch95/BUILD.CMD",
+        "sha256": "d145966ea6c3128f5378f174d4905c45be4586e07035db40178f65d3754a5a38",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch95/deltas.h",
+        "sha256": "e9c62cf3a9eae0865d16ba3f689b7292a9f2a8392352765347b163aa2c9c87cf",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch95/DS-LICENSE.txt",
+        "sha256": "e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch95/patch95.c",
+        "sha256": "4273e671140ee62fb4dc246e67f654e75aebad2b3f308a262910041ca6d3f418",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/patch95/README.md",
+        "sha256": "aad6a4779eca2d55c51fbe9d06c75b962feeb5b1341a60512374254c6c89979d",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/path31/BUILD.CMD",
+        "sha256": "2caea42a858854f9d4a05f0b3f1b79a98f6caeacfb1e954090c1cff36fcef30e",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/path31/path31.c",
+        "sha256": "04658cd2d57fb3a4ceca2e46e96e1453f087f3420dcee6e82e08a63a108e117c",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/path95/BUILD.CMD",
+        "sha256": "5d0f84e2a59d711efa273f1cc948b1209d9597a085b9b9ac730d688294f24c63",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/path95/path95.c",
+        "sha256": "065f4a9fc5c1ed142ee4bc7e7a17d1a99449548be1c2516766ce5fb20999c91a",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/patches/path95/README.md",
+        "sha256": "271b1c461a71d50d4b0cc3e3534455b9a11bfcd2345c7ddb6e582dd4c56873a5",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/mouse-drv/mouse101.asm",
+        "sha256": "99ffff3a1424e6364289970bdfd37c023e330b5369fed4e6acf9b9c663bf1ee9",
+        "matches_p70": true
+      },
+      {
+        "path": "src/addon/mouse-drv/mouse30.asm",
+        "sha256": "7c6075f9f0e192166bdaea14caceb3a47da222ea7112bbb445a5009477c359b9",
+        "matches_p70": true
+      }
+    ]
+  }
+}

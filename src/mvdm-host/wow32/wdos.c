@@ -1139,10 +1139,36 @@ ULONG FASTCALL WK32GetCurrentDate(PVDMFRAME pFrame)
 
 
 #if 0
-#line 1142
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1172
 
 /* WK32DeviceIOCTL - Emulate misc. DOS IOCTLs
  *
