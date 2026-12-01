@@ -1,102 +1,167 @@
-{"schema":1,"drivers":[
 {
-  "acceptance" : "verified",
-  "file" : "MOUSE101.DRV",
-  "id" : "win101",
-  "source" : "src/addon/mouse101/mouse101.asm",
-  "sourceSha256" : "7C3E2798D6FD1578DA22E0EE0A9E209196A494F10821AE3872DADEF686670752"
-,
-"sha256":"DC01039B0FC2B7E9244F31A42A4AAA9ED10613291557B4B6E2695ECE1BA5666E"}
-,
-{
-  "acceptance" : "candidate",
-  "architecture" : "i386-real-mode",
-  "file" : "compat95.sys",
-  "id" : "win95-compat",
-  "kind" : "dos-character-driver",
-  "source" : "src/addon/compat95/compat95.asm",
-  "sourceSha256" : "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E",
-  "sources" :
-  [
+  "schema": 1,
+  "drivers": [
     {
-      "name" : "compat95.asm",
-      "sha256" : "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E"
+      "acceptance": "verified",
+      "file": "MOUSE101.DRV",
+      "id": "win101",
+      "source": "src/addon/mouse-drv/mouse101.asm",
+      "sourceSha256": "99FFFF3A1424E6364289970BDFD37C023E330B5369FED4E6ACF9B9C663BF1EE9",
+      "sha256": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8",
+      "evidence": "docs/etc/evidence/t485-s1/s23-addon-layout-review.md",
+      "verifiedScope": "Exact prior MOUSE203 bytes; recorded Win1.01 original Setup completion and installed desktop mouse/menu/normal-exit test on recorded host hash. Not P70 Full or physical RDP acceptance."
     },
     {
-      "name" : "bootlogo.inc",
-      "sha256" : "21DB3DB939A0D8FD14939063D70D1AC6089D4F025642740003A07702BB318FD7"
+      "acceptance": "candidate",
+      "architecture": "i386-real-mode",
+      "file": "compat95.sys",
+      "id": "win95-compat",
+      "kind": "dos-character-driver",
+      "source": "src/addon/compat95/compat95.asm",
+      "sourceSha256": "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E",
+      "sources": [
+        {
+          "name": "compat95.asm",
+          "sha256": "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E"
+        },
+        {
+          "name": "bootlogo.inc",
+          "sha256": "21DB3DB939A0D8FD14939063D70D1AC6089D4F025642740003A07702BB318FD7"
+        },
+        {
+          "name": "root.inc",
+          "sha256": "CB80038540E4363650921A85FCBBCF19F44D2BB26A82A50544995B3E144F639D"
+        },
+        {
+          "name": "rmm.inc",
+          "sha256": "671C6D5C56941DEFB47A3CBBC876A5EF3095E53810F0C67560C07C50BFFA294C"
+        }
+      ],
+      "sha256": "C75064CD5E245474C126EEFFE43DE3D585046141AA918CCD1E698E1E52E55734"
     },
     {
-      "name" : "root.inc",
-      "sha256" : "CB80038540E4363650921A85FCBBCF19F44D2BB26A82A50544995B3E144F639D"
+      "acceptance": "candidate",
+      "architecture": "i386-protected-mode",
+      "evidence": "docs/etc/evidence/m0-t481-s8-mouse.md",
+      "file": "ntvdm64.386",
+      "id": "ntvdm64",
+      "kind": "static-vxd",
+      "source": "src/addon/ntvdm64-386/ntvdm64.asm",
+      "sourceSha256": "B8B37812839D0652A1D87709315D76459F05FAE860779A0A99F20911FBA22643",
+      "verifiedScope": "S8 manual-test candidate: Win3.1 EDIT.EXE and EDIT.COM full-screen pointer frames observed; dual-editor normal exit passed without switching. Switch-back input and exit automation and Win95 regression are unverified.",
+      "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB"
     },
     {
-      "name" : "rmm.inc",
-      "sha256" : "671C6D5C56941DEFB47A3CBBC876A5EF3095E53810F0C67560C07C50BFFA294C"
+      "acceptance": "candidate",
+      "architecture": "i386-protected-mode",
+      "evidence": "artifacts/t481-s5/qualification001.json",
+      "file": "insignia.386",
+      "id": "insignia-niddb",
+      "kind": "static-vxd",
+      "source": "src/addon/insignia-386/insignia.asm",
+      "sourceSha256": "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F",
+      "verifiedScope": "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified.",
+      "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+    },
+    {
+      "acceptance": "verified",
+      "evidence": "docs/etc/evidence/mouse30-unification.md",
+      "file": "MOUSE30.DRV",
+      "id": "win30",
+      "source": "src/addon/mouse-drv/mouse30.asm",
+      "sourceSha256": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+      "verifiedScope": "Byte-identical shared Win3.0 container; Win3.1 standard/enhanced and Win95 USER movement/button checks on pinned P55 runtime; Win31 exit0, Win95 accepted exit1; setup package apply/unapply. No physical RDP or Full claim.",
+      "sha256": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC"
+    }
+  ],
+  "utilities": [
+    {
+      "id": "hash",
+      "file": "HASH.EXE",
+      "architecture": "amd64",
+      "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9",
+      "source": "src/addon/tools-exe/hash/hash.c",
+      "sourceSha256": "2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"
+    },
+    {
+      "id": "grp",
+      "file": "GRP.EXE",
+      "architecture": "amd64",
+      "sha256": "2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D",
+      "source": "src/addon/tools-exe/grp/grp.c",
+      "sourceSha256": "8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"
+    },
+    {
+      "id": "ini",
+      "file": "INI.EXE",
+      "architecture": "amd64",
+      "sha256": "2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5",
+      "source": "src/addon/tools-exe/ini/ini.c",
+      "sourceSha256": "314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"
+    },
+    {
+      "id": "lnk",
+      "file": "LNK.EXE",
+      "architecture": "amd64",
+      "sha256": "D90E386DA1E5830030373CABAB98108076D38D628EAA79011BDA53A2E9BB8E46",
+      "source": "src/addon/tools-exe/lnk/lnk.c",
+      "sourceSha256": "5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9"
+    },
+    {
+      "id": "szdd",
+      "file": "SZDD.EXE",
+      "architecture": "amd64",
+      "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027",
+      "source": "src/addon/tools-exe/szdd/szdd.c",
+      "sourceSha256": "2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0"
+    },
+    {
+      "id": "patch30",
+      "file": "patch30.exe",
+      "architecture": "amd64",
+      "sha256": "FD4BD6676708B53A6DFB5CABC8405EA8CB4A1A43404A692A4DDBE7A1A822F1B2",
+      "source": "src/addon/patches/patch30/patch30.c",
+      "sourceSha256": "53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F"
+    },
+    {
+      "id": "patch31",
+      "file": "patch31.exe",
+      "architecture": "amd64",
+      "sha256": "BBD74DA255B8490254610FEFEEFE5E6166101AB147D190C658C62931746ECE18",
+      "source": "src/addon/patches/patch31/patch31.c",
+      "sourceSha256": "2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092"
+    },
+    {
+      "id": "path31",
+      "file": "path31.exe",
+      "architecture": "amd64",
+      "sha256": "55776412EA3D06E136C3B738C7B622CDA0C7DCDF48C22EF6D6F7EAC36E47B3E8",
+      "source": "src/addon/patches/path31/path31.c",
+      "sourceSha256": "04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"
+    },
+    {
+      "id": "patch95",
+      "file": "patch95.exe",
+      "architecture": "amd64",
+      "sha256": "559254B4A94E82DF50E0C23298E92573434C5E81CFB4A4C6BC42798C9B852739",
+      "source": "src/addon/patches/patch95/patch95.c",
+      "sourceSha256": "4273E671140EE62FB4DC246E67F654E75AEBAD2B3F308A262910041CA6D3F418"
+    },
+    {
+      "id": "path95",
+      "file": "path95.exe",
+      "architecture": "amd64",
+      "sha256": "A8BAE60971A401C268565356D1A3D05336023126FD541AB9DA2C6143B00E27D3",
+      "source": "src/addon/patches/path95/path95.c",
+      "sourceSha256": "065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A"
+    },
+    {
+      "id": "pif",
+      "file": "PIF.EXE",
+      "architecture": "amd64",
+      "sha256": "8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5",
+      "source": "src/addon/tools-exe/pif/pif.c",
+      "sourceSha256": "F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"
     }
   ]
-,
-"sha256":"C75064CD5E245474C126EEFFE43DE3D585046141AA918CCD1E698E1E52E55734"}
-,
-{
-  "acceptance" : "candidate",
-  "architecture" : "i386-protected-mode",
-  "evidence" : "docs/etc/evidence/m0-t481-s8-mouse.md",
-  "file" : "ntvdm64.386",
-  "id" : "ntvdm64",
-  "kind" : "static-vxd",
-  "source" : "src/addon/ntvdm64-386/ntvdm64.asm",
-  "sourceSha256" : "B8B37812839D0652A1D87709315D76459F05FAE860779A0A99F20911FBA22643",
-  "verifiedScope" : "S8 manual-test candidate: Win3.1 EDIT.EXE and EDIT.COM full-screen pointer frames observed; dual-editor normal exit passed without switching. Switch-back input and exit automation and Win95 regression are unverified."
-,
-"sha256":"A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB"}
-,
-{
-  "acceptance" : "candidate",
-  "architecture" : "i386-protected-mode",
-  "evidence" : "artifacts/t481-s5/qualification001.json",
-  "file" : "insignia.386",
-  "id" : "insignia-niddb",
-  "kind" : "static-vxd",
-  "source" : "src/addon/insignia-386/insignia.asm",
-  "sourceSha256" : "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F",
-  "verifiedScope" : "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified."
-,
-"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
-,
-{
-  "acceptance" : "verified",
-  "evidence" : "docs/etc/evidence/win203-setup.md",
-  "file" : "MOUSE203.DRV",
-  "id" : "win203",
-  "sharedSource" : "src/addon/mouse101/mouse101.asm",
-  "sharedSourceSha256" : "7C3E2798D6FD1578DA22E0EE0A9E209196A494F10821AE3872DADEF686670752",
-  "source" : "src/addon/mouse203/mouse203.asm",
-  "sourceSha256" : "75D079AE3A916031639CB364336E16C7B80BE57568708E331068BB61D0D7B357",
-  "verifiedScope" : "Original Wang 2.03 Setup, IBM VGA startup, INT33 mock36/real11, mouse menus, Notepad save and exit, Windows exit0. Private-desktop input-sink test; physical/RDP acceptance pending."
-,
-"sha256":"67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8"}
-,
-{
-  "acceptance" : "verified",
-  "evidence" : "docs/etc/evidence/mouse30-unification.md",
-  "file" : "MOUSE30.DRV",
-  "id" : "win30",
-  "source" : "src/addon/mouse30/mouse30.asm",
-  "sourceSha256" : "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
-  "verifiedScope" : "Byte-identical shared Win3.0 container; Win3.1 standard/enhanced and Win95 USER movement/button checks on pinned P55 runtime; Win31 exit0, Win95 accepted exit1; setup package apply/unapply. No physical RDP or Full claim."
-,
-"sha256":"B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC"}
-],"utilities":[
-{"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"138781C69EE89355778C50E10B9937D1494D9DABB3B7F0DBEDE47558F940DAE6","source":"src/addon/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
-,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"BA83448A48EBDFC9F682F3D95A93045EE7ED765022FF078BCAF46FE7C45C6BB9","source":"src/addon/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}
-,{"id":"ini","file":"INI.EXE","architecture":"amd64","sha256":"904AD071338C21423E9BC2EFD53E630BCA2706B663F8DC58C6E21749CECD1862","source":"src/addon/ini/ini.c","sourceSha256":"314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"}
-,{"id":"lnk","file":"LNK.EXE","architecture":"amd64","sha256":"76D2C4F438EEA451722DF64D61DDB3F19302DFAB94F36C0018A00B6B8F79C643","source":"src/addon/lnk/lnk.c","sourceSha256":"5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9"}
-,{"id":"szdd","file":"SZDD.EXE","architecture":"amd64","sha256":"935387EAE2DC2A3C4B055CC2B3A6DC3A1CDFA8BC2CC6BF96454CF2C0EED9EF9D","source":"src/addon/szdd/szdd.c","sourceSha256":"2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0"}
-,{"id":"patch30","file":"patch30.exe","architecture":"amd64","sha256":"EBBB593C154CDD17DB3C36A0CE3A0C599D86D2C1C42B314668F7B495C9BA6FDF","source":"src/addon/patch30/patch30.c","sourceSha256":"53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F"}
-,{"id":"patch31","file":"patch31.exe","architecture":"amd64","sha256":"5F668F98E187811126B1A63141F1A4A220A3573249231D60384C20FE415DB046","source":"src/addon/patch31/patch31.c","sourceSha256":"2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092"}
-,{"id":"path31","file":"path31.exe","architecture":"amd64","sha256":"4EE908499834D5A3BCF63267B85ABFC66D486DD3E6EDC1E603B681CCF9E2D2A9","source":"src/addon/path31/path31.c","sourceSha256":"04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"}
-,{"id":"patch95","file":"patch95.exe","architecture":"amd64","sha256":"49489BC09AD3CF241CE412E7DED76A29FFDA8AFD7022B91C09CE56EEED8146DD","source":"src/addon/patch95/patch95.c","sourceSha256":"44D697791C7E69148CF12A6A98EF560C5B3526D6CFCF5A8DD3C029B319AF7DA1"}
-,{"id":"path95","file":"path95.exe","architecture":"amd64","sha256":"B884F6D1AFCA2ADB7B4356E0A386F681188FD5215381E47062E3694960C45AAB","source":"src/addon/path95/path95.c","sourceSha256":"6F844E6B38C45FEC4DE45B285165ED9D6EECBB702BDF3473107C2C2B34473C9E"}
-,{"id":"pif","file":"PIF.EXE","architecture":"amd64","sha256":"960CA914C9BD33B69E166516EBE5345091B37542ABB00D99278C1031B3DD7B34","source":"src/addon/pif/pif.c","sourceSha256":"F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"}
-]}
+}

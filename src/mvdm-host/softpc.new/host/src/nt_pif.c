@@ -18,7 +18,7 @@ This line causes this file to be build with a checkin of NT_PIF.H
 #include "insignia.h"
 #include "host_def.h"
 
-#include "../../../inc/pif.h"
+#include <pif.h>
 #include "nt_pif.h"
 #include "nt_reset.h"
 #include <oemuni.h>
@@ -51,9 +51,10 @@ unsigned short fSBCSMode = 0;
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
 #endif // NEC_98
 
-#line 58
 /*  GetPIFConfigFile
  *
  *  Copies PIF file specified name of config.sys\autoexec.bat
@@ -88,7 +89,7 @@ VOID GetPIFConfigFiles(BOOL bConfig, char *pchFileName)
    if (!*ppch)
       {
        dw = NtvdmGetSystemDirectoryA(pchFileName, MAX_PATH);
-       if (!dw || dw >= MAX_PATH) return;
+       if (!dw) return;
        if (*(pchFileName+dw-1) != achSlash[0])
 #line 93
            strcat(pchFileName, achSlash);
@@ -151,8 +152,8 @@ BOOL GetPIFData(PIF_DATA * pd, char *PifName)
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 153
     HFILE		filehandle;
     char                pathBuff[MAX_PATH*2];
     BOOL                bGot386;
@@ -178,7 +179,18 @@ BOOL GetPIFData(PIF_DATA * pd, char *PifName)
         // if no PifName, use %windir%\_default.pif
     if (!*PifName) {
         dw = NtvdmGetWindowsDirectoryA(pathBuff, sizeof(pathBuff) - sizeof(achDef));
-#line 190
+        if (dw && dw <= sizeof(pathBuff) - sizeof(achDef)) {
+            strcat(pathBuff, achDef);
+            if (GetFileAttributes(pathBuff) != (DWORD)-1) {
+                PifName = pathBuff;
+                }
+            }
+        }
+
+        // if _default.pif isn't there, try again with non-virtualized (TS)
+        // %windir%\_default.pif
+    if (!*PifName) {
+        dw = NtvdmGetWindowsDirectoryA(pathBuff, sizeof(pathBuff) - sizeof(achDef));
         if (!dw || dw > sizeof(pathBuff) - sizeof(achDef)) {
             return FALSE;            // give it up... use default settings
             }
@@ -414,8 +426,23 @@ if (!strcmp(exthdr.extsig, STDHDRSIG))
 #endif // JAPAN
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 439
          }  // while !lastheader
 
    /* pif file handling strategies on NT:

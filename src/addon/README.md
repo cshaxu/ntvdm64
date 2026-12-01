@@ -10,21 +10,21 @@ Microsoft guest sources, installed systems and media are not build targets.
 | compat95 | compat95.asm plus bootlogo.inc/root.inc → compat95.sys | tools/build-addon.cmd compat95 |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
-| grp | grp.c → GRP.EXE | grp/BUILD.CMD |
-| hash | hash.c → HASH.EXE | hash/BUILD.CMD |
-| lnk | lnk.c → LNK.EXE | lnk/BUILD.CMD |
-| mouse101 | mouse101.asm → MOUSE101.DRV | tools/build-addon.cmd mouse101 |
-| mouse203 | mouse203.asm + mouse101.asm → MOUSE203.DRV | tools/build-addon.cmd mouse203 |
-| mouse30 | mouse30.asm → MOUSE30.DRV (Win3.0/3.1/95 protected mode) | tools/build-addon.cmd mouse30 |
+| grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
+| hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
+| ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
+| lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
+| mouse-drv (real) | mouse101.asm → MOUSE101.DRV | tools/build-addon.cmd mouse101 |
+| mouse-drv (protected) | mouse30.asm → MOUSE30.DRV (Win3.0/3.1/95 protected mode) | tools/build-addon.cmd mouse30 |
 | patch30 | patch30.c → patch30.exe | tools/build-addon.cmd patch30 |
-| patch31 | patch31.c → patch31.exe | patch31/BUILD.CMD |
-| patch95 | patch95.c → patch95.exe | patch95/BUILD.CMD |
-| path95 | path95.c → path95.exe | path95/BUILD.CMD |
-| path31 | path31.c → path31.exe | path31/BUILD.CMD |
-| pif | pif.c → PIF.EXE | pif/BUILD.CMD |
-| szdd | szdd.c → SZDD.EXE | szdd/BUILD.CMD |
+| patch31 | patch31.c → patch31.exe | patches/patch31/BUILD.CMD |
+| patch95 | patch95.c → patch95.exe | patches/patch95/BUILD.CMD |
+| path95 | path95.c → path95.exe | patches/path95/BUILD.CMD |
+| path31 | path31.c → path31.exe | patches/path31/BUILD.CMD |
+| pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
+| szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
 
-The native tools are AMD64 standalone programs. The three mouse drivers
+The native tools are AMD64 standalone programs. The two mouse drivers
 are independent Windows NE add-ons; compat95 is an independent real-mode DOS
 driver. They are not linked into the eleven host components. Driver source and
 output identity alone does not establish guest runtime acceptance.
@@ -45,7 +45,7 @@ carry `build.sha256` and `build.inputs.json`, binding output identity to source
 and tool hashes. The configure-time `source-inputs.json` is not a build receipt.
 The `compat95-control` target builds the no-logo control separately.
 
-`mouse101-tests`, `mouse203-tests` and `mouse30-tests` build independently authored probe
+`mouse101-tests` and `mouse30-tests` build independently authored probe
 programs, separately from release targets. Existing observation runners invoke
 these targets and check NE structure; their assertion languages are not build
 dependencies. No original Microsoft guest is rebuilt.

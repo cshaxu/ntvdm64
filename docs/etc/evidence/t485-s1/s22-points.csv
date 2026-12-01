@@ -811,24 +811,11 @@ X05953,src/mvdm-host/softpc.new/host/src/nt_msscs.c,replace,201,204,1,1,verified
 X05954,src/mvdm-host/softpc.new/host/src/nt_msscs.c,replace,313,316,70,2,verified-pending-owner,"s23-host-memory-mouse-review.md: scs_init calls AddSystemFiles on its first command. The entire original body creates hidden/system/read-only C:/MSDOS.SYS and C:/IO.SYS if absent, solely for the documented Brief installer heuristic. This is an unconditional host-boot-volume write outside the portable runtime boundary. Keep the empty entrypoint; no artificial exclusion guard or substitute algorithm."
 X05957,src/mvdm-host/softpc.new/host/src/nt_msscs.c,replace,734,669,1,1,verified-pending-owner,s23-host-memory-mouse-review.md: Capture the VDD key open result in the existing dwType local so absence can be distinguished from other errors. No new state or second registry path.
 X05958,src/mvdm-host/softpc.new/host/src/nt_msscs.c,replace,739,674,1,3,verified-pending-owner,s23-host-memory-mouse-review.md: Only ERROR_FILE_NOT_FOUND bypasses the original ED_REGVDD dialog; other open errors retain it. An absent optional modern-host VDD configuration is supported. All query/allocation errors and loading remain original.
-X05962,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,142,125,0,1,unreviewed,
-X05963,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,198,181,0,1,unreviewed,
-X05964,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,212,195,0,1,unreviewed,
-X05965,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,241,224,0,1,unreviewed,
-X05966,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,255,238,0,1,unreviewed,
-X05967,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,285,268,0,1,unreviewed,
-X05968,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,299,282,0,1,unreviewed,
-X05969,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,352,335,0,1,unreviewed,
-X05970,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,423,406,0,1,unreviewed,
-X05971,src/mvdm-host/softpc.new/host/src/nt_ntfun.c,insert,439,421,0,1,unreviewed,
-X05972,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,21,21,1,1,unreviewed,
-X05973,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,58,56,0,1,unreviewed,
-X05974,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,91,90,2,4,unreviewed,
-X05975,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,103,104,1,3,unreviewed,
-X05976,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,153,155,0,1,unreviewed,
-X05977,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,177,180,13,2,unreviewed,
-X05978,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,343,335,0,3,unreviewed,
-X05979,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,439,418,0,1,unreviewed,
+X05974,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,91,91,2,4,verified-pending-owner,s23-host-ntfun-pif-review.md: The caller immediately appends config.nt/autoexec.nt. Native system32 is not the portable guest-media package. The existing directory provider returns zero with an empty destination on failure; original append-on-zero would create a root-relative name. Keep only its zero-result guard; the fixed MAX_PATH provider buffer proves the additional upper-bound test unreachable. Actual consumers cmdconf.c ExpandConfigFiles and nt_msscs.c init_lim_configuration_data use the result.
+X05975,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,103,105,1,3,verified-pending-owner,s23-host-ntfun-pif-review.md: Original ExpandEnvironmentStringsOem produces OEM bytes; downstream CreateFileA consumers require ACP bytes. CP1252/437 pound-sign conversion and bounded failure fixture verify the existing single conversion boundary. No duplicate conversion algorithm.
+X05977,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,177,181,1,1,verified-pending-owner,"s23-host-ntfun-pif-review.md: Restore original first default-PIF lookup, attribute check and fallback structure. Bind only GetWindowsDirectory to the existing portable package provider; native host Windows directory is outside the admitted guest package."
+X08229,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,189,193,1,1,verified-pending-owner,"s23-host-ntfun-pif-review.md: Split from X05977 after restoring original intervening code. The original GetSystemWindowsDirectory fallback also uses the existing portable package root. No new directory provider, state, or lookup route; terminal-services virtualization is not provided by this standalone host."
+X05978,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,343,347,0,3,verified-pending-owner,"s23-host-ntfun-pif-review.md: A valid PIF extension chain may contain two WNT records before GetPIFConfigFiles consumes either path. Without the two existing frees, assigning the second allocation loses the first pair. The focused real-TU allocator-count test covers this replacement, then original XP consumption/free. No change to allocation/failure algorithm."
 X05980,src/mvdm-host/softpc.new/host/src/nt_reset.c,insert,51,51,0,2,unreviewed,
 X05981,src/mvdm-host/softpc.new/host/src/nt_reset.c,insert,98,96,0,1,unreviewed,
 X05982,src/mvdm-host/softpc.new/host/src/nt_reset.c,insert,99,98,0,1,unreviewed,

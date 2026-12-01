@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE MOUSE30.DRV MOUSE203.DRV INSIGNIA.386 NTVDM64.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE MOUSE30.DRV MOUSE101.DRV INSIGNIA.386 NTVDM64.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
 set "MULTITASK=0"
@@ -31,7 +31,7 @@ if not "%MODE%"=="0" set "BASE_DRIVER=off"
 if not "%MODE%"=="0" set "MULTITASK_DRIVER=off"
 "%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 set "MOUSE=MOUSE30.DRV"
-if "%MODE%"=="2" set "MOUSE=MOUSE203.DRV"
+if "%MODE%"=="2" set "MOUSE=MOUSE101.DRV"
 "%PATCH%INI.EXE" "%WORK%\SYSTEM.INI" "%WORK%\MOUSE.INI" set boot mouse.drv "%ROOT%\PATCH\%MOUSE%" || goto cleanup
 move /y "%WORK%\MOUSE.INI" "%WORK%\SYSTEM.INI" >nul || goto cleanup
 if /i "%~1"=="--install" goto install_ini

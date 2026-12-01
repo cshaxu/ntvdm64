@@ -120,7 +120,7 @@ foreach ($name in @('SETUP.CMD','WIN.CMD','PIF.EXE','HASH.EXE','SETVER.EXE')) {
 if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE,WIN.CMD') {
     throw 'media PATCH did not contain exactly the declared helpers'
 }
-if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $release "MOUSE$Version.DRV")).Hash) {
+if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $release 'MOUSE101.DRV')).Hash) {
     throw 'media root did not receive the released replacement mouse driver'
 }
 if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV.BAK')).Hash -ne $originalMouse) {

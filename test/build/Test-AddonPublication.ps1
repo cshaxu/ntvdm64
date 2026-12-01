@@ -10,7 +10,7 @@ foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.fil
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 11 -or $current.drivers.Count -ne 6){throw 'Incomplete addon manifest'}
+if($current.schema -ne 1 -or $current.utilities.Count -ne 11 -or $current.drivers.Count -ne 5){throw 'Incomplete addon manifest'}
 function Assert-Equivalent($expected,$actual){
  if($null -eq $expected){if($null -ne $actual){throw 'Unexpected metadata'};return}
  if($expected -is [pscustomobject]){

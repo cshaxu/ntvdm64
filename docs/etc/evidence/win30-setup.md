@@ -32,7 +32,7 @@ recorded in [the corrected layout receipt](setup-adjacent-backups-result.json).
 - NTDOS reports DOS5 but has 33-byte SFT records with an NT handle and no
   filename. Win30's CON-name spacing probe fails. patch30 supplies0x21 at
   three kernel probes and the independent WIN386 probe, retaining original
-  continuations. [Exact ranges and provenance](../../../src/addon/patch30/README.md).
+  continuations. [Exact ranges and provenance](../../../src/addon/patches/patch30/README.md).
 - DOSONLY0 exposed KERNEL/KRNL386 as NE images to host EXEC, producing a
   separate WOW worker and Cannot find NETWORK.DRV. Their DOS stubs find the
   aligned NE header independently. One external pointer byte is cleared in

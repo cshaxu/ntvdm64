@@ -121,8 +121,24 @@ int RemoveCompletedIOCTLs(void **firstBlock, void **lastBlock)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 142
 
         free(remove);               // Deallocate element
     }
@@ -177,8 +193,8 @@ int OutputQueueSize)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 198
 	return(FALSE);
     }
 
@@ -191,8 +207,8 @@ int OutputQueueSize)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 212
 
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
@@ -220,8 +236,8 @@ ULONG  CommMask)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 241
 	return(FALSE);
     }
 
@@ -234,8 +250,8 @@ ULONG  CommMask)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 255
 
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
@@ -264,8 +280,8 @@ PULONG ModemStatus)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 285
 	return(FALSE);
     }
 
@@ -278,8 +294,8 @@ PULONG ModemStatus)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 299
 
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
@@ -331,8 +347,8 @@ PULONG SignalledObj)
 	    // Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 352
 	    SETUPLASTERROR(rtn);
 	    return(FALSE);
 	}
@@ -402,8 +418,8 @@ unsigned char EscapeChar)
     {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 423
 	return(FALSE);
     }
 
@@ -417,8 +433,9 @@ unsigned char EscapeChar)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 439
 
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }

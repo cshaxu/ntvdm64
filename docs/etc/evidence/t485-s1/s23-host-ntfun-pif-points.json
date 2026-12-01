@@ -1,0 +1,624 @@
+{
+  "scope": "S23 P70 DIR files301-302",
+  "files": [
+    {
+      "before": {
+        "order": 773,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_ntfun.c",
+        "original_blob": "07d92fd4b7099681bb3a116bf058d204a0188b39",
+        "original_sha256": "ffb9205301b00de468e9ccd5001f6a0530a9e3d553fd4dfb495e095ce87bc653",
+        "current_sha256": "199a0c2a60e93cb60885fb209b81821d08a5f5195d54638cbb5f8e20342056b9",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 20,
+        "raw_lines": 57,
+        "nonerror_points": 10,
+        "nonerror_lines": 10,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 773,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_ntfun.c",
+        "original_blob": "07d92fd4b7099681bb3a116bf058d204a0188b39",
+        "original_sha256": "ffb9205301b00de468e9ccd5001f6a0530a9e3d553fd4dfb495e095ce87bc653",
+        "current_sha256": "bab8a6dbc462aaed422866ec1a80a282ffc9d77de66322420b3cb32c7f96aca2",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 13,
+        "raw_lines": 68,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 142,
+          "current_line": 125,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 142\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 198,
+          "current_line": 181,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 198\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 212,
+          "current_line": 195,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 212\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 241,
+          "current_line": 224,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 241\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 255,
+          "current_line": 238,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 255\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 285,
+          "current_line": 268,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 285\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 299,
+          "current_line": 282,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 299\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 352,
+          "current_line": 335,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 352\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 423,
+          "current_line": 406,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 423\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 439,
+          "current_line": 421,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 439\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 431,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 10,
+      "original_register": [
+        {
+          "id": "X05962",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "142",
+          "current_line": "125",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05963",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "198",
+          "current_line": "181",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05964",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "212",
+          "current_line": "195",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05965",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "241",
+          "current_line": "224",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05966",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "255",
+          "current_line": "238",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05967",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "285",
+          "current_line": "268",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05968",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "299",
+          "current_line": "282",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05969",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "352",
+          "current_line": "335",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05970",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "423",
+          "current_line": "406",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05971",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_ntfun.c",
+          "kind": "insert",
+          "original_line": "439",
+          "current_line": "421",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X05962",
+        "X05963",
+        "X05964",
+        "X05965",
+        "X05966",
+        "X05967",
+        "X05968",
+        "X05969",
+        "X05970",
+        "X05971"
+      ]
+    },
+    {
+      "before": {
+        "order": 774,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_pif.c",
+        "original_blob": "897aae9b84f5a2fbbd8ab6519e286587a8bea04c",
+        "original_sha256": "89fbba27e602e58639dd7abac83e773faf6ad696deab53711236bbf248a85b7d",
+        "current_sha256": "0081371482ca709b6c8a29eb2ab039a4803b5083fe6852df615538f491ad6d18",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 12,
+        "raw_lines": 60,
+        "nonerror_points": 8,
+        "nonerror_lines": 33,
+        "exclusions": 4,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 774,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_pif.c",
+        "original_blob": "897aae9b84f5a2fbbd8ab6519e286587a8bea04c",
+        "original_sha256": "89fbba27e602e58639dd7abac83e773faf6ad696deab53711236bbf248a85b7d",
+        "current_sha256": "2e0ee78b85472051f5075931caffa295ab9a708547dc4d275fdf8307806a8546",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 63,
+        "nonerror_points": 5,
+        "nonerror_lines": 17,
+        "exclusions": 4,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "replace",
+          "original_line": 21,
+          "current_line": 21,
+          "removed": 1,
+          "added": 1,
+          "old": "#include <pif.h>\n",
+          "new": "#include \"../../../inc/pif.h\"\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 58,
+          "current_line": 56,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 58\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 91,
+          "current_line": 90,
+          "removed": 2,
+          "added": 4,
+          "old": "       dw = GetSystemDirectory(pchFileName, MAX_PATH);\n       if (!dw || *(pchFileName+dw-1) != achSlash[0])\n",
+          "new": "       dw = NtvdmGetSystemDirectoryA(pchFileName, MAX_PATH);\n       if (!dw || dw >= MAX_PATH) return;\n       if (*(pchFileName+dw-1) != achSlash[0])\n#line 93\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 103,
+          "current_line": 104,
+          "removed": 1,
+          "added": 3,
+          "old": "       if (!dw || dw > MAX_PATH+12) {\n",
+          "new": "       if (!dw || dw > MAX_PATH+12 ||\n           !mvdm_softpc_config_path_to_ansi(pchFileName, MAX_PATH+12)) {\n#line 104\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 153,
+          "current_line": 155,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 153\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 177,
+          "current_line": 180,
+          "removed": 13,
+          "added": 2,
+          "old": "        dw = GetWindowsDirectory(pathBuff, sizeof(pathBuff) - sizeof(achDef));\n        if (dw && dw <= sizeof(pathBuff) - sizeof(achDef)) {\n            strcat(pathBuff, achDef);\n            if (GetFileAttributes(pathBuff) != (DWORD)-1) {\n                PifName = pathBuff;\n                }\n            }\n        }\n\n        // if _default.pif isn't there, try again with non-virtualized (TS)\n        // %windir%\\_default.pif\n    if (!*PifName) {\n        dw = GetSystemWindowsDirectory(pathBuff, sizeof(pathBuff) - sizeof(achDef));\n",
+          "new": "        dw = NtvdmGetWindowsDirectoryA(pathBuff, sizeof(pathBuff) - sizeof(achDef));\n#line 190\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 343,
+          "current_line": 335,
+          "removed": 0,
+          "added": 3,
+          "old": "",
+          "new": "\t\tfree(pchConfigFile);\n\t\tfree(pchAutoexecFile);\n#line 343\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 439,
+          "current_line": 418,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 439\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 91,
+          "current_line": 91,
+          "removed": 2,
+          "added": 4
+        },
+        {
+          "kind": "replace",
+          "original_line": 103,
+          "current_line": 105,
+          "removed": 1,
+          "added": 3
+        },
+        {
+          "kind": "replace",
+          "original_line": 177,
+          "current_line": 181,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 189,
+          "current_line": 193,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 343,
+          "current_line": 347,
+          "removed": 0,
+          "added": 3
+        }
+      ],
+      "checked": 459,
+      "mismatches": [],
+      "selected_tokens_unchanged": false,
+      "exclusions_unchanged": 4,
+      "original_register": [
+        {
+          "id": "X05972",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "21",
+          "current_line": "21",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05973",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "insert",
+          "original_line": "58",
+          "current_line": "56",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05974",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "91",
+          "current_line": "90",
+          "removed": "2",
+          "added": "4",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05975",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "103",
+          "current_line": "104",
+          "removed": "1",
+          "added": "3",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05976",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "insert",
+          "original_line": "153",
+          "current_line": "155",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05977",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "177",
+          "current_line": "180",
+          "removed": "13",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05978",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "insert",
+          "original_line": "343",
+          "current_line": "335",
+          "removed": "0",
+          "added": "3",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05979",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "insert",
+          "original_line": "439",
+          "current_line": "418",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05974",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "91",
+          "current_line": "91",
+          "removed": "2",
+          "added": "4",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-ntfun-pif-review.md: The caller immediately appends config.nt/autoexec.nt. Native system32 is not the portable guest-media package. The existing directory provider returns zero with an empty destination on failure; original append-on-zero would create a root-relative name. Keep only its zero-result guard; the fixed MAX_PATH provider buffer proves the additional upper-bound test unreachable. Actual consumers cmdconf.c ExpandConfigFiles and nt_msscs.c init_lim_configuration_data use the result."
+        },
+        {
+          "id": "X05975",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "103",
+          "current_line": "105",
+          "removed": "1",
+          "added": "3",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-ntfun-pif-review.md: Original ExpandEnvironmentStringsOem produces OEM bytes; downstream CreateFileA consumers require ACP bytes. CP1252/437 pound-sign conversion and bounded failure fixture verify the existing single conversion boundary. No duplicate conversion algorithm."
+        },
+        {
+          "id": "X05977",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "177",
+          "current_line": "181",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-ntfun-pif-review.md: Restore original first default-PIF lookup, attribute check and fallback structure. Bind only GetWindowsDirectory to the existing portable package provider; native host Windows directory is outside the admitted guest package."
+        },
+        {
+          "id": "X08229",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "replace",
+          "original_line": "189",
+          "current_line": "193",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-ntfun-pif-review.md: Split from X05977 after restoring original intervening code. The original GetSystemWindowsDirectory fallback also uses the existing portable package root. No new directory provider, state, or lookup route; terminal-services virtualization is not provided by this standalone host."
+        },
+        {
+          "id": "X05978",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+          "kind": "insert",
+          "original_line": "343",
+          "current_line": "347",
+          "removed": "0",
+          "added": "3",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-ntfun-pif-review.md: A valid PIF extension chain may contain two WNT records before GetPIFConfigFiles consumes either path. Without the two existing frees, assigning the second allocation loses the first pair. The focused real-TU allocator-count test covers this replacement, then original XP consumption/free. No change to allocation/failure algorithm."
+        }
+      ],
+      "retired_ids": [
+        "X05972",
+        "X05973",
+        "X05976",
+        "X05979"
+      ]
+    }
+  ],
+  "pending_ids": [
+    "X05974",
+    "X05975",
+    "X05977",
+    "X08229",
+    "X05978"
+  ],
+  "delivered": true,
+  "verification": {
+    "build_exit": 0,
+    "unit_exit": 0,
+    "unit_results": [
+      {
+        "sha256": "CD963DD4CDFE094838AABFB4129C1C99BD1E6F617B881363225BC6A9343A4883",
+        "name": "oemuni-pif-fault-fixture",
+        "exit": 0
+      },
+      {
+        "sha256": "C7DBF07EBB2A1E05CBDA3D8DF3F234A97BD56E08FE6B6D855D31B4B98E14374F",
+        "name": "oemuni-pif-parser-fixture",
+        "exit": 0
+      },
+      {
+        "sha256": "4197EEFF05F941393FC3F28D287CDFF58FFAE5539363EB667EFFD3DCCBF27C42",
+        "name": "oemuni-pif-root-fixture",
+        "exit": 0
+      },
+      {
+        "sha256": "98CF125F20C6ED7A78552AD6A29E857F11858B79BAE3812A011A3FE43B3B2508",
+        "name": "oemuni-pif-caller-fixture",
+        "exit": 0
+      },
+      {
+        "sha256": "186A2B1ACC93E534E5E6C44B0E3B8E2E510E0D2E5139AEA14A72F6774457E0AB",
+        "name": "oemuni-config-path-fixture",
+        "exit": 0
+      }
+    ],
+    "source_hashes_verified": 3086,
+    "guest_exact": 1746,
+    "publication": 26,
+    "final_package_tests": "Product8/8",
+    "commit": "Commit containing s23-p70-result.json",
+    "inputs": {
+      "src/mvdm-host/softpc.new/host/src/nt_ntfun.c": "bab8a6dbc462aaed422866ec1a80a282ffc9d77de66322420b3cb32c7f96aca2",
+      "src/mvdm-host/softpc.new/host/src/nt_pif.c": "2e0ee78b85472051f5075931caffa295ab9a708547dc4d275fdf8307806a8546"
+    },
+    "fixture_sources": {
+      "test/mvdm/oemuni/oemuni_pif_caller_fixture.c": "0789f44a7902f4c582ce41e152f713ccc3cc259bc34508ecbdf2e177a6ca1af5",
+      "test/mvdm/oemuni/oemuni_pif_fault_fixture.c": "79fb1573195d37687429df654b124bb1b568174ad2b10fa8faccfada84a966ee",
+      "test/mvdm/oemuni/oemuni_pif_parser_fixture.c": "bbce1c1ed95a78e818d3e715a20ce59957f5e636c32938109f43ce91e34d978e",
+      "test/mvdm/oemuni/oemuni_pif_root_fixture.c": "ee97f213569bbcc73a2e08271fa737444707f688c7ccbb7ae201d4b76da49a79",
+      "test/mvdm/oemuni/oemuni_config_path_fixture.c": "1c1bcde48ce6d7a3daa25985f55cba97944b7309cbfb7180ae7b37062bd0ab45"
+    }
+  },
+  "delivery": {
+    "receipt": "s23-p70-result.json",
+    "build": 0,
+    "publication": 26,
+    "product_gates": 8
+  }
+}

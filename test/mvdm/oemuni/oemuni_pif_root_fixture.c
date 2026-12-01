@@ -15,7 +15,7 @@ int RcMessageBox(UINT id,CHAR *a,CHAR *b,DWORD flags)
 int main(int argc, char **argv)
 {
     session instance; char temp[MAX_PATH],root[MAX_PATH],path[MAX_PATH],copy[MAX_PATH],small[2];
-    STDPIF standard;PIFEXTHDR header;PIF_DATA data;HANDLE file;DWORD written;
+    PIFOLD286STR standard;PIFEXTHEADER header;PIF_DATA data;HANDLE file;DWORD written;
 
     if (argc == 1) {
         char image[MAX_PATH], directory[MAX_PATH], child[MAX_PATH], command[MAX_PATH+8];

@@ -8,12 +8,12 @@ Existing PATCH directories are preserved; unapply this package before reapplying
 Run the media copy's PATCH\SETUP.CMD with run16 available on PATH. It uses a
 dedicated short-path DOS profile and a minimal child environment to run Setup. Complete Setup, then
 enter the actual installation directory. Finalization copies one WIN.CMD,
-PIF.EXE, INI.EXE, MOUSE30.DRV, MOUSE203.DRV, INSIGNIA.386 and NTVDM64.386 into
+PIF.EXE, INI.EXE, MOUSE30.DRV, MOUSE101.DRV, INSIGNIA.386 and NTVDM64.386 into
 the installed PATCH and configures SYSTEM.INI with the existing INI utility.
-Graphical Setup runs in real mode and uses the shared MOUSE203 driver:
+Graphical Setup runs in real mode and uses the shared MOUSE101 driver:
 APPLY replaces the compressed media MOUSE.DRV and preserves its original
 beside it as MOUSE.DRV.BAK. The installed launcher still selects MOUSE30
-for protected modes and MOUSE203 for real mode.
+for protected modes and MOUSE101 for real mode.
 
 Installed PATCH\WIN.CMD asks, in order:
 
@@ -24,8 +24,7 @@ Installed PATCH\WIN.CMD asks, in order:
 Every default is 0. Enhanced mode always enables INSIGNIA.386. Standard and
 Real modes comment both enhanced-driver entries. Each launch regenerates one
 WIN.PIF, CONFIG.NT and AUTOEXEC.NT. Mouse selection is MOUSE30.DRV for protected
-modes and MOUSE203.DRV for Real mode. MOUSE203 reuses the mouse101 implementation
-with its Windows 2.x module container. Do not reconfigure a running installation.
+modes and MOUSE101.DRV for Real mode. MOUSE101 is the shared real-mode driver with the Windows 2.x-compatible container. Do not reconfigure a running installation.
 
 The native patch30 addon adapts recognized Win30 kernels offline:
 five bytes in each KERNEL/KRNL286/KRNL386 and ten in WIN386 supply the NTDOS

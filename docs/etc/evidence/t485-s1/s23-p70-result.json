@@ -1,0 +1,313 @@
+{
+  "scope": "T485 S23 P70 files301-302 and owner addon consolidation",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 997,
+    "nonerror_different": 343,
+    "points": 3136,
+    "lines": 41163,
+    "deleted": 33223,
+    "added": 7940
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 998,
+    "nonerror_different": 342,
+    "points": 3123,
+    "lines": 41137,
+    "deleted": 33211,
+    "added": 7926
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 1,
+    "nonerror_different": -1,
+    "points": -13,
+    "lines": -26,
+    "deleted": -12,
+    "added": -14
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "4DC3E8C764782C0D0C3154346B6891145031B734BCC47D9041A583BBF400739D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "4DC3E8C764782C0D0C3154346B6891145031B734BCC47D9041A583BBF400739D"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "8E93C0FDC7BB8ED2847B1952FA5E9431D10CBD3A75AB593F46F280809CFEB739"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "8E93C0FDC7BB8ED2847B1952FA5E9431D10CBD3A75AB593F46F280809CFEB739"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "A2258139ECEB705B7D6148F98C05BC8CA3B6D2FB703AE1887C8C06FBFB625505"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "A2258139ECEB705B7D6148F98C05BC8CA3B6D2FB703AE1887C8C06FBFB625505"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "E14BBCB57D1A7FBD35AD7C065770C79A47D3DF390B34A0FE0B07BBB0B8668736"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "E14BBCB57D1A7FBD35AD7C065770C79A47D3DF390B34A0FE0B07BBB0B8668736"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "F552F1C50661C183919CAD16F3E780BE44C1BDD413E8C9AABAD3386B4452ECD5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "F552F1C50661C183919CAD16F3E780BE44C1BDD413E8C9AABAD3386B4452ECD5"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "B2A2012254C45C78DA7B76990F4F0D582DCC7EAEC01365384DEE1E291A9067F7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "B2A2012254C45C78DA7B76990F4F0D582DCC7EAEC01365384DEE1E291A9067F7"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "ECB0FC4D772731C2C5F54C7FD15BD75E47A225B8C4346F935071C469C5B7A70E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "ECB0FC4D772731C2C5F54C7FD15BD75E47A225B8C4346F935071C469C5B7A70E"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "31F82355FFE138EAB19826CD8F628338EFAB118E18BC3DE611F631E5711304E9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "31F82355FFE138EAB19826CD8F628338EFAB118E18BC3DE611F631E5711304E9"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "B319AE10A190410E56D09C4EB4C2604E05990F96C622B87FB8F86D310947F938"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "B319AE10A190410E56D09C4EB4C2604E05990F96C622B87FB8F86D310947F938"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "AF87CBF4BCABAA89F58CD92208CBCD81F9CAC770043FA979C83F943EAD4583F4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "AF87CBF4BCABAA89F58CD92208CBCD81F9CAC770043FA979C83F943EAD4583F4"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "83093AD2566064ACB2755F9A2BA4F093649D389C649AC275FC6F44E9BCE97D09"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "83093AD2566064ACB2755F9A2BA4F093649D389C649AC275FC6F44E9BCE97D09"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "1A0A5EFCFC387AEAB74C95B441ED9921971FCED2C565B71B177313DA9904D218"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "1A0A5EFCFC387AEAB74C95B441ED9921971FCED2C565B71B177313DA9904D218"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "F42C81B19C4E2CE9C14DC378169AACEA12ED705802A9B1CCA5D6B26BCD7668C1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "F42C81B19C4E2CE9C14DC378169AACEA12ED705802A9B1CCA5D6B26BCD7668C1"
+    }
+  ],
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1276,
+      "CleanupMs": 498,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 21551,
+      "CleanupMs": 469,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 17897,
+      "CleanupMs": 498,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 18904,
+      "CleanupMs": 507,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 222,
+      "CleanupMs": 447,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65674,
+      "CleanupMs": 449,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 43694,
+      "CleanupMs": 455,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 39670,
+      "CleanupMs": 475,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "unit_results": [
+    {
+      "sha256": "CD963DD4CDFE094838AABFB4129C1C99BD1E6F617B881363225BC6A9343A4883",
+      "name": "oemuni-pif-fault-fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "C7DBF07EBB2A1E05CBDA3D8DF3F234A97BD56E08FE6B6D855D31B4B98E14374F",
+      "name": "oemuni-pif-parser-fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "4197EEFF05F941393FC3F28D287CDFF58FFAE5539363EB667EFFD3DCCBF27C42",
+      "name": "oemuni-pif-root-fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "98CF125F20C6ED7A78552AD6A29E857F11858B79BAE3812A011A3FE43B3B2508",
+      "name": "oemuni-pif-caller-fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "186A2B1ACC93E534E5E6C44B0E3B8E2E510E0D2E5139AEA14A72F6774457E0AB",
+      "name": "oemuni-config-path-fixture",
+      "exit": 0
+    }
+  ],
+  "addon_checks": {
+    "addon-publication": {
+      "path": "build\\t485-s23\\p70\\addon-publication.log",
+      "sha256": "433afca8e6a5b8887c690a1ae404b50c9c83a27c706aa0c134a7b49ddfd3ccf5"
+    },
+    "mouse101-abi": {
+      "path": "build\\t485-s23\\p70\\mouse101-abi.log",
+      "sha256": "3a98cedeab8fd925861ee14fc9ae85e86ce3271d864c3a75354c81efb1f83890"
+    },
+    "mouse30-abi": {
+      "path": "build\\t485-s23\\p70\\mouse30-abi.log",
+      "sha256": "48a2ab42257959021c51457ca79b9745c6eb5e7548e0e386a58005330fb3cb89"
+    },
+    "pif-tools": {
+      "path": "build\\t485-s23\\p70\\pif-tools.log",
+      "sha256": "32ca0004d3da7385cff12e425a64baced9d179b78738e0479f14e8308a685a17"
+    },
+    "szdd": {
+      "path": "build\\t485-s23\\p70\\szdd.log",
+      "sha256": "8735e87020f5d07bc6276fd349083e6a2a2d17e9a359ad67026336fac6b47c0d"
+    },
+    "win101-package": {
+      "path": "build\\t485-s23\\p70\\win101-package.log",
+      "sha256": "f42f850536e3b6642a6491752d48b5d5dd56df496a49bf12d9fda214337f753c"
+    },
+    "win203-package": {
+      "path": "build\\t485-s23\\p70\\win203-package.log",
+      "sha256": "2fe0e5bd3e003f10ff39241f9e93f9fab486a9598014b4150bb93dfeb609b296"
+    },
+    "packages": {
+      "path": "build\\t485-s23\\p70\\packages.log",
+      "sha256": "b8660d57d6065fdc5a3d8b5a5a4a9aa82cd0e1c0e12e86fd9f678d2d7f125664"
+    },
+    "win95-package": {
+      "path": "build\\t485-s23\\p70\\win95-package.log",
+      "sha256": "5eea8047d20ef26db4262d52d05a28f28f5fa9da14c71cb2bca9056f37af3dcb"
+    }
+  },
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "proof": "s23-host-ntfun-pif-points.json",
+  "addon_proof": "s23-addon-layout-review.json",
+  "completed_files": 302,
+  "initial_points_reviewed": 5986,
+  "initial_points_remaining": 1335,
+  "pending_decisions": 827,
+  "commit": "Commit containing this receipt",
+  "limits": "Product8 and five PIF core fixtures, not Full. Last Full checkpoint300 is P68; next310. Addon media checks are package roundtrips, not new graphical setup acceptance. Prior exact-image Win101 runtime proof retains its own host identity. Guest/archive unchanged.",
+  "attempts": "Initial publication failed during owner addon reorganization; preserved. Initial addon runner omitted mandatory Python argument and waited; owned process stopped after PID/start verification. Passed publication and mouse101 checks retained; only remaining checks resumed noninteractively and passed. Old unrelated broad OEM fixture failures remain recorded, not represented as passing.",
+  "addon_manifest_metadata": "Final manifest adds bounded prior Win101 runtime provenance only; binary hashes unchanged. Producer consumes this tracked manifest as its metadata source."
+}

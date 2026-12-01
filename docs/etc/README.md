@@ -2559,3 +2559,9 @@ post-publication targeted checks.
 - [Shared Win3.0/3.1/95 mouse driver](evidence/mouse30-unification.md).
 
 - [S23 P69 addon/tools submission audit](evidence/t485-s1/s23-p69-result.json).
+
+- [S23 NT host functions and PIF review](evidence/t485-s1/s23-host-ntfun-pif-review.md).
+
+- [S23 P70 addon layout audit](evidence/t485-s1/s23-addon-layout-review.md).
+
+- [S23 P70 PIF and addon delivery](evidence/t485-s1/s23-p70-result.json).

@@ -35,7 +35,13 @@ while ($position -lt $end) {
     $segment = $bytes[$position++]
     for ($index=0; $index -lt $count; $index++) {
         if (!$segment) { $ordinal++; continue }
-        if ($segment -eq 255) { throw 'Movable entry bundle needs separate audit' }
+        if ($segment -eq 255) {
+            if ($position+6 -gt $end -or (U16 ($position+1)) -ne 0x3fcd) { throw 'Invalid movable entry' }
+            $entries += [ordered]@{ ordinal=$ordinal; segment=$bytes[$position+3]; flags=$bytes[$position]; offset=(U16 ($position+4)) }
+            $position += 6
+            $ordinal++
+            continue
+        }
         if ($position+3 -gt $end) { throw 'Truncated entry' }
         $entries += [ordered]@{ ordinal=$ordinal; segment=$segment; flags=$bytes[$position]; offset=(U16 ($position+1)) }
         $position += 3
@@ -57,6 +63,7 @@ if ($Snapshot) {
     kind='readonly-contract-audit-not-runtime-validation'
     driver=(Resolve-Path -LiteralPath $Driver).Path
     sha256=(Get-FileHash -LiteralPath $Driver -Algorithm SHA256).Hash
+    neOffset=$ne
     neFlags=(U16 ($ne+0xc)); automaticDataSegment=(U16 ($ne+0xe))
     segments=$segments; entries=$entries
     snapshot=$Snapshot; vectors=$vectors

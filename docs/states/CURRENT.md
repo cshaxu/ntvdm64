@@ -48,10 +48,15 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed300/429 differing host files in DIR order.
-Ordered5961initialpoints plus7coupled=5968/7321 examined;1353unreviewed.
-Next DIR cursor nt_ntfun.c; checkpoint300 passed, next310. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending810audit+12audio=822rows. Partial restoration does
+Completed302/429 differing host files in DIR order.
+Ordered5979initialpoints plus7coupled=5986/7321 examined;1335unreviewed.
+Next DIR cursor nt_reset.c; checkpoint300 passed, next310. New X08220 ABI storage binding is separate (old P17 alias X08219).
+P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
+Build0,dual26,Product8/8,core5 and addon targeted checks passed.
+Owner addon reorganization audited and delivered jointly.
+[Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
+[Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
+Approved retains0; pending815audit+12audio=827rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -93,9 +98,7 @@ Ordinary targeted deliveries: [P7](../etc/evidence/t485-s1/s23-p7-result.json),
 [P10](../etc/evidence/t485-s1/s23-p10-result.json),
 [P11](../etc/evidence/t485-s1/s23-p11-result.json). Each receipt preserves its
 source/package identity, dual-publication verification and actual tests.
-Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
-pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
-checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
+Earlier invalidated diagnostic builds are not acceptance evidence.
 
 P61/P62 delivery: [CPU layout evidence](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
 
@@ -130,16 +133,9 @@ Build0,dual26,Full32/32; pending822.
 P69: owner-requested MOUSE30/tools integration; binary unchanged, mirror delta0.
 [Review](../etc/evidence/t485-s1/s23-p69-result.json).
 
-## Recent S23 deliveries
-
-- [P12](../etc/evidence/t485-s1/s23-p12-result.json): files29-30, Full28/28.
-- [P13](../etc/evidence/t485-s1/s23-p13-result.json): files31-34, targeted pass.
-- [P14](../etc/evidence/t485-s1/s23-p14-result.json): file35, targeted pass;
-  b7a4124a7 pushed. Receipts retain exact deltas and package evidence.
-
 ## Earlier S23 deliveries
 
-P15-P24 delivered files36-80 with targeted checks and Full checkpoints.
+P12-P24 delivered files29-80 with targeted checks and Full checkpoints.
 Their original attempts, identities and limitations remain in the indexed
 [delivery receipts](../etc/evidence/t485-s1/README.md).
 
@@ -292,12 +288,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P68:1340files,797byte-identical,
-997nonerror-identical,343different,3136points/41163lines;
-deleted33223/added7940. All use pinned XP raw objects.
-P68 versus P67:files0/byte-identical0/excluded-identical+1/different-1,
-points-64/lines-60(deleted0/added-60).
-[Receipt](../etc/evidence/t485-s1/s23-p68-result.json); last Full300,next310.
+Non-guest source census at S23 P70:1340files,797byte-identical,
+998nonerror-identical,342different,3123points/41137lines;
+deleted33211/added7926. All use pinned XP raw objects.
+P70 versus P68:files0/byte-identical0/excluded-identical+1/different-1,
+points-13/lines-26(deleted-12/added-14).
+[Receipt](../etc/evidence/t485-s1/s23-p70-result.json); last Full300,next310.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

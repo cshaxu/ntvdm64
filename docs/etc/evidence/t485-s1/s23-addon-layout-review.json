@@ -1,0 +1,676 @@
+{
+  "moves": [
+    {
+      "old": "src/addon/grp/BUILD.CMD",
+      "path": "src/addon/tools-exe/grp/BUILD.CMD",
+      "same": false,
+      "before": "B018B86C8EAF00C332D5075EE0F339C2FA141BA2EF3B44961402527EF59546D2",
+      "after": "81C77B244E833DC3753436A132CC0465E7297049ABC75CD55EBA61690A5207AD",
+      "diff": "--- src/addon/grp/BUILD.CMD\n+++ src/addon/tools-exe/grp/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" grp\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/grp/grp.c",
+      "path": "src/addon/tools-exe/grp/grp.c",
+      "same": true,
+      "before": "8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A",
+      "after": "8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/grp/README.md",
+      "path": "src/addon/tools-exe/grp/README.md",
+      "same": true,
+      "before": "D4C8D2E0AE95DB0283A86462A07C6A05A4503E3AD8618DCBEDA9C30AC5F87D1F",
+      "after": "D4C8D2E0AE95DB0283A86462A07C6A05A4503E3AD8618DCBEDA9C30AC5F87D1F",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/hash/BUILD.CMD",
+      "path": "src/addon/tools-exe/hash/BUILD.CMD",
+      "same": false,
+      "before": "859B99152FD3FB2454D5CA20CFFBD80BBD22946CD896201BCD0DDDB9D67D79EF",
+      "after": "0F6ACA22AA2D0F28C1AF00B58D7FA8A7D528C68B16E2BDD89F12A9E9E0A9BEBA",
+      "diff": "--- src/addon/hash/BUILD.CMD\n+++ src/addon/tools-exe/hash/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" hash\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/hash/hash.c",
+      "path": "src/addon/tools-exe/hash/hash.c",
+      "same": true,
+      "before": "2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B",
+      "after": "2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/hash/README.md",
+      "path": "src/addon/tools-exe/hash/README.md",
+      "same": true,
+      "before": "8294AB5B52EB41FDEED00D1BF6BFCC3FAEC5A16FA5A220080952C3322A859CE0",
+      "after": "8294AB5B52EB41FDEED00D1BF6BFCC3FAEC5A16FA5A220080952C3322A859CE0",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/ini/ini.c",
+      "path": "src/addon/tools-exe/ini/ini.c",
+      "same": true,
+      "before": "314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0",
+      "after": "314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/ini/README.md",
+      "path": "src/addon/tools-exe/ini/README.md",
+      "same": true,
+      "before": "D36222355679579CBD9EC966001F761954E0CE9D6EA9D3602AD1FA44689E4F08",
+      "after": "D36222355679579CBD9EC966001F761954E0CE9D6EA9D3602AD1FA44689E4F08",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/lnk/BUILD.CMD",
+      "path": "src/addon/tools-exe/lnk/BUILD.CMD",
+      "same": false,
+      "before": "EFA19110CB3F3F1AEE3BF59C3AD071E36C1ABB521720DBEAB6783DCD9F49AFE8",
+      "after": "955579AC4043D2587A12CDAE697A3DC1185434D6C3BFF8663F26BCF2C810B0E9",
+      "diff": "--- src/addon/lnk/BUILD.CMD\n+++ src/addon/tools-exe/lnk/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" lnk\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/lnk/lnk.c",
+      "path": "src/addon/tools-exe/lnk/lnk.c",
+      "same": true,
+      "before": "5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9",
+      "after": "5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/lnk/README.md",
+      "path": "src/addon/tools-exe/lnk/README.md",
+      "same": true,
+      "before": "7276F1861F8E84532F8C6F05AA1052086CC0E43BBB521C831EA3064A4DE69D87",
+      "after": "7276F1861F8E84532F8C6F05AA1052086CC0E43BBB521C831EA3064A4DE69D87",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/pif/BUILD.CMD",
+      "path": "src/addon/tools-exe/pif/BUILD.CMD",
+      "same": false,
+      "before": "08ACDC1CFD12C225145F2655B66BE52B039B0F88898CBA647EB468980ACA1728",
+      "after": "CDFA8710CF2E539C3BEA86EDA9AB10F1FC9BF62316B5D74BBA4BB39BAC948002",
+      "diff": "--- src/addon/pif/BUILD.CMD\n+++ src/addon/tools-exe/pif/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" pif\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/pif/pif.c",
+      "path": "src/addon/tools-exe/pif/pif.c",
+      "same": true,
+      "before": "F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC",
+      "after": "F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/pif/README.md",
+      "path": "src/addon/tools-exe/pif/README.md",
+      "same": true,
+      "before": "1E557F55494E0B8FE4A7B58E9F62663CEAA560E02B1C65471F6A5CF182E4FD12",
+      "after": "1E557F55494E0B8FE4A7B58E9F62663CEAA560E02B1C65471F6A5CF182E4FD12",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/szdd/BUILD.CMD",
+      "path": "src/addon/tools-exe/szdd/BUILD.CMD",
+      "same": false,
+      "before": "CE9FD03B7D9F297915495A079238D76AB1AE825FE16176F4BFE0B64166B04666",
+      "after": "B43D721C40689AB2CAA56E63AF0412C8D5B5C24E6BA238ACB5AEECA170BF349E",
+      "diff": "--- src/addon/szdd/BUILD.CMD\n+++ src/addon/tools-exe/szdd/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" szdd\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/szdd/szdd.c",
+      "path": "src/addon/tools-exe/szdd/szdd.c",
+      "same": true,
+      "before": "2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0",
+      "after": "2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch30/BUILD.CMD",
+      "path": "src/addon/patches/patch30/BUILD.CMD",
+      "same": false,
+      "before": "99CDE0EBEEC56EE5A778856231DB0737AFA0F7C1F943239C57E067BD9AF49872",
+      "after": "5E622240DC7FF1A64234661B8AE8AE2716C9297CEDA9FA597A1D8D1250C29B84",
+      "diff": "--- src/addon/patch30/BUILD.CMD\n+++ src/addon/patches/patch30/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" patch30\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/patch30/patch30.c",
+      "path": "src/addon/patches/patch30/patch30.c",
+      "same": true,
+      "before": "53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F",
+      "after": "53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch30/README.md",
+      "path": "src/addon/patches/patch30/README.md",
+      "same": true,
+      "before": "2D34A0452BE51A99F64448448896853250C0695A2F3ABCB9E5C09CB908E87F6D",
+      "after": "2D34A0452BE51A99F64448448896853250C0695A2F3ABCB9E5C09CB908E87F6D",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch31/BUILD.CMD",
+      "path": "src/addon/patches/patch31/BUILD.CMD",
+      "same": false,
+      "before": "28620133236FCA69AFF65A593A845726C57486257BADAC0FB5E4C38CA6140E08",
+      "after": "F46BF800603803B357C819DC6F4CD42D94337411DF9364A61ED4DE3540F5FCAA",
+      "diff": "--- src/addon/patch31/BUILD.CMD\n+++ src/addon/patches/patch31/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" patch31\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/patch31/patch31.c",
+      "path": "src/addon/patches/patch31/patch31.c",
+      "same": true,
+      "before": "2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092",
+      "after": "2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch95/BUILD.CMD",
+      "path": "src/addon/patches/patch95/BUILD.CMD",
+      "same": false,
+      "before": "9722E7846FB7D008FE47DB74941D613315E97C01A85DF358FA180002619BC09E",
+      "after": "D145966EA6C3128F5378F174D4905C45BE4586E07035DB40178F65D3754A5A38",
+      "diff": "--- src/addon/patch95/BUILD.CMD\n+++ src/addon/patches/patch95/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" patch95\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/patch95/deltas.h",
+      "path": "src/addon/patches/patch95/deltas.h",
+      "same": true,
+      "before": "E9C62CF3A9EAE0865D16BA3F689B7292A9F2A8392352765347B163AA2C9C87CF",
+      "after": "E9C62CF3A9EAE0865D16BA3F689B7292A9F2A8392352765347B163AA2C9C87CF",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch95/DS-LICENSE.txt",
+      "path": "src/addon/patches/patch95/DS-LICENSE.txt",
+      "same": true,
+      "before": "E4900F554B4DE46E0C5CDFE32C3AF03E8E92D9E273E31FA81EF4CE508772F257",
+      "after": "E4900F554B4DE46E0C5CDFE32C3AF03E8E92D9E273E31FA81EF4CE508772F257",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/patch95/patch95.c",
+      "path": "src/addon/patches/patch95/patch95.c",
+      "same": false,
+      "before": "44D697791C7E69148CF12A6A98EF560C5B3526D6CFCF5A8DD3C029B319AF7DA1",
+      "after": "4273E671140EE62FB4DC246E67F654E75AEBAD2B3F308A262910041CA6D3F418",
+      "diff": "--- src/addon/patch95/patch95.c\n+++ src/addon/patches/patch95/patch95.c\n@@ -9,7 +9,7 @@\n #include <stdio.h>\n #include <string.h>\n #pragma comment(lib,\"bcrypt.lib\")\n-#include \"../common/file-helpers.h\"\n+#include \"../../common/file-helpers.h\"\n #include \"deltas.h\"\n #define RAW_ORIGINAL \"BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C\"\n #define RAW_PATCHED \"A1A483BA0E01A11D981801C4D370F676085281ACC49FA8C5706E7FCEE9D165A5\"\n"
+    },
+    {
+      "old": "src/addon/patch95/README.md",
+      "path": "src/addon/patches/patch95/README.md",
+      "same": false,
+      "before": "695D8A14409EADFE451C73711E137D385ACA36DBE283E9E15278CA16FA474D6A",
+      "after": "AAD6A4779ECA2D55C51FBE9D06C75B962FEEB5B1341A60512374254C6C89979D",
+      "diff": "--- src/addon/patch95/README.md\n+++ src/addon/patches/patch95/README.md\n@@ -17,7 +17,7 @@\n resides in `tools/win95-launch` and `tools/win95-path`; do not add a runtime\n consumer or treat these tools as guest inputs.\n \n-The separate src/addon/path95 component produces path95.exe for path repair.\n+The separate src/addon/patches/path95 component produces path95.exe for path repair.\n \n ## RMM compatibility binding\n \n"
+    },
+    {
+      "old": "src/addon/path31/BUILD.CMD",
+      "path": "src/addon/patches/path31/BUILD.CMD",
+      "same": false,
+      "before": "FBDE425BD3E62DBAAAC37F8AF41FD8E0CBC6026590CFA18AFE52749926B3CDB2",
+      "after": "2CAEA42A858854F9D4A05F0B3F1B79A98F6CAEACFB1E954090C1CFF36FCEF30E",
+      "diff": "--- src/addon/path31/BUILD.CMD\n+++ src/addon/patches/path31/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" path31\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/path31/path31.c",
+      "path": "src/addon/patches/path31/path31.c",
+      "same": true,
+      "before": "04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C",
+      "after": "04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/path95/BUILD.CMD",
+      "path": "src/addon/patches/path95/BUILD.CMD",
+      "same": false,
+      "before": "9BC8347E0E7F36A0D3F09ABACC3FBA5F4712E71C6E1ABDAEFD82193D5345F1BF",
+      "after": "5D0F84E2A59D711EFA273F1CC948B1209D9597A085B9B9AC730D688294F24C63",
+      "diff": "--- src/addon/path95/BUILD.CMD\n+++ src/addon/patches/path95/BUILD.CMD\n@@ -2,7 +2,7 @@\n setlocal EnableExtensions DisableDelayedExpansion\n if \"%~1\"==\"\" goto usage\n if not \"%~2\"==\"\" goto usage\n-for %%I in (\"%~dp0..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n+for %%I in (\"%~dp0..\\..\\..\\..\") do set \"NTVDM_ROOT=%%~fI\"\n for %%I in (\"%~f1\") do set \"OUTPUT=%%~fI\"\n call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" path95\n if errorlevel 1 exit /b %errorlevel%\n"
+    },
+    {
+      "old": "src/addon/path95/path95.c",
+      "path": "src/addon/patches/path95/path95.c",
+      "same": false,
+      "before": "6F844E6B38C45FEC4DE45B285165ED9D6EECBB702BDF3473107C2C2B34473C9E",
+      "after": "065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A",
+      "diff": "--- src/addon/path95/path95.c\n+++ src/addon/patches/path95/path95.c\n@@ -7,7 +7,7 @@\n #include <stdio.h>\n #include <string.h>\n #include <ctype.h>\n-#include \"../common/file-helpers.h\"\n+#include \"../../common/file-helpers.h\"\n typedef struct {BYTE *p;DWORD n,capacity;} Buffer;\n static WORD u16(const BYTE *p){return (WORD)(p[0]|p[1]<<8);}\n static DWORD u32(const BYTE *p){return (DWORD)p[0]|(DWORD)p[1]<<8|(DWORD)p[2]<<16|(DWORD)p[3]<<24;}\n"
+    },
+    {
+      "old": "src/addon/path95/README.md",
+      "path": "src/addon/patches/path95/README.md",
+      "same": true,
+      "before": "271B1C461A71D50D4B0CC3E3534455B9A11BFCD2345C7DDB6E582DD4C56873A5",
+      "after": "271B1C461A71D50D4B0CC3E3534455B9A11BFCD2345C7DDB6E582DD4C56873A5",
+      "diff": ""
+    },
+    {
+      "old": "src/addon/mouse101/mouse101.asm",
+      "path": "src/addon/mouse-drv/mouse101.asm",
+      "same": false,
+      "before": "7C3E2798D6FD1578DA22E0EE0A9E209196A494F10821AE3872DADEF686670752",
+      "after": "99FFFF3A1424E6364289970BDFD37C023E330B5369FED4E6ACF9B9C663BF1EE9",
+      "diff": "--- \n+++ \n@@ -1,4 +1,4 @@\n-; Independently authored Win1.01 guest driver. Not an OpenNT mirror.\n+; Independently authored Win1.01/2.03/3.0 real-mode guest driver. Not an OpenNT mirror.\n ; INT33 is the sole mouse provider. No hardware vectors, PIC or DOS I/O.\n bits 16\n %ifndef MOUSE101_GUEST_TEST\n@@ -7,53 +7,29 @@\n dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0,0,0,0,0x40,0\n times 0x3c-($-$$) db 0\n dd ne\n-%ifdef MOUSE203\n ; Win2 Setup reads the NE module header at file offset 1024.\n times 1024-($-$$) db 0\n-%endif\n ne:\n db 'NE',5,1\n dw entries-ne,entries_end-entries\n dd 0\n-%ifdef MOUSE203\n dw 0x8000,0,0,0\n-%else\n-dw 0x8005,2,0,0             ; library, single automatic DS2\n-%endif\n dw init-code,1,0,0\n-%ifdef MOUSE203\n dw 1,0,nonresident_end-nonresident\n-%else\n-dw 2,0,0\n-%endif\n dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne\n-%ifdef MOUSE203\n dd nonresident\n dw 3,4,0\n db 0,0\n dw 0,0,0,0\n-%else\n-dd 0\n-dw 0,4,0\n-db 2,0\n-dw 0,0,0,0x0100\n-%endif\n segments:\n dw (code-$$)/16,code_end-code,0x0040,code_end-code\n-%ifndef MOUSE203\n-dw (data-$$)/16,data_end-data,0x0041,data_end-data\n-%endif\n resources:\n-%ifndef MOUSE203\n-dw 0,0\n-%endif\n resident: db 5,'MOUSE'\n dw 0\n db 0\n modules:\n imports: db 0\n entries:\n-%ifdef MOUSE203\n ; Win2 Setup combines movable export bundles into WIN200.BIN.\n db 3,0xff\n db 1,0xcd,0x3f,1\n@@ -62,15 +38,6 @@\n dw enable-code\n db 1,0xcd,0x3f,1\n dw disable-code\n-%else\n-db 3,1\n-db 3\n-dw inquire-code\n-db 3\n-dw enable-code\n-db 3\n-dw disable-code\n-%endif\n db 0\n entries_end:\n align 16,db 0\n@@ -101,19 +68,12 @@\n     pop bx\n     retf\n \n-; Export prolog form is recognized by the Windows NE loader's DS fixup.\n+; CS-relative state does not require automatic DS fixup.\n %macro win_prolog 0\n-%ifndef MOUSE203\n-    mov ax,ds\n-    nop\n-%endif\n     inc bp\n     push bp\n     mov bp,sp\n     push ds\n-%ifndef MOUSE203\n-    mov ds,ax\n-%endif\n     push si\n     push di\n %endmacro\n@@ -283,14 +243,9 @@\n code_end:\n align 16,db 0\n data:\n-%ifndef MOUSE203\n-times 16 db 0\n-%endif\n data_end:\n-%ifdef MOUSE203\n nonresident: db 11,'NTVDM Mouse'\n dw 0\n db 0\n nonresident_end:\n-%endif\n image_end:\n"
+    },
+    {
+      "old": "src/addon/mouse30/mouse30.asm",
+      "path": "src/addon/mouse-drv/mouse30.asm",
+      "same": true,
+      "before": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+      "after": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+      "diff": ""
+    }
+  ],
+  "release": {
+    "schema": 1,
+    "drivers": [
+      {
+        "acceptance": "verified",
+        "file": "MOUSE101.DRV",
+        "id": "win101",
+        "source": "src/addon/mouse-drv/mouse101.asm",
+        "sourceSha256": "99FFFF3A1424E6364289970BDFD37C023E330B5369FED4E6ACF9B9C663BF1EE9",
+        "sha256": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8"
+      },
+      {
+        "acceptance": "candidate",
+        "architecture": "i386-real-mode",
+        "file": "compat95.sys",
+        "id": "win95-compat",
+        "kind": "dos-character-driver",
+        "source": "src/addon/compat95/compat95.asm",
+        "sourceSha256": "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E",
+        "sources": [
+          {
+            "name": "compat95.asm",
+            "sha256": "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E"
+          },
+          {
+            "name": "bootlogo.inc",
+            "sha256": "21DB3DB939A0D8FD14939063D70D1AC6089D4F025642740003A07702BB318FD7"
+          },
+          {
+            "name": "root.inc",
+            "sha256": "CB80038540E4363650921A85FCBBCF19F44D2BB26A82A50544995B3E144F639D"
+          },
+          {
+            "name": "rmm.inc",
+            "sha256": "671C6D5C56941DEFB47A3CBBC876A5EF3095E53810F0C67560C07C50BFFA294C"
+          }
+        ],
+        "sha256": "C75064CD5E245474C126EEFFE43DE3D585046141AA918CCD1E698E1E52E55734"
+      },
+      {
+        "acceptance": "candidate",
+        "architecture": "i386-protected-mode",
+        "evidence": "docs/etc/evidence/m0-t481-s8-mouse.md",
+        "file": "ntvdm64.386",
+        "id": "ntvdm64",
+        "kind": "static-vxd",
+        "source": "src/addon/ntvdm64-386/ntvdm64.asm",
+        "sourceSha256": "B8B37812839D0652A1D87709315D76459F05FAE860779A0A99F20911FBA22643",
+        "verifiedScope": "S8 manual-test candidate: Win3.1 EDIT.EXE and EDIT.COM full-screen pointer frames observed; dual-editor normal exit passed without switching. Switch-back input and exit automation and Win95 regression are unverified.",
+        "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB"
+      },
+      {
+        "acceptance": "candidate",
+        "architecture": "i386-protected-mode",
+        "evidence": "artifacts/t481-s5/qualification001.json",
+        "file": "insignia.386",
+        "id": "insignia-niddb",
+        "kind": "static-vxd",
+        "source": "src/addon/insignia-386/insignia.asm",
+        "sourceSha256": "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F",
+        "verifiedScope": "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified.",
+        "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      },
+      {
+        "acceptance": "verified",
+        "evidence": "docs/etc/evidence/mouse30-unification.md",
+        "file": "MOUSE30.DRV",
+        "id": "win30",
+        "source": "src/addon/mouse-drv/mouse30.asm",
+        "sourceSha256": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+        "verifiedScope": "Byte-identical shared Win3.0 container; Win3.1 standard/enhanced and Win95 USER movement/button checks on pinned P55 runtime; Win31 exit0, Win95 accepted exit1; setup package apply/unapply. No physical RDP or Full claim.",
+        "sha256": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC"
+      }
+    ],
+    "utilities": [
+      {
+        "id": "hash",
+        "file": "HASH.EXE",
+        "architecture": "amd64",
+        "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9",
+        "source": "src/addon/tools-exe/hash/hash.c",
+        "sourceSha256": "2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"
+      },
+      {
+        "id": "grp",
+        "file": "GRP.EXE",
+        "architecture": "amd64",
+        "sha256": "2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D",
+        "source": "src/addon/tools-exe/grp/grp.c",
+        "sourceSha256": "8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"
+      },
+      {
+        "id": "ini",
+        "file": "INI.EXE",
+        "architecture": "amd64",
+        "sha256": "2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5",
+        "source": "src/addon/tools-exe/ini/ini.c",
+        "sourceSha256": "314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"
+      },
+      {
+        "id": "lnk",
+        "file": "LNK.EXE",
+        "architecture": "amd64",
+        "sha256": "D90E386DA1E5830030373CABAB98108076D38D628EAA79011BDA53A2E9BB8E46",
+        "source": "src/addon/tools-exe/lnk/lnk.c",
+        "sourceSha256": "5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9"
+      },
+      {
+        "id": "szdd",
+        "file": "SZDD.EXE",
+        "architecture": "amd64",
+        "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027",
+        "source": "src/addon/tools-exe/szdd/szdd.c",
+        "sourceSha256": "2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0"
+      },
+      {
+        "id": "patch30",
+        "file": "patch30.exe",
+        "architecture": "amd64",
+        "sha256": "FD4BD6676708B53A6DFB5CABC8405EA8CB4A1A43404A692A4DDBE7A1A822F1B2",
+        "source": "src/addon/patches/patch30/patch30.c",
+        "sourceSha256": "53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F"
+      },
+      {
+        "id": "patch31",
+        "file": "patch31.exe",
+        "architecture": "amd64",
+        "sha256": "BBD74DA255B8490254610FEFEEFE5E6166101AB147D190C658C62931746ECE18",
+        "source": "src/addon/patches/patch31/patch31.c",
+        "sourceSha256": "2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092"
+      },
+      {
+        "id": "path31",
+        "file": "path31.exe",
+        "architecture": "amd64",
+        "sha256": "55776412EA3D06E136C3B738C7B622CDA0C7DCDF48C22EF6D6F7EAC36E47B3E8",
+        "source": "src/addon/patches/path31/path31.c",
+        "sourceSha256": "04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"
+      },
+      {
+        "id": "patch95",
+        "file": "patch95.exe",
+        "architecture": "amd64",
+        "sha256": "559254B4A94E82DF50E0C23298E92573434C5E81CFB4A4C6BC42798C9B852739",
+        "source": "src/addon/patches/patch95/patch95.c",
+        "sourceSha256": "4273E671140EE62FB4DC246E67F654E75AEBAD2B3F308A262910041CA6D3F418"
+      },
+      {
+        "id": "path95",
+        "file": "path95.exe",
+        "architecture": "amd64",
+        "sha256": "A8BAE60971A401C268565356D1A3D05336023126FD541AB9DA2C6143B00E27D3",
+        "source": "src/addon/patches/path95/path95.c",
+        "sourceSha256": "065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A"
+      },
+      {
+        "id": "pif",
+        "file": "PIF.EXE",
+        "architecture": "amd64",
+        "sha256": "8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5",
+        "source": "src/addon/tools-exe/pif/pif.c",
+        "sourceSha256": "F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"
+      }
+    ]
+  },
+  "utility_binary_comparison": [
+    {
+      "path": "assets/release/HASH.EXE",
+      "old_bytes": 136192,
+      "new_bytes": 136192,
+      "different_bytes": 6,
+      "offsets": [
+        248,
+        249,
+        250,
+        117172,
+        117173,
+        117174
+      ],
+      "pe_offset": 240,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/GRP.EXE",
+      "old_bytes": 155648,
+      "new_bytes": 155648,
+      "different_bytes": 6,
+      "offsets": [
+        256,
+        257,
+        258,
+        135828,
+        135829,
+        135830
+      ],
+      "pe_offset": 248,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/INI.EXE",
+      "old_bytes": 164352,
+      "new_bytes": 164352,
+      "different_bytes": 6,
+      "offsets": [
+        248,
+        249,
+        250,
+        143812,
+        143813,
+        143814
+      ],
+      "pe_offset": 240,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/LNK.EXE",
+      "old_bytes": 154624,
+      "new_bytes": 154624,
+      "different_bytes": 6,
+      "offsets": [
+        264,
+        265,
+        266,
+        134052,
+        134053,
+        134054
+      ],
+      "pe_offset": 256,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/SZDD.EXE",
+      "old_bytes": 137216,
+      "new_bytes": 137216,
+      "different_bytes": 6,
+      "offsets": [
+        256,
+        257,
+        258,
+        118660,
+        118661,
+        118662
+      ],
+      "pe_offset": 248,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/patch30.exe",
+      "old_bytes": 151040,
+      "new_bytes": 151040,
+      "different_bytes": 6,
+      "offsets": [
+        248,
+        249,
+        250,
+        130900,
+        130901,
+        130902
+      ],
+      "pe_offset": 240,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/patch31.exe",
+      "old_bytes": 152576,
+      "new_bytes": 152576,
+      "different_bytes": 6,
+      "offsets": [
+        248,
+        249,
+        250,
+        131860,
+        131861,
+        131862
+      ],
+      "pe_offset": 240,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/path31.exe",
+      "old_bytes": 154112,
+      "new_bytes": 154112,
+      "different_bytes": 6,
+      "offsets": [
+        256,
+        257,
+        258,
+        134276,
+        134277,
+        134278
+      ],
+      "pe_offset": 248,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/patch95.exe",
+      "old_bytes": 180224,
+      "new_bytes": 180224,
+      "different_bytes": 6,
+      "offsets": [
+        248,
+        249,
+        250,
+        157444,
+        157445,
+        157446
+      ],
+      "pe_offset": 240,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/path95.exe",
+      "old_bytes": 151552,
+      "new_bytes": 151552,
+      "different_bytes": 6,
+      "offsets": [
+        264,
+        265,
+        266,
+        132484,
+        132485,
+        132486
+      ],
+      "pe_offset": 256,
+      "only_coff_debug_timestamps_differ": true
+    },
+    {
+      "path": "assets/release/PIF.EXE",
+      "old_bytes": 152064,
+      "new_bytes": 152064,
+      "different_bytes": 6,
+      "offsets": [
+        264,
+        265,
+        266,
+        129428,
+        129429,
+        129430
+      ],
+      "pe_offset": 256,
+      "only_coff_debug_timestamps_differ": true
+    }
+  ],
+  "real_driver_matches_prior_mouse203": true,
+  "source_scope": "All moved C algorithms unchanged; patch95/path95 only relative include depth. MOUSE30 source and image unchanged. MOUSE101 now prior MOUSE203 container/image; separately verified.",
+  "win101_runtime": {
+    "driver": "MOUSE203.DRV",
+    "driverSha256": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8",
+    "installedMediaDriverSha256": "67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8",
+    "originalSetupSha256": "AFC04027F24815D5B89B09094C5A116D9D8E77D144889FB4BC64F8BDBD073257",
+    "setupCompletedMessage": true,
+    "setupReturnCode": 1,
+    "installedWin100Bin": "76910CEBEE1FE72D30C7BF7664D814819E33FF9E3294F88FA12C740C97B72171",
+    "installedWin100Ovl": "444D7167FDE526C5C497AABA57A1716E960962C179A118D376E4BD59812E057F",
+    "display": "EGA more than 64K, 640x350",
+    "dosonly": 0,
+    "desktop": true,
+    "mouseMovement": true,
+    "fileMenuClick": true,
+    "specialMenuClick": true,
+    "endSessionOkMouseClick": true,
+    "winResult": 0,
+    "hostSha256": "03AB3DC46623A47C2359D913E43BC40D24FCE067AF8154216AD7AE928E2D88FD",
+    "scope": "Private desktop, existing native frontend input sink. Not physical RDP input or complete application regression.",
+    "productModified": false
+  },
+  "status": "Audited and delivered with P70; cached build, dual publication, targeted checks passed. Commit containing s23-p70-result.json.",
+  "new_runtime_claim": false,
+  "limits": "The stored Win1.01 runtime result covers the exact shared real-mode driver on its recorded host hash, not the P70 host package. The driver binary is also byte-identical to previously published MOUSE203. No original guest was modified/rebuilt by this consolidation.",
+  "delivery_receipt": "s23-p70-result.json",
+  "targeted_checks": {
+    "addon-publication": {
+      "path": "build\\t485-s23\\p70\\addon-publication.log",
+      "sha256": "433afca8e6a5b8887c690a1ae404b50c9c83a27c706aa0c134a7b49ddfd3ccf5"
+    },
+    "mouse101-abi": {
+      "path": "build\\t485-s23\\p70\\mouse101-abi.log",
+      "sha256": "3a98cedeab8fd925861ee14fc9ae85e86ce3271d864c3a75354c81efb1f83890"
+    },
+    "mouse30-abi": {
+      "path": "build\\t485-s23\\p70\\mouse30-abi.log",
+      "sha256": "48a2ab42257959021c51457ca79b9745c6eb5e7548e0e386a58005330fb3cb89"
+    },
+    "pif-tools": {
+      "path": "build\\t485-s23\\p70\\pif-tools.log",
+      "sha256": "32ca0004d3da7385cff12e425a64baced9d179b78738e0479f14e8308a685a17"
+    },
+    "szdd": {
+      "path": "build\\t485-s23\\p70\\szdd.log",
+      "sha256": "8735e87020f5d07bc6276fd349083e6a2a2d17e9a359ad67026336fac6b47c0d"
+    },
+    "win101-package": {
+      "path": "build\\t485-s23\\p70\\win101-package.log",
+      "sha256": "f42f850536e3b6642a6491752d48b5d5dd56df496a49bf12d9fda214337f753c"
+    },
+    "win203-package": {
+      "path": "build\\t485-s23\\p70\\win203-package.log",
+      "sha256": "2fe0e5bd3e003f10ff39241f9e93f9fab486a9598014b4150bb93dfeb609b296"
+    },
+    "packages": {
+      "path": "build\\t485-s23\\p70\\packages.log",
+      "sha256": "b8660d57d6065fdc5a3d8b5a5a4a9aa82cd0e1c0e12e86fd9f678d2d7f125664"
+    },
+    "win95-package": {
+      "path": "build\\t485-s23\\p70\\win95-package.log",
+      "sha256": "5eea8047d20ef26db4262d52d05a28f28f5fa9da14c71cb2bca9056f37af3dcb"
+    }
+  }
+}

@@ -36,7 +36,7 @@ for %%I in (@publish_files@) do (
 )
 copy /b /y "%pending%" "%output%\addon-manifest.json" >nul
 if errorlevel 1 goto fail
-echo PASS published six drivers and eleven AMD64 addon utilities
+echo PASS published five drivers and eleven AMD64 addon utilities
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul
@@ -60,7 +60,7 @@ exit /b 0
 if errorlevel 1 exit /b 1
 call :stage "%build%\%~1\%~1.exe" "%~2"
 if errorlevel 1 exit /b 1
->>"%pending%" echo %comma%{"id":"%~1","file":"%~2","architecture":"amd64","sha256":"%digest%","source":"src/addon/%~1/%~1.c","sourceSha256":"%~3"}
+>>"%pending%" echo %comma%{"id":"%~1","file":"%~2","architecture":"amd64","sha256":"%digest%","source":"%~4","sourceSha256":"%~3"}
 if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0
