@@ -2543,3 +2543,7 @@ post-publication targeted checks.
 - [S23 host fixed-disk review](evidence/t485-s1/s23-host-fdisk-review.md).
 
 - [S23 P65 checkpoint290 delivery](evidence/t485-s1/s23-p65-result.json).
+
+- [S23 P66 graphics whole-file review](evidence/t485-s1/s23-host-graph-review.md).
+
+- [S23 P66 graph delivery](evidence/t485-s1/s23-p66-result.json).

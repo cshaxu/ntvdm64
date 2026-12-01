@@ -28,10 +28,8 @@
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: Include files */
 
 #ifdef X86GFX
-#line 31
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
-#line 33
 #include <sys\types.h>
 
 #include "xt.h"
@@ -59,8 +57,8 @@
 #include "compat/include/mvdm_softpc_text_video.h"
 extern int DAC_data_bits;
 extern void draw_v7ptr(void);
+#line 55
 
-#line 56
 #include "nt_graph.h"
 #include "nt_cga.h"
 #include "nt_ega.h"
@@ -83,28 +81,31 @@ extern void draw_v7ptr(void);
 /* Globals used in various functions to synchronise the display */
 
 #ifdef EGG
-#line 78
 extern int  ega_int_enable;
 #endif
-#line 80
 
 #if defined(NEC_98)
-#line 82
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 93
 extern byte  *video_copy;
 #endif // !NEC_98
-#line 95
 
 static int flush_count = 0;      /*count of graphic ticks since last flush*/
 static BOOL presentation_updated = FALSE;
+#line 97
 
-#line 98
 // DIB_PAL_INDICES shouldn't be used, use CreateDIBSECTION to get better
 // performance characteristics.
 
-#line 101
 #define DIB_PAL_INDICES 2
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: EXPORTS */
@@ -113,7 +114,6 @@ SCREEN_DESCRIPTION sc;
 
 #ifdef BIGWIN
 int             horiz_lut[256];
-#line 109
 #endif
 int             host_screen_scale;
 int             host_display_depth = 8;
@@ -127,10 +127,8 @@ PBITMAPINFO     VGADIB;
 void            (*paint_screen)();
 BOOL            FunnyPaintMode;
 #if defined(NEC_98)
-#line 122
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 124
 
 #if defined(JAPAN) || defined(KOREA)
 // mskkbug#2002: lotus1-2-3 display garbage
@@ -142,10 +140,19 @@ BOOL            CurNowOff = FALSE;
 static PAINTFUNCS std_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#line 135
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 148
         nt_text,
         nt_cga_mono_graph_std,
         nt_cga_mono_graph_std,
@@ -158,17 +165,25 @@ static PAINTFUNCS std_mono_paint_funcs =
         nt_vga_mono_hi_graph_std,
 #ifdef V7VGA
         nt_v7vga_mono_hi_graph_std,
-#line 160
 #endif /* V7VGA */
 };
 
 static PAINTFUNCS big_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#line 166
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 179
         nt_text,
         nt_cga_mono_graph_big,
         nt_cga_mono_graph_big,
@@ -181,17 +196,25 @@ static PAINTFUNCS big_mono_paint_funcs =
         nt_vga_mono_hi_graph_big,
 #ifdef V7VGA
         nt_v7vga_mono_hi_graph_big,
-#line 191
 #endif /* V7VGA */
 };
 
 static PAINTFUNCS huge_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#line 197
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 210
         nt_text,
         nt_cga_mono_graph_huge,
         nt_cga_mono_graph_huge,
@@ -204,17 +227,25 @@ static PAINTFUNCS huge_mono_paint_funcs =
         nt_vga_mono_hi_graph_huge,
 #ifdef V7VGA
         nt_v7vga_mono_hi_graph_huge,
-#line 222
 #endif /* V7VGA */
 };
 
 static PAINTFUNCS std_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#line 228
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 241
         nt_text,
         nt_cga_colour_med_graph_std,
         nt_cga_colour_hi_graph_std,
@@ -227,17 +258,25 @@ static PAINTFUNCS std_colour_paint_funcs =
         nt_vga_hi_graph_std,
 #ifdef V7VGA
         nt_v7vga_hi_graph_std,
-#line 253
 #endif /* V7VGA */
 };
 
 static PAINTFUNCS big_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#line 259
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 272
         nt_text,
         nt_cga_colour_med_graph_big,
         nt_cga_colour_hi_graph_big,
@@ -250,17 +289,25 @@ static PAINTFUNCS big_colour_paint_funcs =
         nt_vga_hi_graph_big,
 #ifdef V7VGA
         nt_v7vga_hi_graph_big,
-#line 284
 #endif /* V7VGA */
 };
 
 static PAINTFUNCS huge_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#line 290
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 303
         nt_text,
         nt_cga_colour_med_graph_huge,
         nt_cga_colour_hi_graph_huge,
@@ -273,25 +320,80 @@ static PAINTFUNCS huge_colour_paint_funcs =
         nt_vga_hi_graph_huge,
 #ifdef V7VGA
         nt_v7vga_hi_graph_huge,
-#line 315
 #endif /* V7VGA */
 };
 
-#line 318
 #ifdef MONITOR
-#line 320
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 371
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 372
 
 static INITFUNCS mono_init_funcs =
 {
 #if defined(NEC_98)
-#line 376
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 389
         nt_init_text,
         nt_init_cga_mono_graph,
         nt_init_cga_mono_graph,
@@ -305,10 +407,19 @@ static INITFUNCS mono_init_funcs =
 static INITFUNCS colour_init_funcs =
 {
 #if defined(NEC_98)
-#line 402
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 415
         nt_init_text,
         nt_init_cga_colour_med_graph,
         nt_init_cga_colour_hi_graph,
@@ -320,11 +431,20 @@ static INITFUNCS colour_init_funcs =
 };
 
 #ifdef MONITOR
-#line 427
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 439
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 440
 
 /*::::::::::::::::::::::::::::::::::::::::::::::: Adaptor function protocol */
 
@@ -472,7 +592,6 @@ extern BYTE     Blue[];
 #ifndef NEC_98
 GLOBAL boolean  host_stream_io_enabled = FALSE;
 #endif // !NEC_98
-#line 587
 
 GLOBAL COLOURTAB defaultColours =
     {
@@ -558,19 +677,28 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
                 MouseDetachMenuItem(TRUE);
 
 #if defined(NEC_98)
-#line 672
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 682
                 if( !SetConsoleActiveScreenBuffer( sc.OutputHandle ) ){
                         assert2( NO, "VDM: SCASB() failed:%#x H=%#x",
                                 GetLastError(), sc.OutputHandle );
                 }
 #if defined(NEC_98)
-#line 687
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
 #endif // NEC_98
-#line 694
 
                 /*
                  *  Cleanup ALL handles associated with screen buffer
@@ -598,11 +726,14 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
                 CloseHandle(sc.ConsoleBufInfo.hMutex);
                 sc.ConsoleBufInfo.hMutex = 0;
 #ifdef X86GFX
-#line 721
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 728
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 729
         }
 } /* end of closeGraphicsBuffer() */
 
@@ -628,10 +759,8 @@ void nt_init_screen(void)
     static boolean  already_called = FALSE;
 
 #ifdef X86GFX
-#line 754
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
-#line 756
     sub_note_trace0(ALL_ADAPT_VERBOSE, "nt_init_screen\n");
 
     /* If an error occurs before the user interface has been initialised then
@@ -651,44 +780,34 @@ void nt_init_screen(void)
     /*:::::::::::::::::::::::::::::::::::::::::: Allocate video copy buffer */
 
 #if defined(NEC_98)
-#line 775
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 778
 #ifdef MONITOR
-#line 779
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
 #else
-#line 781
     if(!video_copy) video_copy = (byte *) host_malloc(0x20000);
 #endif
-#line 783
 
     /*::::::::::::::::::::::::::::::::: Allocate DAC and EGA planes buffers */
 
     if(!EGA_planes) EGA_planes = (byte *) host_malloc(4*EGA_PLANE_SIZE);
     if(!DAC) DAC = (PC_palette *) host_malloc(sizeof(PC_palette) * VGA_DAC_SIZE);
 #endif // !NEC_98
-#line 789
 
 #if defined(NEC_98)
-#line 791
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 793
     if (video_copy == NULL || EGA_planes == NULL || DAC == NULL)
 #endif // !NEC_98
-#line 795
         host_error(EG_MALLOC_FAILURE, ERR_QUIT, "");
 
     /* Set current screen height to prevent the window changing shape between
        init_screen and init_adaptor */
 
 #if defined(NEC_98)
-#line 801
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 803
     video_adapter = (half_word) config_inquire(C_GFX_ADAPTER, NULL);
     switch (video_adapter)
     {
@@ -701,19 +820,15 @@ void nt_init_screen(void)
             break;
     }
 #endif // !NEC_98
-#line 815
 
     /*::::::::::::::::: Setup the screen dimensions for the initial adaptor */
 
 #if defined(NEC_98)
-#line 819
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 821
     host_set_screen_scale((SHORT) config_inquire(C_WIN_SIZE, NULL));
     set_screen_sizes(video_adapter);
 #endif // !NEC_98
-#line 824
 
     /*:::: Set pixel values to be used for FG and BG (mainly in mono modes) */
 
@@ -725,11 +840,32 @@ void nt_init_screen(void)
 }
 
 #ifdef MONITOR
-#line 835
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 860
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 861
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::: Initialise adaptor ::::::::::::::::::::::::::::*/
@@ -783,7 +919,6 @@ void nt_change_mode(void)
             break;
     }
 #endif // !NEC_98
-#line 914
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -808,11 +943,9 @@ void nt_clear_screen(void)
     if(sc.ScreenBufHandle) return;
 
 #ifndef X86GFX
-#line 938
     if (sc.ScreenState == FULLSCREEN)   // don't want sudden screen clears
         return;
 #endif
-#line 941
 
     /*::::::::::::::::::::::::::::: Get information on current screen size */
 
@@ -832,11 +965,15 @@ void nt_clear_screen(void)
                               ScreenInfo.dwSize.X * ScreenInfo.dwSize.Y,
                               coord,&nCharWritten);
 #ifdef MONITOR
-#line 961
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 968
+
+
+
+
+
+
+
 #endif
-#line 969
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -857,7 +994,6 @@ void nt_flush_screen(void)
 {
     sub_note_trace0(ALL_ADAPT_VERBOSE, "nt_flush_screen");
 
-#line 1029
     if (sc.ScreenState == FULLSCREEN && sc.ModeType == TEXT) {
         mvdm_softpc_text_video_flush(publish_text_update);
         return;
@@ -867,11 +1003,8 @@ void nt_flush_screen(void)
     if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE &&
         !get_mode_change_required())
 #ifdef X86GFX
-#line 982
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
-#line 980
-#line 984
             (void)(*update_alg.calc_update)();
 }
 
@@ -895,7 +1028,6 @@ void nt_graphics_tick(void)
 {
 
 #ifndef NEC_98
-#line 1008
     if (CntrlHandlerState & CNTRL_VDMBLOCKED) return;
     if (!mvdm_softpc_text_video_sync_route())
         DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
@@ -911,7 +1043,6 @@ void nt_graphics_tick(void)
         return;
     }
 #endif // !NEC_98
-#line 1015
 
 #ifdef EGG
 #ifndef NEC_98
@@ -921,7 +1052,6 @@ void nt_graphics_tick(void)
            (really need same stuff for CGA, but not done yet)
            Now just delay screen update, & only if display REALLY changed */
 #endif // !NEC_98
-#line 1024
 
         /*
         ** When VGA registers get hit during a mode change, postpone
@@ -953,31 +1083,30 @@ void nt_graphics_tick(void)
             {
 
 #if defined(NEC_98)
-#line 1055
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 1061
                 if(update_vlt || get_palette_change_required())
                     set_the_vlt();
 
                 if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE)
 #endif // !NEC_98
-#line 1066
 #ifdef X86GFX
-#line 1067
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
 #if defined(NEC_98)
-#line 1070
 #error Unsupported NEC PC-98 configuration
 #endif // !NEC_98
-#line 1072
                         (void)(*update_alg.calc_update)();
 #if defined(NEC_98)
-#line 1074
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 1079
 
                 ega_tick_delay = EGA_TICK_DELAY;
 
@@ -996,7 +1125,6 @@ void nt_graphics_tick(void)
     }
     else
 #endif // !NEC_98
-#line 1095
 #endif /* EGG */
 #ifndef NEC_98
     {
@@ -1007,12 +1135,9 @@ void nt_graphics_tick(void)
             if(update_vlt) set_the_vlt();
 
             if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE)
-#line 1105
 #ifdef X86GFX
-#line 1106
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
-#line 1108
                     (void)(*update_alg.calc_update)();
 
             flush_count = 0;
@@ -1021,7 +1146,6 @@ void nt_graphics_tick(void)
         }
     }
 #endif // !NEC_98
-#line 1114
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1077,7 +1201,6 @@ boolean nt_scroll_up(int tlx, int tly, int brx, int bry, int amount, int col)
 
         /* odd numbers don't multiply by 1.5 very accurately */
         amount = SCALE(amount);
-#line 1162
 #endif
 
 
@@ -1143,7 +1266,6 @@ boolean nt_scroll_down(int tlx,int tly,int brx,int bry,int amount,int col)
 
     if(sc.ScreenBufHandle) return(FALSE);
 
-#line 1227
 #ifdef BIGWIN
         tlx = SCALE(tlx);
         tly = SCALE(tly);
@@ -1152,7 +1274,6 @@ boolean nt_scroll_down(int tlx,int tly,int brx,int bry,int amount,int col)
 
         /* odd numbers don't multiply by 1.5 very accurately */
         amount = SCALE(amount);
-#line 1235
 #endif
     if (sc.ModeType == GRAPHICS)
         return(FALSE);  // don't think console can scroll graphics
@@ -1199,14 +1320,14 @@ boolean nt_scroll_down(int tlx,int tly,int brx,int bry,int amount,int col)
 /*::::::::::::::::::::::::: Paint cursor :::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
-#line 1281
 void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
 {
 #if defined(NEC_98)         // NEC {
-#line 1284
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else                                                           // NEC
-#line 1289
     COORD CursorPos;
 #endif                                                          // NEC
 
@@ -1218,10 +1339,35 @@ void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::::: Update cursor */
 
 #if defined(NEC_98)
-#line 1300
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1329
     if(is_cursor_visible() && (get_screen_height() > cursor_y))
     {
 
@@ -1237,7 +1383,6 @@ void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
         }
     }
 #endif // !NEC_98
-#line 1344
 }
 
 void nt_cursor_size_changed(int lo, int hi)
@@ -1349,10 +1494,95 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
     {
 
 #if defined(NEC_98)
-#line 1455
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1544
         /* CGA modes (40 columns). */
         case TEXT_40_FUN:
             assert1(NO,"Funny text mode selected %s",get_mode_string(mode));
@@ -1436,18 +1666,18 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
                     (*nt_init_funcs->vga_hi_graph)();
                 }
                 else
-#line 1627
 #endif /* V7VGA */
                 {
                     if (get_chain4_mode())
                     {
-#line 1631
 #ifdef MONITOR
-#line 1632
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 1638
+
+
+
+
+
 #endif /* MONITOR */
-#line 1639
                             paint_screen = nt_paint_funcs->vga_graph;
                     }
                     else
@@ -1492,7 +1722,6 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
             break;
 
 #endif // !NEC_98
-#line 1683
         default:
             assert1(NO,"bad mode for host paint routine selection %d\n",(int)mode);
             paint_screen = dummy_paint_screen;
@@ -1500,16 +1729,39 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
     }
 
 #ifdef X86GFX
-#line 1690
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1718
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 
     /*................................................... Apply mode change */
-#line 1721
     check_win_size(height);
 #endif  /* X86GFX */
-#line 1723
     current_mode = mode;
 }
 
@@ -1588,15 +1840,18 @@ static void select_paint_routines(void)
                     "select_paint_routine scale=%d depth=%d",
                     get_screen_scale(), host_display_depth);
 #endif // !NEC_98
-#line 1801
 
     /*::::::::::::::::::::::::::::::::::::::::::::::: Select paint routines */
 
 #if defined(NEC_98)
-#line 1805
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1813
     if(host_display_depth > 1)
     {
         if (get_screen_scale() == 2)
@@ -1620,15 +1875,23 @@ static void select_paint_routines(void)
         nt_init_funcs = &mono_init_funcs;
     }
 #endif // !NEC_98
-#line 1836
 }
 
 #ifdef MONITOR
-#line 1839
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-#line 1852
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 1853
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::: Prepare surface :::::::::::::::::::::::::::::*/
@@ -1700,10 +1963,8 @@ static void check_win_size(register int height)
     /*:::::::::::::::::::::::::::::::::::::::::::::: Calculate screen width */
 
 #if defined(NEC_98)
-#line 1924
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 1926
     if(sas_hw_at(vd_video_mode) > 0x10)
     {
         if(alpha_num_mode())
@@ -1717,7 +1978,6 @@ static void check_win_size(register int height)
     else
        width = CGA_WIN_WIDTH;
 #endif // !NEC_98
-#line 1939
 
     if (paint_screen == nt_paint_funcs->v7vga_hi_graph)
         width = get_bytes_per_line();
@@ -1756,7 +2016,6 @@ static void check_win_size(register int height)
 #ifndef NEC_98
             graphicsResize();
 #endif // !NEC_98
-#line 1974
 
             current_height = height;
             current_width = width;
@@ -1767,10 +2026,8 @@ static void check_win_size(register int height)
     }
 
 #if defined(NEC_98)
-#line 1984
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 1986
     sc.CharHeight = current_char_height;
 
     /*::::::::::::::::::::::::::::::::::::::::::: Display trace information */
@@ -1786,17 +2043,83 @@ static void check_win_size(register int height)
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 #if defined(NEC_98)
-#line 2001
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2038
 void set_the_vlt(void)
 {
 #if defined(NEC_98)
-#line 2041
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 2078
     PALETTEENTRY vga_color[VGA_DAC_SIZE];
     int i, ind;
     byte mask, top_bit;
@@ -1888,15 +2211,69 @@ void set_the_vlt(void)
         set_palette_change_required(FALSE);
     }
 #endif // !NEC_98
-#line 2167
 
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::: Display changes */
 
 #if defined(NEC_98)
-#line 2171
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 2230
     if (sc.ScreenBufHandle)             // only sensible in gfx context
     {
         /*
@@ -1911,7 +2288,6 @@ void set_the_vlt(void)
             assert1( NO, "SetConsolePalette() failed:%#x\n", GetLastError() );
     }
 #endif // !NEC_98
-#line 2244
 
     update_vlt = FALSE;
 }
@@ -1922,19 +2298,17 @@ void set_the_vlt(void)
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 #if defined(NEC_98)
-#line 2254
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 2256
 static void set_screen_sizes(int adaptor)
 #endif // !NEC_98
-#line 2258
 {
 #if defined(NEC_98)
-#line 2260
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else  // !NEC_98
-#line 2265
     UNUSED(adaptor);
 
     sc.PC_W_Width = SCALE(CGA_WIN_WIDTH);
@@ -1942,7 +2316,6 @@ static void set_screen_sizes(int adaptor)
     sc.CharWidth = CGA_CHAR_WIDTH;
     sc.CharHeight = CGA_CHAR_HEIGHT;
 #endif // !NEC_98
-#line 2272
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -2082,10 +2455,8 @@ VOID windowSize IFN4( int, w, int, h, int, top, int, left )
         WinSize.Right  = left + w - 1;
 
 #ifndef PROD
-#line 2411
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2413
         if( !SetConsoleWindowInfo( sc.OutputHandle, TRUE, &WinSize ) )
                 assert3( NO, "VDM: SetConsoleWindowInfo() w=%d h=%d failed:%#x",
                         w, h, GetLastError() );
@@ -2104,10 +2475,8 @@ VOID bufferSize IFN2( int, w, int, h )
         ScrSize.X = (SHORT)w;
         ScrSize.Y = (SHORT)h;
 #ifndef PROD
-#line 2431
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2433
         if( !SetConsoleScreenBufferSize( sc.OutputHandle, ScrSize ) )
                 assert3( NO, "VDM: SetCons...BufferSize() w=%d h=%d failed:%#x",
                         w, h, GetLastError() );
@@ -2173,11 +2542,11 @@ VOID resizeWindow IFN2( int, w, int, h )
         oldW.Y  = bufferInfo.srWindow.Bottom - bufferInfo.srWindow.Top  + 1;
         oldB    = bufferInfo.dwSize;
 #ifndef PROD
-#line 2498
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-#line 2502
+
+
+
 #endif
-#line 2503
         /*
          * Reduce window width and height as necessary:
          */
@@ -2200,10 +2569,8 @@ VOID resizeWindow IFN2( int, w, int, h )
                         assert1( NO, "VDM: GetConsoleScreenBufferInfo() failed:%#x",
                                 GetLastError() );
 #ifndef PROD
-#line 2525
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2527
         }
         /*
         ** Clip requested values to Window maximum and
@@ -2223,10 +2590,8 @@ VOID resizeWindow IFN2( int, w, int, h )
                 newTop = 0;
 
 #if defined(NEC_98)
-#line 2546
 #error Unsupported NEC PC-98 configuration
 #endif // !NEC_98
-#line 2548
         /*
          * Check if we need to enlarge the window now.
          * Settle for old top and left if they were smaller.
@@ -2250,13 +2615,10 @@ VOID resizeWindow IFN2( int, w, int, h )
 
 //Used by the text paint functions
 #if defined(NEC_98)
-#line 2571
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 2573
 GLOBAL int now_height = 80, now_width = 50;
 #endif // !NEC_98
-#line 2575
 
 void textResize(void)
 {
@@ -2289,12 +2651,10 @@ void graphicsResize(void)
         LPBITMAPINFO     infoStructPtr;
 
 #if defined(NEC_98)
-#line 2607
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
 #line 2611
 #endif // !NEC_98
-#line 2612
 
         /* Destroy previous data. */
         closeGraphicsBuffer(); /* Tim Oct 92 */
@@ -2307,10 +2667,14 @@ void graphicsResize(void)
          * sc.PC_W_Height pixels x sc.BitsPerPixel bits-per-pixel.
          */
 #if defined(NEC_98)
-#line 2624
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
 #else  // !NEC_98
-#line 2632
         headerSize = CreateSpcDIB(sc.PC_W_Width,
                                   sc.PC_W_Height,
                                   sc.BitsPerPixel,
@@ -2319,7 +2683,6 @@ void graphicsResize(void)
                                   (COLOURTAB *) NULL,
                                   &infoStructPtr);
 #endif // !NEC_98
-#line 2640
 
         /* Initialise the console info structure. */
         sc.ConsoleBufInfo.dwBitMapInfoLength = headerSize;
@@ -2349,35 +2712,42 @@ void graphicsResize(void)
         }
 
 #if defined(NEC_98)
-#line 2669
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 2671
         /* save the handle away to a useful place */
         MouseDetachMenuItem(TRUE);
         sc.ActiveOutputBufferHandle = sc.ScreenBufHandle;
         MouseAttachMenuItem(sc.ActiveOutputBufferHandle);
 #if defined(NEC_98)
-#line 2676
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 2678
 
         /*
          * Make it the current screen buffer, which resizes the window
          * on the display.
          */
 #if defined(NEC_98)
-#line 2684
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2695
         SetConsoleActiveScreenBuffer(sc.ScreenBufHandle);
 #if defined(NEC_98)
-#line 2697
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
 #endif // !NEC_98
-#line 2705
 
         /*
          * Get a pointer to the last line of the bitmap to build
@@ -2534,20 +2904,16 @@ void nt_mode_select_changed(int dummy)
 {
     UNUSED(dummy);
 #ifndef PROD
-#line 2861
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2863
 }
 
 void nt_color_select_changed(int dummy)
 {
     UNUSED(dummy);
 #ifndef PROD
-#line 2869
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 2871
 }
 
 void nt_screen_address_changed(int lo, int hi)
@@ -2574,16 +2940,100 @@ void host_stream_io_update(half_word * buffer, word count)
     flush_count = 0;
 }
 #endif // !NEC_98
-#line 2897
 #if defined(NEC_98)
-#line 2898
 #error Unsupported NEC PC-98 configuration
-#endif // NEC_98
-#line 2900
 
-extern void disable_stream_io(void); /* DIVERGENCE(MVDM-HOST-DIV-907): video state owner. */
-extern void nt_cursor_size_changed(int, int);
-extern BOOL ConsoleInitialised, ConsoleNoUpdates;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif // NEC_98
 
 void original_text_video_refresh_palette(void)
 {

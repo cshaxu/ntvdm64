@@ -51,7 +51,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
 ntvdm_source_projection(command-directory-owner.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demgset.c"
   "int dem_command_directory_instance(" "" "" FALSE)
 ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c"
-  "extern void disable_stream_io(void);" "" "" FALSE)
+  "void original_text_video_refresh_palette(void)" "" "" FALSE)
 ntvdm_guest_memory_projection(guest-memory-coordination.c "#line 1960")
 ntvdm_guest_memory_projection(guest-memory-coordination-core.c "#define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK")
 ntvdm_source_projection(generated/base-request-owner.inc "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"

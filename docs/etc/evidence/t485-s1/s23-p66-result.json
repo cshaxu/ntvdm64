@@ -1,0 +1,194 @@
+{
+  "scope": "T485 S23 P66 nt_graph complete-file minimization",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 993,
+    "nonerror_different": 347,
+    "points": 3438,
+    "lines": 41478,
+    "deleted": 33223,
+    "added": 8255
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 993,
+    "nonerror_different": 347,
+    "points": 3273,
+    "lines": 41298,
+    "deleted": 33223,
+    "added": 8075
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -165,
+    "lines": -180,
+    "deleted": 0,
+    "added": -180
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_remaining_exit": 0,
+  "publication": [
+    {
+      "sha256": "74352F360C2EED0E24950DB544E07031E1A6A6B63996F3269D07B4945C57915D",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "74352F360C2EED0E24950DB544E07031E1A6A6B63996F3269D07B4945C57915D",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "5972F23E79F944BD4C776CB66FCD5172BDB57F07F94B51A818A528FAB5BB1AC4",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "5972F23E79F944BD4C776CB66FCD5172BDB57F07F94B51A818A528FAB5BB1AC4",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "F0502D4A0A9A94123D8CFACCF0F245F8662419008166D80CD1F34EF06C73ADFB",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F0502D4A0A9A94123D8CFACCF0F245F8662419008166D80CD1F34EF06C73ADFB",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "9C029AE7C8ADCAD26EA6BF7EE197177DA161CF5E7176AE2566A1ECCC450E3A3B",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "9C029AE7C8ADCAD26EA6BF7EE197177DA161CF5E7176AE2566A1ECCC450E3A3B",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "BBF3C57B4D8077F36C4BA42370CA911910D88093934E6596799ADDC8F4FDF913",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "BBF3C57B4D8077F36C4BA42370CA911910D88093934E6596799ADDC8F4FDF913",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "E7BBD24D64E5A6C528161F94D725BB559AE5E9CC9F7F4DCA7B003E857BA5873E",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "E7BBD24D64E5A6C528161F94D725BB559AE5E9CC9F7F4DCA7B003E857BA5873E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "92045237DBC9E7705255F68B7B1506146C34A87B1DBD3A91EF10C6E1E958D5DA",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "92045237DBC9E7705255F68B7B1506146C34A87B1DBD3A91EF10C6E1E958D5DA",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "748B2982193B0D0561F52A08882BDC5C86B3F7B878163C261339E6762F2B3CAA",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "748B2982193B0D0561F52A08882BDC5C86B3F7B878163C261339E6762F2B3CAA",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "F60C7CEEA26EC8ECB898C1E5C024A0C9D4B4F52C2F737F30D169CF5380F47270",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "F60C7CEEA26EC8ECB898C1E5C024A0C9D4B4F52C2F737F30D169CF5380F47270",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "A76AEAA1D98DD2D98B07FAD5D22C7026A375C8196CEF6A7AF339E9E1572146BD",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "A76AEAA1D98DD2D98B07FAD5D22C7026A375C8196CEF6A7AF339E9E1572146BD",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "5C329F4FEB43D98D80928B3AB42AEF5308F81A8156BAEF7E334A02215E260D49",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "5C329F4FEB43D98D80928B3AB42AEF5308F81A8156BAEF7E334A02215E260D49",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "6BA40D18D91DD14601FB268BF558406CDDF84EC6A65E57BD79F9EFDFD7EDBC2C",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "6BA40D18D91DD14601FB268BF558406CDDF84EC6A65E57BD79F9EFDFD7EDBC2C",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "62076C49FA06DE2DE2107DA12A4529513E9AAFC97AD35D6045855A30F8A95698",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "62076C49FA06DE2DE2107DA12A4529513E9AAFC97AD35D6045855A30F8A95698",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "build/t485-s23/p66/softpc-text-video-test.txt",
+      "output": "PASS production copy/fonts/split cursor and local flush, mode-settle, block/resume, Console/Window/graphics routes\n",
+      "sha256": "97c760388a7db5a56aa53674f8aceb72afba5385e97db2e810131ae1fa89caea"
+    },
+    {
+      "evidence": "build/t485-s23/p66/v7-pointer-test.txt",
+      "output": "PASS V7 AND/XOR, clipping, movement, restore, damage and invalid inputs\n",
+      "sha256": "6c49bd813ad4c56fe538e7dd8e7f070b262b9abc5794770ff8c78e550d0a2672"
+    },
+    {
+      "evidence": "build/t485-s23/p66/v7-pointer-binding-test.txt",
+      "output": "PASS original V7 pointer ABI, plane boundary and callback binding\n",
+      "sha256": "3956ccf1a3ffa574173ede3bb4574c9f5368e28c09b82b9ea84b022fd37992cf"
+    },
+    {
+      "evidence": "build/t485-s23/p66/blocked-tick.log",
+      "output": "PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes\nPASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation\n",
+      "sha256": "139953eda3b1570a7dea0d9f3be7d4680be9900aa60114a20a6d4f8dc509c576"
+    },
+    {
+      "evidence": "build/t485-s23/p66/graphics-publication.log",
+      "output": "PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; palette-late DIB defers without poisoning publication\n",
+      "sha256": "d6cd76f5155f641211c6a8d0bfd6f19fe922d0d687919c8fc62e8182b3380525"
+    },
+    {
+      "evidence": "build/t485-s23/p66/packed-painter.log",
+      "output": "PASS actual packed painter: 640x480, pitched rows, clipped damage, source end, invalid input, guards\n\n",
+      "sha256": "4692d8ab4cdb212e7cf20906e0b024755768331210e694d5bc937c864f1427dd"
+    },
+    {
+      "evidence": "build/t485-s23/p66/source-contract.log",
+      "output": "PASS source: monochrome bitmap is one-bit\nPASS source: CGA host bitmap is eight-bit indexed\nPASS source: EGA host bitmap is eight-bit indexed\nPASS source: VGA host bitmap is eight-bit indexed\nPASS source: original DIB has top-down height\nPASS source: uncompressed original host DIB\nPASS source: palette table entries are WORD indices, not RGB bytes\nPASS source: original graphics buffer ABI remains selected\nPASS source: palette publication uses original buffer and palette\nPASS source: Video7 packed painter retains byte-per-pixel width contract\nPASS source: Video7 packed painter bounds dirty region to the actual DIB\nPASS source: final handoff settles original pending mode before original paint with its original finite bound\nPASS source: bitmap write completes before dirty-region publication\nPASS source: dirty rectangle has inclusive right edge\nPASS source: dirty rectangle has inclusive bottom edge\nPASS source: existing guest witness returns from mode 13h to text\nSOURCE ONLY: no graphics-buffer allocation, pixel transport, palette rendering or Window acceptance inferred.\n",
+      "sha256": "49ebd0b2f1b247dc10c8b5204f42c2f924be93face30685996e610fb6d016502"
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "proof": "s23-host-graph-points.json",
+  "completed_files": 291,
+  "initial_points_reviewed": 5813,
+  "initial_points_remaining": 1508,
+  "pending_decisions": 804,
+  "commit": "Commit containing this receipt",
+  "native_boundary_observation": {
+    "evidence": "build/t485-s23/p66/console-graphics-native-test.txt",
+    "exit": 2,
+    "meaning": "Original Console graphics allocation unavailable: error87 for1/8bit, text control succeeds. Observation only; not a passing rendering gate or a regression. Seven actual provider/source checks pass separately."
+  },
+  "initial_targeted_exit": 1,
+  "full_policy": "No unchanged Full rerun. P65 checkpoint290 evidence remains historical; next checkpoint300. No new guest acceptance claimed by native targeted tests."
+}
