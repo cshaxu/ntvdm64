@@ -56,7 +56,12 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed425/429;425delivered,0local,4unreviewed.
+Reviewed429/429;429delivered,0local,0unreviewed.
+P102 final four XMS files reviewed; -11points/-10lines, selected tokens unchanged.
+Cached build0,dual26,XMS allocation138/0 and move8/0,Full32/32 passed.
+[Receipt](../etc/evidence/t485-s1/s23-p102-result.json).
+Side-delivery reconciliation adds10 missing rows and1 declaration line; source unchanged.
+[Review](../etc/evidence/t485-s1/s23-xms-review.md).
 P101 wuwind.c15/71->12/70; original GetWindowDC and layout restored.
 Cached build0,dual26,actual class/window CCPU,parameter55/0 and Product8/8 passed.
 [Receipt](../etc/evidence/t485-s1/s23-p101-result.json).
@@ -75,15 +80,15 @@ Original GetDC restored; cached build0,dual26,Full32/32 passed.
 [Receipt](../etc/evidence/t485-s1/s23-p98-result.json).
 [Review](../etc/evidence/t485-s1/s23-wow-user-entry-review.md).
 P94-P97 delivery evidence and limits remain in the [delivery index](../etc/evidence/t485-s1/README.md).
-P98 delivered Full32/32 at420; next Full is S23 closure.
-7304/7321 initial points examined;17unreviewed.
-Cumulative6035points/7724lines; pending1356.
+P102 delivered Full32/32 at429; pending retention disposition prevents S23 closure.
+7321/7321 initial points examined;0unreviewed.
+Cumulative6046points/7734lines; pending1372.
 Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
 [delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
 Ordered-audit approved retains0; separate functional IRQ repair X08203 is approved.
-Pending1356audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Pending1372audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -278,11 +283,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P101:1340files,799byte-identical,
-1064nonerror-identical,276different,2261points/39357lines;
-deleted32346/added7011. All use pinned XP raw objects.
-P101 versus P100: file counts unchanged;points-3/lines-1.
-[Receipt](../etc/evidence/t485-s1/s23-p101-result.json); ordered last Full420,next S closure.
+Current non-guest source census at S23 P102:1340files,799byte-identical,
+1067nonerror-identical,273different,2250points/39347lines;
+deleted32346/added7001. All use pinned XP raw objects.
+P102 versus P101: nonerror-identical+3,different-3;points-11/lines-10.
+[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); ordered last Full429.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

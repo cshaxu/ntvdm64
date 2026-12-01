@@ -191,6 +191,7 @@ PBYTE	pExtMoveInfo,pSrc,pDst;
 ULONG	cbTransfer,SoftpcBase, DstSegOff;
 UCHAR MoveInfo[12];
 ULONG MoveInfoAddress = ((ULONG)getSS() << 4) + getBP();
+#line 187
 
     if (!mvdm_softpc_guest_memory_copy_from(
             MoveInfoAddress - sizeof(MoveInfo), MoveInfo, sizeof(MoveInfo))) {
@@ -213,14 +214,13 @@ ULONG MoveInfoAddress = ((ULONG)getSS() << 4) + getBP();
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-594: historical i386 XMS path is not selected
 #else
-#line 203
     if (cbTransfer && (!mvdm_softpc_guest_memory_range_valid((ULONG)pSrc, cbTransfer, 0) ||
             !mvdm_softpc_guest_memory_range_valid((ULONG)pDst, cbTransfer, 1)))
         goto invalid_address;
     if (cbTransfer) c_sas_move_bytes_forward((ULONG)pSrc, (ULONG)pDst, cbTransfer);
+#line 213
 
 #endif
-#line 215
     setAX(1);
     return;
 

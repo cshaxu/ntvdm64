@@ -2735,3 +2735,7 @@ post-publication targeted checks.
 - [S23 P101 WOW window review](evidence/t485-s1/s23-wow-window-review.md).
 
 - [S23 P101 delivery](evidence/t485-s1/s23-p101-result.json).
+
+- [S23 P102 XMS review](evidence/t485-s1/s23-xms-review.md).
+
+- [S23 P102 delivery](evidence/t485-s1/s23-p102-result.json).

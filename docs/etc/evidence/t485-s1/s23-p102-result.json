@@ -1,0 +1,1222 @@
+{
+  "scope": "T485 S23 P102 final four ordered host files and Full429 checkpoint",
+  "before": {
+    "files": 1340,
+    "byte_identical": 799,
+    "nonerror_identical": 1064,
+    "nonerror_different": 276,
+    "points": 2261,
+    "lines": 39357,
+    "deleted": 32346,
+    "added": 7011
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 799,
+    "nonerror_identical": 1067,
+    "nonerror_different": 273,
+    "points": 2250,
+    "lines": 39347,
+    "deleted": 32346,
+    "added": 7001
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 3,
+    "nonerror_different": -3,
+    "points": -11,
+    "lines": -10,
+    "deleted": 0,
+    "added": -10
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/xms.486/xms.h",
+      "before": {
+        "order": 1068,
+        "path": "src/mvdm-host/xms.486/xms.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xms.h",
+        "original_blob": "dc92802711f66b3cf5c74a87d42a84313ccf7625",
+        "original_sha256": "08623a866f0ae18559d9a9f81f5d2582095145a60ace1f8888c9b34eb7ff4a31",
+        "current_sha256": "3293d7c39265f164d2343c8dd7bb19f25323ea8f92280a3eb6c6ac74ba833c4b",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 14,
+        "raw_lines": 26,
+        "nonerror_points": 7,
+        "nonerror_lines": 7,
+        "exclusions": 7,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 7
+      },
+      "after": {
+        "order": 1068,
+        "path": "src/mvdm-host/xms.486/xms.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xms.h",
+        "original_blob": "dc92802711f66b3cf5c74a87d42a84313ccf7625",
+        "original_sha256": "08623a866f0ae18559d9a9f81f5d2582095145a60ace1f8888c9b34eb7ff4a31",
+        "current_sha256": "d84a57328255d6473a6524494c43b9edc23ef8efc97db67cdef9c913676d9aa1",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 24,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 7,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/xms.486/xmsa20.c",
+      "before": {
+        "order": 1069,
+        "path": "src/mvdm-host/xms.486/xmsa20.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsa20.c",
+        "original_blob": "d52aa1d489e939b62970c5b67e4d28ef6599cd3e",
+        "original_sha256": "81b6388e2efd4124a6a6e6f2e8ed69657558767efd051720932a1c42a655a84d",
+        "current_sha256": "3106e9bdd59f78044e6b9b1a318331b8cb6a307d0a343b3bbda72370ff7cf4f6",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 28,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 2
+      },
+      "after": {
+        "order": 1069,
+        "path": "src/mvdm-host/xms.486/xmsa20.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsa20.c",
+        "original_blob": "d52aa1d489e939b62970c5b67e4d28ef6599cd3e",
+        "original_sha256": "81b6388e2efd4124a6a6e6f2e8ed69657558767efd051720932a1c42a655a84d",
+        "current_sha256": "12b58735f1344fed9966fbdc4e709c866e586a7aeb96bceec58c0cf79f64224f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 44,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/xms.486/xmsblock.c",
+      "before": {
+        "order": 1070,
+        "path": "src/mvdm-host/xms.486/xmsblock.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsblock.c",
+        "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+        "original_sha256": "c1101fa67e8a426867b80eb7c7354aedd04e826f413ce832fc904f3e20968dc1",
+        "current_sha256": "00c4cd83cbc4c91718a53b32fb7b6c690e5726547fded3ee4ce5b70a7c5caba3",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 8,
+        "raw_lines": 40,
+        "nonerror_points": 7,
+        "nonerror_lines": 38,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 12,
+        "added": 26
+      },
+      "after": {
+        "order": 1070,
+        "path": "src/mvdm-host/xms.486/xmsblock.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsblock.c",
+        "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+        "original_sha256": "c1101fa67e8a426867b80eb7c7354aedd04e826f413ce832fc904f3e20968dc1",
+        "current_sha256": "ccdad7b5731950d0f7792cb729b62bb3fc04f7c28adf0bfbf90bf7da1fb0d57a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 40,
+        "nonerror_points": 6,
+        "nonerror_lines": 38,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 12,
+        "added": 26
+      }
+    },
+    {
+      "path": "src/mvdm-host/xms.486/xmsdisp.c",
+      "before": {
+        "order": 1071,
+        "path": "src/mvdm-host/xms.486/xmsdisp.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsdisp.c",
+        "original_blob": "c044159ad6d5c619f0cb1cb94a2bd1266f704970",
+        "original_sha256": "c3d688cb5441291d0fc046353a59c09086dc1f91ff40c9439150d275581cfe2e",
+        "current_sha256": "93560954ebcb7d60d3372c7036797002f28d5fce6d888b9d947f279708118f7a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 8,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 1
+      },
+      "after": {
+        "order": 1071,
+        "path": "src/mvdm-host/xms.486/xmsdisp.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsdisp.c",
+        "original_blob": "c044159ad6d5c619f0cb1cb94a2bd1266f704970",
+        "original_sha256": "c3d688cb5441291d0fc046353a59c09086dc1f91ff40c9439150d275581cfe2e",
+        "current_sha256": "813057499a6e2d67dfc8cb95aad952ef2e2b3eaeba72138e772baa6da3e54b13",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 10,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8589DE679EF9E551DE367C7C7D13AE043E824117E5AE8A6798C845857E04E9C0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8589DE679EF9E551DE367C7C7D13AE043E824117E5AE8A6798C845857E04E9C0"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "2AF1802B0A48A3FE99696FCDE9CDE2B37E5529E992AB605044FA427EFFA96AAE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "2AF1802B0A48A3FE99696FCDE9CDE2B37E5529E992AB605044FA427EFFA96AAE"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "FC9019AA725D4335DE31A6688FB8ECEBB87C7E8CEC24D78EDAA56369F73F2A51"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "FC9019AA725D4335DE31A6688FB8ECEBB87C7E8CEC24D78EDAA56369F73F2A51"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "1A3AED0E941D2E13816BC050B809BEA202CF4F0CDF8D9784316EAACCC74D76E9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "1A3AED0E941D2E13816BC050B809BEA202CF4F0CDF8D9784316EAACCC74D76E9"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "A0D1A68731C35B32E993897F98CCBFDD2B0C3EE1AA8F1A262BA79220F5C7F894"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "A0D1A68731C35B32E993897F98CCBFDD2B0C3EE1AA8F1A262BA79220F5C7F894"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "888BBFB766BCBC24903C17C6429A2BECCAA7D1061ABFA43908D4C4B4A9A39421"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "888BBFB766BCBC24903C17C6429A2BECCAA7D1061ABFA43908D4C4B4A9A39421"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "CB93536A1EDEDA9A0A8E1F88582978394EEA6B56079EFABC51DD958B5E0DE9DC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "CB93536A1EDEDA9A0A8E1F88582978394EEA6B56079EFABC51DD958B5E0DE9DC"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "950A6A4D58E6E67DD231D9B12D35D4D7D2DE1720855836E5A8142649E0D8459F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "950A6A4D58E6E67DD231D9B12D35D4D7D2DE1720855836E5A8142649E0D8459F"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "E46108F34288F265575CDAF838D0EEE079F1A291D22566853C5BCDE6B28BD5FF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "E46108F34288F265575CDAF838D0EEE079F1A291D22566853C5BCDE6B28BD5FF"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "F2294D6B4E524072269D7E54DC06A8835D8F59C1F3C745968BB87A78A505558B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "F2294D6B4E524072269D7E54DC06A8835D8F59C1F3C745968BB87A78A505558B"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "2B5D0534F881061B92A13F17217C46EE848DE2EF0F9CF3E56F4D5838DBE98DF4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "2B5D0534F881061B92A13F17217C46EE848DE2EF0F9CF3E56F4D5838DBE98DF4"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "7D85CAC83C8BA661BE44C01353B06A0A9B2C676D3D1A9E9A65C649E92A62A9BB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "7D85CAC83C8BA661BE44C01353B06A0A9B2C676D3D1A9E9A65C649E92A62A9BB"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "0F82FF83FAB9C5FBF070E5B36A3A7D6EBB61EA4C228C930E929B56F68754D199"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "0F82FF83FAB9C5FBF070E5B36A3A7D6EBB61EA4C228C930E929B56F68754D199"
+    }
+  ],
+  "full": {
+    "Suite": "Full",
+    "ElapsedMs": 1290754,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 24298,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1304,
+        "CleanupMs": 456,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 54581,
+        "CleanupMs": 386,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 79579,
+        "CleanupMs": 425,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 118935,
+        "CleanupMs": 535,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 46385,
+        "CleanupMs": 377,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 138510,
+        "CleanupMs": 388,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 89315,
+        "CleanupMs": 326,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 82749,
+        "CleanupMs": 365,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 101923,
+        "CleanupMs": 429,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 107160,
+        "CleanupMs": 427,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22183,
+        "CleanupMs": 394,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 25126,
+        "CleanupMs": 347,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 16919,
+        "CleanupMs": 497,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 16918,
+        "CleanupMs": 444,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 17420,
+        "CleanupMs": 432,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 181,
+        "CleanupMs": 424,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65992,
+        "CleanupMs": 459,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45198,
+        "CleanupMs": 443,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 45666,
+        "CleanupMs": 437,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 14881,
+        "CleanupMs": 378,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9297,
+        "CleanupMs": 408,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1455,
+        "CleanupMs": 462,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12593,
+        "CleanupMs": 439,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35480,
+        "CleanupMs": 329,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 41011,
+        "CleanupMs": 423,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3757,
+        "CleanupMs": 387,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7642,
+        "CleanupMs": 387,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9779,
+        "CleanupMs": 391,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4340,
+        "CleanupMs": 390,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7266,
+        "CleanupMs": 396,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 8199,
+        "CleanupMs": 390,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21037,
+        "CleanupMs": 340,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "file_proofs": [
+    {
+      "before": {
+        "order": 1068,
+        "path": "src/mvdm-host/xms.486/xms.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xms.h",
+        "original_blob": "dc92802711f66b3cf5c74a87d42a84313ccf7625",
+        "original_sha256": "08623a866f0ae18559d9a9f81f5d2582095145a60ace1f8888c9b34eb7ff4a31",
+        "current_sha256": "3293d7c39265f164d2343c8dd7bb19f25323ea8f92280a3eb6c6ac74ba833c4b",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 14,
+        "raw_lines": 26,
+        "nonerror_points": 7,
+        "nonerror_lines": 7,
+        "exclusions": 7,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1068,
+        "path": "src/mvdm-host/xms.486/xms.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xms.h",
+        "original_blob": "dc92802711f66b3cf5c74a87d42a84313ccf7625",
+        "original_sha256": "08623a866f0ae18559d9a9f81f5d2582095145a60ace1f8888c9b34eb7ff4a31",
+        "current_sha256": "d84a57328255d6473a6524494c43b9edc23ef8efc97db67cdef9c913676d9aa1",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 24,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 7,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 25,
+          "current_line": 25,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 25\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 30,
+          "current_line": 30,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 30\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 35,
+          "current_line": 35,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 35\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 47,
+          "current_line": 47,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 47\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 65,
+          "current_line": 66,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 65\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 76,
+          "current_line": 77,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 76\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 81,
+          "current_line": 82,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 81\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 115,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 7
+    },
+    {
+      "before": {
+        "order": 1069,
+        "path": "src/mvdm-host/xms.486/xmsa20.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsa20.c",
+        "original_blob": "d52aa1d489e939b62970c5b67e4d28ef6599cd3e",
+        "original_sha256": "81b6388e2efd4124a6a6e6f2e8ed69657558767efd051720932a1c42a655a84d",
+        "current_sha256": "3106e9bdd59f78044e6b9b1a318331b8cb6a307d0a343b3bbda72370ff7cf4f6",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 28,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1069,
+        "path": "src/mvdm-host/xms.486/xmsa20.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsa20.c",
+        "original_blob": "d52aa1d489e939b62970c5b67e4d28ef6599cd3e",
+        "original_sha256": "81b6388e2efd4124a6a6e6f2e8ed69657558767efd051720932a1c42a655a84d",
+        "current_sha256": "12b58735f1344fed9966fbdc4e709c866e586a7aeb96bceec58c0cf79f64224f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 44,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 81,
+          "current_line": 70,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 81\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 105,
+          "current_line": 84,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 105\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 67,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 1070,
+        "path": "src/mvdm-host/xms.486/xmsblock.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsblock.c",
+        "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+        "original_sha256": "c1101fa67e8a426867b80eb7c7354aedd04e826f413ce832fc904f3e20968dc1",
+        "current_sha256": "00c4cd83cbc4c91718a53b32fb7b6c690e5726547fded3ee4ce5b70a7c5caba3",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 8,
+        "raw_lines": 40,
+        "nonerror_points": 7,
+        "nonerror_lines": 38,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1070,
+        "path": "src/mvdm-host/xms.486/xmsblock.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsblock.c",
+        "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+        "original_sha256": "c1101fa67e8a426867b80eb7c7354aedd04e826f413ce832fc904f3e20968dc1",
+        "current_sha256": "ccdad7b5731950d0f7792cb729b62bb3fc04f7c28adf0bfbf90bf7da1fb0d57a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 7,
+        "raw_lines": 40,
+        "nonerror_points": 6,
+        "nonerror_lines": 38,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 15,
+          "current_line": 15,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "#include \"compat/include/guest_memory_access.h\"\nextern int mvdm_softpc_guest_memory_range_valid(uint32_t, uint32_t, int);\nextern void c_sas_move_bytes_forward(uint32_t, uint32_t, uint32_t);\nextern UINT VdmExitCode;\n#line 15\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 60,
+          "current_line": 65,
+          "removed": 1,
+          "added": 1,
+          "old": "\tBaseAddress = 0;\n",
+          "new": "\tBaseAddress = 1024 * 1024 + 64 * 1024;\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 187,
+          "current_line": 192,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "UCHAR MoveInfo[12];\nULONG MoveInfoAddress = ((ULONG)getSS() << 4) + getBP();\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 188,
+          "current_line": 195,
+          "removed": 1,
+          "added": 7,
+          "old": "    pExtMoveInfo = (PBYTE) GetVDMAddr(getSS(),getBP());\n",
+          "new": "    if (!mvdm_softpc_guest_memory_copy_from(\n            MoveInfoAddress - sizeof(MoveInfo), MoveInfo, sizeof(MoveInfo))) {\n        goto invalid_address;\n    }\n\n    pExtMoveInfo = MoveInfo + sizeof(MoveInfo);\n#line 189\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 203,
+          "current_line": 216,
+          "removed": 10,
+          "added": 5,
+          "old": "    SoftpcBase = (ULONG) GetVDMAddr (0,0);\n    RtlCopyMemory((PVOID)((ULONG)pDst + SoftpcBase),\n\t   (PVOID)((ULONG)pSrc + SoftpcBase),\n\t   cbTransfer);\n    // if we touched the intel memory, tell the emulator to flush its cache\n    // WARNING!!!! Donot use Sim32FlushVDMPoiner unless you know the exact segment\n    // address. In this case, we have no idea what the segment value is, all we\n    // know is its \"linear address\".\n    // BUGBUG verify whether we can ignore the case with pDst > 0x110000\n    sas_overwrite_memory(pDst, cbTransfer);\n",
+          "new": "#line 203\n    if (cbTransfer && (!mvdm_softpc_guest_memory_range_valid((ULONG)pSrc, cbTransfer, 0) ||\n            !mvdm_softpc_guest_memory_range_valid((ULONG)pDst, cbTransfer, 1)))\n        goto invalid_address;\n    if (cbTransfer) c_sas_move_bytes_forward((ULONG)pSrc, (ULONG)pDst, cbTransfer);\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 215,
+          "current_line": 223,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 215\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 217,
+          "current_line": 226,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "\ninvalid_address:\n    VdmExitCode = ERROR_INVALID_ADDRESS;\n    TerminateVDM();\n#line 217\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 15,
+          "current_line": 15,
+          "removed": 0,
+          "added": 5
+        },
+        {
+          "kind": "replace",
+          "original_line": 60,
+          "current_line": 65,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 187,
+          "current_line": 192,
+          "removed": 0,
+          "added": 3
+        },
+        {
+          "kind": "replace",
+          "original_line": 188,
+          "current_line": 196,
+          "removed": 1,
+          "added": 7
+        },
+        {
+          "kind": "replace",
+          "original_line": 203,
+          "current_line": 217,
+          "removed": 10,
+          "added": 5
+        },
+        {
+          "kind": "insert",
+          "original_line": 217,
+          "current_line": 226,
+          "removed": 0,
+          "added": 5
+        }
+      ],
+      "checked": 210,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 1071,
+        "path": "src/mvdm-host/xms.486/xmsdisp.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsdisp.c",
+        "original_blob": "c044159ad6d5c619f0cb1cb94a2bd1266f704970",
+        "original_sha256": "c3d688cb5441291d0fc046353a59c09086dc1f91ff40c9439150d275581cfe2e",
+        "current_sha256": "93560954ebcb7d60d3372c7036797002f28d5fce6d888b9d947f279708118f7a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 8,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1071,
+        "path": "src/mvdm-host/xms.486/xmsdisp.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsdisp.c",
+        "original_blob": "c044159ad6d5c619f0cb1cb94a2bd1266f704970",
+        "original_sha256": "c3d688cb5441291d0fc046353a59c09086dc1f91ff40c9439150d275581cfe2e",
+        "current_sha256": "813057499a6e2d67dfc8cb95aad952ef2e2b3eaeba72138e772baa6da3e54b13",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 10,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 56,
+          "current_line": 51,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 56\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 46,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    }
+  ],
+  "completed_files": 429,
+  "total_files": 429,
+  "initial_points_reviewed": 7321,
+  "initial_points_remaining": 0,
+  "pending_decisions": 1372,
+  "cumulative_reduction": {
+    "points": 6046,
+    "lines": 7734
+  },
+  "guest_exact": 1746,
+  "side_reconciliation": {
+    "source_change": false,
+    "global_census_change": false,
+    "added_rows": [
+      {
+        "id": "X08280",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "insert",
+        "original_line": "585",
+        "current_line": "635",
+        "removed": "0",
+        "added": "10",
+        "status": "pending-owner-decision",
+        "decision": "Separate sequential EIP from operand-sized taken branch targets; original UPDATE_INTEL_IP_USE_OP_SIZE truncates untaken fall-through before the conditional handler. One shared macro retains original condition/loop workers. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08281",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "1334",
+        "current_line": "1399",
+        "removed": "2",
+        "added": "2",
+        "status": "pending-owner-decision",
+        "decision": "Near conditional branch uses the shared sequential/taken-target contract. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08282",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "2316",
+        "current_line": "2381",
+        "removed": "1",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "Do not truncate sequential EIP before short-branch condition is known. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08283",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "2362",
+        "current_line": "2427",
+        "removed": "1",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "Short conditional branch invokes the shared contract. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08284",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "3691",
+        "current_line": "3756",
+        "removed": "1",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "Do not truncate sequential EIP before LOOP/JCXZ decides whether to branch. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08285",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "3694",
+        "current_line": "3759",
+        "removed": "1",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "16-bit address-count loop uses the shared contract; original handler owns ECX/CX updates. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08286",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "replace",
+        "original_line": "3698",
+        "current_line": "3763",
+        "removed": "1",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "32-bit address-count loop uses the same contract. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08287",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "insert",
+        "original_line": "3990",
+        "current_line": "4055",
+        "removed": "0",
+        "added": "2",
+        "status": "pending-owner-decision",
+        "decision": "HLT consumes the existing coalesced SIGIO event on the CPU executor; audio thread only raises the event, avoiding stream/ICA lock inversion. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08288",
+        "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+        "kind": "insert",
+        "original_line": "4351",
+        "current_line": "4424",
+        "removed": "0",
+        "added": "3",
+        "status": "pending-owner-decision",
+        "decision": "Ordinary instruction boundary consumes the same SIGIO event after RESET priority; no new queue or scheduler. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim."
+      },
+      {
+        "id": "X08289",
+        "path": "src/mvdm-host/softpc.new/base/inc/sndblst.h",
+        "kind": "insert",
+        "original_line": "115",
+        "current_line": "115",
+        "removed": "0",
+        "added": "1",
+        "status": "pending-owner-decision",
+        "decision": "Delivered DSP command0x36 consumer in nt_sbdsp.c:1099 uses the timestamp/poll-write UART command. This one symbolic constant supplies that selected command without a parallel decoder. Removing it breaks the selected consumer compilation; original guest MIDI uses the delivered decoder. See win95-softpc-sound-result.json; runtime acceptance is not mirror-retention approval."
+      }
+    ],
+    "updated_row": "X00836",
+    "pending_rows": 1372,
+    "pending_points": 1368,
+    "pending_lines": 6420,
+    "approved_irq": {
+      "id": "X08203",
+      "points": 1,
+      "lines": 5
+    },
+    "host_points": 1369,
+    "host_lines": 6425
+  },
+  "xms": {
+    "allocation": {
+      "ended": "2026-12-01T14:54:32.5363133-08:00",
+      "started": "2026-12-01T14:54:31.7190621-08:00",
+      "result": "XMS boundary assertions=138 failures=0",
+      "pid": 1528,
+      "executable_sha256": "DF415C0489FF845CBE1C8DA81EB4668D5C0D8AFE82658801B85E5A24540EBEB3",
+      "exit_code": 0,
+      "provider_sha256": "CCDAD7B5731950D0F7792CB729B62BB3FC04F7C28ADF0BFBF90BF7DA1FB0D57A"
+    },
+    "move": {
+      "ended": "2026-12-01T14:55:11.2128651-08:00",
+      "started": "2026-12-01T14:55:10.6851054-08:00",
+      "result": "XMS leaf assertions=8 failures=0 terminated=2",
+      "pid": 26832,
+      "executable_sha256": "1C531C6EFEE8E358B121D85229E58536B0EBFD704132998A10442E9B0357B50E",
+      "exit_code": 0,
+      "provider_sha256": "CCDAD7B5731950D0F7792CB729B62BB3FC04F7C28ADF0BFBF90BF7DA1FB0D57A"
+    }
+  },
+  "commit": "Commit containing this receipt",
+  "limitations": [
+    "Audit and delivery completion do not approve remaining mirror differences or close S23.",
+    "Side audio source is unchanged; only missing point registrations repaired.",
+    "Unrelated repository cleanup remains outside this batch.",
+    "XMS leaf fixture uses seams; real product acceptance is separately recorded by Full."
+  ]
+}
