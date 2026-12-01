@@ -98,7 +98,7 @@ ULONG FASTCALL WU32GetDCEx(PVDMFRAME pFrame)
 
     GETARGPTR(pFrame, sizeof(GETDCEX16), parg16);
 
-    ul = GETHDC16(wow_native_GetDCEx(HWND32(parg16->f1),
+    ul = GETHDC16(GetDCEx(HWND32(parg16->f1),
                           HRGN32(parg16->f2),
                           DWORD32(parg16->f3)));
 
@@ -385,8 +385,12 @@ ULONG FASTCALL WU32SystemParametersInfo(PVDMFRAME pFrame)
     default:
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
 #endif
-#line 394
         break;
     }
 
@@ -587,8 +591,12 @@ ULONG FASTCALL WU32SystemParametersInfo(PVDMFRAME pFrame)
     default:
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
 #endif
-#line 600
         break;
     }
 

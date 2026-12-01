@@ -1,0 +1,327 @@
+{
+  "scope": "T485 S23 P99 file421 USER31",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1060,
+    "nonerror_different": 280,
+    "points": 2270,
+    "lines": 39366,
+    "deleted": 32349,
+    "added": 7017
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1061,
+    "nonerror_different": 279,
+    "points": 2267,
+    "lines": 39362,
+    "deleted": 32348,
+    "added": 7014
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 1,
+    "nonerror_different": -1,
+    "points": -3,
+    "lines": -4,
+    "deleted": -1,
+    "added": -3
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wuser31.c",
+      "before": {
+        "order": 1047,
+        "path": "src/mvdm-host/wow32/wuser31.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuser31.c",
+        "original_blob": "32c4749c8cd844a01cdfebf4bd8b611ebebb6aa0",
+        "original_sha256": "767f82e4582faa3b280981271eb30a0361cfb4ef8947a6c4c48e17b468aebf88",
+        "current_sha256": "981f4dc92c5501cffa0c54aab44e5b5244b89a4754ea9fa868ae56dbae812fb3",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 18,
+        "nonerror_points": 3,
+        "nonerror_lines": 4,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 1,
+        "added": 3
+      },
+      "after": {
+        "order": 1047,
+        "path": "src/mvdm-host/wow32/wuser31.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuser31.c",
+        "original_blob": "32c4749c8cd844a01cdfebf4bd8b611ebebb6aa0",
+        "original_sha256": "767f82e4582faa3b280981271eb30a0361cfb4ef8947a6c4c48e17b468aebf88",
+        "current_sha256": "2043293a6dff07c2d94b656f891df2fcc7d1c99bd2460d32bfbdb953bc503f3c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 24,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "EA5214C20E8B7AB397E24C76A6590849241E4B0A7D8936E98B43F4FC321F9AC9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "EA5214C20E8B7AB397E24C76A6590849241E4B0A7D8936E98B43F4FC321F9AC9"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "15D1E0935EA69F3F29769E620314D330163003948857DDE55A3693A58B2B67D7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "15D1E0935EA69F3F29769E620314D330163003948857DDE55A3693A58B2B67D7"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "3DBDD75D0FBC7BEC9C9CE8953AFA15FCCBE023C46FD4508543BF2669E945DE34"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "3DBDD75D0FBC7BEC9C9CE8953AFA15FCCBE023C46FD4508543BF2669E945DE34"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "406C14B1AB4068C77FE76867D49C5404674F09B1404F447907E1B3ED3019F202"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "406C14B1AB4068C77FE76867D49C5404674F09B1404F447907E1B3ED3019F202"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "86C4750C171726E8E5753E4E71C5A9B721E6A81A63A81C512A259B7E4FD191B3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "86C4750C171726E8E5753E4E71C5A9B721E6A81A63A81C512A259B7E4FD191B3"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "63133DE389EFCFC89354C6BBA982BFF3CA3C91C67C46678B1BBFE99848649F06"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "63133DE389EFCFC89354C6BBA982BFF3CA3C91C67C46678B1BBFE99848649F06"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "758F54FCF4E8F3188E08C0A979B265F0A5AF30BF62BC00BB6C5CD5909BADD0B9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "758F54FCF4E8F3188E08C0A979B265F0A5AF30BF62BC00BB6C5CD5909BADD0B9"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "2B4AE3929E5087A2748628E9FA34FAB515B422D2D2E83E7E82C27C767E90F467"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "2B4AE3929E5087A2748628E9FA34FAB515B422D2D2E83E7E82C27C767E90F467"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "E1B78C9F54A8DB2315C51A165A94B171B27DE48C8870A7BF5A34EA71BBC3372B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "E1B78C9F54A8DB2315C51A165A94B171B27DE48C8870A7BF5A34EA71BBC3372B"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "7F7086A5B70E8D2C0F526C60230AEBFBF7F2A9F73E2C5D35F4C5D38F83962B62"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "7F7086A5B70E8D2C0F526C60230AEBFBF7F2A9F73E2C5D35F4C5D38F83962B62"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "62329CDDD7FD747B2A05076F93832C00CFB0665CDDCB2F356E36012E92F1DE34"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "62329CDDD7FD747B2A05076F93832C00CFB0665CDDCB2F356E36012E92F1DE34"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "0E7D92D8E6B8038DA1729C7EC287C0E1C1BDF7820A5501F74457CFF8E0A15B17"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "0E7D92D8E6B8038DA1729C7EC287C0E1C1BDF7820A5501F74457CFF8E0A15B17"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "EA117C09C1C2893FD504E3DA0FD8BA0B018CE3B8AC6CB4A3D9B4AD21DAF7B5FD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "EA117C09C1C2893FD504E3DA0FD8BA0B018CE3B8AC6CB4A3D9B4AD21DAF7B5FD"
+    }
+  ],
+  "product": {
+    "Suite": "Product",
+    "ElapsedMs": 221839,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 3397,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1287,
+        "CleanupMs": 511,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18301,
+        "CleanupMs": 516,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 16885,
+        "CleanupMs": 481,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 18757,
+        "CleanupMs": 484,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 202,
+        "CleanupMs": 460,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66075,
+        "CleanupMs": 534,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 46366,
+        "CleanupMs": 453,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 46174,
+        "CleanupMs": 434,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "proof": {
+    "file": {
+      "order": 1047,
+      "path": "src/mvdm-host/wow32/wuser31.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuser31.c",
+      "original_blob": "32c4749c8cd844a01cdfebf4bd8b611ebebb6aa0",
+      "original_sha256": "767f82e4582faa3b280981271eb30a0361cfb4ef8947a6c4c48e17b468aebf88",
+      "current_sha256": "2043293a6dff07c2d94b656f891df2fcc7d1c99bd2460d32bfbdb953bc503f3c",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 24,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    "points": [],
+    "checked": 655,
+    "mismatches": []
+  },
+  "dc_test": {
+    "entrypoint": "test/observation/verify-wow-task-lifecycle.ps1 -Case window-borrow",
+    "exit": 0,
+    "fixture_sha256": "107953ebbe743e21d92951f0ee79b55731ea18e30ce585e1153687551f0b845c",
+    "output": "WOW_DESKTOP_FNID_CCPU value=029d adjacent=0 root=1\nWOW_CLASS_NAME_CCPU copied=1 rebase=1 bytes=14\nWOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\nWOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\nWOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\nWOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\nWOW_REMOVED_MESSAGE_CCPU consumed_once=1 restored=1 no_replay=1\nWOW_RESOURCE_EXECUTION_SCOPE ready=1 restored=1 no_scheduler=1\nWOW_ORIGINAL_MENU_ENTRY_CCPU create=1 popup=1 registered=1\nWOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1\nWOW_MENU_MESSAGE_CCPU borrowed=1 detached=1 terminal=1 invalid_passthrough=1\nWOW_SYSTEM_MENU_CCPU borrowed=1 observer_preserved=1 revert_retired=1\nWOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_published=1 detached_published=1\nWOW_MENU_NATIVE_RETURN_CCPU default_close=1 dispatch_close=1 retired=1 lock_restored=1\nWOW_MENU_CREATION_ROLLBACK_CCPU result=1 modes=2\nWOW_NATIVE_MENU_ENTRY_CCPU result=1\nWOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1\nWOW_CLIENT_CONTEXT_CCPU versions=2 suspended=1 retired=1 alias=1 rejected=2 shared=unchanged errors=0\nWOW_CLASS_COMMIT_CCPU errors=0 cases=2 original_words=1 original_task=1 released=1\nWOW_DESKTOP_QUERY_CCPU errors=0 single_root=1 class_name=1 retained=1 idempotent=1\nWOW_CLASS_LIFETIME_VIEW phase=before-native-classes hwnd=02300352 live=1 class=#32769 next=00000000 parent=00000000 child=00000000 owner=00000000\nWOW_MANAGED_REUSE_CASE mode=0 attempts=1 old=03380622 new=03390622\nWOW_MANAGED_REUSE_CASE mode=1 attempts=1 old=033a0622 new=033b0622\nWOW_MANAGED_SLOT_REUSE_CCPU errors=0 creation=1 null_class=1 retained=1 released=1\nWOW_TERMINAL_NATIVE_TARGET hwnd=036A0898 target=001c4650 classA=774C9720 classW=774C9730 fnid=0000 cleanup=00000000\nWOW_TERMINAL_NATIVE_PROVIDER module=O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p99\\window-borrow\\fixture.exe rva=00054650\nWOW_TERMINAL_PREPARE_CCPU errors=0 dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1\nWOW_DIALOG_CACHE_CCPU errors=0 nested_destroy=1 released=1\nWOW_NATIVE_CREATE_CCPU errors=0 forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1\nWOW_CLASS_ALLOCATION before=6172672 after=6172672\nWOW_UNOWNED_VIEW_CCPU errors=0 foreign_root=1 local_unowned=1 class_guard=1 native_untouched=1 released=1\nWOW_CLASS_MEMBERSHIP_COPY_CCPU errors=0 phases=4 owned=2 nonowned=2 page_crossing=1 invalid_name=1\nWOW_VIEW_PROMOTION_CCPU errors=0 same_backing=1 words=1 stale_rejected=1 ownership=1 released=1\nWOW_NATIVE_CLASS_WND_OWNER_CCPU errors=0 same_class=1 same_generation=1 managed_retirement=1 modes=2\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=0 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=1 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_CLASS_RELEASE_CCPU errors=0 live_rejected=1 borrowed_safe=1 no_resurrection=1 reclaimed=1\nWOW_CLASS_REFERENCE_SET_CCPU errors=0 classes=32 live=16 retired_borrowed=16 retained=1 reclaimed=1\nWOW_VIEW_RETIREMENT_CCPU errors=0 nested_borrow=1 class_guard=1 consumed_once=1 released=1\nWOW_DEAD_GRAPH_CCPU errors=0 atomic=1 live_guard=1 retained=1 released=1\nWOW_GRAPH_DUPLICATE_SLOT_CCPU errors=0 no_publication=1 released=1\nWOW_GRAPH_PREPARATION_CCPU errors=0 descriptor_failure=1 missing_desktop=1 unpublished=1 released=1\nWOW_VIEW_WORDS_CCPU errors=0 same_alias=1 creator_words=1 duplicate_safe=1 nested_retirement=1\nWOW_SAME_SCOPE_GRAPH_MUTATION errors=0 create_destroy=1 alias_stable=1 nested_publication=1 existing_state_validation=1\nWOW_NATIVE_CLASS_CCPU errors=0 projected=9 owned_handle=1 native_pointers=0 released=1\nWOW_CONTROL_NATIVE_RETURN_CCPU errors=0 paint=1 scroll=1 caret=1 lock=1\nWOW_GRAPH_MUTATION_GROUP_CCPU errors=0 class=1 scroll=1 bars=1 iconic=1 popups=1 invalid=1\nWOW_RETURNED_WINDOWS_CCPU errors=0 parent=1 owner=1 numeric=1 previous=1 capture=1 dead=1\nWOW_MESSAGE_OPERANDS_CCPU errors=0 typed=1 numeric=1 menu=1 position=1 nested=1\nWOW_GRAPH_NATIVE_MUTATION_CCPU errors=0 child_id=1 reparent=1 deferred_geometry=1\nWOW_IMMUTABLE_CARRIERS callbacks=3 full=1 zero16=1 signed16=1 live=1\nWOW_TERMINAL_RETRY_CCPU errors=0 property_removed=1 table_retained=1 native_gone=1 released=1\nWOW_TERMINAL_MULTI_ERROR errors=0 low=1168 high=5023 later_reclaimed=1\nWOW_WINDOW_BORROW_CCPU errors=0 normal=1 exception=1\nWOW_DOMAIN_EXIT_WITNESS hwnd=01e6044c prior=00000000\nWOW_DOMAIN_EXIT_STORAGE backing=0021f000 existing=00000000\nWOW_PAGE_DOMAIN_LIFECYCLE_OK\nWOW_FIXTURE_OK case=window-borrow\n"
+  },
+  "completed_files": 421,
+  "total_files": 429,
+  "initial_points_reviewed": 7286,
+  "initial_points_remaining": 35,
+  "pending_decisions": 1344,
+  "cumulative_reduction": {
+    "points": 6029,
+    "lines": 7719
+  },
+  "guest_exact": 1746,
+  "commit": "Commit containing this receipt",
+  "limitations": [
+    "Full420 remains P98 evidence; P99 receives its affected tests and Product8/8, not a new Full claim.",
+    "The CCPU fixture calls the actual production thunk; it is not an actual Win16 application test.",
+    "Unrelated cleanup changes remain outside this delivery."
+  ]
+}
