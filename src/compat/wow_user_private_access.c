@@ -17,15 +17,6 @@ static DWORD decoded_procedure(DWORD native, BOOL *guest)
     return *guest ? target.procedure : native;
 }
 
-WORD WINAPI wow_user_window_fnid(HWND window)
-{
-    DWORD error = GetLastError();
-    struct tagWND *state = wow_user_borrow_window_state(window);
-    WORD fnid = state ? wow_window_access_current()->state_fnid(state) : 0;
-    SetLastError(error);
-    return fnid;
-}
-
 DWORD WINAPI wow_user_get_procedure(HWND window, BOOL class_procedure, BOOL *guest)
 {
     DWORD native;

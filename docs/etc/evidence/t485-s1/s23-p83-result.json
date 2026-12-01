@@ -1,0 +1,283 @@
+{
+  "scope": "T485 S23 P83 files344-347",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1025,
+    "nonerror_different": 315,
+    "points": 2671,
+    "lines": 39825,
+    "deleted": 32375,
+    "added": 7450
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1027,
+    "nonerror_different": 313,
+    "points": 2662,
+    "lines": 39811,
+    "deleted": 32372,
+    "added": 7439
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -9,
+    "lines": -14,
+    "deleted": -3,
+    "added": -11
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "FB2A6D86168A49F61B74B93AF08DE7B4A180EC1E5F1662311EF90A16BF727DEC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "FB2A6D86168A49F61B74B93AF08DE7B4A180EC1E5F1662311EF90A16BF727DEC"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "BD2BAD84115D4B90604AE8E4BADE9F030C588533104CCCB2A2FC702D3EAC53B2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "BD2BAD84115D4B90604AE8E4BADE9F030C588533104CCCB2A2FC702D3EAC53B2"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "AECE49930E36EADE764319D94B7617B3B74DE1A33FB5E4FCE42B049800EB4F86"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "AECE49930E36EADE764319D94B7617B3B74DE1A33FB5E4FCE42B049800EB4F86"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "93A1FB8FDE8FD12B496CC1E82E60DBC186D9E5A5B9A9961B6BE257F5F9662DAD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "93A1FB8FDE8FD12B496CC1E82E60DBC186D9E5A5B9A9961B6BE257F5F9662DAD"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "16C9983F87EC939D46B4DABA7417D0A16FB210D96E259A8B2F713A7FA8E778CF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "16C9983F87EC939D46B4DABA7417D0A16FB210D96E259A8B2F713A7FA8E778CF"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "27510677A908E9B213B5808E139B0E3E1F65691BACEE92626D82A73B756A9CC3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "27510677A908E9B213B5808E139B0E3E1F65691BACEE92626D82A73B756A9CC3"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "5FAB6DB4DEA02D48C5057A9D8A5EB11AE47626BEF803F15EC6FF76E383FCFBCB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "5FAB6DB4DEA02D48C5057A9D8A5EB11AE47626BEF803F15EC6FF76E383FCFBCB"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "3014B150B86050AB4286F2E94C91446294AF61726E749530952501F3DE82BD8B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "3014B150B86050AB4286F2E94C91446294AF61726E749530952501F3DE82BD8B"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "9F7E1BBC99F8DFC7CDD09B6C7802B73C68A50E77579EB856425EBBBE4E74BC73"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "9F7E1BBC99F8DFC7CDD09B6C7802B73C68A50E77579EB856425EBBBE4E74BC73"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "C645D7C8CC4C9A43D94C73BF3B08058982ED1CADB92D5FACBFA16B6F7410DFDF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "C645D7C8CC4C9A43D94C73BF3B08058982ED1CADB92D5FACBFA16B6F7410DFDF"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "74A53BE7919ABABD771341E29E51814A699C24B5E121C5E23AD6FA33C9223E69"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "74A53BE7919ABABD771341E29E51814A699C24B5E121C5E23AD6FA33C9223E69"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "07C386F7B9511EA6C220B61CB85A31630739C7365A8E42727CB34853BBC14778"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "07C386F7B9511EA6C220B61CB85A31630739C7365A8E42727CB34853BBC14778"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "827B0BE6145FB4FE0CF385D24EABE2EE3448C8E9DB129BE4EB89FD9EC2370B2E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "827B0BE6145FB4FE0CF385D24EABE2EE3448C8E9DB129BE4EB89FD9EC2370B2E"
+    }
+  ],
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1168,
+      "CleanupMs": 433,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 20915,
+      "CleanupMs": 479,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18747,
+      "CleanupMs": 464,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 17772,
+      "CleanupMs": 448,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 176,
+      "CleanupMs": 447,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65827,
+      "CleanupMs": 434,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 44566,
+      "CleanupMs": 446,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 45280,
+      "CleanupMs": 456,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "wow_cases": [
+    {
+      "case": "window-borrow",
+      "log": "build\\t485-s23\\p83\\window-borrow-retry2.log",
+      "sha256": "f081be4d4fbd73386892dc4e35fed1e938757e06cb7726473f5266da94e190f5",
+      "marker": "WOW_FIXTURE_OK case=window-borrow"
+    },
+    {
+      "case": "standard-class",
+      "log": "build\\t485-s23\\p83\\standard-class-retry2.log",
+      "sha256": "87abd890bcacbfafdc0551cbcf25ac5175cbcfc9bebce762c06b10b9f70affac",
+      "marker": "WOW_FIXTURE_OK case=standard-class"
+    },
+    {
+      "case": "class-procedure",
+      "log": "build\\t485-s23\\p83\\class-procedure-retry2.log",
+      "sha256": "6debad04e7529bc4b5a144fd347317a88aa48a4cad17ae1b4ad703c9aa17e47a",
+      "marker": "WOW_FIXTURE_OK case=class-procedure"
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 347,
+  "initial_points_reviewed": 6468,
+  "initial_points_remaining": 853,
+  "pending_decisions": 917,
+  "cumulative_reduction": {
+    "points": 5633,
+    "lines": 7268
+  },
+  "commit": "Commit containing this receipt",
+  "limits": "Product8 and three production-owner WOW cases, not Full. Last Full340 P81; next350. No guest changes. Precomp2 and class-table1 residuals pending owner. Ten header compile controls supplement source evidence and do not claim guest acceptance.",
+  "attempts": {
+    "initial_targeted_exit": 1,
+    "product_passed": 8,
+    "failure": "Lifecycle fixture link omitted existing production PCM archives; no WOW assertions had run.",
+    "failure_log": "build\\t485-s23\\p83\\window-borrow\\build.log",
+    "failure_log_sha256": "6ed836e4befed8eb889af66dc62408f8daccb6d3406ce6063c43c3d45b18aba0",
+    "repair": "tools/build/worker/lifecycle-tests.cmake includes softpc-sb-pcm.lib and softpc-pcm.lib in shared generated input/dependency lists.",
+    "retry": "Only three unexecuted WOW cases; original Product8 retained; product source/images unchanged after publication.",
+    "second_link_failure": {
+      "exit": 1,
+      "log": "build\\t485-s23\\p83\\window-borrow-retry\\build.log",
+      "sha256": "ad44fa1239bad2879bce81cef2bd2fe00fc43d343451fb4613375e8b338d852b",
+      "repair": "Add ole32.lib native COM imports to tools/build/wow32/lifecycle-tests.cmake."
+    }
+  }
+}

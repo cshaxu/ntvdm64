@@ -1,0 +1,68 @@
+{
+  "before": {
+    "order": 882,
+    "path": "src/mvdm-host/wow32/waccel.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/waccel.c",
+    "original_blob": "e46b563c1886729b9e72f2b88885ea27749be389",
+    "original_sha256": "f658c9bf94b0c065954b2c4fdfb09489d1d8744ae3ebc96c347189b102787704",
+    "current_sha256": "13d4c173b5874a974c895f38992c99c58f5f76e76018f709907ee5ebf590eeea",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 6,
+    "raw_lines": 15,
+    "nonerror_points": 3,
+    "nonerror_lines": 3,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 882,
+    "path": "src/mvdm-host/wow32/waccel.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/waccel.c",
+    "original_blob": "e46b563c1886729b9e72f2b88885ea27749be389",
+    "original_sha256": "f658c9bf94b0c065954b2c4fdfb09489d1d8744ae3ebc96c347189b102787704",
+    "current_sha256": "cdabd75e9b3fc9fcfa67fbd30f843c3db2727295b586c65f05aadd0112de547e",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 3,
+    "raw_lines": 18,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 261,
+      "current_line": 261,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 261\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 284,
+      "current_line": 283,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 284\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 298,
+      "current_line": 294,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 298\n"
+    }
+  ],
+  "remaining_points": [],
+  "checked": 315,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 3
+}

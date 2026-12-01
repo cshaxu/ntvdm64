@@ -28,7 +28,6 @@ extern PTD gptdTaskHead;
 #ifdef  DEBUG
 #error Excluded unsupported DEBUG WOW profile
 #endif
-#line 31
 
 typedef struct _stdclass {
     LPSTR   lpszClassName;
@@ -214,8 +213,138 @@ PWC FindClass16(LPCSTR pszClass, HAND16 hInst)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 348
 
 
 PTD ThreadProcID32toPTD(DWORD dwThreadID, DWORD dwProcessID)
@@ -583,15 +712,13 @@ INT GetIClass(PWW pww, HWND hwnd)
 {
     INT   iClass;
     DWORD dwClassAtom;
-    WORD fnid = wow_user_window_fnid(hwnd) & 0xfff;
-#line 715
 
     // if it is a standard class
-    if(((fnid & 0xfff) >= FNID_START) &&
-                 ((fnid & 0xfff) <= FNID_END)) {
+    if(((pww->fnid & 0xfff) >= FNID_START) &&
+                 ((pww->fnid & 0xfff) <= FNID_END)) {
 
         // return the class id for this initialized window
-        iClass = pfnOut.aiWowClass[( fnid & 0xfff) - FNID_START];
+        iClass = pfnOut.aiWowClass[( pww->fnid & 0xfff) - FNID_START];
 
     }
 

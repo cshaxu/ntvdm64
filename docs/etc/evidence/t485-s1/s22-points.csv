@@ -1276,18 +1276,18 @@ X06448,src/mvdm-host/wow32/fastwow.h,insert,29,27,0,1,restored-delivered,s23-fas
 X06449,src/mvdm-host/wow32/fastwow.h,insert,39,32,0,1,restored-delivered,s23-fastwow-layout-review.md: four independent line directives removed; original retained bytes and29line mappings verified; delivery pending; P82 build/dual-publication/targeted delivery passed
 X06450,src/mvdm-host/wow32/fastwow.h,insert,82,46,0,1,restored-delivered,s23-fastwow-layout-review.md: four independent line directives removed; original retained bytes and29line mappings verified; delivery pending; P82 build/dual-publication/targeted delivery passed
 X06451,src/mvdm-host/wow32/isvwow.h,replace,23,23,1,1,restored-delivered,s23-isvwow-review.md: original internal declaration uses actual /Gz product contract; removed artificial /Gd fixture requirement; final build pending; P82 build/dual-publication/targeted delivery passed
-X06452,src/mvdm-host/wow32/mapembed.c,insert,94,83,0,1,unreviewed,
-X06453,src/mvdm-host/wow32/precomp.h,insert,22,22,0,6,unreviewed,
-X06454,src/mvdm-host/wow32/precomp.h,insert,118,124,0,6,unreviewed,
-X06455,src/mvdm-host/wow32/waccel.c,insert,261,261,0,1,unreviewed,
-X06456,src/mvdm-host/wow32/waccel.c,insert,284,283,0,1,unreviewed,
-X06457,src/mvdm-host/wow32/waccel.c,insert,298,294,0,1,unreviewed,
-X06458,src/mvdm-host/wow32/walias.c,insert,31,31,0,1,unreviewed,
-X06459,src/mvdm-host/wow32/walias.c,insert,348,218,0,1,unreviewed,
-X06460,src/mvdm-host/wow32/walias.c,insert,715,586,0,2,unreviewed,
-X06461,src/mvdm-host/wow32/walias.c,replace,717,590,2,2,unreviewed,
-X06462,src/mvdm-host/wow32/walias.c,replace,721,594,1,1,unreviewed,
-X06463,src/mvdm-host/wow32/walias.c,insert,739,612,0,12,unreviewed,
+X06452,src/mvdm-host/wow32/mapembed.c,insert,94,83,0,1,restored-delivered,s23-mapembed-review.md: original retained layout and341line mappings restored; one exclusion preserved; delivery pending; P83 build/dual-publication/targeted passed
+X06453,src/mvdm-host/wow32/precomp.h,insert,22,22,0,6,pending-owner-decision,"s23-precomp-review.md: actual compile failures and distinct modern USER/CCPU/package integration boundaries;2blocks unchanged, no complexity displacement"
+X06454,src/mvdm-host/wow32/precomp.h,insert,118,124,0,6,pending-owner-decision,"s23-precomp-review.md: actual compile failures and distinct modern USER/CCPU/package integration boundaries;2blocks unchanged, no complexity displacement"
+X06455,src/mvdm-host/wow32/waccel.c,insert,261,261,0,1,restored-delivered,s23-waccel-review.md: retained layout and315line mappings restored; three exclusions preserved; delivery pending; P83 build/dual-publication/targeted passed
+X06456,src/mvdm-host/wow32/waccel.c,insert,284,283,0,1,restored-delivered,s23-waccel-review.md: retained layout and315line mappings restored; three exclusions preserved; delivery pending; P83 build/dual-publication/targeted passed
+X06457,src/mvdm-host/wow32/waccel.c,insert,298,294,0,1,restored-delivered,s23-waccel-review.md: retained layout and315line mappings restored; three exclusions preserved; delivery pending; P83 build/dual-publication/targeted passed
+X06458,src/mvdm-host/wow32/walias.c,insert,31,31,0,1,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
+X06459,src/mvdm-host/wow32/walias.c,insert,348,218,0,1,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
+X06460,src/mvdm-host/wow32/walias.c,insert,715,586,0,2,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
+X06461,src/mvdm-host/wow32/walias.c,replace,717,590,2,2,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
+X06462,src/mvdm-host/wow32/walias.c,replace,721,594,1,1,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
+X06463,src/mvdm-host/wow32/walias.c,insert,739,612,0,12,pending-owner-decision,s23-walias-review.md: production scalar table callback boundary; unchanged12lines
 X06464,src/mvdm-host/wow32/walias.h,insert,20,20,0,2,unreviewed,
 X06465,src/mvdm-host/wow32/walias.h,insert,79,67,0,1,unreviewed,
 X06466,src/mvdm-host/wow32/walias.h,replace,115,104,2,2,unreviewed,

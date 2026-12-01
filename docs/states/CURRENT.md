@@ -48,10 +48,9 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed343/429 differing host files in DIR order.
-6456/7321 initial points examined;865unreviewed.
-P71/P72 delivered files303-306; receipts preserve build, publication and tests:
-[P71](../etc/evidence/t485-s1/s23-p71-result.json), [P72](../etc/evidence/t485-s1/s23-p72-result.json).
+Completed347/429 differing host files in DIR order.
+6468/7321 initial points examined;853unreviewed.
+P71/P72 delivery evidence remains indexed in the receipt collection.
 P73 coupled nt_sbdsp.c delivered:75/1355 to37/529 (-38/-826).
 Build0,dual26,core/DOS/WOW/Win31/Win95 audio passed. Paused-tail IRQ fixed.
 [Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
@@ -68,12 +67,13 @@ P76 file310 delivered1/3 to0/0; build0,dual26,x86/x64 thread tests,Full32/32.
 [Review](../etc/evidence/t485-s1/s23-host-thread-exit-review.md).
 P81 delivered340,-211/-209; build0,dual26,core3,Full32/32. Next Full350.
 P82 delivered343,-9/-10; build0,dual26,Product8/8,remote4/4,ABI pass; pending914.
+P83 delivered347,-9/-14; build0,dual26,Product8 and WOW3 pass; pending917.
 P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
 Build0,dual26,Product8/8,core5 and addon targeted checks passed.
 Owner addon reorganization audited and delivered jointly.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending914audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending917audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -292,11 +292,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P82:1340files,798byte-identical,
-1025nonerror-identical,315different,2671points/39825lines;
-deleted32375/added7450. All use pinned XP raw objects.
-P82 versus P81: byte-identical+1,nonerror-identical+2/different-2;points-9/lines-10.
-[Receipt](../etc/evidence/t485-s1/s23-p82-result.json); last Full340,next350.
+Last delivered non-guest source census at S23 P83:1340files,798byte-identical,
+1027nonerror-identical,313different,2662points/39811lines;
+deleted32372/added7439. All use pinned XP raw objects.
+P83 versus P82: nonerror-identical+2/different-2;points-9/lines-14.
+[Receipt](../etc/evidence/t485-s1/s23-p83-result.json); last Full340,next350.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

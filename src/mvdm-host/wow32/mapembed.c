@@ -79,8 +79,18 @@ Return Value:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 95
 
     if (!WOW32_strcmp(FileName, szWinDotIni)) {
         Result = TRUE;

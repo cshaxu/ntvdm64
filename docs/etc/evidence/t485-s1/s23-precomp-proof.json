@@ -1,0 +1,146 @@
+{
+  "cases": [
+    {
+      "name": "baseline",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wkman.c",
+      "omission": null,
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /DNTVDM_EXPORTED_SETTER=__stdcall /FI \"O:/repos.hobby/ntvdm64/src/compat/include/wow_native_process.h\" /D_USER32_ /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\baseline\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\baseline\\wkman.c /we4013 /we4047",
+      "exit": 0,
+      "log_sha256": "b9101aad6731636d2ea68849477983bc41a045b438dc1dcd5b62551acc928970",
+      "errors": []
+    },
+    {
+      "name": "without-cpu-undef",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wkman.c",
+      "omission": "#undef _X86_\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /DNTVDM_EXPORTED_SETTER=__stdcall /FI \"O:/repos.hobby/ntvdm64/src/compat/include/wow_native_process.h\" /D_USER32_ /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-cpu-undef\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-cpu-undef\\wkman.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "4e101b7ec9a94567711fb99f11783ab28f446919d97639ea88b62ff860502fe3",
+      "errors": [
+        "O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\\wow32.h(548): fatal error C1189: #error:  Native x86 WOW stack profile is not supported"
+      ]
+    },
+    {
+      "name": "without-thread-info",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wkman.c",
+      "omission": "#include <ntpsapi_wow32.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /DNTVDM_EXPORTED_SETTER=__stdcall /FI \"O:/repos.hobby/ntvdm64/src/compat/include/wow_native_process.h\" /D_USER32_ /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-thread-info\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-thread-info\\wkman.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "46ea70a15c43720439ef5542474100e90dcaa431bce03b99adec8c45ac692547",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-thread-info\\wkman.c(1781): error C2065: 'ThreadBasicInformation': undeclared identifier"
+      ]
+    },
+    {
+      "name": "without-paths",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wkernel.c",
+      "omission": "#include <compat/include/wow_paths.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /FI \"O:/repos.hobby/ntvdm64/src/compat/include/wow_registry_binding.h\" /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-paths\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-paths\\wkernel.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "c937916cbe32b0b8468c8da7483c4c13f4f3c1c9fb526e15b2590fb07ddb3c61",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-paths\\wkernel.c(23): error C4013: 'mvdm_softpc_profile_shadow_system_ini' undefined; assuming extern returning int",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-paths\\wkernel.c(803): error C4013: 'NtvdmGetWindowsDirectoryA' undefined; assuming extern returning int"
+      ]
+    },
+    {
+      "name": "without-clipboard",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wuclip.c",
+      "omission": "#include <wow_clipboard_epoch.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-clipboard\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-clipboard\\wuclip.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "74eb928abc0ec1945fafd960a54cb8c55d370b2a7c3043cfd5778d77f3f3614a",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-clipboard\\wuclip.c(639): error C4013: 'wow_clipboard_opened' undefined; assuming extern returning int"
+      ]
+    },
+    {
+      "name": "without-private",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wgfont.c",
+      "omission": "#include <wow32_provider_private.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-private\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-private\\wgfont.c /we4013 /we4047",
+      "exit": 0,
+      "log_sha256": "90ede5f41396531d59a2751669d5b58522c68d25abfafc7db138fbe3a04864c8",
+      "errors": []
+    },
+    {
+      "name": "without-user",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wuwind.c",
+      "omission": "#include \"wow_user_private_access.h\"\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-user\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-user\\wuwind.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "322627212d271b3b3a09cf6cba5948bc796cc4cc735877c49e80682b45d3879d",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-user\\wuwind.c(1399): error C4013: 'wow_native_GetWindowDC' undefined; assuming extern returning int",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-user\\wuwind.c(1493): error C4013: 'wow_user_get_procedure' undefined; assuming extern returning int",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-user\\wuwind.c(2216): error C4013: 'wow_user_set_procedure' undefined; assuming extern returning int"
+      ]
+    },
+    {
+      "name": "without-menu",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wumenu.c",
+      "omission": "#include \"wow_menu_parser_bindings.h\"\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-menu\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-menu\\wumenu.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "3a567c3c8d2f214a90b607d4eb63b0d91625bb8da5a4edb43ff0aa9898bc8956",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\precomp\\without-menu\\wumenu.c(1178): error C4013: 'wow_user_load_menu_indirect' undefined; assuming extern returning int"
+      ]
+    },
+    {
+      "name": "without-private-shell",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wshell.c",
+      "omission": "#include <wow32_provider_private.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /DWOWShellExecute=wow_shell_execute /FI \"O:/repos.hobby/ntvdm64/src/compat/include/wow_registry_binding.h\" /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "3e433d3137859ccaec1b551a786f6c0433fbf42cfa0e279ff8cd8cfadf5d63bd",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1386): error C2065: 'LPDROPFILESTRUCT': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1386): error C2146: syntax error: missing ';' before identifier 'lpdfs32'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1386): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1391): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1391): error C2065: 'LPDROPFILESTRUCT': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1391): error C2146: syntax error: missing ')' before identifier 'GlobalLock'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1391): error C2059: syntax error: ')'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1391): error C2143: syntax error: missing ';' before '{'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1396): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1396): error C2223: left of '->pt' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1397): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1397): error C2223: left of '->pt' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1398): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1398): error C2223: left of '->fNC' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1400): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1400): error C2223: left of '->fWide' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1404): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1404): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1404): error C2223: left of '->pFiles' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1405): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1405): error C2223: left of '->pFiles' must point to struct/union",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1401): error C2198: 'NTSTATUS RtlUnicodeToMultiByteN(PCHAR,ULONG,PULONG,PWSTR,ULONG)': too few arguments for call",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1415): error C2065: 'lpdfs32': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1415): error C2065: 'DROPFILESTRUCT': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1437): error C2059: syntax error: 'return'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-shell\\wshell.c(1438): error C2059: syntax error: '}'"
+      ]
+    },
+    {
+      "name": "without-private-dispatch",
+      "source": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wmdisp32.c",
+      "omission": "#include <wow32_provider_private.h>\n",
+      "command": "cl.exe  /nologo  -IO:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32 -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\public\\internal\\termsrv\\inc -IO:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\windows\\core\\w32inc -TC -MT /nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/wow32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/oak/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/shell/inc\" /DFE_SB /DWOW_ORIGINAL_THUNK_BUILD /O2 /showIncludes /Fo\"O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\case.obj\"  /FS -c O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c /we4013 /we4047",
+      "exit": 2,
+      "log_sha256": "e8c04df5ca2d54e91044acae36e9611327bd0684ddb0dd096401d48812696eb5",
+      "errors": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(239): error C2065: 'GWL_WOWWORDS': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(633): error C2065: 'GWL_WOWWORDS': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(2944): error C2065: 'LPHLP': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(2944): error C2146: syntax error: missing ')' before identifier 'lpwm32mpex'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(2944): error C2059: syntax error: ')'",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(3280): error C2065: 'WMNW_UPDATEFINDREPLACE': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p83\\private-check\\without-private-dispatch\\wmdisp32.c(3280): error C2051: case expression not constant"
+      ]
+    }
+  ],
+  "scope": "Actual bodies with one header change; no runtime acceptance",
+  "production_changed": false
+}

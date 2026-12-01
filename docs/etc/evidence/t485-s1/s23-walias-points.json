@@ -1,0 +1,104 @@
+{
+  "before": {
+    "order": 884,
+    "path": "src/mvdm-host/wow32/walias.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/walias.c",
+    "original_blob": "0918bb2c9085bdb974c7998927155a2cb13da540",
+    "original_sha256": "3e54799bd4df3ce25e3a60b985b2e4c1f857e23169ea5ff61c2a0c5d817c60cc",
+    "current_sha256": "be0cf5e8f984dbb58e62ec98e9a2ed632fd580bc1921b764b90ce1a3ee93e2e2",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 8,
+    "raw_lines": 157,
+    "nonerror_points": 6,
+    "nonerror_lines": 22,
+    "exclusions": 2,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 884,
+    "path": "src/mvdm-host/wow32/walias.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/walias.c",
+    "original_blob": "0918bb2c9085bdb974c7998927155a2cb13da540",
+    "original_sha256": "3e54799bd4df3ce25e3a60b985b2e4c1f857e23169ea5ff61c2a0c5d817c60cc",
+    "current_sha256": "88ab58190cb8e5c214cfcc96b8726e7070254565e9861decedd7012f14148c74",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 6,
+    "raw_lines": 268,
+    "nonerror_points": 1,
+    "nonerror_lines": 12,
+    "exclusions": 2,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 31,
+      "current_line": 31,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 31\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 348,
+      "current_line": 218,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 348\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 715,
+      "current_line": 586,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "    WORD fnid = wow_user_window_fnid(hwnd) & 0xfff;\n#line 715\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 717,
+      "current_line": 590,
+      "removed": 2,
+      "added": 2,
+      "old": "    if(((pww->fnid & 0xfff) >= FNID_START) &&\n                 ((pww->fnid & 0xfff) <= FNID_END)) {\n",
+      "new": "    if(((fnid & 0xfff) >= FNID_START) &&\n                 ((fnid & 0xfff) <= FNID_END)) {\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 721,
+      "current_line": 594,
+      "removed": 1,
+      "added": 1,
+      "old": "        iClass = pfnOut.aiWowClass[( pww->fnid & 0xfff) - FNID_START];\n",
+      "new": "        iClass = pfnOut.aiWowClass[( fnid & 0xfff) - FNID_START];\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 739,
+      "current_line": 612,
+      "removed": 0,
+      "added": 12,
+      "old": "",
+      "new": "/* DIVERGENCE(MVDM-HOST-DIV-908): scalar projections of the original class table. */\nLPCSTR WINAPI wow_original_class_name(UINT index)\n{\n    return index < NUMEL(stdClasses) ? stdClasses[index].lpszClassName : NULL;\n}\nATOM WINAPI wow_original_class_atom(UINT index)\n{\n    if (index < WOWCLASS_BUTTON || index >= NUMEL(stdClasses)) return 0;\n    if (!stdClasses[index].aClassAtom)\n        stdClasses[index].aClassAtom = (ATOM)RegisterWindowMessageA(stdClasses[index].lpszClassName);\n    return stdClasses[index].aClassAtom;\n}\n"
+    }
+  ],
+  "remaining_points": [
+    {
+      "kind": "insert",
+      "original_line": 739,
+      "current_line": 739,
+      "removed": 0,
+      "added": 12
+    }
+  ],
+  "checked": 476,
+  "mismatches": [],
+  "selected_tokens_unchanged": false,
+  "exclusions_unchanged": 2,
+  "restored_function": "GetIClass byte-exact XP"
+}

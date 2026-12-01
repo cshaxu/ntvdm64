@@ -2628,3 +2628,13 @@ post-publication targeted checks.
 - [S23 P82 ISVWOW declaration](evidence/t485-s1/s23-isvwow-review.md).
 
 - [S23 P82 delivery](evidence/t485-s1/s23-p82-result.json).
+
+- [S23 P83 MAPEMBED layout](evidence/t485-s1/s23-mapembed-review.md).
+
+- [S23 P83 WOW header boundary](evidence/t485-s1/s23-precomp-review.md).
+
+- [S23 P83 WACCEL layout](evidence/t485-s1/s23-waccel-review.md).
+
+- [S23 P83 WALIAS restoration](evidence/t485-s1/s23-walias-review.md).
+
+- [S23 P83 delivery](evidence/t485-s1/s23-p83-result.json).

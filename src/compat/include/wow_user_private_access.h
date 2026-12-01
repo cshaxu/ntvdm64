@@ -12,7 +12,6 @@ DWORD WINAPI wow_user_set_class_longA(HWND, int, LONG);
  * USER owns the real WND slot and its CPD decoding; only our immutable entry
  * is decoded on return. Original CLS retains its class behavior and the
  * original address-only native normalization. Origin survives FFFF collisions. */
-WORD WINAPI wow_user_window_fnid(HWND);
 DWORD WINAPI wow_user_get_procedure(HWND, BOOL class_procedure, BOOL *guest);
 DWORD WINAPI wow_user_set_procedure(HWND, BOOL class_procedure, DWORD,
     BOOL guest, BOOL *previous_guest);

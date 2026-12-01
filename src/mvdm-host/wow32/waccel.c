@@ -258,7 +258,6 @@ HACCEL CreateAccel32(VPVOID vpAccel16, DWORD cbAccel16)
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 261
 
     //
     // pAccel16 is pointer to an array of records of length:
@@ -279,8 +278,9 @@ HACCEL CreateAccel32(VPVOID vpAccel16, DWORD cbAccel16)
                  lpAccel[i].fVirt = *(LPBYTE)(pAccel16);
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 284
                  ((LPBYTE)pAccel16)++;
                  lpAccel[i].key   = FETCHWORD(*(LPWORD)pAccel16);
                  ((LPWORD)pAccel16)++;
@@ -290,8 +290,11 @@ HACCEL CreateAccel32(VPVOID vpAccel16, DWORD cbAccel16)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 298
             hAccel = CreateAcceleratorTable(lpAccel, i);
             free_w(lpAccel);
         }
