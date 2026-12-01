@@ -70,10 +70,8 @@
 
 #include "ntcheese.h"
 #if defined(NEC_98)
-#line 73
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 75
 #include "nt_reset.h"
 #include "nt_fulsc.h"
 #include <vdm.h>
@@ -82,8 +80,11 @@
 #include "nt_pif.h"
 #include "yoda.h"
 #if defined(NEC_98)
-#line 83
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #endif  // NEC_98
 #include "nt_ega.h"
 #include "compat/include/mvdm_softpc_mouse_guest.h"
@@ -94,7 +95,6 @@
 #include "mvdm_softpc_text_video.h"
 extern BOOL ntvdm_console_set_active(BOOL active);
 extern void mouse_pointer_route_changed(int);
-extern BOOL nt_init_called;
 extern unsigned PendingKeyboardHistory(void);
 extern void Reset6805and8042(void);
 extern mvdm_keyboard_history nt_keyboard_history;
@@ -118,10 +118,8 @@ WORD   BWVKey = 0;
 char   achES[]="EyeStrain";
 #endif
 #ifdef YODA
-#line 108
 #error Excluded unsupported YODA configuration
 #endif
-#line 110
 BOOL   stdoutRedirected=FALSE;
 ULONG  CntrlHandlerState=0;
 
@@ -140,8 +138,8 @@ static PKEY_EVENT_RECORD key_history_head, key_history_tail;
 static PKEY_EVENT_RECORD key_history;
 static key_history_count;
 static INPUT_RECORD first_returned_key;
+#line 127
 
-#line 128
 int GetHistoryKeyEvent(PKEY_EVENT_RECORD LastKeyEvent, int KeyNumber);
 void update_key_history(INPUT_RECORD *InputRecords, DWORD RecordsRead);
 void InitKeyHistory();
@@ -177,10 +175,16 @@ DWORD ToggleKeyState = NUMLOCK_ON;   // default state on dos boot up
 void AltUpDownUp(void);
 
 #if defined(NEC_98)
-#line 163
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 173
 
 /*::::::::::::::::::::::::::::::::::: Key message passing control variables */
 
@@ -214,10 +218,8 @@ ULONG event_thread_blocked_reason = 0xFFFFFFFF;
 
 HCURSOR cur_cursor = NULL;     /* Current cursor handle */
 #ifdef X86GFX
-#line 206
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif /* X86GFX */
-#line 208
 
 
 /*@ACW========================================================================
@@ -331,10 +333,9 @@ void nt_start_event_thread(void)
 void nt_remove_event_thread(void)
 {
     /* Must make sure that the thread has terminated */
-    if (!VDMForWOW && ThreadInfo.EventMgr.Handle)  {
-#line 326
-        (void)mvdm_softpc_event_thread_alert_and_join(ThreadInfo.EventMgr.Handle,
-                                                   nt_init_called);
+    if (!VDMForWOW)  {
+        if (!mvdm_softpc_event_thread_alert_and_join())
+            ExitProcess(GetLastError());
 #line 323
         }
 }
@@ -395,7 +396,6 @@ DWORD nt_event_loop(void)
     /* the console input handle shouldn't get changed during the lifetime
        of the ntvdm
     */
-#line 382
     Events[0] = hConsoleSuspend;
     Events[1] = GetConsoleInputWaitHandle(); ////sc.InputHandle
     /*:::::::::::::::::::::::::::::::::::::::::::::: Get and process events */
@@ -432,7 +432,6 @@ DWORD nt_event_loop(void)
                 update_key_history(&InputRecord[0], RecordsRead);
                 }
             else {
-#line 419
                 if (ntvdm_worker_lifecycle_input_terminal()) return 0;
 #line 418
                 DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
@@ -454,7 +453,6 @@ DWORD nt_event_loop(void)
            //
         else {
            if (!NT_SUCCESS(status)) {
-#line 438
                 if (ntvdm_worker_lifecycle_input_terminal()) return 0;
 #line 437
                 DisplayErrorTerm(EHS_FUNC_FAILED,status,__FILE__,__LINE__);
@@ -477,13 +475,13 @@ DWORD nt_event_loop(void)
 #line 449
               case MOUSE_EVENT:
 #if defined(NEC_98)
-#line 451
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else  // !NEC_98
-#line 456
                   nt_process_mouse(&InputRecord[loop].Event.MouseEvent);
 #endif // !NEC_98
-#line 458
                   break;
 
               case KEY_EVENT:
@@ -504,14 +502,13 @@ DWORD nt_event_loop(void)
                                return (0);
                            }
 
-#line 479
                        if (!mvdm_keyboard_history_begin(&nt_keyboard_history))
                            DisplayErrorTerm(EHS_FUNC_FAILED,ERROR_INVALID_DATA,__FILE__,__LINE__);
 #line 478
                        nt_process_keys(&InputRecord[loop].Event.KeyEvent);
                        mvdm_keyboard_history_end(&nt_keyboard_history);
+#line 479
 
-#line 480
                   } while (++loop < RecordsRead &&
                            InputRecord[loop].EventType == KEY_EVENT);
                   loop--;
@@ -538,7 +535,11 @@ DWORD nt_event_loop(void)
               }
            }
 
-#line 511
+        //
+        // encourage the console to pack events together
+        //
+
+        Sleep(10);
 
         }
 
@@ -557,7 +558,6 @@ void update_key_history(register INPUT_RECORD *InputRecords,
         {
 
             //Transfer key event to history buffer
-#line 530
         if (!mvdm_keyboard_history_record(&nt_keyboard_history))
             DisplayErrorTerm(EHS_FUNC_FAILED,ERROR_ARITHMETIC_OVERFLOW,__FILE__,__LINE__);
 #line 529
@@ -594,7 +594,6 @@ int GetHistoryKeyEvent(PKEY_EVENT_RECORD LastKeyEvent, int KeyNumber)
     int KeyReturned = FALSE;
     int KeysBeforeWrap = key_history_tail-key_history;
 
-#line 563
     KeyNumber = mvdm_keyboard_history_age(&nt_keyboard_history,KeyNumber);
     if (!KeyNumber) return FALSE;
 
@@ -626,7 +625,6 @@ void InitKeyHistory()
 {
     key_history_head = key_history_tail = key_history;
     key_history_count = 0;
-#line 590
     memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
 #line 589
 }
@@ -669,10 +667,8 @@ void nt_process_focus(PFOCUS_EVENT_RECORD FocusEvent)
         MouseOutOfFocus();      /* turn off mouse 'attachment' */
 
 #ifndef PROD
-#line 629
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 631
     }
 
 
@@ -922,16 +918,18 @@ void AltUpDownUp(void)
        }
 
 #if defined(NEC_98)
-#line 880
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 885
    RaiseAllDownKeys();
 #if defined(NEC_98)
-#line 887
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 892
 
     //
     // resync the control key states in case they changed since we last had the kbd focus.
@@ -970,10 +968,61 @@ void AltUpDownUp(void)
 }
 
 #if defined(NEC_98)
-#line 930
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 985
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::: Process event, Class registered message handler :::::::::::::::::*/
@@ -1004,10 +1053,18 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
     }
 #endif
 #if defined(NEC_98)
-#line 1015
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1027
     // Check the last toggle key states, for change
     if ((ToggleKeyState & TOGGLEKEYBITS)
          != (KeyEvent->dwControlKeyState & TOGGLEKEYBITS))
@@ -1017,10 +1074,26 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
          }
 
 #if defined(NEC_98)
-#line 1036
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1056
     /*............................... Maintain shift states in case of pastes */
 
     if(KeyEvent->bKeyDown) {
@@ -1039,48 +1112,56 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
 
         switch(KeyEvent->wVirtualKeyCode) {
 #ifdef YODA
-#line 1074
 #error Excluded unsupported YODA configuration
-#line 1079
+
+
+
+
 #endif
-#line 1080
 
         case VK_SHIFT:
 #if defined(NEC_98)
-#line 1083
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 1085
             fake_shift = *KeyEvent;
             break;
 
         case VK_MENU:
             fake_alt = *KeyEvent;
 #if defined(NEC_98)
-#line 1091
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 1093
             break;
 
         case VK_CONTROL:
             fake_ctl = *KeyEvent;
 #if defined(NEC_98)
-#line 1098
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 1100
         break;
 #if defined(NEC_98) // Bug Fix
-#line 1102
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // !NEC_98
-#line 1120
         }
 
         nt_key_down_action(KeyEvent);
 #endif // !NEC_98
-#line 1124
 
     } else {    /* ! KeyEvent->bKeyDown */
 
@@ -1099,13 +1180,75 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
          }
 
 #if defined(NEC_98)
-#line 1142
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1209
          nt_key_up_action(KeyEvent);   /* Key up */
 #endif // !NEC_98
-#line 1211
 
     }   /* ! KeyEvent->bKeyDown */
 
@@ -1125,13 +1268,33 @@ void nt_key_down_action(PKEY_EVENT_RECORD KeyEvent)
 
     if(ATcode)
 #if defined(NEC_98) // Bug Fix
-#line 1230
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 1255
        (*host_key_down_fn_ptr)(ATcode);
 #endif // !NEC_98
-#line 1257
 
 }
 
@@ -1146,10 +1309,22 @@ void nt_key_up_action(PKEY_EVENT_RECORD KeyEvent)
     ATcode = KeyMsgToKeyCode(KeyEvent);
 
 #if defined(NEC_98)
-#line 1271
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1287
     if(ATcode)
        (*host_key_up_fn_ptr)(ATcode);
 
@@ -1207,10 +1382,8 @@ void nt_process_mouse(PMOUSE_EVENT_RECORD MouseEvent)
      * mouse interrupt handler code.
      */
 #ifdef X86GFX
-#line 1344
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif /* X86GFX */
-#line 1346
     {
     ULONG maxWidth = sc.PC_W_Width,
           maxHeight = sc.PC_W_Height;
@@ -1300,7 +1473,6 @@ void nt_process_mouse(PMOUSE_EVENT_RECORD MouseEvent)
  */
 BOOL MoreMouseEvents(void)
 {
-#line 1436
  return MouseEBufNxtEvtInx != MouseEBufNxtFreeInx ||
         mvdm_softpc_mouse_pending(mvdm_softpc_mouse_current());
 #line 1436
@@ -1332,10 +1504,53 @@ void GetNextMouseEvent(void)
 }
 
 #if defined(NEC_98)
-#line 1464
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1511
 
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::Flush all outstanding mouse events :::::::::::::::::::::*/
@@ -1345,7 +1560,6 @@ void FlushMouseEvents(void)
 {
      host_ica_lock();
      MouseEBufNxtEvtInx = MouseEBufNxtFreeInx = 0;
-#line 1521
      mvdm_softpc_mouse_cancel(mvdm_softpc_mouse_current());
 #line 1520
      host_ica_unlock();
@@ -1415,11 +1629,38 @@ GLOBAL void GetScaleEvent(void)
 
 
 #ifdef YODA
-#line 1587
 #error Excluded unsupported YODA configuration
-#line 1618
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1619
 
 
 // Host funcs to support base keyboard Mods. (Prevents Windows calls from
@@ -1506,13 +1747,12 @@ BOOL CntrlHandler(ULONG CtrlType)
        case CTRL_LOGOFF_EVENT:
        case CTRL_SHUTDOWN_EVENT:
 #ifndef PROD
-#line 1705
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-#line 1709
+
+
+
 #endif
-#line 1710
             if (CntrlHandlerState & CNTRL_PUSHEXIT) {
-#line 1714
                 host_applClose();
                 ExitVDM(FALSE,0);
 #line 1711
@@ -1531,11 +1771,9 @@ BOOL CntrlHandler(ULONG CtrlType)
             break;
 
 #ifndef PROD
-#line 1726
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-#line 1728
+
 #endif
-#line 1729
        }
     return TRUE;
 }
@@ -1592,35 +1830,34 @@ BOOL CntrlHandler(ULONG CtrlType)
             }
 
 
-#line 1784
         mvdm_softpc_text_video_pause();
+#line 1785
         /*::::::::::::::::::::::::::::::::: Flush screen output, reset console */
 
-#line 1786
         mouse_pointer_route_changed(FALSE);
+#line 1787
 
 #ifndef NEC_98
         if (sc.ScreenState == STREAM_IO)
-#line 1790
             stream_io_update();
         else {
 #endif // !NEC_98
-#line 1793
 #if defined(NEC_98)
-#line 1794
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
 #else  // !NEC_98
-#line 1785
                 for (dw = 0; dw < EGA_TICK_DELAY && get_mode_change_required(); ++dw)
                     host_graphics_tick();
-#line 1797
+#line 1805
                 (*update_alg.calc_update)();
-#line 1810
             if (sc.ModeType == TEXT && !NtvdmConsoleUpdateText(sc.ColPalette))
                 DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #line 1806
 #endif // !NEC_98
-#line 1807
             // Put Console back the way it was when we started up
             ResetConsoleState();
 
@@ -1629,14 +1866,14 @@ BOOL CntrlHandler(ULONG CtrlType)
                ;
 
 #ifdef MONITOR
-#line 1815
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
 #endif
 #if defined(NEC_98)
-#line 1818
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 1823
 
             /* If keeping window open when exiting and fullscreen, return to desktop */
             /* Transition made simple as VDM de-registered from console */
@@ -1644,7 +1881,6 @@ BOOL CntrlHandler(ULONG CtrlType)
 #ifndef NEC_98
         }
 #endif // !NEC_98
-#line 1833
 
         // Turn off PIF Reserved & ShortCut Keys
         DisablePIFKeySetup();
@@ -1704,7 +1940,6 @@ BOOL CntrlHandler(ULONG CtrlType)
         sas_store( FlagAddr, 0x01 );
     }
 #endif // !NEC_98
-#line 1892
 #endif // JAPAN || KOREA
         if (!(CntrlHandlerState & CNTRL_SHELLCOUNT) &&
             CntrlHandlerState & CNTRL_SYSTEMROOTCONSOLE) {
@@ -1725,7 +1960,6 @@ BOOL CntrlHandler(ULONG CtrlType)
     sas_store (kb_flag_3,KBX);
     sas_store (alt_input,0);
 #endif // !NEC_98
-#line 1912
 
 
     /*::: Suspend timer thread */
@@ -1743,15 +1977,12 @@ BOOL CntrlHandler(ULONG CtrlType)
     fEventThreadBlock = TRUE;
 
     CntrlHandlerState |= CNTRL_VDMBLOCKED;
-#line 1931
     if (!VDMForWOW && !ntvdm_console_set_active(FALSE))
         DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(), __FILE__,__LINE__);
 #line 1929
 #ifndef PROD
-#line 1930
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1932
 
 }
 
@@ -1770,7 +2001,6 @@ void nt_resume_event_thread(void)
         return;
         }
 
-#line 1953
     if (!ntvdm_console_set_active(TRUE))
         DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(), __FILE__,__LINE__);
 
@@ -1788,23 +2018,18 @@ void nt_resume_event_thread(void)
 
         enable_stream_io();
 #ifdef X86GFX
-#line 1963
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1965
+
 #endif
-#line 1966
 
     }
 #endif // !NEC_98
-#line 1969
     nt_init_event_thread();  // does nothing if init already
 
     CntrlHandlerState &= ~CNTRL_VDMBLOCKED;
 #ifndef PROD
-#line 1973
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 1975
 
     // Setup Console modes
     SetupConsoleMode();
@@ -1824,13 +2049,11 @@ void nt_resume_event_thread(void)
 #ifndef NEC_98
     if (sc.ScreenState != STREAM_IO) {
 #endif // !NEC_98
-#line 1994
         DoFullScreenResume();
         MouseAttachMenuItem(sc.ActiveOutputBufferHandle);
 #ifndef NEC_98
     }
 #endif // !NEC_98
-#line 1999
     ResumeTimerThread(); /* Restart timer thread */
 
     // set kbd state flags in biosdata area
@@ -1843,7 +2066,6 @@ void nt_resume_event_thread(void)
 #ifndef NEC_98
     SetModeForIME();
 #endif // !NEC_98
-#line 2011
 #endif // JAPAN
 
     SetEvent(hConsoleWait);               /* Restart event thread */
@@ -1935,7 +2157,6 @@ VOID ReturnBiosBufferKeys(VOID)
 
                   // normal case
          else if (InputRecord[i].Event.KeyEvent.wVirtualScanCode)  {
-#line 2103
              if (first_returned_key.EventType != KEY_EVENT ||
                  first_returned_key.Event.KeyEvent.bKeyDown ||
                  first_returned_key.Event.KeyEvent.wVirtualScanCode != InputRecord[i].Event.KeyEvent.wVirtualScanCode ||
@@ -2034,16 +2255,14 @@ VOID ReturnBiosBufferKeys(VOID)
 
 
 
-#line 2190
         first_returned_key.EventType = 0;
 
+#line 2192
              /*  If buffer is full or
               *     bios buffer is empty and got stuff in buffer
               *     Write it out
               */
-#line 2200
         if ((BufferHead == BufferTail && i != NUMBBIRECS - 1) || i < 1)
-#line 2197
             {
              WriteConsoleInputVDMW(sc.InputHandle,
                                    &InputRecord[i+1],
@@ -2122,7 +2341,6 @@ void cmdPushExitInConsoleBuffer (void)
 
 #line 2278
     ExitVDM(FALSE,0);
-#line 2280
     ExitThread(mvdm_softpc_request_console_exit());
 #line 2281
 }
@@ -2142,6 +2360,6 @@ int CalcNumberOfUnusedKeyEvents()
 
     //Get the number of keys in the 6805 buffer
     Reset6805and8042();
-#line 2295
     return (pending + KeyQueue.KeyCount);
+#line 2296
 }

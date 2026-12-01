@@ -2535,3 +2535,7 @@ post-publication targeted checks.
 - [S23 host error review](evidence/t485-s1/s23-host-error-review.md).
 
 - [S23 P63 delivery](evidence/t485-s1/s23-p63-result.json).
+
+- [S23 host event review](evidence/t485-s1/s23-host-event-review.md).
+
+- [S23 P64 delivery](evidence/t485-s1/s23-p64-result.json).

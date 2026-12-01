@@ -48,16 +48,15 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review287/429 differing host files,5256/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:5263initialpoints total,
-2058initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending727audit+12audio=739rows. Partial restoration does
+Completed289/429 differing host files:288 ordered plus coupled file290.
+Ordered5369initialpoints plus258coupled=5627/7321 examined;1694unreviewed.
+Next DIR cursor nt_floppy.c (file289); then checkpoint290. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending775audit+12audio=787rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
-P56 build0,dual26,Full32/32 passed; retained attempts and census in the [receipt](../etc/evidence/t485-s1/s23-p56-result.json).
-[Review](../etc/evidence/t485-s1/s23-video-gvi-review.md).
-Per-file hashes, residual evidence and deltas are in the review.
-P56 delivered97c89b6e7.
+P56 delivered97c89b6e7; build0,dual26,Full32/32.
+[Receipt](../etc/evidence/t485-s1/s23-p56-result.json),
+[review](../etc/evidence/t485-s1/s23-video-gvi-review.md).
 P57 files261-270 layout recovery38/41; cached build0,dual26,Full32/32 pass.
 Combined4387/5044; current3908/42035. [Review](../etc/evidence/t485-s1/s23-host-headers-review.md).
 Checkpoint270 census3086/0unresolved pass; next280. This delivery commit
@@ -70,11 +69,8 @@ current3848/41968, combined4447/5111. [P58 receipt](../etc/evidence/t485-s1/s23-
 [Review](../etc/evidence/t485-s1/s23-video-entry-review.md),
 [points](../etc/evidence/t485-s1/s23-video-entry-points.json).
 P54 delivered08a04e91d: -288points/-287lines, build0,dual26,Full32/32.
-Its receipt preserves W31 rename and environment evidence; no driver removal.
-[Environment evidence](../etc/evidence/t485-s1/s23-test-environment-review.md).
-Joint launch-tool audit/tests pass; unfinished other-session win30-setup is preserved.
-[Review](../etc/evidence/t485-s1/s23-system-cga-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p54-result.json).
+[Receipt](../etc/evidence/t485-s1/s23-p54-result.json) retains launch-tool,
+W31 rename and environment evidence; no driver removal.
 P53 files227-230 delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p53-result.json).
 P52 delivered files223-226 plus two coupled startup points:original value argc
 chain restored. Batch-74/-79; cumulative reduction2551points/3112lines.
@@ -116,18 +112,19 @@ P63 file287 -6/8;3758/41868,total4537/5211.
 Original cdecl restored; build0,dual26,thread/Product8/8/Win31 pass.
 [Review](../etc/evidence/t485-s1/s23-host-error-review.md).
 
+P64 file288 and coupled290 delivered: nt_event.c113/245 to37/143; coupled nt_fulsc.c
+251/329 to11/45. Batch-316points/-386lines; current3442/41482.
+Thread resume/join repair and original Sleep restored; build0,dual26,
+Product8/8,input/thread and Win31/Win95 roundtrips pass. Pending787.
+[Receipt](../etc/evidence/t485-s1/s23-p64-result.json).
+[Review](../etc/evidence/t485-s1/s23-host-event-review.md).
+
 ## Recent S23 deliveries
 
-- P12: files29-30, dpmiint.c47/256 to34/224; cached build,dual26 hashes,
-  core61 and Full28/28 passed. Third ten-file checkpoint.
-  [Receipt](../etc/evidence/t485-s1/s23-p12-result.json).
-- P13: files31-34; dpmiselr.c9/62 to8/51; rule/plan synchronization,
-  cached build,dual26,descriptor/core61,real WOW/NESticle passed.
-  [Receipt](../etc/evidence/t485-s1/s23-p13-result.json).
-- P14: file35 dpmi386.c3/219 to4/131; original descriptor function restored
-  with one existing diagnostic binding. Cached build,dual26,debug/descriptor/
-  core61,real WOW/NESticle passed. Commit b7a4124a7 pushed.
-  [Receipt](../etc/evidence/t485-s1/s23-p14-result.json).
+- [P12](../etc/evidence/t485-s1/s23-p12-result.json): files29-30, Full28/28.
+- [P13](../etc/evidence/t485-s1/s23-p13-result.json): files31-34, targeted pass.
+- [P14](../etc/evidence/t485-s1/s23-p14-result.json): file35, targeted pass;
+  b7a4124a7 pushed. Receipts retain exact deltas and package evidence.
 
 ## Earlier S23 deliveries
 
@@ -284,12 +281,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P63:1340files,797byte-identical,
-992nonerror-identical,348different,3758points/41868lines;
-deleted33226/added8642. All use pinned XP raw objects.
-P63 versus P62:files0/byte-identical0/excluded-identical0/different0,
-points-6/lines-8(deleted-2/added-6).
-[Receipt](../etc/evidence/t485-s1/s23-p63-result.json); last Full280,next290.
+Non-guest source census at S23 P64:1340files,797byte-identical,
+992nonerror-identical,348different,3442points/41482lines;
+deleted33223/added8259. All use pinned XP raw objects.
+P64 versus P63:files0/byte-identical0/excluded-identical0/different0,
+points-316/lines-386(deleted-3/added-383).
+[Receipt](../etc/evidence/t485-s1/s23-p64-result.json); last Full280,next290.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

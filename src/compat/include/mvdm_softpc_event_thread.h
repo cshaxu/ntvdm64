@@ -47,6 +47,9 @@ DWORD WINAPI NtvdmAuthorizeExit(DWORD exit_code);
  * making its terminal lifetime explicit for the one-process session model.
  * The HANDLE remains a host-local worker resource; it never enters guest
  * state or the mapping-manager identity space. */
-int mvdm_softpc_event_thread_alert_and_join(HANDLE event_thread, BOOL started);
+/* The one event thread is created suspended. This owner retains its native
+ * identity before resuming it; shutdown prevents any subsequent resume. */
+BOOL mvdm_softpc_event_thread_resume(HANDLE event_thread);
+int mvdm_softpc_event_thread_alert_and_join(void);
 
 #endif

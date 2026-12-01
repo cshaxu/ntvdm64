@@ -19,13 +19,18 @@ int main(int argc, char **argv)
     if (argc == 2 && (!strcmp(argv[1], "--suspended-child") ||
             !strcmp(argv[1], "--running-child"))) {
         HANDLE ready = CreateEvent(NULL, TRUE, FALSE, NULL);
-        HANDLE thread = CreateThread(NULL, 0, waiter, ready,
-            !strcmp(argv[1], "--suspended-child") ? CREATE_SUSPENDED : 0, NULL);
+        HANDLE thread = CreateThread(NULL, 0, waiter, ready, CREATE_SUSPENDED, NULL);
         if (!ready || !thread) return 10;
+        /* A failed resume must not publish a started-thread identity. */
+        if (mvdm_softpc_event_thread_resume(NULL)) return 16;
+        if (!strcmp(argv[1], "--running-child") &&
+            !mvdm_softpc_event_thread_resume(thread)) return 17;
         if (!strcmp(argv[1], "--running-child") &&
             WaitForSingleObject(ready, 1000) != WAIT_OBJECT_0) return 12;
-        if (!mvdm_softpc_event_thread_alert_and_join(thread,
-                !strcmp(argv[1], "--running-child"))) return 11;
+        if (!mvdm_softpc_event_thread_alert_and_join()) return 11;
+        if (!mvdm_softpc_event_thread_alert_and_join()) return 18;
+        if (mvdm_softpc_event_thread_resume(thread) ||
+            GetLastError() != ERROR_OPERATION_ABORTED) return 19;
         if (!strcmp(argv[1], "--suspended-child") &&
                 WaitForSingleObject(ready, 0) != WAIT_TIMEOUT) return 14;
         if (!strcmp(argv[1], "--running-child")) {

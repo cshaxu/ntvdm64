@@ -26,11 +26,11 @@
  * ==========================================================================
  */
 #ifdef X86GFX
-#line 29
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 33
+
+
+
 #endif
-#line 34
 #include <vdm.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,22 +63,23 @@
 #include "nt_det.h"
 #include "nt_mouse.h"
 #include "nt_event.h"
+#include "compat/include/mvdm_softpc_event_thread.h"
+#line 66
 #include "ntcheese.h"
 #include "nt_eoi.h"
 #include "nt_reset.h"
 #if defined(NEC_98)
-#line 70
 #error Unsupported NEC PC-98 configuration
-#line 75
+
+
+
+
 #endif // NEC_98
-#line 76
 
 #if defined(X86GFX) && (defined(JAPAN) || defined(KOREA))
-#line 78
 #include "sim32.h"
 LOCAL   void CallVDM(word CS, word IP);
 #endif // X86GFX && (JAPAN || KOREA)
-#line 81
 /*
  * ==========================================================================
  * Global Data
@@ -87,17 +88,14 @@ LOCAL   void CallVDM(word CS, word IP);
 GLOBAL BOOL     ConsoleInitialised = FALSE;
 GLOBAL BOOL     ConsoleNoUpdates = FALSE;
 #ifdef X86GFX
-#line 89
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 92
+
+
 #endif /* X86GFX */
-#line 93
 GLOBAL BOOL blocked_in_gfx_mode = FALSE;  /* need to force text mode? */
 #ifndef PROD
-#line 95
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
 #endif /* PROD */
-#line 97
 
 /* We have to prevent bad values from oddball video cards (eg Prodesigner II
  * EISA) from blatting us before we can load our private baby mode table in
@@ -124,10 +122,8 @@ GLOBAL UTINY tempbabymode[] =
    0x00, 0x05, 0x0f, 0xff
 };
 #if defined(NEC_98)
-#line 123
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 125
 
 /*
  * ==========================================================================
@@ -155,18 +151,46 @@ LOCAL StartupCharHeight;
 LOCAL half_word saved_text_lines; /* No of lines for last SelectMouseBuffer. */
 
 #if defined(JAPAN) || defined(KOREA)
-#line 152
 // #3086: VDM crash when exit 16bit apps of video mode 11h -yasuho
 LOCAL half_word saved_video_mode = 0xFF; // save previous video mode
 #endif  // JAPAN || KOREA
-#line 155
 
 #if defined(NEC_98)
-#line 157
 #error Unsupported NEC PC-98 configuration
-#line 191
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 192
 /* Variable to check for changes in screen state. */
 GLOBAL DWORD savedScreenState;
 BOOL nt_init_called = 0;
@@ -178,20 +202,17 @@ IMPORT VOID recalc_text(int);
 IMPORT VOID enable_gfx_update_routines(VOID);
 IMPORT VOID disable_gfx_update_routines(VOID);
 #ifdef X86GFX
-#line 203
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif /* X86GFX */
-#line 205
 #if defined(NEC_98)
-#line 206
 #error Unsupported NEC PC-98 configuration
-#line 211
+
+
+
+
 #endif // NEC_98
-#line 212
 #if defined(JAPAN) || defined(KOREA)
-#line 213
 #ifdef i386
-#line 214
 #define CONSOLE_BUFSIZE (80*50*2*2)
 extern byte FromConsoleOutput[];
 extern int FromConsoleOutputFlag;
@@ -199,23 +220,19 @@ IMPORT word FullScreenResumeSeg;
 IMPORT word FullScreenResumeOff;
 IMPORT sys_addr mouseCFsysaddr;
 #endif // i386
-#line 221
 
 IMPORT BOOL CurNowOff;  // mskkbug #2002: lotus1-2-3 display garbage -yasuho
 IMPORT word textAttr;   // Console attributes will be taken over to VDM.
 #endif // JAPAN || KOREA
-#line 225
 /*
  * ==========================================================================
  * Local Function Declarations
  * ==========================================================================
  */
 #if defined(NEC_98)
-#line 231
 #error Unsupported NEC PC-98 configuration
-#line 233
+
 #endif // NEC_98
-#line 234
 VOID enableUpdates(VOID);
 VOID disableUpdates(VOID);
 VOID copyConsoleToRegen(SHORT, SHORT, SHORT, SHORT);
@@ -224,17 +241,18 @@ VOID setVDMCursorPosition(UTINY, PCOORD);
 VOID waitForInputFocus(VOID);
 GLOBAL int getModeType(VOID);
 #ifdef X86GFX
-#line 242
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 244
+
 #endif /* X86GFX */
-#line 245
 #if defined(NEC_98)
-#line 246
 #error Unsupported NEC PC-98 configuration
-#line 253
+
+
+
+
+
+
 #endif // NEC_98
-#line 254
 GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight );
 
 /*
@@ -257,7 +275,6 @@ GLOBAL VOID nt_init_event_thread(VOID)
         nt_init_called++;
 
 #if !defined(i386) && defined(JAPAN)
-#line 276
   // for $ias.sys to display the status on bottom line.
   if( !is_us_mode() ){
     CHAR_INFO   Buffer[80];
@@ -290,13 +307,10 @@ GLOBAL VOID nt_init_event_thread(VOID)
                        &writeRegion);
   }
 #endif // !i386 && JAPAN
-#line 308
 
 #ifndef NEC_98
-#line 310
     if (sc.ScreenState != STREAM_IO) {
 #endif // !NEC_98
-#line 312
         USHORT dummy1, dummy2;
 
         //
@@ -323,7 +337,6 @@ GLOBAL VOID nt_init_event_thread(VOID)
 
 
 #if defined(JAPAN) && !defined(NEC_98)
-#line 338
     // mskkbug#3704: DOS/V messages are not cleared when command.com starts
     // 11/14/93 yasuho  12/8/93 yasuho
     // Don't set cursor position on startup
@@ -332,7 +345,6 @@ GLOBAL VOID nt_init_event_thread(VOID)
         ConsBufferInfo.dwCursorPosition.Y = sas_hw_at_no_check(VID_CURPOS+1);
     }
 #endif  //JAPAN & !NEC_98
-#line 346
         /* Set up SoftPC's cursor. */
         setVDMCursorPosition((UTINY)StartupCharHeight,
                                         &ConsBufferInfo.dwCursorPosition);
@@ -340,19 +352,19 @@ GLOBAL VOID nt_init_event_thread(VOID)
 #line 351
                 enableUpdates();
 #ifndef NEC_98
-#line 353
     }
     else
         enableUpdates();
 #endif // !NEC_98
-#line 357
 
     // set kbd state flags in biosdata area, according to the real kbd Leds
     if (!VDMForWOW) {
         SyncBiosKbdLedToKbdDevice();
         // we have sync up the BIOS led states with the system, we now let the
         // event thread go
-        ResumeThread(ThreadInfo.EventMgr.Handle);
+        if (!mvdm_softpc_event_thread_resume(ThreadInfo.EventMgr.Handle))
+            ExitProcess(GetLastError());
+#line 364
         }
 
     KbdResume(); // JonLe Mod
@@ -360,11 +372,332 @@ GLOBAL VOID nt_init_event_thread(VOID)
 
 
 #ifdef X86GFX
-#line 371
 #error Unsupported excluded original configuration
-#line 696
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 697
 
 /*
 ***************************************************************************
@@ -397,28 +730,30 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
                         ConsBufferInfo.srWindow.Top + 1;
     }
 #ifdef X86GFX
-#line 729
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 738
+
+
+
+
+
+
+
+
 #endif
-#line 739
 
 #if defined(NEC_98)
-#line 741
 #error Unsupported NEC PC-98 configuration
-#line 744
+
+
 #else  // !NEC_98
-#line 745
     /*
      * Set the display to the nearest VGA text mode size, which is one of
      * 80x22, 80x25, 80x28, 80x43 or 80x50.
      */
 #if defined(JAPAN) || defined(KOREA)
-#line 750
     // Japanese mode is only 25 lines, now.
     if ( is_us_mode() && ( GetConsoleOutputCP() == 437 ) ) {
 #endif // JAPAN || KOREA
-#line 753
     if (consoleHeight <= MID_VAL(VGA_HEIGHT_0, VGA_HEIGHT_1))
     {
         /* 22 lines */
@@ -456,7 +791,6 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
     }
 
 #if defined(JAPAN) || defined(KOREA)
-#line 790
     // Japanese mode is only 25 lines, now.  for RAID #1429
     }
     else {
@@ -465,20 +799,16 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
         scanLines = 474; // change from 399
         charHeight = 19; // change from 16
 #ifdef JAPAN_DBG
-#line 798
         DbgPrint( "NTVDM: calcScreenParams() Set Japanese 25line mode\n" );
 #endif
-#line 800
         // Get Console attributes
         textAttr = ConsBufferInfo.wAttributes;
     }
 #endif // JAPAN || KOREA
-#line 804
 #endif // !NEC_98
 #line 806
     {
 #ifndef NEC_98
-#line 808
         /* The app may have shutdown in a gfx mode - force text mode back */
         if (blocked_in_gfx_mode)
         {
@@ -489,7 +819,6 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
             blocked_in_gfx_mode = FALSE;
         }
 #endif // !NEC_98
-#line 818
         /*
          * Set screen height appropriately for current window size.
          * Now call video routine to set the character height, updating the
@@ -507,30 +836,55 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
         recalc_text(charHeight);
 
 #ifndef NEC_98
-#line 827
         /* badly written apps assume 25 line mode page len is 4096 */
         if (vgaHeight == 25)
             sas_storew_no_check(VID_LEN, 0x1000);
 #ifdef X86GFX
-#line 831
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif  /* X86GFX */
-#line 833
 #endif // !NEC_98
-#line 834
 
     }
 #ifdef X86GFX
-#line 837
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 872
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 873
 #ifndef NEC_98
-#line 874
     sas_storew_no_check(VID_COLS, 80);   // fixup from 40 char shutdown
 #endif // !NEC_98
-#line 876
     *pCharHeight = charHeight;
     *pVgaHeight  = vgaHeight;
 
@@ -556,19 +910,23 @@ GLOBAL VOID ConsoleInit(VOID)
 {
     USHORT   charHeight, vgaHeight, cursorLine, topLine;
 #if defined(NEC_98)
-#line 901
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 903
 
     note_entrance0("ConsoleInit");
 
 #ifdef X86GFX
-#line 907
 #error Unsupported excluded original configuration
-#line 917
+
+
+
+
+
+
+
+
+
 #endif
-#line 918
     initTextSection();
 
     /*
@@ -582,11 +940,11 @@ GLOBAL VOID ConsoleInit(VOID)
                                 NULL);
 
 #ifdef X86GFX
-#line 931
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 935
+
+
+
 #endif /* X86GFX */
-#line 936
 
     /*
      * We don't want to call paint routines until config.sys processed or if
@@ -595,11 +953,14 @@ GLOBAL VOID ConsoleInit(VOID)
     disableUpdates();
 
 #if defined(NEC_98)
-#line 944
 #error Unsupported NEC PC-98 configuration
-#line 951
+
+
+
+
+
+
 #endif // NEC_98
-#line 952
     /*
     ** Get console window size and set up our stuff accordingly.
     */
@@ -607,11 +968,57 @@ GLOBAL VOID ConsoleInit(VOID)
 
     StartupCharHeight = charHeight;
 #ifdef X86GFX
-#line 959
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1009
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 1010
 
     /*
      * Work out the top line to be displayed in the VGA window, which is line
@@ -629,11 +1036,15 @@ GLOBAL VOID ConsoleInit(VOID)
 
     ConsoleInitialised = TRUE;
 #if defined(NEC_98)
-#line 1027
 #error Unsupported NEC PC-98 configuration
-#line 1035
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 1036
 }
 
 
@@ -657,11 +1068,34 @@ GLOBAL VOID ConsoleInit(VOID)
 GLOBAL VOID GfxReset(VOID)
 {
 #ifdef X86GFX
-#line 1059
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1086
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1087
 }
 
 /***************************************************************************
@@ -683,11 +1117,74 @@ GLOBAL VOID GfxReset(VOID)
 GLOBAL VOID ResetConsoleState(VOID)
 {
 #ifdef X86GFX
-#line 1108
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1175
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 1176
     PCHAR_INFO to;
     ULONG videoHeight,
           nChars;
@@ -695,50 +1192,40 @@ GLOBAL VOID ResetConsoleState(VOID)
                 bufferSize;
     SMALL_RECT writeRegion;
 #if defined(JAPAN) && defined(i386) && !defined(NEC_98)
-#line 1183
     int skip = 0; // for mode 73h
 #endif // JAPAN & i386 & !NEC_98
-#line 1185
 
 
     SMALL_RECT  newWin;
     BOOL itfailed = FALSE;
 
 #if (defined(JAPAN) || defined(KOREA)) && !defined(NEC_98)
-#line 1191
     // #3086: VDM crash when exit 16bit apps of video mode 11h
     // 12/8/93 yasuho
     saved_video_mode = sas_hw_at_no_check(vd_video_mode);
 #endif  // (JAPAN || KOREA) & !NEC_98
-#line 1195
 #if defined(NEC_98)
-#line 1196
 #error Unsupported NEC PC-98 configuration
-#line 1200
+
+
+
 #endif // NEC_98
-#line 1201
 #ifdef X86GFX
-#line 1202
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 1204
+
 #endif /* X86GFX */
-#line 1205
 
         closeGraphicsBuffer();
 
 #if defined(NEC_98)
-#line 1209
 #error Unsupported NEC PC-98 configuration
-#line 1212
+
+
 #endif // NEC_98
-#line 1213
 #ifndef NEC_98
-#line 1214
 #if !defined(JAPAN) && !defined(KOREA)
-#line 1215
         if (StreamIoSwitchOn && !host_stream_io_enabled) {
 #endif // !JAPAN && !KOREA
-#line 1217
             /* restore screen buffer and window size */
             SetConsoleScreenBufferSize(sc.OutputHandle, sc.ConsoleBuffInfo.dwSize);
             newWin.Top = newWin.Left = 0;
@@ -748,12 +1235,9 @@ GLOBAL VOID ResetConsoleState(VOID)
                            sc.ConsoleBuffInfo.srWindow.Left;
             SetConsoleWindowInfo(sc.OutputHandle, TRUE, &newWin);
 #if !defined(JAPAN) && !defined(KOREA)
-#line 1226
         }
 #endif // !JAPAN && !KOREA
-#line 1228
 #endif // !NEC_98
-#line 1229
         /*
         ** Tim September 92, don't resize window on way out of DOS app cos
         ** MS (Sudeep) said so. Don't want to do the associated recalc_text()
@@ -762,22 +1246,85 @@ GLOBAL VOID ResetConsoleState(VOID)
         ** be people who don't like having a DOS window size forced upon them.
         */
 #if 0
-#line 1237
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-#line 1258
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //Zero
-#line 1259
 
 #ifndef NEC_98
-#line 1261
 #if defined(JAPAN) || defined(KOREA)
-#line 1262
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-#line 1314
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // JAPAN || KOREA
-#line 1315
 #endif // NEC_98
-#line 1316
         /*
         ** Tim, September 92. Put the Console cursor to the same place as the
         ** SoftPC cursor. We already do this in full-screen text mode below.
@@ -789,36 +1336,857 @@ GLOBAL VOID ResetConsoleState(VOID)
         doNullRegister();   /* revert console back to ordinary window */
 
 #ifdef X86GFX
-#line 1327
 #error Unsupported excluded original configuration
-#line 1735
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 1736
 
     /*Put console's cursor back to the shape it was on startup.*/
     SetConsoleCursorInfo(sc.OutputHandle, &StartupCursor);
 #if defined(JAPAN) || defined(KOREA)
-#line 1740
     //  mskkbug#2002: lotus1-2-3 display garbage        9/24/93 yasuho
     CurNowOff = !StartupCursor.bVisible;        // adjust cursor state
 #endif  // JAPAN
-#line 1743
 
 #ifndef NEC_98
-#line 1745
     /* reset the current_* variables in nt_graph.c */
     resetWindowParams();
 #endif // !NEC_98
-#line 1748
 }
 
 
 #ifdef X86GFX
-#line 1752
 #error Unsupported excluded original configuration
-#endif /* X86GFX */
-#line 2111
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif /* X86GFX */
+
+#line 2112
 /*
 ***************************************************************************
 ** getNtScreenState() - return 0 for windowed, 1 for full-screen.
@@ -831,7 +2199,6 @@ GLOBAL UTINY getNtScreenState IFN0()
 }
 
 #ifdef X86GFX
-#line 2123
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #line 2175
 #endif /* X86GFX */
@@ -858,49 +2225,139 @@ GLOBAL VOID DoFullScreenResume(VOID)
 {
     USHORT vgaHeight, height;
 #ifndef X86GFX
-#line 2198
     PVOID pDummy;
 #endif
-#line 2200
 #if defined(NEC_98)
-#line 2201
 #error Unsupported NEC PC-98 configuration
-#line 2206
+
+
+
+
 #endif // NEC_98
-#line 2207
 
 #ifdef X86GFX
-#line 2209
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 2309
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 2310
 
     // re-register with console for fullscreen switching.
     if( !RegisterConsoleVDM( VDMForWOW ?
                                 CONSOLE_REGISTER_WOW : CONSOLE_REGISTER_VDM,
 #ifdef X86GFX
-#line 2315
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 2318
+
+
 #else
-#line 2319
                              NULL,
                              NULL,
                              NULL,
 #endif
-#line 2323
 
                              0,               // sectionname no longer used
                              &stateLength,
 #ifndef X86GFX
-#line 2327
                              &pDummy,
 #else
-#line 2329
 #error DIVERGENCE MVDM-HOST-DIV-511: X86GFX alternative is not selected for this source; see mirror register.
 #endif
-#line 2331
                              NULL,            // sectionname no longer used
                              0,               // sectionname no longer used
                              textBufferSize,
@@ -910,34 +2367,67 @@ GLOBAL VOID DoFullScreenResume(VOID)
         ErrorExit();
 
 #if defined(NEC_98)
-#line 2340
 #error Unsupported NEC PC-98 configuration
-#line 2354
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2355
 #if defined(NEC_98)
-#line 2356
 #error Unsupported NEC PC-98 configuration
-#line 2381
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 2382
 #ifdef X86GFX
-#line 2383
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 2391
+
+
+
+
+
+
+
 #else
-#line 2392
         /*
         ** Create graphics buffer if we need one. Tim Oct 92.
         */
         if( sc.ModeType==GRAPHICS )
                 graphicsResize();
 #endif
-#line 2398
 #if !defined(JAPAN) && !defined(KOREA) /* ???? NO REASON TO DO THIS STUFF TWICE ???????
                 and if this is REALY necessary, we should count
                 in the IME status line(s) (40:84) */
-#line 2401
         /*
         ** Tim September 92.
         ** If window size is not suitable for a DOS app, snap-to-fit
@@ -953,76 +2443,57 @@ GLOBAL VOID DoFullScreenResume(VOID)
            height = 8;
            /* Set up BIOS variables etc. */
 #if defined(NEC_98)
-#line 2416
 #error Unsupported NEC PC-98 configuration
-#line 2418
+
 #else  // !NEC_98
-#line 2419
            setVDMCursorPosition( (UTINY)height,
                                  &ConsBufferInfo.dwCursorPosition);
 #endif // !NEC_98
-#line 2422
            /* Copy the console buffer to the regen buffer. */
            copyConsoleToRegen(0, 0, VGA_WIDTH, (SHORT)ConVGAHeight);
         }
 #endif // !JAPAN && !KOREA
-#line 2426
 
         /*
         ** Get console window size and set up our stuff accordingly.
         */
 #if defined(NEC_98)
-#line 2431
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 2433
 #ifdef JAPAN
-#line 2434
         // save BIOS work area 0x484 for $IAS
         {
             byte save;
 #ifndef i386
-#line 2438
             // for ichitaro
             static byte lines = 24;
 #endif // !i386
-#line 2441
 
             if ( !is_us_mode() ) {
                 save = sas_hw_at_no_check( 0x484 );
 #ifndef i386
-#line 2445
                 if( save < lines )
                   lines = save;
 #endif // !i386
-#line 2448
                 calcScreenParams( &height, &vgaHeight );
 #ifndef i386
-#line 2450
                 if( lines < sas_hw_at_no_check( 0x484 ))
                   sas_store_no_check( 0x484, lines );
 #ifdef JAPAN_DBG
-#line 2453
                 DbgPrint(" NTVDM: DoFullScreenResume() set %d lines/screen\n",
                          sas_hw_at_no_check( 0x484 ) + 1 );
 #endif
-#line 2456
 #else // i386
-#line 2457
                 sas_store( 0x484, save );
 #endif // i386
-#line 2459
             }
             else
                 calcScreenParams( &height, &vgaHeight );
         }
 #else // !JAPAN
-#line 2464
         calcScreenParams( &height, &vgaHeight );
 #endif // !JAPAN
-#line 2466
 #endif // !NEC_98
-#line 2467
 
         /*
         ** Window resize code copied out of nt_graph.c:textResize().
@@ -1033,12 +2504,9 @@ GLOBAL VOID DoFullScreenResume(VOID)
 
         /* Copy the console buffer to the regen buffer. */
 #if defined(NEC_98)
-#line 2477
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 2479
 #ifdef JAPAN
-#line 2480
         // for $IAS, KKCFUNC
         if ( !is_us_mode() ) {
             SHORT rows;
@@ -1050,28 +2518,21 @@ GLOBAL VOID DoFullScreenResume(VOID)
             else
                 copyConsoleToRegen(0, 0, VGA_WIDTH, (SHORT)(rows+1));
 #ifdef JAPAN_DBG
-#line 2491
             DbgPrint( "NTVDM: copyConsoleToRegen (All)\n" );
 #endif
-#line 2493
         }
         else
             copyConsoleToRegen(0, 0, VGA_WIDTH, vgaHeight); // kksuzuka#4009
 #else // !JAPAN
-#line 2497
         copyConsoleToRegen(0, 0, VGA_WIDTH, vgaHeight);
 #endif // !JAPAN
-#line 2499
 #endif // !NEC_98
-#line 2500
 
         /*
         ** Make sure cursor is not below bottom line.
         */
 #ifndef NEC_98
-#line 2505
 #ifdef JAPAN
-#line 2506
         // scroll up if $IAS is loaded.
         if ( !is_us_mode() ) {
             byte rows;
@@ -1080,41 +2541,29 @@ GLOBAL VOID DoFullScreenResume(VOID)
             if( ConsBufferInfo.dwCursorPosition.Y >= rows+1 ){
                 ConsBufferInfo.dwCursorPosition.Y = rows;
 #ifdef JAPAN_DBG
-#line 2514
 DbgPrint( "NTVDM: CursorPosition reset %d\n", rows );
 #endif
-#line 2516
             }
 #ifdef JAPAN_DBG
-#line 2518
 DbgPrint(" NTVDM:DoFullScreenResume() set cur pos %d,%d\n", ConsBufferInfo.dwCursorPosition.X, ConsBufferInfo.dwCursorPosition.Y );
 #endif
-#line 2520
         }
         else
 #endif // JAPAN
-#line 2523
 #endif // !NEC_98
-#line 2524
         if( ConsBufferInfo.dwCursorPosition.Y >= vgaHeight ){
                 ConsBufferInfo.dwCursorPosition.Y = vgaHeight-1;
         }
 #if defined(NEC_98)
-#line 2528
 #error Unsupported NEC PC-98 configuration
-#line 2530
+
 #else  // !NEC_98
-#line 2531
         setVDMCursorPosition(( UTINY)height, &ConsBufferInfo.dwCursorPosition);
 #endif // !NEC_98
-#line 2533
 
 #ifndef NEC_98
-#line 2535
 #if defined(JAPAN) || defined(KOREA)
-#line 2536
 #ifdef i386
-#line 2537
     // #3741: WordStar6.0: Hilight color is changed after running in window
     // 11/27/93 yasuho
     // Also call VDM when in US mode, because we necessary restore the
@@ -1123,17 +2572,17 @@ DbgPrint(" NTVDM:DoFullScreenResume() set cur pos %d,%d\n", ConsBufferInfo.dwCur
         CallVDM(FullScreenResumeSeg, FullScreenResumeOff);
     }
 #endif // i386
-#line 2545
 #endif // JAPAN
-#line 2546
 #endif // !NEC_98
-#line 2547
 #if defined(NEC_98)
-#line 2548
 #error Unsupported NEC PC-98 configuration
-#line 2555
+
+
+
+
+
+
 #endif // !NEC_98
-#line 2556
 } /* end of DoFullScreenResume() */
 
 /***************************************************************************
@@ -1156,15 +2605,113 @@ GLOBAL VOID GfxCloseDown(VOID)
     /* Text and Video sections previously closed here... */
 }
 #if 0  // Forzen window is no longer supported a-stzong 5/15/01
-#line 2578
 #ifdef X86GFX
-#line 2579
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 2683
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2684
 #endif
-#line 2685
 
 /*
  * ==========================================================================
@@ -1241,35 +2788,27 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
     SMALL_RECT   readRegion;
 
 #ifndef NEC_98
-#line 2761
     register half_word  *to;
 #endif // !NEC_98
-#line 2763
 #ifdef X86GFX
-#line 2764
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 2768
+
+
+
 #endif
-#line 2769
 #ifndef NEC_98
-#line 2770
 #if defined(JAPAN) || defined(KOREA)
-#line 2771
 #ifdef i386
-#line 2772
     register half_word *toDosv = (half_word *)FromConsoleOutput;
 #endif  // i386
-#line 2774
 #endif // JAPAN || KOREA
-#line 2775
 #endif //NEC_98
-#line 2776
 #if defined(NEC_98)
-#line 2777
 #error Unsupported NEC PC-98 configuration
-#line 2781
+
+
+
 #endif // NEC_98
-#line 2782
 
 
     /* Allocate the buffer to get the console data into */
@@ -1296,10 +2835,8 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
     from = consoleBuffer;
 
 #ifndef X86GFX  // on MIPS we actually want to write to the VGA bitplanes.
-#line 2808
     to = EGA_planes;
 #if defined(JAPAN)
-#line 2810
   // copy from beneath block and modified
   // save Console Output for MS-DOS/V
   // mode73h support
@@ -1354,7 +2891,6 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
   }
   skip_copy_console:
 #elif defined(KOREA) // !JAPAN
-#line 2864
   {
     register sys_addr V_vram;
 
@@ -1377,7 +2913,6 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
   }
   skip_copy_console:
 #else  // !KOREA
-#line 2886
     while(nChars--)
     {
         *to++ = from->Char.AsciiChar;
@@ -1386,21 +2921,203 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
         to += 7;        // skipping interleaved font planes.
     }
 #endif // !KOREA
-#line 2894
     host_mark_screen_refresh();
 #else
-#line 2896
 #error DIVERGENCE MVDM-HOST-DIV-511: X86GFX alternative is not selected for this source; see mirror register.
-#line 3011
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //NEC_98
-#line 3012
 
 #if defined(NEC_98)
-#line 3014
 #error Unsupported NEC PC-98 configuration
-#line 3090
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 3091
 }
 
 /***************************************************************************
@@ -1421,24 +3138,30 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
 VOID getVDMCursorPosition(VOID)
 {
 #if defined(NEC_98)
-#line 3111
 #error Unsupported NEC PC-98 configuration
-#line 3113
+
 #else  // !NEC_98
-#line 3114
     half_word currentPage;
     word cursorWord;
 #endif // !NEC_98
-#line 3117
     COORD cursorPos;
     BOOL setok;
 
 #if defined(NEC_98)
-#line 3121
 #error Unsupported NEC PC-98 configuration
-#line 3134
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 3135
     /* Get the current video page. */
     currentPage = sas_hw_at_no_check(vd_current_page);
 
@@ -1452,7 +3175,6 @@ VOID getVDMCursorPosition(VOID)
     if ((sc.CharHeight * cursorPos.Y) > sc.PC_W_Height)
         cursorPos.Y = (sc.PC_W_Height / sc.CharHeight) - 1;
 #endif // !NEC_98
-#line 3148
 
     if( !stdoutRedirected ) {
         setok = SetConsoleCursorPosition(sc.OutputHandle, cursorPos);
@@ -1497,24 +3219,19 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
 
     /* Work out cursor start and end pixels. */
 #ifndef NEC_98
-#line 3192
 #if defined(JAPAN) || defined(KOREA)
-#line 3193
     if ( !is_us_mode() )
         height = 8;             // for dosv cursor
 #endif // JAPAN || KOREA
-#line 3196
 #endif // !NEC_98
-#line 3197
     cursorStart = height - (height * cursorInfo.dwSize / 100);
     if (cursorStart == height)
         cursorStart--;
     cursorEnd = height - 1;
 
 #if defined(NEC_98)
-#line 3203
 #error Unsupported NEC PC-98 configuration
-#line 3205
+
 #else  // !NEC_98
 #line 3207
     {
@@ -1527,24 +3244,18 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
         outb((io_addr) (port6845 + 1), (half_word) cursorEnd);
     }
 #endif // !NEC_98
-#line 3217
 
     /* Get the current video page. */
 #if defined(NEC_98)
-#line 3220
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 3222
     currentPage = sas_hw_at_no_check(vd_current_page);
 #endif // !NEC_98
-#line 3224
 
 #if defined(NEC_98)
-#line 3226
 #error Unsupported NEC PC-98 configuration
-#line 3228
+
 #else  // !NEC_98
-#line 3229
     /* Set BIOS variables. */
     sas_storew_no_check(VID_CURMOD,
                         (word) ((cursorStart << 8) | (cursorEnd & 0xff)));
@@ -1553,18 +3264,21 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
     colsOnScreen = sas_w_at_no_check(VID_COLS);
     videoLen = sas_w_at_no_check(VID_LEN);
 #endif // !NEC_98
-#line 3237
     pageOffset = cursorPos->Y * colsOnScreen * 2 + (cursorPos->X << 1);
 #ifndef NEC_98
-#line 3239
     cursorWord = (currentPage * videoLen + pageOffset) / 2;
 #endif // !NEC_98
-#line 3241
 
 #if defined(NEC_98)
-#line 3243
 #error Unsupported NEC PC-98 configuration
-#line 3252
+
+
+
+
+
+
+
+
 #else  // !NEC_98
 #line 3254
     {
@@ -1576,23 +3290,18 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
         outb((io_addr) (port6845 + 1), (half_word) (cursorWord & 0xff));
     }
 #endif // !NEC_98
-#line 3263
 
     /* Store cursor position in BIOS variables. */
 #ifndef NEC_98
-#line 3266
     sas_storew_no_check(VID_CURPOS + (currentPage * 2),
                         (word) ((cursorPos->Y << 8) | (cursorPos->X & 0xff)));
 #endif // !NEC_98
-#line 3269
 
     if (sc.ScreenState == WINDOWED)
     {
 #ifdef MONITOR
-#line 3273
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
 #endif
-#line 3275
         do_new_cursor();      /* make sure the emulation knows about it */
     }
 }
@@ -1606,7 +3315,6 @@ VOID waitForInputFocus()
 VOID AddTempIVTFixups()
 {
 #ifndef NEC_98
-#line 3288
                    /* BOP        17,   IRET */
     UTINY code[] = { 0xc4, 0xc4, 0x17, 0xcf };
 
@@ -1615,13 +3323,10 @@ VOID AddTempIVTFixups()
     sas_storew(0x17*4, 0);                      // Int 17h offset
     sas_storew((0x17*4) + 2, 0x4000);           // Int 17h segment
 #endif // !NEC_98
-#line 3296
 }
 
 #if defined(JAPAN) || defined(KOREA)
-#line 3299
 #ifdef X86GFX
-#line 3300
 /***************************************************************************
  * Function:                                                               *
  *      call 16bits subroutine                                             *
@@ -1640,7 +3345,6 @@ VOID AddTempIVTFixups()
 LOCAL  void CallVDM(word CS, word IP)
 {
 #ifndef NEC_98
-#line 3318
 
  /*****************************
  - williamh -
@@ -1700,12 +3404,9 @@ WORD    OldSP, OldIP, OldMSW;
     }
 
 #endif // !NEC_98
-#line 3377
 }
 #endif  /* X86GFX */
-#line 3379
 #endif  /* JAPAN || KOREA*/
-#line 3380
 
 /***************************************************************************
  * Function:                                                               *
@@ -1725,7 +3426,6 @@ WORD    OldSP, OldIP, OldMSW;
 int getModeType(VOID)
 {
 #ifndef NEC_98
-#line 3399
     half_word mode;
     int modeType;
 
@@ -1752,23 +3452,389 @@ int getModeType(VOID)
     }
     return(modeType);
 #endif // !NEC_98
-#line 3425
 #if defined(NEC_98)
-#line 3426
 #error Unsupported NEC PC-98 configuration
 #endif // !NEC_98
-#line 3428
 }
 
 #ifdef X86GFX
-#line 3431
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-#line 3805
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 3806
 
 #ifndef NEC_98
-#line 3808
 void host_enable_stream_io(void)
 {
     sc.ScreenState = STREAM_IO;
@@ -1823,17 +3889,850 @@ void host_disable_stream_io(void)
     host_stream_io_enabled = FALSE;
 }
 #endif // !NEC_98
-#line 3862
 #if defined(NEC_98)
-#line 3863
 #error Unsupported NEC PC-98 configuration
-#line 3972
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 3973
 
 #if defined(NEC_98)
-#line 3975
 #error Unsupported NEC PC-98 configuration
-#line 4708
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // NEC_98
-#line 4709

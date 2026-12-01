@@ -115,34 +115,56 @@ BOOL ntvdm_worker_lifecycle_input_terminal(void)
     return terminal;
 }
 
-int mvdm_softpc_event_thread_alert_and_join(HANDLE event_thread, BOOL started)
+static SRWLOCK event_thread_lock = SRWLOCK_INIT;
+static HANDLE retained_event_thread;
+static BOOL event_thread_closing;
+
+BOOL mvdm_softpc_event_thread_resume(HANDLE event_thread)
 {
-    HANDLE retained_thread;
-    NTSTATUS status;
-    DWORD wait_result;
+    HANDLE retained = NULL;
+    DWORD error = ERROR_SUCCESS;
 
-    if (event_thread == NULL || event_thread == INVALID_HANDLE_VALUE)
-        return 0;
+    AcquireSRWLockExclusive(&event_thread_lock);
+    if (event_thread_closing) error = ERROR_OPERATION_ABORTED;
+    else if (retained_event_thread) error = ERROR_ALREADY_EXISTS;
+    else if (!DuplicateHandle(GetCurrentProcess(), event_thread,
+                 GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS))
+        error = GetLastError();
+    else if (ResumeThread(event_thread) == (DWORD)-1) {
+        error = GetLastError();
+        CloseHandle(retained);
+    } else retained_event_thread = retained;
+    ReleaseSRWLockExclusive(&event_thread_lock);
+    if (error) SetLastError(error);
+    return error == ERROR_SUCCESS;
+}
 
-    /* Before the original first ResumeThread, the thread has no session
-     * binding and cannot touch teardown resources. Keep it suspended until
-     * this worker process exits; never start input while closing the host. */
-    if (!started) return 1;
+int mvdm_softpc_event_thread_alert_and_join(void)
+{
+    DWORD error = ERROR_SUCCESS;
 
-    /* The original worker closes ThreadInfo.EventMgr.Handle immediately
-     * before returning.  Retain a duplicate before alerting it, so the
-     * session can wait without racing that source-owned CloseHandle. */
-    if (!DuplicateHandle(GetCurrentProcess(), event_thread,
-            GetCurrentProcess(), &retained_thread, SYNCHRONIZE, FALSE, 0))
-        return 0;
-
-    status = NtAlertThread(event_thread);
-    if (status < 0) {
-        CloseHandle(retained_thread);
-        return 0;
+    AcquireSRWLockExclusive(&event_thread_lock);
+    event_thread_closing = TRUE;
+    /* No retained handle means the original suspended thread was never
+     * resumed. Leave it suspended until process exit. A resumed thread's
+     * native handle also covers its final session-unbinding thunk. */
+    if (retained_event_thread) {
+        DWORD wait = WaitForSingleObject(retained_event_thread, 0);
+        if (wait == WAIT_TIMEOUT) {
+            if (GetThreadId(retained_event_thread) == GetCurrentThreadId())
+                error = ERROR_POSSIBLE_DEADLOCK;
+            else if (NtAlertThread(retained_event_thread) < 0 &&
+                     WaitForSingleObject(retained_event_thread, 0) != WAIT_OBJECT_0)
+                error = ERROR_GEN_FAILURE;
+            else wait = WaitForSingleObject(retained_event_thread, INFINITE);
+        }
+        if (!error && wait != WAIT_OBJECT_0) error = GetLastError();
+        if (!error) {
+            CloseHandle(retained_event_thread);
+            retained_event_thread = NULL;
+        }
     }
-
-    wait_result = WaitForSingleObject(retained_thread, INFINITE);
-    CloseHandle(retained_thread);
-    return wait_result == WAIT_OBJECT_0;
+    ReleaseSRWLockExclusive(&event_thread_lock);
+    if (error) SetLastError(error);
+    return error == ERROR_SUCCESS;
 }
