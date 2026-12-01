@@ -2697,3 +2697,7 @@ post-publication targeted checks.
 - [S23 P92 WOW spool and structure review](evidence/t485-s1/s23-wow-spool-structure-review.md).
 
 - [S23 P92 delivery](evidence/t485-s1/s23-p92-result.json).
+
+- [S23 P93 WOW class review](evidence/t485-s1/s23-wow-class-review.md).
+
+- [S23 P93 delivery](evidence/t485-s1/s23-p93-result.json).

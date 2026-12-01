@@ -50,6 +50,21 @@ int __cdecl wow_typed_procedure_callers(HWND window)
         encoded=wow_user_set_procedure(window,(BOOL)kind,original,TRUE,&previous_guest);
         CHECK(encoded==encoded_test && previous_guest);
     }
+    /* Failed class replacement must keep its zero result through the original
+     * FindPWW/GetThunkWindowProc return path. An unowned native class cannot
+     * accept a guest procedure; neither failure may change the native slot. */
+    CHECK(update(NULL, TRUE, 0x7fff0004)==0);
+    {
+        HWND native=CreateWindowExA(0,"STATIC","",0,0,0,0,0,HWND_MESSAGE,
+            NULL,GetModuleHandleA(NULL),NULL);
+        CHECK(native!=NULL);
+        if(native) {
+            DWORD before=GetClassLongA(native,GCL_WNDPROC);
+            CHECK(update(native,TRUE,0x7fff0004)==0);
+            CHECK(GetClassLongA(native,GCL_WNDPROC)==before);
+            CHECK(DestroyWindow(native));
+        }
+    }
     fprintf(stderr,"WOW_TYPED_PROCEDURE_CALLERS errors=%u actual_wu32=4 guest_ffff=1 setters=4 getters=4\n",errors);
     return errors!=0;
 }

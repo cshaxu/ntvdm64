@@ -144,8 +144,12 @@ ULONG FASTCALL WU32GetClassInfo(PVDMFRAME pFrame)
 
 #ifdef OLD_WAY
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif
-#line 153
 
         STORESHORT(pwc16->cbWndExtra,    t3.cbWndExtra);
 
@@ -256,10 +260,9 @@ ULONG FASTCALL WU32GetClassLong(PVDMFRAME pFrame)
             {
                 DWORD   dwProc32;
                 BOOL procedureIsGuest;
+#line 262
 
-#line 263
                 dwProc32 = wow_user_get_procedure(hwnd, TRUE, &procedureIsGuest);
-#line 264
 
                 if ( HIWORD(dwProc32) == WNDPROC_HANDLE ||
                      (procedureIsGuest && IsWOWProc(dwProc32)) ) {
@@ -653,7 +656,6 @@ ULONG FASTCALL WU32SetClassLong(PVDMFRAME pFrame)
                     // routine.  We can just set it back to the 32-bit routine.
                     //
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), TRUE, dwWndProc32New, FALSE, &previousIsGuest);
-                    if (!dwWndProc32Old) break;
                 } else {
                     //
                     // They are attempting to set it to a real 16:16 proc.
@@ -666,7 +668,6 @@ ULONG FASTCALL WU32SetClassLong(PVDMFRAME pFrame)
                     MarkWOWProc (l,l);
 
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), TRUE, l, TRUE, &previousIsGuest);
-                    if (!dwWndProc32Old) break;
                 }
 
                 if ( HIWORD(dwWndProc32Old) == WNDPROC_HANDLE ||
