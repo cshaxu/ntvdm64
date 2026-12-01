@@ -68,8 +68,8 @@ HANDLE	    UMBSectionHandle;
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 73
 
 // This function allocate a address space from the UMB area.
 // Depends on the requester, this function changes the given address
@@ -103,7 +103,6 @@ DWORD	*Size
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
 #endif
-#line 106
 
     PUMBNODE	UMB;
     LARGE_INTEGER SectionOffset;
@@ -128,8 +127,17 @@ DWORD	*Size
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 141
 		    UMB->Owner = UMB_OWNER_RAM;
 		}
 		UMB = UMB->Next;
@@ -163,8 +171,23 @@ DWORD	*Size
 	    }
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 191
 	    // return the block address
 	    *Address = (PVOID)UMB->Base;
 	    break;
@@ -198,8 +221,42 @@ DWORD	*Size
 	    return FALSE;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 260
 
 	case UMB_OWNER_ROM:
 	// case to excluede a UMB
@@ -217,10 +274,25 @@ DWORD	*Size
 		return FALSE;
 	    }
 #ifdef	MONITOR
-
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 296
 	    UMB->Owner = UMB_OWNER_ROM;
 	    break;
 
@@ -251,8 +323,8 @@ DWORD	Size
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
 #endif
-#line 328
 
     PUMBNODE    UMB;
     LARGE_INTEGER   SectionOffset;
@@ -283,8 +355,18 @@ DWORD	Size
 	    sas_connect_memory(UMB->Base, UMB->Base + UMB->Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 370
 	    UMB->Owner = UMB_OWNER_RAM;
 	    xmsReleaseUMBNotify((PVOID)UMB->Base, UMB->Size);
 	    break;
@@ -294,8 +376,37 @@ DWORD	Size
 	    sas_connect_memory(dwBase, dwBase + Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 410
 	    UMB->Owner = UMB_OWNER_RAM;
 	    xmsReleaseUMBNotify((PVOID)UMB->Base, UMB->Size);
 	    break;
@@ -318,8 +429,10 @@ DWORD	Size
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
 #endif
-#line 436
 
     PUMBNODE    UMB;
     DWORD   dwBase;
@@ -341,8 +454,57 @@ DWORD	Size
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 508
 
     return TRUE;
 }
@@ -358,8 +520,11 @@ DWORD	Size
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
 #endif
-#line 528
 
     PUMBNODE UMB;
     DWORD   dwBase;
@@ -382,8 +547,41 @@ DWORD	Size
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_VDD);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 585
 
      return TRUE;
 }
@@ -404,8 +602,22 @@ GetUMBForEMM(VOID)
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 621
     return TRUE;
 }
 // This function reserves an address space for VDD
@@ -422,8 +634,10 @@ PUMBNODE  UMB
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
 #endif
-#line 641
 
     while (UMB != NULL) {
 	if (UMB->Owner == UMB_OWNER_NONE &&
@@ -446,8 +660,30 @@ PUMBNODE  UMB
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_VDD);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 687
     return TRUE;
 }
 
@@ -464,8 +700,9 @@ WORD	    Owner
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
 #endif
-#line 706
 
     DWORD SizeBefore, SizeAfter;
     PUMBNODE	UMBBefore, UMBAfter;
@@ -511,8 +748,56 @@ WORD	    Owner
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 801
     return UMBBefore;
 }
 
@@ -565,5 +850,373 @@ InitUMBList(VOID)
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1223

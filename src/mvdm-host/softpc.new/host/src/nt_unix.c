@@ -40,7 +40,7 @@
 
 /****    externally visible global variable declarations                 ****/
 
-#line 44
+
 extern  int     _sys_nerr;
 
 
@@ -95,8 +95,8 @@ void host_idle_init(void)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 100
 }
 
 /*****************************************************************************
@@ -316,9 +316,31 @@ memset(addr, val, size);
 
 #ifdef NO_LONGER_USED
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 344
 /*
  * Host-specific equivalent of the Unix function time().
  */

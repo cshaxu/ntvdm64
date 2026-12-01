@@ -1,0 +1,480 @@
+{
+  "state": "P77 delivered; X06087 minimal CRT binding pending owner decision",
+  "files": [
+    {
+      "before": {
+        "order": 787,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_timer.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_timer.c",
+        "original_blob": "4c9871ac54c98a5263833e1c3865c58fe1a3dd9d",
+        "original_sha256": "1ee58119950229fd288854c6251eac5f29358ff44b98ec81627309268f68dfcd",
+        "current_sha256": "69d10a1282427c5a0a0f85a203417bcd35303a6994c108447a1b065445a1343f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 28,
+        "raw_lines": 121,
+        "nonerror_points": 14,
+        "nonerror_lines": 14,
+        "exclusions": 14,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 787,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_timer.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_timer.c",
+        "original_blob": "4c9871ac54c98a5263833e1c3865c58fe1a3dd9d",
+        "original_sha256": "1ee58119950229fd288854c6251eac5f29358ff44b98ec81627309268f68dfcd",
+        "current_sha256": "6f36507f85ee462fd940bd3e735c32e4d4d4323dacb707c4f2730ea41887a23c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 17,
+        "raw_lines": 174,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 14,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 166,
+          "current_line": 165,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 166\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 187,
+          "current_line": 184,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 187\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 249,
+          "current_line": 247,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 249\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 411,
+          "current_line": 404,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 411\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 442,
+          "current_line": 436,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 442\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 446,
+          "current_line": 441,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 446\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 465,
+          "current_line": 457,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 465\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 603,
+          "current_line": 591,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 603\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 631,
+          "current_line": 612,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 631\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 635,
+          "current_line": 617,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 635\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 650,
+          "current_line": 633,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 650\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 663,
+          "current_line": 647,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 663\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 746,
+          "current_line": 727,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 746\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 850,
+          "current_line": 784,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 850\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 690,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 14
+    },
+    {
+      "before": {
+        "order": 788,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_umb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_umb.c",
+        "original_blob": "624ccb537625d07579c562f2f07c11e6ada81db4",
+        "original_sha256": "806dfa81e71ecc5eb8bb3b6721a747bbbe81d197422bfb3d604f487ed2ee7058",
+        "current_sha256": "f26c3a8019330d3e3824aab37f18b0d39f8dd9c23dcb1952c18a3369af166424",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 38,
+        "raw_lines": 729,
+        "nonerror_points": 19,
+        "nonerror_lines": 19,
+        "exclusions": 19,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 788,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_umb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_umb.c",
+        "original_blob": "624ccb537625d07579c562f2f07c11e6ada81db4",
+        "original_sha256": "806dfa81e71ecc5eb8bb3b6721a747bbbe81d197422bfb3d604f487ed2ee7058",
+        "current_sha256": "d2f52e791fdf1588614825045c17fa684a5f0733a3a15007533765be3f1f177f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 36,
+        "raw_lines": 1342,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 19,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 73,
+          "current_line": 72,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 73\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 106,
+          "current_line": 106,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 106\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 141,
+          "current_line": 132,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 141\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 191,
+          "current_line": 167,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 191\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 260,
+          "current_line": 202,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 260\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 296,
+          "current_line": 223,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 296\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 328,
+          "current_line": 255,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 328\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 370,
+          "current_line": 287,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 370\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 410,
+          "current_line": 298,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 410\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 436,
+          "current_line": 322,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 436\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 508,
+          "current_line": 345,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 508\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 528,
+          "current_line": 362,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 528\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 585,
+          "current_line": 386,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 585\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 621,
+          "current_line": 408,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 621\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 641,
+          "current_line": 426,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 641\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 687,
+          "current_line": 450,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 687\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 706,
+          "current_line": 468,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 706\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 801,
+          "current_line": 515,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 801\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1223,
+          "current_line": 569,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1223\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 451,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 19
+    },
+    {
+      "before": {
+        "order": 789,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_unix.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_unix.c",
+        "original_blob": "e89b10b8173aaf0db138553a8ea10569c76044be",
+        "original_sha256": "477ed9d9d272834c56afab291323d31750208c4a10b88a1c849288b87bb19dd6",
+        "current_sha256": "38ecb10cfd1e8fe45564c27091800eca86f8f3dbf0e2fddab37c302778bb163b",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 32,
+        "nonerror_points": 3,
+        "nonerror_lines": 4,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 789,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_unix.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_unix.c",
+        "original_blob": "e89b10b8173aaf0db138553a8ea10569c76044be",
+        "original_sha256": "477ed9d9d272834c56afab291323d31750208c4a10b88a1c849288b87bb19dd6",
+        "current_sha256": "8a5456d98810a9fe78ef96a61162795fd6a254872cc8f1bc3bc6b3d1d8745233",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 48,
+        "nonerror_points": 1,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "replace",
+          "original_line": 43,
+          "current_line": 43,
+          "removed": 1,
+          "added": 1,
+          "old": "extern  char    *_sys_errlist[];\n",
+          "new": "#line 44\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 100,
+          "current_line": 99,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 100\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 344,
+          "current_line": 321,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 344\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 43,
+          "current_line": 43,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "checked": 344,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2,
+      "abi_evidence": {
+        "original_exit": 2,
+        "minimal_exit": 0,
+        "error": "C2090 function returns array",
+        "command": "unix-command.txt"
+      }
+    }
+  ],
+  "delivery": "s23-p77-result.json",
+  "declaration_validation": {
+    "original-declaration": {
+      "exit": 2,
+      "log_sha256": "fd2ccdd7cab64d8009e4565589dceaf71fd1c42aa83a8e6e9083bb9ea160ce16",
+      "source_sha256": "06a441d240a78557c581e7468d4374d2c2f6992fb58e764e777a8cf1b9231a19"
+    },
+    "minimal-declaration": {
+      "exit": 0,
+      "log_sha256": "561ea4191312d4e00c1bcc188de49ac0f5316fa668284243c8fcac82083a3778",
+      "source_sha256": "8a5456d98810a9fe78ef96a61162795fd6a254872cc8f1bc3bc6b3d1d8745233"
+    },
+    "command_sha256": "6480dc01c2be0e72ced730522cf86773deec5254f3718985983322677e017ad8"
+  }
+}

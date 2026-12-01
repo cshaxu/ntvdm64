@@ -879,42 +879,42 @@ X06050,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,132,133,1,1,restored
 X06051,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,206,207,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
 X06052,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,442,443,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
 X06053,src/mvdm-host/softpc.new/host/src/nt_thred.c,insert,162,162,0,3,restored-delivered,s23-host-thread-exit-review.md: zero nonerror difference; original CPU-before-terminal-unbind sequence; P76 final-package Full passed
-X06054,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,166,165,0,1,unreviewed,
-X06055,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,187,184,0,1,unreviewed,
-X06056,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,249,247,0,1,unreviewed,
-X06057,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,411,404,0,1,unreviewed,
-X06058,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,442,436,0,1,unreviewed,
-X06059,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,446,441,0,1,unreviewed,
-X06060,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,465,457,0,1,unreviewed,
-X06061,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,603,591,0,1,unreviewed,
-X06062,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,631,612,0,1,unreviewed,
-X06063,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,635,617,0,1,unreviewed,
-X06064,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,650,633,0,1,unreviewed,
-X06065,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,663,647,0,1,unreviewed,
-X06066,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,746,727,0,1,unreviewed,
-X06067,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,850,784,0,1,unreviewed,
-X06068,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,73,72,0,1,unreviewed,
-X06069,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,106,106,0,1,unreviewed,
-X06070,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,141,132,0,1,unreviewed,
-X06071,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,191,167,0,1,unreviewed,
-X06072,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,260,202,0,1,unreviewed,
-X06073,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,296,223,0,1,unreviewed,
-X06074,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,328,255,0,1,unreviewed,
-X06075,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,370,287,0,1,unreviewed,
-X06076,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,410,298,0,1,unreviewed,
-X06077,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,436,322,0,1,unreviewed,
-X06078,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,508,345,0,1,unreviewed,
-X06079,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,528,362,0,1,unreviewed,
-X06080,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,585,386,0,1,unreviewed,
-X06081,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,621,408,0,1,unreviewed,
-X06082,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,641,426,0,1,unreviewed,
-X06083,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,687,450,0,1,unreviewed,
-X06084,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,706,468,0,1,unreviewed,
-X06085,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,801,515,0,1,unreviewed,
-X06086,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,1223,569,0,1,unreviewed,
-X06087,src/mvdm-host/softpc.new/host/src/nt_unix.c,replace,43,43,1,1,unreviewed,
-X06088,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,100,99,0,1,unreviewed,
-X06089,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,344,321,0,1,unreviewed,
+X06054,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,166,165,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06055,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,187,184,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06056,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,249,247,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06057,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,411,404,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06058,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,442,436,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06059,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,446,441,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06060,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,465,457,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06061,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,603,591,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06062,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,631,612,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06063,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,635,617,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06064,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,650,633,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06065,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,663,647,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06066,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,746,727,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06067,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,850,784,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06068,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,73,72,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06069,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,106,106,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06070,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,141,132,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06071,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,191,167,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06072,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,260,202,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06073,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,296,223,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06074,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,328,255,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06075,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,370,287,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06076,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,410,298,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06077,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,436,322,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06078,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,508,345,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06079,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,528,362,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06080,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,585,386,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06081,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,621,408,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06082,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,641,426,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06083,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,687,450,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06084,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,706,468,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06085,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,801,515,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06086,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,1223,569,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06087,src/mvdm-host/softpc.new/host/src/nt_unix.c,replace,43,43,1,1,pending-owner-decision,s23-host-timer-umb-unix-review.md: actual product C2090 on original UCRT array declaration; smallest blank-line omission compiles; P77 delivery pending
+X06088,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,100,99,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
+X06089,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,344,321,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
 X06090,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,52,44,0,1,unreviewed,
 X06091,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,91,80,0,1,unreviewed,
 X06092,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,226,216,0,1,unreviewed,

@@ -2589,3 +2589,6 @@ post-publication targeted checks.
 - [S23 original thread exit review](evidence/t485-s1/s23-host-thread-exit-review.md).
 
 - [S23 P76 thread exit and checkpoint310](evidence/t485-s1/s23-p76-result.json).
+
+- [S23 P77 timer UMB Unix review](evidence/t485-s1/s23-host-timer-umb-unix-review.md).
+- [S23 P77 delivery](evidence/t485-s1/s23-p77-result.json).

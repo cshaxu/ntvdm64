@@ -161,8 +161,8 @@ ERROR RECOVERY    :     errors are ignored
 #include "debug.h"
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 166
 
 #include "ica.h"
 #include "nt_uis.h"
@@ -180,8 +180,10 @@ ERROR RECOVERY    :     errors are ignored
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif // NEC_98
-#line 187
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::: INTERMODULE EXPORTS */
 
@@ -244,7 +246,6 @@ BOOL   bUpdateRtc;
 #if defined (MONITOR) && defined (X86GFX)
 #error Excluded unsupported monitor timer switch state
 #endif
-#line 249
 
 
 
@@ -400,8 +401,13 @@ void host_timer_event()
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
 #endif /* X86GFX */
-#line 411
 
         host_graphics_tick();               // video graphics stuff
 
@@ -433,12 +439,10 @@ void host_timer_event()
 #ifdef YODA
 #error Excluded unsupported YODA configuration
 #endif
-#line 442
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 446
     host_com_heart_beat();              //  com  device
 
     host_lpt_heart_beat();              //  printer devuce
@@ -453,8 +457,11 @@ void host_timer_event()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #endif // NEC_98
-#line 465
 }
 
 
@@ -587,8 +594,12 @@ DWORD HeartBeatThread(PVOID pv)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor timer lock setup
+
+
+
+
+
 #endif
-#line 603
 
 
        //
@@ -608,13 +619,19 @@ DWORD HeartBeatThread(PVOID pv)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 631
 
 #ifdef MONITOR
 #error Excluded unsupported monitor timer lock release
 #endif
-#line 635
 
       dwRet = Win32_host_timer();
 
@@ -630,7 +647,6 @@ DWORD HeartBeatThread(PVOID pv)
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif /* PIG */
-#line 650
 
 
 #if _MSC_FULL_VER >= 13008827
@@ -644,7 +660,6 @@ DWORD Win32_host_timer(void)
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
 #endif /* PIG */
-#line 663
     LONG          DelayPeriod;
     LARGE_INTEGER DiffTime;
     LARGE_INTEGER SystemTickIntv;
@@ -723,8 +738,11 @@ DWORD Win32_host_timer(void)
           */
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+
+
+
+
 #else
-#line 746
        time_tick();
 #endif /* PIG */
 
@@ -778,10 +796,57 @@ NTSTATUS DelayHeartBeat(LONG Delay)
      liDelay.QuadPart  = Int32x32To64(Delay, -10);
 
 #ifdef MONITOR
-
 #error Excluded unsupported monitor heartbeat wait
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else          // ndef MONITOR
-#line 850
 //
 // On Risc platforms we only have to deal with the
 // HeartBeat Resume\Suspend objects so things are much simpler
