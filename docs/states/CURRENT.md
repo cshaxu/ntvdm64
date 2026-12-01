@@ -56,14 +56,14 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed412/429;412delivered,0local,17unreviewed.
-P93 ToolHelp/class procedure: -2points/-5lines; cached build0,dual26,
-Product8/8 and actual class/failure lifecycle passed.
-[Review](../etc/evidence/t485-s1/s23-wow-class-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p93-result.json).
+Reviewed413/429;413delivered,0local,16unreviewed.
+P94 Clipboard: -6points/-15lines; original descriptor wrapper restored.
+Cached build0,dual26,core controls,Product8/8 and both real OLE cases pass.
+[Review](../etc/evidence/t485-s1/s23-wow-clipboard-review.md),
+[receipt](../etc/evidence/t485-s1/s23-p94-result.json).
 P92 delivered Full32/32; next Full420.
-7193/7321 initial points examined;128unreviewed.
-Cumulative5998points/7687lines; pending1282.
+7216/7321 initial points examined;105unreviewed.
+Cumulative6004points/7702lines; pending1299.
 Joint Win30 tools verified; details in P89 receipt.
 
 P73-P86 delivery details remain in the indexed receipts, including Full
@@ -72,7 +72,7 @@ checkpoints340/350/360/370 and their original limitations.
 P70 delivered301-302 and addon: -13/-26; build0,dual26,Product8/core5/addon pass.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending1282audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1299audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -290,11 +290,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P93:1340files,798byte-identical,
-1058nonerror-identical,282different,2298points/39394lines;
-deleted32360/added7034. All use pinned XP raw objects.
-P93 versus P92: nonerror-identical+1/different-1;points-2/lines-5.
-[Receipt](../etc/evidence/t485-s1/s23-p93-result.json); ordered last Full410,next420.
+Current non-guest source census at S23 P94:1340files,798byte-identical,
+1058nonerror-identical,282different,2292points/39379lines;
+deleted32350/added7029. All use pinned XP raw objects.
+P94 versus P93: file counts unchanged;points-6/lines-15.
+[Receipt](../etc/evidence/t485-s1/s23-p94-result.json); ordered last Full410,next420.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

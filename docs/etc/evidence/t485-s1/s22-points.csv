@@ -2014,29 +2014,29 @@ X07190,src/mvdm-host/wow32/wuclass.c,insert,642,646,0,2,audited-pending-decision
 X07191,src/mvdm-host/wow32/wuclass.c,replace,652,658,1,1,audited-pending-decision,"S23 P93: Native thunk replacement supplies native intent and obtains previous guest/native identity through the existing provider. The extra zero-result early break is restored to the original common return path. Complete original-source negative and no-guard positive controls recorded; P93 cached build0,dual26,Product8/8 and actual class/failure lifecycle passed."
 X07192,src/mvdm-host/wow32/wuclass.c,replace,664,670,1,1,audited-pending-decision,"S23 P93: Guest replacement must carry guest intent. Full XP source compiles but the actual WU32 class test loses the guest ownership bit, producing one assertion failure. The extra early break is removed. Complete original-source negative and no-guard positive controls recorded; P93 cached build0,dual26,Product8/8 and actual class/failure lifecycle passed."
 X07193,src/mvdm-host/wow32/wuclass.c,replace,667,673,2,4,audited-pending-decision,"S23 P93: Use previous procedure provenance for return conversion. Modern native values are not a reliable guest-address discriminator; keep the original conversion branches and explicit type rather than a second dispatcher. Complete original-source negative and no-guard positive controls recorded; P93 cached build0,dual26,Product8/8 and actual class/failure lifecycle passed."
-X07194,src/mvdm-host/wow32/wuclip.c,insert,17,17,0,2,unreviewed,
-X07195,src/mvdm-host/wow32/wuclip.c,insert,33,35,0,8,unreviewed,
-X07196,src/mvdm-host/wow32/wuclip.c,insert,60,70,0,2,unreviewed,
-X07197,src/mvdm-host/wow32/wuclip.c,replace,64,76,4,5,unreviewed,
-X07198,src/mvdm-host/wow32/wuclip.c,insert,69,82,0,1,unreviewed,
-X07199,src/mvdm-host/wow32/wuclip.c,replace,465,479,1,1,unreviewed,
-X07200,src/mvdm-host/wow32/wuclip.c,insert,467,481,0,1,unreviewed,
-X07201,src/mvdm-host/wow32/wuclip.c,replace,489,504,1,1,unreviewed,
-X07202,src/mvdm-host/wow32/wuclip.c,insert,491,506,0,1,unreviewed,
-X07203,src/mvdm-host/wow32/wuclip.c,insert,631,647,0,2,unreviewed,
-X07204,src/mvdm-host/wow32/wuclip.c,replace,635,653,3,5,unreviewed,
-X07205,src/mvdm-host/wow32/wuclip.c,insert,639,659,0,1,unreviewed,
-X07206,src/mvdm-host/wow32/wuclip.c,replace,836,857,1,3,unreviewed,
-X07207,src/mvdm-host/wow32/wuclip.c,replace,866,889,2,3,unreviewed,
-X07208,src/mvdm-host/wow32/wuclip.c,replace,877,901,1,3,unreviewed,
-X07209,src/mvdm-host/wow32/wuclip.c,replace,920,946,1,1,unreviewed,
-X07210,src/mvdm-host/wow32/wuclip.c,insert,922,948,0,2,unreviewed,
-X07211,src/mvdm-host/wow32/wuclip.c,replace,927,955,1,10,unreviewed,
-X07212,src/mvdm-host/wow32/wuclip.c,insert,963,1000,0,2,unreviewed,
-X07213,src/mvdm-host/wow32/wuclip.c,replace,967,1006,1,4,unreviewed,
-X07214,src/mvdm-host/wow32/wuclip.c,insert,969,1011,0,1,unreviewed,
-X07215,src/mvdm-host/wow32/wuclip.c,insert,1229,1263,0,1,unreviewed,
-X07216,src/mvdm-host/wow32/wuclip.c,replace,1235,1270,11,3,unreviewed,
+X07194,src/mvdm-host/wow32/wuclip.c,insert,17,17,0,3,audited-pending-decision,S23 P94: Explicit public-handle declarations and existing stdcall descriptor provider declaration for selected x86 ABI; original precomp does not declare these modern integration services. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07195,src/mvdm-host/wow32/wuclip.c,insert,33,36,0,8,audited-pending-decision,S23 P94: Modern public USER needs full native HWND identity. Shared resolver rejects an invalid nonzero guest instead of silently converting it to the valid NULL Clipboard operation. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07196,src/mvdm-host/wow32/wuclip.c,insert,60,71,0,2,audited-pending-decision,S23 P94: Two resolved native operands accompany ChangeClipboardChain; no additional handle table or lifecycle owner. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07197,src/mvdm-host/wow32/wuclip.c,replace,64,77,4,6,audited-pending-decision,S23 P94: Resolve both viewer-chain operands through existing owned/shared window generation; reject unresolved nonzero input before native USER. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07198,src/mvdm-host/wow32/wuclip.c,insert,69,82,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07199,src/mvdm-host/wow32/wuclip.c,replace,465,480,1,1,audited-pending-decision,S23 P94: GetClipboardOwner may return a foreign native HWND. Raw low-word truncation can collide with a guest handle; actual full-identity/generation binding is required. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07200,src/mvdm-host/wow32/wuclip.c,insert,467,481,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07201,src/mvdm-host/wow32/wuclip.c,replace,489,504,1,1,audited-pending-decision,S23 P94: GetClipboardViewer has the same native-to-guest ownership boundary; do not create an alias by truncation. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07202,src/mvdm-host/wow32/wuclip.c,insert,491,506,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07203,src/mvdm-host/wow32/wuclip.c,insert,631,646,0,2,audited-pending-decision,S23 P94: Resolved native OpenClipboard operand distinguishes explicit NULL from invalid guest identity. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07204,src/mvdm-host/wow32/wuclip.c,replace,635,652,3,6,audited-pending-decision,"S23 P94: Modern USER cannot invoke the historical WOW empty-cache callback. After successful open only, existing sequence/owner provider retires the original cache when another process replaced it; failed open must not mutate the epoch. See s23-wow-clipboard-review.md; P94 delivery verified."
+X07205,src/mvdm-host/wow32/wuclip.c,insert,639,659,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07206,src/mvdm-host/wow32/wuclip.c,replace,836,856,1,3,audited-pending-decision,S23 P94: OLE conversion failure must not become a NULL delayed-render request; native rejection must not cache a guest handle whose ownership was not transferred. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07207,src/mvdm-host/wow32/wuclip.c,replace,866,888,2,2,audited-pending-decision,S23 P94: Text/DIB and other copied-global formats require successful conversion and acceptance before guest-cache publication. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07208,src/mvdm-host/wow32/wuclip.c,replace,877,899,1,3,audited-pending-decision,S23 P94: HDROP conversion/rejection must preserve caller ownership; the native copy is not transferred on failure. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07209,src/mvdm-host/wow32/wuclip.c,replace,920,944,1,1,audited-pending-decision,S23 P94: A failed metafile-picture conversion must not be submitted as delayed rendering. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07210,src/mvdm-host/wow32/wuclip.c,insert,922,946,0,2,audited-pending-decision,S23 P94: Do not publish the guest metafile-picture cache on rejected transfer. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07211,src/mvdm-host/wow32/wuclip.c,replace,927,953,1,10,audited-pending-decision,"S23 P94: Rejected transfer must free this call's new native global/metafile and return zero, rather than the original unconditional guest handle. Accepted transfers retain native ownership. See s23-wow-clipboard-review.md; P94 delivery verified."
+X07212,src/mvdm-host/wow32/wuclip.c,insert,963,998,0,2,audited-pending-decision,S23 P94: Resolved native SetClipboardViewer operand uses existing identity authority. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07213,src/mvdm-host/wow32/wuclip.c,replace,967,1004,1,5,audited-pending-decision,S23 P94: Resolve viewer input and returned predecessor without collapsing invalid guest identity into NULL or truncating foreign native identity. See s23-wow-clipboard-review.md; P94 delivery verified.
+X07214,src/mvdm-host/wow32/wuclip.c,insert,969,1011,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07215,src/mvdm-host/wow32/wuclip.c,insert,1229,1263,0,1,restored-delivered,S23 P94: restore original layout at this standalone line-only point; required correction consolidated with its functional boundary. Original error arm and line mappings checked; P94 delivery verified.
+X07216,src/mvdm-host/wow32/wuclip.c,replace,22,25,1,1,audited-pending-decision,"S23 P94: Whole original W32ConvertObjDescriptor restored. Existing table is initialized to existing wow_ole_convert_descriptor: modern system OLETHK32 reaches an unavailable legacy WOW callback, as the retained real guest crash and DLL inspection prove. No duplicate conversion algorithm. See s23-wow-clipboard-review.md; P94 delivery verified."
 X07217,src/mvdm-host/wow32/wucomm.c,insert,1762,1758,0,1,unreviewed,
 X07218,src/mvdm-host/wow32/wucomm.c,insert,2693,2688,0,1,unreviewed,
 X07219,src/mvdm-host/wow32/wucomm.h,insert,282,263,0,1,unreviewed,

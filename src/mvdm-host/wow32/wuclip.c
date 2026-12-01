@@ -15,13 +15,14 @@
 
 #include "precomp.h"
 #include "wow_user_object_bindings.h"
+extern HGLOBAL WINAPI wow_ole_convert_descriptor(HANDLE, UINT);
 #line 17
 #pragma hdrstop
 
 struct _CBFORMATS  ClipboardFormats;
 
 DLLENTRYPOINTS  OleStringConversion[WOW_OLESTRINGCONVERSION_COUNT] =
-                                    {"ConvertObjDescriptor", NULL};
+                                    {"ConvertObjDescriptor", (ULONG (WINAPI *)())wow_ole_convert_descriptor};
 
 
 
@@ -78,8 +79,8 @@ ULONG FASTCALL WU32ChangeClipboardChain(PVDMFRAME pFrame)
         ul = FALSE;
     else
         ul = GETBOOL16(ChangeClipboardChain(hwnd, hwndNext));
+#line 68
 
-#line 69
     FREEARGPTR(parg16);
     RETURN(ul);
 }
@@ -478,7 +479,6 @@ ULONG FASTCALL WU32GetClipboardOwner(PVDMFRAME pFrame)
 
     ul = GETHWND16(wow_user_window_public_guest_handle(GetClipboardOwner()));
 
-#line 467
     RETURN(ul);
 }
 
@@ -503,7 +503,6 @@ ULONG FASTCALL WU32GetClipboardViewer(PVDMFRAME pFrame)
 
     ul = GETHWND16(wow_user_window_public_guest_handle(GetClipboardViewer()));
 
-#line 491
     RETURN(ul);
 }
 
@@ -655,8 +654,8 @@ ULONG FASTCALL WU32OpenClipboard(PVDMFRAME pFrame)
     else
         ul = GETBOOL16(OpenClipboard(hwnd));
     if (ul) wow_clipboard_opened(W32EmptyClipboard);
+#line 638
 
-#line 639
     FREEARGPTR(parg16);
     RETURN(ul);
 }
@@ -888,7 +887,6 @@ ULONG FASTCALL WU32SetClipboardData(PVDMFRAME pFrame)
 
             ul = (!parg16->f2 || hMem32) ? (ULONG) SetClipboardData(WORD32(parg16->f1), hMem32) : 0;
             if (hMem16 && !ul) break;
-#line 868
             WU32ICBStoreHandle(parg16->f1, hMem16);
             break;
 
@@ -1007,8 +1005,8 @@ ULONG FASTCALL WU32SetClipboardViewer(PVDMFRAME pFrame)
         ul = 0;
     else
         ul = GETHWND16(wow_user_window_public_guest_handle(SetClipboardViewer(hwnd)));
+#line 968
 
-#line 969
     FREEARGPTR(parg16);
     RETURN(ul);
 }
@@ -1258,16 +1256,32 @@ VOID InitCBFormats ()
 #ifndef DBCS
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
 #endif
 #endif // !DBCS
-#line 1229
 
 }
 
 
 HGLOBAL W32ConvertObjDescriptor(HANDLE hMem, UINT flag)
 {
-    extern HGLOBAL WINAPI wow_ole_convert_descriptor(HANDLE, UINT);
-    return wow_ole_convert_descriptor(hMem, flag);
-#line 1246
+    HANDLE hMemOut;
+
+    if (!(OleStringConversion[WOW_OLE_STRINGCONVERSION].lpfn)) {
+        if (!LoadLibraryAndGetProcAddresses("OLETHK32.DLL", OleStringConversion, WOW_OLESTRINGCONVERSION_COUNT)) {
+            return (0);
+        }
+    }
+
+    hMemOut = (HANDLE) (*OleStringConversion[WOW_OLE_STRINGCONVERSION].lpfn) (hMem, flag);
+
+    return (hMemOut);
 }

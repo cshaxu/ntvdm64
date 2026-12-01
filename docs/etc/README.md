@@ -2701,3 +2701,7 @@ post-publication targeted checks.
 - [S23 P93 WOW class review](evidence/t485-s1/s23-wow-class-review.md).
 
 - [S23 P93 delivery](evidence/t485-s1/s23-p93-result.json).
+
+- [S23 P94 Clipboard review](evidence/t485-s1/s23-wow-clipboard-review.md).
+
+- [S23 P94 delivery](evidence/t485-s1/s23-p94-result.json).

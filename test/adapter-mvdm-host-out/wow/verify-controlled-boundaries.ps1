@@ -6,7 +6,7 @@ if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (
 New-Item -ItemType Directory $out|Out-Null
 & "$repo/tools/build-fixtures.cmd" x86 wow-controlled-boundaries *> "$out/build.log"
 if($LASTEXITCODE){throw 'Boundary fixtures failed to build'}
-foreach($case in @(@('clipboard','--expect-fixed','cases=24 strict=1 failures=0'),@('keyboard','--controlled','cases=7 failures=0'))){
+foreach($case in @(@('clipboard','--expect-fixed','cases=30 strict=1 failures=0'),@('keyboard','--controlled','cases=7 failures=0'))){
  $name=$case[0]
  & "$repo/build/.ninja/fixtures-x86/wow-boundary-$name.exe" $case[1] *> "$out/$name.txt"
  if($LASTEXITCODE){throw "Boundary failed: $name"}
