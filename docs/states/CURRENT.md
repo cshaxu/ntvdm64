@@ -82,7 +82,8 @@ Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
 [delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
-Approved retains0; pending1356audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Ordered-audit approved retains0; separate functional IRQ repair X08203 is approved.
+Pending1356audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
