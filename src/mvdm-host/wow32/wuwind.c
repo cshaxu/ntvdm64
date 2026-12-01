@@ -791,8 +791,14 @@ ULONG FASTCALL W32CreateWindow(PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
 #endif
-#line 791
 
     FREEPSZPTR(psz1);
     FREEPSZPTR(psz2);
@@ -1401,7 +1407,7 @@ ULONG FASTCALL WU32GetWindowDC(PVDMFRAME pFrame)
 
     ReleaseCachedDCs(htask16, parg16->f1, 0, 0, SRCHDC_TASK16_HWND16);
 
-    ul = GETHDC16(wow_native_GetWindowDC(
+    ul = GETHDC16(GetWindowDC(
     HWND32(parg16->f1)
     ));
 
@@ -1481,8 +1487,8 @@ ULONG FASTCALL WU32GetWindowLong(PVDMFRAME pFrame)
         case GWL_WNDPROC:
             if (pww = FindPWW(HWND32(parg16->f1))) {
                 DWORD dwWndProc32Cur;
-#line 1485
                 BOOL procedureIsGuest;
+#line 1479
 
                 if ((iOffset == DWL_DLGPROC) && !(pww->state & WF_DIALOG_WINDOW)) {
                     goto defgwl;
@@ -1492,6 +1498,7 @@ ULONG FASTCALL WU32GetWindowLong(PVDMFRAME pFrame)
                 } else {
                     dwWndProc32Cur = wow_user_get_procedure(HWND32(parg16->f1), FALSE, &procedureIsGuest);
                 }
+#line 1484
 
                 if ( HIWORD(dwWndProc32Cur) == WNDPROC_HANDLE ||
                      (procedureIsGuest && IsWOWProc(dwWndProc32Cur)) ) {
@@ -2209,7 +2216,6 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
         if (pww = FindPWW(HWND32(parg16->f1))) {
             DWORD dwWndProc32Old;
             DWORD dwWndProc32New;
-#line 2203
             BOOL previousIsGuest;
 #line 2199
 
@@ -2231,6 +2237,7 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, dwWndProc32New, FALSE, &previousIsGuest);
                 }
+#line 2213
 
                 // If the 32 bit set failed, perhaps because its another process,
                 // then we want to fail too
@@ -2267,6 +2274,7 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, l, TRUE, &previousIsGuest);
                 }
+#line 2239
 
                 // If the 32 bit set failed, perhaps because its another process,
                 // then we want to fail too
@@ -2581,8 +2589,8 @@ ULONG FASTCALL WU32SetWindowText(PVDMFRAME pFrame)
     HANDLE handle;
     DWORD text16, error;
     BOOL mapped = FALSE;
+#line 2549
 
-#line 2550
     GETARGPTR(pFrame, sizeof(SETWINDOWTEXT16), parg16);
     text16 = FETCHDWORD(parg16->f2);
     __try {

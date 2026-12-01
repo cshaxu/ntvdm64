@@ -56,7 +56,11 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed424/429;424delivered,0local,5unreviewed.
+Reviewed425/429;425delivered,0local,4unreviewed.
+P101 wuwind.c15/71->12/70; original GetWindowDC and layout restored.
+Cached build0,dual26,actual class/window CCPU,parameter55/0 and Product8/8 passed.
+[Receipt](../etc/evidence/t485-s1/s23-p101-result.json).
+[Review](../etc/evidence/t485-s1/s23-wow-window-review.md).
 P100 wusercli.c/wutbl.h each1/1->0/0; wutmr.c1/2->XP bytes.
 Duplicate timer entry removed; cached build0,dual26,actual USER
 ordinary/modal timer+nested fonts,CCPU,Product8/8 passed.
@@ -70,29 +74,15 @@ P98 files419-420: wumsg.h unchanged1/2; wuser.c5/14->2/11 (-3/-3).
 Original GetDC restored; cached build0,dual26,Full32/32 passed.
 [Receipt](../etc/evidence/t485-s1/s23-p98-result.json).
 [Review](../etc/evidence/t485-s1/s23-wow-user-entry-review.md).
-P97 wumsg.c45/141->32/138 (-13/-3); final cached build0,dual26,Product8/8.
-COPYDATA/DDE/transaction evidence reused for diagnostic-only correction. [Receipt](../etc/evidence/t485-s1/s23-p97-result.json). [Review](../etc/evidence/t485-s1/s23-wow-message-entry-review.md).
-P96 wuman.c: -2points/-2lines; original query/unused-declaration controls
-prove SDK/compiler boundaries. Cached build0,dual26,Product8/8 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p96-result.json).
-[Review](../etc/evidence/t485-s1/s23-wow-notify-review.md).
-P95 files414-416: -4points/-5lines; cached build0,dual26,Product8/8,
-message transaction/original control and actual SOL Options passed.
-[Receipt](../etc/evidence/t485-s1/s23-p95-result.json).
-[Dialog review](../etc/evidence/t485-s1/s23-wow-dialog-review.md).
-[Review](../etc/evidence/t485-s1/s23-wow-comm-layout-review.md).
-P94 Clipboard: -6points/-15lines; original descriptor wrapper restored.
-Cached build0,dual26,core controls,Product8/8 and both real OLE cases pass.
-[Review](../etc/evidence/t485-s1/s23-wow-clipboard-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p94-result.json).
+P94-P97 delivery evidence and limits remain in the [delivery index](../etc/evidence/t485-s1/README.md).
 P98 delivered Full32/32 at420; next Full is S23 closure.
-7289/7321 initial points examined;32unreviewed.
-Cumulative6032points/7723lines; pending1344.
+7304/7321 initial points examined;17unreviewed.
+Cumulative6035points/7724lines; pending1356.
 Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
 [delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
-Approved retains0; pending1344audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1356audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -287,11 +277,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P100:1340files,799byte-identical,
-1064nonerror-identical,276different,2264points/39358lines;
-deleted32347/added7011. All use pinned XP raw objects.
-P100 versus P99: byte-identical+1,nonerror-identical+3,different-3;points-3/lines-4.
-[Receipt](../etc/evidence/t485-s1/s23-p100-result.json); ordered last Full420,next S closure.
+Current non-guest source census at S23 P101:1340files,799byte-identical,
+1064nonerror-identical,276different,2261points/39357lines;
+deleted32346/added7011. All use pinned XP raw objects.
+P101 versus P100: file counts unchanged;points-3/lines-1.
+[Receipt](../etc/evidence/t485-s1/s23-p101-result.json); ordered last Full420,next S closure.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

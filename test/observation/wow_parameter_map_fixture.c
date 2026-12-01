@@ -30,7 +30,7 @@ typedef struct {WORD TDB_CompatHandle;} TDB,*PTDB;
 static TASK task={0,0x1234};static TDB tdb={0x77};static SETWINDOWTEXT16 arguments;
 static WW words;static char text[20][32];static unsigned view_shift,mode_fault;
 static unsigned failures,scenarios,guest_allocations,guest_frees,stack_releases,native_calls,pin_seen;
-static BOOL fail_map,fail_guest,copy_fault,native_fault,mutate_arguments;
+static BOOL fail_map,fail_guest,copy_fault,native_fault,mutate_arguments,relocate_text;
 static const DWORD fault_code=0xe04d4150u;
 #define KEY_A 0x10001000u
 #define KEY_B 0x10002000u
@@ -79,7 +79,12 @@ static void putrect16(VPRECT16 key,LPRECT rectangle){(void)key;(void)rectangle;}
 #define HWND32(v) ((HWND)(ULONG_PTR)(WORD)(v))
 #define SEGPTR(seg,off) ((void)(seg),(void)(off),&tdb)
 #define RETURN(v) return (v)
-static BOOL fixture_settext(HANDLE window,PSZ value){(void)window;expect(value==text[0] || !value,"native original text argument");++native_calls;if(mutate_arguments)arguments.f2=KEY_B;if(native_fault){SetLastError(0x7361);RaiseException(fault_code,0,0,NULL);}return TRUE;}
+static BOOL fixture_settext(HANDLE window,PSZ value){
+ unsigned i;(void)window;expect(value==text[0] || !value,"native original text argument");++native_calls;
+ if(mutate_arguments)arguments.f2=KEY_B;
+ if(relocate_text)for(i=1;i<20;++i){view_shift=i;expect(ParamMapUpdateNode((DWORD)text[i-1],PARAM_32,NULL)==text[i],"nested text view relocation");}
+ if(native_fault){SetLastError(0x7361);RaiseException(fault_code,0,0,NULL);}return TRUE;
+}
 #undef SetWindowText
 #define SetWindowText fixture_settext
 BOOL FASTCALL WM32SetText(LPWM32MSGPARAMEX);
@@ -89,7 +94,7 @@ VOID FASTCALL UnThunkCBMsg16(LPMSGPARAMEX);
 /* COPYDATA itself is exercised by retained exact/real groups, not this model. */
 static BOOL FASTCALL WM32CopyData(LPWM32MSGPARAMEX value){value->dwParam=0;return TRUE;}
 #include "parameter_exact.h"
-static void reset(void){mode_fault=0;fail_map=fail_guest=copy_fault=native_fault=mutate_arguments=FALSE;FreeParamMap(0x1234);FreeParamMap(0x5678);expect(!node_count(),"all test task nodes retire");task.htask16=0x1234;task.dwWOWCompatFlags=0;view_shift=0;memset(guest,0,sizeof(guest));guest_allocations=guest_frees=stack_releases=native_calls=pin_seen=0;}
+static void reset(void){mode_fault=0;fail_map=fail_guest=copy_fault=native_fault=mutate_arguments=relocate_text=FALSE;FreeParamMap(0x1234);FreeParamMap(0x5678);expect(!node_count(),"all test task nodes retire");task.htask16=0x1234;task.dwWOWCompatFlags=0;view_shift=0;memset(guest,0,sizeof(guest));guest_allocations=guest_frees=stack_releases=native_calls=pin_seen=0;}
 static MSGPARAMEX reverse(UINT message,DWORD key){MSGPARAMEX v;ZeroMemory(&v,sizeof(v));v.Parm16.WndProc.wMsg=(WORD)message;v.Parm16.WndProc.lParam=key;v.lParam=(LONG)key;v.uMsg=message;v.pww=&words;v.lpfnUnThunk16=message==WM_USER+5 ? UnThunkCBMsg16 : UnThunkWMMsg16;return v;}
 static BOOL reverse_start(LPMSGPARAMEX v){return v->lpfnUnThunk16==UnThunkCBMsg16 ? ThunkCBMsg16(v) : ThunkWMMsg16(v);}
 static WM32MSGPARAMEX forward(UINT message){WM32MSGPARAMEX v;ZeroMemory(&v,sizeof(v));v.fThunk=TRUE;v.uMsg=message;v.lParam=(LONG)text[0];v.lpfnM32=message==CB_DIR ? WM32CBDir : WM32SetText;return v;}
@@ -148,6 +153,7 @@ static void api_cases(void){
  __try{WU32SetWindowText(&frame);}__except(caught(GetExceptionCode())){trapped=TRUE;}
  expect(trapped && !node_count() && GetLastError()==0x7361,"API_ABORT");
  reset();arguments.f1=1;arguments.f2=KEY_A;mutate_arguments=TRUE;++scenarios;expect(WU32SetWindowText(&frame)==0 && !node_count() && arguments.f2==KEY_B,"API cleanup uses captured guest key");
+ reset();arguments.f1=1;arguments.f2=KEY_A;relocate_text=TRUE;++scenarios;expect(WU32SetWindowText(&frame)==0 && !node_count(),"API cleanup survives expired native alias");
  reset();arguments.f1=1;arguments.f2=0;++scenarios;expect(WU32SetWindowText(&frame)==0 && native_calls==1 && !node_count(),"NULL native text preserves void contract");
 }
 static void cache_cases(void){
