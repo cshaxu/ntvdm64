@@ -2739,3 +2739,5 @@ post-publication targeted checks.
 - [S23 P102 XMS review](evidence/t485-s1/s23-xms-review.md).
 
 - [S23 P102 delivery](evidence/t485-s1/s23-p102-result.json).
+
+- [S23 residual decision and closure readiness](evidence/t485-s1/s23-closure-readiness.md).
