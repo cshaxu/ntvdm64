@@ -1,0 +1,649 @@
+{
+  "scope": "T485 S23 P71 file303 host reset cleanup restoration",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 998,
+    "nonerror_different": 342,
+    "points": 3123,
+    "lines": 41137,
+    "deleted": 33211,
+    "added": 7926
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 998,
+    "nonerror_different": 342,
+    "points": 3115,
+    "lines": 41125,
+    "deleted": 33211,
+    "added": 7914
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -8,
+    "lines": -12,
+    "deleted": 0,
+    "added": -12
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "10F0B4D34B9D8CC087089017CFA32B012072C0BED5A5D2D3B67585CBABF86097"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "10F0B4D34B9D8CC087089017CFA32B012072C0BED5A5D2D3B67585CBABF86097"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "AEDDDCEDE12AE13EDF06712BAC3AB5034E1D15337B0BED9942FB07E6E8CE6B6D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "AEDDDCEDE12AE13EDF06712BAC3AB5034E1D15337B0BED9942FB07E6E8CE6B6D"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "0BFAC770F077946229D4F56408FCCBF722139C42F2330CC056BAEBD3AABBC8B1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "0BFAC770F077946229D4F56408FCCBF722139C42F2330CC056BAEBD3AABBC8B1"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "D8DD78E5AB5C843F19335A8CB9CD4771C10C9596CE032066B0ACA7F8B01CC556"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "D8DD78E5AB5C843F19335A8CB9CD4771C10C9596CE032066B0ACA7F8B01CC556"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "6067DE29C6A3AA5D85533F93F77F6914C62DF0B4D03516078CCA7B26A8A48272"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "6067DE29C6A3AA5D85533F93F77F6914C62DF0B4D03516078CCA7B26A8A48272"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "6EBF4B9D32F2A408B2A0FD044C3AAEEAC7ACA1AD8AAEDA2C284DEC7E06986E09"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "6EBF4B9D32F2A408B2A0FD044C3AAEEAC7ACA1AD8AAEDA2C284DEC7E06986E09"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "B0F4F2ADAEEAB4E40E723FD246F6E62C7EE87E500AC442415C6DE0B9089B57A6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "B0F4F2ADAEEAB4E40E723FD246F6E62C7EE87E500AC442415C6DE0B9089B57A6"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "1436656BB248BC9ACA711FC57D7AD3E0DEB69C1D158E010A9860E961AE36F5FD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "1436656BB248BC9ACA711FC57D7AD3E0DEB69C1D158E010A9860E961AE36F5FD"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "A2227D6FEFF30C8E0D196F0F12B7119B07896B0791A3E427949CC078710B056E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "A2227D6FEFF30C8E0D196F0F12B7119B07896B0791A3E427949CC078710B056E"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "64815825EFE4B0A27FA04D244FD92928320F5977E5E5FFB3196F432B56E8DB95"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "64815825EFE4B0A27FA04D244FD92928320F5977E5E5FFB3196F432B56E8DB95"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "A0998AAF2B775E1BEA52C4AE2976CA2D60EF172F48DF8C6905B7BB7617CC82E2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "A0998AAF2B775E1BEA52C4AE2976CA2D60EF172F48DF8C6905B7BB7617CC82E2"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "A2716D7EDC29C73E1041062B84AA8F74991BC65A5970ACE6E71FE5BC2279BC2C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "A2716D7EDC29C73E1041062B84AA8F74991BC65A5970ACE6E71FE5BC2279BC2C"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "B94576E62E1BC36A25523F38F037B639757FEF7F5C7DBCD04ADF4AF24E439626"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "B94576E62E1BC36A25523F38F037B639757FEF7F5C7DBCD04ADF4AF24E439626"
+    }
+  ],
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1414,
+      "CleanupMs": 513,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18483,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18539,
+      "CleanupMs": 468,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19706,
+      "CleanupMs": 411,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 178,
+      "CleanupMs": 469,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 66466,
+      "CleanupMs": 462,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41460,
+      "CleanupMs": 446,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "Passed": true,
+      "Status": "passed-across-original-and-failed-case-retry",
+      "Cases": [
+        {
+          "Case": "empty",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-empty.txt",
+          "BodyMs": 1525,
+          "CleanupMs": 186
+        },
+        {
+          "Case": "native-zero",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-native-zero.txt",
+          "BodyMs": 2287,
+          "CleanupMs": 187
+        },
+        {
+          "Case": "missing",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-missing.txt",
+          "BodyMs": 2872,
+          "CleanupMs": 210
+        },
+        {
+          "Case": "native-seven",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-native-seven.txt",
+          "BodyMs": 1157,
+          "CleanupMs": 178
+        },
+        {
+          "Case": "native-streams",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-native-streams.txt",
+          "BodyMs": 1176,
+          "CleanupMs": 174
+        },
+        {
+          "Case": "native-eof",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-native-eof.txt",
+          "BodyMs": 726,
+          "CleanupMs": 118
+        },
+        {
+          "Case": "mem",
+          "Expected": 1,
+          "Actual": 1,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-mem.txt",
+          "BodyMs": 1703,
+          "CleanupMs": 141
+        },
+        {
+          "Case": "nested-empty",
+          "Expected": 1,
+          "Actual": 1,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-nested-empty.txt",
+          "BodyMs": 2501,
+          "CleanupMs": 198
+        },
+        {
+          "Case": "nested-mem",
+          "Expected": 1,
+          "Actual": 1,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-nested-mem.txt",
+          "BodyMs": 5358,
+          "CleanupMs": 196
+        },
+        {
+          "Case": "mem-repeat",
+          "Expected": 1,
+          "Actual": 1,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-mem-repeat.txt",
+          "BodyMs": 2567,
+          "CleanupMs": 190
+        },
+        {
+          "Case": "direct-mem",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-direct-mem.txt",
+          "BodyMs": 960,
+          "CleanupMs": 190
+        },
+        {
+          "Case": "command-c",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-command-c.txt",
+          "BodyMs": 925,
+          "CleanupMs": 225
+        },
+        {
+          "Case": "command-c-seven",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-command-c-seven.txt",
+          "BodyMs": 1150,
+          "CleanupMs": 164
+        },
+        {
+          "Case": "guest-seven",
+          "Expected": 7,
+          "Actual": 7,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-guest-seven.txt",
+          "BodyMs": 858,
+          "CleanupMs": 149
+        },
+        {
+          "Case": "command-c-mem",
+          "Expected": 0,
+          "Actual": 0,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-command-c-mem.txt",
+          "BodyMs": 914,
+          "CleanupMs": 209
+        },
+        {
+          "Case": "direct-seven",
+          "Expected": 7,
+          "Actual": 7,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\product\\Window-17-direct-seven.txt",
+          "BodyMs": 1082,
+          "CleanupMs": 197
+        },
+        {
+          "Case": "edit",
+          "Expected": 1,
+          "Actual": 1,
+          "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p71\\window-retry\\window-edit-edit.txt",
+          "BodyMs": 4124,
+          "CleanupMs": 275
+        }
+      ]
+    }
+  ],
+  "additional_tests": {
+    "retirement": {
+      "path": "build\\t485-s23\\p71\\retirement.log",
+      "sha256": "39b2906f33589e4d8abff96add6f0d505006d7a38852f9ac746d9bf2a834ea82"
+    },
+    "lifecycle-core": {
+      "path": "build\\t485-s23\\p71\\lifecycle-core.log",
+      "sha256": "5791fc6f410ec2e25e605920ed66bbc535d28dff605655f9a39d122b0014d5e5"
+    }
+  },
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "proof": "s23-host-reset-points.json",
+  "completed_files": 303,
+  "initial_points_reviewed": 5996,
+  "initial_points_remaining": 1325,
+  "pending_decisions": 829,
+  "commit": "Commit containing this receipt",
+  "limits": "Product8 plus broker retirement and console client authorization, not Full. No general promise of pre-start/repeated host_applClose safety. Fixture-only duplicate-close callers do not define production semantics. Last Full300; next310.",
+  "initial_attempt": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1414,
+      "CleanupMs": 513,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18483,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18539,
+      "CleanupMs": 468,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19706,
+      "CleanupMs": 411,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 178,
+      "CleanupMs": 469,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 66466,
+      "CleanupMs": 462,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41460,
+      "CleanupMs": 446,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 56703,
+      "CleanupMs": 493,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": "Unexpected edit result: 1397769044; expected 1",
+      "EnvironmentFailure": null
+    }
+  ],
+  "retry": "Window EDIT timed out with observer marker0x53504354: only Edit typed, no Enter and no EDIT/cleanup executed. Same source and published package, only failed edit case retried; original16 Window cases and7 passing gates preserved. No timeout/threshold/source change. Exact transient input cause not established.",
+  "core_cases": [
+    {
+      "Case": "registry",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm-vm-frontend-test.exe",
+      "SHA256": "D10598F43D8C4E846BF914AEEF7447556F496A3456B6A20466FD55B2650E34F4",
+      "PID": 29204,
+      "Started": "2026-12-01T05:10:31.2033842Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "input-terminal",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 17344,
+      "Started": "2026-12-01T05:10:31.3878182Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "console-exit-request",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 27180,
+      "Started": "2026-12-01T05:10:31.5224380Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-exit",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 25332,
+      "Started": "2026-12-01T05:10:31.6411192Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-loss",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 20364,
+      "Started": "2026-12-01T05:10:31.7760899Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "command-start-control",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 13816,
+      "Started": "2026-12-01T05:10:31.8667170Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "wow-start-control",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 29956,
+      "Started": "2026-12-01T05:10:31.9845464Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-wow",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 3536,
+      "Started": "2026-12-01T05:10:32.1070777Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-wow-loss",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 17520,
+      "Started": "2026-12-01T05:10:32.2295216Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-console-ready",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 23184,
+      "Started": "2026-12-01T05:10:32.3398943Z",
+      "Expected": 73,
+      "Exit": 73,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "natural-console",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 19516,
+      "Started": "2026-12-01T05:10:32.4663846Z",
+      "Expected": 0,
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "lifecycle-console",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 7444,
+      "Started": "2026-12-01T05:10:32.5711195Z",
+      "Expected": 73,
+      "Exit": 73,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "lifecycle-wow",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 8224,
+      "Started": "2026-12-01T05:10:32.6959149Z",
+      "Expected": 74,
+      "Exit": 74,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "lifecycle-loss",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 31372,
+      "Started": "2026-12-01T05:10:32.8268312Z",
+      "Expected": 74,
+      "Exit": 74,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "lifecycle-pending",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+      "SHA256": "54A604A56794A3A14A1356A13F11078B953D6BE3B11992345BB6065D74F77E5B",
+      "PID": 20392,
+      "Started": "2026-12-01T05:10:32.9432753Z",
+      "Expected": 73,
+      "Exit": 73,
+      "TimedOut": false,
+      "Passed": true
+    }
+  ],
+  "core_runner_correction": "Temporary runner expected zero from default console-client fixture, whose existing contract expects73. Kept its log and reran only core verification with existing verify-vm-frontends.ps1, which checks each original expected0/73/74. No production or fixture change."
+}

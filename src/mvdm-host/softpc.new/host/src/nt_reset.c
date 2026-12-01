@@ -92,10 +92,12 @@ GLOBAL BOOL StreamIoSwitchOn = TRUE;
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-#endif // NEC_98
-static BOOL HostApplicationActive = FALSE;
 
-#line 99
+
+
+
+#endif // NEC_98
+
 /*
  *
  * ============================================================================
@@ -129,10 +131,19 @@ host_reset()
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
+
+
 #endif  /* MONITOR */
 
 
-#line 145
     //
     // Let the heartbeat thread run and release the ica lock,
     // on x86 needed now, for fullscreen switch notification.
@@ -159,8 +170,8 @@ host_reset()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 173
 }
 
 
@@ -186,8 +197,6 @@ void  host_applInit(int argc,char *argv[])
 {
     char        *psz;
     int  temp_argc = argc;
-    HostApplicationActive = TRUE;
-#line 198
     char         **temp_argv = argv;
     BOOL         bSwitchF = FALSE;
     ULONG        SessionId = 0;
@@ -273,8 +282,51 @@ void  host_applInit(int argc,char *argv[])
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
-#line 328
     // If VDM Is for WOW keep showing the glass
     if (VDMForWOW) {
        ShowStartGlass (HOUR_BOOST_FOR_WOW);
@@ -326,9 +378,6 @@ void
 host_applClose(void)
 {
   ntvdm_worker_lifecycle_authorize_exit();
-  if (!HostApplicationActive)
-      return;
-  HostApplicationActive = FALSE;
 #line 378
   nt_remove_event_thread();
   InitSound(FALSE);
@@ -338,11 +387,11 @@ host_applClose(void)
   GfxCloseDown();             // ensure video section destroyed
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
 #endif // X86GFX
 
 
 
-#line 391
   host_lpt_close_all();       /* Close all open printer ports */
   host_com_close_all();       /* Close all open comms ports */
   MouseDetachMenuItem(TRUE);  /* Force the menu item away on quit */
@@ -370,9 +419,9 @@ void host_terminate(void)
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
 #endif /* HUNTER */
 
-#line 421
     if(VDMForWOW)
         ExitVDM(VDMForWOW,(ULONG)-1);     // Kill everything for WOW VDM
     else
@@ -405,4 +454,65 @@ VOID TerminateVDM(void)
 
 #ifdef NOTUSEDNOTUSED
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif

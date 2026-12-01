@@ -2565,3 +2565,7 @@ post-publication targeted checks.
 - [S23 P70 addon layout audit](evidence/t485-s1/s23-addon-layout-review.md).
 
 - [S23 P70 PIF and addon delivery](evidence/t485-s1/s23-p70-result.json).
+
+- [S23 host reset lifecycle restoration](evidence/t485-s1/s23-host-reset-review.md).
+
+- [S23 P71 reset cleanup delivery](evidence/t485-s1/s23-p71-result.json).

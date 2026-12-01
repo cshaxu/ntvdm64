@@ -3,9 +3,8 @@
 #include "include/host_context.h"
 #include <windows.h>
 
-/* Original host close is idempotent: it rejects both pre-start and repeated
- * calls. Direct standalone termination otherwise longjmps around the normal
- * original host_main -> host_applClose tail. */
+/* Direct standalone termination closes the initialized original host before
+ * longjmp bypasses its normal host_main -> host_applClose tail. */
 static void (*close_original_host)(void);
 
 int mvdm_softpc_termination_bind(void (*close_host)(void))

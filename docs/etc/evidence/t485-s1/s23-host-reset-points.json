@@ -1,0 +1,318 @@
+{
+  "scope": "S23 P71 DIR file303",
+  "files": [
+    {
+      "before": {
+        "order": 775,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_reset.c",
+        "original_blob": "37c7bf61b539942bf9eb87d8e5d12940ed06930b",
+        "original_sha256": "fe941483e548f86f2972d42c20c1d13efc7d54a0d689505043b1e5cb18e9d08e",
+        "current_sha256": "783e726900ed2d0e95a93c779ee098026f373112fc2e07c3d7f20f9370dfcc99",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 22,
+        "raw_lines": 162,
+        "nonerror_points": 10,
+        "nonerror_lines": 16,
+        "exclusions": 12,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 775,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_reset.c",
+        "original_blob": "37c7bf61b539942bf9eb87d8e5d12940ed06930b",
+        "original_sha256": "fe941483e548f86f2972d42c20c1d13efc7d54a0d689505043b1e5cb18e9d08e",
+        "current_sha256": "1d7e67513b2f92b0d96ca38d696feab07b55ebd53768452ab6976ace7bf73a52",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 22,
+        "raw_lines": 250,
+        "nonerror_points": 2,
+        "nonerror_lines": 4,
+        "exclusions": 12,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 51,
+          "current_line": 51,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "extern void ntvdm_worker_lifecycle_authorize_exit(void);\n#line 51\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 98,
+          "current_line": 96,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "static BOOL HostApplicationActive = FALSE;\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 99,
+          "current_line": 98,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 99\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 145,
+          "current_line": 135,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 145\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 173,
+          "current_line": 163,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 173\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 198,
+          "current_line": 189,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    HostApplicationActive = TRUE;\n#line 198\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 328,
+          "current_line": 277,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 328\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 378,
+          "current_line": 328,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "  ntvdm_worker_lifecycle_authorize_exit();\n  if (!HostApplicationActive)\n      return;\n  HostApplicationActive = FALSE;\n#line 378\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 391,
+          "current_line": 345,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 391\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 421,
+          "current_line": 375,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 421\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 51,
+          "current_line": 51,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 378,
+          "current_line": 380,
+          "removed": 0,
+          "added": 2
+        }
+      ],
+      "checked": 313,
+      "mismatches": [],
+      "selected_tokens_unchanged": false,
+      "exclusions_unchanged": 12,
+      "restored_units": [
+        "Removed HostApplicationActive storage, initialization assignment and cleanup guard/reset",
+        "Restored original selected physical layout; retained 12 original exclusion boundaries"
+      ],
+      "original_register": [
+        {
+          "id": "X05980",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "51",
+          "current_line": "51",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05981",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "98",
+          "current_line": "96",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05982",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "99",
+          "current_line": "98",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05983",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "145",
+          "current_line": "135",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05984",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "173",
+          "current_line": "163",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05985",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "198",
+          "current_line": "189",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05986",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "328",
+          "current_line": "277",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05987",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "378",
+          "current_line": "328",
+          "removed": "0",
+          "added": "5",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05988",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "391",
+          "current_line": "345",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05989",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "421",
+          "current_line": "375",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05980",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "51",
+          "current_line": "51",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-reset-review.md: Production host_applClose is reached directly by the original Console close branch as well as termination. Native resource teardown must wait for the authenticated worker cleanup owner and quiesce VM/frontends; original XP does not own this standalone service connection. Existing B mvdm_softpc_worker_exit.c performs that operation, with registered outer product policy. Keep its existing void(void) call and declaration, no new state/provider."
+        },
+        {
+          "id": "X05987",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+          "kind": "insert",
+          "original_line": "378",
+          "current_line": "380",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-reset-review.md: Production host_applClose is reached directly by the original Console close branch as well as termination. Native resource teardown must wait for the authenticated worker cleanup owner and quiesce VM/frontends; original XP does not own this standalone service connection. Existing B mvdm_softpc_worker_exit.c performs that operation, with registered outer product policy. Keep its existing void(void) call and declaration, no new state/provider."
+        }
+      ],
+      "retired_ids": [
+        "X05981",
+        "X05982",
+        "X05983",
+        "X05984",
+        "X05985",
+        "X05986",
+        "X05988",
+        "X05989"
+      ]
+    }
+  ],
+  "delivered": true,
+  "delivery": {
+    "receipt": "s23-p71-result.json",
+    "build": 0,
+    "publication": 26,
+    "product_gates": 8,
+    "additional_tests": {
+      "retirement": {
+        "path": "build\\t485-s23\\p71\\retirement.log",
+        "sha256": "39b2906f33589e4d8abff96add6f0d505006d7a38852f9ac746d9bf2a834ea82"
+      },
+      "lifecycle-core": {
+        "path": "build\\t485-s23\\p71\\lifecycle-core.log",
+        "sha256": "5791fc6f410ec2e25e605920ed66bbc535d28dff605655f9a39d122b0014d5e5"
+      }
+    }
+  }
+}
