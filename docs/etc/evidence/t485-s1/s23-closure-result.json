@@ -1,0 +1,52 @@
+{
+  "scope": "T485 S23 closure, owner-approved current residual ledger",
+  "approval": "Owner: 批准按照现在清单收口s23，然后给我s24任务简报",
+  "approval_date": "2026-12-01",
+  "approved_ledger_commit": "81a7faf08",
+  "approved_ledger_path": "docs/etc/evidence/t485-s1/s22-pending-decisions.csv",
+  "approved_ledger_sha256": "e96ae346f0089e77d227f623968db071c7fb21856ac4c4d1b703d1c305e28bfd",
+  "approved_rows": 1372,
+  "approved_points": 1368,
+  "approved_lines": 6420,
+  "zero_size_consolidated_ids": [
+    "X06587",
+    "X06594",
+    "X06620",
+    "X06687"
+  ],
+  "separate_prior_approved": {
+    "id": "X08203",
+    "points": 1,
+    "lines": 5
+  },
+  "pending_rows_after": 0,
+  "source_change": false,
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "delivery_commit": "4f87b48a2",
+  "final_package_receipt": "s23-p102-result.json",
+  "full_passed": 32,
+  "publication_hashes_reverified": 26,
+  "source_hashes_reverified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 429,
+  "initial_points_reviewed": 7321,
+  "cumulative_reduction": {
+    "points": 6046,
+    "lines": 7734
+  },
+  "non_guest_census": {
+    "files": 1340,
+    "byte_identical": 799,
+    "nonerror_identical": 1067,
+    "nonerror_different": 273,
+    "points": 2250,
+    "lines": 39347,
+    "deleted": 32346,
+    "added": 7001
+  },
+  "next_scope": "S24 non-mvdm99 differing files,881points/32922lines",
+  "commit": "Commit containing this closure"
+}

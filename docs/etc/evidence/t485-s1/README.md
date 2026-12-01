@@ -447,3 +447,6 @@ The [Professional binary ledger](sp3-professional-media.csv) records an independ
 - [T485 S22 current census and exclusion review](s22-census-method.md).
 
 - [T485 S22 closure](s22-closure.md), [delivery receipt](s22-final-result.json).
+
+- [S23 approved closure](s23-closure.md).
+- [S23 closure receipt](s23-closure-result.json).

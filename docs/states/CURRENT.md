@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T485 S23** (Ordinary Mode), mvdm-host XP mirror-diff minimization.
+**Active: M0 T485 S24** (Ordinary Mode), non-mvdm XP mirror-diff minimization.
 S21 audio completes with runtime2 final-package Full28/28.
 [Closure](../etc/evidence/t485-s1/s21-closure.md),
 [receipt](../etc/evidence/t485-s1/s21-final-result.json).
@@ -14,23 +14,23 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S23, Ordinary Mode. |
+| Identifier Mode | M0 T485 S24, Ordinary Mode. |
 | Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner continuous-execution goal and appended S22-S25 audit tasks. S22 census is complete; its closure delivery precedes S23 implementation. |
-| Objective | Audit every remaining mvdm-host XP difference in S22 order; restore original code wherever feasible and minimize evidence-backed adaptations. |
-| Reference Baseline | Fixed XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw Git objects; S21 final package; all159 directories migrated. S22 census8202points/45664lines; mvdm-host7321points/12742lines across429 differing files. |
-| Files And ABI Surface | mvdm-host remaining mirror differences and directly coupled consumers, ordered by s22-files.csv and s22-points.csv. Required original ABI and CCPU behavior remain. |
+| Admission And Approval | Owner approved current residual ledger and S23 closure, requested S24 brief; existing S22-S25 plan governs this admission. |
+| Objective | Review all remaining non-mvdm XP differences in DIR/file-line order; restore original units unless concrete functional, ABI or modern-host boundary evidence requires a minimal difference. |
+| Reference Baseline | XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw objects. S24 non-mvdm267files,168 nonerror-identical,99 differing;881points/32922lines. Unchanged P102 final package Full32/32. |
+| Files And ABI Surface | Existing s22-files.csv/s22-points.csv non-mvdm rows and direct coupled consumers; CSR/LPC, BASE, SDK, USER and OLE boundaries. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Complete each file before its batch; ordinary P cached full build, dual publication, affected tests, commit/push. Every10 completed files and S closure require cached full build, dual publication/hash verification, Full, commit and push; unchanged failed/unexecuted gates only may be retried. |
-| Expected Markers | Every mvdm-host point has restoration or evidence-backed minimal-residual disposition; files, points, totals and pending decisions synchronized; final-package evidence. |
-| Asset Needs | Local fixed XP Git objects, existing source ledgers, current repository and published package. |
-| Constraints | Preserve original guest and proved error exclusions. Raw-byte-sensitive census includes newline/EOF/#line. Review complete omitted units; separately prove responsibility, original limitation and minimal adaptation. Batch mechanical recovery per file; no circular evidence, diagnostic-line retention rationale or complexity transfer. Continue current DIR cursor and valid evidence, without restarting the audit. |
-| Non-goals | Independent non-mvdm review belongs to S24; S25 reconciles guest originals and final closure. Win95 restart-to-DOS is outside T485. |
-| Reporting Requirements | Per-file baseline, nonerror points/lines, before/after/delta, dispositions and evidence, cumulative and total counts; guest counts separate. |
-| Stop Conditions | Missing/ambiguous original or exclusion mapping must be resolved before assigning verified counts; material new boundary or unapproved mirror growth needs owner disposition. |
-| Exit Criteria | All assigned mvdm-host points resolved or explicitly owner-dispositioned, pending decisions synchronized, required final delivery and architecture/quality self-review completed. |
-| Original Owner Request | Append multiple XP mirror-diff audit and simplification S tasks to this T; original-first, evidence-required retention and minimal points/lines. |
-| Similar-Issue Sweep | Missing files, stale hashes, newline/EOF masking, fragmented diffs, invalid error masks, obsolete baseline mappings and circular adaptation justification. |
+| Verification | Whole file and coupled edits before build. Ordinary substantive P: cached full build, dual publication, targeted tests, commit/push. Every10 completed files and S closure require Full; unchanged failed/unexecuted gates only may be retried. |
+| Expected Markers | All99 files and881 snapshot points have explicit restored or evidence-backed minimal dispositions, synchronized main/pending records and final-package delivery evidence. |
+| Asset Needs | Pinned XP raw Git objects, existing ledgers, product build and original guest test media. |
+| Constraints | Raw-byte-sensitive counts include newline/EOF/#line; only proven original#error exclusions. Examine unconditional omissions by function/declaration/table, not entire-subsystem assumptions. Preserve original guest, original C1/C2/DLL boundaries and architecture rules. No unused-code rationale, new exclusion guards or complexity transfer to shims. |
+| Non-goals | Do not restart completed S23 host review without invalidated evidence/direct dependencies. S25 owns final guest and historical reconciliation. Win95 restart-to-DOS remains outside T485. |
+| Reporting Requirements | Each file entry/end: scope, point/line before-after-delta, evidence, restored/residual units, cumulative/global totals and delivery status. |
+| Stop Conditions | Missing original/exclusion evidence must be resolved; material new boundary or unapproved mirror growth needs owner disposition. |
+| Exit Criteria | All assigned files/points resolved or owner-dispositioned, ledgers synchronized, architecture/quality review and required final delivery complete. |
+| Original Owner Request | Continue XP mirror minimization through S24 non-mvdm, then S25; original-first and concrete evidence for every residual. |
+| Similar-Issue Sweep | Unjustified USER/OLE omissions, stale ABI declarations, line/format fragments, redundant host bindings and hidden outward dependencies. |
 
 ## Side audio follow-up
 
@@ -45,98 +45,27 @@ Dual-published; owner accepted WAV/MIDI. CPU2304/0 and40MCI/two-tone pass.
 Known exit1 remains. [Receipt](../etc/evidence/win95-softpc-sound-result.json)
 records backups, source census and limitations; P40 Full is not reused.
 
-## S23 Progress
+## S24 Progress
 
-P90 Win30 repair: ROM/UMB boundary C5000->C8000; +1point/+2lines.
-Cached build0,dual26,UMB4244/0,actual W30 CAF/Alt+Enter roundtrip and
-Full32/32 pass. Published ROM checksum0 and256correct glyphs confirm the
-repair. Parallel launcher rollback is covered by final Product8/8 and
-parameters22/22; Full32 retained for unchanged worker/guest code.
-Original guest unchanged. Ordered audit count remains400/429.
-[Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
-[receipt](../etc/evidence/t485-s1/s23-p90-result.json).
+Admitted;0/99 differing files reviewed,881/881 snapshot points unreviewed.
+Active pending ledger0. First file in existing DIR order:
+src/non-mvdm/base/ntdll/csrutil.c (5points/240lines).
+No S24 source edit/build/publication/test is claimed yet.
 
-Reviewed429/429;429delivered,0local,0unreviewed.
-P103 documentation-only closure-readiness reconciliation verifies every host
-file against pending/approved point totals and rechecks source/publication hashes.
-[Decision report](../etc/evidence/t485-s1/s23-closure-readiness.md).
-S23 remains active pending owner residual disposition; S24 is not admitted.
-P102 final four XMS files reviewed; -11points/-10lines, selected tokens unchanged.
-Cached build0,dual26,XMS allocation138/0 and move8/0,Full32/32 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p102-result.json).
-Side-delivery reconciliation adds10 missing rows and1 declaration line; source unchanged.
-[Review](../etc/evidence/t485-s1/s23-xms-review.md).
-P101 wuwind.c15/71->12/70; original GetWindowDC and layout restored.
-Cached build0,dual26,actual class/window CCPU,parameter55/0 and Product8/8 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p101-result.json).
-[Review](../etc/evidence/t485-s1/s23-wow-window-review.md).
-P100 wusercli.c/wutbl.h each1/1->0/0; wutmr.c1/2->XP bytes.
-Duplicate timer entry removed; cached build0,dual26,actual USER
-ordinary/modal timer+nested fonts,CCPU,Product8/8 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p100-result.json).
-[Review](../etc/evidence/t485-s1/s23-wow-user-tail-review.md).
-P99 wuser31.c3/4->0/0; original GetDCEx and selected layout restored.
-Cached build0,dual26,production DC/CCPU and Product8/8 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p99-result.json).
-[Review](../etc/evidence/t485-s1/s23-wow-user31-review.md).
-P98 files419-420: wumsg.h unchanged1/2; wuser.c5/14->2/11 (-3/-3).
-Original GetDC restored; cached build0,dual26,Full32/32 passed.
-[Receipt](../etc/evidence/t485-s1/s23-p98-result.json).
-[Review](../etc/evidence/t485-s1/s23-wow-user-entry-review.md).
-P94-P97 delivery evidence and limits remain in the [delivery index](../etc/evidence/t485-s1/README.md).
-P102 delivered Full32/32 at429; pending retention disposition prevents S23 closure.
-7321/7321 initial points examined;0unreviewed.
-Cumulative6046points/7734lines; pending1372.
-Joint Win30 tools verified; details in P89 receipt.
+## S23 Closure Record
 
-P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
-[delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
-Ordered-audit approved retains0; separate functional IRQ repair X08203 is approved.
-Pending1372audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
-not eliminate X06688:8lines became2 and its residual remains pending.
-P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
-P56 delivered97c89b6e7; build0,dual26,Full32/32.
-[Receipt](../etc/evidence/t485-s1/s23-p56-result.json),
-[review](../etc/evidence/t485-s1/s23-video-gvi-review.md).
-P57/P58 deliveries and validation remain in their [receipts](../etc/evidence/t485-s1/README.md).
-[Receipt](../etc/evidence/t485-s1/s23-p55-result.json).
-[Review](../etc/evidence/t485-s1/s23-video-entry-review.md),
-[points](../etc/evidence/t485-s1/s23-video-entry-points.json).
-Earlier P42-P54 evidence remains in the indexed [delivery receipts](../etc/evidence/t485-s1/README.md).
-
-Owner-directed recheck completed8/8 earlier files without double counting:
-[recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
-Diagnostic line drift is not retention evidence; its nine retention opinions
-were withdrawn. Actual functional/ABI evidence and per-point changes are in
-[command review](../etc/evidence/t485-s1/s23-command-lines-review.md),
-[DBG ABI](../etc/evidence/t485-s1/s23-dbgdll-abi.md),
-[exception](../etc/evidence/t485-s1/s23-excptn-review.md),
-[small files](../etc/evidence/t485-s1/s23-dbgdll-small-files.md) and
-[USERENV](../etc/evidence/t485-s1/s23-cmdenv-review.md).
-
-Completed ten-file Full checkpoints: [P5](../etc/evidence/t485-s1/s23-p5-result.json)
-and [P9](../etc/evidence/t485-s1/s23-p9-result.json), each final-package28/28.
-Ordinary targeted deliveries: [P7](../etc/evidence/t485-s1/s23-p7-result.json),
-[P8](../etc/evidence/t485-s1/s23-p8-result.json),
-[P10](../etc/evidence/t485-s1/s23-p10-result.json),
-[P11](../etc/evidence/t485-s1/s23-p11-result.json). Each receipt preserves its
-source/package identity, dual-publication verification and actual tests.
-
-P61/P62 delivery: [CPU layout evidence](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
-
-P63-P68 delivered files287-300, including Full checkpoints290/300.
-Their [indexed receipts](../etc/evidence/t485-s1/README.md) retain all tests,
-mirror statistics, unavailable Console observation and the P65 Win31 MIDI
-fixture limitation. No new result supersedes those recorded limitations.
-
-P69: owner-requested MOUSE30/tools integration; binary unchanged, mirror delta0.
-[Review](../etc/evidence/t485-s1/s23-p69-result.json).
-
-## Earlier S23 deliveries
-
-P12-P24 delivered files29-80 with targeted checks and Full checkpoints.
-Their original attempts, identities and limitations remain in the indexed
-[delivery receipts](../etc/evidence/t485-s1/README.md).
+Owner approved the current ledger and closure.429/429 files delivered;
+7321 initial points reviewed;1372 residual rows approved (1368points/6420lines,
+four consolidated zero-size references), plus prior IRQ1point/5lines.
+Cached build,dual26,XMS146/0,Full32/32 are the unchanged P102 delivery;
+closure reverified all3086 source and26 published hashes. No repeat Full.
+[Closure](../etc/evidence/t485-s1/s23-closure.md),
+[receipt](../etc/evidence/t485-s1/s23-closure-result.json),
+[review and file index](../etc/evidence/t485-s1/s23-closure-readiness.md).
+Cumulative source reduction6046points/7734lines; current host1369/6425.
+Earlier P evidence and limitations remain in the
+[delivery index](../etc/evidence/t485-s1/README.md). Approval is scoped to the
+current ledger, not new differences or blanket future retention.
 
 ## S22 Closure Record
 
@@ -291,7 +220,7 @@ Current non-guest source census at S23 P102:1340files,799byte-identical,
 1067nonerror-identical,273different,2250points/39347lines;
 deleted32346/added7001. All use pinned XP raw objects.
 P102 versus P101: nonerror-identical+3,different-3;points-11/lines-10.
-[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); ordered last Full429.
+[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); S23 closure reuses Full429; S24 first ten-file checkpoint pending.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance
