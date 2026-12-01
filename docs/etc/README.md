@@ -2598,3 +2598,9 @@ post-publication targeted checks.
 - [S23 P78 SIM32 ongoing audit](evidence/t485-s1/s23-host-sim32-review.md).
 
 - [S23 P78 delivery](evidence/t485-s1/s23-p78-result.json).
+
+- [S23 P79 host stubs audit](evidence/t485-s1/s23-host-stubs-review.md).
+
+- [S23 P79 host entry audit](evidence/t485-s1/s23-host-entry-review.md).
+
+- [S23 P79 Full320 delivery](evidence/t485-s1/s23-p79-result.json).

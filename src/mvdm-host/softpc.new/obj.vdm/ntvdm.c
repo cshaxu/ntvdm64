@@ -12,10 +12,10 @@
 #include "host_nls.h"
 #include "nt_timer.h"
 #include "compat/include/mvdm_shadow_registry.h"
+#line 14
 
 
 
-#line 17
 void CpuEnvInit(void);
 
 typedef struct _CpuEnvironmentVariable {
@@ -26,12 +26,9 @@ typedef struct _CpuEnvironmentVariable {
 
 PCPUENVVAR CpuEnvVarListHead=NULL;
 
-#line 27
 #if DBG
-#line 28
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 30
 
 
 INT host_main(INT argc, CHAR **argv);  // located in base\support\main.c
@@ -80,7 +77,6 @@ int __cdecl mvdm_softpc_prepare(int argc, CHAR ** argv)
 //
 
 VOID NTAPI
-#line 78
 DbgBreakPoint(
     VOID
     )
@@ -119,12 +115,9 @@ DWORD       dw;
                   sizeof(MyDebugPort),
                   NULL );
      if (!NT_SUCCESS(dw) || MyDebugPort == NULL)  {
-#line 116
 #ifndef PROD
-#line 117
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 119
            return;
           }
 
@@ -249,10 +242,13 @@ CpuEnvInit(
 
 
 
-#ifdef MONITOR
-#error Kernel VDM monitor initialization is excluded from the CCPU worker
-#endif
-#line 250
+    //
+    // Initialize TEB->Vdm to current version number
+    //
+
+    Index = (GetTickCount() << 16) | 0x80000000;
+    Index |= sizeof(VDM_TIB) + sizeof(VDMVIRTUALICA) + sizeof(VDMICAUSERDATA);
+
 
     KeyValueInfo = (PKEY_VALUE_FULL_INFORMATION) NameDataBuffer;
 
@@ -330,12 +326,13 @@ CpuEnvInit(
 
     NtClose(CpuEnvKey);
 
-#line 327
 #if DBG
-#line 328
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 334
 }
 
 
@@ -358,12 +355,11 @@ char * __cdecl getenv(const char *Name)
      CpuEnvVar = CpuEnvVar->Next;
      }
 
-#line 356
 #if DBG
-#line 357
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 361
 
   return Value;
 }

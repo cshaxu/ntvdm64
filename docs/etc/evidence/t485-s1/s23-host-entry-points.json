@@ -1,0 +1,241 @@
+{
+  "before": {
+    "order": 804,
+    "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/obj.vdm/ntvdm.c",
+    "original_blob": "c31ff248800686e36a844a8b2e7c65e26158c9fa",
+    "original_sha256": "6efa2e5085ba3559fcfc0d2d2fe787dce79cbad6da44841d042e9bd66d310064",
+    "current_sha256": "879ebcadb92be9086465337d20ae435cebafb8349956d2d9882e27579d33f2ff",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 17,
+    "raw_lines": 35,
+    "nonerror_points": 17,
+    "nonerror_lines": 21,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 804,
+    "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/obj.vdm/ntvdm.c",
+    "original_blob": "c31ff248800686e36a844a8b2e7c65e26158c9fa",
+    "original_sha256": "6efa2e5085ba3559fcfc0d2d2fe787dce79cbad6da44841d042e9bd66d310064",
+    "current_sha256": "98b9eb3cd72c95484e21b94fe7c3805e98fc66585849a0a6deb5b845256dd85c",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 8,
+    "raw_lines": 28,
+    "nonerror_points": 4,
+    "nonerror_lines": 8,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 14,
+      "current_line": 14,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#include \"compat/include/mvdm_shadow_registry.h\"\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 17,
+      "current_line": 18,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 17\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 27,
+      "current_line": 29,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 27\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 29,
+      "current_line": 31,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 28\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 30,
+      "current_line": 34,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 30\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 34,
+      "current_line": 39,
+      "removed": 1,
+      "added": 1,
+      "old": "__cdecl main(int argc, CHAR ** argv)\n",
+      "new": "int __cdecl mvdm_softpc_prepare(int argc, CHAR ** argv)\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 77,
+      "current_line": 82,
+      "removed": 1,
+      "added": 2,
+      "old": "VOID\n",
+      "new": "VOID NTAPI\n#line 78\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 116,
+      "current_line": 122,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 116\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 118,
+      "current_line": 124,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 117\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 119,
+      "current_line": 127,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 119\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 249,
+      "current_line": 258,
+      "removed": 1,
+      "added": 1,
+      "old": "    NtCurrentTeb()->Vdm = (PVOID)Index;\n",
+      "new": "\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 327,
+      "current_line": 336,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 327\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 333,
+      "current_line": 338,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 328\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 334,
+      "current_line": 341,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 334\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 356,
+      "current_line": 364,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 356\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 360,
+      "current_line": 366,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 357\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 361,
+      "current_line": 369,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 361\n"
+    }
+  ],
+  "remaining_points": [
+    {
+      "kind": "insert",
+      "original_line": 14,
+      "current_line": 14,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "replace",
+      "original_line": 34,
+      "current_line": 36,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 77,
+      "current_line": 79,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 249,
+      "current_line": 251,
+      "removed": 1,
+      "added": 1
+    }
+  ],
+  "checked": 268,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 4,
+  "batch_before": {
+    "order": "804",
+    "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/obj.vdm/ntvdm.c",
+    "original_blob": "c31ff248800686e36a844a8b2e7c65e26158c9fa",
+    "original_sha256": "6efa2e5085ba3559fcfc0d2d2fe787dce79cbad6da44841d042e9bd66d310064",
+    "current_sha256": "2fa8a2b2b32369537c99ec626f8c4e0e52a167265858e924ceb9662d0808df4e",
+    "byte_identical": "False",
+    "prior_hash_matches": "False",
+    "raw_points": "17",
+    "raw_lines": "44",
+    "nonerror_points": "17",
+    "nonerror_lines": "30",
+    "exclusions": "4",
+    "unresolved_exclusions": "0"
+  },
+  "state": "P79 built, dual published and Full320 passed; residuals pending owner decision",
+  "delivery": "s23-p79-result.json"
+}

@@ -980,32 +980,32 @@ X06151,src/mvdm-host/softpc.new/host/src/sim32.c,insert,585,485,0,1,restored-del
 X06152,src/mvdm-host/softpc.new/host/src/sim32.c,insert,586,488,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
 X06153,src/mvdm-host/softpc.new/host/src/sim32.c,replace,587,490,1,3,pending-owner-decision,s23-host-sim32-review.md: CRT exit bypasses active worker termination escape and host_applClose cleanup; preserve existing synchronous session terminal boundary and NULL fallback.
 X06154,src/mvdm-host/softpc.new/host/src/sim32.c,insert,611,516,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
-X06155,src/mvdm-host/softpc.new/host/src/stubs.c,insert,4,4,0,2,unreviewed,
-X06156,src/mvdm-host/softpc.new/host/src/stubs.c,insert,21,22,0,1,unreviewed,
-X06157,src/mvdm-host/softpc.new/host/src/stubs.c,insert,41,28,0,1,unreviewed,
-X06158,src/mvdm-host/softpc.new/host/src/stubs.c,insert,254,51,0,1,unreviewed,
-X06159,src/mvdm-host/softpc.new/host/src/stubs.c,insert,353,141,0,1,unreviewed,
-X06160,src/mvdm-host/softpc.new/host/src/stubs.c,insert,399,169,0,1,unreviewed,
-X06161,src/mvdm-host/softpc.new/host/src/stubs.c,insert,472,234,0,1,unreviewed,
-X06162,src/mvdm-host/softpc.new/host/src/stubs.c,insert,557,309,0,1,unreviewed,
-X06163,src/mvdm-host/softpc.new/host/src/stubs.c,insert,582,324,0,1,unreviewed,
-X06164,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,14,14,0,1,unreviewed,
-X06165,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,17,18,0,1,unreviewed,
-X06166,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,27,29,0,1,unreviewed,
-X06167,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,29,31,0,1,unreviewed,
-X06168,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,30,34,0,1,unreviewed,
-X06170,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,34,39,1,1,source-reviewed-residual-delivered,s23-support-entry-review.md: prepare/run split keeps product lifecycle activation in F after C initialization; original argc value chain restored; pending
-X06171,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,77,82,1,2,unreviewed,
-X06172,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,116,122,0,1,unreviewed,
-X06173,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,118,124,0,1,unreviewed,
-X06174,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,119,127,0,1,unreviewed,
-X06175,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,243,252,7,4,unreviewed,
-X06176,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,327,333,0,1,unreviewed,
-X06177,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,333,335,0,1,unreviewed,
-X06178,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,334,338,0,1,unreviewed,
-X06179,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,356,361,0,1,unreviewed,
-X06180,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,360,363,0,1,unreviewed,
-X06181,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,361,366,0,1,unreviewed,
+X06155,src/mvdm-host/softpc.new/host/src/stubs.c,insert,4,4,0,2,pending-owner-decision,s23-host-stubs-review.md: explicit ABI header retained; original layout restored; delivery pending
+X06156,src/mvdm-host/softpc.new/host/src/stubs.c,insert,21,22,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06157,src/mvdm-host/softpc.new/host/src/stubs.c,insert,41,28,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06158,src/mvdm-host/softpc.new/host/src/stubs.c,insert,254,51,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06159,src/mvdm-host/softpc.new/host/src/stubs.c,insert,353,141,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06160,src/mvdm-host/softpc.new/host/src/stubs.c,insert,399,169,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06161,src/mvdm-host/softpc.new/host/src/stubs.c,insert,472,234,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06162,src/mvdm-host/softpc.new/host/src/stubs.c,insert,557,309,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06163,src/mvdm-host/softpc.new/host/src/stubs.c,insert,582,324,0,1,restored-delivered,s23-host-stubs-review.md: original layout restored; P79 Full320 delivered
+X06164,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,14,14,0,1,pending-owner-decision,s23-host-entry-review.md: Original native registry ignores package NTVDM.REG; existing B reader preserves admitted key overlay and bounded native fallback.
+X06165,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,17,18,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06166,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,27,29,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06167,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,29,31,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06168,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,30,34,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06170,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,34,39,1,1,pending-owner-decision,s23-host-entry-review.md: F owns process entry and lifecycle activation between C initialization and guest CPU execution; full chain reviewed in P52.
+X06171,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,77,82,1,2,pending-owner-decision,"s23-host-entry-review.md: ntrtl.h declares DbgBreakPoint NTAPI; selected x86 product uses cdecl default, so original undecorated definition conflicts with stdcall ABI."
+X06172,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,116,122,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06173,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,118,124,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06174,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,119,127,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06175,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,replace,243,252,7,4,pending-owner-decision,s23-host-entry-review.md: Worker binds TEB Vdm to real VDM_TIB before run_softpc; original packed version assignment replaces it with integer; DPMI reads its fields. Restore other original statements and remove invented MONITOR exclusion.
+X06176,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,327,333,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06177,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,333,335,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06178,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,334,338,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06179,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,356,361,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06180,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,360,363,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
+X06181,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,361,366,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
 X06182,src/mvdm-host/suballoc/suballcp.h,insert,51,51,0,1,unreviewed,
 X06183,src/mvdm-host/suballoc/suballcp.h,insert,64,61,0,1,unreviewed,
 X06184,src/mvdm-host/suballoc/suballcp.h,insert,133,131,0,1,unreviewed,
@@ -3023,3 +3023,5 @@ X08199,src/non-mvdm/windows/core/ntuser/rtl/wow.c,replace,150,115,321,1,unreview
 X08200,src/non-mvdm/windows/core/ntuser/rtl/wow.c,delete,1025,670,51,0,unreviewed,
 X08201,src/non-mvdm/windows/core/ntuser/server/exports.c,replace,12,12,20,2,unreviewed,
 X08202,src/non-mvdm/windows/core/ntuser/server/exports.c,insert,104,82,0,2,unreviewed,
+X08277,src/mvdm-host/softpc.new/host/src/stubs.c,insert,367,369,0,2,pending-owner-decision,"s23-host-stubs-review.md: existing delivered sound SIGIO boundary, newly individually registered; no new code; delivery pending"
+X08278,src/mvdm-host/softpc.new/host/src/stubs.c,insert,369,373,0,2,pending-owner-decision,"s23-host-stubs-review.md: existing delivered sound SIGIO boundary, newly individually registered; no new code; delivery pending"

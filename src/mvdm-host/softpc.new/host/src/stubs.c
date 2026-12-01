@@ -17,15 +17,29 @@
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
 #endif
 
-#line 21
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 
-#line 41
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: log1p */
 
 #ifndef MONITOR
@@ -42,13 +56,203 @@ double x;
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  //MONITOR
 
 
 
 
 
-#line 254
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: ASSERT CODE */
 
 
@@ -136,9 +340,18 @@ decode_files_init()
 
 #ifdef ALPHA
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 353
 #ifdef CPU_40_STYLE
 
 GLOBAL BOOL sas_manage_xms IFN3(VOID *,start_addr, ULONG, cb, INT, a_or_f)
@@ -154,9 +367,11 @@ GLOBAL void sas_loadw IFN2(sys_addr, addr, word *, val)
 }
 
 extern void mvdm_sb_pcm_service(void);
+#line 367
 GLOBAL void host_sigio_event IPT0()
 {
     mvdm_sb_pcm_service();
+#line 369
 }
 
 #endif /* CPU_40_STYLE */
@@ -164,11 +379,29 @@ GLOBAL void host_sigio_event IPT0()
 #ifndef GENERIC_NPX
 #ifndef CPU_40_STYLE
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* CPU_40_STYLE */
 #endif /* GENERIC_NPX */
 #endif
 
-#line 399
 int     rate_min;
 int     rate_max;
 int     compiling;
@@ -231,9 +464,17 @@ getsdosunit()
 
 #ifdef NOT_IN_USE
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 472
 int host_timer_2_frig_factor = 20;
 
 host_check_read_only_drive()
@@ -306,9 +547,19 @@ getIntelRegistersPointer()
 
 #if  0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 557
 int FlatAddress[1];
 int Ldt[1];
 int VdmTib;
@@ -320,10 +571,20 @@ void DispatchInterrupts()
 
 #else //MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif  //MONITOR
 
 
-#line 582
 #ifndef MONITOR
 
 //

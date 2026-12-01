@@ -1,0 +1,168 @@
+{
+  "before": {
+    "order": 797,
+    "path": "src/mvdm-host/softpc.new/host/src/stubs.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/stubs.c",
+    "original_blob": "568c16a3f40649c3df57b04bedb38a786114241d",
+    "original_sha256": "4fbdb473938bd4ee6a449257bea5ba160cacbf1c9d3d137f5763fbd627f36b2d",
+    "current_sha256": "90b565b034a7f23accee0af985c4c389b062e121106049505b150134c1de25ed",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 19,
+    "raw_lines": 295,
+    "nonerror_points": 11,
+    "nonerror_lines": 12,
+    "exclusions": 8,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 797,
+    "path": "src/mvdm-host/softpc.new/host/src/stubs.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/stubs.c",
+    "original_blob": "568c16a3f40649c3df57b04bedb38a786114241d",
+    "original_sha256": "4fbdb473938bd4ee6a449257bea5ba160cacbf1c9d3d137f5763fbd627f36b2d",
+    "current_sha256": "7796351b7b390d6d9e88df46ce5c741c64e7d4d06bf115a13479e14f4b395834",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 47,
+    "raw_lines": 480,
+    "nonerror_points": 3,
+    "nonerror_lines": 6,
+    "exclusions": 8,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 4,
+      "current_line": 4,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "#include <vdm.h>\n#line 4\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 21,
+      "current_line": 22,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 21\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 41,
+      "current_line": 28,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 41\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 254,
+      "current_line": 51,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 254\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 353,
+      "current_line": 141,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 353\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 367,
+      "current_line": 156,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "extern void mvdm_sb_pcm_service(void);\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 369,
+      "current_line": 159,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "    mvdm_sb_pcm_service();\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 399,
+      "current_line": 171,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 399\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 472,
+      "current_line": 236,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 472\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 557,
+      "current_line": 311,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 557\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 582,
+      "current_line": 326,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 582\n"
+    }
+  ],
+  "remaining_points": [
+    {
+      "kind": "insert",
+      "original_line": 4,
+      "current_line": 4,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 367,
+      "current_line": 369,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 369,
+      "current_line": 373,
+      "removed": 0,
+      "added": 2
+    }
+  ],
+  "checked": 275,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 8,
+  "state": "P79 built, dual published and Full320 passed; residuals pending owner decision",
+  "sound_residual_ids": [
+    "X08277",
+    "X08278"
+  ],
+  "delivery": "s23-p79-result.json"
+}
