@@ -2693,3 +2693,7 @@ post-publication targeted checks.
 - [S23 P91 WOW shell and shim review](evidence/t485-s1/s23-wow-shell-shim-review.md).
 
 - [S23 P91 delivery](evidence/t485-s1/s23-p91-result.json).
+
+- [S23 P92 WOW spool and structure review](evidence/t485-s1/s23-wow-spool-structure-review.md).
+
+- [S23 P92 delivery](evidence/t485-s1/s23-p92-result.json).

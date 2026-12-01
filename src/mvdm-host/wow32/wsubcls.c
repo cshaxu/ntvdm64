@@ -270,10 +270,73 @@ DWORD GetThunkWindowProc(
 
 
 #if 0  // Currently unused
-
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 340
 
 DWORD IsThunkWindowProc(
     DWORD       vpProc16,       // IN

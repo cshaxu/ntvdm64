@@ -309,8 +309,62 @@ VOID putdrawitem16(VPDRAWITEMSTRUCT16 vpDI16, LPDRAWITEMSTRUCT lpDI)
 
 #ifdef NOTUSED
 #error DIVERGENCE MVDM-HOST-DIV-529: NOTUSED platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 368
 
 
 INT GetBMI16Size(PVPVOID vpbmi16, WORD fuColorUse, LPDWORD lpdwClrUsed)
@@ -382,8 +436,9 @@ INT GetBMI16Size(PVPVOID vpbmi16, WORD fuColorUse, LPDWORD lpdwClrUsed)
     // Changed assert to warning at Craig's request - DaveHart
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 442
 
     // this will never be true for a CORE type DIB
     if(*lpdwClrUsed > (DWORD)nEntries) {
@@ -686,8 +741,21 @@ VOID getmsg16(VPMSG16 vpmsg16, LPMSG lpmsg, LPMSGPARAMEX lpmpex)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 759
 
     if ( message == WM_TIMER ) {
         HAND16  htask16;
@@ -739,7 +807,6 @@ VOID getmsg16(VPMSG16 vpmsg16, LPMSG lpmsg, LPMSGPARAMEX lpmpex)
         if (message == WM_DDE_INITIATE) {
             LOGDEBUG(LOG_ALWAYS,("WOW::getmsg16:*** ERROR: saw WM_DDE_INITIATE message %04x\n", message));
             UnThunkWMMsg16(lpmpex);
-#line 808
         }
         goto finish_up;
 
@@ -979,8 +1046,16 @@ VOID getlogfont16(VPLOGFONT16 vplf, LPLOGFONT lplf)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
 #else
-#line 1055
 
 #if (LF_FACESIZE != 32)
 #error Win16/Win32 LF_FACESIZE constants differ
