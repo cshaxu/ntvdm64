@@ -12,10 +12,10 @@
 --*/
 
 #if defined(i386) && !defined(DEBUG_OR_WOWPROFILE)
-
 #error Unsupported excluded original configuration
+
+
 #else
-#line 19
 
 #define FASTBOPPING     0
 
@@ -23,13 +23,19 @@
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 29
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
+
+
+
+
+
+
 #endif
-#line 39
 
 //#if FASTBOPPING
 //
@@ -40,7 +46,36 @@ extern VOID FixLocks(VOID);
 //#endif
 
 #if 0
-
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 82

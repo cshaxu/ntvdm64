@@ -1,0 +1,77 @@
+{
+  "before": {
+    "order": 866,
+    "path": "src/mvdm-host/wow32/fastwow.h",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/fastwow.h",
+    "original_blob": "bbadc1293462b1f3cac88a8823a8528328e8c33c",
+    "original_sha256": "e285af8f5c17ad640e47ad1a7d0d5089604cdff15c4dcc4b6b4b7d96b63d5eec",
+    "current_sha256": "c08d11b1063a304885b5bd47c2959a089eb5888680e3ee90dc7a62e01f6954a9",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 8,
+    "raw_lines": 51,
+    "nonerror_points": 4,
+    "nonerror_lines": 4,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 866,
+    "path": "src/mvdm-host/wow32/fastwow.h",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/fastwow.h",
+    "original_blob": "bbadc1293462b1f3cac88a8823a8528328e8c33c",
+    "original_sha256": "e285af8f5c17ad640e47ad1a7d0d5089604cdff15c4dcc4b6b4b7d96b63d5eec",
+    "current_sha256": "98d9985d3a956db547149e6db91875741781c400f3982f7aad060f282a625d79",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 6,
+    "raw_lines": 80,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 19,
+      "current_line": 18,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 19\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 29,
+      "current_line": 27,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 29\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 39,
+      "current_line": 32,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 39\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 82,
+      "current_line": 46,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 82\n"
+    }
+  ],
+  "remaining_points": [],
+  "checked": 29,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 4
+}

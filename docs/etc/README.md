@@ -2620,3 +2620,11 @@ post-publication targeted checks.
 - [S23 P81 named-pipe review](evidence/t485-s1/s23-pipe-review.md).
 
 - [S23 P81 Full340 delivery](evidence/t485-s1/s23-p81-result.json).
+
+- [S23 P82 remote API review](evidence/t485-s1/s23-remote-review.md).
+
+- [S23 P82 FASTWOW layout](evidence/t485-s1/s23-fastwow-layout-review.md).
+
+- [S23 P82 ISVWOW declaration](evidence/t485-s1/s23-isvwow-review.md).
+
+- [S23 P82 delivery](evidence/t485-s1/s23-p82-result.json).

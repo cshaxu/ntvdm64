@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$BuildRoot)
-# Compile-only declaration contract: explicit /Gd must not hide missing WINAPI.
+# Compile-only declaration contract using the actual production /Gz profile.
 # Invoke from the owned background supervisor.
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'

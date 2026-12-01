@@ -1382,11 +1382,11 @@ the public conversion/retirement seams and mark the omitted obsolete layout
 locally. Pinned OpenNT walias.c/h and T422 E8/E9 retain source/positive and
 negative evidence; this adds registration, not a new runtime implementation.
 
-MVDM-HOST-DIV-342 retrospectively registers the one-word APIENTRY correction
-in wow32/isvwow.h. Original wmmedia.c already defines WOW32ResolveMemory as
-APIENTRY; the original default-/Gz build masked the incomplete declaration.
-Keep explicit ABI for callers compiled with another default convention.
-No function body or public signature changes. The unnecessary local
+MVDM-HOST-DIV-342 is retired by T485 S23 P82: isvwow.h returns to XP bytes.
+Original wmmedia.c defines WOW32ResolveMemory as APIENTRY; the production
+/Gz profile gives its original internal declaration the same convention.
+The declaration fixture now uses that actual profile, not an invented /Gd
+consumer requirement. No function body or export ABI changes. The unnecessary local
 WOWGetVDMPointer declaration in wow32.h instead returns to byte-exact source:
 ADAPTER-WIN32-042's existing declaration carrier recovers the exact original
 public/sdk/inc/wownt32.h prototype. No new memory mapping implementation.

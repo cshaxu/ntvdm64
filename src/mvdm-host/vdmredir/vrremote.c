@@ -514,8 +514,8 @@ Return Value:
             rcv_dp_flag = TRUE;
 #ifdef VR_DIAGNOSE
 #error DIVERGENCE MVDM-HOST-DIV-527: VR_DIAGNOSE branch is not selected; see mirror register.
+
 #endif
-#line 519
             break;
 
         case REM_SEND_BUF_PTR:
@@ -706,18 +706,20 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
 
-#line 703
         return ERROR_NOT_ENOUGH_MEMORY;
     }
     uncName = uString.Buffer;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
 
-#line 713
     status = RxpTransactSmb((LPTSTR)uncName,
 
                             //
@@ -740,8 +742,8 @@ Return Value:
     if (status) {
 #ifdef VR_DIAGNOSE
 #error DIVERGENCE MVDM-HOST-DIV-527: VR_DIAGNOSE branch is not selected; see mirror register.
+
 #endif
-#line 737
         switch (status) {
         case NERR_BufTooSmall:  /* No data returned from API worker */
             rcv_data_length = 0;

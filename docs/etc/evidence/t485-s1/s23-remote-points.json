@@ -1,0 +1,118 @@
+{
+  "before": {
+    "order": 861,
+    "path": "src/mvdm-host/vdmredir/vrremote.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrremote.c",
+    "original_blob": "3b50d7fec734d4174cc452ce6381c617399f1f61",
+    "original_sha256": "737d316fafb19d4aeb27222d23849affef67f527ba59c13eac88ec37675c5184",
+    "current_sha256": "139847dd6c0b5905d487ea7941aca87d0de248a25d98d42a3af0ff3bcadb9b1f",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 14,
+    "raw_lines": 40,
+    "nonerror_points": 6,
+    "nonerror_lines": 18,
+    "exclusions": 8,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 861,
+    "path": "src/mvdm-host/vdmredir/vrremote.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrremote.c",
+    "original_blob": "3b50d7fec734d4174cc452ce6381c617399f1f61",
+    "original_sha256": "737d316fafb19d4aeb27222d23849affef67f527ba59c13eac88ec37675c5184",
+    "current_sha256": "b41a6fce8f0f2701034e9994540453fe1d9978a9edc3317aa4fe5440bce7a23c",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 10,
+    "raw_lines": 42,
+    "nonerror_points": 2,
+    "nonerror_lines": 14,
+    "exclusions": 8,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 519,
+      "current_line": 518,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 519\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 676,
+      "current_line": 676,
+      "removed": 2,
+      "added": 5,
+      "old": "            strcpy(computerName+2,\n                    (LPSTR)((LPWKSTA_INFO_100)wkstaInfo)->wki100_computername);\n",
+      "new": "            len = WideCharToMultiByte(CP_ACP, 0,\n                ((LPWKSTA_INFO_100)wkstaInfo)->wki100_computername, -1,\n                computerName + 2, (int)(sizeof(computerName) - 2u), NULL,\n                NULL);\n#line 678\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 679,
+      "current_line": 682,
+      "removed": 0,
+      "added": 7,
+      "old": "",
+      "new": "            if (len == 0) {\n                if (alloc_flag) {\n                    LocalFree(send_data_ptr);\n                }\n                return ERROR_INVALID_DATA;\n            }\n#line 679\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 703,
+      "current_line": 711,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 703\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 713,
+      "current_line": 720,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 713\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 737,
+      "current_line": 744,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 737\n"
+    }
+  ],
+  "remaining_points": [
+    {
+      "kind": "replace",
+      "original_line": 676,
+      "current_line": 676,
+      "removed": 2,
+      "added": 5
+    },
+    {
+      "kind": "insert",
+      "original_line": 679,
+      "current_line": 682,
+      "removed": 0,
+      "added": 7
+    }
+  ],
+  "checked": 1214,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 8,
+  "verification": {
+    "exit_code": 0,
+    "elapsed_ms": 177,
+    "executable_sha256": "70327DF4E59651C812D29C28CD66D52B9A35228617BBE9EB68236D47B799C43F",
+    "scope": "Actual VrRemoteApi and production RTL; controlled NetAPI and unavailable RAP transport, no network/guest execution"
+  },
+  "output": "ACP=1252 OEM=437 CNLEN=15\ncase=0 result=120 reached=1 freed=1 name_match=1 ok=1\ncase=1 result=120 reached=1 freed=1 name_match=1 ok=1\ncase=2 result=13 reached=0 freed=1 name_match=0 ok=1\ncase=3 result=5 reached=0 freed=0 name_match=0 ok=1\ncases=4 failures=0; long-name rejection is retained boundary, not fixed\n\n",
+  "state": "File review complete; four layout restorations local; two residuals pending owner; batch delivery pending"
+}

@@ -1,0 +1,255 @@
+{
+  "scope": "T485 S23 P82 files341-343",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 1023,
+    "nonerror_different": 317,
+    "points": 2680,
+    "lines": 39835,
+    "deleted": 32376,
+    "added": 7459
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1025,
+    "nonerror_different": 315,
+    "points": 2671,
+    "lines": 39825,
+    "deleted": 32375,
+    "added": 7450
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 1,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -9,
+    "lines": -10,
+    "deleted": -1,
+    "added": -9
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "1B910F6CD96239D6314B7577F7D699158CEF15945F712A3B43CACD1073720E9D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "1B910F6CD96239D6314B7577F7D699158CEF15945F712A3B43CACD1073720E9D"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "571E0C9825D8A435C396EAED6FFA38AA85C536A06E354D5CF6734D70559853E0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "571E0C9825D8A435C396EAED6FFA38AA85C536A06E354D5CF6734D70559853E0"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "7F316E875D3BA190F42610A12EE96DF762DA093422483B6C9D4B41E99F2D0806"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "7F316E875D3BA190F42610A12EE96DF762DA093422483B6C9D4B41E99F2D0806"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "C50BD7D365DCC031E83FDC435C294827970A36975A2424D578EB47F8C1552988"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "C50BD7D365DCC031E83FDC435C294827970A36975A2424D578EB47F8C1552988"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "B44034385DC2C39F70E09562DCFF009B2491C35D9E8EFE657FDAB7AA0676AE12"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "B44034385DC2C39F70E09562DCFF009B2491C35D9E8EFE657FDAB7AA0676AE12"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "E323024A86BF51CC2E2DFA379228C4C83F689CB53ED3DEE9EFED611B3508A818"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "E323024A86BF51CC2E2DFA379228C4C83F689CB53ED3DEE9EFED611B3508A818"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "FD3B43016FF94A4BFE25915FA44F086FA20E8DB803FBE4A1CE2823DD3AD42222"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "FD3B43016FF94A4BFE25915FA44F086FA20E8DB803FBE4A1CE2823DD3AD42222"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "011D0698D90E1894CE3CC693EF00EFDDD07E2F927C23DB4D3F0C2D1DF6ADF93C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "011D0698D90E1894CE3CC693EF00EFDDD07E2F927C23DB4D3F0C2D1DF6ADF93C"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "D7B9A3A4FCB42BFC733D6494405686EB258A4CC7E29228FD2F87B1FB317DE3BF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "D7B9A3A4FCB42BFC733D6494405686EB258A4CC7E29228FD2F87B1FB317DE3BF"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "A7BACF3E4E53BEB8CCB53598E8A3B8EC8F63BA2D7F3B58AF1F57CB928C468013"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "A7BACF3E4E53BEB8CCB53598E8A3B8EC8F63BA2D7F3B58AF1F57CB928C468013"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "D9C3EA85F2DD59F75DA6289BAEC2D45A8A0BE7F4AAB63A3DC2C944A8BCD0C4DA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "D9C3EA85F2DD59F75DA6289BAEC2D45A8A0BE7F4AAB63A3DC2C944A8BCD0C4DA"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "E8FF03EF9774EECBFC2E736C4357069FFDD5E067CB45D164899FF7D02580E0D6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "E8FF03EF9774EECBFC2E736C4357069FFDD5E067CB45D164899FF7D02580E0D6"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "AE66AE18C9EDEC985D4297E5AA7F527B8EBAB15E8B5FF3358AD00B85E0C256EB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "AE66AE18C9EDEC985D4297E5AA7F527B8EBAB15E8B5FF3358AD00B85E0C256EB"
+    }
+  ],
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1178,
+      "CleanupMs": 413,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18957,
+      "CleanupMs": 469,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18210,
+      "CleanupMs": 434,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 17643,
+      "CleanupMs": 449,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 174,
+      "CleanupMs": 436,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65800,
+      "CleanupMs": 448,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 45064,
+      "CleanupMs": 432,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 45989,
+      "CleanupMs": 432,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "remote_name": {
+    "exit_code": 0,
+    "elapsed_ms": 177,
+    "executable_sha256": "70327DF4E59651C812D29C28CD66D52B9A35228617BBE9EB68236D47B799C43F",
+    "scope": "Actual VrRemoteApi and production RTL; controlled NetAPI and unavailable RAP transport, no network/guest execution"
+  },
+  "abi_compile_exit": 0,
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 343,
+  "initial_points_reviewed": 6456,
+  "initial_points_remaining": 865,
+  "pending_decisions": 914,
+  "cumulative_reduction": {
+    "points": 5624,
+    "lines": 7254
+  },
+  "commit": "Commit containing this receipt",
+  "limits": "Product8, remote-name4 and production-profile ABI compile, not Full. Last Full340 P81; next350. Remote providers controlled; long-name rejection remains. No guest changes. Two conversion residuals pending owner. Internal header restored; test no longer invents /Gd consumer."
+}
