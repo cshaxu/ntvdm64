@@ -177,7 +177,7 @@ thread tail completion is covered by the changed shutdown fixture. All3086
 source hashes reconcile; guest1746 unchanged. No Full rerun claimed.
 
 Completed289/429 unique files:288 in order plus coupled nt_fulsc (file290).
-Next cursor is nt_floppy (file289), after which checkpoint290 is due.
+Next cursor is nt_fdisk (file289), after which checkpoint290 is due.
 Initial points reviewed5627/7321, remaining1694; pending787 (775audit+12audio).
 318 initial points restored and2 new resume boundary points yield net-316.
 Cumulative reduction4853points/5597lines; global3442/41482.

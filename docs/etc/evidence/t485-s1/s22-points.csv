@@ -765,10 +765,6 @@ X05366,src/mvdm-host/softpc.new/host/src/nt_event.c,replace,2264,2342,14,1,verif
 X05367,src/mvdm-host/softpc.new/host/src/nt_event.c,replace,2279,2344,2,2,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending
 X05368,src/mvdm-host/softpc.new/host/src/nt_event.c,insert,2293,2358,0,2,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending
 X05369,src/mvdm-host/softpc.new/host/src/nt_event.c,replace,2295,2362,1,3,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending
-X05370,src/mvdm-host/softpc.new/host/src/nt_fdisk.c,insert,195,195,0,1,unreviewed,
-X05371,src/mvdm-host/softpc.new/host/src/nt_fdisk.c,insert,405,355,0,1,unreviewed,
-X05372,src/mvdm-host/softpc.new/host/src/nt_fdisk.c,insert,468,418,0,1,unreviewed,
-X05373,src/mvdm-host/softpc.new/host/src/nt_fdisk.c,insert,496,446,0,1,unreviewed,
 X08227,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,insert,66,66,0,2,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending
 X05410,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,replace,350,352,1,1,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending
 X08228,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,replace,363,365,1,3,verified-pending-owner,s23-host-event-review.md: whole-file provider evidence; P64 final build/dual publication/targeted pass; long-term retention pending

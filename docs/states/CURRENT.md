@@ -48,9 +48,9 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed289/429 differing host files:288 ordered plus coupled file290.
-Ordered5369initialpoints plus258coupled=5627/7321 examined;1694unreviewed.
-Next DIR cursor nt_floppy.c (file289); then checkpoint290. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Completed290/429 differing host files in DIR order.
+Ordered5624initialpoints plus7coupled=5631/7321 examined;1690unreviewed.
+Next DIR cursor nt_graph.c; checkpoint290 passed, next300. New X08220 ABI storage binding is separate (old P17 alias X08219).
 Approved retains0; pending775audit+12audio=787rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
@@ -118,6 +118,12 @@ Thread resume/join repair and original Sleep restored; build0,dual26,
 Product8/8,input/thread and Win31/Win95 roundtrips pass. Pending787.
 [Receipt](../etc/evidence/t485-s1/s23-p64-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-event-review.md).
+
+P65 file289 nt_fdisk.c4/4 to0/0; original tokens and4 exclusions unchanged.
+Checkpoint290: build0,dual26,Full32/32 on recorded fixtures; failures preserved.
+Win31 MIDI uses established P59 W31-o; current W31 mismatch is not repaired.
+[Receipt](../etc/evidence/t485-s1/s23-p65-result.json).
+[Review](../etc/evidence/t485-s1/s23-host-fdisk-review.md).
 
 ## Recent S23 deliveries
 
@@ -281,12 +287,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P64:1340files,797byte-identical,
-992nonerror-identical,348different,3442points/41482lines;
-deleted33223/added8259. All use pinned XP raw objects.
-P64 versus P63:files0/byte-identical0/excluded-identical0/different0,
-points-316/lines-386(deleted-3/added-383).
-[Receipt](../etc/evidence/t485-s1/s23-p64-result.json); last Full280,next290.
+Non-guest source census at S23 P65:1340files,797byte-identical,
+993nonerror-identical,347different,3438points/41478lines;
+deleted33223/added8255. All use pinned XP raw objects.
+P65 versus P64:files0/byte-identical0/excluded-identical+1/different-1,
+points-4/lines-4(deleted0/added-4).
+[Receipt](../etc/evidence/t485-s1/s23-p65-result.json); last Full290,next300.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

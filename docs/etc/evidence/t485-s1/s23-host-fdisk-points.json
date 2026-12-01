@@ -1,0 +1,89 @@
+{
+  "before": {
+    "order": 760,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_fdisk.c",
+    "original_blob": "c97ca957724745fc3ea3fc177fdf41326e2ab94f",
+    "original_sha256": "ae7a84473f8a583cd4511abd9904725bc914c6edfee5f5c514aa50dd28b71e19",
+    "current_sha256": "f4d11ebef14c50f450146fc2453bf7589855c185176bb6e8dd87934b2e4251a3",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 8,
+    "raw_lines": 65,
+    "nonerror_points": 4,
+    "nonerror_lines": 4,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 760,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_fdisk.c",
+    "original_blob": "c97ca957724745fc3ea3fc177fdf41326e2ab94f",
+    "original_sha256": "ae7a84473f8a583cd4511abd9904725bc914c6edfee5f5c514aa50dd28b71e19",
+    "current_sha256": "a092114a51d0477014e2f06ff78807368033e5d9b126b10aa36306c640809173",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 5,
+    "raw_lines": 112,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 4,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "id": "X05370",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "kind": "insert",
+      "original_line": "195",
+      "current_line": "195",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05371",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "kind": "insert",
+      "original_line": "405",
+      "current_line": "355",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05372",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "kind": "insert",
+      "original_line": "468",
+      "current_line": "418",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05373",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "kind": "insert",
+      "original_line": "496",
+      "current_line": "446",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    }
+  ],
+  "tokens_equal": true,
+  "original_lines_checked": 653,
+  "exclusions_preserved": 4,
+  "delivery": {
+    "receipt": "s23-p65-result.json",
+    "build": 0,
+    "publication": 26,
+    "full": 32
+  }
+}

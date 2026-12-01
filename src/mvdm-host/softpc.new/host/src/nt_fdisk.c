@@ -192,7 +192,6 @@ typedef struct _FDISKDATA {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
-#line 195
 }   FDISKDATA, *PFDISKDATA;
 
 
@@ -351,8 +350,58 @@ BOOL nt_fdisk_init(BYTE drive, PBPB bpb, PDISK_GEOMETRY disk_geometry)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 405
 
     /* get BPB, it will fail if the drive is not a FAT partition */
     status = NtFsControlFile(fd,
@@ -414,8 +463,8 @@ ULONG nt_fdisk_read(
         return 0;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 468
     if (get_fdisk_handle(fdisk_data, *pusCurrentPDB, FALSE)) {
         return(disk_read(fdisk_data->fdisk_fd,
                          offset,
@@ -442,8 +491,8 @@ ULONG nt_fdisk_write(
         return 0;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
-#line 496
 
     if (get_fdisk_handle(fdisk_data, *pusCurrentPDB, TRUE)) {
         // must lock the drive. This is very important.
