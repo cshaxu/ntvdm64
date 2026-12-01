@@ -27,14 +27,9 @@ static void finish_owner(void)
     }
 }
 
-VOID WINAPI opennt_prepare_thread_exit(VOID)
-{
-    finish_owner();
-}
-
 VOID WINAPI opennt_exit_thread(DWORD exit_code)
 {
-    opennt_prepare_thread_exit();
+    finish_owner();
     ExitThread(exit_code);
 }
 

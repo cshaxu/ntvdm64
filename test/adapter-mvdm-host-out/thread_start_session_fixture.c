@@ -38,7 +38,8 @@ static LONG cpu_releases, cpu_order_errors;
  * boundary. CPU allocation and list cleanup are exercised separately. */
 void __cdecl ccpu386exitthread(void)
 {
-    if (session_thread_current() || terminal_releases != released ||
+    if (session_thread_current() != void_owner || released != 5 ||
+            terminal_releases != released ||
             session_thread_is_finishing()) InterlockedIncrement(&cpu_order_errors);
     InterlockedIncrement(&cpu_releases);
 }
@@ -153,12 +154,12 @@ int main(int argc, char **argv)
                 session_thread_current() != &instance) return 7;
     }
     thread = opennt_create_winapi_thread_named(NULL,0,cpu_exit_worker,&instance,
-        0,NULL,"fixture-pre-ccpu");
+        0,NULL,"fixture-original-cpu-exit");
     if (!thread || WaitForSingleObject(thread,5000) != WAIT_OBJECT_0 ||
         !GetExitCodeThread(thread,&exit_code) || exit_code || cpu_order_errors ||
         cpu_releases != 1 || released != 6 || terminal_releases != 6) return 22;
     CloseHandle(thread);
-    puts("THREAD_PRE_CCPU original_exit_body=1 unbind_before_cpu=1 once=1");
+    puts("THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1");
     /* A refused finish must retain the binding but clear its dynamic intent;
      * the same owner can still perform an ordinary retryable detach. */
     reject_unbind = 1;

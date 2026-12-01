@@ -1,0 +1,51 @@
+{
+  "state": "restored and verified",
+  "before": {
+    "order": "786",
+    "path": "src/mvdm-host/softpc.new/host/src/nt_thred.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_thred.c",
+    "original_blob": "a000d7b842669e6a280323d48da54c064316c85b",
+    "original_sha256": "08af54d5cb8c61da5fb5a2d9425906a003b912c2cf70e3748d142e0589fe4ec2",
+    "current_sha256": "69861883c599b24a380c342f3c42ae540885b4ad8f94761c730115be47c258cd",
+    "byte_identical": "False",
+    "prior_hash_matches": "True",
+    "raw_points": "3",
+    "raw_lines": "7",
+    "nonerror_points": "1",
+    "nonerror_lines": "3",
+    "exclusions": "2",
+    "unresolved_exclusions": "0"
+  },
+  "after": {
+    "order": 786,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_thred.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_thred.c",
+    "original_blob": "a000d7b842669e6a280323d48da54c064316c85b",
+    "original_sha256": "08af54d5cb8c61da5fb5a2d9425906a003b912c2cf70e3748d142e0589fe4ec2",
+    "current_sha256": "39a987a8a7562fdd0f6896197e0696ec106876c0a950c7fe655b895ba8879477",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 2,
+    "raw_lines": 4,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 2,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "id": "X06053",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_thred.c",
+      "kind": "insert",
+      "original_line": "162",
+      "current_line": "162",
+      "removed": "0",
+      "added": "3",
+      "status": "unreviewed",
+      "decision": ""
+    }
+  ],
+  "remaining_points": [],
+  "evidence": "s23-host-thread-exit-review.md",
+  "delivery": "s23-p76-result.json"
+}

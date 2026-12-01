@@ -878,7 +878,7 @@ X06049,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,109,110,1,1,restored
 X06050,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,132,133,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
 X06051,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,206,207,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
 X06052,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,442,443,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
-X06053,src/mvdm-host/softpc.new/host/src/nt_thred.c,insert,162,162,0,3,unreviewed,
+X06053,src/mvdm-host/softpc.new/host/src/nt_thred.c,insert,162,162,0,3,restored-delivered,s23-host-thread-exit-review.md: zero nonerror difference; original CPU-before-terminal-unbind sequence; P76 final-package Full passed
 X06054,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,166,165,0,1,unreviewed,
 X06055,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,187,184,0,1,unreviewed,
 X06056,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,249,247,0,1,unreviewed,

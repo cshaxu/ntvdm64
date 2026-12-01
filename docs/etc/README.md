@@ -2585,3 +2585,7 @@ post-publication targeted checks.
 - [S23 security and speaker mirror review](evidence/t485-s1/s23-host-security-sound-review.md).
 
 - [S23 P75 security and speaker delivery](evidence/t485-s1/s23-p75-result.json).
+
+- [S23 original thread exit review](evidence/t485-s1/s23-host-thread-exit-review.md).
+
+- [S23 P76 thread exit and checkpoint310](evidence/t485-s1/s23-p76-result.json).
