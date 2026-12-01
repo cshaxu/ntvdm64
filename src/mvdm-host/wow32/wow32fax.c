@@ -288,8 +288,11 @@ ULONG WOW32FaxHandler(UINT iFun, LPSTR lpIn)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
 #endif
-#line 289
 
     switch (iFun) {
         case WM_DDRV_SUBCLASS:
@@ -1386,8 +1389,9 @@ BOOL InstallWowFaxPrinter(PSZ szSection, PSZ szKey, PSZ szString)
                                             WOW_AddPrinter);
 #ifdef DBG
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 1387
             }
             else {
                 LOGDEBUG(0,("InstallWowFaxPrinter, AddPrinterDriver failed: 0x%X\n", GetLastError()));

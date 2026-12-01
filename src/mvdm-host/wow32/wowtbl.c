@@ -89,7 +89,6 @@ INT cAPIThunks;
 #ifdef WOWPROFILE
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 92
 
 
 VOID InitThunkTableOffsets(VOID)
@@ -131,7 +130,6 @@ VOID InitThunkTableOffsets(VOID)
 #ifdef DEBUG_OR_WOWPROFILE
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 133
 
 }
 
@@ -139,8 +137,176 @@ VOID InitThunkTableOffsets(VOID)
 
 
 #ifdef DEBUG_OR_WOWPROFILE
-
-
 #error Excluded unsupported WOW profiling configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 313

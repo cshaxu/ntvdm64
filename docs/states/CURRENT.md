@@ -36,8 +36,7 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 
 Runtime4 paused-DMA completion-IRQ repair is delivered and owner accepted repeated
 play and audio quality. Cached build, dual26 hashes, core/DOS/WOW/real Win31
-playback and normal exit passed. No remaining audio acceptance gap.
-[Evidence and original attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
+playback and normal exit passed. [Evidence and original attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
 This independent repair does not increase ordered audit-file completion counts.
 
 ## Win95 sound repair
@@ -48,10 +47,12 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed390/429 reviewed and delivered;39remaining.
-7003/7321 initial points examined;318unreviewed.
-P88 delivered: -98points/-124lines; build0,dual26,core5,Full32/32.
-Cumulative5894points/7566lines; pending1195; next Full400.
+Completed400/429 reviewed and delivered;29remaining.
+7163/7321 initial points examined;158unreviewed.
+P89 delivered: -91points/-88lines; build0,dual26,core6,Full32/32.
+Cumulative5985points/7654lines; pending1264; next Full410.
+Joint Win30 tools verified; details in P89 receipt.
+
 P73 delivered audio repair, -38/-826; build/dual26/core and guest audio passed.
 [Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
 P74 delivered307 and MIDI/mixer,-10/-16; build/dual26/targeted passed.
@@ -74,7 +75,7 @@ Cumulative reduction5736points/7389lines; next Full380.
 P70 delivered301-302 and addon: -13/-26; build0,dual26,Product8/core5/addon pass.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending1195audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1264audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -292,11 +293,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P88:1340files,798byte-identical,
-1047nonerror-identical,293different,2401points/39513lines;
-deleted32369/added7144. All use pinned XP raw objects.
-P88 versus P87: nonerror-identical+5/different-5;points-98/lines-124.
-[Receipt](../etc/evidence/t485-s1/s23-p88-result.json); last Full390,next400.
+Last delivered non-guest source census at S23 P89:1340files,798byte-identical,
+1052nonerror-identical,288different,2310points/39425lines;
+deleted32369/added7056. All use pinned XP raw objects.
+P89 versus P88: nonerror-identical+5/different-5;points-91/lines-88.
+[Receipt](../etc/evidence/t485-s1/s23-p89-result.json); last Full400,next410.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

@@ -39,10 +39,42 @@ MODNAME(wres16.c);
 PRES presFirst;     // pointer to first RES entry
 
 #ifdef DEBUG
-
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 78
 
 
 /* Resource management functions

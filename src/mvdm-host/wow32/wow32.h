@@ -19,19 +19,15 @@
 #define HACK32
 
 #if DBG
-#line 22
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 24
 
 #ifdef i386
-#line 26
 #error i386 kernel WOW profile is not supported
+
 #else
-#line 29
      #define FASTCALL
 #endif
-#line 31
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -117,35 +113,29 @@
 typedef struct _PA32 {
     PW32 lpfnA32;       // Array Address
 #ifdef DEBUG_OR_WOWPROFILE
-#line 116
 #error WOW profiling is not supported
+
 #endif // DEBUG_OR_WOWPROFILE
-#line 119
 } PA32, *PPA32;
 
 
 
 
 #ifdef DEBUG_OR_WOWPROFILE
-#line 125
 #error WOW profiling is not supported
+
 #else              // non-profile RETAIL
-#line 128
 #define  W32FUN(fn,name,mod,size)   fn
 #define  W32MSGFUN(fn,name)         fn
 #endif
-#line 131
 
 
 
 #ifdef DEBUG_OR_WOWPROFILE
-#line 135
 #error WOW profiling is not supported
 #else  // RETAIL ONLY
-#line 137
 #define W32TAB(fn,name,size)    fn
 #endif
-#line 139
 
 
 /* Per-thread data
@@ -310,28 +300,28 @@ typedef struct _TD {                  /* td */
 /* Global data
  */
 #ifdef DEBUG
-#line 303
 #error DEBUG WOW32 profile is not supported
+
+
 #endif
-#line 307
 extern INT    flOptions;    // command-line options (see OPT_*)
 #ifdef DEBUG
-#line 309
 #error DEBUG WOW32 profile is not supported
+
 #endif
-#line 312
 extern HANDLE hHostInstance;
 #ifdef DEBUG
-#line 314
 #error DEBUG WOW32 profile is not supported
+
 #endif
 
-#line 318
 #ifdef DEBUG
-#line 319
 #error DEBUG WOW32 profile is not supported
+
+
+
+
 #endif
-#line 325
 
 
 /* WOW global data
@@ -408,8 +398,64 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define EXCEPTION_WOW32_ASSERTION   0x9898
 
 #ifdef DEBUG
-#line 401
 #error DEBUG WOW32 profile is not supported
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 #undef  MODNAME
 #define MODNAME(module)
@@ -421,25 +467,18 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define WOW32WARNMSGF(exp,msg)
 #define WOW32APIWARN(exp,msg)
 #endif
-#line 470
 
 #ifdef DEBUG
-#line 472
 #error DEBUG WOW32 profile is not supported
 #else
-#line 474
 #define LOGARGS(l,v)
 #endif
-#line 476
 
 #ifdef DEBUG
-#line 478
 #error DEBUG WOW32 profile is not supported
 #else
-#line 480
 #define LOGRETURN(l,v,r)
 #endif
-#line 482
 
 //
 // Macros used to eliminate compiler warning generated when formal
@@ -459,10 +498,10 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 //
 
 #ifndef UNREFERENCED_PARAMETER
-#line 501
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 505
 
 #define SIZE_BOGUS      256
 
@@ -506,20 +545,17 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define VDMSTACK()      (((ULONG)getSS()<<16)|getSP())
 #define SETVDMSTACK(vp)     {setSS(HIW(vp)); setSP(LOW(vp));}
 #else          // X86
-#line 548
 #error Native x86 WOW stack profile is not supported
+
 #endif
-#line 551
 
 // Use FlatAddress array exported by ntvdm instead of Sim32GetVDMPointer.
 
 #ifndef _X86_
 #define INTEL_MEMORY_BASE ((DWORD)IntelMemoryBase)
 #else
-#line 557
 #error Native x86 WOW stack profile is not supported
 #endif
-#line 559
 
 #define GetPModeVDMPointerMacro(Address, Count)                               \
     (                                                                         \
@@ -539,14 +575,12 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
                  ((Address) & 0xFFFF))
 
 #ifdef DEBUG
-#line 578
 #error DEBUG WOW32 profile is not supported
+
 #else
-#line 581
     PVOID FASTCALL GetPModeVDMPointerAssert(DWORD Address);
     #define GetPModeVDMPointer(vp, count) GetPModeVDMPointerAssert((vp))
 #endif
-#line 584
 
 
 #define SEGPTR(seg,off)     GetPModeVDMPointer(((ULONG)seg<<16)|off, 0)
@@ -594,15 +628,13 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 
 
 #ifndef i386
-#line 631
 #ifdef DEBUG
-#line 632
 #error DEBUG WOW32 profile is not supported
+
+
 #endif
-#line 636
 #endif
 
-#line 638
 #ifndef DEBUG
 #define FREEARGPTR(p)
 #define FREEOPTPTR(p)
@@ -613,10 +645,15 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define FREEVDMPTR(p)
 #define FREEOPTPTR(p)
 #else
-#line 648
 #error DEBUG WOW pointer cleanup profile is not supported
+
+
+
+
+
+
+
 #endif
-#line 657
 
 #define RETURN(ul)      return ul
 
@@ -678,16 +715,16 @@ PVOID   WOWStartupFailed(VOID);
 LPSTR  ThunkStr16toStr32(LPSTR pdst32, VPVOID vpsrc16, int cChars, BOOL bMulti);
 
 #ifdef DEBUG
-#line 718
 #error DEBUG WOW32 profile is not supported
+
+
+
 #endif
-#line 723
 
 #ifdef DEBUG_OR_WOWPROFILE
-#line 725
 #error WOW profiling is not supported
+
 #endif
-#line 728
 
 BOOL    IsDebuggerAttached(VOID);
 
@@ -742,19 +779,23 @@ typedef struct _tagMEMLEAK {
 #define WOWGLOBALFREE(h)           GlobalFree(h)
 #endif // DEBUG_MEMLEAK
 
-#line 782
 #ifdef DEBUG
-#line 783
 #error DEBUG WOW32 profile is not supported
+
+
+
+
+
+
+
+
 #else
-#line 793
     #define LOCALAPI              WOW32UnimplementedAPI
     #define NOPAPI                WOW32UnimplementedAPI
     #define UNIMPLEMENTEDAPI      WOW32UnimplementedAPI
     #define UNIMPLEMENTED95API    WOW32UnimplementedAPI
     #define WK32WOWPARTYBYNUMBER  UNIMPLEMENTEDAPI
 #endif
-#line 799
 
 //Terminal Server
 PTERMSRVCORINIFILE gpfnTermsrvCORIniFile;

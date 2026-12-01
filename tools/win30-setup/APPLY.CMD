@@ -27,7 +27,7 @@ rem Graphical Setup runs Windows in real mode, before installed WIN.CMD exists.
 expand.exe "%WORK%\MOUSE.DRV" "%WORK%\MOUSE.CHECK" >nul || goto rollback
 fc /b "%WORK%\MOUSE.CHECK" "%RELEASE%\MOUSE.DRV" >nul || goto rollback
 for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || goto rollback
-for %%F in (PIF.EXE INI.EXE MOUSE.DRV INSIGNIA.386 NTVDM64.386) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto rollback
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto rollback
 >"%PATCH%\WIN30-PACKAGE.ID" echo win30-setup-v1
 if errorlevel 1 goto rollback
 for %%F in (KERNEL.EXE KRNL286.EXE KRNL386.EXE WIN386.EXE MOUSE.DRV) do move /y "%TARGET%\%%F" "%TARGET%\%%F.BAK" >nul || goto restore
@@ -43,7 +43,7 @@ for %%F in (KERNEL.EXE KRNL286.EXE KRNL386.EXE WIN386.EXE MOUSE.DRV) do if exist
 :rollback
 rem Only remove the files created by this invocation.
 if exist "%WORK%\" rmdir /s /q "%WORK%"
-for %%F in (SETUP.CMD WIN.CMD PIF.EXE INI.EXE MOUSE.DRV INSIGNIA.386 NTVDM64.386 WIN30-PACKAGE.ID) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
+for %%F in (SETUP.CMD WIN.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 WIN30-PACKAGE.ID) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
 rmdir "%PATCH%" 2>nul
 set "RESULT=6"
 :done

@@ -2683,3 +2683,7 @@ post-publication targeted checks.
 - [S23 P88 control-message review](evidence/t485-s1/s23-control-message-review.md).
 
 - [S23 P88 delivery](evidence/t485-s1/s23-p88-result.json).
+
+- [S23 P89 wow-header-hooks review](evidence/t485-s1/s23-wow-header-hooks-review.md).
+
+- [S23 P89 delivery](evidence/t485-s1/s23-p89-result.json).

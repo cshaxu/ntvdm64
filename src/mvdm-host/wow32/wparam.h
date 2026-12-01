@@ -72,7 +72,6 @@ typedef struct tagBlkCache {
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
 #endif
-#line 75
 	PBLKHEADER pCacheFree;
 	DWORD dwCacheSize;
 	DWORD dwFlags;

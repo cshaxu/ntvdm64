@@ -3,8 +3,8 @@ setlocal EnableExtensions DisableDelayedExpansion
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
-for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE MOUSE.DRV INSIGNIA.386 NTVDM64.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (WIN.COM SYSTEM.INI SYSTEM\MOUSE.DRV) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
 set "MULTITASK=0"
@@ -30,8 +30,6 @@ if /i "%~1"=="--install" set "INI_ACTION=install-files"
 if not "%MODE%"=="0" set "BASE_DRIVER=off"
 if not "%MODE%"=="0" set "MULTITASK_DRIVER=off"
 "%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
-"%PATCH%INI.EXE" "%WORK%\SYSTEM.INI" "%WORK%\MOUSE.INI" set boot mouse.drv "%ROOT%\PATCH\MOUSE.DRV" || goto cleanup
-move /y "%WORK%\MOUSE.INI" "%WORK%\SYSTEM.INI" >nul || goto cleanup
 if /i "%~1"=="--install" goto install_ini
 set "ARG=/S"
 set "TITLE=Windows 3.0 Standard"
@@ -55,7 +53,7 @@ for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" 
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup
 set "RESULT=0"
 :cleanup
-for %%F in (SYSTEM.INI MOUSE.INI CONFIG.NT AUTOEXEC.NT WIN.PIF) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
+for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT WIN.PIF) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
 if /i "%~1"=="--install" exit /b 0

@@ -635,10 +635,13 @@ LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
     fCallback = CallBack16(RET_HOOKPROC, &Parm16, lpHSData->Proc16, (PVPVOID)&wm32mpex.lReturn); /* DIV-349 */
 
 #ifdef DEBUG
-#line 629
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
 #endif
-#line 636
 
     if (fMessageNeedsThunking) {
 
@@ -657,8 +660,8 @@ LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
         stackfree16(vp, sizeof(CWPSTRUCT16));
     }
     stack.completed = fCallback; /* DIV-349: do not change the original hook result. */
+#line 653
 
-#line 654
     return (LONG)FALSE;   // return value doesn't matter
     } __finally {
         wow_message_finish32(&wm32mpex, &stack);
@@ -692,8 +695,8 @@ LONG ThunkCbtHook(INT nCode, LONG wParam, LONG lParam,
     BOOL fCallback;
     wow_message_stack_enter(&stack);
     __try {
+#line 679
 
-#line 680
     Parm16.HookProc.nCode = (SHORT)nCode;
     Parm16.HookProc.wParam = (SHORT)wParam;
     Parm16.HookProc.lParam = lParam;
@@ -942,8 +945,8 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
     WM32MSGPARAMEX wm32mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     wow_message_stack stack; /* DIVERGENCE(MVDM-HOST-DIV-349): converter stack owner. */
     BOOL fCallback;
+#line 920
 
-#line 921
     BOOL fHookModifiedLpMsg;
     HWND hwnd32;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
@@ -1211,8 +1214,8 @@ LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
     wow_message_stack stack; /* DIVERGENCE(MVDM-HOST-DIV-349): EVENTMSG stack transaction. */
     wow_message_stack_enter(&stack);
     __try {
+#line 1155
 
-#line 1156
     if ( lpEventMsg ) {
 
         // be sure allocation size matches stackfree16() size below
@@ -1267,10 +1270,10 @@ LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
 #endif // FE_SB
 
 #ifdef  DEBUG
-#line 1210
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 1214
 
         } else {
             WOW32ASSERT(lpHSData->iHook == WH_JOURNALRECORD);
@@ -1561,8 +1564,8 @@ LONG ThunkCallWndProcHook16(INT nCode, LONG wParam, VPVOID  vpCwpStruct,
     PCWPSTRUCT16 pCwpStruct16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 1495
 
-#line 1496
     GETMISCPTR(vpCwpStruct, pCwpStruct16);
 
     mpex.Parm16.WndProc.hwnd = pCwpStruct16->hwnd;
@@ -1575,8 +1578,8 @@ LONG ThunkCallWndProcHook16(INT nCode, LONG wParam, VPVOID  vpCwpStruct,
     // memory may have moved
     FREEVDMPTR(pCwpStruct16);
     if (!mpex.fThunkSucceeded) return FALSE; /* DIV-344: HWND0 is not status. */
+#line 1507
 
-#line 1508
     CwpStruct.message = mpex.uMsg;
     CwpStruct.wParam  = mpex.uParam;
     CwpStruct.lParam  = mpex.lParam;
@@ -1875,10 +1878,10 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     BOOL savedThunkDDE = fThunkDDEmsg; /* DIVERGENCE(MVDM-HOST-DIV-350): caller scope. */
     __try {
+#line 1792
 
 
 
-#line 1795
     GETMISCPTR(vpMsg, pMsg16);
 
     fThunkDDEmsg = FALSE;
@@ -1898,8 +1901,8 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
     FREEVDMPTR(pMsg16);
     GETMISCPTR(vpMsg, pMsg16);
     if (!mpex.fThunkSucceeded) { FREEVDMPTR(pMsg16); return FALSE; }
+#line 1813
 
-#line 1814
     fThunkDDEmsg = TRUE;
 
     Msg.message   = mpex.uMsg;

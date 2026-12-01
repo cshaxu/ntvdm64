@@ -48,10 +48,8 @@ typedef struct tagParamNode {
   DWORD dwRefCount; // reference count
 
 #ifdef MAPPARAM_EXTRA
-#line 51
 #error Unsupported excluded original configuration
 #endif
-#line 53
 
   DWORD nAliasCount;  // index for an alias array
   DWORD rgdwAlias[MAXNODEALIAS];
@@ -234,10 +232,8 @@ PVOID AddParamMap(DWORD dwPtr32, DWORD dwPtr16)
             lpn->pNext   = gParamMap.pHead;
             lpn->dwRefCount = 1;
 #ifdef MAPPARAM_EXTRA
-#line 223
 #error Unsupported excluded original configuration
 #endif
-#line 225
             lpn->nAliasCount = 0;
             lpn->htask16 = CURRENTPTD()->htask16;
             gParamMap.pHead = lpn;
@@ -248,11 +244,39 @@ PVOID AddParamMap(DWORD dwPtr32, DWORD dwPtr16)
 }
 
 #ifdef MAPPARAM_EXTRA
-#line 235
 #error Unsupported excluded original configuration
-#line 267
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 268
 
 //
 //  This should be called from the places we know pointers could get updated
@@ -284,11 +308,11 @@ PVOID ParamMapUpdateNode(DWORD dwPtr, UINT fMode, VOID* lpNode)
         return pv; // up-to-date
     }
 #ifdef MAPPARAM_EXTRA
-#line 299
 #error Unsupported excluded original configuration
-#line 303
+
+
+
 #endif
-#line 304
 
     if (!pv) return NULL;
 #line 305
@@ -338,13 +362,10 @@ BOOL DeleteParamMap(DWORD lParam, UINT fMode, BOOL* pfFreePtr)
 
             if (NULL != pfFreePtr) {
 #ifdef MAPPARAM_EXTRA
-#line 351
 #error Unsupported excluded original configuration
 #else
-#line 353
                 *pfFreePtr = FALSE;
 #endif
-#line 355
             }
             CacheBlockFree(&gParamMap.blkCache, lpn);
         }
@@ -467,14 +488,16 @@ else { \
 }
 
 #ifdef DEBUG
-#line 477
 #error Excluded unsupported DEBUG WOW profile
-#line 484
+
+
+
+
+
+
 #else
-#line 485
 #define LINK_WORKLIST(pc, pNew, pLast)
 #endif
-#line 487
 
 VOID CacheBlockInit(PBLKCACHE pc, DWORD dwCacheSize)
 {
@@ -533,11 +556,9 @@ LPVOID CacheBlockAllocate(PBLKCACHE pc, DWORD dwSize)
 
                 // include into busy blocks
 #ifdef DEBUG
-#line 545
 #error Excluded unsupported DEBUG WOW profile
-#line 547
+
 #endif
-#line 548
                 return (LPVOID)(pbh+1);
            }
 
@@ -562,15 +583,33 @@ VOID CacheBlockFree(PBLKCACHE pc, LPVOID lpv)
         PBLKHEADER pbh = (PBLKHEADER)lpv - 1;
 
 #ifdef DEBUG
-#line 572
 #error Excluded unsupported DEBUG WOW profile
-#line 595
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 596
         PBLKHEADER pbhf = pc->pCacheFree;
         PBLKHEADER pbhLast = NULL;
 #endif
-#line 599
         // list of free nodes
 
         // insert in order
