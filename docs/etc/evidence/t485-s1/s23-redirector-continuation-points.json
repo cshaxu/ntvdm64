@@ -1,0 +1,887 @@
+{
+  "state": "P81 built, dual-published, targeted and Full340 passed; residuals pending owner decision",
+  "files": [
+    {
+      "before": {
+        "order": 850,
+        "path": "src/mvdm-host/vdmredir/vrdlcpst.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrdlcpst.c",
+        "original_blob": "a4fd8fc9aa120e82441deec63fbbf21779ac3aed",
+        "original_sha256": "95be2be838b4bdc875d7fca9062a2a574c09238080f08122e205337eb6838832",
+        "current_sha256": "ad3b8fa4377f84ef92196c00539976383ea03d93648b9953a91eacb8261a206e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 38,
+        "raw_lines": 165,
+        "nonerror_points": 19,
+        "nonerror_lines": 19,
+        "exclusions": 19,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 850,
+        "path": "src/mvdm-host/vdmredir/vrdlcpst.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrdlcpst.c",
+        "original_blob": "a4fd8fc9aa120e82441deec63fbbf21779ac3aed",
+        "original_sha256": "95be2be838b4bdc875d7fca9062a2a574c09238080f08122e205337eb6838832",
+        "current_sha256": "1df5a907bfde5261afd832581c15e65c53ba3913cc54f9e449cb1f261f1bf609",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 45,
+        "raw_lines": 202,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 19,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 410,
+          "current_line": 408,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 412\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 615,
+          "current_line": 612,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 617\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1187,
+          "current_line": 1167,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1189\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1225,
+          "current_line": 1184,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1227\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1274,
+          "current_line": 1221,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1276\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1932,
+          "current_line": 1878,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1938\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2344,
+          "current_line": 2283,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2354\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2371,
+          "current_line": 2300,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2381\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2581,
+          "current_line": 2510,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2593\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2632,
+          "current_line": 2560,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2644\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3233,
+          "current_line": 3156,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3248\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3495,
+          "current_line": 3416,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3514\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3635,
+          "current_line": 3557,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3655\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3824,
+          "current_line": 3746,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3847\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3851,
+          "current_line": 3773,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3874\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3886,
+          "current_line": 3802,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3909\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3921,
+          "current_line": 3837,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3945\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3948,
+          "current_line": 3864,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3972\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 3972,
+          "current_line": 3882,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 3996\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 2954,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 19
+    },
+    {
+      "before": {
+        "order": 851,
+        "path": "src/mvdm-host/vdmredir/vrdll.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrdll.c",
+        "original_blob": "ec62687732029dab3d33ab76523ae1075d7eb108",
+        "original_sha256": "c82f292f8c6455a1fa3b3635f8cf2fadf260fddf93a950d1e4302cfa1adc82a0",
+        "current_sha256": "4c4a15134da41792109304ca0be7e6509528f7b43f65f96ca86801f32b2d4a5b",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 73,
+        "nonerror_points": 3,
+        "nonerror_lines": 3,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 851,
+        "path": "src/mvdm-host/vdmredir/vrdll.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrdll.c",
+        "original_blob": "ec62687732029dab3d33ab76523ae1075d7eb108",
+        "original_sha256": "c82f292f8c6455a1fa3b3635f8cf2fadf260fddf93a950d1e4302cfa1adc82a0",
+        "current_sha256": "aec4ebb98037986b8ccf48e524404709d213b392011e4f6f7e9832b2259de7ea",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 122,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 32,
+          "current_line": 29,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 32\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 59,
+          "current_line": 57,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 59\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 154,
+          "current_line": 92,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 154\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 75,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 3
+    },
+    {
+      "before": {
+        "order": 853,
+        "path": "src/mvdm-host/vdmredir/vrinit.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrinit.c",
+        "original_blob": "0450a3974da08d0e19245b58482eef3544b2204f",
+        "original_sha256": "d1b65a2b1dd7ae3e88301f1cd4477a95dffcfecfdde84b770d48189e9359555d",
+        "current_sha256": "ae943e6dd67fec9946eddf2c23b505df8922f5a51c958fa48692e1bf15a2a307",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 6,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 853,
+        "path": "src/mvdm-host/vdmredir/vrinit.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrinit.c",
+        "original_blob": "0450a3974da08d0e19245b58482eef3544b2204f",
+        "original_sha256": "d1b65a2b1dd7ae3e88301f1cd4477a95dffcfecfdde84b770d48189e9359555d",
+        "current_sha256": "89064968c4b9340199a0692f2577cc6e23e4f09d1a83004e1bc24b4fb55ca756",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 6,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 188,
+          "current_line": 185,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 191\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 528,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 854,
+        "path": "src/mvdm-host/vdmredir/vrmisc.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrmisc.c",
+        "original_blob": "46426900bcdf6fb5f58efd332d76e3786c1e4b0f",
+        "original_sha256": "79f24755e6f9f3183771c0fe0456e9fab5c896cd0e77b544b3cc35451c30a85d",
+        "current_sha256": "a2a008a6ae2cd5b69e8cde6dd2cc1b1cb88b44e8fa166e0c776bacd4fc977afa",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 11,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 854,
+        "path": "src/mvdm-host/vdmredir/vrmisc.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrmisc.c",
+        "original_blob": "46426900bcdf6fb5f58efd332d76e3786c1e4b0f",
+        "original_sha256": "79f24755e6f9f3183771c0fe0456e9fab5c896cd0e77b544b3cc35451c30a85d",
+        "current_sha256": "397bb419f758245e3df921c65b12a006615df5079ed0d4d6a4e013b7670687dc",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 10,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 78,
+          "current_line": 75,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 79\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 114,
+          "current_line": 110,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 116\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 67,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 855,
+        "path": "src/mvdm-host/vdmredir/vrmslot.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrmslot.c",
+        "original_blob": "44fd922d3ca2e8873ab708e133c7e4443ec02c9a",
+        "original_sha256": "f17eb9b9e17487f14350c89513111beb8357b115dae8d02dffda39bebed8d25a",
+        "current_sha256": "a591a5fbde7106e420fa91e7f17b6591422637d35c592a5cc12dcf5c99a861e7",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 72,
+        "raw_lines": 251,
+        "nonerror_points": 36,
+        "nonerror_lines": 36,
+        "exclusions": 36,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 855,
+        "path": "src/mvdm-host/vdmredir/vrmslot.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrmslot.c",
+        "original_blob": "44fd922d3ca2e8873ab708e133c7e4443ec02c9a",
+        "original_sha256": "f17eb9b9e17487f14350c89513111beb8357b115dae8d02dffda39bebed8d25a",
+        "current_sha256": "7651247defb84b9e46e46854ced3be4f5f3ba48a2f04cc61e88726b5a01c9c97",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 38,
+        "raw_lines": 354,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 36,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 118,
+          "current_line": 118,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 118\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 232,
+          "current_line": 230,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 234\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 309,
+          "current_line": 305,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 312\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 386,
+          "current_line": 380,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 390\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 411,
+          "current_line": 404,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 415\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 467,
+          "current_line": 455,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 471\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 483,
+          "current_line": 468,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 487\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 493,
+          "current_line": 477,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 497\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 527,
+          "current_line": 508,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 531\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 584,
+          "current_line": 561,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 589\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 627,
+          "current_line": 602,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 633\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 648,
+          "current_line": 622,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 654\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 668,
+          "current_line": 637,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 674\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 693,
+          "current_line": 661,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 699\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 749,
+          "current_line": 715,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 756\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 757,
+          "current_line": 722,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 764\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 782,
+          "current_line": 746,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 789\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 807,
+          "current_line": 764,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 814\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 822,
+          "current_line": 778,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 829\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 833,
+          "current_line": 785,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 840\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 876,
+          "current_line": 827,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 884\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 919,
+          "current_line": 871,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 928\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 941,
+          "current_line": 892,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 950\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 961,
+          "current_line": 911,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 970\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 972,
+          "current_line": 921,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 981\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1020,
+          "current_line": 968,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1030\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1134,
+          "current_line": 1072,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1146\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1191,
+          "current_line": 1119,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1204\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1244,
+          "current_line": 1165,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1258\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1285,
+          "current_line": 1203,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1300\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1306,
+          "current_line": 1217,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1321\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1320,
+          "current_line": 1224,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1335\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1442,
+          "current_line": 1341,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1458\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1457,
+          "current_line": 1354,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1473\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1505,
+          "current_line": 1398,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1522\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1513,
+          "current_line": 1405,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1530\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 964,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 36
+    },
+    {
+      "before": {
+        "order": 857,
+        "path": "src/mvdm-host/vdmredir/vrnetb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetb.c",
+        "original_blob": "7cba1cd821376c49854d91ee0d407be63ee7b6bd",
+        "original_sha256": "65b6e9c17ecd71f570b2d8ce0973781c06e552414eb67be79baad673aa941c4f",
+        "current_sha256": "e9a745e385cbeb23ad0de85f748068fd40fd583c3b588d7bf0d9c98a03604c19",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 8,
+        "raw_lines": 37,
+        "nonerror_points": 4,
+        "nonerror_lines": 4,
+        "exclusions": 4,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 857,
+        "path": "src/mvdm-host/vdmredir/vrnetb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetb.c",
+        "original_blob": "7cba1cd821376c49854d91ee0d407be63ee7b6bd",
+        "original_sha256": "65b6e9c17ecd71f570b2d8ce0973781c06e552414eb67be79baad673aa941c4f",
+        "current_sha256": "82da6b5c003eac8c68273ec7ea7b210e45ccb95f481ac2c64b8a063df12dd53c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 56,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 4,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 144,
+          "current_line": 137,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 144\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 326,
+          "current_line": 311,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 326\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 389,
+          "current_line": 373,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 389\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 415,
+          "current_line": 393,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 415\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 378,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 4
+    },
+    {
+      "before": {
+        "order": 859,
+        "path": "src/mvdm-host/vdmredir/vrputil.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrputil.c",
+        "original_blob": "02a966ccc9114afeef8a47708a3c981b8e79d201",
+        "original_sha256": "e2fd956fc644fbffe4a5847ca8f69838b6c18ad7218323c01a7ce745b853bdb0",
+        "current_sha256": "05197105404cfabf90ea7aa0aeead77b7115b22cfb88451f543e13a9cfc0a878",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 3,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 859,
+        "path": "src/mvdm-host/vdmredir/vrputil.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrputil.c",
+        "original_blob": "02a966ccc9114afeef8a47708a3c981b8e79d201",
+        "original_sha256": "e2fd956fc644fbffe4a5847ca8f69838b6c18ad7218323c01a7ce745b853bdb0",
+        "current_sha256": "3ebd44eff66148e7ff96377b9f2094285609dc518a40f417057fbbb2e7ef461c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 1,
+        "raw_lines": 2,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 76,
+          "current_line": 76,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 77\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 141,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    }
+  ],
+  "delivery": "s23-p81-result.json"
+}

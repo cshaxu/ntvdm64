@@ -115,7 +115,6 @@ Revision History:
 #ifdef VR_BREAK
 #error Unsupported excluded original configuration
 #else
-#line 118
 #define VR_BREAKPOINT()
 #endif
 
@@ -226,8 +225,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 234
 
     if (!(ptr = VrpMapMailslotHandle16(Handle16))) {
         SET_ERROR(ERROR_INVALID_HANDLE);
@@ -301,8 +302,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 312
 
     if ((ptr = VrpMapMailslotHandle16(getBX())) == NULL) {
         SET_ERROR(ERROR_INVALID_HANDLE);
@@ -376,8 +379,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 390
 
     //
     // grab the next 16-bit handle value. This pre-allocates the handle. If we
@@ -400,8 +405,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 415
 
     //
     // if the name length is less than the prefix length (\MAILSLOT\) may as
@@ -451,8 +457,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 471
 
     Handle32 = CreateMailslot(LocalMailslot,
                                 (DWORD)getBX(),     // nMaxMessageSize
@@ -464,8 +475,11 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 487
 
         VrpFreeMailslotStructure(ptr);
         VrpFreeHandle16(Handle16);
@@ -473,8 +487,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 497
 
         //
         // mailslot created - fill in the VR_MAILSLOT_INFO structure -
@@ -504,8 +519,11 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 531
 
             ptr->MessageSize = getCX();
         }
@@ -557,8 +575,12 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 589
 
     //
     // return not supported error instead of ERROR_INVALID_FUNCTION
@@ -598,8 +620,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 633
 
     if ((ptr = VrpMapMailslotHandle16(getBX())) == NULL) {
         SET_ERROR(ERROR_INVALID_HANDLE);
@@ -618,8 +642,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 654
 
             Ok = ReadFile(Handle,
                             POINTER_FROM_WORDS(getES(), getDI()),
@@ -633,8 +658,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 674
 
                 setAX((WORD)BytesRead);
 
@@ -657,8 +687,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 699
 
                 //
                 // we don't support priorities, just return 0
@@ -711,15 +742,18 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 756
 
     if (!VrpIsMailslotName(Name)) {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 764
 
         SET_ERROR(ERROR_PATH_NOT_FOUND);
     }
@@ -742,8 +776,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 789
 
     } else {
 
@@ -760,8 +795,15 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 814
 
         Ok = WriteFile(Handle,
                         READ_FAR_POINTER(&StructurePointer->DWMS_Buffer),
@@ -774,15 +816,20 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 829
 
         } else {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 840
 
             setCF(0);
         }
@@ -823,8 +870,9 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 884
 
     VrpRemoveProcessMailslots(DosPdb);
 }
@@ -868,7 +916,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 928
 
     if (IS_ASCII_PATH_SEPARATOR(*Name)) {
         ++Name;
@@ -888,8 +935,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 950
 
                 return FALSE;
             }
@@ -907,8 +955,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 970
 
                 return TRUE;
             }
@@ -917,8 +966,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 981
 
     return FALSE;
 }
@@ -964,8 +1014,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1030
 
 }
 
@@ -1068,8 +1119,18 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1146
 
     return ptr;
 }
@@ -1115,8 +1176,18 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1204
 
     return ptr;
 }
@@ -1161,8 +1232,15 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 1258
 
     return ptr;
 }
@@ -1199,8 +1277,11 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1300
 
     //
     // usual type of thing - grovel through list of mailslot structures, if
@@ -1213,15 +1294,29 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 1321
 
             CloseHandle(ptr->Handle32);
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 1335
 
             //
             // remove mailslot structure from list
@@ -1337,8 +1432,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 1458
 
             return Handle16;
         }
@@ -1350,8 +1450,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 1473
 
     return 0;
 }
@@ -1394,14 +1496,19 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 1522
 
     Handle16Bitmap[Handle16/BITSIN(DWORD)] &= ~(1 << Handle16 % BITSIN(DWORD));
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1530
 
 }

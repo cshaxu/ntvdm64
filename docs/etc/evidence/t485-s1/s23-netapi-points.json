@@ -1,0 +1,982 @@
+{
+  "before": {
+    "order": 856,
+    "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetapi.c",
+    "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+    "original_sha256": "8a77b96e7ee1bbb1ec4ed16756d79f9be8ae9ca1a4015e05d995a37240e57017",
+    "current_sha256": "dd4191c16b45cc06d780f71fc2b7618cb2e89facbb40aaad5500a7a61070c94f",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 151,
+    "raw_lines": 840,
+    "nonerror_points": 78,
+    "nonerror_lines": 125,
+    "exclusions": 74,
+    "unresolved_exclusions": 0
+  },
+  "layout_proof": {
+    "before": {
+      "order": 856,
+      "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetapi.c",
+      "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+      "original_sha256": "8a77b96e7ee1bbb1ec4ed16756d79f9be8ae9ca1a4015e05d995a37240e57017",
+      "current_sha256": "dd4191c16b45cc06d780f71fc2b7618cb2e89facbb40aaad5500a7a61070c94f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 151,
+      "raw_lines": 840,
+      "nonerror_points": 78,
+      "nonerror_lines": 125,
+      "exclusions": 74,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 856,
+      "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetapi.c",
+      "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+      "original_sha256": "8a77b96e7ee1bbb1ec4ed16756d79f9be8ae9ca1a4015e05d995a37240e57017",
+      "current_sha256": "66ad88285cb661f2fde7ce3f923e74a25a628cc3698a08c205767eb9852892af",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 119,
+      "raw_lines": 1268,
+      "nonerror_points": 14,
+      "nonerror_lines": 62,
+      "exclusions": 74,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 87,
+        "current_line": 87,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#include \"mvdm_redirector_guest_copy.h\"\n#line 87\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 106,
+        "current_line": 102,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 106\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 121,
+        "current_line": 112,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 121\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 197,
+        "current_line": 189,
+        "removed": 2,
+        "added": 2,
+        "old": "    struct I_CDNames* structurePointer;\n    LPSTR stringPointer;\n",
+        "new": "    uint32_t stringPointer;\n#line 199\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 219,
+        "current_line": 206,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 219\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 226,
+        "current_line": 214,
+        "removed": 2,
+        "added": 2,
+        "old": "    structurePointer = (struct I_CDNames*)POINTER_FROM_WORDS(getES(), getDI());\n    stringPointer = POINTER_FROM_POINTER(&structurePointer->CDN_pszComputer);\n",
+        "new": "    if (!mvdm_redirector_cd_name_target(getES(), getDI(), 0,\n        &stringPointer)) goto cleanup;\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 229,
+        "current_line": 217,
+        "removed": 1,
+        "added": 3,
+        "old": "        *stringPointer = 0;\n",
+        "new": "        if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n            LOWORD(stringPointer), \"\", 1u)) goto cleanup;\n#line 230\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 237,
+        "current_line": 227,
+        "removed": 2,
+        "added": 4,
+        "old": "                    RtlCopyMemory(stringPointer, ansiBuf, len+1);\n                    _strupr(stringPointer);\n",
+        "new": "                    _strupr(ansiBuf);\n                    if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n                        LOWORD(stringPointer), ansiBuf, strlen(ansiBuf)+1)) goto cleanup;\n#line 239\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 245,
+        "current_line": 237,
+        "removed": 1,
+        "added": 3,
+        "old": "    stringPointer = POINTER_FROM_POINTER(&structurePointer->CDN_pszPrimaryDomain);\n",
+        "new": "    if (!mvdm_redirector_cd_name_target(getES(), getDI(), 1,\n        &stringPointer)) goto cleanup;\n#line 246\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 247,
+        "current_line": 241,
+        "removed": 1,
+        "added": 3,
+        "old": "        *stringPointer = 0;\n",
+        "new": "        if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n            LOWORD(stringPointer), \"\", 1u)) goto cleanup;\n#line 248\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 255,
+        "current_line": 251,
+        "removed": 2,
+        "added": 4,
+        "old": "                    RtlCopyMemory(stringPointer, ansiBuf, len+1);\n                    _strupr(stringPointer);\n",
+        "new": "                    _strupr(ansiBuf);\n                    if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n                        LOWORD(stringPointer), ansiBuf, strlen(ansiBuf)+1)) goto cleanup;\n#line 257\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 262,
+        "current_line": 260,
+        "removed": 1,
+        "added": 3,
+        "old": "    stringPointer = POINTER_FROM_POINTER(&structurePointer->CDN_pszLogonDomain);\n",
+        "new": "    if (!mvdm_redirector_cd_name_target(getES(), getDI(), 2,\n        &stringPointer)) goto cleanup;\n#line 263\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 264,
+        "current_line": 264,
+        "removed": 1,
+        "added": 3,
+        "old": "        *stringPointer = 0;\n",
+        "new": "        if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n            LOWORD(stringPointer), \"\", 1u)) goto cleanup;\n#line 265\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 272,
+        "current_line": 274,
+        "removed": 2,
+        "added": 4,
+        "old": "                    RtlCopyMemory(stringPointer, ansiBuf, len+1);\n                    _strupr(stringPointer);\n",
+        "new": "                    _strupr(ansiBuf);\n                    if (!mvdm_redirector_copy_ansi_to_guest(HIWORD(stringPointer),\n                        LOWORD(stringPointer), ansiBuf, strlen(ansiBuf)+1)) goto cleanup;\n#line 274\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 280,
+        "current_line": 284,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "cleanup:\n#line 280\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 302,
+        "current_line": 296,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 302\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 338,
+        "current_line": 331,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 338\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 350,
+        "current_line": 342,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 350\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 351,
+        "current_line": 344,
+        "removed": 1,
+        "added": 6,
+        "old": "            strcpy(LPSTR_FROM_WORDS(getES(), getDI()), nameBuf);\n",
+        "new": "            if (!mvdm_redirector_copy_ansi_to_guest(getES(), getDI(), nameBuf,\n                nameLen + 1u)) {\n                SET_ERROR(ERROR_INVALID_ADDRESS);\n                return;\n            }\n#line 352\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 359,
+        "current_line": 355,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 359\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 398,
+        "current_line": 390,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 398\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 404,
+        "current_line": 395,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 404\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 441,
+        "current_line": 428,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 441\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 447,
+        "current_line": 433,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 447\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 492,
+        "current_line": 474,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 492\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 515,
+        "current_line": 497,
+        "removed": 1,
+        "added": 3,
+        "old": "            NetpCopyWStrToStr(LPSTR_FROM_WORDS(getES(), getDI()), pInfo->wkui0_username);\n",
+        "new": "            status = mvdm_redirector_copy_wide_to_guest(getES(), getDI(),\n                pInfo->wkui0_username, getBX() ? getCX() : UINT32_MAX);\n            if (status != NERR_Success) SET_ERROR((WORD)status);\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 517,
+        "current_line": 501,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 517\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 557,
+        "current_line": 537,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 557\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 563,
+        "current_line": 542,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 563\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 614,
+        "current_line": 589,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 614\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 640,
+        "current_line": 614,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 640\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 680,
+        "current_line": 650,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 680\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 745,
+        "current_line": 707,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 745\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1163,
+        "current_line": 1124,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1163\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1316,
+        "current_line": 1273,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1316\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1382,
+        "current_line": 1338,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1382\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1403,
+        "current_line": 1353,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1403\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1476,
+        "current_line": 1419,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1476\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1549,
+        "current_line": 1484,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1549\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1611,
+        "current_line": 1545,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1611\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1689,
+        "current_line": 1619,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1689\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1746,
+        "current_line": 1672,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1746\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1828,
+        "current_line": 1753,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1828\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1885,
+        "current_line": 1806,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1885\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1969,
+        "current_line": 1886,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1969\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2079,
+        "current_line": 1992,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2079\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2100,
+        "current_line": 2012,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2100\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2108,
+        "current_line": 2019,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2108\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2116,
+        "current_line": 2026,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2116\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2124,
+        "current_line": 2033,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2124\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2133,
+        "current_line": 2041,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2133\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2159,
+        "current_line": 2066,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2159\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2241,
+        "current_line": 2144,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2241\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2267,
+        "current_line": 2166,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2267\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2284,
+        "current_line": 2182,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2284\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2304,
+        "current_line": 2199,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2304\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2337,
+        "current_line": 2227,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2337\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2731,
+        "current_line": 2620,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2731\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2746,
+        "current_line": 2634,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2746\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2787,
+        "current_line": 2666,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2787\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2975,
+        "current_line": 2674,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2975\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3006,
+        "current_line": 2701,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3006\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3012,
+        "current_line": 2706,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3012\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3163,
+        "current_line": 2855,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3163\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3220,
+        "current_line": 2903,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3220\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3279,
+        "current_line": 2957,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3279\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3299,
+        "current_line": 2972,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3299\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3352,
+        "current_line": 3020,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3352\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3370,
+        "current_line": 3035,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3370\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3482,
+        "current_line": 3143,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3482\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3587,
+        "current_line": 3245,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3587\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3604,
+        "current_line": 3261,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3604\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3676,
+        "current_line": 3332,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3676\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3774,
+        "current_line": 3428,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3774\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3782,
+        "current_line": 3435,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3782\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3813,
+        "current_line": 3465,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3813\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3823,
+        "current_line": 3474,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3823\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 4074,
+        "current_line": 3718,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 4074\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 87,
+        "current_line": 87,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 197,
+        "current_line": 199,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 226,
+        "current_line": 228,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 229,
+        "current_line": 231,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 237,
+        "current_line": 241,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 245,
+        "current_line": 251,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 247,
+        "current_line": 255,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 255,
+        "current_line": 265,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 262,
+        "current_line": 274,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 264,
+        "current_line": 278,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 272,
+        "current_line": 288,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "insert",
+        "original_line": 280,
+        "current_line": 298,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 351,
+        "current_line": 371,
+        "removed": 1,
+        "added": 6
+      },
+      {
+        "kind": "replace",
+        "original_line": 515,
+        "current_line": 540,
+        "removed": 1,
+        "added": 4
+      }
+    ],
+    "checked": 2803,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 74
+  },
+  "final": {
+    "file": {
+      "order": 856,
+      "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetapi.c",
+      "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+      "original_sha256": "8a77b96e7ee1bbb1ec4ed16756d79f9be8ae9ca1a4015e05d995a37240e57017",
+      "current_sha256": "01f8b6e352b9314b555894983bb887c906166510495e030ee785a8156ef05800",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 119,
+      "raw_lines": 1266,
+      "nonerror_points": 14,
+      "nonerror_lines": 60,
+      "exclusions": 74,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "insert",
+        "original_line": 87,
+        "current_line": 87,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 198,
+        "current_line": 200,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 226,
+        "current_line": 228,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 229,
+        "current_line": 231,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 237,
+        "current_line": 241,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 245,
+        "current_line": 251,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 247,
+        "current_line": 255,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 255,
+        "current_line": 265,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 262,
+        "current_line": 274,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 264,
+        "current_line": 278,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 272,
+        "current_line": 288,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "insert",
+        "original_line": 280,
+        "current_line": 298,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 351,
+        "current_line": 371,
+        "removed": 1,
+        "added": 6
+      },
+      {
+        "kind": "replace",
+        "original_line": 515,
+        "current_line": 540,
+        "removed": 1,
+        "added": 4
+      }
+    ]
+  },
+  "declaration_restored": "struct I_CDNames* structurePointer;",
+  "runtime_status": "Final package build and targeted verification pending",
+  "delivery": "s23-p81-result.json",
+  "state": "P81 built, dual-published, targeted and Full340 passed; residuals pending owner decision"
+}

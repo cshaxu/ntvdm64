@@ -1,0 +1,1019 @@
+{
+  "before": {
+    "order": 858,
+    "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnmpipe.c",
+    "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+    "original_sha256": "8c56ded64f0dbf53d4561e25cff24ebe2423e9997f0a64245ac711bef0618857",
+    "current_sha256": "a602afae0667c94ef261a011c648fdf582a4e5ccd6fcea699415d9aba324e44d",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 170,
+    "raw_lines": 723,
+    "nonerror_points": 90,
+    "nonerror_lines": 128,
+    "exclusions": 80,
+    "unresolved_exclusions": 0
+  },
+  "layout_proof": {
+    "before": {
+      "order": 858,
+      "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnmpipe.c",
+      "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+      "original_sha256": "8c56ded64f0dbf53d4561e25cff24ebe2423e9997f0a64245ac711bef0618857",
+      "current_sha256": "a602afae0667c94ef261a011c648fdf582a4e5ccd6fcea699415d9aba324e44d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 170,
+      "raw_lines": 723,
+      "nonerror_points": 90,
+      "nonerror_lines": 128,
+      "exclusions": 80,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 858,
+      "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnmpipe.c",
+      "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+      "original_sha256": "8c56ded64f0dbf53d4561e25cff24ebe2423e9997f0a64245ac711bef0618857",
+      "current_sha256": "d8e87063b035e8282e3c1db513697f49e7092452de8117ea58d301784036ea4b",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 105,
+      "raw_lines": 1037,
+      "nonerror_points": 9,
+      "nonerror_lines": 51,
+      "exclusions": 80,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 140,
+        "current_line": 140,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#include \"compat/include/mvdm_redirector_async.h\"\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 141,
+        "current_line": 142,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 141\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 250,
+        "current_line": 251,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 250\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 320,
+        "current_line": 314,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 320\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 393,
+        "current_line": 384,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 393\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 419,
+        "current_line": 392,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 419\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 471,
+        "current_line": 443,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 471\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 555,
+        "current_line": 526,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 555\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 588,
+        "current_line": 556,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 588\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 648,
+        "current_line": 610,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 648\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 702,
+        "current_line": 659,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 702\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 711,
+        "current_line": 667,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 711\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 785,
+        "current_line": 732,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 785\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 823,
+        "current_line": 769,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 823\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 830,
+        "current_line": 777,
+        "removed": 1,
+        "added": 5,
+        "old": "            GetOverlappedResult(Handle, &pipeio.Overlapped, &BytesRead, TRUE);\n",
+        "new": "            if (!GetOverlappedResult(Handle, &pipeio.Overlapped, &BytesRead, TRUE)) {\n                Error = GetLastError();\n            }\n        }\n        if (Error == NO_ERROR || Error == ERROR_MORE_DATA) {\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 832,
+        "current_line": 783,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 832\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 838,
+        "current_line": 788,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 838\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 860,
+        "current_line": 809,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 860\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 872,
+        "current_line": 820,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 872\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 946,
+        "current_line": 893,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 946\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 962,
+        "current_line": 908,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 962\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 972,
+        "current_line": 917,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 972\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1025,
+        "current_line": 966,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1025\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1037,
+        "current_line": 977,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1037\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1092,
+        "current_line": 1031,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1092\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1179,
+        "current_line": 1116,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1179\n"
+      },
+      {
+        "kind": "delete",
+        "original_line": 1339,
+        "current_line": 1277,
+        "removed": 3,
+        "added": 0,
+        "old": "    StructurePointer = (PDOS_ASYNC_NAMED_PIPE_STRUCT)POINTER_FROM_WORDS(getDS(), getSI());\n    length = READ_WORD(&StructurePointer->BufferLength);\n    buffer = READ_FAR_POINTER(&StructurePointer->lpBuffer);\n",
+        "new": ""
+      },
+      {
+        "kind": "insert",
+        "original_line": 1343,
+        "current_line": 1278,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1343\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1385,
+        "current_line": 1283,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1385\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1398,
+        "current_line": 1295,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1398\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1421,
+        "current_line": 1315,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1421\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1450,
+        "current_line": 1341,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1450\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1470,
+        "current_line": 1360,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1470\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1494,
+        "current_line": 1383,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1494\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 1512,
+        "current_line": 1402,
+        "removed": 16,
+        "added": 10,
+        "old": "    pAsyncInfo->Buffer = (DWORD)StructurePointer->lpBuffer;\n    pAsyncInfo->pBytesTransferred = READ_FAR_POINTER(&StructurePointer->lpBytesRead);\n    pAsyncInfo->pErrorCode = READ_FAR_POINTER(&StructurePointer->lpErrorCode);\n    pAsyncInfo->ANR = READ_DWORD(&StructurePointer->lpANR);\n\n    //\n    // if this is an AsyncNmPipe2 call then it has an associated semaphore\n    // handle. Earlier versions don't have a semaphore\n    //\n\n    if (Type == ANP_READ2 || Type == ANP_WRITE2) {\n        pAsyncInfo->Type2 = TRUE;\n        pAsyncInfo->Semaphore = READ_DWORD(&StructurePointer->lpSemaphore);\n    } else {\n        pAsyncInfo->Type2 = FALSE;\n        pAsyncInfo->Semaphore = (DWORD)NULL;\n",
+        "new": "    if (!mvdm_redirector_async_prepare(&pAsyncInfo->PrivateAsyncState,\n            &pAsyncInfo->Buffer, &pAsyncInfo->ANR, &pAsyncInfo->Type2,\n            &pAsyncInfo->Semaphore, getDS(), getSI(),\n            Type == ANP_READ || Type == ANP_READ2,\n            Type == ANP_READ2 || Type == ANP_WRITE2, &buffer, &length)) {\n        CloseHandle(hEvent);\n        LocalFree(pAsyncInfo);\n        SET_ERROR(ERROR_INVALID_ADDRESS);\n        return;\n#line 1528\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1564,
+        "current_line": 1441,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1564\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1583,
+        "current_line": 1454,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1583\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1605,
+        "current_line": 1475,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1605\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1607,
+        "current_line": 1478,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "        mvdm_redirector_async_release(&pAsyncInfo->PrivateAsyncState);\n#line 1607\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1619,
+        "current_line": 1488,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1619\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1627,
+        "current_line": 1495,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1627\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1668,
+        "current_line": 1535,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1668\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1684,
+        "current_line": 1548,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1684\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1711,
+        "current_line": 1576,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "        mvdm_redirector_async_release(&pAsyncInfo->PrivateAsyncState);\n#line 1711\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1725,
+        "current_line": 1584,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1725\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1764,
+        "current_line": 1622,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1764\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1852,
+        "current_line": 1709,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1852\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1876,
+        "current_line": 1732,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1876\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1891,
+        "current_line": 1742,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1891\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1906,
+        "current_line": 1753,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1906\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1916,
+        "current_line": 1760,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1916\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1924,
+        "current_line": 1767,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1924\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1966,
+        "current_line": 1808,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1966\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1981,
+        "current_line": 1822,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1981\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2021,
+        "current_line": 1861,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2021\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2049,
+        "current_line": 1875,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2049\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2095,
+        "current_line": 1918,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2095\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 2106,
+        "current_line": 1930,
+        "removed": 2,
+        "added": 1,
+        "old": "    WRITE_WORD(pAsyncInfo->pErrorCode, error);\n    WRITE_WORD(pAsyncInfo->pBytesTransferred, bytesTransferred);\n",
+        "new": "    ok = mvdm_redirector_async_complete(pAsyncInfo->PrivateAsyncState, bytesTransferred, error);\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2109,
+        "current_line": 1932,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2109\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2120,
+        "current_line": 1937,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2120\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 2126,
+        "current_line": 1944,
+        "removed": 1,
+        "added": 1,
+        "old": "    if (!pAsyncInfo->ANR) {\n",
+        "new": "    if (!ok || !pAsyncInfo->ANR) {\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2139,
+        "current_line": 1950,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2139\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2144,
+        "current_line": 1956,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "        mvdm_redirector_async_release(&pAsyncInfo->PrivateAsyncState);\n#line 2144\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2158,
+        "current_line": 1970,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2158\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2194,
+        "current_line": 2005,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2194\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2252,
+        "current_line": 2062,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2252\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2283,
+        "current_line": 2092,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2283\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2322,
+        "current_line": 2130,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2322\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2349,
+        "current_line": 2143,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2349\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2393,
+        "current_line": 2186,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2393\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2401,
+        "current_line": 2193,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2401\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2416,
+        "current_line": 2207,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2416\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2468,
+        "current_line": 2246,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2468\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2520,
+        "current_line": 2297,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2520\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2561,
+        "current_line": 2337,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2561\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2626,
+        "current_line": 2401,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2626\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2636,
+        "current_line": 2410,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2636\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2689,
+        "current_line": 2462,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2689\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2738,
+        "current_line": 2510,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2738\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2755,
+        "current_line": 2522,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2755\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2831,
+        "current_line": 2597,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2831\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2851,
+        "current_line": 2616,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2851\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2870,
+        "current_line": 2634,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2870\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2881,
+        "current_line": 2644,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2881\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3023,
+        "current_line": 2785,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3023\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3103,
+        "current_line": 2864,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3103\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3136,
+        "current_line": 2892,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3136\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3218,
+        "current_line": 2971,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3218\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3239,
+        "current_line": 2987,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3239\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3253,
+        "current_line": 3000,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 3253\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 140,
+        "current_line": 140,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 830,
+        "current_line": 832,
+        "removed": 1,
+        "added": 6
+      },
+      {
+        "kind": "replace",
+        "original_line": 1339,
+        "current_line": 1346,
+        "removed": 3,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1512,
+        "current_line": 1517,
+        "removed": 16,
+        "added": 10
+      },
+      {
+        "kind": "insert",
+        "original_line": 1607,
+        "current_line": 1606,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 1711,
+        "current_line": 1712,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2106,
+        "current_line": 2109,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2126,
+        "current_line": 2129,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2144,
+        "current_line": 2147,
+        "removed": 0,
+        "added": 2
+      }
+    ],
+    "checked": 2129,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 80
+  },
+  "final": {
+    "file": {
+      "order": 858,
+      "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnmpipe.c",
+      "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+      "original_sha256": "8c56ded64f0dbf53d4561e25cff24ebe2423e9997f0a64245ac711bef0618857",
+      "current_sha256": "23183dc7c99f46d7fb5a0dcb77d41671ae4e713930b12aee1d36920ecda9ce9b",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 105,
+      "raw_lines": 1036,
+      "nonerror_points": 9,
+      "nonerror_lines": 50,
+      "exclusions": 80,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "insert",
+        "original_line": 140,
+        "current_line": 140,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 830,
+        "current_line": 832,
+        "removed": 1,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 1339,
+        "current_line": 1345,
+        "removed": 3,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1512,
+        "current_line": 1516,
+        "removed": 16,
+        "added": 10
+      },
+      {
+        "kind": "insert",
+        "original_line": 1607,
+        "current_line": 1605,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 1711,
+        "current_line": 1711,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2106,
+        "current_line": 2108,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2126,
+        "current_line": 2128,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2144,
+        "current_line": 2146,
+        "removed": 0,
+        "added": 2
+      }
+    ]
+  },
+  "status": "P81 local; final-package tests pending",
+  "delivery": "s23-p81-result.json",
+  "state": "P81 built, dual-published, targeted and Full340 passed; residuals pending owner decision"
+}

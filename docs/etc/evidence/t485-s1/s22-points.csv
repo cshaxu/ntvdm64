@@ -1030,241 +1030,241 @@ X06202,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,685,681,0,1,restored-delivered,s
 X06203,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,714,705,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
 X06204,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,858,848,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
 X06205,src/mvdm-host/vdmredir/vrdlcdbg.h,insert,185,182,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
-X06206,src/mvdm-host/vdmredir/vrdlcpst.c,insert,410,408,0,1,unreviewed,
-X06207,src/mvdm-host/vdmredir/vrdlcpst.c,insert,615,612,0,1,unreviewed,
-X06208,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1187,1167,0,1,unreviewed,
-X06209,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1225,1184,0,1,unreviewed,
-X06210,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1274,1221,0,1,unreviewed,
-X06211,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1932,1878,0,1,unreviewed,
-X06212,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2344,2283,0,1,unreviewed,
-X06213,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2371,2300,0,1,unreviewed,
-X06214,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2581,2510,0,1,unreviewed,
-X06215,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2632,2560,0,1,unreviewed,
-X06216,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3233,3156,0,1,unreviewed,
-X06217,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3495,3416,0,1,unreviewed,
-X06218,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3635,3557,0,1,unreviewed,
-X06219,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3824,3746,0,1,unreviewed,
-X06220,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3851,3773,0,1,unreviewed,
-X06221,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3886,3802,0,1,unreviewed,
-X06222,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3921,3837,0,1,unreviewed,
-X06223,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3948,3864,0,1,unreviewed,
-X06224,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3972,3882,0,1,unreviewed,
-X06225,src/mvdm-host/vdmredir/vrdll.c,insert,32,29,0,1,unreviewed,
-X06226,src/mvdm-host/vdmredir/vrdll.c,insert,59,57,0,1,unreviewed,
-X06227,src/mvdm-host/vdmredir/vrdll.c,insert,154,92,0,1,unreviewed,
-X06228,src/mvdm-host/vdmredir/vrica.h,replace,24,24,1,1,unreviewed,
-X06229,src/mvdm-host/vdmredir/vrinit.c,insert,188,185,0,1,unreviewed,
-X06230,src/mvdm-host/vdmredir/vrmisc.c,insert,78,75,0,1,unreviewed,
-X06231,src/mvdm-host/vdmredir/vrmisc.c,insert,114,110,0,1,unreviewed,
-X06232,src/mvdm-host/vdmredir/vrmslot.c,insert,118,118,0,1,unreviewed,
-X06233,src/mvdm-host/vdmredir/vrmslot.c,insert,232,230,0,1,unreviewed,
-X06234,src/mvdm-host/vdmredir/vrmslot.c,insert,309,305,0,1,unreviewed,
-X06235,src/mvdm-host/vdmredir/vrmslot.c,insert,386,380,0,1,unreviewed,
-X06236,src/mvdm-host/vdmredir/vrmslot.c,insert,411,404,0,1,unreviewed,
-X06237,src/mvdm-host/vdmredir/vrmslot.c,insert,467,455,0,1,unreviewed,
-X06238,src/mvdm-host/vdmredir/vrmslot.c,insert,483,468,0,1,unreviewed,
-X06239,src/mvdm-host/vdmredir/vrmslot.c,insert,493,477,0,1,unreviewed,
-X06240,src/mvdm-host/vdmredir/vrmslot.c,insert,527,508,0,1,unreviewed,
-X06241,src/mvdm-host/vdmredir/vrmslot.c,insert,584,561,0,1,unreviewed,
-X06242,src/mvdm-host/vdmredir/vrmslot.c,insert,627,602,0,1,unreviewed,
-X06243,src/mvdm-host/vdmredir/vrmslot.c,insert,648,622,0,1,unreviewed,
-X06244,src/mvdm-host/vdmredir/vrmslot.c,insert,668,637,0,1,unreviewed,
-X06245,src/mvdm-host/vdmredir/vrmslot.c,insert,693,661,0,1,unreviewed,
-X06246,src/mvdm-host/vdmredir/vrmslot.c,insert,749,715,0,1,unreviewed,
-X06247,src/mvdm-host/vdmredir/vrmslot.c,insert,757,722,0,1,unreviewed,
-X06248,src/mvdm-host/vdmredir/vrmslot.c,insert,782,746,0,1,unreviewed,
-X06249,src/mvdm-host/vdmredir/vrmslot.c,insert,807,764,0,1,unreviewed,
-X06250,src/mvdm-host/vdmredir/vrmslot.c,insert,822,778,0,1,unreviewed,
-X06251,src/mvdm-host/vdmredir/vrmslot.c,insert,833,785,0,1,unreviewed,
-X06252,src/mvdm-host/vdmredir/vrmslot.c,insert,876,827,0,1,unreviewed,
-X06253,src/mvdm-host/vdmredir/vrmslot.c,insert,919,871,0,1,unreviewed,
-X06254,src/mvdm-host/vdmredir/vrmslot.c,insert,941,892,0,1,unreviewed,
-X06255,src/mvdm-host/vdmredir/vrmslot.c,insert,961,911,0,1,unreviewed,
-X06256,src/mvdm-host/vdmredir/vrmslot.c,insert,972,921,0,1,unreviewed,
-X06257,src/mvdm-host/vdmredir/vrmslot.c,insert,1020,968,0,1,unreviewed,
-X06258,src/mvdm-host/vdmredir/vrmslot.c,insert,1134,1072,0,1,unreviewed,
-X06259,src/mvdm-host/vdmredir/vrmslot.c,insert,1191,1119,0,1,unreviewed,
-X06260,src/mvdm-host/vdmredir/vrmslot.c,insert,1244,1165,0,1,unreviewed,
-X06261,src/mvdm-host/vdmredir/vrmslot.c,insert,1285,1203,0,1,unreviewed,
-X06262,src/mvdm-host/vdmredir/vrmslot.c,insert,1306,1217,0,1,unreviewed,
-X06263,src/mvdm-host/vdmredir/vrmslot.c,insert,1320,1224,0,1,unreviewed,
-X06264,src/mvdm-host/vdmredir/vrmslot.c,insert,1442,1341,0,1,unreviewed,
-X06265,src/mvdm-host/vdmredir/vrmslot.c,insert,1457,1354,0,1,unreviewed,
-X06266,src/mvdm-host/vdmredir/vrmslot.c,insert,1505,1398,0,1,unreviewed,
-X06267,src/mvdm-host/vdmredir/vrmslot.c,insert,1513,1405,0,1,unreviewed,
-X06268,src/mvdm-host/vdmredir/vrnetapi.c,insert,87,87,0,2,unreviewed,
-X06269,src/mvdm-host/vdmredir/vrnetapi.c,insert,106,102,0,1,unreviewed,
-X06270,src/mvdm-host/vdmredir/vrnetapi.c,insert,121,112,0,1,unreviewed,
-X06271,src/mvdm-host/vdmredir/vrnetapi.c,replace,197,189,2,2,unreviewed,
-X06272,src/mvdm-host/vdmredir/vrnetapi.c,insert,219,206,0,1,unreviewed,
-X06273,src/mvdm-host/vdmredir/vrnetapi.c,replace,226,214,2,2,unreviewed,
-X06274,src/mvdm-host/vdmredir/vrnetapi.c,replace,229,217,1,3,unreviewed,
-X06275,src/mvdm-host/vdmredir/vrnetapi.c,replace,237,227,2,4,unreviewed,
-X06276,src/mvdm-host/vdmredir/vrnetapi.c,replace,245,237,1,3,unreviewed,
-X06277,src/mvdm-host/vdmredir/vrnetapi.c,replace,247,241,1,3,unreviewed,
-X06278,src/mvdm-host/vdmredir/vrnetapi.c,replace,255,251,2,4,unreviewed,
-X06279,src/mvdm-host/vdmredir/vrnetapi.c,replace,262,260,1,3,unreviewed,
-X06280,src/mvdm-host/vdmredir/vrnetapi.c,replace,264,264,1,3,unreviewed,
-X06281,src/mvdm-host/vdmredir/vrnetapi.c,replace,272,274,2,4,unreviewed,
-X06282,src/mvdm-host/vdmredir/vrnetapi.c,insert,280,284,0,2,unreviewed,
-X06283,src/mvdm-host/vdmredir/vrnetapi.c,insert,302,296,0,1,unreviewed,
-X06284,src/mvdm-host/vdmredir/vrnetapi.c,insert,338,331,0,1,unreviewed,
-X06285,src/mvdm-host/vdmredir/vrnetapi.c,insert,350,342,0,1,unreviewed,
-X06286,src/mvdm-host/vdmredir/vrnetapi.c,replace,351,344,1,6,unreviewed,
-X06287,src/mvdm-host/vdmredir/vrnetapi.c,insert,359,355,0,1,unreviewed,
-X06288,src/mvdm-host/vdmredir/vrnetapi.c,insert,398,390,0,1,unreviewed,
-X06289,src/mvdm-host/vdmredir/vrnetapi.c,insert,404,395,0,1,unreviewed,
-X06290,src/mvdm-host/vdmredir/vrnetapi.c,insert,441,428,0,1,unreviewed,
-X06291,src/mvdm-host/vdmredir/vrnetapi.c,insert,447,433,0,1,unreviewed,
-X06292,src/mvdm-host/vdmredir/vrnetapi.c,insert,492,474,0,1,unreviewed,
-X06293,src/mvdm-host/vdmredir/vrnetapi.c,replace,515,497,1,3,unreviewed,
-X06294,src/mvdm-host/vdmredir/vrnetapi.c,insert,517,501,0,1,unreviewed,
-X06295,src/mvdm-host/vdmredir/vrnetapi.c,insert,557,537,0,1,unreviewed,
-X06296,src/mvdm-host/vdmredir/vrnetapi.c,insert,563,542,0,1,unreviewed,
-X06297,src/mvdm-host/vdmredir/vrnetapi.c,insert,614,589,0,1,unreviewed,
-X06298,src/mvdm-host/vdmredir/vrnetapi.c,insert,640,614,0,1,unreviewed,
-X06299,src/mvdm-host/vdmredir/vrnetapi.c,insert,680,650,0,1,unreviewed,
-X06300,src/mvdm-host/vdmredir/vrnetapi.c,insert,745,707,0,1,unreviewed,
-X06301,src/mvdm-host/vdmredir/vrnetapi.c,insert,1163,1124,0,1,unreviewed,
-X06302,src/mvdm-host/vdmredir/vrnetapi.c,insert,1316,1273,0,1,unreviewed,
-X06303,src/mvdm-host/vdmredir/vrnetapi.c,insert,1382,1338,0,1,unreviewed,
-X06304,src/mvdm-host/vdmredir/vrnetapi.c,insert,1403,1353,0,1,unreviewed,
-X06305,src/mvdm-host/vdmredir/vrnetapi.c,insert,1476,1419,0,1,unreviewed,
-X06306,src/mvdm-host/vdmredir/vrnetapi.c,insert,1549,1484,0,1,unreviewed,
-X06307,src/mvdm-host/vdmredir/vrnetapi.c,insert,1611,1545,0,1,unreviewed,
-X06308,src/mvdm-host/vdmredir/vrnetapi.c,insert,1689,1619,0,1,unreviewed,
-X06309,src/mvdm-host/vdmredir/vrnetapi.c,insert,1746,1672,0,1,unreviewed,
-X06310,src/mvdm-host/vdmredir/vrnetapi.c,insert,1828,1753,0,1,unreviewed,
-X06311,src/mvdm-host/vdmredir/vrnetapi.c,insert,1885,1806,0,1,unreviewed,
-X06312,src/mvdm-host/vdmredir/vrnetapi.c,insert,1969,1886,0,1,unreviewed,
-X06313,src/mvdm-host/vdmredir/vrnetapi.c,insert,2079,1992,0,1,unreviewed,
-X06314,src/mvdm-host/vdmredir/vrnetapi.c,insert,2100,2012,0,1,unreviewed,
-X06315,src/mvdm-host/vdmredir/vrnetapi.c,insert,2108,2019,0,1,unreviewed,
-X06316,src/mvdm-host/vdmredir/vrnetapi.c,insert,2116,2026,0,1,unreviewed,
-X06317,src/mvdm-host/vdmredir/vrnetapi.c,insert,2124,2033,0,1,unreviewed,
-X06318,src/mvdm-host/vdmredir/vrnetapi.c,insert,2133,2041,0,1,unreviewed,
-X06319,src/mvdm-host/vdmredir/vrnetapi.c,insert,2159,2066,0,1,unreviewed,
-X06320,src/mvdm-host/vdmredir/vrnetapi.c,insert,2241,2144,0,1,unreviewed,
-X06321,src/mvdm-host/vdmredir/vrnetapi.c,insert,2267,2166,0,1,unreviewed,
-X06322,src/mvdm-host/vdmredir/vrnetapi.c,insert,2284,2182,0,1,unreviewed,
-X06323,src/mvdm-host/vdmredir/vrnetapi.c,insert,2304,2199,0,1,unreviewed,
-X06324,src/mvdm-host/vdmredir/vrnetapi.c,insert,2337,2227,0,1,unreviewed,
-X06325,src/mvdm-host/vdmredir/vrnetapi.c,insert,2731,2620,0,1,unreviewed,
-X06326,src/mvdm-host/vdmredir/vrnetapi.c,insert,2746,2634,0,1,unreviewed,
-X06327,src/mvdm-host/vdmredir/vrnetapi.c,insert,2787,2666,0,1,unreviewed,
-X06328,src/mvdm-host/vdmredir/vrnetapi.c,insert,2975,2674,0,1,unreviewed,
-X06329,src/mvdm-host/vdmredir/vrnetapi.c,insert,3006,2701,0,1,unreviewed,
-X06330,src/mvdm-host/vdmredir/vrnetapi.c,insert,3012,2706,0,1,unreviewed,
-X06331,src/mvdm-host/vdmredir/vrnetapi.c,insert,3163,2855,0,1,unreviewed,
-X06332,src/mvdm-host/vdmredir/vrnetapi.c,insert,3220,2903,0,1,unreviewed,
-X06333,src/mvdm-host/vdmredir/vrnetapi.c,insert,3279,2957,0,1,unreviewed,
-X06334,src/mvdm-host/vdmredir/vrnetapi.c,insert,3299,2972,0,1,unreviewed,
-X06335,src/mvdm-host/vdmredir/vrnetapi.c,insert,3352,3020,0,1,unreviewed,
-X06336,src/mvdm-host/vdmredir/vrnetapi.c,insert,3370,3035,0,1,unreviewed,
-X06337,src/mvdm-host/vdmredir/vrnetapi.c,insert,3482,3143,0,1,unreviewed,
-X06338,src/mvdm-host/vdmredir/vrnetapi.c,insert,3587,3245,0,1,unreviewed,
-X06339,src/mvdm-host/vdmredir/vrnetapi.c,insert,3604,3261,0,1,unreviewed,
-X06340,src/mvdm-host/vdmredir/vrnetapi.c,insert,3676,3332,0,1,unreviewed,
-X06341,src/mvdm-host/vdmredir/vrnetapi.c,insert,3774,3428,0,1,unreviewed,
-X06342,src/mvdm-host/vdmredir/vrnetapi.c,insert,3782,3435,0,1,unreviewed,
-X06343,src/mvdm-host/vdmredir/vrnetapi.c,insert,3813,3465,0,1,unreviewed,
-X06344,src/mvdm-host/vdmredir/vrnetapi.c,insert,3823,3474,0,1,unreviewed,
-X06345,src/mvdm-host/vdmredir/vrnetapi.c,insert,4074,3718,0,1,unreviewed,
-X06346,src/mvdm-host/vdmredir/vrnetb.c,insert,144,137,0,1,unreviewed,
-X06347,src/mvdm-host/vdmredir/vrnetb.c,insert,326,311,0,1,unreviewed,
-X06348,src/mvdm-host/vdmredir/vrnetb.c,insert,389,373,0,1,unreviewed,
-X06349,src/mvdm-host/vdmredir/vrnetb.c,insert,415,393,0,1,unreviewed,
-X06350,src/mvdm-host/vdmredir/vrnmpipe.c,insert,140,140,0,1,unreviewed,
-X06351,src/mvdm-host/vdmredir/vrnmpipe.c,insert,141,142,0,1,unreviewed,
-X06352,src/mvdm-host/vdmredir/vrnmpipe.c,insert,250,251,0,1,unreviewed,
-X06353,src/mvdm-host/vdmredir/vrnmpipe.c,insert,320,314,0,1,unreviewed,
-X06354,src/mvdm-host/vdmredir/vrnmpipe.c,insert,393,384,0,1,unreviewed,
-X06355,src/mvdm-host/vdmredir/vrnmpipe.c,insert,419,392,0,1,unreviewed,
-X06356,src/mvdm-host/vdmredir/vrnmpipe.c,insert,471,443,0,1,unreviewed,
-X06357,src/mvdm-host/vdmredir/vrnmpipe.c,insert,555,526,0,1,unreviewed,
-X06358,src/mvdm-host/vdmredir/vrnmpipe.c,insert,588,556,0,1,unreviewed,
-X06359,src/mvdm-host/vdmredir/vrnmpipe.c,insert,648,610,0,1,unreviewed,
-X06360,src/mvdm-host/vdmredir/vrnmpipe.c,insert,702,659,0,1,unreviewed,
-X06361,src/mvdm-host/vdmredir/vrnmpipe.c,insert,711,667,0,1,unreviewed,
-X06362,src/mvdm-host/vdmredir/vrnmpipe.c,insert,785,732,0,1,unreviewed,
-X06363,src/mvdm-host/vdmredir/vrnmpipe.c,insert,823,769,0,1,unreviewed,
-X06364,src/mvdm-host/vdmredir/vrnmpipe.c,replace,830,777,1,5,unreviewed,
-X06365,src/mvdm-host/vdmredir/vrnmpipe.c,insert,832,783,0,1,unreviewed,
-X06366,src/mvdm-host/vdmredir/vrnmpipe.c,insert,838,788,0,1,unreviewed,
-X06367,src/mvdm-host/vdmredir/vrnmpipe.c,insert,860,809,0,1,unreviewed,
-X06368,src/mvdm-host/vdmredir/vrnmpipe.c,insert,872,820,0,1,unreviewed,
-X06369,src/mvdm-host/vdmredir/vrnmpipe.c,insert,946,893,0,1,unreviewed,
-X06370,src/mvdm-host/vdmredir/vrnmpipe.c,insert,962,908,0,1,unreviewed,
-X06371,src/mvdm-host/vdmredir/vrnmpipe.c,insert,972,917,0,1,unreviewed,
-X06372,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1025,966,0,1,unreviewed,
-X06373,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1037,977,0,1,unreviewed,
-X06374,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1092,1031,0,1,unreviewed,
-X06375,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1179,1116,0,1,unreviewed,
-X06376,src/mvdm-host/vdmredir/vrnmpipe.c,delete,1339,1277,3,0,unreviewed,
-X06377,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1343,1278,0,1,unreviewed,
-X06378,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1385,1283,0,1,unreviewed,
-X06379,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1398,1295,0,1,unreviewed,
-X06380,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1421,1315,0,1,unreviewed,
-X06381,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1450,1341,0,1,unreviewed,
-X06382,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1470,1360,0,1,unreviewed,
-X06383,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1494,1383,0,1,unreviewed,
-X06384,src/mvdm-host/vdmredir/vrnmpipe.c,replace,1512,1402,16,10,unreviewed,
-X06385,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1564,1441,0,1,unreviewed,
-X06386,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1583,1454,0,1,unreviewed,
-X06387,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1605,1475,0,1,unreviewed,
-X06388,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1607,1478,0,2,unreviewed,
-X06389,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1619,1488,0,1,unreviewed,
-X06390,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1627,1495,0,1,unreviewed,
-X06391,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1668,1535,0,1,unreviewed,
-X06392,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1684,1548,0,1,unreviewed,
-X06393,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1711,1576,0,2,unreviewed,
-X06394,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1725,1584,0,1,unreviewed,
-X06395,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1764,1622,0,1,unreviewed,
-X06396,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1852,1709,0,1,unreviewed,
-X06397,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1876,1732,0,1,unreviewed,
-X06398,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1891,1742,0,1,unreviewed,
-X06399,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1906,1753,0,1,unreviewed,
-X06400,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1916,1760,0,1,unreviewed,
-X06401,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1924,1767,0,1,unreviewed,
-X06402,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1966,1808,0,1,unreviewed,
-X06403,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1981,1822,0,1,unreviewed,
-X06404,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2021,1861,0,1,unreviewed,
-X06405,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2049,1875,0,1,unreviewed,
-X06406,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2095,1918,0,1,unreviewed,
-X06407,src/mvdm-host/vdmredir/vrnmpipe.c,replace,2106,1930,2,1,unreviewed,
-X06408,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2109,1932,0,1,unreviewed,
-X06409,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2120,1937,0,1,unreviewed,
-X06410,src/mvdm-host/vdmredir/vrnmpipe.c,replace,2126,1944,1,1,unreviewed,
-X06411,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2139,1950,0,1,unreviewed,
-X06412,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2144,1956,0,2,unreviewed,
-X06413,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2158,1970,0,1,unreviewed,
-X06414,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2194,2005,0,1,unreviewed,
-X06415,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2252,2062,0,1,unreviewed,
-X06416,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2283,2092,0,1,unreviewed,
-X06417,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2322,2130,0,1,unreviewed,
-X06418,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2349,2143,0,1,unreviewed,
-X06419,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2393,2186,0,1,unreviewed,
-X06420,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2401,2193,0,1,unreviewed,
-X06421,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2416,2207,0,1,unreviewed,
-X06422,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2468,2246,0,1,unreviewed,
-X06423,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2520,2297,0,1,unreviewed,
-X06424,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2561,2337,0,1,unreviewed,
-X06425,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2626,2401,0,1,unreviewed,
-X06426,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2636,2410,0,1,unreviewed,
-X06427,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2689,2462,0,1,unreviewed,
-X06428,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2738,2510,0,1,unreviewed,
-X06429,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2755,2522,0,1,unreviewed,
-X06430,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2831,2597,0,1,unreviewed,
-X06431,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2851,2616,0,1,unreviewed,
-X06432,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2870,2634,0,1,unreviewed,
-X06433,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2881,2644,0,1,unreviewed,
-X06434,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3023,2785,0,1,unreviewed,
-X06435,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3103,2864,0,1,unreviewed,
-X06436,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3136,2892,0,1,unreviewed,
-X06437,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3218,2971,0,1,unreviewed,
-X06438,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3239,2987,0,1,unreviewed,
-X06439,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3253,3000,0,1,unreviewed,
-X06440,src/mvdm-host/vdmredir/vrputil.c,insert,76,76,0,1,unreviewed,
+X06206,src/mvdm-host/vdmredir/vrdlcpst.c,insert,410,408,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06207,src/mvdm-host/vdmredir/vrdlcpst.c,insert,615,612,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06208,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1187,1167,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06209,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1225,1184,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06210,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1274,1221,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06211,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1932,1878,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06212,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2344,2283,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06213,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2371,2300,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06214,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2581,2510,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06215,src/mvdm-host/vdmredir/vrdlcpst.c,insert,2632,2560,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06216,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3233,3156,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06217,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3495,3416,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06218,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3635,3557,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06219,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3824,3746,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06220,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3851,3773,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06221,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3886,3802,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06222,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3921,3837,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06223,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3948,3864,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06224,src/mvdm-host/vdmredir/vrdlcpst.c,insert,3972,3882,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06225,src/mvdm-host/vdmredir/vrdll.c,insert,32,29,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06226,src/mvdm-host/vdmredir/vrdll.c,insert,59,57,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06227,src/mvdm-host/vdmredir/vrdll.c,insert,154,92,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06228,src/mvdm-host/vdmredir/vrica.h,replace,24,24,1,1,pending-owner-decision,s23-redirector-continuation-review.md: actual caller disassembly proves cdecl versus public stdcall stack mismatch; /Gz changes other entry ABIs; declaration unchanged
+X06229,src/mvdm-host/vdmredir/vrinit.c,insert,188,185,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06230,src/mvdm-host/vdmredir/vrmisc.c,insert,78,75,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06231,src/mvdm-host/vdmredir/vrmisc.c,insert,114,110,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06232,src/mvdm-host/vdmredir/vrmslot.c,insert,118,118,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06233,src/mvdm-host/vdmredir/vrmslot.c,insert,232,230,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06234,src/mvdm-host/vdmredir/vrmslot.c,insert,309,305,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06235,src/mvdm-host/vdmredir/vrmslot.c,insert,386,380,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06236,src/mvdm-host/vdmredir/vrmslot.c,insert,411,404,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06237,src/mvdm-host/vdmredir/vrmslot.c,insert,467,455,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06238,src/mvdm-host/vdmredir/vrmslot.c,insert,483,468,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06239,src/mvdm-host/vdmredir/vrmslot.c,insert,493,477,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06240,src/mvdm-host/vdmredir/vrmslot.c,insert,527,508,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06241,src/mvdm-host/vdmredir/vrmslot.c,insert,584,561,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06242,src/mvdm-host/vdmredir/vrmslot.c,insert,627,602,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06243,src/mvdm-host/vdmredir/vrmslot.c,insert,648,622,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06244,src/mvdm-host/vdmredir/vrmslot.c,insert,668,637,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06245,src/mvdm-host/vdmredir/vrmslot.c,insert,693,661,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06246,src/mvdm-host/vdmredir/vrmslot.c,insert,749,715,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06247,src/mvdm-host/vdmredir/vrmslot.c,insert,757,722,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06248,src/mvdm-host/vdmredir/vrmslot.c,insert,782,746,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06249,src/mvdm-host/vdmredir/vrmslot.c,insert,807,764,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06250,src/mvdm-host/vdmredir/vrmslot.c,insert,822,778,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06251,src/mvdm-host/vdmredir/vrmslot.c,insert,833,785,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06252,src/mvdm-host/vdmredir/vrmslot.c,insert,876,827,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06253,src/mvdm-host/vdmredir/vrmslot.c,insert,919,871,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06254,src/mvdm-host/vdmredir/vrmslot.c,insert,941,892,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06255,src/mvdm-host/vdmredir/vrmslot.c,insert,961,911,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06256,src/mvdm-host/vdmredir/vrmslot.c,insert,972,921,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06257,src/mvdm-host/vdmredir/vrmslot.c,insert,1020,968,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06258,src/mvdm-host/vdmredir/vrmslot.c,insert,1134,1072,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06259,src/mvdm-host/vdmredir/vrmslot.c,insert,1191,1119,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06260,src/mvdm-host/vdmredir/vrmslot.c,insert,1244,1165,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06261,src/mvdm-host/vdmredir/vrmslot.c,insert,1285,1203,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06262,src/mvdm-host/vdmredir/vrmslot.c,insert,1306,1217,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06263,src/mvdm-host/vdmredir/vrmslot.c,insert,1320,1224,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06264,src/mvdm-host/vdmredir/vrmslot.c,insert,1442,1341,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06265,src/mvdm-host/vdmredir/vrmslot.c,insert,1457,1354,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06266,src/mvdm-host/vdmredir/vrmslot.c,insert,1505,1398,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06267,src/mvdm-host/vdmredir/vrmslot.c,insert,1513,1405,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06268,src/mvdm-host/vdmredir/vrnetapi.c,insert,87,87,0,2,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06269,src/mvdm-host/vdmredir/vrnetapi.c,insert,106,102,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06270,src/mvdm-host/vdmredir/vrnetapi.c,insert,121,112,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06271,src/mvdm-host/vdmredir/vrnetapi.c,replace,197,189,2,2,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06272,src/mvdm-host/vdmredir/vrnetapi.c,insert,219,206,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06273,src/mvdm-host/vdmredir/vrnetapi.c,replace,226,214,2,2,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06274,src/mvdm-host/vdmredir/vrnetapi.c,replace,229,217,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06275,src/mvdm-host/vdmredir/vrnetapi.c,replace,237,227,2,4,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06276,src/mvdm-host/vdmredir/vrnetapi.c,replace,245,237,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06277,src/mvdm-host/vdmredir/vrnetapi.c,replace,247,241,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06278,src/mvdm-host/vdmredir/vrnetapi.c,replace,255,251,2,4,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06279,src/mvdm-host/vdmredir/vrnetapi.c,replace,262,260,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06280,src/mvdm-host/vdmredir/vrnetapi.c,replace,264,264,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06281,src/mvdm-host/vdmredir/vrnetapi.c,replace,272,274,2,4,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06282,src/mvdm-host/vdmredir/vrnetapi.c,insert,280,284,0,2,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06283,src/mvdm-host/vdmredir/vrnetapi.c,insert,302,296,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06284,src/mvdm-host/vdmredir/vrnetapi.c,insert,338,331,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06285,src/mvdm-host/vdmredir/vrnetapi.c,insert,350,342,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06286,src/mvdm-host/vdmredir/vrnetapi.c,replace,351,344,1,6,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06287,src/mvdm-host/vdmredir/vrnetapi.c,insert,359,355,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06288,src/mvdm-host/vdmredir/vrnetapi.c,insert,398,390,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06289,src/mvdm-host/vdmredir/vrnetapi.c,insert,404,395,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06290,src/mvdm-host/vdmredir/vrnetapi.c,insert,441,428,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06291,src/mvdm-host/vdmredir/vrnetapi.c,insert,447,433,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06292,src/mvdm-host/vdmredir/vrnetapi.c,insert,492,474,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06293,src/mvdm-host/vdmredir/vrnetapi.c,replace,515,497,1,3,pending-owner-decision,"s23-netapi-review.md: bounded guest transfer and encoded-byte capacity; original unused declaration restored; residual minimized, P81 Full340 delivered"
+X06294,src/mvdm-host/vdmredir/vrnetapi.c,insert,517,501,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06295,src/mvdm-host/vdmredir/vrnetapi.c,insert,557,537,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06296,src/mvdm-host/vdmredir/vrnetapi.c,insert,563,542,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06297,src/mvdm-host/vdmredir/vrnetapi.c,insert,614,589,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06298,src/mvdm-host/vdmredir/vrnetapi.c,insert,640,614,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06299,src/mvdm-host/vdmredir/vrnetapi.c,insert,680,650,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06300,src/mvdm-host/vdmredir/vrnetapi.c,insert,745,707,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06301,src/mvdm-host/vdmredir/vrnetapi.c,insert,1163,1124,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06302,src/mvdm-host/vdmredir/vrnetapi.c,insert,1316,1273,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06303,src/mvdm-host/vdmredir/vrnetapi.c,insert,1382,1338,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06304,src/mvdm-host/vdmredir/vrnetapi.c,insert,1403,1353,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06305,src/mvdm-host/vdmredir/vrnetapi.c,insert,1476,1419,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06306,src/mvdm-host/vdmredir/vrnetapi.c,insert,1549,1484,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06307,src/mvdm-host/vdmredir/vrnetapi.c,insert,1611,1545,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06308,src/mvdm-host/vdmredir/vrnetapi.c,insert,1689,1619,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06309,src/mvdm-host/vdmredir/vrnetapi.c,insert,1746,1672,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06310,src/mvdm-host/vdmredir/vrnetapi.c,insert,1828,1753,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06311,src/mvdm-host/vdmredir/vrnetapi.c,insert,1885,1806,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06312,src/mvdm-host/vdmredir/vrnetapi.c,insert,1969,1886,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06313,src/mvdm-host/vdmredir/vrnetapi.c,insert,2079,1992,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06314,src/mvdm-host/vdmredir/vrnetapi.c,insert,2100,2012,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06315,src/mvdm-host/vdmredir/vrnetapi.c,insert,2108,2019,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06316,src/mvdm-host/vdmredir/vrnetapi.c,insert,2116,2026,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06317,src/mvdm-host/vdmredir/vrnetapi.c,insert,2124,2033,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06318,src/mvdm-host/vdmredir/vrnetapi.c,insert,2133,2041,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06319,src/mvdm-host/vdmredir/vrnetapi.c,insert,2159,2066,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06320,src/mvdm-host/vdmredir/vrnetapi.c,insert,2241,2144,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06321,src/mvdm-host/vdmredir/vrnetapi.c,insert,2267,2166,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06322,src/mvdm-host/vdmredir/vrnetapi.c,insert,2284,2182,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06323,src/mvdm-host/vdmredir/vrnetapi.c,insert,2304,2199,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06324,src/mvdm-host/vdmredir/vrnetapi.c,insert,2337,2227,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06325,src/mvdm-host/vdmredir/vrnetapi.c,insert,2731,2620,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06326,src/mvdm-host/vdmredir/vrnetapi.c,insert,2746,2634,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06327,src/mvdm-host/vdmredir/vrnetapi.c,insert,2787,2666,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06328,src/mvdm-host/vdmredir/vrnetapi.c,insert,2975,2674,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06329,src/mvdm-host/vdmredir/vrnetapi.c,insert,3006,2701,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06330,src/mvdm-host/vdmredir/vrnetapi.c,insert,3012,2706,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06331,src/mvdm-host/vdmredir/vrnetapi.c,insert,3163,2855,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06332,src/mvdm-host/vdmredir/vrnetapi.c,insert,3220,2903,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06333,src/mvdm-host/vdmredir/vrnetapi.c,insert,3279,2957,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06334,src/mvdm-host/vdmredir/vrnetapi.c,insert,3299,2972,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06335,src/mvdm-host/vdmredir/vrnetapi.c,insert,3352,3020,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06336,src/mvdm-host/vdmredir/vrnetapi.c,insert,3370,3035,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06337,src/mvdm-host/vdmredir/vrnetapi.c,insert,3482,3143,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06338,src/mvdm-host/vdmredir/vrnetapi.c,insert,3587,3245,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06339,src/mvdm-host/vdmredir/vrnetapi.c,insert,3604,3261,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06340,src/mvdm-host/vdmredir/vrnetapi.c,insert,3676,3332,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06341,src/mvdm-host/vdmredir/vrnetapi.c,insert,3774,3428,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06342,src/mvdm-host/vdmredir/vrnetapi.c,insert,3782,3435,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06343,src/mvdm-host/vdmredir/vrnetapi.c,insert,3813,3465,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06344,src/mvdm-host/vdmredir/vrnetapi.c,insert,3823,3474,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06345,src/mvdm-host/vdmredir/vrnetapi.c,insert,4074,3718,0,1,restored-delivered,s23-netapi-review.md: redundant diagnostic fragment restored to original layout; P81 Full340 delivered
+X06346,src/mvdm-host/vdmredir/vrnetb.c,insert,144,137,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06347,src/mvdm-host/vdmredir/vrnetb.c,insert,326,311,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06348,src/mvdm-host/vdmredir/vrnetb.c,insert,389,373,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06349,src/mvdm-host/vdmredir/vrnetb.c,insert,415,393,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
+X06350,src/mvdm-host/vdmredir/vrnmpipe.c,insert,140,140,0,1,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06351,src/mvdm-host/vdmredir/vrnmpipe.c,insert,141,142,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06352,src/mvdm-host/vdmredir/vrnmpipe.c,insert,250,251,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06353,src/mvdm-host/vdmredir/vrnmpipe.c,insert,320,314,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06354,src/mvdm-host/vdmredir/vrnmpipe.c,insert,393,384,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06355,src/mvdm-host/vdmredir/vrnmpipe.c,insert,419,392,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06356,src/mvdm-host/vdmredir/vrnmpipe.c,insert,471,443,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06357,src/mvdm-host/vdmredir/vrnmpipe.c,insert,555,526,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06358,src/mvdm-host/vdmredir/vrnmpipe.c,insert,588,556,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06359,src/mvdm-host/vdmredir/vrnmpipe.c,insert,648,610,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06360,src/mvdm-host/vdmredir/vrnmpipe.c,insert,702,659,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06361,src/mvdm-host/vdmredir/vrnmpipe.c,insert,711,667,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06362,src/mvdm-host/vdmredir/vrnmpipe.c,insert,785,732,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06363,src/mvdm-host/vdmredir/vrnmpipe.c,insert,823,769,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06364,src/mvdm-host/vdmredir/vrnmpipe.c,replace,830,777,1,5,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06365,src/mvdm-host/vdmredir/vrnmpipe.c,insert,832,783,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06366,src/mvdm-host/vdmredir/vrnmpipe.c,insert,838,788,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06367,src/mvdm-host/vdmredir/vrnmpipe.c,insert,860,809,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06368,src/mvdm-host/vdmredir/vrnmpipe.c,insert,872,820,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06369,src/mvdm-host/vdmredir/vrnmpipe.c,insert,946,893,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06370,src/mvdm-host/vdmredir/vrnmpipe.c,insert,962,908,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06371,src/mvdm-host/vdmredir/vrnmpipe.c,insert,972,917,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06372,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1025,966,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06373,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1037,977,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06374,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1092,1031,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06375,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1179,1116,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06376,src/mvdm-host/vdmredir/vrnmpipe.c,delete,1339,1277,3,0,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06377,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1343,1278,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06378,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1385,1283,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06379,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1398,1295,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06380,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1421,1315,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06381,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1450,1341,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06382,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1470,1360,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06383,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1494,1383,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06384,src/mvdm-host/vdmredir/vrnmpipe.c,replace,1512,1402,16,10,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06385,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1564,1441,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06386,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1583,1454,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06387,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1605,1475,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06388,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1607,1478,0,2,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06389,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1619,1488,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06390,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1627,1495,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06391,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1668,1535,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06392,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1684,1548,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06393,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1711,1576,0,2,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06394,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1725,1584,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06395,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1764,1622,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06396,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1852,1709,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06397,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1876,1732,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06398,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1891,1742,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06399,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1906,1753,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06400,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1916,1760,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06401,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1924,1767,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06402,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1966,1808,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06403,src/mvdm-host/vdmredir/vrnmpipe.c,insert,1981,1822,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06404,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2021,1861,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06405,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2049,1875,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06406,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2095,1918,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06407,src/mvdm-host/vdmredir/vrnmpipe.c,replace,2106,1930,2,1,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06408,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2109,1932,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06409,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2120,1937,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06410,src/mvdm-host/vdmredir/vrnmpipe.c,replace,2126,1944,1,1,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06411,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2139,1950,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06412,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2144,1956,0,2,pending-owner-decision,s23-pipe-review.md: completion error or asynchronous guest-memory ownership; minimized; P81 Full340 delivered
+X06413,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2158,1970,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06414,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2194,2005,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06415,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2252,2062,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06416,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2283,2092,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06417,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2322,2130,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06418,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2349,2143,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06419,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2393,2186,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06420,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2401,2193,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06421,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2416,2207,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06422,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2468,2246,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06423,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2520,2297,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06424,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2561,2337,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06425,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2626,2401,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06426,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2636,2410,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06427,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2689,2462,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06428,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2738,2510,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06429,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2755,2522,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06430,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2831,2597,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06431,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2851,2616,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06432,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2870,2634,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06433,src/mvdm-host/vdmredir/vrnmpipe.c,insert,2881,2644,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06434,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3023,2785,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06435,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3103,2864,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06436,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3136,2892,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06437,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3218,2971,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06438,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3239,2987,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06439,src/mvdm-host/vdmredir/vrnmpipe.c,insert,3253,3000,0,1,restored-delivered,s23-pipe-review.md: original layout restored; P81 Full340 delivered
+X06440,src/mvdm-host/vdmredir/vrputil.c,insert,76,76,0,1,restored-delivered,s23-redirector-continuation-review.md: original retained layout restored; no functional change; P81 Full340 delivered
 X06441,src/mvdm-host/vdmredir/vrremote.c,insert,519,518,0,1,unreviewed,
 X06442,src/mvdm-host/vdmredir/vrremote.c,replace,676,676,2,5,unreviewed,
 X06443,src/mvdm-host/vdmredir/vrremote.c,insert,679,682,0,7,unreviewed,

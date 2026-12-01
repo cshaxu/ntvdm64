@@ -402,10 +402,11 @@ Return Value:
     PLLC_CCB cancelledReceive = NULL;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 412
 
     IF_DEBUG(DLC_ASYNC) {
         DPUT("VrDlcHwInterrupt entered\n");
@@ -606,10 +607,11 @@ Return Value:
             }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 617
 
         }
 
@@ -1161,10 +1163,27 @@ Return Value:
             //
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1189
 
             GetEvent(adapterNumber);
 
@@ -1178,10 +1197,31 @@ Return Value:
             //
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1227
 
             RemoveDeferredReceive(adapterNumber, stationId, &GetNewEvent);
 
@@ -1215,10 +1255,22 @@ Return Value:
         //
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1276
 
         IssueHardwareInterrupt();
     }
@@ -1872,10 +1924,11 @@ Return Value:
         }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #else
-#line 1938
 
         //DosDlcFlowControl(AdapterNumber, StationId, LLC_SET_LOCAL_BUSY_BUFFER);
         DlcFlowControl(AdapterNumber, StationId, LLC_SET_LOCAL_BUSY_USER);
@@ -2277,10 +2330,17 @@ Return Value:
     ASSERT(LOBYTE(StationId) != 0);
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #endif
-#line 2354
 
     pQueue = &Adapters[AdapterNumber].LocalBusyInfo[LINK_ID(StationId)].Queue;
     pLlcCcb = *pQueue;
@@ -2294,10 +2354,20 @@ Return Value:
     }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2381
 
 }
 
@@ -2504,10 +2574,10 @@ Return Value:
     }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 2593
 
     //
     // if the deferred queue is now empty, reset the state and issue the real
@@ -2554,10 +2624,11 @@ Return Value:
         }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #else
-#line 2644
 
         //DosDlcFlowControl(AdapterNumber, StationId, LLC_RESET_LOCAL_BUSY_BUFFER);
         DlcFlowControl(AdapterNumber, StationId, LLC_RESET_LOCAL_BUSY_USER);
@@ -3150,10 +3221,15 @@ Return Value:
     }
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 3248
 
     return pCcb;
 }
@@ -3410,10 +3486,12 @@ Return Value:
     EnterCriticalSection(&Adapters[AdapterNumber].EventQueueCritSec);
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 3514
 
     while (Adapters[AdapterNumber].QueueElements) {
         pCcb = Adapters[AdapterNumber].EventQueueHead;
@@ -3554,7 +3632,6 @@ Return Value:
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 3655
 
                     thisCcb = *pQueue;
                 } else {
@@ -3740,10 +3817,10 @@ Return Value:
 
 {
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 3847
 
     IF_DEBUG(CRITICAL) {
         CRITDUMP(("*** INT ACK ***\n"));
@@ -3767,10 +3844,10 @@ Return Value:
     --HardwareIntsQueued;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 3874
 
     //
     // sanity check
@@ -3796,10 +3873,16 @@ Return Value:
     LeaveCriticalSection(&HardwareIntCritSec);
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 3909
 
 }
 
@@ -3831,10 +3914,10 @@ Return Value:
 
 {
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 3945
 
     IF_DEBUG(CRITICAL) {
         CRITDUMP(("*** CancelHardwareInterrupts(%d) ***\n", Count));
@@ -3858,10 +3941,10 @@ Return Value:
     HardwareIntsQueued -= Count;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 3972
 
     //
     // sanity check
@@ -3876,9 +3959,15 @@ Return Value:
     LeaveCriticalSection(&HardwareIntCritSec);
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif
-#line 3996
 
 }

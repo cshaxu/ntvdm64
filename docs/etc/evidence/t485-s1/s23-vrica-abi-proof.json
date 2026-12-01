@@ -1,0 +1,48 @@
+{
+  "file": {
+    "order": 852,
+    "path": "src/mvdm-host/vdmredir/vrica.h",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrica.h",
+    "original_blob": "7282e3d4d764c169a364901b842d161575d6059e",
+    "original_sha256": "63e745bd9a0ff069c62b429bcf3c622d66915a938d4a76d5970c1bf8b89e4d01",
+    "current_sha256": "60bd0afff609a12a71b7b3d185f308bc13df4496fc436f183957285112461369",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 1,
+    "raw_lines": 2,
+    "nonerror_points": 1,
+    "nonerror_lines": 2,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "points": [
+    {
+      "kind": "replace",
+      "original_line": 24,
+      "current_line": 24,
+      "removed": 1,
+      "added": 1
+    }
+  ],
+  "compile": {
+    "vrica-original": {
+      "exit": 0,
+      "symbols_sha256": "f10af2932b1a080803d532c9bde987e110642785d311a29601b2eb12d1d5df98",
+      "disasm_sha256": "bf420b0aad16ebee7713ecb44f469f34721b576db534ebf1336027e57dc967c0"
+    },
+    "vrica-current": {
+      "exit": 0,
+      "symbols_sha256": "8a140b21eab6db4ac8de53ad424b8065bc471e46e5d72e10b9e9336130653c94",
+      "disasm_sha256": "8f204ca855392758c05d1f7c49d74e9f04e2317a2acae44d42710d20dac16732"
+    },
+    "vrica-original-gz": {
+      "exit": 0,
+      "symbols_sha256": "f349d0f0dc297141be562552d09194ff921228c590a86283cc0c0c84dcc29e54",
+      "disasm_sha256": "0ef3d548009615612de8104eb579a024f7cbfea7fdafcb417cf9f58ad3af6503"
+    }
+  },
+  "command": "C:\\Users\\neko\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\\mingw64\\bin\\cmake.exe -E env CCACHE_DIR=O:/repos.hobby/ntvdm64/build/.ccache CCACHE_TEMPDIR=O:/repos.hobby/ntvdm64/build/.ccache/tmp CCACHE_MAXSIZE=5G C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw32/bin/ccache.exe C:\\PROGRA~2\\MICROS~4\\2022\\BUILDT~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x86\\cl.exe  /nologo   /DNTVDM_EXPORTED_SETTER=__stdcall /nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /DWIN_32 /DVDMREDIR_DLL /FI \"O:/repos.hobby/ntvdm64/src/compat/include/thread_start_compat.h\" /O2 /showIncludes /FoCMakeFiles\\unit_obj_redir_vrinit_obj.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrinit.c.obj /FdCMakeFiles\\unit_obj_redir_vrinit_obj.dir\\ /FS -c O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrinit.c",
+  "procedure": "Compile actual vrinit body with original/current header, then original plus /Gz; output symbols and disassembly. Build-owned copies only.",
+  "delivery": "s23-p81-result.json",
+  "state": "P81 built, dual-published, targeted and Full340 passed; residuals pending owner decision"
+}

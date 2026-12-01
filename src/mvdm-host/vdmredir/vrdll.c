@@ -25,8 +25,10 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 32
 
 #include <nt.h>
 #include <ntrtl.h>
@@ -54,7 +56,6 @@ TerminateDlcEmulation(
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 59
 
 BOOLEAN
 VrDllInitialize(
@@ -88,8 +89,68 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 154
 
     if (Reason == DLL_PROCESS_ATTACH) {
 

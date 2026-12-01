@@ -73,7 +73,6 @@ Return Value:
 #ifdef VR_DIAGNOSE
 #error DIVERGENCE MVDM-HOST-DIV-527: VR_DIAGNOSE branch is not selected; see mirror register.
 #endif
-#line 77
     return VrpMapDosError(LastError);
 }
 

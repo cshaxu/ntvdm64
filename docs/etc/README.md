@@ -2612,3 +2612,11 @@ post-publication targeted checks.
 - [S23 P80 redirector layout batch](evidence/t485-s1/s23-redirector-layout-review.md).
 
 - [S23 P80 Full330 delivery](evidence/t485-s1/s23-p80-result.json).
+
+- [S23 P81 redirector continuation](evidence/t485-s1/s23-redirector-continuation-review.md).
+
+- [S23 P81 NetAPI review](evidence/t485-s1/s23-netapi-review.md).
+
+- [S23 P81 named-pipe review](evidence/t485-s1/s23-pipe-review.md).
+
+- [S23 P81 Full340 delivery](evidence/t485-s1/s23-p81-result.json).
