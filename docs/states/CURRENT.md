@@ -47,35 +47,28 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
+P90 Win30 repair: ROM/UMB boundary C5000->C8000; +1point/+2lines.
+Cached build0,dual26,UMB4244/0,actual W30 CAF/Alt+Enter roundtrip and
+Full32/32 pass. Published ROM checksum0 and256correct glyphs confirm the
+repair. Parallel launcher rollback is covered by final Product8/8 and
+parameters22/22; Full32 retained for unchanged worker/guest code.
+Original guest unchanged. Ordered audit count remains400/429.
+[Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
+[receipt](../etc/evidence/t485-s1/s23-p90-result.json).
+
 Completed400/429 reviewed and delivered;29remaining.
 7163/7321 initial points examined;158unreviewed.
 P89 delivered: -91points/-88lines; build0,dual26,core6,Full32/32.
-Cumulative5985points/7654lines; pending1264; next Full410.
+Cumulative5985points/7654lines; pending1265; next Full410.
 Joint Win30 tools verified; details in P89 receipt.
 
-P73 delivered audio repair, -38/-826; build/dual26/core and guest audio passed.
-[Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
-P74 delivered307 and MIDI/mixer,-10/-16; build/dual26/targeted passed.
-[Receipt](../etc/evidence/t485-s1/s23-p74-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
-P75 files308-309 delivered:11/21 to0/0; build0,dual26,Product and PEB checks pass.
-[Receipt](../etc/evidence/t485-s1/s23-p75-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-security-sound-review.md).
-P76 file310 delivered1/3 to0/0; build0,dual26,x86/x64 thread tests,Full32/32.
-[Receipt](../etc/evidence/t485-s1/s23-p76-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-thread-exit-review.md).
-P81 delivered340,-211/-209; build0,dual26,core3,Full32/32. Next Full350.
-P82 delivered343,-9/-10; build0,dual26,Product8/8,remote4/4,ABI pass; pending914.
-P83 delivered347,-9/-14; build0,dual26,Product8 and WOW3 pass; pending917.
-P84 delivered350:-8/-7; build0,dual26,core6,Full32/32; pending959. Next Full360.
-P85 delivered360: -18/-20; build0,dual26,core8,Full32/32; pending1002.
-P86 delivered370: -77/-94; host build0,dual26,core8,Full32/32; pending1047.
-Joint addon: unified mouse, IRQ-return DS fix; dual hash/probes7/Windows3 pass.
-Cumulative reduction5736points/7389lines; next Full380.
+P73-P86 delivery details remain in the indexed receipts, including Full
+checkpoints340/350/360/370 and their original limitations.
+[Delivery index](../etc/evidence/t485-s1/README.md).
 P70 delivered301-302 and addon: -13/-26; build0,dual26,Product8/core5/addon pass.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending1264audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1265audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -293,11 +286,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P89:1340files,798byte-identical,
-1052nonerror-identical,288different,2310points/39425lines;
-deleted32369/added7056. All use pinned XP raw objects.
-P89 versus P88: nonerror-identical+5/different-5;points-91/lines-88.
-[Receipt](../etc/evidence/t485-s1/s23-p89-result.json); last Full400,next410.
+Current non-guest source census at S23 P90:1340files,798byte-identical,
+1051nonerror-identical,289different,2311points/39427lines;
+deleted32370/added7057. All use pinned XP raw objects.
+P90 versus P89: nonerror-identical-1/different+1;points+1/lines+2.
+[Receipt](../etc/evidence/t485-s1/s23-p90-result.json); additional owner-required
+Full32/32 complete; ordered last Full400,next410.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

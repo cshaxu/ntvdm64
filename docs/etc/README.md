@@ -1,5 +1,7 @@
 # Supporting Material
 
+[Win30 ROM/UMB boundary repair](evidence/t485-s1/s23-win30-rom-umb-repair.md) records the active fullscreen-font investigation and final-package verification status.
+
 [T485 S15 P30 XP button delivery](evidence/t485-s1/n022-button.md) records the original migration, paired ABI and final-package controls/SOL evidence.
 
 [T485 S15 P29 status snapshot](evidence/t485-s1/s15-p29-status.md) preserves the detailed status before current-packet compaction.

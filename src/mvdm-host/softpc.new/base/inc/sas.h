@@ -720,7 +720,7 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #error Unsupported excluded original configuration
 #else		/* ~STINGER */
 #ifdef V7VGA
-#define EGA_ROM_END		0xC5000L	/* end of EGA BIOS ROM +1 */
+#define EGA_ROM_END		0xC8000L	/* DIVERGENCE: reserve read_video_rom's full 32 KiB. */
 #else
 #error Unsupported excluded original configuration
 #endif /* V7VGA */

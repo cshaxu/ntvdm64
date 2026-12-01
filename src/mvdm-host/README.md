@@ -3606,3 +3606,13 @@ original ifndef NTVDM framework with the existing rejected-profile error
 and one elif CCPU, replacing the nested guard. Final nonerror difference is
 1 point/3 lines; original algorithm and ABI unchanged. Original INT67 Mapping
 and CallReturn tests pass. Evidence: docs/etc/evidence/t485-s1/s23-ems-layout-review.md.
+
+## XP video ROM reservation repair (X08279)
+
+The selected EGA_ROM_END in softpc.new/base/inc/sas.h reserves the full
+32 KiB initialized by read_video_rom. The original 20 KiB boundary exposed
+the final 12 KiB to UMB allocation, corrupting the declared ROM checksum and
+triggering Win30 enhanced-mode font remapping. Only the boundary constant
+changes; no guest or font algorithm changes. See
+[repair evidence](../../docs/etc/evidence/t485-s1/s23-win30-rom-umb-repair.md)
+for original identity, negative allocation checks and actual display-mode transitions.

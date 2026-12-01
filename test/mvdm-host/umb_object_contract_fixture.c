@@ -87,12 +87,23 @@ static void reservation_cases(void)
 static void initialized_list(void)
 {
     PUMBNODE p;DWORD cursor=UMB_BASE_ADDRESS,total=0;unsigned count=0;
+    unsigned video_roms=0,before;PVOID address;DWORD size;
     dispose_list();(void)InitUMBList(); /* original non-MONITOR success has no return statement */
     for(p=UMBList;p;p=p->Next){
         CHECK(++count<=4);CHECK(p->Base==cursor && p->Size>0);cursor+=p->Size;total+=p->Size;
         CHECK(p->Owner==UMB_OWNER_NONE || p->Owner==UMB_OWNER_ROM);
+        /* read_video_rom checksums at least 32 KiB, including the padding.
+         * None of that declared ROM may become an allocatable DOS UMB. */
+        if(p->Base==0xc0000){
+            ++video_roms;
+            CHECK(p->Owner==UMB_OWNER_ROM && p->Size>=0x8000);
+        }
     }
     CHECK(count==3 && total==UMB_MAX_OFFSET && cursor==0x100000);
+    CHECK(video_roms==1);
+    address=(PVOID)0xc5000;size=0x1000;before=callbacks;
+    CHECK(!ReserveUMB(UMB_OWNER_VDD,&address,&size));
+    CHECK(callbacks==before);
 }
 static void strict_bounds(void)
 {
