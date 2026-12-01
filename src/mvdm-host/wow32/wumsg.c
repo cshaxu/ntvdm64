@@ -76,8 +76,8 @@ ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
     register PCALLMSGFILTER16 parg16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 76
 
-#line 77
     GETARGPTR(pFrame, sizeof(CALLMSGFILTER16), parg16);
 
     vpf1 = (VPMSG16)(parg16->f1);
@@ -85,9 +85,9 @@ ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
 
     getmsg16(vpf1, &t1, &mpex);
     if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+#line 83
 
     // Note: getmsg16 may have caused 16-bit memory movement
-#line 85
     FREEARGPTR(pFrame);
     FREEARGPTR(parg16);
 
@@ -205,8 +205,8 @@ ULONG FASTCALL WU32CallWindowProc(PVDMFRAME pFrame)
         LONG lParamNew;
         MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 197
 
-#line 198
         mpex.Parm16.WndProc.hwnd   = f2;
         mpex.Parm16.WndProc.wMsg   = f3;
         mpex.Parm16.WndProc.wParam = f4;
@@ -250,11 +250,10 @@ ULONG FASTCALL WU32CallWindowProc(PVDMFRAME pFrame)
             }
         }
         } __finally {
-        wow_message_unwind16(&mpex);
+            wow_message_unwind16(&mpex);
+        }
 #line 240
     }
-    }
-#line 241
     else {
         Parm16.WndProc.hwnd   = f2;
         Parm16.WndProc.wMsg   = f3;
@@ -600,8 +599,8 @@ ULONG FASTCALL WU32DefMDIChildProc(PVDMFRAME pFrame)
     register PDEFMDICHILDPROC16 parg16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 573
 
-#line 574
     GETARGPTR(pFrame, sizeof(DEFMDICHILDPROC16), parg16);
 
     mpex.lReturn = 0;
@@ -679,8 +678,8 @@ ULONG FASTCALL WU32DefWindowProc(PVDMFRAME pFrame)
     register PDEFWINDOWPROC16 parg16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 646
 
-#line 647
     GETARGPTR(pFrame, sizeof(DEFWINDOWPROC16), parg16);
 
     mpex.lReturn = 0;
@@ -752,17 +751,17 @@ ULONG FASTCALL WU32DispatchMessage(PVDMFRAME pFrame)
     register PDISPATCHMESSAGE16 parg16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 713
 
-#line 714
     GETARGPTR(pFrame, sizeof(DISPATCHMESSAGE16), parg16);
 
     wTDB = pFrame->wTDB;
 
     getmsg16(parg16->f1, &t1, &mpex);
     if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+#line 719
 
     // Note: getmsg16 may have caused 16-bit memory movement
-#line 721
     FREEARGPTR(pFrame);
     FREEARGPTR(parg16);
 
@@ -892,8 +891,9 @@ get_next_dde_message:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 849
 
     { /* DIVERGENCE(MVDM-HOST-DIV-350): GetMessage consumed its own queue item. */
         BOOL savedThunkDDE = fThunkDDEmsg;
@@ -903,8 +903,8 @@ get_next_dde_message:
             ulReturn = putmsg16(vpMsg, &t1);
         } __finally { fThunkDDEmsg = savedThunkDDE; }
     }
+#line 851
 
-#line 852
     // NOTE: Call to putmsg16 could've caused 16-bit memory movement
 
     if (((t1.message == WM_DDE_DATA) || (t1.message == WM_DDE_POKE)) && (!ulReturn)) {
@@ -1195,8 +1195,9 @@ get_next_dde_message:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 1145
 
     // If PeekMessage returned NULL don't bother to copy anything back
 
@@ -1361,8 +1362,8 @@ ULONG FASTCALL WU32PostAppMessage(PVDMFRAME pFrame)
     DWORD    f1;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 1304
 
-#line 1305
     GETARGPTR(pFrame, sizeof(POSTAPPMESSAGE16), parg16);
 
     mpex.lReturn = 0;
@@ -1796,8 +1797,8 @@ ULONG FASTCALL WU32SendDlgItemMessage(PVDMFRAME pFrame)
     register PSENDDLGITEMMESSAGE16 parg16;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
+#line 1701
 
-#line 1702
 static HWND  hwndCached = NULL ;
 static DWORD dwCachedItem = 0L ;
 

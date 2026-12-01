@@ -56,7 +56,9 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed417/429;417delivered,0local,12unreviewed.
+Reviewed418/429;418delivered,0local,11unreviewed.
+P97 wumsg.c45/141->32/138 (-13/-3); final cached build0,dual26,Product8/8.
+COPYDATA/DDE/transaction evidence reused for diagnostic-only correction. [Receipt](../etc/evidence/t485-s1/s23-p97-result.json). [Review](../etc/evidence/t485-s1/s23-wow-message-entry-review.md).
 P96 wuman.c: -2points/-2lines; original query/unused-declaration controls
 prove SDK/compiler boundaries. Cached build0,dual26,Product8/8 passed.
 [Receipt](../etc/evidence/t485-s1/s23-p96-result.json).
@@ -71,13 +73,13 @@ Cached build0,dual26,core controls,Product8/8 and both real OLE cases pass.
 [Review](../etc/evidence/t485-s1/s23-wow-clipboard-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p94-result.json).
 P92 delivered Full32/32; next Full420.
-7232/7321 initial points examined;89unreviewed.
-Cumulative6010points/7709lines; pending1309.
+7277/7321 initial points examined;44unreviewed.
+Cumulative6023points/7712lines; pending1341.
 Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
 [delivery index](../etc/evidence/t485-s1/README.md), with their limitations.
-Approved retains0; pending1309audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1341audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -109,33 +111,10 @@ source/package identity, dual-publication verification and actual tests.
 
 P61/P62 delivery: [CPU layout evidence](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
 
-P63 file287 delivered; [cdecl restoration and verification](../etc/evidence/t485-s1/s23-host-error-review.md).
-
-P64 delivered files288/coupled290, -316points/-386lines; thread lifecycle repair.
-[Receipt](../etc/evidence/t485-s1/s23-p64-result.json),
-[review and verification](../etc/evidence/t485-s1/s23-host-event-review.md).
-
-P65 file289 nt_fdisk.c4/4 to0/0; original tokens and4 exclusions unchanged.
-Checkpoint290: build0,dual26,Full32/32 on recorded fixtures; failures preserved.
-Win31 MIDI uses established P59 W31-o; current W31 mismatch is not repaired.
-[Receipt](../etc/evidence/t485-s1/s23-p65-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-fdisk-review.md).
-
-P66 file291 nt_graph.c:182/339 to17/159 (-165/-180).
-Build0,dual26,seven targeted checks pass; native Console observation unavailable.
-17 residuals pending; cumulative reduction5022/5781.
-[Receipt](../etc/evidence/t485-s1/s23-p66-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-graph-review.md).
-
-P67 files292-296:76/81 to3/6 (-73/-75); cumulative5095/5856.
-Build0,dual26,Product8 and keyboard/interrupt targeted passed; pending807.
-[Receipt](../etc/evidence/t485-s1/s23-p67-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-input-layout-review.md).
-
-P68 files297-300:79/213 to15/153 (-64/-60); cumulative5159/5916.
-Build0,dual26,Full32/32; pending822.
-[Receipt](../etc/evidence/t485-s1/s23-p68-result.json).
-[Review](../etc/evidence/t485-s1/s23-host-memory-mouse-review.md).
+P63-P68 delivered files287-300, including Full checkpoints290/300.
+Their [indexed receipts](../etc/evidence/t485-s1/README.md) retain all tests,
+mirror statistics, unavailable Console observation and the P65 Win31 MIDI
+fixture limitation. No new result supersedes those recorded limitations.
 
 P69: owner-requested MOUSE30/tools integration; binary unchanged, mirror delta0.
 [Review](../etc/evidence/t485-s1/s23-p69-result.json).
@@ -295,11 +274,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P96:1340files,798byte-identical,
-1060nonerror-identical,280different,2286points/39372lines;
-deleted32350/added7022. All use pinned XP raw objects.
-P96 versus P95: file counts unchanged;points-2/lines-2.
-[Receipt](../etc/evidence/t485-s1/s23-p96-result.json); ordered last Full410,next420.
+Current non-guest source census at S23 P97:1340files,798byte-identical,
+1060nonerror-identical,280different,2273points/39369lines;
+deleted32350/added7019. All use pinned XP raw objects.
+P97 versus P96: file counts unchanged;points-13/lines-3.
+[Receipt](../etc/evidence/t485-s1/s23-p97-result.json); ordered last Full410,next420.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance
