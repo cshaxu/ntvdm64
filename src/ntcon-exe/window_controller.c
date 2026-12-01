@@ -161,15 +161,12 @@ DWORD frontend_window_create(frontend_window_controller **result,
     owner=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*owner));
     if(!owner)return ERROR_NOT_ENOUGH_MEMORY;
     owner->callbacks=*callbacks;
-    if(!frontend_window_input_queue_create(&owner->input)) {
-        error=GetLastError();HeapFree(GetProcessHeap(),0,owner);return error;
-    }
+    frontend_window_input_queue_create(&owner->input);
     owner->wake=CreateEventW(NULL,TRUE,FALSE,NULL);
     error=owner->wake ? status_error(kvm_frame_exchange_create(&owner->frames,
         sizeof(kvm_window_frame_storage),kvm_window_frame_retire)) : GetLastError();
     if(error) {
         if(owner->wake)CloseHandle(owner->wake);
-        frontend_window_input_queue_destroy(&owner->input);
         HeapFree(GetProcessHeap(),0,owner);return error;
     }
     strcpy_s(owner->title,sizeof(owner->title),encoded);
@@ -269,7 +266,6 @@ DWORD frontend_window_destroy(frontend_window_controller *owner)
     if(!owner)return ERROR_SUCCESS;
     error=close_window(owner);
     if(!CloseHandle(owner->wake) && !error)error=GetLastError();
-    frontend_window_input_queue_destroy(&owner->input);
     kvm_frame_exchange_destroy(owner->frames);
     HeapFree(GetProcessHeap(),0,owner);
     return error;

@@ -2748,3 +2748,6 @@ post-publication targeted checks.
 - [S23 closure receipt](evidence/t485-s1/s23-closure-result.json).
 
 [T485 S24 cleanup execution](evidence/t485-s24/plan.md) tracks per-item implementation and delivery.
+
+- [S24 P1 frontend event ownership](evidence/t485-s24/p1.md).
+- [S24 P2 unused input event](evidence/t485-s24/p2.md).

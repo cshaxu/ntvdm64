@@ -17,18 +17,14 @@ static DWORD capture_keyboard_state(void)
     return state;
 }
 
-BOOL frontend_window_input_queue_create(frontend_window_input_queue *queue)
+void frontend_window_input_queue_create(frontend_window_input_queue *queue)
 {
     ZeroMemory(queue, sizeof(*queue));
     InitializeSRWLock(&queue->lock);
-    queue->ready = CreateEventW(NULL, TRUE, FALSE, NULL);
-    return queue->ready != NULL;
 }
 
 static BOOL enqueue(frontend_window_input_queue *queue, const frontend_window_input *copied)
 {
-    BOOL ok;
-    if (!queue->ready) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     AcquireSRWLockExclusive(&queue->lock);
     if (queue->closed || queue->count == FRONTEND_WINDOW_INPUT_CAPACITY) {
         DWORD error = queue->closed ? ERROR_OPERATION_ABORTED : ERROR_BUFFER_OVERFLOW;
@@ -38,9 +34,8 @@ static BOOL enqueue(frontend_window_input_queue *queue, const frontend_window_in
     }
     queue->events[(queue->head + queue->count) % FRONTEND_WINDOW_INPUT_CAPACITY] = *copied;
     ++queue->count;
-    ok = SetEvent(queue->ready);
     ReleaseSRWLockExclusive(&queue->lock);
-    return ok;
+    return TRUE;
 }
 
 BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
@@ -64,7 +59,7 @@ BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
 BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     frontend_window_input *event)
 {
-    if (!event || !queue->ready) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    if (!event) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     AcquireSRWLockExclusive(&queue->lock);
     if (!queue->count) {
         DWORD error = queue->closed ? ERROR_OPERATION_ABORTED : ERROR_NO_DATA;
@@ -75,7 +70,6 @@ BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     *event = queue->events[queue->head];
     queue->head = (queue->head + 1) % FRONTEND_WINDOW_INPUT_CAPACITY;
     --queue->count;
-    if (!queue->count && !queue->closed) ResetEvent(queue->ready);
     ReleaseSRWLockExclusive(&queue->lock);
     return TRUE;
 }
@@ -85,12 +79,5 @@ void frontend_window_input_queue_close(frontend_window_input_queue *queue)
 {
     AcquireSRWLockExclusive(&queue->lock);
     queue->closed = TRUE;
-    if (queue->ready) SetEvent(queue->ready);
     ReleaseSRWLockExclusive(&queue->lock);
-}
-
-void frontend_window_input_queue_destroy(frontend_window_input_queue *queue)
-{
-    if (queue->ready) CloseHandle(queue->ready);
-    queue->ready = NULL;
 }

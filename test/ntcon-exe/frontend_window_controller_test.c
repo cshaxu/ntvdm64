@@ -174,14 +174,13 @@ int main(int argc,char **argv)
     {
         frontend_window_input_queue queue;
         frontend_window_input copy;kvm_input_event event={0};unsigned i;
-        CHECK(frontend_window_input_queue_create(&queue));
+        frontend_window_input_queue_create(&queue);
         event.type=KVM_EVENT_KEY;event.source=&queue;event.source_identity=77;
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             event.data.key.scan_code=(lib_u16)i;
             CHECK(frontend_window_input_queue_push(&queue,&event));
         }
         CHECK(!frontend_window_input_queue_push(&queue,&event) && GetLastError()==ERROR_BUFFER_OVERFLOW);
-        CHECK(WaitForSingleObject(queue.ready,0)==WAIT_OBJECT_0);
         frontend_window_input_queue_close(&queue);
         CHECK(!frontend_window_input_queue_push(&queue,&event) && GetLastError()==ERROR_OPERATION_ABORTED);
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
@@ -190,7 +189,6 @@ int main(int argc,char **argv)
             CHECK(copy.keyboard_layout && copy.ui_thread_id==GetCurrentThreadId());
         }
         CHECK(!frontend_window_input_queue_pop(&queue,&copy) && GetLastError()==ERROR_OPERATION_ABORTED);
-        frontend_window_input_queue_destroy(&queue);
         puts("PASS copied FIFO order, UI-time layout, overflow rejection, closed queue drain and no borrowed source pointer");
     }
     CHECK(frame);

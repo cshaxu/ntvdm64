@@ -18,20 +18,17 @@ typedef struct frontend_window_input {
  * coordinate conversion or keyboard policy belongs in this transport. */
 typedef struct frontend_window_input_queue {
     SRWLOCK lock;
-    HANDLE ready;
     frontend_window_input events[FRONTEND_WINDOW_INPUT_CAPACITY];
     unsigned head, count;
     BOOL closed;
 } frontend_window_input_queue;
 
-BOOL frontend_window_input_queue_create(frontend_window_input_queue *queue);
+void frontend_window_input_queue_create(frontend_window_input_queue *queue);
 BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
     const kvm_input_event *event);
 BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     frontend_window_input *event);
-/* Close wakes the consumer, rejects producers, and retains queued releases.
- * Destroy is valid only after UI/controller producers and input consumer join. */
+/* Close rejects producers and retains queued releases. */
 void frontend_window_input_queue_close(frontend_window_input_queue *queue);
-void frontend_window_input_queue_destroy(frontend_window_input_queue *queue);
 
 #endif

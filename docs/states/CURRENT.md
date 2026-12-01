@@ -47,8 +47,8 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S24 Progress
 
-P1 Q002 verified: cached build, dual publication, frontend208/0 and Product8/8.
-Commit/push pending; 0/37 delivered, 0/8 machinery reductions delivered.
+P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
+1/37 delivered; 0/8 machinery reductions delivered. P2 Q003a verified: native3/3, Product8/8, dual13; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 
