@@ -25,4 +25,3 @@ VOID FASTCALL    UnThunkBMMsg16(LPMSGPARAMEX lpmpex);
 #ifndef BM_CLICK
 #error Excluded unsupported missing BM_CLICK SDK profile
 #endif
-#line 28

@@ -15,16 +15,53 @@
 #include "precomp.h"
 #pragma hdrstop
 #include "compat/include/wow_message_progress.h"
+#line 17
 
-#line 18
 MODNAME(wmsgcb.c);
 
 
 #ifdef DEBUG
-#line 22
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 63
 
 
 
@@ -101,8 +138,8 @@ BOOL FASTCALL ThunkCBMsg16(LPMSGPARAMEX lpmpex)
             case CB_DIR:
                 GETPSZPTR(lpmpex->Parm16.WndProc.lParam, (LPSZ)lpmpex->lParam);
                 if (lpmpex->lParam) lpmpex->MsgBuffer->ownershipFlags = WOW_TEXT_ACTIVE;
+#line 138
 
-#line 139
                 if (W32CheckThunkParamFlag()) {
                     if (AddParamMap(lpmpex->lParam, lpmpex->Parm16.WndProc.lParam))
                         lpmpex->MsgBuffer->ownershipFlags |= WOW_TEXT_MAPPED;

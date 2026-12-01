@@ -1697,133 +1697,133 @@ X06873,src/mvdm-host/wow32/wmsg16.c,replace,1609,1681,1,1,pending-owner-decision
 X06874,src/mvdm-host/wow32/wmsg16.c,replace,1614,1686,12,9,pending-owner-decision,"P87 s23-message16-review.md: COPYDATA unthunk must consume only captured successful acquisitions, not reread mutated native payload/header or infer ownership from fWhoCalled. Clear flags first, remove recorded aliases, then release original allocations. Existing lifetime fixture covers nested borrowed headers and exceptions."
 X06875,src/mvdm-host/wow32/wmsg16.h,insert,30,27,0,1,restored-delivered,P87 s23-message16-review.md: restore original header spacing and remove two redundant directives; selected tokens and two exclusions unchanged.; P87 build/dual26/core3/Full32 passed
 X06876,src/mvdm-host/wow32/wmsg16.h,insert,37,35,0,1,restored-delivered,P87 s23-message16-review.md: restore original header spacing and remove two redundant directives; selected tokens and two exclusions unchanged.; P87 build/dual26/core3/Full32 passed
-X06877,src/mvdm-host/wow32/wmsgbm.c,insert,43,25,0,1,unreviewed,
-X06878,src/mvdm-host/wow32/wmsgbm.h,insert,28,28,0,1,unreviewed,
-X06879,src/mvdm-host/wow32/wmsgcb.c,insert,17,17,0,1,unreviewed,
-X06880,src/mvdm-host/wow32/wmsgcb.c,insert,18,19,0,1,unreviewed,
-X06881,src/mvdm-host/wow32/wmsgcb.c,insert,62,24,0,1,unreviewed,
-X06882,src/mvdm-host/wow32/wmsgcb.c,insert,63,27,0,1,unreviewed,
-X06883,src/mvdm-host/wow32/wmsgcb.c,insert,138,103,0,1,unreviewed,
-X06884,src/mvdm-host/wow32/wmsgcb.c,insert,139,105,0,1,unreviewed,
-X06885,src/mvdm-host/wow32/wmsgcb.c,replace,140,107,1,3,unreviewed,
-X06886,src/mvdm-host/wow32/wmsgcb.c,insert,155,124,0,8,unreviewed,
-X06887,src/mvdm-host/wow32/wmsgcb.c,replace,184,161,8,1,unreviewed,
-X06888,src/mvdm-host/wow32/wmsgem.c,insert,73,25,0,1,unreviewed,
-X06889,src/mvdm-host/wow32/wmsgem.c,insert,74,28,0,1,unreviewed,
-X06890,src/mvdm-host/wow32/wmsgem.c,insert,143,98,0,2,unreviewed,
-X06891,src/mvdm-host/wow32/wmsgem.c,insert,163,120,0,2,unreviewed,
-X06892,src/mvdm-host/wow32/wmsgem.c,replace,237,196,1,1,unreviewed,
-X06893,src/mvdm-host/wow32/wmsglb.c,insert,73,22,0,1,unreviewed,
-X06894,src/mvdm-host/wow32/wmsglb.c,insert,74,25,0,1,unreviewed,
-X06895,src/mvdm-host/wow32/wmsglb.c,insert,158,110,0,2,unreviewed,
-X06896,src/mvdm-host/wow32/wmsglb.c,insert,178,132,0,2,unreviewed,
-X06897,src/mvdm-host/wow32/wmsglb.c,replace,240,196,1,1,unreviewed,
-X06898,src/mvdm-host/wow32/wmsgsbm.c,insert,43,25,0,1,unreviewed,
-X06899,src/mvdm-host/wow32/wmtbl32.c,insert,1328,1327,0,1,unreviewed,
-X06900,src/mvdm-host/wow32/wmtbl32.h,insert,28,28,0,1,unreviewed,
-X06901,src/mvdm-host/wow32/wmtbl32.h,insert,33,34,0,1,unreviewed,
-X06902,src/mvdm-host/wow32/wole2.c,insert,19,19,0,2,unreviewed,
-X06903,src/mvdm-host/wow32/wole2.c,insert,95,96,0,1,unreviewed,
-X06904,src/mvdm-host/wow32/wole2.c,insert,96,99,0,1,unreviewed,
-X06905,src/mvdm-host/wow32/wole2.c,insert,121,123,0,2,unreviewed,
-X06906,src/mvdm-host/wow32/wole2.c,insert,122,127,0,1,unreviewed,
-X06907,src/mvdm-host/wow32/wole2.c,insert,309,315,0,2,unreviewed,
-X06908,src/mvdm-host/wow32/wole2.c,replace,375,383,16,7,unreviewed,
-X06909,src/mvdm-host/wow32/wole2.c,replace,397,396,1,1,unreviewed,
-X06910,src/mvdm-host/wow32/wole2.c,replace,406,405,1,3,unreviewed,
-X06911,src/mvdm-host/wow32/wow32.c,insert,22,22,0,2,unreviewed,
-X06912,src/mvdm-host/wow32/wow32.c,insert,34,36,0,2,unreviewed,
-X06913,src/mvdm-host/wow32/wow32.c,insert,37,41,0,1,unreviewed,
-X06914,src/mvdm-host/wow32/wow32.c,insert,41,46,0,1,unreviewed,
-X06915,src/mvdm-host/wow32/wow32.c,insert,42,48,0,1,unreviewed,
-X06916,src/mvdm-host/wow32/wow32.c,insert,60,63,0,2,unreviewed,
-X06917,src/mvdm-host/wow32/wow32.c,insert,61,67,0,1,unreviewed,
-X06918,src/mvdm-host/wow32/wow32.c,insert,72,77,0,2,unreviewed,
-X06919,src/mvdm-host/wow32/wow32.c,insert,73,81,0,1,unreviewed,
-X06920,src/mvdm-host/wow32/wow32.c,insert,79,86,0,2,unreviewed,
-X06921,src/mvdm-host/wow32/wow32.c,insert,90,92,0,2,unreviewed,
-X06922,src/mvdm-host/wow32/wow32.c,insert,91,96,0,1,unreviewed,
-X06923,src/mvdm-host/wow32/wow32.c,insert,95,101,0,1,unreviewed,
-X06924,src/mvdm-host/wow32/wow32.c,insert,184,191,0,1,unreviewed,
-X06925,src/mvdm-host/wow32/wow32.c,insert,187,195,0,1,unreviewed,
-X06926,src/mvdm-host/wow32/wow32.c,insert,205,197,0,2,unreviewed,
-X06927,src/mvdm-host/wow32/wow32.c,insert,206,201,0,1,unreviewed,
-X06928,src/mvdm-host/wow32/wow32.c,delete,287,283,1,0,unreviewed,
-X06929,src/mvdm-host/wow32/wow32.c,insert,289,284,0,1,unreviewed,
-X06930,src/mvdm-host/wow32/wow32.c,insert,548,541,0,2,unreviewed,
-X06931,src/mvdm-host/wow32/wow32.c,insert,549,545,0,1,unreviewed,
-X06932,src/mvdm-host/wow32/wow32.c,replace,590,587,1,4,unreviewed,
-X06933,src/mvdm-host/wow32/wow32.c,replace,596,596,1,1,unreviewed,
-X06934,src/mvdm-host/wow32/wow32.c,replace,675,675,1,1,unreviewed,
-X06935,src/mvdm-host/wow32/wow32.c,replace,680,680,1,2,unreviewed,
-X06936,src/mvdm-host/wow32/wow32.c,replace,682,683,1,4,unreviewed,
-X06937,src/mvdm-host/wow32/wow32.c,insert,725,729,0,1,unreviewed,
-X06938,src/mvdm-host/wow32/wow32.c,insert,732,737,0,1,unreviewed,
-X06939,src/mvdm-host/wow32/wow32.c,insert,739,745,0,1,unreviewed,
-X06940,src/mvdm-host/wow32/wow32.c,insert,819,766,0,2,unreviewed,
-X06941,src/mvdm-host/wow32/wow32.c,insert,820,770,0,1,unreviewed,
-X06942,src/mvdm-host/wow32/wow32.c,insert,828,779,0,1,unreviewed,
-X06943,src/mvdm-host/wow32/wow32.c,insert,884,819,0,2,unreviewed,
-X06944,src/mvdm-host/wow32/wow32.c,insert,885,823,0,1,unreviewed,
-X06945,src/mvdm-host/wow32/wow32.c,insert,927,863,0,2,unreviewed,
-X06946,src/mvdm-host/wow32/wow32.c,insert,928,867,0,1,unreviewed,
-X06947,src/mvdm-host/wow32/wow32.c,insert,932,870,0,2,unreviewed,
-X06948,src/mvdm-host/wow32/wow32.c,insert,933,874,0,1,unreviewed,
-X06949,src/mvdm-host/wow32/wow32.c,insert,967,892,0,2,unreviewed,
-X06950,src/mvdm-host/wow32/wow32.c,insert,968,896,0,1,unreviewed,
-X06951,src/mvdm-host/wow32/wow32.c,insert,970,899,0,1,unreviewed,
-X06952,src/mvdm-host/wow32/wow32.c,insert,1060,905,0,2,unreviewed,
-X06953,src/mvdm-host/wow32/wow32.c,insert,1061,909,0,1,unreviewed,
-X06954,src/mvdm-host/wow32/wow32.c,insert,1087,921,0,2,unreviewed,
-X06955,src/mvdm-host/wow32/wow32.c,insert,1088,925,0,1,unreviewed,
-X06956,src/mvdm-host/wow32/wow32.c,replace,1162,1000,2,4,unreviewed,
-X06957,src/mvdm-host/wow32/wow32.c,insert,1167,1006,0,1,unreviewed,
-X06958,src/mvdm-host/wow32/wow32.c,insert,1168,1009,0,1,unreviewed,
-X06959,src/mvdm-host/wow32/wow32.c,insert,1171,1012,0,1,unreviewed,
-X06960,src/mvdm-host/wow32/wow32.c,insert,1172,1015,0,1,unreviewed,
-X06961,src/mvdm-host/wow32/wow32.c,insert,1196,1040,0,2,unreviewed,
-X06962,src/mvdm-host/wow32/wow32.c,insert,1211,1056,0,2,unreviewed,
-X06963,src/mvdm-host/wow32/wow32.c,insert,1219,1062,0,2,unreviewed,
-X06964,src/mvdm-host/wow32/wow32.c,insert,1236,1081,0,1,unreviewed,
-X06965,src/mvdm-host/wow32/wow32.c,insert,1237,1084,0,1,unreviewed,
-X06966,src/mvdm-host/wow32/wow32.c,replace,1244,1092,1,2,unreviewed,
-X06967,src/mvdm-host/wow32/wow32.c,insert,1260,1104,0,2,unreviewed,
-X06968,src/mvdm-host/wow32/wow32.c,insert,1261,1108,0,1,unreviewed,
-X06969,src/mvdm-host/wow32/wow32.c,insert,1282,1118,0,2,unreviewed,
-X06970,src/mvdm-host/wow32/wow32.c,insert,1283,1122,0,1,unreviewed,
-X06971,src/mvdm-host/wow32/wow32.c,replace,1288,1128,2,7,unreviewed,
-X06972,src/mvdm-host/wow32/wow32.c,insert,1346,1145,0,2,unreviewed,
-X06973,src/mvdm-host/wow32/wow32.c,insert,1347,1149,0,1,unreviewed,
-X06974,src/mvdm-host/wow32/wow32.c,insert,1382,1185,0,1,unreviewed,
-X06975,src/mvdm-host/wow32/wow32.c,insert,1836,1518,0,2,unreviewed,
-X06976,src/mvdm-host/wow32/wow32.c,insert,1837,1522,0,1,unreviewed,
-X06977,src/mvdm-host/wow32/wow32.c,insert,1951,1636,0,1,unreviewed,
-X06978,src/mvdm-host/wow32/wow32.c,insert,1952,1639,0,1,unreviewed,
-X06979,src/mvdm-host/wow32/wow32.c,insert,1972,1659,0,1,unreviewed,
-X06980,src/mvdm-host/wow32/wow32.c,insert,1973,1662,0,1,unreviewed,
-X06981,src/mvdm-host/wow32/wow32.c,insert,2060,1712,0,2,unreviewed,
-X06982,src/mvdm-host/wow32/wow32.c,insert,2061,1716,0,1,unreviewed,
-X06983,src/mvdm-host/wow32/wow32.c,insert,2063,1719,0,1,unreviewed,
-X06984,src/mvdm-host/wow32/wow32.c,insert,2072,1728,0,1,unreviewed,
-X06985,src/mvdm-host/wow32/wow32.c,insert,2073,1731,0,1,unreviewed,
-X06986,src/mvdm-host/wow32/wow32.c,insert,2075,1734,0,1,unreviewed,
-X06987,src/mvdm-host/wow32/wow32.c,insert,2081,1740,0,1,unreviewed,
-X06988,src/mvdm-host/wow32/wow32.c,insert,2082,1743,0,1,unreviewed,
-X06989,src/mvdm-host/wow32/wow32.c,insert,2084,1746,0,1,unreviewed,
-X06990,src/mvdm-host/wow32/wow32.c,insert,2101,1764,0,1,unreviewed,
-X06991,src/mvdm-host/wow32/wow32.c,insert,2103,1766,0,1,unreviewed,
-X06992,src/mvdm-host/wow32/wow32.c,insert,2104,1769,0,1,unreviewed,
-X06993,src/mvdm-host/wow32/wow32.c,insert,2112,1777,0,1,unreviewed,
-X06994,src/mvdm-host/wow32/wow32.c,insert,2113,1780,0,1,unreviewed,
-X06995,src/mvdm-host/wow32/wow32.c,insert,2115,1783,0,1,unreviewed,
-X06996,src/mvdm-host/wow32/wow32.c,insert,2462,1788,0,2,unreviewed,
-X06997,src/mvdm-host/wow32/wow32.c,insert,2463,1792,0,1,unreviewed,
-X06998,src/mvdm-host/wow32/wow32.c,insert,2647,1977,0,1,unreviewed,
-X06999,src/mvdm-host/wow32/wow32.c,replace,2655,1986,2,2,unreviewed,
-X07000,src/mvdm-host/wow32/wow32.c,insert,2945,2225,0,2,unreviewed,
-X07001,src/mvdm-host/wow32/wow32.c,insert,2946,2229,0,1,unreviewed,
-X07002,src/mvdm-host/wow32/wow32.c,insert,2947,2231,0,34,unreviewed,
-X07003,src/mvdm-host/wow32/wow32.c,insert,3199,2269,0,2,unreviewed,
+X06877,src/mvdm-host/wow32/wmsgbm.c,insert,43,25,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06878,src/mvdm-host/wow32/wmsgbm.h,insert,28,28,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06879,src/mvdm-host/wow32/wmsgcb.c,insert,17,17,0,1,pending-owner-decision,P88 s23-control-message-review.md: Ownership flags shared with the existing call-finalizer; production combo conversion and wow_message_unwind16 consume the same call-local record. No new resource table.
+X06880,src/mvdm-host/wow32/wmsgcb.c,insert,18,19,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06881,src/mvdm-host/wow32/wmsgcb.c,insert,62,24,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06882,src/mvdm-host/wow32/wmsgcb.c,insert,63,27,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06883,src/mvdm-host/wow32/wmsgcb.c,insert,138,103,0,1,pending-owner-decision,P88 s23-control-message-review.md: GETPSZPTR can succeed before AddParamMap refresh raises; record successful borrow before the next operation. Existing combo_dir_cases mode3 injects that exact exception and checks the outer mapping remains owned.
+X06884,src/mvdm-host/wow32/wmsgcb.c,insert,139,105,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06885,src/mvdm-host/wow32/wmsgcb.c,replace,140,107,1,3,pending-owner-decision,P88 s23-control-message-review.md: AddParamMap can return failure; mark mapping ownership only on success. Otherwise normal or exceptional unthunk removes an outer same-pointer reference. Existing four-mode exact-body combo test covers failure and nested ownership.
+X06886,src/mvdm-host/wow32/wmsgcb.c,insert,155,124,0,8,pending-owner-decision,"P88 s23-control-message-review.md: Use immutable Parm16 OLDCB_DIR and original guest key, consume flags once. Actual wowhooks.c CallWndProc/filter paths replace mpex.uMsg/lParam from hook output before unthunk; original switch on mutable uMsg can skip release. Existing combo test mutates both fields and checks zero leaks and outer reference preservation. This is synchronous call cleanup, not a second state machine."
+X06887,src/mvdm-host/wow32/wmsgcb.c,replace,184,161,8,1,pending-owner-decision,"P88 s23-control-message-review.md: Original CB_DIR branch checks current compatibility state and deletes by mutable native lParam without acquisition proof. Reinstating it alongside the immutable-key cleanup permits an unrelated hook-rewritten CB_DIR to delete another mapping. The early owner-specific branch replaces it; FREEPSZPTR is empty in production wow32.h, so its omission does not remove a release provider. No other original switch branch is omitted."
+X06888,src/mvdm-host/wow32/wmsgem.c,insert,73,25,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06889,src/mvdm-host/wow32/wmsgem.c,insert,74,28,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06890,src/mvdm-host/wow32/wmsgem.c,insert,143,98,0,2,pending-owner-decision,"P88 s23-control-message-review.md: EM_REPLACESEL LocalAlloc failure must return converter failure; original logs then returns TRUE with null replacement text. ThunkMsg16/fThunkSucceeded and actual send/hook callers reject failed conversion. Keeping a one-line failure return preserves the original allocator and successful conversion; source control-flow counterexample, not a claimed new runtime test."
+X06891,src/mvdm-host/wow32/wmsgem.c,insert,163,120,0,2,pending-owner-decision,P88 s23-control-message-review.md: EM_SETTABSTOPS STACKORHEAPALLOC uses existing heap fallback; null allocation otherwise reaches getintarray16 with a null destination and positive count. One null check prevents that write and propagates converter failure. No new allocation path or algorithm.
+X06892,src/mvdm-host/wow32/wmsgem.c,replace,237,196,1,1,pending-owner-decision,"P88 s23-control-message-review.md: Original allocation tests INT32(wParam)>0 (signed16); original cleanup tests unsigned WORD>0. With wParam=0xffff, allocation is skipped but cleanup can free the unconverted guest lParam. Reuse the exact allocation predicate in cleanup. INT32 macro is signed16 extension; existing STACKORHEAPFREE frees pointers different from the scratch buffer. This is an explicit source counterexample, not inference from adapter dependencies."
+X06893,src/mvdm-host/wow32/wmsglb.c,insert,73,22,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06894,src/mvdm-host/wow32/wmsglb.c,insert,74,25,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06895,src/mvdm-host/wow32/wmsglb.c,insert,158,110,0,2,pending-owner-decision,"P88 s23-control-message-review.md: LB_GETSELITEMS requests an output array through STACKORHEAPALLOC (wstruc.h:26-28). For a count exceeding MsgBuffer, malloc_w can return null; the original converter still returns TRUE and hands USER32 a null output buffer for a positive count. The one-line failure return propagates through ThunkMsg16's converter result and prevents sending that invalid host buffer. Preserve original allocation and successful path. Source control-flow evidence; no new runtime result claimed."
+X06896,src/mvdm-host/wow32/wmsglb.c,insert,178,132,0,2,pending-owner-decision,"P88 s23-control-message-review.md: LB_SETTABSTOPS with positive signed count larger than MsgBuffer uses malloc_w; on failure original getintarray16 receives a null destination and positive count. The single null check prevents the host write and reports failed conversion. Original allocator, conversion and cleanup remain unchanged."
+X06897,src/mvdm-host/wow32/wmsglb.c,replace,240,196,1,1,pending-owner-decision,"P88 s23-control-message-review.md: ThunkLBMsg16 tests INT32(Parm16.WndProc.wParam)>0 before allocating tab stops, while the original UnThunkLBMsg16 uses unsigned WORD>0. For 0xffff the former skips allocation, leaving the initial guest lParam from ThunkMsg16, but the latter calls STACKORHEAPFREE on that value. wow32.h:473 sign-extends INT16; wstruc.h:30-31 frees non-null pointers unequal to MsgBuffer. Reusing the exact allocation predicate prevents invalid free without a new state variable or cleanup path. Concrete source counterexample; not a claimed runtime regression result."
+X06898,src/mvdm-host/wow32/wmsgsbm.c,insert,43,25,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06899,src/mvdm-host/wow32/wmtbl32.c,insert,1328,1327,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06900,src/mvdm-host/wow32/wmtbl32.h,insert,28,28,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06901,src/mvdm-host/wow32/wmtbl32.h,insert,33,34,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06902,src/mvdm-host/wow32/wole2.c,insert,19,19,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06903,src/mvdm-host/wow32/wole2.c,insert,95,96,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06904,src/mvdm-host/wow32/wole2.c,insert,96,99,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06905,src/mvdm-host/wow32/wole2.c,insert,121,123,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06906,src/mvdm-host/wow32/wole2.c,insert,122,127,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06907,src/mvdm-host/wow32/wole2.c,insert,309,315,0,2,pending-owner-decision,"P88 s23-control-message-review.md: GetHtaskAliasProcessName needs a separate initialized byte-result count to release its VirtualAlloc buffer on all successful-query exits, including no matching process and absent image name. Original cNameBufferSize holds capacity, so returning it on those exits is incorrect. This single local count serves conversion and common cleanup without another state machine."
+X06908,src/mvdm-host/wow32/wole2.c,replace,375,383,16,7,pending-owner-decision,"P88 s23-control-message-review.md: Original XP passes ImageName.Length (UNICODE_STRING bytes) as WideCharToMultiByte character count, permitting reads beyond the counted name, and allows the entire destination capacity before writing a terminator at that capacity. The actual wkernel.c consumer supplies a bounded guest-name buffer. Existing RtlUnicodeToMultiByteN accepts bytes and receives capacity-1; actual count bounds the terminator. Keep original query/alias algorithm; no copied conversion implementation. Existing wow_module_alias_fixture exercises full, four-byte and one-byte buffers; final-version run pending."
+X06909,src/mvdm-host/wow32/wole2.c,replace,397,396,1,1,pending-owner-decision,P88 s23-control-message-review.md: Returning immediately when a matching process has no ImageName skips VirtualFree of the successfully queried process list. Break reuses the single final cleanup; zero initialized copied preserves original return value. This and the successful conversion break are paired with XP line406 cleanup.
+X06910,src/mvdm-host/wow32/wole2.c,replace,406,405,1,3,pending-owner-decision,"P88 s23-control-message-review.md: Original successful NtQuerySystemInformation buffer leaks on successful-name, nameless-process and unmatched-process exits. One VirtualFree at common exit releases the exact original allocation, returning the initialized conversion byte count. Original allocation/query failure cleanup remains. No new allocation or lifetime registry."
+X06911,src/mvdm-host/wow32/wow32.c,insert,22,22,0,2,pending-owner-decision,P88 s23-control-message-review.md: Declares the synchronous thunk borrow/exception boundary used at XP1244/1288. wow_user_thunk_scope.c owns bounded USER borrowing and restores fWhoCalled/fThunkDDEmsg across nested original thunks in finally. Direct original dispatch has neither the modern private-USER view lifetime nor nested-mode restoration. Keep typed declarations; duplicate provider include at EOF removed.
+X06912,src/mvdm-host/wow32/wow32.c,insert,34,36,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06913,src/mvdm-host/wow32/wow32.c,insert,37,41,0,1,pending-owner-decision,"P88 s23-control-message-review.md: wow_registry.h binds the original registry calls to the existing per-worker registry projection. Host HKLM is not the portable runtime's registry identity; mvdm_shadow_registry.c open_section/query functions consume package projection and controlled host sections. Removing only this include silently binds different storage, not original guest registry semantics. Preserve original read algorithm rather than moving it to a shim."
+X06914,src/mvdm-host/wow32/wow32.c,insert,41,46,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06915,src/mvdm-host/wow32/wow32.c,insert,42,48,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06916,src/mvdm-host/wow32/wow32.c,insert,60,63,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06917,src/mvdm-host/wow32/wow32.c,insert,61,67,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06918,src/mvdm-host/wow32/wow32.c,insert,72,77,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06919,src/mvdm-host/wow32/wow32.c,insert,73,81,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06920,src/mvdm-host/wow32/wow32.c,insert,79,86,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06921,src/mvdm-host/wow32/wow32.c,insert,90,92,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06922,src/mvdm-host/wow32/wow32.c,insert,91,96,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06923,src/mvdm-host/wow32/wow32.c,insert,95,101,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06924,src/mvdm-host/wow32/wow32.c,insert,184,191,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06925,src/mvdm-host/wow32/wow32.c,insert,187,195,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06926,src/mvdm-host/wow32/wow32.c,insert,205,197,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06927,src/mvdm-host/wow32/wow32.c,insert,206,201,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06928,src/mvdm-host/wow32/wow32.c,delete,287,283,1,0,pending-owner-decision,"P88 s23-control-message-review.md: Original GdiQueryTable call requires the private XP GDI table ABI. Current native GDI32 does export that name (verified; absence is NOT claimed), but selected Windows SDK10.0.22621 x86 gdi32.lib contains no GdiQueryTable import; repository has no provider/import binding. Direct restoration introduces an unresolved link and initializing this XP ENTRYWOW layout with a modern undocumented table is not a proved equivalent boundary. Existing public GDI/alias binding remains. Minimal present choice is the one omitted call; declarations/original conversion code are retained. Adding a private import/table adapter is not justified merely to remove one diff."
+X06929,src/mvdm-host/wow32/wow32.c,insert,289,284,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06930,src/mvdm-host/wow32/wow32.c,insert,548,541,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06931,src/mvdm-host/wow32/wow32.c,insert,549,545,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06932,src/mvdm-host/wow32/wow32.c,replace,590,587,1,4,pending-owner-decision,"P88 s23-control-message-review.md: W32Init stores pszSystemDirectory for subsequent guest module/file lookup. system_root.c returns the configured package system directory, whereas GetSystemDirectory selects host Windows System32, which does not contain this package's original guest media. Failure check prevents publishing an uninitialized/partial directory. Same original initialization flow and bounded buffer are retained."
+X06933,src/mvdm-host/wow32/wow32.c,replace,596,596,1,1,pending-owner-decision,"P88 s23-control-message-review.md: W32Init pszWindowsDirectory must identify the runtime's Windows/package directory; host GetWindowsDirectory names the unrelated modern installation. Uses the existing shared system_root provider, not a second path search. Original failure branch remains."
+X06934,src/mvdm-host/wow32/wow32.c,replace,675,675,1,1,pending-owner-decision,P88 s23-control-message-review.md: Capture the original RegOpenKeyEx return code so missing optional WOW configuration can use the original defaults while real errors still fail. This is paired with XP680/682; no new key or registry state.
+X06935,src/mvdm-host/wow32/wow32.c,replace,680,680,1,2,pending-owner-decision,P88 s23-control-message-review.md: Closing parenthesis pairs the captured RegOpenKeyEx result at XP675. Necessary syntax for discriminating ERROR_FILE_NOT_FOUND from allocation/access errors; keep as one original call.
+X06936,src/mvdm-host/wow32/wow32.c,replace,682,683,1,4,pending-owner-decision,"P88 s23-control-message-review.md: A portable modern installation need not contain XP Control/WOW. open_section explicitly returns ERROR_FILE_NOT_FOUND for missing sections; XP would abort W32Init before its existing SharedWowTimeout and compatibility defaults. Only that error continues with null key; other errors remain failure. Original query/default/close flow remains, no synthetic success/key creation."
+X06937,src/mvdm-host/wow32/wow32.c,insert,725,729,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06938,src/mvdm-host/wow32/wow32.c,insert,732,737,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06939,src/mvdm-host/wow32/wow32.c,insert,739,745,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06940,src/mvdm-host/wow32/wow32.c,insert,819,766,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06941,src/mvdm-host/wow32/wow32.c,insert,820,770,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06942,src/mvdm-host/wow32/wow32.c,insert,828,779,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06943,src/mvdm-host/wow32/wow32.c,insert,884,819,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06944,src/mvdm-host/wow32/wow32.c,insert,885,823,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06945,src/mvdm-host/wow32/wow32.c,insert,927,863,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06946,src/mvdm-host/wow32/wow32.c,insert,928,867,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06947,src/mvdm-host/wow32/wow32.c,insert,932,870,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06948,src/mvdm-host/wow32/wow32.c,insert,933,874,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06949,src/mvdm-host/wow32/wow32.c,insert,967,892,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06950,src/mvdm-host/wow32/wow32.c,insert,968,896,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06951,src/mvdm-host/wow32/wow32.c,insert,970,899,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06952,src/mvdm-host/wow32/wow32.c,insert,1060,905,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06953,src/mvdm-host/wow32/wow32.c,insert,1061,909,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06954,src/mvdm-host/wow32/wow32.c,insert,1087,921,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06955,src/mvdm-host/wow32/wow32.c,insert,1088,925,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06956,src/mvdm-host/wow32/wow32.c,replace,1162,1000,2,4,pending-owner-decision,P88 s23-control-message-review.md: Exception filters run before finally/unwind and can run before PTD/stack acquisition. Initialize ptd and vpCurrentStack and record whether the original API stack was established; otherwise passing uninitialized values or restoring a nonexistent frame corrupts error handling. Actual selected W32Dispatch/W32Exception fixture covers phase1 pre-setup and later callback phases.
+X06957,src/mvdm-host/wow32/wow32.c,insert,1167,1006,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06958,src/mvdm-host/wow32/wow32.c,insert,1168,1009,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06959,src/mvdm-host/wow32/wow32.c,insert,1171,1012,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06960,src/mvdm-host/wow32/wow32.c,insert,1172,1015,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06961,src/mvdm-host/wow32/wow32.c,insert,1196,1040,0,2,pending-owner-decision,P88 s23-control-message-review.md: Set fStackEstablished only after original current API frame/stack acquisition. Paired with XP1162/1288: the exception path must distinguish failure before setup from a callback failure after it. Existing dispatch exception fixture asserts no stack restore in pre-setup phase and exact restoration in established phases.
+X06962,src/mvdm-host/wow32/wow32.c,insert,1211,1056,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06963,src/mvdm-host/wow32/wow32.c,insert,1219,1062,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06964,src/mvdm-host/wow32/wow32.c,insert,1236,1081,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06965,src/mvdm-host/wow32/wow32.c,insert,1237,1084,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06966,src/mvdm-host/wow32/wow32.c,replace,1244,1092,1,2,pending-owner-decision,"P88 s23-control-message-review.md: Modern USER private views are borrowed for one synchronous thunk, and nested calls can change original fWhoCalled/fThunkDDEmsg. wow_user_invoke_thunk captures original mode, enters the existing borrow scope and releases/restores in finally. Direct thunk invocation bypasses those required view lifetimes. The original thunk and W32Exception policy remain owners; no queue or replacement dispatcher."
+X06967,src/mvdm-host/wow32/wow32.c,insert,1260,1104,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06968,src/mvdm-host/wow32/wow32.c,insert,1261,1108,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06969,src/mvdm-host/wow32/wow32.c,insert,1282,1118,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06970,src/mvdm-host/wow32/wow32.c,insert,1283,1122,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06971,src/mvdm-host/wow32/wow32.c,replace,1288,1128,2,7,pending-owner-decision,"P88 s23-control-message-review.md: A callback can leave ptd->vpStack on a nested frame when first-pass W32Exception runs. Passing the established API entry lets the original policy target RET_FORCETASKEXIT at the frame actually resumed; after unwind the handler restores logical and CPU stacks only if established. wow_dispatch_exception_fixture phases5/6 verify pending callback identity and correct kill target, phases7/8 native modal handoff. Original filter alone targets the nested frame. Existing final-version fixture will be rerun."
+X06972,src/mvdm-host/wow32/wow32.c,insert,1346,1145,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06973,src/mvdm-host/wow32/wow32.c,insert,1347,1149,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06974,src/mvdm-host/wow32/wow32.c,insert,1382,1185,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06975,src/mvdm-host/wow32/wow32.c,insert,1836,1518,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06976,src/mvdm-host/wow32/wow32.c,insert,1837,1522,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06977,src/mvdm-host/wow32/wow32.c,insert,1951,1636,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06978,src/mvdm-host/wow32/wow32.c,insert,1952,1639,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06979,src/mvdm-host/wow32/wow32.c,insert,1972,1659,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06980,src/mvdm-host/wow32/wow32.c,insert,1973,1662,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06981,src/mvdm-host/wow32/wow32.c,insert,2060,1712,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06982,src/mvdm-host/wow32/wow32.c,insert,2061,1716,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06983,src/mvdm-host/wow32/wow32.c,insert,2063,1719,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06984,src/mvdm-host/wow32/wow32.c,insert,2072,1728,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06985,src/mvdm-host/wow32/wow32.c,insert,2073,1731,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06986,src/mvdm-host/wow32/wow32.c,insert,2075,1734,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06987,src/mvdm-host/wow32/wow32.c,insert,2081,1740,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06988,src/mvdm-host/wow32/wow32.c,insert,2082,1743,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06989,src/mvdm-host/wow32/wow32.c,insert,2084,1746,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06990,src/mvdm-host/wow32/wow32.c,insert,2101,1764,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06991,src/mvdm-host/wow32/wow32.c,insert,2103,1766,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06992,src/mvdm-host/wow32/wow32.c,insert,2104,1769,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06993,src/mvdm-host/wow32/wow32.c,insert,2112,1777,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06994,src/mvdm-host/wow32/wow32.c,insert,2113,1780,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06995,src/mvdm-host/wow32/wow32.c,insert,2115,1783,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06996,src/mvdm-host/wow32/wow32.c,insert,2462,1788,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06997,src/mvdm-host/wow32/wow32.c,insert,2463,1792,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06998,src/mvdm-host/wow32/wow32.c,insert,2647,1977,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X06999,src/mvdm-host/wow32/wow32.c,replace,2655,1986,2,2,pending-owner-decision,"P88 s23-control-message-review.md: W32ExitWowProcess retains original ExitVDM then ExitProcess, preceded by NtvdmAuthorizeExit. mvdm_softpc_event_thread.c waits for the existing server/worker-close owner and accounts for service loss. Direct ExitVDM/ExitProcess bypasses that broker-owned lifetime and can destroy a shared worker before authorization. Reuse the single existing exit entry, no alternate cleanup."
+X07000,src/mvdm-host/wow32/wow32.c,insert,2945,2225,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X07001,src/mvdm-host/wow32/wow32.c,insert,2946,2229,0,1,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
+X07002,src/mvdm-host/wow32/wow32.c,insert,2947,2231,0,34,pending-owner-decision,"P88 s23-control-message-review.md: Four narrow C-owned projections expose original private mode/frame state and original W32Exception policy to B through wow_thunk_provider, bound by wow32-dll-entry-bridge.c. B cannot directly depend on C private layouts under the approved architecture. Exception projection temporarily selects the established API frame only during the original filter and restores pending callback identity in finally. Removing it either breaks the binding or recreates C layout/policy in B. Capture/restore/frame operate existing data, no second registry/state machine. Redundant include removed; original symbols/types retained."
+X07003,src/mvdm-host/wow32/wow32.c,insert,3199,2269,0,2,restored-delivered,P88 original layout or redundant identical status definition restored; exclusions unchanged; per-file proof records the exact change.; P88 build/dual26/core5/Full32 passed
 X07004,src/mvdm-host/wow32/wow32.h,insert,23,22,0,1,unreviewed,
 X07005,src/mvdm-host/wow32/wow32.h,insert,24,25,0,1,unreviewed,
 X07006,src/mvdm-host/wow32/wow32.h,insert,28,28,0,1,unreviewed,

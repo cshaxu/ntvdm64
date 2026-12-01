@@ -108,7 +108,7 @@ USHORT __cdecl getSS(void) {
 USHORT __cdecl getSP(void) { return cpu_sp; }
 void __cdecl setSS(USHORT value) { cpu_ss=value; }
 void __cdecl setSP(USHORT value) { cpu_sp=value; ++sets; }
-BOOL Sim32FlushVDMPointer(ULONG address,USHORT count,PBYTE bytes,BOOL mode)
+BOOL __cdecl Sim32FlushVDMPointer(ULONG address,USHORT count,PBYTE bytes,BOOL mode)
 { (void)address;(void)count;(void)bytes;(void)mode; ++errors; return FALSE; }
 VOID __cdecl BlockWOWIdle(BOOL blocking)
 {
@@ -177,7 +177,6 @@ ULONG WINAPI wow_user_invoke_thunk(LPFNW32 thunk,PVDMFRAME supplied)
         VPWNDPROC marked;
         /* XP USER encodes both high selector bits; preserve selector RPL/TI. */
         MarkWOWProc((VPWNDPROC)0x12370056, marked);
-        callback_words.iClass=WOWCLASS_WIN16;
         callback_words.hModule=(HANDLE)0x5678;
         (void)W32Win16WndProcEx((HWND)1,WM_USER+7,0x4567,-17,
             marked,&callback_words);

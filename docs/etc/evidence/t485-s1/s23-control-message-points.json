@@ -1,0 +1,1765 @@
+[
+  {
+    "before": {
+      "order": 962,
+      "path": "src/mvdm-host/wow32/wmsgbm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgbm.c",
+      "original_blob": "49af3f04e96fff6d72a7a17f221f12fe56a07354",
+      "original_sha256": "97fc40e12c5aaed2931202496c51c98f22d19a5ce713301eb9173c4290c02288",
+      "current_sha256": "5b4c43162d30afa1c7b14cee4d8bf0cbe8cac52df76d64a058cb4b9c383d9e22",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 21,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 962,
+      "path": "src/mvdm-host/wow32/wmsgbm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgbm.c",
+      "original_blob": "49af3f04e96fff6d72a7a17f221f12fe56a07354",
+      "original_sha256": "97fc40e12c5aaed2931202496c51c98f22d19a5ce713301eb9173c4290c02288",
+      "current_sha256": "1fddedd8d7c17d8ae0ee7b615647117931cf9cc57a58db4e13ef4567a2fa71fe",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 32,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 43,
+        "current_line": 25,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 43\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 61,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 963,
+      "path": "src/mvdm-host/wow32/wmsgbm.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgbm.h",
+      "original_blob": "5c1649c1f394f7620ebe8fa9cb9da050ff2228e6",
+      "original_sha256": "7b97c720ec18d1f703abea9df2088893d41568060314f2573b6471b0e5d3259b",
+      "current_sha256": "4c6ce27aff3c3b0221c4dedb82e7b0443910165f2ff13fa334ac651ec42a8837",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 3,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 963,
+      "path": "src/mvdm-host/wow32/wmsgbm.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgbm.h",
+      "original_blob": "5c1649c1f394f7620ebe8fa9cb9da050ff2228e6",
+      "original_sha256": "7b97c720ec18d1f703abea9df2088893d41568060314f2573b6471b0e5d3259b",
+      "current_sha256": "68a56be86cf351d08b82b1058f7bf92d9f73f69ef931b35f22b6e1dc9ea09d45",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 28,
+        "current_line": 28,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 28\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 20,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 964,
+      "path": "src/mvdm-host/wow32/wmsgcb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgcb.c",
+      "original_blob": "3f032c86c815fbf6039d40d733908ab5ae7e7b5e",
+      "original_sha256": "6cd36bf54841b716a3b9bb549e89a4f3fd6ed38fe80bf8dbd10a91251b97b699",
+      "current_sha256": "0e5532412f14513f1725fb01391cdd5dd4b9ad61dd532df690f9a32582b207f3",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 68,
+      "nonerror_points": 9,
+      "nonerror_lines": 27,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 964,
+      "path": "src/mvdm-host/wow32/wmsgcb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgcb.c",
+      "original_blob": "3f032c86c815fbf6039d40d733908ab5ae7e7b5e",
+      "original_sha256": "6cd36bf54841b716a3b9bb549e89a4f3fd6ed38fe80bf8dbd10a91251b97b699",
+      "current_sha256": "4aceaa22268890a762699b09f7cfac6d39da246350be79fecf51884f2b19449b",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 97,
+      "nonerror_points": 5,
+      "nonerror_lines": 25,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 17,
+        "current_line": 17,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#include \"compat/include/wow_message_progress.h\"\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 18,
+        "current_line": 19,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 18\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 62,
+        "current_line": 24,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 22\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 63,
+        "current_line": 27,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 63\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 138,
+        "current_line": 103,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "                if (lpmpex->lParam) lpmpex->MsgBuffer->ownershipFlags = WOW_TEXT_ACTIVE;\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 139,
+        "current_line": 105,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 139\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 140,
+        "current_line": 107,
+        "removed": 1,
+        "added": 3,
+        "old": "                    AddParamMap(lpmpex->lParam, lpmpex->Parm16.WndProc.lParam);\n",
+        "new": "                    if (AddParamMap(lpmpex->lParam, lpmpex->Parm16.WndProc.lParam))\n                        lpmpex->MsgBuffer->ownershipFlags |= WOW_TEXT_MAPPED;\n#line 141\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 155,
+        "current_line": 124,
+        "removed": 0,
+        "added": 8,
+        "old": "",
+        "new": "    if (lpmpex->Parm16.WndProc.wMsg == OLDCB_DIR) {\n        DWORD owned = lpmpex->MsgBuffer->ownershipFlags;\n        lpmpex->MsgBuffer->ownershipFlags = 0;\n        if (owned & WOW_TEXT_MAPPED)\n            DeleteParamMap(lpmpex->Parm16.WndProc.lParam, PARAM_16, NULL);\n        return;\n    }\n#line 155\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 184,
+        "current_line": 161,
+        "removed": 8,
+        "added": 1,
+        "old": "        case CB_DIR:\n            if (W32CheckThunkParamFlag()) {\n                DeleteParamMap(lpmpex->lParam, PARAM_32, NULL);\n            }\n\n            FREEPSZPTR((LPSZ)lpmpex->lParam);\n            break;\n\n",
+        "new": "#line 192\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 17,
+        "current_line": 17,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 138,
+        "current_line": 140,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 140,
+        "current_line": 144,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "insert",
+        "original_line": 155,
+        "current_line": 161,
+        "removed": 0,
+        "added": 8
+      },
+      {
+        "kind": "replace",
+        "original_line": 184,
+        "current_line": 198,
+        "removed": 8,
+        "added": 1
+      }
+    ],
+    "checked": 114,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 966,
+      "path": "src/mvdm-host/wow32/wmsgem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgem.c",
+      "original_blob": "384c1b87c9381898d7782389c7f67a42a902a6c3",
+      "original_sha256": "5d59e578694996163b417bc359544b87a999ddc7ea1b3b28d2b54d2ecdb2c404",
+      "current_sha256": "a8c745901ee557aecc0461c37036cb07bb6f4c9fa325d3ceda66b1c73bc72599",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 57,
+      "nonerror_points": 5,
+      "nonerror_lines": 8,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 966,
+      "path": "src/mvdm-host/wow32/wmsgem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgem.c",
+      "original_blob": "384c1b87c9381898d7782389c7f67a42a902a6c3",
+      "original_sha256": "5d59e578694996163b417bc359544b87a999ddc7ea1b3b28d2b54d2ecdb2c404",
+      "current_sha256": "feba1f643f9e79b015611a92e2cc8e59c7b2585b414ed9038179b8363c2d8339",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 7,
+      "raw_lines": 94,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 73,
+        "current_line": 25,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 25\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 74,
+        "current_line": 28,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 74\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 143,
+        "current_line": 98,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "                        return FALSE;\n#line 143\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 163,
+        "current_line": 120,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "                    if (!lpmpex->lParam) return FALSE;\n#line 163\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 237,
+        "current_line": 196,
+        "removed": 1,
+        "added": 1,
+        "old": "        if (lpmpex->Parm16.WndProc.wParam > 0) {\n",
+        "new": "        if (INT32(lpmpex->Parm16.WndProc.wParam) > 0) {\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 143,
+        "current_line": 143,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 163,
+        "current_line": 165,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 237,
+        "current_line": 241,
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "checked": 176,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 968,
+      "path": "src/mvdm-host/wow32/wmsglb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsglb.c",
+      "original_blob": "f1de367bbeaf8913f3a12141fa994e0bc9e972ef",
+      "original_sha256": "703955f629f7f51ef5801ae738a3ded686962f5534fcda95ff5c9624c06c26bc",
+      "current_sha256": "ba6997598c914947d6c80a79ec16cc329ad84943e9310704452a03e92cd1d4e4",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 60,
+      "nonerror_points": 5,
+      "nonerror_lines": 8,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 968,
+      "path": "src/mvdm-host/wow32/wmsglb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsglb.c",
+      "original_blob": "f1de367bbeaf8913f3a12141fa994e0bc9e972ef",
+      "original_sha256": "703955f629f7f51ef5801ae738a3ded686962f5534fcda95ff5c9624c06c26bc",
+      "current_sha256": "0b3474b06e53f3895e0419a08c5e70857553abe64b996debae8e5428dfd6c625",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 7,
+      "raw_lines": 100,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 73,
+        "current_line": 22,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 22\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 74,
+        "current_line": 25,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 74\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 158,
+        "current_line": 110,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "            if (!lpmpex->lParam) return FALSE;\n#line 158\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 178,
+        "current_line": 132,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "                    if (!lpmpex->lParam) return FALSE;\n#line 178\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 240,
+        "current_line": 196,
+        "removed": 1,
+        "added": 1,
+        "old": "        if (lpmpex->Parm16.WndProc.wParam > 0) {\n",
+        "new": "        if (INT32(lpmpex->Parm16.WndProc.wParam) > 0) {\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 158,
+        "current_line": 158,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 178,
+        "current_line": 180,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 240,
+        "current_line": 244,
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "checked": 154,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 970,
+      "path": "src/mvdm-host/wow32/wmsgsbm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgsbm.c",
+      "original_blob": "009e35244cee6354458acebdde316dc6be5667ed",
+      "original_sha256": "48107c29a7c436d75d5c272b71d81020bf56dc1f1dc1ecbe89c2e630690efb41",
+      "current_sha256": "b6bd29ffa5fea3769e2322c2fdc080e26a3c602698d91b7d6807145e9a65771e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 21,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 970,
+      "path": "src/mvdm-host/wow32/wmsgsbm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgsbm.c",
+      "original_blob": "009e35244cee6354458acebdde316dc6be5667ed",
+      "original_sha256": "48107c29a7c436d75d5c272b71d81020bf56dc1f1dc1ecbe89c2e630690efb41",
+      "current_sha256": "c826742905ef83d8aa7b46447a6ff6865234eaeea3dc65910c5cda3a00bed203",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 32,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 43,
+        "current_line": 25,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 43\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 90,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 972,
+      "path": "src/mvdm-host/wow32/wmtbl32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmtbl32.c",
+      "original_blob": "84399c84027385c0252c63adbfa939b9fbf38664",
+      "original_sha256": "111ff4ff254ebd99736b77af2342dd8a86da69b0e4733ed5404b5b81622988c1",
+      "current_sha256": "0550bb6cc2d0acc629d01562d57aac6eb58bd9475a5acc6ef3099f654c7f7b91",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 4,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 972,
+      "path": "src/mvdm-host/wow32/wmtbl32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmtbl32.c",
+      "original_blob": "84399c84027385c0252c63adbfa939b9fbf38664",
+      "original_sha256": "111ff4ff254ebd99736b77af2342dd8a86da69b0e4733ed5404b5b81622988c1",
+      "current_sha256": "863f0a67bf9b7f9f2bd7e432bb431aad25b5a142b0d2d6e33936b0c5411aaf64",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 4,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 1328,
+        "current_line": 1327,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1328\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 1192,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 973,
+      "path": "src/mvdm-host/wow32/wmtbl32.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmtbl32.h",
+      "original_blob": "281b27d80bcfdd26ddcb99c8718c92dfd37230c3",
+      "original_sha256": "e32745d8e25e7ac2dc89b227c542593b3623fd763f742bd2a7f51c3ada74e140",
+      "current_sha256": "8a80321912fcfdc953426145f0a1ad1a77e5c89ae8db90f1eca013c60e6f0da7",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 6,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 973,
+      "path": "src/mvdm-host/wow32/wmtbl32.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmtbl32.h",
+      "original_blob": "281b27d80bcfdd26ddcb99c8718c92dfd37230c3",
+      "original_sha256": "e32745d8e25e7ac2dc89b227c542593b3623fd763f742bd2a7f51c3ada74e140",
+      "current_sha256": "5f91f7490797346b1079792f6c82ff437284a849e6374cd38643b00d00d8c71d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 4,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 28,
+        "current_line": 28,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 28\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 33,
+        "current_line": 34,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 33\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 23,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 2
+  },
+  {
+    "before": {
+      "order": 976,
+      "path": "src/mvdm-host/wow32/wole2.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wole2.c",
+      "original_blob": "584fae8bddee0b7803ddb6b3e13ff1c3c1a6b556",
+      "original_sha256": "019e0343b0d193d7013870228f35f2eef9121ae50fa0a14008345189a73952b5",
+      "current_sha256": "5a17a672de16a740c35f84b4de1bd0dc891490fa4803c7d6df70dafc339743ae",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 43,
+      "nonerror_points": 9,
+      "nonerror_lines": 38,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 976,
+      "path": "src/mvdm-host/wow32/wole2.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wole2.c",
+      "original_blob": "584fae8bddee0b7803ddb6b3e13ff1c3c1a6b556",
+      "original_sha256": "019e0343b0d193d7013870228f35f2eef9121ae50fa0a14008345189a73952b5",
+      "current_sha256": "846274f6ef01a7bfcf6bcd6fc2862bb94dc760a3b9d3449164b9c43b6fdc7072",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 6,
+      "raw_lines": 37,
+      "nonerror_points": 4,
+      "nonerror_lines": 31,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 19,
+        "current_line": 19,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#define STATUS_INFO_LENGTH_MISMATCH ((NTSTATUS)0xC0000004L)\n#line 19\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 95,
+        "current_line": 96,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 94\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 96,
+        "current_line": 99,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 96\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 121,
+        "current_line": 123,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 119\n#line 121\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 122,
+        "current_line": 127,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 122\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 309,
+        "current_line": 315,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "    ULONG copied = 0;\n#line 309\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 375,
+        "current_line": 383,
+        "removed": 16,
+        "added": 7,
+        "old": "                cNameBufferSize = \n                    WideCharToMultiByte(\n                        CP_ACP,\n                        0,\n                        ProcessInfo->ImageName.Buffer,    // src\n                        ProcessInfo->ImageName.Length,\n                        lpNameBuffer,                     // dest\n                        cNameBufferSize,\n                        NULL,\n                        NULL\n                        );\n\n                lpNameBuffer[cNameBufferSize] = '\\0';\n\n                return cNameBufferSize;\n\n",
+        "new": "                if (NT_SUCCESS(RtlUnicodeToMultiByteN(lpNameBuffer,\n                        cNameBufferSize - 1, &copied, ProcessInfo->ImageName.Buffer,\n                        ProcessInfo->ImageName.Length))) {\n                    lpNameBuffer[copied] = 0;\n                } else copied = 0;\n                break;\n#line 391\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 397,
+        "current_line": 396,
+        "removed": 1,
+        "added": 1,
+        "old": "                return 0;\n",
+        "new": "                break;\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 406,
+        "current_line": 405,
+        "removed": 1,
+        "added": 3,
+        "old": "    return 0;\n",
+        "new": "    VirtualFree(pucLargeBuffer, 0, MEM_RELEASE);\n    return copied;\n#line 407\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 309,
+        "current_line": 309,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 375,
+        "current_line": 377,
+        "removed": 16,
+        "added": 7
+      },
+      {
+        "kind": "replace",
+        "original_line": 397,
+        "current_line": 390,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 406,
+        "current_line": 399,
+        "removed": 1,
+        "added": 3
+      }
+    ],
+    "checked": 317,
+    "mismatches": [],
+    "selected_tokens_unchanged": false,
+    "exclusions_unchanged": 2,
+    "equivalent_definition_restored": "Removed local STATUS_INFO_LENGTH_MISMATCH; product /FI nt.h includes SDK ntstatus.h:2081 defining identical ((NTSTATUS)0xC0000004L). No undef in selected WOW/compat headers. Final compilation pending."
+  },
+  {
+    "before": {
+      "order": 979,
+      "path": "src/mvdm-host/wow32/wow32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wow32.c",
+      "original_blob": "b1246c391d22f03bb2bfbddf5e9f32b086f8d553",
+      "original_sha256": "4d7ccb897e3c40beae6c07f7e642c5ccb266c1887567f990d1ea4c3dd0265af2",
+      "current_sha256": "2504060f5b97de7dd609ab61afcf344f36b7fa2eb6ed8e1cbe737ab2ac95728f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 95,
+      "raw_lines": 1329,
+      "nonerror_points": 93,
+      "nonerror_lines": 182,
+      "exclusions": 33,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 979,
+      "path": "src/mvdm-host/wow32/wow32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wow32.c",
+      "original_blob": "b1246c391d22f03bb2bfbddf5e9f32b086f8d553",
+      "original_sha256": "4d7ccb897e3c40beae6c07f7e642c5ccb266c1887567f990d1ea4c3dd0265af2",
+      "current_sha256": "e53dde2ee39d94f9bfee518ad55cb3b52c57e7958f15cd6a10a603cd985af07e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 128,
+      "raw_lines": 2079,
+      "nonerror_points": 14,
+      "nonerror_lines": 77,
+      "exclusions": 33,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 22,
+        "current_line": 22,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#include \"wow_user_thunk_scope.h\"\n#line 22\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 34,
+        "current_line": 36,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#include <ntlpcapi.h>\n#line 34\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 37,
+        "current_line": 41,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#include <compat/include/wow_registry.h>\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 41,
+        "current_line": 46,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 41\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 42,
+        "current_line": 48,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 42\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 60,
+        "current_line": 63,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 56\n#line 60\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 61,
+        "current_line": 67,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 61\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 72,
+        "current_line": 77,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 70\n#line 72\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 73,
+        "current_line": 81,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 73\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 79,
+        "current_line": 86,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 77\n#line 79\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 90,
+        "current_line": 92,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 82\n#line 90\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 91,
+        "current_line": 96,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 91\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 95,
+        "current_line": 101,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 95\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 184,
+        "current_line": 191,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 184\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 187,
+        "current_line": 195,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 187\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 205,
+        "current_line": 197,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 188\n#line 205\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 206,
+        "current_line": 201,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 206\n"
+      },
+      {
+        "kind": "delete",
+        "original_line": 287,
+        "current_line": 283,
+        "removed": 1,
+        "added": 0,
+        "old": "        gpGdiHandleInfo = GdiQueryTable();\n",
+        "new": ""
+      },
+      {
+        "kind": "insert",
+        "original_line": 289,
+        "current_line": 284,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 289\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 548,
+        "current_line": 541,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 545\n#line 548\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 549,
+        "current_line": 545,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 549\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 590,
+        "current_line": 587,
+        "removed": 1,
+        "added": 4,
+        "old": "        GetSystemDirectory(szBuf, sizeof szBuf);\n",
+        "new": "        if (!NtvdmGetSystemDirectoryA(szBuf, sizeof szBuf)) {\n            return FALSE;\n        }\n#line 591\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 596,
+        "current_line": 596,
+        "removed": 1,
+        "added": 1,
+        "old": "        if(!GetWindowsDirectory(szBuf, sizeof szBuf) ) {\n",
+        "new": "        if(!NtvdmGetWindowsDirectoryA(szBuf, sizeof szBuf) ) {\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 675,
+        "current_line": 675,
+        "removed": 1,
+        "added": 1,
+        "old": "    if (RegOpenKeyEx ( HKEY_LOCAL_MACHINE,\n",
+        "new": "    if ((cb = RegOpenKeyEx ( HKEY_LOCAL_MACHINE,\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 680,
+        "current_line": 680,
+        "removed": 1,
+        "added": 2,
+        "old": "             ) != 0){\n",
+        "new": "             )) != 0){\n#line 681\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 682,
+        "current_line": 683,
+        "removed": 1,
+        "added": 4,
+        "old": "        return FALSE;\n",
+        "new": "#line 682\n        if (cb != ERROR_FILE_NOT_FOUND) return FALSE;\n        WowKey = NULL;\n#line 683\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 725,
+        "current_line": 729,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 725\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 732,
+        "current_line": 737,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 732\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 739,
+        "current_line": 745,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 739\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 819,
+        "current_line": 766,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 759\n#line 819\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 820,
+        "current_line": 770,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 820\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 828,
+        "current_line": 779,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 828\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 884,
+        "current_line": 819,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 867\n#line 884\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 885,
+        "current_line": 823,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 885\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 927,
+        "current_line": 863,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 924\n#line 927\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 928,
+        "current_line": 867,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 928\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 932,
+        "current_line": 870,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 930\n#line 932\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 933,
+        "current_line": 874,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 933\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 967,
+        "current_line": 892,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 950\n#line 967\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 968,
+        "current_line": 896,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 968\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 970,
+        "current_line": 899,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 970\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1060,
+        "current_line": 905,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 975\n#line 1060\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1061,
+        "current_line": 909,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1061\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1087,
+        "current_line": 921,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1072\n#line 1087\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1088,
+        "current_line": 925,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1088\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 1162,
+        "current_line": 1000,
+        "removed": 2,
+        "added": 4,
+        "old": "    VPVOID vpCurrentStack;\n    register PTD ptd;\n",
+        "new": "    BOOL fStackEstablished = FALSE;\n    VPVOID vpCurrentStack = 0; // DIV-348: filter arguments precede setup too\n    register PTD ptd = NULL;\n#line 1164\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1167,
+        "current_line": 1006,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1166\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1168,
+        "current_line": 1009,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1168\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1171,
+        "current_line": 1012,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1170\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1172,
+        "current_line": 1015,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1172\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1196,
+        "current_line": 1040,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "        fStackEstablished = TRUE;                 // DIV-337\n#line 1196\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1211,
+        "current_line": 1056,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1210\n#line 1211\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1219,
+        "current_line": 1062,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1214\n#line 1219\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1236,
+        "current_line": 1081,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1235\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1237,
+        "current_line": 1084,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1237\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 1244,
+        "current_line": 1092,
+        "removed": 1,
+        "added": 2,
+        "old": "        ulReturn = (*((LPFNW32)iFun))(pFrame);      // Dispatch to Thunk\n",
+        "new": "        ulReturn = wow_user_invoke_thunk((LPFNW32)iFun, pFrame); // DIV-296\n#line 1245\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1260,
+        "current_line": 1104,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1255\n#line 1260\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1261,
+        "current_line": 1108,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1261\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1282,
+        "current_line": 1118,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1270\n#line 1282\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1283,
+        "current_line": 1122,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1283\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 1288,
+        "current_line": 1128,
+        "removed": 2,
+        "added": 7,
+        "old": "    } except (W32Exception(GetExceptionCode(), GetExceptionInformation())) {\n\n",
+        "new": "    } except (wow_user_dispatch_exception(GetExceptionCode(),\n            GetExceptionInformation(), ptd, vpCurrentStack, fStackEstablished)) { // DIV-348\n        if (fStackEstablished) { // DIVERGENCE(MVDM-HOST-DIV-348)\n            ptd->vpStack = vpCurrentStack;\n            SETVDMSTACK(ptd->vpStack);\n        }\n#line 1290\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1346,
+        "current_line": 1145,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1300\n#line 1346\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1347,
+        "current_line": 1149,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1347\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1382,
+        "current_line": 1185,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1382\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1836,
+        "current_line": 1518,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 1714\n#line 1836\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1837,
+        "current_line": 1522,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1837\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1951,
+        "current_line": 1636,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1950\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1952,
+        "current_line": 1639,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1952\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1972,
+        "current_line": 1659,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1971\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 1973,
+        "current_line": 1662,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 1973\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2060,
+        "current_line": 1712,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 2022\n#line 2060\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2061,
+        "current_line": 1716,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2061\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2063,
+        "current_line": 1719,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2063\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2072,
+        "current_line": 1728,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2071\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2073,
+        "current_line": 1731,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2073\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2075,
+        "current_line": 1734,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2075\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2081,
+        "current_line": 1740,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2080\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2082,
+        "current_line": 1743,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2082\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2084,
+        "current_line": 1746,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2084\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2101,
+        "current_line": 1764,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2101\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2103,
+        "current_line": 1766,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2102\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2104,
+        "current_line": 1769,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2104\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2112,
+        "current_line": 1777,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2111\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2113,
+        "current_line": 1780,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2113\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2115,
+        "current_line": 1783,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2115\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2462,
+        "current_line": 1788,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 2119\n#line 2462\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2463,
+        "current_line": 1792,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2463\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2647,
+        "current_line": 1977,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2647\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 2655,
+        "current_line": 1986,
+        "removed": 2,
+        "added": 2,
+        "old": "    ExitVDM(WOWVDM, ALL_TASKS);         // Tell Win32 All Tasks are gone.\n    ExitProcess(EXIT_FAILURE);\n",
+        "new": "    W32ExitWowProcess(EXIT_FAILURE);\n#line 2657\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2945,
+        "current_line": 2225,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 2894\n#line 2945\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2946,
+        "current_line": 2229,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 2946\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 2947,
+        "current_line": 2231,
+        "removed": 0,
+        "added": 34,
+        "old": "",
+        "new": "/* DIVERGENCE(MVDM-HOST-DIV-911): original thunk state and frame projections. */\n#include \"wow_thunk_provider.h\"\nVOID WINAPI wow_original_thunk_capture(wow_thunk_mode *mode)\n{\n    mode->who_called = fWhoCalled; mode->thunk_dde = fThunkDDEmsg;\n}\nVOID WINAPI wow_original_thunk_restore(const wow_thunk_mode *mode)\n{\n    fWhoCalled = mode->who_called; fThunkDDEmsg = mode->thunk_dde;\n}\nVOID WINAPI wow_original_thunk_frame(PVDMFRAME frame, wow_thunk_frame *view)\n{\n    view->call = frame->wCallID; view->task = frame->wTDB;\n    view->ax = frame->wAX; view->args = frame->cbArgs; view->return_ip = frame->vpCSIP;\n}\n/* ADAPTER-WOW-099: filters run before unwind. Let the original policy write\n * its kill signal on the API frame that its handler will actually resume,\n * without prematurely replacing the still-live callback's frame identity. */\nINT WINAPI wow_original_dispatch_exception(DWORD code, PEXCEPTION_POINTERS info,\n    PTD task, VPVOID entry, BOOL established)\n{\n    VPVOID pending;\n    INT disposition;\n    if (!established) return W32Exception(code, info);\n    pending = task->vpStack;\n    __try {\n        task->vpStack = entry;\n        disposition = W32Exception(code, info);\n    } __finally {\n        task->vpStack = pending;\n    }\n    return disposition;\n}\n#line 2947\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 3199,
+        "current_line": 2269,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 2951\n#line 3199\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 22,
+        "current_line": 22,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 37,
+        "current_line": 39,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 287,
+        "current_line": 291,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 590,
+        "current_line": 594,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 596,
+        "current_line": 603,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 675,
+        "current_line": 682,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 680,
+        "current_line": 687,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 682,
+        "current_line": 689,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 1162,
+        "current_line": 1171,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "insert",
+        "original_line": 1196,
+        "current_line": 1207,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 1244,
+        "current_line": 1257,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1288,
+        "current_line": 1301,
+        "removed": 2,
+        "added": 7
+      },
+      {
+        "kind": "replace",
+        "original_line": 2655,
+        "current_line": 2673,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 2947,
+        "current_line": 2965,
+        "removed": 0,
+        "added": 33
+      }
+    ],
+    "checked": 1599,
+    "mismatches": [],
+    "selected_tokens_unchanged": false,
+    "exclusions_unchanged": 33,
+    "equivalent_definition_restored": "Removed redundant ntlpcapi.h (forced nt.h already includes it) and wow_thunk_provider.h (included by wow_user_thunk_scope.h). No ABI change; final compilation pending."
+  }
+]

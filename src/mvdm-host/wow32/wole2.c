@@ -16,8 +16,6 @@
 
 MODNAME(wole.c);
 
-#define STATUS_INFO_LENGTH_MISMATCH ((NTSTATUS)0xC0000004L)
-#line 19
 /*
 ** Under OLE 2.0, the IMessageFilter interface passes HTASKs/THREADIDs.  It
 ** passes HTASKs in the 16-bit world, and THREADIDs in the 32-bit world. The
@@ -93,10 +91,8 @@ BOOL GetThreadIDHTASKALIAS(
 
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
-#line 94
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 96
         return( FALSE );
     }
 
@@ -120,11 +116,9 @@ BOOL GetThreadIDHTASKALIAS(
     Status = NtClose( hThread );
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
-#line 119
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-#line 121
+
 #endif
-#line 122
         return( FALSE );
     }
     return( TRUE );

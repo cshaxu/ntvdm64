@@ -22,10 +22,55 @@ VPVOID  WordBreakProc16 = 0;
 extern WBP W32WordBreakProc;
 
 #ifdef DEBUG
-#line 25
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 74
 
 
 BOOL FASTCALL ThunkEMMsg16(LPMSGPARAMEX lpmpex)

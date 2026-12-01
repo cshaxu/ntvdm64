@@ -33,19 +33,16 @@
 #include "wthtbl.h"
 #include "wowit.h"
 #include <stdarg.h>
-#include <ntlpcapi.h>
-#line 34
 #include <ntcsrdll.h>
 #define SHAREWOW_MAIN
 #include <sharewow.h>
 #include <compat/include/wow_registry.h>
+#line 37
 
 #include <tsappcmp.h>
 
 
-#line 41
 /* Function Prototypes */
-#line 42
 DWORD   W32SysErrorBoxThread2(PTDB pTDB);
 VOID    StartDebuggerForWow(VOID);
 BOOLEAN LoadCriticalStringResources(void);
@@ -60,11 +57,11 @@ MODNAME(wow32.c);
 
 // for logging iloglevel to a file
 #ifdef DEBUG
-#line 56
 #error Excluded unsupported DEBUG WOW profile
-#line 60
+
+
+
 #endif
-#line 61
 
 /*  iloglevel = 16 MAX the world (all 16 bit kernel internal calls
  *  iloglevel = 14 All internal WOW kernel Calls
@@ -74,31 +71,31 @@ MODNAME(wow32.c);
  */
 INT     flOptions;           // command line optin
 #ifdef DEBUG
-#line 70
 #error Excluded unsupported DEBUG WOW profile
-#line 72
+
 #endif
-#line 73
 
 HANDLE  hmodWOW32;
 HANDLE  hHostInstance;
 #ifdef DEBUG
-#line 77
 #error Excluded unsupported DEBUG WOW profile
-#line 79
+
 #endif
 
 #ifdef DEBUG
-#line 82
 #error Excluded unsupported DEBUG WOW profile
-#line 90
+
+
+
+
+
+
+
 #endif
-#line 91
 
 #ifdef DEBUG_MEMLEAK
 #error Excluded unsupported DEBUG_MEMLEAK WOW profile
 #endif
-#line 95
 
 UINT    iW32ExecTaskId = (UINT)-1;    // Base Task ID of Task Being Exec'd
 UINT    nWOWTasks;              // # of WOW tasks running
@@ -188,17 +185,28 @@ extern BOOL GdiReserveHandles(VOID);
 extern CRITICAL_SECTION VdmLoadCritSec;
 extern LIST_ENTRY TimerList;
 
-#line 184
 extern PVOID GdiQueryTable();
 extern PVOID gpGdiHandleInfo;
 
-#line 187
 #if defined (_X86_)
-#line 188
 #error Unsupported excluded original configuration
-#line 205
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 206
 
 PVOID pfnGetVersionExA;            // Used with Version Lie hack. Function pointer to GetVersionExA
                                    // See WK32GetProcAddress32W in wkgthunk.c
@@ -280,8 +288,8 @@ Return Value:
         // setup the GDI table for handle conversion
         //
 
+#line 288
 
-#line 289
         W32EWExecer();
 
         InitializeListHead(&TimerList);
@@ -538,11 +546,10 @@ BOOL W32Init(BOOL fMEoW)
 {
     HKEY  WowKey;
 #ifdef DEBUG
-#line 545
 #error DIVERGENCE MVDM-HOST-DIV-595: DEBUG initialization profile is not selected
-#line 548
+
+
 #endif
-#line 549
     DWORD cb;
     DWORD dwType;
     PTD ptd;
@@ -678,9 +685,7 @@ BOOL W32Init(BOOL fMEoW)
                KEY_QUERY_VALUE,
                &WowKey
              )) != 0){
-#line 681
         LOGDEBUG(0,("    W32INIT ERROR: Registry Opening failed\n"));
-#line 682
         if (cb != ERROR_FILE_NOT_FOUND) return FALSE;
         WowKey = NULL;
 #line 683
@@ -726,7 +731,6 @@ BOOL W32Init(BOOL fMEoW)
     // If present (it usually isn't) read ThunkNLS value entry.
     //
 
-#line 725
     cb = sizeof(fThunkStrRtns);
     if (RegQueryValueEx(WowKey,
             "ThunkNLS",
@@ -734,7 +738,6 @@ BOOL W32Init(BOOL fMEoW)
             &dwType,
             (LPBYTE) &fThunkStrRtns,
             &cb) || dwType != REG_DWORD) {
-#line 732
 
         //
         // Didn't find the registry value or it's the wrong type,
@@ -742,7 +745,6 @@ BOOL W32Init(BOOL fMEoW)
         // US.
         //
 
-#line 739
         fThunkStrRtns = GetSystemDefaultLCID() !=
                             MAKELCID(
                                 MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US),
@@ -763,11 +765,67 @@ BOOL W32Init(BOOL fMEoW)
     }
 
 #ifdef DEBUG
-#line 759
 #error Excluded unsupported DEBUG WOW profile
-#line 819
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 820
 
     //
     // Initialize list of known DLLs used by WK32WowIsKnownDLL
@@ -776,7 +834,6 @@ BOOL W32Init(BOOL fMEoW)
 
     WK32InitWowIsKnownDLL(WowKey);
 
-#line 828
     RegCloseKey (WowKey);
 
     //
@@ -816,11 +873,24 @@ BOOL W32Init(BOOL fMEoW)
     ghProcess = NtCurrentProcess();
 
 #ifdef DEBUG
-#line 867
 #error Excluded unsupported DEBUG WOW profile
-#line 884
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 885
 
     // Initialize ClipBoard formats structure.
 
@@ -860,18 +930,15 @@ BOOL W32Init(BOOL fMEoW)
  *
  */
 #ifdef DEBUG_OR_WOWPROFILE
-#line 924
 #error Excluded unsupported WOW profiling configuration
-#line 927
+
+
 #endif
-#line 928
 
 #ifdef DEBUG_OR_WOWPROFILE // define symbols for API profiling only (debugger extension)
-#line 930
 #error Excluded unsupported WOW profiling configuration
-#line 932
+
 #endif // WOWPROFILE
-#line 933
 
 
 /* WOW32UnimplementedAPI - Error Thunk is Not Implemented
@@ -889,24 +956,117 @@ BOOL W32Init(BOOL fMEoW)
 ULONG FASTCALL WOW32UnimplementedAPI(PVDMFRAME pFrame)
 {
 #ifdef DEBUG
-#line 950
 #error Excluded unsupported DEBUG WOW profile
-#line 967
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 968
     UNREFERENCED_PARAMETER(pFrame);
 #endif
-#line 970
     return FALSE;
 }
 
 
 #ifdef DEBUG
-#line 975
 #error Excluded unsupported DEBUG WOW profile
-#line 1060
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 1061
 
 
 LPFNW32 FASTCALL W32PatchCodeWithLpfnw32(PVDMFRAME pFrame , LPFNW32 lpfnW32 )
@@ -918,11 +1078,22 @@ LPFNW32 FASTCALL W32PatchCodeWithLpfnw32(PVDMFRAME pFrame , LPFNW32 lpfnW32 )
 #endif
 
 #ifdef DEBUG_OR_WOWPROFILE
-#line 1072
 #error Excluded unsupported WOW profiling configuration
-#line 1087
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1088
 
     //
     // just return the thunk function if called in real mode
@@ -1003,16 +1174,12 @@ VOID W32Dispatch()
 #line 1164
     register PVDMFRAME pFrame;
 #ifdef DEBUG_OR_WOWPROFILE
-#line 1166
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 1168
 
 #ifdef  WOWPROFILE
-#line 1170
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 1172
 
     //
     // WARNING: DO NOT ADD ANYTHING TO THIS FUNCTION UNLESS YOU ADD THE SAME
@@ -1053,15 +1220,15 @@ VOID W32Dispatch()
         iFun = pFrame->wCallID;
 
 #ifdef DEBUG_OR_WOWPROFILE
-#line 1210
 #error Excluded unsupported WOW profiling configuration
-#line 1211
 #endif
         if (ISFUNCID(iFun)) {
 #ifdef DEBUG
-#line 1214
 #error Excluded unsupported DEBUG WOW profile
-#line 1219
+
+
+
+
 #endif
             iFun = (INT)aw32WOW[iFun].lpfnW32;
 
@@ -1078,10 +1245,8 @@ VOID W32Dispatch()
 
 
 #ifdef WOWPROFILE // For API profiling only (debugger extension)
-#line 1235
 #error Excluded unsupported WOW profiling configuration
 #endif // WOWPROFILE
-#line 1237
 
         //
         // WARNING: DO NOT ADD ANYTHING TO THIS FUNCTION UNLESS YOU ADD THE SAME
@@ -1090,7 +1255,6 @@ VOID W32Dispatch()
         //
 
         ulReturn = wow_user_invoke_thunk((LPFNW32)iFun, pFrame); // DIV-296
-#line 1245
 
     AfterApiCall:
 
@@ -1101,11 +1265,12 @@ VOID W32Dispatch()
 
 
 #ifdef WOWPROFILE // For API profiling only (debugger extension)
-#line 1255
 #error Excluded unsupported WOW profiling configuration
-#line 1260
+
+
+
+
 #endif // WOWPROFILE
-#line 1261
 
         FREEVDMPTR(pFrame);                                                     // Set the 16-bit return code
         GETFRAMEPTR(ptd->vpStack, pFrame);
@@ -1115,11 +1280,19 @@ VOID W32Dispatch()
         pFrame->wDX = HIW(ulReturn);
 
 #ifdef DEBUG
-#line 1270
 #error Excluded unsupported DEBUG WOW profile
-#line 1282
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 1283
 
         FREEVDMPTR(pFrame);
 
@@ -1142,11 +1315,53 @@ VOID W32Dispatch()
 
 
 #if NO_W32TRYCALL
-#line 1300
 #error Excluded unsupported NO_W32TRYCALL WOW profile
-#line 1346
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // NO_W32TRYCALL
-#line 1347
 
 
 /* W32Exception - Handle WOW32 thread exceptions
@@ -1182,7 +1397,6 @@ INT W32Exception(DWORD dwException, PEXCEPTION_POINTERS pexi)
     WORD wDebugButton;
 
 
-#line 1382
     if (!gfDebugExceptions) {
 
         //
@@ -1515,11 +1729,129 @@ KillTask:
 
 
 #ifdef DEBUG
-#line 1714
 #error Excluded unsupported DEBUG WOW profile
-#line 1836
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 1837
 
 
 BOOL IsDebuggerAttached(VOID)
@@ -1633,10 +1965,8 @@ PVOID FASTCALL
 GetPModeVDMPointerAssert(
     DWORD Address
 #ifdef DEBUG
-#line 1950
 #error Excluded unsupported DEBUG WOW profile
 #endif
-#line 1952
     )
 /*++
 
@@ -1656,10 +1986,8 @@ Return Value:
 
 {
 #ifdef DEBUG
-#line 1971
 #error Excluded unsupported DEBUG WOW profile
 #endif
-#line 1973
 
     // what to do if this assert fires??  Currently "nothing" seems to work OK.
     WOW32WARNMSG((ExpLdt),("WOW::GetPModeVDMPointerAssert: ExpLdt == NULL\n"));
@@ -1709,14 +2037,47 @@ Return Value:
 
 
 #ifdef DEBUG
-#line 2022
 #error Excluded unsupported DEBUG WOW profile
-#line 2060
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 2061
     return GetPModeVDMPointerMacro(Address, 0);  // No limit check on free build.
 #endif // DEBUG
-#line 2063
 }
 
 
@@ -1725,25 +2086,19 @@ Return Value:
 ULONG FASTCALL WK32WOWGetFastAddress( PVDMFRAME pFrame )
 {
 #if FASTBOPPING
-#line 2071
 #error Excluded unsupported FASTBOPPING host profile
 #else
-#line 2073
     return 0;
 #endif
-#line 2075
 }
 
 ULONG FASTCALL WK32WOWGetFastCbRetAddress( PVDMFRAME pFrame )
 {
 #if FASTBOPPING
-#line 2080
 #error Excluded unsupported FASTBOPPING host profile
 #else
-#line 2082
     return( 0L );
 #endif
-#line 2084
 }
 
 ULONG FASTCALL WK32WOWGetTableOffsets( PVDMFRAME pFrame )
@@ -1761,12 +2116,9 @@ ULONG FASTCALL WK32WOWGetTableOffsets( PVDMFRAME pFrame )
 
     FREEARGPTR(parg16);
 
-#line 2101
 #if FASTBOPPING
-#line 2102
 #error Unsupported excluded original configuration
 #endif
-#line 2104
 
     return 1;
 }
@@ -1774,22 +2126,358 @@ ULONG FASTCALL WK32WOWGetTableOffsets( PVDMFRAME pFrame )
 ULONG FASTCALL WK32WOWGetFlatAddressArray( PVDMFRAME pFrame )
 {
 #if FASTBOPPING
-#line 2111
 #error Excluded unsupported FASTBOPPING host profile
 #else
-#line 2113
     return 0;
 #endif
-#line 2115
 }
 
 
 #ifdef DEBUG
-#line 2119
 #error Excluded unsupported DEBUG WOW profile
-#line 2462
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 2463
 
 
 
@@ -1974,7 +2662,6 @@ PVOID WOWStartupFailed(VOID)
     char szCaption[256];
     char szMsgBoxText[1024];
 
-#line 2647
     LoadString(hmodWOW32, iszStartupFailed, szMsgBoxText, sizeof szMsgBoxText);
     LoadString(hmodWOW32, iszSystemError, szCaption, sizeof szCaption);
 
@@ -2222,14 +2909,60 @@ WOW32_strnicmp(
 
 //****************************************************************************
 #ifdef DEBUG_OR_WOWPROFILE
-#line 2894
 #error Excluded unsupported WOW profiling configuration
-#line 2945
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // DEBUG_OR_WOWPROFILE
-#line 2946
 
 /* DIVERGENCE(MVDM-HOST-DIV-911): original thunk state and frame projections. */
-#include "wow_thunk_provider.h"
 VOID WINAPI wow_original_thunk_capture(wow_thunk_mode *mode)
 {
     mode->who_called = fWhoCalled; mode->thunk_dde = fThunkDDEmsg;
@@ -2266,7 +2999,252 @@ INT WINAPI wow_original_dispatch_exception(DWORD code, PEXCEPTION_POINTERS info,
 
 // for debugging memory leaks
 #ifdef DEBUG_MEMLEAK
-#line 2951
 #error Excluded unsupported DEBUG_MEMLEAK WOW profile
-#line 3199
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // DEBUG_MEMLEAK
