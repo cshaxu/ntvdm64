@@ -1,0 +1,171 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "original_blob": "03401b1a7138401fc55f790dba59510b1fe3369f",
+      "before": "16a2e2b00e83bc9d89b73dd6904ed6ec5583add784b11e3cf4a1adc45ea8bf7b",
+      "after": "650235ffb81936ee56f8eb05967ee81b3e9b98515b79e9a7184f4176372f5c8b",
+      "before_nonerror_points": 10,
+      "before_nonerror_lines": 16,
+      "remaining": [
+        "X05247",
+        "X05253",
+        "X05254",
+        "X05255"
+      ],
+      "verification": "Original cdecl callback restored using existing shared cdecl thread bridge; preserve DOS dialog dispatch, modal input ownership and explicit WOW hard-error boundary. Full-file line proof and final delivery required."
+    }
+  ],
+  "initial_points": [
+    {
+      "id": "X05247",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "insert",
+      "original_line": "1",
+      "current_line": "1",
+      "removed": "0",
+      "added": "2",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05248",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "insert",
+      "original_line": "61",
+      "current_line": "62",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05249",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "replace",
+      "original_line": "93",
+      "current_line": "95",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05250",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "insert",
+      "original_line": "161",
+      "current_line": "162",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05251",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "insert",
+      "original_line": "214",
+      "current_line": "213",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05252",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "replace",
+      "original_line": "651",
+      "current_line": "651",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05253",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "replace",
+      "original_line": "685",
+      "current_line": "685",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05254",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "replace",
+      "original_line": "697",
+      "current_line": "697",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05255",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "replace",
+      "original_line": "1186",
+      "current_line": "1186",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X05256",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "kind": "insert",
+      "original_line": "1250",
+      "current_line": "1240",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    }
+  ],
+  "restored_ids": [
+    "X05248",
+    "X05249",
+    "X05250",
+    "X05251",
+    "X05252",
+    "X05256"
+  ],
+  "residual_ids": [
+    "X05247",
+    "X05253",
+    "X05254",
+    "X05255"
+  ],
+  "nt_error.c_measured": {
+    "order": 758,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_error.c",
+    "original_blob": "03401b1a7138401fc55f790dba59510b1fe3369f",
+    "original_sha256": "15f23e4894235328d3d8dfce2db66912e441a300842abbe8a861930b6174b62f",
+    "current_sha256": "650235ffb81936ee56f8eb05967ee81b3e9b98515b79e9a7184f4176372f5c8b",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 11,
+    "raw_lines": 52,
+    "nonerror_points": 4,
+    "nonerror_lines": 8,
+    "exclusions": 7,
+    "unresolved_exclusions": 0
+  },
+  "delivery": {
+    "receipt": "s23-p63-result.json",
+    "build": 0,
+    "publication_hashes": 26,
+    "product_passed": 8,
+    "targeted_passed": [
+      "cdecl/WINAPI thread lifetime",
+      "Win31 enhanced desktop/fullscreen/normal exit"
+    ]
+  }
+}

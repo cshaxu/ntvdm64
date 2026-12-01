@@ -2531,3 +2531,7 @@ post-publication targeted checks.
 - [S23 P62 CPU/detection/EGA layout](evidence/t485-s1/s23-host-cpu-layout-review.md).
 
 - [S23 P62 delivery](evidence/t485-s1/s23-p62-result.json).
+
+- [S23 host error review](evidence/t485-s1/s23-host-error-review.md).
+
+- [S23 P63 delivery](evidence/t485-s1/s23-p63-result.json).

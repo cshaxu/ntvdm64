@@ -55,11 +55,11 @@
 #include "nt_event.h"
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #endif // NEC_98
 
 
 
-#line 61
 extern DWORD (*pW32HungAppNotifyThread)(UINT);
 int error_window_options = 0;
 
@@ -92,7 +92,7 @@ char achPERIOD[]=". ";
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 int ErrorDialogBox(char *message, char *Edit, DWORD dwOptions);
-DWORD WINAPI ErrorDialogBoxThread(VOID *pv);
+DWORD ErrorDialogBoxThread(VOID *pv);
 int WowErrorDialogEvents(ERRORDIALOGINFO *pedgi);
 LONG APIENTRY ErrorDialogEvents(HWND hDlg,WORD wMsg,LONG wParam,LONG lParam);
 void SwpButtons(HWND hDlg, DWORD dwOptions);
@@ -157,9 +157,9 @@ int DisplayErrorTerm(int ErrorNo,       /* Softpc Error number */
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
 
-#line 161
     // assume NT error if either of top two bits set (err or warning).
     // this means we'll confuse some of the lesser NT errors but we get a
     // second chance if the mapping fails.
@@ -208,9 +208,11 @@ SHORT host_error(int error_num, int options, char *extra_char)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
 
-#line 214
     ErrorDialogBox(message, NULL, RMB_ICON_STOP | RMB_ABORT | RMB_IGNORE);
 
     return ERR_CONT;
@@ -648,7 +650,7 @@ int ErrorDialogBox(char *message, char *pEdit, DWORD dwOptions)
  *  exit: fills in pedgi.dwReply with ret code from DialogBoxParam
  *        IDB_QUIT, IDB_CONTINUE
  */
-DWORD WINAPI ErrorDialogBoxThread(VOID *pv)
+DWORD ErrorDialogBoxThread(VOID *pv)
 {
     int    i;
     ERRORDIALOGINFO *pedgi = pv;
@@ -1235,9 +1237,18 @@ ULONG WOWSysErrorBox(
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 1250
 VOID RcErrorBoxPrintf(UINT wId, CHAR *szMsg)
 {
     CHAR message[EHS_MSG_LEN];
