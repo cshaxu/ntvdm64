@@ -2,8 +2,8 @@
 bits 16
 org 0x100
 jmp main
-%define MOUSE30_GUEST_TEST
-%include "mouse30.asm"
+%define MOUSE_GUEST_TEST
+%include "mouse.asm"
 %macro check 1
     je %%ok
     mov byte [failed_case],%1

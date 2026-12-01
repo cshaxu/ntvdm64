@@ -14,8 +14,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
-| mouse-drv (real) | mouse101.asm → MOUSE101.DRV | tools/build-addon.cmd mouse101 |
-| mouse-drv (protected) | mouse30.asm → MOUSE30.DRV (Win3.0/3.1/95 protected mode) | tools/build-addon.cmd mouse30 |
+| mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
 | patch30 | patch30.c → patch30.exe | tools/build-addon.cmd patch30 |
 | patch31 | patch31.c → patch31.exe | patches/patch31/BUILD.CMD |
 | patch95 | patch95.c → patch95.exe | patches/patch95/BUILD.CMD |

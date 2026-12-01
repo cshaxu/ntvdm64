@@ -7,10 +7,16 @@ New-Item -ItemType Directory $root|Out-Null
 $prior=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
 Copy-Item "$repo/assets/release/addon-manifest.json" $root
 foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.file)" $root}
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
+ [IO.File]::WriteAllText("$root/$alias",'superseded test image')
+}
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 11 -or $current.drivers.Count -ne 5){throw 'Incomplete addon manifest'}
+if($current.schema -ne 1 -or $current.utilities.Count -ne 11 -or $current.drivers.Count -ne 4){throw 'Incomplete addon manifest'}
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
+ if(Test-Path "$root/$alias"){throw 'Superseded mouse image remains'}
+}
 function Assert-Equivalent($expected,$actual){
  if($null -eq $expected){if($null -ne $actual){throw 'Unexpected metadata'};return}
  if($expected -is [pscustomobject]){
@@ -50,8 +56,8 @@ foreach($item in $current.utilities){
 }
 $manifestHash=(Get-FileHash "$root/addon-manifest.json").Hash
 $utilityHashes=@($current.utilities|ForEach-Object {(Get-FileHash "$root/$($_.file)").Hash})
-$image="$repo/build/.ninja/addon/mouse30/MOUSE30.DRV"
-$receipt="$repo/build/.ninja/addon/mouse30/build.sha256"
+$image="$repo/build/.ninja/addon/mouse/MOUSE.DRV"
+$receipt="$repo/build/.ninja/addon/mouse/build.sha256"
 $imageBytes=[IO.File]::ReadAllBytes($image);$receiptBytes=[IO.File]::ReadAllBytes($receipt)
 try{
  $changed=[byte[]]$imageBytes.Clone();$changed[$changed.Length-1]=$changed[$changed.Length-1] -bxor 1
@@ -64,7 +70,7 @@ try{
  [IO.File]::WriteAllText($receipt,(Get-FileHash $image).Hash+"`r`n")
  & "$repo/build/.ninja/addon/publish-addons.cmd" $root *> "$root/changed-candidate.log"
  if($LASTEXITCODE){throw 'Candidate publication failed'}
- $candidate=(Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json).drivers|Where-Object id -eq win30
+ $candidate=(Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json).drivers|Where-Object id -eq mouse
  if($candidate.acceptance -ne 'candidate' -or $candidate.evidence -or $candidate.verifiedScope){throw 'Stale qualification retained'}
  if($candidate.sha256 -ne (Get-FileHash $image).Hash){throw 'Candidate hash mismatch'}
 }finally{
@@ -73,11 +79,22 @@ try{
 & "$repo/build/.ninja/addon/publish-addons.cmd" "$root/absent" *> "$root/reject-missing.log"
 if(!$LASTEXITCODE){throw 'Missing destination manifest accepted'}
 Copy-Item "$repo/assets/release/$($prior.drivers[0].file)" $root -Force
+$aliasPath="$root/MOUSE30.DRV"
+[IO.File]::WriteAllText($aliasPath,'locked superseded test image')
+$aliasLock=[IO.File]::Open($aliasPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+try{
+ & "$repo/build/.ninja/addon/publish-addons.cmd" $root *> "$root/reject-alias.log"
+ if(!$LASTEXITCODE){throw 'Locked superseded image reported success'}
+ if(Test-Path "$root/addon-manifest.json"){throw 'Failed alias retirement retained completion manifest'}
+}finally{$aliasLock.Dispose()}
+Copy-Item "$repo/assets/release/addon-manifest.json" $root -Force
+& "$repo/build/.ninja/addon/publish-addons.cmd" $root *> "$root/recover-alias.log"
+if($LASTEXITCODE -or (Test-Path $aliasPath)){throw 'Alias retirement recovery failed'}
 $lock=[IO.File]::Open("$root/HASH.EXE",[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
 try{
  & "$repo/build/.ninja/addon/publish-addons.cmd" $root *> "$root/reject-copy.log"
  if(!$LASTEXITCODE){throw 'Locked destination reported success'}
  if(Test-Path "$root/addon-manifest.json"){throw 'Failed copy retained completion manifest'}
 }finally{$lock.Dispose()}
-@{utilities=$current.utilities.Count;drivers=$current.drivers.Count;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
+@{utilities=$current.utilities.Count;drivers=$current.drivers.Count;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true;retiredAliases=4;lockedAliasRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
 'PASS addon publication and preflight rejection'

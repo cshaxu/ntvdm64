@@ -3,8 +3,8 @@
 bits 16
 org 0x100
 jmp main
-%define MOUSE101_GUEST_TEST
-%include "mouse101.asm"
+%define MOUSE_GUEST_TEST
+%include "mouse.asm"
 
 %macro check 1
     je %%ok
@@ -23,6 +23,8 @@ jmp main
     call disable
 %endmacro
 main:
+    mov ax,cs
+    mov [cs:real_callback_entry.data_selector],ax ; COM supplies the loader relocation
     push cs
     pop ds
     mov [mock_pointer+2],cs
@@ -46,7 +48,7 @@ main:
     cmp byte [capability],0xff
     check 3
     ; Missing-provider failure must leave callback and pointer untouched.
-    mov byte [info],0
+    mov word [mock_version],0
     enable_test event_one
     cmp ax,0
     check 4
@@ -58,11 +60,11 @@ main:
     check 7
     cmp word [mock_hidden],3
     check 8
-    mov byte [info],0xff
+    mov word [mock_version],0xff
     enable_test event_one
     cmp ax,1
     check 9
-    cmp word [mock_pointer],callback
+    cmp word [mock_pointer],real_callback_entry
     check 10
     cmp word [mock_mask],0x1f
     check 11
@@ -81,7 +83,7 @@ main:
     mov cx,639
     mov dx,349
     push cs
-    call callback
+    call real_callback_entry
     cmp word [seen_ax],0x8001
     check 16
     cmp word [seen_bx],0xffff
@@ -96,7 +98,7 @@ main:
     xor cx,cx
     xor dx,dx
     push cs
-    call callback
+    call real_callback_entry
     cmp word [seen_bx],0
     check 21
     cmp word [seen_cx],0
@@ -106,7 +108,7 @@ main:
     mov cx,320
     mov dx,175
     push cs
-    call callback
+    call real_callback_entry
     cmp word [seen_ax],0x1e
     check 23
     cmp word [seen_bx],32818
@@ -117,13 +119,13 @@ main:
     mov word [event_two_count],0
     xor ax,ax
     push cs
-    call callback
+    call real_callback_entry
     cmp word [event_two_count],0
     check 26
     mov word [mock_disabled],1
     mov ax,1
     push cs
-    call callback
+    call real_callback_entry
     cmp word [event_two_count],0
     check 27
     mov word [mock_disabled],0
@@ -141,7 +143,7 @@ main:
     check 32
     mov ax,1
     push cs
-    call callback
+    call real_callback_entry
     cmp word [event_two_count],0
     check 33
     ; Coordinate helper preserves zero, clips endpoints and rejects /0.
@@ -196,7 +198,7 @@ mock_provider:
     je .geometry
     iret
 .info:
-    mov bx,0x0100
+    mov bx,[cs:mock_version]
     iret
 .exchange:
     push si
@@ -259,3 +261,5 @@ seen_dx: dw 0
 failed_case: db 0
 pass_text: db 'MOUSE101-MOCK-36-PASS',13,10,'$'
 fail_text: db 'MOUSE101-MOCK-FAIL',13,10,'$'
+
+mock_version: dw 0x0100

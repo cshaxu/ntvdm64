@@ -2656,3 +2656,17 @@ post-publication targeted checks.
 - [S23 P85 GDI layout and kerning review](evidence/t485-s1/s23-gdi-layout-review.md).
 
 - [S23 P85 delivery](evidence/t485-s1/s23-p85-result.json).
+
+- [S23 P86 Winsock header and heap review](evidence/t485-s1/s23-winsock-header-review.md).
+
+- [S23 P86 kernel profile and output review](evidence/t485-s1/s23-wkernel-review.md).
+
+- [S23 P86 file cache and generic thunk review](evidence/t485-s1/s23-fileio-generic-review.md).
+
+- [S23 P86 WOW task manager review](evidence/t485-s1/s23-wkman-review.md).
+
+- [S23 P86 task and memory header review](evidence/t485-s1/s23-wkman-memory-headers-review.md).
+
+- [Unified Windows mouse release](evidence/mouse-unified.md): one authored binary and eight-mode acceptance.
+
+- [S23 P86 delivery](evidence/t485-s1/s23-p86-result.json).

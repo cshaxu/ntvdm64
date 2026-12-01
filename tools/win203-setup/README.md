@@ -27,7 +27,7 @@ The installed PATCH contains WIN.CMD, PIF.EXE, WIN203.PIF, CONFIG.NT, AUTOEXEC.N
 SETVER.EXE. Root WIN.PIF and NT profiles match the Win1.01 package convention.
 The TEMP directory is created when needed. No diagnostic TSR is installed.
 
-APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE and MOUSE101.DRV exclusively from this
+APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE and MOUSE.DRV exclusively from this
 checkout's `assets/release`. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
 replaces the media driver before original Setup assembles WIN200.BIN/OVL.
 It never patches those assembled Windows core files. Reapplying the same

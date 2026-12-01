@@ -1,7 +1,7 @@
-; Independent Windows 3.0/3.1/95 protected-mode INT33 bridge. Not an OpenNT mirror.
+; Independent unified Windows 1.01/2.03/3.x/95 INT33 mouse bridge.
 ; Enhanced Windows without an instanced DOS provider scopes the callback to IRQ9.
 bits 16
-%ifndef MOUSE30_GUEST_TEST
+%ifndef MOUSE_GUEST_TEST
 org 0
 db 'MZ'
 dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0,0,0,0,0x40,0
@@ -13,18 +13,18 @@ ne:
 db 'NE',5,1
 dw entries-ne,entries_end-entries
 dd 0
-dw 0x8309,2,0,0                 ; library, Windows API, protected-only, single DS
+dw 0x8001,2,0,0                 ; library with loader-owned automatic data
 dw init-code,1,0,0
-dw 2,0,0
+dw 2,0,nonresident_end-nonresident
 dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
-dd 0
-dw 0,4,0
-db 2,0
-dw 0,0,0,0x0300
+dd nonresident
+dw 5,4,0
+db 2,4
+dw 0,0,0,0
 segments:
 dw (code-$$)/16,code_end-code,0x0140,code_end-code
 dw (data-$$)/16,data_end-data,0x0041,data_end-data
-resources: dw 0,0
+resources:
 resident:
 db 5,'MOUSE'
 dw 0
@@ -34,17 +34,17 @@ db 0
 modules:
 imports:
 entries:
-db 4,1
-db 3
+db 4,0xff
+db 3,0xcd,0x3f,1
 dw inquire-code
-db 3
+db 3,0xcd,0x3f,1
 dw enable-code
-db 3
+db 3,0xcd,0x3f,1
 dw disable-code
-db 3
+db 3,0xcd,0x3f,1
 dw get_vector-code
-db 3,0                         ; optional retail exports5–7 not implemented
-db 1,1,3
+db 3,0                         ; optional retail exports 5-7 not implemented
+db 1,0xff,3,0xcd,0x3f,1
 dw wep-code
 db 0
 entries_end:
@@ -91,6 +91,16 @@ code equ 0
 ; Only the protected pointer to the DPMI register image is loaded into ES.
 ; CF reports DPMI infrastructure failure; protected ES remains unchanged.
 mouse_call:
+    cmp byte [protected_mode-data],0
+    jne .protected
+    push es
+    mov es,si
+    int 33h
+    mov si,es
+    pop es
+    clc
+    ret
+.protected:
     push word 33h
     call simulate_interrupt
     ret
@@ -156,6 +166,15 @@ init:
     push si
     push di
     push es
+    mov ax,1686h
+    int 2fh
+    test ax,ax
+    setz byte [protected_mode-data]
+    jz .query
+    mov word [info-data+4],0
+    mov word [info-data+6],2
+    mov word [info-data+8],2
+.query:
     call provider_query
     pop es
     pop di
@@ -175,6 +194,13 @@ inquire:
     win_epilog 4
 
 allocate_callback:
+    cmp byte [protected_mode-data],0
+    jne .protected
+    mov word [THUNK],real_callback_entry-code
+    mov [THUNK+2],cs
+    clc
+    ret
+.protected:
     cmp byte [ALLOCATED],0
     jne .ready
     push ds
@@ -209,7 +235,7 @@ desktop_irq:
     push es
     mov bp,sp
     db 0xb8
-.data_selector: dw 0xffff      ; NE loader supplies the driver's data selector
+.data_selector: dw 0xffff
     mov ds,ax
     mov ax,[irq_prev-data]
     mov [ss:bp+40],ax
@@ -242,7 +268,9 @@ desktop_irq:
     mov bp,sp
     cmp word [ss:bp+40],0
     je .done
-    ; mouse_call uses SS-local storage and does not require driver DS.
+    ; The chained handler returns with the interrupted DS, not driver data.
+    mov ax,[cs:desktop_irq.data_selector-code]
+    mov ds,ax
     mov ax,0ch
     mov cx,[ss:bp+42]
     mov dx,[ss:bp+44]
@@ -269,6 +297,8 @@ enable:
     je .failed
     call allocate_callback
     jc .failed
+    cmp byte [protected_mode-data],0
+    je .direct
     mov ax,1600h               ; enhanced Windows reports its major version
     int 2fh
     and al,7fh
@@ -426,16 +456,37 @@ callback:
     push word [si]
     sub si,2
     loop .save_callback
+    mov ax,[di+28]
+    mov cx,[di+24]
+    mov dx,[di+20]
+    call dispatch_event
+.return:
+    mov bp,sp
+    mov si,[ss:bp+50]
+    mov cx,25
+.restore_callback:
+    pop word [si]
+    add si,2
+    loop .restore_callback
+    pop di
+    pop es
+    pop ds
+    popad
+    popfd
+    iret
+
+; Both mode adapters call one event conversion and USER delivery path.
+dispatch_event:
     cmp byte [ENABLED],0
-    je .return
-    mov bp,[di+28]
+    je .done
+    mov bp,ax
     and bp,0x001f
-    jz .return
+    jz .done
     mov ax,[EVENT]
     or ax,[EVENT+2]
-    jz .return
-    push word [di+24]           ; provider absolute X
-    push word [di+20]           ; provider absolute Y
+    jz .done
+    push cx
+    push dx
     mov ax,0x0026
     xor si,si
     call mouse_call
@@ -460,24 +511,29 @@ callback:
 .buttons:
     mov dx,2
     call far [EVENT]
-    jmp .return
+    jmp .done
 .discard:
     pop dx
     pop cx
-.return:
-    mov bp,sp
-    mov si,[ss:bp+50]
-    mov cx,25
-.restore_callback:
-    pop word [si]
-    add si,2
-    loop .restore_callback
-    pop di
+.done:
+    ret
+
+real_callback_entry:
+    pushf
+    pusha
+    push ds
+    push es
+    push ax
+    db 0xb8
+.data_selector: dw 0xffff
+    mov ds,ax
+    pop ax
+    call dispatch_event
     pop es
     pop ds
-    popad
-    popfd
-    iret
+    popa
+    popf
+    retf
 
 ; Same authored endpoint rule as Win101; not copied original guest code.
 normalize:
@@ -497,16 +553,20 @@ normalize:
     xor ax,ax
     ret
 code_end:
-%ifndef MOUSE30_GUEST_TEST
-dw 1                           ; internal segment-selector fixup
+%ifndef MOUSE_GUEST_TEST
+dw 2                           ; internal segment-selector fixups
 db 2,0
 dw desktop_irq.data_selector-code,2,0
+db 2,0
+dw real_callback_entry.data_selector-code,2,0
 align 16,db 0
 data:
 %else
 data equ 0
 %endif
+
 times 16 db 0                 ; Windows reserved automatic data prefix
+protected_mode: db 0
 info: db 0,0
 dw 2,50,0,0,0,0
 event_proc: dw 0,0
@@ -522,4 +582,9 @@ irq_vector: db 0
 irq_installed: db 0
 callback_regs: times 50 db 0
 data_end:
+align 16,db 0
+nonresident: db 11,'NTVDM Mouse'
+dw 0
+db 0
+nonresident_end:
 image_end:

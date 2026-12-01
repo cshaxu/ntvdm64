@@ -8,8 +8,12 @@ $package = (Resolve-Path -LiteralPath $PackageRoot).Path.TrimEnd('\')
 $install = (Resolve-Path -LiteralPath $InstallRoot).Path.TrimEnd('\')
 $repo = (Resolve-Path -LiteralPath $RepositoryRoot).Path.TrimEnd('\')
 $payload = Join-Path $package 'PATCH'
-foreach($name in @('SETUP.CMD','PIF.EXE','INI.EXE','MOUSE30.DRV','README.TXT','WIN.CMD','HASH.EXE','INSIGNIA.386','NTVDM64.386')) {
+foreach($name in @('SETUP.CMD','PIF.EXE','INI.EXE','WIN.CMD','HASH.EXE','INSIGNIA.386','NTVDM64.386')) {
     if(!(Test-Path -LiteralPath (Join-Path $payload $name) -PathType Leaf)) {throw "Missing package payload: $name"}
+}
+if((Get-FileHash (Join-Path $install 'SYSTEM/MOUSE.DRV')).Hash -ne
+   (Get-FileHash (Join-Path $repo 'assets/release/MOUSE.DRV')).Hash){
+ throw 'Installed mouse does not match the released addon installed by Setup'
 }
 foreach($forbidden in @('PATCHSET.EXE','KRNL386-ADAPTED.EXE','WIN386-ADAPTED.EXE','KRNL386-RETAIL.EXE','WIN386-RETAIL.EXE','WORK','TEMP','configure-launch.ps1','run-setup.ps1','WIN31-TEMPLATE.PIF','WIN386-ADAPTATION.JSON','addon-files.json')) {
     if(Test-Path -LiteralPath (Join-Path $payload $forbidden)) {throw "Package retains non-delivery payload: $forbidden"}

@@ -3,11 +3,11 @@
 Open `APPLY.CMD`, enter the original Windows 1.01 media directory once, then
 run that media directory's `PATCH\SETUP.CMD` from CMD. `APPLY.CMD` renames
 the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
-`assets\release\MOUSE101.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
+`assets\release\MOUSE.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`, and
-`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, and `MOUSE101.DRV`
+`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
 starts original Setup through plain `run16`, and removes those files before

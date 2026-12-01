@@ -50,13 +50,13 @@ try {
  foreach($n in @('KRNL386.EX_','WIN386.EX_','MOUSE.DR_')){if(!(Test-Path (Join-Path $root "$n.BAK")) -or (Get-FileHash (Join-Path $root "$n.BAK")).Hash -ne $before[$n]){throw "Original backup missing beside $n"}}
  foreach($n in @('KRNL386.EX_.BAK','WIN386.EX_.BAK')){if(Test-Path (Join-Path $root "PATCH/$n")){throw "Backup incorrectly stored in PATCH: $n"}}
  & expand.exe (Join-Path $root 'MOUSE.DR_') (Join-Path $root 'MOUSE-CHECK.DRV') | Out-Null
- if($LASTEXITCODE -or (Get-FileHash (Join-Path $root 'MOUSE-CHECK.DRV')).Hash -ne (Get-FileHash (Join-Path $repo 'assets/release/MOUSE30.DRV')).Hash){throw 'Setup media mouse driver is not the compatibility driver'}
+ if($LASTEXITCODE -or (Get-FileHash (Join-Path $root 'MOUSE-CHECK.DRV')).Hash -ne (Get-FileHash (Join-Path $repo 'assets/release/MOUSE.DRV')).Hash){throw 'Setup media mouse driver is not the compatibility driver'}
  $root | & cmd.exe /d /c $apply;if($LASTEXITCODE){throw 'Repeat APPLY failed'}
  $unknown=Join-Path $root 'PATCH/USER.TXT';[IO.File]::WriteAllText($unknown,'keep')
  $root | & cmd.exe /d /c $undo;if($LASTEXITCODE){throw 'UNAPPLY failed'}
  foreach($n in $before.Keys){if((Get-FileHash (Join-Path $root $n)).Hash -ne $before[$n]){throw "Original compressed bytes not restored: $n"}}
  foreach($n in @('KRNL386.EX_.BAK','WIN386.EX_.BAK','MOUSE.DR_.BAK')){if(Test-Path (Join-Path $root $n)){throw "Backup remains after recovery: $n"}}
- foreach($n in @('KRNL386.EX_.BAK','WIN386.EX_.BAK','SETUP.CMD','WIN.CMD','PIF.EXE','INI.EXE','MULTITASK.CMD','HASH.EXE','INSIGNIA.386','NTVDM64.386','PATCHSET.EXE','MOUSE30.DRV','KRNL386-RETAIL.EXE','WIN386-RETAIL.EXE','KRNL386-ADAPTED.EXE','WIN386-ADAPTED.EXE')){if(Test-Path -LiteralPath (Join-Path $root "PATCH/$n")){throw "Recovered tool file remains: $n"}}
+ foreach($n in @('KRNL386.EX_.BAK','WIN386.EX_.BAK','SETUP.CMD','WIN.CMD','PIF.EXE','INI.EXE','MULTITASK.CMD','HASH.EXE','INSIGNIA.386','NTVDM64.386','PATCHSET.EXE','MOUSE.DRV','KRNL386-RETAIL.EXE','WIN386-RETAIL.EXE','KRNL386-ADAPTED.EXE','WIN386-ADAPTED.EXE')){if(Test-Path -LiteralPath (Join-Path $root "PATCH/$n")){throw "Recovered tool file remains: $n"}}
  if(Test-Path $unknown){throw 'PATCH was not removed'}
  New-Item -ItemType Directory -Path (Join-Path $root 'PATCH') | Out-Null
  $unknownPif=Join-Path $root 'PATCH/PIF.EXE';[IO.File]::WriteAllText($unknownPif,'user payload')

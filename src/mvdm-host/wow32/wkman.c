@@ -43,8 +43,8 @@ VOID WINAPI W32ExitWowProcess(DWORD exit_code)
 }
 #include "wow_idle_hook_binding.h"
 #include <compat/include/wow_registry.h>
+#line 36
 
-#line 37
 extern void UnloadNetworkFonts( UINT id );
 
 MODNAME(wkman.c);
@@ -190,14 +190,50 @@ ULONG FASTCALL WK32WaitEvent(PVDMFRAME pFrame)
 ULONG FASTCALL WK32WOWKernelTrace(PVDMFRAME pFrame)
 {
 #ifdef DEBUG
-#line 182
 #error Excluded unsupported DEBUG WOW profile
-#line 223
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 224
     UNREFERENCED_PARAMETER(pFrame);
 #endif
-#line 226
     return TRUE;
 }
 
@@ -1246,14 +1282,11 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
     PWOWINITTASK16 pArg16;
     PTDB     ptdb;
 #if FASTBOPPING
-#line 1276
 #error Unsupported excluded original configuration
 #line 1276
 #else
-#line 1277
     USHORT SaveIp;
 #endif
-#line 1279
 
     RtlZeroMemory(&td, sizeof(TD));
 
@@ -1291,13 +1324,10 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
             VPVOID vpStack;
 
 #if FASTBOPPING
-#line 1316
 #error Unsupported excluded original configuration
 #else
-#line 1318
             vpStack = VDMSTACK();
 #endif
-#line 1320
 
             GETFRAMEPTR(vpStack, pFrame);
 
@@ -1306,16 +1336,13 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
         }
 
 #if FASTBOPPING
-#line 1328
 #error Unsupported excluded original configuration
-#line 1330
+
 #else
-#line 1331
         SaveIp = getIP();
         host_simulate();
         setIP(SaveIp);
 #endif
-#line 1335
 
     }
 
@@ -1607,13 +1634,10 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
     WOW32ASSERT(pFrame->wTDB == td.htask16);
 
 #if FASTBOPPING
-#line 1626
 #error Unsupported excluded original configuration
 #else
-#line 1628
     SETVDMSTACK(vpInitialSSSP);
 #endif
-#line 1630
     pFrame->wRetID = RET_RETURN;
 
 
@@ -1647,50 +1671,50 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
     BlockWOWIdle(FALSE);
 
 #ifdef DEBUG
-#line 1663
 #error Excluded unsupported DEBUG WOW profile
-#line 1673
+
+
+
+
+
+
+
+
+
 #endif
-#line 1674
 
 #if NO_W32TRYCALL
-#line 1676
 #error Excluded unsupported NO_W32TRYCALL WOW profile
-#line 1680
+
+
+
 #endif
-#line 1681
 #if FASTBOPPING
-#line 1683
 #error Unsupported excluded original configuration
-#line 1685
+
+
 #else
-#line 1686
         SaveIp = getIP();
         host_simulate();
         setIP(SaveIp);
 #endif
-#line 1690
 #if NO_W32TRYCALL
-#line 1691
 #error Excluded unsupported NO_W32TRYCALL WOW profile
-#line 1694
+
+
 #endif
-#line 1695
     //
     //  We should Never Come Here, an app should get terminated via calling wk32killtask thunk
     //  not by doing an unsimulate call.
     //
 
 #ifdef DEBUG
-#line 1701
 #error Excluded unsupported DEBUG WOW profile
 #else
-#line 1703
     if (IsDebuggerAttached() && (flOptions & OPT_DEBUG)) {
         DbgBreakPoint();
     }
 #endif
-#line 1707
 
     W32DestroyTask(&td);
     host_ExitThread(EXIT_SUCCESS);
@@ -1772,11 +1796,9 @@ DWORD W32RemoteThread(VOID)
         );
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
-#line 1788
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-#line 1790
+
 #endif
-#line 1791
         return( 0 );
     }
 
@@ -1798,11 +1820,9 @@ DWORD W32RemoteThread(VOID)
 
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
-#line 1812
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-#line 1814
+
 #endif
-#line 1815
         return( 0 );
     }
 
@@ -1811,11 +1831,9 @@ DWORD W32RemoteThread(VOID)
     Status = NtClose( hThread );
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
-#line 1823
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-#line 1825
+
 #endif
-#line 1826
         return( 0 );
     }
 
@@ -1840,11 +1858,12 @@ DWORD W32RemoteThread(VOID)
     vcSave.Eip   = getIP();
     vcSave.Esp   = getSP();
 #if FASTBOPPING
-#line 1850
 #error Unsupported excluded original configuration
-#line 1855
+
+
+
+
 #endif
-#line 1856
 
     wPrevTDB = *pCurTDB;
 
@@ -1862,18 +1881,18 @@ DWORD W32RemoteThread(VOID)
     setDI( (WORD)vcRemote.Edi );
     setBP( (WORD)vcRemote.Ebp );
 #if FASTBOPPING
-#line 1873
 #error Unsupported excluded original configuration
-#line 1878
+
+
+
+
 #else
-#line 1879
     setIP( (WORD)vcRemote.Eip );
     setSP( (WORD)vcRemote.Esp );
     setSS( (WORD)vcRemote.SegSs );
     setCS( (WORD)vcRemote.SegCs );
     vpStack = VDMSTACK();
 #endif
-#line 1885
 
     //
     // Initialize Per Task Data
@@ -1905,15 +1924,12 @@ DWORD W32RemoteThread(VOID)
     //   Start Callback
     //
 #if FASTBOPPING
-#line 1916
 #error Unsupported excluded original configuration
-#line 1918
+
 #else
-#line 1919
     host_simulate();
     setIP((WORD)vcSave.Eip);
 #endif
-#line 1922
 
     //
     //  We should Never Come Here, an app should get terminated via calling wk32wowkilltask thunk
@@ -1921,15 +1937,12 @@ DWORD W32RemoteThread(VOID)
     //
 
 #ifdef DEBUG
-#line 1929
 #error Excluded unsupported DEBUG WOW profile
 #else
-#line 1931
     if (IsDebuggerAttached() && (flOptions & OPT_DEBUG)) {
         DbgBreakPoint();
     }
 #endif
-#line 1935
 
     W32DestroyTask(&td);
     host_ExitThread(EXIT_SUCCESS);
@@ -2082,17 +2095,24 @@ ULONG FASTCALL WK32KillRemoteTask(PVDMFRAME pFrame)
     vcRemote.Edi   = getDI();
     vcRemote.Ebp   = getBP();
 #if FASTBOPPING
-#line 2087
 #error Unsupported excluded original configuration
-#line 2099
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 2100
     vcRemote.Eip   = getIP();
     vcRemote.Esp   = getSP();
     vcRemote.SegSs = getSS();
     vcRemote.SegCs = getCS();
 #endif
-#line 2105
 
     W32FreeTask(CURRENTPTD());
 
@@ -2128,11 +2148,12 @@ ULONG FASTCALL WK32KillRemoteTask(PVDMFRAME pFrame)
         setIP( (WORD)vcSave.Eip );
         setSP( (WORD)vcSave.Esp );
 #if FASTBOPPING
-#line 2140
 #error Unsupported excluded original configuration
-#line 2145
+
+
+
+
 #endif
-#line 2146
     } else {
         //
         // Decrement the count of 16-bit tasks so that the last one,
@@ -2342,10 +2363,8 @@ ULONG FASTCALL WK32RegisterShellWindowHandle(PVDMFRAME pFrame)
 
 // gwFirstCmdShow is no longer used, and is available.
 #if 0
-#line 2355
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
 #endif
-#line 2357
 
     if (ghwndShell) {
 
@@ -3595,14 +3614,28 @@ ULONG FASTCALL WK32WOWOutputDebugString(PVDMFRAME pFrame)
     GETPSZPTRNOLOG(parg16->vpString, psz1);
 
 #ifdef DEBUG            // So we can intermingle LOGGER output & WOW Logging
-#line 3606
 #error Excluded unsupported DEBUG WOW profile
-#line 3625
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 3626
     OutputDebugString(psz1);
 #endif
-#line 3628
     FREEPSZPTR(psz1);
     FREEARGPTR(parg16);
     RETURN(0);
@@ -4173,8 +4206,8 @@ DWORD W32HungAppNotifyThread(UINT htaskKill)
 
         LOGDEBUG(LOG_ALWAYS,("W32HungAppNotifyThread: Task already Terminated \n"));
         ExitThread(ERROR_CANCELLED);
+#line 4197
 
-#line 4198
     }
 
     ExitThread(EXIT_SUCCESS);
@@ -5435,11 +5468,130 @@ ULONG FASTCALL WK32FatalExit(PVDMFRAME pFrame)
 //
 
 #ifdef DEBUG
-#line 5460
 #error Excluded unsupported DEBUG WOW profile
-#line 5581
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 5582
 
 
 //
@@ -6453,3 +6605,4 @@ VOID WINAPI wow_original_task_retire_async(void)
     if (WWS32IsThreadInitialized)
         WWS32CancelAsyncRequestsForTask(WWS32ThreadSerialNumber);
 }
+#line 6545

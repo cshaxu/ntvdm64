@@ -2,8 +2,8 @@
 bits 16
 org 0x100
 jmp main
-%define MOUSE101_GUEST_TEST
-%include "mouse101.asm"
+%define MOUSE_GUEST_TEST
+%include "mouse.asm"
 %macro check 1
     je %%ok
     mov byte [failed_case],%1
@@ -11,6 +11,8 @@ jmp main
 %%ok:
 %endmacro
 main:
+    mov ax,cs
+    mov [cs:real_callback_entry.data_selector],ax ; COM supplies the loader relocation
     push cs
     pop ds
     push cs
@@ -50,7 +52,7 @@ main:
     int 0x33
     cmp cx,0x1f
     check 6
-    cmp dx,callback
+    cmp dx,real_callback_entry
     check 7
     mov ax,es
     mov bx,cs

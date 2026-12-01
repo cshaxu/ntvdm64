@@ -4,17 +4,25 @@
 bits 16
 org 0x100
 jmp main
-%define MOUSE30_GUEST_TEST
-%include "mouse30.asm"
+%define MOUSE_GUEST_TEST
+%include "mouse.asm"
 main:
  push cs
  pop ds
+ mov byte [protected_mode],1
  mov ax,0x3531
  int 0x21
  mov [saved31],bx
  mov [saved31+2],es
  mov dx,mock31
  mov ax,0x2531
+ int 0x21
+ mov ax,0x3533
+ int 0x21
+ mov [saved33],bx
+ mov [saved33+2],es
+ mov dx,mock33
+ mov ax,0x2533
  int 0x21
  mov byte [enabled],1
  mov word [event_proc],user32_registers
@@ -61,7 +69,42 @@ main:
 .same:
  add bx,4
  loop .compare
+ ; Exercise the real IRQ wrapper with a non-driver interrupted DS. The old
+ ; handler must see that DS, and restoration must still use protected INT33.
+ mov ax,cs
+ mov [desktop_irq.data_selector],ax ; loader relocation in the COM fixture
+ mov [irq_prev+2],ax
+ mov word [irq_prev],old_irq
+ add ax,100h
+ mov [foreign_ds],ax
+ mov es,ax
+ mov byte [es:protected_mode],0
+ mov ds,ax
+ pushf
+ push cs
+ call desktop_irq
+ mov ax,ds
+ push cs
+ pop ds
+ cmp ax,[foreign_ds]
+ jne .irq_bad
+ cmp word [irq_seen],1
+ jne .irq_bad
+ cmp word [exchanged],1
+ jne .irq_bad
+ cmp word [restored],1
+ jne .irq_bad
+ cmp word [wrong_route],0
+ je .irq_ok
+.irq_bad:
+ inc byte [mismatches]
+.irq_ok:
  push ds
+ lds dx,[saved33]
+ mov ax,0x2533
+ int 0x21
+ push cs
+ pop ds
  lds dx,[saved31]
  mov ax,0x2531
  int 0x21
@@ -93,22 +136,62 @@ mock31:
  mov bp,sp
  cmp ax,0x0300
  jne .error
+ cmp word [es:di+28],14h
+ je .exchange
+ cmp word [es:di+28],0ch
+ je .restore
  cmp word [es:di+28],0x26
  jne .error
  mov word [es:di+16],0
  mov word [es:di+24],639
  mov word [es:di+20],479
+.ok:
  and word [ss:bp+6],0xfffe
  pop bp
  iret
+.exchange:
+ inc word [cs:exchanged]
+ mov word [es:di+24],12h
+ mov word [es:di+20],1234h
+ mov word [es:di+34],5678h
+ jmp .ok
+.restore:
+ cmp word [es:di+24],12h
+ jne .error
+ cmp word [es:di+20],1234h
+ jne .error
+ cmp word [es:di+34],5678h
+ jne .error
+ inc word [cs:restored]
+ jmp .ok
 .error:
  or word [ss:bp+6],1
  pop bp
  iret
 saved31: dd 0
+saved33: dd 0
+old_irq:
+ push ax
+ mov ax,ds
+ cmp ax,[cs:foreign_ds]
+ jne .done
+ inc word [cs:irq_seen]
+.done:
+ pop ax
+ iret
+mock33:
+ inc word [cs:wrong_route]
+ iret
+foreign_ds: dw 0
+irq_seen: dw 0
+exchanged: dw 0
+restored: dw 0
+wrong_route: dw 0
 real_stack: dw 0x1234,0x5678
 before_regs: times 7 dd 0
 after_regs: times 7 dd 0
 mismatches: db 0
 pass_message: db 'M31CTX:PRESERVED-ALL-32BIT-GPRS',13,10,'$'
-fail_message: db 'M31CTX:CORRUPTED-32BIT-GPRS',13,10,'$'
+fail_message: db 'M31CTX:REGISTER-OR-IRQ-CONTEXT-FAIL',13,10,'$'
+; Backing for foreign DS:protected_mode, wholly inside this COM allocation.
+times 4096 db 0

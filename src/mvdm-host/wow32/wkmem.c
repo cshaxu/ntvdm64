@@ -64,8 +64,33 @@ ULONG FASTCALL WK32VirtualAlloc(PVDMFRAME pFrame)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 94
 
     FREEARGPTR(parg16);
     return (lpBaseAddress);
@@ -124,8 +149,37 @@ ULONG FASTCALL WK32VirtualFree(PVDMFRAME pFrame)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 183
 
 
 ULONG FASTCALL WK32GlobalMemoryStatus(PVDMFRAME pFrame)

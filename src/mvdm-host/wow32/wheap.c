@@ -34,8 +34,9 @@ PVOID FASTCALL malloc_w_small (ULONG size)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 40
     return pv;
 
 }

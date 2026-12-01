@@ -37,7 +37,7 @@ $original=@(Get-ChildItem -LiteralPath $OriginalInstallation -File | ForEach-Obj
     @{name=$_.Name;sha256=(Get-FileHash $_.FullName).Hash;length=$_.Length}
 })
 # Augmented disposable source, not modification of the original installation.
-Copy-Item -LiteralPath "$driver/MOUSE101.DRV" -Destination "$media/MOUSE.DRV" -Force
+Copy-Item -LiteralPath "$driver/MOUSE.DRV" -Destination "$media/MOUSE.DRV" -Force
 Add-Content -LiteralPath "$runtime/system32/config.nt" -Encoding ASCII -Value "`r`nREM Original Setup child execution stays inside this DOS machine.`r`ndosonly"
 New-Item -ItemType Directory -Path "$runtime/TMP" | Out-Null
 [ordered]@{

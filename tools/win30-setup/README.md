@@ -8,12 +8,12 @@ Existing PATCH directories are preserved; unapply this package before reapplying
 Run the media copy's PATCH\SETUP.CMD with run16 available on PATH. It uses a
 dedicated short-path DOS profile and a minimal child environment to run Setup. Complete Setup, then
 enter the actual installation directory. Finalization copies one WIN.CMD,
-PIF.EXE, INI.EXE, MOUSE30.DRV, MOUSE101.DRV, INSIGNIA.386 and NTVDM64.386 into
+PIF.EXE, INI.EXE, MOUSE.DRV, INSIGNIA.386 and NTVDM64.386 into
 the installed PATCH and configures SYSTEM.INI with the existing INI utility.
-Graphical Setup runs in real mode and uses the shared MOUSE101 driver:
+Graphical Setup runs in real mode and uses the shared MOUSE.DRV driver:
 APPLY replaces the compressed media MOUSE.DRV and preserves its original
-beside it as MOUSE.DRV.BAK. The installed launcher still selects MOUSE30
-for protected modes and MOUSE101 for real mode.
+beside it as MOUSE.DRV.BAK. The installed launcher uses this same driver
+for both protected and real modes.
 
 Installed PATCH\WIN.CMD asks, in order:
 
@@ -23,8 +23,7 @@ Installed PATCH\WIN.CMD asks, in order:
 
 Every default is 0. Enhanced mode always enables INSIGNIA.386. Standard and
 Real modes comment both enhanced-driver entries. Each launch regenerates one
-WIN.PIF, CONFIG.NT and AUTOEXEC.NT. Mouse selection is MOUSE30.DRV for protected
-modes and MOUSE101.DRV for Real mode. MOUSE101 is the shared real-mode driver with the Windows 2.x-compatible container. Do not reconfigure a running installation.
+WIN.PIF, CONFIG.NT and AUTOEXEC.NT. All modes use the same MOUSE.DRV. Do not reconfigure a running installation.
 
 The native patch30 addon adapts recognized Win30 kernels offline:
 five bytes in each KERNEL/KRNL286/KRNL386 and ten in WIN386 supply the NTDOS
@@ -42,8 +41,7 @@ The mouse replacement similarly retains MOUSE.DRV.BAK in the media root.
 PATCH contains neither original nor adapted kernel copies.
 Unknown kernels are rejected. No Win31 offsets are reused, and NT DOS binaries
 are not changed. CONFIG.NT uses the original DOS SWITCHES=/W option to suppress
-the obsolete WINA20.386 request. MOUSE30 is the shared protected-mode driver
-for Win3.0, Win3.1 and Win95, with a Win3.0-compatible NE container.
+the obsolete WINA20.386 request. MOUSE.DRV is shared with Win1.01, Win2.03, Win3.1 and Win95.
 
 UNAPPLY.CMD takes no arguments and prompts for the media copy. Like the other
 Setup packages, it restores the original compressed files from their adjacent
@@ -60,6 +58,6 @@ See [delivery evidence](../../docs/etc/evidence/win30-setup.md).
 This package does not hide drives or patch Setup's display detection;
 Video Seven VGA 512K is retained.
 
-The delivered scripts use CMD and native helpers only. One MOUSE30 source and
-release image serves protected mode; no duplicate mouse algorithm, INI editor
+The delivered scripts use CMD and native helpers only. One mouse source and
+release image serves all modes; no duplicate mouse algorithm, INI editor
 or scripting-language dependency is introduced.

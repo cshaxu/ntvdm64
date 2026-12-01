@@ -13,7 +13,7 @@ try {
   $target=Join-Path $root "w$mode$drivers";New-Item -ItemType Directory "$target/SYSTEM/IOSUBSYS" -Force|Out-Null
   foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/IOSUBSYS/RMM.PDR'){Copy-Item "$source/$name" "$target/$name"}
   $rmmBefore=(Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash
-  Copy-Item "$repo/assets/release/MOUSE30.DRV" "$target/SYSTEM/MOUSE.DRV"
+  Copy-Item "$repo/assets/release/MOUSE.DRV" "$target/SYSTEM/MOUSE.DRV"
   [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`nmouse.drv=MOUSE.DRV`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
   $ini=(Get-FileHash "$target/SYSTEM.INI").Hash
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)

@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed360/429 differing host files in DIR order.
-6579/7321 initial points examined;742unreviewed.
+Completed370/429 differing host files in DIR order.
+6697/7321 initial points examined;624unreviewed.
 P71/P72 delivery evidence remains indexed in the receipt collection.
 P73 delivered audio repair, -38/-826; build/dual26/core and guest audio passed.
 [Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
@@ -68,10 +68,13 @@ P83 delivered347,-9/-14; build0,dual26,Product8 and WOW3 pass; pending917.
 P84 delivered350:-8/-7; build0,dual26,core6,Full32/32; pending959. Next Full360.
 P85 delivered360: -18/-20; build0,dual26,core8,Full32/32; pending1002.
 Cumulative reduction5659points/7295lines; next Full370.
+P86 delivered370: -77/-94; host build0,dual26,core8,Full32/32; pending1047.
+Joint addon: unified mouse, IRQ-return DS fix; dual hash/probes7/Windows3 pass.
+Cumulative reduction5736points/7389lines; next Full380.
 P70 delivered301-302 and addon: -13/-26; build0,dual26,Product8/core5/addon pass.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending1002audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
+Approved retains0; pending1047audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -289,11 +292,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P85:1340files,798byte-identical,
-1031nonerror-identical,309different,2636points/39784lines;
-deleted32372/added7412. All use pinned XP raw objects.
-P85 versus P84: nonerror-identical+4/different-4;points-18/lines-20.
-[Receipt](../etc/evidence/t485-s1/s23-p85-result.json); last Full360,next370.
+Last delivered non-guest source census at S23 P86:1340files,798byte-identical,
+1035nonerror-identical,305different,2559points/39690lines;
+deleted32369/added7321. All use pinned XP raw objects.
+P86 versus P85: nonerror-identical+4/different-4;points-77/lines-94.
+[Receipt](../etc/evidence/t485-s1/s23-p86-result.json); last Full370,next380.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

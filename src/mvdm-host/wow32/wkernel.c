@@ -320,8 +320,8 @@ ULONG FASTCALL WK32GetPrivateProfileString(PVDMFRAME pFrame)
     register PGETPRIVATEPROFILESTRING16 parg16;
     CHAR szLowercase[MAX_PATH];
     CHAR szPackageProfile[MAX_PATH];
+#line 312
 
-#line 313
     GETARGPTR(pFrame, sizeof(GETPRIVATEPROFILESTRING16), parg16);
     GETPSZPTR(parg16->f1, pszSection);
     GETPSZPTR(parg16->f2, pszKey);
@@ -531,10 +531,49 @@ FlushAndReturn:
     }
 
 #ifdef DEBUG
-#line 522
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 565
 
     FREEPSZPTR(pszSection);
     FREEPSZPTR(pszKey);
@@ -669,8 +708,8 @@ ULONG FASTCALL WK32GetModuleFileName(PVDMFRAME pFrame)
     register PGETMODULEFILENAME16 parg16;
     HANDLE hT;
     INT cch;
+#line 696
 
-#line 697
     GETARGPTR(pFrame, sizeof(GETMODULEFILENAME16), parg16);
     cch = INT32(parg16->f3);
 

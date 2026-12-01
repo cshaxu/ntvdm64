@@ -21,9 +21,9 @@ if(!$boot.Success -or [regex]::Matches($boot.Groups['body'].Value,'(?im)^mouse\.
 }
 New-Item -ItemType Directory -Path $root|Out-Null
 Copy-Item -LiteralPath $ini -Destination "$root/SYSTEM-before.INI"
-Copy-Item -LiteralPath $driverPath -Destination "$root/MOUSE30.DRV"
+Copy-Item -LiteralPath $driverPath -Destination "$root/MOUSE.DRV"
 $body=[regex]::Replace($boot.Groups['body'].Value,'(?im)^mouse\.drv=[^\r\n]*',
-    ('mouse.drv='+$profile+'\MOUSE30.DRV'))
+    ('mouse.drv='+$profile+'\MOUSE.DRV'))
 $start=$boot.Groups['body'].Index;$length=$boot.Groups['body'].Length
 $after=$before.Substring(0,$start)+$body+$before.Substring($start+$length)
 [IO.File]::WriteAllText("$root/SYSTEM.INI",$after,[Text.Encoding]::ASCII)
@@ -33,6 +33,6 @@ $after=$before.Substring(0,$start)+$body+$before.Substring($start+$length)
 [ordered]@{role='recoverable-installation-driver-selection-not-runtime-pass';
     installation=$install;originalIniSha256=(Get-FileHash $ini).Hash;
     driverSha256=(Get-FileHash $driverPath).Hash;
-    targetDriver="$profile\MOUSE30.DRV";originalRetailMouseSha256=(Get-FileHash "$install/SYSTEM/MOUSE.DRV").Hash
+    targetDriver="$profile\MOUSE.DRV";originalRetailMouseSha256=(Get-FileHash "$install/SYSTEM/MOUSE.DRV").Hash
 } |ConvertTo-Json|Set-Content "$root/preparation.json"
 'PASS staged test-only driver selection and recoverable INI; nothing deployed'

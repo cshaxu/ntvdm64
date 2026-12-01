@@ -3,8 +3,8 @@
 bits 16
 org 0x100
 jmp main
-%define MOUSE30_GUEST_TEST
-%include "mouse30.asm"
+%define MOUSE_GUEST_TEST
+%include "mouse.asm"
 
 %macro check 1
     je %%ok
@@ -34,6 +34,13 @@ main:
     mov [mock_pm_handler+2],cs
     mov word [mock_pm_mask],0x12
 %endif
+    mov ax,0x352f
+    int 0x21
+    mov [saved_mux_vector],bx
+    mov [saved_mux_vector+2],es
+    mov dx,mock_mux
+    mov ax,0x252f
+    int 0x21
     mov ax,0x3531
     int 0x21
     mov [saved_vector],bx
@@ -281,6 +288,11 @@ failure:
     int 0x21
 restore_vector:
     push ds
+    lds dx,[saved_mux_vector]
+    mov ax,0x252f
+    int 0x21
+    push cs
+    pop ds
     lds dx,[saved_mouse_vector]
     mov ax,0x2533
     int 0x21
@@ -491,3 +503,14 @@ pass_message: db 'M31REENT:PASS 67 checks',13,10,'$'
 pass_message: db 'M31MOCK:PASS 62 checks',13,10,'$'
 %endif
 fail_message: db 'M31MOCK:FAIL (exit code is case)',13,10,'$'
+
+saved_mux_vector: dw 0,0
+mock_mux:
+    cmp ax,1686h
+    je .protected
+    cmp ax,1600h
+    je .protected
+    jmp far [cs:saved_mux_vector]
+.protected:
+    xor ax,ax
+    iret

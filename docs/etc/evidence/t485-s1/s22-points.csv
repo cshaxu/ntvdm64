@@ -1399,125 +1399,125 @@ X06575,src/mvdm-host/wow32/wgmeta.c,insert,281,280,0,1,restored-delivered,P85 s2
 X06576,src/mvdm-host/wow32/wgmeta.c,insert,575,546,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original excluded-body extent and selected byte layout restored; diagnostics/tokens checked.; P85 build/dual26/core8/Full32 passed
 X06577,src/mvdm-host/wow32/wgprnset.c,insert,590,561,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original selected layout restored; unchanged code and exclusions; all retained diagnostic mappings verified.; P85 build/dual26/core8/Full32 passed
 X06578,src/mvdm-host/wow32/wgtbl.h,insert,24,24,0,1,restored-delivered,P85 s23-gdi-layout-review.md: original selected layout restored; unchanged code and exclusions; all retained diagnostic mappings verified.; P85 build/dual26/core8/Full32 passed
-X06579,src/mvdm-host/wow32/wheap.c,insert,40,38,0,1,unreviewed,
-X06580,src/mvdm-host/wow32/winsockp.h,insert,72,72,0,5,unreviewed,
-X06581,src/mvdm-host/wow32/winsockp.h,insert,76,81,0,3,unreviewed,
-X06582,src/mvdm-host/wow32/winsockp.h,insert,164,172,0,12,unreviewed,
-X06583,src/mvdm-host/wow32/wkbtbl.h,insert,24,24,0,1,unreviewed,
-X06584,src/mvdm-host/wow32/wkernel.c,insert,20,20,0,10,unreviewed,
-X06585,src/mvdm-host/wow32/wkernel.c,replace,61,71,1,1,unreviewed,
-X06586,src/mvdm-host/wow32/wkernel.c,insert,312,322,0,1,unreviewed,
-X06587,src/mvdm-host/wow32/wkernel.c,insert,313,324,0,1,unreviewed,
-X06588,src/mvdm-host/wow32/wkernel.c,replace,387,399,1,1,unreviewed,
-X06589,src/mvdm-host/wow32/wkernel.c,insert,564,534,0,1,unreviewed,
-X06590,src/mvdm-host/wow32/wkernel.c,insert,565,537,0,1,unreviewed,
-X06591,src/mvdm-host/wow32/wkernel.c,insert,648,621,0,2,unreviewed,
-X06592,src/mvdm-host/wow32/wkernel.c,replace,661,636,1,1,unreviewed,
-X06593,src/mvdm-host/wow32/wkernel.c,insert,696,671,0,1,unreviewed,
-X06594,src/mvdm-host/wow32/wkernel.c,insert,697,673,0,1,unreviewed,
-X06595,src/mvdm-host/wow32/wkernel.c,insert,698,675,0,8,unreviewed,
-X06596,src/mvdm-host/wow32/wkernel.c,replace,714,699,1,1,unreviewed,
-X06597,src/mvdm-host/wow32/wkernel.c,replace,803,788,1,1,unreviewed,
-X06598,src/mvdm-host/wow32/wkfileio.c,insert,41,39,0,1,unreviewed,
-X06599,src/mvdm-host/wow32/wkfileio.c,insert,42,42,0,1,unreviewed,
-X06600,src/mvdm-host/wow32/wkfileio.c,insert,593,592,0,1,unreviewed,
-X06601,src/mvdm-host/wow32/wkfileio.c,insert,594,595,0,1,unreviewed,
-X06602,src/mvdm-host/wow32/wkfileio.c,replace,752,754,1,1,unreviewed,
-X06603,src/mvdm-host/wow32/wkfileio.c,replace,763,765,1,3,unreviewed,
-X06604,src/mvdm-host/wow32/wkfileio.c,replace,767,771,1,1,unreviewed,
-X06605,src/mvdm-host/wow32/wkfileio.c,replace,897,901,3,2,unreviewed,
-X06606,src/mvdm-host/wow32/wkfileio.c,insert,901,904,0,1,unreviewed,
-X06607,src/mvdm-host/wow32/wkfileio.c,replace,2156,2160,1,1,unreviewed,
-X06608,src/mvdm-host/wow32/wkfileio.c,replace,2303,2307,1,1,unreviewed,
-X06609,src/mvdm-host/wow32/wkfileio.c,replace,2447,2451,3,3,unreviewed,
-X06610,src/mvdm-host/wow32/wkgthunk.c,replace,21,21,1,1,unreviewed,
-X06611,src/mvdm-host/wow32/wkgthunk.c,insert,236,229,0,1,unreviewed,
-X06612,src/mvdm-host/wow32/wkgthunk.c,insert,237,232,0,1,unreviewed,
-X06613,src/mvdm-host/wow32/wkgthunk.c,insert,321,312,0,1,unreviewed,
-X06614,src/mvdm-host/wow32/wkgthunk.c,insert,322,315,0,1,unreviewed,
-X06615,src/mvdm-host/wow32/wkgthunk.c,replace,415,409,1,2,unreviewed,
-X06616,src/mvdm-host/wow32/wkgthunk.c,insert,457,413,0,1,unreviewed,
-X06617,src/mvdm-host/wow32/wkman.c,insert,28,28,0,2,unreviewed,
-X06618,src/mvdm-host/wow32/wkman.c,replace,29,31,1,1,unreviewed,
-X06619,src/mvdm-host/wow32/wkman.c,insert,36,38,0,8,unreviewed,
-X06620,src/mvdm-host/wow32/wkman.c,insert,37,47,0,1,unreviewed,
-X06621,src/mvdm-host/wow32/wkman.c,insert,223,193,0,2,unreviewed,
-X06622,src/mvdm-host/wow32/wkman.c,insert,224,197,0,1,unreviewed,
-X06623,src/mvdm-host/wow32/wkman.c,insert,226,200,0,1,unreviewed,
-X06624,src/mvdm-host/wow32/wkman.c,replace,277,252,2,2,unreviewed,
-X06625,src/mvdm-host/wow32/wkman.c,replace,363,338,1,1,unreviewed,
-X06626,src/mvdm-host/wow32/wkman.c,replace,924,899,2,2,unreviewed,
-X06627,src/mvdm-host/wow32/wkman.c,replace,1169,1144,1,1,unreviewed,
-X06628,src/mvdm-host/wow32/wkman.c,replace,1218,1193,4,2,unreviewed,
-X06629,src/mvdm-host/wow32/wkman.c,insert,1276,1249,0,2,unreviewed,
-X06630,src/mvdm-host/wow32/wkman.c,insert,1277,1253,0,1,unreviewed,
-X06631,src/mvdm-host/wow32/wkman.c,insert,1279,1256,0,1,unreviewed,
-X06632,src/mvdm-host/wow32/wkman.c,insert,1317,1294,0,1,unreviewed,
-X06633,src/mvdm-host/wow32/wkman.c,insert,1318,1297,0,1,unreviewed,
-X06634,src/mvdm-host/wow32/wkman.c,insert,1320,1300,0,1,unreviewed,
-X06635,src/mvdm-host/wow32/wkman.c,insert,1330,1309,0,2,unreviewed,
-X06636,src/mvdm-host/wow32/wkman.c,insert,1331,1313,0,1,unreviewed,
-X06637,src/mvdm-host/wow32/wkman.c,insert,1335,1318,0,1,unreviewed,
-X06638,src/mvdm-host/wow32/wkman.c,insert,1627,1610,0,1,unreviewed,
-X06639,src/mvdm-host/wow32/wkman.c,insert,1628,1613,0,1,unreviewed,
-X06640,src/mvdm-host/wow32/wkman.c,insert,1630,1616,0,1,unreviewed,
-X06641,src/mvdm-host/wow32/wkman.c,insert,1673,1650,0,2,unreviewed,
-X06642,src/mvdm-host/wow32/wkman.c,insert,1674,1654,0,1,unreviewed,
-X06643,src/mvdm-host/wow32/wkman.c,insert,1680,1657,0,2,unreviewed,
-X06644,src/mvdm-host/wow32/wkman.c,insert,1681,1661,0,1,unreviewed,
-X06645,src/mvdm-host/wow32/wkman.c,insert,1685,1663,0,2,unreviewed,
-X06646,src/mvdm-host/wow32/wkman.c,insert,1686,1667,0,1,unreviewed,
-X06647,src/mvdm-host/wow32/wkman.c,insert,1690,1672,0,1,unreviewed,
-X06648,src/mvdm-host/wow32/wkman.c,insert,1694,1674,0,2,unreviewed,
-X06649,src/mvdm-host/wow32/wkman.c,insert,1695,1678,0,1,unreviewed,
-X06650,src/mvdm-host/wow32/wkman.c,insert,1702,1685,0,1,unreviewed,
-X06651,src/mvdm-host/wow32/wkman.c,insert,1703,1688,0,1,unreviewed,
-X06652,src/mvdm-host/wow32/wkman.c,insert,1707,1693,0,1,unreviewed,
-X06653,src/mvdm-host/wow32/wkman.c,insert,1790,1775,0,2,unreviewed,
-X06654,src/mvdm-host/wow32/wkman.c,insert,1791,1779,0,1,unreviewed,
-X06655,src/mvdm-host/wow32/wkman.c,insert,1814,1801,0,2,unreviewed,
-X06656,src/mvdm-host/wow32/wkman.c,insert,1815,1805,0,1,unreviewed,
-X06657,src/mvdm-host/wow32/wkman.c,insert,1825,1814,0,2,unreviewed,
-X06658,src/mvdm-host/wow32/wkman.c,insert,1826,1818,0,1,unreviewed,
-X06659,src/mvdm-host/wow32/wkman.c,insert,1855,1843,0,2,unreviewed,
-X06660,src/mvdm-host/wow32/wkman.c,insert,1856,1847,0,1,unreviewed,
-X06661,src/mvdm-host/wow32/wkman.c,insert,1878,1865,0,2,unreviewed,
-X06662,src/mvdm-host/wow32/wkman.c,insert,1879,1869,0,1,unreviewed,
-X06663,src/mvdm-host/wow32/wkman.c,insert,1885,1876,0,1,unreviewed,
-X06664,src/mvdm-host/wow32/wkman.c,insert,1918,1908,0,2,unreviewed,
-X06665,src/mvdm-host/wow32/wkman.c,insert,1919,1912,0,1,unreviewed,
-X06666,src/mvdm-host/wow32/wkman.c,insert,1922,1916,0,1,unreviewed,
-X06667,src/mvdm-host/wow32/wkman.c,insert,1930,1924,0,1,unreviewed,
-X06668,src/mvdm-host/wow32/wkman.c,insert,1931,1927,0,1,unreviewed,
-X06669,src/mvdm-host/wow32/wkman.c,insert,1935,1932,0,1,unreviewed,
-X06670,src/mvdm-host/wow32/wkman.c,replace,1944,1942,1,1,unreviewed,
-X06671,src/mvdm-host/wow32/wkman.c,replace,1960,1958,1,1,unreviewed,
-X06672,src/mvdm-host/wow32/wkman.c,replace,2025,2023,1,1,unreviewed,
-X06673,src/mvdm-host/wow32/wkman.c,insert,2099,2085,0,2,unreviewed,
-X06674,src/mvdm-host/wow32/wkman.c,insert,2100,2089,0,1,unreviewed,
-X06675,src/mvdm-host/wow32/wkman.c,insert,2105,2095,0,1,unreviewed,
-X06676,src/mvdm-host/wow32/wkman.c,insert,2145,2131,0,2,unreviewed,
-X06677,src/mvdm-host/wow32/wkman.c,insert,2146,2135,0,1,unreviewed,
-X06678,src/mvdm-host/wow32/wkman.c,insert,2356,2345,0,1,unreviewed,
-X06679,src/mvdm-host/wow32/wkman.c,insert,2357,2348,0,1,unreviewed,
-X06680,src/mvdm-host/wow32/wkman.c,insert,3625,3598,0,2,unreviewed,
-X06681,src/mvdm-host/wow32/wkman.c,insert,3626,3602,0,1,unreviewed,
-X06682,src/mvdm-host/wow32/wkman.c,insert,3628,3605,0,1,unreviewed,
-X06683,src/mvdm-host/wow32/wkman.c,replace,4116,4094,1,1,unreviewed,
-X06684,src/mvdm-host/wow32/wkman.c,replace,4183,4161,1,1,unreviewed,
-X06685,src/mvdm-host/wow32/wkman.c,replace,4188,4166,2,2,unreviewed,
-X06686,src/mvdm-host/wow32/wkman.c,insert,4197,4175,0,1,unreviewed,
-X06687,src/mvdm-host/wow32/wkman.c,insert,4198,4177,0,1,unreviewed,
-X06688,src/mvdm-host/wow32/wkman.c,replace,4450,4430,1,1,pending-owner-decision,s23-export-headers-review.md: concrete caller/provider ABI or original NTIO macro boundary; minimal residual
-X06689,src/mvdm-host/wow32/wkman.c,replace,5409,5389,2,2,unreviewed,
-X06690,src/mvdm-host/wow32/wkman.c,replace,5443,5423,2,2,unreviewed,
-X06691,src/mvdm-host/wow32/wkman.c,insert,5581,5438,0,2,unreviewed,
-X06692,src/mvdm-host/wow32/wkman.c,insert,5582,5442,0,1,unreviewed,
-X06693,src/mvdm-host/wow32/wkman.c,insert,6545,6406,0,50,unreviewed,
-X06694,src/mvdm-host/wow32/wkman.h,replace,88,88,2,2,unreviewed,
-X06695,src/mvdm-host/wow32/wkmem.c,insert,94,68,0,1,unreviewed,
-X06696,src/mvdm-host/wow32/wkmem.c,insert,183,128,0,1,unreviewed,
-X06697,src/mvdm-host/wow32/wkmem.h,insert,20,19,0,1,unreviewed,
+X06579,src/mvdm-host/wow32/wheap.c,insert,40,38,0,1,restored-delivered,P86 original layout restored; meaningful source/error markers/mappings verified; s23-winsock-header-review.md; P86 build/dual26/core8/Full32 passed
+X06580,src/mvdm-host/wow32/winsockp.h,insert,72,72,0,5,pending-owner-decision,s23-winsock-header-review.md: original cancel unconditionally fails and task cleanup lacks async retirement; preserve minimal owner/rundown contract.
+X06581,src/mvdm-host/wow32/winsockp.h,insert,76,81,0,3,pending-owner-decision,s23-winsock-header-review.md: original cancel unconditionally fails and task cleanup lacks async retirement; preserve minimal owner/rundown contract.
+X06582,src/mvdm-host/wow32/winsockp.h,insert,164,172,0,12,pending-owner-decision,s23-winsock-header-review.md: original cancel unconditionally fails and task cleanup lacks async retirement; preserve minimal owner/rundown contract.
+X06583,src/mvdm-host/wow32/wkbtbl.h,insert,24,24,0,1,restored-delivered,P86 original layout restored; meaningful source/error markers/mappings verified; s23-winsock-header-review.md; P86 build/dual26/core8/Full32 passed
+X06584,src/mvdm-host/wow32/wkernel.c,insert,20,20,0,10,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06585,src/mvdm-host/wow32/wkernel.c,replace,61,71,1,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06586,src/mvdm-host/wow32/wkernel.c,insert,312,322,0,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06587,src/mvdm-host/wow32/wkernel.c,insert,313,324,0,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence; consolidated into X06586
+X06588,src/mvdm-host/wow32/wkernel.c,replace,387,399,1,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06589,src/mvdm-host/wow32/wkernel.c,insert,564,534,0,1,restored-delivered,P86 s23-wkernel-review.md: original excluded extent restored; selected marker removed; meaningful source unchanged.; P86 build/dual26/core8/Full32 passed
+X06590,src/mvdm-host/wow32/wkernel.c,insert,565,537,0,1,restored-delivered,P86 s23-wkernel-review.md: original excluded extent restored; selected marker removed; meaningful source unchanged.; P86 build/dual26/core8/Full32 passed
+X06591,src/mvdm-host/wow32/wkernel.c,insert,648,621,0,2,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06592,src/mvdm-host/wow32/wkernel.c,replace,661,636,1,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06593,src/mvdm-host/wow32/wkernel.c,insert,696,671,0,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06594,src/mvdm-host/wow32/wkernel.c,insert,697,673,0,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence; consolidated into X06593
+X06595,src/mvdm-host/wow32/wkernel.c,insert,698,675,0,8,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06596,src/mvdm-host/wow32/wkernel.c,replace,714,699,1,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06597,src/mvdm-host/wow32/wkernel.c,replace,803,788,1,1,pending-owner-decision,s23-wkernel-review.md: exact per-point profile/root integration or native failed-output bounds evidence
+X06598,src/mvdm-host/wow32/wkfileio.c,insert,41,39,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06599,src/mvdm-host/wow32/wkfileio.c,insert,42,42,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06600,src/mvdm-host/wow32/wkfileio.c,insert,593,592,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06601,src/mvdm-host/wow32/wkfileio.c,insert,594,595,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06602,src/mvdm-host/wow32/wkfileio.c,replace,752,754,1,1,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06603,src/mvdm-host/wow32/wkfileio.c,replace,763,765,1,3,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06604,src/mvdm-host/wow32/wkfileio.c,replace,767,771,1,1,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06605,src/mvdm-host/wow32/wkfileio.c,replace,897,901,3,2,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06606,src/mvdm-host/wow32/wkfileio.c,insert,901,904,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06607,src/mvdm-host/wow32/wkfileio.c,replace,2156,2160,1,1,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06608,src/mvdm-host/wow32/wkfileio.c,replace,2303,2307,1,1,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06609,src/mvdm-host/wow32/wkfileio.c,replace,2447,2451,3,3,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06610,src/mvdm-host/wow32/wkgthunk.c,replace,21,21,1,1,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06611,src/mvdm-host/wow32/wkgthunk.c,insert,236,229,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06612,src/mvdm-host/wow32/wkgthunk.c,insert,237,232,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06613,src/mvdm-host/wow32/wkgthunk.c,insert,321,312,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06614,src/mvdm-host/wow32/wkgthunk.c,insert,322,315,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06615,src/mvdm-host/wow32/wkgthunk.c,replace,415,409,1,2,pending-owner-decision,"s23-fileio-generic-review.md: cache tail/relink, DEM cdecl ABI or original x86 assembly selection evidence; minimized residual."
+X06616,src/mvdm-host/wow32/wkgthunk.c,insert,457,413,0,1,restored-delivered,P86 s23-fileio-generic-review.md: original assertion/layout recovered; selected functional code unchanged.; P86 build/dual26/core8/Full32 passed
+X06617,src/mvdm-host/wow32/wkman.c,insert,28,28,0,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06618,src/mvdm-host/wow32/wkman.c,replace,29,31,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06619,src/mvdm-host/wow32/wkman.c,insert,36,38,0,8,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06620,src/mvdm-host/wow32/wkman.c,insert,37,47,0,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06621,src/mvdm-host/wow32/wkman.c,insert,223,193,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06622,src/mvdm-host/wow32/wkman.c,insert,224,197,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06623,src/mvdm-host/wow32/wkman.c,insert,226,200,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06624,src/mvdm-host/wow32/wkman.c,replace,277,252,2,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06625,src/mvdm-host/wow32/wkman.c,replace,363,338,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06626,src/mvdm-host/wow32/wkman.c,replace,924,899,2,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06627,src/mvdm-host/wow32/wkman.c,replace,1169,1144,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06628,src/mvdm-host/wow32/wkman.c,replace,1218,1193,4,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06629,src/mvdm-host/wow32/wkman.c,insert,1276,1249,0,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06630,src/mvdm-host/wow32/wkman.c,insert,1277,1253,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06631,src/mvdm-host/wow32/wkman.c,insert,1279,1256,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06632,src/mvdm-host/wow32/wkman.c,insert,1317,1294,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06633,src/mvdm-host/wow32/wkman.c,insert,1318,1297,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06634,src/mvdm-host/wow32/wkman.c,insert,1320,1300,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06635,src/mvdm-host/wow32/wkman.c,insert,1330,1309,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06636,src/mvdm-host/wow32/wkman.c,insert,1331,1313,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06637,src/mvdm-host/wow32/wkman.c,insert,1335,1318,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06638,src/mvdm-host/wow32/wkman.c,insert,1627,1610,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06639,src/mvdm-host/wow32/wkman.c,insert,1628,1613,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06640,src/mvdm-host/wow32/wkman.c,insert,1630,1616,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06641,src/mvdm-host/wow32/wkman.c,insert,1673,1650,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06642,src/mvdm-host/wow32/wkman.c,insert,1674,1654,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06643,src/mvdm-host/wow32/wkman.c,insert,1680,1657,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06644,src/mvdm-host/wow32/wkman.c,insert,1681,1661,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06645,src/mvdm-host/wow32/wkman.c,insert,1685,1663,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06646,src/mvdm-host/wow32/wkman.c,insert,1686,1667,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06647,src/mvdm-host/wow32/wkman.c,insert,1690,1672,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06648,src/mvdm-host/wow32/wkman.c,insert,1694,1674,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06649,src/mvdm-host/wow32/wkman.c,insert,1695,1678,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06650,src/mvdm-host/wow32/wkman.c,insert,1702,1685,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06651,src/mvdm-host/wow32/wkman.c,insert,1703,1688,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06652,src/mvdm-host/wow32/wkman.c,insert,1707,1693,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06653,src/mvdm-host/wow32/wkman.c,insert,1790,1775,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06654,src/mvdm-host/wow32/wkman.c,insert,1791,1779,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06655,src/mvdm-host/wow32/wkman.c,insert,1814,1801,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06656,src/mvdm-host/wow32/wkman.c,insert,1815,1805,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06657,src/mvdm-host/wow32/wkman.c,insert,1825,1814,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06658,src/mvdm-host/wow32/wkman.c,insert,1826,1818,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06659,src/mvdm-host/wow32/wkman.c,insert,1855,1843,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06660,src/mvdm-host/wow32/wkman.c,insert,1856,1847,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06661,src/mvdm-host/wow32/wkman.c,insert,1878,1865,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06662,src/mvdm-host/wow32/wkman.c,insert,1879,1869,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06663,src/mvdm-host/wow32/wkman.c,insert,1885,1876,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06664,src/mvdm-host/wow32/wkman.c,insert,1918,1908,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06665,src/mvdm-host/wow32/wkman.c,insert,1919,1912,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06666,src/mvdm-host/wow32/wkman.c,insert,1922,1916,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06667,src/mvdm-host/wow32/wkman.c,insert,1930,1924,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06668,src/mvdm-host/wow32/wkman.c,insert,1931,1927,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06669,src/mvdm-host/wow32/wkman.c,insert,1935,1932,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06670,src/mvdm-host/wow32/wkman.c,replace,1944,1942,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06671,src/mvdm-host/wow32/wkman.c,replace,1960,1958,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06672,src/mvdm-host/wow32/wkman.c,replace,2025,2023,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06673,src/mvdm-host/wow32/wkman.c,insert,2099,2085,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06674,src/mvdm-host/wow32/wkman.c,insert,2100,2089,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06675,src/mvdm-host/wow32/wkman.c,insert,2105,2095,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06676,src/mvdm-host/wow32/wkman.c,insert,2145,2131,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06677,src/mvdm-host/wow32/wkman.c,insert,2146,2135,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06678,src/mvdm-host/wow32/wkman.c,insert,2356,2345,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06679,src/mvdm-host/wow32/wkman.c,insert,2357,2348,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06680,src/mvdm-host/wow32/wkman.c,insert,3625,3598,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06681,src/mvdm-host/wow32/wkman.c,insert,3626,3602,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06682,src/mvdm-host/wow32/wkman.c,insert,3628,3605,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06683,src/mvdm-host/wow32/wkman.c,replace,4116,4094,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06684,src/mvdm-host/wow32/wkman.c,replace,4183,4161,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06685,src/mvdm-host/wow32/wkman.c,replace,4188,4166,2,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06686,src/mvdm-host/wow32/wkman.c,insert,4197,4175,0,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06687,src/mvdm-host/wow32/wkman.c,insert,4198,4177,0,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06688,src/mvdm-host/wow32/wkman.c,replace,4450,4430,1,1,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06689,src/mvdm-host/wow32/wkman.c,replace,5409,5389,2,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06690,src/mvdm-host/wow32/wkman.c,replace,5443,5423,2,2,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06691,src/mvdm-host/wow32/wkman.c,insert,5581,5438,0,2,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06692,src/mvdm-host/wow32/wkman.c,insert,5582,5442,0,1,restored-delivered,P86 s23-wkman-review.md: original layout restored; original selected tokens and 23 exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06693,src/mvdm-host/wow32/wkman.c,insert,6545,6406,0,50,pending-owner-decision,P86 s23-wkman-review.md: actual original/provider boundary and minimum residual by original line; merged line-only IDs carry no duplicate size.
+X06694,src/mvdm-host/wow32/wkman.h,replace,88,88,2,2,pending-owner-decision,P86 s23-wkman-memory-headers-review.md: CCPU cdecl provider consumed by WOW /Gz callers; two explicit declarations required.
+X06695,src/mvdm-host/wow32/wkmem.c,insert,94,68,0,1,restored-delivered,P86 s23-wkman-memory-headers-review.md: original layout recovered; selected tokens and exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06696,src/mvdm-host/wow32/wkmem.c,insert,183,128,0,1,restored-delivered,P86 s23-wkman-memory-headers-review.md: original layout recovered; selected tokens and exclusions unchanged.; P86 build/dual26/core8/Full32 passed
+X06697,src/mvdm-host/wow32/wkmem.h,insert,20,19,0,1,restored-delivered,P86 s23-wkman-memory-headers-review.md: original layout recovered; selected tokens and exclusions unchanged.; P86 build/dual26/core8/Full32 passed
 X06698,src/mvdm-host/wow32/wktbl.h,insert,24,24,0,1,unreviewed,
 X06699,src/mvdm-host/wow32/wmdisp32.c,insert,20,20,0,2,unreviewed,
 X06700,src/mvdm-host/wow32/wmdisp32.c,insert,24,26,0,1,unreviewed,

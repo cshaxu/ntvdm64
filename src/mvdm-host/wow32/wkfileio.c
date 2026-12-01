@@ -36,10 +36,9 @@ DWORD dwTotalCacheBytes = 0;
 DWORD dwTotalCacheAccess = 0;
 
 #ifdef DEBUG
-#line 39
 #error Excluded unsupported DEBUG WOW profile
+
 #endif
-#line 42
 
 BOOL FASTCALL IsModuleSymantecInstall(HAND16 hMod16);
 
@@ -589,10 +588,9 @@ ULONG FASTCALL WK32WOWFileRead (PVDMFRAME pFrame)
         FLUSHVDMCODEPTR(parg16->lpBuf, (WORD)dwBytesRead, pDst);
 
 #ifdef DEBUG
-#line 591
 #error Excluded unsupported DEBUG WOW profile
+
 #endif
-#line 594
     }
 
     FREEVDMPTR(pDst);
@@ -898,10 +896,10 @@ register PWOWFILELSEEK16 parg16;
 PDOSSFT         pSFT;
 
 #if (FILE_BEGIN != 0 || FILE_CURRENT != 1 || FILE_END !=2)
-#line 897
-#error Unsupported excluded original configuration
+    #error "Win32 values not DOS compatible"
+#
+
 #endif
-#line 901
 
     GETARGPTR(pFrame, sizeof(*parg16), parg16);
 
