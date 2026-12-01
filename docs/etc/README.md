@@ -2705,3 +2705,9 @@ post-publication targeted checks.
 - [S23 P94 Clipboard review](evidence/t485-s1/s23-wow-clipboard-review.md).
 
 - [S23 P94 delivery](evidence/t485-s1/s23-p94-result.json).
+
+- [S23 P95 communication layout review](evidence/t485-s1/s23-wow-comm-layout-review.md).
+
+- [S23 P95 dialog review](evidence/t485-s1/s23-wow-dialog-review.md).
+
+- [S23 P95 delivery](evidence/t485-s1/s23-p95-result.json).

@@ -1,0 +1,639 @@
+{
+  "scope": "T485 S23 P95 complete files414-416",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1058,
+    "nonerror_different": 282,
+    "points": 2292,
+    "lines": 39379,
+    "deleted": 32350,
+    "added": 7029
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1060,
+    "nonerror_different": 280,
+    "points": 2288,
+    "lines": 39374,
+    "deleted": 32350,
+    "added": 7024
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -4,
+    "lines": -5,
+    "deleted": 0,
+    "added": -5
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wucomm.c",
+      "before": {
+        "order": 1029,
+        "path": "src/mvdm-host/wow32/wucomm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.c",
+        "original_blob": "8991b59ec06dcdb19ce08adcd32ba5199f8d4f97",
+        "original_sha256": "63b11009e7262c70c743342bc1157e4317b9ae23eca91459ac48b4ed51011f29",
+        "current_sha256": "d48875aeddd8830b8d327acb2f22ce60fe46c3669ab9b68dd4b6a94cd3efc205",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 12,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 2
+      },
+      "after": {
+        "order": 1029,
+        "path": "src/mvdm-host/wow32/wucomm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.c",
+        "original_blob": "8991b59ec06dcdb19ce08adcd32ba5199f8d4f97",
+        "original_sha256": "63b11009e7262c70c743342bc1157e4317b9ae23eca91459ac48b4ed51011f29",
+        "current_sha256": "f1826cd4dd164182bb276a84d2a77f9d4374b808e7cb2162b3bd725a112aba95",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 16,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wucomm.h",
+      "before": {
+        "order": 1030,
+        "path": "src/mvdm-host/wow32/wucomm.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.h",
+        "original_blob": "f6b77b3671897057d4e2942c0eb53448582ccd87",
+        "original_sha256": "68ee16c0e0857618c0cfed5a9645d0990c3c12227030fb1efe32209b035ad83b",
+        "current_sha256": "cfef7985ad0c21549fd90c9731a5c97b2a246200c7e8fff2a154f59b3b6a2c05",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 22,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 1
+      },
+      "after": {
+        "order": 1030,
+        "path": "src/mvdm-host/wow32/wucomm.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.h",
+        "original_blob": "f6b77b3671897057d4e2942c0eb53448582ccd87",
+        "original_sha256": "68ee16c0e0857618c0cfed5a9645d0990c3c12227030fb1efe32209b035ad83b",
+        "current_sha256": "77a4550617c533558d5f05e68f4ef1a1cdb227f34c2c524dbbac3b57866d581f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 32,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0,
+        "removed": 0,
+        "added": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wudlg.c",
+      "before": {
+        "order": 1033,
+        "path": "src/mvdm-host/wow32/wudlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wudlg.c",
+        "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+        "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+        "current_sha256": "8fc4d1164615ec85822add30f7c1edc69949b79e3812e5f2d2a94792880a2b23",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 25,
+        "nonerror_points": 6,
+        "nonerror_lines": 25,
+        "exclusions": 0,
+        "unresolved_exclusions": 0,
+        "removed": 2,
+        "added": 23
+      },
+      "after": {
+        "order": 1033,
+        "path": "src/mvdm-host/wow32/wudlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wudlg.c",
+        "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+        "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+        "current_sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 23,
+        "nonerror_points": 5,
+        "nonerror_lines": 23,
+        "exclusions": 0,
+        "unresolved_exclusions": 0,
+        "removed": 2,
+        "added": 21
+      }
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "DEC696B3FAC3086DFD990135F971FB5D037120B10A8590AD186FCFE97DFA71FF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "DEC696B3FAC3086DFD990135F971FB5D037120B10A8590AD186FCFE97DFA71FF"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "303F52CED8CEC4C1FEFB8E4074403B9C5F40EF49DE88C79EB149BE72908161BF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "303F52CED8CEC4C1FEFB8E4074403B9C5F40EF49DE88C79EB149BE72908161BF"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "579D89D21C7F953C946563A67FBC1C485D9C1232B666FDB2D6167D810963F57F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "579D89D21C7F953C946563A67FBC1C485D9C1232B666FDB2D6167D810963F57F"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "F82335CCF60E31A71D3751380E72C08FFFC0DAC8C039443EFA7D5809D2232F3F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "F82335CCF60E31A71D3751380E72C08FFFC0DAC8C039443EFA7D5809D2232F3F"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "34E1FF76C8D831726A26B36D6678A66D7C7B811C9DB606596058B1BD42583343"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "34E1FF76C8D831726A26B36D6678A66D7C7B811C9DB606596058B1BD42583343"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "9BC937A8DFB64055E4A2BEDADD9FE2097666F3E5F396B4A2195DEFAB01FFD301"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "9BC937A8DFB64055E4A2BEDADD9FE2097666F3E5F396B4A2195DEFAB01FFD301"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "686AC04378EDA9068825710A0BA7118E7E7E32DCA7092E6EFFF3E9788A3E9E77"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "686AC04378EDA9068825710A0BA7118E7E7E32DCA7092E6EFFF3E9788A3E9E77"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "B0D26CAB81AF38AE1CB356A1212F23F01DF1CB78B41499D0259ACC2351FFC591"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "B0D26CAB81AF38AE1CB356A1212F23F01DF1CB78B41499D0259ACC2351FFC591"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "2F3498570D775DE58EBC19A9661B3D7E4C3CF6DDF78DE468F2A900BED1C30E36"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "2F3498570D775DE58EBC19A9661B3D7E4C3CF6DDF78DE468F2A900BED1C30E36"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "92CC378736B9365DF5CA955613E9678218C198B1F40F5C1B721420E85C7A1143"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "92CC378736B9365DF5CA955613E9678218C198B1F40F5C1B721420E85C7A1143"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "8AE3A7B6B252675B0B0AA67C76C0747CC1D104881F4F48A2007D9B64ECD408A1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "8AE3A7B6B252675B0B0AA67C76C0747CC1D104881F4F48A2007D9B64ECD408A1"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "C8ED505896478C4D957B060572717C9DE0C00BDDB411D6B9455EA2D5328F036D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "C8ED505896478C4D957B060572717C9DE0C00BDDB411D6B9455EA2D5328F036D"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "08F0412E787BDE1558CC9B77768F76D139FD641C0E34A5C58F0E415FAB63FE5C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "08F0412E787BDE1558CC9B77768F76D139FD641C0E34A5C58F0E415FAB63FE5C"
+    }
+  ],
+  "product": {
+    "Suite": "Product",
+    "ElapsedMs": 231574,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 3961,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1370,
+        "CleanupMs": 444,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19921,
+        "CleanupMs": 464,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 21556,
+        "CleanupMs": 469,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 23788,
+        "CleanupMs": 460,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 612,
+        "CleanupMs": 395,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66936,
+        "CleanupMs": 482,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45458,
+        "CleanupMs": 443,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 43740,
+        "CleanupMs": 480,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "guest_exact": 1746,
+  "completed_files": 416,
+  "total_files": 429,
+  "initial_points_reviewed": 7225,
+  "initial_points_remaining": 96,
+  "pending_decisions": 1304,
+  "cumulative_reduction": {
+    "points": 6008,
+    "lines": 7707
+  },
+  "file_proofs": [
+    {
+      "before": {
+        "order": 1029,
+        "path": "src/mvdm-host/wow32/wucomm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.c",
+        "original_blob": "8991b59ec06dcdb19ce08adcd32ba5199f8d4f97",
+        "original_sha256": "63b11009e7262c70c743342bc1157e4317b9ae23eca91459ac48b4ed51011f29",
+        "current_sha256": "d48875aeddd8830b8d327acb2f22ce60fe46c3669ab9b68dd4b6a94cd3efc205",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 12,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1029,
+        "path": "src/mvdm-host/wow32/wucomm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.c",
+        "original_blob": "8991b59ec06dcdb19ce08adcd32ba5199f8d4f97",
+        "original_sha256": "63b11009e7262c70c743342bc1157e4317b9ae23eca91459ac48b4ed51011f29",
+        "current_sha256": "f1826cd4dd164182bb276a84d2a77f9d4374b808e7cb2162b3bd725a112aba95",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 16,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 1762,
+          "current_line": 1758,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1762\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2693,
+          "current_line": 2688,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2693\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 2152,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2
+    },
+    {
+      "before": {
+        "order": 1030,
+        "path": "src/mvdm-host/wow32/wucomm.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.h",
+        "original_blob": "f6b77b3671897057d4e2942c0eb53448582ccd87",
+        "original_sha256": "68ee16c0e0857618c0cfed5a9645d0990c3c12227030fb1efe32209b035ad83b",
+        "current_sha256": "cfef7985ad0c21549fd90c9731a5c97b2a246200c7e8fff2a154f59b3b6a2c05",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 22,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1030,
+        "path": "src/mvdm-host/wow32/wucomm.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wucomm.h",
+        "original_blob": "f6b77b3671897057d4e2942c0eb53448582ccd87",
+        "original_sha256": "68ee16c0e0857618c0cfed5a9645d0990c3c12227030fb1efe32209b035ad83b",
+        "current_sha256": "77a4550617c533558d5f05e68f4ef1a1cdb227f34c2c524dbbac3b57866d581f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 32,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 282,
+          "current_line": 263,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 282\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 254,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    },
+    {
+      "before": {
+        "order": 1033,
+        "path": "src/mvdm-host/wow32/wudlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wudlg.c",
+        "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+        "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+        "current_sha256": "8fc4d1164615ec85822add30f7c1edc69949b79e3812e5f2d2a94792880a2b23",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 25,
+        "nonerror_points": 6,
+        "nonerror_lines": 25,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1033,
+        "path": "src/mvdm-host/wow32/wudlg.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wudlg.c",
+        "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+        "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+        "current_sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 23,
+        "nonerror_points": 5,
+        "nonerror_lines": 23,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 16,
+          "current_line": 16,
+          "removed": 0,
+          "added": 3,
+          "old": "",
+          "new": "#include \"compat/include/wow_window_procedure_entry.h\"\n#include \"wow_message_lifetime.h\"\n#line 16\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 150,
+          "current_line": 153,
+          "removed": 1,
+          "added": 11,
+          "old": "        MarkWOWProc (parg16->f4,vpDlgProc);\n",
+          "new": "        wow_window_dispatch_target target;\n        MarkWOWProc(parg16->f4, target.procedure);\n        target.callback = (wow_window_callback)W32Win16DlgProcEx;\n        target.wow_encoded = TRUE;\n        vpDlgProc = wow_window_entry_for_guest(&target);\n        if (!vpDlgProc) {\n            ul = parg16->f7 ? (ULONG)-1 : 0;\n            FREEARGPTR(parg16);\n            RETURN(ul);\n        }\n#line 151\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 962,
+          "current_line": 975,
+          "removed": 1,
+          "added": 3,
+          "old": "    MSGPARAMEX mpex;\n",
+          "new": "    MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */\n    __try {\n#line 963\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 975,
+          "current_line": 990,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "    if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 976,
+          "current_line": 992,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 976\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1001,
+          "current_line": 1018,
+          "removed": 0,
+          "added": 4,
+          "old": "",
+          "new": "    } __finally {\n        wow_message_unwind16(&mpex);\n    }\n#line 1001\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 16,
+          "current_line": 16,
+          "removed": 0,
+          "added": 3
+        },
+        {
+          "kind": "replace",
+          "original_line": 150,
+          "current_line": 153,
+          "removed": 1,
+          "added": 9
+        },
+        {
+          "kind": "replace",
+          "original_line": 962,
+          "current_line": 973,
+          "removed": 1,
+          "added": 3
+        },
+        {
+          "kind": "insert",
+          "original_line": 975,
+          "current_line": 988,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 1001,
+          "current_line": 1016,
+          "removed": 0,
+          "added": 4
+        }
+      ],
+      "checked": 1075,
+      "mismatches": [],
+      "selected_tokens_unchanged": false,
+      "exclusions_unchanged": 0,
+      "semantic_change": "Initialize the same three-field call-local descriptor once; no provider, lifetime or dispatch change."
+    }
+  ],
+  "transaction": {
+    "scope": "current exact-body service doubles, not runtime/guest proof",
+    "end": "2026-12-01T20:44:24.7831690Z",
+    "passed": true
+  },
+  "original_dialog_control": "COMBO_DIR modes=4 errors=0 exact_functions=2 guest_proof=0\nHOOK_COMPLETION family=0 mode=0 trapped=0 restored=0\nHOOK_COMPLETION family=0 mode=1 trapped=0 restored=1\nHOOK_COMPLETION family=0 mode=2 trapped=1 restored=1\nHOOK_COMPLETION family=0 mode=3 trapped=1 restored=1\nHOOK_COMPLETION family=1 mode=0 trapped=0 restored=0\nHOOK_COMPLETION family=1 mode=1 trapped=0 restored=1\nHOOK_COMPLETION family=1 mode=2 trapped=1 restored=1\nHOOK_COMPLETION family=1 mode=3 trapped=1 restored=1\nTRANSACTION_FAMILY index=0 message=000D modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=1 message=0087 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=2 message=030C modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=3 message=022B modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=4 message=00B2 modes=5 errors=0 copy_fault=0\nTRANSACTION_FAMILY index=5 message=00B3 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=6 message=00C2 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=7 message=00C4 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=8 message=00CB modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=9 message=0143 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=10 message=0148 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=11 message=0152 modes=5 errors=0 copy_fault=0\nTRANSACTION_FAMILY index=12 message=0189 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=13 message=018D modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=14 message=0191 modes=5 errors=0 copy_fault=0\nTRANSACTION_FAMILY index=15 message=0192 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=16 message=0198 modes=5 errors=0 copy_fault=0\nTRANSACTION_FAMILY index=17 message=0180 modes=5 errors=0 copy_fault=1\nTRANSACTION_FAMILY index=18 message=C001 modes=5 errors=0 copy_fault=1\nTRANSACTION_GROUP errors=0 heap_families=19 nested=1 global_locks=1 stack=1 cbt=1 guest_proof=0\nDIALOG_ENTRY original=0 mode=0 trapped=0 live=0 restored=1\nDIALOG_ENTRY original=0 mode=1 trapped=1 live=0 restored=1\nDIALOG_ENTRY original=0 mode=2 trapped=0 live=0 restored=0\nDIALOG_ENTRY original=0 mode=3 trapped=1 live=0 restored=1\nDIALOG_ENTRY original=0 mode=4 trapped=0 live=0 restored=1\nISDIALOG_ENTRY original=0 mode=0 trapped=0 live=0 calls=1\nFAIL ISDIALOG_MAP_LIFETIME\nISDIALOG_ENTRY original=0 mode=1 trapped=1 live=1 calls=1\nFAIL ISDIALOG_FAILED_CONVERSION\nFAIL ISDIALOG_RESULT\nISDIALOG_ENTRY original=0 mode=2 trapped=0 live=0 calls=1\nDIALOG_GROUP errors=3 original_control=0 guest_proof=0\nMESSAGE_CONSTRUCTION failures=3 scenarios=191 abi=72 scratch_offset=56 scratch_slots=4 parm=16\n",
+  "sol_options": "PASS SOL Options modal route and launcher completion",
+  "commit": "Commit containing this receipt",
+  "limitations": [
+    "Five minimal dialog ABI/ownership residuals remain pending owner disposition.",
+    "Message transaction cases use controlled native services; actual SOL Options supplies complementary original guest dialog acceptance.",
+    "P92 Full32/32 remains prior package evidence, not a new P95 Full claim; next checkpoint420.",
+    "Other repository cleanup is preserved separately."
+  ],
+  "initial_runner_failure": {
+    "exit": 1,
+    "reason": "CMD parsed forward-slash relative path as build command; negative control never started. Product8/8 and transaction passed.",
+    "evidence": "build\\t485-s23\\p95\\original-dialog.log",
+    "resume_exit": 0,
+    "retry_scope": [
+      "original dialog control",
+      "unexecuted SOL Options"
+    ]
+  }
+}

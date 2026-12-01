@@ -257,10 +257,28 @@ typedef struct _PORTTAB {
 //+++ DEBUG SUPPORT
 
 #ifdef DEBUG
-
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // endif DEBUG
-#line 282
 
 #define COMMDEBUG(lpszFormat)
 #define DEBUGWATCHMODEMEVENTS(dwE, dwM, dwS, pcE16, pcM16)

@@ -1754,8 +1754,11 @@ BOOL DeletePortTabEntry(PWOWPORT pWOWPort)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
 #endif
-#line 1762
 
         CloseHandle(pWOWPort->hWriteThread);
         CloseHandle(pWOWPort->hWriteEvent);
@@ -2684,8 +2687,9 @@ CleanupAfterWriteComplete:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 2693
 
             if (pwp->pchWriteHead == pwp->pchWriteBuf + pwp->cbWriteBuf) {
                 pwp->pchWriteHead = pwp->pchWriteBuf;

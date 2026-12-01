@@ -150,10 +150,8 @@ ULONG FASTCALL WU32DialogBoxParam(PVDMFRAME pFrame)
 
     if (DWORD32(parg16->f4)) {
         // mark the proc as WOW proc and save the high bits in the RPL
-        wow_window_dispatch_target target;
+        wow_window_dispatch_target target = {0, (wow_window_callback)W32Win16DlgProcEx, TRUE};
         MarkWOWProc(parg16->f4, target.procedure);
-        target.callback = (wow_window_callback)W32Win16DlgProcEx;
-        target.wow_encoded = TRUE;
         vpDlgProc = wow_window_entry_for_guest(&target);
         if (!vpDlgProc) {
             ul = parg16->f7 ? (ULONG)-1 : 0;
@@ -988,8 +986,8 @@ ULONG FASTCALL WU32IsDialogMessage(PVDMFRAME pFrame)
 
     ThunkMsg16(&mpex);
     if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+#line 975
 
-#line 976
     GETFRAMEPTR(((PTD)CURRENTPTD())->vpStack, pFrame);
     GETARGPTR(pFrame, sizeof(ISDIALOGMESSAGE16), parg16);
 
