@@ -28,10 +28,8 @@ extern LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARA
 extern HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
 extern BOOL WINAPI wow_bitmap_bind_provider(HBITMAP (WINAPI *)(HINSTANCE, LPCSTR, LPBYTE, DWORD));
 #include "compat/include/wow_task_cleanup_entry.h"
-#include "compat/include/wow_timer_callback.h"
 #include "wow_native_extension_provider.h"
 #include "wow_thunk_provider.h"
-extern VOID WINAPI WowOriginalTimerFunc(UINT, HWND, UINT, DWORD);
 #ifndef WOW_INITIAL_PUBLICATION_FIXTURE
 extern BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD);
 extern VOID WINAPI wow_original_task_retire_async(void);
@@ -6505,7 +6503,6 @@ int main(int argc, char **argv)
             !wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider) ||
             !wow_registration_bind(&registration_provider) ||
             !wow_standard_class_bind(&class_provider) ||
-            !wow_timer_bind(WowOriginalTimerFunc) ||
             !wow_native_extension_bind(&fixture_extension_provider) ||
             !wow_thunk_bind(&thunk_provider)) return 13;
 #ifndef WOW_INITIAL_PUBLICATION_FIXTURE

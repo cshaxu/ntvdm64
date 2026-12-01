@@ -258,7 +258,7 @@ VOID DestroyTimers16(HTASK16 htask16)
 }
 
 
-VOID WowOriginalTimerFunc(UINT index, HWND hwnd, UINT idEvent, DWORD dwTime)
+VOID W32TimerFunc(UINT index, HWND hwnd, UINT idEvent, DWORD dwTime)
 {
     PARM16 Parm16;
     register PTMR ptmr;

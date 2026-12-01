@@ -117,7 +117,7 @@ if "%TARGET%"=="wow-common-dialog" set "SELECTED=1"
 if "%TARGET%"=="wow-common-dialog" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-callback-abort-ccpu" set "SELECTED=1"
 if "%TARGET%"=="wow-callback-abort-ccpu" if not "%~1"=="x86" exit /b 2
-for %%T in (wow-creation wow-creation-hook wow-creation-menu wow-creation-timer wow-creation-idle wow-creation-common-dialog) do if "%TARGET%"=="%%T" set "SELECTED=1"
+for %%T in (wow-creation wow-creation-hook wow-creation-menu wow-creation-idle wow-creation-common-dialog) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET:~0,12%"=="wow-creation" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-extension-contracts" set "SELECTED=1"
 if "%TARGET%"=="wow-extension-contracts" if not "%~1"=="x86" exit /b 2

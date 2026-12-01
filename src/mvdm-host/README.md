@@ -1478,14 +1478,15 @@ rejected late-only ordering are in the
 [S2 audit](../../docs/etc/evidence/m0-t447-s2-scope-freeze.md#a2a3-integration-review-resource-ordering-corrects-late-only-teardown).
 Unverified candidate; original cleanup and normal/sibling exit tests required.
 
-MVDM-HOST-DIV-333 (T447 S2): rename only wow32/wutmr.c's W32TimerFunc
-definition to WowOriginalTimerFunc. All 27 original timer stubs retain their
-W32TimerFunc calls and original identities, including WM_TIMER conversion
-through TMR.dwTimerProc32. compat/wow_timer_callback.c supplies the scoped
-entry and invokes the unchanged body. The existing task/borrow owners replace
-the unavailable NT4 USER callback ownership, not timer policy or scheduling.
-See the [A2 source review](../../docs/etc/evidence/m0-t447-s2-scope-freeze.md#a2-timer-entry-selection-implementation-admission).
-This candidate requires grouped provider/guest validation before delivery.
+MVDM-HOST-DIV-333 (T447 S2) is retired by the T485 S23 USER tail review.
+wow32/wutmr.c is restored to the fixed XP bytes, including W32TimerFunc.
+The common CallBack16 entry now owns task callback admission and restoration;
+the timer-specific duplicate wrapper and registration are removed. Original
+timer slots, cancellation, native callback identities and parameter conversion
+remain in their original owner. The historical
+[A2 source review](../../docs/etc/evidence/m0-t447-s2-scope-freeze.md#a2-timer-entry-selection-implementation-admission)
+is retained; current validation is in the
+[USER tail review](../../docs/etc/evidence/t485-s1/s23-wow-user-tail-review.md).
 
 MVDM-HOST-DIV-332 (T447 S2): rename only wow32/wowhooks.c's central
 WU32StdHookProc definition to WowOriginalStdHookProc. All 32 original stubs

@@ -121,7 +121,6 @@ wow_unit(obj_compat_wow_edit_thread_bindings_obj "${NTVDM_REPO}/src/compat/wow_e
 wow_unit(obj_compat_wow_window_client_access_bindings_obj "${NTVDM_REPO}/src/compat/wow_window_client_access_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_window_client_state_bindings_obj "${NTVDM_REPO}/src/compat/wow_window_client_state_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_hook_callback_obj "${NTVDM_REPO}/src/compat/wow_hook_callback.c" "${compat_wow_cflags}")
-wow_unit(obj_compat_wow_timer_callback_obj "${NTVDM_REPO}/src/compat/wow_timer_callback.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_idle_hook_binding_obj "${NTVDM_REPO}/src/compat/wow_idle_hook_binding.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_shell_callback_obj "${NTVDM_REPO}/src/compat/wow_shell_callback.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_task_cleanup_entry_obj "${NTVDM_REPO}/src/compat/wow_task_cleanup_entry.c" "${compat_wow_cflags}")

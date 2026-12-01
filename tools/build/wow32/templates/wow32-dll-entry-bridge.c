@@ -35,7 +35,6 @@ VOID WINAPI FreeDDEData(HANDLE, BOOL, BOOL);
 LONG WINAPI GetClassWOWWords(HINSTANCE, LPCTSTR);
 static const wow_registration_provider registration_provider = { FreeDDEData, GetClassWOWWords, wow_original_registration_exchange, wow_original_registered_callbacks, wow_original_set_registered_callbacks, wow_original_edit_callbacks_ready, wow_original_registration_lifecycle, wow_original_registration_window_callback };
 #include "wow_task_cleanup_entry.h"
-#include "wow_timer_callback.h"
 #include "wow_native_extension_provider.h"
 #include "wow_thunk_provider.h"
 INT WINAPI wow_original_dispatch_exception(DWORD, PEXCEPTION_POINTERS, struct _TD *, DWORD, BOOL);
@@ -55,7 +54,6 @@ static const wow_native_extension_provider extension_provider = {
     wow_original_kernel_resource_return, wow_original_callback_guarded,
     wow_original_WK32ICallProc32, wow_original_WMM32CallProc32,
     wow_original_WOWYield16, wow_original_WOWDirectedYield16 };
-VOID WINAPI WowOriginalTimerFunc(UINT, HWND, UINT, DWORD);
 BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD);
 VOID WINAPI wow_original_task_retire_async(void);
 VOID WINAPI WowOriginalFreeTask(PVOID);
@@ -193,7 +191,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_cleanup_bind(&wow_original_cleanup_provider)) return 0;
     if (reason == 1 && !wow_default_window_bind(wow_original_default_window_proc)) return 0;
     if (reason == 1 && !wow_task_cleanup_bind(&cleanup_provider)) return 0;
-    if (reason == 1 && !wow_timer_bind(WowOriginalTimerFunc)) return 0;
     if (reason == 1 && !wow_native_extension_bind(&extension_provider)) return 0;
     if (reason == 1 && !wow_thunk_bind(&thunk_provider)) return 0;
     result = W32DllInitialize(instance, reason, reserved);

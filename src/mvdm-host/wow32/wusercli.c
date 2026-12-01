@@ -655,7 +655,6 @@ ULONG FASTCALL WU32GetKeyboardState(PVDMFRAME pFrame)
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 658
 
     FLUSHVDMPTR(parg16->f1, 256, pb1);
     FREEVDMPTR(pb1);

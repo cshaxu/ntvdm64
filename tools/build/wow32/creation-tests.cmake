@@ -11,11 +11,9 @@ ntvdm_source_projection("creation/task-owner.inc"
 ntvdm_source_projection("creation/task-cleanup-owner.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_task_cleanup_uninitialized(" "" "" FALSE)
 set(creation_outputs)
-foreach(kind IN ITEMS hook menu timer idle common-dialog)
+foreach(kind IN ITEMS hook menu idle common-dialog)
   if(kind STREQUAL "hook")
     set(stem wow_hook_callback)
-  elseif(kind STREQUAL "timer")
-    set(stem wow_timer_callback)
   elseif(kind STREQUAL "idle")
     set(stem wow_idle_hook)
   elseif(kind STREQUAL "common-dialog")

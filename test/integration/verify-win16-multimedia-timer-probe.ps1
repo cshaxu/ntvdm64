@@ -7,10 +7,12 @@ param([Parameter(Mandatory)][string]$PackageRoot,
  [switch]$OleServer,
  [switch]$AppLocalMmsystem,
  [switch]$NoTimer,
+ [switch]$UserTimer,
  [string]$DebugObserver)
 # Independently authored fixed Win16 DLL callback; original MMSYSTEM unchanged.
 # No Win16 Style modes or original guest build. Owned background invocation only.
 $ErrorActionPreference='Stop'
+if($UserTimer -and ($LoadOnly -or $MciOle -or $OleServer -or $AppLocalMmsystem -or $NoTimer)){throw 'UserTimer is a separate USER callback probe'}
 if(($MciOle -and $OleServer) -or (($MciOle -or $OleServer) -and ($LoadOnly -or $NoTimer -or $AppLocalMmsystem))){throw 'Choose one independent DLL probe mode'}
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
@@ -29,21 +31,21 @@ try {
  $label=[regex]::Match((Get-Content "$root/token.out" -Raw),'S-1-16-\d+').Value
  if($label -ne 'S-1-16-8192'){throw 'Require desktop-capable medium token'}
  @{pid=$PID;host=(Get-Process -Id $PID).Path;integrity=$label;script_sha256=(Get-FileHash $PSCommandPath).Hash}|ConvertTo-Json|Set-Content "$root/runner-context.json"
- $source="$PSScriptRoot/../observation/win16_multimedia_timer_probe.asm"
+ $source=if($UserTimer){"$PSScriptRoot/../observation/win16_timer_probe.asm"}else{"$PSScriptRoot/../observation/win16_multimedia_timer_probe.asm"}
  $library="$PSScriptRoot/../observation/win16_multimedia_timer_library.asm"
- $probe='MMTPROB';$assembler=(Get-Command nasm.exe).Source
+ $probe=if($UserTimer){'TMRPROBE'}else{'MMTPROB'};$assembler=(Get-Command nasm.exe).Source
  Owned assemble $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x86 win16-probes"') 300
  $cache="$repo/build/.ninja/fixtures-x86/guest-probes/win16"
- Copy-Item "$cache/MMTPROBE.DLL" "$root/MMTPROBE.DLL"
+ if(!$UserTimer){Copy-Item "$cache/MMTPROBE.DLL" "$root/MMTPROBE.DLL"}
  $variant=if($OleServer){'MMTPROB-olesvr'}elseif($MciOle){'MMTPROB-mciole'}elseif($LoadOnly){'MMTPROB-load'}elseif($NoTimer){'MMTPROB-no-timer'}else{$probe}
  Copy-Item "$cache/$variant.EXE" "$root/$probe.EXE"
- Get-FileHash $library,"$root/MMTPROBE.DLL"|Export-Csv -NoTypeInformation "$root/library-inputs.csv"
+ if(!$UserTimer){Get-FileHash $library,"$root/MMTPROBE.DLL"|Export-Csv -NoTypeInformation "$root/library-inputs.csv"}
  $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -FreshPackageIdentity
  Save-IsolatedPackageManifest $runtime "$root/manifest.json"
  $scope=New-IsolatedPackageScope $runtime
  $tests=Join-Path $runtime 'tests';$null=New-Item -ItemType Directory $tests -Force
  Copy-Item "$root/$probe.EXE" "$tests/$probe.EXE"
- Copy-Item "$root/MMTPROBE.DLL" "$tests/MMTPROBE.DLL"
+ if(!$UserTimer){Copy-Item "$root/MMTPROBE.DLL" "$tests/MMTPROBE.DLL"}
  if($AppLocalMmsystem){
   Copy-Item "$runtime/system/MMSYSTEM.DLL" "$tests/MMSYSTEM.DLL"
   if((Get-FileHash "$tests/MMSYSTEM.DLL").Hash -ne (Get-FileHash "$runtime/system/MMSYSTEM.DLL").Hash){throw 'App-local immutable copy differs'}
@@ -86,6 +88,23 @@ try {
  if($process.ExitCode -or $report -notmatch 'result=exited' -or $report -notmatch 'exit=0x00000000'){throw 'Guest/launcher did not complete normally'}
  Copy-Item "$tests/$probe.BIN" "$root/guest-report.bin"
  $bytes=[IO.File]::ReadAllBytes("$root/guest-report.bin")
+ if($UserTimer){
+  if($bytes.Length -ne 66){throw 'Invalid USER timer receipt size'}
+  $names=@('phase','errors','ordinary','modal','killed','modal_result','freed','fonts','font_reads')
+  $records=@(for($offset=0;$offset -lt $bytes.Length;$offset+=22){
+   if([Text.Encoding]::ASCII.GetString($bytes,$offset,4) -ne 'TMR1'){throw 'Invalid USER timer receipt marker'}
+   $record=[ordered]@{}
+   for($i=0;$i -lt $names.Count;$i++){$record[$names[$i]]=[BitConverter]::ToUInt16($bytes,$offset+4+2*$i)}
+   [pscustomobject]$record
+  })
+  $records|ConvertTo-Json|Set-Content "$root/guest-report.json"
+  if($records[0].phase -ne 0 -or $records[1].phase -ne 1 -or $records[1].ordinary -ne 1 -or $records[1].modal -ne 0 -or @($records|Where-Object errors).Count){throw 'USER ordinary timer phase failed'}
+  $last=$records[-1]
+  if($last.phase -ne 2 -or $last.ordinary -ne 1 -or $last.modal -ne 1 -or $last.killed -ne 2 -or $last.modal_result -ne 1 -or $last.freed -ne 1 -or $last.fonts -ne 2 -or $last.font_reads -ne 2){throw 'USER modal/nested timer/cancellation contract failed'}
+  'PASS original USER timers: ordinary and native modal callbacks, exact cancellation, nested EnumFonts and cleanup'|Set-Content "$root/result.txt"
+  '0'|Set-Content "$root/exit.txt"
+  return
+ }
  if($bytes.Length -ne 276 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'MMT1'){throw 'Invalid multimedia receipt'}
  $record=[ordered]@{};$names=@('timer','before','stop','settled','final','bad')
  for($i=0;$i -lt $names.Count;$i++){$record[$names[$i]]=[BitConverter]::ToUInt16($bytes,4+2*$i)}

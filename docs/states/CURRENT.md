@@ -56,7 +56,12 @@ Original guest unchanged. Ordered audit count remains400/429.
 [Evidence](../etc/evidence/t485-s1/s23-win30-rom-umb-repair.md),
 [receipt](../etc/evidence/t485-s1/s23-p90-result.json).
 
-Reviewed421/429;421delivered,0local,8unreviewed.
+Reviewed424/429;424delivered,0local,5unreviewed.
+P100 wusercli.c/wutbl.h each1/1->0/0; wutmr.c1/2->XP bytes.
+Duplicate timer entry removed; cached build0,dual26,actual USER
+ordinary/modal timer+nested fonts,CCPU,Product8/8 passed.
+[Receipt](../etc/evidence/t485-s1/s23-p100-result.json).
+[Review](../etc/evidence/t485-s1/s23-wow-user-tail-review.md).
 P99 wuser31.c3/4->0/0; original GetDCEx and selected layout restored.
 Cached build0,dual26,production DC/CCPU and Product8/8 passed.
 [Receipt](../etc/evidence/t485-s1/s23-p99-result.json).
@@ -81,8 +86,8 @@ Cached build0,dual26,core controls,Product8/8 and both real OLE cases pass.
 [Review](../etc/evidence/t485-s1/s23-wow-clipboard-review.md),
 [receipt](../etc/evidence/t485-s1/s23-p94-result.json).
 P98 delivered Full32/32 at420; next Full is S23 closure.
-7286/7321 initial points examined;35unreviewed.
-Cumulative6029points/7719lines; pending1344.
+7289/7321 initial points examined;32unreviewed.
+Cumulative6032points/7723lines; pending1344.
 Joint Win30 tools verified; details in P89 receipt.
 
 P70-P86 delivery details and Full checkpoints340/350/360/370 remain in the
@@ -282,11 +287,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P99:1340files,798byte-identical,
-1061nonerror-identical,279different,2267points/39362lines;
-deleted32348/added7014. All use pinned XP raw objects.
-P99 versus P98: nonerror-identical+1,different-1;points-3/lines-4.
-[Receipt](../etc/evidence/t485-s1/s23-p99-result.json); ordered last Full420,next S closure.
+Current non-guest source census at S23 P100:1340files,799byte-identical,
+1064nonerror-identical,276different,2264points/39358lines;
+deleted32347/added7011. All use pinned XP raw objects.
+P100 versus P99: byte-identical+1,nonerror-identical+3,different-3;points-3/lines-4.
+[Receipt](../etc/evidence/t485-s1/s23-p100-result.json); ordered last Full420,next S closure.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

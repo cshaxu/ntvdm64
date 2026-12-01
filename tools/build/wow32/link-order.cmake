@@ -119,7 +119,6 @@ set(wow_extra_order
   obj_compat_wow_window_client_access_bindings_obj
   obj_compat_wow_window_client_state_bindings_obj
   obj_compat_wow_hook_callback_obj
-  obj_compat_wow_timer_callback_obj
   obj_compat_wow_idle_hook_binding_obj
   obj_compat_wow_shell_callback_obj
   obj_compat_wow_task_cleanup_entry_obj

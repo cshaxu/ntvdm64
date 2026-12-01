@@ -2727,3 +2727,7 @@ post-publication targeted checks.
 - [S23 P99 WOW USER31 review](evidence/t485-s1/s23-wow-user31-review.md).
 
 - [S23 P99 delivery](evidence/t485-s1/s23-p99-result.json).
+
+- [S23 P100 USER tail review](evidence/t485-s1/s23-wow-user-tail-review.md).
+
+- [S23 P100 delivery](evidence/t485-s1/s23-p100-result.json).
