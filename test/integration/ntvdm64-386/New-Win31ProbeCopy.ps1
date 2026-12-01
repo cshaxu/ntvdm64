@@ -27,8 +27,21 @@ $original|ConvertTo-Json|Set-Content "$task/original.json"
 try {
 & "$repo/tools/copy-guest-probe.cmd" $source $dest $task *> "$task/copy.log"
 if($LASTEXITCODE){throw 'Owned guest installation copy failed'}
+$installedRoot=$source
+if(Test-Path -LiteralPath "$dest/PROGMAN.INI") {
+    $discovery=& "$repo/assets/release/PATH31.EXE" --discover-root $dest
+    if($LASTEXITCODE){throw 'Cannot establish copied Program Manager root'}
+    $discovery|Set-Content "$task/installed-root.txt"
+    $roots=@($discovery|Where-Object {$_ -like 'OLD_ROOT=*'})
+    if($roots.Count -ne 1){throw 'Ambiguous copied Program Manager root'}
+    $installedRoot=$roots[0].Substring(9)
+}
 & "$repo/tools/rebase-guest-paths.cmd" $dest $source $task 31 *> "$task/path-rebase.log"
 if($LASTEXITCODE){throw 'Copied guest path preparation failed'}
+if($installedRoot -ine $source) {
+    & "$repo/tools/rebase-guest-paths.cmd" $dest $installedRoot $task 31 *> "$task/installed-root-rebase.log"
+    if($LASTEXITCODE){throw 'Copied installed-root preparation failed'}
+}
 $driverArgs=@($DriverImage,$InstanceDriver,$InterruptObserver,$RetirementDriver,$MouseDriver) | ForEach-Object {if($_){(Resolve-Path -LiteralPath $_).Path}else{'-'}}
 & "$repo/tools/prepare-guest-ini.cmd" $dest Drivers $task 31 @driverArgs *> "$task/driver-preparation.log"
 if($LASTEXITCODE){throw 'Copied guest driver preparation failed'}

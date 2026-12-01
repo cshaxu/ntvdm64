@@ -21,11 +21,11 @@ add_custom_target(command-initialization DEPENDS "${CMAKE_BINARY_DIR}/command-in
 get_target_property(host_fixture image_ccpu_bios_access_test_exe WORKER_LINK_INPUTS)
 list(REMOVE_ITEM host_fixture "obj/tests/ccpu_bios_access_test.obj")
 worker_unit("obj/tests/sound_dma_physical_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/sound_dma_physical_fixture.c" "${profile_1}")
+  "${NTVDM_REPO}/test/mvdm-host/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src/lib-softpc\" /I\"${NTVDM_REPO}/src\" /std:c11")
 worker_unit("obj/tests/sound_dma_production.obj"
-  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /Dica_hw_interrupt=SoundDmaInterruptProbe")
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/mvdm-host/sound_dma_boundary.h\"")
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
-  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib"
+  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" ${host_fixture})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"

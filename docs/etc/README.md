@@ -2573,3 +2573,7 @@ post-publication targeted checks.
 - [S23 resource/floppy/SAS review](evidence/t485-s1/s23-host-resource-floppy-review.md).
 
 - [S23 P72 resource/floppy/SAS delivery](evidence/t485-s1/s23-p72-result.json).
+
+- [S23 DSP whole-unit audit in progress](evidence/t485-s1/s23-host-sbdsp-review.md).
+
+- [S23 P73 DSP restoration and delivery](evidence/t485-s1/s23-p73-result.json).

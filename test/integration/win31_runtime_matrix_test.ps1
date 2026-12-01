@@ -288,7 +288,7 @@ try {
                     if ($_.Exception.NativeErrorCode -ne 2) { throw }
                     continue # The observer has not created its desktop yet.
                 }
-                if ($CaptureWindows) {
+                if ($CaptureWindows -or $SurfaceObserver) {
                     [IO.File]::AppendAllText((Join-Path $output "$($case.Name).windows.txt"),
                         [DateTime]::UtcNow.ToString('o') + "`r`n" + $observation)
                     if ($SurfaceObserver -and $captureCount -lt 40) {

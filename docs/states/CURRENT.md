@@ -57,13 +57,16 @@ Build0,dual26,Product8 and retirement/authorization checks passed.
 P72 files304-306 delivered:39/44 to4/10 (-35points/-34lines).
 Build0,dual26,thread ABI checks and unchanged COFF code/relocations.
 [Receipt](../etc/evidence/t485-s1/s23-p72-result.json).
-Next DIR cursor after nt_sas.c; checkpoint300 passed, next310. New X08220 ABI storage binding is separate (old P17 alias X08219).
+P73 coupled nt_sbdsp.c delivered:75/1355 to37/529 (-38/-826).
+Build0,dual26,core/DOS/WOW/Win31/Win95 audio passed. Paused-tail IRQ fixed.
+[Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
+Next DIR cursor nt_sbfm.c; completed306 unchanged; last Full300,next310.
 P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
 Build0,dual26,Product8/8,core5 and addon targeted checks passed.
 Owner addon reorganization audited and delivered jointly.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending821audit+12audio=833rows. Partial restoration does
+Approved retains0; pending858audit rows;12 obsolete audio rows superseded by37 verified residual rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -282,12 +285,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P72:1340files,797byte-identical,
-999nonerror-identical,341different,3080points/41091lines;
-deleted33211/added7880. All use pinned XP raw objects.
-P72 versus P71:files0/byte-identical0/excluded-identical+1/different-1,
-points-35/lines-34(deleted0/added-34).
-[Receipt](../etc/evidence/t485-s1/s23-p72-result.json); last Full300,next310.
+Last delivered non-guest source census at S23 P73:1340files,797byte-identical,
+999nonerror-identical,341different,3042points/40265lines;
+deleted32426/added7839. All use pinned XP raw objects.
+P73 versus P72: file counts unchanged;points-38/lines-826.
+[Receipt](../etc/evidence/t485-s1/s23-p73-result.json); last Full300,next310.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

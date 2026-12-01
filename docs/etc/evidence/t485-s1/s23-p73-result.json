@@ -1,0 +1,185 @@
+{
+  "scope": "T485 S23 P73 coupled nt_sbdsp original restoration and paused-tail regression",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3080,
+    "lines": 41091,
+    "deleted": 33211,
+    "added": 7880
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3042,
+    "lines": 40265,
+    "deleted": 32426,
+    "added": 7839
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -38,
+    "lines": -826,
+    "deleted": -785,
+    "added": -41
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8107497bf7211446c5f1cd1eecac4d79523ec084a0ebadec51ca2aa7e0224104"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8107497bf7211446c5f1cd1eecac4d79523ec084a0ebadec51ca2aa7e0224104"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "94c2741d985c4f62232560be9fd56dcf5b92795c420fde4333ce3d15c024ad0c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "94c2741d985c4f62232560be9fd56dcf5b92795c420fde4333ce3d15c024ad0c"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "4aba095134c68a9ab4996c28a50856930586458130aa33d4455094797e627d2f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "4aba095134c68a9ab4996c28a50856930586458130aa33d4455094797e627d2f"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "5d3dd758a17b7aa377097d01ecfb0ea62c66dfe327152d4048982de1a95afee2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "5d3dd758a17b7aa377097d01ecfb0ea62c66dfe327152d4048982de1a95afee2"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "1066c0e7ee43f0c19fcca6f354e3438c14c255f0b35f6b690c98df5d7b0db8a9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "1066c0e7ee43f0c19fcca6f354e3438c14c255f0b35f6b690c98df5d7b0db8a9"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "e63728722dc8b956d885d6fe1fbe784b271ec5e7d18681af50a42a9ba0be543b"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "e63728722dc8b956d885d6fe1fbe784b271ec5e7d18681af50a42a9ba0be543b"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "3836051bb5493eec5fa1c56a73e542b38428ecb10f9f51c3a43ec4b38c85ec86"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "3836051bb5493eec5fa1c56a73e542b38428ecb10f9f51c3a43ec4b38c85ec86"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "5fba15d72ddcbc488c8a969c5152a6875db6832be886e6c62359ce7eb105a96f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "5fba15d72ddcbc488c8a969c5152a6875db6832be886e6c62359ce7eb105a96f"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "646f247bfa017a77dc891ab8dc2c41278a02fe5df8cce79e5dc39eff748e4c59"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "646f247bfa017a77dc891ab8dc2c41278a02fe5df8cce79e5dc39eff748e4c59"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "4d8707a142284f1ca6147c49ec654d246019a88bd6c14422532b852ca53913e7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "4d8707a142284f1ca6147c49ec654d246019a88bd6c14422532b852ca53913e7"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "ac0663b24cfb1ca0edde335dbeab709b927bf21d65a50d12d954c54ab579b172"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "ac0663b24cfb1ca0edde335dbeab709b927bf21d65a50d12d954c54ab579b172"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "516598795d9f83af5a2ac1de01c82a07419a181b2b62f14a56ff61a10468e3df"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "516598795d9f83af5a2ac1de01c82a07419a181b2b62f14a56ff61a10468e3df"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "73c77e16baf6a6a239fef4d8f391019ad69bbafb81d4543352dbdcc9e66037e0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "73c77e16baf6a6a239fef4d8f391019ad69bbafb81d4543352dbdcc9e66037e0"
+    }
+  ],
+  "tests": [
+    {
+      "passed": true,
+      "name": "dma-core"
+    },
+    {
+      "passed": true,
+      "name": "media"
+    },
+    {
+      "passed": true,
+      "name": "dosaudio"
+    },
+    {
+      "name": "win31-wav",
+      "passed": true,
+      "initial_failure": "Win31 runtime matrix did not pass all selected cases",
+      "retry": "build/t485-s23/p73/win31-rebased/result.json"
+    },
+    {
+      "passed": true,
+      "name": "win95-wav"
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 306,
+  "initial_points_reviewed": 6035,
+  "initial_points_remaining": 1286,
+  "pending_decisions": 858,
+  "cumulative_reduction": {
+    "points": 5253,
+    "lines": 6814
+  },
+  "proof": "s23-host-sbdsp-points.json",
+  "commit": "Commit containing this receipt",
+  "limits": "Targeted, not Full. Original file was exact at S22; coupled review does not increment429 file scope. Last Full300,next310. Win95 approved exit1 is not normal0. Prior failures retained in build/t485-s23/p73.",
+  "failure_and_fix": {
+    "before_exit": 13,
+    "evidence": "build/t485-s23/p73/core-retry3/dma-core-retry-native.exit",
+    "fix": "DspCompleteBlock reuses bDspPaused before GenerateInterrupt; no new state",
+    "validation": "Final core passes; DOS/WOW/Win31/Win95 final-package audio pass"
+  }
+}

@@ -1,0 +1,1511 @@
+{
+  "state": "delivered; residual decisions pending",
+  "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+  "entry": {
+    "nonerror_points": 75,
+    "nonerror_lines": 1355,
+    "sha256": "e3d285f9a6f1be37b589721f400046385e96eb2fc99624bc09f184bbaf23ed29"
+  },
+  "local": {
+    "file": {
+      "order": 780,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "3547c7183b153b19e27ccc9f53145c06c2389b289c4eb76cbd7bde4dbe464b96",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 41,
+      "raw_lines": 643,
+      "nonerror_points": 37,
+      "nonerror_lines": 529,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "insert",
+        "original_line": 14,
+        "current_line": 14,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 26,
+        "current_line": 28,
+        "removed": 0,
+        "added": 3
+      },
+      {
+        "kind": "insert",
+        "original_line": 139,
+        "current_line": 144,
+        "removed": 0,
+        "added": 14
+      },
+      {
+        "kind": "replace",
+        "original_line": 170,
+        "current_line": 189,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 264,
+        "current_line": 285,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 523,
+        "current_line": 544,
+        "removed": 0,
+        "added": 210
+      },
+      {
+        "kind": "insert",
+        "original_line": 693,
+        "current_line": 924,
+        "removed": 0,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 757,
+        "current_line": 992,
+        "removed": 1,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 769,
+        "current_line": 1008,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 789,
+        "current_line": 1028,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "insert",
+        "original_line": 852,
+        "current_line": 1093,
+        "removed": 0,
+        "added": 12
+      },
+      {
+        "kind": "replace",
+        "original_line": 927,
+        "current_line": 1180,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 943,
+        "current_line": 1196,
+        "removed": 1,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 955,
+        "current_line": 1212,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 962,
+        "current_line": 1219,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 998,
+        "current_line": 1255,
+        "removed": 11,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 1020,
+        "current_line": 1268,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1115,
+        "current_line": 1363,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1120,
+        "current_line": 1368,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1135,
+        "current_line": 1383,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1140,
+        "current_line": 1388,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1294,
+        "current_line": 1542,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1303,
+        "current_line": 1551,
+        "removed": 18,
+        "added": 7
+      },
+      {
+        "kind": "replace",
+        "original_line": 1323,
+        "current_line": 1560,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1346,
+        "current_line": 1583,
+        "removed": 5,
+        "added": 22
+      },
+      {
+        "kind": "replace",
+        "original_line": 1352,
+        "current_line": 1606,
+        "removed": 8,
+        "added": 10
+      },
+      {
+        "kind": "insert",
+        "original_line": 1362,
+        "current_line": 1618,
+        "removed": 0,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 1363,
+        "current_line": 1622,
+        "removed": 106,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 1493,
+        "current_line": 1650,
+        "removed": 10,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 2029,
+        "current_line": 2180,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2149,
+        "current_line": 2300,
+        "removed": 4,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 2164,
+        "current_line": 2313,
+        "removed": 0,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 2171,
+        "current_line": 2324,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 2173,
+        "current_line": 2326,
+        "removed": 1,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 2188,
+        "current_line": 2345,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 2274,
+        "current_line": 2431,
+        "removed": 1,
+        "added": 3
+      },
+      {
+        "kind": "insert",
+        "original_line": 2958,
+        "current_line": 3117,
+        "removed": 0,
+        "added": 2
+      }
+    ]
+  },
+  "old_incomplete_register": [
+    {
+      "id": "X08205",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "22",
+      "current_line": "22",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08206",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "789",
+      "current_line": "789",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08207",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1115",
+      "current_line": "1115",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08208",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1135",
+      "current_line": "1135",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08209",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1391",
+      "current_line": "1391",
+      "removed": "5",
+      "added": "2",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08210",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1400",
+      "current_line": "1397",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08211",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1442",
+      "current_line": "1439",
+      "removed": "9",
+      "added": "9",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08212",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "1453",
+      "current_line": "1450",
+      "removed": "0",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08213",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2029",
+      "current_line": "2027",
+      "removed": "2",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08214",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "2032",
+      "current_line": "2029",
+      "removed": "0",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08215",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2826",
+      "current_line": "2824",
+      "removed": "1",
+      "added": "1",
+      "status": "pending",
+      "decision": "Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md"
+    },
+    {
+      "id": "X08216",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "2830",
+      "current_line": "2828",
+      "removed": "0",
+      "added": "3",
+      "status": "pending",
+      "decision": "Owner-authorized audio repair; physical EOI after paused DMA blocks Win31 repeat; suppress trailing IRQ and preserve original line mappings. s23-sound-dma-repair.md"
+    }
+  ],
+  "old_superseded_pending": [
+    {
+      "id": "X08205",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08206",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08207",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08208",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08209",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "7",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08210",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08211",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "18",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08212",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "1",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08213",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "3",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08214",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "1",
+      "necessity_evidence": "s23-sound-dma-repair.md; real DSP/CCPU nonidentity DMA and completion-lock assertions",
+      "minimal_alternative": "Existing SAS physical provider; commit completion state and unlock before unchanged IRQ; no extra queue/state",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08215",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sound-dma-repair.md; paused IRQ regression fails12 before/pass after; original MPLAYER second-play and Windows-exit comparison",
+      "minimal_alternative": "Reuse bDspPaused before unlocked completion IRQ; no PIC forced unmask, filename condition or new state; preserve original #line",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    },
+    {
+      "id": "X08216",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "remaining_points": "1",
+      "remaining_lines": "3",
+      "necessity_evidence": "s23-sound-dma-repair.md; paused IRQ regression fails12 before/pass after; original MPLAYER second-play and Windows-exit comparison",
+      "minimal_alternative": "Reuse bDspPaused before unlocked completion IRQ; no PIC forced unmask, filename condition or new state; preserve original #line",
+      "owner_decision": "Repair authorized in side conversation; residual difference recorded for review"
+    }
+  ],
+  "current_register": [
+    {
+      "id": "X08230",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "14",
+      "current_line": "14",
+      "removed": "0",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Typed B PCM API binds the approved host output provider; its status/progress/types are not supplied by original WaveOut headers."
+    },
+    {
+      "id": "X08231",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "26",
+      "current_line": "28",
+      "removed": "0",
+      "added": "3",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: SAS physical access and existing quick-event declarations implement DMA bus addressing and executor-owned deferred completion; guest linear translation and a worker-blocking timer are not equivalent."
+    },
+    {
+      "id": "X08232",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "139",
+      "current_line": "144",
+      "removed": "0",
+      "added": "14",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: One bounded 64KiB DMA transfer and one existing quick event track partial acceptance, output epoch and IRQ completion. Original WaveOut ring fields are retained for original routines; they cannot describe the PCM stream contract. Unused imported suspension API and consumed counter removed."
+    },
+    {
+      "id": "X08233",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "170",
+      "current_line": "189",
+      "removed": "1",
+      "added": "3",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual DspWrite WriteCommand dispatch reaches WriteCommandByte; original MIDI_WRITE_POLL labels in the state switch do not handle command0x38. UART data otherwise becomes DSP commands. Explicit poll/UART state preserves command/data distinction; test observes MIDI sink and ignores UART payload."
+    },
+    {
+      "id": "X08234",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "264",
+      "current_line": "285",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DmaDataToDsp must distinguish no eligible/unmasked DMA from a prepared block; StartDspTransfer and EOI only submit/arm after TRUE. Original void return cannot express this existing readiness boundary."
+    },
+    {
+      "id": "X08235",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "523",
+      "current_line": "544",
+      "removed": "0",
+      "added": "210",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Approved executor-owned PCM integration: source DMA stays on CPU thread, background output only signals SIGIO, existing quick events defer IRQ. Original thread lock order has demonstrated DspLock/ICA inversion and playback/reopen failure (sound repair receipts). Keep one active backend, bounded partial enqueue/status/epoch/cancel logic; restore original unselected functions rather than deleting them. Removed unused status/suspension entry points and constant consumed state. Actual production completion test failed13 before the existing bDspPaused guard and passes after it; retained in the same backend, no new state."
+    },
+    {
+      "id": "X08236",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "693",
+      "current_line": "924",
+      "removed": "0",
+      "added": "4",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual DspWrite WriteCommand dispatch reaches WriteCommandByte; original MIDI_WRITE_POLL labels in the state switch do not handle command0x38. UART data otherwise becomes DSP commands. Explicit poll/UART state preserves command/data distinction; test observes MIDI sink and ignores UART payload."
+    },
+    {
+      "id": "X08237",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "757",
+      "current_line": "992",
+      "removed": "1",
+      "added": "5",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08238",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "769",
+      "current_line": "1008",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: These four command sites select the validated executor-owned transfer path. Reverting them starts the old threaded WaveOut backend and reintroduces its demonstrated synchronization failure. Original thread functions are restored but remain uncalled by these sites."
+    },
+    {
+      "id": "X08239",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "789",
+      "current_line": "1028",
+      "removed": "1",
+      "added": "3",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: ISA DMA supplies physical bus addresses. Original Sim32pGetVDMPointer uses current CPU page tables and native dereference is not physical SAS access. Nonidentity-paging probe and recorded Win31 noise reproduce the mismatch. Keep existing dma_system_address/SAS provider, not a second translator."
+    },
+    {
+      "id": "X08240",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "852",
+      "current_line": "1093",
+      "removed": "0",
+      "added": "12",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual DspWrite WriteCommand dispatch reaches WriteCommandByte; original MIDI_WRITE_POLL labels in the state switch do not handle command0x38. UART data otherwise becomes DSP commands. Explicit poll/UART state preserves command/data distinction; test observes MIDI sink and ignores UART payload."
+    },
+    {
+      "id": "X08241",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "927",
+      "current_line": "1180",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: These four command sites select the validated executor-owned transfer path. Reverting them starts the old threaded WaveOut backend and reintroduces its demonstrated synchronization failure. Original thread functions are restored but remain uncalled by these sites."
+    },
+    {
+      "id": "X08242",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "943",
+      "current_line": "1196",
+      "removed": "1",
+      "added": "5",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08243",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "955",
+      "current_line": "1212",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: These four command sites select the validated executor-owned transfer path. Reverting them starts the old threaded WaveOut backend and reintroduces its demonstrated synchronization failure. Original thread functions are restored but remain uncalled by these sites."
+    },
+    {
+      "id": "X08244",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "962",
+      "current_line": "1219",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: These four command sites select the validated executor-owned transfer path. Reverting them starts the old threaded WaveOut backend and reintroduces its demonstrated synchronization failure. Original thread functions are restored but remain uncalled by these sites."
+    },
+    {
+      "id": "X08245",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "998",
+      "current_line": "1255",
+      "removed": "11",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Active path has no DSP DMA thread. Original waits for DspResetDone/ThreadFinished cannot complete on the same executor. Stop/cancel existing quick event, stream, EOI and pending IRQ synchronously; original resources/init/free/reset operations otherwise restored."
+    },
+    {
+      "id": "X08246",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1020",
+      "current_line": "1268",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Active path has no DSP DMA thread. Original waits for DspResetDone/ThreadFinished cannot complete on the same executor. Stop/cancel existing quick event, stream, EOI and pending IRQ synchronously; original resources/init/free/reset operations otherwise restored."
+    },
+    {
+      "id": "X08248",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1115",
+      "current_line": "1363",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: ISA DMA supplies physical bus addresses. Original Sim32pGetVDMPointer uses current CPU page tables and native dereference is not physical SAS access. Nonidentity-paging probe and recorded Win31 noise reproduce the mismatch. Keep existing dma_system_address/SAS provider, not a second translator."
+    },
+    {
+      "id": "X08249",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1120",
+      "current_line": "1368",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08250",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1135",
+      "current_line": "1383",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: ISA DMA supplies physical bus addresses. Original Sim32pGetVDMPointer uses current CPU page tables and native dereference is not physical SAS access. Nonidentity-paging probe and recorded Win31 noise reproduce the mismatch. Keep existing dma_system_address/SAS provider, not a second translator."
+    },
+    {
+      "id": "X08251",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1140",
+      "current_line": "1388",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08252",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1294",
+      "current_line": "1542",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: EOI callback must use active PCM format and reject wrong IRQ, removal notification, reset/pause and outstanding block before starting another. Original callback configures a different WaveOut device. Comment change documents used argument, not a standalone justification for adaptation."
+    },
+    {
+      "id": "X08253",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1303",
+      "current_line": "1551",
+      "removed": "18",
+      "added": "7",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: EOI callback must use active PCM format and reject wrong IRQ, removal notification, reset/pause and outstanding block before starting another. Original callback configures a different WaveOut device. Comment change documents used argument, not a standalone justification for adaptation."
+    },
+    {
+      "id": "X08254",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1323",
+      "current_line": "1560",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DmaDataToDsp must distinguish no eligible/unmasked DMA from a prepared block; StartDspTransfer and EOI only submit/arm after TRUE. Original void return cannot express this existing readiness boundary."
+    },
+    {
+      "id": "X08255",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1346",
+      "current_line": "1583",
+      "removed": "5",
+      "added": "22",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual transfer must read physical pages with16-bit DMA wrap/decrement, obey mask/reset/size, and submit only one block. Original linear memcpy and WaveOut semaphore ring are not the active output contract. Original comments/interface location restored; new status is required by actual start/EOI consumers."
+    },
+    {
+      "id": "X08256",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1352",
+      "current_line": "1606",
+      "removed": "8",
+      "added": "10",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual transfer must read physical pages with16-bit DMA wrap/decrement, obey mask/reset/size, and submit only one block. Original linear memcpy and WaveOut semaphore ring are not the active output contract. Original comments/interface location restored; new status is required by actual start/EOI consumers."
+    },
+    {
+      "id": "X08257",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "1362",
+      "current_line": "1618",
+      "removed": "0",
+      "added": "3",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual transfer must read physical pages with16-bit DMA wrap/decrement, obey mask/reset/size, and submit only one block. Original linear memcpy and WaveOut semaphore ring are not the active output contract. Original comments/interface location restored; new status is required by actual start/EOI consumers."
+    },
+    {
+      "id": "X08258",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1363",
+      "current_line": "1622",
+      "removed": "106",
+      "added": "4",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Actual transfer must read physical pages with16-bit DMA wrap/decrement, obey mask/reset/size, and submit only one block. Original linear memcpy and WaveOut semaphore ring are not the active output contract. Original comments/interface location restored; new status is required by actual start/EOI consumers."
+    },
+    {
+      "id": "X08260",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "1493",
+      "current_line": "1650",
+      "removed": "10",
+      "added": "4",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Speaker gain must target the active PCM stream; HWaveOut is not that stream and original volume API would not mute it. Reuse mixer gain and one speaker flag."
+    },
+    {
+      "id": "X08262",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2029",
+      "current_line": "2180",
+      "removed": "2",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: ISA DMA supplies physical bus addresses. Original Sim32pGetVDMPointer uses current CPU page tables and native dereference is not physical SAS access. Nonidentity-paging probe and recorded Win31 noise reproduce the mismatch. Keep existing dma_system_address/SAS provider, not a second translator."
+    },
+    {
+      "id": "X08263",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2149",
+      "current_line": "2300",
+      "removed": "4",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA position is queried on the CPU executor. Original spin waiting for bWriteBurstStarted blocks the same thread that must submit/complete; use readiness gate. Offset is16-bit direction-aware and computed once for both branches. Original lock/recheck/unlock code restored."
+    },
+    {
+      "id": "X08272",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "2164",
+      "current_line": "2313",
+      "removed": "0",
+      "added": "4",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA position is queried on the CPU executor. Original spin waiting for bWriteBurstStarted blocks the same thread that must submit/complete; use readiness gate. Offset is16-bit direction-aware and computed once for both branches. Original lock/recheck/unlock code restored."
+    },
+    {
+      "id": "X08265",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2171",
+      "current_line": "2324",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA position is queried on the CPU executor. Original spin waiting for bWriteBurstStarted blocks the same thread that must submit/complete; use readiness gate. Offset is16-bit direction-aware and computed once for both branches. Original lock/recheck/unlock code restored."
+    },
+    {
+      "id": "X08266",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2173",
+      "current_line": "2326",
+      "removed": "1",
+      "added": "5",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08268",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2188",
+      "current_line": "2345",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA position is queried on the CPU executor. Original spin waiting for bWriteBurstStarted blocks the same thread that must submit/complete; use readiness gate. Offset is16-bit direction-aware and computed once for both branches. Original lock/recheck/unlock code restored."
+    },
+    {
+      "id": "X08269",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "replace",
+      "original_line": "2274",
+      "current_line": "2431",
+      "removed": "1",
+      "added": "3",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: DMA mode bit0x20 selects decrement. Original unconditional increment contradicts the controller contract. Preserve direction and16-bit wrap; actual CCPU/DSP directional tests required."
+    },
+    {
+      "id": "X08271",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "kind": "insert",
+      "original_line": "2958",
+      "current_line": "3117",
+      "removed": "0",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-sbdsp-review.md: Removing the auto-init EOI hook must clear registration ownership so the next start registers it again. Otherwise later auto-init has no completion consumer."
+    }
+  ],
+  "original_scope": "S22 closure 9878f082e1b91cd7e038f7adb7e655dc2b075eb3 recorded this file byte-identical, 0 points; coupled post-S22 repair, not one of429 original differing files",
+  "entry_census": {
+    "file": {
+      "order": 780,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "e3d285f9a6f1be37b589721f400046385e96eb2fc99624bc09f184bbaf23ed29",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 78,
+      "raw_lines": 1416,
+      "nonerror_points": 75,
+      "nonerror_lines": 1355,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "insert",
+        "original_line": 14,
+        "current_line": 14,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 21,
+        "current_line": 22,
+        "removed": 3,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 26,
+        "current_line": 25,
+        "removed": 0,
+        "added": 3
+      },
+      {
+        "kind": "delete",
+        "original_line": 92,
+        "current_line": 94,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "insert",
+        "original_line": 123,
+        "current_line": 124,
+        "removed": 0,
+        "added": 9
+      },
+      {
+        "kind": "insert",
+        "original_line": 138,
+        "current_line": 148,
+        "removed": 0,
+        "added": 17
+      },
+      {
+        "kind": "replace",
+        "original_line": 170,
+        "current_line": 197,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 264,
+        "current_line": 292,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 294,
+        "current_line": 322,
+        "removed": 4,
+        "added": 6
+      },
+      {
+        "kind": "replace",
+        "original_line": 299,
+        "current_line": 329,
+        "removed": 1,
+        "added": 13
+      },
+      {
+        "kind": "replace",
+        "original_line": 301,
+        "current_line": 343,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 303,
+        "current_line": 348,
+        "removed": 2,
+        "added": 13
+      },
+      {
+        "kind": "replace",
+        "original_line": 306,
+        "current_line": 362,
+        "removed": 1,
+        "added": 9
+      },
+      {
+        "kind": "replace",
+        "original_line": 308,
+        "current_line": 372,
+        "removed": 8,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 317,
+        "current_line": 374,
+        "removed": 16,
+        "added": 12
+      },
+      {
+        "kind": "replace",
+        "original_line": 334,
+        "current_line": 387,
+        "removed": 18,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 354,
+        "current_line": 392,
+        "removed": 49,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 406,
+        "current_line": 399,
+        "removed": 4,
+        "added": 10
+      },
+      {
+        "kind": "replace",
+        "original_line": 411,
+        "current_line": 410,
+        "removed": 17,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 429,
+        "current_line": 412,
+        "removed": 36,
+        "added": 27
+      },
+      {
+        "kind": "replace",
+        "original_line": 466,
+        "current_line": 440,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 470,
+        "current_line": 447,
+        "removed": 4,
+        "added": 21
+      },
+      {
+        "kind": "replace",
+        "original_line": 475,
+        "current_line": 469,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 477,
+        "current_line": 472,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "delete",
+        "original_line": 479,
+        "current_line": 477,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 481,
+        "current_line": 478,
+        "removed": 1,
+        "added": 12
+      },
+      {
+        "kind": "replace",
+        "original_line": 483,
+        "current_line": 491,
+        "removed": 1,
+        "added": 25
+      },
+      {
+        "kind": "replace",
+        "original_line": 485,
+        "current_line": 517,
+        "removed": 1,
+        "added": 8
+      },
+      {
+        "kind": "replace",
+        "original_line": 487,
+        "current_line": 526,
+        "removed": 1,
+        "added": 36
+      },
+      {
+        "kind": "replace",
+        "original_line": 489,
+        "current_line": 563,
+        "removed": 1,
+        "added": 24
+      },
+      {
+        "kind": "insert",
+        "original_line": 491,
+        "current_line": 588,
+        "removed": 0,
+        "added": 20
+      },
+      {
+        "kind": "replace",
+        "original_line": 492,
+        "current_line": 609,
+        "removed": 3,
+        "added": 17
+      },
+      {
+        "kind": "replace",
+        "original_line": 496,
+        "current_line": 627,
+        "removed": 25,
+        "added": 7
+      },
+      {
+        "kind": "delete",
+        "original_line": 679,
+        "current_line": 792,
+        "removed": 2,
+        "added": 0
+      },
+      {
+        "kind": "insert",
+        "original_line": 691,
+        "current_line": 802,
+        "removed": 0,
+        "added": 3
+      },
+      {
+        "kind": "replace",
+        "original_line": 757,
+        "current_line": 871,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 768,
+        "current_line": 885,
+        "removed": 2,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 789,
+        "current_line": 905,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "kind": "insert",
+        "original_line": 852,
+        "current_line": 969,
+        "removed": 0,
+        "added": 11
+      },
+      {
+        "kind": "replace",
+        "original_line": 926,
+        "current_line": 1054,
+        "removed": 2,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 943,
+        "current_line": 1070,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 954,
+        "current_line": 1084,
+        "removed": 2,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 961,
+        "current_line": 1090,
+        "removed": 2,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 998,
+        "current_line": 1126,
+        "removed": 11,
+        "added": 1
+      },
+      {
+        "kind": "delete",
+        "original_line": 1020,
+        "current_line": 1138,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "delete",
+        "original_line": 1026,
+        "current_line": 1143,
+        "removed": 5,
+        "added": 0
+      },
+      {
+        "kind": "delete",
+        "original_line": 1047,
+        "current_line": 1159,
+        "removed": 2,
+        "added": 0
+      },
+      {
+        "kind": "insert",
+        "original_line": 1057,
+        "current_line": 1167,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "delete",
+        "original_line": 1089,
+        "current_line": 1200,
+        "removed": 2,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 1115,
+        "current_line": 1224,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1120,
+        "current_line": 1229,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1135,
+        "current_line": 1244,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 1140,
+        "current_line": 1249,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "delete",
+        "original_line": 1277,
+        "current_line": 1386,
+        "removed": 195,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 1493,
+        "current_line": 1407,
+        "removed": 10,
+        "added": 3
+      },
+      {
+        "kind": "delete",
+        "original_line": 1534,
+        "current_line": 1441,
+        "removed": 9,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 2029,
+        "current_line": 1927,
+        "removed": 2,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 2149,
+        "current_line": 2047,
+        "removed": 5,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 2156,
+        "current_line": 2050,
+        "removed": 8,
+        "added": 3
+      },
+      {
+        "kind": "delete",
+        "original_line": 2171,
+        "current_line": 2060,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 2173,
+        "current_line": 2061,
+        "removed": 1,
+        "added": 4
+      },
+      {
+        "kind": "delete",
+        "original_line": 2180,
+        "current_line": 2071,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "insert",
+        "original_line": 2184,
+        "current_line": 2074,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "delete",
+        "original_line": 2188,
+        "current_line": 2079,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "insert",
+        "original_line": 2218,
+        "current_line": 2108,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2230,
+        "current_line": 2112,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2233,
+        "current_line": 2116,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2268,
+        "current_line": 2120,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 2274,
+        "current_line": 2127,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "kind": "delete",
+        "original_line": 2280,
+        "current_line": 2134,
+        "removed": 1,
+        "added": 0
+      },
+      {
+        "kind": "delete",
+        "original_line": 2344,
+        "current_line": 2197,
+        "removed": 143,
+        "added": 0
+      },
+      {
+        "kind": "delete",
+        "original_line": 2555,
+        "current_line": 2265,
+        "removed": 238,
+        "added": 0
+      },
+      {
+        "kind": "replace",
+        "original_line": 2810,
+        "current_line": 2268,
+        "removed": 111,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2958,
+        "current_line": 2306,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 2963,
+        "current_line": 2312,
+        "removed": 0,
+        "added": 13
+      }
+    ]
+  },
+  "line_mapping": {
+    "checked": 2014,
+    "mismatches": []
+  },
+  "original_exclusions": 3,
+  "before_after": {
+    "points": [
+      75,
+      37
+    ],
+    "lines": [
+      1355,
+      529
+    ],
+    "delta_points": -38,
+    "delta_lines": -826
+  },
+  "paused_completion_regression": {
+    "before_exit": 13,
+    "evidence": "build/t485-s23/p73/core-retry3/dma-core-retry-native.exit",
+    "fix": "DspCompleteBlock reuses bDspPaused before GenerateInterrupt; no new state",
+    "validation": "Final core passes; DOS/WOW/Win31/Win95 final-package audio pass"
+  },
+  "delivery": "s23-p73-result.json"
+}

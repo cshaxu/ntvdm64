@@ -6,11 +6,13 @@ param(
     [Parameter(Mandatory)][string]$InstallSource,
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$OutputRoot,
+    [string]$SurfaceObserver,
     [ValidateRange(-1,31)][int]$MidiPort=-1
 )
 $ErrorActionPreference='Stop'
 if($Kind -ne 'midi' -and $MidiPort -ne -1){throw 'Explicit MIDI port requires MIDI playback'}
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+if($SurfaceObserver){$SurfaceObserver=(Resolve-Path -LiteralPath $SurfaceObserver).Path}
 $output=[IO.Path]::GetFullPath($OutputRoot)
 if(!$output.StartsWith("$repo\build\",[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $output)){throw 'Fresh repository build output required'}
 New-Item -ItemType Directory $output|Out-Null
@@ -69,7 +71,7 @@ try {
             'pass'
         } finally {if($p){if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose()}}
     }
-    & "$PSScriptRoot/win31_runtime_matrix_test.ps1" -PreparedProfile -Windows95:($Version -eq '95') -Win95ExitBoundary:($Version -eq '95') -PackageRoot $PackageRoot -InstallRoot $dest -Observer $Observer -OutputRoot "$output/runtime" -Cases '386-dosonly0' -WindowsProbeImage $image -TimeoutMs 150000
+    & "$PSScriptRoot/win31_runtime_matrix_test.ps1" -PreparedProfile -Windows95:($Version -eq '95') -Win95ExitBoundary:($Version -eq '95') -PackageRoot $PackageRoot -InstallRoot $dest -Observer $Observer -OutputRoot "$output/runtime" -Cases '386-dosonly0' -WindowsProbeImage $image -TimeoutMs 150000 -SurfaceObserver $SurfaceObserver
     $bytes=[IO.File]::ReadAllBytes("$dest/MCI.BIN")
     [IO.File]::WriteAllBytes("$output/MCI.BIN",$bytes)
     $phases=if($MidiPort -ge 0){@(1,6,2,3,4)}else{@(1,2,3,4)}
