@@ -714,65 +714,16 @@ X05172,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,463,452,1,1,source-rev
 X05173,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,467,456,3,7,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
 X05176,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,607,600,2,2,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
 X05177,src/mvdm-host/softpc.new/host/src/nt_cga.c,replace,623,616,1,1,source-reviewed-residual-delivered,"s23-host-cga-review.md: Original layout, comments and compound-block scope restored; single CHAIN2 gather and dynamic destination width retained with actual CCPU/console evidence. P59 build0,dual26,Full32/32 passed; s23-p59-result.json."
-X05189,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,52,50,0,1,unreviewed,
-X05190,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,61,55,0,1,unreviewed,
-X05191,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,106,89,0,1,unreviewed,
-X05192,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,140,117,0,1,unreviewed,
-X05193,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,202,132,0,1,unreviewed,
-X05194,src/mvdm-host/softpc.new/host/src/nt_cpu.c,replace,281,212,1,1,unreviewed,
-X05195,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,291,218,0,1,unreviewed,
-X05196,src/mvdm-host/softpc.new/host/src/nt_cpu.c,replace,299,227,1,1,unreviewed,
-X05197,src/mvdm-host/softpc.new/host/src/nt_cpu.c,insert,309,233,0,1,unreviewed,
-X05198,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,64,61,0,1,unreviewed,
-X05199,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,73,71,0,1,unreviewed,
-X05200,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,99,98,0,1,unreviewed,
-X05201,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,119,110,0,1,unreviewed,
-X05202,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,166,146,0,1,unreviewed,
-X05203,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,182,163,0,1,unreviewed,
-X05204,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,188,170,0,1,unreviewed,
-X05205,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,197,179,0,1,unreviewed,
-X05206,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,202,184,0,1,unreviewed,
-X05207,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,243,213,0,1,unreviewed,
-X05208,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,260,231,0,1,unreviewed,
-X05209,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,268,236,0,1,unreviewed,
-X05210,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,305,260,0,1,unreviewed,
-X05211,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,315,269,0,1,unreviewed,
-X05212,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,333,288,0,1,unreviewed,
-X05213,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,343,292,0,1,unreviewed,
-X05214,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,2045,300,0,1,unreviewed,
-X05215,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,2095,305,0,1,unreviewed,
-X05216,src/mvdm-host/softpc.new/host/src/nt_det.c,insert,2618,309,0,1,unreviewed,
-X05217,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,47,46,0,1,unreviewed,
-X05218,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,201,194,0,1,unreviewed,
-X05219,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,250,232,0,1,unreviewed,
-X05220,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,422,403,0,1,unreviewed,
-X05221,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,448,427,0,1,unreviewed,
-X05222,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,478,454,0,1,unreviewed,
-X05223,src/mvdm-host/softpc.new/host/src/nt_ega.c,insert,2145,1646,0,1,unreviewed,
-X05224,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,60,60,0,2,unreviewed,
-X05225,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,62,64,0,1,unreviewed,
-X05226,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,114,107,0,1,unreviewed,
-X05227,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,128,122,0,32,unreviewed,
-X05228,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,130,156,0,1,unreviewed,
-X05229,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,164,190,0,1,unreviewed,
-X05230,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,365,391,0,1,unreviewed,
-X05231,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,414,440,0,1,unreviewed,
-X05232,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,594,621,1,2,unreviewed,
-X05233,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,596,624,0,1,unreviewed,
-X05234,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,618,647,1,2,unreviewed,
-X05235,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,620,650,0,1,unreviewed,
-X05236,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,642,673,1,2,unreviewed,
-X05237,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,644,676,0,1,unreviewed,
-X05238,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,714,747,3,6,unreviewed,
-X05239,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,718,754,0,1,unreviewed,
-X05240,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,747,784,2,6,unreviewed,
-X05241,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,57,55,0,1,unreviewed,
-X05242,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,238,236,0,1,unreviewed,
-X05243,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,279,260,0,1,unreviewed,
-X05244,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,408,369,0,1,unreviewed,
-X05245,src/mvdm-host/softpc.new/host/src/nt_eoi.c,replace,416,378,1,4,unreviewed,
-X05246,src/mvdm-host/softpc.new/host/src/nt_eoi.c,insert,487,444,0,1,unreviewed,
-X08203,src/mvdm-host/softpc.new/host/src/nt_eoi.c,replace,491,449,1,4,verified-pending-delivery,S23 P1 delayed IRQ bit-mask repair; standing one-point approval; s23-p1-delayed-irq.md
+X05194,src/mvdm-host/softpc.new/host/src/nt_cpu.c,replace,281,281,1,1,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05196,src/mvdm-host/softpc.new/host/src/nt_cpu.c,replace,299,299,1,1,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05224,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,60,60,0,3,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05227,src/mvdm-host/softpc.new/host/src/nt_emm.c,insert,128,131,0,33,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05232,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,594,630,1,3,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05234,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,618,656,1,3,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05236,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,642,682,1,3,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05238,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,714,756,3,7,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X05240,src/mvdm-host/softpc.new/host/src/nt_emm.c,replace,747,793,2,6,verified-pending-owner,s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending
+X08203,src/mvdm-host/softpc.new/host/src/nt_eoi.c,replace,491,491,1,4,approved-retain,S23 P1 approved/delivered delayed-IRQ bit-mask correction; P62 original SoftPcEoi restored and targeted revalidated; s23-host-cpu-layout-review.md
 X05247,src/mvdm-host/softpc.new/host/src/nt_error.c,insert,1,1,0,2,unreviewed,
 X05248,src/mvdm-host/softpc.new/host/src/nt_error.c,insert,61,62,0,1,unreviewed,
 X05249,src/mvdm-host/softpc.new/host/src/nt_error.c,replace,93,95,1,1,unreviewed,

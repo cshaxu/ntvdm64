@@ -59,9 +59,9 @@ The Following Routines are defined:
 #include "nt_mem.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/include/guest_memory_access.h"
+#line 60
 
 
-#line 62
 /*	Global Variables		*/
 
 /*	Forward Declarations		*/
@@ -103,8 +103,17 @@ Defines are:
 
 #ifdef	BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
 #else
-#line 114
 #define	EM_host_address(offset) (EM_host_base_address + offset)
 #define	EM_loads(from, to, length) memcpy(to, get_byte_addr(from), length)
 #define	EM_stores(to, from, length) \
@@ -151,9 +160,9 @@ static int em_moves(sys_addr from, sys_addr to, int length)
     return mvdm_softpc_guest_memory_move(to, from, length) ?
         SUCCESS : FAILURE;
 }
+#line 128
 
 
-#line 130
 /*
 ===========================================================================
 
@@ -186,8 +195,8 @@ int host_initialise_EM(short size)
 	if (!NT_SUCCESS(status)) {
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
 #endif
-#line 164
 	    return FAILURE;
 	}
 #ifdef EMM_DEBUG
@@ -387,8 +396,8 @@ unsigned short	segment;	 segment in physical address space to
 				 );
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
 #endif
-#line 365
 	if (NT_SUCCESS(Status)) {
 	    return(SUCCESS);
 	}
@@ -436,8 +445,8 @@ short		EM_page_no 	Expanded Memory page currently
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
 #endif
-#line 414
 	Status = VdmUnmapDosMemory(DosIntelPageNo,
 				   EMM_PAGE_SIZE / INTEL_PAGE_SIZE
 				   );
@@ -620,8 +629,8 @@ unsigned short	src_seg 	source segment address
 
 	if (em_moves(from, to, length) != SUCCESS)
 		return(FAILURE);
+#line 595
 
-#line 596
 	return(SUCCESS);
 }
 
@@ -646,8 +655,8 @@ unsigned short	src_seg 	source segment address
 
 	if (em_loads(from, to, length) != SUCCESS)
 		return(FAILURE);
+#line 619
 
-#line 620
 	return(SUCCESS);
 }
 
@@ -672,8 +681,8 @@ unsigned short	src_page 	source page number
 
 	if (em_stores(to, from, length) != SUCCESS)
 		return(FAILURE);
+#line 643
 
-#line 644
 	return(SUCCESS);
 }
 
@@ -750,8 +759,8 @@ unsigned short	src_seg		 source segment address
 		free(temp);
 		return(FAILURE);
 	}
+#line 717
 
-#line 718
 	free(temp);
 
 	return(SUCCESS);

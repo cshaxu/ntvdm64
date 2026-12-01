@@ -45,14 +45,19 @@ GLOBAL  IU32 Length_of_M_area;
 #endif
 #ifdef A2CPU
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
+
+
 #endif
 
-#line 52
 #ifdef I286
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif
 
-#line 61
 #define setBASE(base, value) base = (0xff000000 | (value & 0xffffff))
 #define setLIMIT(limit, value) limit = value
 
@@ -84,9 +89,20 @@ void	host_simulate()
 
 #ifdef _ALPHA_
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 106
     cpu_simulate ();
 
     ASSERT(IcaLock.OwningThread != NtCurrentTeb()->ClientId.UniqueThread);
@@ -113,8 +129,14 @@ void	host_clear_hw_int()
 {
 #ifndef CCPU
 #error DIVERGENCE MVDM-HOST-DIV-505: non-CCPU host branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif /* not CCPU */
-#line 140
 }
 #endif
 
@@ -127,9 +149,56 @@ void host_cpu_init() {}
 
 #ifdef A3CPU
 #error Excluded unsupported A3CPU configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* A3CPU */
 
-#line 202
 void host_cpu_reset()
 {
 }
@@ -213,9 +282,12 @@ GLOBAL void InitNtCpuInfo IFN0()
 #endif /* ALPHA */
 #ifndef PROD
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
 
-#line 291
     nt_cpu_info.universe = &GLOBAL_CurrentUniverse;
 
     /* Variables needed to get the value SP or ESP. */
@@ -228,9 +300,12 @@ GLOBAL void InitNtCpuInfo IFN0()
 #endif /* ALPHA */
 #ifndef PROD
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
 
-#line 309
     nt_cpu_info.nano_esp = &GLOBAL_nanoEsp;
     nt_cpu_info.host_sp = &GLOBAL_HSP;
     nt_cpu_info.ss_base = &GLOBAL_notionalSsBase;

@@ -48,10 +48,10 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Ordered source review281/429 differing host files,5188/7321initialpoints.
-Seven directly coupled points (five WOW, two startup) examined:5195initialpoints total,
-2126initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending714audit+12audio=726rows. Partial restoration does
+Ordered source review286/429 differing host files,5246/7321initialpoints.
+Seven directly coupled points (five WOW, two startup) examined:5253initialpoints total,
+2068initialpoints unreviewed. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending723audit+12audio=735rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 build0,dual26,Full32/32 passed; retained attempts and census in the [receipt](../etc/evidence/t485-s1/s23-p56-result.json).
@@ -111,10 +111,9 @@ Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
 pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
 checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
-P59 c5d345ccb and P60 addons3f67a8bf9 pushed.
-P61 file281-7/8;3813/41923,total4482/5156. Build0,dual26,Product8/8;
-Win31 desktop/fullscreen retry passed; commit pending.
-[Review](../etc/evidence/t485-s1/s23-host-com-review.md).
+P61 pushed714475b41. P62 files282-286 -49/47;3764/41876,total4531/5203.
+Build0,dual26,Product8/8,EOI/IRQ/EMS and Win31 desktop/fullscreen pass.
+[Review](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
 
 ## Recent S23 deliveries
 
@@ -284,12 +283,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P61:1340files,797byte-identical,
-990nonerror-identical,350different,3813points/41923lines;
-deleted33229/added8694. All use pinned XP raw objects.
-P61 versus P59:files0/byte-identical0/excluded-identical+1/different-1,
-points-7/lines-8(deleted-1/added-7).
-[Receipt](../etc/evidence/t485-s1/s23-p61-result.json); last Full280,next290.
+Non-guest source census at S23 P62:1340files,797byte-identical,
+992nonerror-identical,348different,3764points/41876lines;
+deleted33228/added8648. All use pinned XP raw objects.
+P62 versus P61:files0/byte-identical0/excluded-identical+2/different-2,
+points-49/lines-47(deleted-1/added-46).
+[Receipt](../etc/evidence/t485-s1/s23-p62-result.json); last Full280,next290.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

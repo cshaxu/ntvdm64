@@ -50,9 +50,10 @@ ULONG DelayIrqLine=0xffffffff;  // all ints are blocked until, spckbd loaded
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
 #endif
 
-#line 57
 HANDLE hWowIdleEvent = INVALID_HANDLE_VALUE;
 
 /*
@@ -232,8 +233,8 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
 
 #ifdef MONITOR
 #error Excluded unsupported delayed-interrupt monitor declarations
+
 #else
-#line 238
    ULONG TicCount;
 #endif
 
@@ -255,9 +256,26 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
 
 #ifdef MONITOR
 #error Excluded unsupported delayed-interrupt monitor dispatch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 
-#line 279
         //
         // Cancel delay hw interrupt, delete quick event if any
         //
@@ -362,11 +380,31 @@ void InitializeIcaLock(void)
 
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 
 
-#line 408
 // The following routines are used to support IRET hooks. If an interrupt
 // uses an IRET hook then the ICA will not generate a interrupt of that
 // type until the IRET hook has been called.
@@ -375,10 +413,7 @@ void InitializeIcaLock(void)
 // Exported for vdmredir
 
 void SoftPcEoi(int Adapter, int* Line) {
-    IS32 pic_line = *Line;
-    ica_eoi(Adapter, &pic_line, 0);
-    *Line = (int)pic_line;
-#line 417
+    ica_eoi(Adapter, Line, 0);
 }
 
 
@@ -440,8 +475,15 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 {
 #ifdef MONITOR
 #error Excluded unsupported monitor interrupt restart
+
+
+
+
+
+
+
+
 #else
-#line 487
     host_ica_lock();
 
     DelayIrqLine &= ~IrqLine;
@@ -457,4 +499,26 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor IRET table
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* MONITOR */
