@@ -17,6 +17,8 @@ extern void c_sas_store(uint32_t, unsigned char), c_sas_storew(uint32_t, unsigne
 extern void c_sas_storedw(uint32_t, uint32_t);
 extern int mvdm_softpc_guest_memory_begin(session *);
 extern void mvdm_softpc_guest_memory_end(session *);
+#undef VdmFlushCache
+extern BOOL VdmFlushCache(USHORT, ULONG, ULONG, VDM_MODE);
 static unsigned cases, failures;
 static void check(int ok, const char *name, unsigned width, unsigned cpl, unsigned flags)
 {
@@ -106,6 +108,18 @@ int main(void)
             "original-short-and-extended-conversion", 1, 0, 0);
         check(VdmMapFlat(0x10, 0, VDM_PM) == NULL, "selector-outside-gdt", 0, 0, 0);
     }
+    /* Match FlushSelectorCache's eight-byte LDT publication. Exercise the
+     * actual original zero/restore path, including a nonidentity page map. */
+    phy_w32(0x30008, 0x88776655);
+    check(VdmFlushCache(8, 4, 8, VDM_PM) &&
+        phy_r32(0x30004) == 0x44332211 && phy_r32(0x30008) == 0x88776655,
+        "descriptor-flush-preserves-eight-bytes", 8, 0, 0);
+    prepare(0, 7);
+    phy_w32(0x30004, 0x88776655);
+    check(VdmFlushCache(0x400, 0, 8, VDM_V86) &&
+        phy_r32(0x30000) == 0xa1b2c3d4 && phy_r32(0x30004) == 0x88776655,
+        "paged-flush-preserves-eight-bytes", 8, 0, 7);
+    c_setPG(0);
     mvdm_softpc_guest_memory_end(&owner);
     sas_term();
     check(VdmMapFlat(0, 0, VDM_V86) == NULL, "released-map", 0, 0, 0);

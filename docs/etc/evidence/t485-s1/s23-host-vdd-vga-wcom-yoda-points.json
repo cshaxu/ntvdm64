@@ -1,0 +1,464 @@
+{
+  "state": "P78 built, published and targeted verified; residuals pending owner decision",
+  "files": [
+    {
+      "before": {
+        "order": 790,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_vdd.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_vdd.c",
+        "original_blob": "c0bc2c8b3de9dae362a71ed17f9921f6818a6ed7",
+        "original_sha256": "d15cd58f3f22901b983e7ef17863de1a983b634012ea8a1a9f02f4b68f6802c7",
+        "current_sha256": "50c80a3c4dae8160764b178de84f35b19cbaef339f600bedfbecbb971e958e81",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 20,
+        "raw_lines": 103,
+        "nonerror_points": 10,
+        "nonerror_lines": 10,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 790,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_vdd.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_vdd.c",
+        "original_blob": "c0bc2c8b3de9dae362a71ed17f9921f6818a6ed7",
+        "original_sha256": "d15cd58f3f22901b983e7ef17863de1a983b634012ea8a1a9f02f4b68f6802c7",
+        "current_sha256": "73d422299014231d4cb81464027406e79de1ad241c4f8d77f11c0dcd1d15a4df",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 14,
+        "raw_lines": 154,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 52,
+          "current_line": 44,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 52\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 91,
+          "current_line": 80,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 91\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 226,
+          "current_line": 216,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 226\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 285,
+          "current_line": 276,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 285\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 350,
+          "current_line": 329,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 350\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 389,
+          "current_line": 362,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 389\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 421,
+          "current_line": 395,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 421\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 449,
+          "current_line": 411,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 449\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 465,
+          "current_line": 421,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 465\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 659,
+          "current_line": 595,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 659\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 698,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 10
+    },
+    {
+      "before": {
+        "order": 792,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_vga.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_vga.c",
+        "original_blob": "285042ac9cdbd9b1849abd5d0e6e4647264c8534",
+        "original_sha256": "75fe56ba5e12147d8ba08cb6bfaf02e8aae1d819f3a16ad335d3354ab1521e68",
+        "current_sha256": "848c8d9b2f57d4525fcaf02a5b5219d77733fa0bb31db94e0af64bd3f03b7bab",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 10,
+        "raw_lines": 574,
+        "nonerror_points": 10,
+        "nonerror_lines": 19,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 792,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_vga.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_vga.c",
+        "original_blob": "285042ac9cdbd9b1849abd5d0e6e4647264c8534",
+        "original_sha256": "75fe56ba5e12147d8ba08cb6bfaf02e8aae1d819f3a16ad335d3354ab1521e68",
+        "current_sha256": "04e3acf69db051898b17ce60ea016a86c4d9ee7a40cbae34b15f915728a5d92c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 54,
+        "raw_lines": 1005,
+        "nonerror_points": 2,
+        "nonerror_lines": 11,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 36,
+          "current_line": 36,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 36\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 39,
+          "current_line": 38,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 37\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 40,
+          "current_line": 41,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 40\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 237,
+          "current_line": 238,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 236\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 238,
+          "current_line": 241,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 238\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 1350,
+          "current_line": 1354,
+          "removed": 1,
+          "added": 4,
+          "old": "    if( height>400 || width>640 ){\n",
+          "new": "    if (width <= 0 || height <= 0 || screen_x < 0 || screen_y < 0 ||\n        screen_x >= sc.PC_W_Width || screen_y >= sc.PC_W_Height ||\n        offset < 0 || offset >= 4 * EGA_PLANE_SIZE || get_offset_per_line() <= 0){\n#line 1351\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1355,
+          "current_line": 1362,
+          "removed": 0,
+          "added": 6,
+          "old": "",
+          "new": "    width = min(width, sc.PC_W_Width - screen_x);\n    height = min(height, sc.PC_W_Height - screen_y);\n    width = min(width, 4 * EGA_PLANE_SIZE - offset);\n    height = min(height, 1 + (4 * EGA_PLANE_SIZE - offset - width) /\n        get_offset_per_line());\n#line 1355\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1638,
+          "current_line": 1651,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1638\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2188,
+          "current_line": 1653,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1639\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2189,
+          "current_line": 1656,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2189\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 1350,
+          "current_line": 1350,
+          "removed": 1,
+          "added": 4
+        },
+        {
+          "kind": "insert",
+          "original_line": 1355,
+          "current_line": 1358,
+          "removed": 0,
+          "added": 6
+        }
+      ],
+      "checked": 1390,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 3
+    },
+    {
+      "before": {
+        "order": 793,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_wcom.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_wcom.c",
+        "original_blob": "0c701cf4f72d7268f4023d8b0a6118f9c09ecf0f",
+        "original_sha256": "b5ccd5a968b4759c64647246cb104296e2679277357a5adde562c106e966a2a2",
+        "current_sha256": "25b1af40e6ca24585e5719774c3ff3265f134be0f30469560a820215cb6e4b7c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 20,
+        "raw_lines": 194,
+        "nonerror_points": 10,
+        "nonerror_lines": 10,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 793,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_wcom.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_wcom.c",
+        "original_blob": "0c701cf4f72d7268f4023d8b0a6118f9c09ecf0f",
+        "original_sha256": "b5ccd5a968b4759c64647246cb104296e2679277357a5adde562c106e966a2a2",
+        "current_sha256": "3dddba718a850d180bd117a5d219de7b95fe13ad3461891f337f04d580728967",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 41,
+        "raw_lines": 286,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 49,
+          "current_line": 49,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 49\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 77,
+          "current_line": 66,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 77\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 156,
+          "current_line": 86,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 156\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 176,
+          "current_line": 106,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 176\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 246,
+          "current_line": 176,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 246\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 307,
+          "current_line": 187,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 307\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 327,
+          "current_line": 207,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 327\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 390,
+          "current_line": 270,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 390\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 420,
+          "current_line": 300,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 420\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 582,
+          "current_line": 427,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 582\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 305,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 10
+    },
+    {
+      "before": {
+        "order": 794,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_yoda.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_yoda.c",
+        "original_blob": "7689056fb53d3c5e6a2ea5ee4f7ecdeb37a5f09c",
+        "original_sha256": "488a9617ca5774482c87ed4713b0a7a103e23f796c932f87bf11df4cf79307be",
+        "current_sha256": "0c181c72e6ae7f61d13c4908f71fa07977592b927399950d7767d43313c4ac97",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 1156,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 794,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_yoda.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_yoda.c",
+        "original_blob": "7689056fb53d3c5e6a2ea5ee4f7ecdeb37a5f09c",
+        "original_sha256": "488a9617ca5774482c87ed4713b0a7a103e23f796c932f87bf11df4cf79307be",
+        "current_sha256": "0de7c91f7ffb7bb7fd9cbd2505cd5ea181cb1e8712cada2c632fa3d9873d2d49",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 138,
+        "raw_lines": 2026,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 1196,
+          "current_line": 43,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1196\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 28,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    }
+  ],
+  "delivery": "s23-p78-result.json"
+}

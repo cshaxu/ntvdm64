@@ -14,15 +14,12 @@
  */
 
 #ifdef SIM32
-#line 17
 
 #ifdef CPU_40_STYLE
-#line 19
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
 #endif /* CPU_40_STYLE */
-#line 23
 
 #include <windows.h>
 #include "insignia.h"
@@ -44,10 +41,8 @@
 
 
 #ifdef CPU_40_STYLE
-#line 39
 #include "nt_mem.h"
 #endif /* CPU_40_STYLE */
-#line 41
 #include "nt_vdd.h"
 
 /********************************************************/
@@ -74,7 +69,6 @@ IMPORT ULONG Sas_wrap_mask;
 
 
 #ifndef MONITOR
-#line 67
 //
 // Pointer to a scratch video buffer. Updated by sim32 routines
 // when intel video addr is requested.
@@ -137,7 +131,6 @@ BOOL SetVideoMemory(ULONG iaddr)
 }
 
 #endif
-#line 129
 
 
 
@@ -203,12 +196,10 @@ GLOBAL BOOL Sim32FlushVDMPointer IFN4(double_word, addr, word, size, UTINY *, bu
 //STF - need sas_wrap_mask with PE....iaddr &= Sas_wrap_mask;
 
 #ifndef MONITOR
-#line 194
         if (IsVideoMemory(iaddr) && !SetVideoMemory(iaddr)) {
             return FALSE;
             }
 #endif   //MONITOR
-#line 198
 
 
     if (Sas.Sas_overwrite_memory)
@@ -290,19 +281,52 @@ VdmFlushCache(
 //STF - need sas_wrap_mask with PE....iaddr &= Sas_wrap_mask;
 
 #ifndef MONITOR
-#line 268
     if (IsVideoMemory(iaddr) && !SetVideoMemory(iaddr)) {
         return FALSE;
         }
 #endif   //MONITOR
-#line 272
 
 
     //
-#ifndef CCPU
-#error Unsupported translated-code-cache configuration
-#endif
-#line 314
+    // Now call the emulator to inform it that memory has changed.
+    //
+    // Note that sas_overwrite_memory is PAGE GRANULAR, so using
+    // it to flush a single LDT descriptor has a horrendous impact on
+    // performance, since up to 511 other descriptors are also
+    // thrown away.
+    //
+    // So perform an optimization here by keying off the size.
+    // The dpmi code has been written to flush 1 descriptor at
+    // a time, so use the sas_store functions in this case to
+    // flush it.
+    //
+
+    if (size <= 8) {
+        UCHAR Buffer[8];
+        PUCHAR pBytes;
+        USHORT i;
+        //
+        // Small flush - avoid sas_overwrite_memory().
+        // Note that the sas_store functions optimize out calls
+        // that simply replace a byte with an identical byte. So this
+        // code copies out the bytes to a buffer, copies in zeroes,
+        // and then copies the original bytes back in.
+        //
+        pBytes = NtGetPtrToLinAddrByte(iaddr);
+        for (i=0; i<size; i++) {
+            Buffer[i] = *pBytes++;
+            sas_store(iaddr+i, 0);
+        }
+        sas_stores(iaddr, Buffer, size);
+
+    } else {
+
+        //
+        // normal path - flushes PAGE GRANULAR
+        //
+        sas_overwrite_memory(iaddr, size);
+
+    }
 
     return (TRUE);
 }
@@ -360,11 +384,9 @@ GLOBAL sys_addr sim32_effective_addr IFN2(double_word, addr, BOOL, pm)
 	includes. Return error -1.
 	*/
 #ifndef PROD
-#line 371
 #error Unsupported original configuration
-#line 373
+
 #endif
-#line 374
             return ((sys_addr)-1);
 	}
 	else
@@ -391,11 +413,9 @@ GLOBAL sys_addr sim32_effective_addr_ex IFN3(word, seg, double_word, off, BOOL, 
             includes. Return error -1.
             */
 #ifndef PROD
-#line 400
 #error Unsupported original configuration
-#line 402
+
 #endif
-#line 403
             return ((sys_addr)-1);
         } else {
             read_descriptor_linear(descr_addr, &entry);
@@ -465,11 +485,106 @@ GLOBAL void sas_clear_map()
 LOCAL UTINY *reserve_for_sas = NULL;
 
 #ifndef CPU_40_STYLE
-#line 472
 #error Unsupported original configuration
-#line 571
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else /* CPU_40_STYLE */
-#line 572
 
 
 // Intel space allocation and deallocation control function for the A4 CPU
@@ -482,10 +597,8 @@ GLOBAL UTINY *host_sas_init IFN1(sys_addr, size)
     {
 	/* Initialise function failed, exit */
 #ifndef PROD
-#line 584
 #error Unsupported original configuration
 #endif
-#line 586
 
        (void)mvdm_softpc_terminate_current_session(0u, 0u);
        return(NULL);
@@ -513,6 +626,5 @@ GLOBAL UTINY *host_sas_term()
 }
 
 #endif /* CPU_40_STYLE */
-#line 611
 
 #endif /* SIM32 */

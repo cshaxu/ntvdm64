@@ -915,71 +915,71 @@ X06086,src/mvdm-host/softpc.new/host/src/nt_umb.c,insert,1223,569,0,1,restored-d
 X06087,src/mvdm-host/softpc.new/host/src/nt_unix.c,replace,43,43,1,1,pending-owner-decision,s23-host-timer-umb-unix-review.md: actual product C2090 on original UCRT array declaration; smallest blank-line omission compiles; P77 delivery pending
 X06088,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,100,99,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
 X06089,src/mvdm-host/softpc.new/host/src/nt_unix.c,insert,344,321,0,1,restored-delivered,"s23-host-timer-umb-unix-review.md: original layout restored; P77 cached build, dual publication and Product passed"
-X06090,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,52,44,0,1,unreviewed,
-X06091,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,91,80,0,1,unreviewed,
-X06092,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,226,216,0,1,unreviewed,
-X06093,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,285,276,0,1,unreviewed,
-X06094,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,350,329,0,1,unreviewed,
-X06095,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,389,362,0,1,unreviewed,
-X06096,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,421,395,0,1,unreviewed,
-X06097,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,449,411,0,1,unreviewed,
-X06098,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,465,421,0,1,unreviewed,
-X06099,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,659,595,0,1,unreviewed,
-X06100,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,36,36,0,1,unreviewed,
-X06101,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,39,38,0,1,unreviewed,
-X06102,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,40,41,0,1,unreviewed,
-X06103,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,237,238,0,1,unreviewed,
-X06104,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,238,241,0,1,unreviewed,
-X06105,src/mvdm-host/softpc.new/host/src/nt_vga.c,replace,1350,1354,1,4,unreviewed,
-X06106,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,1355,1362,0,6,unreviewed,
-X06107,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,1638,1651,0,1,unreviewed,
-X06108,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,2188,1653,0,1,unreviewed,
-X06109,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,2189,1656,0,1,unreviewed,
-X06110,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,49,49,0,1,unreviewed,
-X06111,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,77,66,0,1,unreviewed,
-X06112,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,156,86,0,1,unreviewed,
-X06113,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,176,106,0,1,unreviewed,
-X06114,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,246,176,0,1,unreviewed,
-X06115,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,307,187,0,1,unreviewed,
-X06116,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,327,207,0,1,unreviewed,
-X06117,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,390,270,0,1,unreviewed,
-X06118,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,420,300,0,1,unreviewed,
-X06119,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,582,427,0,1,unreviewed,
-X06120,src/mvdm-host/softpc.new/host/src/nt_yoda.c,insert,1196,43,0,1,unreviewed,
-X06121,src/mvdm-host/softpc.new/host/src/sim32.c,insert,17,17,0,1,unreviewed,
-X06122,src/mvdm-host/softpc.new/host/src/sim32.c,insert,19,20,0,1,unreviewed,
-X06123,src/mvdm-host/softpc.new/host/src/sim32.c,insert,23,25,0,1,unreviewed,
-X06124,src/mvdm-host/softpc.new/host/src/sim32.c,insert,36,39,0,5,unreviewed,
-X06125,src/mvdm-host/softpc.new/host/src/sim32.c,insert,39,47,0,1,unreviewed,
-X06126,src/mvdm-host/softpc.new/host/src/sim32.c,insert,41,50,0,1,unreviewed,
-X06127,src/mvdm-host/softpc.new/host/src/sim32.c,insert,67,77,0,1,unreviewed,
-X06128,src/mvdm-host/softpc.new/host/src/sim32.c,insert,129,140,0,1,unreviewed,
-X06129,src/mvdm-host/softpc.new/host/src/sim32.c,insert,194,206,0,1,unreviewed,
-X06130,src/mvdm-host/softpc.new/host/src/sim32.c,insert,198,211,0,1,unreviewed,
-X06131,src/mvdm-host/softpc.new/host/src/sim32.c,insert,200,214,0,2,unreviewed,
-X06132,src/mvdm-host/softpc.new/host/src/sim32.c,replace,212,228,1,1,unreviewed,
-X06133,src/mvdm-host/softpc.new/host/src/sim32.c,insert,220,236,0,2,unreviewed,
-X06134,src/mvdm-host/softpc.new/host/src/sim32.c,replace,222,240,2,4,unreviewed,
-X06135,src/mvdm-host/softpc.new/host/src/sim32.c,insert,227,247,0,5,unreviewed,
-X06136,src/mvdm-host/softpc.new/host/src/sim32.c,insert,268,293,0,1,unreviewed,
-X06137,src/mvdm-host/softpc.new/host/src/sim32.c,insert,272,298,0,1,unreviewed,
-X06138,src/mvdm-host/softpc.new/host/src/sim32.c,replace,275,302,39,4,unreviewed,
-X06139,src/mvdm-host/softpc.new/host/src/sim32.c,replace,353,345,1,1,unreviewed,
-X06140,src/mvdm-host/softpc.new/host/src/sim32.c,replace,364,356,1,1,unreviewed,
-X06141,src/mvdm-host/softpc.new/host/src/sim32.c,insert,373,363,0,2,unreviewed,
-X06142,src/mvdm-host/softpc.new/host/src/sim32.c,insert,374,367,0,1,unreviewed,
-X06143,src/mvdm-host/softpc.new/host/src/sim32.c,replace,378,372,1,1,unreviewed,
-X06144,src/mvdm-host/softpc.new/host/src/sim32.c,replace,389,383,1,1,unreviewed,
-X06145,src/mvdm-host/softpc.new/host/src/sim32.c,replace,394,388,1,1,unreviewed,
-X06146,src/mvdm-host/softpc.new/host/src/sim32.c,insert,402,394,0,2,unreviewed,
-X06147,src/mvdm-host/softpc.new/host/src/sim32.c,insert,403,398,0,1,unreviewed,
-X06148,src/mvdm-host/softpc.new/host/src/sim32.c,replace,405,401,1,1,unreviewed,
-X06149,src/mvdm-host/softpc.new/host/src/sim32.c,insert,571,468,0,2,unreviewed,
-X06150,src/mvdm-host/softpc.new/host/src/sim32.c,insert,572,472,0,1,unreviewed,
-X06151,src/mvdm-host/softpc.new/host/src/sim32.c,insert,585,485,0,1,unreviewed,
-X06152,src/mvdm-host/softpc.new/host/src/sim32.c,insert,586,488,0,1,unreviewed,
-X06153,src/mvdm-host/softpc.new/host/src/sim32.c,replace,587,490,1,3,unreviewed,
-X06154,src/mvdm-host/softpc.new/host/src/sim32.c,insert,611,516,0,1,unreviewed,
+X06090,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,52,44,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06091,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,91,80,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06092,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,226,216,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06093,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,285,276,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06094,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,350,329,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06095,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,389,362,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06096,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,421,395,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06097,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,449,411,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06098,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,465,421,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06099,src/mvdm-host/softpc.new/host/src/nt_vdd.c,insert,659,595,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06100,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,36,36,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06101,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,39,38,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06102,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,40,41,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06103,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,237,238,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06104,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,238,241,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06105,src/mvdm-host/softpc.new/host/src/nt_vga.c,replace,1350,1354,1,4,pending-owner-decision,s23-host-vdd-vga-wcom-yoda-review.md: actual frame and wrap boundary failures; smallest existing two-region painter adaptation; final validation pending
+X06106,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,1355,1362,0,6,pending-owner-decision,s23-host-vdd-vga-wcom-yoda-review.md: actual frame and wrap boundary failures; smallest existing two-region painter adaptation; final validation pending
+X06107,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,1638,1651,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06108,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,2188,1653,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06109,src/mvdm-host/softpc.new/host/src/nt_vga.c,insert,2189,1656,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06110,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,49,49,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06111,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,77,66,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06112,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,156,86,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06113,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,176,106,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06114,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,246,176,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06115,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,307,187,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06116,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,327,207,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06117,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,390,270,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06118,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,420,300,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06119,src/mvdm-host/softpc.new/host/src/nt_wcom.c,insert,582,427,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06120,src/mvdm-host/softpc.new/host/src/nt_yoda.c,insert,1196,43,0,1,restored-delivered,s23-host-vdd-vga-wcom-yoda-review.md: original layout and mapping restored; P78 delivered
+X06121,src/mvdm-host/softpc.new/host/src/sim32.c,insert,17,17,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06122,src/mvdm-host/softpc.new/host/src/sim32.c,insert,19,20,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06123,src/mvdm-host/softpc.new/host/src/sim32.c,insert,23,25,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06124,src/mvdm-host/softpc.new/host/src/sim32.c,insert,36,39,0,5,pending-owner-decision,"s23-host-sim32-review.md: Four explicit headers declare selected CPU40 descriptors, paging and session escape; original CPU30 types/provider unavailable."
+X06125,src/mvdm-host/softpc.new/host/src/sim32.c,insert,39,47,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06126,src/mvdm-host/softpc.new/host/src/sim32.c,insert,41,50,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06127,src/mvdm-host/softpc.new/host/src/sim32.c,insert,67,77,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06128,src/mvdm-host/softpc.new/host/src/sim32.c,insert,129,140,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06129,src/mvdm-host/softpc.new/host/src/sim32.c,insert,194,206,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06130,src/mvdm-host/softpc.new/host/src/sim32.c,insert,198,211,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06131,src/mvdm-host/softpc.new/host/src/sim32.c,insert,200,214,0,2,pending-owner-decision,s23-host-sim32-review.md: SAS overwrite slot initially NULL; real pre-video flush exercised in high-linear fixture; retain optional-slot test.
+X06132,src/mvdm-host/softpc.new/host/src/sim32.c,replace,212,228,1,1,pending-owner-decision,s23-host-sim32-review.md: Public nt_vdd.h VdmMapFlat is WINAPI; original definition fails C2373 in recorded product ABI control.
+X06133,src/mvdm-host/softpc.new/host/src/sim32.c,insert,220,236,0,2,pending-owner-decision,"s23-host-sim32-review.md: PHY_ADDR is output required by existing CPU40 xtrn2phy validation, not a second mapper."
+X06134,src/mvdm-host/softpc.new/host/src/sim32.c,replace,222,240,2,4,pending-owner-decision,s23-host-sim32-review.md: Live BIOS/VDD mapping consumers require NULL on absent allocation/invalid mode/PM selector; V86 zero returns existing SAS allocation.
+X06135,src/mvdm-host/softpc.new/host/src/sim32.c,insert,227,247,0,5,pending-owner-decision,s23-host-sim32-review.md: c_GetLinAdd maps failed translation to physical zero; actual BIOS fixture absent-page and overflow cases prove explicit preflight necessary.
+X06136,src/mvdm-host/softpc.new/host/src/sim32.c,insert,268,293,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06137,src/mvdm-host/softpc.new/host/src/sim32.c,insert,272,298,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06138,src/mvdm-host/softpc.new/host/src/sim32.c,replace,275,302,39,4,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06139,src/mvdm-host/softpc.new/host/src/sim32.c,replace,353,345,1,1,pending-owner-decision,s23-host-sim32-review.md: CPU30 DESCR unavailable; selected CPU40 CPU_DESCR provided by c_main.h.
+X06140,src/mvdm-host/softpc.new/host/src/sim32.c,replace,364,356,1,1,pending-owner-decision,s23-host-sim32-review.md: Selected CPU40 selector_outside_GDT_LDT owns descriptor table limits; original CPU30 selector_outside_table is unavailable.
+X06141,src/mvdm-host/softpc.new/host/src/sim32.c,insert,373,363,0,2,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06142,src/mvdm-host/softpc.new/host/src/sim32.c,insert,374,367,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06143,src/mvdm-host/softpc.new/host/src/sim32.c,replace,378,372,1,1,pending-owner-decision,s23-host-sim32-review.md: CPU40 read_descriptor_linear supplies original descriptor base; no copied algorithm.
+X06144,src/mvdm-host/softpc.new/host/src/sim32.c,replace,389,383,1,1,pending-owner-decision,s23-host-sim32-review.md: Extended conversion also requires CPU40 CPU_DESCR.
+X06145,src/mvdm-host/softpc.new/host/src/sim32.c,replace,394,388,1,1,pending-owner-decision,s23-host-sim32-review.md: Extended conversion uses same original CPU40 selector bound provider.
+X06146,src/mvdm-host/softpc.new/host/src/sim32.c,insert,402,394,0,2,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06147,src/mvdm-host/softpc.new/host/src/sim32.c,insert,403,398,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06148,src/mvdm-host/softpc.new/host/src/sim32.c,replace,405,401,1,1,pending-owner-decision,s23-host-sim32-review.md: Extended conversion uses same original CPU40 descriptor reader.
+X06149,src/mvdm-host/softpc.new/host/src/sim32.c,insert,571,468,0,2,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06150,src/mvdm-host/softpc.new/host/src/sim32.c,insert,572,472,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06151,src/mvdm-host/softpc.new/host/src/sim32.c,insert,585,485,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06152,src/mvdm-host/softpc.new/host/src/sim32.c,insert,586,488,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
+X06153,src/mvdm-host/softpc.new/host/src/sim32.c,replace,587,490,1,3,pending-owner-decision,s23-host-sim32-review.md: CRT exit bypasses active worker termination escape and host_applClose cleanup; preserve existing synchronous session terminal boundary and NULL fallback.
+X06154,src/mvdm-host/softpc.new/host/src/sim32.c,insert,611,516,0,1,restored-delivered,s23-host-sim32-review.md: original layout or unconditional XP VdmFlushCache body restored; P78 verified
 X06155,src/mvdm-host/softpc.new/host/src/stubs.c,insert,4,4,0,2,unreviewed,
 X06156,src/mvdm-host/softpc.new/host/src/stubs.c,insert,21,22,0,1,unreviewed,
 X06157,src/mvdm-host/softpc.new/host/src/stubs.c,insert,41,28,0,1,unreviewed,

@@ -2592,3 +2592,9 @@ post-publication targeted checks.
 
 - [S23 P77 timer UMB Unix review](evidence/t485-s1/s23-host-timer-umb-unix-review.md).
 - [S23 P77 delivery](evidence/t485-s1/s23-p77-result.json).
+
+- [S23 P78 VDD VGA WOW serial and YODA](evidence/t485-s1/s23-host-vdd-vga-wcom-yoda-review.md).
+
+- [S23 P78 SIM32 ongoing audit](evidence/t485-s1/s23-host-sim32-review.md).
+
+- [S23 P78 delivery](evidence/t485-s1/s23-p78-result.json).

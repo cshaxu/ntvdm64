@@ -40,8 +40,15 @@ GLOBAL half_word io_get_spare_slot (void);
 GLOBAL void io_release_spare_slot (half_word);
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
 #endif
-#line 52
 
 extern void illegal_bop(void);
 
@@ -76,8 +83,11 @@ LOCAL void ms_not_a_bop()
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 91
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -213,7 +223,6 @@ WORD FreeVddAdapter(HANDLE hVdd)
 #ifdef MONITOR
 #error Excluded original conditional branch
 #endif /* MONITOR */
-#line 226
 #endif // !NEC98
 
 /*** VDDInstallIOHook - This service is provided for VDDs to hook the
@@ -273,7 +282,6 @@ BOOL VDDInstallIOHook (
 #ifdef MONITOR
 #error Excluded original conditional branch
 #endif
-#line 285
 
 
       // check parameters
@@ -325,8 +333,20 @@ BOOL VDDInstallIOHook (
             {
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 350
               if (!io_connect_port(w, (half_word)wAdapter, IO_READ_WRITE))
                  {
                   // if one of the port connects failed
@@ -358,8 +378,14 @@ BOOL VDDInstallIOHook (
 #ifndef NEC_98
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
 #endif /* MONITOR */
-#line 389
 #endif // !NEC_98
    return TRUE;
 }
@@ -392,7 +418,6 @@ VOID VDDDeInstallIOHook (
 #ifdef MONITOR
 #error Excluded original conditional branch
 #endif
-#line 421
 
 
     wAdapter = FreeVddAdapter(hVdd);
@@ -407,8 +432,20 @@ VOID VDDDeInstallIOHook (
             {
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 449
               io_disconnect_port(w, (half_word)wAdapter);
               }
           pPortRange++;
@@ -417,8 +454,14 @@ VOID VDDDeInstallIOHook (
 #ifndef NEC_98
 #ifdef MONITOR
 #error Excluded original conditional branch
+
+
+
+
+
+
+
 #endif  /* MONITOR */
-#line 465
 #endif // !NEC_98
 }
 
@@ -591,8 +634,28 @@ HostUndefinedIo(
 
 #if 0
 #error XP disables the SoundBlaster VDD
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 659
 
     }
 

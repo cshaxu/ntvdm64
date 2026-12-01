@@ -1,0 +1,576 @@
+{
+  "state": "P78 built, published and targeted verified; residuals pending owner decision",
+  "proof": {
+    "before": {
+      "order": 795,
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/sim32.c",
+      "original_blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "original_sha256": "3a444d99e3b75dadd7d7f9a6a1e2445747b82c84a6588f39fd872f8d209acefa",
+      "current_sha256": "f77458df380bad08af6b3f46fe08f7be6c3b18e36e4131639e3697f007573a7b",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 34,
+      "raw_lines": 212,
+      "nonerror_points": 34,
+      "nonerror_lines": 104,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 795,
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/sim32.c",
+      "original_blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "original_sha256": "3a444d99e3b75dadd7d7f9a6a1e2445747b82c84a6588f39fd872f8d209acefa",
+      "current_sha256": "4f8ae64ea455ffdfcb168c2368ae86318ac1fa5fb449afe9b95f92afa82f716f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 27,
+      "raw_lines": 263,
+      "nonerror_points": 14,
+      "nonerror_lines": 81,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 17,
+        "current_line": 17,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 17\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 19,
+        "current_line": 20,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 19\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 23,
+        "current_line": 25,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 23\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 36,
+        "current_line": 39,
+        "removed": 0,
+        "added": 5,
+        "old": "",
+        "new": "#include \"c_main.h\"\n#include \"c_bsic.h\"\n#include \"c_tlb.h\"\n#include \"compat/include/mvdm_softpc_termination.h\"\n#line 36\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 39,
+        "current_line": 47,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 39\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 41,
+        "current_line": 50,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 41\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 67,
+        "current_line": 77,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 67\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 129,
+        "current_line": 140,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 129\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 194,
+        "current_line": 206,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 194\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 198,
+        "current_line": 211,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 198\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 200,
+        "current_line": 214,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "    if (Sas.Sas_overwrite_memory)\n#line 200\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 212,
+        "current_line": 228,
+        "removed": 1,
+        "added": 1,
+        "old": "PVOID\n",
+        "new": "PVOID WINAPI\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 220,
+        "current_line": 236,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "    PHY_ADDR physical;\n#line 220\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 222,
+        "current_line": 240,
+        "removed": 2,
+        "added": 4,
+        "old": "    if (pm && (seg == 0) && (off == 0))\n    return(NULL);\n",
+        "new": "    if (!Start_of_M_area || !Length_of_M_area ||\n        (mode != VDM_V86 && mode != VDM_PM) || (pm && !seg)) return NULL;\n    if (!pm && !seg && !off) return Start_of_M_area;\n#line 224\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 227,
+        "current_line": 247,
+        "removed": 0,
+        "added": 5,
+        "old": "",
+        "new": "    if (iaddr < off) return NULL;\n    physical = iaddr;\n    if ((getPG() && !xtrn2phy(iaddr, 0, &physical)) ||\n        physical >= Length_of_M_area) return NULL;\n#line 227\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 268,
+        "current_line": 293,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 268\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 272,
+        "current_line": 298,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 272\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 275,
+        "current_line": 302,
+        "removed": 39,
+        "added": 4,
+        "old": "    // Now call the emulator to inform it that memory has changed.\n    //\n    // Note that sas_overwrite_memory is PAGE GRANULAR, so using\n    // it to flush a single LDT descriptor has a horrendous impact on\n    // performance, since up to 511 other descriptors are also\n    // thrown away.\n    //\n    // So perform an optimization here by keying off the size.\n    // The dpmi code has been written to flush 1 descriptor at\n    // a time, so use the sas_store functions in this case to\n    // flush it.\n    //\n\n    if (size <= 8) {\n        UCHAR Buffer[8];\n        PUCHAR pBytes;\n        USHORT i;\n        //\n        // Small flush - avoid sas_overwrite_memory().\n        // Note that the sas_store functions optimize out calls\n        // that simply replace a byte with an identical byte. So this\n        // code copies out the bytes to a buffer, copies in zeroes,\n        // and then copies the original bytes back in.\n        //\n        pBytes = NtGetPtrToLinAddrByte(iaddr);\n        for (i=0; i<size; i++) {\n            Buffer[i] = *pBytes++;\n            sas_store(iaddr+i, 0);\n        }\n        sas_stores(iaddr, Buffer, size);\n\n    } else {\n\n        //\n        // normal path - flushes PAGE GRANULAR\n        //\n        sas_overwrite_memory(iaddr, size);\n\n    }\n",
+        "new": "#ifndef CCPU\n#error Unsupported translated-code-cache configuration\n#endif\n#line 314\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 353,
+        "current_line": 345,
+        "removed": 1,
+        "added": 1,
+        "old": "    DESCR entry;\n",
+        "new": "    CPU_DESCR entry;\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 364,
+        "current_line": 356,
+        "removed": 1,
+        "added": 1,
+        "old": "\tif ( selector_outside_table(seg, &descr_addr) == 1 )\n",
+        "new": "\tif ( selector_outside_GDT_LDT(seg, &descr_addr) == 1 )\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 373,
+        "current_line": 363,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 371\n#line 373\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 374,
+        "current_line": 367,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 374\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 378,
+        "current_line": 372,
+        "removed": 1,
+        "added": 1,
+        "old": "\t    read_descriptor(descr_addr, &entry);\n",
+        "new": "\t    read_descriptor_linear(descr_addr, &entry);\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 389,
+        "current_line": 383,
+        "removed": 1,
+        "added": 1,
+        "old": "    DESCR entry;\n",
+        "new": "    CPU_DESCR entry;\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 394,
+        "current_line": 388,
+        "removed": 1,
+        "added": 1,
+        "old": "        if ( selector_outside_table(seg, &descr_addr) == 1 ) {\n",
+        "new": "        if ( selector_outside_GDT_LDT(seg, &descr_addr) == 1 ) {\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 402,
+        "current_line": 394,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 400\n#line 402\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 403,
+        "current_line": 398,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 403\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 405,
+        "current_line": 401,
+        "removed": 1,
+        "added": 1,
+        "old": "            read_descriptor(descr_addr, &entry);\n",
+        "new": "            read_descriptor_linear(descr_addr, &entry);\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 571,
+        "current_line": 468,
+        "removed": 0,
+        "added": 2,
+        "old": "",
+        "new": "#line 472\n#line 571\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 572,
+        "current_line": 472,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 572\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 585,
+        "current_line": 485,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 584\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 586,
+        "current_line": 488,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 586\n"
+      },
+      {
+        "kind": "replace",
+        "original_line": 587,
+        "current_line": 490,
+        "removed": 1,
+        "added": 3,
+        "old": "       exit(0);\n",
+        "new": "       (void)mvdm_softpc_terminate_current_session(0u, 0u);\n       return(NULL);\n#line 588\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 611,
+        "current_line": 516,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 611\n"
+      }
+    ],
+    "remaining_points": [
+      {
+        "kind": "insert",
+        "original_line": 36,
+        "current_line": 36,
+        "removed": 0,
+        "added": 5
+      },
+      {
+        "kind": "insert",
+        "original_line": 200,
+        "current_line": 205,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 212,
+        "current_line": 219,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 220,
+        "current_line": 227,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 222,
+        "current_line": 231,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "insert",
+        "original_line": 227,
+        "current_line": 238,
+        "removed": 0,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 275,
+        "current_line": 291,
+        "removed": 39,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 353,
+        "current_line": 334,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 364,
+        "current_line": 345,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 378,
+        "current_line": 359,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 389,
+        "current_line": 370,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 394,
+        "current_line": 375,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 405,
+        "current_line": 386,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 587,
+        "current_line": 568,
+        "removed": 1,
+        "added": 3
+      }
+    ],
+    "checked": 368,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 4
+  },
+  "final": {
+    "file": {
+      "order": 795,
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/sim32.c",
+      "original_blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "original_sha256": "3a444d99e3b75dadd7d7f9a6a1e2445747b82c84a6588f39fd872f8d209acefa",
+      "current_sha256": "97bab26362cc814ed310d7198f33cfe6ed65dd7dd1dc4358818a4b2e6e6f4304",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 26,
+      "raw_lines": 220,
+      "nonerror_points": 13,
+      "nonerror_lines": 38,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "insert",
+        "original_line": 36,
+        "current_line": 36,
+        "removed": 0,
+        "added": 5
+      },
+      {
+        "kind": "insert",
+        "original_line": 200,
+        "current_line": 205,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 212,
+        "current_line": 219,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "insert",
+        "original_line": 220,
+        "current_line": 227,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "kind": "replace",
+        "original_line": 222,
+        "current_line": 231,
+        "removed": 2,
+        "added": 4
+      },
+      {
+        "kind": "insert",
+        "original_line": 227,
+        "current_line": 238,
+        "removed": 0,
+        "added": 5
+      },
+      {
+        "kind": "replace",
+        "original_line": 353,
+        "current_line": 369,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 364,
+        "current_line": 380,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 378,
+        "current_line": 394,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 389,
+        "current_line": 405,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 394,
+        "current_line": 410,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 405,
+        "current_line": 421,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 587,
+        "current_line": 603,
+        "removed": 1,
+        "added": 3
+      }
+    ]
+  },
+  "necessity_by_original_line": {
+    "36": "Four explicit headers declare selected CPU40 descriptors, paging and session escape; original CPU30 types/provider unavailable.",
+    "200": "SAS overwrite slot initially NULL; real pre-video flush exercised in high-linear fixture; retain optional-slot test.",
+    "212": "Public nt_vdd.h VdmMapFlat is WINAPI; original definition fails C2373 in recorded product ABI control.",
+    "220": "PHY_ADDR is output required by existing CPU40 xtrn2phy validation, not a second mapper.",
+    "222": "Live BIOS/VDD mapping consumers require NULL on absent allocation/invalid mode/PM selector; V86 zero returns existing SAS allocation.",
+    "227": "c_GetLinAdd maps failed translation to physical zero; actual BIOS fixture absent-page and overflow cases prove explicit preflight necessary.",
+    "353": "CPU30 DESCR unavailable; selected CPU40 CPU_DESCR provided by c_main.h.",
+    "364": "Selected CPU40 selector_outside_GDT_LDT owns descriptor table limits; original CPU30 selector_outside_table is unavailable.",
+    "378": "CPU40 read_descriptor_linear supplies original descriptor base; no copied algorithm.",
+    "389": "Extended conversion also requires CPU40 CPU_DESCR.",
+    "394": "Extended conversion uses same original CPU40 selector bound provider.",
+    "405": "Extended conversion uses same original CPU40 descriptor reader.",
+    "587": "CRT exit bypasses active worker termination escape and host_applClose cleanup; preserve existing synchronous session terminal boundary and NULL fallback."
+  },
+  "delivery": "s23-p78-result.json"
+}
