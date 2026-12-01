@@ -181,15 +181,13 @@ int main(int argc,char **argv)
             CHECK(frontend_window_input_queue_push(&queue,&event));
         }
         CHECK(!frontend_window_input_queue_push(&queue,&event) && GetLastError()==ERROR_BUFFER_OVERFLOW);
-        frontend_window_input_queue_close(&queue);
-        CHECK(!frontend_window_input_queue_push(&queue,&event) && GetLastError()==ERROR_OPERATION_ABORTED);
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             CHECK(frontend_window_input_queue_pop(&queue,&copy));
             CHECK(copy.event.source==NULL && copy.event.source_identity==77 && copy.event.data.key.scan_code==i);
             CHECK(copy.keyboard_layout && copy.ui_thread_id==GetCurrentThreadId());
         }
-        CHECK(!frontend_window_input_queue_pop(&queue,&copy) && GetLastError()==ERROR_OPERATION_ABORTED);
-        puts("PASS copied FIFO order, UI-time layout, overflow rejection, closed queue drain and no borrowed source pointer");
+        CHECK(!frontend_window_input_queue_pop(&queue,&copy) && GetLastError()==ERROR_NO_DATA);
+        puts("PASS copied FIFO order, UI-time layout, overflow rejection, queue drain and no borrowed source pointer");
     }
     CHECK(frame);
     CHECK(kvm_window_frame_prepare_text(frame,80,50,80)==LIB_STATUS_OK);

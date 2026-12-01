@@ -45,3 +45,4 @@ First P owns Q002's seven invalid-key early returns; mirror diff target is zero.
 
 - [P1 frontend event ownership](p1.md): build, dual publication and targeted acceptance passed; committed and pushed as a26fde97c.
 - [P2 unconsumed input event](p2.md): cached build, dual publication, three native fixtures and Product8/8 passed; containing P2 commit.
+- [P3 unused input close state](p3.md): cached build, dual publication, private Window and Window17/17 passed; containing P3 commit.

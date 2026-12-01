@@ -26,10 +26,9 @@ void frontend_window_input_queue_create(frontend_window_input_queue *queue)
 static BOOL enqueue(frontend_window_input_queue *queue, const frontend_window_input *copied)
 {
     AcquireSRWLockExclusive(&queue->lock);
-    if (queue->closed || queue->count == FRONTEND_WINDOW_INPUT_CAPACITY) {
-        DWORD error = queue->closed ? ERROR_OPERATION_ABORTED : ERROR_BUFFER_OVERFLOW;
+    if (queue->count == FRONTEND_WINDOW_INPUT_CAPACITY) {
         ReleaseSRWLockExclusive(&queue->lock);
-        SetLastError(error);
+        SetLastError(ERROR_BUFFER_OVERFLOW);
         return FALSE;
     }
     queue->events[(queue->head + queue->count) % FRONTEND_WINDOW_INPUT_CAPACITY] = *copied;
@@ -62,9 +61,8 @@ BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     if (!event) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     AcquireSRWLockExclusive(&queue->lock);
     if (!queue->count) {
-        DWORD error = queue->closed ? ERROR_OPERATION_ABORTED : ERROR_NO_DATA;
         ReleaseSRWLockExclusive(&queue->lock);
-        SetLastError(error);
+        SetLastError(ERROR_NO_DATA);
         return FALSE;
     }
     *event = queue->events[queue->head];
@@ -72,12 +70,4 @@ BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     --queue->count;
     ReleaseSRWLockExclusive(&queue->lock);
     return TRUE;
-}
-
-
-void frontend_window_input_queue_close(frontend_window_input_queue *queue)
-{
-    AcquireSRWLockExclusive(&queue->lock);
-    queue->closed = TRUE;
-    ReleaseSRWLockExclusive(&queue->lock);
 }

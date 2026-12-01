@@ -2751,3 +2751,4 @@ post-publication targeted checks.
 
 - [S24 P1 frontend event ownership](evidence/t485-s24/p1.md).
 - [S24 P2 unused input event](evidence/t485-s24/p2.md).
+- [S24 P3 unused input close state](evidence/t485-s24/p3.md).
