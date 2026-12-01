@@ -74,12 +74,11 @@ Work outstanding on this module,
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 77
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 82
 
 boolean flushBuffer IFN1(int, adapter);
 #ifdef MONITOR
@@ -100,8 +99,8 @@ boolean host_print_buffer(int adapter);
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 104
 #ifdef MONITOR
 
 sys_addr lpt_status_addr;
@@ -112,16 +111,18 @@ sys_addr lpt_status_addr;
 			(sas_store_no_check(lpt_status_addr+(adap), (val)))
 
 #else /* MONITOR */
-
 #error Non-MONITOR printer status provider is not supported
+
+
+
 #endif /* MONITOR */
-#line 119
 #endif // !NEC_98
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 126
 #define KBUFFER_SIZE 1024	// Buffering macros
 #define HIGH_WATER 1020
 #define DIRECT_ACCESS_HIGH_WATER    1020
@@ -150,7 +151,6 @@ typedef struct
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 154
 HOST_LPT host_lpt[NUM_PARALLEL_PORTS];
 #endif // !NEC_98
 
@@ -188,14 +188,12 @@ GLOBAL void host_printer_setup_table(sys_addr table_addr, word nPorts, word * po
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 191
 VOID host_set_inactivate_counter(int adapter)
 #endif // !NEC_98
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 197
     FAST HOST_LPT *lpt = &host_lpt[adapter];
 #endif // !NEC_98
     int close_in_ms;				// Flush rate in milliseconds
@@ -227,7 +225,6 @@ VOID host_set_inactivate_counter(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 228
 SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #endif // !NEC_98
 {
@@ -236,7 +233,6 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 236
     FAST HOST_LPT *lpt = &host_lpt[adapter];	 // Adapter control structure
 #endif // !NEC_98
     CHAR *lptName;				 // Adapter filename
@@ -253,8 +249,9 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
     /* use a different device name for DONGLE support */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 255
     lptName = (CHAR *) config_inquire((UTINY)((direct_access ? C_VDMLPT1_NAME :
 								C_LPT1_NAME)
 					      + adapter), NULL);
@@ -262,7 +259,6 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 262
 #endif // !NEC_98
 
     if ((lpt->kBuffer = (byte *)host_malloc (KBUFFER_SIZE)) == NULL) {
@@ -295,7 +291,6 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 294
 	if (direct_access && GetLastError() == ERROR_FILE_NOT_FOUND)
 	    lpt->no_device_attached = TRUE;
 
@@ -315,7 +310,6 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 313
     set_lpt_status(adapter, 0);
 #endif // !NEC_98
     lpt->direct_access = direct_access;
@@ -334,7 +328,6 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 331
     host_set_inactivate_counter(adapter);
 #endif // !NEC_98
 
@@ -357,8 +350,8 @@ GLOBAL void host_lpt_close_all(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 355
     for(i=0, lpt = &host_lpt[0]; i < NUM_PARALLEL_PORTS; i++, lpt++)
     {
 
@@ -376,7 +369,6 @@ GLOBAL void host_lpt_close_all(void)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 372
 VOID host_lpt_close(int adapter)
 #endif // !NEC_98
 {
@@ -385,7 +377,6 @@ VOID host_lpt_close(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 380
     FAST HOST_LPT *lpt = &host_lpt[adapter];
 
     if (lpt->direct_access)
@@ -396,7 +387,6 @@ VOID host_lpt_close(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 390
 #ifdef MONITOR
     if (sas_hw_at_no_check(lp16BitPrtId) == adapter){
         host_print_buffer (adapter);
@@ -415,7 +405,6 @@ VOID host_lpt_close(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 408
 	(void)flushBuffer(adapter);
 #endif // !NEC_98
 
@@ -423,7 +412,6 @@ VOID host_lpt_close(int adapter)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 415
 #ifdef MONITOR
 	if (lpt->direct_access)
 	    MonitorEnablePrinterDirectAccess((WORD)adapter, lpt->handle, FALSE);
@@ -437,12 +425,10 @@ VOID host_lpt_close(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 428
 	set_lpt_status(adapter, 0);	      /* Reset port status */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 432
 #endif // !NEC_98
     }
 }
@@ -454,8 +440,10 @@ VOID host_lpt_close(int adapter)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
 #else  // !NEC_98
-#line 447
 GLOBAL ULONG host_lpt_status(int adapter)
 {
     return(get_lpt_status(adapter));
@@ -479,7 +467,6 @@ GLOBAL UCHAR host_read_printer_status_port(int adapter)
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 470
 	    set_lpt_status(adapter, HOST_LPT_BUSY);
 	    return(FALSE);	     /* exit, printer not active !!!! */
 	}
@@ -498,8 +485,10 @@ GLOBAL UCHAR host_read_printer_status_port(int adapter)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
-#line 492
         PrinterStatus = 0;
     }
     return(PrinterStatus);
@@ -544,14 +533,12 @@ BOOLEAN host_set_lpt_direct_access(int adapter, BOOLEAN direct_access)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 536
 boolean flushBuffer IFN1( int, adapter )
 #endif // !NEC_98
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 542
 	FAST HOST_LPT *lpt = &host_lpt[adapter];
 #endif // !NEC_98
 	DWORD BytesWritten;
@@ -581,7 +568,6 @@ boolean flushBuffer IFN1( int, adapter )
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 571
 		lpt->bytesInBuffer = 0;
 		return(FALSE);
 	}else{
@@ -612,14 +598,12 @@ boolean flushBuffer IFN1( int, adapter )
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 601
 boolean toBuffer IFN2( int, adapter, BYTE, b )
 #endif // !NEC_98
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 607
 	HOST_LPT *lpt = &host_lpt[adapter];
 #endif // !NEC_98
 	boolean status = TRUE;
@@ -630,7 +614,6 @@ boolean toBuffer IFN2( int, adapter, BYTE, b )
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 617
 		status = flushBuffer( adapter );
 #endif // !NEC_98
 	}
@@ -640,14 +623,12 @@ boolean toBuffer IFN2( int, adapter, BYTE, b )
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 626
 GLOBAL BOOL host_print_byte(int adapter, byte value)
 #endif // !NEC_98
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 632
     FAST HOST_LPT *lpt = &host_lpt[adapter];
 #endif // !NEC_98
 
@@ -659,14 +640,16 @@ GLOBAL BOOL host_print_byte(int adapter, byte value)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 648
 	if(!host_lpt_open(adapter, FALSE))
 	{
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 653
 	    set_lpt_status(adapter, HOST_LPT_BUSY);
 	    return(FALSE);	     /* exit, printer not active !!!! */
 	}
@@ -686,8 +669,11 @@ GLOBAL BOOL host_print_byte(int adapter, byte value)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 677
         if(toBuffer(adapter, (BYTE) value) == FALSE)
         {
             set_lpt_status(adapter, HOST_LPT_BUSY);
@@ -715,23 +701,28 @@ GLOBAL void host_lpt_heart_beat(void)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 704
     FAST HOST_LPT *lpt = &host_lpt[0];
 #endif // !NEC_98
     int i;
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #endif // NEC_98
-#line 715
 
     /*::::::::::: Scan through printer adapters updating auto close counters */
 
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 726
     for(i=0; i < NUM_PARALLEL_PORTS; i++, lpt++)
     {
 
@@ -753,8 +744,20 @@ GLOBAL void host_lpt_heart_beat(void)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 761
 
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::: Reset the printer port ::::::::::::::::::::::::::::::*/
@@ -762,8 +765,11 @@ GLOBAL void host_lpt_heart_beat(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
 #else  // !NEC_98
-#line 773
 GLOBAL void host_reset_print(int adapter)
 {
     if(host_lpt[adapter].active)
@@ -783,15 +789,18 @@ GLOBAL void host_print_auto_feed(int adapter, BOOL value)
 }
 #else //NEC_98
 #error Unsupported NEC PC-98 configuration
+
+
+
 #endif //NEC_98
-#line 796
 
 #ifdef MONITOR
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #else  // !NEC_98
-#line 804
 GLOBAL boolean host_print_buffer(int adapter)
 {
     FAST HOST_LPT *lpt = &host_lpt[adapter];
@@ -814,18 +823,15 @@ GLOBAL boolean host_print_buffer(int adapter)
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 826
 	if(!host_lpt_open(adapter, FALSE))
 #endif // !NEC_98
 	{
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-#line 832
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 835
 	    set_lpt_status(adapter, HOST_LPT_BUSY);
 #endif // !NEC_98
 	    return(FALSE);	     /* exit, printer not active !!!! */

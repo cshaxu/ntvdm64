@@ -48,23 +48,16 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed291/429 differing host files in DIR order.
-Ordered5806initialpoints plus7coupled=5813/7321 examined;1508unreviewed.
-Next DIR cursor nt_hosts.c; checkpoint290 passed, next300. New X08220 ABI storage binding is separate (old P17 alias X08219).
-Approved retains0; pending792audit+12audio=804rows. Partial restoration does
+Completed296/429 differing host files in DIR order.
+Ordered5882initialpoints plus7coupled=5889/7321 examined;1432unreviewed.
+Next DIR cursor nt_mem.c; checkpoint290 passed, next300. New X08220 ABI storage binding is separate (old P17 alias X08219).
+Approved retains0; pending795audit+12audio=807rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
 [Receipt](../etc/evidence/t485-s1/s23-p56-result.json),
 [review](../etc/evidence/t485-s1/s23-video-gvi-review.md).
-P57 files261-270 layout recovery38/41; cached build0,dual26,Full32/32 pass.
-Combined4387/5044; current3908/42035. [Review](../etc/evidence/t485-s1/s23-host-headers-review.md).
-Checkpoint270 census3086/0unresolved pass; next280. This delivery commit
-contains the [P57 receipt](../etc/evidence/t485-s1/s23-p57-result.json);
-five residuals remain pending owner decision, not approved.
-P57 delivered057e92ce4 and pushed. P58 files271-279 restored60/67; build0,dual26,Product8/8 and
-Win31-enhanced/Win95 fullscreen roundtrips passed;
-current3848/41968, combined4447/5111. [P58 receipt](../etc/evidence/t485-s1/s23-p58-result.json). [Review](../etc/evidence/t485-s1/s23-host-graphics-headers-review.md).
+P57/P58 deliveries and validation remain in their [receipts](../etc/evidence/t485-s1/README.md).
 [Receipt](../etc/evidence/t485-s1/s23-p55-result.json).
 [Review](../etc/evidence/t485-s1/s23-video-entry-review.md),
 [points](../etc/evidence/t485-s1/s23-video-entry-points.json).
@@ -125,6 +118,11 @@ Build0,dual26,seven targeted checks pass; native Console observation unavailable
 17 residuals pending; cumulative reduction5022/5781.
 [Receipt](../etc/evidence/t485-s1/s23-p66-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-graph-review.md).
+
+P67 files292-296:76/81 to3/6 (-73/-75); cumulative5095/5856.
+Build0,dual26,Product8 and keyboard/interrupt targeted passed; pending807.
+[Receipt](../etc/evidence/t485-s1/s23-p67-result.json).
+[Review](../etc/evidence/t485-s1/s23-host-input-layout-review.md).
 
 ## Recent S23 deliveries
 
@@ -288,12 +286,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P66:1340files,797byte-identical,
-993nonerror-identical,347different,3273points/41298lines;
-deleted33223/added8075. All use pinned XP raw objects.
-P66 versus P65:files0/byte-identical0/excluded-identical0/different0,
-points-165/lines-180(deleted0/added-180).
-[Receipt](../etc/evidence/t485-s1/s23-p66-result.json); last Full290,next300.
+Non-guest source census at S23 P67:1340files,797byte-identical,
+996nonerror-identical,344different,3200points/41223lines;
+deleted33223/added8000. All use pinned XP raw objects.
+P67 versus P66:files0/byte-identical0/excluded-identical+3/different-3,
+points-73/lines-75(deleted0/added-75).
+[Receipt](../etc/evidence/t485-s1/s23-p67-result.json); last Full290,next300.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

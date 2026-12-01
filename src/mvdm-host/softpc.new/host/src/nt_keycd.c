@@ -20,9 +20,20 @@
 #define UNDEFINED 0
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //NEC_98
 
-#line 37
 /*@ACW=======================================================================
 
 Microsoft now use scan code set 1 as their base scan code set. This means that
@@ -39,8 +50,264 @@ scancode values for the regular keys just to make life a little more fun!
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else  // !NEC_98
-#line 311
 BYTE Scan1ToKeynum[] =
 {
     // Keynum		Scancode	US encoding
@@ -446,9 +713,10 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
 #endif // !NEC_98
 
-#line 720
     // Both Pause and Numlock have ScanCode==0x45,
     // so simple table lookup by ScanCode doesn't work
     // use wVirtualKeyCode to check for Pause
@@ -471,10 +739,53 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 	/*............................... the regular keyset is what we need */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98
 
         return  KeyEvent->wVirtualScanCode >= sizeof(Scan1ToKeynum)
-#line 789
 		   ? 0
                    : Scan1ToKeynum[KeyEvent->wVirtualScanCode];
     }
@@ -494,11 +805,17 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #endif // NEC_98
 
 
         return  KeyEvent->wVirtualScanCode >= sizeof(Scan1ToKeynumExtended)
-#line 819
 		   ? 0
                    : Scan1ToKeynumExtended[KeyEvent->wVirtualScanCode];
     }

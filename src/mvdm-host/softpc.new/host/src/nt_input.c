@@ -58,8 +58,8 @@ void nt_kb_prepare(void) {}
 
 #if NOTUSEDNOTUSED
 #error Unsupported excluded original configuration
+
 #endif
-#line 63
 
 void nt_kb_light_on(UCHAR);
 void nt_kb_init(void);

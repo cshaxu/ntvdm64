@@ -1,0 +1,326 @@
+{
+  "scope": "T485 S23 P67 ordered files292-296",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 993,
+    "nonerror_different": 347,
+    "points": 3273,
+    "lines": 41298,
+    "deleted": 33223,
+    "added": 8075
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 996,
+    "nonerror_different": 344,
+    "points": 3200,
+    "lines": 41223,
+    "deleted": 33223,
+    "added": 8000
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 3,
+    "nonerror_different": -3,
+    "points": -73,
+    "lines": -75,
+    "deleted": 0,
+    "added": -75
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "E835FAFDBAD2C63D06AF8F3FB7E56FA2CE2FB9156D98D378FB4940DFC3B64686"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "E835FAFDBAD2C63D06AF8F3FB7E56FA2CE2FB9156D98D378FB4940DFC3B64686"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "E4B3A9A7C1477970D664DD5C283A19463BC4593CFFCB52D4F1FAE69AE1D3B2A4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "E4B3A9A7C1477970D664DD5C283A19463BC4593CFFCB52D4F1FAE69AE1D3B2A4"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "1E19AAA89FEED2AFB69FE597734756513FAEBF5EB243F7ABE393E86D4E54CDEF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "1E19AAA89FEED2AFB69FE597734756513FAEBF5EB243F7ABE393E86D4E54CDEF"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "312E4D353A11A103038639DA31A0E6432B0106699450DA3E4BCD7BF63A7BC787"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "312E4D353A11A103038639DA31A0E6432B0106699450DA3E4BCD7BF63A7BC787"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "D30B8C6DDF8B1D9475E690BBEE48D2EC9ED07E75ADFBA4BE60D139037350A126"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "D30B8C6DDF8B1D9475E690BBEE48D2EC9ED07E75ADFBA4BE60D139037350A126"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "BC2CCFA96C9843E01FA3A81B160C13BE3A017C96930D639B468D207A09020EBC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "BC2CCFA96C9843E01FA3A81B160C13BE3A017C96930D639B468D207A09020EBC"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "DEF62D8FA20210D156AF5B282B2A5B735592FE94F2D17F1EC7DCBC5D1700C577"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "DEF62D8FA20210D156AF5B282B2A5B735592FE94F2D17F1EC7DCBC5D1700C577"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "F31D02EFBD7B45D46ADFDB02AEC62E4763CE2270370546492C87F7365492802A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "F31D02EFBD7B45D46ADFDB02AEC62E4763CE2270370546492C87F7365492802A"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "019CCB63B9F504ED6F55C1B071DBF95B1EAA65BDD325E24C8CED8AD16C6861CF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "019CCB63B9F504ED6F55C1B071DBF95B1EAA65BDD325E24C8CED8AD16C6861CF"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "02BC6776EEA031C845CD6FCC73D80A78A4BF8DB095D3BB0FC613C9B75C57F839"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "02BC6776EEA031C845CD6FCC73D80A78A4BF8DB095D3BB0FC613C9B75C57F839"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "E94A0184426EAA88B0602B7C87A666FA0FDD27FD52D4FE7090DAE3A19670F495"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "E94A0184426EAA88B0602B7C87A666FA0FDD27FD52D4FE7090DAE3A19670F495"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "600C595D91E7FA4F8A3633D0126685C2531D31CF1224F29F0D0A4AE06EA428D7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "600C595D91E7FA4F8A3633D0126685C2531D31CF1224F29F0D0A4AE06EA428D7"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "2DD57EE8AA37B1A9CC592E2B9CA280BEEF25D249DE7742C0F4E7DCA52AAC9299"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "2DD57EE8AA37B1A9CC592E2B9CA280BEEF25D249DE7742C0F4E7DCA52AAC9299"
+    }
+  ],
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1253,
+      "CleanupMs": 397,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 19077,
+      "CleanupMs": 460,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 17995,
+      "CleanupMs": 393,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19879,
+      "CleanupMs": 415,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 202,
+      "CleanupMs": 386,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 64958,
+      "CleanupMs": 352,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 40635,
+      "CleanupMs": 348,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 37480,
+      "CleanupMs": 352,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "keycode": {
+    "started": "2026-12-01T03:14:48.5534012Z",
+    "owner_pid": 4464,
+    "result": "pass",
+    "contract": "keycode",
+    "scope": "Actual cached original object; controlled host boundaries, no guest or production lifecycle acceptance",
+    "build_root": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p67\\final\\keycode",
+    "fixture_path": "O:\\repos.hobby\\ntvdm64\\build\\t485-s23\\p67\\final\\keycode\\keycode-object-contract.exe",
+    "inputs": [
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\test\\observation\\verify-softpc-object-contract.ps1",
+        "sha256": "20C46AED5C54B4590C878DA29A0618A26C1F3798FED108E86390BF33367E1D4A"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\run-ninja-parallel.cmd",
+        "sha256": "CE25F8E8E51F4A259C5383012FD6351C81D6B71E9FFA69EE56C436D821F31C8C"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\test\\mvdm-host\\keycode_object_contract_fixture.c",
+        "sha256": "DA3FD677417EB38CD2087A0B516605E20F4F2DB5724694431063E7EEE3AF793B"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\src\\nt_keycd.c",
+        "sha256": "F375048DC526524EE11CC89BC3B22C36455DC307760817ECBA2676894B990BFF"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\host\\nt_keycd.obj",
+        "sha256": "25F5A0F727E46AF42AE8545FFCA8EC8B16B685F6B053F545E23C04A10689D201"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\build.ninja",
+        "sha256": "CFDECAFD779BA444063245EABEA76C32279D95F112653A4AFC7CE3D4BA286406"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\inc\\insignia.h",
+        "sha256": "561ACB2CC2010293A6B47231F4079E00E5EF95695A9A3070713681A769D7373D"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\inc\\keyboard.h",
+        "sha256": "DC63ED1CA7C58C80F0869427A09DF6799E96AE4191413A7EECFE9AB751700FA6"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\host\\nt_input.obj",
+        "sha256": "60F747F59CF3D04CE82D19A375588179A72EEFB19EE0B97FFB6E8972932C648A"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\src\\nt_input.c",
+        "sha256": "C5735C1353CE37E26A2D1E51102E6AC3C88FCBC57E61E230D4270FA6042D78B6"
+      }
+    ],
+    "runs": [
+      {
+        "command": "/d /s /c \"\"O:\\repos.hobby\\ntvdm64\\tools\\build-fixtures.cmd\" x86 softpc-contracts\"",
+        "pid": 7724,
+        "kind": "native-build",
+        "exit": 0
+      },
+      {
+        "command": "/d /s /c \"\"O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\run-ninja-parallel.cmd\" softpc-keycode-negative\"",
+        "pid": 17092,
+        "kind": "negative-abi-compile",
+        "exit": 2
+      },
+      {
+        "exit": 0,
+        "pid": 28136,
+        "kind": "fixture",
+        "diagnostic_budget_ms": 30000
+      }
+    ],
+    "checks": 268322,
+    "callbacks": 1184,
+    "fixture_sha256": "17B454A57D9BF96221217EC349074D801063C25745ED71E0167CD91767132596",
+    "finished": "2026-12-01T03:15:28.7983013Z"
+  },
+  "keycode_boundary": "KEYCODE_BOUNDARY enhanced=0 scan=133 before=0 sentinel=123 observed=0 restored=0\nKEYCODE_BOUNDARY enhanced=1 scan=84 before=0 sentinel=123 observed=0 restored=0\nKEYCODE_BOUNDARY expected_rejected=2 actual_rejected=2\n",
+  "monitor_summary": "CCPU monitor boundary: 61 cases passed",
+  "source_contract_log": "build\\t485-s23\\p67\\final\\handoff-source.log",
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "proof": "s23-host-input-layout-points.json",
+  "completed_files": 296,
+  "initial_points_reviewed": 5889,
+  "initial_points_remaining": 1432,
+  "pending_decisions": 807,
+  "commit": "Commit containing this receipt",
+  "incomplete_build_attempt": "Initial inherited-output launcher exited without build.exit; recorded process confirmed absent. Log/process preserved as build-incomplete*. Repeated cached build with redirected background output completed0.",
+  "publication_retry": "Initial publish and first copy retry failed on O:/WINNT/SYSTEM32/NTVDMD.DLL loaded by O:/WINNT/system32/ntvdm.exe PID9028. Authorized exact-path instance retirement recorded in publication-owned-instances.json; subsequent same-package copy/hash check passed. Original failures preserved.",
+  "intermediate_attempt": "P67 intermediate removed numeric mappings but retained one added blank beside QuickEdit. Final removes that blank; intermediate runtime and tests preserved under build/t485-s23/p67, final package evidence under final/. Source semantics and logical lines unchanged.",
+  "verification_scope": "Selected source tokens unchanged,1919 original line mappings checked,66 original exclusions unchanged. Actual keyboard/input object tests including strict equal-size boundary; monitor/DPMI cases; handoff source check; final package Product8. No new physical mouse or desktop audio acceptance claimed. Last Full290 retained, next300."
+}

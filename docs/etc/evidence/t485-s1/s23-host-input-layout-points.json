@@ -1,0 +1,1928 @@
+{
+  "scope": "S23 P67 ordered files292-296",
+  "files": [
+    {
+      "before": {
+        "order": 763,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_hosts.c",
+        "original_blob": "0d2e925b16808f014e2fcb40fb4b66b5909a241f",
+        "original_sha256": "f455cc6e822612ba2dfcff1b489f405d90a13b13fab1d5fde081761b30987498",
+        "current_sha256": "c103501be347309e2f48de90ac29e9ba8dd09ba366ce4ed777fcf5c5e8eaa4cc",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 16,
+        "raw_lines": 78,
+        "nonerror_points": 16,
+        "nonerror_lines": 17,
+        "exclusions": 6,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 763,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_hosts.c",
+        "original_blob": "0d2e925b16808f014e2fcb40fb4b66b5909a241f",
+        "original_sha256": "f455cc6e822612ba2dfcff1b489f405d90a13b13fab1d5fde081761b30987498",
+        "current_sha256": "a2e93fef4f7da681df4d157c63304143cd5807059a3117332821ce1fa010b8b4",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 17,
+        "raw_lines": 92,
+        "nonerror_points": 1,
+        "nonerror_lines": 2,
+        "exclusions": 6,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 30,
+          "current_line": 29,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 29\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 31,
+          "current_line": 32,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 31\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 81,
+          "current_line": 82,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 80\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 82,
+          "current_line": 85,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 82\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 172,
+          "current_line": 176,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 172\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 232,
+          "current_line": 237,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 232\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 242,
+          "current_line": 248,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "    mode = (mode | ENABLE_EXTENDED_FLAGS) & ~ENABLE_QUICK_EDIT_MODE;\n\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 245,
+          "current_line": 251,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 243\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 246,
+          "current_line": 254,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 246\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 260,
+          "current_line": 267,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 258\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 261,
+          "current_line": 270,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 261\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 263,
+          "current_line": 273,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 263\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 362,
+          "current_line": 372,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 361\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 363,
+          "current_line": 375,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 363\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 482,
+          "current_line": 447,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 434\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 483,
+          "current_line": 450,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 483\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 242,
+          "current_line": 242,
+          "removed": 0,
+          "added": 2
+        }
+      ],
+      "checked": 382,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 6,
+      "original_register": [
+        {
+          "id": "X05807",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "30",
+          "current_line": "29",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05808",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "31",
+          "current_line": "32",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05809",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "81",
+          "current_line": "82",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05810",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "82",
+          "current_line": "85",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05811",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "172",
+          "current_line": "176",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05812",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "232",
+          "current_line": "237",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05813",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "242",
+          "current_line": "248",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05814",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "245",
+          "current_line": "251",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05815",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "246",
+          "current_line": "254",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05816",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "260",
+          "current_line": "267",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05817",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "261",
+          "current_line": "270",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05818",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "263",
+          "current_line": "273",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05819",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "362",
+          "current_line": "372",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05820",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "363",
+          "current_line": "375",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05821",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "482",
+          "current_line": "447",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05822",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "483",
+          "current_line": "450",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05813",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+          "kind": "insert",
+          "original_line": "242",
+          "current_line": "242",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-input-layout-review.md: SetupConsoleMode original preserves QuickEdit. MvdmGet/SetConsoleMode in compat/console_services.c:542-561 and NTCON console_frontend.c:412-417 preserve actual native mode without normalization; host_disable_stream_io only adds WINDOW/MOUSE flags. With initial QUICK_EDIT, original retains native selection interception. Single EXTENDED_FLAGS/clear-QUICK_EDIT expression is the native input boundary; no alternate path or new state."
+        }
+      ],
+      "retired_ids": [
+        "X05807",
+        "X05808",
+        "X05809",
+        "X05810",
+        "X05811",
+        "X05812",
+        "X05814",
+        "X05815",
+        "X05816",
+        "X05817",
+        "X05818",
+        "X05819",
+        "X05820",
+        "X05821",
+        "X05822"
+      ],
+      "intermediate_after": {
+        "order": 763,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_hosts.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_hosts.c",
+        "original_blob": "0d2e925b16808f014e2fcb40fb4b66b5909a241f",
+        "original_sha256": "f455cc6e822612ba2dfcff1b489f405d90a13b13fab1d5fde081761b30987498",
+        "current_sha256": "955a501d6bcd1041a8918438697f4a56998f627ae54b782b63abac69ac6a5824",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 17,
+        "raw_lines": 93,
+        "nonerror_points": 1,
+        "nonerror_lines": 3,
+        "exclusions": 6,
+        "unresolved_exclusions": 0
+      },
+      "final_extra_restoration": "Removed added blank before #line242. Selected tokens and original logical mapping unchanged.",
+      "final_mapping_checked": 382,
+      "final_selected_tokens_unchanged": true
+    },
+    {
+      "before": {
+        "order": 764,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_input.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_input.c",
+        "original_blob": "3b89d83d340abf0a0604343de75732a35bf091db",
+        "original_sha256": "93cca81de84332b75efd4b07fbb808d8a4fe6bdfffaa9b0acf02bc2a4856e39e",
+        "current_sha256": "efc6c27a28c194bc051ca1ef4bb36715f4446bac6d4e6bb1352e85065b50a137",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 4,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 764,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_input.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_input.c",
+        "original_blob": "3b89d83d340abf0a0604343de75732a35bf091db",
+        "original_sha256": "93cca81de84332b75efd4b07fbb808d8a4fe6bdfffaa9b0acf02bc2a4856e39e",
+        "current_sha256": "c5735c1353ce37e26a2d1e51102e6ac3c88fcbc57e61e230d4270fa6042d78b6",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 1,
+        "raw_lines": 4,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 63,
+          "current_line": 62,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 63\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 104,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1,
+      "original_register": [
+        {
+          "id": "X05823",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_input.c",
+          "kind": "insert",
+          "original_line": "63",
+          "current_line": "62",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X05823"
+      ],
+      "final_mapping_checked": 104,
+      "final_selected_tokens_unchanged": true
+    },
+    {
+      "before": {
+        "order": 765,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_inthk.c",
+        "original_blob": "a6e723212bc12cc2d5a2009a42c2db37cb59b571",
+        "original_sha256": "75b77f62327a9916f90bd32dc2b0f21cc317cb12bd8784a34e42a7fb86d61292",
+        "current_sha256": "148d570e46184288d3590511a1170fc556b09c6775dd6f7868d200bab15e445e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 14,
+        "raw_lines": 27,
+        "nonerror_points": 7,
+        "nonerror_lines": 7,
+        "exclusions": 7,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 765,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_inthk.c",
+        "original_blob": "a6e723212bc12cc2d5a2009a42c2db37cb59b571",
+        "original_sha256": "75b77f62327a9916f90bd32dc2b0f21cc317cb12bd8784a34e42a7fb86d61292",
+        "current_sha256": "feb85b006de02f9c81c9bd2c8f6ec448ae084dbd9c4df9b27b9f5bf38a5ed61a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 20,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 7,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 42,
+          "current_line": 42,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 42\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 91,
+          "current_line": 90,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 91\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 119,
+          "current_line": 119,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 119\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 155,
+          "current_line": 154,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 155\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 182,
+          "current_line": 182,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 182\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 219,
+          "current_line": 218,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 219\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 246,
+          "current_line": 246,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 246\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 184,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 7,
+      "original_register": [
+        {
+          "id": "X05824",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "42",
+          "current_line": "42",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05825",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "91",
+          "current_line": "90",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05826",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "119",
+          "current_line": "119",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05827",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "155",
+          "current_line": "154",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05828",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "182",
+          "current_line": "182",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05829",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "219",
+          "current_line": "218",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05830",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_inthk.c",
+          "kind": "insert",
+          "original_line": "246",
+          "current_line": "246",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X05824",
+        "X05825",
+        "X05826",
+        "X05827",
+        "X05828",
+        "X05829",
+        "X05830"
+      ],
+      "final_mapping_checked": 184,
+      "final_selected_tokens_unchanged": true
+    },
+    {
+      "before": {
+        "order": 766,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_keycd.c",
+        "original_blob": "c5746f9577c06e75b4f7bdf6f332801509bd6b90",
+        "original_sha256": "46fb3a4eca3fb4ddfeeb54abfa8c6181c96de41ad513688846ba0793baa9a6ab",
+        "current_sha256": "e2bde180c2b2ed04ee2344010a27ba0001f4e6a883f103393634f31cf95ae1d5",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 10,
+        "raw_lines": 341,
+        "nonerror_points": 5,
+        "nonerror_lines": 9,
+        "exclusions": 5,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 766,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_keycd.c",
+        "original_blob": "c5746f9577c06e75b4f7bdf6f332801509bd6b90",
+        "original_sha256": "46fb3a4eca3fb4ddfeeb54abfa8c6181c96de41ad513688846ba0793baa9a6ab",
+        "current_sha256": "f375048dc526524ee11cc89bc3b22c36455dc307760817ecba2676894b990bff",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 11,
+        "raw_lines": 642,
+        "nonerror_points": 2,
+        "nonerror_lines": 4,
+        "exclusions": 5,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 37,
+          "current_line": 25,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 37\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 311,
+          "current_line": 43,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 311\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 720,
+          "current_line": 451,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 720\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 788,
+          "current_line": 476,
+          "removed": 1,
+          "added": 2,
+          "old": "        return  KeyEvent->wVirtualScanCode > sizeof(Scan1ToKeynum)\n",
+          "new": "        return  KeyEvent->wVirtualScanCode >= sizeof(Scan1ToKeynum)\n#line 789\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 818,
+          "current_line": 500,
+          "removed": 1,
+          "added": 2,
+          "old": "        return  KeyEvent->wVirtualScanCode > sizeof(Scan1ToKeynumExtended)\n",
+          "new": "        return  KeyEvent->wVirtualScanCode >= sizeof(Scan1ToKeynumExtended)\n#line 819\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "replace",
+          "original_line": 788,
+          "current_line": 788,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 818,
+          "current_line": 818,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "checked": 598,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 5,
+      "original_register": [
+        {
+          "id": "X05831",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "insert",
+          "original_line": "37",
+          "current_line": "25",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05832",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "insert",
+          "original_line": "311",
+          "current_line": "43",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05833",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "insert",
+          "original_line": "720",
+          "current_line": "451",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05834",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "replace",
+          "original_line": "788",
+          "current_line": "476",
+          "removed": "1",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05835",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "replace",
+          "original_line": "818",
+          "current_line": "500",
+          "removed": "1",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05834",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "replace",
+          "original_line": "788",
+          "current_line": "788",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-input-layout-review.md: KeyMsgToKeyCode ordinary Scan1ToKeynum has133 BYTE entries. Original > admits scan133 and indexes one byte past array. >= rejects it. Existing actual-object keycode fixture --boundary sets adjacent byte sentinel and verifies rejection; no helper or table rewrite."
+        },
+        {
+          "id": "X05835",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+          "kind": "replace",
+          "original_line": "818",
+          "current_line": "818",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-input-layout-review.md: KeyMsgToKeyCode enhanced Scan1ToKeynumExtended has84 BYTE entries. Original > admits scan84 and indexes one byte past array. >= rejects it; same actual-object strict boundary witness. Preserve all original table values and conversion algorithm."
+        }
+      ],
+      "retired_ids": [
+        "X05831",
+        "X05832",
+        "X05833"
+      ],
+      "final_mapping_checked": 598,
+      "final_selected_tokens_unchanged": true
+    },
+    {
+      "before": {
+        "order": 767,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_lpt.c",
+        "original_blob": "13bba695fd6318acc1bc45c46dd601824c36c5c0",
+        "original_sha256": "3dda52ed8b775c743ee35bd94b97b0f8b1d29c685481eef6ade36486ee3f531f",
+        "current_sha256": "c408233965e347432fd133f93349477fea75cc29aff7a29bfbf9626fc8798554",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 94,
+        "raw_lines": 194,
+        "nonerror_points": 47,
+        "nonerror_lines": 47,
+        "exclusions": 47,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 767,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_lpt.c",
+        "original_blob": "13bba695fd6318acc1bc45c46dd601824c36c5c0",
+        "original_sha256": "3dda52ed8b775c743ee35bd94b97b0f8b1d29c685481eef6ade36486ee3f531f",
+        "current_sha256": "f3babfad7e3883c8e4ceb75dccc5b1ede1f820a6b4657dc23980e412f21b8569",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 50,
+        "raw_lines": 194,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 47,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 77,
+          "current_line": 77,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 77\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 82,
+          "current_line": 82,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 82\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 104,
+          "current_line": 104,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 104\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 119,
+          "current_line": 118,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 119\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 126,
+          "current_line": 124,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 126\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 154,
+          "current_line": 153,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 154\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 191,
+          "current_line": 191,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 191\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 197,
+          "current_line": 198,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 197\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 228,
+          "current_line": 230,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 228\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 236,
+          "current_line": 239,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 236\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 255,
+          "current_line": 257,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 255\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 262,
+          "current_line": 265,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 262\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 294,
+          "current_line": 298,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 294\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 313,
+          "current_line": 318,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 313\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 331,
+          "current_line": 337,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 331\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 355,
+          "current_line": 361,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 355\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 372,
+          "current_line": 379,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 372\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 380,
+          "current_line": 388,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 380\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 390,
+          "current_line": 399,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 390\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 408,
+          "current_line": 418,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 408\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 415,
+          "current_line": 426,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 415\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 428,
+          "current_line": 440,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 428\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 432,
+          "current_line": 445,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 432\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 447,
+          "current_line": 458,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 447\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 470,
+          "current_line": 482,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 470\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 492,
+          "current_line": 502,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 492\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 536,
+          "current_line": 547,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 536\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 542,
+          "current_line": 554,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 542\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 571,
+          "current_line": 584,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 571\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 601,
+          "current_line": 615,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 601\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 607,
+          "current_line": 622,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 607\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 617,
+          "current_line": 633,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 617\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 626,
+          "current_line": 643,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 626\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 632,
+          "current_line": 650,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 632\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 648,
+          "current_line": 663,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 648\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 653,
+          "current_line": 669,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 653\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 677,
+          "current_line": 690,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 677\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 704,
+          "current_line": 718,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 704\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 715,
+          "current_line": 726,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 715\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 726,
+          "current_line": 734,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 726\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 761,
+          "current_line": 757,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 761\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 773,
+          "current_line": 766,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 773\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 796,
+          "current_line": 787,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 796\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 804,
+          "current_line": 794,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 804\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 826,
+          "current_line": 817,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 826\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 832,
+          "current_line": 824,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 832\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 835,
+          "current_line": 828,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 835\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 651,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 47,
+      "original_register": [
+        {
+          "id": "X05836",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "77",
+          "current_line": "77",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05837",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "82",
+          "current_line": "82",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05838",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "104",
+          "current_line": "104",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05839",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "119",
+          "current_line": "118",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05840",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "126",
+          "current_line": "124",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05841",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "154",
+          "current_line": "153",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05842",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "191",
+          "current_line": "191",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05843",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "197",
+          "current_line": "198",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05844",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "228",
+          "current_line": "230",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05845",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "236",
+          "current_line": "239",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05846",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "255",
+          "current_line": "257",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05847",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "262",
+          "current_line": "265",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05848",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "294",
+          "current_line": "298",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05849",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "313",
+          "current_line": "318",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05850",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "331",
+          "current_line": "337",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05851",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "355",
+          "current_line": "361",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05852",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "372",
+          "current_line": "379",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05853",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "380",
+          "current_line": "388",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05854",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "390",
+          "current_line": "399",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05855",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "408",
+          "current_line": "418",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05856",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "415",
+          "current_line": "426",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05857",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "428",
+          "current_line": "440",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05858",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "432",
+          "current_line": "445",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05859",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "447",
+          "current_line": "458",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05860",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "470",
+          "current_line": "482",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05861",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "492",
+          "current_line": "502",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05862",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "536",
+          "current_line": "547",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05863",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "542",
+          "current_line": "554",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05864",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "571",
+          "current_line": "584",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05865",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "601",
+          "current_line": "615",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05866",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "607",
+          "current_line": "622",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05867",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "617",
+          "current_line": "633",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05868",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "626",
+          "current_line": "643",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05869",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "632",
+          "current_line": "650",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05870",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "648",
+          "current_line": "663",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05871",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "653",
+          "current_line": "669",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05872",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "677",
+          "current_line": "690",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05873",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "704",
+          "current_line": "718",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05874",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "715",
+          "current_line": "726",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05875",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "726",
+          "current_line": "734",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05876",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "761",
+          "current_line": "757",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05877",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "773",
+          "current_line": "766",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05878",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "796",
+          "current_line": "787",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05879",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "804",
+          "current_line": "794",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05880",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "826",
+          "current_line": "817",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05881",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "832",
+          "current_line": "824",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05882",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_lpt.c",
+          "kind": "insert",
+          "original_line": "835",
+          "current_line": "828",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X05836",
+        "X05837",
+        "X05838",
+        "X05839",
+        "X05840",
+        "X05841",
+        "X05842",
+        "X05843",
+        "X05844",
+        "X05845",
+        "X05846",
+        "X05847",
+        "X05848",
+        "X05849",
+        "X05850",
+        "X05851",
+        "X05852",
+        "X05853",
+        "X05854",
+        "X05855",
+        "X05856",
+        "X05857",
+        "X05858",
+        "X05859",
+        "X05860",
+        "X05861",
+        "X05862",
+        "X05863",
+        "X05864",
+        "X05865",
+        "X05866",
+        "X05867",
+        "X05868",
+        "X05869",
+        "X05870",
+        "X05871",
+        "X05872",
+        "X05873",
+        "X05874",
+        "X05875",
+        "X05876",
+        "X05877",
+        "X05878",
+        "X05879",
+        "X05880",
+        "X05881",
+        "X05882"
+      ],
+      "final_mapping_checked": 651,
+      "final_selected_tokens_unchanged": true
+    }
+  ],
+  "retired_points": 73,
+  "pending_ids": [
+    "X05813",
+    "X05834",
+    "X05835"
+  ],
+  "delivered": true,
+  "delivery": {
+    "receipt": "s23-p67-result.json",
+    "build": 0,
+    "publication": 26,
+    "product_gates": 8,
+    "keycode_checks": 268322,
+    "strict_keycode_boundaries": 2
+  }
+}

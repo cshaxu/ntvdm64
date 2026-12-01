@@ -26,10 +26,8 @@
 #include "nt_reset.h"
 
 #ifdef HUNTER
-#line 29
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif /*HUNTER*/
-#line 31
 
 #if defined(JAPAN) || defined(KOREA)
 #include "video.h"
@@ -79,10 +77,8 @@ PSTR String(WORD StrResID);
 void InitScreenDesc(void);
 
 #ifdef HUNTER
-#line 80
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif /* HUNTER */
-#line 82
 
 #if defined(JAPAN) || defined(KOREA)
 // Create 24dot font
@@ -173,7 +169,6 @@ void SetupConsoleMode(void)
         FromConsoleOutputFlag = FALSE;
     }
 #endif // !NEC_98
-#line 172
 #endif // i386
     // 32bit IME disable
     if ( !VDMForWOW ) {
@@ -234,7 +229,6 @@ void SetupConsoleMode(void)
 	}
     }
 #endif // !NEC_98
-#line 232
 #endif // JAPAN || KOREA
     /*::::::::::::::::::::::::::::::::::::::::::: Set console input mode */
 
@@ -246,12 +240,11 @@ void SetupConsoleMode(void)
     if (!host_stream_io_enabled)
 	mode |= (ENABLE_WINDOW_INPUT | ENABLE_MOUSE_INPUT);
     mode = (mode | ENABLE_EXTENDED_FLAGS) & ~ENABLE_QUICK_EDIT_MODE;
-
+#line 242
 #else //NEC_98
-#line 243
 #error Unsupported NEC PC-98 configuration
+
 #endif //NEC_98
-#line 246
     /*.............................................. Set new console mode */
 
     if(!SetConsoleMode(sc.InputHandle,mode))
@@ -264,13 +257,11 @@ void SetupConsoleMode(void)
     /*.............................................. Set new console mode */
 
 #if defined(NEC_98)
-#line 258
 #error Unsupported NEC PC-98 configuration
+
 #else  // !NEC_98
-#line 261
     if(!stdoutRedirected && !host_stream_io_enabled)
 #endif // !NEC_98
-#line 263
     {
 	mode = sc.OrgOutConsoleMode &
 	       ~(ENABLE_WRAP_AT_EOL_OUTPUT | ENABLE_PROCESSED_OUTPUT);
@@ -369,10 +360,8 @@ SECURITY_ATTRIBUTES sa;
     SetupConsoleMode();
 
 #ifdef HUNTER
-#line 361
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
 #endif /*HUNTER*/
-#line 363
 
     /*::::::::::::::::::::::::::: Tell console to post us a closedown event */
 
@@ -444,10 +433,55 @@ the control of Trapper.
 ============================================================================*/
 
 #ifdef HUNTER
-#line 434
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* HUNTER */
-#line 483
 #if defined(JAPAN) || defined(KOREA)
 // Create 24dot font
 void GetLogFont( int size, LOGFONT *lplf )
