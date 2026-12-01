@@ -43,9 +43,8 @@ The mouse replacement similarly retains MOUSE.DRV.BAK in the media root.
 PATCH contains neither original nor adapted kernel copies.
 Unknown kernels are rejected. No Win31 offsets are reused, and NT DOS binaries
 are not changed. CONFIG.NT uses the original DOS SWITCHES=/W option to suppress
-the obsolete WINA20.386 request. MOUSE30 shares the MOUSE31 implementation;
-only its NE header position and minimum Windows version differ. MOUSE31's
-emitted binary remains unchanged.
+the obsolete WINA20.386 request. MOUSE30 is the shared protected-mode driver
+for Win3.0, Win3.1 and Win95, with a Win3.0-compatible NE container.
 
 UNAPPLY.CMD takes no arguments and prompts for the media copy. Like the other
 Setup packages, it restores the original compressed files from their adjacent
@@ -62,6 +61,6 @@ See [delivery evidence](../../docs/etc/evidence/win30-setup.md).
 This package does not hide drives or patch Setup's display detection;
 Video Seven VGA 512K is retained.
 
-The delivered scripts use CMD and native helpers only. The MOUSE30 container
-reuses MOUSE31's implementation; no duplicate mouse algorithm, INI editor or
-scripting-language dependency is introduced.
+The delivered scripts use CMD and native helpers only. One MOUSE30 source and
+release image serves protected mode; no duplicate mouse algorithm, INI editor
+or scripting-language dependency is introduced.

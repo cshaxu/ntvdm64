@@ -9,17 +9,6 @@
 "sha256":"DC01039B0FC2B7E9244F31A42A4AAA9ED10613291557B4B6E2695ECE1BA5666E"}
 ,
 {
-  "acceptance" : "verified",
-  "evidence" : "docs/etc/evidence/m0-t481-s14-win95-launch.md",
-  "file" : "MOUSE31.DRV",
-  "id" : "win31",
-  "source" : "src/addon/mouse31/mouse31.asm",
-  "sourceSha256" : "7DBD5B3C909C751D3EE62D48B3714100A2718E221E42D015F3A060B9BF03EF36",
-  "verifiedScope" : "Win3.1 eight setup profiles, enhanced fullscreen Console and Window input, guest DOS prompt callback isolation, DOSX real-provider and register preservation."
-,
-"sha256":"5FA167B71FB12B69AEE78E9FF8AB46BB82D4A9FED00AAFDE94FAD87592CE9D07"}
-,
-{
   "acceptance" : "candidate",
   "architecture" : "i386-real-mode",
   "file" : "compat95.sys",
@@ -89,13 +78,13 @@
 "sha256":"67C8BFB25511C00575C15DC218466C9F81C4A5E3FCDED1B9056B25F0968208F8"}
 ,
 {
-  "acceptance" : "candidate",
+  "acceptance" : "verified",
+  "evidence" : "docs/etc/evidence/mouse30-unification.md",
   "file" : "MOUSE30.DRV",
   "id" : "win30",
-  "sharedSource" : "src/addon/mouse31/mouse31.asm",
-  "sharedSourceSha256" : "7DBD5B3C909C751D3EE62D48B3714100A2718E221E42D015F3A060B9BF03EF36",
   "source" : "src/addon/mouse30/mouse30.asm",
-  "sourceSha256" : "228CA8B0D47C6A1CE4AEA8A4F8C381AA5D435EA72573DCEC96D960A4500029FA"
+  "sourceSha256" : "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+  "verifiedScope" : "Byte-identical shared Win3.0 container; Win3.1 standard/enhanced and Win95 USER movement/button checks on pinned P55 runtime; Win31 exit0, Win95 accepted exit1; setup package apply/unapply. No physical RDP or Full claim."
 ,
 "sha256":"B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC"}
 ],"utilities":[

@@ -2555,3 +2555,7 @@ post-publication targeted checks.
 - [S23 host memory/mouse layout review](evidence/t485-s1/s23-host-memory-mouse-review.md).
 
 - [S23 P68 checkpoint300 delivery](evidence/t485-s1/s23-p68-result.json).
+
+- [Shared Win3.0/3.1/95 mouse driver](evidence/mouse30-unification.md).
+
+- [S23 P69 addon/tools submission audit](evidence/t485-s1/s23-p69-result.json).

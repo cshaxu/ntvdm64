@@ -694,7 +694,7 @@ references were removed. Its original file and body hashes are recorded in
 
 MVDM-HOST-DIV-532: replace the unselected historical MOUSE_16_BIT branch
 bodies with markers, preserving conditionals. The selected INT 33 mouse path
-and the separately built mouse31 driver remain. Source ranges and hashes:
+and the separately built mouse30 driver remain. Source ranges and hashes:
 `../../artifacts/mvdm-audit/s12-mouse16-legacy.jsonl`.
 
 MVDM-HOST-DIV-531: replace unselected JOKER, PC_CONFIG, CGAMONO, PROFILE,

@@ -14,7 +14,9 @@ Microsoft guest sources, installed systems and media are not build targets.
 | hash | hash.c → HASH.EXE | hash/BUILD.CMD |
 | lnk | lnk.c → LNK.EXE | lnk/BUILD.CMD |
 | mouse101 | mouse101.asm → MOUSE101.DRV | tools/build-addon.cmd mouse101 |
-| mouse31 | mouse31.asm → MOUSE31.DRV | tools/build-addon.cmd mouse31 |
+| mouse203 | mouse203.asm + mouse101.asm → MOUSE203.DRV | tools/build-addon.cmd mouse203 |
+| mouse30 | mouse30.asm → MOUSE30.DRV (Win3.0/3.1/95 protected mode) | tools/build-addon.cmd mouse30 |
+| patch30 | patch30.c → patch30.exe | tools/build-addon.cmd patch30 |
 | patch31 | patch31.c → patch31.exe | patch31/BUILD.CMD |
 | patch95 | patch95.c → patch95.exe | patch95/BUILD.CMD |
 | path95 | path95.c → path95.exe | path95/BUILD.CMD |
@@ -22,7 +24,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | pif | pif.c → PIF.EXE | pif/BUILD.CMD |
 | szdd | szdd.c → SZDD.EXE | szdd/BUILD.CMD |
 
-The nine native tools are AMD64 standalone programs. The two mouse drivers
+The native tools are AMD64 standalone programs. The three mouse drivers
 are independent Windows NE add-ons; compat95 is an independent real-mode DOS
 driver. They are not linked into the eleven host components. Driver source and
 output identity alone does not establish guest runtime acceptance.
@@ -32,24 +34,23 @@ another executable or runtime library. Neither component depends on the
 other's private directory or binary.
 
 The canonical producer is `tools/build-addon.cmd [component]`; omit the
-component to build all14 outputs. It uses MSVC AMD64, NASM and Open Watcom
+component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom
 WLINK through native CMake/Ninja targets in `build/.ninja/addon`. WLINK is
 resolved from PATH or `build/.tools/openwatcom/binnt64`; the linker DLL and
 configuration beside it are tracked inputs. No tools are downloaded.
 
-The nine native `BUILD.CMD output-exe` entries delegate to this producer and
+The native `BUILD.CMD output-exe` entries delegate to this producer and
 copy the selected result; objects stay in the stable cache. Driver outputs
 carry `build.sha256` and `build.inputs.json`, binding output identity to source
 and tool hashes. The configure-time `source-inputs.json` is not a build receipt.
 The `compat95-control` target builds the no-logo control separately.
 
-`mouse101-tests` and `mouse31-tests` build16 independently authored probe
+`mouse101-tests`, `mouse203-tests` and `mouse30-tests` build independently authored probe
 programs, separately from release targets. Existing observation runners invoke
 these targets and check NE structure; their assertion languages are not build
 dependencies. No original Microsoft guest is rebuilt.
 
-Publish through tools/build/Stage-AddonUtilityRelease.ps1,
-Stage-MouseDriverRelease.ps1 and Stage-Compat95Release.ps1. The canonical
+Publish through `tools/publish-addons.cmd`. The canonical
 assets/release/addon-manifest.json owns source paths, output hashes and driver
 acceptance. User tools consume these release files; they do not carry a
 second project-produced binary copy. Offline patchers act only on explicitly

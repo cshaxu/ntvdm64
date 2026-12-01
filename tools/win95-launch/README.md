@@ -13,7 +13,7 @@ Unrelated SYSTEM.INI entries are preserved. Invalid choices or configuration
 errors stop before launch. Do not reconfigure a running installation.
 
 Package runtime uses only CMD and released addon tools. Materials come from
-`assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE31.DRV`,
+`assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE30.DRV`,
 `SETVER.EXE` and the two drivers. The existing identity-checked preparation of
 `SYSTEM\VMM32.VXD` and `SYSTEM\KRNL386.EXE`, their adjacent
 `.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.

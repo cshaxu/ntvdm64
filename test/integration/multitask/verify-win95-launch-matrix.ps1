@@ -28,7 +28,7 @@ $rows=@()
 foreach($dos in 0,1){foreach($multitask in 0,1){
  if($schedule -and $dos){continue}
  $name="dos$dos-multitask$multitask";$task=Join-Path $output $name
- $copy=& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -MouseDriver "$repo/assets/release/MOUSE31.DRV" -InstallSource $InstallSource -InstallRoot O:/tmp/q95 -OutputRoot $task
+ $copy=& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -MouseDriver "$repo/assets/release/MOUSE30.DRV" -InstallSource $InstallSource -InstallRoot O:/tmp/q95 -OutputRoot $task
  $dest=$copy.Destination
  try {
  if($schedule){

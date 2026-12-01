@@ -9,7 +9,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
-if(!$MouseDriver){$MouseDriver=Join-Path $repo 'assets/release/MOUSE31.DRV'}
+if(!$MouseDriver){$MouseDriver=Join-Path $repo 'assets/release/MOUSE30.DRV'}
 $output=[IO.Path]::GetFullPath($OutputRoot)
 if(!$output.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $output)){throw 'Fresh build-owned output required'}
 New-Item -ItemType Directory $output|Out-Null

@@ -10,7 +10,7 @@ foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.fil
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 10){throw 'Incomplete addon manifest'}
+if($current.schema -ne 1 -or $current.utilities.Count -ne 11 -or $current.drivers.Count -ne 6){throw 'Incomplete addon manifest'}
 function Assert-Equivalent($expected,$actual){
  if($null -eq $expected){if($null -ne $actual){throw 'Unexpected metadata'};return}
  if($expected -is [pscustomobject]){
@@ -50,8 +50,8 @@ foreach($item in $current.utilities){
 }
 $manifestHash=(Get-FileHash "$root/addon-manifest.json").Hash
 $utilityHashes=@($current.utilities|ForEach-Object {(Get-FileHash "$root/$($_.file)").Hash})
-$image="$repo/build/.ninja/addon/mouse31/MOUSE31.DRV"
-$receipt="$repo/build/.ninja/addon/mouse31/build.sha256"
+$image="$repo/build/.ninja/addon/mouse30/MOUSE30.DRV"
+$receipt="$repo/build/.ninja/addon/mouse30/build.sha256"
 $imageBytes=[IO.File]::ReadAllBytes($image);$receiptBytes=[IO.File]::ReadAllBytes($receipt)
 try{
  $changed=[byte[]]$imageBytes.Clone();$changed[$changed.Length-1]=$changed[$changed.Length-1] -bxor 1
@@ -64,7 +64,7 @@ try{
  [IO.File]::WriteAllText($receipt,(Get-FileHash $image).Hash+"`r`n")
  & "$repo/build/.ninja/addon/publish-addons.cmd" $root *> "$root/changed-candidate.log"
  if($LASTEXITCODE){throw 'Candidate publication failed'}
- $candidate=(Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json).drivers|Where-Object id -eq win31
+ $candidate=(Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json).drivers|Where-Object id -eq win30
  if($candidate.acceptance -ne 'candidate' -or $candidate.evidence -or $candidate.verifiedScope){throw 'Stale qualification retained'}
  if($candidate.sha256 -ne (Get-FileHash $image).Hash){throw 'Candidate hash mismatch'}
 }finally{
@@ -79,5 +79,5 @@ try{
  if(!$LASTEXITCODE){throw 'Locked destination reported success'}
  if(Test-Path "$root/addon-manifest.json"){throw 'Failed copy retained completion manifest'}
 }finally{$lock.Dispose()}
-@{utilities=10;drivers=5;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
+@{utilities=$current.utilities.Count;drivers=$current.drivers.Count;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
 'PASS addon publication and preflight rejection'

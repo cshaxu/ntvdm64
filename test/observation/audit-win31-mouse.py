@@ -50,7 +50,7 @@ for i in range(u16(n+30)):
     pos=n+u16(n+42)+name_offset;size=b[pos]
     imports.append(b[pos+1:pos+1+size].decode('ascii'))
 result={'role':'read-only-NE-ABI-evidence-not-runtime-validation','driver':str(path),
-        'sha256':hashlib.sha256(b).hexdigest(),'neVersion':hex(u16(n+62)),
+        'sha256':hashlib.sha256(b).hexdigest(),'neOffset':n,'neVersion':hex(u16(n+62)),
         'flags':hex(u16(n+12)),'automaticDataSegment':u16(n+14),
         'segments':segments,'entries':entries,'imports':imports,
         'residentNames':names(n+u16(n+38),len(b)),

@@ -17,7 +17,7 @@ for %%F in ("%TARGET%\WIN.COM" "%SYSTEM%\VMM32.VXD" "%SYSTEM%\KRNL386.EXE" "%SYS
   echo Missing Win95 installation file: %%~F
   exit /b 2
 )
-for %%F in (patch95.exe compat95.sys PIF.EXE INI.EXE MOUSE31.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
+for %%F in (patch95.exe compat95.sys PIF.EXE INI.EXE MOUSE30.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
   echo Missing released component: %RELEASE%\%%F
   exit /b 3
 )
@@ -91,7 +91,7 @@ copy /y "%RELEASE%\compat95.sys" "%PATCH%\compat95.sys" >nul || goto fail
 
 move /y "%MOUSE_PATH%" "%MOUSE_PATH%.BAK" >nul || goto fail
 set "NEW_MOUSE_BACKUP=1"
-copy /y "%RELEASE%\MOUSE31.DRV" "%MOUSE_PATH%" >nul || goto fail
+copy /y "%RELEASE%\MOUSE30.DRV" "%MOUSE_PATH%" >nul || goto fail
 
 for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 copy /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail

@@ -8,7 +8,7 @@ if not defined TARGET (set "RESULT=64"& goto done)
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (SETUP.EXE DOSX.EX_ KRNL386.EX_ WIN386.EX_ MOUSE.DR_) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& set "RESULT=2"& goto done)
 for %%F in (SETUP.CMD WIN.CMD) do if not exist "%~dp0%%F" (echo Missing tool file: %%F& set "RESULT=3"& goto done)
-for %%F in (HASH.EXE MOUSE31.DRV PIF.EXE INI.EXE SZDD.EXE patch31.exe INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (echo Missing release file: %%F& set "RESULT=3"& goto done)
+for %%F in (HASH.EXE MOUSE30.DRV PIF.EXE INI.EXE SZDD.EXE patch31.exe INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (echo Missing release file: %%F& set "RESULT=3"& goto done)
 set "PATCH=%TARGET%\PATCH"
 set "WORK=%PATCH%\W31STAGE"
 if exist "%WORK%\" (echo Preserve existing staging directory: %WORK%& set "RESULT=5"& goto done)
@@ -17,23 +17,23 @@ mkdir "%WORK%" || (set "RESULT=4"& goto done)
 for %%F in (SETUP.CMD WIN.CMD) do if exist "%PATCH%\%%F" (
   fc /b "%PATCH%\%%F" "%~dp0%%F" >nul || (echo Preserve unrecognised PATCH\%%F& set "RESULT=5"& goto cleanup)
 )
-if exist "%PATCH%\MOUSE31.DRV" fc /b "%PATCH%\MOUSE31.DRV" "%RELEASE%\MOUSE31.DRV" >nul || (echo Preserve unrecognised PATCH\MOUSE31.DRV& set "RESULT=5"& goto cleanup)
+if exist "%PATCH%\MOUSE30.DRV" fc /b "%PATCH%\MOUSE30.DRV" "%RELEASE%\MOUSE30.DRV" >nul || (echo Preserve unrecognised PATCH\MOUSE30.DRV& set "RESULT=5"& goto cleanup)
 if exist "%PATCH%\PIF.EXE" fc /b "%PATCH%\PIF.EXE" "%RELEASE%\PIF.EXE" >nul || (echo Preserve unrecognised PATCH\PIF.EXE& set "RESULT=5"& goto cleanup)
 for %%F in (HASH.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do if exist "%PATCH%\%%F" fc /b "%PATCH%\%%F" "%RELEASE%\%%F" >nul || (echo Preserve unrecognised PATCH\%%F& set "RESULT=5"& goto cleanup)
 copy /y "%TARGET%\MOUSE.DR_" "%WORK%\MOUSE-CURRENT.DR_" >nul || (set "RESULT=6"& goto cleanup)
 if exist "%TARGET%\MOUSE.DR_.BAK" (
   expand.exe "%TARGET%\MOUSE.DR_.BAK" "%WORK%\MOUSE-RETAIL.DRV" >nul || (set "RESULT=6"& goto cleanup)
   expand.exe "%TARGET%\MOUSE.DR_" "%WORK%\MOUSE-CURRENT.DRV" >nul || (set "RESULT=6"& goto cleanup)
-  fc /b "%WORK%\MOUSE-CURRENT.DRV" "%RELEASE%\MOUSE31.DRV" >nul || fc /b "%TARGET%\MOUSE.DR_" "%TARGET%\MOUSE.DR_.BAK" >nul || (echo Preserve unrecognised MOUSE.DR_& set "RESULT=5"& goto cleanup)
+  fc /b "%WORK%\MOUSE-CURRENT.DRV" "%RELEASE%\MOUSE30.DRV" >nul || fc /b "%TARGET%\MOUSE.DR_" "%TARGET%\MOUSE.DR_.BAK" >nul || (echo Preserve unrecognised MOUSE.DR_& set "RESULT=5"& goto cleanup)
 ) else (
   expand.exe "%TARGET%\MOUSE.DR_" "%WORK%\MOUSE-RETAIL.DRV" >nul || (set "RESULT=6"& goto cleanup)
 )
 set "MH="
 for /f "delims=" %%H in ('call "%RELEASE%\HASH.EXE" "%WORK%\MOUSE-RETAIL.DRV"') do set "MH=%%H"
 if /i not "!MH!"=="B4F0B9DE8043071FA2B82B16373BF5188BBE8162C3EF24C8C3D1B01F86B96B07" (echo Missing or unrecognised original mouse driver.& set "RESULT=6"& goto cleanup)
-"%RELEASE%\SZDD.EXE" "%RELEASE%\MOUSE31.DRV" "%WORK%\MOUSE.DR_" || (set "RESULT=6"& goto cleanup)
+"%RELEASE%\SZDD.EXE" "%RELEASE%\MOUSE30.DRV" "%WORK%\MOUSE.DR_" || (set "RESULT=6"& goto cleanup)
 expand.exe "%WORK%\MOUSE.DR_" "%WORK%\MOUSE-CHECK.DRV" >nul || (set "RESULT=6"& goto cleanup)
-fc /b "%WORK%\MOUSE-CHECK.DRV" "%RELEASE%\MOUSE31.DRV" >nul || (set "RESULT=6"& goto cleanup)
+fc /b "%WORK%\MOUSE-CHECK.DRV" "%RELEASE%\MOUSE30.DRV" >nul || (set "RESULT=6"& goto cleanup)
 for %%F in (KRNL386 WIN386) do (
   expand.exe "%TARGET%\%%F.EX_" "%WORK%\%%F.EXE" >nul || (set "RESULT=6"& goto cleanup)
   if exist "%TARGET%\%%F.EX_.BAK" (

@@ -14,7 +14,7 @@ mkdir "%SYSTEM%\IOSUBSYS" "%PATCH%\TEMP" || exit /b 2
 >"%SYSTEM%\VMM32.VXD" echo installed-vmm
 >"%SYSTEM%\VMM32.VXD.W95LAUNCH.BAK" echo original-vmm
 >"%SYSTEM%\MOUSE.DRV.W95LAUNCH.BAK" echo original-mouse
-copy /y "%RELEASE%\MOUSE31.DRV" "%SYSTEM%\MOUSE.DRV" >nul || exit /b 2
+copy /y "%RELEASE%\MOUSE30.DRV" "%SYSTEM%\MOUSE.DRV" >nul || exit /b 2
 copy /y "%RELEASE%\compat95.sys" "%PATCH%\compat95.sys" >nul || exit /b 2
 >"%WINDOWS%\SYSTEM.INI" echo [boot]
 >>"%WINDOWS%\SYSTEM.INI" echo mouse.drv=MOUSE.DRV

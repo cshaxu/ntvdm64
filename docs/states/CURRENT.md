@@ -97,9 +97,7 @@ Earlier invalidated diagnostic builds are not acceptance evidence. P11 is
 pushed as0e9d97719; its61 DPMI cases, descriptor domain, real WOW and NESticle
 checks pass. Source/ledger3086 hashes agree; guest1746 remain byte-exact.
 
-P61 pushed714475b41. P62 files282-286 -49/47;3764/41876,total4531/5203.
-Build0,dual26,Product8/8,EOI/IRQ/EMS and Win31 desktop/fullscreen pass.
-[Review](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
+P61/P62 delivery: [CPU layout evidence](../etc/evidence/t485-s1/s23-host-cpu-layout-review.md).
 
 P63 file287 delivered; [cdecl restoration and verification](../etc/evidence/t485-s1/s23-host-error-review.md).
 
@@ -128,6 +126,9 @@ P68 files297-300:79/213 to15/153 (-64/-60); cumulative5159/5916.
 Build0,dual26,Full32/32; pending822.
 [Receipt](../etc/evidence/t485-s1/s23-p68-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-memory-mouse-review.md).
+
+P69: owner-requested MOUSE30/tools integration; binary unchanged, mirror delta0.
+[Review](../etc/evidence/t485-s1/s23-p69-result.json).
 
 ## Recent S23 deliveries
 

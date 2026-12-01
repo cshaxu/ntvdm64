@@ -1,0 +1,173 @@
+{
+  "driver": "MOUSE30.DRV",
+  "sha256": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+  "runtime": {
+    "scope": "MOUSE30 container compatibility, existing native private desktop input sink; no physical RDP input or full regression claim",
+    "package": "build/t485-s23/p55/runtime",
+    "hostSha256": "5AD7523AF6A78291E025861B8E37F405DAE36629B17D2606C513FDDA410CC737",
+    "cases": [
+      {
+        "case": "std",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": true,
+        "knownExitOne": false,
+        "record": "std-r4/runtime/matrix-results.json"
+      },
+      {
+        "case": "386",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": true,
+        "knownExitOne": false,
+        "record": "386-r4/runtime/matrix-results.json"
+      },
+      {
+        "case": "95",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": false,
+        "knownExitOne": true,
+        "record": "95-r4/runtime/matrix-results.json"
+      }
+    ],
+    "guestCopiesRemoved": true,
+    "productModified": false
+  },
+  "packages": [
+    {
+      "package": "win101-setup",
+      "adjacentBackups": [
+        "MOUSE.DRV"
+      ],
+      "patchBackups": 0,
+      "byteExactUnapply": true
+    },
+    {
+      "package": "win203-setup",
+      "adjacentBackups": [
+        "MOUSE.DRV"
+      ],
+      "patchBackups": 0,
+      "byteExactUnapply": true
+    },
+    {
+      "package": "win30-setup",
+      "adjacentBackups": [
+        "KERNEL.EXE",
+        "KRNL286.EXE",
+        "KRNL386.EXE",
+        "WIN386.EXE",
+        "MOUSE.DRV"
+      ],
+      "patchBackups": 0,
+      "byteExactUnapply": true
+    },
+    {
+      "package": "win31-setup",
+      "adjacentBackups": [
+        "MOUSE.DR_",
+        "KRNL386.EX_",
+        "WIN386.EX_"
+      ],
+      "patchBackups": 0,
+      "byteExactUnapply": true
+    }
+  ],
+  "win95Package": {
+    "appliedMouse30": true,
+    "adjacentMouseBackup": true,
+    "restoredInputFiles": true,
+    "sourceInstallModified": false
+  },
+  "publication": {
+    "invalidReceiptRejected": true,
+    "drivers": 6,
+    "missingDestinationRejected": true,
+    "sourceHashes": true,
+    "changedDriverCandidate": true,
+    "utilities": 11,
+    "driverMetadataPreserved": true
+  },
+  "neAbi": {
+    "role": "read-only-NE-ABI-evidence-not-runtime-validation",
+    "driver": "O:\\repos.hobby\\ntvdm64\\build\\mouse30-unify\\abi\\MOUSE30.DRV",
+    "sha256": "b2f5de7a5b88e6e2ac79441d9a888ce311eae4a7e12018613da1401581c866fc",
+    "neOffset": 1024,
+    "neVersion": "0x300",
+    "flags": "0x8309",
+    "automaticDataSegment": 2,
+    "segments": [
+      {
+        "number": 1,
+        "offset": 1152,
+        "length": 997,
+        "flags": "0x140"
+      },
+      {
+        "number": 2,
+        "offset": 2160,
+        "length": 104,
+        "flags": "0x41"
+      }
+    ],
+    "entries": [
+      {
+        "ordinal": 1,
+        "segment": 1,
+        "offset": "0x95",
+        "flags": "0x3",
+        "firstBytes": "8c d8 90 45 55 89 e5 1e 8e d8 56 57 c4 7e 06 be 10 00 b9 0e 00 fc f3 a4"
+      },
+      {
+        "ordinal": 2,
+        "segment": 1,
+        "offset": "0x170",
+        "flags": "0x3",
+        "firstBytes": "8c d8 90 45 55 89 e5 1e 8e d8 56 57 c4 7e 06 89 3e 1e 00 8c 06 20 00 80"
+      },
+      {
+        "ordinal": 3,
+        "segment": 1,
+        "offset": "0x2d8",
+        "flags": "0x3",
+        "firstBytes": "8c d8 90 45 55 89 e5 1e 8e d8 56 57 e8 7a ff 5f 5e 8d 66 fe 1f 5d 4d ca"
+      },
+      {
+        "ordinal": 4,
+        "segment": 1,
+        "offset": "0x2f2",
+        "flags": "0x3",
+        "firstBytes": "8c d8 90 45 55 89 e5 1e 8e d8 56 57 b8 ff ff 80 3e 10 00 00 74 03 b8 71"
+      },
+      {
+        "ordinal": 8,
+        "segment": 1,
+        "offset": "0x316",
+        "flags": "0x3",
+        "firstBytes": "8c d8 90 45 55 89 e5 1e 8e d8 56 57 e8 3c ff b8 01 00 5f 5e 8d 66 fe 1f"
+      }
+    ],
+    "imports": [],
+    "residentNames": [
+      {
+        "name": "MOUSE",
+        "ordinal": 0
+      },
+      {
+        "name": "WEP",
+        "ordinal": 8
+      }
+    ],
+    "nonresidentNames": []
+  }
+}

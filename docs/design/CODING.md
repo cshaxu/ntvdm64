@@ -57,7 +57,7 @@ kernel patches or host runtime linkage. Output is staged under build and copied
 to the owner-authorized installation PATCH directory; default profiles stay intact.
 
 Owner accepts S1's unstable enhanced-mode research and admits T436 S2's
-src/addon/mouse31 independent guest driver. It consumes NTVDM's
+src/addon/mouse30 independent guest driver. It consumes NTVDM's
 existing INT33 provider through a verified real/protected-mode boundary;
 it is not a mirror, host component or host link input. Driver artifacts and
 tests remain build-owned. S3 will consolidate launch/setup implementations.

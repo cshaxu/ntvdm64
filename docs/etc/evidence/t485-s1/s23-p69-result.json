@@ -1,0 +1,218 @@
+{
+  "scope": "T485 S23 P69 owner-requested companion addon/tools submission",
+  "host_mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "driver_binary_unchanged_from_HEAD": true,
+  "driver_sha256": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+  "source_sha256": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9",
+  "release_counts": {
+    "drivers": 6,
+    "utilities": 11
+  },
+  "evidence_reused": "mouse30-unification-result.json",
+  "runtime_scope": {
+    "scope": "MOUSE30 container compatibility, existing native private desktop input sink; no physical RDP input or full regression claim",
+    "package": "build/t485-s23/p55/runtime",
+    "hostSha256": "5AD7523AF6A78291E025861B8E37F405DAE36629B17D2606C513FDDA410CC737",
+    "cases": [
+      {
+        "case": "std",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": true,
+        "knownExitOne": false,
+        "record": "std-r4/runtime/matrix-results.json"
+      },
+      {
+        "case": "386",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": true,
+        "knownExitOne": false,
+        "record": "386-r4/runtime/matrix-results.json"
+      },
+      {
+        "case": "95",
+        "driver": "B2F5DE7A5B88E6E2AC79441D9A888CE311EAE4A7E12018613DA1401581C866FC",
+        "movement": true,
+        "buttonDown": true,
+        "buttonUp": true,
+        "passed": true,
+        "normalExit": false,
+        "knownExitOne": true,
+        "record": "95-r4/runtime/matrix-results.json"
+      }
+    ],
+    "guestCopiesRemoved": true,
+    "productModified": false
+  },
+  "build_publication": "Existing current-source all/fixtures cached build and final addon publication verified; no host rebuild or Full repeat",
+  "reviewed_files": [
+    {
+      "path": "assets/release/MOUSE31.DRV",
+      "sha256": null
+    },
+    {
+      "path": "assets/release/addon-manifest.json",
+      "sha256": "9F6CF23E4FAE2F072734568F25620B4D7B5A88203140CD3573E7663A9AA5D9B4"
+    },
+    {
+      "path": "docs/design/CODING.md",
+      "sha256": "B574F3FC308D4812AE4C30969A9D7ADF3B2DD09FD2E54EF6267CA1F77739DA92"
+    },
+    {
+      "path": "docs/etc/README.md",
+      "sha256": "D5B295F14EEC742C1485880D29FA1872A58C5B9235D86A095B2EDB5571220F8D"
+    },
+    {
+      "path": "docs/etc/evidence/mouse30-unification-result.json",
+      "sha256": "9286D8EAF4B0D01215D1733E561C3DB47B3A028EBC884FB9FD38A97F80C54485"
+    },
+    {
+      "path": "docs/etc/evidence/mouse30-unification.md",
+      "sha256": "10F81567E0819B397049C4BED25E31926455B1D78ABC97F96CD33A98EBF69E89"
+    },
+    {
+      "path": "docs/proposals/proposal-win31-installed-launch-portability-001.md",
+      "sha256": "3F56175BCB87DF4AA62DD1085D2C77AA10E35F57BE82FEFCDFF7FDCF7F628E23"
+    },
+    {
+      "path": "docs/rules/EXECUTION.md",
+      "sha256": "97FD92BA6AA8F327C766295E9CCD584BE0976355C81DA4D4C835511A4716D29D"
+    },
+    {
+      "path": "src/addon/README.md",
+      "sha256": "B49C974CDBF6C4F5924272EDE260278BA672267631AF69A9F587F6EE1B148E83"
+    },
+    {
+      "path": "src/addon/mouse30/README.md",
+      "sha256": "C5D1CB0F2DE93B76D95CC7AD85C214C578A39353CDAB3A26A8E72C6DA1C41598"
+    },
+    {
+      "path": "src/addon/mouse30/mouse30.asm",
+      "sha256": "7C6075F9F0E192166BDAEA14CACEB3A47DA222EA7112BBB445A5009477C359B9"
+    },
+    {
+      "path": "src/addon/mouse31/README.md",
+      "sha256": null
+    },
+    {
+      "path": "src/addon/mouse31/mouse31.asm",
+      "sha256": null
+    },
+    {
+      "path": "src/mvdm-host/README.md",
+      "sha256": "CAD00EF2B89C7C3D9A9127CD34241C08354CEABBBCEC2608A0729DE35E837E9B"
+    },
+    {
+      "path": "test/build/Test-AddonPublication.ps1",
+      "sha256": "F4A42EDE6BC8D49D20A727478E8FF396C26CBC507D266779102359AA1161C5C1"
+    },
+    {
+      "path": "test/integration/multitask/verify-win31-setup-modes.ps1",
+      "sha256": "878318B4F4552CADF57D918E42786B9AF8A62E1E0A47AE274F41FF85D71CEE9D"
+    },
+    {
+      "path": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+      "sha256": "3B4FD152353717C3F48E22BD1252512EB451699C226BA5663F286367172E4D55"
+    },
+    {
+      "path": "test/integration/multitask/win95-launch-modes.ps1",
+      "sha256": "B05729906155FF2FC2791778424535D583CC9E19404B09DE0F0564C47751C34E"
+    },
+    {
+      "path": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+      "sha256": "8A6B6696229E4CE63F2139A115569ADE4A2EB54FDB5F5768FA2564A131B6C982"
+    },
+    {
+      "path": "test/integration/win31_setup_cmd_roundtrip_test.ps1",
+      "sha256": "A2FFE11538F85C8F2ED943E19BCAACBBB995067B57F5578B866B2642C60C24DB"
+    },
+    {
+      "path": "test/integration/win31_setup_package_test.ps1",
+      "sha256": "7FB1254DF70B0F93D665E37F790B4FA560AC1854D7AE92E710E5E4EF15DAFEDC"
+    },
+    {
+      "path": "test/integration/win95-sound/verify-audio-frequency.ps1",
+      "sha256": "D0B965CBA21A5E5F606A5FFDBF5F2CE1C8A64DD7A071671C7942AFD1672B9981"
+    },
+    {
+      "path": "test/integration/win95_launch_unapply_test.cmd",
+      "sha256": "2EA9879761F8AB075505E76F01BCE4F0D8A4AA5D654A90A3F9625AC4FC6AC606"
+    },
+    {
+      "path": "test/observation/audit-win31-mouse.py",
+      "sha256": "7560D1767BC36C0D2CAE9D83E46666E8FFE5CC18860E250B0313E3AA793A6D8A"
+    },
+    {
+      "path": "test/observation/build-win31-mouse-driver.ps1",
+      "sha256": "D864AC648904AAF6E8896E8896C3BF3DDA5458FB4527AD2F3CCECA582B979779"
+    },
+    {
+      "path": "test/observation/prepare-win31-mouse-test.ps1",
+      "sha256": "77F2FB6B0163BA672E11FFE42AF630EB055281E5D6A7CE2EC27FECC3A93CC66B"
+    },
+    {
+      "path": "test/observation/win31_mouse_callback_context.asm",
+      "sha256": "F87F966725432C5C2CA757239F429AE8778A9BBF5A31AED0BDBA9BFA3E373707"
+    },
+    {
+      "path": "test/observation/win31_mouse_driver_guest.asm",
+      "sha256": "916854730F5B87E690A1AE2A221E9C7174F04450D25AFF15E2267C5B200AB223"
+    },
+    {
+      "path": "test/observation/win31_mouse_driver_real.asm",
+      "sha256": "E29CBD9FB85710D735B55A856582BE092C907DE5326CDC898BCDE4DF077CD02A"
+    },
+    {
+      "path": "tools/build-addon.cmd",
+      "sha256": "F2478A2F126D6D9CA3E2180A0413181A4DCCA3581CFA248B3C93C53B751AA489"
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "sha256": "11A4621661EA7F836F0CEAFDC01A967013B862CEC9905D546891DA7CFAD4BFD2"
+    },
+    {
+      "path": "tools/build/addon/publish-addons.cmd.in",
+      "sha256": "439B6AD7BAFDAA250E0B6C8A35650B5E700C0AB345FB183300DF609567327552"
+    },
+    {
+      "path": "tools/win30-setup/README.md",
+      "sha256": "1454E8884C2444E38D5C6D2E7F3A50CC11476ACAE8DF14A265237830B0557B76"
+    },
+    {
+      "path": "tools/win30-setup/README.txt",
+      "sha256": "869CFAC46990ADC070DCB699FEB32386DED1C97347F4860C330B3F04A6880527"
+    },
+    {
+      "path": "tools/win31-setup/APPLY.CMD",
+      "sha256": "C7F1A5919F825078AD04F63CD52871831168DA488AECE8A4F84AC55FA058F412"
+    },
+    {
+      "path": "tools/win31-setup/README.md",
+      "sha256": "562B7EBD58B06225791501542C924E3E4E5C06269F9342977CECB2049B901E22"
+    },
+    {
+      "path": "tools/win95-launch/APPLY.CMD",
+      "sha256": "4AF4EB643118DC2474FF37CDFA54B4E29058AFF190A150C7EA3915957FFC044D"
+    },
+    {
+      "path": "tools/win95-launch/README.md",
+      "sha256": "1357AB61D314A2A83AA739FB1C8AED6D6007DBD279E145C964E50EA99CB55B88"
+    },
+    {
+      "path": "docs/states/CURRENT.md",
+      "sha256": "5B4A9015482E9308DBFDDF6BE709FF2041773C2C5EF9A9BB5D37577645C877E0"
+    }
+  ],
+  "status": "Reviewed source and release identities, existing cached addon build/publication and bounded targeted evidence verified; governance passed. Delivered by commit containing this receipt.",
+  "implementation_comparison": "Complete implementation from %define EVENT through image_end matches old mouse31 source after guest-test selector rename and comment/blank normalization. Original executable MOUSE30 release bytes are unchanged."
+}

@@ -386,7 +386,7 @@ Guest/setup ZIP archives have separate purposes and are not automatically
 rebuilt by this ten-component synchronization rule.
 
 Owner clarification for T436 add-on delivery: assets/release also contains the
-compiled independently authored MOUSE101.DRV and MOUSE31.DRV. Their separate
+compiled independently authored MOUSE101.DRV and MOUSE30.DRV. Their separate
 addon-manifest.json records source/binary hashes and verified versus candidate
 acceptance; never add them to the ten-host-image manifest. A driver-source
 delivery rebuilds and verifies its affected guest add-on before synchronization.

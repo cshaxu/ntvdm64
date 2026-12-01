@@ -1,5 +1,8 @@
 # Windows 3.1 Setup
 
+Standard and enhanced modes use the shared `assets/release/MOUSE30.DRV`,
+also used by Win3.0 and Win95. Its installed filename remains `MOUSE.DRV`.
+
 Use `APPLY.CMD` and enter the path of a **copy** of the Windows 3.1 installation media. The original supplied media must remain unchanged. The command prepares that target's `PATCH`, adapts the checked kernel inputs and substitutes the released mouse driver. Exact original compressed files are retained beside their inputs as `KRNL386.EX_.BAK`, `WIN386.EX_.BAK` and `MOUSE.DR_.BAK`.
 
 If a media copy still contains an older package, use its `UNAPPLY.CMD` recovery workflow before applying this version; APPLY preserves unrecognized existing helper files.

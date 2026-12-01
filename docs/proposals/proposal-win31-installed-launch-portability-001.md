@@ -16,7 +16,7 @@ is deliberately split into two tools:
 This is an installed-tree repair, not an installer and not a Windows 3.1
 compatibility claim. It must never mutate supplied retail media. It must retain
 the original `KRNL386.EXE` and `WIN386.EXE` before installing the two existing,
-identity-bound approved candidates. The tool uses released `MOUSE31.DRV` only.
+identity-bound approved candidates. The tool uses released `MOUSE30.DRV` only.
 
 The normal original Setup post-copy protected-mode transition remains a
 separate queue-tail package. A successful portable launch cannot be cited as a
@@ -33,7 +33,7 @@ Setup pass; a Setup repair cannot be silently folded into this tool.
    `WIN386.CMD/.PIF`. `APPLY.CMD` preserves each original beside the replacement
    with a `.BAK` suffix and installs the released mouse driver at
    `SYSTEM\MOUSE.DRV`; `PATCH386.EXE` performs only the two checked
-   binary transformations.  Generic `PIF.EXE`, `HASH.EXE`, and `MOUSE31.DRV`
+   binary transformations.  Generic `PIF.EXE`, `HASH.EXE`, and `MOUSE30.DRV`
    are consumed from `assets/release`, never duplicated in the tool directory.
 4. `win31-path` repairs only configuration and Program Manager references that demonstrably
    name an object in the selected tree.  It parses supported `PMCC` group-item

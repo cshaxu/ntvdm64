@@ -9,7 +9,7 @@ enhanced-mode NTVDM64.386 0=enabled / 1=disabled.
 The native patch30 helper adapts the SFT probes in recognized KERNEL.EXE,
 KRNL286.EXE, KRNL386.EXE and WIN386.EXE. KERNEL and KRNL386 receive a one-byte
 DOS startup classification adjustment. NT DOS binaries are unchanged.
-MOUSE30 shares MOUSE31 code; Real mode and graphical Setup use MOUSE203.
+MOUSE30 serves Win3.0/3.1/95 protected mode; real mode and graphical Setup use MOUSE203.
 The original media mouse is preserved in place as MOUSE.DRV.BAK. See README.md for
 verification scope. UNAPPLY.CMD prompts for the media copy, restores all
 four original kernels and mouse driver and removes this package's files.

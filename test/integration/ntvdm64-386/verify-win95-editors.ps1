@@ -47,7 +47,7 @@ if(!$GuestUserInput -and (![Text.Encoding]::ASCII.GetString($hostImage).Contains
    ![Text.Encoding]::Unicode.GetString($hostImage).Contains('MVDM_REAL_COMMAND'))){
  throw 'Editor fixture requires the diagnostic real-command NTVDM; use a production-only witness for the released package'
 }
-$copyArgs=@{DriverImage=$DriverImage;InstanceDriver=$InstanceDriver;InstallSource=$InstallSource;InstallRoot=$InstallRoot;OutputRoot=$OutputRoot;MouseDriver="$repo/assets/release/MOUSE31.DRV"}
+$copyArgs=@{DriverImage=$DriverImage;InstanceDriver=$InstanceDriver;InstallSource=$InstallSource;InstallRoot=$InstallRoot;OutputRoot=$OutputRoot;MouseDriver="$repo/assets/release/MOUSE30.DRV"}
 if($InterruptObserver){$copyArgs.InterruptObserver=$InterruptObserver}
 $family=if($Windows31){"Win31"}else{"Win95"}
 $copy=& "$PSScriptRoot/New-${family}ProbeCopy.ps1" @copyArgs
