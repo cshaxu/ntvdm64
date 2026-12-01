@@ -2569,3 +2569,7 @@ post-publication targeted checks.
 - [S23 host reset lifecycle restoration](evidence/t485-s1/s23-host-reset-review.md).
 
 - [S23 P71 reset cleanup delivery](evidence/t485-s1/s23-p71-result.json).
+
+- [S23 resource/floppy/SAS review](evidence/t485-s1/s23-host-resource-floppy-review.md).
+
+- [S23 P72 resource/floppy/SAS delivery](evidence/t485-s1/s23-p72-result.json).

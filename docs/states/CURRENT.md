@@ -48,19 +48,22 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed303/429 differing host files in DIR order.
-Ordered5989initialpoints plus7coupled=5996/7321 examined;1325unreviewed.
+Completed306/429 differing host files in DIR order.
+Ordered6028initialpoints plus7coupled=6035/7321 examined;1286unreviewed.
 P71 nt_reset.c delivered:10/16 to2/4 (-8points/-12lines).
 Build0,dual26,Product8 and retirement/authorization checks passed.
 [Receipt](../etc/evidence/t485-s1/s23-p71-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-reset-review.md).
-Next DIR cursor nt_rez.c; checkpoint300 passed, next310. New X08220 ABI storage binding is separate (old P17 alias X08219).
+P72 files304-306 delivered:39/44 to4/10 (-35points/-34lines).
+Build0,dual26,thread ABI checks and unchanged COFF code/relocations.
+[Receipt](../etc/evidence/t485-s1/s23-p72-result.json).
+Next DIR cursor after nt_sas.c; checkpoint300 passed, next310. New X08220 ABI storage binding is separate (old P17 alias X08219).
 P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
 Build0,dual26,Product8/8,core5 and addon targeted checks passed.
 Owner addon reorganization audited and delivered jointly.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending817audit+12audio=829rows. Partial restoration does
+Approved retains0; pending821audit+12audio=833rows. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -70,20 +73,7 @@ P57/P58 deliveries and validation remain in their [receipts](../etc/evidence/t48
 [Receipt](../etc/evidence/t485-s1/s23-p55-result.json).
 [Review](../etc/evidence/t485-s1/s23-video-entry-review.md),
 [points](../etc/evidence/t485-s1/s23-video-entry-points.json).
-P54 delivered08a04e91d: -288points/-287lines, build0,dual26,Full32/32.
-[Receipt](../etc/evidence/t485-s1/s23-p54-result.json) retains launch-tool,
-W31 rename and environment evidence; no driver removal.
-P53 files227-230 delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p53-result.json).
-P52 delivered files223-226 plus two coupled startup points:original value argc
-chain restored. Batch-74/-79; cumulative reduction2551points/3112lines.
-Final cached build0,runtime-final dual26,Product8/8 startup/DOS/WOW passed.
-Census1340/797/957/383,5744points/43967lines; pending581. Guest1746 exact.
-[Review](../etc/evidence/t485-s1/s23-support-entry-review.md),
-[receipt](../etc/evidence/t485-s1/s23-p52-result.json).
-Earlier P51 mouse delivery remains in [its receipt](../etc/evidence/t485-s1/s23-p51-result.json).
-Previous checkpoint220 remains in [P50](../etc/evidence/t485-s1/s23-p50-result.json).
-Win31/95 WAV/MIDI and DOS/WOW audio remain included; Win95 exit1 bounded.
-[P42 RMM/MIDI](../etc/evidence/t485-s1/s23-p42-result.json) retains earlier evidence.
+Earlier P42-P54 evidence remains in the indexed [delivery receipts](../etc/evidence/t485-s1/README.md).
 
 Owner-directed recheck completed8/8 earlier files without double counting:
 [recheck](../etc/evidence/t485-s1/s23-reviewed-files-recheck.md).
@@ -292,12 +282,12 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Non-guest source census at S23 P71:1340files,797byte-identical,
-998nonerror-identical,342different,3115points/41125lines;
-deleted33211/added7914. All use pinned XP raw objects.
-P71 versus P70:files0/byte-identical0/excluded-identical0/different0,
-points-8/lines-12(deleted0/added-12).
-[Receipt](../etc/evidence/t485-s1/s23-p71-result.json); last Full300,next310.
+Non-guest source census at S23 P72:1340files,797byte-identical,
+999nonerror-identical,341different,3080points/41091lines;
+deleted33211/added7880. All use pinned XP raw objects.
+P72 versus P71:files0/byte-identical0/excluded-identical+1/different-1,
+points-35/lines-34(deleted0/added-34).
+[Receipt](../etc/evidence/t485-s1/s23-p72-result.json); last Full300,next310.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

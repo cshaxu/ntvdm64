@@ -27,14 +27,96 @@ LOCAL    UTINY *reserve_for_M = NULL;
 
 #ifdef SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
+
 #endif
-#line 32
 
 #ifdef HOST_SAS
-
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /* HOST_SAS */
-#line 120
 
 /*
 	Host_sas_init: allocate intel memory space
@@ -50,8 +132,12 @@ LOCAL    UTINY *reserve_for_M = NULL;
 
 #ifdef SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
+
+
+
+
+
 #endif /* SUN_VA */
-#line 141
 
 //UTINY *host_sas_term()
 //{

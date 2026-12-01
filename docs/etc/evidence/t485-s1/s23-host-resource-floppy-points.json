@@ -1,0 +1,1032 @@
+{
+  "scope": "S23 P72 DIR files304-306",
+  "files": [
+    {
+      "before": {
+        "order": 776,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rez.c",
+        "original_blob": "3dce61e0e95e7b6a73b21046da92f8de4ecbca7c",
+        "original_sha256": "860bf49ddeb91cacd3125be2abc37b0b15116bad00a9155306c66549373dfba8",
+        "current_sha256": "f8c0bb29502cee780b3e22973c8dc3ede2f4b879fa1db6755421414854f2d8c9",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 6,
+        "nonerror_points": 1,
+        "nonerror_lines": 4,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 776,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rez.c",
+        "original_blob": "3dce61e0e95e7b6a73b21046da92f8de4ecbca7c",
+        "original_sha256": "860bf49ddeb91cacd3125be2abc37b0b15116bad00a9155306c66549373dfba8",
+        "current_sha256": "f8c0bb29502cee780b3e22973c8dc3ede2f4b879fa1db6755421414854f2d8c9",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 6,
+        "nonerror_points": 1,
+        "nonerror_lines": 4,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 69,
+          "current_line": 69,
+          "removed": 0,
+          "added": 4
+        }
+      ],
+      "checked": null,
+      "exclusions_unchanged": 1,
+      "selected_tokens_unchanged": true,
+      "original_register": [
+        {
+          "id": "X05990",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+          "kind": "insert",
+          "original_line": "69",
+          "current_line": "69",
+          "removed": "0",
+          "added": "4",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05990",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+          "kind": "insert",
+          "original_line": "69",
+          "current_line": "69",
+          "removed": "0",
+          "added": "4",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-resource-floppy-review.md: Original rom.c calls host_read_resource for BIOS/VGA ROM. Generated resource script embeds three immutable original ROMs; final package and winnt.zip have no loose ROM files. Original host_find_file/_open cannot read PE resources. Keep only ROM read boundary to B FindResource/LoadResource provider; nonpositive signed capacity must fail before conversion to unsigned capacity. No extraction files or parallel resource path."
+        }
+      ],
+      "retired_ids": []
+    },
+    {
+      "before": {
+        "order": 777,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rflop.c",
+        "original_blob": "983117bd8e8d42b08695d4af40333f589ac0f398",
+        "original_sha256": "2265ed10b87f8203ebf73620fbac12501271d3a369732ad603db52470baae0bd",
+        "current_sha256": "e6ea5792bd2e7ce4234336126a90e3cd661669cbe9ccf6025461204e100fd8b8",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 69,
+        "raw_lines": 369,
+        "nonerror_points": 35,
+        "nonerror_lines": 37,
+        "exclusions": 34,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 777,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rflop.c",
+        "original_blob": "983117bd8e8d42b08695d4af40333f589ac0f398",
+        "original_sha256": "2265ed10b87f8203ebf73620fbac12501271d3a369732ad603db52470baae0bd",
+        "current_sha256": "84aa75a0d8ca397532e74553b92e3d7a3c3d26bb29f80ed62100980096c11af6",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 60,
+        "raw_lines": 550,
+        "nonerror_points": 3,
+        "nonerror_lines": 6,
+        "exclusions": 34,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 34,
+          "current_line": 34,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#include \"compat/include/thread_start_compat.h\"\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 36,
+          "current_line": 37,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 36\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 100,
+          "current_line": 96,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 100\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 125,
+          "current_line": 101,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 125\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 330,
+          "current_line": 273,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 330\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 448,
+          "current_line": 363,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 448\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 464,
+          "current_line": 375,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 464\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 506,
+          "current_line": 385,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 506\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 889,
+          "current_line": 767,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 889\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 1043,
+          "current_line": 922,
+          "removed": 1,
+          "added": 1,
+          "old": "\t\t    fdc_thread_handle = CreateThread(NULL,\n",
+          "new": "\t\t    fdc_thread_handle = opennt_create_void_cdecl_parameter_thread(NULL,\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 1045,
+          "current_line": 924,
+          "removed": 1,
+          "added": 1,
+          "old": "\t\t\t\t\t   (LPTHREAD_START_ROUTINE)fdc_thread,\n",
+          "new": "\t\t\t\t\t   (OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE)fdc_thread,\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1084,
+          "current_line": 959,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1084\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1093,
+          "current_line": 968,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1093\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1111,
+          "current_line": 986,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1111\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1135,
+          "current_line": 1006,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1135\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1154,
+          "current_line": 1024,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1154\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1172,
+          "current_line": 1037,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1172\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1195,
+          "current_line": 1056,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1195\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1225,
+          "current_line": 1082,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1225\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1300,
+          "current_line": 1123,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1300\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1309,
+          "current_line": 1128,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1309\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1363,
+          "current_line": 1178,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1363\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1422,
+          "current_line": 1234,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1422\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1513,
+          "current_line": 1324,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1513\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1532,
+          "current_line": 1343,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1532\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1552,
+          "current_line": 1356,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1552\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1576,
+          "current_line": 1375,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1576\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1591,
+          "current_line": 1385,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1591\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1649,
+          "current_line": 1438,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1649\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1712,
+          "current_line": 1498,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1712\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1734,
+          "current_line": 1515,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1734\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1802,
+          "current_line": 1578,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1802\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1930,
+          "current_line": 1702,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1930\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2004,
+          "current_line": 1774,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2004\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2020,
+          "current_line": 1788,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2020\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 34,
+          "current_line": 34,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 1043,
+          "current_line": 1045,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 1045,
+          "current_line": 1047,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "checked": 1454,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 34,
+      "original_register": [
+        {
+          "id": "X05991",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "34",
+          "current_line": "34",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05992",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "36",
+          "current_line": "37",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05993",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "100",
+          "current_line": "96",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05994",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "125",
+          "current_line": "101",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05995",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "330",
+          "current_line": "273",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05996",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "448",
+          "current_line": "363",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05997",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "464",
+          "current_line": "375",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05998",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "506",
+          "current_line": "385",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05999",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "889",
+          "current_line": "767",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06000",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "replace",
+          "original_line": "1043",
+          "current_line": "922",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06001",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "replace",
+          "original_line": "1045",
+          "current_line": "924",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06002",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1084",
+          "current_line": "959",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06003",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1093",
+          "current_line": "968",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06004",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1111",
+          "current_line": "986",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06005",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1135",
+          "current_line": "1006",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06006",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1154",
+          "current_line": "1024",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06007",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1172",
+          "current_line": "1037",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06008",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1195",
+          "current_line": "1056",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06009",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1225",
+          "current_line": "1082",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06010",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1300",
+          "current_line": "1123",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06011",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1309",
+          "current_line": "1128",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06012",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1363",
+          "current_line": "1178",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06013",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1422",
+          "current_line": "1234",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06014",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1513",
+          "current_line": "1324",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06015",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1532",
+          "current_line": "1343",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06016",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1552",
+          "current_line": "1356",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06017",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1576",
+          "current_line": "1375",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06018",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1591",
+          "current_line": "1385",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06019",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1649",
+          "current_line": "1438",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06020",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1712",
+          "current_line": "1498",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06021",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1734",
+          "current_line": "1515",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06022",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1802",
+          "current_line": "1578",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06023",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "1930",
+          "current_line": "1702",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06024",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "2004",
+          "current_line": "1774",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06025",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "2020",
+          "current_line": "1788",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05991",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "insert",
+          "original_line": "34",
+          "current_line": "34",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
+        },
+        {
+          "id": "X06000",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "replace",
+          "original_line": "1043",
+          "current_line": "1045",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
+        },
+        {
+          "id": "X06001",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+          "kind": "replace",
+          "original_line": "1045",
+          "current_line": "1047",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
+        }
+      ],
+      "retired_ids": [
+        "X05992",
+        "X05993",
+        "X05994",
+        "X05995",
+        "X05996",
+        "X05997",
+        "X05998",
+        "X05999",
+        "X06002",
+        "X06003",
+        "X06004",
+        "X06005",
+        "X06006",
+        "X06007",
+        "X06008",
+        "X06009",
+        "X06010",
+        "X06011",
+        "X06012",
+        "X06013",
+        "X06014",
+        "X06015",
+        "X06016",
+        "X06017",
+        "X06018",
+        "X06019",
+        "X06020",
+        "X06021",
+        "X06022",
+        "X06023",
+        "X06024",
+        "X06025"
+      ]
+    },
+    {
+      "before": {
+        "order": 778,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sas.c",
+        "original_blob": "ff2d706aecbf46efbc04b4ccfc64a225607431ee",
+        "original_sha256": "3d1bf1a4137fc4ab0b1c85ac5320421d9cb7949459ab6a24cc370cab4b077786",
+        "current_sha256": "5553ee3fccdda66516f7ebc0f8b8c6d381bcbe9c57fc6bc77ba36b763ace261e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 98,
+        "nonerror_points": 3,
+        "nonerror_lines": 3,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 778,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sas.c",
+        "original_blob": "ff2d706aecbf46efbc04b4ccfc64a225607431ee",
+        "original_sha256": "3d1bf1a4137fc4ab0b1c85ac5320421d9cb7949459ab6a24cc370cab4b077786",
+        "current_sha256": "a4a8712913c89c8a9cc34674d90c989447ea0ec0afa875b34cd23cfb76fb6c17",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 8,
+        "raw_lines": 174,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 32,
+          "current_line": 31,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 32\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 120,
+          "current_line": 37,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 120\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 141,
+          "current_line": 54,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 141\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 43,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 3,
+      "original_register": [
+        {
+          "id": "X06026",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",
+          "kind": "insert",
+          "original_line": "32",
+          "current_line": "31",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06027",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",
+          "kind": "insert",
+          "original_line": "120",
+          "current_line": "37",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X06028",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",
+          "kind": "insert",
+          "original_line": "141",
+          "current_line": "54",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X06026",
+        "X06027",
+        "X06028"
+      ]
+    }
+  ],
+  "delivered": true,
+  "delivery": {
+    "receipt": "s23-p72-result.json",
+    "build": 0,
+    "publication": 26,
+    "targeted": 0,
+    "coff_equivalence": [
+      "PASS 49 link-relevant COFF sections and relocations; baseline=2a80fa2a48f65ccf1f08c80414a07a75b6f6c15fd4d7bff4f3fd7842b3668104 shadow=d12f468c0cd460b92103fd55e8d3d5920ca2ff5e7894a8b34daea67b855a3b64",
+      "PASS 7 link-relevant COFF sections and relocations; baseline=f9b92159017142cbd6cd6f3608a1a7a99f0668f3a2b18b841debb6391d52d1c1 shadow=311d278cd4957de33f97fb3f0e1c1f060ed04568ca700b5954162eed1a6308ee"
+    ]
+  }
+}

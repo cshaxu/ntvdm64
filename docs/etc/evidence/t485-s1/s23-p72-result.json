@@ -1,0 +1,156 @@
+{
+  "scope": "T485 S23 P72 DIR files304-306",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 998,
+    "nonerror_different": 342,
+    "points": 3115,
+    "lines": 41125,
+    "deleted": 33211,
+    "added": 7914
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3080,
+    "lines": 41091,
+    "deleted": 33211,
+    "added": 7880
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 1,
+    "nonerror_different": -1,
+    "points": -35,
+    "lines": -34,
+    "deleted": 0,
+    "added": -34
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "eb721b6f0f670bb0f38b60fd6f44561fe6b8bbe2860b93ff0d50d60aff77375f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "eb721b6f0f670bb0f38b60fd6f44561fe6b8bbe2860b93ff0d50d60aff77375f"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "4265a27745f99fd88c1d42f5d3b507f034dce795c0cedf85324ac8b20862478a"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "4265a27745f99fd88c1d42f5d3b507f034dce795c0cedf85324ac8b20862478a"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "3527d5ca7d3f6d10fc825939d1f23d40d6a48cae05c9fbe5e4959b4db4a359c9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "3527d5ca7d3f6d10fc825939d1f23d40d6a48cae05c9fbe5e4959b4db4a359c9"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "eb492aa5b8c30bdfae9bc5bc3202ae9f2f190ad8ba2b5089825cbd509d7746a6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "eb492aa5b8c30bdfae9bc5bc3202ae9f2f190ad8ba2b5089825cbd509d7746a6"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "23683a5266d585d4e0f1b4100f0c6082359367581983d43c44e10de531629458"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "23683a5266d585d4e0f1b4100f0c6082359367581983d43c44e10de531629458"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "527b96f704d673e7f9bbc769b1811602ca625899bb6743d38be87f5e2e9dd699"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "527b96f704d673e7f9bbc769b1811602ca625899bb6743d38be87f5e2e9dd699"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "b7d9f9e90e1dcb7b0ce60b116ff7a2a42ce06cd16cefec248804a60007598221"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "b7d9f9e90e1dcb7b0ce60b116ff7a2a42ce06cd16cefec248804a60007598221"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "0eb06f366069ff63039a7194b26a6dc443d48db89b69ca2efea385d66402bbf7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "0eb06f366069ff63039a7194b26a6dc443d48db89b69ca2efea385d66402bbf7"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "82f408a4f82f7aef1d8ab3774e486ea125d6186741d5bb2a2c883440227564f4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "82f408a4f82f7aef1d8ab3774e486ea125d6186741d5bb2a2c883440227564f4"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "e1635d99dfffc01bf40229b8266b837e0e37fabdba41cfdd6ecbe86846c9db59"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "e1635d99dfffc01bf40229b8266b837e0e37fabdba41cfdd6ecbe86846c9db59"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "f7cfe5b283f6903a874006530e0e476ef5b12b8cc13159850a2f8deaf4ecaef6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "f7cfe5b283f6903a874006530e0e476ef5b12b8cc13159850a2f8deaf4ecaef6"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "00ed4fadaba3e2cc0cd83ed727895e7bc5385991e063e654ce681321778c4f90"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "00ed4fadaba3e2cc0cd83ed727895e7bc5385991e063e654ce681321778c4f90"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "dfeea3efd8309e690e75e74a1425be09967662612e88b94e1ac2f0f280c3bf9a"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "dfeea3efd8309e690e75e74a1425be09967662612e88b94e1ac2f0f280c3bf9a"
+    }
+  ],
+  "coff_equivalence": [
+    "PASS 49 link-relevant COFF sections and relocations; baseline=2a80fa2a48f65ccf1f08c80414a07a75b6f6c15fd4d7bff4f3fd7842b3668104 shadow=d12f468c0cd460b92103fd55e8d3d5920ca2ff5e7894a8b34daea67b855a3b64",
+    "PASS 7 link-relevant COFF sections and relocations; baseline=f9b92159017142cbd6cd6f3608a1a7a99f0668f3a2b18b841debb6391d52d1c1 shadow=311d278cd4957de33f97fb3f0e1c1f060ed04568ca700b5954162eed1a6308ee"
+  ],
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "proof": "s23-host-resource-floppy-points.json",
+  "completed_files": 306,
+  "initial_points_reviewed": 6035,
+  "initial_points_remaining": 1286,
+  "pending_decisions": 833,
+  "commit": "Commit containing this receipt",
+  "tests": "Existing x86 thread-start boundary: session lifecycle, alert and shutdown fixtures passed. Link-relevant COFF sections/relocations unchanged in both layout-edited files.",
+  "limits": "No physical floppy test or new Full claimed. nt_rez source unchanged; resource boundary established by actual ROM consumer, build resource and package chain. Last Full300, next310."
+}

@@ -818,45 +818,10 @@ X08229,src/mvdm-host/softpc.new/host/src/nt_pif.c,replace,189,193,1,1,verified-p
 X05978,src/mvdm-host/softpc.new/host/src/nt_pif.c,insert,343,347,0,3,verified-pending-owner,"s23-host-ntfun-pif-review.md: A valid PIF extension chain may contain two WNT records before GetPIFConfigFiles consumes either path. Without the two existing frees, assigning the second allocation loses the first pair. The focused real-TU allocator-count test covers this replacement, then original XP consumption/free. No change to allocation/failure algorithm."
 X05980,src/mvdm-host/softpc.new/host/src/nt_reset.c,insert,51,51,0,2,verified-pending-owner,"s23-host-reset-review.md: Production host_applClose is reached directly by the original Console close branch as well as termination. Native resource teardown must wait for the authenticated worker cleanup owner and quiesce VM/frontends; original XP does not own this standalone service connection. Existing B mvdm_softpc_worker_exit.c performs that operation, with registered outer product policy. Keep its existing void(void) call and declaration, no new state/provider."
 X05987,src/mvdm-host/softpc.new/host/src/nt_reset.c,insert,378,380,0,2,verified-pending-owner,"s23-host-reset-review.md: Production host_applClose is reached directly by the original Console close branch as well as termination. Native resource teardown must wait for the authenticated worker cleanup owner and quiesce VM/frontends; original XP does not own this standalone service connection. Existing B mvdm_softpc_worker_exit.c performs that operation, with registered outer product policy. Keep its existing void(void) call and declaration, no new state/provider."
-X05990,src/mvdm-host/softpc.new/host/src/nt_rez.c,insert,69,69,0,4,unreviewed,
-X05991,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,34,34,0,1,unreviewed,
-X05992,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,36,37,0,1,unreviewed,
-X05993,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,100,96,0,1,unreviewed,
-X05994,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,125,101,0,1,unreviewed,
-X05995,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,330,273,0,1,unreviewed,
-X05996,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,448,363,0,1,unreviewed,
-X05997,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,464,375,0,1,unreviewed,
-X05998,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,506,385,0,1,unreviewed,
-X05999,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,889,767,0,1,unreviewed,
-X06000,src/mvdm-host/softpc.new/host/src/nt_rflop.c,replace,1043,922,1,1,unreviewed,
-X06001,src/mvdm-host/softpc.new/host/src/nt_rflop.c,replace,1045,924,1,1,unreviewed,
-X06002,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1084,959,0,1,unreviewed,
-X06003,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1093,968,0,1,unreviewed,
-X06004,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1111,986,0,1,unreviewed,
-X06005,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1135,1006,0,1,unreviewed,
-X06006,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1154,1024,0,1,unreviewed,
-X06007,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1172,1037,0,1,unreviewed,
-X06008,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1195,1056,0,1,unreviewed,
-X06009,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1225,1082,0,1,unreviewed,
-X06010,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1300,1123,0,1,unreviewed,
-X06011,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1309,1128,0,1,unreviewed,
-X06012,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1363,1178,0,1,unreviewed,
-X06013,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1422,1234,0,1,unreviewed,
-X06014,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1513,1324,0,1,unreviewed,
-X06015,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1532,1343,0,1,unreviewed,
-X06016,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1552,1356,0,1,unreviewed,
-X06017,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1576,1375,0,1,unreviewed,
-X06018,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1591,1385,0,1,unreviewed,
-X06019,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1649,1438,0,1,unreviewed,
-X06020,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1712,1498,0,1,unreviewed,
-X06021,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1734,1515,0,1,unreviewed,
-X06022,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1802,1578,0,1,unreviewed,
-X06023,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,1930,1702,0,1,unreviewed,
-X06024,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,2004,1774,0,1,unreviewed,
-X06025,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,2020,1788,0,1,unreviewed,
-X06026,src/mvdm-host/softpc.new/host/src/nt_sas.c,insert,32,31,0,1,unreviewed,
-X06027,src/mvdm-host/softpc.new/host/src/nt_sas.c,insert,120,37,0,1,unreviewed,
-X06028,src/mvdm-host/softpc.new/host/src/nt_sas.c,insert,141,54,0,1,unreviewed,
+X05990,src/mvdm-host/softpc.new/host/src/nt_rez.c,insert,69,69,0,4,verified-pending-owner,s23-host-resource-floppy-review.md: Original rom.c calls host_read_resource for BIOS/VGA ROM. Generated resource script embeds three immutable original ROMs; final package and winnt.zip have no loose ROM files. Original host_find_file/_open cannot read PE resources. Keep only ROM read boundary to B FindResource/LoadResource provider; nonpositive signed capacity must fail before conversion to unsigned capacity. No extraction files or parallel resource path.
+X05991,src/mvdm-host/softpc.new/host/src/nt_rflop.c,insert,34,34,0,2,verified-pending-owner,"s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
+X06000,src/mvdm-host/softpc.new/host/src/nt_rflop.c,replace,1043,1045,1,1,verified-pending-owner,"s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
+X06001,src/mvdm-host/softpc.new/host/src/nt_rflop.c,replace,1045,1047,1,1,verified-pending-owner,"s23-host-resource-floppy-review.md: fdc_thread is void __cdecl(PFDC_PARMS) and returns after completion/reset. Native CreateThread expects DWORD WINAPI(LPVOID); casting does not adapt stack cleanup or return type. Existing B void-parameter bridge selects A thread thunk and captured owner enter/finally finish. Keep declaration header, existing bridge call and correctly shaped callback cast; no new wrapper or outer link. Original FDC body remains intact."
 X08205,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,22,22,1,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
 X08206,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,789,789,1,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md
 X08207,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,replace,1115,1115,1,1,pending,Owner-authorized sound repair; necessity and minimum implementation in s23-sound-dma-repair.md

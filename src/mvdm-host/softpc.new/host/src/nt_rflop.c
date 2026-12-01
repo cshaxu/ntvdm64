@@ -32,9 +32,9 @@
 #include "insignia.h"
 #include "host_def.h"
 #include "compat/include/thread_start_compat.h"
+#line 34
 
 
-#line 36
 #include <stdio.h>
 #include <errno.h>
 #include <sys\types.h>
@@ -91,14 +91,39 @@
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
 
-#line 100
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
-#line 125
 /********************************************************/
 
 /* TYPEDEFS */
@@ -268,9 +293,42 @@ ULONG	floppy_open_count = 0;
  */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif	/* PROD */
 
-#line 330
 char	dump_buf[256];
 
 
@@ -359,8 +417,36 @@ host_gfi_rdiskette_valid IFN3(UTINY,hostID,ConfigValues *,vals,CHAR *,err)
 {
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 448
 	return(C_CONFIG_OP_OK);
 }
 
@@ -371,18 +457,54 @@ host_gfi_rdiskette_change IFN2(UTINY, hostID, BOOL, apply)
 {
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+
+
+
+
+
 #endif
-#line 464
 }
 
 /********************************************************/
 
 #ifdef EJECT_FLOPPY
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif                          /* EJECT_FLOPPY */
 
 
-#line 506
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::: FLOPPY heart beat call ::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -762,9 +884,10 @@ BOOL nt_floppy_close(UTINY drive)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
 
-#line 889
     if (flp->diskette_fd != INVALID_HANDLE_VALUE) {
 	CloseHandle(flp->diskette_fd);
 	flp->diskette_fd = INVALID_HANDLE_VALUE;
@@ -955,8 +1078,11 @@ nt_rflop_command
 	case FDC_SPECIFY:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1084
 		break;
 
 
@@ -964,8 +1090,8 @@ nt_rflop_command
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 1093
 		D = get_c7_drive (command_block);
 		put_r2_ST3_fault (result_block,0);
 		put_r2_ST3_ready (result_block,1);
@@ -982,8 +1108,8 @@ nt_rflop_command
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 1111
 		D = get_c5_drive (command_block);
 		put_r3_ST0 (result_block,0);
 		put_r1_ST0_int_code (result_block,0);
@@ -1001,9 +1127,13 @@ nt_rflop_command
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
 
-#line 1135
 		put_r3_ST0(result_block,0);
 		put_r1_ST0_head_address(result_block,1);
 		put_r1_ST0_seek_end(result_block,1);
@@ -1019,9 +1149,10 @@ nt_rflop_command
 
 #ifndef     PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
 
-#line 1154
 		put_r0_ST0 (result_block, 0);
 		put_r1_ST0_int_code (result_block, 2);
 
@@ -1032,9 +1163,14 @@ nt_rflop_command
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif /* !PROD */
 
-#line 1172
 	host_release_timer ();
 
 	return SUCCESS;
@@ -1051,9 +1187,13 @@ nt_rflop_drive_on IFN1(UTINY, drive)
 	note_trace0 (GFI_VERBOSE, "FDC: Drive on command");
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
 
-#line 1195
 	if (drive >= number_of_floppy)
 	{
 		note_trace1 (GFI_VERBOSE,
@@ -1077,9 +1217,13 @@ nt_rflop_drive_off IFN1(UTINY, drive)
 	note_trace0 (GFI_VERBOSE, "FDC: Drive off command");
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
 
-#line 1225
 	if (drive >= number_of_floppy)
 	{
 		note_trace1 (GFI_VERBOSE,
@@ -1119,13 +1263,51 @@ nt_rflop_rate IFN2(UTINY, drive, half_word, rate)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1300
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
 
-#line 1309
     switch (rate) {
 	case DCR_RATE_1000:
 		new_density = DENSITY_EXTENDED;
@@ -1173,9 +1355,13 @@ nt_rflop_change IFN1(UTINY, drive)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif
 
-#line 1363
 	return(flp->change_line_state);
 }
 
@@ -1230,8 +1416,11 @@ nt_rflop_reset IFN2(FDC_RESULT_BLOCK *, result_block, UTINY, drive)
 
 #ifndef  PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
-#line 1422
 	/* clear change line */
 	flp->change_line_state = FALSE;
 	fdc_reset = TRUE;
@@ -1320,8 +1509,9 @@ FDC_RESULT_BLOCK * result_block
 		put_r0_ST2 (result_block, 0);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1513
 		goto fdc_read_write_exit;
 	    }
 	}
@@ -1339,8 +1529,8 @@ FDC_RESULT_BLOCK * result_block
 	    transfer_size = dma_size + 1;
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif 	/* PROD */
-#line 1532
 	    /* check params passed are DOS compatible */
 	    if (! dos_compatible (flp, C, H, S, N) ||
 		density_state != flp->media_density) {
@@ -1352,8 +1542,15 @@ FDC_RESULT_BLOCK * result_block
 //		host_direct_access_error((ULONG) NOSUPPORT_FLOPPY);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
 #endif /* !PROD */
-#line 1552
 		/* Sector not found or wrong size */
 		put_r0_ST0 (result_block,0x40);
 		put_r0_ST1 (result_block,0);
@@ -1370,9 +1567,14 @@ FDC_RESULT_BLOCK * result_block
             transfer_count = (USHORT)(transfer_size / PC_BYTES_PER_SECTOR);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
 
-#line 1576
 	}
 
 	switch (fdc_command)
@@ -1380,9 +1582,14 @@ FDC_RESULT_BLOCK * result_block
 	case FDC_READ_DATA:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
 
-#line 1591
 		if (!failed) {
 		    transferred_size = nt_floppy_read(drive,
 						      transfer_start,
@@ -1434,8 +1641,13 @@ FDC_RESULT_BLOCK * result_block
 	case FDC_WRITE_DATA:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 1649
 		if (!failed) {
 		    /* copy from Intel space */
 		    dma_request (DMA_DISKETTE_CHANNEL, (char *) disk_buffer,
@@ -1493,9 +1705,12 @@ FDC_RESULT_BLOCK * result_block
 	case FDC_READ_TRACK:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
 #endif
 
-#line 1712
 		break;
 
 	case FDC_FORMAT_TRACK:
@@ -1511,8 +1726,13 @@ FDC_RESULT_BLOCK * result_block
 		flp = &floppy_data[D];
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 1734
 		if (!nt_floppy_format(D,
 				      flp->last_seek,
 				      H,
@@ -1574,8 +1794,13 @@ FDC_RESULT_BLOCK * result_block
 		put_r0_cyl(result_block, C);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #endif
-#line 1802
 	}
 
 	if (failed)
@@ -1698,8 +1923,12 @@ guess_media_density IFN1(UTINY, drive)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif /* !PROD */
-#line 1930
 	return(flp->media_density);
 }
 
@@ -1769,9 +1998,11 @@ set_floppy_parms IFN1(FLP, flp)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
 
-#line 2004
 VOID update_chrn (
 FLP	flp,
 UTINY	mt,
@@ -1783,9 +2014,11 @@ UTINY	sector_count
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif
 
-#line 2020
     new_sector = flp->R + sector_count - 1;
     if (new_sector > eot && mt != 0) {
 	flp->H = 1;
