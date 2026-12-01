@@ -2604,3 +2604,11 @@ post-publication targeted checks.
 - [S23 P79 host entry audit](evidence/t485-s1/s23-host-entry-review.md).
 
 - [S23 P79 Full320 delivery](evidence/t485-s1/s23-p79-result.json).
+
+- [S23 P80 suballocation layout](evidence/t485-s1/s23-suballoc-review.md).
+
+- [S23 P80 VCDEX entry ABI](evidence/t485-s1/s23-vcdex-review.md).
+
+- [S23 P80 redirector layout batch](evidence/t485-s1/s23-redirector-layout-review.md).
+
+- [S23 P80 Full330 delivery](evidence/t485-s1/s23-p80-result.json).

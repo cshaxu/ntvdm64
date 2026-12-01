@@ -764,8 +764,42 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 804
 }
 
 
@@ -1202,8 +1236,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #endif
-#line 1246
 
     }
 
@@ -1949,10 +1984,15 @@ Return Value:
         pNewCcb->ulCompletionFlag = LLC_DOS_SPECIAL_COMMAND;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 2002
 
         break;
 
@@ -3205,10 +3245,10 @@ Return Value:
     Adapters[AdapterNumber].AdapterCloseCcb.ulCompletionFlag = VRDLC_COMMAND_COMPLETION;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #else
-#line 3269
 
     lpAcsLan(&Adapters[AdapterNumber].AdapterCloseCcb, NULL);
 
@@ -3308,10 +3348,10 @@ Return Value:
     Adapters[AdapterNumber].DirectCloseCcb.ulCompletionFlag = VRDLC_COMMAND_COMPLETION;
 
 #if DBG
-
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
 #else
-#line 3374
 
     lpAcsLan(&Adapters[AdapterNumber].DirectCloseCcb, NULL);
 

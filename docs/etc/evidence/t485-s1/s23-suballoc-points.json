@@ -1,0 +1,124 @@
+{
+  "state": "P80 built, dual published and Full330 passed; VCDEX residual pending owner decision",
+  "files": [
+    {
+      "before": {
+        "order": 812,
+        "path": "src/mvdm-host/suballoc/suballcp.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/suballoc/suballcp.h",
+        "original_blob": "54c51fcb8c7ee4404cf826e75af4d4e46f5f4cdd",
+        "original_sha256": "15619e195350c12dab807ae0a6cdf359927ecb583a7cc43c43a46bb5a8eb0151",
+        "current_sha256": "030f20958af0ce6f2e30fa37308725169ca1ddd845394198983750eab51eb636",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 6,
+        "raw_lines": 13,
+        "nonerror_points": 3,
+        "nonerror_lines": 3,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 812,
+        "path": "src/mvdm-host/suballoc/suballcp.h",
+        "original_path": "Source/XPSP1/NT/base/mvdm/suballoc/suballcp.h",
+        "original_blob": "54c51fcb8c7ee4404cf826e75af4d4e46f5f4cdd",
+        "original_sha256": "15619e195350c12dab807ae0a6cdf359927ecb583a7cc43c43a46bb5a8eb0151",
+        "current_sha256": "859caf6ee4049cc41f25da53dffeaa48ef467614c0e847ddd087eb8dd91da309",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 3,
+        "raw_lines": 14,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 51,
+          "current_line": 51,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 51\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 64,
+          "current_line": 61,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 64\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 133,
+          "current_line": 131,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 133\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 141,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 3
+    },
+    {
+      "before": {
+        "order": 813,
+        "path": "src/mvdm-host/suballoc/suballoc.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/suballoc/suballoc.c",
+        "original_blob": "c2021ec4c25417f8d2f49305bed2bd21003069fb",
+        "original_sha256": "4973655fbe3b93960ef5d682dce67752e5508c318ede309364e7116cc10cee12",
+        "current_sha256": "42d2ed84623d5776da04f1ccd5662c01be1d509ae075ec7834bcdd2befb75e84",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 8,
+        "nonerror_points": 1,
+        "nonerror_lines": 1,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 813,
+        "path": "src/mvdm-host/suballoc/suballoc.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/suballoc/suballoc.c",
+        "original_blob": "c2021ec4c25417f8d2f49305bed2bd21003069fb",
+        "original_sha256": "4973655fbe3b93960ef5d682dce67752e5508c318ede309364e7116cc10cee12",
+        "current_sha256": "648de01a2206f6683249220b5f6e866616e87fa2be5d17d12b1437522b7127cd",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 1,
+        "raw_lines": 12,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 1,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 337,
+          "current_line": 332,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 337\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 746,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 1
+    }
+  ],
+  "delivery": "s23-p80-result.json"
+}

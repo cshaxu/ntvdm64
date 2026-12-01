@@ -63,10 +63,25 @@ OpenPhysicalDrive(
 #define DEBUG_ERROR  0x80
 
 #ifdef DEBUG
-
 #error
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 85
 
 #define DebugPrint(LEVEL,STRING) {}
 #define DebugFmt(LEVEL,STRING,PARM) {}

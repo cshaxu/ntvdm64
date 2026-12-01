@@ -1,0 +1,41 @@
+{
+  "file": {
+    "order": 820,
+    "path": "src/mvdm-host/vdd/mscdex/vdd/vcdex.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/vdd/vcdex.c",
+    "original_blob": "744f142132e3137239a8f0b1dca617c3ece5642e",
+    "original_sha256": "ff6863e1cc7188fed74dc0ed7d687e95acc6e21a623c12a5a979a313c718e347",
+    "current_sha256": "4517c915b541d28b2f380f074cd9bfb9181a3556ae5284120df0fa57ce4d57bc",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 1,
+    "raw_lines": 2,
+    "nonerror_points": 1,
+    "nonerror_lines": 2,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "points": [
+    {
+      "kind": "replace",
+      "original_line": 100,
+      "current_line": 100,
+      "removed": 1,
+      "added": 1
+    }
+  ],
+  "compile": {
+    "vcdex-original": {
+      "exit": 0,
+      "symbols_sha256": "2a7b1cd770a4ed4e1512fe4c488a5ca8074afc1851bb7d4b37af542d8cfdcd9f",
+      "disasm_sha256": "de84f26974f76633fcc77785806b38723877da606f8c353a11d56243d796f05d"
+    },
+    "vcdex-current": {
+      "exit": 0,
+      "symbols_sha256": "293e5bda6023d2100f4d15f8ef25e5514d14d5b9391bc428c829a9824a2cfb3f",
+      "disasm_sha256": "afd8ac8b3f03638eafa31dbd4e2ad3cb2980e03ba0b6465ea262bb26bfc9bae5"
+    }
+  },
+  "state": "P80 built, dual published and Full330 passed; VCDEX residual pending owner decision",
+  "delivery": "s23-p80-result.json"
+}

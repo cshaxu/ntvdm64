@@ -1006,30 +1006,30 @@ X06178,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,334,338,0,1,restored-deli
 X06179,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,356,361,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
 X06180,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,360,363,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
 X06181,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,insert,361,366,0,1,restored-delivered,s23-host-entry-review.md: Original layout restored; P79 Full320 delivered
-X06182,src/mvdm-host/suballoc/suballcp.h,insert,51,51,0,1,unreviewed,
-X06183,src/mvdm-host/suballoc/suballcp.h,insert,64,61,0,1,unreviewed,
-X06184,src/mvdm-host/suballoc/suballcp.h,insert,133,131,0,1,unreviewed,
-X06185,src/mvdm-host/suballoc/suballoc.c,insert,337,332,0,1,unreviewed,
-X06186,src/mvdm-host/vdd/mscdex/vdd/vcdex.c,replace,100,100,1,1,unreviewed,
-X06187,src/mvdm-host/vdd/mscdex/vdd/vcdex.h,insert,85,69,0,1,unreviewed,
-X06188,src/mvdm-host/vdmredir/vrdebug.h,insert,92,73,0,1,unreviewed,
-X06189,src/mvdm-host/vdmredir/vrdebug.h,insert,590,565,0,1,unreviewed,
-X06190,src/mvdm-host/vdmredir/vrdisp.c,insert,144,140,0,1,unreviewed,
-X06191,src/mvdm-host/vdmredir/vrdisp.c,insert,150,146,0,1,unreviewed,
-X06192,src/mvdm-host/vdmredir/vrdlc.h,insert,989,985,0,1,unreviewed,
-X06193,src/mvdm-host/vdmredir/vrdlc5c.c,insert,803,768,0,1,unreviewed,
-X06194,src/mvdm-host/vdmredir/vrdlc5c.c,insert,1242,1206,0,1,unreviewed,
-X06195,src/mvdm-host/vdmredir/vrdlc5c.c,insert,1996,1955,0,1,unreviewed,
-X06196,src/mvdm-host/vdmredir/vrdlc5c.c,insert,3252,3211,0,1,unreviewed,
-X06197,src/mvdm-host/vdmredir/vrdlc5c.c,insert,3355,3314,0,1,unreviewed,
-X06198,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,358,356,0,1,unreviewed,
-X06199,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,463,458,0,1,unreviewed,
-X06200,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,568,562,0,1,unreviewed,
-X06201,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,648,643,0,1,unreviewed,
-X06202,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,685,681,0,1,unreviewed,
-X06203,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,714,705,0,1,unreviewed,
-X06204,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,858,848,0,1,unreviewed,
-X06205,src/mvdm-host/vdmredir/vrdlcdbg.h,insert,185,182,0,1,unreviewed,
+X06182,src/mvdm-host/suballoc/suballcp.h,insert,51,51,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06183,src/mvdm-host/suballoc/suballcp.h,insert,64,61,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06184,src/mvdm-host/suballoc/suballcp.h,insert,133,131,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06185,src/mvdm-host/suballoc/suballoc.c,insert,337,332,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06186,src/mvdm-host/vdd/mscdex/vdd/vcdex.c,replace,100,100,1,1,pending-owner-decision,s23-vcdex-review.md: real x86 DLL entry stdcall ABI; original ret leaves three loader arguments; smallest explicit WINAPI; no source change
+X06187,src/mvdm-host/vdd/mscdex/vdd/vcdex.h,insert,85,69,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06188,src/mvdm-host/vdmredir/vrdebug.h,insert,92,73,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06189,src/mvdm-host/vdmredir/vrdebug.h,insert,590,565,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06190,src/mvdm-host/vdmredir/vrdisp.c,insert,144,140,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06191,src/mvdm-host/vdmredir/vrdisp.c,insert,150,146,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06192,src/mvdm-host/vdmredir/vrdlc.h,insert,989,985,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06193,src/mvdm-host/vdmredir/vrdlc5c.c,insert,803,768,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06194,src/mvdm-host/vdmredir/vrdlc5c.c,insert,1242,1206,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06195,src/mvdm-host/vdmredir/vrdlc5c.c,insert,1996,1955,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06196,src/mvdm-host/vdmredir/vrdlc5c.c,insert,3252,3211,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06197,src/mvdm-host/vdmredir/vrdlc5c.c,insert,3355,3314,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06198,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,358,356,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06199,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,463,458,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06200,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,568,562,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06201,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,648,643,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06202,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,685,681,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06203,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,714,705,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06204,src/mvdm-host/vdmredir/vrdlcbuf.c,insert,858,848,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
+X06205,src/mvdm-host/vdmredir/vrdlcdbg.h,insert,185,182,0,1,restored-delivered,s23-redirector-layout-review.md: retained original bytes restored; no functional change; P80 Full330 delivered
 X06206,src/mvdm-host/vdmredir/vrdlcpst.c,insert,410,408,0,1,unreviewed,
 X06207,src/mvdm-host/vdmredir/vrdlcpst.c,insert,615,612,0,1,unreviewed,
 X06208,src/mvdm-host/vdmredir/vrdlcpst.c,insert,1187,1167,0,1,unreviewed,

@@ -1,0 +1,550 @@
+{
+  "scope": "T485 S23 P80 files321-330; Full checkpoint330",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 1007,
+    "nonerror_different": 333,
+    "points": 2914,
+    "lines": 40067,
+    "deleted": 32377,
+    "added": 7690
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 1016,
+    "nonerror_different": 324,
+    "points": 2891,
+    "lines": 40044,
+    "deleted": 32377,
+    "added": 7667
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 9,
+    "nonerror_different": -9,
+    "points": -23,
+    "lines": -23,
+    "deleted": 0,
+    "added": -23
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "full_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "ed5a5e4f9d747d5144c7fd9c439b485d5de1dccc77b25b33e2b2f735478566a5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "ed5a5e4f9d747d5144c7fd9c439b485d5de1dccc77b25b33e2b2f735478566a5"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "c98b9971f262400fabd0b344f61e08fc32b8e3cca27703c59b860a82b49f9d08"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "c98b9971f262400fabd0b344f61e08fc32b8e3cca27703c59b860a82b49f9d08"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "4fdc2df17a6459c1bb40ab9df61e64121751568f72ca44d3c2d37daff3481317"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "4fdc2df17a6459c1bb40ab9df61e64121751568f72ca44d3c2d37daff3481317"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "1bfb20c525017a2fa6792069c7d4372cd9d92daa311bf51583befe7df8dfebf5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "1bfb20c525017a2fa6792069c7d4372cd9d92daa311bf51583befe7df8dfebf5"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "e7332b0bb9f51091ca37a87896f7275d84b967f04e3ce83883c64f403a6df58e"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "e7332b0bb9f51091ca37a87896f7275d84b967f04e3ce83883c64f403a6df58e"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "948d2ab019a7aced4da7386cff8f13ffb6713681ce06c2a27a1f3f6bf37821da"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "948d2ab019a7aced4da7386cff8f13ffb6713681ce06c2a27a1f3f6bf37821da"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "2ce758c68c96fd191a1b396bd7b1891baeba28d225e8ba2b5afed5a29109419a"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "2ce758c68c96fd191a1b396bd7b1891baeba28d225e8ba2b5afed5a29109419a"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "490d93cb72859779138fd25fcc3db162a8733eafab93300ac944ac94d586a635"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "490d93cb72859779138fd25fcc3db162a8733eafab93300ac944ac94d586a635"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "1d6110de7b29f27e63e7e8874a71829671e564cb290971d5db7cdc9f1099be5a"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "1d6110de7b29f27e63e7e8874a71829671e564cb290971d5db7cdc9f1099be5a"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "d19827e22a6b31d8e334f1200f08e234b16bb356597f5668cc26b72289ec9865"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "d19827e22a6b31d8e334f1200f08e234b16bb356597f5668cc26b72289ec9865"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "ae5d60844e49943a6c1028a667ec389183928fd65a36a66072978cf48366a818"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "ae5d60844e49943a6c1028a667ec389183928fd65a36a66072978cf48366a818"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "8300489a6d692c7dde2ded583c6c67f2e51928c898d498a06f429cd691665586"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "8300489a6d692c7dde2ded583c6c67f2e51928c898d498a06f429cd691665586"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "a5d1d705851ae7c5a396f81103913d3370fc5a6342893c8d90d47c8029513761"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "a5d1d705851ae7c5a396f81103913d3370fc5a6342893c8d90d47c8029513761"
+    }
+  ],
+  "full": {
+    "Suite": "Full",
+    "ElapsedMs": 1326616,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 25493,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1371,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 52483,
+        "CleanupMs": 454,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 96015,
+        "CleanupMs": 439,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 111207,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 46612,
+        "CleanupMs": 431,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 149118,
+        "CleanupMs": 470,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 85708,
+        "CleanupMs": 463,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 88376,
+        "CleanupMs": 436,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 110202,
+        "CleanupMs": 511,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 109981,
+        "CleanupMs": 439,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 22931,
+        "CleanupMs": 386,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 24946,
+        "CleanupMs": 360,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18528,
+        "CleanupMs": 429,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17959,
+        "CleanupMs": 430,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 18441,
+        "CleanupMs": 438,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 195,
+        "CleanupMs": 417,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65617,
+        "CleanupMs": 443,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 43738,
+        "CleanupMs": 446,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 46322,
+        "CleanupMs": 436,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 15008,
+        "CleanupMs": 356,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9188,
+        "CleanupMs": 398,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1234,
+        "CleanupMs": 468,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12062,
+        "CleanupMs": 439,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 35483,
+        "CleanupMs": 461,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40077,
+        "CleanupMs": 440,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3639,
+        "CleanupMs": 426,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7514,
+        "CleanupMs": 420,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9992,
+        "CleanupMs": 392,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4260,
+        "CleanupMs": 445,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7469,
+        "CleanupMs": 413,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 8237,
+        "CleanupMs": 390,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21827,
+        "CleanupMs": 353,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 330,
+  "initial_points_reviewed": 6210,
+  "initial_points_remaining": 1111,
+  "pending_decisions": 888,
+  "cumulative_reduction": {
+    "points": 5404,
+    "lines": 7035
+  },
+  "commit": "Commit containing this receipt",
+  "limits": "Nine layout-only restorations; existing VCDEX WINAPI residual has actual compiler ABI proof and remains pending owner decision. No original guest edits. Full applies to recorded package and fixtures; Win95 retains accepted exit boundary."
+}

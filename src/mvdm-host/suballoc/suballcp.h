@@ -48,7 +48,6 @@ Revision History:
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
 #else
-#line 51
 #define ASSERT_STEPTHROUGH
 #endif
 
@@ -57,8 +56,11 @@ Revision History:
 //
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+
 #else
-#line 64
 #define INIT_SUBALLOC_SIGNATURE(p)
 #define ASSERT_SUBALLOC(p)
 #endif
@@ -128,7 +130,6 @@ typedef struct _SubAllocation {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-#line 133
     PSACOMMITROUTINE CommitRoutine;
     PSACOMMITROUTINE DecommitRoutine;
     PSAMEMORYMOVEROUTINE MoveMemRoutine;

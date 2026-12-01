@@ -136,14 +136,17 @@ Return Value:
 {
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
 #endif
-#line 144
 
     if (SvcCode > LAST_VR_FUNCTION) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
 #endif
-#line 150
         return FALSE;
     }
     VrDispatchTable[SvcCode]();
