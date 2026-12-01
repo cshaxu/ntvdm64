@@ -1,0 +1,289 @@
+{
+  "scope": "T485 S23 P75 files308-309 and existing PEB session projection",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3032,
+    "lines": 40249,
+    "deleted": 32426,
+    "added": 7823
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 1001,
+    "nonerror_different": 339,
+    "points": 3021,
+    "lines": 40228,
+    "deleted": 32422,
+    "added": 7806
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 2,
+    "nonerror_different": -2,
+    "points": -11,
+    "lines": -21,
+    "deleted": -4,
+    "added": -17
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "0214255f4491b14cbfe2af2195ffe5d807f105f132e935196383d41aa12adec5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "0214255f4491b14cbfe2af2195ffe5d807f105f132e935196383d41aa12adec5"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "2a51cd4564c021f3958d3e21dc39ebfea083a71d27c3a7e6dc88fbc61ed382f0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "2a51cd4564c021f3958d3e21dc39ebfea083a71d27c3a7e6dc88fbc61ed382f0"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "afe88d03e1884634adb59ea581f7a93a2759b4b8cf89983b44544227e5e2c51a"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "afe88d03e1884634adb59ea581f7a93a2759b4b8cf89983b44544227e5e2c51a"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "efd42051bed105b80119edc9929ae849a082d5ab16c741f30b37f76f2f8ea442"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "efd42051bed105b80119edc9929ae849a082d5ab16c741f30b37f76f2f8ea442"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "fb2f93f9b687a3ef6b67aecd1cb70a1959c586be35cc63d5d8719ea827890c7b"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "fb2f93f9b687a3ef6b67aecd1cb70a1959c586be35cc63d5d8719ea827890c7b"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "7374251a063f0972aebab51d8ee7bce58499d20054b7305628cf0fe27ff12c3e"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "7374251a063f0972aebab51d8ee7bce58499d20054b7305628cf0fe27ff12c3e"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "7ac5729cc0a51244ef8a90cda582964c26b5bf6e6d40616ee174644a8926e517"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "7ac5729cc0a51244ef8a90cda582964c26b5bf6e6d40616ee174644a8926e517"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "4dd1128d96ab8367be86697c0636470208d35cff53ed3047e178687e8a512cf2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "4dd1128d96ab8367be86697c0636470208d35cff53ed3047e178687e8a512cf2"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "d91169e64b7b42086e84fd456bb93bb2319dce0818b79bda85535490fdc7c7d3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "d91169e64b7b42086e84fd456bb93bb2319dce0818b79bda85535490fdc7c7d3"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "fe02fa8933fd5e8244cd9ea8fee3c50133eca4b13d367d2a41bcf61d23c6aa50"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "fe02fa8933fd5e8244cd9ea8fee3c50133eca4b13d367d2a41bcf61d23c6aa50"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "1af5b16b4b9b8c1ddc4aec24e644f7442cf3e9aa935527743ffe28e9324d1a2b"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "1af5b16b4b9b8c1ddc4aec24e644f7442cf3e9aa935527743ffe28e9324d1a2b"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "13d4d0ac36de0b42f5f761914388177d37d2446eb04cacc5ef2d563477beb891"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "13d4d0ac36de0b42f5f761914388177d37d2446eb04cacc5ef2d563477beb891"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "d6e149a9613bd82a568d304bced2822230269385bec20c5efb92ef3d0cb5df7b"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "d6e149a9613bd82a568d304bced2822230269385bec20c5efb92ef3d0cb5df7b"
+    }
+  ],
+  "product": {
+    "Suite": "Product",
+    "ElapsedMs": 219702,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 3519,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1437,
+        "CleanupMs": 468,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 22662,
+        "CleanupMs": 420,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 19119,
+        "CleanupMs": 456,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 20479,
+        "CleanupMs": 507,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 228,
+        "CleanupMs": 402,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66503,
+        "CleanupMs": 460,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 42731,
+        "CleanupMs": 466,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 38788,
+        "CleanupMs": 431,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "session_projection": {
+    "exit": 0,
+    "terminal_evidence": "exec session72014 exited0 after session-check.cmd",
+    "cases": [
+      "session0",
+      "session7",
+      "failed query writes0 but projection nonzero",
+      "recovery to0"
+    ],
+    "inputs": [
+      {
+        "path": "src/compat/opennt_support_rtl.c",
+        "sha256": "6eaa710e8cad2b0dfe12dd328ec479af355ea9549b0f3d51b4a4ee3518172541"
+      },
+      {
+        "path": "src/compat/include/opennt_support_thread.h",
+        "sha256": "2c378ede898483b92c5df89900a2fef8e631335fe7bc888b37e6a998e57bcd84"
+      },
+      {
+        "path": "build\\t485-s23\\p75\\session-projection.c",
+        "sha256": "e8da97d3937b48ed6e446c2ded42b69d2c9a83d5a28027ba4f20d1e5a6c3a5cd"
+      },
+      {
+        "path": "build\\t485-s23\\p75\\session-projection.exe",
+        "sha256": "4f5370c079b01084bf6e4d360db3fd0fa0667cbec5792fb9b56270680bcbf3ed"
+      }
+    ]
+  },
+  "projection_fixture": {
+    "exit": 0,
+    "sha256": "65a804d4fcc26ed0eff5f067b76ccd7778022fb4650355deb95277efa5364bac"
+  },
+  "security_coff": "PASS 10 link-relevant COFF sections and relocations; baseline=6b8f3976b20fba834a0e38892ef3b05875c022cd189d6b5ed774a25c77ac8e08 shadow=f5efbf2f1482bbe8c8c0f7144f76d62c087a7ca787d99855cbf05154a5d5fdca\n",
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 309,
+  "initial_points_reviewed": 6059,
+  "initial_points_remaining": 1262,
+  "pending_decisions": 865,
+  "cumulative_reduction": {
+    "points": 5274,
+    "lines": 6851
+  },
+  "proof": "s23-host-security-sound-points.json",
+  "commit": "Commit containing this receipt",
+  "limits": "Targeted, not Full; last Full300,next310. Session projection branches validated, not hardware audible output or service desktop playback."
+}

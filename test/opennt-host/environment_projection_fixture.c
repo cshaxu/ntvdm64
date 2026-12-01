@@ -18,6 +18,10 @@ int main(void)
     BOOL ok;
     MEMORY_BASIC_INFORMATION memory;
     PVOID explicitAllocation, clonedAllocation;
+    DWORD session;
+
+    if (!ProcessIdToSessionId(GetCurrentProcessId(), &session) ||
+        NtCurrentPeb()->SessionId != session) return 12;
 
     if (mvdm_base_vdm_environment_prepare(NULL) ||
         GetLastError() != ERROR_INVALID_PARAMETER) return 1;

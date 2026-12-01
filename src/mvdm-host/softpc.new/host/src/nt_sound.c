@@ -34,9 +34,15 @@
 #include "debug.h"
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
 #endif // NEC_98
 
-#line 46
 void host_ica_lock(void);
 void host_ica_unlock(void);
 
@@ -96,18 +102,11 @@ if( host_runtime_inquire(C_SOUND_ON))
 }
 
 
-static BOOL InSessionZero(void)
-{
-    DWORD session;
-    return ProcessIdToSessionId(GetCurrentProcessId(), &session) && session == 0;
-}
-
-#line 105
  /*  assumes caller holds ica lock */
 
 VOID InitSound( BOOL bInit)
 {
-    if( InSessionZero() ) {
+    if( NtCurrentPeb()->SessionId == 0 ) {
         if (!bInit) {
             host_ica_lock();
             LazyBeep(0L, 0L);
@@ -130,7 +129,7 @@ HANDLE OpenBeepDevice(void)
     IO_STATUS_BLOCK IoStatus;
     HANDLE hBeep;
 
-    if (!InSessionZero()) {
+    if (NtCurrentPeb()->SessionId != 0) {
         return( INVALID_HANDLE_VALUE );
     }
 
@@ -204,7 +203,7 @@ VOID LazyBeep(ULONG Freq, ULONG Duration)
          BeepLastDuration  = Duration;
          }
 
-      if (!InSessionZero()) {
+      if (NtCurrentPeb()->SessionId != 0) {
           Beep( Freq, Duration );
       } else {
           if (!hBeepDevice) {
@@ -440,7 +439,7 @@ void PlayContinuousTone(void)
 
    PlaySound(FALSE);
 
-   if (InSessionZero()) {
+   if (NtCurrentPeb()->SessionId == 0) {
        if (!BeepLastFreq && !BeepLastDuration &&
            BeepCloseCount && !--BeepCloseCount)
          {
@@ -457,4 +456,58 @@ void PlayContinuousTone(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // NEC_98

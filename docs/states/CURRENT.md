@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed307/429 differing host files in DIR order.
-Ordered6041initialpoints plus7coupled=6048/7321 examined;1273unreviewed.
+Completed309/429 differing host files in DIR order.
+Ordered6052initialpoints plus7coupled=6059/7321 examined;1262unreviewed.
 P71 nt_reset.c delivered:10/16 to2/4 (-8points/-12lines).
 Build0,dual26,Product8 and retirement/authorization checks passed.
 [Receipt](../etc/evidence/t485-s1/s23-p71-result.json).
@@ -64,7 +64,11 @@ P74 file307 and coupled MIDI/mixer delivered:18/40 to8/24 (-10/-16).
 Build0,dual26,FM/MIDI/VDM tests and65536 mixer combinations passed.
 [Receipt](../etc/evidence/t485-s1/s23-p74-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
-Next DIR cursor after nt_sbmxr.c; delivered307; source-reviewed307; last Full300,next310.
+P75 files308-309 delivered:11/21 to0/0; build0,dual26,Product and PEB checks pass.
+[Receipt](../etc/evidence/t485-s1/s23-p75-result.json).
+SessionId uses existing B PEB projection; no new provider or guest change.
+[Review](../etc/evidence/t485-s1/s23-host-security-sound-review.md).
+Next DIR cursor nt_thred.c; delivered309; source-reviewed309; last Full300,next310.
 P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
 Build0,dual26,Product8/8,core5 and addon targeted checks passed.
 Owner addon reorganization audited and delivered jointly.
@@ -289,11 +293,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P74:1340files,797byte-identical,
-999nonerror-identical,341different,3032points/40249lines;
-deleted32426/added7823. All use pinned XP raw objects.
-P74 versus P73: file counts unchanged;points-10/lines-16.
-[Receipt](../etc/evidence/t485-s1/s23-p74-result.json); last Full300,next310.
+Last delivered non-guest source census at S23 P75:1340files,797byte-identical,
+1001nonerror-identical,339different,3021points/40228lines;
+deleted32422/added7806. All use pinned XP raw objects.
+P75 versus P74: nonerror-identical+2/different-2;points-11/lines-21.
+[Receipt](../etc/evidence/t485-s1/s23-p75-result.json); last Full300,next310.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

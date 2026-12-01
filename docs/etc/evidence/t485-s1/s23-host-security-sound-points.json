@@ -1,0 +1,333 @@
+{
+  "state": "restored and verified",
+  "files": [
+    {
+      "before": {
+        "order": "784",
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sec.c",
+        "original_blob": "39687e6ac6453a10c3e476738a6505b3f24a2bc5",
+        "original_sha256": "6d3ab7537e5002cfa65ae65d7527947c93a81a4813abad9eed5dcc34415cfd0d",
+        "current_sha256": "826ee24d1f3f1244b922f54df7fc7a6882fe794f827bf35590b9aa49d836028b",
+        "byte_identical": "False",
+        "prior_hash_matches": "True",
+        "raw_points": "10",
+        "raw_lines": "466",
+        "nonerror_points": "5",
+        "nonerror_lines": "5",
+        "exclusions": "5",
+        "unresolved_exclusions": "0"
+      },
+      "after": {
+        "order": 784,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sec.c",
+        "original_blob": "39687e6ac6453a10c3e476738a6505b3f24a2bc5",
+        "original_sha256": "6d3ab7537e5002cfa65ae65d7527947c93a81a4813abad9eed5dcc34415cfd0d",
+        "current_sha256": "ef778a218ac5b6d79da8ff2817c947662f92e406b7cb6ebc028b2adb2546219e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 29,
+        "raw_lines": 862,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 5,
+        "unresolved_exclusions": 0
+      },
+      "layout": {
+        "before": {
+          "order": 784,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sec.c",
+          "original_blob": "39687e6ac6453a10c3e476738a6505b3f24a2bc5",
+          "original_sha256": "6d3ab7537e5002cfa65ae65d7527947c93a81a4813abad9eed5dcc34415cfd0d",
+          "current_sha256": "826ee24d1f3f1244b922f54df7fc7a6882fe794f827bf35590b9aa49d836028b",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 10,
+          "raw_lines": 466,
+          "nonerror_points": 5,
+          "nonerror_lines": 5,
+          "exclusions": 5,
+          "unresolved_exclusions": 0
+        },
+        "after": {
+          "order": 784,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sec.c",
+          "original_blob": "39687e6ac6453a10c3e476738a6505b3f24a2bc5",
+          "original_sha256": "6d3ab7537e5002cfa65ae65d7527947c93a81a4813abad9eed5dcc34415cfd0d",
+          "current_sha256": "ef778a218ac5b6d79da8ff2817c947662f92e406b7cb6ebc028b2adb2546219e",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 29,
+          "raw_lines": 862,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 5,
+          "unresolved_exclusions": 0
+        },
+        "initial_points": [
+          {
+            "kind": "insert",
+            "original_line": 55,
+            "current_line": 47,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 55\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 115,
+            "current_line": 69,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 115\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 201,
+            "current_line": 106,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 201\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 269,
+            "current_line": 132,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 269\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 584,
+            "current_line": 137,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 584\n"
+          }
+        ],
+        "remaining_points": [],
+        "checked": 113,
+        "mismatches": [],
+        "selected_tokens_unchanged": true,
+        "exclusions_unchanged": 5
+      }
+    },
+    {
+      "before": {
+        "order": "785",
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sound.c",
+        "original_blob": "743b2ff3e017adfc09914ad1b35bfd927361e9ce",
+        "original_sha256": "553c2d22e29b0634c5d2e40423c55b420578c3dd839776c9c32ed4dd8d91a7f9",
+        "current_sha256": "ccac8344ad0d001542b0631bb9fc0bfad5b233b655859fbb5138f7531706df88",
+        "byte_identical": "False",
+        "prior_hash_matches": "True",
+        "raw_points": "9",
+        "raw_lines": "83",
+        "nonerror_points": "6",
+        "nonerror_lines": "16",
+        "exclusions": "3",
+        "unresolved_exclusions": "0"
+      },
+      "after": {
+        "order": 785,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sound.c",
+        "original_blob": "743b2ff3e017adfc09914ad1b35bfd927361e9ce",
+        "original_sha256": "553c2d22e29b0634c5d2e40423c55b420578c3dd839776c9c32ed4dd8d91a7f9",
+        "current_sha256": "595f5ee3bbc1863adcd18fb5bf5e4c460f97035c0978bbdedeb0977e7a537f13",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 114,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 3,
+        "unresolved_exclusions": 0
+      },
+      "layout": {
+        "before": {
+          "order": 785,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sound.c",
+          "original_blob": "743b2ff3e017adfc09914ad1b35bfd927361e9ce",
+          "original_sha256": "553c2d22e29b0634c5d2e40423c55b420578c3dd839776c9c32ed4dd8d91a7f9",
+          "current_sha256": "346ede4b25de2934a8d3d42abf4859e67800d74da0d8d004c2b060318e532174",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 4,
+          "raw_lines": 68,
+          "nonerror_points": 1,
+          "nonerror_lines": 1,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        },
+        "after": {
+          "order": 785,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sound.c",
+          "original_blob": "743b2ff3e017adfc09914ad1b35bfd927361e9ce",
+          "original_sha256": "553c2d22e29b0634c5d2e40423c55b420578c3dd839776c9c32ed4dd8d91a7f9",
+          "current_sha256": "595f5ee3bbc1863adcd18fb5bf5e4c460f97035c0978bbdedeb0977e7a537f13",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 9,
+          "raw_lines": 114,
+          "nonerror_points": 0,
+          "nonerror_lines": 0,
+          "exclusions": 3,
+          "unresolved_exclusions": 0
+        },
+        "initial_points": [
+          {
+            "kind": "insert",
+            "original_line": 46,
+            "current_line": 39,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 46\n"
+          }
+        ],
+        "remaining_points": [],
+        "checked": 361,
+        "mismatches": [],
+        "selected_tokens_unchanged": true,
+        "exclusions_unchanged": 3
+      }
+    }
+  ],
+  "initial_points": [
+    {
+      "id": "X06042",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+      "kind": "insert",
+      "original_line": "55",
+      "current_line": "47",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06043",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+      "kind": "insert",
+      "original_line": "115",
+      "current_line": "69",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06044",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+      "kind": "insert",
+      "original_line": "201",
+      "current_line": "106",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06045",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+      "kind": "insert",
+      "original_line": "269",
+      "current_line": "132",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06046",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sec.c",
+      "kind": "insert",
+      "original_line": "584",
+      "current_line": "137",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06047",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "insert",
+      "original_line": "46",
+      "current_line": "39",
+      "removed": "0",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06048",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "insert",
+      "original_line": "105",
+      "current_line": "99",
+      "removed": "0",
+      "added": "7",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06049",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "replace",
+      "original_line": "109",
+      "current_line": "110",
+      "removed": "1",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06050",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "replace",
+      "original_line": "132",
+      "current_line": "133",
+      "removed": "1",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06051",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "replace",
+      "original_line": "206",
+      "current_line": "207",
+      "removed": "1",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    },
+    {
+      "id": "X06052",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sound.c",
+      "kind": "replace",
+      "original_line": "442",
+      "current_line": "443",
+      "removed": "1",
+      "added": "1",
+      "status": "restored-local-validation-pending",
+      "decision": "s23-host-security-sound-review.md: complete original selected source restored; existing PEB projection supplies SessionId"
+    }
+  ],
+  "delivery": "s23-p75-result.json"
+}

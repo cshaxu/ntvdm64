@@ -2581,3 +2581,7 @@ post-publication targeted checks.
 - [S23 FM, MIDI and mixer review](evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
 
 - [S23 P74 FM, MIDI and mixer delivery](evidence/t485-s1/s23-p74-result.json).
+
+- [S23 security and speaker mirror review](evidence/t485-s1/s23-host-security-sound-review.md).
+
+- [S23 P75 security and speaker delivery](evidence/t485-s1/s23-p75-result.json).

@@ -236,12 +236,15 @@ POPENNT_SUPPORT_TEB NTAPI opennt_support_current_teb(VOID)
 POPENNT_SUPPORT_PEB NTAPI NtCurrentPeb(VOID)
 {
     OPENNT_SUPPORT_THREAD_STATE *state = opennt_support_thread();
+    DWORD session;
     DWORD characters = GetCurrentDirectoryW((DWORD)(sizeof(state->CurrentDirectory) / sizeof(state->CurrentDirectory[0])), state->CurrentDirectory);
     if (characters >= (sizeof(state->CurrentDirectory) / sizeof(state->CurrentDirectory[0]))) characters = 0;
     state->Parameters.CurrentDirectory.DosPath.Length = (USHORT)(characters * sizeof(WCHAR));
     state->Parameters.StandardInput = GetStdHandle(STD_INPUT_HANDLE);
     state->Parameters.StandardOutput = GetStdHandle(STD_OUTPUT_HANDLE);
     state->Parameters.StandardError = GetStdHandle(STD_ERROR_HANDLE);
+    state->Peb.SessionId = ProcessIdToSessionId(GetCurrentProcessId(), &session)
+        ? session : (ULONG)-1;
     return &state->Peb;
 }
 

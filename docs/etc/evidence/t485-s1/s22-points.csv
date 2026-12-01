@@ -867,17 +867,17 @@ X08273,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,insert,20,20,0,2,pending-own
 X08274,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,insert,237,239,0,2,pending-owner-decision,"s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
 X08275,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,insert,272,276,0,2,pending-owner-decision,"s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
 X08276,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,insert,330,336,0,8,pending-owner-decision,"s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
-X06042,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,55,47,0,1,unreviewed,
-X06043,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,115,69,0,1,unreviewed,
-X06044,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,201,106,0,1,unreviewed,
-X06045,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,269,132,0,1,unreviewed,
-X06046,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,584,137,0,1,unreviewed,
-X06047,src/mvdm-host/softpc.new/host/src/nt_sound.c,insert,46,39,0,1,unreviewed,
-X06048,src/mvdm-host/softpc.new/host/src/nt_sound.c,insert,105,99,0,7,unreviewed,
-X06049,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,109,110,1,1,unreviewed,
-X06050,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,132,133,1,1,unreviewed,
-X06051,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,206,207,1,1,unreviewed,
-X06052,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,442,443,1,1,unreviewed,
+X06042,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,55,47,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06043,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,115,69,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06044,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,201,106,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06045,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,269,132,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06046,src/mvdm-host/softpc.new/host/src/nt_sec.c,insert,584,137,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06047,src/mvdm-host/softpc.new/host/src/nt_sound.c,insert,46,39,0,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06048,src/mvdm-host/softpc.new/host/src/nt_sound.c,insert,105,99,0,7,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06049,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,109,110,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06050,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,132,133,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06051,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,206,207,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
+X06052,src/mvdm-host/softpc.new/host/src/nt_sound.c,replace,442,443,1,1,restored-delivered,s23-host-security-sound-review.md: zero nonerror difference; P75 build/publication/targeted verification passed
 X06053,src/mvdm-host/softpc.new/host/src/nt_thred.c,insert,162,162,0,3,unreviewed,
 X06054,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,166,165,0,1,unreviewed,
 X06055,src/mvdm-host/softpc.new/host/src/nt_timer.c,insert,187,184,0,1,unreviewed,
