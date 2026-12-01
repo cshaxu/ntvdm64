@@ -48,11 +48,6 @@ CHAR g_szCompatLayerVar[]    = "__COMPAT_LAYER";
 CHAR g_szProcessHistoryVar[] = "__PROCESS_HISTORY";
 CHAR g_szShimFileLogVar[]    = "SHIM_FILE_LOG";
 
-#ifndef RTL_CONSTANT_STRING
-#define RTL_CONSTANT_STRING(s) { sizeof(s) - sizeof((s)[0]), sizeof(s), (s) }
-#endif
-#line 50
-
 UNICODE_STRING g_ustrProcessHistoryVar = RTL_CONSTANT_STRING(L"__PROCESS_HISTORY");
 UNICODE_STRING g_ustrCompatLayerVar    = RTL_CONSTANT_STRING(L"__COMPAT_LAYER"   );
 UNICODE_STRING g_ustrShimFileLogVar    = RTL_CONSTANT_STRING(L"SHIM_FILE_LOG"    );
@@ -117,7 +112,7 @@ HANDLE         hProcess;
                                       pwszTempEnv,
                                       wszCompatLayer,
                                       &NtVdmFlags,
-                                      &AHInfo, NULL, NULL);
+                                      &AHInfo, NULL, NULL); /* DIVERGENCE: modern APPHELP has eight arguments. */
 
         if (pwszTempEnv != NULL) {
             WOWFreeUnicodeEnvironment(pwszTempEnv);
@@ -453,17 +448,25 @@ WOWCloneEnvironment(
         dwEnvSize = WOWGetEnvironmentSize(lpEnvironment, NULL);
 
         MemoryInformation.RegionSize = (dwEnvSize + 2) * sizeof(UNICODE_NULL);
-        lpEnvNew = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+        lpEnvNew = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, /* DIVERGENCE: native RTL frees heap blocks. */
                              MemoryInformation.RegionSize);
         Status = lpEnvNew ? STATUS_SUCCESS : STATUS_NO_MEMORY;
 #line 457
     }
 
-    if (NT_SUCCESS(Status) && NULL != lpEnvironment) {
+    if (NT_SUCCESS(Status) && NULL != lpEnvironment) { /* DIVERGENCE: do not convert after allocation failure. */
 
-        Status = RtlOemToUnicodeN(lpEnvNew, (ULONG)MemoryInformation.RegionSize,
-                                  NULL, lpEnvironment, dwEnvSize);
-#line 472
+        UNICODE_STRING UnicodeBuffer;
+        OEM_STRING     OemBuffer;
+
+        OemBuffer.Buffer = (CHAR*)lpEnvironment;
+        OemBuffer.Length = OemBuffer.MaximumLength = (USHORT)dwEnvSize; // size in bytes = size in chars, includes \0\0
+
+        UnicodeBuffer.Buffer        = (WCHAR*)lpEnvNew;
+        UnicodeBuffer.Length        = (USHORT)dwEnvSize * sizeof(UNICODE_NULL);
+        UnicodeBuffer.MaximumLength = (USHORT)(dwEnvSize + 2) * sizeof(UNICODE_NULL); // leave room for \0
+
+        Status = RtlOemToUnicodeN(UnicodeBuffer.Buffer, (ULONG)MemoryInformation.RegionSize, NULL, OemBuffer.Buffer, dwEnvSize); /* DIVERGENCE: 32-bit block length. */
     }
 
     if (NT_SUCCESS(Status)) {

@@ -3616,3 +3616,18 @@ triggering Win30 enhanced-mode font remapping. Only the boundary constant
 changes; no guest or font algorithm changes. See
 [repair evidence](../../docs/etc/evidence/t485-s1/s23-win30-rom-umb-repair.md)
 for original identity, negative allocation checks and actual display-mode transitions.
+
+## XP WOW shell/shim review (X07164-X07169)
+
+`wow32/wshell.c` retains two explicit cdecl declarations: the actual DEM
+providers export cdecl symbols while WOW compiles with `/Gz`. Restoring the
+original declarations selects incompatible stdcall imports.
+`wow32/wshimdb.c` restores original environment string declarations and
+assignments, and uses the common NT type boundary's original constant-string
+initializer instead of a local duplicate. Four adaptations remain: the native
+Apphelp eight-argument ABI, heap allocation paired with native
+RtlDestroyEnvironment, allocation-failure guarding, and a 32-bit counted OEM
+conversion for environment blocks exceeding the USHORT string capacity.
+Native ABI, allocator-failure and long-environment evidence establishes these
+boundaries. No original algorithm is copied into a second implementation.
+See [per-point review](../../docs/etc/evidence/t485-s1/s23-wow-shell-shim-review.md).

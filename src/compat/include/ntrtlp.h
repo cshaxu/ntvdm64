@@ -17,8 +17,4 @@
 #define STATUS_NOT_FOUND ((NTSTATUS)0xC0000225L)
 #endif
 
-/* ntdef.h constant initializer needed by the original environment owner. */
-#ifndef RTL_CONSTANT_STRING
-#define RTL_CONSTANT_STRING(s) { sizeof(s)-sizeof((s)[0]), sizeof(s), (PWSTR)(s) }
-#endif
 #endif

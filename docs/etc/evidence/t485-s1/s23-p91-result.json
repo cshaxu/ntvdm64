@@ -1,0 +1,357 @@
+{
+  "scope": "T485 S23 P91 WOW shell and shim complete-file audit",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1051,
+    "nonerror_different": 289,
+    "points": 2311,
+    "lines": 39427,
+    "deleted": 32370,
+    "added": 7057
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1051,
+    "nonerror_different": 289,
+    "points": 2310,
+    "lines": 39410,
+    "deleted": 32360,
+    "added": 7050
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -1,
+    "lines": -17,
+    "deleted": -10,
+    "added": -7
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wshimdb.c",
+      "before": {
+        "order": 1003,
+        "path": "src/mvdm-host/wow32/wshimdb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wshimdb.c",
+        "original_blob": "504b8627248efc55352253c71ad8f99d35ef5a48",
+        "original_sha256": "c0bf3e71506e9d0b29281269c7fa65869acfb711e00c5c187c608c75b8f7c3bb",
+        "current_sha256": "c720f2eef766dd3af8e9a225f98277b0f77fd71eecd3864ac4e05855965fb6bf",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 5,
+        "raw_lines": 33,
+        "nonerror_points": 5,
+        "nonerror_lines": 33,
+        "exclusions": 0,
+        "unresolved_exclusions": 0,
+        "removed": 19,
+        "added": 14
+      },
+      "after": {
+        "order": 1003,
+        "path": "src/mvdm-host/wow32/wshimdb.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wshimdb.c",
+        "original_blob": "504b8627248efc55352253c71ad8f99d35ef5a48",
+        "original_sha256": "c0bf3e71506e9d0b29281269c7fa65869acfb711e00c5c187c608c75b8f7c3bb",
+        "current_sha256": "65f105339c799a83bf03e046a23499dc208b8f73575955699707d7938256314e",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 16,
+        "nonerror_points": 4,
+        "nonerror_lines": 16,
+        "exclusions": 0,
+        "unresolved_exclusions": 0,
+        "removed": 9,
+        "added": 7
+      }
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "BC3A5EC3F1A50F403E6B2DB131566772980C6F643A66EA391FE291EACA308721",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "BC3A5EC3F1A50F403E6B2DB131566772980C6F643A66EA391FE291EACA308721",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "8743F0BF390F8A0DA2BD9AB1BFB4CA920A88915CCF126B62C31E367A0CE59462",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "8743F0BF390F8A0DA2BD9AB1BFB4CA920A88915CCF126B62C31E367A0CE59462",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "5E09946B20870722AE5734742BCE8D632738660ADFDAF5E58D40BB0B57FFB18F",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "5E09946B20870722AE5734742BCE8D632738660ADFDAF5E58D40BB0B57FFB18F",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "8FDE9BE02341ED1FA9EB1EA57A65BFB1E0734FA51923071DFD424B0570AAE0B8",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "8FDE9BE02341ED1FA9EB1EA57A65BFB1E0734FA51923071DFD424B0570AAE0B8",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "A83C8E7C596FAEF07CCB6C6DF7DB181103FEADACB6EC954136C0BE2380709DD1",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "A83C8E7C596FAEF07CCB6C6DF7DB181103FEADACB6EC954136C0BE2380709DD1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "A4E83E65C5E2EF45E92DC9E9CCF00879227C56C7F98EAE1A7AEF7A222824560F",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "A4E83E65C5E2EF45E92DC9E9CCF00879227C56C7F98EAE1A7AEF7A222824560F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "56201AAE549A8A1ACF15429B77AD48D29FFBD3016F4BC4F27EB5710ABAEC3DB1",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "56201AAE549A8A1ACF15429B77AD48D29FFBD3016F4BC4F27EB5710ABAEC3DB1",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "F96403117E9FADE75465D7C08093985F3A142D7E4247E67927ED3DEAB5B6CB1E",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "F96403117E9FADE75465D7C08093985F3A142D7E4247E67927ED3DEAB5B6CB1E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "7F39F7B8AA70C4403E625CF96E5ECBEDAEB61C63BD9A36DD8418EA4B675CE9ED",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "7F39F7B8AA70C4403E625CF96E5ECBEDAEB61C63BD9A36DD8418EA4B675CE9ED",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "9DCDB8918EAF0DB5AED41468FD167CC4AECD78A846DD35AF026EE5D8F3A3D254",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "9DCDB8918EAF0DB5AED41468FD167CC4AECD78A846DD35AF026EE5D8F3A3D254",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "E29A8E69B4E36686A135BFE9064927F28FCD5A676067E6FB879C1C7FC13BCEB1",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "E29A8E69B4E36686A135BFE9064927F28FCD5A676067E6FB879C1C7FC13BCEB1",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "8284442E0C22312AB47E87D9E9984AD07318E6C3E4CAB2737AA7B0D188A5D50A",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "8284442E0C22312AB47E87D9E9984AD07318E6C3E4CAB2737AA7B0D188A5D50A",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "BE47F5C6C10B5EC2925CCE3217B466D17FA9168ECAD15B3A96FB3EBF9CBE9B53",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "BE47F5C6C10B5EC2925CCE3217B466D17FA9168ECAD15B3A96FB3EBF9CBE9B53",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "targeted": {
+    "checks": 16,
+    "failures": 0,
+    "source": "test/mvdm-host/wow32/environment_clone_fixture.c",
+    "log_sha256": "2bf2824cc9f00485a3bfb783693461da02ada2314d8a3a3ed1deac46e6477516"
+  },
+  "product": {
+    "Suite": "Product",
+    "ElapsedMs": 223032,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 3697,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1413,
+        "CleanupMs": 421,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19284,
+        "CleanupMs": 472,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17867,
+        "CleanupMs": 498,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 20578,
+        "CleanupMs": 445,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 189,
+        "CleanupMs": 414,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66284,
+        "CleanupMs": 433,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 44398,
+        "CleanupMs": 422,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 45281,
+        "CleanupMs": 452,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "guest_exact": 1746,
+  "completed_files": 402,
+  "total_files": 429,
+  "initial_points_reviewed": 7169,
+  "initial_points_remaining": 152,
+  "pending_decisions": 1270,
+  "cumulative_reduction": {
+    "points": 5986,
+    "lines": 7671
+  },
+  "file_proof": {
+    "after": {
+      "order": 1003,
+      "path": "src/mvdm-host/wow32/wshimdb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wshimdb.c",
+      "original_blob": "504b8627248efc55352253c71ad8f99d35ef5a48",
+      "original_sha256": "c0bf3e71506e9d0b29281269c7fa65869acfb711e00c5c187c608c75b8f7c3bb",
+      "current_sha256": "65f105339c799a83bf03e046a23499dc208b8f73575955699707d7938256314e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 16,
+      "nonerror_points": 4,
+      "nonerror_lines": 16,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    "points": [
+      {
+        "kind": "replace",
+        "original_line": 115,
+        "current_line": 115,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 451,
+        "current_line": 451,
+        "removed": 6,
+        "added": 4
+      },
+      {
+        "kind": "replace",
+        "original_line": 459,
+        "current_line": 457,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "kind": "replace",
+        "original_line": 471,
+        "current_line": 469,
+        "removed": 1,
+        "added": 1
+      }
+    ],
+    "mapped_lines": 659,
+    "line_mismatches": []
+  },
+  "commit": "Commit containing this receipt",
+  "limitations": [
+    "Five residual mirror points remain pending owner disposition, not approved by successful tests.",
+    "No new Full run for this ordinary batch; preceding P90 Full remains its own evidence, next ordered checkpoint410.",
+    "Unrelated repository cleanup remains separate and preserved."
+  ],
+  "governance_initial_failure": "Final documentation writer decoded README as cp1252; reversed the lossless encoding error, preserved unrelated text, and retried governance only."
+}

@@ -4,6 +4,11 @@
 #ifndef OPENNT_SUPPORT_TYPES_H
 #define OPENNT_SUPPORT_TYPES_H
 
+/* XP public/sdk/inc/ntdef.h:1440; shared ANSI/Unicode constant initializer. */
+#ifndef RTL_CONSTANT_STRING
+#define RTL_CONSTANT_STRING(s) { sizeof(s) - sizeof((s)[0]), sizeof(s), (s) }
+#endif
+
 /* DIVERGENCE(ADAPTER-WIN32-025): selected original user-mode VDM headers
  * expose their contract declarations when the historical NT base header's
  * `_NTDEF_` marker is present.  The modern SDK supplies the underlying

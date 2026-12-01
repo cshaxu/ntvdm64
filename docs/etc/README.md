@@ -2689,3 +2689,7 @@ post-publication targeted checks.
 - [S23 P89 wow-header-hooks review](evidence/t485-s1/s23-wow-header-hooks-review.md).
 
 - [S23 P89 delivery](evidence/t485-s1/s23-p89-result.json).
+
+- [S23 P91 WOW shell and shim review](evidence/t485-s1/s23-wow-shell-shim-review.md).
+
+- [S23 P91 delivery](evidence/t485-s1/s23-p91-result.json).
