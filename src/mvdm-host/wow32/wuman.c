@@ -108,8 +108,9 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
                 PBYTE pDWPBits;
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 112
 
                 GETVDMPTR(parg16->pData, sizeof(USERCLIENTGLOBALS), pfinit16);
                 GETVDMPTR(pfinit16->lpwMaxDWPMsg, sizeof(WORD), pwMaxDWPMsg);
@@ -144,12 +145,12 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
 
                 if (pfinit16->lpHighestAddress) {
                     DWORD *lpT;
-                    SYSTEM_INFO info;
+                    SYSTEM_INFO sbi;
 #line 148
 
                     GETVDMPTR(pfinit16->lpHighestAddress, sizeof(DWORD), lpT);
-                    GetSystemInfo(&info);
-                    *lpT = (DWORD)(ULONG_PTR)info.lpMaximumApplicationAddress;
+                    GetSystemInfo(&sbi);
+                    *lpT = (DWORD)(ULONG_PTR)sbi.lpMaximumApplicationAddress;
 #line 159
                     FLUSHVDMCODEPTR((ULONG)pfinit16->lpHighestAddress, sizeof(DWORD), lpT);
                     FREEVDMPTR(lpT);
@@ -171,8 +172,29 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 202
 
                 gpfn16GetProcModule = pfinit16->pfnGetProcModule;
 

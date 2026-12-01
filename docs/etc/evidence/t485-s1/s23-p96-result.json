@@ -1,0 +1,450 @@
+{
+  "scope": "T485 S23 P96 complete file417",
+  "before": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1060,
+    "nonerror_different": 280,
+    "points": 2288,
+    "lines": 39374,
+    "deleted": 32350,
+    "added": 7024
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 798,
+    "nonerror_identical": 1060,
+    "nonerror_different": 280,
+    "points": 2286,
+    "lines": 39372,
+    "deleted": 32350,
+    "added": 7022
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -2,
+    "lines": -2,
+    "deleted": 0,
+    "added": -2
+  },
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wuman.c",
+      "before": {
+        "order": 1039,
+        "path": "src/mvdm-host/wow32/wuman.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuman.c",
+        "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+        "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+        "current_sha256": "690b16cf39f5d26df8e2a27b81fb6cf1788dfc236808b7daa4313a36bc206ddd",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 52,
+        "nonerror_points": 7,
+        "nonerror_lines": 24,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 13,
+        "added": 11
+      },
+      "after": {
+        "order": 1039,
+        "path": "src/mvdm-host/wow32/wuman.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuman.c",
+        "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+        "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+        "current_sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 11,
+        "raw_lines": 66,
+        "nonerror_points": 5,
+        "nonerror_lines": 22,
+        "exclusions": 2,
+        "unresolved_exclusions": 0,
+        "removed": 13,
+        "added": 9
+      }
+    }
+  ],
+  "source_hashes_verified": 3086,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "3AA5934339BB5A19AF3DDE47B3323A1B8D0DD8FB9A8FCA950B670CE862F0EE01",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3AA5934339BB5A19AF3DDE47B3323A1B8D0DD8FB9A8FCA950B670CE862F0EE01",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3923D4BD05529BEEA3C69026CB2C2636261B7B97EF427ABA3E7226A6FEE01F93",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "3923D4BD05529BEEA3C69026CB2C2636261B7B97EF427ABA3E7226A6FEE01F93",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "961C96FAB82A22E40D3AA72796D0B77066A57378082B4910EDEC786680BA00AB",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "961C96FAB82A22E40D3AA72796D0B77066A57378082B4910EDEC786680BA00AB",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "B16A93CCAE7186771555E3F7E1F6C4D217B0234D9C42DE6F31F40E191018FDBF",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "B16A93CCAE7186771555E3F7E1F6C4D217B0234D9C42DE6F31F40E191018FDBF",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "4B54FADF25B90CBAF28C952157957A6ED1571F68FA6CEEFD62D333D26EC49642",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "4B54FADF25B90CBAF28C952157957A6ED1571F68FA6CEEFD62D333D26EC49642",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "6ECC78B1591557C998E2F008069CE789DCA1630312DA9FA30C3B432FA29D0F01",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "6ECC78B1591557C998E2F008069CE789DCA1630312DA9FA30C3B432FA29D0F01",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "B4C44573274555A1A3E69884EE32E124FEF25B790C13F6F3DDBDFE85E9D0E471",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "B4C44573274555A1A3E69884EE32E124FEF25B790C13F6F3DDBDFE85E9D0E471",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "B1E352D914065607EB8D5759727C3239B910E1C651B65BAC7D0355A493CB93F5",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "B1E352D914065607EB8D5759727C3239B910E1C651B65BAC7D0355A493CB93F5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "3451F8437B399DBE91AF7A55CEBAADFA43C3596BD66ACC7478DDA151845321A5",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "3451F8437B399DBE91AF7A55CEBAADFA43C3596BD66ACC7478DDA151845321A5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "F12873217C1D3EB18E67C1E80A3CD992C649E62092246ED60529937E74DC5FA5",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "F12873217C1D3EB18E67C1E80A3CD992C649E62092246ED60529937E74DC5FA5",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "1DC53A38B2118B11EDFEF5B1E44E7799C0182F1237EADB21C88843FF3B56ADEF",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "1DC53A38B2118B11EDFEF5B1E44E7799C0182F1237EADB21C88843FF3B56ADEF",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "A7A084298E07891DDE98D818C95E1E9E61C327681F0C563F4C21FF9032B64CF3",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "A7A084298E07891DDE98D818C95E1E9E61C327681F0C563F4C21FF9032B64CF3",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "573E1B81180EBA1E040E7A2D332C7BC684E02E9EA1521631E8316029A0ADB0D7",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "573E1B81180EBA1E040E7A2D332C7BC684E02E9EA1521631E8316029A0ADB0D7",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "product": {
+    "Suite": "Product",
+    "ElapsedMs": 227879,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 3544,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1525,
+        "CleanupMs": 480,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 20448,
+        "CleanupMs": 496,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 21239,
+        "CleanupMs": 455,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 19280,
+        "CleanupMs": 519,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 253,
+        "CleanupMs": 526,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65912,
+        "CleanupMs": 458,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 45316,
+        "CleanupMs": 451,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 45992,
+        "CleanupMs": 425,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "guest_exact": 1746,
+  "completed_files": 417,
+  "total_files": 429,
+  "initial_points_reviewed": 7232,
+  "initial_points_remaining": 89,
+  "pending_decisions": 1309,
+  "cumulative_reduction": {
+    "points": 6010,
+    "lines": 7709
+  },
+  "file_proofs": [
+    {
+      "before": {
+        "order": 1039,
+        "path": "src/mvdm-host/wow32/wuman.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuman.c",
+        "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+        "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+        "current_sha256": "690b16cf39f5d26df8e2a27b81fb6cf1788dfc236808b7daa4313a36bc206ddd",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 9,
+        "raw_lines": 52,
+        "nonerror_points": 7,
+        "nonerror_lines": 24,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 1039,
+        "path": "src/mvdm-host/wow32/wuman.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuman.c",
+        "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+        "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+        "current_sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 11,
+        "raw_lines": 66,
+        "nonerror_points": 5,
+        "nonerror_lines": 22,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 16,
+          "current_line": 16,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "#include \"compat/include/wow_page_domain.h\"\n#line 16\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 112,
+          "current_line": 112,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 112\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 130,
+          "current_line": 131,
+          "removed": 1,
+          "added": 1,
+          "old": "                    *lpT = (BYTE *)gpsi;\n",
+          "new": "                    *lpT = (BYTE *)mvdm_softpc_wow_page_domain_guest_shared_info();\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 139,
+          "current_line": 140,
+          "removed": 1,
+          "added": 1,
+          "old": "                    *lpT = (LPSTR)&CallCsrFlag;\n",
+          "new": "                    *lpT = (LPSTR)mvdm_softpc_wow_page_domain_guest_csr_flag(); /* DIVERGENCE(MVDM-HOST-DIV-300): guest byte. */\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 146,
+          "current_line": 147,
+          "removed": 2,
+          "added": 2,
+          "old": "                    SYSTEM_BASIC_INFORMATION sbi;\n                    NTSTATUS Status;\n",
+          "new": "                    SYSTEM_INFO info;\n#line 148\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 150,
+          "current_line": 151,
+          "removed": 9,
+          "added": 3,
+          "old": "                    Status = NtQuerySystemInformation(SystemBasicInformation,\n                                                      &sbi,\n                                                      sizeof(sbi),\n                                                      NULL);\n\n                    WOW32ASSERTMSGF((NT_SUCCESS(Status)),\n                                (\"WOW Error NtQuerySystemInformation failed!\\n\"));\n\n                    *lpT = sbi.MaximumUserModeAddress;\n",
+          "new": "                    GetSystemInfo(&info);\n                    *lpT = (DWORD)(ULONG_PTR)info.lpMaximumApplicationAddress;\n#line 159\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 202,
+          "current_line": 175,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 202\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 16,
+          "current_line": 16,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 130,
+          "current_line": 132,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 139,
+          "current_line": 141,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 146,
+          "current_line": 148,
+          "removed": 2,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 150,
+          "current_line": 152,
+          "removed": 9,
+          "added": 3
+        }
+      ],
+      "checked": 220,
+      "mismatches": [],
+      "selected_tokens_unchanged": false,
+      "exclusions_unchanged": 2,
+      "semantic_change": "Restore sbi spelling; original Status declaration trial reverted after actual product C4101. Existing public query behavior unchanged."
+    }
+  ],
+  "compile_controls": {
+    "original_query_exit": 2,
+    "original_query_error": "C2039 MaximumUserModeAddress absent from modern SDK SYSTEM_BASIC_INFORMATION",
+    "original_unused_Status_product_exit": 2,
+    "original_unused_Status_error": "C4101 unused local; trial reverted without dummy use or warning suppression"
+  },
+  "commit": "Commit containing this receipt",
+  "limitations": [
+    "Five ABI/address-domain residuals remain pending owner disposition.",
+    "Unchanged real CCPU shared-view/CSR-byte provider tests reuse P93 evidence; final Product exercises current actual guest startup.",
+    "P92 Full32/32 remains prior package evidence, not a new P96 Full claim; next checkpoint420.",
+    "Other repository cleanup preserved separately."
+  ]
+}

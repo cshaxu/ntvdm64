@@ -2711,3 +2711,7 @@ post-publication targeted checks.
 - [S23 P95 dialog review](evidence/t485-s1/s23-wow-dialog-review.md).
 
 - [S23 P95 delivery](evidence/t485-s1/s23-p95-result.json).
+
+- [S23 P96 WOW notification review](evidence/t485-s1/s23-wow-notify-review.md).
+
+- [S23 P96 delivery](evidence/t485-s1/s23-p96-result.json).
