@@ -65,11 +65,40 @@ FMStatusRead(
     )
 {
 #if 0 // This should work but doesn't (ReadFile fails)
-#line 68
 #error Unsupported original inactive configuration
-#line 101
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 102
         *data = Status;
 }
 
@@ -122,13 +151,10 @@ FMDataWrite(
                 if ((data & 1) && !(Status & 0x40)) {
                     dprintf2(("Timer 1 started"));
 #if 0
-#line 154
 #error Unsupported original inactive configuration
 #else
-#line 156
                     Status |= 0xC0; // simulate immediate expiry of timer1
 #endif
-#line 158
                 } else {
                     Timer1Started = FALSE;
                 }
@@ -136,13 +162,10 @@ FMDataWrite(
                 if ((data & 2) && !(Status & 0x20)) {
                     dprintf2(("Timer 2 started"));
 #if 0
-#line 165
 #error Unsupported original inactive configuration
 #else
-#line 167
                     Status |= 0xA0; // simulate immediate expiry of timer2
 #endif
-#line 169
                     Timer2Started = TRUE;
                 } else {
                     Timer2Started = FALSE;
@@ -174,11 +197,15 @@ FMPortWrite(
         if(!WriteFile(HFM, &PortData, Position * sizeof(PortData[0]),
           &bytesWritten, NULL)) {
 #if DBG
-#line 200
 #error Unsupported original inactive configuration
-#line 208
+
+
+
+
+
+
+
 #endif //DBG
-#line 209
              return FALSE;
         }
     }

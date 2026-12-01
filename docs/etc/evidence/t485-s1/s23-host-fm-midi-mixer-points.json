@@ -1,0 +1,720 @@
+{
+  "state": "verified delivery; residual decisions pending",
+  "files": [
+    {
+      "before": {
+        "order": "781",
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbfm.c",
+        "original_blob": "9b312c2e9a06def7d5de4b5142c1a57137a1f3a0",
+        "original_sha256": "d2ee18de413c7b2b0c12314bc1316afb040d9339d12087853bbc4361fe845607",
+        "current_sha256": "82b3e9f5ccdf04af275d7d6126e081603e6e624954b446f93ff24bafae1aa32e",
+        "byte_identical": "False",
+        "prior_hash_matches": "True",
+        "raw_points": "13",
+        "raw_lines": "65",
+        "nonerror_points": "13",
+        "nonerror_lines": "18",
+        "exclusions": "4",
+        "unresolved_exclusions": "0"
+      },
+      "after": {
+        "order": 781,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbfm.c",
+        "original_blob": "9b312c2e9a06def7d5de4b5142c1a57137a1f3a0",
+        "original_sha256": "d2ee18de413c7b2b0c12314bc1316afb040d9339d12087853bbc4361fe845607",
+        "current_sha256": "995bc2f2567dc9d3b37695f8d204a36b8d581aed32694ace02eeb136de9f727c",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 12,
+        "raw_lines": 82,
+        "nonerror_points": 3,
+        "nonerror_lines": 6,
+        "exclusions": 4,
+        "unresolved_exclusions": 0
+      },
+      "points": [
+        {
+          "kind": "replace",
+          "original_line": 309,
+          "current_line": 309,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 315,
+          "current_line": 315,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 319,
+          "current_line": 319,
+          "removed": 1,
+          "added": 1
+        }
+      ],
+      "decision": "Modern NtVdmControl provider returns STATUS_NOT_IMPLEMENTED. Original unconditional FMActive=TRUE causes FMPortWrite to WriteFile on absent/unsupported native FM handle; failed write skips software timer updates. Same ABI and provider retained; two status checks plus removal of unconditional TRUE are the minimal caller correction. Existing fm_service_fixture links actual product FM object and provider; four device scenarios and repeated cleanup.",
+      "original_scope": true,
+      "layout": {
+        "before": {
+          "order": 781,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbfm.c",
+          "original_blob": "9b312c2e9a06def7d5de4b5142c1a57137a1f3a0",
+          "original_sha256": "d2ee18de413c7b2b0c12314bc1316afb040d9339d12087853bbc4361fe845607",
+          "current_sha256": "82b3e9f5ccdf04af275d7d6126e081603e6e624954b446f93ff24bafae1aa32e",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 13,
+          "raw_lines": 65,
+          "nonerror_points": 13,
+          "nonerror_lines": 18,
+          "exclusions": 4,
+          "unresolved_exclusions": 0
+        },
+        "after": {
+          "order": 781,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbfm.c",
+          "original_blob": "9b312c2e9a06def7d5de4b5142c1a57137a1f3a0",
+          "original_sha256": "d2ee18de413c7b2b0c12314bc1316afb040d9339d12087853bbc4361fe845607",
+          "current_sha256": "995bc2f2567dc9d3b37695f8d204a36b8d581aed32694ace02eeb136de9f727c",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 12,
+          "raw_lines": 82,
+          "nonerror_points": 3,
+          "nonerror_lines": 6,
+          "exclusions": 4,
+          "unresolved_exclusions": 0
+        },
+        "initial_points": [
+          {
+            "kind": "insert",
+            "original_line": 101,
+            "current_line": 68,
+            "removed": 0,
+            "added": 2,
+            "old": "",
+            "new": "#line 68\n#line 101\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 102,
+            "current_line": 72,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 102\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 155,
+            "current_line": 125,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 154\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 156,
+            "current_line": 128,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 156\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 158,
+            "current_line": 131,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 158\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 166,
+            "current_line": 139,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 165\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 167,
+            "current_line": 142,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 167\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 169,
+            "current_line": 145,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 169\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 208,
+            "current_line": 177,
+            "removed": 0,
+            "added": 2,
+            "old": "",
+            "new": "#line 200\n#line 208\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 209,
+            "current_line": 181,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "#line 209\n"
+          },
+          {
+            "kind": "replace",
+            "original_line": 309,
+            "current_line": 282,
+            "removed": 1,
+            "added": 1,
+            "old": "            NtVdmControl(VdmAdlibEmulation, &ServiceData);\n",
+            "new": "            FMActive = NT_SUCCESS(NtVdmControl(VdmAdlibEmulation, &ServiceData));\n"
+          },
+          {
+            "kind": "replace",
+            "original_line": 315,
+            "current_line": 288,
+            "removed": 1,
+            "added": 1,
+            "old": "        NtVdmControl(VdmAdlibEmulation, &ServiceData);\n",
+            "new": "        FMActive = NT_SUCCESS(NtVdmControl(VdmAdlibEmulation, &ServiceData));\n"
+          },
+          {
+            "kind": "replace",
+            "original_line": 319,
+            "current_line": 292,
+            "removed": 1,
+            "added": 1,
+            "old": "    FMActive = TRUE;\n",
+            "new": "#line 320\n"
+          }
+        ],
+        "remaining_points": [
+          {
+            "kind": "replace",
+            "original_line": 309,
+            "current_line": 309,
+            "removed": 1,
+            "added": 1
+          },
+          {
+            "kind": "replace",
+            "original_line": 315,
+            "current_line": 315,
+            "removed": 1,
+            "added": 1
+          },
+          {
+            "kind": "replace",
+            "original_line": 319,
+            "current_line": 319,
+            "removed": 1,
+            "added": 1
+          }
+        ],
+        "checked": 254,
+        "mismatches": [],
+        "selected_tokens_unchanged": true,
+        "exclusions_unchanged": 4
+      }
+    },
+    {
+      "before": {
+        "order": "782",
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmid.c",
+        "original_blob": "4e47c9ead86e9c0fd5728eb7ed455f4c47cbda6c",
+        "original_sha256": "75b271b759c1da2b940dbc54c5c227b10546167b49c0f1394b385392b41b603d",
+        "current_sha256": "02359b51ea616ad82b9de412a16d778bc8408ed5c696c6313688bad3e9509329",
+        "byte_identical": "False",
+        "prior_hash_matches": "False",
+        "raw_points": "1",
+        "raw_lines": "5",
+        "nonerror_points": "1",
+        "nonerror_lines": "5",
+        "exclusions": "0",
+        "unresolved_exclusions": "0"
+      },
+      "after": {
+        "order": 782,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmid.c",
+        "original_blob": "4e47c9ead86e9c0fd5728eb7ed455f4c47cbda6c",
+        "original_sha256": "75b271b759c1da2b940dbc54c5c227b10546167b49c0f1394b385392b41b603d",
+        "current_sha256": "123e99a2e3f12ebe60c3a0e4231787ddb3a8f21276cc50ef8272be72242c8e90",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 1,
+        "raw_lines": 4,
+        "nonerror_points": 1,
+        "nonerror_lines": 4,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "points": [
+        {
+          "kind": "insert",
+          "original_line": 672,
+          "current_line": 672,
+          "removed": 0,
+          "added": 4
+        }
+      ],
+      "decision": "Actual original assembler fixture exits4 before this correction, because LastCommand still equals current-message start and sender emits nothing. Advance, align and wrap the completed endpoint using existing state; existing sound-midi tests immediate messages and ring wrap. Original chain and current real MIDI endpoint evidence recorded in s23-rmm-compatibility.md. Redundant local explanation removed; algorithm unchanged.",
+      "original_scope": false
+    },
+    {
+      "before": {
+        "order": "783",
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+        "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+        "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+        "current_sha256": "bcdd0000f450d249ba426cf0e8bc473c1c3da1e49322b88512a1ed31021e0996",
+        "byte_identical": "False",
+        "prior_hash_matches": "False",
+        "raw_points": "4",
+        "raw_lines": "17",
+        "nonerror_points": "4",
+        "nonerror_lines": "17",
+        "exclusions": "0",
+        "unresolved_exclusions": "0"
+      },
+      "after": {
+        "order": 783,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+        "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+        "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+        "current_sha256": "c844534205d06bfb7bee3c0ae2f981b0aaa784dd56fa3cdf9c1d772dcf464cda",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 14,
+        "nonerror_points": 4,
+        "nonerror_lines": 14,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      },
+      "points": [
+        {
+          "kind": "insert",
+          "original_line": 20,
+          "current_line": 20,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 237,
+          "current_line": 239,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 272,
+          "current_line": 276,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 330,
+          "current_line": 336,
+          "removed": 0,
+          "added": 8
+        }
+      ],
+      "decision": "Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained.",
+      "original_scope": false,
+      "layout": {
+        "before": {
+          "order": 783,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+          "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+          "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+          "current_sha256": "4a19b54a7ff3fa1d4bee77c1a0e7473f963306fcb0e6bf2ffe7c53a72c6e8b54",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 4,
+          "raw_lines": 11,
+          "nonerror_points": 4,
+          "nonerror_lines": 11,
+          "exclusions": 0,
+          "unresolved_exclusions": 0
+        },
+        "after": {
+          "order": 783,
+          "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+          "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+          "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+          "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+          "current_sha256": "f56253b31978fc7b55a063e710e14caaa642b4789549f2b2a43f9878c1d36685",
+          "byte_identical": false,
+          "prior_hash_matches": false,
+          "raw_points": 4,
+          "raw_lines": 15,
+          "nonerror_points": 4,
+          "nonerror_lines": 15,
+          "exclusions": 0,
+          "unresolved_exclusions": 0
+        },
+        "initial_points": [
+          {
+            "kind": "insert",
+            "original_line": 20,
+            "current_line": 20,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "void SbApplyMixer(void);\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 237,
+            "current_line": 238,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "    SbApplyMixer();\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 272,
+            "current_line": 274,
+            "removed": 0,
+            "added": 1,
+            "old": "",
+            "new": "    SbApplyMixer();\n"
+          },
+          {
+            "kind": "insert",
+            "original_line": 330,
+            "current_line": 333,
+            "removed": 0,
+            "added": 8,
+            "old": "",
+            "new": "\nIU16 MixerGetVoiceGain(void)\n{\n    IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u - 1;\n    IU32 voice = ((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u - 1;\n    return (IU16)((master * voice) / 65535);\n}\n\n"
+          }
+        ],
+        "remaining_points": [
+          {
+            "kind": "insert",
+            "original_line": 20,
+            "current_line": 20,
+            "removed": 0,
+            "added": 2
+          },
+          {
+            "kind": "insert",
+            "original_line": 237,
+            "current_line": 239,
+            "removed": 0,
+            "added": 2
+          },
+          {
+            "kind": "insert",
+            "original_line": 272,
+            "current_line": 276,
+            "removed": 0,
+            "added": 2
+          },
+          {
+            "kind": "insert",
+            "original_line": 330,
+            "current_line": 336,
+            "removed": 0,
+            "added": 9
+          }
+        ],
+        "checked": 230,
+        "mismatches": [],
+        "selected_tokens_unchanged": true,
+        "exclusions_unchanged": 0
+      },
+      "layout_final_note": "Intermediate layout proof includes an unused EOF #line; final source removes it. Final measured4points/14lines and recorded SHA supersede intermediate15lines; all230 original nonblank mappings unchanged."
+    }
+  ],
+  "initial_points": [
+    {
+      "id": "X06029",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "101",
+      "current_line": "68",
+      "removed": "0",
+      "added": "2",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06030",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "102",
+      "current_line": "72",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06031",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "155",
+      "current_line": "125",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06032",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "156",
+      "current_line": "128",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06033",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "158",
+      "current_line": "131",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06034",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "166",
+      "current_line": "139",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06035",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "167",
+      "current_line": "142",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06036",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "169",
+      "current_line": "145",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06037",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "208",
+      "current_line": "177",
+      "removed": "0",
+      "added": "2",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06038",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "insert",
+      "original_line": "209",
+      "current_line": "181",
+      "removed": "0",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06039",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "309",
+      "current_line": "282",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06040",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "315",
+      "current_line": "288",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X06041",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "319",
+      "current_line": "292",
+      "removed": "1",
+      "added": "1",
+      "status": "unreviewed",
+      "decision": ""
+    },
+    {
+      "id": "X08221",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+      "kind": "insert",
+      "original_line": "672",
+      "current_line": "672",
+      "removed": "0",
+      "added": "5",
+      "status": "pending-owner-decision",
+      "decision": "s23-rmm-compatibility.md and s23-p42-result.json: actual assembler before exit4/after0; final Win31/95 default MIDI reopen and endpoint pass; minimal existing boundary; residual pending review"
+    }
+  ],
+  "initial_pending": [
+    {
+      "id": "X08221",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+      "remaining_points": "1",
+      "remaining_lines": "5",
+      "necessity_evidence": "s23-rmm-compatibility.md: actual complete note-on emits zero messages before repair and one after; canonical short/wrap fixture passes",
+      "minimal_alternative": "Advance existing completed boundary; no new queue or state; final Win31/95 MIDI passed",
+      "owner_decision": "pending"
+    }
+  ],
+  "current_register": [
+    {
+      "id": "X06039",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "309",
+      "current_line": "309",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Modern NtVdmControl provider returns STATUS_NOT_IMPLEMENTED. Original unconditional FMActive=TRUE causes FMPortWrite to WriteFile on absent/unsupported native FM handle; failed write skips software timer updates. Same ABI and provider retained; two status checks plus removal of unconditional TRUE are the minimal caller correction. Existing fm_service_fixture links actual product FM object and provider; four device scenarios and repeated cleanup."
+    },
+    {
+      "id": "X06040",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "315",
+      "current_line": "315",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Modern NtVdmControl provider returns STATUS_NOT_IMPLEMENTED. Original unconditional FMActive=TRUE causes FMPortWrite to WriteFile on absent/unsupported native FM handle; failed write skips software timer updates. Same ABI and provider retained; two status checks plus removal of unconditional TRUE are the minimal caller correction. Existing fm_service_fixture links actual product FM object and provider; four device scenarios and repeated cleanup."
+    },
+    {
+      "id": "X06041",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "kind": "replace",
+      "original_line": "319",
+      "current_line": "319",
+      "removed": "1",
+      "added": "1",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Modern NtVdmControl provider returns STATUS_NOT_IMPLEMENTED. Original unconditional FMActive=TRUE causes FMPortWrite to WriteFile on absent/unsupported native FM handle; failed write skips software timer updates. Same ABI and provider retained; two status checks plus removal of unconditional TRUE are the minimal caller correction. Existing fm_service_fixture links actual product FM object and provider; four device scenarios and repeated cleanup."
+    },
+    {
+      "id": "X08221",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+      "kind": "insert",
+      "original_line": "672",
+      "current_line": "672",
+      "removed": "0",
+      "added": "4",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Actual original assembler fixture exits4 before this correction, because LastCommand still equals current-message start and sender emits nothing. Advance, align and wrap the completed endpoint using existing state; existing sound-midi tests immediate messages and ring wrap. Original chain and current real MIDI endpoint evidence recorded in s23-rmm-compatibility.md. Redundant local explanation removed; algorithm unchanged."
+    },
+    {
+      "id": "X08273",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "kind": "insert",
+      "original_line": "20",
+      "current_line": "20",
+      "removed": "0",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
+    },
+    {
+      "id": "X08274",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "kind": "insert",
+      "original_line": "237",
+      "current_line": "239",
+      "removed": "0",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
+    },
+    {
+      "id": "X08275",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "kind": "insert",
+      "original_line": "272",
+      "current_line": "276",
+      "removed": "0",
+      "added": "2",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
+    },
+    {
+      "id": "X08276",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "kind": "insert",
+      "original_line": "330",
+      "current_line": "336",
+      "removed": "0",
+      "added": "8",
+      "status": "pending-owner-decision",
+      "decision": "s23-host-fm-midi-mixer-review.md: Current PCM stream is not HWaveOut; original WinMM-only setters cannot affect it. Master/voice writes notify existing SbApplyMixer, which applies the existing speaker gate and gain. Getter supplies initial open and later updates. Fixed-argument MixerGain wrapper inlined with explicit unsigned constants, preserving all BYTE combinations and original low16 return. No new provider/state; original algorithms retained."
+    }
+  ],
+  "delivery": "s23-p74-result.json"
+}

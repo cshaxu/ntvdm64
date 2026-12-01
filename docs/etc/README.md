@@ -2577,3 +2577,7 @@ post-publication targeted checks.
 - [S23 DSP whole-unit audit in progress](evidence/t485-s1/s23-host-sbdsp-review.md).
 
 - [S23 P73 DSP restoration and delivery](evidence/t485-s1/s23-p73-result.json).
+
+- [S23 FM, MIDI and mixer review](evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
+
+- [S23 P74 FM, MIDI and mixer delivery](evidence/t485-s1/s23-p74-result.json).

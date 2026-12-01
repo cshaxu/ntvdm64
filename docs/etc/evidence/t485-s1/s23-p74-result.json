@@ -1,0 +1,186 @@
+{
+  "scope": "T485 S23 P74 FM original layout, coupled MIDI comment and mixer simplification",
+  "before": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3042,
+    "lines": 40265,
+    "deleted": 32426,
+    "added": 7839
+  },
+  "after": {
+    "files": 1340,
+    "byte_identical": 797,
+    "nonerror_identical": 999,
+    "nonerror_different": 341,
+    "points": 3032,
+    "lines": 40249,
+    "deleted": 32426,
+    "added": 7823
+  },
+  "delta": {
+    "files": 0,
+    "byte_identical": 0,
+    "nonerror_identical": 0,
+    "nonerror_different": 0,
+    "points": -10,
+    "lines": -16,
+    "deleted": 0,
+    "added": -16
+  },
+  "build_exit": 0,
+  "publish_exit": 0,
+  "targeted_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "4420c6577eadd4135d13ddb3b2fb89d98e1c6249d6bb66d11c81dac1bdea0e28"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "4420c6577eadd4135d13ddb3b2fb89d98e1c6249d6bb66d11c81dac1bdea0e28"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "ce29813d1b28f6312e9504e2da334f374d8ba0c04780d71a5edcb988a53e7e58"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "ce29813d1b28f6312e9504e2da334f374d8ba0c04780d71a5edcb988a53e7e58"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "10c6f3062dfe955ba56a85fb62bb95fbaf1d2daec77ac3c6ec40cf1b661d8ea0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "10c6f3062dfe955ba56a85fb62bb95fbaf1d2daec77ac3c6ec40cf1b661d8ea0"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "bd4386f0f60615d117fc9122809cfbbaab4bd5927eed5962b19a6991852e5569"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "bd4386f0f60615d117fc9122809cfbbaab4bd5927eed5962b19a6991852e5569"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "fe2043c09a000285bec7eddbe0bdec0066abe4afed97b81d2a2439deee42ea96"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "fe2043c09a000285bec7eddbe0bdec0066abe4afed97b81d2a2439deee42ea96"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "4d073ea49fecc193f2d2a21f13d7455dd9d4b24d9a621d03dff8504d80201d8c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "4d073ea49fecc193f2d2a21f13d7455dd9d4b24d9a621d03dff8504d80201d8c"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "c114d6a942133d1d06ec3dd45473817f692ccb3931b78243d329b058c950c6c3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "c114d6a942133d1d06ec3dd45473817f692ccb3931b78243d329b058c950c6c3"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "75704513acf5324cb6f758f4a341d56a6c238498fc7eb5ecd940eba5fa8b33f1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "75704513acf5324cb6f758f4a341d56a6c238498fc7eb5ecd940eba5fa8b33f1"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "c370dc512dd5c9fe4681665103cdff279af99aa4971dfa54ce09ddce4c2d142b"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "c370dc512dd5c9fe4681665103cdff279af99aa4971dfa54ce09ddce4c2d142b"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "ec7fa79e7c6656990e01240c6eeb5bcfb0a0272088ddc5d620b6e5a4e39838c9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "ec7fa79e7c6656990e01240c6eeb5bcfb0a0272088ddc5d620b6e5a4e39838c9"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "49ea024d12f67a58dbc2911fbdb30e67771ece089778b831d6eecf7ab812909c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "49ea024d12f67a58dbc2911fbdb30e67771ece089778b831d6eecf7ab812909c"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "d7cccf6d316c78f774a780566ddfa1b4e70040942576db98bac1a7048dce55fd"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "d7cccf6d316c78f774a780566ddfa1b4e70040942576db98bac1a7048dce55fd"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "3396560d0b8ca7aba55c0f611885dbe655c546fd580ec70343dd283ee5d98dca"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "3396560d0b8ca7aba55c0f611885dbe655c546fd580ec70343dd283ee5d98dca"
+    }
+  ],
+  "tests": [
+    {
+      "sha256": "3F388D17BBD1FB66F9222140E03A8BD93DBA6962C68F0D3258D59B7A5A6E439B",
+      "name": "vdm_control_fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "33349CA23C31DDCC2928FCEBB606462E3151F80A8596AA22B0B7FE8532C507CB",
+      "name": "fm_service_fixture",
+      "exit": 0
+    },
+    {
+      "sha256": "ADF4D19B259FDD0799B7576A6AC201A296EFC2B6D02CB96D45DBF977029CF254",
+      "name": "sound-midi",
+      "exit": 0
+    }
+  ],
+  "coff_equivalence": {
+    "nt_sbfm": "PASS 17 link-relevant COFF sections and relocations; baseline=7cb8e6441acf19a9472cc2a252b400a7b9d29bcf96054cb7c527d5624b86e213 shadow=0210386c4115b5ff779b0aee74d4f4b22190a802f605a70f5cd4e80688ebeddc\n",
+    "nt_sbmid": "PASS 26 link-relevant COFF sections and relocations; baseline=8363f72025e89631958c1a7d933b23a730cd9efb84a2015fb6a3f2d622df72c3 shadow=e2da5e715875b2e16e3263146f36df9d5e076a509d2c960b1116d74fcc9364da\n"
+  },
+  "mixer_equivalence": {
+    "combinations": 65536,
+    "setter_notifications": 131072,
+    "bytes": 131072,
+    "sha256": "a74956f5aa0e490df617c41cdb799da8e9234899a80a90629e5338b500a721c5",
+    "method": "Link actual pre/post product objects to identical bounded setter/getter harness; exact output comparison",
+    "coff_equal": false,
+    "harness": "#include <windows.h>\n#include <stdio.h>\n#include \"nt_sb.h\"\nHWAVEOUT HWaveOut;\nHMIDIOUT HFM, HMidiOut;\nSETVOLUMEPROC SetVolumeProc;\nSETMIDIVOLUMEPROC SetMidiVolumeProc;\nstatic unsigned notifications;\nvoid SbApplyMixer(void) { ++notifications; }\nextern unsigned short MixerGetVoiceGain(void);\nint main(int argc,char **argv)\n{\n    unsigned m,v; unsigned short value;\n    FILE *out;\n    if(argc!=2 || !(out=fopen(argv[1],\"wb\")))return 2;\n    for(m=0;m<256;++m)for(v=0;v<256;++v){\n        unsigned before=notifications;\n        MixerSetMasterVolume((BYTE)m);MixerSetVoiceVolume((BYTE)v);\n        if(notifications!=before+2)return 3;\n        value=MixerGetVoiceGain();\n        if(fwrite(&value,sizeof(value),1,out)!=1)return 4;\n    }\n    if(fclose(out))return 5;\n    puts(\"PASS 65536 gain values and 131072 setter notifications\");\n    return 0;\n}\n",
+    "build": "@echo off\ncd /d O:\\repos.hobby\\ntvdm64\ncall \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul\nif errorlevel 1 exit /b 1\ncl /nologo /O2 /MT /Gy /I src/mvdm-host/softpc.new/host/inc /c build\\t485-s23\\p74\\mixer-oracle.c /Fobuild\\t485-s23\\p74\\mixer-oracle.obj\nif errorlevel 1 exit /b 1\nlink /nologo /OPT:REF /out:build\\t485-s23\\p74\\mixer-before.exe build\\t485-s23\\p74\\mixer-oracle.obj build\\t485-s23\\p74\\nt_sbmxr-before.obj kernel32.lib\nif errorlevel 1 exit /b 1\nlink /nologo /OPT:REF /out:build\\t485-s23\\p74\\mixer-after.exe build\\t485-s23\\p74\\mixer-oracle.obj build\\.ninja\\msvc-x86-release\\worker\\obj\\host\\nt_sbmxr.obj kernel32.lib\nexit /b %errorlevel%\n"
+  },
+  "source_hashes_verified": 3086,
+  "guest_exact": 1746,
+  "completed_files": 307,
+  "initial_points_reviewed": 6048,
+  "initial_points_remaining": 1273,
+  "pending_decisions": 865,
+  "cumulative_reduction": {
+    "points": 5263,
+    "lines": 6830
+  },
+  "proof": "s23-host-fm-midi-mixer-points.json",
+  "commit": "Commit containing this receipt",
+  "limits": "Targeted, not Full; last Full300,next310. MIDI/mixer coupled files do not increment original429. Existing adapter residues remain pending owner disposition, not automatically approved."
+}

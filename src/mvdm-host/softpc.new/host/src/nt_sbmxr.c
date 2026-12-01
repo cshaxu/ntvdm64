@@ -18,6 +18,7 @@
 #include "nt_sb.h"
 
 void SbApplyMixer(void);
+#line 20
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);
 void MixerSetMidiVolume(BYTE level);
@@ -236,6 +237,7 @@ Return Value:
 
     MixerSettings.MasterVolume = level;
     SbApplyMixer();
+#line 237
     if (HWaveOut) {
         level = level >> 1;
         level = level & 0x07;
@@ -272,6 +274,7 @@ Return Value:
 
     MixerSettings.VoiceVolume = level;
     SbApplyMixer();
+#line 272
 
     //
     // Don't let apps set voice volume.  At least not through MM WaveOut
@@ -331,16 +334,10 @@ Return Value:
 }
 
 
-static IU32 MixerGain(IU8 level, IU8 mask, IU32 step)
-{
-    IU32 decoded = (level >> 1) & mask;
-    return decoded * step - 1;
-}
-
 IU16 MixerGetVoiceGain(void)
 {
-    IU32 master = MixerGain(MixerSettings.MasterVolume, 7, 0x2000);
-    IU32 voice = MixerGain(MixerSettings.VoiceVolume, 3, 0x4000);
+    IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u - 1;
+    IU32 voice = ((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u - 1;
     return (IU16)((master * voice) / 65535);
 }
 

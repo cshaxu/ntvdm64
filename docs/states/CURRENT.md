@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S23 Progress
 
-Completed306/429 differing host files in DIR order.
-Ordered6028initialpoints plus7coupled=6035/7321 examined;1286unreviewed.
+Completed307/429 differing host files in DIR order.
+Ordered6041initialpoints plus7coupled=6048/7321 examined;1273unreviewed.
 P71 nt_reset.c delivered:10/16 to2/4 (-8points/-12lines).
 Build0,dual26,Product8 and retirement/authorization checks passed.
 [Receipt](../etc/evidence/t485-s1/s23-p71-result.json).
@@ -60,13 +60,17 @@ Build0,dual26,thread ABI checks and unchanged COFF code/relocations.
 P73 coupled nt_sbdsp.c delivered:75/1355 to37/529 (-38/-826).
 Build0,dual26,core/DOS/WOW/Win31/Win95 audio passed. Paused-tail IRQ fixed.
 [Receipt](../etc/evidence/t485-s1/s23-p73-result.json).
-Next DIR cursor nt_sbfm.c; completed306 unchanged; last Full300,next310.
+P74 file307 and coupled MIDI/mixer delivered:18/40 to8/24 (-10/-16).
+Build0,dual26,FM/MIDI/VDM tests and65536 mixer combinations passed.
+[Receipt](../etc/evidence/t485-s1/s23-p74-result.json).
+[Review](../etc/evidence/t485-s1/s23-host-fm-midi-mixer-review.md).
+Next DIR cursor after nt_sbmxr.c; delivered307; source-reviewed307; last Full300,next310.
 P70 files301-302 delivered:18/43 to5/17 (-13points/-26lines).
 Build0,dual26,Product8/8,core5 and addon targeted checks passed.
 Owner addon reorganization audited and delivered jointly.
 [Receipt](../etc/evidence/t485-s1/s23-p70-result.json).
 [Review](../etc/evidence/t485-s1/s23-host-ntfun-pif-review.md).
-Approved retains0; pending858audit rows;12 obsolete audio rows superseded by37 verified residual rows. Partial restoration does
+Approved retains0; pending865audit rows; P74 has8 verified residuals awaiting owner decision. Partial restoration does
 not eliminate X06688:8lines became2 and its residual remains pending.
 P55 delivered0ee0fac07; its linked receipt preserves Full32/32 and census.
 P56 delivered97c89b6e7; build0,dual26,Full32/32.
@@ -285,11 +289,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Last delivered non-guest source census at S23 P73:1340files,797byte-identical,
-999nonerror-identical,341different,3042points/40265lines;
-deleted32426/added7839. All use pinned XP raw objects.
-P73 versus P72: file counts unchanged;points-38/lines-826.
-[Receipt](../etc/evidence/t485-s1/s23-p73-result.json); last Full300,next310.
+Last delivered non-guest source census at S23 P74:1340files,797byte-identical,
+999nonerror-identical,341different,3032points/40249lines;
+deleted32426/added7823. All use pinned XP raw objects.
+P74 versus P73: file counts unchanged;points-10/lines-16.
+[Receipt](../etc/evidence/t485-s1/s23-p74-result.json); last Full300,next310.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

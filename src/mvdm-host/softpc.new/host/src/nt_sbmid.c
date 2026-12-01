@@ -669,7 +669,6 @@ SendDownAChunk:
         // We have just completed loading a command.
         //
 
-        /* DIVERGENCE: expose the complete command to the WinMM sender now. */
         LastCommand = NextData;
         Align(LastCommand);
         ToBufferIndex(LastCommand);
