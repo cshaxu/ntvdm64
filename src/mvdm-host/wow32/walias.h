@@ -63,8 +63,21 @@ typedef struct _HDW {
 
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 79
 #define THREADID32(htask16)  ((htask16)                                       \
                                   ? ((PTDB)SEGPTR((htask16),0))->TDB_ThreadID \
                                   : 0)

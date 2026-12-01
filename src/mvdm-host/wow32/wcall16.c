@@ -90,8 +90,39 @@ HANDLE LocalReAlloc16(HANDLE hMem, INT cb, WORD wFlags)
 
 #ifndef WOWFASTEDIT
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 126
 
 VPVOID LocalLock16(HANDLE hMem)
 {
@@ -531,8 +562,8 @@ DWORD WOWCallback16(DWORD vpFn, DWORD dwParam)
 
     if (!CallBack16(RET_WOWCALLBACK16, &Parm16, (VPPROC)vpFn, &vp))
         return 0;
+#line 564
 
-#line 565
     return (DWORD)vp;
 }
 
@@ -547,8 +578,27 @@ BOOL WOWCallback16Ex(
 {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DEBUG
-#line 600
 
     if (cbArgs > sizeof(PARM16)) {
         LOGDEBUG(LOG_ALWAYS, ("WOWCallback16V: cbArgs = %u, must be <= %u",
@@ -581,8 +631,69 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 696
     register PTD ptd;
     register PVDMFRAME pFrame;
     register PCBVDMFRAME pCBFrame;
@@ -667,8 +778,9 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
 #endif
-#line 781
 
     if (pParm16)
         RtlCopyMemory(&pCBFrame->Parm16, pParm16, sizeof(PARM16));
@@ -696,8 +808,40 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 842
 
     FREEVDMPTR(pFrame);
     FLUSHVDMPTR(ptd->vpCBStack, sizeof(CBVDMFRAME), pCBFrame);
@@ -717,8 +861,9 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
+
+
 #else
-#line 864
     // Time to get the IEU running task-time code again
     SaveIp = getIP();
     host_simulate();

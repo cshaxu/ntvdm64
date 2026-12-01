@@ -2638,3 +2638,11 @@ post-publication targeted checks.
 - [S23 P83 WALIAS restoration](evidence/t485-s1/s23-walias-review.md).
 
 - [S23 P83 delivery](evidence/t485-s1/s23-p83-result.json).
+
+- [S23 P84 WALIAS header review](evidence/t485-s1/s23-walias-header-review.md).
+
+- [S23 P84 callback owner review](evidence/t485-s1/s23-wcall16-review.md).
+
+- [S23 P84 control converter review](evidence/t485-s1/s23-wcntl32-review.md).
+
+- [S23 P84 delivery](evidence/t485-s1/s23-p84-result.json).

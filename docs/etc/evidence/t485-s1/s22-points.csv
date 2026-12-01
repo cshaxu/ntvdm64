@@ -1288,56 +1288,56 @@ X06460,src/mvdm-host/wow32/walias.c,insert,715,586,0,2,restored-delivered,s23-wa
 X06461,src/mvdm-host/wow32/walias.c,replace,717,590,2,2,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
 X06462,src/mvdm-host/wow32/walias.c,replace,721,594,1,1,restored-delivered,s23-walias-review.md: original GetIClass and retained layout restored; delivery pending; P83 build/dual-publication/targeted passed
 X06463,src/mvdm-host/wow32/walias.c,insert,739,612,0,12,pending-owner-decision,s23-walias-review.md: production scalar table callback boundary; unchanged12lines
-X06464,src/mvdm-host/wow32/walias.h,insert,20,20,0,2,unreviewed,
-X06465,src/mvdm-host/wow32/walias.h,insert,79,67,0,1,unreviewed,
-X06466,src/mvdm-host/wow32/walias.h,replace,115,104,2,2,unreviewed,
-X06467,src/mvdm-host/wow32/walias.h,insert,253,242,0,3,unreviewed,
-X06468,src/mvdm-host/wow32/walias.h,insert,271,263,0,4,unreviewed,
-X06469,src/mvdm-host/wow32/wcall16.c,insert,126,94,0,1,unreviewed,
-X06470,src/mvdm-host/wow32/wcall16.c,replace,563,532,1,2,unreviewed,
-X06471,src/mvdm-host/wow32/wcall16.c,insert,565,535,0,1,unreviewed,
-X06472,src/mvdm-host/wow32/wcall16.c,insert,600,551,0,1,unreviewed,
-X06473,src/mvdm-host/wow32/wcall16.c,replace,623,575,3,2,unreviewed,
-X06474,src/mvdm-host/wow32/wcall16.c,replace,629,580,1,1,unreviewed,
-X06475,src/mvdm-host/wow32/wcall16.c,insert,696,585,0,1,unreviewed,
-X06476,src/mvdm-host/wow32/wcall16.c,insert,706,597,0,1,unreviewed,
-X06477,src/mvdm-host/wow32/wcall16.c,insert,781,671,0,1,unreviewed,
-X06478,src/mvdm-host/wow32/wcall16.c,insert,842,700,0,1,unreviewed,
-X06479,src/mvdm-host/wow32/wcall16.c,insert,864,721,0,1,unreviewed,
-X06480,src/mvdm-host/wow32/wcall16.c,insert,938,796,0,54,unreviewed,
-X06481,src/mvdm-host/wow32/wcntl32.c,insert,17,17,0,2,unreviewed,
-X06482,src/mvdm-host/wow32/wcntl32.c,replace,107,109,1,1,unreviewed,
-X06483,src/mvdm-host/wow32/wcntl32.c,replace,113,115,1,1,unreviewed,
-X06484,src/mvdm-host/wow32/wcntl32.c,replace,131,133,1,1,unreviewed,
-X06485,src/mvdm-host/wow32/wcntl32.c,replace,137,139,1,1,unreviewed,
-X06486,src/mvdm-host/wow32/wcntl32.c,replace,186,188,1,1,unreviewed,
-X06487,src/mvdm-host/wow32/wcntl32.c,replace,200,202,1,1,unreviewed,
-X06488,src/mvdm-host/wow32/wcntl32.c,replace,238,240,1,1,unreviewed,
-X06489,src/mvdm-host/wow32/wcntl32.c,replace,252,254,1,1,unreviewed,
-X06490,src/mvdm-host/wow32/wcntl32.c,replace,307,309,1,1,unreviewed,
-X06491,src/mvdm-host/wow32/wcntl32.c,replace,314,316,1,1,unreviewed,
-X06492,src/mvdm-host/wow32/wcntl32.c,replace,396,398,1,1,unreviewed,
-X06493,src/mvdm-host/wow32/wcntl32.c,replace,406,408,1,1,unreviewed,
-X06494,src/mvdm-host/wow32/wcntl32.c,insert,443,445,0,2,unreviewed,
-X06495,src/mvdm-host/wow32/wcntl32.c,insert,451,455,0,2,unreviewed,
-X06496,src/mvdm-host/wow32/wcntl32.c,replace,454,460,4,7,unreviewed,
-X06497,src/mvdm-host/wow32/wcntl32.c,insert,459,468,0,2,unreviewed,
-X06498,src/mvdm-host/wow32/wcntl32.c,replace,541,552,1,1,unreviewed,
-X06499,src/mvdm-host/wow32/wcntl32.c,replace,562,573,1,1,unreviewed,
-X06500,src/mvdm-host/wow32/wcntl32.c,replace,580,591,1,1,unreviewed,
-X06501,src/mvdm-host/wow32/wcntl32.c,replace,586,597,1,1,unreviewed,
-X06502,src/mvdm-host/wow32/wcntl32.c,replace,720,731,1,1,unreviewed,
-X06503,src/mvdm-host/wow32/wcntl32.c,replace,753,764,1,1,unreviewed,
-X06504,src/mvdm-host/wow32/wcntl32.c,replace,817,828,1,1,unreviewed,
-X06505,src/mvdm-host/wow32/wcntl32.c,replace,828,839,1,1,unreviewed,
-X06506,src/mvdm-host/wow32/wcntl32.c,replace,848,859,1,1,unreviewed,
-X06507,src/mvdm-host/wow32/wcntl32.c,replace,856,867,1,1,unreviewed,
-X06508,src/mvdm-host/wow32/wcntl32.c,replace,873,884,1,1,unreviewed,
-X06509,src/mvdm-host/wow32/wcntl32.c,replace,880,891,1,1,unreviewed,
-X06510,src/mvdm-host/wow32/wcntl32.c,replace,895,906,1,1,unreviewed,
-X06511,src/mvdm-host/wow32/wcntl32.c,replace,901,912,1,1,unreviewed,
-X06512,src/mvdm-host/wow32/wcntl32.c,replace,955,966,1,1,unreviewed,
-X06513,src/mvdm-host/wow32/wcntl32.c,replace,965,976,1,1,unreviewed,
+X06464,src/mvdm-host/wow32/walias.h,insert,20,20,0,2,pending-owner-decision,s23-walias-header-review.md: Explicit B GDI alias declaration required by modern GDI handle binding.
+X06465,src/mvdm-host/wow32/walias.h,insert,79,67,0,1,restored-delivered,P84: restore original DEBUG branch extent; remove standalone line79; 253 retained original diagnostic mappings checked. Whole-file review and delivery pending.; P84 build/dual26/core6/Full32 passed
+X06466,src/mvdm-host/wow32/walias.h,replace,115,104,2,2,pending-owner-decision,s23-walias-header-review.md: Original private ENTRYWOW table has no valid modern-host provider; original conversion would dereference invalid table.
+X06467,src/mvdm-host/wow32/walias.h,insert,253,242,0,3,pending-owner-decision,s23-walias-header-review.md: Original COPYDATA cleanup reads mutable payload and dereferences failed allocation; call-owned union preserves exact allocations and successful acquisition.
+X06468,src/mvdm-host/wow32/walias.h,insert,271,263,0,4,pending-owner-decision,s23-walias-header-review.md: HWND0 is not a success discriminator; DDE conversion and packed packet ownership must survive to native PostMessage result.
+X06469,src/mvdm-host/wow32/wcall16.c,insert,126,94,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06470,src/mvdm-host/wow32/wcall16.c,replace,563,532,1,2,pending-owner-decision,s23-wcall16-review.md: Native admission refusal must not return initialized argument length.
+X06471,src/mvdm-host/wow32/wcall16.c,insert,565,535,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06472,src/mvdm-host/wow32/wcall16.c,insert,600,551,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06473,src/mvdm-host/wow32/wcall16.c,replace,623,575,3,2,pending-owner-decision,s23-wcall16-review.md: Native admission refusal must propagate FALSE.
+X06474,src/mvdm-host/wow32/wcall16.c,replace,629,580,1,1,pending-owner-decision,s23-wcall16-review.md: Original frame owner is bound behind the public lifetime admission boundary.
+X06475,src/mvdm-host/wow32/wcall16.c,insert,696,585,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06476,src/mvdm-host/wow32/wcall16.c,insert,706,597,0,1,pending-owner-decision,s23-wcall16-review.md: Existing unsupported FASTBOPPING exclusion occupies an originally empty arm; selected source mapping retained.
+X06477,src/mvdm-host/wow32/wcall16.c,insert,781,671,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06478,src/mvdm-host/wow32/wcall16.c,insert,842,700,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06479,src/mvdm-host/wow32/wcall16.c,insert,864,721,0,1,restored-delivered,s23-wcall16-review.md: original conditional extent restored; X06471 compensation merged into X06470; no functional change; delivery pending; P84 build/dual26/core6/Full32 passed
+X06480,src/mvdm-host/wow32/wcall16.c,insert,938,796,0,54,pending-owner-decision,s23-wcall16-review.md: Cleanup resource classification and abnormal callback continuation restoration remain at original TD owner.
+X06481,src/mvdm-host/wow32/wcntl32.c,insert,17,17,0,2,pending-owner-decision,s23-wcntl32-review.md: Explicit interface for existing C message resource owner.
+X06482,src/mvdm-host/wow32/wcntl32.c,replace,107,109,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06483,src/mvdm-host/wow32/wcntl32.c,replace,113,115,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06484,src/mvdm-host/wow32/wcntl32.c,replace,131,133,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06485,src/mvdm-host/wow32/wcntl32.c,replace,137,139,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06486,src/mvdm-host/wow32/wcntl32.c,replace,186,188,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06487,src/mvdm-host/wow32/wcntl32.c,replace,200,202,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06488,src/mvdm-host/wow32/wcntl32.c,replace,238,240,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06489,src/mvdm-host/wow32/wcntl32.c,replace,252,254,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06490,src/mvdm-host/wow32/wcntl32.c,replace,307,309,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06491,src/mvdm-host/wow32/wcntl32.c,replace,314,316,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06492,src/mvdm-host/wow32/wcntl32.c,replace,396,398,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06493,src/mvdm-host/wow32/wcntl32.c,replace,406,408,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06494,src/mvdm-host/wow32/wcntl32.c,insert,443,445,0,2,pending-owner-decision,s23-wcntl32-review.md: CB_DIR captured acquisition kind prevents borrowed-pointer free and repeated mapping release.
+X06495,src/mvdm-host/wow32/wcntl32.c,insert,451,455,0,2,pending-owner-decision,s23-wcntl32-review.md: CB_DIR captured acquisition kind prevents borrowed-pointer free and repeated mapping release.
+X06496,src/mvdm-host/wow32/wcntl32.c,replace,454,460,4,7,pending-owner-decision,s23-wcntl32-review.md: CB_DIR captured acquisition kind prevents borrowed-pointer free and repeated mapping release.
+X06497,src/mvdm-host/wow32/wcntl32.c,insert,459,468,0,2,pending-owner-decision,s23-wcntl32-review.md: CB_DIR captured acquisition kind prevents borrowed-pointer free and repeated mapping release.
+X06498,src/mvdm-host/wow32/wcntl32.c,replace,541,552,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06499,src/mvdm-host/wow32/wcntl32.c,replace,562,573,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06500,src/mvdm-host/wow32/wcntl32.c,replace,580,591,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06501,src/mvdm-host/wow32/wcntl32.c,replace,586,597,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06502,src/mvdm-host/wow32/wcntl32.c,replace,720,731,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06503,src/mvdm-host/wow32/wcntl32.c,replace,753,764,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06504,src/mvdm-host/wow32/wcntl32.c,replace,817,828,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06505,src/mvdm-host/wow32/wcntl32.c,replace,828,839,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06506,src/mvdm-host/wow32/wcntl32.c,replace,848,859,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06507,src/mvdm-host/wow32/wcntl32.c,replace,856,867,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06508,src/mvdm-host/wow32/wcntl32.c,replace,873,884,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06509,src/mvdm-host/wow32/wcntl32.c,replace,880,891,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06510,src/mvdm-host/wow32/wcntl32.c,replace,895,906,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06511,src/mvdm-host/wow32/wcntl32.c,replace,901,912,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06512,src/mvdm-host/wow32/wcntl32.c,replace,955,966,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
+X06513,src/mvdm-host/wow32/wcntl32.c,replace,965,976,1,1,pending-owner-decision,s23-wcntl32-review.md: Call-owned heap token records successful allocation and releases once across normal and exceptional copy boundaries.
 X06514,src/mvdm-host/wow32/wcommdlg.c,insert,24,24,0,2,unreviewed,
 X06515,src/mvdm-host/wow32/wcommdlg.c,insert,67,37,0,1,unreviewed,
 X06516,src/mvdm-host/wow32/wcommdlg.c,insert,68,40,0,1,unreviewed,

@@ -205,7 +205,7 @@ endforeach()
 get_target_property(abort_inputs image_cpu40_descriptor_domain_fixture_exe WORKER_LINK_INPUTS)
 list(REMOVE_ITEM abort_inputs "obj/tests/cpu40_descriptor_domain_fixture.obj")
 worker_link("wow-callback-abort-ccpu.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
-  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib ole32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/wow_abort_ccpu.obj" "obj/tests/wow_abort_tls.obj"
     "obj/ccpu/c_main.obj" "obj/tests/callback/lease.obj" ${abort_inputs})
 worker_group(wow-callback-abort-ccpu "wow-callback-abort-ccpu.exe")
