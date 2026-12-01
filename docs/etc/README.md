@@ -1,5 +1,7 @@
 # Supporting Material
 
+[Production queue/state audit](evidence/queue-state-audit.md) records the completed source lifecycle review.
+
 [Win30 ROM/UMB boundary repair](evidence/t485-s1/s23-win30-rom-umb-repair.md) records the active fullscreen-font investigation and final-package verification status.
 
 [T485 S15 P30 XP button delivery](evidence/t485-s1/n022-button.md) records the original migration, paired ABI and final-package controls/SOL evidence.
@@ -2744,3 +2746,5 @@ post-publication targeted checks.
 
 - [S23 approved closure](evidence/t485-s1/s23-closure.md).
 - [S23 closure receipt](evidence/t485-s1/s23-closure-result.json).
+
+[T485 S24 cleanup execution](evidence/t485-s24/plan.md) tracks per-item implementation and delivery.

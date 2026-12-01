@@ -2,11 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T485 S24** (Ordinary Mode), non-mvdm XP mirror-diff minimization.
+**Active: M0 T485 S24** (Ordinary Mode), non-mirror queue and state ownership cleanup.
 S21 audio completes with runtime2 final-package Full28/28.
 [Closure](../etc/evidence/t485-s1/s21-closure.md),
 [receipt](../etc/evidence/t485-s1/s21-final-result.json).
-All159 migration directories remain complete. T485 continues through S22-S25;
+All159 migration directories remain complete. T485 continues through S22-S26;
 Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 [Working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
@@ -15,22 +15,22 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T485 S24, Ordinary Mode. |
-| Candidate Proposal | [XP baseline migration](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner approved current residual ledger and S23 closure, requested S24 brief; existing S22-S25 plan governs this admission. |
-| Objective | Review all remaining non-mvdm XP differences in DIR/file-line order; restore original units unless concrete functional, ABI or modern-host boundary evidence requires a minimal difference. |
-| Reference Baseline | XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89 raw objects. S24 non-mvdm267files,168 nonerror-identical,99 differing;881points/32922lines. Unchanged P102 final package Full32/32. |
-| Files And ABI Surface | Existing s22-files.csv/s22-points.csv non-mvdm rows and direct coupled consumers; CSR/LPC, BASE, SDK, USER and OLE boundaries. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Whole file and coupled edits before build. Ordinary substantive P: cached full build, dual publication, targeted tests, commit/push. Every10 completed files and S closure require Full; unchanged failed/unexecuted gates only may be retried. |
-| Expected Markers | All99 files and881 snapshot points have explicit restored or evidence-backed minimal dispositions, synchronized main/pending records and final-package delivery evidence. |
-| Asset Needs | Pinned XP raw Git objects, existing ledgers, product build and original guest test media. |
-| Constraints | Raw-byte-sensitive counts include newline/EOF/#line; only proven original#error exclusions. Examine unconditional omissions by function/declaration/table, not entire-subsystem assumptions. Preserve original guest, original C1/C2/DLL boundaries and architecture rules. No unused-code rationale, new exclusion guards or complexity transfer to shims. |
-| Non-goals | Do not restart completed S23 host review without invalidated evidence/direct dependencies. S25 owns final guest and historical reconciliation. Win95 restart-to-DOS remains outside T485. |
-| Reporting Requirements | Each file entry/end: scope, point/line before-after-delta, evidence, restored/residual units, cumulative/global totals and delivery status. |
-| Stop Conditions | Missing original/exclusion evidence must be resolved; material new boundary or unapproved mirror growth needs owner disposition. |
-| Exit Criteria | All assigned files/points resolved or owner-dispositioned, ledgers synchronized, architecture/quality review and required final delivery complete. |
-| Original Owner Request | Continue XP mirror minimization through S24 non-mvdm, then S25; original-first and concrete evidence for every residual. |
-| Similar-Issue Sweep | Unjustified USER/OLE omissions, stale ABI declarations, line/format fragments, redundant host bindings and hidden outward dependencies. |
+| Candidate Proposal | [Queue/state cleanup](../proposals/proposal-redundant-queue-state-machine-cleanup-001.md). |
+| Admission And Approval | Owner inserts cleanup as S24; original non-mvdm S24 moves to S25, final S25 to S26. Each item gets a P and small five-step delivery; S closure gets Full. |
+| Objective | Implement source-proven redundant machinery, resource-lifecycle and obsolete-code dispositions without another queue or state machine. |
+| Reference Baseline | Closed S23 P102 package; completed 328-file/58-mechanism audit; eight machinery candidates and separately listed correctness/structural items. |
+| Files And ABI Surface | Non-mirror production files and coupled tests/build bindings in the [37-item register](../etc/evidence/t485-s24/items.csv). |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md). |
+| Verification | Each P: cached full build, dual publication, targeted tests, commit, push. S closure: cached full build, dual publication, Full, commit, push; final-package evidence. |
+| Expected Markers | Every item implemented/verified/delivered or explicitly disproved with current evidence; no unresolved ownership gap or silent scope deletion. |
+| Asset Needs | Existing cached build and tests, approved runtime/guest fixtures; no new guest media. |
+| Constraints | Preserve other-session edits, original guest, required concurrency, callback lifetimes and NTSRV authority. No new application queue or duplicate state machine. Mirror edits follow existing approval rules. |
+| Non-goals | S25 non-mvdm mirror minimization and S26 final guest reconciliation; unrelated program-identity redesign. |
+| Reporting Requirements | Per-P finding, files, behavior, removed handoffs/state, tests, publication/commit/push; cumulative items and machinery reductions. |
+| Stop Conditions | Resolve contradicted audit evidence before editing; request approval for material unapproved boundary/mirror changes. |
+| Exit Criteria | All37 register items resolved; architecture/quality review, final Full and coherent publication committed/pushed. |
+| Original Owner Request | Insert S24 state-machine cleanup using the audit list, one P/small five-step delivery per item, big five-step S closure. |
+| Similar-Issue Sweep | Same-thread forwarding, duplicated completion state, unowned handles/buffers, premature release and obsolete production surfaces. |
 
 ## Side audio follow-up
 
@@ -47,10 +47,10 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S24 Progress
 
-Admitted;0/99 differing files reviewed,881/881 snapshot points unreviewed.
-Active pending ledger0. First file in existing DIR order:
-src/non-mvdm/base/ntdll/csrutil.c (5points/240lines).
-No S24 source edit/build/publication/test is claimed yet.
+P1 Q002 verified: cached build, dual publication, frontend208/0 and Product8/8.
+Commit/push pending; 0/37 delivered, 0/8 machinery reductions delivered.
+[Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
+has no source changes and resumes as S25 (99files/881points).
 
 ## S23 Closure Record
 

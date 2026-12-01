@@ -1,0 +1,46 @@
+# T485 S24 - Queue and state ownership cleanup
+
+Owner admitted this S on 2026-12-01. [Current](../../../states/CURRENT.md)
+is the active authority. Original non-mvdm S24 moves to S25; original final
+reconciliation S25 moves to S26. Preserve their scope and existing evidence.
+
+## Scope and ordered delivery
+
+Use the completed [source audit](../queue-state-audit.md) and
+[production snapshot](../queue-state-production-files.csv). The
+[item register](items.csv) assigns 37 P deliveries in finding order: eight
+machinery reductions plus the separately recorded correctness and obsolete-code
+items. Repeated mentions of one shared fix are one item, not duplicate commits.
+Retained mechanisms are not changes. Recheck current callers before each item;
+record a disproved finding explicitly rather than making an unnecessary change.
+
+Each P completes its whole ownership change, then cached full build, publication
+to assets/release and O:/WINNT/SYSTEM32, relevant tests on that final package,
+commit and push. No later item starts implementation before that delivery.
+S closure runs the big five-step delivery including Full and reconciles every
+row, remaining actual handoffs and source/package identities. Audit completion
+is not implementation completion. Do not add queues or a parallel state machine.
+
+Only non-mirror production code and its directly coupled tests/build bindings
+are cleanup targets. Preserve original guest binaries and mirror semantics.
+Read original callers as evidence; any necessary mirror edit must follow current
+architecture and diff approvals rather than silently expanding this cleanup.
+Retain required cross-thread/process handoffs, native message affinity, exact
+completion identity and NTSRV lifecycle authority. Report each item's removed
+mechanism, resource/error contract, tests, publication and commit/push state.
+
+Other-session repository cleanup is already present in this shared worktree.
+Preserve it and exclude it from product commits unless separately authorized;
+never reset or stage all changes indiscriminately. No alternate worktree or
+parallel build tree is created. Disposable build evidence stays under build;
+temporary installations use O:/tmp under the existing cleanup policy.
+
+## Starting state
+
+S23 is owner-closed at P102; original S24 had zero source edits/deliveries.
+S24 cleanup starts at 0/37 delivered and 0/8 machinery reductions delivered.
+First P owns Q002's seven invalid-key early returns; mirror diff target is zero.
+
+## Deliveries
+
+- [P1 frontend event ownership](p1.md): build, dual publication and targeted acceptance passed; commit/push pending.

@@ -5,16 +5,20 @@
 Owner request dated 2026-11-20: audit and repair unnecessary queues, state
 machines and handoff layers, especially same-thread logical decoupling that
 should use inward implementation ownership or an inner-defined callback.
-This is a queued T candidate, not an admission or numeric T allocation.
-[Queue](../states/QUEUE.md) owns its position; the active task is unchanged.
+Owner admits implementation as M0 T485 S24 on 2026-12-01; the former standalone candidate is no longer queued.
+[Current](../states/CURRENT.md) owns the active packet and links its ordered per-item execution register.
 
 ## Scope and evidence
 
-Inventory production host components in the six architecture layers, including
-shared libraries, compat, mirror integration boundaries, common, frontend-base,
+Inventory non-mirror production host components, including
+shared libraries, compat, common, frontend-base,
 worker-base and executable/DLL composition. Follow actual producer/consumer
 chains and indirect callback targets. Search tools identify candidates; names
 such as queue, dispatch or state alone do not prove redundancy.
+
+Owner scope clarification: mirror files are excluded from this audit and its
+cleanup targets. Read them only as caller/provider/lifetime evidence when
+tracing non-mirror mechanisms; their separate mirror audit remains unchanged.
 
 Process component/file paths in stable directory order and keep one tracked
 record per complete mechanism. Record:
@@ -91,3 +95,10 @@ T483 S14 P161/P163 removed eight artificial COMMAND/control handoffs; one
 Console cleanup handoff remains with an actual thread-transfer requirement.
 [Evidence](../../artifacts/mvdm-audit/t483-c-layer-dependencies/s14-control-callbacks.md).
 Do not reclassify these as outstanding; the wider inventory remains queued.
+
+## Source audit completed — 2026-12-01
+
+The owner authorized the production audit. [Inventory and findings](../etc/evidence/queue-state-audit.md)
+record 328 reviewed production files, 58 mechanism records and eight machinery simplification candidates. Source follow-ups are resolved; implementation and runtime validation remain pending. This does not close the cleanup
+package or replace the concurrently active mirror-audit packet. No product
+changes have been made by this audit.

@@ -1,0 +1,226 @@
+{
+  "packet": "M0 T485 S24 P1",
+  "finding": "Q002",
+  "result": "verified",
+  "production": "src/common/base_srv/frontend_client.c",
+  "repair": "Validate seven frontend keys before allocating the asynchronous RPC event; keep connection and failure precedence.",
+  "mirror_diff_points": 0,
+  "mirror_diff_lines": 0,
+  "new_state_machines": 0,
+  "build_exit": 0,
+  "publish_exit": 0,
+  "published_images": 13,
+  "publication": [
+    {
+      "sha256": "150415B7D6C66045EDAF48C9FDE38919BDBCCE5EBB94EB2C640BBA5C58193651",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "150415B7D6C66045EDAF48C9FDE38919BDBCCE5EBB94EB2C640BBA5C58193651",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "C17450F291FB0646D531BCED8D6D739666A585A26D520A80352DECD65AE321DA",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "C17450F291FB0646D531BCED8D6D739666A585A26D520A80352DECD65AE321DA",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "6D6882F93A3E11D6F9BF5B0194DC5ADACCEF891D334482E4D1EB3E4E2C3DD67D",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "6D6882F93A3E11D6F9BF5B0194DC5ADACCEF891D334482E4D1EB3E4E2C3DD67D",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F81F045D0DC39DEC1101941EA724BC0C5B69600CDE00DD703D4FEED81528D152",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "F81F045D0DC39DEC1101941EA724BC0C5B69600CDE00DD703D4FEED81528D152",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "955488EE6202C4B1DBF4553142C594B57847D35D6DF15AD65AD75C21AA2B4609",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "955488EE6202C4B1DBF4553142C594B57847D35D6DF15AD65AD75C21AA2B4609",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "79F05E009B88C35372FB468C888D0A7AC7505F717F22B16796EA3CDB9D208221",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "79F05E009B88C35372FB468C888D0A7AC7505F717F22B16796EA3CDB9D208221",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "2D13587DD1C6CD22CA6BCE01D7F9426E00D011AAA1FBC1A9D7DE272711CB28C9",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "2D13587DD1C6CD22CA6BCE01D7F9426E00D011AAA1FBC1A9D7DE272711CB28C9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "038DDFF07C772C8AD72EA12B28B36E5D01E2CCB3312916A79C2EEFF03061D280",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "038DDFF07C772C8AD72EA12B28B36E5D01E2CCB3312916A79C2EEFF03061D280",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "9D3A61C08233C10F47A3A6E1B040B99C12A39657B579A81960923359E683D1EA",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "9D3A61C08233C10F47A3A6E1B040B99C12A39657B579A81960923359E683D1EA",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "99E4A0A8D0E3451CDF316F47761F233A697C9F4FF188AD42C8D3246DDF948310",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "99E4A0A8D0E3451CDF316F47761F233A697C9F4FF188AD42C8D3246DDF948310",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "B20135411F3C851951CAB223D51FAD15EEA75BCA7F043C4D9EAA2B47D45878DC",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "B20135411F3C851951CAB223D51FAD15EEA75BCA7F043C4D9EAA2B47D45878DC",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "560AE25E579CB03F2BF166D768F038382317E845705BF35436D781AA11E6A898",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "560AE25E579CB03F2BF166D768F038382317E845705BF35436D781AA11E6A898",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "203B591DDD99C9B95CF7B1BC7F6060F767BC0C1B98E096AA18CCCC4AD70A01EB",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "203B591DDD99C9B95CF7B1BC7F6060F767BC0C1B98E096AA18CCCC4AD70A01EB",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "targeted": {
+    "checks": 208,
+    "failures": 0,
+    "exit": 0,
+    "handle_delta": 0
+  },
+  "product_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1221,
+      "CleanupMs": 479,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 20682,
+      "CleanupMs": 467,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 21425,
+      "CleanupMs": 473,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19399,
+      "CleanupMs": 348,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 174,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65771,
+      "CleanupMs": 409,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 44472,
+      "CleanupMs": 431,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 45905,
+      "CleanupMs": 485,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "attempts": [
+    "Fixture initially missed four RPC link stubs; corrected before final test.",
+    "Restricted test process failed before main; identical native test passed in normal host context.",
+    "First Product attempt used Windows PowerShell 5 and stopped at a static API compatibility check; final run used project pwsh.",
+    "Restricted publication/runtime stage lacked destination permission; authorized publication and final normal-context Product passed."
+  ],
+  "evidence_root": "build/t485-s24/p1"
+}

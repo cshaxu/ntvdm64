@@ -413,7 +413,7 @@ worker_link("common-worker-control-test.exe" "/nologo /subsystem:console /out:$o
   INPUTS "obj/tests/common_worker_control.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/tests/common_frontend_control.obj" "${NTVDM_REPO}/test/common/rpc/frontend_control_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-frontend-control-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/common_frontend_control.obj" "common-rpc.lib" "lib-rpc.lib")
+  INPUTS "obj/tests/common_frontend_control.obj" "obj/common/frontend_rpc_client.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/tests/common_native_command.obj" "${NTVDM_REPO}/test/common/rpc/native_command_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-native-command-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_native_command.obj" "common-rpc.lib" "lib-rpc.lib")
