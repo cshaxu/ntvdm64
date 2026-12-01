@@ -40,7 +40,6 @@ char szSysErrMsg[MAX_PATH]="";
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif
-#line 43
 
 /* Use Unicode to work properly with NT's MUI technology */
 wchar_t wszHideMouseMenuStr[64];
@@ -101,8 +100,12 @@ void nls_init(void)
 		       )
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
 #endif
-#line 109
 	 ||
 	!LoadStringW(GetModuleHandle(NULL),
 		     SM_HIDE_MOUSE,

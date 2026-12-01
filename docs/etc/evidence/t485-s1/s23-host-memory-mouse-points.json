@@ -1,0 +1,2134 @@
+{
+  "scope": "S23 P68 ordered files297-300",
+  "files": [
+    {
+      "before": {
+        "order": 768,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mem.c",
+        "original_blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+        "original_sha256": "1d3e8d06438fe8881691c092886e77b87a0100bb835bfe01867bd353925674f0",
+        "current_sha256": "735bb68473233683a4d636def0f40ab61fc36c5fb2435a4fc7219168a66801fb",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 47,
+        "raw_lines": 157,
+        "nonerror_points": 21,
+        "nonerror_lines": 26,
+        "exclusions": 26,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 768,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mem.c",
+        "original_blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+        "original_sha256": "1d3e8d06438fe8881691c092886e77b87a0100bb835bfe01867bd353925674f0",
+        "current_sha256": "9e7d5ac0599b2e60b4d1d0a13f2d4d60244be569233d03121991452ff5633089",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 40,
+        "raw_lines": 187,
+        "nonerror_points": 3,
+        "nonerror_lines": 9,
+        "exclusions": 26,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 29,
+          "current_line": 28,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 29\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 42,
+          "current_line": 42,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "#include \"compat/include/physical_mapping_host.h\"\n#line 42\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 53,
+          "current_line": 52,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 53\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 177,
+          "current_line": 176,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 177\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 252,
+          "current_line": 252,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "    if (!mvdm_softpc_physical_mapping_initialize(intelMem, MaxIntelMemorySize)) {\n        FreeIntelMemory();\n        return((IU8 *) NULL);\n    }\n#line 252\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 286,
+          "current_line": 291,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "    mvdm_softpc_physical_mapping_release();\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 287,
+          "current_line": 293,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 287\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 368,
+          "current_line": 374,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 368\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 455,
+          "current_line": 456,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 455\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 650,
+          "current_line": 650,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 650\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 705,
+          "current_line": 705,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 705\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 745,
+          "current_line": 745,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 745\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 893,
+          "current_line": 891,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 893\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 943,
+          "current_line": 941,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 943\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 982,
+          "current_line": 978,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 982\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1007,
+          "current_line": 1001,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1007\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1031,
+          "current_line": 1024,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1031\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1041,
+          "current_line": 1033,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1041\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1088,
+          "current_line": 1078,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1088\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1308,
+          "current_line": 1297,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1308\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1363,
+          "current_line": 1348,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1363\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 42,
+          "current_line": 42,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 252,
+          "current_line": 254,
+          "removed": 0,
+          "added": 5
+        },
+        {
+          "kind": "insert",
+          "original_line": 286,
+          "current_line": 293,
+          "removed": 0,
+          "added": 2
+        }
+      ],
+      "checked": 1158,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 26,
+      "original_register": [
+        {
+          "id": "X05883",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "29",
+          "current_line": "28",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05884",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "42",
+          "current_line": "42",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05885",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "53",
+          "current_line": "52",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05886",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "177",
+          "current_line": "176",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05887",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "252",
+          "current_line": "252",
+          "removed": "0",
+          "added": "5",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05888",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "286",
+          "current_line": "291",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05889",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "287",
+          "current_line": "293",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05890",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "368",
+          "current_line": "374",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05891",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "455",
+          "current_line": "456",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05892",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "650",
+          "current_line": "650",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05893",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "705",
+          "current_line": "705",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05894",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "745",
+          "current_line": "745",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05895",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "893",
+          "current_line": "891",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05896",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "943",
+          "current_line": "941",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05897",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "982",
+          "current_line": "978",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05898",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1007",
+          "current_line": "1001",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05899",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1031",
+          "current_line": "1024",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05900",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1041",
+          "current_line": "1033",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05901",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1088",
+          "current_line": "1078",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05902",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1308",
+          "current_line": "1297",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05903",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "1363",
+          "current_line": "1348",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05884",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "42",
+          "current_line": "42",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Physical mapping declarations supply the selected original allocator and original VdmSetPhysRecStructs callers. Pinned XP MVDM has declarations/callers but no selected CCPU implementation of that setter; modern per-context backing storage is in B."
+        },
+        {
+          "id": "X05887",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "252",
+          "current_line": "254",
+          "removed": "0",
+          "added": "5",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Initialize the mapping slots before the original void VdmSetPhysRecStructs can publish mappings. Allocation failure must roll back Intel memory, not silently fail later in a void setter. Actual WOW shared-clock allocation uses VdmAddVirtualMemory and this mapping."
+        },
+        {
+          "id": "X05888",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+          "kind": "insert",
+          "original_line": "286",
+          "current_line": "293",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: FreeIntelMemory follows sas_term during config.c resize before sas_init. Release removes mappings and aliases for the old allocation; context teardown alone leaves stale records and causes subsequent initialize to reject the same context."
+        }
+      ],
+      "retired_ids": [
+        "X05883",
+        "X05885",
+        "X05886",
+        "X05889",
+        "X05890",
+        "X05891",
+        "X05892",
+        "X05893",
+        "X05894",
+        "X05895",
+        "X05896",
+        "X05897",
+        "X05898",
+        "X05899",
+        "X05900",
+        "X05901",
+        "X05902",
+        "X05903"
+      ]
+    },
+    {
+      "before": {
+        "order": 769,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mouse.c",
+        "original_blob": "745764812667cc615c45e226439b8b35b30ffc2f",
+        "original_sha256": "bced46897b9cbbb2923ed0a25e8e65af9543eb546679c81ef014875b00e5301c",
+        "current_sha256": "47a9ae895317e4ea962582df6dedd239f6f4a750c1cd9f63b1bd9064f987374f",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 45,
+        "raw_lines": 831,
+        "nonerror_points": 45,
+        "nonerror_lines": 97,
+        "exclusions": 18,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 769,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mouse.c",
+        "original_blob": "745764812667cc615c45e226439b8b35b30ffc2f",
+        "original_sha256": "bced46897b9cbbb2923ed0a25e8e65af9543eb546679c81ef014875b00e5301c",
+        "current_sha256": "fcc52639cfdba97916d9e3d32e29a6536856b8d859f889f197a76fbef563339a",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 103,
+        "raw_lines": 1323,
+        "nonerror_points": 7,
+        "nonerror_lines": 61,
+        "exclusions": 18,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 33,
+          "current_line": 33,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "#include \"compat/include/mvdm_softpc_mouse_guest.h\"\nextern void mouse_pointer_route_changed(int); /* DIVERGENCE(MVDM-HOST-DIV-906): mouse state owner. */\nBOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *,MOUSE_VECTOR *,int *,int *,BOOL *,\n    BOOL,BOOL *,IS16 *,IS16 *);\n#include \"compat/include/mvdm_softpc_wow_page_domain.h\"\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 35,
+          "current_line": 40,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 35\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 72,
+          "current_line": 65,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 59\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 73,
+          "current_line": 68,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 73\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 134,
+          "current_line": 127,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 131\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 135,
+          "current_line": 130,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 135\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 337,
+          "current_line": 332,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 336\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 338,
+          "current_line": 335,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 338\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 340,
+          "current_line": 338,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 340\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 344,
+          "current_line": 343,
+          "removed": 0,
+          "added": 5,
+          "old": "",
+          "new": "if(mvdm_softpc_mouse_route_active())\n   {\n   confine.bF7 = confine.bF8 = FALSE;\n   bFunctionZeroReset = TRUE;\n   }\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 396,
+          "current_line": 349,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 345\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 397,
+          "current_line": 352,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 397\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 425,
+          "current_line": 369,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 413\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 426,
+          "current_line": 372,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 426\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 436,
+          "current_line": 383,
+          "removed": 1,
+          "added": 1,
+          "old": "if(sc.ScreenState == WINDOWED && bPointerOff)\n",
+          "new": "if((sc.ScreenState == WINDOWED && bPointerOff) || mvdm_softpc_mouse_route_active())\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 438,
+          "current_line": 385,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "   if(mvdm_softpc_mouse_route_active()) bFunctionZeroReset = FALSE;\n#line 438\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 515,
+          "current_line": 393,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 444\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 516,
+          "current_line": 396,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 516\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 550,
+          "current_line": 415,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 534\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 551,
+          "current_line": 418,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 551\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 566,
+          "current_line": 433,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 565\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 567,
+          "current_line": 436,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 567\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 570,
+          "current_line": 440,
+          "removed": 0,
+          "added": 4,
+          "old": "",
+          "new": "if(!mvdm_softpc_mouse_apply(mcs,counter,&old_x,&old_y,&bPointerInSamePlace,\n                          bFunctionZeroReset,&bFunctionFour,&newF4x,&newF4y))\n{\n#line 570\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 579,
+          "current_line": 447,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 573\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 580,
+          "current_line": 450,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 580\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 583,
+          "current_line": 454,
+          "removed": 0,
+          "added": 4,
+          "old": "",
+          "new": "}\n(void)mvdm_softpc_wow_page_domain_publish_cursor((long)mcs->position.x,\n                                                 (long)mcs->position.y);\n#line 583\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 619,
+          "current_line": 493,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 618\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 620,
+          "current_line": 496,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 620\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 731,
+          "current_line": 505,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 628\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 732,
+          "current_line": 508,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 732\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 749,
+          "current_line": 522,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 745\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 750,
+          "current_line": 525,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 750\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1076,
+          "current_line": 657,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 881\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1077,
+          "current_line": 660,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1077\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1831,
+          "current_line": 1376,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1792\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1832,
+          "current_line": 1379,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1832\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1886,
+          "current_line": 1393,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1845\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1887,
+          "current_line": 1396,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1887\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2308,
+          "current_line": 1799,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2289\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2309,
+          "current_line": 1802,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2309\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2485,
+          "current_line": 1906,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2412\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2486,
+          "current_line": 1909,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2486\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2565,
+          "current_line": 1922,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2498\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2566,
+          "current_line": 1925,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 2566\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 2720,
+          "current_line": 2080,
+          "removed": 0,
+          "added": 37,
+          "old": "",
+          "new": "\nBOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *counter,\n    int *old_x,int *old_y,BOOL *unchanged,BOOL resetting,BOOL *position_set,\n    IS16 *new_x,IS16 *new_y)\n{\n    mvdm_mouse_bridge *state=mvdm_softpc_mouse_current();\n    mvdm_mouse_input_sample input;\n    half_word mode=(half_word)current_video_mode;\n    DWORD error=mvdm_softpc_mouse_prepare(state,virtual_screen.bottom_right.x,\n        virtual_screen.bottom_right.y);\n    if(error)DisplayErrorTerm(EHS_FUNC_FAILED,error,__FILE__,__LINE__);\n    if(!mvdm_softpc_mouse_next(state,&input))return FALSE;\n    /* These original reset calculations must use the selected instance too. */\n    VirtualX=virtual_screen.bottom_right.x;VirtualY=virtual_screen.bottom_right.y;\n    if(input.action==CONSOLE_MOUSE_ENTER && !resetting && !*position_set) {\n        /* The base INT33 owner may have changed position since the last IRQ.\n         * Its current guest position, not the host IRQ cache, seeds the route. */\n        *new_x=cursor->position.x;*new_y=cursor->position.y;*position_set=TRUE;\n    }\n    /* Synchronize reset/guest-set-position before consuming real movement. */\n    EmulateCoordinates(mode,0,0,&cursor->position.x,&cursor->position.y);\n    EmulateCoordinates(mode,mvdm_mouse_coordinate_delta(cursor->position.x,input.dx),\n        mvdm_mouse_coordinate_delta(cursor->position.y,input.dy),&cursor->position.x,&cursor->position.y);\n    counter->x=(IS16)input.dx;counter->y=(IS16)input.dy;\n    *unchanged=*old_x==cursor->position.x && *old_y==cursor->position.y;\n    *old_x=cursor->position.x;*old_y=cursor->position.y;\n    os_pointer_data.button_l=(SHORT)(input.buttons&1);\n    os_pointer_data.button_r=(SHORT)((input.buttons>>1)&1);\n    if(input.action==CONSOLE_MOUSE_LEAVE) {\n        mvdm_softpc_mouse_leave(state);\n    }\n    /* Consume the route edge on the original CPU owner, after committing\n     * guest position and route state. Do not invent POSITION callback bits. */\n    if(input.action==CONSOLE_MOUSE_ENTER || input.action==CONSOLE_MOUSE_LEAVE)\n        mouse_pointer_route_changed(input.action==CONSOLE_MOUSE_ENTER);\n    return TRUE;\n}\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 33,
+          "current_line": 33,
+          "removed": 0,
+          "added": 6
+        },
+        {
+          "kind": "insert",
+          "original_line": 344,
+          "current_line": 350,
+          "removed": 0,
+          "added": 6
+        },
+        {
+          "kind": "replace",
+          "original_line": 436,
+          "current_line": 448,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "insert",
+          "original_line": 438,
+          "current_line": 450,
+          "removed": 0,
+          "added": 2
+        },
+        {
+          "kind": "insert",
+          "original_line": 570,
+          "current_line": 584,
+          "removed": 0,
+          "added": 4
+        },
+        {
+          "kind": "insert",
+          "original_line": 583,
+          "current_line": 601,
+          "removed": 0,
+          "added": 4
+        },
+        {
+          "kind": "insert",
+          "original_line": 2720,
+          "current_line": 2742,
+          "removed": 0,
+          "added": 37
+        }
+      ],
+      "checked": 1694,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 18,
+      "original_register": [
+        {
+          "id": "X05904",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "33",
+          "current_line": "33",
+          "removed": "0",
+          "added": "5",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05905",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "35",
+          "current_line": "40",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05906",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "72",
+          "current_line": "65",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05907",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "73",
+          "current_line": "68",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05908",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "134",
+          "current_line": "127",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05909",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "135",
+          "current_line": "130",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05910",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "337",
+          "current_line": "332",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05911",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "338",
+          "current_line": "335",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05912",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "340",
+          "current_line": "338",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05913",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "344",
+          "current_line": "343",
+          "removed": "0",
+          "added": "5",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05914",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "396",
+          "current_line": "349",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05915",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "397",
+          "current_line": "352",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05916",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "425",
+          "current_line": "369",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05917",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "426",
+          "current_line": "372",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05918",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "replace",
+          "original_line": "436",
+          "current_line": "383",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05919",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "438",
+          "current_line": "385",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05920",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "515",
+          "current_line": "393",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05921",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "516",
+          "current_line": "396",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05922",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "550",
+          "current_line": "415",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05923",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "551",
+          "current_line": "418",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05924",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "566",
+          "current_line": "433",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05925",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "567",
+          "current_line": "436",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05926",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "570",
+          "current_line": "440",
+          "removed": "0",
+          "added": "4",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05927",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "579",
+          "current_line": "447",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05928",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "580",
+          "current_line": "450",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05929",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "583",
+          "current_line": "454",
+          "removed": "0",
+          "added": "4",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05930",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "619",
+          "current_line": "493",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05931",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "620",
+          "current_line": "496",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05932",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "731",
+          "current_line": "505",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05933",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "732",
+          "current_line": "508",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05934",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "749",
+          "current_line": "522",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05935",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "750",
+          "current_line": "525",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05936",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1076",
+          "current_line": "657",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05937",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1077",
+          "current_line": "660",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05938",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1831",
+          "current_line": "1376",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05939",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1832",
+          "current_line": "1379",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05940",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1886",
+          "current_line": "1393",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05941",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "1887",
+          "current_line": "1396",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05942",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2308",
+          "current_line": "1799",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05943",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2309",
+          "current_line": "1802",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05944",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2485",
+          "current_line": "1906",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05945",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2486",
+          "current_line": "1909",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05946",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2565",
+          "current_line": "1922",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05947",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2566",
+          "current_line": "1925",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05948",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2720",
+          "current_line": "2080",
+          "removed": "0",
+          "added": "37",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05904",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "33",
+          "current_line": "33",
+          "removed": "0",
+          "added": "6",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: B relative mouse input and WOW cursor projection declarations plus the C cursor-route function prototype. Actual input thread to CPU handoff and selected original geometry consumers require these interfaces."
+        },
+        {
+          "id": "X05913",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "344",
+          "current_line": "350",
+          "removed": "0",
+          "added": "6",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Software-window reset clears original confinement and establishes original reset-position semantics. The excluded hardware graphics branch cannot perform this selected software route reset."
+        },
+        {
+          "id": "X05918",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "replace",
+          "original_line": "436",
+          "current_line": "448",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Original ScreenState/bPointerOff alone do not identify the relative KVM route. Set-position must update that route as well; it reuses original mouse position semantics."
+        },
+        {
+          "id": "X05919",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "438",
+          "current_line": "450",
+          "removed": "0",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Explicit guest F4 position overrides reset-origin initialization; otherwise the first route event overwrites the guest-selected location."
+        },
+        {
+          "id": "X05926",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "570",
+          "current_line": "584",
+          "removed": "0",
+          "added": "4",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Consume validated relative events through existing B bridge; use original absolute console input only when that route is inactive. Feeding relative data to original absolute transform would apply the wrong coordinate contract."
+        },
+        {
+          "id": "X05929",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "583",
+          "current_line": "601",
+          "removed": "0",
+          "added": "4",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Close the relative-route fallback and publish the committed cursor to the active WOW page domain. Original standalone guest reads this projection; the original kernel USER producer is not present."
+        },
+        {
+          "id": "X05948",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+          "kind": "insert",
+          "original_line": "2720",
+          "current_line": "2742",
+          "removed": "0",
+          "added": "37",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: The C helper applies existing INT33 geometry, reset/F4 synchronization, bounded relative deltas and ENTER/LEAVE cursor restoration. It invokes original mouse_pointer_route_changed after route/position commit, preserving button state. B does not own original private geometry."
+        }
+      ],
+      "retired_ids": [
+        "X05905",
+        "X05906",
+        "X05907",
+        "X05908",
+        "X05909",
+        "X05910",
+        "X05911",
+        "X05912",
+        "X05914",
+        "X05915",
+        "X05916",
+        "X05917",
+        "X05920",
+        "X05921",
+        "X05922",
+        "X05923",
+        "X05924",
+        "X05925",
+        "X05927",
+        "X05928",
+        "X05930",
+        "X05931",
+        "X05932",
+        "X05933",
+        "X05934",
+        "X05935",
+        "X05936",
+        "X05937",
+        "X05938",
+        "X05939",
+        "X05940",
+        "X05941",
+        "X05942",
+        "X05943",
+        "X05944",
+        "X05945",
+        "X05946",
+        "X05947"
+      ]
+    },
+    {
+      "before": {
+        "order": 770,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_msscs.c",
+        "original_blob": "e8cc6d20ec4a77ed21e7f9f1f4870b92bda872c8",
+        "original_sha256": "959ea3b362088e857c24449128e53176cb840719ca7799702bf82d11b6b9e06b",
+        "current_sha256": "7f5efb9b4553601ff3d8d5ad86e78d446b050682fd543f68f2e769b23fe0f734",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 21,
+        "raw_lines": 145,
+        "nonerror_points": 11,
+        "nonerror_lines": 88,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 770,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_msscs.c",
+        "original_blob": "e8cc6d20ec4a77ed21e7f9f1f4870b92bda872c8",
+        "original_sha256": "959ea3b362088e857c24449128e53176cb840719ca7799702bf82d11b6b9e06b",
+        "current_sha256": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 21,
+        "raw_lines": 165,
+        "nonerror_points": 5,
+        "nonerror_lines": 83,
+        "exclusions": 10,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 41,
+          "current_line": 41,
+          "removed": 0,
+          "added": 2,
+          "old": "",
+          "new": "#include \"compat/include/system_root.h\"\n#include \"compat/include/wow_registry.h\"\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 42,
+          "current_line": 44,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 42\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 92,
+          "current_line": 94,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 92\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 157,
+          "current_line": 159,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 157\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 201,
+          "current_line": 204,
+          "removed": 1,
+          "added": 1,
+          "old": "     dw = GetSystemDirectory(buffer, sizeof(buffer));\n",
+          "new": "     dw = NtvdmGetSystemDirectoryA(buffer, sizeof(buffer));\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 313,
+          "current_line": 316,
+          "removed": 70,
+          "added": 2,
+          "old": "   HANDLE hFile, hFind;\n   WIN32_FIND_DATA wfd;\n#if defined(NEC_98)\n   char pchIOSYS[16];\n   char pchMSDOSSYS[16];\n   char pchSysDir[MAX_PATH];\n\n   strcpy(pchIOSYS,   \"C:\\\\IO.SYS\");\n   strcpy(pchMSDOSSYS,\"C:\\\\MSDOS.SYS\");\n\n   GetSystemDirectory(pchSysDir,MAX_PATH);\n   pchIOSYS[0]    = pchSysDir[0];\n   pchMSDOSSYS[0] = pchSysDir[0];\n#else  // !NEC_98\n   char *pchIOSYS    =\"C:\\\\IO.SYS\";\n   char *pchMSDOSSYS =\"C:\\\\MSDOS.SYS\";\n#endif // NEC_98\n\n\n   hFind = FindFirstFile(pchMSDOSSYS, &wfd);\n#ifndef NEC_98\n   if (hFind == INVALID_HANDLE_VALUE) {\n       hFind = FindFirstFile(\"C:\\\\IBMDOS.SYS\", &wfd);\n       }\n#endif // !NEC_98\n\n   if (hFind != INVALID_HANDLE_VALUE) {\n       FindClose(hFind);\n       }\n   else {\n       hFile = CreateFile(pchMSDOSSYS,\n                          0,\n                          FILE_SHARE_READ | FILE_SHARE_WRITE,\n                          NULL,\n                          CREATE_NEW,\n                          FILE_ATTRIBUTE_HIDDEN |\n                          FILE_ATTRIBUTE_SYSTEM |\n                          FILE_ATTRIBUTE_READONLY,\n                          0);\n       if (hFile != INVALID_HANDLE_VALUE) { // not much we can do if fails\n           CloseHandle(hFile);\n           }\n\n       }\n\n   hFind = FindFirstFile(pchIOSYS, &wfd);\n#ifndef NEC_98\n   if (hFind == INVALID_HANDLE_VALUE) {\n       hFind = FindFirstFile(\"C:\\\\IBMBIO.SYS\", &wfd);\n       }\n#endif // !NEC_98\n\n   if (hFind != INVALID_HANDLE_VALUE) {\n       FindClose(hFind);\n       }\n   else {\n       hFile = CreateFile(pchIOSYS,\n                          0,\n                          FILE_SHARE_READ | FILE_SHARE_WRITE,\n                          NULL,\n                          CREATE_NEW,\n                          FILE_ATTRIBUTE_HIDDEN |\n                          FILE_ATTRIBUTE_SYSTEM |\n                          FILE_ATTRIBUTE_READONLY,\n                          0);\n       if (hFile != INVALID_HANDLE_VALUE) { // not much we can do if fails\n           CloseHandle(hFile);\n           }\n\n       }\n",
+          "new": "   /* The host boot drive must remain untouched. */\n#line 383\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 637,
+          "current_line": 571,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 637\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 717,
+          "current_line": 650,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 717\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 734,
+          "current_line": 668,
+          "removed": 1,
+          "added": 1,
+          "old": "    if (RegOpenKeyEx ( HKEY_LOCAL_MACHINE,\n",
+          "new": "    if ((dwType = RegOpenKeyEx ( HKEY_LOCAL_MACHINE,\n"
+        },
+        {
+          "kind": "replace",
+          "original_line": 739,
+          "current_line": 673,
+          "removed": 1,
+          "added": 3,
+          "old": "                     ) != ERROR_SUCCESS){\n",
+          "new": "\t\t     )) != ERROR_SUCCESS){\n        if (dwType != ERROR_FILE_NOT_FOUND)\n#line 740\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 1196,
+          "current_line": 1100,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 1196\n"
+        }
+      ],
+      "remaining_points": [
+        {
+          "kind": "insert",
+          "original_line": 41,
+          "current_line": 41,
+          "removed": 0,
+          "added": 3
+        },
+        {
+          "kind": "replace",
+          "original_line": 201,
+          "current_line": 204,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 313,
+          "current_line": 316,
+          "removed": 70,
+          "added": 2
+        },
+        {
+          "kind": "replace",
+          "original_line": 734,
+          "current_line": 669,
+          "removed": 1,
+          "added": 1
+        },
+        {
+          "kind": "replace",
+          "original_line": 739,
+          "current_line": 674,
+          "removed": 1,
+          "added": 3
+        }
+      ],
+      "checked": 1195,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 10,
+      "original_register": [
+        {
+          "id": "X05949",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "41",
+          "current_line": "41",
+          "removed": "0",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05950",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "42",
+          "current_line": "44",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05951",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "92",
+          "current_line": "94",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05952",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "157",
+          "current_line": "159",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05953",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "201",
+          "current_line": "204",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05954",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "313",
+          "current_line": "316",
+          "removed": "70",
+          "added": "2",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05955",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "637",
+          "current_line": "571",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05956",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "717",
+          "current_line": "650",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05957",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "734",
+          "current_line": "668",
+          "removed": "1",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05958",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "739",
+          "current_line": "673",
+          "removed": "1",
+          "added": "3",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05959",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "1196",
+          "current_line": "1100",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [
+        {
+          "id": "X05949",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "insert",
+          "original_line": "41",
+          "current_line": "41",
+          "removed": "0",
+          "added": "3",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: NtvdmGetSystemDirectoryA selects the portable package NTIO; wow_registry binds all VDD queries and close to the existing configured overlay/host projection. Native APIs would instead use modern system32 and bypass product VDD configuration."
+        },
+        {
+          "id": "X05953",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "201",
+          "current_line": "204",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: InitialiseDosEmulation immediately appends ntio.sys and opens it. The selected package owns XP guest media; modern native system32 is not that directory. Preserve original load/read/SAS algorithm."
+        },
+        {
+          "id": "X05954",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "313",
+          "current_line": "316",
+          "removed": "70",
+          "added": "2",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: scs_init calls AddSystemFiles on its first command. The entire original body creates hidden/system/read-only C:/MSDOS.SYS and C:/IO.SYS if absent, solely for the documented Brief installer heuristic. This is an unconditional host-boot-volume write outside the portable runtime boundary. Keep the empty entrypoint; no artificial exclusion guard or substitute algorithm."
+        },
+        {
+          "id": "X05957",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "734",
+          "current_line": "669",
+          "removed": "1",
+          "added": "1",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Capture the VDD key open result in the existing dwType local so absence can be distinguished from other errors. No new state or second registry path."
+        },
+        {
+          "id": "X05958",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+          "kind": "replace",
+          "original_line": "739",
+          "current_line": "674",
+          "removed": "1",
+          "added": "3",
+          "status": "verified-pending-owner",
+          "decision": "s23-host-memory-mouse-review.md: Only ERROR_FILE_NOT_FOUND bypasses the original ED_REGVDD dialog; other open errors retain it. An absent optional modern-host VDD configuration is supported. All query/allocation errors and loading remain original."
+        }
+      ],
+      "retired_ids": [
+        "X05950",
+        "X05951",
+        "X05952",
+        "X05955",
+        "X05956",
+        "X05959"
+      ]
+    },
+    {
+      "before": {
+        "order": 772,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_nls.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_nls.c",
+        "original_blob": "2a4c83997b89398050c8e2087971e44fc42b7d1d",
+        "original_sha256": "babd21c488dc9d9602dd9ee08edc85fa19a26f91cb52f7cbe4762637e5b839cc",
+        "current_sha256": "f186a739a560124ffa3976693dcdbff2048e110634a3d72c162ce5b472be83d7",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 4,
+        "raw_lines": 11,
+        "nonerror_points": 2,
+        "nonerror_lines": 2,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "after": {
+        "order": 772,
+        "path": "src/mvdm-host/softpc.new/host/src/nt_nls.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_nls.c",
+        "original_blob": "2a4c83997b89398050c8e2087971e44fc42b7d1d",
+        "original_sha256": "babd21c488dc9d9602dd9ee08edc85fa19a26f91cb52f7cbe4762637e5b839cc",
+        "current_sha256": "7a157c4cbea1eebdf55385f80130a458fbcb51a911baf670a02336ce918d3278",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 2,
+        "raw_lines": 14,
+        "nonerror_points": 0,
+        "nonerror_lines": 0,
+        "exclusions": 2,
+        "unresolved_exclusions": 0
+      },
+      "initial_points": [
+        {
+          "kind": "insert",
+          "original_line": 43,
+          "current_line": 43,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 43\n"
+        },
+        {
+          "kind": "insert",
+          "original_line": 109,
+          "current_line": 105,
+          "removed": 0,
+          "added": 1,
+          "old": "",
+          "new": "#line 109\n"
+        }
+      ],
+      "remaining_points": [],
+      "checked": 110,
+      "mismatches": [],
+      "selected_tokens_unchanged": true,
+      "exclusions_unchanged": 2,
+      "original_register": [
+        {
+          "id": "X05960",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_nls.c",
+          "kind": "insert",
+          "original_line": "43",
+          "current_line": "43",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        },
+        {
+          "id": "X05961",
+          "path": "src/mvdm-host/softpc.new/host/src/nt_nls.c",
+          "kind": "insert",
+          "original_line": "109",
+          "current_line": "105",
+          "removed": "0",
+          "added": "1",
+          "status": "unreviewed",
+          "decision": ""
+        }
+      ],
+      "residuals": [],
+      "retired_ids": [
+        "X05960",
+        "X05961"
+      ]
+    }
+  ],
+  "retired_points": 64,
+  "pending_ids": [
+    "X05884",
+    "X05887",
+    "X05888",
+    "X05904",
+    "X05913",
+    "X05918",
+    "X05919",
+    "X05926",
+    "X05929",
+    "X05948",
+    "X05949",
+    "X05953",
+    "X05954",
+    "X05957",
+    "X05958"
+  ],
+  "delivered": true,
+  "delivery": {
+    "receipt": "s23-p68-result.json",
+    "build": 0,
+    "publication": 26,
+    "full_gates": 32
+  }
+}

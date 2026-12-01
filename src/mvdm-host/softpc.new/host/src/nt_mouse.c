@@ -35,9 +35,9 @@ extern void mouse_pointer_route_changed(int); /* DIVERGENCE(MVDM-HOST-DIV-906): 
 BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *,MOUSE_VECTOR *,int *,int *,BOOL *,
     BOOL,BOOL *,IS16 *,IS16 *);
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
+#line 33
 
 
-#line 35
 #define TEXT_MODE          1
 #define GRAPHICS_MODE      2
 #define NOTHING            0xff
@@ -62,10 +62,20 @@ IMPORT word         F9_SEGMENT,F9_OFFSET;
 IMPORT word         savedtextoffset,savedtextsegment;
 
 #ifdef X86GFX
-#line 59
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 73
 
 
 LOCAL BOOL           mouse_state;
@@ -124,10 +134,10 @@ FORWARD void   WindowedGraphicsScale(half_word,IS16,IS16,IS16 *,IS16 *);
 FORWARD void   dummy(short *,short *,unsigned short *);
 FORWARD void   LimitCoordinates(half_word,IS16 *,IS16 *);
 #ifdef X86GFX
-#line 131
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
 #endif //X86GFX
-#line 135
 FORWARD void   TextScale(IS16 *,IS16 *,IS16 *, IS16 *);
 
 void LazyMouseInterrupt();
@@ -329,13 +339,10 @@ void dummy(short *pooh1,short *pooh2, unsigned short *pooh3)
 GLOBAL BOOL mouse_in_use()
 {
 #if defined(NEC_98)
-#line 336
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 338
 return(mouse_state == INSTALLED && in_text_mode() == FALSE);
 #endif // !NEC_98
-#line 340
 }
 
 GLOBAL void mouse_reset()
@@ -345,11 +352,60 @@ if(mvdm_softpc_mouse_route_active())
    confine.bF7 = confine.bF8 = FALSE;
    bFunctionZeroReset = TRUE;
    }
+#line 344
 #ifdef X86GFX
-#line 345
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif /*X86GFX */
-#line 397
 
 //
 // Set the default Mickey to pixel ratios
@@ -366,10 +422,19 @@ m2pY = 16;
 GLOBAL void mouse_set_position IFN2(USHORT, newx, USHORT, newy)
 {
 #ifdef X86GFX
-#line 413
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 426
 
 
 //
@@ -390,10 +455,78 @@ if((sc.ScreenState == WINDOWED && bPointerOff) || mvdm_softpc_mouse_route_active
    return;
    }
 #ifdef X86GFX
-#line 444
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 516
 }
 
 GLOBAL void mouse_cursor_display()
@@ -412,10 +545,23 @@ GLOBAL void mouse_cursor_mode_change()
 GLOBAL  void host_mouse_conditional_off_enabled(void)
 {
 #ifdef X86GFX
-#line 534
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 551
 
 
 }
@@ -430,10 +576,8 @@ VOID host_os_mouse_pointer(MOUSE_CURSOR_STATUS *mcs,MOUSE_CALL_MASK *call_mask,
                            MOUSE_VECTOR *counter)
 {
 #ifdef X86GFX
-#line 565
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif // X86GFX
-#line 567
 
 host_ica_lock(); // synch with the event thread
 
@@ -444,10 +588,13 @@ if(!mvdm_softpc_mouse_apply(mcs,counter,&old_x,&old_y,&bPointerInSamePlace,
 GetNextMouseEvent();
 
 #ifdef X86GFX
-#line 573
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
 #endif // X86GFX
-#line 580
    {
    ScaleToWindowedVirtualCoordinates(&mcs->position.x,&mcs->position.y,counter);
    }
@@ -490,10 +637,8 @@ if(bPointerInSamePlace)
 else
    {
 #ifdef X86GFX
-#line 618
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
 #endif // X86GFX
-#line 620
 
    //
    // The mouse has moved.
@@ -502,10 +647,110 @@ else
    *call_mask |= 1;
 
 #ifdef X86GFX
-#line 628
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif     // X86GFX
-#line 732
    }
 
 
@@ -519,10 +764,11 @@ else
 //
 
 #ifdef X86GFX
-#line 745
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
 #endif //X86GFX
-#line 750
 }
 
 //==============================================================================
@@ -654,10 +900,202 @@ old_r_button = os_pointer_data.button_r;
 }
 
 #ifdef X86GFX
-#line 881
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // X86GFX
-#line 1077
 
 //=========================================================================
 // Function to scale mouse coordinates as returned by the event loop
@@ -1373,10 +1811,46 @@ switch(vm)
 void host_show_pointer()
 {
 #ifdef X86GFX
-#line 1792
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // X86GFX
-#line 1832
 }
 
 //===========================================================================
@@ -1390,10 +1864,48 @@ void host_show_pointer()
 void host_hide_pointer()
 {
 #ifdef X86GFX
-#line 1845
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // X86GFX
-#line 1887
 }
 
 //=========================================================================
@@ -1796,10 +2308,26 @@ if (tR.top != WarpClientRect.top ||
    CToS(&tR);
 
 #ifdef MONITOR
-#line 2289
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif    //MONITOR
-#line 2309
 
    //
    // Clip the pointer to the new client rectangle, and retrive
@@ -1903,10 +2431,80 @@ os_pointer_data.y=0;
 host_ica_unlock();
 }
 #ifdef X86GFX
-#line 2412
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 2486
 
 //===========================================================================
 // Function to display the text cursor image for fullscreen text mode.
@@ -1919,10 +2517,74 @@ host_ica_unlock();
 void FullscTextPtr(int x,int y)
 {
 #ifdef X86GFX
-#line 2498
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // X86GFX
-#line 2566
 }
 
 //==============================================================================

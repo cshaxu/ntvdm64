@@ -40,8 +40,8 @@
 #include <vint.h>
 #include "compat/include/system_root.h"
 #include "compat/include/wow_registry.h"
+#line 41
 
-#line 42
 PMEM_HOOK_DATA MemHookHead = NULL;
 PVDD_USER_HANDLERS UserHookHead= NULL;
 
@@ -90,8 +90,8 @@ void scs_init(int argc, char **argv)
     if(!DBGInit (argc,argv)) {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
-#line 92
         TerminateVDM();
     }
 
@@ -153,10 +153,10 @@ InitialiseDosEmulation(int argc, char **argv)
     TlsDirectError = TlsAlloc();
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
 #endif
 
 
-#line 157
     // SetupInstallableVDD ();
 
     /*................................................... Execute reset */
@@ -566,9 +566,9 @@ boolean init_lim_configuration_data(PLIM_CONFIG_DATA lim_data)
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
 #endif
 
-#line 637
     return TRUE;
 }
 
@@ -646,8 +646,9 @@ unsigned short get_lim_page_frames(USHORT * page_table,
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
+
+
 #endif
-#line 717
     return total_phys_pages;
 }
 #endif  /* LIM */
@@ -1096,8 +1097,39 @@ void nt_std_handle_notification (BOOL fIsRedirection)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif //X86GFX
-#line 1196
 }
 
 /*** VDDInstallUserHook

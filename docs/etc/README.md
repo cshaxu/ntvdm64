@@ -2551,3 +2551,7 @@ post-publication targeted checks.
 - [S23 host input/interrupt layout review](evidence/t485-s1/s23-host-input-layout-review.md).
 
 - [S23 P67 input/interrupt layout delivery](evidence/t485-s1/s23-p67-result.json).
+
+- [S23 host memory/mouse layout review](evidence/t485-s1/s23-host-memory-mouse-review.md).
+
+- [S23 P68 checkpoint300 delivery](evidence/t485-s1/s23-p68-result.json).

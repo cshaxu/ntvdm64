@@ -23,9 +23,9 @@
 
 #if defined(DBG)
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 29
 /* Need all of the following to include nt.h and windows.h in the same file. */
 #include <nt.h>
 #include <ntrtl.h>
@@ -47,9 +47,11 @@
 /* Make local symbols visible if debugging. */
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
 #endif /* DEBUG_MEM */
 
-#line 53
 /* Macros and typedefs. */
 
 /* Entry in header table describing sections of memory. */
@@ -171,9 +173,9 @@ GLOBAL IU8 *InitIntelMemory IFN1(IU32, MaxIntelMemorySize)
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 177
     /*
      * Setup the value to initalise allocated memory with
      */
@@ -289,8 +291,8 @@ GLOBAL	VOID FreeIntelMemory IFN0()
 #error Unsupported excluded original configuration
 #endif
     mvdm_softpc_physical_mapping_release();
+#line 286
 
-#line 287
     /* Free Intel memory */
     VirtualFree (intelMem, 0, MEM_RELEASE);
 
@@ -369,9 +371,9 @@ GLOBAL NTSTATUS VdmAllocateVirtualMemory IFN3(PULONG, INTELAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 368
     /* Make sure memory system is initialised. */
     assert0(memInit, "Called VdmAllocateVirtualMemory before initialisation");
 
@@ -451,9 +453,14 @@ GLOBAL NTSTATUS VdmAllocateVirtualMemory IFN3(PULONG, INTELAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
+
+
+
 #endif
 
-#line 455
     return(STATUS_SUCCESS);
 }
 
@@ -645,9 +652,10 @@ GLOBAL NTSTATUS VdmFreeVirtualMemory IFN1(ULONG, INTELAddress)
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
 #endif
 
-#line 650
     return(STATUS_SUCCESS);
 }
 
@@ -700,9 +708,9 @@ GLOBAL NTSTATUS VdmQueryFreeVirtualMemory IFN2(PULONG, FreeBytes,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 705
     return(STATUS_SUCCESS);
 }
 
@@ -740,9 +748,9 @@ GLOBAL NTSTATUS VdmReallocateVirtualMemory IFN3(ULONG, INTELOriginalAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 745
     /* Round NewSize up to a multiple of 4K. */
     if (NewSize & PAGE_MASK)
 	NewSize = (NewSize + PAGE_MASK) & (~PAGE_MASK);
@@ -887,8 +895,10 @@ GLOBAL NTSTATUS VdmReallocateVirtualMemory IFN3(ULONG, INTELOriginalAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
 #endif
-#line 893
     /* Success. */
     return(STATUS_SUCCESS);
 }
@@ -936,9 +946,9 @@ GLOBAL NTSTATUS VdmAddVirtualMemory IFN3(ULONG, HostAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
 #endif
 
-#line 943
     /* Make sure memory system is initialised. */
     assert0(memInit, "Called VdmAddVirtualMemory before initialisation");
 
@@ -973,9 +983,11 @@ GLOBAL NTSTATUS VdmAddVirtualMemory IFN3(ULONG, HostAddress,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
 #endif
 
-#line 982
     return(STATUS_SUCCESS);
 }
 
@@ -996,9 +1008,11 @@ GLOBAL NTSTATUS VdmRemoveVirtualMemory IFN1(ULONG, IntelAddress)
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
 #endif
 
-#line 1007
     /* Make sure memory system is initialised. */
     assert0(memInit, "Called VdmRemoveVirtualMemory before initialisation");
 
@@ -1020,8 +1034,9 @@ GLOBAL NTSTATUS VdmRemoveVirtualMemory IFN1(ULONG, IntelAddress)
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 1031
     VdmSetPhysRecStructs(HostAddress, IntelAddress, Size);
     ADDRESS_TO_HEADER(IntelAddress+intelMem)->flags &= ~HDR_REMAP_FLAG;
 
@@ -1029,8 +1044,9 @@ GLOBAL NTSTATUS VdmRemoveVirtualMemory IFN1(ULONG, IntelAddress)
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 1041
     return VdmFreeVirtualMemory(IntelAddress);
 }
 
@@ -1073,9 +1089,11 @@ LOCAL SECTION_HEADER *addHeaderEntry IFN5(SECTION_HEADER *, prevHeader,
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
 #endif /* !PROD */
 
-#line 1088
     /* Commit and zero table header entries if necessary. */
     exclusiveHeaderPages((IHPE) newHeader, (IHPE) prevHeader,
                          (IHPE) nextHeader, &commitAddr, &commitSize);
@@ -1293,8 +1311,9 @@ LOCAL void exclusiveChunkPages IFN4(SECTION_HEADER *, chunkHeader,
                         allocSize);
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 1308
 }
 
 /*
@@ -1343,9 +1362,13 @@ LOCAL void exclusiveAllocPages IFN6(IHPE, address,
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+
+
+
+
+
 #endif /* !PROD */
 
-#line 1363
     /*
      * Work out first and last pages of new memory block that need to be
      * committed.
@@ -1401,6 +1424,45 @@ LOCAL void exclusiveAllocPages IFN6(IHPE, address,
 
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif DEBUG_MEM
 
 
