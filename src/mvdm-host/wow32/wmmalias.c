@@ -25,7 +25,6 @@ HINFO   hiWinsock;      // Winsock handle alias info - DavidTr 4-Oct-1992
 #ifdef  DEBUG
 #error Excluded unsupported DEBUG WOW profile
 #endif
-#line 28
 INT iLargestListSlot;
 
 extern CRITICAL_SECTION    mmHandleCriticalSection;
@@ -33,7 +32,6 @@ extern CRITICAL_SECTION    mmHandleCriticalSection;
 #ifdef  DEBUG
 #error Excluded unsupported DEBUG WOW profile
 #endif
-#line 35
 
 
 /*
@@ -150,8 +148,55 @@ PHMAP FindHMap32(HAND32 h32, PHINFO phi, INT iClass)
         }
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 200
         phm = malloc_w(sizeof(HMAP));
         if (!phm) {
             LOGDEBUG(0,("    FindHMap32 ERROR: cannot allocate new list entry\n"));
@@ -161,12 +206,24 @@ PHMAP FindHMap32(HAND32 h32, PHINFO phi, INT iClass)
 
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #else
-#line 220
 #ifdef DEBUG
 #error DEBUG WOW alias accounting is not supported
+
+
+
+
 #endif
-#line 227
         phm->h16 = (HAND16)((iHash | (iList << HASH_BITS)) << RES_BITS);
 
         // New entries must be appended rather than inserted, because
@@ -182,14 +239,15 @@ PHMAP FindHMap32(HAND32 h32, PHINFO phi, INT iClass)
     if (!phm->h32) {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
 #endif
-#line 246
 
         // Insure that the alias pointer is valid
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
 #endif
-#line 251
         phm->h32 = h32;
         phm->htask16 = FETCHWORD(CURRENTPTD()->htask16);
         phm->iClass = iClass;
@@ -230,8 +288,18 @@ PHMAP FindHMap16(HAND16 h16, PHINFO phi)
 
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 303
     iHash = h16 & HASH_MASK;
     iList = (h16 & LIST_MASK) >> HASH_BITS;
 
@@ -255,8 +323,10 @@ PHMAP FindHMap16(HAND16 h16, PHINFO phi)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
+
+
+
 #endif
-#line 330
 
     return phm;
 }
@@ -280,8 +350,17 @@ VOID FreeHMap16(HAND16 h16, PHINFO phi)
 
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 364
         return;
     }
     LOGDEBUG(1,("    FreeHMap16: handle alias %04x not found\n"));

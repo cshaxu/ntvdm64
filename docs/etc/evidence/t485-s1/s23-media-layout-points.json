@@ -1,0 +1,333 @@
+[
+  {
+    "before": {
+      "order": 948,
+      "path": "src/mvdm-host/wow32/wmmalias.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmalias.c",
+      "original_blob": "70bb0916c59905781b79d2874b5aa32031060c65",
+      "original_sha256": "ca414bae02133a1feeae845ab9e40737714a15bf293cb0da0a0de2f66f778d98",
+      "current_sha256": "6e5ec8834ab612406109e569784e3d1f1e6c411fc32bb2fe7ee89c6b434df496",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 20,
+      "raw_lines": 119,
+      "nonerror_points": 10,
+      "nonerror_lines": 10,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 948,
+      "path": "src/mvdm-host/wow32/wmmalias.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmalias.c",
+      "original_blob": "70bb0916c59905781b79d2874b5aa32031060c65",
+      "original_sha256": "ca414bae02133a1feeae845ab9e40737714a15bf293cb0da0a0de2f66f778d98",
+      "current_sha256": "ef62614ecfffcd64c84097d4f1d184f4512c9e03a10d44281b73d32a9796af04",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 23,
+      "raw_lines": 172,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 28,
+        "current_line": 28,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 28\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 35,
+        "current_line": 36,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 35\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 200,
+        "current_line": 154,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 200\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 220,
+        "current_line": 165,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 220\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 227,
+        "current_line": 169,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 227\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 246,
+        "current_line": 186,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 246\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 251,
+        "current_line": 192,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 251\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 303,
+        "current_line": 234,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 303\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 330,
+        "current_line": 259,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 330\n"
+      },
+      {
+        "kind": "insert",
+        "original_line": 364,
+        "current_line": 284,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 364\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 214,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 10
+  },
+  {
+    "before": {
+      "order": 949,
+      "path": "src/mvdm-host/wow32/wmmalias.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmalias.h",
+      "original_blob": "174c0ebe7a3a690808766291c365aa12a51792b2",
+      "original_sha256": "7246e9756d481ce5bb6b64058951cbc2c949c86b580082eb4b6ba7a465fa106d",
+      "current_sha256": "96d1be9a74aaab1e9656bbf8946aec3b836a0eecf7754bb344cec2ebb61a68f1",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 5,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 949,
+      "path": "src/mvdm-host/wow32/wmmalias.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmalias.h",
+      "original_blob": "174c0ebe7a3a690808766291c365aa12a51792b2",
+      "original_sha256": "7246e9756d481ce5bb6b64058951cbc2c949c86b580082eb4b6ba7a465fa106d",
+      "current_sha256": "39bff81a0d5a1f70ea5962f7f6dc3c5fbc10099b9c9dc854ad5e5bbc1452d8ac",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 6,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 89,
+        "current_line": 87,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 89\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 77,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 951,
+      "path": "src/mvdm-host/wow32/wmmedia.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmedia.h",
+      "original_blob": "2eae61f372a81bdce0277a786475ff80d6abd39d",
+      "original_sha256": "40468b35fb13331bbe85c0ae8e4e1ae0a1bf9738e1f5c4591fd84e9f29f3cad1",
+      "current_sha256": "dfdeda47e8d5be5cb1896675ee69b470ebbda5d12ab73aec5875cbae1fdd688d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 33,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 951,
+      "path": "src/mvdm-host/wow32/wmmedia.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmedia.h",
+      "original_blob": "2eae61f372a81bdce0277a786475ff80d6abd39d",
+      "original_sha256": "40468b35fb13331bbe85c0ae8e4e1ae0a1bf9738e1f5c4591fd84e9f29f3cad1",
+      "current_sha256": "d030f9eccce1327c1b95cf68be6e420b7466a52c3ff735480a991a3d403d2fb1",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 50,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 271,
+        "current_line": 241,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 271\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 231,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 957,
+      "path": "src/mvdm-host/wow32/wmmstruc.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmstruc.h",
+      "original_blob": "58d6f35335a4518004f10d163cfca288ae785c96",
+      "original_sha256": "f991da66791e191238227cbe93b264cba7def8b5b6eb93e812eb9013039cc47b",
+      "current_sha256": "7dededbcac44bc77ec395f5f77859f1069f45a43fa6bccaa0e075a3fe88c9ffe",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 13,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 957,
+      "path": "src/mvdm-host/wow32/wmmstruc.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmstruc.h",
+      "original_blob": "58d6f35335a4518004f10d163cfca288ae785c96",
+      "original_sha256": "f991da66791e191238227cbe93b264cba7def8b5b6eb93e812eb9013039cc47b",
+      "current_sha256": "9ffb0e8890522dd9fbb59429028f73df17557481abc56cbdf16ff8180cc2bab6",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 22,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 125,
+        "current_line": 115,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 125\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 113,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  },
+  {
+    "before": {
+      "order": 958,
+      "path": "src/mvdm-host/wow32/wmmtbl.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmtbl.h",
+      "original_blob": "395d76cc751b3cd64ebb4e1439fba00780f8a4e7",
+      "original_sha256": "84c3995216ed01f4cc8789c32610f74afea194e58aab5b75e13a1b94223b9578",
+      "current_sha256": "4cec58d462fea28037086374bc374b49e7f0e8a72ebb39da156953f9aa0eed36",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 3,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 958,
+      "path": "src/mvdm-host/wow32/wmmtbl.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmmtbl.h",
+      "original_blob": "395d76cc751b3cd64ebb4e1439fba00780f8a4e7",
+      "original_sha256": "84c3995216ed01f4cc8789c32610f74afea194e58aab5b75e13a1b94223b9578",
+      "current_sha256": "cf1a6e3f1dfaa14e545c67fb4a215b0dd8a26cf0dbb700ce6787cd10beec7f85",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    "initial_points": [
+      {
+        "kind": "insert",
+        "original_line": 24,
+        "current_line": 24,
+        "removed": 0,
+        "added": 1,
+        "old": "",
+        "new": "#line 24\n"
+      }
+    ],
+    "remaining_points": [],
+    "checked": 17,
+    "mismatches": [],
+    "selected_tokens_unchanged": true,
+    "exclusions_unchanged": 1
+  }
+]

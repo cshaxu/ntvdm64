@@ -2670,3 +2670,12 @@ post-publication targeted checks.
 - [Unified Windows mouse release](evidence/mouse-unified.md): one authored binary and eight-mode acceptance.
 
 - [S23 P86 delivery](evidence/t485-s1/s23-p86-result.json).
+
+- [S23 P87 table header review](evidence/t485-s1/s23-wktbl-review.md).
+- [S23 P87 message dispatch review](evidence/t485-s1/s23-message-dispatch-review.md).
+
+- [S23 P87 multimedia layout review](evidence/t485-s1/s23-media-layout-review.md).
+
+- [S23 P87 16-bit message review](evidence/t485-s1/s23-message16-review.md).
+
+- [S23 P87 delivery](evidence/t485-s1/s23-p87-result.json).

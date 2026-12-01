@@ -23,8 +23,10 @@
  */
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
+
+
+
 #endif
-#line 30
 
 
 /* Function prototypes
@@ -32,7 +34,6 @@
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
 #endif
-#line 37
 
 HWND FASTCALL ThunkMsg16(LPMSGPARAMEX lpmpex);
 VOID FASTCALL UnThunkMsg16(LPMSGPARAMEX lpmpex);

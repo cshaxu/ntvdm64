@@ -83,8 +83,9 @@ typedef struct _HINFO {         /* hi */
     PPHMAP  pphmHash;           // address of hash table
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 89
 } HINFO, *PHINFO, **PPHINFO;
 
 

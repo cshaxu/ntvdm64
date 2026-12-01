@@ -20,6 +20,7 @@
 #include "ime.h"
 #endif // FE_IME
 #include "compat/include/wow_message_progress.h"
+#line 22
 
 static BOOL W16FinishDDEPack(LPMSGPARAMEX message, PDDECONVERSION conversion,
                              HWND16 receiver, WORD sender)
@@ -84,10 +85,48 @@ LPFNUNTHUNKMSG16 apfnUnThunkMsg16[] = {
 
 
 #ifdef DEBUG
-#line 74
 #error Excluded unsupported DEBUG WOW profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 116
 
 
 // WARNING: This function may cause 16-bit memory movement, invalidating
@@ -136,8 +175,8 @@ HWND FASTCALL ThunkMsg16(LPMSGPARAMEX lpmpex)
 
     WOW32ASSERTMSG(f, "    WARNING Will Robinson: 16-bit message thunk failure\n");
     lpmpex->fThunkSucceeded = f;
+#line 163
 
-#line 164
     return (f) ? lpmpex->hwnd : (HWND)NULL;
 
 }
@@ -239,13 +278,10 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         // DaveHart/ChandanC 9-Nov-93
         //
 #ifdef DEBUG
-#line 258
 #error Excluded unsupported DEBUG WOW profile
 #else
-#line 260
         GETVDMPTR(lParam, wParam,                          (LPSZ)*plParamNew);
 #endif
-#line 262
         break;
 
     case WM_GETMINMAXINFO:  // 024h, <SLPre,SLPost,LS>,MINMAXINFOSTRUCT
@@ -361,10 +397,12 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
     case WM_VSCROLL:
         *plParamNew = (LONG) HWND32(HIWORD(lParam));
 #if 0
-#line 377
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+
+
+
+
 #else
-#line 383
 
         //
         // Ventura Publisher v4.1 setup program uses nPos on messages other
@@ -378,7 +416,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
 
         } else {
 #endif
-#line 396
 
         // implies wParam is NOT an SB_* scrollbar code.
         // this could be EM_GETTHUMB or EM_LINESCROLL
@@ -1049,8 +1086,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         PCPDATA pTemp;
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
         DWORD data16;
+#line 1010
 
-#line 1011
         lpmpex->uParam = (LONG) HWND32(wParam);
 
         pTemp = CopyDataFindData32(hwnd16, wParam, lParam);
@@ -1663,7 +1700,6 @@ VOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex)
 
     case WM_DDE_INITIATE:
         if (lpmpex->MsgBuffer->ownershipFlags) {
-#line 1597
             WI32DDEDeleteInitiator((HAND16) lpmpex->Parm16.WndProc.wParam);
         }
 #line 1598

@@ -111,8 +111,17 @@
 #define FREEJOYINFO(p)
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 125
 
 /*++
 

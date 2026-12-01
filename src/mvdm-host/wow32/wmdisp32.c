@@ -24,7 +24,9 @@
 #include "wownls.h"
 #include "ime.h"
 #endif // FE_IME
+#line 24
 #include "prshtp.h"
+#line 26
 
 MODNAME(wmdisp32.c);
 
@@ -33,10 +35,8 @@ __declspec(thread) BOOL fThunkDDEmsg = TRUE;
 extern WORD msgFINDREPLACE;  // see WCOMMDLG.C
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 34
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 36
 
 
 BOOL W32Win16DlgProcEx(HWND hdlg, UINT uMsg, UINT uParam, LONG lParam,
@@ -180,6 +180,7 @@ Error:
     } __finally {
         wow_message_finish32(&wm32mpex, &stack);
     }
+#line 169
 }
 
 
@@ -189,14 +190,12 @@ Error:
 
 
 
-#line 178
 LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
     VPWNDPROC vpWndProc16,  // Next WndProc to call or NULL if default
     PWW pww)    // hwnd's PWW if already known or NULL
 {
     BOOL fSuccess;
     LONG ulReturn;
-#line 184
     register PTD ptd;
     WM32MSGPARAMEX wm32mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     wow_message_stack stack; /* DIVERGENCE(MVDM-HOST-DIV-349): before construction. */
@@ -209,10 +208,8 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
 //#endif
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 48
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 194
 
     ptd = CURRENTPTD();
 
@@ -333,11 +330,10 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
 
     LOGDEBUG(6,("    Thunking window %x message %s\n", hwnd, GetWMMsgName(uMsg)));
 #ifdef DEBUG
-#line 312
 #error Excluded unsupported DEBUG WOW profile
-#line 315
+
+
 #endif
-#line 316
 
     wm32mpex.Parm16.WndProc.hwnd   = GETHWND16(hwnd);
     wm32mpex.Parm16.WndProc.wMsg   = (WORD)uMsg;
@@ -357,10 +353,8 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
         LOGDEBUG(6,("%04X (%s)\n", ptd->htask16, (aw32Msg[uMsg].lpszW32)));
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 335
 #error Excluded unsupported WOW profiling configuration
 #endif
-#line 337
         wm32mpex.fThunk = THUNKMSG;
         wm32mpex.hwnd = hwnd;
         wm32mpex.uMsg = uMsg;
@@ -372,11 +366,10 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
         ulReturn = (wm32mpex.lpfnM32)(&wm32mpex);
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 348
 #error Excluded unsupported WOW profiling configuration
-#line 351
+
+
 #endif
-#line 352
 
         if (!ulReturn) {
             LOGDEBUG(LOG_ALWAYS,("    W32Win16WndProcEx ERROR: cannot thunk 32-bit message %s (%x)\n", GetWMMsgName(uMsg), uMsg));
@@ -412,30 +405,26 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
 
     LOGDEBUG(6,("    UnThunking window %x message %s\n", hwnd, (LPSZ)GetWMMsgName(uMsg)));
 #ifdef DEBUG
-#line 387
 #error Excluded unsupported DEBUG WOW profile
-#line 390
+
+
 #endif
-#line 391
 
     if (fMessageNeedsThunking) {
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 395
 #error Excluded unsupported WOW profiling configuration
-#line 398
+
+
 #endif
-#line 399
 
         wm32mpex.fThunk = UNTHUNKMSG;
         (wm32mpex.lpfnM32)(&wm32mpex);
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
-#line 404
 #error Excluded unsupported WOW profiling configuration
-#line 406
+
 #endif
-#line 407
 
     }
 
@@ -565,11 +554,29 @@ BOOL FASTCALL WM32NoThunking(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
 #if 0
-#line 530
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-#line 552
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 553
 
     //
     // Return FALSE, so if for some reason this routine gets used
@@ -580,11 +587,25 @@ BOOL FASTCALL WM32NoThunking(LPWM32MSGPARAMEX lpwm32mpex)
 }
 
 #ifdef DEBUG         // see the macro WM32UNDOCUMENTED
-#line 563
 #error Excluded unsupported DEBUG WOW profile
-#line 581
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 582
 
 
 
@@ -607,8 +628,8 @@ BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
 
     if (lpwm32mpex->fThunk) {
         lpwm32mpex->lpfnM32 = WM32Create; /* DIVERGENCE(MVDM-HOST-DIV-349): also the direct CBT caller. */
+#line 603
 
-#line 604
         if (HIWORD(lParam)) {
 
             // BUGBUG -- The assumption here is that GlobalAlloc will never
@@ -724,6 +745,7 @@ BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
         if (lpwm32mpex->Parm16.WndProc.lParam) {
 
             wow_message_release32(lpwm32mpex);
+#line 745
 
             stackfree16((VPVOID) lpwm32mpex->Parm16.WndProc.lParam,
                         sizeof(CREATESTRUCT16));
@@ -741,7 +763,6 @@ BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
 //  WM_ACTIVATE
 //
 
-#line 762
 BOOL FASTCALL WM32Activate(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -816,7 +837,6 @@ BOOL FASTCALL WM32SetText(LPWM32MSGPARAMEX lpwm32mpex)
     INT cb;
 
 
-#line 836
     if (lpwm32mpex->fThunk) {
         if (lpwm32mpex->lParam) {
 
@@ -906,12 +926,12 @@ BOOL FASTCALL WM32GetText(LPWM32MSGPARAMEX lpwm32mpex)
 #line 914
         }
         if (!lpwm32mpex->Parm16.WndProc.lParam) return FALSE;
+#line 915
 
         //
         // non-zero fill to detect people who write more than they
         // say that they do!
         //
-#line 920
         GETVDMPTR(lpwm32mpex->Parm16.WndProc.lParam, lpwm32mpex->Parm16.WndProc.wParam, psz);
         RtlFillMemory(psz, lpwm32mpex->Parm16.WndProc.wParam, 0xff);
         FLUSHVDMPTR(lpwm32mpex->Parm16.WndProc.lParam, lpwm32mpex->Parm16.WndProc.wParam, psz);
@@ -1758,6 +1778,7 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
     register PMDICREATESTRUCT16 pmcs16;
     LPMDICREATESTRUCT lParam = (LPMDICREATESTRUCT) lpwm32mpex->lParam;
     BOOL completed = FALSE; /* DIV-349: SEH AbnormalTermination includes return. */
+#line 1765
 
     lpwm32mpex->lpfnM32 = WM32MDICreate;
     __try {
@@ -1838,10 +1859,10 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
     else {
         if (lpwm32mpex->Parm16.WndProc.lParam) {
             wow_message_free16(&lpwm32mpex->dwTmp[0], FALSE); /* DIV-349: consume before release. */
+#line 1843
 
             //  if HIWORD(class) is zero, class is an atom, else a pointer.
 
-#line 1846
             if (HIW16(lpwm32mpex->dwParam)) {
                 wow_message_free16(&lpwm32mpex->dwParam, FALSE);
             }
@@ -2482,8 +2503,8 @@ Error:
                 GlobalUnlockFree16(GlobalLock16(h16, NULL));
                 goto Error;
             }
+#line 2451
 
-#line 2452
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
         }
 
@@ -2586,8 +2607,8 @@ Error:
                 GlobalUnlockFree16(GlobalLock16(h16, NULL));
                 goto Error;
             }
+#line 2544
 
-#line 2545
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
         }
 
@@ -2657,8 +2678,8 @@ BOOL FASTCALL WM32DDEExecute(LPWM32MSGPARAMEX lpwm32mpex)
                     GlobalUnlockFree16(GlobalLock16(h16, NULL));
                     return (FALSE);
                 }
+#line 2611
 
-#line 2612
                 HIW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
             }
         }
@@ -2917,9 +2938,9 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
     PCOPYDATASTRUCT lpCDS16;
     COPYDATASTRUCT captured;
     DWORD owned;
+#line 2869
 
 
-#line 2871
     if (lpwm32mpex->fThunk) {
         lpwm32mpex->Parm16.WndProc.wParam = GETHWND16(lpwm32mpex->uParam);
 

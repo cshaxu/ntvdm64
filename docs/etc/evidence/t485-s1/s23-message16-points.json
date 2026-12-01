@@ -1,0 +1,740 @@
+{
+  "before": {
+    "order": 960,
+    "path": "src/mvdm-host/wow32/wmsg16.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsg16.c",
+    "original_blob": "7457e666af0625dfe6e4fd09ed3e37a22e568228",
+    "original_sha256": "cca24fe1566becbbab7c1611396b76d1eced0d66a4ebf6f1a0ce444cf5725fd7",
+    "current_sha256": "df51b7b8f714fb4c30e02ca7966d52e063146d706a7c9c635c3fc5628c91cf55",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 48,
+    "raw_lines": 237,
+    "nonerror_points": 48,
+    "nonerror_lines": 187,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "after": {
+    "order": 960,
+    "path": "src/mvdm-host/wow32/wmsg16.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsg16.c",
+    "original_blob": "7457e666af0625dfe6e4fd09ed3e37a22e568228",
+    "original_sha256": "cca24fe1566becbbab7c1611396b76d1eced0d66a4ebf6f1a0ce444cf5725fd7",
+    "current_sha256": "91fcab821636e00474b52f8af38f22afd4c3856cc15dec3d8df9e755403c989f",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 51,
+    "raw_lines": 251,
+    "nonerror_points": 38,
+    "nonerror_lines": 179,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "initial_points": [
+    {
+      "kind": "insert",
+      "original_line": 22,
+      "current_line": 22,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#include \"compat/include/wow_message_progress.h\"\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 23,
+      "current_line": 24,
+      "removed": 0,
+      "added": 12,
+      "old": "",
+      "new": "static BOOL W16FinishDDEPack(LPMSGPARAMEX message, PDDECONVERSION conversion,\n                             HWND16 receiver, WORD sender)\n{\n    if (!message->lParam) {\n        DDERollback32(conversion, receiver, sender);\n        return FALSE;\n    }\n    if (message->ddePostConversion) message->ddePostPacked = TRUE;\n    return TRUE;\n}\n\n#line 23\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 115,
+      "current_line": 87,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 74\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 116,
+      "current_line": 90,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 116\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 163,
+      "current_line": 138,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "    lpmpex->fThunkSucceeded = f;\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 164,
+      "current_line": 140,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 164\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 232,
+      "current_line": 209,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "            if (lParamMap) lpmpex->MsgBuffer->ownershipFlags = WOW_TEXT_ACTIVE;\n#line 232\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 233,
+      "current_line": 212,
+      "removed": 0,
+      "added": 5,
+      "old": "",
+      "new": "            if (*plParamNew)\n                lpmpex->MsgBuffer->ownershipFlags |= WOW_TEXT_MAPPED;\n            else\n                *plParamNew = lParamMap;\n#line 233\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 259,
+      "current_line": 242,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 258\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 260,
+      "current_line": 245,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 260\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 262,
+      "current_line": 248,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 262\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 382,
+      "current_line": 364,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 377\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 383,
+      "current_line": 367,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 383\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 396,
+      "current_line": 381,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 396\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 742,
+      "current_line": 728,
+      "removed": 1,
+      "added": 1,
+      "old": "        WI32DDEAddInitiator((HAND16) wParam);\n",
+      "new": "        lpmpex->MsgBuffer->ownershipFlags = WI32DDEAddInitiator((HAND16) wParam);\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 765,
+      "current_line": 751,
+      "removed": 0,
+      "added": 3,
+      "old": "",
+      "new": "                    if (lpmpex->ddePostConversion && *plParamNew)\n                        lpmpex->ddePostPacked = TRUE; /* DIV-363 */\n#line 765\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 788,
+      "current_line": 777,
+      "removed": 0,
+      "added": 4,
+      "old": "",
+      "new": "        DDECONVERSION Conversion = {0};\n        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?\n            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */\n#line 788\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 799,
+      "current_line": 792,
+      "removed": 1,
+      "added": 1,
+      "old": "            h32 = DDECopyhData32(hwnd16, wParam, (HAND16) LOWORD(lParam), &DdeInfo);\n",
+      "new": "            h32 = DDECopyhData32(hwnd16, wParam, (HAND16) LOWORD(lParam), &DdeInfo, pConversion);\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 803,
+      "current_line": 796,
+      "removed": 1,
+      "added": 7,
+      "old": "            DDEAddhandle(hwnd16, wParam, (HAND16)LOWORD(lParam), h32, &DdeInfo);\n",
+      "new": "            if (!DDETrackhandle(pConversion, hwnd16, wParam,\n                                (HAND16)LOWORD(lParam), h32, &DdeInfo)) {\n                DDERollback32(pConversion, hwnd16, wParam);\n                GlobalFree(h32);\n                return FALSE;\n            }\n#line 804\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 805,
+      "current_line": 804,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "            return W16FinishDDEPack(lpmpex, pConversion, hwnd16, wParam);\n#line 805\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 826,
+      "current_line": 827,
+      "removed": 0,
+      "added": 4,
+      "old": "",
+      "new": "        DDECONVERSION Conversion = {0};\n        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?\n            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */\n#line 826\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 855,
+      "current_line": 860,
+      "removed": 1,
+      "added": 6,
+      "old": "            DDEAddhandle(hwnd16, wParam, (HAND16)LOWORD(lParam), h32, &DdeInfo);\n",
+      "new": "            if (!DDETrackhandle(pConversion, hwnd16, wParam,\n                                (HAND16)LOWORD(lParam), h32, &DdeInfo)) {\n                GlobalFree(h32);\n                return FALSE;\n            }\n#line 856\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 857,
+      "current_line": 867,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "            return W16FinishDDEPack(lpmpex, pConversion, hwnd16, wParam);\n#line 857\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 876,
+      "current_line": 888,
+      "removed": 0,
+      "added": 4,
+      "old": "",
+      "new": "        DDECONVERSION Conversion = {0};\n        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?\n            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */\n#line 876\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 892,
+      "current_line": 908,
+      "removed": 1,
+      "added": 1,
+      "old": "                h32 = DDECopyhData32(hwnd16, wParam, (HAND16) LOWORD(lParam), &DdeInfo);\n",
+      "new": "                h32 = DDECopyhData32(hwnd16, wParam, (HAND16) LOWORD(lParam), &DdeInfo, pConversion);\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 896,
+      "current_line": 912,
+      "removed": 1,
+      "added": 7,
+      "old": "                DDEAddhandle(hwnd16, wParam, (HAND16)LOWORD(lParam), h32, &DdeInfo);\n",
+      "new": "                if (!DDETrackhandle(pConversion, hwnd16, wParam,\n                                    (HAND16)LOWORD(lParam), h32, &DdeInfo)) {\n                    DDERollback32(pConversion, hwnd16, wParam);\n                    GlobalFree(h32);\n                    return FALSE;\n                }\n#line 897\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 900,
+      "current_line": 922,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "            return W16FinishDDEPack(lpmpex, pConversion, hwnd16, wParam);\n#line 900\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 925,
+      "current_line": 949,
+      "removed": 0,
+      "added": 4,
+      "old": "",
+      "new": "        DDECONVERSION Conversion = {0};\n        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?\n            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */\n#line 925\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 971,
+      "current_line": 999,
+      "removed": 1,
+      "added": 6,
+      "old": "                        DDEAddhandle(hwnd16, wParam, h16, h32, &DdeInfo);\n",
+      "new": "                        if (!DDETrackhandle(pConversion, hwnd16, wParam, h16, h32, &DdeInfo)) {\n                            GlobalUnlockFree16(GlobalLock16(h16, NULL));\n                            GlobalFree(h32);\n                            h32 = NULL;\n                        }\n#line 972\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 975,
+      "current_line": 1008,
+      "removed": 0,
+      "added": 3,
+      "old": "",
+      "new": "                        GlobalFree(h32);\n                        h32 = NULL;\n#line 975\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 982,
+      "current_line": 1018,
+      "removed": 1,
+      "added": 6,
+      "old": "                    DDEAddhandle(hwnd16, wParam, (HAND16)HIWORD(lParam), h32, &DdeInfo);\n",
+      "new": "                    if (!DDETrackhandle(pConversion, hwnd16, wParam,\n                                        (HAND16)HIWORD(lParam), h32, &DdeInfo)) {\n                        GlobalFree(h32);\n                        h32 = NULL;\n                    }\n#line 983\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 985,
+      "current_line": 1026,
+      "removed": 1,
+      "added": 1,
+      "old": "            else {\n",
+      "new": "            if (vp) {\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 988,
+      "current_line": 1029,
+      "removed": 1,
+      "added": 1,
+      "old": "            GlobalUnlock16(HIWORD(lParam));\n",
+      "new": "#line 989\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1010,
+      "current_line": 1051,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "        DWORD data16;\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1011,
+      "current_line": 1053,
+      "removed": 0,
+      "added": 1,
+      "old": "",
+      "new": "#line 1011\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1013,
+      "current_line": 1056,
+      "removed": 1,
+      "added": 6,
+      "old": "        if (fWhoCalled == WOWDDE_POSTMESSAGE) {\n",
+      "new": "        pTemp = CopyDataFindData32(hwnd16, wParam, lParam);\n        if (pTemp) {\n            lpCDS32 = (PCOPYDATASTRUCT)pTemp->Mem32;\n        }\n        else {\n#line 1014\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1015,
+      "current_line": 1063,
+      "removed": 0,
+      "added": 3,
+      "old": "",
+      "new": "            if (!lpCDS16) goto CopyData16Failed;\n            data16 = lpCDS16->lpData;\n#line 1015\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1016,
+      "current_line": 1067,
+      "removed": 0,
+      "added": 3,
+      "old": "",
+      "new": "                lpmpex->MsgBuffer->copydata.header = (DWORD)lpCDS32;\n                lpmpex->MsgBuffer->copydata.flags = WOW_COPY_HEADER;\n#line 1016\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1019,
+      "current_line": 1073,
+      "removed": 1,
+      "added": 5,
+      "old": "                        GETMISCPTR(lpCDS16->lpData, lpMem16);\n",
+      "new": "                        lpmpex->MsgBuffer->copydata.data = (DWORD)lpMem32;\n                        lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_DATA;\n                        GETMISCPTR(data16, lpMem16);\n                        if (!lpMem16) goto CopyData16Failed;\n#line 1020\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1022,
+      "current_line": 1080,
+      "removed": 1,
+      "added": 3,
+      "old": "                            CopyDataAddNode (hwnd16, wParam, (DWORD) lpMem16, (DWORD) lpMem32, COPYDATA_16);\n",
+      "new": "                            if (!CopyDataAddNode (hwnd16, wParam, data16, (DWORD) lpMem32, COPYDATA_16)) goto CopyData16Failed;\n                            lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_DATA_NODE;\n#line 1023\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1026,
+      "current_line": 1086,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "                    else goto CopyData16Failed;\n#line 1026\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1032,
+      "current_line": 1094,
+      "removed": 0,
+      "added": 2,
+      "old": "",
+      "new": "            else goto CopyData16Failed;\n#line 1032\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1034,
+      "current_line": 1098,
+      "removed": 8,
+      "added": 3,
+      "old": "            CopyDataAddNode (hwnd16, wParam, (DWORD) lParam, (DWORD) lpCDS32, COPYDATA_16);\n        }\n        else {\n            pTemp = CopyDataFindData32 (hwnd16, wParam, lParam);\n            if (pTemp) {\n                lpCDS32 = (PCOPYDATASTRUCT) pTemp->Mem32;\n            }\n            WOW32ASSERTMSGF(lpCDS32, (\"WOW::WM_COPYDATA:Can't locate lpCDS32\\n\"));\n",
+      "new": "            if (!CopyDataAddNode (hwnd16, wParam, (DWORD) lParam, (DWORD) lpCDS32, COPYDATA_16 | COPYDATA_HEADER)) goto CopyData16Failed;\n            lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_HEADER_NODE;\n#line 1042\n"
+    },
+    {
+      "kind": "insert",
+      "original_line": 1045,
+      "current_line": 1104,
+      "removed": 0,
+      "added": 5,
+      "old": "",
+      "new": "        break;\nCopyData16Failed:\n        SetLastError(ERROR_NOT_ENOUGH_MEMORY);\n        return FALSE;\n#line 1045\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1460,
+      "current_line": 1524,
+      "removed": 2,
+      "added": 6,
+      "old": "            BOOL fFreePtr;\n            DeleteParamMap(lpmpex->lParam, PARAM_32, &fFreePtr);\n",
+      "new": "            DWORD owned = lpmpex->MsgBuffer->ownershipFlags;\n            BOOL fFreePtr = TRUE;\n            lpmpex->MsgBuffer->ownershipFlags = 0;\n            if (owned & WOW_TEXT_MAPPED)\n                DeleteParamMap(lpmpex->Parm16.WndProc.lParam, PARAM_16, &fFreePtr);\n#line 1462\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1597,
+      "current_line": 1665,
+      "removed": 1,
+      "added": 5,
+      "old": "        WI32DDEDeleteInitiator((HAND16) lpmpex->Parm16.WndProc.wParam);\n",
+      "new": "        if (lpmpex->MsgBuffer->ownershipFlags) {\n#line 1597\n            WI32DDEDeleteInitiator((HAND16) lpmpex->Parm16.WndProc.wParam);\n        }\n#line 1598\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1609,
+      "current_line": 1681,
+      "removed": 1,
+      "added": 1,
+      "old": "        if (fWhoCalled == WOWDDE_POSTMESSAGE) {\n",
+      "new": "        {\n"
+    },
+    {
+      "kind": "replace",
+      "original_line": 1614,
+      "current_line": 1686,
+      "removed": 12,
+      "added": 9,
+      "old": "            if (((PCOPYDATASTRUCT)lParamNew)->lpData) {\n                free_w (((PCOPYDATASTRUCT)lParamNew)->lpData);\n                CopyDataDeleteNode (hwnd16, wParam, (DWORD) ((PCOPYDATASTRUCT)lParamNew)->lpData);\n            }\n\n            if (lParamNew) {\n                free_w ((PVOID)lParamNew);\n                CopyDataDeleteNode (hwnd16, wParam, lParamNew);\n            }\n            else {\n                LOGDEBUG (LOG_ALWAYS, (\"WOW::WM_COPYDATA16:Unthunking - lpCDS32 is NULL\\n\"));\n            }\n",
+      "new": "            DWORD owned = lpmpex->MsgBuffer->copydata.flags;\n            DWORD header = lpmpex->MsgBuffer->copydata.header;\n            DWORD data = lpmpex->MsgBuffer->copydata.data;\n            lpmpex->MsgBuffer->copydata.flags = 0;\n            if (owned & WOW_COPY_DATA_NODE) CopyDataDeleteNode(hwnd16, wParam, data);\n            if (owned & WOW_COPY_HEADER_NODE) CopyDataDeleteNode(hwnd16, wParam, header);\n            if (owned & WOW_COPY_DATA) free_w((PVOID)data);\n            if (owned & WOW_COPY_HEADER) free_w((PVOID)header);\n#line 1626\n"
+    }
+  ],
+  "remaining_points": [
+    {
+      "kind": "insert",
+      "original_line": 22,
+      "current_line": 22,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 23,
+      "current_line": 25,
+      "removed": 0,
+      "added": 12
+    },
+    {
+      "kind": "insert",
+      "original_line": 163,
+      "current_line": 177,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 232,
+      "current_line": 248,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 233,
+      "current_line": 251,
+      "removed": 0,
+      "added": 5
+    },
+    {
+      "kind": "replace",
+      "original_line": 742,
+      "current_line": 765,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "insert",
+      "original_line": 765,
+      "current_line": 788,
+      "removed": 0,
+      "added": 3
+    },
+    {
+      "kind": "insert",
+      "original_line": 788,
+      "current_line": 814,
+      "removed": 0,
+      "added": 4
+    },
+    {
+      "kind": "replace",
+      "original_line": 799,
+      "current_line": 829,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 803,
+      "current_line": 833,
+      "removed": 1,
+      "added": 7
+    },
+    {
+      "kind": "insert",
+      "original_line": 805,
+      "current_line": 841,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 826,
+      "current_line": 864,
+      "removed": 0,
+      "added": 4
+    },
+    {
+      "kind": "replace",
+      "original_line": 855,
+      "current_line": 897,
+      "removed": 1,
+      "added": 6
+    },
+    {
+      "kind": "insert",
+      "original_line": 857,
+      "current_line": 904,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 876,
+      "current_line": 925,
+      "removed": 0,
+      "added": 4
+    },
+    {
+      "kind": "replace",
+      "original_line": 892,
+      "current_line": 945,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 896,
+      "current_line": 949,
+      "removed": 1,
+      "added": 7
+    },
+    {
+      "kind": "insert",
+      "original_line": 900,
+      "current_line": 959,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 925,
+      "current_line": 986,
+      "removed": 0,
+      "added": 4
+    },
+    {
+      "kind": "replace",
+      "original_line": 971,
+      "current_line": 1036,
+      "removed": 1,
+      "added": 6
+    },
+    {
+      "kind": "insert",
+      "original_line": 975,
+      "current_line": 1045,
+      "removed": 0,
+      "added": 3
+    },
+    {
+      "kind": "replace",
+      "original_line": 982,
+      "current_line": 1055,
+      "removed": 1,
+      "added": 6
+    },
+    {
+      "kind": "replace",
+      "original_line": 985,
+      "current_line": 1063,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 988,
+      "current_line": 1066,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "insert",
+      "original_line": 1010,
+      "current_line": 1088,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "replace",
+      "original_line": 1013,
+      "current_line": 1093,
+      "removed": 1,
+      "added": 6
+    },
+    {
+      "kind": "insert",
+      "original_line": 1015,
+      "current_line": 1100,
+      "removed": 0,
+      "added": 3
+    },
+    {
+      "kind": "insert",
+      "original_line": 1016,
+      "current_line": 1104,
+      "removed": 0,
+      "added": 3
+    },
+    {
+      "kind": "replace",
+      "original_line": 1019,
+      "current_line": 1110,
+      "removed": 1,
+      "added": 5
+    },
+    {
+      "kind": "replace",
+      "original_line": 1022,
+      "current_line": 1117,
+      "removed": 1,
+      "added": 3
+    },
+    {
+      "kind": "insert",
+      "original_line": 1026,
+      "current_line": 1123,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "insert",
+      "original_line": 1032,
+      "current_line": 1131,
+      "removed": 0,
+      "added": 2
+    },
+    {
+      "kind": "replace",
+      "original_line": 1034,
+      "current_line": 1135,
+      "removed": 8,
+      "added": 3
+    },
+    {
+      "kind": "insert",
+      "original_line": 1045,
+      "current_line": 1141,
+      "removed": 0,
+      "added": 5
+    },
+    {
+      "kind": "replace",
+      "original_line": 1460,
+      "current_line": 1561,
+      "removed": 2,
+      "added": 6
+    },
+    {
+      "kind": "replace",
+      "original_line": 1597,
+      "current_line": 1702,
+      "removed": 1,
+      "added": 4
+    },
+    {
+      "kind": "replace",
+      "original_line": 1609,
+      "current_line": 1717,
+      "removed": 1,
+      "added": 1
+    },
+    {
+      "kind": "replace",
+      "original_line": 1614,
+      "current_line": 1722,
+      "removed": 12,
+      "added": 9
+    }
+  ],
+  "checked": 1488,
+  "mismatches": [],
+  "selected_tokens_unchanged": true,
+  "exclusions_unchanged": 3
+}
