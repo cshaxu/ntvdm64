@@ -1,7 +1,7 @@
 #include "non-mvdm/public/sdk/inc/nt.h"
 /* Copyright (c) 1985-1995, Microsoft Corporation.
- * Derived from OpenNT windows/core/ntuser/client/client.c, revision
- * 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+ * Derived from XP SP1 windows/core/ntuser/client/client.c:2724-2777,
+ * revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
  * T483 S6 P24 owner-approved extraction: WowGetDefWindowProcBits.
  * Original function bodies and existing host bindings are preserved.
  */
@@ -20,7 +20,10 @@ WORD WowGetDefWindowProcBits(
     WORD     cbDefWindowProcBits)
 {
     WORD  wMaxMsg;
-    PBYTE pbSrc, pbDst, pbDstEnd;
+    KPBYTE pbSrc;
+    PBYTE pbDst, pbDstEnd;
+
+    UNREFERENCED_PARAMETER(cbDefWindowProcBits);
 
     /*
      * Merge the bits from gpsi->gabDefWindowMsgs and

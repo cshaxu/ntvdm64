@@ -77,22 +77,21 @@ containing P6 commit delivers this batch. Mirror delta0; first production
 file after P5 Full checkpoint. Contract register now8 delivered repairs and
 2 unchanged declarations checked. Broader S25 review continues from the
 production inventory; no whole-file closure count is implied by that register.
-[P7](../etc/evidence/t485-s25/p7.md) checked eight BASE/CSR binding files and
-actual mirror decoder/RPC providers. Four more contract groups match XP or
-retain an explicit modern-host boundary; existing BASE dispatch fixture140
-assertions passed with mocked transport. No production change or republish.
-Register:8 delivered repairs,6 unchanged checked groups; wider S25 review
-still open. Changed production files since P5 Full remain1.
-[P8](../etc/evidence/t485-s25/p8.md) checks XP capture allocation and the
-actual synchronous RPC copy/borrow boundary. Both native architectures pass
-3475 assertions; no product change. Register:8 repairs/8 unchanged groups.
-Original abnormal wait-return cleanup is not claimed repaired.
+[P7](../etc/evidence/t485-s25/p7.md): BASE/CSR contracts and actual providers;
+140 dispatch assertions with mocked transport. [P8](../etc/evidence/t485-s25/p8.md):
+capture/RPC ownership,3475 native assertions per architecture. Neither changes
+production. Original abnormal wait cleanup is not claimed repaired.
 [P9](../etc/evidence/t485-s25/p9.md) restores extracted xxxGetControlBrush
 to XP HBRUSH storage without NT4 DWORD casts. Cached build0,dual26,
 controls40/40 and published SOL Options pass; containing P9 commit delivers
 the repair. GetFullUserHandle and16 button rows match XP except the existing
 host table accessor. Register:9 repairs/10 unchanged groups. Mirror delta0;
 changed production files since P5 Full:2. Wider S25 review remains open.
+[P10](../etc/evidence/t485-s25/p10.md): XP FNID range/cleanup contract and
+default-message merge restored. Cached build0,dual26,controls40/40 and SOL
+Options passed; containing P10 commit delivers both repairs. Control-state
+bodies already match XP. Register:11 repairs/11 unchanged groups; mirror
+delta0; four changed production files since P5 Full. Broader inventory open.
 
 ## Side audio follow-up
 

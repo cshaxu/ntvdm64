@@ -18,3 +18,6 @@ I016,src/common/base_srv/base_rpc_client_launch.c,Synchronous capture borrow cop
 I017,src/wow32-dll/source/wow_control_brush.c,XP HBRUSH result without NT4 DWORD casts,delivered,p9-result.json
 I018,src/compat/include/wow_full_user_handle.h,XP selected handle recovery algorithm,unchanged-source-verified,p9.md
 I019,src/compat/include/wow_button_style_table.h,XP sixteen production button rows,unchanged-source-verified,p9.md
+I020,src/wow32-dll/source/wow_control_fnid.c,XP control identity range and cleanup exception,delivered,p10-result.json
+I021,src/wow32-dll/source/wow_default_window_bits.c,XP default-message merge function body,delivered,p10-result.json
+I022,src/wow32-dll/source/wow_control_state.c,XP SetWindowState and ClearWindowState bodies,unchanged-source-verified,p10.md
