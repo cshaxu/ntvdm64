@@ -61,6 +61,10 @@ verifies DIR114 title ownership and native MDI child IDs. DIR114 remains open
 for the detached fixture's terminal dispatch and explicit source-projection
 precedence. The current census is1902/1902 reviewed,87 retired and58
 verified-repaired. DIR124 and DIR134 are the next independent repair group.
+[P32](../etc/evidence/t485-s25/p32-result.json) resolves DIR124,134,140,146,147.
+The current CCPU thread and private-desktop menu-resource cases pass. The
+1902-file ledger records92 retirements and61 verified repairs. The DIR114
+follow-up and DIR148/149 are the next active validation group.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

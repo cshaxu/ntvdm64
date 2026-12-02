@@ -1,0 +1,165 @@
+{
+  "task": "T485 S25 P32",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    124,
+    134,
+    140,
+    146,
+    147
+  ],
+  "nextPendingRepair": 114,
+  "inventoryStatus": {
+    "active": 370,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 290,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 29,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 76,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 18,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 92,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 27,
+    "source-reviewed": 256,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 61,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_host_thread_abi_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing x86 CCPU thread lifecycle executable",
+      "direct_inputs": "Original host_CreateThread edge and actual WOW-linked session",
+      "xp_contract": "Preserve native start, active session, owned runtime and exact return code through the current worker.",
+      "evidence": "P32 exact selected worker fixture passes natural and explicit normal/abnormal exits."
+    },
+    {
+      "path": "test/mvdm-host/ccpu_thread_lifecycle_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing original x86 CCPU lifecycle test",
+      "direct_inputs": "Actual CCPU original host thread path and linked WOW session registration",
+      "xp_contract": "Check single natural WINAPI callback and propagated code in the same case as real CCPU explicit exits.",
+      "evidence": "CCPU host WINAPI natural return and WOW owner OK; CCPU thread lifecycle normal-and-abnormal OK."
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 CCPU worker fixture CMake graph",
+      "direct_inputs": "Selected current fixture entry plus WOW session binding and existing original worker objects",
+      "xp_contract": "Link actual shared WOW ownership provider into the existing test-only worker target.",
+      "evidence": "Exact existing fixture relinks and passes both markers in P32."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_menu_index_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current menu-resource private-desktop test",
+      "direct_inputs": "Registered actual XP-compatible native submenu-index provider",
+      "xp_contract": "Preserve full/short immediate-child lookup, foreign and nested misses and invalid-handle distinction.",
+      "evidence": "P32 current menu-resource exit 0 with WOW_MENU_INDEX_BOUNDARY errors=0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_menu_resource_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 menu-resource lifecycle case",
+      "direct_inputs": "Current menu-index provider and owned native menu objects",
+      "xp_contract": "Verify immediate position, full and short submenu identity, disappeared/invalid handles, and existing resource checks.",
+      "evidence": "Official private-desktop runner passes the menu-index marker and present resource/owner-draw checks."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_class_scope_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical standalone native host comparison",
+      "direct_inputs": "Native USER stock entry points and authored classes",
+      "xp_contract": "Retain research evidence for stock USER scopes; maintained current class-client and class-lifetime cover the real project-side contract.",
+      "evidence": "No current executable or build inbound references. P29 current original lookup and native class ownership tests passed."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_window_handle_contract.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical standalone native USER probe",
+      "direct_inputs": "Native USER HWND APIs",
+      "xp_contract": "Full native handle was the only assertion. Shortened values were empirical observations; current page-domain tests verify actual short-handle conversion.",
+      "evidence": "No current executable or build inbound references. Existing page-domain cases verify the maintained conversion."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_window_word_probe.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical standalone native USER probe",
+      "direct_inputs": "Native USER window-word calls",
+      "xp_contract": "Retain history for native full/short observations and use existing original and native binding cases for current owned word behavior.",
+      "evidence": "No current executable or build inbound references; shortened observations had no pass assertion."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p32/dir124-run.log": {
+      "sha256": "44a58d40acd5b6ad3522bad9843c3d0f6d5c691c978d43d0502953bdd69b3153",
+      "assertions": "Exact current CCPU thread fixture, natural WINAPI result and live WOW owner."
+    },
+    "build/t485-s25/p32/dir134-final-runner.log": {
+      "sha256": "2e9d4687ce122e18dfc5c3cb01485fa7e658c7f64ccba1542a20edb42a77af6d",
+      "assertions": "Exact current private-desktop menu-resource fixture, real provider and menu objects."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P32 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

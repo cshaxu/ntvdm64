@@ -193,6 +193,21 @@ The inventory now records 87 retirements and 58 verified repairs, with
 unchanged and all 26 recorded publication hashes match. This batch ran
 affected non-production test targets.
 
+## P32 current thread and menu tests
+
+[P32](p32-result.json) resolves DIR124,134,140,146,147. The maintained
+x86 CCPU lifecycle test now checks natural WINAPI return, exact exit status
+and the linked WOW session owner, alongside its original explicit exits.
+The private-desktop menu-resource case checks native full and short submenu
+identities, immediate index selection and invalid or detached menus.
+Both replacement cases passed, and their detached predecessors were removed.
+The three other retired files characterized native USER behavior without a
+current build or runtime consumer. Their historical evidence remains indexed.
+
+The frozen inventory remains 1,902 reviewed files, with 92 retirements
+and 61 verified repairs. All 26 publication hashes match the same tested
+product payload. The DIR114 follow-up remains open alongside DIR148/149.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

@@ -2,6 +2,7 @@
 #include <windows.h>
 
 #include "compat/include/thread_lifecycle.h"
+#include "compat/include/wow_user_session_binding.h"
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 
@@ -43,11 +44,33 @@ static DWORD WINAPI run_guest_and_exit(LPVOID parameter)
     return 1u;
 }
 
+typedef struct native_return_request {
+    session *owner;
+    wow_user_runtime *runtime;
+    DWORD value;
+    LONG calls;
+} native_return_request;
+
+static DWORD WINAPI run_native_and_return(LPVOID parameter)
+{
+    native_return_request *request = parameter;
+    wow_user_runtime_thread *binding = wow_user_runtime_current();
+
+    InterlockedIncrement(&request->calls);
+    if (session_thread_current() != request->owner || !binding ||
+        binding->runtime != request->runtime ||
+        !wow_user_runtime_enter(binding) || !wow_user_runtime_leave(binding)) return 0u;
+    return request->value;
+}
+
 int main(void)
 {
     session owner;
     HANDLE thread;
-    DWORD exit_code;
+    DWORD exit_code, thread_id = 0;
+    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
+    wow_user_session_binding registration = {0};
+    native_return_request request = { &owner, &runtime, 0x4a21u, 0 };
     worker_exit_request abnormal = { 53u };
     worker_exit_request normal = { 0u };
     static const unsigned char guest_exit[] = { 0xd6, 0xfe };
@@ -87,13 +110,25 @@ int main(void)
         return 7;
     }
     CloseHandle(thread);
+    if (exit_code != normal.exit_code ||
+        !wow_user_session_attach(&registration, &owner.host_context, &runtime)) return 9;
+    thread = host_CreateThread(NULL, 0u, run_native_and_return, &request, 0u, &thread_id);
+    if (!thread) return 10;
+    if (!thread_id || WaitForSingleObject(thread, 5000u) != WAIT_OBJECT_0 ||
+        !GetExitCodeThread(thread, &exit_code)) {
+        CloseHandle(thread);
+        return 11;
+    }
+    CloseHandle(thread);
+    if (exit_code != request.value || request.calls != 1 ||
+        !wow_user_session_detach(&registration)) return 12;
+    report("CCPU host WINAPI natural return and WOW owner OK\n");
     mvdm_softpc_guest_memory_end(&owner);
     if (!session_thread_unbind(&owner) || !session_dispose(&owner)) {
         sas_term();
         return 8;
     }
     sas_term();
-    if (exit_code != normal.exit_code) return 9;
     report("CCPU thread lifecycle normal-and-abnormal OK\n");
     return 0;
 }
