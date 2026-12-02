@@ -44,3 +44,58 @@ whole-file certification claims:19 delivered repairs,13 unchanged groups,
 one open journal boundary. Production input scope remains1873. Seven changed
 production files since P13 Full. Mirror delta0points/0lines; global census
 1340/799/1067/273 files,2250points/39345lines (32346deleted/6999added).
+
+## Follow-up: process and request ownership
+
+At `405433934`, review extends to compat/base_process.c and base_request.c,
+their two headers, srvvdm.c's BaseProcessProvider and the NTSRV service binding.
+No source change occurred between the recorded fixture run and this review:
+`git diff 28cd6d277 HEAD -- src test tools` is empty. Reuse that run rather
+than repeat it. The counts above describe the preceding command projection
+checkpoint; the two groups below bring unchanged groups to15.
+
+XP csr/server/process.c:816-861 holds the process-structure lock after a
+successful lookup and pairs its reference with CsrUnlockProcess. Current
+CsrLockProcessByClientId retains the same lock boundary and pins the local
+registry. Registered records are owned by the service, not borrowed from
+native CSRSS; removal checks the pins, and another thread cannot remove while
+the lookup owns the critical section. A registered process handle is a
+same-access duplicate and survives process exit until explicit cleanup.
+The corresponding existing fixture checks duplicate/missing/pinned removal,
+sequence exhaustion, actual process exit, and removal waiting for unlock.
+The root-process/refcount machinery is not an obsolete NT4 implementation to
+reimport: it belongs to CSRSS's process/thread database, which this standalone
+service does not own. Retain this explicit local owner boundary.
+
+XP published/ntcsrsrv.w:161-162 obtains CSR_SERVER_QUERYCLIENTTHREAD from
+TEB.CsrClientThread. Current base_request.c provides the authenticated service
+request through thread-local borrowed pointers; bind returns the previous
+pointer and the service restores it after synchronous dispatch. Request-message
+binding is distinct from request-thread identity; it enables the known
+server-local message case, not a forged client PID. Existing tests exercise
+thread isolation, nested restoration and explicit unbinding. Whole-process
+asynchronous dispatch or arbitrary exceptions are not established by those
+tests, and are not new claims of this review.
+
+XP process.c:987-1060 increments the calling request's ImpersonateCount after
+successful impersonation and reverts the native token only when the count
+reaches zero; reverting zero returns FALSE. The current implementation retains
+this ordering and additionally rejects counter overflow. Its provider in
+srvvdm.c:4055-4059 exposes the original count field and the registered process
+handle. NTSRV authenticates a process, not a native LPC client thread, so the
+host operation uses that process token rather than a nonexistent CSRSS thread
+handle. This boundary does not reproduce an arbitrary client thread's separate
+impersonation token. No such token is accepted from the wire.
+
+The actual fixture at original_server_lifecycle.c:1315-1327 rejects an invalid
+record, verifies counts1/2/1/0, observes the real thread token while impersonated,
+and confirms ERROR_NO_TOKEN after final revert plus rejection of another revert.
+These assertions were included in the successful run already recorded above.
+No new test, native impersonation run, product publication or Full is claimed.
+
+Disposition: registry/request-lifetime and counted process-token provider are
+two unchanged tested modern-integration groups. Preserve existing algorithms
+and ownership; naming-only changes would not advance XP reconciliation.
+P8's message-buffer/capture review remains separate and is not recounted.
+Totals:19 repairs,15 unchanged groups,one open journal boundary; seven changed
+production files since P13 Full. Mirror/guest delta0; broader S25 remains open.

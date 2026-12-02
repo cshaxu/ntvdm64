@@ -55,12 +55,10 @@ unexecuted gates were retried without source changes. Mirror delta0.
 [Contract findings](../etc/evidence/t485-s25/contracts.csv) count bounded groups,
 not whole-file completion.
 The [production input inventory](../etc/evidence/t485-s25/production-inputs.csv)
-now joins13 published targets to compile edges, object aliases and recorded
-headers:1873 unique inputs,875 translation units,970 headers (overlapping
-roles), zero unresolved object edges. This fixes the earlier explicit-only
-238-input scope; it is not a completed interface-review count. Full has passed
-the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
-gates. All33 gates are complete without repeating prior passes.
+joins13 targets and compile/header edges:1873 inputs,875 translation units,
+970 headers (overlapping roles), zero unresolved object edges. It supersedes
+the explicit-only238 scope, not a review-completion count. Full33 passed,
+including Win30 enhanced roundtrip and Win31/Win95; prior passes not repeated.
 [P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming;
 build, dual publication, init/lifecycle and SOL Options passed. No new WOW64 capability.
 [P7](../etc/evidence/t485-s25/p7.md): BASE/CSR140 mocked-transport assertions.
@@ -97,9 +95,10 @@ groups; production-input scope1873 remains open. No product change or repeated t
 [Journal boundary](../etc/evidence/t485-s25/journal-boundary-review.md): native
 private-desktop registration rejected; Windows11 journal support is unavailable.
 One cross-version boundary remains open; not counted as repaired or verified unchanged.
-[BASE wire review](../etc/evidence/t485-s25/base-wire-review.md): four providers
-match XP fields; x86 lifecycle passed24 groups. Register19 repairs/13 unchanged/
-one open boundary; production/mirror delta0.
+[BASE review](../etc/evidence/t485-s25/base-wire-review.md): four wire providers,
+registry/request lifetime and counted impersonation match the selected XP
+contracts/host boundaries. Reuses unchanged x86 lifecycle24 groups; register
+19 repairs/15 unchanged/one open boundary. Production/mirror delta0.
 
 ## Side audio follow-up
 
