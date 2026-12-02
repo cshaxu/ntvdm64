@@ -433,3 +433,44 @@ LFN pass.36/99 files,175/881 original rows plus4 replacements reviewed;
 121restorations verified,0local,55pending,3measurement corrections,706unreviewed.
 Batch reduced7points/9lines; cumulative117/2914 plus measurement3/12.
 No Full or main integration. Branch commit/push follows.
+
+## File37: nt_vdd.h
+
+[Original ABI and compile evidence](nt-vdd-header.md).2points/4lines unchanged;
+X07497/498 pending decisions. No code/publication change.37/99files,177/881
+original rows plus4 replacements reviewed:121delivered restorations,0local,
+57pending,3measurement corrections,704unreviewed. Current non-mvdm761/29994;
+cumulative source reduction117/2914, separate measurement3/12.
+P9 delivered ef9f0d7bb, cached build/dual26/targeted pass; no Full.
+
+## File38: ntexapi.h
+
+[Ordered evidence](ntexapi-header.md).20/302 ->13/260, reduction7points/42lines.
+Three declarations and four redundant line anchors fully restored; three
+function deletions reduced to import markers. B duplicate event declarations
+removed. Three exclusions preserved;906line mappings pass. Final batch pending.
+38/99files,197/881historical rows plus4replacements reviewed;121delivered,
+7local restorations,70pending decisions,3measurement corrections,684unreviewed.
+Non-mvdm282files,173byte-identical,206nonerror-identical,76different,754/29952.
+Cumulative source reduction124/2956; measurement3/12 separate. Non-guest
+1355files,815byte-identical,1105nonerror-identical,250different,2123/36377.
+All3101source hashes checked. P10 small five-step pending; no Full.
+
+### File38 final-build correction
+
+P10 first build fails DEM SDK SYSTEM_INTERRUPT_INFORMATION duplication.
+X07512 trial restored state withdrawn; retained8/1 with concrete build evidence.
+File14/269; batch reduction6/33.38/99files,197/881original rows plus4replacements:
+121delivered,6local,71pending,3measurement corrections,684unreviewed.
+Non-mvdm755/29961; cumulative actual123/2947 plus measurement3/12.
+Non-guest2124/36386; file populations unchanged.900logical-line checks pass.
+No failed build publication. Corrected cached build pending.
+
+## P10 final verification
+
+[P10 receipt](p10-result.json): cached full build, independent dual26 publication,
+x86/x64 capture and native layout, Enum84, real DOS redirector and DOS/WOW
+LFN pass.38/99 files,197/881 original rows plus4 replacements reviewed;
+127restorations verified,0local,71pending,3measurement corrections,684unreviewed.
+Batch reduced6points/33lines; cumulative123/2947 plus measurement3/12.
+No Full or main integration. Branch commit/push follows.

@@ -2895,3 +2895,9 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 nt.h evidence](evidence/t485-s26/nt-header.md).
 
 [S26 P9 receipt](evidence/t485-s26/p9-result.json).
+
+[S26 VDD header](evidence/t485-s26/nt-vdd-header.md).
+
+[S26 executive header](evidence/t485-s26/ntexapi-header.md).
+
+[S26 P10 receipt](evidence/t485-s26/p10-result.json).

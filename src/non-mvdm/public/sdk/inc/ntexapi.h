@@ -293,13 +293,18 @@ NtTranslateFilePath (
 // Event Information Classes.
 //
 
-#line 299
+typedef enum _EVENT_INFORMATION_CLASS {
+    EventBasicInformation
+    } EVENT_INFORMATION_CLASS;
 
 //
 // Event Information Structures.
 //
 
-#line 308
+typedef struct _EVENT_BASIC_INFORMATION {
+    EVENT_TYPE EventType;
+    LONG EventState;
+} EVENT_BASIC_INFORMATION, *PEVENT_BASIC_INFORMATION;
 
 //
 // Event object function definitions.
@@ -696,7 +701,12 @@ NtSetTimer (
 // System Time and Timer function definitions
 //
 
-#line 710
+#line 705
+NTSTATUS
+NTAPI
+NtQuerySystemTime (
+    OUT PLARGE_INTEGER SystemTime
+    );
 
 NTSYSCALLAPI
 NTSTATUS
@@ -706,7 +716,14 @@ NtSetSystemTime (
     OUT PLARGE_INTEGER PreviousTime OPTIONAL
     );
 
-#line 727
+#line 720
+NTSTATUS
+NTAPI
+NtQueryTimerResolution (
+    OUT PULONG MaximumTime,
+    OUT PULONG MinimumTime,
+    OUT PULONG CurrentTime
+    );
 
 NTSYSCALLAPI
 NTSTATUS
@@ -1398,7 +1415,15 @@ typedef struct _SYSTEM_LEGACY_DRIVER_INFORMATION {
 // end_winnt
 
 
-#line 1668
+#line 1660
+NTSTATUS
+NTAPI
+NtQuerySystemInformation (
+    IN SYSTEM_INFORMATION_CLASS SystemInformationClass,
+    OUT PVOID SystemInformation,
+    IN ULONG SystemInformationLength,
+    OUT PULONG ReturnLength OPTIONAL
+    );
 
 NTSYSCALLAPI
 NTSTATUS
@@ -1601,8 +1626,13 @@ typedef enum _ALTERNATIVE_ARCHITECTURE_TYPE {
 
 #if defined(REMOTE_BOOT)
 #error Excluded unsupported NT executive remote boot declarations
+
+
+
+
+
+
 #endif // defined(REMOTE_BOOT)
-#line 1877
 
 //
 // Define data shared between kernel and user mode.
@@ -1612,7 +1642,6 @@ typedef enum _ALTERNATIVE_ARCHITECTURE_TYPE {
 #ifdef _MAC
 #error Excluded unsupported Mac NT executive profile
 #endif
-#line 1886
 
 //
 // Note: When adding a new field that's processor-architecture-specific (for example, bound with #if i386),
@@ -1833,8 +1862,40 @@ typedef struct _KUSER_SHARED_DATA {
 
 #if defined(USER_SHARED_DATA)
 #error Excluded unsupported NT executive shared-data tick implementation
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 2140
 
 NTSYSCALLAPI
 ULONG
@@ -1844,7 +1905,6 @@ NtGetTickCount(
     );
 
 #endif
-#line 2149
 
 NTSYSCALLAPI
 NTSTATUS

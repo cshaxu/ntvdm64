@@ -2317,28 +2317,28 @@ X07493,src/non-mvdm/public/sdk/inc/nt.h,insert,98,97,0,7,pending-decision,S26 P9
 X07494,src/non-mvdm/public/sdk/inc/nt.h,replace,100,106,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
 X07495,src/non-mvdm/public/sdk/inc/nt.h,insert,111,118,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
 X07496,src/non-mvdm/public/sdk/inc/nt.h,replace,122,130,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
-X07497,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,261,261,1,1,unreviewed,
-X07498,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,267,267,1,1,unreviewed,
-X07499,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,296,296,3,1,unreviewed,
-X07500,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,304,302,4,1,unreviewed,
-X07501,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,704,699,6,1,unreviewed,
-X07502,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,719,709,8,1,unreviewed,
-X07503,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,969,952,68,1,unreviewed,
-X07504,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1085,1001,9,1,unreviewed,
-X07505,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1095,1003,13,1,unreviewed,
-X07506,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1117,1013,8,1,unreviewed,
-X07507,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1185,1074,76,1,unreviewed,
-X07508,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1262,1076,35,1,unreviewed,
-X07509,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1304,1084,13,1,unreviewed,
-X07510,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1360,1128,6,1,unreviewed,
-X07511,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1373,1136,5,1,unreviewed,
-X07512,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1581,1340,8,1,unreviewed,
-X07513,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1600,1352,11,1,unreviewed,
-X07514,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1659,1401,9,1,unreviewed,
-X07515,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1877,1605,0,1,unreviewed,
-X07516,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1886,1615,0,1,unreviewed,
-X07517,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2140,1837,0,1,unreviewed,
-X07518,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2149,1847,0,1,unreviewed,
+X07497,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,261,261,1,1,pending-decision,S26 file37 original import-library ABI and real SIM32 restoration controls: docs/etc/evidence/t485-s26/nt-vdd-header.md. No code change; owner retention decision pending.
+X07498,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,267,267,1,1,pending-decision,S26 file37 original import-library ABI and real SIM32 restoration controls: docs/etc/evidence/t485-s26/nt-vdd-header.md. No code change; owner retention decision pending.
+X07499,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,296,296,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
+X07500,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,304,302,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
+X07501,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,704,704,1,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07502,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,719,719,1,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07503,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,969,969,68,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07504,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1085,1018,9,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07505,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1095,1020,13,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07506,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1117,1030,8,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07507,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1185,1091,76,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07508,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1262,1093,35,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07509,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1304,1101,13,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07510,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1360,1145,6,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07511,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1373,1153,5,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07512,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1581,1357,8,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07513,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1600,1369,11,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07514,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,1659,1418,1,1,pending-decision,S26 P10: original-first controls in ntexapi-header.md. X07512 additionally fails final DEM compilation against SDK winternl.h326; restore trial withdrawn. Final P10 build/dual26/targeted pass; residual owner decision pending.
+X07515,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1877,1605,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
+X07516,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1886,1615,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
+X07517,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2140,1837,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
+X07518,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2149,1847,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
 X07519,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,50,47,0,1,unreviewed,
 X07520,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,55,53,0,1,unreviewed,
 X07521,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,139,137,0,1,unreviewed,
