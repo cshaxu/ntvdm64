@@ -17,16 +17,6 @@ WORD WINAPI wow_private_user_get_def_window_proc_bits(PBYTE bits,
     return wow_default_messages_merge(bits, byte_count);
 }
 
-int WINAPI wow_private_user_get_id_from_directory(PBYTE resource_bits,
-    UINT resource_type)
-{
-    /* DIVERGENCE(ADAPTER-WOW-015): retain the exact original rtlres.c
-     * resource-directory selector; the private table slot alone remains the
-     * standalone boundary. */
-    return LookupIconIdFromDirectoryEx(resource_bits,
-        resource_type == (UINT)RT_ICON, 0, 0, LR_DEFAULTSIZE);
-}
-
 HCURSOR WINAPI wow_private_user_load_create_cursor_icon(HANDLE module,
     LPTSTR module_name, DWORD expected_windows_version, LPCTSTR name,
     DWORD resource_size, PVOID resource_bits, LPTSTR resource_type,

@@ -69,11 +69,8 @@ Neither changes production or repairs original abnormal wait cleanup.
 [P9](../etc/evidence/t485-s25/p9.md): XP HBRUSH; handle and button rows verified.
 [P10](../etc/evidence/t485-s25/p10.md): XP FNID/cleanup and default-message merge.
 Both delivered build0,dual26,controls40/40,SOL Options; mirror delta0.
-[P11](../etc/evidence/t485-s25/p11.md): XP class copy, style mask and color
-limits restored. Cached build0,dual26,class-client/query/lifetime and SOL
-Options passed; containing P11 commit delivers the batch. Register:13 repairs/
-11 unchanged groups; mirror delta0. Six production files since P5 Full.
-Win30 enhanced window/fullscreen roundtrip remains a required Full gate.
+[P11](../etc/evidence/t485-s25/p11.md): XP class copy/style/color limits restored;
+build0,dual26,class/client/lifetime and SOL Options passed; mirror delta0.
 [P12](../etc/evidence/t485-s25/p12.md): XP dispatch ABI and modern USER
 timer/context ownership verified; stale NT4 test target corrected. Cached
 build0,dual26,dispatch/subclass/context and published SOL Options passed.
@@ -94,6 +91,10 @@ One production file since P13 Full; mirror/guest delta0. Wider S25 remains open.
 build0,dual26,font5/5 and published SOL Options passed. Containing P15 commit
 delivers17 repairs/11 unchanged groups; two production files since P13 Full.
 Mirror delta0; S24 font ownership repair remains intact. Wider S25 open.
+[P16](../etc/evidence/t485-s25/p16.md): unused NT4 selector/extractor removed;
+XP NULL module-name test corrected. Build0,dual26,resource4 and SOL Options
+passed; containing commit delivers18 repairs/11 unchanged groups. Mirror delta0;
+four production files since P13 Full. Broader S25 remains open.
 
 ## Side audio follow-up
 
@@ -170,11 +171,9 @@ claimed repaired; Win95 normal-exit remains the approved boundary.
 [Closure](../etc/evidence/t485-s1/s19-closure.md),
 [inventory](../etc/evidence/t485-s1/s19-closure-inventory.json),
 [receipt](../etc/evidence/t485-s1/s19-final-result.json).
-22/22 directories;532 unique raw XP files,294 retired paths,6 duplicate mappings.
-Final runtime9 build,dual28 hashes,71 media identities and Full26/26 passed.
-Owner-approved original WINOLDAP added and old RASAPI16 runtime removed.
-All1746 tracked guest files are raw XP originals; no guest rebuild or patch.
-Non-guest census1340/801/812/528 files,8192points/45674lines; final P delta0.
+22/22 directories delivered; runtime9 build,dual28,71 media identities,
+Full26/26 passed. Original WINOLDAP replaces RASAPI16 with owner approval.
+All1746 guest files are raw XP originals; detailed counts remain in the receipt.
 
 ## S18 Closure Record
 

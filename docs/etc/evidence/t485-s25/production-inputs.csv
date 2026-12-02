@@ -297,7 +297,7 @@ src/compat/include/wow_ole_descriptor_private.h,compiled-header,wow32.dll,2d8653
 src/compat/include/wow_ole_descriptor_provider.h,compiled-header,wow32.dll,c1ba59eee9391834fb5b2b5568a767ae41472a1873a5f31a7cfea7ae894316f3
 src/compat/include/wow_page_domain.h,compiled-header,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe;wow32.dll,b354b8bf3798ef897a61e46c94bb4768594d6e645fb1f8ba6fbb9e3404dc1332
 src/compat/include/wow_paths.h,compiled-header,wow32.dll,825c47227327c51c053e4b047c5e1dde61f225b6755effe7e02457374ec0ce80
-src/compat/include/wow_private_user_compat.h,compiled-header,wow32.dll,4fdfaf97ee49bb8ec33f602b0c8c0c1c6370aa46c703af78bf1cb4f742123a42
+src/compat/include/wow_private_user_compat.h,compiled-header,wow32.dll,9f92adab92c8f99bd3fb9ac776269582dcedfb142c075a583c580c5e26dbd59e
 src/compat/include/wow_profile_native.h,compiled-header,wow32.dll,13ed4b52fde6105efcd81d6673abd2bfb77b076de3fa6d5e90a7a0226e4a2bd2
 src/compat/include/wow_registration_provider.h,compiled-header,wow32.dll,37787fcfb62674651b778d88a7a0e7fbeb6f5f115ab88a59f0d5442b94362542
 src/compat/include/wow_registry.h,compiled-header,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe;wow32.dll,7361a514e495aba9e625c2467e72393780920fec192162d4ddcabc6e9978dabf
@@ -460,7 +460,7 @@ src/compat/wow_native_controls.c,explicit-input;translation-unit,wow32.dll,ffa03
 src/compat/wow_native_dialog.c,explicit-input;translation-unit,wow32.dll,6e6f4431d9a9b953908f11b0b5d28e6edb55d318f178e0e54fff28cb3db83855
 src/compat/wow_native_environment.c,explicit-input;translation-unit,wow32.dll,8d562eeb055143068d1cc58a0ae126fefb1c21a80d6c35b74e6462f07368896e
 src/compat/wow_ole_descriptor_binding.c,explicit-input;translation-unit,wow32.dll,1a769c97dd5286ac78bbdba61acb9365f3f83fb79b22ce025254b14a3b52dbd1
-src/compat/wow_private_user_compat.c,explicit-input;translation-unit,wow32.dll,ff1a573fc8375830ee6874bc3252695cee8bbf6ca65b9dd408b665c09a919fe0
+src/compat/wow_private_user_compat.c,explicit-input;translation-unit,wow32.dll,cf1fc8efde82447b4cc26c483a442dc79ffaa126edfbd66cdcf0b44316e6e295
 src/compat/wow_profile_native.c,explicit-input;translation-unit,wow32.dll,f714406a395c304e94c0f5d7813bbef16c7c41b6985aa30faa444ccef45d630a
 src/compat/wow_registry_binding.c,explicit-input;translation-unit,wow32.dll,b94913fb819a5b0a47c0ed8c78a94197b29cc0a70126bdcc9f45cac51dff15b2
 src/compat/wow_shared_clock.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,94a3e3757c496ba3526b7cfa0bccba2690eb8dfb0072e8cd109199181935adde

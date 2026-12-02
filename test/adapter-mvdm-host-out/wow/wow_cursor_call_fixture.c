@@ -51,7 +51,8 @@ static HANDLE WINAPI output(HANDLE module, LPTSTR module_name,
     BOOL client_side)
 {
     ++calls;
-    if (module != (HANDLE)(ULONG_PTR)7 || !module_name ||
+    /* XP wucursor.c:369-376 passes NULL for the unused module-name field. */
+    if (module != (HANDLE)(ULONG_PTR)7 || module_name != NULL ||
         version != 0x30a || name != (LPCTSTR)resource_name ||
         size != 8 || bytes != (has_data ? resource : NULL) ||
         type != expected_type || client_side) { ++errors; ++output_errors; }
