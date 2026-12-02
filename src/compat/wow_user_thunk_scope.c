@@ -55,88 +55,75 @@ INT WINAPI wow_user_dispatch_exception(DWORD code, PEXCEPTION_POINTERS info,
     return current_provider()->exception(code, info, task, entry, established);
 }
 
-/* Both sides of a traced thunk must use the same bounded admission state.
- * The prior one-sided limit stopped entries after 128 but kept writing every
- * return, so a crash trace's tail could not be paired to a call.  This
- * host-only observer remains disabled unless its path variable is set. */
+/* The invocation owns its admitted output and identity. Native stack unwind
+ * already owns nesting; TLS retains only the displayed depth, not a second
+ * admission stack. Tracing stays opt-in and bounded to 2048 calls. */
 static LONG trace_count;
-#define WOW_TRACE_STACK_MAXIMUM 64
-static __declspec(thread) unsigned char trace_admitted[WOW_TRACE_STACK_MAXIMUM];
-static __declspec(thread) unsigned char trace_depth;
+static __declspec(thread) unsigned trace_depth;
+typedef struct wow_thunk_trace {
+    HANDLE file;
+    unsigned depth;
+    DWORD call;
+    WORD task;
+} wow_thunk_trace;
 
-static void trace_thunk(struct _VDMFRAME *frame, wow_thunk_procedure thunk)
+static void trace_thunk(wow_thunk_trace *trace, struct _VDMFRAME *frame,
+    wow_thunk_procedure thunk)
 {
     char path[MAX_PATH];
     char line[192];
-    HANDLE file;
-    DWORD bytes;
+    int bytes;
     DWORD written;
+    DWORD length;
     HMODULE module;
     ULONG_PTR rva;
 
-    unsigned char slot;
     wow_thunk_frame view;
 
-    if (trace_depth == WOW_TRACE_STACK_MAXIMUM)
+    if (!frame) return;
+    length = GetEnvironmentVariableA("MVDM_WOW_DISPATCH_TRACE_PATH", path, sizeof(path));
+    if (!length || length >= sizeof(path) ||
+            InterlockedCompareExchange(&trace_count, 0, 0) >= 2048 ||
+            InterlockedIncrement(&trace_count) > 2048)
         return;
-    slot = trace_depth++;
-    trace_admitted[slot] = 0;
-    if (!frame || InterlockedIncrement(&trace_count) > 2048 ||
-            !GetEnvironmentVariableA("MVDM_WOW_DISPATCH_TRACE_PATH", path,
-                sizeof(path)))
-        return;
-    trace_admitted[slot] = 1;
-    file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
+    trace->file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE)
+    if (trace->file == INVALID_HANDLE_VALUE)
         return;
     rva = GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
               GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
               (LPCSTR)trace_thunk, &module) && (ULONG_PTR)thunk >= (ULONG_PTR)module ?
         (ULONG_PTR)thunk - (ULONG_PTR)module : 0;
     current_provider()->frame(frame, &view);
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
+    trace->call = view.call;
+    trace->task = view.task;
+    bytes = sprintf_s(line, sizeof(line),
         "%lu W32Dispatch call=%04X thunk=%08lX rva=%08lX task=%04X return=%08lX ax=%04X args=%u tid=%lu depth=%u\r\n",
         (unsigned long)GetCurrentProcessId(), view.call,
         (unsigned long)(ULONG_PTR)thunk, (unsigned long)rva, view.task,
         (unsigned long)view.return_ip, view.ax, (unsigned)view.args,
-        (unsigned long)GetCurrentThreadId(), (unsigned)trace_depth);
-    if (bytes)
-        (void)WriteFile(file, line, bytes, &written, NULL);
-    CloseHandle(file);
+        (unsigned long)GetCurrentThreadId(), trace->depth);
+    if (bytes <= 0 || !WriteFile(trace->file, line, (DWORD)bytes, &written, NULL) ||
+            written != (DWORD)bytes) {
+        CloseHandle(trace->file);
+        trace->file = INVALID_HANDLE_VALUE;
+    }
 }
 
-static void trace_return(struct _VDMFRAME *frame, ULONG result)
+static void trace_return(const wow_thunk_trace *trace, ULONG result)
 {
-    char path[MAX_PATH];
     char line[112];
-    HANDLE file;
-    DWORD bytes;
+    int bytes;
     DWORD written;
 
-    unsigned char admitted;
-    wow_thunk_frame view;
-
-    if (trace_depth == 0)
-        return;
-    admitted = trace_admitted[--trace_depth];
-    if (!frame || !admitted ||
-            !GetEnvironmentVariableA("MVDM_WOW_DISPATCH_TRACE_PATH",
-            path, sizeof(path)))
-        return;
-    file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
-        FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE)
-        return;
-    current_provider()->frame(frame, &view);
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
+    if (trace->file == INVALID_HANDLE_VALUE) return;
+    bytes = sprintf_s(line, sizeof(line),
         "%lu W32Return call=%04X result=%08lX task=%04X tid=%lu depth=%u\r\n",
-        (unsigned long)GetCurrentProcessId(), view.call,
-        (unsigned long)result, view.task,
-        (unsigned long)GetCurrentThreadId(), (unsigned)trace_depth + 1);
-    if (bytes)
-        (void)WriteFile(file, line, bytes, &written, NULL);
-    CloseHandle(file);
+        (unsigned long)GetCurrentProcessId(), trace->call,
+        (unsigned long)result, trace->task,
+        (unsigned long)GetCurrentThreadId(), trace->depth);
+    if (bytes > 0)
+        (void)WriteFile(trace->file, line, (DWORD)bytes, &written, NULL);
 }
 
 /* ADAPTER-WOW-032: retain private USER aliases only for the original thunk
@@ -148,20 +135,29 @@ ULONG WINAPI wow_user_invoke_thunk(wow_thunk_procedure thunk, struct _VDMFRAME *
     ULONG result;
     DWORD trace_error = GetLastError();
     wow_thunk_mode mode;
+    wow_thunk_trace trace = {INVALID_HANDLE_VALUE, trace_depth + 1, 0, 0};
     current_provider()->capture(&mode);
-    trace_thunk(frame, thunk);
-    SetLastError(trace_error);
-    if (!wow_user_borrow_enter(&scope))
-        wow_user_native_call_failed("enter-thunk-borrow", GetLastError());
+    trace_depth = trace.depth;
     __try {
-        result = (*thunk)(frame);
+        trace_thunk(&trace, frame, thunk);
+        SetLastError(trace_error);
+        if (!wow_user_borrow_enter(&scope))
+            wow_user_native_call_failed("enter-thunk-borrow", GetLastError());
+        __try {
+            result = (*thunk)(frame);
+        } __finally {
+            /* Nested original thunks cannot overwrite outer mode. */
+            current_provider()->restore(&mode);
+            wow_user_borrow_leave_required(&scope);
+        }
+        trace_error = GetLastError();
+        trace_return(&trace, result);
+        SetLastError(trace_error);
     } __finally {
-        /* ADAPTER-WOW-095: nested original thunks cannot overwrite outer mode. */
-        current_provider()->restore(&mode);
-        wow_user_borrow_leave_required(&scope);
+        trace_error = GetLastError();
+        trace_depth = trace.depth - 1;
+        if (trace.file != INVALID_HANDLE_VALUE) CloseHandle(trace.file);
+        SetLastError(trace_error);
     }
-    trace_error = GetLastError();
-    trace_return(frame, result);
-    SetLastError(trace_error);
     return result;
 }

@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-12/36 active items delivered; 4/7 machinery reductions delivered; Q030 withdrawn, not completed. P12 at cf3883850.
-P13 Q024 verified: cached build, dual13 and three native/CCPU fixtures passed; commit/push pending.
+13/36 active items delivered; 4/7 machinery reductions delivered; Q030 withdrawn, not completed. P13 at 228e43c95.
+P14 Q026 verified: cached build, dual13 publication, six scope/trace fixtures and Product8/8 pass. Commit/push pending; not yet counted delivered.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

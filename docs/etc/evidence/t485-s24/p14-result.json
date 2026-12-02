@@ -1,0 +1,247 @@
+{
+  "item": "M0 T485 S24 P14 Q026",
+  "build_exit": "0",
+  "publish_exit": "0",
+  "tests": [
+    {
+      "report": "build/t485-s24/p14/final-scope.txt",
+      "case": "scope",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_USER_THUNK_SCOPE errors=0 calls=4 exception=1\r\n"
+    },
+    {
+      "report": "build/t485-s24/p14/final-depth.txt",
+      "case": "depth",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_THUNK_TRACE case=depth errors=0 entries=66 returns=66 maxdepth=66\r\n"
+    },
+    {
+      "report": "build/t485-s24/p14/final-exception.txt",
+      "case": "exception",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_THUNK_TRACE case=exception errors=0 entries=67 returns=1 maxdepth=66\r\n"
+    },
+    {
+      "report": "build/t485-s24/p14/final-disabled.txt",
+      "case": "disabled",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_THUNK_TRACE case=disabled errors=0 entries=1 returns=1 maxdepth=1\r\n"
+    },
+    {
+      "report": "build/t485-s24/p14/final-output-failure.txt",
+      "case": "output-failure",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_THUNK_TRACE case=output-failure errors=0 entries=1 returns=1 maxdepth=1\r\n"
+    },
+    {
+      "report": "build/t485-s24/p14/final-limit.txt",
+      "case": "limit",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_THUNK_TRACE case=limit errors=0 entries=2048 returns=2048 maxdepth=1\r\n"
+    }
+  ],
+  "product": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1408,
+      "CleanupMs": 450,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 19820,
+      "CleanupMs": 457,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 17059,
+      "CleanupMs": 419,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 17624,
+      "CleanupMs": 463,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 204,
+      "CleanupMs": 415,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65349,
+      "CleanupMs": 388,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 45917,
+      "CleanupMs": 466,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 43900,
+      "CleanupMs": 434,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "publication": [
+    {
+      "sha256": "3EE35E19CA8F60E7FA834EB926857187377D89EC05339378A47086032B99CD03",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3EE35E19CA8F60E7FA834EB926857187377D89EC05339378A47086032B99CD03",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "B363205DACBEF6D7F2111C4BFE17DCD22BF5F769E2270FDE4B737E0022B06CA9",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "B363205DACBEF6D7F2111C4BFE17DCD22BF5F769E2270FDE4B737E0022B06CA9",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "8A6D546209539EE8B501DA7896E849AAE83129CA7F5F731197FB93EA8577ACC4",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "8A6D546209539EE8B501DA7896E849AAE83129CA7F5F731197FB93EA8577ACC4",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "8DC7A8AB8F5CAAFB0057DE4B4CA640BABEAF2EA2031E7581A4E1E48B77FC52F0",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "8DC7A8AB8F5CAAFB0057DE4B4CA640BABEAF2EA2031E7581A4E1E48B77FC52F0",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "3973397C865D2C62B68F3FECFD1096FC6C31079CFC635A82F4D60928BCAFD24D",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "3973397C865D2C62B68F3FECFD1096FC6C31079CFC635A82F4D60928BCAFD24D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "4C66D83FD1973BCEEDB2F120954920E3FAA8870A4AD15853E26E0E12192EFB74",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "4C66D83FD1973BCEEDB2F120954920E3FAA8870A4AD15853E26E0E12192EFB74",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "FA96D712075C1E1DE58FB5E868EB451725C2E502A8C213A5AD466A02BA691C34",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "FA96D712075C1E1DE58FB5E868EB451725C2E502A8C213A5AD466A02BA691C34",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "34B160C6EF7B9C7CA76A83F8A76FF42795E4636C96A327959BD790F5AB867C14",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "34B160C6EF7B9C7CA76A83F8A76FF42795E4636C96A327959BD790F5AB867C14",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "52BF67E59FECB966E66671226BD5C903DB35B2DA4BFDB33854576BD91BA52021",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "52BF67E59FECB966E66671226BD5C903DB35B2DA4BFDB33854576BD91BA52021",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "A33CA6D913688ED6CFE40F7B127F5DA7EC0E1AB6880BA73B0D92C6F3D1179256",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "A33CA6D913688ED6CFE40F7B127F5DA7EC0E1AB6880BA73B0D92C6F3D1179256",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "33470DB653C67A045447BA310F970F256F1A05574D1A8F619EB45946CE4F8930",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "33470DB653C67A045447BA310F970F256F1A05574D1A8F619EB45946CE4F8930",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "37EA43AD11ECA93B429108BE29C7932BA18765993669BF3EDCA9C45EF4D6FB8D",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "37EA43AD11ECA93B429108BE29C7932BA18765993669BF3EDCA9C45EF4D6FB8D",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "6961C3C688C735B516684209EE77B3C620BF3C0B0196F199178E2C47F6E75F21",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "6961C3C688C735B516684209EE77B3C620BF3C0B0196F199178E2C47F6E75F21",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 1,
+  "limitations": [
+    "No forced disk short-write or WriteFile failure; open failure and path bounds exercised.",
+    "Product targeted acceptance, not S24 Full closure."
+  ]
+}

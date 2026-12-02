@@ -71,3 +71,4 @@ then-current counts; Current and this register carry the revised scope.
 - [P11 GDI alias retirement](p11.md): cached build, dual publication, native GDI/DIB and final Product8/8 passed; containing P11 commit.
 - [P12 registry output validation](p12.md): cached build, dual publication, lock/shutdown and original embedding33/0 passed; containing P12 commit.
 - [P13 identical setter branch](p13.md): cached build, dual publication and three native/CCPU window fixtures passed; containing P13 commit.
+- [P14 invocation-owned tracing](p14.md): cached build, dual publication, six scope/trace fixtures and Product8/8 passed; containing P14 commit.
