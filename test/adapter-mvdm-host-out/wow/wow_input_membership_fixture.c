@@ -31,22 +31,22 @@ int __cdecl main(void)
     a.pqAttach=&q;q.cThreads=1;
     b.pqAttach=&old;old.cThreads=1;
     edge.pti1=&b;edge.pti2=&helper;d.attachments=&edge;
-    Recalc2(&q,&a);
+    zzzRecalc2(&q,&a);
     CHECK(b.ptdb==NULL && b.pqAttach==&q); /* Before original InsertTask. */
     CHECK(helper.pqAttach==&q && foreign.pqAttach==NULL);
     CHECK(q.cThreads==3 && old.cThreads==0 && releases==1);
-    Recalc2(&q,&a);CHECK(q.cThreads==3 && releases==1);
-    AddAttachment(&a,&q,&changed);CHECK(!changed);
+    zzzRecalc2(&q,&a);CHECK(q.cThreads==3 && releases==1);
+    zzzAddAttachment(&a,&q,&changed);CHECK(!changed);
     /* Explicit cross-process edge, not implicit WOW process grouping. */
     bridge.pti1=&helper;bridge.pti2=&foreign;edge.paiNext=&bridge;
-    Recalc2(&q,&a);CHECK(foreign.pqAttach==&q && q.cThreads==4);
+    zzzRecalc2(&q,&a);CHECK(foreign.pqAttach==&q && q.cThreads==4);
     /* Rebuild caller-owned provisional queue assignments after b leaves. */
     b.PtiLink.Blink->Flink=b.PtiLink.Flink;
     b.PtiLink.Flink->Blink=b.PtiLink.Blink;
     d.attachments=NULL;a.pqAttach=&q;helper.pqAttach=foreign.pqAttach=NULL;
     q.cThreads=1;
     link_thread(&d,&newcomer,&p,TIF_16BIT);
-    Recalc2(&q,&a);
+    zzzRecalc2(&q,&a);
     CHECK(newcomer.pqAttach==&q && q.cThreads==2);
     CHECK(helper.pqAttach==NULL && foreign.pqAttach==NULL);
     printf("WOW_INPUT_MEMBERSHIP errors=%u original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1\n",errors);

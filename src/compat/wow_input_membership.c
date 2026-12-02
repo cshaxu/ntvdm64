@@ -1,14 +1,19 @@
 #include <windows.h>
 #include <winternl.h>
 /* Copyright (c) 1985-91, Microsoft Corporation.
- * Derived from OpenNT windows/core/ntuser/kernel/input.c, AddAttachment and
- * Recalc2, revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
- * Owner-approved T483 S6 P22 extraction. Recalc2 retains the existing
- * explicit current-thread argument; original membership algorithms unchanged.
+ * Derived from XP SP1 windows/core/ntuser/kernel/input.c:5831-5930,
+ * revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+ * Owner-approved T483 S6 P22 extraction; retain explicit current thread.
+ * The production caller holds its runtime lock. Its release provider only
+ * decrements scratch-label references; it cannot deliver WinEvents or mutate
+ * PtiList. Native attachments occur after this traversal and label cleanup.
+ * XP kernel WinEvent deferral and debug atomic-check guards are not needed
+ * at this finite boundary; no substitute event queue is introduced.
  */
+#define WOW_ORIGINAL_INPUT_MEMBERSHIP
 #include "wow_input_group_bindings.h"
 
-void AddAttachment(
+void zzzAddAttachment(
     PTHREADINFO pti,
     PQ pqAttach,
     LPBOOL pfChanged)
@@ -16,28 +21,28 @@ void AddAttachment(
     if (pti->pqAttach != pqAttach) {
         /*
          * LATER
-         * !!! This is totally screwed up,  The only reason that this thing
+         * !!! This is totally messed up,  The only reason that this thing
          * could be non null is because two threads are going through
-         * attachthreadintput() at the same time.  No one can predict
+         * zzzAttachThreadInput() at the same time.  No one can predict
          * what kind of problems are going to be caused by that.
          * We leave the critical section in one place where we send
          * WM_CANCELMODE below.  We should figure out how to remove
          * the sendmessage.
          *
          * If there already is a queue there, as there may be, destroy it.
-         * Note that DestroyQueue() will only get rid of the queue if the
+         * Note that zzzDestroyQueue() will only get rid of the queue if the
          * thread reference count goes to 0.
          */
         PQ pqDestroy = pti->pqAttach;
         pti->pqAttach = pqAttach;
         if (pqDestroy != NULL)
-            DestroyQueue(pqDestroy, pti);
+            zzzDestroyQueue(pqDestroy, pti);
         pqAttach->cThreads++;
         *pfChanged = TRUE;
     }
 }
 
-void Recalc2(
+void zzzRecalc2(
     PQ pqAttach,
     PTHREADINFO ptiCurrent)
 {
@@ -71,10 +76,8 @@ void Recalc2(
                      * if they weren't attached already, attach them
                      */
                     if (pai->pti1 == pti || pai->pti2 == pti) {
-                        AddAttachment(
-                                (pai->pti1 == pti) ? pai->pti2 : pai->pti1,
-                                pqAttach,
-                                &fChanged);
+                        zzzAddAttachment((pai->pti1 == pti) ? pai->pti2 : pai->pti1,
+                                pqAttach, &fChanged);
                     }
                 }
 
@@ -94,7 +97,7 @@ void Recalc2(
 
                         if (ptiAttach->TIF_flags & TIF_16BIT &&
                             ptiAttach->ppi == pti->ppi) {
-                            AddAttachment(ptiAttach, pqAttach, &fChanged);
+                            zzzAddAttachment(ptiAttach, pqAttach, &fChanged);
                         }
                     }
                 }

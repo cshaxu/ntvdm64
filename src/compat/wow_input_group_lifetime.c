@@ -181,8 +181,8 @@ void WINAPI wow_input_group_commit(wow_input_group_owner *owner,
      * storage is not represented as another authoritative native queue. */
     for (i = 0; i < plan->count; ++i) if (!plan->rows[i].thread->pqAttach) {
         BOOL changed = FALSE;
-        AddAttachment(plan->rows[i].thread, &plan->rows[i].label, &changed);
-        Recalc2(&plan->rows[i].label, current);
+        zzzAddAttachment(plan->rows[i].thread, &plan->rows[i].label, &changed);
+        zzzRecalc2(&plan->rows[i].label, current);
     }
     for (i = 0; i < plan->count; ++i) {
         for (j = 0; j < plan->count; ++j)

@@ -36,12 +36,10 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 Admitted after S24 delivery; all four initial fixes delivered, broader
 production-contract review remains open. Each P1-P4 completed cached build,
 dual26 publication and its relevant published-package tests.
-[P1](../etc/evidence/t485-s25/p1.md): XP colour count,40 native controls and
-SOL Options. [P2](../etc/evidence/t485-s25/p2.md): console signature mask,
-real console/pipe/file handles and seven native/DOS cases.
-[P3](../etc/evidence/t485-s25/p3.md): native XP IO_STATUS_BLOCK replaces NT4
-duplicate; native ABI,68 completion checks and concurrent DOS/WOW LFN pass.
-P1-P3 mirror delta0; asynchronous caller ownership unchanged.
+[P1](../etc/evidence/t485-s25/p1.md) restores XP colour count;
+[P2](../etc/evidence/t485-s25/p2.md) console signature;
+[P3](../etc/evidence/t485-s25/p3.md) native IO_STATUS_BLOCK. Their controls,
+actual handles, DOS/WOW and completion tests pass; mirror delta0.
 [P4](../etc/evidence/t485-s25/p4.md) corrects the host registration identity
 independently of guest WOWDBG and modern SDK WINVER. Cached build0,dual26,
 actual registration/lifecycle and published SOL Options passed. Four initial
@@ -49,19 +47,13 @@ contract findings are implemented; the broader production inventory remains
 open. clglobal.c nonexcluded8/172 becomes8/170: delta0points/-2lines.
 Current census1340/799/1067/273 files,2250points/39345lines
 (32346deleted/6999added); all3086 registered source hashes verified.
-[P5](../etc/evidence/t485-s25/p5.md) addresses newly found NT4 hook-count,
-incomplete Console declarations and scheduler input-mask bindings.
-Cached build0, dual26 hashes, real task-order, hook cleanup and published SOL
-Options passed. [Full receipt](../etc/evidence/t485-s25/p5-result.json):33/33
-passed, retaining first-attempt10 passes and resuming only the failed Win95
-MIDI gate plus22 unexecuted gates. Product/test code unchanged between attempts;
-the first MIDI endpoint-recognition failure remains recorded. The containing
-P5 commit delivers the ten-file checkpoint. No mirror change. The initial overly broad SDK
-mask failed the task-order assertion and was corrected before this Full.
-[Contract findings](../etc/evidence/t485-s25/contracts.csv):7 delivered,
-2 unchanged declarations checked; not a whole-file
-completion count. P5 reaches10 distinct changed production files since S24
-closure; its required Full passed before delivery.
+[P5](../etc/evidence/t485-s25/p5.md) delivers XP hook-count, Console declarations
+and scheduler input-mask bindings. Cached build0,dual26,targeted and
+[Full33/33](../etc/evidence/t485-s25/p5-result.json) passed at the ten-file
+checkpoint. Failed mask and MIDI attempts remain recorded; only failed or
+unexecuted gates were retried without source changes. Mirror delta0.
+[Contract findings](../etc/evidence/t485-s25/contracts.csv) count bounded groups,
+not whole-file completion.
 The [production input inventory](../etc/evidence/t485-s25/production-inputs.csv)
 now joins13 published targets to compile edges, object aliases and recorded
 headers:1873 unique inputs,875 translation units,970 headers (overlapping
@@ -94,6 +86,13 @@ timer/context ownership verified; stale NT4 test target corrected. Cached
 build0,dual26,dispatch/subclass/context and published SOL Options passed.
 Containing P12 commit delivers the batch; register14 repairs/11 unchanged
 groups, eight production files since P5 Full. Mirror delta0; wider S25 open.
+[P13](../etc/evidence/t485-s25/p13.md): XP input attachment reconciliation;
+cached build0,dual26,input services/lifetime,task lifecycle and Full33/33 pass.
+Containing P13 commit delivers the batch and resets the11-file Full counter.
+Register15 repairs/11 unchanged groups; mirror delta0. Failed initial build
+and premature old-cache publication remain excluded from acceptance.
+Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
+Broader S25 contracts remain open; no S closure is claimed.
 
 ## Side audio follow-up
 

@@ -15,8 +15,8 @@ typedef struct wow_input_desktop {
     void (WINAPI *destroy_queue)(wow_task_order_queue *, wow_task_order_thread *);
     struct wow_cleanup_desktop_info *pDeskInfo;
 } wow_input_desktop;
-void WINAPI AddAttachment(wow_task_order_thread *, wow_task_order_queue *, LPBOOL);
-void WINAPI Recalc2(wow_task_order_queue *, wow_task_order_thread *);
+void WINAPI zzzAddAttachment(wow_task_order_thread *, wow_task_order_queue *, LPBOOL);
+void WINAPI zzzRecalc2(wow_task_order_queue *, wow_task_order_thread *);
 typedef wow_task_order_queue *PQ;
 typedef wow_task_order_thread *PTHREADINFO;
 #ifndef WOW_ORIGINAL_CLEANUP
@@ -25,7 +25,9 @@ typedef wow_input_attachment *PATTACHINFO;
 #endif
 #define PtiCurrent() ptiCurrent
 #define gpai (ptiCurrent->rpdesk->attachments)
-#define DestroyQueue(queue, thread) (thread)->rpdesk->destroy_queue(queue,thread)
+#ifdef WOW_ORIGINAL_INPUT_MEMBERSHIP
+#define zzzDestroyQueue(queue, thread) (thread)->rpdesk->destroy_queue(queue,thread)
+#endif
 #ifndef TIF_16BIT
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #endif
