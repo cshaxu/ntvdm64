@@ -7,6 +7,48 @@ static const USHORT reused_task = 0x1234;
 static HANDLE handler_started, handler_release, ticket_reopened;
 static volatile LONG handler_result, calls;
 static uint64_t reopened_ticket;
+static LONG fault,fast_handler;
+static HANDLE cleanup_complete;
+static LONG allocations,releases,wait_created,wait_closed,fast_armed;
+PVOID WINAPI task_test_alloc(HANDLE heap,DWORD flags,SIZE_T bytes)
+{
+    PVOID value;
+    if(fault==1){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    value=HeapAlloc(heap,flags,bytes);if(value)InterlockedIncrement(&allocations);return value;
+}
+BOOL WINAPI task_test_free(HANDLE heap,DWORD flags,PVOID value)
+{
+    BOOL ok=HeapFree(heap,flags,value);
+    if(ok){InterlockedIncrement(&releases);if(cleanup_complete)SetEvent(cleanup_complete);}
+    return ok;
+}
+PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK callback,PVOID context,PTP_CALLBACK_ENVIRON env)
+{
+    PTP_WAIT value;
+    if(fault==2){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    value=CreateThreadpoolWait(callback,context,env);
+    if(value)InterlockedIncrement(&wait_created);return value;
+}
+VOID WINAPI task_test_close_wait(PTP_WAIT value)
+{CloseThreadpoolWait(value);InterlockedIncrement(&wait_closed);}
+HANDLE WINAPI task_test_thread(LPSECURITY_ATTRIBUTES a,SIZE_T size,LPTHREAD_START_ROUTINE proc,PVOID ctx,DWORD flags,LPDWORD id)
+{
+    if(fault==3){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    return CreateThread(a,size,proc,ctx,flags,id);
+}
+BOOL WINAPI task_test_exit(HANDLE thread,LPDWORD code)
+{
+    if(fault==4){SetLastError(ERROR_INVALID_HANDLE);return FALSE;}
+    return GetExitCodeThread(thread,code);
+}
+VOID WINAPI task_test_arm(PTP_WAIT wait,HANDLE thread,PFILETIME timeout)
+{
+    if(fast_handler){
+        if(WaitForSingleObject(thread,5000)!=WAIT_OBJECT_0)ExitProcess(20);
+        InterlockedIncrement(&fast_armed);
+    }
+    SetThreadpoolWait(wait,thread,timeout);
+}
 
 DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t identity, USHORT *htask)
 {
@@ -24,13 +66,14 @@ DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
 
 DWORD WINAPI W32HungAppNotifyThread(UINT htask)
 {
+    if(fast_handler)return (DWORD)handler_result;
     if (htask != reused_task || !SetEvent(handler_started) ||
         WaitForSingleObject(handler_release, 5000) != WAIT_OBJECT_0)
         return ERROR_INVALID_STATE;
     return (DWORD)InterlockedCompareExchange(&handler_result, 0, 0);
 }
 
-int main(void)
+int main(int argc,char **argv)
 {
     handler_started = CreateEventW(NULL, FALSE, FALSE, NULL);
     handler_release = CreateEventW(NULL, FALSE, FALSE, NULL);
@@ -56,6 +99,37 @@ int main(void)
         WaitForSingleObject(ticket_reopened, 500) != WAIT_TIMEOUT || calls != 1)
         return 3;
 
+    if(argc>1) {
+        DWORD before,after;LONG old_calls;unsigned i;
+        (void)argv;
+        cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
+        if(!cleanup_complete)return 4;
+        /* Diagnostic builds wrap API boundaries; the ordinary executable
+         * above still links the untouched production object. */
+        for(i=1;i<=3;++i) {
+            fault=(LONG)i;
+            if(W32TerminateTaskTicket(first_ticket)!=ERROR_NOT_ENOUGH_MEMORY)return 5;
+        }
+        fault=0;fast_handler=1;
+        old_calls=calls;handler_result=ERROR_SUCCESS;
+        ResetEvent(cleanup_complete);
+        if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0)return 6;
+        if(calls!=old_calls || allocations!=releases || wait_created!=wait_closed)return 7;
+        fault=4;ResetEvent(ticket_reopened);ResetEvent(cleanup_complete);
+        if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0 ||
+            calls!=old_calls+1 || reopened_ticket!=first_ticket)return 8;
+        fault=0;GetProcessHandleCount(GetCurrentProcess(),&before);
+        for(i=0;i<50;++i) {
+            handler_result=i&1 ? ERROR_CANCELLED : ERROR_SUCCESS;
+            old_calls=calls;ResetEvent(cleanup_complete);
+            if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0 ||
+                calls!=old_calls+(i&1) || allocations!=releases || wait_created!=wait_closed)return 9;
+        }
+        GetProcessHandleCount(GetCurrentProcess(),&after);
+        if(after!=before || fast_armed!=52)return 10;
+        CloseHandle(cleanup_complete);cleanup_complete=NULL;
+        printf("WOW_TASK_CLOSE_FAILURES allocation wait thread query fast-arm=52 cycles=50 handles=%lu/%lu balanced=1\n",before,after);
+    }
     CloseHandle(ticket_reopened);
     CloseHandle(handler_release);
     CloseHandle(handler_started);

@@ -39,3 +39,38 @@ add_custom_command(OUTPUT "${output}"
     $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:obj_wow32-dll_wow_task_termination_obj>
   COMMAND_EXPAND_LISTS VERBATIM)
 add_custom_target(wow-task-close-result DEPENDS "${output}")
+
+# Failure controls are applied only to a separate current-source fixture object.
+get_target_property(task_close_flags obj_wow32-dll_wow_task_termination_obj COMPILE_FLAGS)
+file(READ "${NTVDM_REPO}/src/wow32-dll/source/wow_task_termination.c" task_close_source)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/src/wow32-dll/source/wow_task_termination.c")
+set(task_close_api [=[
+PVOID WINAPI task_test_alloc(HANDLE,DWORD,SIZE_T);
+BOOL WINAPI task_test_free(HANDLE,DWORD,PVOID);
+PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK,PVOID,PTP_CALLBACK_ENVIRON);
+VOID WINAPI task_test_close_wait(PTP_WAIT);
+HANDLE WINAPI task_test_thread(LPSECURITY_ATTRIBUTES,SIZE_T,LPTHREAD_START_ROUTINE,PVOID,DWORD,LPDWORD);
+BOOL WINAPI task_test_exit(HANDLE,LPDWORD);
+VOID WINAPI task_test_arm(PTP_WAIT,HANDLE,PFILETIME);
+#define HeapAlloc task_test_alloc
+#define HeapFree task_test_free
+#define CreateThreadpoolWait task_test_wait
+#define CloseThreadpoolWait task_test_close_wait
+#define CreateThread task_test_thread
+#define GetExitCodeThread task_test_exit
+#define SetThreadpoolWait task_test_arm
+]=])
+string(REPLACE "static INIT_ONCE" "${task_close_api}\nstatic INIT_ONCE" task_close_source "${task_close_source}")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/task-close-controlled.c" CONTENT "${task_close_source}" @ONLY)
+wow_unit(wow_task_close_controlled "${CMAKE_BINARY_DIR}/task-close-controlled.c" "${task_close_flags}")
+set_property(TARGET wow_task_close_controlled PROPERTY EXCLUDE_FROM_ALL TRUE)
+set(controlled_output "${CMAKE_BINARY_DIR}/task-close-result-failures.exe")
+add_custom_command(OUTPUT "${controlled_output}"
+  COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${controlled_output}"
+    $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:wow_task_close_controlled>
+    /link kernel32.lib
+  DEPENDS wow_task_close_fixture wow_task_close_controlled
+    $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:wow_task_close_controlled>
+  COMMAND_EXPAND_LISTS VERBATIM)
+add_custom_target(wow-task-close-failures DEPENDS "${controlled_output}")
+add_dependencies(wow-task-close-result wow-task-close-failures)

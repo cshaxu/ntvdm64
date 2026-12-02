@@ -13,31 +13,28 @@ DWORD WINAPI W32HungAppNotifyThread(UINT htask);
 
 typedef struct wow_task_termination_wait {
     uint64_t ticket;
-    HANDLE ready;
     HANDLE handler;
 } wow_task_termination_wait;
 
-static DWORD WINAPI wow_task_termination_wait_for_handler(PVOID parameter)
+static VOID CALLBACK wow_task_termination_wait_for_handler(PTP_CALLBACK_INSTANCE instance,
+    PVOID parameter,PTP_WAIT completion,TP_WAIT_RESULT result)
 {
     wow_task_termination_wait *wait=parameter;
-    DWORD result=WaitForSingleObject(wait->ready,INFINITE);
     DWORD handler_exit;
-    BOOL cancelled=FALSE;
-    CloseHandle(wait->ready);
-    if(result==WAIT_OBJECT_0 && wait->handler) {
-        cancelled=WaitForSingleObject(wait->handler,INFINITE)==WAIT_OBJECT_0 &&
-            GetExitCodeThread(wait->handler,&handler_exit) && handler_exit==ERROR_CANCELLED;
-        CloseHandle(wait->handler);
-    }
+    BOOL failed;
+    (void)instance;
+    /* No timeout or rearm: exactly one completion owns the handler/context. */
+    if(result!=WAIT_OBJECT_0)RaiseFailFastException(NULL,NULL,0);
+    failed=!GetExitCodeThread(wait->handler,&handler_exit) || handler_exit==ERROR_CANCELLED;
+    CloseHandle(wait->handler);
     EnterCriticalSection(&wow_task_termination_lock);
     if(wow_task_termination_active==wait->ticket)
         wow_task_termination_active=0;
     LeaveCriticalSection(&wow_task_termination_lock);
-    /* Reopen the authenticated ticket this starter used for the handler. */
-    if(cancelled)
-        (void)OpenNtBaseClientFailWowTaskClose(wait->ticket);
+    /* A missing exit result is not proof of successful task closure. */
+    if(failed)(void)OpenNtBaseClientFailWowTaskClose(wait->ticket);
+    CloseThreadpoolWait(completion);
     HeapFree(GetProcessHeap(),0,wait);
-    return 0;
 }
 
 static BOOL CALLBACK wow_task_termination_initialize(PINIT_ONCE once,
@@ -58,7 +55,7 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
 {
     USHORT htask=0;
     DWORD error;
-    HANDLE thread,watcher;
+    PTP_WAIT completion=NULL;
     wow_task_termination_wait *wait;
     if(!ticket || !wow_task_termination_ready())return ERROR_INVALID_PARAMETER;
     error=OpenNtBaseClientFindWowTask(ticket,&htask);
@@ -71,48 +68,24 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
     wow_task_termination_active=ticket;
     LeaveCriticalSection(&wow_task_termination_lock);
     wait=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*wait));
-    if(!wait) {
-        EnterCriticalSection(&wow_task_termination_lock);
-        if(wow_task_termination_active==ticket)wow_task_termination_active=0;
-        LeaveCriticalSection(&wow_task_termination_lock);
-        return ERROR_NOT_ENOUGH_MEMORY;
-    }
+    if(!wait) { error=ERROR_NOT_ENOUGH_MEMORY;goto failed; }
     wait->ticket=ticket;
-    wait->ready=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!wait->ready) {
-        error=GetLastError();
-        HeapFree(GetProcessHeap(),0,wait);
-        EnterCriticalSection(&wow_task_termination_lock);
-        if(wow_task_termination_active==ticket)wow_task_termination_active=0;
-        LeaveCriticalSection(&wow_task_termination_lock);
-        return error;
-    }
-    watcher=CreateThread(NULL,0,wow_task_termination_wait_for_handler,wait,0,NULL);
-    if(!watcher) {
-        error=GetLastError();
-        CloseHandle(wait->ready);
-        HeapFree(GetProcessHeap(),0,wait);
-        EnterCriticalSection(&wow_task_termination_lock);
-        if(wow_task_termination_active==ticket)wow_task_termination_active=0;
-        LeaveCriticalSection(&wow_task_termination_lock);
-        return error;
-    }
-    CloseHandle(watcher);
-    /* The original routine exits its calling thread.  Match the original
-     * debugger route by giving it a fresh local thread, never a remote one.
-     * The already-running waiter owns that handle and releases only the source
-     * handler's serial gate; task retirement/failure retains ticket state. */
-    thread=CreateThread(NULL,0,(LPTHREAD_START_ROUTINE)W32HungAppNotifyThread,
+    completion=CreateThreadpoolWait(wow_task_termination_wait_for_handler,wait,NULL);
+    if(!completion) { error=GetLastError();goto failed; }
+    /* The original routine exits its calling thread. Retain its fresh thread;
+     * the native wait only observes completion and releases the serial gate. */
+    wait->handler=CreateThread(NULL,0,(LPTHREAD_START_ROUTINE)W32HungAppNotifyThread,
         (PVOID)(ULONG_PTR)htask,0,NULL);
-    if(!thread) {
-        error=GetLastError();
-        EnterCriticalSection(&wow_task_termination_lock);
-        if(wow_task_termination_active==ticket)wow_task_termination_active=0;
-        LeaveCriticalSection(&wow_task_termination_lock);
-        SetEvent(wait->ready);
-        return error;
-    }
-    wait->handler=thread;
-    SetEvent(wait->ready);
+    if(!wait->handler) { error=GetLastError();goto failed; }
+    /* An already-exited handler remains signaled. Arming transfers ownership;
+     * do not access wait afterward, including when completion is immediate. */
+    SetThreadpoolWait(completion,wait->handler,NULL);
     return ERROR_SUCCESS;
+failed:
+    if(completion)CloseThreadpoolWait(completion);
+    if(wait)HeapFree(GetProcessHeap(),0,wait);
+    EnterCriticalSection(&wow_task_termination_lock);
+    if(wow_task_termination_active==ticket)wow_task_termination_active=0;
+    LeaveCriticalSection(&wow_task_termination_lock);
+    return error;
 }

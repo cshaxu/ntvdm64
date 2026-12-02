@@ -112,3 +112,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P35 input watcher join](p35.md): require confirmed thread completion before releasing borrowed input state.
 
 - [P36 class capture retained](p36.md): current production callback chain disproves fixture-only removal; not a code simplification.
+
+- [P37 task-close completion](p37.md): replaces auxiliary waiter/ready event with one native completion callback.

@@ -34,5 +34,5 @@
 "33","Q055","Unused launch wrappers and classifier","delivered","1c819c05f","p33.md"
 "34","Q056","Obsolete startup flags and duplicate cleanup","delivered","1ba3fda1e","p34.md"
 "35","Q057","Input watcher join","delivered","41f124177","p35.md"
-"36","Q058a","Production class capture: removal disproved","retained-verified","containing P36 commit","p36.md"
-"37","Q058b","Auxiliary task-close waiter","pending","",""
+"36","Q058a","Production class capture: removal disproved","retained-disproved","386c835c5","p36.md"
+"37","Q058b","Auxiliary task-close waiter","verified","containing P37 commit","p37.md"

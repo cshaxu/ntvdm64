@@ -1,0 +1,144 @@
+{
+  "sources": [
+    {
+      "sha256": "28B5BBE74F0825462A801597DF0CDC29D0E60405913216D11B6B20088FFA4555",
+      "path": "src/wow32-dll/source/wow_task_termination.c"
+    },
+    {
+      "sha256": "5A6A9BF76C8B4E4F30A96183F913FFA13028E6897358E8DEBB06F909F40AC881",
+      "path": "test/wow32-dll/source/wow_task_close_result_fixture.c"
+    },
+    {
+      "sha256": "362BC89ECEF25B41BE31A7398161D783D97A24D658C0FF9828BE1AD25C708ABD",
+      "path": "test/observation/verify-wow-task-lifecycle.ps1"
+    },
+    {
+      "sha256": "6B6AA17D8E586D344A9D00B31193D2AA19408779DA5A4BA7ED8CFCF2FF9C7819",
+      "path": "tools/build/wow32/abi-registry-tests.cmake"
+    }
+  ],
+  "task_close": "WOW_TASK_CLOSE_RESULT cancel=original-ticket reused-htask=1 serialized=1 success-reopen=0\r\nWOW_TASK_CLOSE_FAILURES allocation wait thread query fast-arm=52 cycles=50 handles=89/89 balanced=1\r\nWOW_TASK_CLOSE_RESULT cancel=original-ticket reused-htask=1 serialized=1 success-reopen=0\r\n\r\n",
+  "publish_exit": 0,
+  "mirror_lines_delta": 0,
+  "publication": [
+    {
+      "sha256": "8A46AF6EF9ED07BBC22523761DF28EEA5F9DAF4E38DBF3CF2B83D81CFFBB285B",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "8A46AF6EF9ED07BBC22523761DF28EEA5F9DAF4E38DBF3CF2B83D81CFFBB285B",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "20FD32D5186BE4388620104968F9D5CAE5E121F42FEBD812800EFE8D026167E2",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "20FD32D5186BE4388620104968F9D5CAE5E121F42FEBD812800EFE8D026167E2",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "CBFE89475841CC059A08D73AAD13444DD0E2713A8C815C31EB31923BE6A87775",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "CBFE89475841CC059A08D73AAD13444DD0E2713A8C815C31EB31923BE6A87775",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "76C3B3E1AE185B4319EA19FF7C426C22BBD482F2B7450412A7ACEF7D74DE9D42",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "76C3B3E1AE185B4319EA19FF7C426C22BBD482F2B7450412A7ACEF7D74DE9D42",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "9223ECAA0BD36D4AA4512B6F689A4EF69679D96A75B12AE768382D185A190E30",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "9223ECAA0BD36D4AA4512B6F689A4EF69679D96A75B12AE768382D185A190E30",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "82234215035BFD7F8B08A25D88368AC276822B8BD2E33902BABC2D25FFA0B95B",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "82234215035BFD7F8B08A25D88368AC276822B8BD2E33902BABC2D25FFA0B95B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "3D5A9048637AB1CA7997BEAB2BE1DE38AAC11F7F622C429CA8FD22951254F3AD",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "3D5A9048637AB1CA7997BEAB2BE1DE38AAC11F7F622C429CA8FD22951254F3AD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "64B8606CB9307488C1B4CC99CC7C934DE0770292E94350124BB3A0977D042D42",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "64B8606CB9307488C1B4CC99CC7C934DE0770292E94350124BB3A0977D042D42",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "64FB986003A9A64E07137CECD446A15A4559E76981B83ADF3CCA92001B19D0A3",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "64FB986003A9A64E07137CECD446A15A4559E76981B83ADF3CCA92001B19D0A3",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "D253584136916C10203FA8C4EF3D3B4355F901AB3521705B08B731FF232CA082",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "D253584136916C10203FA8C4EF3D3B4355F901AB3521705B08B731FF232CA082",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "64B45B63BBD33C5E4DC444D19764D9FB971D67EC44A6987E66F52364AEAAAE5A",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "64B45B63BBD33C5E4DC444D19764D9FB971D67EC44A6987E66F52364AEAAAE5A",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "A94EE6250F886C7EA6CBDD909A23162EE8BFBFAAA3E8A0ADAC39BEE986B0F94D",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "A94EE6250F886C7EA6CBDD909A23162EE8BFBFAAA3E8A0ADAC39BEE986B0F94D",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "10EB547118FAEC8BAEE890D1630BD76B9CF452C2A6D3187F03BC9AB2A069B754",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "10EB547118FAEC8BAEE890D1630BD76B9CF452C2A6D3187F03BC9AB2A069B754",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "removed": "one auxiliary waiter thread and ready event; native one-shot completion replaces the rendezvous",
+  "machinery_removed": 1,
+  "limitations": "Original guest handler semantics unchanged. Controlled fixture substitutes API failures; ordinary fixture links product object. First harness run incorrectly treated two successful output lines as a mismatch; corrected raw/multiline assertion passes. No Full claim.",
+  "mirror_points_delta": 0,
+  "build_exit": 0,
+  "wow": {
+    "originalModule": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p37\\runtime\\system32\\WINOLDAP.MOD",
+    "explicitMediaOverride": false,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "item": "M0 T485 S24 P37 Q058b"
+}

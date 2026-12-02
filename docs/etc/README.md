@@ -2798,3 +2798,5 @@ post-publication targeted checks.
 - [S24 P35 input watcher join](evidence/t485-s24/p35.md).
 
 - [S24 P36 class capture disposition](evidence/t485-s24/p36.md).
+
+- [S24 P37 task-close completion](evidence/t485-s24/p37.md).

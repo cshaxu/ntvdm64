@@ -50,6 +50,14 @@ if ($Case -eq 'task-close-result') {
     $result=Get-Content "$out/task-close.stdout.log"
     if($code -or $result -notmatch '^WOW_TASK_CLOSE_RESULT .*success-reopen=0$'){throw 'Task-close contract failed'}
     $result
+    Copy-Item "$repo/build/.ninja/msvc-x86-release/wow32/task-close-result-failures.exe" "$out/task-close-result-failures.exe"
+    $job=Start-Process "$out/task-close-result-failures.exe" -ArgumentList '--failures' -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/task-close-failures.stdout.log" -RedirectStandardError "$out/task-close-failures.stderr.log"
+    if(!$job.WaitForExit(30000)){$job.Kill($true);throw 'Task-close failure contract deadline'}
+    $job.WaitForExit();$code=$job.ExitCode;$job.Dispose()
+    $code|Set-Content "$out/task-close-failures.exit"
+    $result=Get-Content "$out/task-close-failures.stdout.log" -Raw
+    if($code -or $result -notmatch '(?m)^WOW_TASK_CLOSE_FAILURES .*balanced=1\r?$'){throw 'Task-close failure contract failed'}
+    $result
     return
 }
 $kind=if($HookGraphOverlap){'hook-graph'}elseif($CallbackGraphOverlap){'callback-graph'}elseif($TerminalSchedule){'terminal-schedule'}elseif($InitialPublicationOnly){'initial-publication'}elseif($RealDialogLifecycleOnly){'dialog-lifecycle'}elseif($OriginalModalOnly){'original-modal'}elseif($RetirementLockProbe){'retirement-lock'}elseif($CreationUnwind){'creation-unwind'}elseif($InitRollback){'init-rollback'}elseif($Case -eq 'task-lifecycle'){'task'}else{$Case}
