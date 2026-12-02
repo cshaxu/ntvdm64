@@ -470,7 +470,6 @@ typedef struct _NT_DLC_OPEN_STATION_PARMS {
 #ifndef    MAX_PATH   // I don't want to include whole windows because of this
 #error Excluded unsupported missing MAX_PATH SDK profile
 #endif
-#line 473
 typedef struct _NT_DIR_OPEN_ADAPTER_PARMS {
     OUT LLC_ADAPTER_OPEN_PARMS  Adapter;
     IN  PVOID               pSecurityDescriptor;
@@ -661,8 +660,78 @@ typedef struct _LLC_IOCTL_BUFFERS {
 //
 #ifdef INCLUDE_IO_BUFFER_SIZE_TABLE
 #error Unsupported excluded INCLUDE_IO_BUFFER_SIZE_TABLE configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 735
 
 extern LLC_IOCTL_BUFFERS aDlcIoBuffers[];
 

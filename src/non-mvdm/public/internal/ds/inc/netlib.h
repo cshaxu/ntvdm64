@@ -105,8 +105,9 @@ Revision History:
 
 #ifdef CDEBUG                   // Debug in ANSI C environment?
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
 #endif // ndef CDEBUG
-#line 111
 
 
 #ifdef __cplusplus
@@ -171,14 +172,21 @@ NetpAdjustPreferedMaximum (
 
 #ifdef CDEBUG
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
 #else // ndef CDEBUG
-#line 185
 
 #define NetpMoveMemory(Dest,Src,Size)                                   \
                 (void) memcpy( (Dest), (Src), (size_t) (Size) )
 
 #endif // ndef CDEBUG
-#line 190
 
 DWORD
 NetpPackString(

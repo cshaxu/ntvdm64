@@ -2886,3 +2886,8 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 VDM declarations](evidence/t485-s26/vdm-header.md).
 
 [S26 P7 receipt](evidence/t485-s26/p7-result.json).
+
+[S26 P8 receipt](evidence/t485-s26/p8-result.json).
+
+[S26 terminal-services header review](evidence/t485-s26/tsappcmp-header.md).
+[S26 APPHELP header review](evidence/t485-s26/shimdb-header.md).

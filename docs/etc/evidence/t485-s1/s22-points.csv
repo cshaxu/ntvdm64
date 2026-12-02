@@ -2268,38 +2268,38 @@ X07444,src/non-mvdm/public/internal/base/inc/vdm.h,insert,115,112,0,0,restored-v
 X07445,src/non-mvdm/public/internal/base/inc/vdm.h,insert,125,123,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
 X07446,src/non-mvdm/public/internal/base/inc/vdm.h,replace,126,125,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
 X07447,src/non-mvdm/public/internal/base/inc/vdm.h,replace,287,287,1,1,pending-decision,S26 vdm.h final real DEM/entry compile and symbol binding evidence; see t485-s26/vdm-header.md. Final batch build/tests pending.
-X07448,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,121,119,0,1,unreviewed,
-X07449,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,129,124,0,1,unreviewed,
-X07450,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,135,131,0,1,unreviewed,
-X07451,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,192,172,0,1,unreviewed,
-X07452,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,199,177,0,1,unreviewed,
-X07453,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,206,185,0,1,unreviewed,
-X07454,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,227,201,0,1,unreviewed,
-X07455,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,234,206,0,1,unreviewed,
-X07456,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,241,214,0,1,unreviewed,
-X07457,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,286,220,0,1,unreviewed,
-X07458,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,296,231,0,1,unreviewed,
-X07459,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,323,245,0,1,unreviewed,
-X07460,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,332,250,0,1,unreviewed,
-X07461,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,340,259,0,1,unreviewed,
-X07462,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,354,268,0,1,unreviewed,
-X07463,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,358,273,0,1,unreviewed,
-X07464,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,111,109,0,1,unreviewed,
-X07465,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,185,175,0,1,unreviewed,
-X07466,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,190,181,0,1,unreviewed,
-X07467,src/non-mvdm/public/internal/net/inc/dlcio.h,insert,473,473,0,1,unreviewed,
-X07468,src/non-mvdm/public/internal/net/inc/dlcio.h,insert,735,665,0,1,unreviewed,
-X07469,src/non-mvdm/public/internal/net/inc/rap.h,insert,147,118,0,1,unreviewed,
-X07470,src/non-mvdm/public/internal/shell/inc/pif.h,insert,494,441,0,1,unreviewed,
-X07471,src/non-mvdm/public/internal/shell/inc/pif.h,insert,500,448,0,1,unreviewed,
-X07472,src/non-mvdm/public/internal/shell/inc/pif.h,insert,812,756,0,1,unreviewed,
-X07473,src/non-mvdm/public/internal/shell/inc/pif.h,insert,884,822,0,1,unreviewed,
-X07474,src/non-mvdm/public/internal/shell/inc/pif.h,insert,968,900,0,1,unreviewed,
-X07475,src/non-mvdm/public/internal/termsrv/inc/tsappcmp.h,replace,129,129,1,7,unreviewed,
-X07476,src/non-mvdm/public/internal/windows/inc/shimdb.h,insert,1803,1803,0,1,unreviewed,
-X07477,src/non-mvdm/public/internal/windows/inc/shimdb.h,replace,1824,1825,2,3,unreviewed,
-X07478,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,55,55,0,3,unreviewed,
-X07479,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,281,284,0,4,unreviewed,
+X07448,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,121,119,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07449,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,129,124,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07450,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,135,131,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07451,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,192,172,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07452,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,199,177,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07453,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,206,185,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07454,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,227,201,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07455,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,234,206,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07456,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,241,214,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07457,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,286,220,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07458,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,296,231,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07459,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,323,245,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07460,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,332,250,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07461,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,340,259,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07462,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,354,268,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07463,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,358,273,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07464,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,111,109,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07465,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,185,175,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07466,src/non-mvdm/public/internal/ds/inc/netlib.h,insert,190,181,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07467,src/non-mvdm/public/internal/net/inc/dlcio.h,insert,473,473,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07468,src/non-mvdm/public/internal/net/inc/dlcio.h,insert,735,665,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07469,src/non-mvdm/public/internal/net/inc/rap.h,insert,147,118,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07470,src/non-mvdm/public/internal/shell/inc/pif.h,insert,494,441,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07471,src/non-mvdm/public/internal/shell/inc/pif.h,insert,500,448,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07472,src/non-mvdm/public/internal/shell/inc/pif.h,insert,812,756,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07473,src/non-mvdm/public/internal/shell/inc/pif.h,insert,884,822,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07474,src/non-mvdm/public/internal/shell/inc/pif.h,insert,968,900,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07475,src/non-mvdm/public/internal/termsrv/inc/tsappcmp.h,replace,129,129,1,8,pending-decision,S26 file31: original actual WOW32 compile fails on shared-data/enum; full original nti386 adds SDK type/function collisions; current host suite API and final line anchor compile. See t485-s26/tsappcmp-header.md. P8 final cached build/dual26/targeted tests pass; owner decision pending.
+X07476,src/non-mvdm/public/internal/windows/inc/shimdb.h,insert,1803,1803,0,2,pending-decision,S26 file32: native APPHELP writes72bytes and returns ret20h with arguments7/8; actual layout and final wshimdb compile pass. See t485-s26/shimdb-header.md; P8 final cached build/dual26/targeted tests pass; owner decision pending.
+X07477,src/non-mvdm/public/internal/windows/inc/shimdb.h,replace,1824,1826,2,4,pending-decision,S26 file32: native APPHELP writes72bytes and returns ret20h with arguments7/8; actual layout and final wshimdb compile pass. See t485-s26/shimdb-header.md; P8 final cached build/dual26/targeted tests pass; owner decision pending.
+X07478,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,55,55,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
+X07479,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,281,284,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
 X07480,src/non-mvdm/public/oak/inc/winddi.h,insert,3857,3819,0,1,unreviewed,
 X07481,src/non-mvdm/public/oak/inc/winddi.h,insert,3896,3859,0,1,unreviewed,
 X07482,src/non-mvdm/public/sdk/inc/align.h,insert,147,145,0,1,unreviewed,

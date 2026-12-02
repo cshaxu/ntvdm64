@@ -437,15 +437,66 @@ typedef UNALIGNED PROPNT31 FAR *LPPROPNT31;
 
 #ifdef UNICODE
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 494
 
 #ifndef WINNT
 #error Unsupported non-WINNT PIF profile
 #endif
 
 #endif // UNICODE
-#line 500
 
 #define GROUP_ICON              (MAX_VALID_GROUP+1)
 #define GROUP_MAX               0x0FF
@@ -752,8 +803,12 @@ typedef UNALIGNED WNTPIF31 FAR *LPWNTPIF31;                                 /* ;
                                                                             /* ;Internal */
 #ifdef UNICODE
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif
-#line 812
                                                                             /* ;Internal */
 //                                                                          /* ;Internal */
 // Whenever a previously reserved field or bit becomes used, increment      /* ;Internal */
@@ -818,8 +873,14 @@ typedef struct PIFDATA {                    /* pd */  //Examples            /* ;
 
 #ifdef UNICODE
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
 #endif
-#line 884
                                                                             /* ;Internal */
 } PIFDATA;                                  // 0x221 if Windows 3.x PIF     /* ;Internal */
 typedef UNALIGNED PIFDATA *PPIFDATA;                                        /* ;Internal */
@@ -896,8 +957,14 @@ BOOL WINAPI PifPropGetPages(LPVOID lpv, LPFNADDPROPSHEETPAGE lpfnAddPage, LPARAM
 
 #ifdef  PIF_PROPERTY_SHEETS
 #error DIVERGENCE OPENNT-HOST-133: PIF_PROPERTY_SHEETS branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif  /* PIF_PROPERTY_SHEETS */
-#line 968
 
 #endif  /* WINAPI */
 

@@ -115,20 +115,23 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
 #else // not DBG
-#line 121
 
 #ifdef CDEBUG
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
+
+
 #else // ndef CDEBUG
-#line 129
 
 // Nondebug version.
 
 #endif // ndef CDEBUG
 
 #endif // not DBG
-#line 135
 
 
 #if !DBG || defined(lint) || defined(_lint)
@@ -168,13 +171,31 @@ typedef LPSTR LPDEBUG_STRING;
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // not DBG
-#line 192
 
 #ifdef CDEBUG
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
+
 #else // ndef CDEBUG
-#line 199
 
 // Nondebug version.
 #define NetpAssert(Predicate)   /* no output; ignore arguments */
@@ -182,7 +203,6 @@ typedef LPSTR LPDEBUG_STRING;
 #endif // ndef CDEBUG
 
 #endif // not DBG
-#line 206
 
 
 // NetpBreakPoint: if this is a debug version of some sort, cause a breakpoint
@@ -197,13 +217,20 @@ typedef LPSTR LPDEBUG_STRING;
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #else // not DBG
-#line 227
 
 #ifdef CDEBUG
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
+
 #else // ndef CDEBUG
-#line 234
 
 // Nondebug version.
 #define NetpBreakPoint()          /* no effect. */
@@ -211,13 +238,51 @@ typedef LPSTR LPDEBUG_STRING;
 #endif // ndef CDEBUG
 
 #endif // not DBG
-#line 241
 
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // not DBG
-#line 286
 
 #define NetpDbgDisplayDword(Tag,Value)        /* nothing */
 #define NetpDbgDisplayDwordHex(Tag,Value)     /* nothing */
@@ -228,7 +293,6 @@ typedef LPSTR LPDEBUG_STRING;
 #define NetpDbgDisplayTod(Tag,Tod)            /* nothing */
 
 #endif // not DBG
-#line 296
 
 //
 //  NetpKdPrint() & NetpDbgPrint() are net equivalents of
@@ -241,13 +305,30 @@ typedef LPSTR LPDEBUG_STRING;
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // not DBG
-#line 323
 
 #ifdef CDEBUG
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
+
+
+
+
+
 #else // ndef CDEBUG
-#line 332
 
 //  Nondebug version.  Note that NetpKdPrint() eliminates all its
 //  arguments.
@@ -256,7 +337,6 @@ typedef LPSTR LPDEBUG_STRING;
 
 #endif // ndef CDEBUG
 #endif // not DBG
-#line 340
 
 
 // NetpDbgHexDump: do a hex dump of some number of bytes to the debug
@@ -264,13 +344,17 @@ typedef LPSTR LPDEBUG_STRING;
 
 #if DBG || defined(CDEBUG)
 #error Network debug hexdump profile is not supported
+
+
+
+
+
+
 #else
-#line 354
 
 #define NetpDbgHexDump(StartAddr,Length)     // no output; ignore arguments
 
 #endif
-#line 358
 
 //
 // Define a number of bytes to dump for partial dumps.  Each line dumps

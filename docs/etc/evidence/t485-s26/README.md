@@ -301,3 +301,93 @@ measurement correction. Cached full build running; targeted delivery only.
 real DOS redirector and DOS/WOW LFN passed.25restorations now verified;
 85total verified,42pending decisions,3measurement corrections,755unreviewed.
 Actual source reduction81/2874 is separate from measurement correction3/12.
+
+## File26: netdebug.h
+
+X07448-X07463 add one line anchor each at original121/129/135/192/199/206/
+227/234/241/286/296/323/332/340/354/358. Restore original excluded-arm
+physical extents, retaining all13 error arms; remove16 redundant anchors.
+Every nonexcluded byte and original line matches XP;16points/16lines->0/0.
+Effective assertions/macros/declarations unchanged. Format-only batch work.
+Evidence: build/t485-s26/xactsrv-header/netdebug-before and netdebug-after.
+26/99files,142/881historical rows plus4replacement points:85restorations
+delivered,16local awaiting verification,42pending decisions,3measurement
+corrections,739unreviewed. Current781points/30018lines across83different
+non-mvdm files; source reduction97points/2890lines, separate correction3/12.
+P7 delivered7144d9473; no main integration or Full this batch.
+
+## Files27-30: original line extents
+
+| File | Point IDs | Original anchor lines | Before -> after points/lines | Error arms |
+| --- | --- | --- | --- | --- |
+| netlib.h | X07464-X07466 | 111,185,190 | 3/3 -> 0/0 | 5 |
+| dlcio.h | X07467-X07468 | 473,735 | 2/2 -> 0/0 | 2 |
+| rap.h | X07469 | 147 | 1/1 -> 0/0 | 1 |
+| pif.h | X07470-X07474 | 494,500,812,884,968 | 5/5 -> 0/0 | 7 |
+
+Every row adds only line anchors after excluded branches. Restore original
+physical extents with blanks while retaining the existing error directives;
+remove anchors. Selected declarations, macros and PIF layouts remain byte
+exact to XP. No unsupported branch is enabled. Before/after files, exclusion
+maps and byte proof are under build/t485-s26/xactsrv-header/<stem>-before/-after.
+Together with file26,27points/27lines local restoration awaits batch checks.
+No Full at file30 under the owner's revised cadence.
+30/99files,153/881historical rows plus4replacements reviewed:85delivered,
+27local pending verification,42pending decisions,3measurement corrections,
+728unreviewed. Current non-mvdm281files,171byte-identical,202nonerror-identical,
+79different,770points/30007lines. Actual source reduction108points/2901lines;
+separate measurement correction3points/12lines. All3100 source hashes checked.
+
+## File31: terminal-services host query
+
+[X07475 evidence and actual compilation](tsappcmp-header.md). Keep one
+host API query pending decision; restore downstream logical line130.
+1point/8lines ->1point/9lines, diagnostic-only +1line under standing approval.
+31/99files;154/881historical rows plus4replacements reviewed.85restored
+and delivered,27local format restorations,43pending decisions,3measurement
+corrections,727unreviewed. Current770points/30008lines; actual source
+reduction108points/2900lines, separate measurement correction3/12.
+No behavior change and no premature Full; accumulated batch remains pending.
+
+## File32: native APPHELP header contract
+
+[X07476-X07477 provider evidence](shimdb-header.md):72byte output and eight
+parameters proved independently; layout assertions and final product caller
+compile0. Retain both pending decision; only two diagnostic line anchors added.
+2points/6lines ->2points/8lines. No semantic change.32/99files;
+156/881historical rows plus4replacements;85delivered restorations,27local,
+45pending decisions,3measurement corrections,725unreviewed. Current non-mvdm
+770points/30010lines. Actual source reduction108points/2898lines;
+separate measurement correction3/12. Accumulated batch pending.
+
+## File33: wowuserp.h original restoration / P8 admission
+
+X07478(original55): PFNINITDLGCB and PFNWOWSETFAKEDIALOGCLASS have no
+production or test users. X07479(original281): WNDPROC_WOW/WNDPROC_MASK/
+WND_CNT_WOWDWORDS have no production expression uses; comment mentions and
+an isolated fixture's own definition do not justify these added declarations.
+Restore the complete raw XP header, including the original two-bit procedure
+encoding macros. No new shim or provider; no #error branches. Original byte
+identity also restores all logical lines.2points/7lines ->0/0.
+
+33/99files;158/881historical rows plus4replacements reviewed.85delivered,
+29local restorations,45pending decisions,3measurement corrections,723unreviewed.
+Current non-mvdm281files,172byte-identical,203nonerror-identical,78different,
+768points/30003lines. Actual cumulative reduction110points/2905lines, separate
+measurement correction3/12. Non-guest1354files,814byte-identical,1102nonerror
+identical,252different,2137points/36428lines. All3100source hashes checked.
+
+P8 completes files26-33 together: original line extents in five headers,
+diagnostic-line corrections in two necessary ABI adaptations, and removal of
+unused added WOW declarations. Actual batch reduction29points/31lines.
+No original guest,lib-nxvm or host mirror changes. Cached full build ->
+independent dual publication -> targeted Enum84, real DOS redirector and
+DOS/WOW LFN -> branch commit/push. Full only after all99files.
+
+## P8 final verification
+
+[P8 receipt](p8-result.json): cached full build,dual26 publication,Enum84,
+real DOS redirector and DOS/WOW LFN pass.29restorations now delivered in
+the independent branch;114total verified,45pending decisions,3measurement
+corrections,723unreviewed.33/99initial files audited. Actual cumulative source
+reduction110points/2905lines; measurement correction3/12 remains separate.

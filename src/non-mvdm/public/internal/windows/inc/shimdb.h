@@ -1801,6 +1801,7 @@ typedef struct _APPHELP_INFO {
     //
     BOOL    bPreserveChoice;
     BOOL    bMSI;
+#line 1803
 
 } APPHELP_INFO, *PAPPHELP_INFO;
 
@@ -1825,6 +1826,7 @@ ApphelpGetNTVDMInfo(
     OUT PAPPHELP_INFO pAHInfo,
     OUT HSDB *phDatabase,
     OUT PSDBQUERYRESULT pQueryResult
+#line 1826
     );
 
 BOOL
