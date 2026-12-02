@@ -54,9 +54,13 @@ reused only while their relevant inputs remain unchanged. S25 is not closed.
 
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed10/1873 unchanged files, through base_srv/base_payload.h.
-Next base_srv/base_rpc_client.h. No source edits or mirror delta; ten-file
-checkpoint reuses P18 Full33 after source/package/input identity validation.
+Completed65/1873 unchanged production files, through common/rpc/worker_control.h.
+Next compat/base_capture_heap.c. Owner-authorized parallel contiguous reviews
+are reconciled in DIR order; assignment alone never counts as completion.
+P22 repairs two associated stale package tests; both targeted gates pass,
+including the corrected missing-component negative. No production/mirror delta.
+Checkpoints20-60 reuse P18 Full33 after1873 source/26 published-image and Full
+input identity checks. Detailed attempts and conclusions remain in the ledger.
 
 ## Side audio follow-up
 
@@ -227,7 +231,7 @@ N013-N026 delivered14/14;runtime108 Full24/24. Overall62/159 at S15 end.
 
 ## Current Technical Baseline
 
-Version0.0.485 retains CCPU and13 host images including NTVDMD.DLL,VCDEX.DLL
+T485 currently publishes APP_VERSION0.0.483 (protocol67), retaining CCPU and13 host images including NTVDMD.DLL,VCDEX.DLL
 and VJOY.DLL. Source reference is XP SP1; approved retail media is English
 Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive

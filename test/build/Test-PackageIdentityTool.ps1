@@ -38,19 +38,21 @@ $manifest="$repo/assets/release/release-manifest.json"
 $baseline=[IO.File]::ReadAllText($manifest)
 $records=@($baseline|ConvertFrom-Json)
 $lines=@(& $tool --manifest $manifest)
-if($LASTEXITCODE -or $lines.Count -ne 11){throw 'Complete manifest rejected'}
+if($LASTEXITCODE -or $lines.Count -ne $records.Count){throw 'Complete manifest rejected'}
 foreach($record in $records){
  $expected="$($record.Name) $($record.Machine) $($record.PackageId) $($record.Sha256) $($record.InputSha256)"
  if($expected -cnotin $lines){throw 'Manifest fields changed'}
 }
 $caseFile="$out/manifest.json"
-$ten=@($records|Where-Object Name -ne 'VCDEX.DLL')|ConvertTo-Json
-[IO.File]::WriteAllText($caseFile,$ten)
-$lines=@(& $tool --manifest $caseFile)
-if($LASTEXITCODE -or $lines.Count -ne 10){throw 'Supported ten-image manifest rejected'}
+foreach($excluded in @(@('VCDEX.DLL','NTVDMD.DLL','VJOY.DLL'),@('NTVDMD.DLL','VJOY.DLL'),@('VJOY.DLL'))){
+ $subset=@($records|Where-Object Name -notin $excluded)
+ [IO.File]::WriteAllText($caseFile,($subset|ConvertTo-Json))
+ $lines=@(& $tool --manifest $caseFile)
+ if($LASTEXITCODE -or $lines.Count -ne $subset.Count){throw "Supported $($subset.Count)-image manifest rejected"}
+}
 [IO.File]::WriteAllText($caseFile,$baseline,[Text.UTF8Encoding]::new($true))
 $lines=@(& $tool --manifest $caseFile)
-if($LASTEXITCODE -or $lines.Count -ne 11){throw 'UTF8 BOM rejected'}
+if($LASTEXITCODE -or $lines.Count -ne $records.Count){throw 'UTF8 BOM rejected'}
 $cases=@{
  duplicate=$baseline.Replace('"Name":','"Name":"run16.exe","Name":')
  unknown=$baseline.Replace('"Name":','"Unknown":')
@@ -61,7 +63,7 @@ $cases=@{
  trailing=$baseline+'x'
  truncated=$baseline.Substring(0,$baseline.LastIndexOf(']'))
  duplicateImage=(@($records)+@($records[0])|ConvertTo-Json)
- missing=(@($records|Select-Object -Skip 2)|ConvertTo-Json)
+ missing=(@($records|Where-Object Name -ne 'run16.exe')|ConvertTo-Json)
  embeddedNull=$baseline+[char]0
  oversized=' '*16385
 }
@@ -73,7 +75,7 @@ foreach($case in $cases.GetEnumerator()){
  $lines=@(& $tool --manifest $caseFile)
  if(!$LASTEXITCODE -or $lines.Count){throw "Malformed manifest emitted rows: $($case.Key)"}
 }
-'PASS complete manifest fields, ten/eleven images, BOM and atomic malformed rejection'
+'PASS complete manifest fields, supported ten-through-thirteen images, BOM and atomic malformed rejection'
 $package="$out/package"
 New-Item -ItemType Directory "$package/system32"|Out-Null
 foreach($record in $records){Copy-Item "$repo/assets/release/$($record.Name)" "$package/system32/$($record.Name)"}

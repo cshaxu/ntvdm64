@@ -9,7 +9,7 @@ if(!$root.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Pat
 }
 $source=(Resolve-Path -LiteralPath $Fixture).Path
 $names=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe',
-    'WOW32.DLL','VDMREDIR.DLL','nthook32.dll','nthook64.dll')
+    'WOW32.DLL','VDMREDIR.DLL','nthook32.dll','nthook64.dll','NTVDMD.DLL')
 $ids=@([guid]::NewGuid(),[guid]::NewGuid())
 $results=@()
 for($i=0;$i -lt 2;$i++) {
