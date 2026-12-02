@@ -26,24 +26,13 @@ if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne 
 . (Join-Path $PSScriptRoot 'Merge-ConsoleTextSnapshots.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/typeahead_witness.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/isolated_package_cleanup.ps1')
+. (Join-Path $PSScriptRoot '../../test/observation/guest_archive.ps1')
 $Observer = (Resolve-Path -LiteralPath $Observer).Path
 $PackageRoot = (Resolve-Path -LiteralPath $PackageRoot).Path
 $LogRoot = (Resolve-Path -LiteralPath $LogRoot).Path
 if ($LogPrefix -notmatch '^[a-z0-9-]+$') { throw 'Invalid log prefix' }
 $binaryRoot=Get-PackageBinaryRoot $PackageRoot
-$commandPath=Join-Path $binaryRoot 'COMMAND.COM'
-$commandHash=Get-IsolatedFileSha256 $commandPath
-$guestManifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../assets/winnt-guest-manifest.json') -Raw | ConvertFrom-Json
-$xpCommand=@($guestManifest.files | Where-Object path -eq 'WINNT/SYSTEM32/COMMAND.COM')
-if ($xpCommand.Count -ne 1) { throw 'Guest manifest must declare exactly one COMMAND.COM' }
-if ($commandHash -eq $xpCommand[0].sha256) {
-    $commandBanner='Microsoft(R) Windows DOS'
-} elseif (!$XpGuestMedia -and $commandHash -eq '908A77AC617C2D741F0AA1B73F73973DCF29ADC91F092E5BCB02173C8C732C43') {
-    # OpenNT COMMAND.COM in the sealed execution-performance baselines.
-    $commandBanner='Microsoft(R) Windows NT DOS'
-} else {
-    throw "Unexpected package COMMAND.COM identity: $commandPath (SHA256 $commandHash)"
-}
+$commandBanner=Get-VerifiedGuestCommandBanner -CommandPath (Join-Path $binaryRoot 'COMMAND.COM') -RequireXp:$XpGuestMedia
 $runtimeFixtureRoot = Join-Path $PackageRoot 'tests'
 if (!(Test-Path -LiteralPath $runtimeFixtureRoot)) {
     New-Item -ItemType Directory -Path $runtimeFixtureRoot -Force | Out-Null

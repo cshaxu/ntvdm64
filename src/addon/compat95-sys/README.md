@@ -165,12 +165,19 @@ The offline DS decoder's MIT attribution/license is in the Python header and
 ## Verification
 
 [verify-win95-bootlogo.ps1](../../../test/integration/verify-win95-bootlogo.ps1)
-uses the existing physical-package-stage/private-desktop observer ownership
-helpers. Supply the runtime package, built add-on, local BMP, existing native
-observer, guest desktop observer, Python, exact worker MAP and native-layout
-JSON, plus a fresh build-owned output. It keeps the normal WIN.COM PIF target,
-changes only the copied profile and temporarily installs a guest observation
-autorun, restoring installed hives/INIs/logs afterward.
+uses the existing owned Win95 copy, physical package stage and private desktop.
+Provide the source installation and a fresh short path of equal length under
+`O:\tmp`, plus a build-owned directory for evidence. The current launcher
+generates the copied profile and retains its `/ROOT` option. The source
+installation is read-only throughout the test.
+
+Supply the sealed runtime, matching worker build directory (EXE and MAP),
+matching native-layout JSON, released add-on build (SYS and NASM listing),
+local BMP, native observer and Python. Build the authored guest shell witness
+with `tools\build-fixtures.cmd x86 win95-probes` and use
+`build\.ninja\fixtures-x86\win95-bootlogo\DSP95.EXE` as `GuestObserver`.
+The witness logs actual taskbar and Program Manager windows inside the guest
+and requests a normal Windows shutdown after the observation interval.
 
 The gate requires an actual host DIB exactly equal to the extracted image
 after horizontal expansion, then a 640x480 populated desktop and guest

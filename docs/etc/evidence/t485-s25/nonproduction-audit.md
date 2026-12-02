@@ -106,6 +106,34 @@ patched-kernel specimen.
 including 44 retirements and 27 verified repairs. Another 1,271 rows await
 review. Reviewed rows with outstanding evidence retain their individual status.
 
+## P28 live probes and gap order
+
+Both COMMAND exit tests share the package-media classifier. Isolated XP
+root-carrier controls passed direct exit0 and three exit23 chains, including
+both nested COMMAND step orders. Explicit XP and sealed legacy inputs, unknown
+media refusal and the default XP `empty` case were checked. All three WOW
+guest probes passed with the current built observer. The live VDD check built
+its logon-environment prerequisite and observed the XP export, real debugger
+writeback, register roundtrip and successful MEM exit.
+
+The Win30 and Win31 setup profile fixtures now cover the remaining launch
+assertions of the retired separate standard/enhanced profile script. Both
+fixture profiles passed. The [retired executor audit](nonprod-retired-executor-fixtures.md)
+records 35 additional test-only removals and current retained coverage.
+
+The Win95 boot-logo gate now uses a copied guest install and fresh physical
+runtime. Enabled, missing, invalid and disabled all passed and reached the
+desktop. Enabled matched the expected pixels, recorded five DAC phases and
+22 stable handoff samples. The four observers exited0, with Win95's existing
+exit1 boundary. All1,177 original files matched their hashes in each run;
+each owned copy and runtime stage was removed. An explicit native layout
+and current symbol map remain test inputs for the exact diagnostic capture.
+
+[P28 results](p28-result.json) record 1,315/1,902 baseline rows, 587 awaiting
+review, and the new authored Win95 shell fixture. Distinct test and wrapper
+changes were verified on the existing P25 product package. The subsequent
+repair order resumes at DIR46, the detached WOW bitmap chain fixture.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

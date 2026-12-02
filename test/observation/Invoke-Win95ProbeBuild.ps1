@@ -1,5 +1,5 @@
 param([Parameter(Mandatory)][string]$OutputRoot,
-      [Parameter(Mandatory)][ValidateSet('loader','menu','dos_restart')][string]$Kind)
+      [Parameter(Mandatory)][ValidateSet('loader','menu','dos_restart','bootlogo')][string]$Kind)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $out=[IO.Path]::GetFullPath($OutputRoot)
@@ -14,7 +14,7 @@ try {
     $p.WaitForExit();$p.ExitCode|Set-Content "$out/build.exit"
     if($p.ExitCode){throw 'Native Win95 probe build failed'}
 } finally {$p.Dispose()}
-$image=if($Kind -eq 'dos_restart'){'DOSRET'}else{'MENU95'}
+$image=switch($Kind){'dos_restart'{'DOSRET'} 'bootlogo'{'DSP95'} default{'MENU95'}}
 $cache="$repo/build/.ninja/fixtures-x86/win95-$Kind"
 Copy-Item "$cache/$image.EXE","$cache/$image.MAP" $out
 $path="$out/$image.EXE";$bytes=[IO.File]::ReadAllBytes($path)

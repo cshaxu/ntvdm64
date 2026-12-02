@@ -44,6 +44,10 @@ See the [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
 631/1902, with44 retirements and27 verified repairs across P26/P27. Current
 broker isolation, x86/x64 system fixtures, default G7 and all four SFTCON
 cases passed.1271 rows still await review. The S25 audit remains active.
+[P28](../etc/evidence/t485-s25/p28-result.json) extends the record to1315/1902
+baseline entries,80 retired and39 with verified repairs, plus one newly built
+test input.587 entries still await review. Remaining repair disposition starts
+with DIR46 and progresses in order.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

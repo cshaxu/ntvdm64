@@ -40,7 +40,13 @@ try {
   $text=(& "$patch/PIF.EXE" show "$dest/WIN.PIF"|Out-String)
   if($LASTEXITCODE){throw 'Invalid PIF'}
   $arg=if($mode -eq 1){'/S'}elseif($mode -eq 2){'/3'}else{'/R'}
-  foreach($v in @("PROGRAM=$install\WIN.COM","DIRECTORY=$install","ARGUMENTS=$arg","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
+  foreach($v in @("PROGRAM=$install\WIN.COM","DIRECTORY=$install","ARGUMENTS=$arg","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'STANDARD.CLOSE_ON_EXIT=YES','W386.MAX_XMS_KB=65535','W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
+  $auto=Get-Content "$dest/AUTOEXEC.NT"
+  $temp=Join-Path $dest 'TEMP'
+  foreach($line in "SET TEMP=$temp","SET TMP=$temp","SET PATH=$install;$install\SYSTEM;%SystemRoot%\system32"){
+   if($auto -notcontains $line){throw "Missing profile environment: $line"}
+  }
+  if(!(Test-Path "$dest/TEMP" -PathType Container) -or $auto -match '(?i)\bdosx(?:\.exe)?\s*$'){throw 'Invalid local TEMP or DOSX startup'}
   if(((Get-Content "$dest/CONFIG.NT" -Raw) -match '(?im)^dosonly\s*$') -ne ($dos -eq 1)){throw 'DOSONLY mismatch'}
   if(!(Get-Content "$dest/CONFIG.NT" -Raw).Contains("device=$install\PATCH\SFTCON.SYS")){throw 'Missing SFT driver'}
   $config=Get-Content "$dest/CONFIG.NT" -Raw

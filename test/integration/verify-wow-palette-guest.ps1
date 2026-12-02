@@ -1,4 +1,4 @@
-param([string]$PackageRoot,[string]$OutputRoot,[string]$Observer='build/t478-s23/observer.exe')
+param([string]$PackageRoot,[string]$OutputRoot,[string]$Observer)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/support/wow-guest-probe.ps1"
 $probe=Invoke-WowGuestProbe -PackageRoot $PackageRoot -OutputRoot $OutputRoot -Observer $Observer -Name PALTEST

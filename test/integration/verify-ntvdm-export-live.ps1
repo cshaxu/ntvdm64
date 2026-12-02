@@ -13,6 +13,8 @@ if (!$out.StartsWith(($repo + '\build\'), [StringComparison]::OrdinalIgnoreCase)
 $VddBinary = (Resolve-Path -LiteralPath $VddBinary).Path
 $Observer = (Resolve-Path -LiteralPath $Observer).Path
 New-Item -ItemType Directory -Path $out | Out-Null
+& "$repo/tools/build-fixtures.cmd" x64 logon-environment *> "$out/logon-environment-build.log"
+if ($LASTEXITCODE) { throw 'Logon environment fixture build failed' }
 . "$repo\test\observation\isolated_package_cleanup.ps1"
 $runtime = $null; $scope = $null; $process = $null
 try {

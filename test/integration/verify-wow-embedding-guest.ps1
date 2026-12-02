@@ -1,4 +1,4 @@
-param([string]$PackageRoot,[string]$OutputRoot,[string]$Observer='build/t478-s24/observer.exe',[switch]$ExpectStall)
+param([string]$PackageRoot,[string]$OutputRoot,[string]$Observer,[switch]$ExpectStall)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/support/wow-guest-probe.ps1"
 $probe=Invoke-WowGuestProbe -PackageRoot $PackageRoot -OutputRoot $OutputRoot -Observer $Observer -Name EMBTEST -RequireNoRegistry
