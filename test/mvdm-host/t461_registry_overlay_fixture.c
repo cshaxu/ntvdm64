@@ -6,6 +6,7 @@
 #undef WIN32_NO_STATUS
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
 {
@@ -18,7 +19,34 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
     return ERROR_SUCCESS;
 }
 
+static unsigned clone_failure,clone_calls,clone_live;
+static BOOL clone_tracking;
+static void *clone_malloc(size_t bytes)
+{
+    void *value;
+    if(clone_tracking && ++clone_calls==clone_failure)return NULL;
+    value=malloc(bytes);if(clone_tracking && value)++clone_live;
+    return value;
+}
+static void *clone_calloc(size_t count,size_t bytes)
+{
+    void *value;
+    if(clone_tracking && ++clone_calls==clone_failure)return NULL;
+    value=calloc(count,bytes);if(clone_tracking && value)++clone_live;
+    return value;
+}
+static void clone_free(void *value)
+{
+    if(clone_tracking && value)--clone_live;
+    free(value);
+}
+#define malloc clone_malloc
+#define calloc clone_calloc
+#define free clone_free
 #include "../../src/compat/mvdm_shadow_registry.c"
+#undef malloc
+#undef calloc
+#undef free
 
 static int require(LONG actual, LONG expected, LPCSTR label)
 {
@@ -27,6 +55,51 @@ static int require(LONG actual, LONG expected, LPCSTR label)
     return 1;
 }
 
+static int clone_failures(void)
+{
+    MVDM_SHADOW_OVERLAY_KEY keys[2]={0},saved_keys[2];
+    MVDM_SHADOW_OVERLAY_VALUE values[6]={0},saved_values[6];
+    BYTE data[6]={1,2,3,4,5,6};unsigned i,fail;
+    for(i=0;i<2;++i) {
+        keys[i].section=i ? "second" : "first";keys[i].created=TRUE;
+        keys[i].next=i ? NULL : &keys[1];keys[i].values=&values[i*3];
+    }
+    for(i=0;i<6;++i) {
+        values[i].name="value";values[i].data=&data[i];values[i].data_size=1;
+        values[i].type=REG_BINARY;values[i].next=i%3==2 ? NULL : &values[i+1];
+    }
+    memcpy(saved_keys,keys,sizeof(keys));memcpy(saved_values,values,sizeof(values));
+    shadow_overlay_keys=keys;
+    for(fail=1;fail<=23;++fail) {
+        BOOL ok;MVDM_SHADOW_OVERLAY_KEY *copy;
+        clone_failure=fail;clone_calls=clone_live=0;clone_tracking=TRUE;
+        copy=shadow_clone_overlay_keys(&ok);
+        if(fail<=22) {
+            if(ok || copy || clone_calls!=fail || clone_live)return 90;
+        } else {
+            MVDM_SHADOW_OVERLAY_KEY *key=copy;
+            if(!ok || !copy || clone_calls!=22 || clone_live!=22)return 91;
+            for(i=0;i<2;++i,key=key->next) {
+                MVDM_SHADOW_OVERLAY_VALUE *value;unsigned j;
+                if(!key || key==&keys[i] || strcmp(key->section,keys[i].section))return 92;
+                value=key->values;
+                for(j=0;j<3;++j,value=value->next)
+                    if(!value || value==&values[i*3+j] || value->data==values[i*3+j].data ||
+                        value->data_size!=1 || *value->data!=data[i*3+j])return 93;
+                if(value)return 94;
+            }
+            if(key)return 95;
+            shadow_overlay_keys=copy;free_overlay_keys();shadow_overlay_keys=keys;
+            if(clone_live)return 96;
+        }
+        clone_tracking=FALSE;
+        if(shadow_overlay_keys!=keys || memcmp(keys,saved_keys,sizeof(keys)) ||
+            memcmp(values,saved_values,sizeof(values)))return 97;
+    }
+    shadow_overlay_keys=NULL;
+    puts("PASS clone 22 allocation failures and deep-copy success: original unchanged, zero live allocations");
+    return 0;
+}
 int main(int argc, char **argv)
 {
     HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,written,type,data_size,values;
@@ -45,6 +118,7 @@ int main(int argc, char **argv)
             (DWORD)strlen(argv[2])+1u)!=ERROR_SUCCESS) return 42;
         ntvdm_shadow_reg_close_key(root); ntvdm_shadow_registry_shutdown(); return 0;
     }
+    { int error=clone_failures();if(error)return error; }
     if (compat_product_path_a(L"",path,sizeof(path))) return 2;
     /* CREATE_NEW is intentional: never replace an existing product overlay. */
     file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);

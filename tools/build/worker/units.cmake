@@ -929,3 +929,7 @@ worker_unit("obj/tests/package_rpc_client.obj" "${NTVDM_REPO}/test/broker/ntsrv_
 worker_link("package-rpc-client.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/package_rpc_client.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("package-rpc-client" "package-rpc-client.exe")
+
+worker_unit("obj/tests/shadow_registry_overlay.obj" "${NTVDM_REPO}/test/mvdm-host/t461_registry_overlay_fixture.c" "${profile_49}")
+worker_link("shadow-registry-overlay-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib ntdll.lib user32.lib"
+  INPUTS "obj/tests/shadow_registry_overlay.obj")

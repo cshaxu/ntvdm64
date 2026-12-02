@@ -1179,23 +1179,23 @@ static MVDM_SHADOW_OVERLAY_KEY *shadow_clone_overlay_keys(BOOL *ok)
         MVDM_SHADOW_OVERLAY_KEY *copy=(MVDM_SHADOW_OVERLAY_KEY *)calloc(1,sizeof(*copy));
         MVDM_SHADOW_OVERLAY_VALUE *source_value, **value_link;
         if (!copy) goto fail;
+        *key_link=copy; key_link=&copy->next;
         copy->section=shadow_duplicate(source->section);
-        if (!copy->section) { free(copy); goto fail; }
+        if (!copy->section) goto fail;
         copy->created=source->created; copy->deleted=source->deleted;
         value_link=&copy->values;
         for (source_value=source->values; source_value; source_value=source_value->next) {
             MVDM_SHADOW_OVERLAY_VALUE *value=(MVDM_SHADOW_OVERLAY_VALUE *)calloc(1,sizeof(*value));
-            if (!value) { free(copy->section); free(copy); goto fail; }
+            if (!value) goto fail;
+            *value_link=value; value_link=&value->next;
             value->name=shadow_duplicate(source_value->name);
             value->type=source_value->type; value->data_size=source_value->data_size;
             value->deleted=source_value->deleted;
             if (!value->name || (value->data_size && !(value->data=(BYTE *)malloc(value->data_size)))) {
-                free(value->name); free(value->data); free(value); free(copy->section); free(copy); goto fail;
+                goto fail;
             }
             if (value->data_size) memcpy(value->data,source_value->data,value->data_size);
-            *value_link=value; value_link=&value->next;
         }
-        *key_link=copy; key_link=&copy->next;
     }
     *ok=TRUE; return head;
 fail:
