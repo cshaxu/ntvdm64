@@ -51,7 +51,7 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
  * existing non-raising, process-heap binding for task initialization. */
 #define UserAllocPoolWithQuota(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)
 #define W32PF_APPSTARTING 0x00000040
-#define W32PF_HAVECOMPATFLAGS 0x00000080
+#define W32PF_WOW64 0x00000080
 #define W32PF_ALLOWFOREGROUNDACTIVATE 0x00000100
 #define W32PF_SHOWSTARTGLASSCALLED 0x00000400
 #define TIF_FIRSTIDLE WOW_TASK_TIF_FIRSTIDLE

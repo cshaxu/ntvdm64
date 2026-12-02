@@ -79,9 +79,14 @@ roles), zero unresolved object edges. This fixes the earlier explicit-only
 238-input scope; it is not a completed interface-review count. Full has passed
 the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
 gates. All33 gates are complete without repeating prior passes.
-Next S25 review continues from the production inventory. A read-only finding
-in wow_task_init_bindings.h retains unused NT4 W32PF_HAVECOMPATFLAGS at0x80,
-where XP names W32PF_WOW64; no runtime defect claimed or code changed yet.
+[P6](../etc/evidence/t485-s25/p6.md) completes the same-file binding review
+and replaces unused NT4 W32PF_HAVECOMPATFLAGS at0x80 with XP W32PF_WOW64.
+No runtime defect or new WOW64 capability claimed. Cached build0, dual26,
+init-notification, task-lifecycle and published SOL Options passed; the
+containing P6 commit delivers this batch. Mirror delta0; first production
+file after P5 Full checkpoint. Contract register now8 delivered repairs and
+2 unchanged declarations checked. Broader S25 review continues from the
+production inventory; no whole-file closure count is implied by that register.
 
 ## Side audio follow-up
 
