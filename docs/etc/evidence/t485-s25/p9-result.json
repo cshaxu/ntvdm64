@@ -1,0 +1,559 @@
+{
+  "task": "T485 S25 P9",
+  "baseCommit": "3098a2a3c913a6f1873930ebaea17f34500bc37e",
+  "sourceHashes": {
+    "src/wow32-dll/source/wow_control_brush.c": "D8FA316EA727C6169F94DD8EFF278AF0E0E8B5CC5EA552806C98DA8EBF581702"
+  },
+  "sourceComparison": {
+    "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "xpObjectSha256": {
+      "random.c": "ad9bccabbf1931a388803cec8876c11422b0898c247de669d343b7918d8103d7",
+      "handles.c": "accd0673866135a91d5f325039dab9ffda3d9e42d76a43a5f788bcde8e36c793",
+      "inctlpan.c": "0e97af19abca06b27a65726752aec1dfe986e33c7bc94779585cf6bf91b21a44"
+    },
+    "brushBody": "XP exact after line-ending normalization",
+    "handleBody": "XP tokens except existing shared-table provider expression",
+    "buttonRows": [
+      "OBI_RADIOMASK",
+      "OBI_CHECK",
+      "OBI_CHECK_C",
+      "OBI_CHECK_D",
+      "OBI_CHECK_CD",
+      "OBI_CHECK_CDI",
+      "OBI_RADIO",
+      "OBI_RADIO_C",
+      "OBI_RADIO_D",
+      "OBI_RADIO_CD",
+      "OBI_RADIO_CDI",
+      "OBI_3STATE",
+      "OBI_3STATE_C",
+      "OBI_3STATE_D",
+      "OBI_3STATE_CD",
+      "OBI_3STATE_CDI"
+    ],
+    "buttonValues": "16/16 XP token match",
+    "limits": "Does not certify omitted units or modern native handle-table layout."
+  },
+  "buildExit": 0,
+  "publicationChecks": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8ECA7B7F6766CF354479D8F7BE02AE759D8156910B1B186672A5B818A3C9410B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8ECA7B7F6766CF354479D8F7BE02AE759D8156910B1B186672A5B818A3C9410B"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "BFF1880371F8A062A16AD37B7DA2BC88C1D015D19B5E085DE5BDE76D12F05427"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "BFF1880371F8A062A16AD37B7DA2BC88C1D015D19B5E085DE5BDE76D12F05427"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "0D2A9066CC5CC56D5FB93EF752350390EA69171911D62A0729C80EB00544C08A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "0D2A9066CC5CC56D5FB93EF752350390EA69171911D62A0729C80EB00544C08A"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "FF2319B32585010E88E34871DFF62B7C49E231FF4FBFBE3B94FA4F0AD8AA8006"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "FF2319B32585010E88E34871DFF62B7C49E231FF4FBFBE3B94FA4F0AD8AA8006"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "990B9AC6303A6495C92FDB3146841BCF6257B48AEAAE21926D61C30BEEBB26A9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "990B9AC6303A6495C92FDB3146841BCF6257B48AEAAE21926D61C30BEEBB26A9"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "E303000B03D4C98D93C722EDAB4A7DCE78C792E8D2FA94AA70923AD26EDAC5FC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "E303000B03D4C98D93C722EDAB4A7DCE78C792E8D2FA94AA70923AD26EDAC5FC"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "4DBC1FC63B2ECD940A1EB0958826D997C929B9569F39C33C75C315617F618A17"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "4DBC1FC63B2ECD940A1EB0958826D997C929B9569F39C33C75C315617F618A17"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "146645F34A355325A623425140842E98D34EA52F63EEAA668CFC5C90C75ECAE4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "146645F34A355325A623425140842E98D34EA52F63EEAA668CFC5C90C75ECAE4"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "942CCC1FBCFA8E1986454F664115773286ABA4F0DAD364C8891A2F48FC6E778C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "942CCC1FBCFA8E1986454F664115773286ABA4F0DAD364C8891A2F48FC6E778C"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "CE59F12469E589DC14BC56E192C724A68AB358FEF8CFBA49395B28F8C9ED8BED"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "CE59F12469E589DC14BC56E192C724A68AB358FEF8CFBA49395B28F8C9ED8BED"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "2CA5445AA15116AE7AB6513608663CF5D170D73067A5E5B2B0B9F21DA8F65B62"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "2CA5445AA15116AE7AB6513608663CF5D170D73067A5E5B2B0B9F21DA8F65B62"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "6253336FED285A6FC809EF6666B84FD328068F6F7C6A6B037DB199E00DF8D5FB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "6253336FED285A6FC809EF6666B84FD328068F6F7C6A6B037DB199E00DF8D5FB"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "52DD20FAC6CEEE2BF983EF3541D23C417E11CAE35A9842A494E905E425F9D3EA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "52DD20FAC6CEEE2BF983EF3541D23C417E11CAE35A9842A494E905E425F9D3EA"
+    }
+  ],
+  "packageManifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "8ECA7B7F6766CF354479D8F7BE02AE759D8156910B1B186672A5B818A3C9410B",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "53679E8749AD063969FD91E521536E712EA9FB42B3B271FC107CE63FB78541F3"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "BFF1880371F8A062A16AD37B7DA2BC88C1D015D19B5E085DE5BDE76D12F05427",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "6AD8B12C5A572E294D55BA5DB507572C8C32D2C4C6FFD5C763E8194D87550019"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "0D2A9066CC5CC56D5FB93EF752350390EA69171911D62A0729C80EB00544C08A",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "500C8356A86C8557B1FE83F8BAB45588E759D30AA7B917865FBB66604C63C544"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "FF2319B32585010E88E34871DFF62B7C49E231FF4FBFBE3B94FA4F0AD8AA8006",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "A1CCCF9BA8CBA19FD58028E7CABD4059E3CA8741110FE93D94739ACED50D97FC"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "990B9AC6303A6495C92FDB3146841BCF6257B48AEAAE21926D61C30BEEBB26A9",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "8CACFC99F680806B1479EDA0C2AEE7CC538BC28CC1FAD626F0E33903882E8B8A"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "E303000B03D4C98D93C722EDAB4A7DCE78C792E8D2FA94AA70923AD26EDAC5FC",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "5EDA44CA55A9D977103BC820AE95C754ADE108E8886BD86A7E14A27CF38ECF5B"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "4DBC1FC63B2ECD940A1EB0958826D997C929B9569F39C33C75C315617F618A17",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "F99EB82EEF40BC4197021DCE550600D7A1593ABB13CF6DC0C9BE5A9E6E215C00"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "146645F34A355325A623425140842E98D34EA52F63EEAA668CFC5C90C75ECAE4",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "5BF9342A083837AB5AE8C6E552FDE1932C064AEEF54236E5688A68856D7CEFAC"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "942CCC1FBCFA8E1986454F664115773286ABA4F0DAD364C8891A2F48FC6E778C",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "CE59F12469E589DC14BC56E192C724A68AB358FEF8CFBA49395B28F8C9ED8BED",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "3DDEDCD66BFE1DA426B805A52270D0BB7E626FD055EF617D0E8EFAE79CD97259"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "2CA5445AA15116AE7AB6513608663CF5D170D73067A5E5B2B0B9F21DA8F65B62",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "AC7D0AB62725931146F52EE74A507259A0F94C56C5D77599D02AC57747F3BB48"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "6253336FED285A6FC809EF6666B84FD328068F6F7C6A6B037DB199E00DF8D5FB",
+      "Machine": 332,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "564310C444F1FBF671FCA474387715899C06CC44D9465AA84AEF599F095D0EB1"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "52DD20FAC6CEEE2BF983EF3541D23C417E11CAE35A9842A494E905E425F9D3EA",
+      "Machine": 34404,
+      "PackageId": "9BA0F063-E9CD-4677-BE35-44361B224A5D",
+      "InputSha256": "204049DB6951548CFA657D01C9F8FA5A5DE22B745BBFD0AEB6ABB40F7C9746D0"
+    }
+  ],
+  "controlResults": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 22108,
+        "exit": 0,
+        "started": "2026-12-02T12:44:58.4570843Z",
+        "sha256": "1AA43D30C965763287BA59030694425289A2EE3EA321EDC02EA16123B86153F3"
+      },
+      {
+        "name": "wow_window_client_message_fixture",
+        "pid": 16192,
+        "exit": 0,
+        "started": "2026-12-02T12:44:58.7125896Z",
+        "sha256": "5B9EE4AC687070B5EC2340293D70954EEA2309EF969C110CE2EC9FBDEFEA5B03"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 18976,
+        "exit": 0,
+        "started": "2026-12-02T12:44:58.9215042Z",
+        "sha256": "E8D1B5250CD9B75E95E5AF750D80A71E3EDF9D2FA6E1BE8CBC064BEDDB298855"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 27544,
+        "exit": 0,
+        "started": "2026-12-02T12:44:59.2113041Z",
+        "sha256": "E01B334372C185B59A49DCA3F42E4E39FDCA8C8B2BF8063DE9E4DF2CD686D349"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 6992,
+        "exit": 0,
+        "started": "2026-12-02T12:44:59.4206630Z",
+        "sha256": "9926C4BD09F52AF88381267D4712DC56DED236C04C05F6393FB8C8D1649A461D"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 21268,
+        "exit": 0,
+        "started": "2026-12-02T12:44:59.6297351Z",
+        "sha256": "CD53D8A1A2AF7B984B533F30E5A9E1353506EBEEEE37BE142167C12A7755B1FA"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 29208,
+        "exit": 0,
+        "started": "2026-12-02T12:44:59.8467467Z",
+        "sha256": "91DB066CB4A929A639D92C522C183B81E2BB90F042F5B2BE3A84A5AED6637CE4"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 23932,
+        "exit": 0,
+        "started": "2026-12-02T12:45:00.0473880Z",
+        "sha256": "AA449204DDE37E840492F969E8367E4370DFEB7290BCB59CCFAAF27C1255D759"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 29496,
+        "exit": 0,
+        "started": "2026-12-02T12:45:00.2792920Z",
+        "sha256": "CC7A98882CC4BE420DFE49B99BBC26605216D8C6C39C545E64FF3A1F93C32659"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 8556,
+        "exit": 0,
+        "started": "2026-12-02T12:45:00.4640893Z",
+        "sha256": "6E8AD3062F2D4BEDD72A5CE6EAA4C2C55D242FB1367AF9AB9C6D526FA364330D"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 13524,
+        "exit": 0,
+        "started": "2026-12-02T12:45:00.6681880Z",
+        "sha256": "9E4407C3D419F6362D47743063626B80600328D72CB51270C6FCBAFC2596D9A6"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 544,
+        "exit": 0,
+        "started": "2026-12-02T12:45:00.8803069Z",
+        "sha256": "D7E992D7A73BD25B682AA04C5D74E8A61FD54717C79863AED1838643F205A20C"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 11576,
+        "exit": 0,
+        "started": "2026-12-02T12:45:01.0748840Z",
+        "sha256": "4B312772C25654468985E6521380586E4307D617070FC369229F7459C02D1805"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 10496,
+        "exit": 0,
+        "started": "2026-12-02T12:45:01.2721754Z",
+        "sha256": "453821325190976C6E8F546ECD25408238AFF3240AC1C7CFFF55931A81A9CAF7"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 29436,
+        "exit": 0,
+        "started": "2026-12-02T12:45:01.4730921Z",
+        "sha256": "26640E4F9E5F6EE4E41400D80FA003AA2669ABE99F42B58B55169C63FDE47F24"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 30380,
+        "exit": 0,
+        "started": "2026-12-02T12:45:02.1786178Z",
+        "sha256": "3A61EBC86477348710FE45067C19584E746F9BE39B65495CEAD7D6E7AEFC58CC"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 11100,
+        "exit": 0,
+        "started": "2026-12-02T12:45:02.3975009Z",
+        "sha256": "85B217E7E1377E2C575077D46BF3E7F95731E979BE2D97BFB0AAD756A5393227"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 23144,
+        "exit": 0,
+        "started": "2026-12-02T12:45:02.6600110Z",
+        "sha256": "A835F3C589A761E9564CA343D6DB4CEC5693BBF80FA8C7075B816F728EEB95C6"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 8364,
+        "exit": 0,
+        "started": "2026-12-02T12:45:02.9448753Z",
+        "sha256": "EF70C85E7282714C722F72CF9B9C6BAC20F729F3C6CA391314FAD8BE43CF5674"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 4352,
+        "exit": 0,
+        "started": "2026-12-02T12:45:03.8753937Z",
+        "sha256": "6E70BA1A394A57F57CC10EDA52070BC35BD34B4D94D61A93F9D6B8730C14C416"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 33424,
+        "exit": 0,
+        "started": "2026-12-02T12:45:04.0908780Z",
+        "sha256": "2B02934CE132C5646CD0BE584EFB77E1988FF00C58A23CBFB59F75FD1CB15DF7"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 18736,
+        "exit": 0,
+        "started": "2026-12-02T12:45:04.3115008Z",
+        "sha256": "5525AC6A3E1B8FF61E0927E72FE8DC3EFC47EF5138100A7A037FD9548233EEDE"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 3256,
+        "exit": 0,
+        "started": "2026-12-02T12:45:04.5229332Z",
+        "sha256": "5442D784A0ACA1A1EBD2193DFA8CD24906E005AB968D9293A045CF05A1A83143"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 23872,
+        "exit": 0,
+        "started": "2026-12-02T12:45:04.7549297Z",
+        "sha256": "806916EB3D7DB8F6F85FF35A4DA4ACAAA9F81F054EFD9FE297516932BD09837A"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 33408,
+        "exit": 0,
+        "started": "2026-12-02T12:45:05.0608748Z",
+        "sha256": "1B604FF72651E924D0079F17D07FC38B3995E409A933149C6FAB1EE4579CCE6C"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 31736,
+        "exit": 0,
+        "started": "2026-12-02T12:45:05.3274002Z",
+        "sha256": "E6E5B5554149DCC1FEB8C26F7DC6618ED0B1E7E832374DCE34D575C89935DAAA"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 22564,
+        "exit": 0,
+        "started": "2026-12-02T12:45:05.5479613Z",
+        "sha256": "323F7E26E2276FF2D68D45221E69139729540F76F8A2916EB27FB7F0FC63F4AE"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 33084,
+        "exit": 0,
+        "started": "2026-12-02T12:45:05.7946047Z",
+        "sha256": "2190D937AF413EDD80A23E02C3ED8D8AF1923A86B7F4E541FBFAE0B2BDCE7CDB"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 16156,
+        "exit": 0,
+        "started": "2026-12-02T12:45:06.4893436Z",
+        "sha256": "4251A33228B42119A7FB50CCF67CD82B8D06A46C38C17DD556FA27C11AD490EF"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 2572,
+        "exit": 0,
+        "started": "2026-12-02T12:45:06.7392444Z",
+        "sha256": "42E0DF78743A8CB3194D0128D97B8F71CC1E407699277D4EDAB954878A7A08DC"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 5040,
+        "exit": 0,
+        "started": "2026-12-02T12:45:07.5503481Z",
+        "sha256": "DFA99BC2B26452910BD93437ADE97F69857F07750C4821386D0F590939C1CD57"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 20088,
+        "exit": 0,
+        "started": "2026-12-02T12:45:08.1781427Z",
+        "sha256": "0CD494DF8919D29751CE964873020A6528B2DC1802C5F7F9AB792D9BC4227579"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 15988,
+        "exit": 0,
+        "started": "2026-12-02T12:45:08.3985236Z",
+        "sha256": "A17A6B59FEB895705FB9A311CF2621BE5ED3EC2B391AEF2F75699AF721C1FD0C"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 5008,
+        "exit": 0,
+        "started": "2026-12-02T12:45:08.6519769Z",
+        "sha256": "F806B253B544A4B8412E0696C3A182A14B9DE742E2A55D087517E95F6275953C"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 24736,
+        "exit": 0,
+        "started": "2026-12-02T12:45:08.8699717Z",
+        "sha256": "36F4BFBF26D0ED4DC47E9F8F842F86A7267A4A31A36C24DBD71C05D2F95ED4FC"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 12160,
+        "exit": 0,
+        "started": "2026-12-02T12:45:09.0728434Z",
+        "sha256": "0797D864BB15349CCFC2A5A2EF6016A0FF27CD546DD0DB799CAC9CDB24C0B3F0"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 10628,
+        "exit": 0,
+        "started": "2026-12-02T12:45:09.2727764Z",
+        "sha256": "A534800ED1AC09C217F216BBA34B14D6ACABD1B4808DEDB4FF2F7BEFE46A775E"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 28592,
+        "exit": 0,
+        "started": "2026-12-02T12:45:09.4830416Z",
+        "sha256": "E6A6313338D39178C296E10897234EDC68135F4426BF1CD3A0DB0C03E5B76958"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 26752,
+        "exit": 0,
+        "started": "2026-12-02T12:45:09.6931000Z",
+        "sha256": "9A37AA168D514CADDEECAB8D77B18B60946F52A20982569FCD9C429B3245984B"
+      },
+      {
+        "name": "wow_user_capture_fixture",
+        "pid": 6704,
+        "exit": 0,
+        "started": "2026-12-02T12:45:09.9029487Z",
+        "sha256": "6ED2AC7A97F6E80F44D049A467125ED20A1C8075530A3E0009192397021ECC02"
+      }
+    ]
+  },
+  "brushReport": "control_brush_failures=0 calls=8\n",
+  "solOptions": {
+    "result": "pass",
+    "probeSha256": "657F4163537C94313BDBEEE8AF410FB2C754EAE6485554D819E774FBE8F51145"
+  },
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 799,
+    "nonerrorIdentical": 1067,
+    "different": 273,
+    "points": 2250,
+    "lines": 39345
+  },
+  "mirrorHashesVerified": 3086,
+  "productionInventoryHashesVerified": 1873,
+  "limitations": [
+    "XP body upgrade in x86 WOW32; no observed truncation failure or new x64 WOW support claimed.",
+    "Control fixture uses explicit lifetime/color doubles; actual SOL Options is the published-package gate.",
+    "P5 Full33 belongs to P5; this ordinary P uses targeted verification."
+  ]
+}

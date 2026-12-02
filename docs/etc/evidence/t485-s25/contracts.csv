@@ -15,3 +15,6 @@ I013,src/compat/base_dispatch.c,XP-symbolic eight-operation synchronous dispatch
 I014,src/compat/base_vdm_config.c,XP selected configuration reservation and capacity,unchanged-source-verified,p7.md
 I015,src/non-mvdm/base/ntdll/csrutil.c,XP capture layout and native alignment contract,unchanged-tested,p8.md
 I016,src/common/base_srv/base_rpc_client_launch.c,Synchronous capture borrow copy and reply ownership,unchanged-source-verified,p8.md
+I017,src/wow32-dll/source/wow_control_brush.c,XP HBRUSH result without NT4 DWORD casts,delivered,p9-result.json
+I018,src/compat/include/wow_full_user_handle.h,XP selected handle recovery algorithm,unchanged-source-verified,p9.md
+I019,src/compat/include/wow_button_style_table.h,XP sixteen production button rows,unchanged-source-verified,p9.md

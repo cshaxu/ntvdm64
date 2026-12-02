@@ -1,7 +1,7 @@
 #include "non-mvdm/public/sdk/inc/nt.h"
 /* Copyright (c) 1985-95, Microsoft Corporation.
- * OpenNT windows/core/ntuser/kernel/random.c:208-232.
- * Revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+ * XP SP1 windows/core/ntuser/kernel/random.c:241-265.
+ * Revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
  */
 #define WOW_ORIGINAL_CONTROL_BRUSH
 #include "wow_control_brush_bindings.h"
@@ -11,7 +11,7 @@ HBRUSH xxxGetControlBrush(
     HDC hdc,
     UINT message)
 {
-    DWORD dw;
+    HBRUSH hbr;
     PWND pwndSend;
     TL tlpwndSend;
 
@@ -26,8 +26,8 @@ HBRUSH xxxGetControlBrush(
     /*
      * Last parameter changes the message into a ctlcolor id.
      */
-    dw = (DWORD)xxxGetControlColor(pwndSend, pwnd, hdc, message);
+    hbr = xxxGetControlColor(pwndSend, pwnd, hdc, message);
     ThreadUnlock(&tlpwndSend);
 
-    return (HBRUSH)dw;
+    return hbr;
 }

@@ -86,8 +86,13 @@ still open. Changed production files since P5 Full remain1.
 [P8](../etc/evidence/t485-s25/p8.md) checks XP capture allocation and the
 actual synchronous RPC copy/borrow boundary. Both native architectures pass
 3475 assertions; no product change. Register:8 repairs/8 unchanged groups.
-Original abnormal wait-return cleanup is not claimed repaired. Broader S25
-inventory remains open; changed-file checkpoint stays1.
+Original abnormal wait-return cleanup is not claimed repaired.
+[P9](../etc/evidence/t485-s25/p9.md) restores extracted xxxGetControlBrush
+to XP HBRUSH storage without NT4 DWORD casts. Cached build0,dual26,
+controls40/40 and published SOL Options pass; containing P9 commit delivers
+the repair. GetFullUserHandle and16 button rows match XP except the existing
+host table accessor. Register:9 repairs/10 unchanged groups. Mirror delta0;
+changed production files since P5 Full:2. Wider S25 review remains open.
 
 ## Side audio follow-up
 

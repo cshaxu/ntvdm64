@@ -1865,7 +1865,7 @@ src/wow32-dll/include/wow_original_class_client_bindings.h,compiled-header,wow32
 src/wow32-dll/include/wow_task_parent.h,compiled-header,wow32.dll,0fbdd11eb0c4d82be6f81ce62943f64ddc731b9bcd6fadddff2008c672e88a2f
 src/wow32-dll/include/wow_task_termination.h,compiled-header,wow32.dll,7f1f1b4f54b8ee4d8c0bf749d211a646c733ae271ff300f3e80640318cd0d44e
 src/wow32-dll/source/wow_class_client.c,explicit-input;translation-unit,wow32.dll,2e7b5687aa5eb1343f1c5c9d4f5d264c9202aa1f32d3acdd8581d8d74c2148c2
-src/wow32-dll/source/wow_control_brush.c,explicit-input;translation-unit,wow32.dll,117aee9bb27e42c6cf9633a6d6fd7775ea797ad361b65117dd91f50f3608bea2
+src/wow32-dll/source/wow_control_brush.c,explicit-input;translation-unit,wow32.dll,d8fa316ea727c6169f94dd8eff278af0e0e8b5cc5ea552806c98da8ebf581702
 src/wow32-dll/source/wow_control_extent_bindings.c,explicit-input;translation-unit,wow32.dll,d06f9e2f65b11bd7cbe6631227b04e87511ea544fd83bb0850e05568baf696fc
 src/wow32-dll/source/wow_control_fnid.c,explicit-input;translation-unit,wow32.dll,63cf5f0a5aeb1804d5bf6384065da37a7e2fc1d598f980f656dc7138f3ab19c2
 src/wow32-dll/source/wow_control_state.c,explicit-input;translation-unit,wow32.dll,c46ff1b43886074e3169eac5e56aa2c1231bcd5c4d2c7bfd4b6e4c350066fdbc
