@@ -216,3 +216,17 @@ local-48/-2835, delivered-26/-2623. Final verification pending.
 original Enum2/3 fixture, native DLL binding and actual DOS redirector pass.
 16/99files,88/881original points plus4replacement points reviewed;52restored
 verified,40pending,793unreviewed. Current833/30085; net reduction48/2835.
+
+## P6 audit stage
+
+[Files17-20](xactsrv-headers.md) restore original declaration closure and line
+extents:8points/13lines removed; seven new exact headers.20/99files,96/881
+original points plus4replacements reviewed;52delivered restorations,8local,
+40pending,785unreviewed. Current825/30072, cumulative local-56/-2848.
+P5 delivered2e3677bd5; P6 Full checkpoint pending.
+
+## P6 final verification
+
+[P6 receipt](p6-result.json): final cached build, independent dual26 publication
+and targeted tests pass at file20.60restored verified,40pending,785unreviewed.
+Cumulative reduction56points/2848lines; main integration not performed.

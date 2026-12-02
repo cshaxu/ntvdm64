@@ -891,7 +891,6 @@ Return Value:
 #else
 #error Unsupported excluded original configuration
 #endif
-#line 898
 
         }
 

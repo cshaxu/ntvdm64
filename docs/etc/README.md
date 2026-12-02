@@ -2878,3 +2878,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 XACTSRV restoration](evidence/t485-s26/xactsrv-server.md).
 
 [S26 P5 delivery receipt](evidence/t485-s26/p5-result.json).
+
+[S26 XACTSRV declaration closure](evidence/t485-s26/xactsrv-headers.md).
+
+[S26 P6 receipt](evidence/t485-s26/p6-result.json).

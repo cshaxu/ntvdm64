@@ -30,8 +30,9 @@ Revision History:
 
 #if DBG
 #error Unsupported excluded original configuration
+
+
 #endif
-#line 36
 
 //
 // "System" include files
@@ -59,12 +60,13 @@ Revision History:
 #include <smbtypes.h>
 #include <smbmacro.h>
 #include <smbgtpt.h>
-#line 65
+#include <smb.h>
+#include <smbtrans.h>
 
 #include <status.h>
-#line 68
+#include <srvfsctl.h>
 #include <lm.h>         // LM20_SERVICE_ equates, etc.
-#line 70
+#include <ntmsv1_0.h>
 
 #include <winsvc.h>     // SERVICE_ equates, etc.
 
@@ -81,7 +83,7 @@ Revision History:
 
 #include <XsDebug.h>
 #include <XsTypes.h>
-#line 87
+#include <XactSrv2.h>             // XsTypes.h must precede XactSrv.h
 #include <XsConst.h>              // XactSrv.h must precede XsConst.h
 #include <XsUnicod.h>
 #include <XsProcs.h>              // XsTypes.h must precede XsProcs.h.

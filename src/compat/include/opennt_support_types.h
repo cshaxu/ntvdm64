@@ -26,6 +26,10 @@
 #endif
 #include <windows.h>
 #include <winternl.h>
+/* XP public/sdk/inc/ntdef.h:632; native 64-bit time alias. */
+#define TIME LARGE_INTEGER
+/* Original NT status pointer; winternl.h supplies NTSTATUS itself. */
+typedef NTSTATUS *PNTSTATUS;
 #include "section_image_information.h"
 /* Native SSPI status declaration, shared/sspi.h. */
 typedef LONG SECURITY_STATUS;

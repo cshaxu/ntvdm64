@@ -9,6 +9,15 @@ tests alone cannot close an S. Ordinary P deliveries within an S retain their
 applicable targeted-test cadence. This supersedes plans that defer all Full
 verification to a later S; previously recorded closures remain historical facts.
 
+## S26 owner override: targeted batches
+
+Owner update 2026-12-02: S26 uses cached full build, independent dual-location
+publication, relevant targeted tests, commit and push for every remaining batch.
+Run Full only after all 99 initial audit files are complete; no ten-file Full
+checkpoints in S26. The in-progress P6 Full was stopped at owner direction;
+retain completed gates as evidence, not as a completed Full acceptance.
+This scoped override supersedes the checkpoint below for S26.
+
 ## Ten-file Full checkpoint
 
 Owner update 2026-11-26: every ten completed audit files also require the

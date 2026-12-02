@@ -2230,14 +2230,14 @@ X07406,src/non-mvdm/ds/netapi/xactsrv/apimsg.c,insert,114,111,0,0,restored-verif
 X07407,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,28,28,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
 X07408,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,357,357,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
 X07409,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,insert,651,463,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
-X07410,src/non-mvdm/ds/netapi/xactsrv/apisvc.c,insert,894,894,0,1,unreviewed,
-X07411,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,insert,36,34,0,1,unreviewed,
-X07412,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,63,62,2,1,unreviewed,
-X07413,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,67,65,1,1,unreviewed,
-X07414,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,69,67,1,1,unreviewed,
-X07415,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,86,84,1,1,unreviewed,
-X07416,src/non-mvdm/ds/netapi/xactsrv/xsunicod.h,insert,84,68,0,1,unreviewed,
-X07417,src/non-mvdm/public/ddk/inc/ntddser.h,insert,43,39,0,1,unreviewed,
+X07410,src/non-mvdm/ds/netapi/xactsrv/apisvc.c,insert,894,894,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07411,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,insert,36,34,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07412,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,63,62,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07413,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,67,65,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07414,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,69,67,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07415,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,86,84,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07416,src/non-mvdm/ds/netapi/xactsrv/xsunicod.h,insert,84,68,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
+X07417,src/non-mvdm/public/ddk/inc/ntddser.h,insert,43,39,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
 X07418,src/non-mvdm/public/ddk/inc/ntddvdeo.h,insert,1686,1626,0,1,unreviewed,
 X07419,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,90,88,4,0,unreviewed,
 X07420,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,104,93,0,1,unreviewed,

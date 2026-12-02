@@ -18,7 +18,7 @@ its runtime publication until the owner requests integration.
 | Reference Baseline | Branch fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
 | Files And ABI Surface | src/non-mvdm in DIR order; coupled compat/build/test changes only when necessary and architecture-compliant. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Cached full build and relevant tests per substantive batch; Full every ten completed audit files and at closure. Publish only worktree-owned assets and isolated runtime, never shared O:/WINNT during parallel work. |
+| Verification | Cached full build and relevant tests per substantive batch; Full only after all99 initial audit files are complete, per owner override. Publish only worktree-owned assets and isolated runtime, never shared O:/WINNT during parallel work. |
 | Expected Markers | Original-first dispositions, complete call-chain evidence for residuals, nonerror point/line reduction without shifted complexity or outward dependencies. |
 | Asset Needs | Pinned local XP objects, existing original guest archive, worktree-owned build cache and isolated runtime. |
 | Constraints | Preserve S25 and original guest; no lib-nxvm changes; no unauthorized mirror growth; no shared build trees or publication. |
@@ -32,14 +32,13 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review16/99 initial differing files,88/881 original points plus4
-replacement points;793initial points unreviewed. Fifty-two restorations
-independently verified;0local restorations await verification;40residual
-owner decisions. Current non-mvdm833points/30085lines across92differing files
-of274. Cumulative reduction48points/2835lines. P5 cached full build, dual publication
-and original Enum2/3/native-import/real DOS tests pass; commit/push follows.
-P4 delivered8b075d358; P3 Full33/33 remains the tenth-file checkpoint.
-No main integration. [Ordered evidence](../etc/evidence/t485-s26/README.md).
+Source review20/99 initial differing files,96/881 original points plus4
+replacement points;785initial points unreviewed. Sixty restorations
+independently verified;0local pending verification;40residual decisions.
+Current non-mvdm825points/30072lines across88differing files of281.
+Cumulative reduction56points/2848lines. P6 cached build, dual26 publication
+and targeted tests pass; branch commit/push follows. No main integration.
+[Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## Side audio follow-up
 
@@ -216,9 +215,9 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Independent S26 non-guest census:1347files,806byte-identical,1081nonerror-identical,
-266different,2202points/36510lines. All use pinned XP raw objects.
-[P5 receipt](../etc/evidence/t485-s26/p5-result.json) records current scope;
+Independent S26 non-guest census:1354files,813byte-identical,1092nonerror-identical,
+262different,2194points/36497lines. All use pinned XP raw objects.
+[P6 receipt](../etc/evidence/t485-s26/p6-result.json) records current scope;
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
