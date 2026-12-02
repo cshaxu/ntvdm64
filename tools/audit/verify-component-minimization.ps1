@@ -11,11 +11,16 @@ if($graph -match 'src[/\\]product-package|obj[/\\]product-package|NTCON_CONPTY_T
 if($graph -notmatch 'src[/\\]ntvdm-exe[/\\]package_layout.c'){
     throw 'Worker package binding missing'
 }
-foreach($name in 'mvdm_base_vdm_environment','wow_hard_error_dialog'){
+foreach($name in 'wow_hard_error_dialog'){
     if(!(Test-Path (Join-Path $repo "src/ntvdm-exe/win32/$name.h")) -or
         (Test-Path (Join-Path $repo "src/compat/include/$name.h"))){
         throw "Worker-private declaration not consolidated: $name"
     }
+}
+if($graph -match 'mvdm_base_vdm_environment' -or
+    (Test-Path (Join-Path $repo 'src/ntvdm-exe/win32/mvdm_base_vdm_environment.c')) -or
+    (Test-Path (Join-Path $repo 'src/ntvdm-exe/win32/mvdm_base_vdm_environment.h'))){
+    throw 'Unused environment wrapper remains in production'
 }
 $map=Get-Content -LiteralPath (Join-Path $NativeBuildRoot 'frontend/ntcon.exe.map') -Raw
 foreach($symbol in 'run16_native_capture_begin','run16_native_capture_read','run16_native_capture_end',

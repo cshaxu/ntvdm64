@@ -1,0 +1,153 @@
+{
+  "item": "M0 T485 S24 P29 Q051",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixture": {
+    "sha256": "3C8E564D50A660534191EDA9CF1B23FF49B6C8657B7259F49F8C8716ED9DC1CE",
+    "scope": "Original explicit/snapshot projection equivalence, private allocation and release, invalid arguments",
+    "exit": 0,
+    "pid": 3568
+  },
+  "component_check": "PASS component consolidation, absent obsolete symbols, retained providers and NTMon imports\r\n",
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "publication": [
+    {
+      "sha256": "E71A2E1792F48D5C5A19B8DB3DBDAB23F9B0F625F440480C44050268B785B1EC",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "E71A2E1792F48D5C5A19B8DB3DBDAB23F9B0F625F440480C44050268B785B1EC",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "96C7C5CBF21EE9CE70D399E458A2319B7BE3253022D6F8A9718BFFBC707D5A3C",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "96C7C5CBF21EE9CE70D399E458A2319B7BE3253022D6F8A9718BFFBC707D5A3C",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "32B8493DEC202E6F338A29288D5F4FFAD835820F982AD75ADAC0D134346F19B7",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "32B8493DEC202E6F338A29288D5F4FFAD835820F982AD75ADAC0D134346F19B7",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "39101517D9F59C0CC76459878EFAED8E5F3C7518A1D411543A8749C16BC11719",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "39101517D9F59C0CC76459878EFAED8E5F3C7518A1D411543A8749C16BC11719",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "EA04E299EFB0233683BC1847809F4DEF24AFC656DC36D838419C1390E6031F20",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "EA04E299EFB0233683BC1847809F4DEF24AFC656DC36D838419C1390E6031F20",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "E0DD80316A04168FEBE47B0996E7B465B6D299CBA06311185DD59735A0F63789",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "E0DD80316A04168FEBE47B0996E7B465B6D299CBA06311185DD59735A0F63789",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "6148D5016E19FAB49BFB037CE19E5C44A9F17E77631D94539F96E7E4D31F7481",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "6148D5016E19FAB49BFB037CE19E5C44A9F17E77631D94539F96E7E4D31F7481",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "4148CEBA79B87482BD8BB5097FB382BC2353622DEEC360F85629F681B07CAF1F",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "4148CEBA79B87482BD8BB5097FB382BC2353622DEEC360F85629F681B07CAF1F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "30BED9D3F0E0C8AF61CE791DEF7F5CE467A87D8D412E51FF6BC3DB0615643A6E",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "30BED9D3F0E0C8AF61CE791DEF7F5CE467A87D8D412E51FF6BC3DB0615643A6E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "8E78808F24D9381B4A698EE43CEF0712334FE052E3FA3C8ECFB5EC7FA5062AD7",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "8E78808F24D9381B4A698EE43CEF0712334FE052E3FA3C8ECFB5EC7FA5062AD7",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "732A8429EBBEF62056D57990F43A5DAA93D8B984BC062E38286843904040C98A",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "732A8429EBBEF62056D57990F43A5DAA93D8B984BC062E38286843904040C98A",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "6FA8B68209F9967980C54223F3D83E5D9F012E0A90CF02CE17E8AB910A3D4B8A",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "6FA8B68209F9967980C54223F3D83E5D9F012E0A90CF02CE17E8AB910A3D4B8A",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "B53100BC3888A5DBDE387FD40A455EDD126758CC1622AA5A9B46C9C13AEE3933",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "B53100BC3888A5DBDE387FD40A455EDD126758CC1622AA5A9B46C9C13AEE3933",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "lines": 0,
+    "points": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "deleted": [
+    "src/ntvdm-exe/win32/mvdm_base_vdm_environment.c",
+    "src/ntvdm-exe/win32/mvdm_base_vdm_environment.h"
+  ],
+  "final_sources": [
+    {
+      "path": "src/compat/README.md",
+      "sha256": "07AE35A15CCCDEC8B7B1157921EAB76EE549724C94F27BD9824ACFE14B42AE60"
+    },
+    {
+      "path": "test/opennt-host/environment_projection_fixture.c",
+      "sha256": "E5B6C91AFDEA3AF8E7260C2FAF8DBAA23F21EC92B1AC390BF891F740C5084853"
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "sha256": "3C2DD4BBF8470428D8C55073920B6FB490930AB59B2E6A1389B68D7CD1889F3C"
+    },
+    {
+      "path": "tools/audit/verify-component-minimization.ps1",
+      "sha256": "F31A2AF6F61CC13AD804BDD753AFE6876DF1D107809A9F93C1CB621CDA9C1326"
+    }
+  ],
+  "limitations": [
+    "Original Base/RTL providers unchanged",
+    "Only unused installer and its NULL-only test removed",
+    "First build lacked terminal receipt when inspected; repeated cached build and subsequent publication provide final evidence",
+    "S24 Full remains required"
+  ]
+}

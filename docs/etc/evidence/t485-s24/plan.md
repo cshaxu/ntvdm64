@@ -96,3 +96,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P27 fixture-only SoftPC units](p27.md): cached build, dual13, CPU/Console/font and four final-package native cases passed; containing P27 commit.
 
 - [P28 cleanup ownership](p28.md): cached build, dual13, real session failure fixture and seven final-package native/DOS cases passed; containing P28 commit.
+
+- [P29 unused environment installer](p29.md): removes the uncalled worker wrapper; original Base environment projection remains.

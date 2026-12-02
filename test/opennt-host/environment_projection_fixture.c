@@ -2,7 +2,6 @@
 #include <nt.h>
 #include <ntrtl.h>
 #include "compat/include/environapi.h"
-#include "ntvdm-exe/win32/mvdm_base_vdm_environment.h"
 
 BOOL BaseCreateVDMEnvironment(PWCHAR environment, ANSI_STRING *ansi,
     UNICODE_STRING *unicode);
@@ -22,9 +21,6 @@ int main(void)
 
     if (!ProcessIdToSessionId(GetCurrentProcessId(), &session) ||
         NtCurrentPeb()->SessionId != session) return 12;
-
-    if (mvdm_base_vdm_environment_prepare(NULL) ||
-        GetLastError() != ERROR_INVALID_PARAMETER) return 1;
 
     ZeroMemory(&explicitAnsi, sizeof(explicitAnsi));
     ZeroMemory(&clonedAnsi, sizeof(clonedAnsi));

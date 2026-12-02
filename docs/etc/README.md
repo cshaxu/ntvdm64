@@ -2782,3 +2782,5 @@ post-publication targeted checks.
 - [S24 P27 fixture-only SoftPC units](evidence/t485-s24/p27.md).
 
 - [S24 P28 cleanup ownership](evidence/t485-s24/p28.md).
+
+- [S24 P29 environment installer removal](evidence/t485-s24/p29.md).
