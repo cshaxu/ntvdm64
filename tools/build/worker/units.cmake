@@ -933,3 +933,6 @@ worker_group("package-rpc-client" "package-rpc-client.exe")
 worker_unit("obj/tests/shadow_registry_overlay.obj" "${NTVDM_REPO}/test/mvdm-host/t461_registry_overlay_fixture.c" "${profile_49}")
 worker_link("shadow-registry-overlay-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib ntdll.lib user32.lib"
   INPUTS "obj/tests/shadow_registry_overlay.obj")
+  worker_unit("obj/tests/ntioapi_completion.obj" "${NTVDM_REPO}/test/compat/ntioapi_completion_test.c" "${profile_49}")
+  worker_link("ntioapi-completion-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
+    INPUTS "obj/tests/ntioapi_completion.obj")

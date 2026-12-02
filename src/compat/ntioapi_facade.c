@@ -40,44 +40,32 @@ static FARPROC ntioapi_lookup(const char *name)
     return module == NULL ? NULL : GetProcAddress(module, name);
 }
 
-static void ntioapi_copy_status(POPENNT_IO_STATUS_BLOCK destination,
-                                const IO_STATUS_BLOCK *source)
-{
-    if (destination != NULL && source != NULL) {
-        destination->Status = source->Status;
-        destination->Information = (ULONG)source->Information;
-    }
-}
-
+/* This original-ABI facade is built only into the x86 worker. Completion may
+ * outlive the call, so the native provider must retain the caller's record. */
+C_ASSERT(sizeof(OPENNT_IO_STATUS_BLOCK)==sizeof(IO_STATUS_BLOCK));
+C_ASSERT(offsetof(OPENNT_IO_STATUS_BLOCK,Status)==offsetof(IO_STATUS_BLOCK,Status));
+C_ASSERT(offsetof(OPENNT_IO_STATUS_BLOCK,Information)==offsetof(IO_STATUS_BLOCK,Information));
 NTSTATUS NTAPI opennt_NtQueryDirectoryFile(
     HANDLE file, HANDLE event, PIO_APC_ROUTINE apc, PVOID context,
     POPENNT_IO_STATUS_BLOCK status, PVOID information, ULONG length,
     ADAPTER_FILE_INFORMATION_CLASS information_class, BOOLEAN one_entry,
     PUNICODE_STRING name, BOOLEAN restart)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_QUERY_DIRECTORY_FILE entry =
         (PFN_NT_QUERY_DIRECTORY_FILE)ntioapi_lookup("NtQueryDirectoryFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, event, apc, context, &native_status, information, length,
+    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, information, length,
                    information_class, one_entry, name, restart);
-    ntioapi_copy_status(status, &native_status);
-    return result;
 }
 
 NTSTATUS NTAPI opennt_NtQueryVolumeInformationFile(
     HANDLE file, POPENNT_IO_STATUS_BLOCK status, PVOID information, ULONG length,
     ADAPTER_FS_INFORMATION_CLASS information_class)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_QUERY_VOLUME_INFORMATION_FILE entry =
         (PFN_NT_QUERY_VOLUME_INFORMATION_FILE)ntioapi_lookup("NtQueryVolumeInformationFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, &native_status, information, length, information_class);
-    ntioapi_copy_status(status, &native_status);
-    return result;
+    return entry(file, (PIO_STATUS_BLOCK)status, information, length, information_class);
 }
 
 NTSTATUS NTAPI opennt_NtOpenSymbolicLinkObject(
@@ -101,13 +89,9 @@ NTSTATUS NTAPI opennt_NtOpenFile(
     PHANDLE file, ACCESS_MASK access, POBJECT_ATTRIBUTES attributes,
     POPENNT_IO_STATUS_BLOCK status, ULONG share, ULONG options)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_OPEN_FILE entry = (PFN_NT_OPEN_FILE)ntioapi_lookup("NtOpenFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, access, attributes, &native_status, share, options);
-    ntioapi_copy_status(status, &native_status);
-    return result;
+    return entry(file, access, attributes, (PIO_STATUS_BLOCK)status, share, options);
 }
 
 NTSTATUS NTAPI opennt_NtCreateFile(
@@ -116,16 +100,12 @@ NTSTATUS NTAPI opennt_NtCreateFile(
     ULONG attributes_flags, ULONG share, ULONG disposition, ULONG options,
     PVOID ea_buffer, ULONG ea_length)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_CREATE_FILE entry =
         (PFN_NT_CREATE_FILE)ntioapi_lookup("NtCreateFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, access, attributes, &native_status, allocation_size,
+    return entry(file, access, attributes, (PIO_STATUS_BLOCK)status, allocation_size,
                    attributes_flags, share, disposition, options, ea_buffer,
                    ea_length);
-    ntioapi_copy_status(status, &native_status);
-    return result;
 }
 
 NTSTATUS NTAPI opennt_NtQueryObject(
@@ -143,14 +123,10 @@ NTSTATUS NTAPI opennt_NtQueryInformationFile(
     HANDLE file, POPENNT_IO_STATUS_BLOCK status, PVOID information,
     ULONG length, ADAPTER_FILE_INFORMATION_CLASS information_class)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_QUERY_INFORMATION_FILE entry =
         (PFN_NT_QUERY_INFORMATION_FILE)ntioapi_lookup("NtQueryInformationFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, &native_status, information, length, (ULONG)information_class);
-    ntioapi_copy_status(status, &native_status);
-    return result;
+    return entry(file, (PIO_STATUS_BLOCK)status, information, length, (ULONG)information_class);
 }
 
 NTSTATUS NTAPI opennt_NtFsControlFile(
@@ -158,15 +134,11 @@ NTSTATUS NTAPI opennt_NtFsControlFile(
     POPENNT_IO_STATUS_BLOCK status, ULONG code, PVOID input, ULONG input_length,
     PVOID output, ULONG output_length)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_FS_CONTROL_FILE entry =
         (PFN_NT_FS_CONTROL_FILE)ntioapi_lookup("NtFsControlFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, event, apc, context, &native_status, code, input,
+    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, code, input,
                    input_length, output, output_length);
-    ntioapi_copy_status(status, &native_status);
-    return result;
 }
 
 NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
@@ -174,13 +146,9 @@ NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
     POPENNT_IO_STATUS_BLOCK status, ULONG code, PVOID input, ULONG input_length,
     PVOID output, ULONG output_length)
 {
-    IO_STATUS_BLOCK native_status;
-    NTSTATUS result;
     PFN_NT_DEVICE_IO_CONTROL_FILE entry =
         (PFN_NT_DEVICE_IO_CONTROL_FILE)ntioapi_lookup("NtDeviceIoControlFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    result = entry(file, event, apc, context, &native_status, code, input,
+    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, code, input,
                    input_length, output, output_length);
-    ntioapi_copy_status(status, &native_status);
-    return result;
 }
