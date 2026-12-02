@@ -76,3 +76,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P17 Monitor input mode](p17.md): cached build, dual publication, six cleanup combinations and actual Monitor session passed; containing P17 commit.
 
 - [P18 standard-stream cleanup](p18.md): cached build, dual publication,19 ownership/EOF cases and Product8/8 passed; containing P18 commit.
+
+- [P19 unreachable frontend cleanup](p19.md): cached build, dual publication, instance lifecycle and two final-package native cases passed; containing P19 commit.

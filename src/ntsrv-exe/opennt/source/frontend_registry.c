@@ -1414,7 +1414,6 @@ static DWORD service_instance_attach(OPENNT_BASE_CONNECTION *connection,DWORD pi
     DWORD generation,OPENNT_FRONTEND_INSTANCE *root,DWORD request,HANDLE pipe,HANDLE ready)
 {
     LIST_ENTRY *link;
-    HANDLE worker=NULL;
     DWORD error=ERROR_ACCESS_DENIED;
     if (!root) return error;
     EnterCriticalSection(&connection->service->lock);
@@ -1437,7 +1436,6 @@ static DWORD service_instance_attach(OPENNT_BASE_CONNECTION *connection,DWORD pi
         goto done;
     }
 done:
-    if (worker) CloseHandle(worker);
     if(OpenNtBaseServicePeer(connection,pid,generation) && root->capability) {
         DWORD notification_error=service_refresh_instance_work(root);
         if(!error || error==ERROR_ALREADY_EXISTS) {
