@@ -478,11 +478,13 @@ ATOM WINAPI wow_class_words_find_atom(wow_class_lookup_context *context,
         for (entry = lists[i]; entry; entry = entry->next) {
             wow_class_words_binding *binding = (wow_class_words_binding *)entry;
             char path[MAX_PATH];
-            if (GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH", path,
-                    sizeof(path))) {
+            DWORD path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH",
+                path, sizeof(path));
+            if (path_length != 0 && path_length < sizeof(path)) {
                 char line[192], query[64] = "", stored[64] = "";
                 HANDLE file;
-                DWORD bytes, written, saved = GetLastError();
+                DWORD written, saved = GetLastError();
+                int bytes;
                 (void)WideCharToMultiByte(CP_ACP, 0, name->Buffer,
                     name->Length / sizeof(WCHAR), query, sizeof(query) - 1, NULL, NULL);
                 (void)WideCharToMultiByte(CP_ACP, 0, binding->name.Buffer,
@@ -490,12 +492,12 @@ ATOM WINAPI wow_class_words_find_atom(wow_class_lookup_context *context,
                 file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
                     NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
                 if (file != INVALID_HANDLE_VALUE) {
-                    bytes = (DWORD)sprintf_s(line, sizeof(line),
-                        "%lu ClassCompare query=%s/%u stored=%s/%u atom=%04X equal=%u\r\n",
+                    bytes = sprintf_s(line, sizeof(line),
+                        "%lu ClassCompare query=%.48s/%u stored=%.48s/%u atom=%04X equal=%u\r\n",
                         (unsigned long)GetCurrentProcessId(), query, (unsigned)name->Length,
                         stored, (unsigned)binding->name.Length, (unsigned)entry->atomClassName,
                         (unsigned)RtlEqualUnicodeString(&binding->name, name, TRUE));
-                    if (bytes) (void)WriteFile(file, line, bytes, &written, NULL);
+                    if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
                     CloseHandle(file);
                 }
                 SetLastError(saved);
@@ -522,7 +524,9 @@ BOOL WINAPI wow_class_words_destroy_native(wow_class_lookup_entry **link,
             !mvdm_softpc_wow_page_domain_release_class(binding->entry.guest_server)) {
         /* Default-off evidence at the failed release, not a retry or waiver. */
         char path[MAX_PATH], line[192];
-        if (GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path, sizeof(path))) {
+        DWORD path_length = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH",
+            path, sizeof(path));
+        if (path_length != 0 && path_length < sizeof(path)) {
             DWORD written;
             HANDLE file = CreateFileA(path, FILE_APPEND_DATA,
                 FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, 0, NULL);

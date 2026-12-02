@@ -2,14 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T485 S25** (Ordinary Mode), XP production-contract reconciliation.
+**No active M/T/S packet.** T485 S25 is closed. T485 remains open.
 S24 closes with P42 ca69a5c13 and Full33/33.
 [Closure](../etc/evidence/t485-s24/closure.md),
 [final receipt](../etc/evidence/t485-s24/p42-result.json).
 All159 migration directories remain complete. Continue S25, S26 and S27
 under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
-## Active Packet
+## S25 Closure Scope
 
 | Field | Record |
 | --- | --- |
@@ -31,14 +31,11 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 | Original Owner Request | Finish S24, automatically enter S25 and correctly upgrade all components to XP baseline; S26 then minimizes non-mvdm mirror diff. |
 | Similar-Issue Sweep | Legacy structure widths, counts, masks, registration constants and matching actual providers across production components. |
 
-## S25 Progress
+## S25 Closure Record
 
 Owner correction: the four initial production defects were delivered in P1-P4.
-Latest owner direction: complete the current Full five-step delivery, then
-continue S25 with a frozen DIR-ordered complete file audit. Do not close S25
-or admit S26 at this checkpoint. Reuse completed reviews and deliveries;
-review only uncovered portions of each file, without repeating valid evidence.
-The1873-input inventory supplies scope/identity, not whole-file completion.
+Owner direction: audit all1873 frozen production inputs in DIR order. Reuse
+completed reviews and repair confirmed defects before updating the ledger.
 Preserve additional delivered repairs. Owner explicitly excludes journal hook
 recording/playback; fixed FALSE remains, without desktop-state adaptation.
 
@@ -50,17 +47,18 @@ Detailed delivery evidence: [P1](../etc/evidence/t485-s25/p1.md), [P2](../etc/ev
 [P18](../etc/evidence/t485-s25/p18.md) completed cached build0,dual26 and
 Full33/33. All3086 mirror and1873 production-input hashes match; product source
 is unchanged since P17. Native lifecycle24-group evidence and P18 passes may be
-reused only while their relevant inputs remain unchanged. S25 is not closed.
+reused only while their relevant inputs remain unchanged.
 
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Reviewed1873/1873 production inputs in frozen DIR order; completed1870,
-including1859 unchanged and11 repaired in the ordered pass. Three reviewed
-files still require verified repair:165,166 (WOW class tracing) and1679
-(XP dialog pointer projection). P24 corrected eight files in registry, RTL,
-WOW trace and CRT contracts. [P24](../etc/evidence/t485-s25/p24-result.json)
-records cached build, dual26, targeted checks and Full33/33. It also records
-the rebuilt CCPU fixture checks supplementing P23. No mirror source changed.
+Completed1873/1873 production inputs in frozen DIR order, including1859
+unchanged and14 repaired during the ordered pass. [P25 final delivery](../etc/evidence/t485-s25/p25-result.json)
+records the two WOW class trace repairs and XP dialog pointer correction,
+cached build, dual26, targeted checks and Full33/33. No findings remain pending
+in the S25 inventory. The pre-existing cross-VM OBSERVED PSP identity issue is
+outside this XP contract correction. S26 remains the next planned S.
+[P24](../etc/evidence/t485-s25/p24-result.json) records the earlier eight repairs
+and the rebuilt CCPU fixture checks supplementing P23.
 P22 repairs two associated stale package tests; both targeted gates pass,
 including the corrected missing-component negative. No production/mirror delta.
 Checkpoints20-60 reuse P18 Full33 after1873 source/26 published-image and Full

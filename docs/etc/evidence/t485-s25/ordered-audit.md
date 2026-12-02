@@ -89,11 +89,11 @@ Autonomous file; mirror delta0points/0lines.
 
 ## Progress at this delivery
 
-Whole files completed1870/1873, remaining3. 1859 unchanged and 11 repaired. Files165, 166 and 1679 are reviewed with repairs pending and excluded from the completed count.
+Whole files completed1873/1873. 1859 unchanged and 14 repaired during the ordered pass.
 Prior35 bounded contract groups are not
 added to this whole-file count. Mirror census remains1340/799/1067/273 files,
 2250points/39345lines; ordered-audit cumulative delta0points/0lines.
-The ordered review reached the final file. Repair follow-ups remain at positions 165, 166 and 1679.
+All three resulting repair follow-ups were delivered in P25.
 Owner-authorized parallel reviewers cover disjoint contiguous ranges14-28,
 29-50 and51-65, each internally in DIR order. Results are reconciled here in
 the frozen order; assignment is not completion. Build/publication and shared
@@ -1810,7 +1810,9 @@ Reviewed preimage SHA256 205ea9e69fd4cba269bfb9cccf60869e0148772eb6d136d3cceabe0
 
 ### 0165 src/compat/wow_class_client_bindings.c
 
-Reviewed; follow-up repair not yet delivered. The existing optional class-publication trace must check the complete filename and signed format result. Candidate prepared for the next verified batch.
+Final disposition: repaired and verified in P25. Validate the complete optional trace filename and require a positive, bounded formatter result before writing.
+
+Final SHA256 340eab4e58d215f18df2ab827f760a6725f901f2044f7ab9f836309d1fe5bfa5. See [P25 delivery evidence](p25-result.json).
 
 Initial audit evidence follows.
 
@@ -1820,7 +1822,9 @@ Reviewed preimage SHA256 8a7212693ec0a9ee7dcd1c3a1f3ecb9c3504990b7f8f3a19fe1e30f
 
 ### 0166 src/compat/wow_class_words_binding.c
 
-Reviewed; follow-up repair not yet delivered. The existing optional class-comparison and retirement traces require the same filename check. The class-comparison log also needs a bounded format and signed result. Candidate prepared for the next verified batch.
+Final disposition: repaired and verified in P25. Validate optional class-comparison and retirement trace filenames and bound the class comparison message.
+
+Final SHA256 2f664a579e04793b0eb1639a8def80fe246f76ede643cdd4f9b1df24100388f0. See [P25 delivery evidence](p25-result.json).
 
 Initial audit evidence follows.
 
@@ -15475,7 +15479,9 @@ Reviewed preimage SHA256 27abdf62af6b3fd0d6e03efd39ac6770c45f60e29e986c5a424fe25
 
 ### 1679 src/non-mvdm/windows/core/ntuser/client/dlgmgr.c
 
-Reviewed; follow-up repair not yet delivered. The extracted dialog pointer helper still carries NT4 declarations and omits XP server-side window rejection at the existing ownership boundary. Scoped XP correction and regression assertions are prepared for the next batch.
+Final disposition: repaired and verified in P25. Use the XP dialog pointer width and control-ID conversion. Reject server-side procedures at the same existing boundary as insufficient dialog extra bytes. Existing owner validation remains authoritative.
+
+Final SHA256 3762434e371bce7d4a9316497379c1c320a9824b9fb22e9f2a512f92ae5f9a97. See [P25 delivery evidence](p25-result.json).
 
 Initial audit evidence follows.
 
