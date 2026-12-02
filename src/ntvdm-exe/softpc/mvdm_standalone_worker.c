@@ -133,15 +133,15 @@ static int mvdm_standalone_worker_cleanup(int result)
         worker_shadow_registry=FALSE;
     }
     if (worker_thread) {
-        (void)session_thread_unbind(&worker_session);
+        if (!session_thread_unbind(&worker_session)) return ERROR_BUSY;
         worker_thread=FALSE;
     }
     worker_base_disconnect();
     if (worker_session_initialized && !session_dispose_with_reason(&worker_session,
-            &dispose_reason, ntvdm_console_client_end)) result=ERROR_BUSY;
-    if (!opennt_base_capture_heap_end()) result=ERROR_BUSY;
-    worker_started=FALSE;
+            &dispose_reason, ntvdm_console_client_end)) return ERROR_BUSY;
     worker_session_initialized=FALSE;
+    if (!opennt_base_capture_heap_end()) return ERROR_BUSY;
+    worker_started=FALSE;
     return result;
 }
 

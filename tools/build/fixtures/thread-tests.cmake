@@ -1,3 +1,10 @@
+ntvdm_source_projection(standalone-cleanup.inc
+  "${NTVDM_REPO}/src/ntvdm-exe/softpc/mvdm_standalone_worker.c"
+  "static int mvdm_standalone_worker_cleanup(" "static DWORD mvdm_standalone_worker_begin(" "" TRUE)
+fixture(standalone-cleanup LINK ${resource_session}
+  test/ntvdm-exe/softpc/standalone_cleanup_test.c)
+target_include_directories(standalone-cleanup_objects PRIVATE "${CMAKE_BINARY_DIR}")
+
 ntvdm_source_projection(softpc_thread_exit.inc
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_thred.c"
   "VOID\nWINAPI\nhost_ExitThread(" "" "" FALSE)
