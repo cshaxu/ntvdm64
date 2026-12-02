@@ -115,7 +115,7 @@ int __cdecl main(void)
         (DWORD)(ULONG_PTR)native_callback, NULL, &result));
     CHECK(result == 0x5678 && native_calls == 1 && !enters && !leaves);
     CHECK(!wow_window_dispatch_bound(window, WM_APP, 7, 9,
-        0x81234567u, guest_callback, &result));
+        WOW_WINDOW_PROC_TAG | 0x01234567u, guest_callback, &result));
     CHECK(GetLastError() == ERROR_BUSY && enters == 1 && !leaves);
     raise_native = TRUE;
     __try {

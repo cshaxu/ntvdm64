@@ -23,3 +23,4 @@ I021,src/wow32-dll/source/wow_default_window_bits.c,XP default-message merge fun
 I022,src/wow32-dll/source/wow_control_state.c,XP SetWindowState and ClearWindowState bodies,unchanged-source-verified,p10.md
 I023,src/wow32-dll/source/wow_class_client.c,XP aligned class registration copy,delivered,p11-result.json
 I024,src/wow32-dll/include/wow_original_class_client_bindings.h,XP class style and system-color validation bounds,delivered,p11-result.json
+I025,src/compat/wow_client_dispatch.c,XP dispatch ABI and actual modern USER timer/context ownership,delivered,p12-result.json

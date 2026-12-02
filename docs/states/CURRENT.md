@@ -76,12 +76,9 @@ capability claimed. First changed production file after P5 Full.
 140 dispatch assertions with mocked transport. [P8](../etc/evidence/t485-s25/p8.md):
 capture/RPC ownership,3475 native assertions per architecture. Neither changes
 production. Original abnormal wait cleanup is not claimed repaired.
-[P9](../etc/evidence/t485-s25/p9.md) restores extracted xxxGetControlBrush
-to XP HBRUSH storage without NT4 DWORD casts. Cached build0,dual26,
-controls40/40 and published SOL Options pass; containing P9 commit delivers
-the repair. GetFullUserHandle and16 button rows match XP except the existing
-host table accessor. Register:9 repairs/10 unchanged groups. Mirror delta0;
-changed production files since P5 Full:2. Wider S25 review remains open.
+[P9](../etc/evidence/t485-s25/p9.md) restores XP HBRUSH storage. Cached
+build0,dual26,controls40/40 and SOL Options pass; mirror delta0.
+GetFullUserHandle and16 button rows verified against XP.
 [P10](../etc/evidence/t485-s25/p10.md): XP FNID range/cleanup contract and
 default-message merge restored. Cached build0,dual26,controls40/40 and SOL
 Options passed; containing P10 commit delivers both repairs. Control-state
@@ -92,6 +89,11 @@ limits restored. Cached build0,dual26,class-client/query/lifetime and SOL
 Options passed; containing P11 commit delivers the batch. Register:13 repairs/
 11 unchanged groups; mirror delta0. Six production files since P5 Full.
 Win30 enhanced window/fullscreen roundtrip remains a required Full gate.
+[P12](../etc/evidence/t485-s25/p12.md): XP dispatch ABI and modern USER
+timer/context ownership verified; stale NT4 test target corrected. Cached
+build0,dual26,dispatch/subclass/context and published SOL Options passed.
+Containing P12 commit delivers the batch; register14 repairs/11 unchanged
+groups, eight production files since P5 Full. Mirror delta0; wider S25 open.
 
 ## Side audio follow-up
 
@@ -282,11 +284,10 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest source census at S23 P102:1340files,799byte-identical,
-1067nonerror-identical,273different,2250points/39347lines;
-deleted32346/added7001. All use pinned XP raw objects.
-P102 versus P101: nonerror-identical+3,different-3;points-11/lines-10.
-[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); S23 closure reuses its final Full; S24 preserves this census with zero mirror changes.
+Current non-guest census:1340files,799byte-identical,1067nonerror-identical,
+273different,2250points/39345lines; deleted32346/added6999. All use pinned XP
+raw objects. S25 P4 reduced2lines from the
+[S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance

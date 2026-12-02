@@ -46,14 +46,11 @@ typedef struct wow_window_dispatch_view {
     wow_window_callback callback;
 } wow_window_dispatch_view;
 
-LONG WINAPI DispatchClientMessage(wow_window_dispatch_view *, UINT, WPARAM, LPARAM, DWORD);
+LRESULT WINAPI DispatchClientMessage(wow_window_dispatch_view *, UINT, WPARAM, LPARAM, ULONG_PTR);
 
 #ifdef WOW_ORIGINAL_CLIENT_DISPATCH
 typedef wow_window_dispatch_view *PWND;
 #define HW(pwnd) ((pwnd)->window)
 #define pfnWowWndProcEx (pwnd->callback)
-/* Original retail UserAssert does not evaluate its expression. The NT4
- * desktop delta is not meaningful in this finite synchronous native view. */
-#define UserAssert(condition) ((void)0)
 #endif
 #endif

@@ -16,6 +16,12 @@ static unsigned task_enters, task_leaves;
 static unsigned overlay_calls;
 static WNDPROC overlay_previous;
 static BOOL forward_overlay;
+static unsigned timer_messages, timer_callbacks, context_calls;
+static LPARAM expected_timer_parameter;
+static DWORD timer_start, timer_tick;
+static HANDLE expected_context;
+static BOOL timer_uses_tick;
+static LPARAM native_timer_parameter;
 /* Count the real scope implementation, not a success-only replacement.
  * The runner renames only these two exports in its selected lifecycle object.
  * This native procedure fixture has no guest task; scheduling itself is
@@ -32,6 +38,21 @@ static DWORD WINAPI callback(HWND hwnd, UINT msg, UINT wp, LONG lp, DWORD proc, 
     /* XP WW aliases live WND fields rather than storing a procedure sentinel.
      * The callback must receive this window's current native instance view. */
     CHECK(words && ((PWW)words)->hModule == (DWORD)GetWindowLongA(hwnd, GWL_HINSTANCE));
+    if (msg == WM_TIMER) {
+        if(timer_uses_tick)
+            CHECK((DWORD)(lp-timer_start)<=(DWORD)(GetTickCount()-timer_start));
+        else CHECK(lp == expected_timer_parameter);
+        ++timer_messages;
+        return 73;
+    }
+    if (msg == WM_APP+1) {
+        HANDLE active = NULL;
+        CHECK(GetCurrentActCtx(&active));
+        CHECK(active == expected_context);
+        if (active) ReleaseActCtx(active);
+        ++context_calls;
+        return 74;
+    }
     if (msg == WM_USER) {
         ++calls;
         if (forward_overlay && proc == (WOW_WINDOW_PROC_TAG | 0x12300056u))
@@ -43,7 +64,93 @@ static DWORD WINAPI callback(HWND hwnd, UINT msg, UINT wp, LONG lp, DWORD proc, 
 static LRESULT CALLBACK native(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     if (msg == WM_USER) return 42;
+    if (msg == WM_TIMER) { native_timer_parameter=lp; return 73; }
     return DefWindowProcA(hwnd, msg, wp, lp);
+}
+static VOID CALLBACK timer_callback(HWND hwnd, UINT msg, UINT_PTR id, DWORD tick)
+{
+    CHECK(IsWindow(hwnd) && msg == WM_TIMER && id == 37);
+    ++timer_callbacks;
+    timer_tick = tick;
+}
+static void dispatch_contract(HWND window)
+{
+    MSG message = {0};
+    HWND control;
+    unsigned before = task_enters;
+    expected_timer_parameter = 0x12345678;
+    control=CreateWindowExA(0,"STATIC","",0,0,0,16,16,NULL,NULL,GetModuleHandleA(NULL),NULL);
+    CHECK(control!=NULL);
+    CHECK(SetWindowLongA(control,GWL_WNDPROC,(LONG)native)!=0);
+    timer_start=GetTickCount();
+    CHECK(SendMessageA(control,WM_TIMER,37,expected_timer_parameter)==73);
+    CHECK((DWORD)(native_timer_parameter-timer_start)<=(DWORD)(GetTickCount()-timer_start));
+    CHECK(DestroyWindow(control));
+    timer_uses_tick=TRUE;
+    timer_start=GetTickCount();
+    CHECK(SendMessageA(window,WM_TIMER,37,expected_timer_parameter)==73);
+    timer_uses_tick=FALSE;
+    expected_timer_parameter = 0;
+    message.hwnd=window; message.message=WM_TIMER; message.wParam=37;
+    CHECK(DispatchMessageA(&message)==73);
+    CHECK(timer_messages==2 && task_enters==before+2);
+    before=task_enters;
+    CHECK(SetTimer(window,37,USER_TIMER_MINIMUM,timer_callback)==37);
+    timer_start=GetTickCount();
+    while(!PeekMessageA(&message,window,WM_TIMER,WM_TIMER,PM_REMOVE) &&
+            (DWORD)(GetTickCount()-timer_start)<2000) Sleep(1);
+    CHECK(message.message==WM_TIMER && message.lParam==(LPARAM)timer_callback);
+    timer_start=GetTickCount();
+    (void)DispatchMessageA(&message);
+    CHECK(KillTimer(window,37));
+    CHECK(timer_callbacks==1 && timer_messages==2 && task_enters==before);
+    CHECK((DWORD)(timer_tick-timer_start)<=(DWORD)(GetTickCount()-timer_start));
+    fprintf(stderr,"WOW_DISPATCH_TIMER errors=%u native_sent_tick=1 window=1 native_callback=1 guest_bypass=1\n",errors);
+}
+static void activation_contract(WNDPROC entry, const wow_window_dispatch_target *target)
+{
+    static const char manifest[] =
+        "<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">"
+        "<assemblyIdentity type=\"win32\" name=\"XP.DispatchFixture\" version=\"1.0.0.0\"/>"
+        "</assembly>";
+    WCHAR temp[MAX_PATH],path[MAX_PATH];
+    ACTCTXW context={sizeof(context)};
+    HANDLE file, active=NULL;
+    ULONG_PTR cookie;
+    DWORD written;
+    HWND window;
+    WW words={0};
+    if(!GetTempPathW(ARRAYSIZE(temp),temp) || !GetTempFileNameW(temp,L"ctx",0,path)) {
+        CHECK(FALSE); return;
+    }
+    file=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+    if(file==INVALID_HANDLE_VALUE){CHECK(FALSE);DeleteFileW(path);return;}
+    CHECK(WriteFile(file,manifest,sizeof(manifest)-1,&written,NULL) && written==sizeof(manifest)-1);
+    CloseHandle(file);
+    context.lpSource=path;
+    expected_context=CreateActCtxW(&context);
+    if(expected_context==INVALID_HANDLE_VALUE){CHECK(FALSE);DeleteFileW(path);return;}
+    if(ActivateActCtx(expected_context,&cookie)) {
+        window=CreateWindowExA(0,"STATIC","",0,0,0,16,16,NULL,NULL,GetModuleHandleA(NULL),NULL);
+        CHECK(window!=NULL);
+        if(window) {
+            CHECK(wow_window_words_attach_target(window,&words,NULL,target));
+            CHECK(SetWindowLongA(window,GWL_WNDPROC,(LONG)entry)!=0);
+        }
+        CHECK(DeactivateActCtx(0,cookie));
+        if(window) {
+            CHECK(SendMessageA(window,WM_APP+1,0,0)==74);
+            CHECK(context_calls==1);
+            CHECK(DestroyWindow(window));
+        }
+        CHECK(GetCurrentActCtx(&active));
+        CHECK(active!=expected_context);
+        if(active) ReleaseActCtx(active);
+    } else CHECK(FALSE);
+    ReleaseActCtx(expected_context);
+    expected_context=NULL;
+    CHECK(DeleteFileW(path));
+    fprintf(stderr,"WOW_DISPATCH_ACTCTX errors=%u calls=%u restored=1\n",errors,context_calls);
 }
 static LRESULT CALLBACK overlay(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
     UINT_PTR id, DWORD_PTR data)
@@ -410,6 +517,8 @@ int __cdecl main(void)
     CHECK((DWORD)SendMessageA(windows[0], WM_USER, 0, 0) == target.procedure);
     CHECK(calls == 6 && overlay_calls == 2);
     CHECK(GetWindowLongA(windows[0], GWL_WNDPROC) == host_top);
+    dispatch_contract(windows[1]);
+    activation_contract(saved_entry,&target);
     for (i = 0; i != 2; ++i) CHECK(DestroyWindow(windows[i]));
     CHECK(!wow_window_procedure_read(windows[0], &value));
     CHECK(wow_user_get_window_longA(windows[0], GWL_WNDPROC) == 0);

@@ -2846,3 +2846,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P9 extracted USER implementations](evidence/t485-s25/p9.md).
 - [S25 P10 USER control identity and default messages](evidence/t485-s25/p10.md).
 - [S25 P11 XP class registration contract](evidence/t485-s25/p11.md).
+- [S25 P12 message-dispatch ownership and XP ABI](evidence/t485-s25/p12.md).

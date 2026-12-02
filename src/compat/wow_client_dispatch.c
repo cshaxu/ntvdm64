@@ -1,44 +1,27 @@
 /* Copyright (c) 1985-1995, Microsoft Corporation.
- * Derived from OpenNT windows/core/ntuser/client/client.c, revision
- * 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+ * Derived from XP SP1 windows/core/ntuser/client/client.c:2905-2968 and
+ * clmsg.c:126-169, revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
  * T483 S6 P24 owner-approved extraction: DispatchClientMessage.
- * Original function bodies and existing host bindings are preserved.
+ * Modern USER dispatches the native entry before this finite WOW bridge.
+ * Its timer selection, activation context and USER hooks are not repeated.
  */
 #define WOW_ORIGINAL_CLIENT_DISPATCH
 #include "wow_window_dispatch_bindings.h"
 
 
-/***************************************************************************\
-* DispatchMessage
-*
-* !!! Warning if this function becomes more complicated then look at the
-* server code for WrapCallProc
-*
-* pwnd is threadlocked in the kernel and thus always valid.
-*
-* 19-Aug-1992 mikeke   created
-\***************************************************************************/
-
-LONG DispatchClientMessage(
+/* The caller retains the window and WW for this synchronous call. This is
+ * the final WOW/native choice from UserCallWinProcCheckWow, not XP's private
+ * kernel-to-USER callback entry. Preserve the parameters supplied by USER;
+ * native USER has already applied the route-specific timer semantics. */
+LRESULT DispatchClientMessage(
     PWND pwnd,
     UINT message,
     WPARAM wParam,
     LPARAM lParam,
-    DWORD pfn)
+    ULONG_PTR pfn)
 {
-
-    /*
-     * Add assert to catch dispatching messages to a thread not associated
-     * with a desktop.
-     */
-    UserAssert(GetClientInfo()->ulClientDelta != 0);
-
-    /*
-     * More complicate then regular CALLPROC_WOWCHECK() we want to get the
-     * PWW so wow doesn't have to
-     */
     if (WOW_WINDOW_IS_GUEST_PROC(pfn)) {
-        return (*pfnWowWndProcEx)(HW(pwnd), message, wParam, lParam, (DWORD)pfn, pwnd->words);
+        return (*pfnWowWndProcEx)(HW(pwnd), message, wParam, lParam, PtrToUlong(pfn), pwnd->words);
     } else {
         return ((WNDPROC)pfn)(HW(pwnd), message, wParam, lParam);
     }

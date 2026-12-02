@@ -1,0 +1,356 @@
+{
+  "task": "T485 S25 P12",
+  "baseCommit": "855de6f4a8aadec06e1d0dd1a484a59f84a075a6",
+  "sourceHashes": {
+    "src/compat/include/wow_window_dispatch_bindings.h": "7C2A2E141158D95DC2E3C24C8E8260E364712C7DDB436CF7D33AA15DC9CF187B",
+    "src/compat/wow_client_dispatch.c": "1E94EB394B4ADCE5448EA4BDD5F652110A89764B7D266313E51C77AE5E711C5F",
+    "test/adapter-mvdm-host-out/wow/wow_native_dispatch_gate_fixture.c": "5036994B27DFCA1D872B0B6FC23A3C1F2049F3BE5A68EF4ACDE0CEA38130C615",
+    "test/adapter-mvdm-host-out/wow/wow_window_procedure_fixture.c": "2635D286592704ED87E813F70CB81A85E4E5F5B39D004A7E3C1AA85F02738252"
+  },
+  "buildExit": 0,
+  "publicationChecks": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "45079C6604C9142E4461E814F4F9F009C5B5AC301ABD9F0FCC7C5B2BDC48FC7F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "45079C6604C9142E4461E814F4F9F009C5B5AC301ABD9F0FCC7C5B2BDC48FC7F"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "2AEFA0A4D9627AB9040972B55EB11D219816F51F158CA33D7B6ADB482AD2E5AA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "2AEFA0A4D9627AB9040972B55EB11D219816F51F158CA33D7B6ADB482AD2E5AA"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "7672C8538BFB9971D038535BF40182A93D1E557248BB5C090543EA0260586C4A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "7672C8538BFB9971D038535BF40182A93D1E557248BB5C090543EA0260586C4A"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "B23A73B0894FEB281CD850239A3D2688F2F255DF848BB0AE25B1A5A35031BC3A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "B23A73B0894FEB281CD850239A3D2688F2F255DF848BB0AE25B1A5A35031BC3A"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "DD55A043F9210E10715FBCD76EBDB3DFC8277FE60DCDAFDCFC0A67D2D0AD2615"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "DD55A043F9210E10715FBCD76EBDB3DFC8277FE60DCDAFDCFC0A67D2D0AD2615"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "92337F64284340B1652653F5114D7097247F0EEA814D1E74329FD37DE918463D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "92337F64284340B1652653F5114D7097247F0EEA814D1E74329FD37DE918463D"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "711691768D414FE7E43116434A4481563656C42DB11C9FBE819FFBE168338A2B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "711691768D414FE7E43116434A4481563656C42DB11C9FBE819FFBE168338A2B"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "46D4769A502A5E1342D7C21B14B10D1E4CF431BD9629B28906377AA5BCCD9D06"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "46D4769A502A5E1342D7C21B14B10D1E4CF431BD9629B28906377AA5BCCD9D06"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "6EB217AE62CD9CC0306FF09A0CFC85BBF69CAC73BCDD1C4499E7B01F3C18B125"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "6EB217AE62CD9CC0306FF09A0CFC85BBF69CAC73BCDD1C4499E7B01F3C18B125"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "C8D70CEA2CCC1417D50792BD400C184DA267D0F2BF5A39913D8F79F67B00C6E9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "C8D70CEA2CCC1417D50792BD400C184DA267D0F2BF5A39913D8F79F67B00C6E9"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "1F248BE2559AD7EED5C46B4FFC1FF7F85A82F3C511817926A6733C32BCC40E6A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "1F248BE2559AD7EED5C46B4FFC1FF7F85A82F3C511817926A6733C32BCC40E6A"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "00BB1B32FAF8EECFF7822D7841A1425554D7A1361EE5F08B9BFAC4ACAAF7B6A2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "00BB1B32FAF8EECFF7822D7841A1425554D7A1361EE5F08B9BFAC4ACAAF7B6A2"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "8B6112BA51696E4F1E91022055488E3609FADB4C851E3DD695CCDDD300537BB9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "8B6112BA51696E4F1E91022055488E3609FADB4C851E3DD695CCDDD300537BB9"
+    }
+  ],
+  "packageManifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "45079C6604C9142E4461E814F4F9F009C5B5AC301ABD9F0FCC7C5B2BDC48FC7F",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "53679E8749AD063969FD91E521536E712EA9FB42B3B271FC107CE63FB78541F3"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "2AEFA0A4D9627AB9040972B55EB11D219816F51F158CA33D7B6ADB482AD2E5AA",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "6AD8B12C5A572E294D55BA5DB507572C8C32D2C4C6FFD5C763E8194D87550019"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "7672C8538BFB9971D038535BF40182A93D1E557248BB5C090543EA0260586C4A",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "500C8356A86C8557B1FE83F8BAB45588E759D30AA7B917865FBB66604C63C544"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "B23A73B0894FEB281CD850239A3D2688F2F255DF848BB0AE25B1A5A35031BC3A",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "A1CCCF9BA8CBA19FD58028E7CABD4059E3CA8741110FE93D94739ACED50D97FC"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "DD55A043F9210E10715FBCD76EBDB3DFC8277FE60DCDAFDCFC0A67D2D0AD2615",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "8CACFC99F680806B1479EDA0C2AEE7CC538BC28CC1FAD626F0E33903882E8B8A"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "92337F64284340B1652653F5114D7097247F0EEA814D1E74329FD37DE918463D",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "5EDA44CA55A9D977103BC820AE95C754ADE108E8886BD86A7E14A27CF38ECF5B"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "711691768D414FE7E43116434A4481563656C42DB11C9FBE819FFBE168338A2B",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "F99EB82EEF40BC4197021DCE550600D7A1593ABB13CF6DC0C9BE5A9E6E215C00"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "46D4769A502A5E1342D7C21B14B10D1E4CF431BD9629B28906377AA5BCCD9D06",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "5BF9342A083837AB5AE8C6E552FDE1932C064AEEF54236E5688A68856D7CEFAC"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "6EB217AE62CD9CC0306FF09A0CFC85BBF69CAC73BCDD1C4499E7B01F3C18B125",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "C8D70CEA2CCC1417D50792BD400C184DA267D0F2BF5A39913D8F79F67B00C6E9",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "DCB86EC8EB697C21BE1CDB0D63209669351328C204F2774A8DE9AABA33BE44B3"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "1F248BE2559AD7EED5C46B4FFC1FF7F85A82F3C511817926A6733C32BCC40E6A",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "AC7D0AB62725931146F52EE74A507259A0F94C56C5D77599D02AC57747F3BB48"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "00BB1B32FAF8EECFF7822D7841A1425554D7A1361EE5F08B9BFAC4ACAAF7B6A2",
+      "Machine": 332,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "564310C444F1FBF671FCA474387715899C06CC44D9465AA84AEF599F095D0EB1"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "8B6112BA51696E4F1E91022055488E3609FADB4C851E3DD695CCDDD300537BB9",
+      "Machine": 34404,
+      "PackageId": "968961D2-2D05-40AB-81BD-913AC429A50A",
+      "InputSha256": "204049DB6951548CFA657D01C9F8FA5A5DE22B745BBFD0AEB6ABB40F7C9746D0"
+    }
+  ],
+  "dispatchReports": {
+    "native-dispatch-gate": "WOW_NATIVE_CALLPROC token=FFFF09A5 calls=2 restored=1\nWOW_NATIVE_DISPATCH_GATE errors=0 native=3 guest-entry=1\nWOW_FIXTURE_OK case=native-dispatch-gate\n",
+    "window-procedure": "WOW_CLASS_CALLPROC restored=1 isolated=1 errors=0\nWOW_NATIVE_CALLPROC ansi=ffff0a0d previous=ffff0a0d native=00d540d0 text_calls=6\nWOW_DISPATCH_TIMER errors=0 native_sent_tick=1 window=1 native_callback=1 guest_bypass=1\nWOW_DISPATCH_ACTCTX errors=0 calls=1 restored=1\nWOW_TRANSFERRED_CALLPROC_LIVE unicode=0 text_calls=4 errors=0\nWOW_TRANSFERRED_CALLPROC unicode=0 source_retired=1 independent_destinations=2 text_calls=4 errors=0\nWOW_TRANSFERRED_CALLPROC_LIVE unicode=1 text_calls=4 errors=0\nWOW_TRANSFERRED_CALLPROC unicode=1 source_retired=1 independent_destinations=2 text_calls=4 errors=0\nWOW_WINDOW_PROCEDURE errors=0 tagged_calls=7\nWOW_NATIVE_SUBCLASS errors=0 forwarded=2 preserved=1 missing_owner_rejected=1\nWOW_FIXTURE_OK case=window-procedure\n"
+  },
+  "solOptions": {
+    "result": "pass",
+    "probeSha256": "AD1C0F732D138C5AB353AB488E8B6527EED8EAADB0BEB65AA7C7A0F3C736AD89"
+  },
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 799,
+    "nonerrorIdentical": 1067,
+    "different": 273,
+    "points": 2250,
+    "lines": 39345,
+    "deleted": 32346,
+    "added": 6999
+  },
+  "mirrorHashesVerified": 3086,
+  "productionInventoryHashesVerified": 1873,
+  "priorFailures": {
+    "baseline": "native-dispatch-gate: -1073741819; obsolete NT4 single-bit test target",
+    "window-procedure-first-attempt": "fabricated unregistered TIMERPROC did not invoke callback; sent timer expectation wrong",
+    "window-procedure-second-attempt": "real SetTimer callback passed; sent timer expectation still wrong",
+    "window-procedure-third-attempt": "diagnostic actual sent parameter was current tick; followed by native control comparison"
+  },
+  "limitations": [
+    "Native fixture uses controlled guest callback and inactive-task scope, not guest CPU execution.",
+    "Modern USER owns timer exception and hook policy; not a recreation of private XP USER.",
+    "P5 Full33 belongs to P5; this ordinary P uses targeted verification."
+  ],
+  "finalBuildInputIdentity": [
+    {
+      "name": "NTVDMD.DLL",
+      "expected": "53679E8749AD063969FD91E521536E712EA9FB42B3B271FC107CE63FB78541F3",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\NTVDMD.DLL"
+      ]
+    },
+    {
+      "name": "VJOY.DLL",
+      "expected": "6AD8B12C5A572E294D55BA5DB507572C8C32D2C4C6FFD5C763E8194D87550019",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\VJOY.DLL"
+      ]
+    },
+    {
+      "name": "VCDEX.DLL",
+      "expected": "500C8356A86C8557B1FE83F8BAB45588E759D30AA7B917865FBB66604C63C544",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\VCDEX.DLL"
+      ]
+    },
+    {
+      "name": "run16.exe",
+      "expected": "A1CCCF9BA8CBA19FD58028E7CABD4059E3CA8741110FE93D94739ACED50D97FC",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\run16.exe",
+        "build\\.ninja\\msvc-x64-release\\launcher\\run16.exe"
+      ]
+    },
+    {
+      "name": "ntsrv.exe",
+      "expected": "8CACFC99F680806B1479EDA0C2AEE7CC538BC28CC1FAD626F0E33903882E8B8A",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\ntsrv.exe",
+        "build\\.ninja\\msvc-x64-release\\service\\ntsrv.exe"
+      ]
+    },
+    {
+      "name": "ntcon.exe",
+      "expected": "5EDA44CA55A9D977103BC820AE95C754ADE108E8886BD86A7E14A27CF38ECF5B",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\ntcon.exe",
+        "build\\.ninja\\msvc-x64-release\\frontend\\ntcon.exe"
+      ]
+    },
+    {
+      "name": "ntvdm.exe",
+      "expected": "F99EB82EEF40BC4197021DCE550600D7A1593ABB13CF6DC0C9BE5A9E6E215C00",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\ntvdm.exe"
+      ]
+    },
+    {
+      "name": "ntvwm.exe",
+      "expected": "5BF9342A083837AB5AE8C6E552FDE1932C064AEEF54236E5688A68856D7CEFAC",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\ntvwm.exe",
+        "build\\.ninja\\msvc-x64-release\\worker\\ntvwm.exe"
+      ]
+    },
+    {
+      "name": "ntmon.exe",
+      "expected": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\ntmon.exe",
+        "build\\.ninja\\msvc-x64-release\\monitor\\ntmon.exe"
+      ]
+    },
+    {
+      "name": "WOW32.DLL",
+      "expected": "DCB86EC8EB697C21BE1CDB0D63209669351328C204F2774A8DE9AABA33BE44B3",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\wow32\\WOW32.DLL"
+      ]
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "expected": "AC7D0AB62725931146F52EE74A507259A0F94C56C5D77599D02AC57747F3BB48",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\VDMREDIR.DLL"
+      ]
+    },
+    {
+      "name": "nthook32.dll",
+      "expected": "564310C444F1FBF671FCA474387715899C06CC44D9465AA84AEF599F095D0EB1",
+      "matches": [
+        "build\\.ninja\\msvc-x86-release\\worker\\nthook32.dll"
+      ]
+    },
+    {
+      "name": "nthook64.dll",
+      "expected": "204049DB6951548CFA657D01C9F8FA5A5DE22B745BBFD0AEB6ABB40F7C9746D0",
+      "matches": [
+        "build\\.ninja\\msvc-x64-release\\hook\\nthook64.dll"
+      ]
+    }
+  ]
+}
