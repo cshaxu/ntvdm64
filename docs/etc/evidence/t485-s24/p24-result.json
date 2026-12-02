@@ -1,0 +1,234 @@
+{
+  "item": "M0 T485 S24 P24 Q042",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixture_build_exit": 0,
+  "fixture_exit": 0,
+  "fixture_witness": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WORKER-WAIT-PASS lifetimes=16 cancellations=16 pending=16 disconnect-before/racing-exit shutdown=16",
+  "product_exit": 0,
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1375,
+      "CleanupMs": 435,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18644,
+      "CleanupMs": 483,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18704,
+      "CleanupMs": 471,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19486,
+      "CleanupMs": 462,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 188,
+      "CleanupMs": 465,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65941,
+      "CleanupMs": 439,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 42075,
+      "CleanupMs": 467,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 38155,
+      "CleanupMs": 492,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "26CD3FC0C7410B98661464AF5A33B34609D1D3E8C4AED585A41732E24FD3ABF3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "26CD3FC0C7410B98661464AF5A33B34609D1D3E8C4AED585A41732E24FD3ABF3"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "98FD2EB5937E43003A21F81BA71914983F32F9A6054BC6269E441C1A4494BBF4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "98FD2EB5937E43003A21F81BA71914983F32F9A6054BC6269E441C1A4494BBF4"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "DE69A06F702C9F80F2A78E0F1AC4D16B25B4B2356DF4316169A990E4FF9A5581"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "DE69A06F702C9F80F2A78E0F1AC4D16B25B4B2356DF4316169A990E4FF9A5581"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "A74DEB1E0C1D908CFF4D3ECC21D65FA3B5D1729B055C0034F38BFCACF6DE12FF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "A74DEB1E0C1D908CFF4D3ECC21D65FA3B5D1729B055C0034F38BFCACF6DE12FF"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "476FF5FA0E77CC85EBC32834FECC8BB1BCE597AF09BD2727D5C91EDE133D5A6C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "476FF5FA0E77CC85EBC32834FECC8BB1BCE597AF09BD2727D5C91EDE133D5A6C"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "199809A8B026E2A1138037A88B2BC7A34F085BA8E4C07E1948722885D8CE15D0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "199809A8B026E2A1138037A88B2BC7A34F085BA8E4C07E1948722885D8CE15D0"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "452A17030D7BC5E3864BC08D774DA19DB34718202643DEAF87C8426BB860B351"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "452A17030D7BC5E3864BC08D774DA19DB34718202643DEAF87C8426BB860B351"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "A646860ED6E38188D1766B7A8410568A3C15089E5D7471B51B54B13D3E0517CE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "A646860ED6E38188D1766B7A8410568A3C15089E5D7471B51B54B13D3E0517CE"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "E81A096616D7EAB877A62CE563F1CBC4354D290B9F2AFEC91101071486D24096"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "E81A096616D7EAB877A62CE563F1CBC4354D290B9F2AFEC91101071486D24096"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "15E6A298C21AC763336F5029B6C8B2D70BC719AFF5547635C409CED809605A34"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "15E6A298C21AC763336F5029B6C8B2D70BC719AFF5547635C409CED809605A34"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "AE812C10CAB433E67E75206915F4D36F76402441A4C2839849466B33790B1215"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "AE812C10CAB433E67E75206915F4D36F76402441A4C2839849466B33790B1215"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "510DCC644C3FAD2FFF53425F3E833176D741182034669CF30EB2CC65F7EF3A0E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "510DCC644C3FAD2FFF53425F3E833176D741182034669CF30EB2CC65F7EF3A0E"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "2057361A360719B8CCF1B3E23FD871E5BF913CDB13E774B0A81801E4A959B83E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "2057361A360719B8CCF1B3E23FD871E5BF913CDB13E774B0A81801E4A959B83E"
+    }
+  ],
+  "mirror_delta": {
+    "lines": 0,
+    "points": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "final_sources": [
+    {
+      "path": "src/ntsrv-exe/opennt/source/worker_registry.c",
+      "sha256": "34F79BEADE01BDFC6CA571F92246C17A2333B7B8AAEAAAFADF67A38408E02B0B"
+    },
+    {
+      "path": "test/adapter-basesrv/worker_wait_test.c",
+      "sha256": "3A1D5CB4C5DE1C2802CDA420AAF1729C22527ADE276175BE90222B6302B1463D"
+    },
+    {
+      "path": "tools/build/native-family/get-cleanup.cmake",
+      "sha256": "CB4262FD293E0D80DEFE7230C74118BE01244D05C0D39F7451B3C24CAB4EC413"
+    }
+  ],
+  "limitations": [
+    "Trusted watch seed is not admission proof; current production callback and actual OS wait are exercised",
+    "No resource-growth claim based only on OS process handle counts",
+    "S24 Full remains required at closure"
+  ]
+}

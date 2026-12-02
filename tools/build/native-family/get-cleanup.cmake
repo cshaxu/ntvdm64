@@ -29,3 +29,9 @@ family_unit("obj/tests/connect_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
   "get-cleanup/connect.inc")
 family_image("connect-cleanup-test.exe" "${flags}" "obj/tests/connect_cleanup.obj" ${inputs})
+get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/worker_registry.c"
+  "VOID CALLBACK service_worker_terminated(" "DWORD OpenNtBaseServiceRegisterNativeBackend(" worker-exit.inc)
+family_unit("obj/tests/worker_wait.obj" "${NTVDM_REPO}/test/adapter-basesrv/worker_wait_test.c"
+  "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
+  "get-cleanup/worker-exit.inc")
+family_image("worker-wait-test.exe" "${flags}" "obj/tests/worker_wait.obj" ${inputs})

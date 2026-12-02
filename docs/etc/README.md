@@ -2772,3 +2772,5 @@ post-publication targeted checks.
 - [S24 P22 connection failure cleanup](evidence/t485-s24/p22.md).
 
 - [S24 P23 DOS observation retirement](evidence/t485-s24/p23.md).
+
+- [S24 P24 worker wait release](evidence/t485-s24/p24.md).

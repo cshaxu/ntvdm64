@@ -87,6 +87,10 @@ VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
     (void)fired;
     if (!watch || !watch->service) return;
     EnterCriticalSection(&watch->service->lock);
+    /* One-shot waits still require cancellation; never wait for this callback
+     * from itself. ERROR_IO_PENDING defers release until this callback returns. */
+    if(watch->wait && !UnregisterWaitEx(watch->wait,NULL) && GetLastError()!=ERROR_IO_PENDING)
+        RaiseFailFastException(NULL,NULL,0);
     root_generation=watch->frontend_association ? watch->frontend_association->identity : 0;
     if(watch->kind!=OPENNT_BASE_WORKER_NATIVE)
         service_preserve_parent_results(watch->service,watch->console,watch->wow,TRUE);
