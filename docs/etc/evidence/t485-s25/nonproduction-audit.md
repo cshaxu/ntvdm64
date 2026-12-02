@@ -477,6 +477,21 @@ The targeted Win95 fullscreen roundtrip and Win31 WAV at 500 and 1000 Hz
 both pass with separate copies. P46 has no production changes and acceptance
 uses targeted verification.
 
+## P47 native, DOS input and isolated configuration tests
+
+[P47](p47-result.json) covers the actionable DIR423–448 entries. Both
+native widths and cross-width reentry pass. Physical Console and CAF
+NTMON both accept Escape and exit normally. Native redirection and all
+eight root-console cases pass, so the uncalled RPC-startup test retires
+after its output, exit and natural retirement contract is reproduced.
+
+The Caps mismatch is rejected before Enter and the ordinary Window input
+works. Both actual XP DOS control events are followed by VER and MEM.
+The two VDD entries share one maintained runner. It proves normal
+callbacks and real worker-loss recovery, with BOP lifecycle validated
+by the existing standalone case. CPUEnv validates MEM and reader traces
+with and without the isolated configuration. P45 publication is unchanged.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

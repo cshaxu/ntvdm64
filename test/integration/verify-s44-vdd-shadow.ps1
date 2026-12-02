@@ -1,105 +1,167 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)] [string]$BuildRoot,
-    [string]$RuntimeRoot = 'O:\winnt',
-    [string]$ShadowFixture = ''
+    [Parameter(Mandatory)][string]$PackageRoot,
+    [Parameter(Mandatory)][string]$Observer,
+    [Parameter(Mandatory)][string]$EntryHookVdd,
+    [Parameter(Mandatory)][string]$LogRoot,
+    [switch]$WorkerLoss
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+$build = (Resolve-Path "$PSScriptRoot/../../build").Path + '\'
+$LogRoot = [IO.Path]::GetFullPath($LogRoot)
+if (!$LogRoot.StartsWith($build, [StringComparison]::OrdinalIgnoreCase) -or
+    (Test-Path -LiteralPath $LogRoot)) { throw 'Require fresh repository build evidence' }
+$Observer = (Resolve-Path -LiteralPath $Observer).Path
+$EntryHookVdd = (Resolve-Path -LiteralPath $EntryHookVdd).Path
+$registryTemplate = "$PSScriptRoot/../mvdm-host/fixtures/S44-ENTRY-HOOK-NTVDM.REG"
 
-$build = (Resolve-Path -LiteralPath $BuildRoot).Path
-$runtime = (Resolve-Path -LiteralPath $RuntimeRoot).Path
-$testRoot = Join-Path $runtime 'tests'
-$trace = Join-Path $runtime 'logs\s44-vdd-shadow.log'
-$output = Join-Path $runtime 'logs\s44-vdd-shadow-mem.log'
-$errorOutput = Join-Path $runtime 'logs\s44-vdd-shadow-mem.stderr.log'
-$bopOutput = Join-Path $runtime 'logs\s44-vdd-shadow-bop.log'
-$bopErrorOutput = Join-Path $runtime 'logs\s44-vdd-shadow-bop.stderr.log'
-$restartOutput = Join-Path $runtime 'logs\s44-vdd-shadow-restart.log'
-$restartErrorOutput = Join-Path $runtime 'logs\s44-vdd-shadow-restart.stderr.log'
-$shadow = Join-Path $runtime 'NTVDM.REG'
-$testVdd = Join-Path $testRoot 's44-entry-hook-vdd.dll'
-$bopVdd = Join-Path $testRoot 's44-bop-vdd.dll'
-$bopGuest = Join-Path $testRoot 'S44BOP.COM'
-$repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$defaultShadowFixture = Join-Path $PSScriptRoot '..\mvdm-host\fixtures\S44-ENTRY-HOOK-NTVDM.REG'
-if (!$ShadowFixture) { $ShadowFixture = $defaultShadowFixture }
-$ShadowFixture = (Resolve-Path -LiteralPath $ShadowFixture).Path
-$bopBuild = Join-Path $repository 'build/.ninja/fixtures-x86/guest-probes/vdd'
-$processes = @(Get-Process ntvdm,basesrv,run16 -ErrorAction SilentlyContinue)
-
-if ($processes.Count -ne 0) {
-    throw 'S44 shadow test requires no existing run16/basesrv/ntvdm session.'
+function Start-S44Observation([string]$Name, [string]$Command, [string]$InputText, [string]$GateName) {
+    $report = Join-Path $LogRoot "$Name.txt"
+    $start = [Diagnostics.ProcessStartInfo]::new($Observer)
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.WorkingDirectory = $runtime
+    $start.EnvironmentVariables['MVDM_OBSERVER_PRIVATE_DESKTOP'] = '1'
+    $start.EnvironmentVariables['S44_VDD_TRACE_PATH'] = $trace
+    $start.EnvironmentVariables.Remove('MVDM_OBSERVER_INPUT_GATE') | Out-Null
+    foreach ($argument in @($launcher, $runtime, $report, '--observation-timeout-ms', '20000')) {
+        $start.ArgumentList.Add($argument)
+    }
+    if ($InputText) {
+        $start.EnvironmentVariables['MVDM_OBSERVER_INPUT_GATE'] = $GateName
+        $start.ArgumentList.Add('--observe-console-input-text')
+        $start.ArgumentList.Add($InputText)
+    }
+    $start.ArgumentList.Add($Command)
+    $process = [Diagnostics.Process]::Start($start)
+    $observations.Add($process)
+    [pscustomobject]@{ Process = $process; Report = $report }
 }
-New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'logs') | Out-Null
-& (Join-Path $repository 'tools/build-fixtures.cmd') x86 guest-vdd
-if ($LASTEXITCODE -ne 0) { throw 'Failed to build S44BOP.COM.' }
-foreach ($name in @('run16.exe','ntsrv.exe','ntvdm.exe','ntmon.exe')) {
-    Copy-Item -LiteralPath (Join-Path $build $name) -Destination (Join-Path $runtime $name) -Force
-}
-Copy-Item -LiteralPath (Join-Path $build 's44-entry-hook-vdd.dll') -Destination $testVdd -Force
-Copy-Item -LiteralPath (Join-Path $build 's44-bop-vdd.dll') -Destination $bopVdd -Force
-Copy-Item -LiteralPath (Join-Path $bopBuild 'S44BOP.COM') -Destination $bopGuest -Force
-Copy-Item -LiteralPath $ShadowFixture -Destination $shadow -Force
-Remove-Item -LiteralPath $trace,$output,$errorOutput,$bopOutput,$bopErrorOutput,$restartOutput,$restartErrorOutput -Force -ErrorAction SilentlyContinue
 
+function Read-S44Result($Observation) {
+    if (!$Observation.Process.WaitForExit(30000) -or $Observation.Process.ExitCode) {
+        throw "Observer failure: $($Observation.Report)"
+    }
+    $record = Get-Content -LiteralPath $Observation.Report -Raw
+    if ($record -notmatch '(?m)^result=exited\r?$' -or
+        $record -notmatch '(?m)^exit=0x([0-9a-f]+)\r?$') {
+        throw "No natural launcher exit: $($Observation.Report)"
+    }
+    [Convert]::ToUInt32($Matches[1], 16)
+}
+
+function Wait-S44Prompt($Observation) {
+    $snapshot = $Observation.Report + '.pre-input-console.txt.console.txt'
+    $deadline = [DateTime]::UtcNow.AddSeconds(16)
+    $prompt = '(?im)^\[\d+\]\s*' + [regex]::Escape($runtime) + '>'
+    do {
+        if ((Test-Path -LiteralPath $snapshot) -and
+            (Get-Content -LiteralPath $snapshot -Raw) -match $prompt) { return }
+        if ($Observation.Process.HasExited) { break }
+        Start-Sleep -Milliseconds 50
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw "No held COMMAND prompt: $snapshot"
+}
+
+function Read-S44Workers {
+    $rows = @(Get-CimInstance Win32_Process -Filter "Name='ntvdm.exe' OR Name='ntsrv.exe'")
+    $worker = @($rows | Where-Object ExecutablePath -eq (Join-Path $binary 'ntvdm.exe'))
+    $broker = @($rows | Where-Object ExecutablePath -eq (Join-Path $binary 'ntsrv.exe'))
+    if ($worker.Count -ne 1 -or $broker.Count -ne 1 -or
+        $worker[0].ParentProcessId -ne $broker[0].ProcessId) {
+        throw 'Expected one worker created by the staged broker'
+    }
+    [pscustomobject]@{ Worker = $worker[0]; Broker = $broker[0] }
+}
+
+function Assert-S44Mem([string]$Report) {
+    $console = Get-Content -LiteralPath ($Report + '.console.txt') -Raw
+    if ($console -notmatch 'bytes total conventional memory' -or
+        $console -notmatch 'MS-DOS resident in High Memory Area' -or
+        $console -match 'Bad command or filename') { throw "Missing successful guest MEM output: $Report" }
+    $markers = @(Get-Content -LiteralPath $trace)
+    foreach ($marker in @('CREATE', 'TERMINATE', 'BLOCK')) {
+        if ($markers -notcontains $marker) { throw "Missing shadow VDD callback: $marker in $trace" }
+    }
+}
+
+$runtime = $null
+$scope = $null
+$gate = $null
+$observations = [Collections.Generic.List[Diagnostics.Process]]::new()
 try {
-    $env:S44_VDD_TRACE_PATH = $trace
-    $process = Start-Process -FilePath (Join-Path $runtime 'run16.exe') -ArgumentList 'MEM.EXE' `
-        -WorkingDirectory $runtime -RedirectStandardOutput $output -RedirectStandardError $errorOutput `
-        -WindowStyle Hidden -PassThru
-    if (!$process.WaitForExit(30000)) {
-        Stop-Process -Id $process.Id -Force
-        throw 'run16 MEM.EXE timed out.'
-    }
-    # Start-Process cannot expose the exit code of this console-parent route
-    # reliably after its VDM completion object has been consumed.  Completion
-    # is asynchronous with the worker's final Console/notification writes;
-    # the transcript and provider markers below are the product contract.
-    $process.Refresh()
-    if (!$process.HasExited) { throw 'run16 MEM.EXE did not complete.' }
-    $deadline = [DateTime]::UtcNow.AddSeconds(10)
-    do {
-        $markers = if (Test-Path -LiteralPath $trace) { @(Get-Content -LiteralPath $trace) } else { @() }
-        $text = if (Test-Path -LiteralPath $output) { Get-Content -LiteralPath $output -Raw } else { '' }
-        $ready = $text -match 'bytes total conventional memory' -and
-            $text -match 'MS-DOS resident in High Memory Area' -and
-            @(@('CREATE','TERMINATE','BLOCK') | Where-Object { $markers -notcontains $_ }).Count -eq 0
-        if (!$ready) { Start-Sleep -Milliseconds 100 }
-    } while (!$ready -and [DateTime]::UtcNow -lt $deadline)
-    if (!$ready) {
-        throw 'MEM did not produce the required VDD callback and guest-text evidence.'
-    }
-    if ($text -match 'Bad command or filename') {
-        throw 'MEM reported a DOS command failure.'
-    }
-    $bop = Start-Process -FilePath (Join-Path $runtime 'run16.exe') -ArgumentList 'tests\S44BOP.COM' `
-        -WorkingDirectory $runtime -RedirectStandardOutput $bopOutput -RedirectStandardError $bopErrorOutput `
-        -WindowStyle Hidden -PassThru
-    if (!$bop.WaitForExit(30000)) {
-        Stop-Process -Id $bop.Id -Force
-        throw 'run16 S44BOP.COM timed out.'
-    }
-    $deadline = [DateTime]::UtcNow.AddSeconds(10)
-    do {
-        $bopText = if (Test-Path -LiteralPath $bopOutput) { Get-Content -LiteralPath $bopOutput -Raw } else { '' }
-        $markers = if (Test-Path -LiteralPath $trace) { @(Get-Content -LiteralPath $trace) } else { @() }
-        $required = @('BOP_INIT','BOP_DISPATCH','HOOK_INSTALL_OK','HOOK_INVALID_OK',
-            'IO_INSTALL_OK','IO_INB','IO_OUTB','TERMINATE','BLOCK','DETACH','HOOK_REMOVE_OK')
-        $ready = $bopText -match 'S44BOP OK' -and
-            @($required | Where-Object { $markers -notcontains $_ }).Count -eq 0
-        if (!$ready) { Start-Sleep -Milliseconds 100 }
-    } while (!$ready -and [DateTime]::UtcNow -lt $deadline)
-    if (!$ready -or $bopText -match 'S44BOP FAIL') {
-        throw 'Original BOP 58 guest registration/dispatch/deregistration failed.'
-    }
+    $runtime = New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles $EntryHookVdd
+    $scope = New-IsolatedPackageScope $runtime
+    $binary = Get-PackageBinaryRoot $runtime
+    $launcher = Join-Path $binary 'run16.exe'
+    $null = New-Item -ItemType Directory -Path $LogRoot
+    Save-IsolatedPackageManifest $runtime (Join-Path $LogRoot 'stage-manifest.json')
+    $testVdd = Join-Path "$runtime/tests" ([IO.Path]::GetFileName($EntryHookVdd))
+    Get-FileHash -LiteralPath $Observer, $EntryHookVdd, $registryTemplate |
+        Export-Csv -LiteralPath (Join-Path $LogRoot 'inputs.csv') -NoTypeInformation
+    $bytes = [Text.Encoding]::ASCII.GetBytes($testVdd + "`0`0")
+    $payload = ($bytes | ForEach-Object { $_.ToString('x2') }) -join ','
+    $registry = (Get-Content -LiteralPath $registryTemplate -Raw) -replace '(?m)^"VDD"=hex\(7\):[^\r\n]*', ('"VDD"=hex(7):' + $payload)
+    [IO.File]::WriteAllText((Join-Path $binary 'NTVDM.REG'), $registry, [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText((Join-Path $LogRoot 'NTVDM.REG'), $registry, [Text.Encoding]::ASCII)
 
-    Write-Output 'S44_VDD_SHADOW_END_TO_END_OK'
-}
-finally {
-    $created = @(Get-Process ntvdm,basesrv,run16 -ErrorAction SilentlyContinue)
-    if ($created.Count -ne 0) { $created | Stop-Process -Force }
-    Remove-Item -LiteralPath $shadow,$testVdd,$bopVdd,$bopGuest -Force -ErrorAction SilentlyContinue
+    $trace = Join-Path $LogRoot 'startup-vdd.txt'
+    if (!$WorkerLoss) {
+        $startup = Start-S44Observation 'startup-mem' 'MEM.EXE' '' ''
+        if ((Read-S44Result $startup) -ne 0) { throw 'Independent MEM launcher returned a failure' }
+        Assert-S44Mem $startup.Report
+        'S44_VDD_SHADOW_END_TO_END_OK'
+    } else {
+        $gateName = 'Local\MvdmS44-' + [guid]::NewGuid().ToString('N')
+        $gate = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, $gateName)
+        $loss = Start-S44Observation 'before-loss' 'COMMAND.COM' "exit`r" $gateName
+        Wait-S44Prompt $loss
+        $before = Read-S44Workers
+        if (@(Get-Content -LiteralPath $trace) -notcontains 'CREATE') {
+            throw 'No shadow VDD enrollment before worker loss'
+        }
+        Stop-IdentityCheckedProcesses @($before.Worker) $scope.Paths
+        $null = $gate.Set()
+        if ((Read-S44Result $loss) -ne 1067) { throw 'Worker loss must return 1067' }
+
+        $trace = Join-Path $LogRoot 'restart-vdd.txt'
+        $null = $gate.Reset()
+        $recovery = Start-S44Observation 'restart-mem' 'COMMAND.COM' "mem.exe`rexit`r" $gateName
+        Wait-S44Prompt $recovery
+        $after = Read-S44Workers
+        if ($after.Broker.ProcessId -ne $before.Broker.ProcessId -or
+            $after.Broker.CreationDate -ne $before.Broker.CreationDate -or
+            $after.Worker.ProcessId -eq $before.Worker.ProcessId) {
+            throw 'Expected replacement worker from the original broker'
+        }
+        [pscustomobject]@{
+            broker = $before.Broker.ProcessId
+            lostWorker = $before.Worker.ProcessId
+            replacementWorker = $after.Worker.ProcessId
+        } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $LogRoot 'worker-lifecycle.json')
+        $null = $gate.Set()
+        $result = Read-S44Result $recovery
+        # Interactive XP COMMAND returns 1 after its built-in EXIT, while direct MEM returns 0.
+        if ($result -ne 1) { throw "Post-loss COMMAND returned $result" }
+        Assert-S44Mem $recovery.Report
+        'S44_VDD_WORKER_LOSS_END_TO_END_OK'
+    }
+} finally {
+    if ($gate) { $null = $gate.Set() }
+    try {
+        if ($scope) { Stop-IsolatedPackageScope $scope }
+    } finally {
+        foreach ($process in $observations) {
+            if (!$process.HasExited -and !$process.WaitForExit(25000)) {
+                $process.Kill()
+                $null = $process.WaitForExit(5000)
+            }
+            $process.Dispose()
+        }
+        if ($gate) { $gate.Dispose() }
+        if ($runtime) { Remove-PhysicalRuntimeStage $runtime }
+    }
 }

@@ -2,37 +2,34 @@
 param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$PackageRoot,
-    [Parameter(Mandatory)][string]$ProcessPackageRoot,
     [Parameter(Mandatory)][string]$LogPrefix,
     [ValidateSet('WIN32','WIN64')][string]$ExpectedKind='WIN32',
-    [string]$LogRoot='O:\winnt\Logs2'
+    [Parameter(Mandatory)][string]$LogRoot
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
-$physical=(Resolve-Path $ProcessPackageRoot).Path
-if(!$physical.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase)){
-    throw 'Use an isolated build candidate'
-}
+$LogRoot=[IO.Path]::GetFullPath($LogRoot)
+if(!$LogRoot.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or
+    (Test-Path -LiteralPath $LogRoot)){throw 'Require fresh build evidence'}
 if($LogPrefix -notmatch '^[a-z0-9-]+$'){throw 'Invalid log prefix'}
-$paths=@()
+$Observer=(Resolve-Path -LiteralPath $Observer).Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$scope=New-IsolatedPackageScope $physical $PackageRoot
-$binary=Get-PackageBinaryRoot $PackageRoot
-$physicalBinary=Get-PackageBinaryRoot $physical
-foreach($name in @('run16.exe','ntcon.exe','ntsrv.exe','ntmon.exe','ntvwm.exe')){
-    $launch=Join-Path $binary $name;$actual=Join-Path $physicalBinary $name
-    if((Get-FileHash $launch).Hash -ne (Get-FileHash $actual).Hash){throw 'Candidate identity mismatch'}
-    $paths+=@($launch,$actual)
-}
-$image=[IO.File]::ReadAllBytes((Join-Path $binary 'ntmon.exe'))
-$pe=[BitConverter]::ToInt32($image,60)
-$expectedMachine=if($ExpectedKind -eq 'WIN64'){0x8664}else{0x14c}
-if([BitConverter]::ToUInt16($image,$pe+4) -ne $expectedMachine){throw 'Monitor kind expectation differs from actual target machine'}
-if(@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'").Count){throw 'Broker already active'}
+$null=New-Item -ItemType Directory -Path $LogRoot
+Assert-TestEnvironment $Observer @('private-desktop') (Join-Path $LogRoot 'environment.txt')
+$runtime=$null;$scope=$null
 $oldPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $oldWindow=$env:MVDM_OBSERVER_WINDOW_INPUT
 $oldColumns=$env:MVDM_OBSERVER_BUFFER_COLUMNS
 try {
+    $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+    $scope=New-IsolatedPackageScope $runtime
+    $binary=Get-PackageBinaryRoot $runtime
+    $scope.Paths+=Join-Path $binary 'ntmon.exe'
+    Save-IsolatedPackageManifest $runtime (Join-Path $LogRoot 'stage-manifest.json')
+    $image=[IO.File]::ReadAllBytes((Join-Path $binary 'ntmon.exe'))
+    $pe=[BitConverter]::ToInt32($image,60)
+    $expectedMachine=if($ExpectedKind -eq 'WIN64'){0x8664}else{0x14c}
+    if([BitConverter]::ToUInt16($image,$pe+4) -ne $expectedMachine){throw 'Monitor kind expectation differs from actual target machine'}
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
     # Match the original 120-column native-TUI acceptance buffer. Keep the
     # physical viewport/font unchanged, including narrow RDP scrollbars.
@@ -43,7 +40,7 @@ try {
         if($mode -eq 'window'){$env:MVDM_OBSERVER_WINDOW_INPUT='1'}
         else{Remove-Item Env:MVDM_OBSERVER_WINDOW_INPUT -ErrorAction SilentlyContinue}
         try {
-            & $Observer (Join-Path $binary 'run16.exe') $PackageRoot $report `
+            & $Observer (Join-Path $binary 'run16.exe') $runtime $report `
                 --observation-timeout-ms 15000 --observe-console-input-marker 'CONSOLE' `
                 --observe-console-input-text ([string][char]27) (Join-Path $binary 'ntmon.exe')
             if($LASTEXITCODE){throw 'Observer failed'}
@@ -65,10 +62,19 @@ try {
             }
             if($mode -eq 'window'){
                 $caf=Get-Content ($report+'.caf.txt') -Raw
-                if($caf -notmatch 'caf-visible-window=1' -or $caf -notmatch 'window-input-owner=\d+' -or
-                   $caf -notmatch '(?m)^result=pass error=0\r?$'){throw 'Missing actual Window/input routing witness'}
+                $owner=[regex]::Match($caf,'(?m)^caf-visible-window=1 frontend=(\d+)\r?$').Groups[1].Value
+                if(!$owner -or $caf -notmatch "(?m)^window-input-owner=$owner\r?$" -or
+                   $caf -notmatch '(?m)^result=pass stage=verify-owner error=0\r?$'){
+                    throw 'Missing actual Window/input routing witness'
+                }
                 $inputRecord=Get-Content ($report+'.window-input.txt') -Raw
-                if($inputRecord -notmatch 'frontend=\d+ input-delivered=1 '){throw 'Window did not receive ESC'}
+                if($inputRecord -notmatch "(?m)^frontend=$owner input-delivered=1 " -or
+                   $record -notmatch '(?m)^window-key-message-count=2 window-enter-count=0\r?$' -or
+                   $record -notmatch '(?m)^window-key-failure=none error=0 message=257 key=27\r?$'){
+                    throw 'Owned Window did not receive the ESC key pair'
+                }
+            }elseif($record -notmatch '(?m)^window-key-message-count=0 window-enter-count=0\r?$'){
+                throw 'Console case unexpectedly used the Window input route'
             }
             Write-Output "PASS actual NTMon $mode title, ESC input and direct exit 0 through NTVWM"
         } finally {
@@ -76,7 +82,10 @@ try {
         }
     }
 } finally {
-    $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate
-    $env:MVDM_OBSERVER_WINDOW_INPUT=$oldWindow
-    $env:MVDM_OBSERVER_BUFFER_COLUMNS=$oldColumns
+    try{if($scope){Stop-IsolatedPackageScope $scope}}finally{
+        $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate
+        $env:MVDM_OBSERVER_WINDOW_INPUT=$oldWindow
+        $env:MVDM_OBSERVER_BUFFER_COLUMNS=$oldColumns
+        if($runtime){Remove-PhysicalRuntimeStage $runtime}
+    }
 }

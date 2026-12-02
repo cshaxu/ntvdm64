@@ -11,67 +11,85 @@ param(
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$runtime=(Resolve-Path -LiteralPath $RuntimeRoot).Path
 $observerPath=(Resolve-Path -LiteralPath $Observer).Path
-$monitor=(Resolve-Path -LiteralPath $MonitorClient).Path
+$monitorSource=(Resolve-Path -LiteralPath $MonitorClient).Path
 $log=[IO.Path]::GetFullPath($LogRoot)
 $build=(Resolve-Path "$PSScriptRoot/../../build").Path+'\'
 if(!$log.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $log)){throw 'Require fresh build-only evidence'}
-if(Test-Path Z:\){throw 'Z: in use'}
-$scope=New-IsolatedPackageScope $runtime
-$cmd=Join-Path $env:WINDIR $(if($NativeMachine -eq 'AMD64'){'System32\cmd.exe'}else{'SysWOW64\cmd.exe'})
-$bytes=[IO.File]::ReadAllBytes($cmd)
-$machine=[BitConverter]::ToUInt16($bytes,[BitConverter]::ToInt32($bytes,60)+4)
+if($Reentry -and $GuiTarget){throw 'Select GUI projection or native reentry, not both'}
+$testFiles=@($monitorSource)
 $expectedMachine=if($NativeMachine -eq 'AMD64'){0x8664}else{0x14c}
 $expectedKind=if($NativeMachine -eq 'AMD64'){3}else{2}
-if($machine -ne $expectedMachine){throw 'CMD image machine mismatch'}
-if($NativeMachine -eq 'AMD64'){$cmd=Join-Path $env:WINDIR 'Sysnative\cmd.exe'}
-$expectedImage='cmd.exe'
-if($Reentry -and $GuiTarget){throw 'Select GUI projection or native reentry, not both'}
-$phasePaths=@();$batch=''
-if($Reentry){
-    $leaf=Split-Path $log -Leaf
-    if($leaf -notmatch '^[a-zA-Z0-9-]+$'){throw 'Reentry requires a bounded fixture name'}
-    $phasePaths=@(Join-Path $runtime "tests\$leaf-child.txt";Join-Path $runtime "tests\$leaf-parent.txt")
-    $batch=Join-Path $runtime "tests\$leaf.cmd"
-    foreach($file in @($phasePaths)+@($batch)){if(Test-Path $file){throw 'Use fresh reentry fixtures'}}
-    $child=Join-Path $env:WINDIR $(if($NativeMachine -eq 'AMD64'){'SysWOW64\cmd.exe'}else{'Sysnative\cmd.exe'})
-    $lines=@('@echo off',
-        ('"Z:\system32\run16.exe" "'+$child+'" /d /c "echo CHILD-PHASE>Z:\tests\'+$leaf+'-child.txt & ping -n 6 127.0.0.1 >nul & echo REENTRY-CHILD-DONE"'),
-        'if errorlevel 1 exit /b 81',
-        ('echo PARENT-PHASE>Z:\tests\'+$leaf+'-parent.txt'),
-        'ping -n 6 127.0.0.1 >nul','echo REENTRY-PARENT-DONE','exit /b 23')
-    [IO.File]::WriteAllLines($batch,$lines,[Text.Encoding]::ASCII)
-}
 if($GuiTarget){
     $gui=(Resolve-Path -LiteralPath $GuiTarget).Path
     if(!$gui.StartsWith($build,[StringComparison]::OrdinalIgnoreCase)){throw 'GUI fixture must be build-only'}
     $bytes=[IO.File]::ReadAllBytes($gui);$pe=[BitConverter]::ToInt32($bytes,60)
     if([BitConverter]::ToUInt16($bytes,$pe+4) -ne $expectedMachine -or
        [BitConverter]::ToUInt16($bytes,$pe+24+68) -ne 2){throw 'GUI fixture machine/subsystem mismatch'}
-    $expectedImage='GUI'+$NativeMachine+'-'+(Split-Path $log -Leaf)+'.exe'
-    $fixture=Join-Path $runtime ('tests\'+$expectedImage)
-    if(Test-Path $fixture){throw 'GUI fixture destination already exists'}
-    Copy-Item -LiteralPath $gui -Destination $fixture
-    $scope.Paths=@($scope.Paths)+@($fixture)
+    $testFiles+=@($gui)
 }
 $null=New-Item -ItemType Directory -Path $log
 $report=Join-Path $log 'direct.txt'
-$savedPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
-$savedHistory=$env:MVDM_OBSERVER_SHORT_HISTORY
-$process=$null
-& subst.exe Z: $runtime
-if($LASTEXITCODE){throw 'SUBST failed'}
-$scope.Paths=@($scope.Paths)+@($scope.Paths|ForEach-Object {Join-Path Z:\ $_.Substring($runtime.Length+1)})
+Assert-TestEnvironment $observerPath @('private-desktop') (Join-Path $log 'environment.txt')
+Get-FileHash -LiteralPath (@($PSCommandPath,$observerPath)+$testFiles) | ConvertTo-Json | Set-Content (Join-Path $log 'inputs.json')
+function Get-PeMachine([string]$Path) {
+    $bytes=[IO.File]::ReadAllBytes($Path)
+    return [BitConverter]::ToUInt16($bytes,[BitConverter]::ToInt32($bytes,60)+4)
+}
+function Get-TargetCmd([bool]$Amd64,[uint16]$LauncherMachine) {
+    $native=Join-Path $env:SystemRoot $(if($Amd64){'System32\cmd.exe'}else{'SysWOW64\cmd.exe'})
+    if((Get-PeMachine $native) -ne $(if($Amd64){0x8664}else{0x14c})){throw 'CMD image machine mismatch'}
+    if($Amd64 -and $LauncherMachine -eq 0x14c){return (Join-Path $env:SystemRoot 'Sysnative\cmd.exe')}
+    return $native
+}
+$process=$null;$stage=$null;$scope=$null;$guiProcess=$null;$ready=$null;$release=$null
 try {
-    $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
-    $env:MVDM_OBSERVER_SHORT_HISTORY='1'
+    $stage=New-PhysicalRuntimeStage $RuntimeRoot -FreshPackageIdentity -TestFiles $testFiles -BindTestIdentity -ReplaceTestFiles
+    $scope=New-IsolatedPackageScope $stage
+    $binary=Get-PackageBinaryRoot $stage
+    $launcher=Join-Path $binary 'run16.exe'
+    $monitor=Join-Path $binary (Split-Path -Leaf $monitorSource)
+    $scope.Paths+=@($monitor)
+    Save-IsolatedPackageManifest $stage (Join-Path $log 'stage-manifest.json')
+    $launchMachine=Get-PeMachine $launcher
+    $cmd=Get-TargetCmd ($NativeMachine -eq 'AMD64') $launchMachine
+    $expectedImage='cmd.exe'
     # Ping only holds this direct CMD long enough for read-only snapshots;
     # it does not replace native completion or add a production wait.
-    $arguments='"Z:\system32\run16.exe" "Z:\." "'+$report+'" "'+$cmd+'" /d /c "echo MACHINE-BEGIN & ping -n 9 127.0.0.1 >nul & echo MACHINE-END" --observation-timeout-ms 20000'
-    if($Reentry){$arguments='"Z:\system32\run16.exe" "Z:\." "'+$report+'" "'+$cmd+'" /d /c "Z:\tests\'+$leaf+'.cmd" --observation-timeout-ms 25000'}
-    if($GuiTarget){$arguments='"Z:\system32\run16.exe" "Z:\." "'+$report+'" "Z:\tests\'+$expectedImage+'" held-helper --observation-timeout-ms 20000'}
-    $process=Start-Process -FilePath $observerPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    $argsList=@($cmd,'/d','/c','echo MACHINE-BEGIN & ping -n 9 127.0.0.1 >nul & echo MACHINE-END')
+    $timeout='20000'
+    if($Reentry){
+        $phasePaths=@((Join-Path $stage 'child.txt'),(Join-Path $stage 'parent.txt'))
+        $batch=Join-Path $stage 'reentry.cmd'
+        $child=Get-TargetCmd ($NativeMachine -ne 'AMD64') $launchMachine
+        $lines=@('@echo off',
+            ('"'+$launcher+'" "'+$child+'" /d /c "echo CHILD-PHASE>'+ $phasePaths[0]+' & ping -n 6 127.0.0.1 >nul & echo REENTRY-CHILD-DONE"'),
+            'if errorlevel 1 exit /b 81',('echo PARENT-PHASE>'+$phasePaths[1]),
+            'ping -n 6 127.0.0.1 >nul','echo REENTRY-PARENT-DONE','exit /b 23')
+        [IO.File]::WriteAllLines($batch,$lines,[Text.Encoding]::ASCII)
+        Copy-Item -LiteralPath $batch -Destination $log
+        $argsList=@($cmd,'/d','/c',$batch)
+        $timeout='25000'
+    }
+    if($GuiTarget){
+        $expectedImage=Split-Path -Leaf $gui
+        $fixture=Join-Path $binary $expectedImage
+        $scope.Paths+=@($fixture)
+        $token='native-projection-'+[guid]::NewGuid().ToString('N')
+        $ready=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,"Local\$token-ready")
+        $release=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,"Local\$token-release")
+        $argsList=@($fixture,$token)
+    }
+    $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
+    $start.UseShellExecute=$false;$start.CreateNoWindow=$true
+    $start.WorkingDirectory=$stage
+    $start.Environment['PATH']=$binary+';'+(Join-Path $env:SystemRoot 'System32')
+    $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+    $start.Environment['MVDM_OBSERVER_SHORT_HISTORY']='1'
+    if(!$GuiTarget){$start.Environment['MVDM_OBSERVER_OWN_JOB']='1'}
+    foreach($arg in (@($launcher,$stage,$report)+$argsList+@('--observation-timeout-ms',$timeout))){$start.ArgumentList.Add($arg)}
+    $process=[Diagnostics.Process]::Start($start)
+    if($GuiTarget -and !$ready.WaitOne(12000)){throw 'Native GUI did not acknowledge actual startup'}
     $deadline=[DateTime]::UtcNow.AddSeconds(15)
     $hit=$false;$index=0;$workerPid=0;$seen=@{}
     do {
@@ -86,9 +104,9 @@ try {
                 if(Test-Path $phasePaths[1]){$phase='parent'}
                 elseif(Test-Path $phasePaths[0]){$phase='child';$wanted=if($expectedKind -eq 3){2}else{3}}
             }
-            $selected=@($rows|Where-Object {$_.kind -eq $wanted -and
-                $_.image -match ('(?i)'+[regex]::Escape($expectedImage)+'$') -and
-                (!$GuiTarget -or $_.category -eq 4)})
+            $category=if($GuiTarget){4}else{2}
+            $selected=@($rows|Where-Object {$_.category -eq $category -and $_.kind -eq $wanted -and
+                $_.image -match ('(?i)'+[regex]::Escape($expectedImage)+'$')})
             $hit=$selected.Count -eq 1
             if($hit -and $WorkerMachine -and !$GuiTarget) {
                 $carriers=@($rows|Where-Object {$_.category -eq 2 -and $_.kind -in @(2,3)})
@@ -98,13 +116,11 @@ try {
                     $null=$carrier.Handle
                     if($carrier.HasExited){throw 'Selected carrier exited before identity check'}
                     $carrierPath=$carrier.MainModule.FileName
-                    if([IO.Path]::GetFileName($carrierPath) -ine 'ntvwm.exe'){throw 'Snapshot PID is not the native worker'}
-                    $expectedCarrier=Join-Path $runtime 'system32\ntvwm.exe'
+                    $expectedCarrier=Join-Path $binary 'ntvwm.exe'
+                    if($carrierPath -ine $expectedCarrier){throw 'Snapshot PID is not this package native worker'}
                     $hash=(Get-FileHash $carrierPath).Hash
                     if($hash -ne (Get-FileHash $expectedCarrier).Hash){throw 'Selected worker is not this package image'}
-                    $image=[IO.File]::ReadAllBytes($carrierPath)
-                    $pe=[BitConverter]::ToInt32($image,60)
-                    $machine=[BitConverter]::ToUInt16($image,$pe+4)
+                    $machine=Get-PeMachine $carrierPath
                     if($machine -ne $(if($WorkerMachine -eq 'AMD64'){0x8664}else{0x14c})){throw 'Actual native worker image width mismatch'}
                     [pscustomobject]@{PID=$carrier.Id;Image=$carrierPath;Machine=$machine;Sha256=$hash}|
                         ConvertTo-Json|Set-Content (Join-Path $log ('carrier-'+$index+'.json'))
@@ -128,10 +144,22 @@ try {
     if($process.ExitCode){throw 'Direct observer failed'}
     $result=Get-Content $report -Raw
     if($GuiTarget){
-        if($result -notmatch 'result=exited' -or $result -notmatch 'exit=0x00000000'){throw 'GUI startup-only completion failed'}
-        & $monitor --close-node 4 ([string]$selected[0].pid) *> (Join-Path $log 'gui-close.txt')
-        if($LASTEXITCODE){throw 'Authenticated exact GUI close failed'}
-        "PASS actual $NativeMachine GUI: authenticated detached kind=$expectedKind, startup-only result and exact management close"
+        if($result -notmatch '(?m)^result=exited\r?$' -or $result -notmatch '(?m)^exit=0x00000000\r?$'){throw 'GUI startup-only completion failed'}
+        $target=$selected[0]
+        $guiProcess=[Diagnostics.Process]::GetProcessById($target.pid)
+        $null=$guiProcess.Handle
+        if($target.actions -ne 0 -or $target.depth -ne 0 -or $guiProcess.HasExited -or $guiProcess.MainModule.FileName -ine $fixture){
+            throw 'Expected exact live, detached and read-only GUI target'
+        }
+        $close=@(& $monitor --close-node 4 ([string]$target.pid) 2>&1)
+        $status=$LASTEXITCODE
+        $close|Set-Content (Join-Path $log 'gui-close.txt')
+        if(!$status -or ($close -join "`n") -notmatch "(?m)^TerminateWorker pid=$($target.pid) error=50\r?$" -or $guiProcess.HasExited){
+            throw 'Detached GUI management close must be refused while the pinned target is alive'
+        }
+        $null=$release.Set()
+        if(!$guiProcess.WaitForExit(5000) -or $guiProcess.ExitCode -ne 37){throw 'Detached GUI did not return its own exit 37'}
+        "PASS actual $NativeMachine GUI: detached kind=$expectedKind, startup-only result 0, close refuses 50, target exit 37"
         return
     }
     $screen=Get-Content ($report+'.console.txt') -Raw
@@ -147,9 +175,8 @@ try {
     "PASS actual $NativeMachine direct target: authenticated kind=$expectedKind and real completion/output order"
 }finally{
     if($process){if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
-    try{Stop-IsolatedPackageScope $scope}finally{
-        & subst.exe Z: /d
-        $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$savedPrivate
-        $env:MVDM_OBSERVER_SHORT_HISTORY=$savedHistory
-    }
+    if($release){$null=$release.Set();$release.Dispose()}
+    if($ready){$ready.Dispose()}
+    if($guiProcess){$guiProcess.Dispose()}
+    try{if($scope){Stop-IsolatedPackageScope $scope}}finally{if($stage){Remove-PhysicalRuntimeStage $stage}}
 }
