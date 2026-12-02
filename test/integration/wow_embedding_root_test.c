@@ -53,6 +53,14 @@ int main(void){
  check(wow_registry_enum_key(HKEY_LOCAL_MACHINE,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"no new HKLM root enumeration");
  status=wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened);check(status==ERROR_SUCCESS,"opened root control");
  if(!status){enumeration(opened);check(wow_registry_close_key(opened)==ERROR_SUCCESS,"close root control");check(wow_registry_enum_key(opened,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"stale opened root rejected");}
+ {
+  DWORD saved_token=wow_registry_next_token;
+  wow_registry_next_token=0; /* bounded publication-exhaustion fault */
+  opened=(HKEY)(ULONG_PTR)123;
+  check(wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened)==ERROR_NOT_ENOUGH_MEMORY,"failed token publication");
+  check(opened==NULL&&shadow_keys==NULL,"failed publication closes raw key");
+  wow_registry_next_token=saved_token;
+ }
  UpdateClassesRootSubKey("FromEmbedding",profile);
  check(profile[17]==0&&profile[24]==0,"original parser delimiter mutation retained");
  check(shadow_keys==NULL,"original parser closes both handles");

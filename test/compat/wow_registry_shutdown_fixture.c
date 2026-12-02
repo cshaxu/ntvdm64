@@ -86,12 +86,31 @@ LONG WINAPI ntvdm_shadow_reg_enum_value(HKEY key, DWORD index, LPSTR value_name,
 }
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while (0)
+static DWORD WINAPI query_other_thread(void *key)
+{
+    char name[8];
+    return wow_registry_enum_key((HKEY)key,0,name,sizeof(name));
+}
+
 int main(void) {
     HKEY a = NULL, b = NULL, c = NULL;
+    HANDLE thread;
+    DWORD result;
     CHECK(wow_registry_open_key(HKEY_CLASSES_ROOT,"a",&a) == ERROR_SUCCESS);
     CHECK(wow_registry_open_key(HKEY_CLASSES_ROOT,"b",&b) == ERROR_SUCCESS);
     CHECK(a && b && a != b && opens == 2 && closes == 0);
     CHECK(a != (HKEY)(ULONG_PTR)1 && b != (HKEY)(ULONG_PTR)1);
+    CHECK(wow_registry_open_key(a,"child",NULL) == ERROR_INVALID_PARAMETER);
+    CHECK(wow_registry_create_key(a,"child",NULL) == ERROR_INVALID_PARAMETER);
+    CHECK(wow_registry_open_key_ex(a,"child",0,KEY_READ,NULL) == ERROR_INVALID_PARAMETER);
+    CHECK(opens == 2 && closes == 0);
+    thread=CreateThread(NULL,0,query_other_thread,a,0,NULL);
+    CHECK(thread != NULL);
+    CHECK(WaitForSingleObject(thread,5000) == WAIT_OBJECT_0);
+    CHECK(GetExitCodeThread(thread,&result));
+    CHECK(result == ERROR_CALL_NOT_IMPLEMENTED);
+    CHECK(CloseHandle(thread));
+    puts("WOW_REGISTRY_INVALID_OUTPUT_UNLOCK_OK");
     CHECK(wow_registry_close_key(a) == ERROR_SUCCESS);
     CHECK(closes == 1 && closed[0] == (HKEY)(ULONG_PTR)0x1001);
     wow_registry_binding_shutdown();

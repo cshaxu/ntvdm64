@@ -89,11 +89,12 @@ static LONG wow_registry_open(HKEY root, LPCSTR subkey, DWORD options,
     REGSAM access, PHKEY result, BOOL create)
 {
     BOOL locked;
-    HKEY parent_root=wow_registry_parent_key(root,&locked),parent=NULL;
+    HKEY parent_root,parent=NULL;
     LONG status;
 
     if(!result)return ERROR_INVALID_PARAMETER;
     *result=NULL;
+    parent_root=wow_registry_parent_key(root,&locked);
     if(!parent_root)return ERROR_INVALID_HANDLE;
     status=create ? ntvdm_shadow_reg_create_key(parent_root,subkey,&parent) :
         (options || access ? ntvdm_shadow_reg_open_key_ex(parent_root,subkey,

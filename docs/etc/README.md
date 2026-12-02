@@ -2760,3 +2760,4 @@ post-publication targeted checks.
 - [S24 P9 private drawing synchronization](evidence/t485-s24/p9.md).
 - [S24 P10 font ownership reservation](evidence/t485-s24/p10.md).
 - [S24 P11 GDI alias retirement](evidence/t485-s24/p11.md).
+- [S24 P12 registry output validation](evidence/t485-s24/p12.md).

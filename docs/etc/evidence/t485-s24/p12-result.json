@@ -1,0 +1,131 @@
+{
+  "mirror_diff_points": 0,
+  "packet": "M0 T485 S24 P12",
+  "machinery_removed": 0,
+  "finding": "Q021",
+  "mirror_diff_lines": 0,
+  "evidence_root": "build/t485-s24/p12",
+  "build_exit": 0,
+  "tests_exit": 0,
+  "publish_exit": 0,
+  "publication": [
+    {
+      "sha256": "D57621011DA8E9A06C7081D04877EB10D571F44CA36C192C712E6FDBDA4CD9E7",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "D57621011DA8E9A06C7081D04877EB10D571F44CA36C192C712E6FDBDA4CD9E7",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "4792EF0680207596733C5A1266C170E397E0E6095E5470253AC011E0D8630F63",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "4792EF0680207596733C5A1266C170E397E0E6095E5470253AC011E0D8630F63",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "1E1B55C6C9605718A4E05DF7B03625EAEB53BCC8BB92D3E03ED5318040C785D5",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "1E1B55C6C9605718A4E05DF7B03625EAEB53BCC8BB92D3E03ED5318040C785D5",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "2C84F0CC5B18F8546022D1B6F86A5704C42FB0F38859C77BD153E79DB5FA6BAA",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "2C84F0CC5B18F8546022D1B6F86A5704C42FB0F38859C77BD153E79DB5FA6BAA",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "74466DE3FFBB12E7D3C53146497A73E27BDEB5EDE42C49FE1B3E7C5A67BACDF3",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "74466DE3FFBB12E7D3C53146497A73E27BDEB5EDE42C49FE1B3E7C5A67BACDF3",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "15B6525557B575D9CEF6DDF41CA52991BA925C0105128D70735A5D38D419BCBC",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "15B6525557B575D9CEF6DDF41CA52991BA925C0105128D70735A5D38D419BCBC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "62B96F1409390CF50A0E299BB94262F08773BC21A844083D9AD5AAF7FC5ABBAC",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "62B96F1409390CF50A0E299BB94262F08773BC21A844083D9AD5AAF7FC5ABBAC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "8229102A599A2A24715AABC6AE38661208A575A4C67D8F2E95C6F421B0847498",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "8229102A599A2A24715AABC6AE38661208A575A4C67D8F2E95C6F421B0847498",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "F3BB24ADDE8F7F5D2BB68914506C1AA82372ECD2D12157A79BD22CA6E91ED0B8",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "F3BB24ADDE8F7F5D2BB68914506C1AA82372ECD2D12157A79BD22CA6E91ED0B8",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "7D780AEE4E5103EEE4F81DFA31476512BA65CBB5589DBE6790420C02C25C6650",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "7D780AEE4E5103EEE4F81DFA31476512BA65CBB5589DBE6790420C02C25C6650",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "192BC7437A97B7062E4CEA0DCE4A9E367B02A3075984411C0086F184BB2A9538",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "192BC7437A97B7062E4CEA0DCE4A9E367B02A3075984411C0086F184BB2A9538",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "23631CF8A6AA5CC2FFB43868E719B32B002FFA5D26BB3A4DC4857A8A90365B3A",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "23631CF8A6AA5CC2FFB43868E719B32B002FFA5D26BB3A4DC4857A8A90365B3A",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "42527F8AC41D5B525BE33066701AC8FA84B5E2F90D308631BB2F16A5E2439F37",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "42527F8AC41D5B525BE33066701AC8FA84B5E2F90D308631BB2F16A5E2439F37",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "fixtures": [
+    {
+      "exit": 0,
+      "name": "final-registry",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] WOW_REGISTRY_INVALID_OUTPUT_UNLOCK_OK\r\n[1] WOW_REGISTRY_POPULATED_SHUTDOWN_OK\r\n"
+    },
+    {
+      "exit": 0,
+      "name": "final-embedding",
+      "console": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] EMBEDDING_ROOT checks=33 failures=0\r\n"
+    }
+  ],
+  "lib_nxvm_changed": false,
+  "baseline": "baseline.txt: independent query timed out after NULL-output calls"
+}
