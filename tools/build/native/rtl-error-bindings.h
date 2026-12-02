@@ -4,5 +4,3 @@
 #include <windows.h>
 #undef WIN32_NO_STATUS
 #include <ntstatus.h>
-#include <wtypes.h>
-#include "status.h"

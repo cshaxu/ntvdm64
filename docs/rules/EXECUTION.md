@@ -153,6 +153,16 @@ Reservation` in Current and link the inspected worktree, revision and actual
 state in the admission evidence. Only the next number at S1 is admitted by
 this exception; it never creates a second local active packet.
 
+## Owner-authorized parallel S worktrees
+
+Owner direction2026-12-02 explicitly admits S26 in an independent linked
+worktree while S25 remains active in the main worktree. Each worktree retains
+one local active packet. The later packet records a `Parallel S Reservation`
+for the immediately preceding S and links admission evidence. This does not
+close that S, waive verification, or authorize merging/shared publication.
+All other preceding S closure records remain required. Integration waits for
+owner instruction after the preceding work completes.
+
 ## Active S Packet
 
 Before source, build, governance, or documentation implementation, Status

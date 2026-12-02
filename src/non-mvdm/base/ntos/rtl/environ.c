@@ -26,8 +26,11 @@ Revision History:
 
 #if defined(ALLOC_PRAGMA) && defined(NTOS_KERNEL_RUNTIME)
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
-#line 34
 
 BOOLEAN RtlpEnvironCacheValid;
 

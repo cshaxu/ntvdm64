@@ -2142,16 +2142,16 @@ X07318,src/mvdm-host/xms.486/xmsblock.c,replace,203,217,10,5,approved-retain,"P1
 X07319,src/mvdm-host/xms.486/xmsblock.c,insert,215,223,0,1,restored-delivered,"P102 consolidate original selected #else layout and remove redundant post-endif line correction; mappings exact; cached build0,dual26,XMS138+8/0,Full32/32 verified."
 X07320,src/mvdm-host/xms.486/xmsblock.c,insert,217,226,0,5,approved-retain,"P102 Checked access failure must not return success or resume partially invalid XMS execution. Use existing ERROR_INVALID_ADDRESS/TerminateVDM owner, not F session callbacks; prior approved failure semantics retained. See s23-xms-review.md; cached build0,dual26,XMS138+8/0,Full32/32 verified. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
 X07321,src/mvdm-host/xms.486/xmsdisp.c,insert,56,51,0,1,restored-delivered,"P102 restore original-length excluded layout; standalone #line removed, selected source and original mappings exact. See s23-xms-review.md; batch cached build0,dual26,XMS138+8/0,Full32/32 verified."
-X07322,src/non-mvdm/base/ntdll/csrutil.c,replace,22,22,222,9,unreviewed,
-X07323,src/non-mvdm/base/ntdll/csrutil.c,replace,299,86,1,1,unreviewed,
-X07324,src/non-mvdm/base/ntdll/csrutil.c,replace,435,222,1,1,unreviewed,
-X07325,src/non-mvdm/base/ntdll/csrutil.c,insert,790,577,0,3,unreviewed,
-X07326,src/non-mvdm/base/ntdll/csrutil.c,replace,814,604,1,1,unreviewed,
-X07327,src/non-mvdm/base/ntos/ex/probe.c,replace,25,25,1,3,unreviewed,
-X07328,src/non-mvdm/base/ntos/ex/probe.c,insert,34,35,0,1,unreviewed,
-X07329,src/non-mvdm/base/ntos/rtl/environ.c,insert,34,30,0,1,unreviewed,
-X07330,src/non-mvdm/base/ntos/rtl/error.c,insert,34,29,0,1,unreviewed,
-X07331,src/non-mvdm/base/ntos/rtl/generr.c,replace,23,23,7,2,unreviewed,
+X07322,src/non-mvdm/base/ntdll/csrutil.c,replace,22,22,222,6,pending-owner-decision,S26 P1 verified: docs/etc/evidence/t485-s26/p1-result.json; residual owner decision pending.
+X07323,src/non-mvdm/base/ntdll/csrutil.c,replace,299,83,1,1,pending-owner-decision,S26 P1 verified: docs/etc/evidence/t485-s26/p1-result.json; residual owner decision pending.
+X07324,src/non-mvdm/base/ntdll/csrutil.c,replace,435,219,1,1,pending-owner-decision,S26 P1 verified: docs/etc/evidence/t485-s26/p1-result.json; residual owner decision pending.
+X07325,src/non-mvdm/base/ntdll/csrutil.c,insert,790,574,0,3,pending-owner-decision,S26 P1 verified: docs/etc/evidence/t485-s26/p1-result.json; residual owner decision pending.
+X07326,src/non-mvdm/base/ntdll/csrutil.c,replace,814,601,1,1,pending-owner-decision,S26 P1 verified: docs/etc/evidence/t485-s26/p1-result.json; residual owner decision pending.
+X07327,src/non-mvdm/base/ntos/ex/probe.c,replace,25,25,1,3,pending-owner-decision,S26: original kernel exp.h requires unavailable kernel environment; B binds public address/exception services. Original algorithms unchanged. See t485-s26/README.md.
+X07328,src/non-mvdm/base/ntos/ex/probe.c,insert,34,35,0,0,restored-verified-independent,S26: original excluded-body line extent restored; redundant #line removed.
+X07329,src/non-mvdm/base/ntos/rtl/environ.c,insert,34,30,0,0,restored-verified-independent,S26: retained bytes and lines match original outside proven exclusion.
+X07330,src/non-mvdm/base/ntos/rtl/error.c,insert,34,29,0,0,restored-verified-independent,S26: retained bytes and lines match original outside proven exclusion.
+X07331,src/non-mvdm/base/ntos/rtl/generr.c,replace,23,23,3,2,pending-owner-decision,S26 restores four original SDK/status includes; finite build binding replaces three historical NT headers. Entire CodePairs unchanged; generated error.h matches pre-change control byte-for-byte; S26 P1 build and targeted tests passed.
 X07332,src/non-mvdm/base/ntos/rtl/i386/movemem.asm,insert,798,798,0,1,unreviewed,
 X07333,src/non-mvdm/base/win32/client/vdm.c,replace,21,21,2,5,unreviewed,
 X07334,src/non-mvdm/base/win32/client/vdm.c,insert,25,28,0,15,unreviewed,

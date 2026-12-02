@@ -1,1 +1,8 @@
 id,path,remaining_points,remaining_lines,necessity_evidence,minimal_alternative,owner_decision
+X07322,src/non-mvdm/base/ntdll/csrutil.c,1,228,docs/etc/evidence/t485-s26/README.md,See per-point source/ABI evidence; three redundant header lines removed; no new provider or state.,pending
+X07323,src/non-mvdm/base/ntdll/csrutil.c,1,2,docs/etc/evidence/t485-s26/README.md,See per-point source/ABI evidence; three redundant header lines removed; no new provider or state.,pending
+X07324,src/non-mvdm/base/ntdll/csrutil.c,1,2,docs/etc/evidence/t485-s26/README.md,See per-point source/ABI evidence; three redundant header lines removed; no new provider or state.,pending
+X07325,src/non-mvdm/base/ntdll/csrutil.c,1,3,docs/etc/evidence/t485-s26/README.md,See per-point source/ABI evidence; three redundant header lines removed; no new provider or state.,pending
+X07326,src/non-mvdm/base/ntdll/csrutil.c,1,2,docs/etc/evidence/t485-s26/README.md,See per-point source/ABI evidence; three redundant header lines removed; no new provider or state.,pending
+X07327,src/non-mvdm/base/ntos/ex/probe.c,1,4,docs/etc/evidence/t485-s26/README.md,Original algorithm retained; kernel exp.h cannot supply user-mode process limit and exception providers. Typed B bindings only.,pending
+X07331,src/non-mvdm/base/ntos/rtl/generr.c,1,5,docs/etc/evidence/t485-s26/README.md,Restore four original includes; preserve host-only error-constant carrier without kernel headers or added declaration graph.,pending

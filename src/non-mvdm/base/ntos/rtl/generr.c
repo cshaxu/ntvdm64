@@ -21,7 +21,11 @@ Revision History:
 --*/
 
 #include "rtl-error-bindings.h"
-#line 30
+#line 26
+#include <windef.h>
+#include <winbase.h>
+#include <wtypes.h>
+#include <status.h>
 #include "stdio.h"
 #include "stdarg.h"
 #include "stdlib.h"

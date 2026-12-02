@@ -1,0 +1,142 @@
+# S26 independent non-mvdm audit
+
+Owner admission: parallel worktree, 2026-12-02. Branch
+codex/t485-s26-non-mvdm forks21a1d4b889a8b68a3560f3047168598162b2e01d.
+Main S25 source, build and publication remain untouched. Merge only on owner
+instruction. Worktree publication/testing is independent, not integrated delivery.
+
+## Baseline and ordering
+
+The unchanged scanner tools/audit/inventory-host-mirror-diffs.py completed
+with exit0. [Baseline](baseline.json) records the pinned XP object, scanner
+identity and full population; [files](files.csv) records each non-mvdm input.
+267files:157byte-identical,11additional nonerror-identical,99differing;
+881points/32920lines remain. Unresolved exclusion pairings0.
+Original guest1746 files exact. No original guest or production source changed.
+
+Use existing s22-points.csv IDs, not the fresh scanner's regenerated IDs.
+Per-file order and original-line order follow the current register. A matching
+hash permits identity reuse; it does not prove a semantic disposition.
+
+## First-file admission snapshot: base/ntdll/csrutil.c
+
+Current SHA256500341ae7191e537587f47fc4936b03cd2c7893767174a39aadcdbc3d2deb56a.
+Five points,225removed/15added=240lines, no excluded bodies. Ten original
+capture/probe functions remain. X07322-X07326 are under source review.
+
+| Point | Original location and scale | Current evidence and next determination |
+| --- | --- | --- |
+| X07322 |22-243,-222/+9|Original CsrClientCallServer requires CsrPortHandle, CsrPortMemoryRemoteDelta, server dispatch and NtRequestWaitReplyPort. Original CsrGetProcessId needs the CSR connection's CsrProcessId. None of these globals is provided by current selected sources. B base_dispatch.c owns the admitted standalone BASE request entry. Restoring a host CSR call is not an equivalent transport. Check whether the replacement declaration set has any removable redundancy before final disposition.|
+| X07323 |299,-1/+1|Native x64 launcher selects this allocation source; CsrAllocateMessagePointer returns typed STARTUPINFOA storage consumed by vdm.c and common/base_srv/base_command.c. Pointer-width rounding needs pointer-width worst-case total padding; preserve the matching allocation bound when assessing X07324.|
+| X07324 |435,-1/+1|vdm.c allocates byte strings followed by STARTUPINFOA and directly dereferences the latter. base_command.c also assigns the whole structure. Original4byte increments do not guarantee x64 STARTUPINFOA alignment8. This is a native type ABI requirement, not proof from a test expecting current constants.|
+| X07325 |790,+3|GetSystemInfo supplies the address ceiling without importing CSR initialization; #line790 restores the following original location. Review jointly with X07326.|
+| X07326 |814,-1/+1|The public MaximumApplicationAddress corresponds to original BasicInfo.MaximumUserModeAddress; original XP process.c assignment is recorded in S14 P7. Restoring only the global spelling leaves no provider. Do not create equivalent autonomous state merely to hide this difference.|
+
+Historical S14 P7 review is a source pointer, not blanket retention approval.
+The existing native capture test checks alignment but is not by itself evidence
+of production necessity. No point is yet entered as an owner decision; no file
+is claimed complete while header/minimality review remains open.
+
+## Initial progress snapshot
+
+Completed diff files0/99; audited-final points0/881; restored/delivered0;
+local restorations0; approved retains0; pending decisions0; current investigation5;
+unstarted points876. Actual mirror delta0points/0lines. Build/publication/runtime
+checks not yet required by a production edit; branch admission is uncommitted.
+## File source-review conclusion
+
+X07322 removes the duplicate LPC include (nt.h already includes it), discarded
+CAPTURE_TAG macro argument definition, and added comment. Remaining point is
+222removed/6added. X07323-X07326 unchanged. No #error bodies; #line244 and
+#line790 remain at their original logical continuations. Nonerror diff
+5/240 ->5/237: point delta0, line delta-3. No algorithm or ABI change.
+
+Five evidenced residuals enter the existing pending-decision ledger, not a
+second exception register. File source review complete1/99; remaining98.
+Audited5/881; fully restored0; minimized1; residual pending5; approved0.
+Build/publication/runtime verification remains pending; no delivery claim.
+
+## Subsequent probe and RTL format review
+
+The preceding progress snapshots are chronological. Current progress supersedes
+them:4/99 differing files source-reviewed;9/881 initial points reviewed;
+3points fully restored locally (not delivered),1partially minimized,
+6residual points pending owner decision,0approved,0delivered.
+Current non-mvdm878points/32914lines,97differing files; cumulative reduction
+3points/6lines. First-four metrics are recorded below and in the main CSV.
+
+| File | Before points/lines | After points/lines | Evidence |
+| --- | --- | --- | --- |
+| csrutil.c |5/240|5/237|Duplicate include is already provided by nt.h; unused CAPTURE_TAG argument is discarded by MAKE_CSRPORT_TAG; only added comment removed.|
+| probe.c |2/5|1/4|Two original pragma lines replaced by #error plus blank; following original logical positions restored without #line34. B binding supplies only native exception and process-limit operations; original algorithm unchanged. WOW32 alone selects this unit as x86, so retained upstream WOW64 branch is not removed.|
+| environ.c |1/1|0/0|Five-line original excluded pragma extent retained; bytes outside original exclusion now exact.|
+| error.c |1/1|0/0|Six-line original excluded pragma extent retained; bytes outside original exclusion now exact.|
+
+No new exclusion, state, callback or outward dependency. Existing original
+conditional guards and #error remain. probe.c #line26 remains necessary for
+the header replacement; all later original line positions are preserved.
+These are declaration/reference/comment and diagnostic-only changes; batch
+build is not yet triggered. Runtime/publication/commit delivery is pending.
+
+## Fifth file and P1 build
+
+X07331 generr.c:1/9 ->1/5. Restored original windef/winbase/wtypes/status
+includes; removed duplicate wtypes/status includes from the build carrier.
+Original ntos/ntrtl/nturtl imports are not in this native generator's include
+closure. The carrier supplies SDK Windows/NT status definitions, not kernel
+services. Complete CodePairs data and generator are unchanged. #line26 keeps
+all following original line numbers. Generated error-table identity remains
+an explicit build verification requirement, not an assumed pass.
+
+Current source review5/99files,10/881points; locally restored3points,
+minimized2points,7residual points pending decision. Remaining non-mvdm
+878points/32910lines; cumulative reduction3points/10lines. No delivered fixes.
+
+P1 build first failed during configure because the managed C:/Users/neko/.codex
+path traverses the O:/.codex junction. Same registered worktree is now used by
+its physical O:/.codex/worktrees/t485-s26-non-mvdm/ntvdm64 path. No build policy
+change or main-worktree cache reuse. Background build PID16272; logs under
+build/t485-s26/p1/build-physical.*. Inspect completion before recording success.
+
+## Verification updates
+
+The first physical-path build failed in CMake's compiler self-test with C1902
+(PDB manager), before product compilation. Retrying the unchanged source in the
+normal host execution context passed compiler detection; full build continues.
+The pre-change generr source/header control compiled successfully and generated
+an error.h byte-identical to the final candidate: SHA256
+F1E9B2DD97CB9DAB6FB7EF3BFADBF1A5AB3543F9686B0E630B9F468CF7CE6EAC.
+Control exit0 and fc reports no differences. This proves table identity only,
+not full product acceptance. Initial governance rejected the missing S25 closure;
+explicit owner-authorized parallel reservation is now checked without claiming
+S25 closed. A subsequent encoding check caught documentation-only mojibake,
+which was corrected before retry. Neither failure is omitted from evidence.
+
+## P1 final verification
+
+[Receipt](p1-result.json) supersedes earlier pending build/publication snapshots.
+Cached full build exit0. Thirteen images published to this worktree assets and
+owned O:/tmp/nD1C;26 hashes checked. Eight native ABI fixtures pass, including
+3475 capture checks per architecture. Original WOW probe errors0. Published
+COMMAND produces S26_CAPTURE_ENV_OK and exits0; owned runtime processes cleaned.
+No Windows desktop Full claim. Full remains due after ten files and at S closure.
+
+Final source review5/99 files,10/881 baseline points:3fully restored and verified
+independently,2partially minimized (included in7residual pending decisions),
+0approved retained,0local unverified restorations,0unfinished investigations,
+871unreviewed points. Main-worktree integration and shared publication remain0.
+
+Full nonguest census:1340files;799byte-identical;1069nonerror-identical;
+271nonerror-differing;2247points/39335lines. Prebatch1067/273 and2250/39345;
+net2more nonerror-identical files,3fewer points,10fewer lines. Original guest
+1746files remain byte-identical. Unresolved exclusion pairs0. No baseline change.
+
+Setup failures retained:missing isolated WLINK prevented the first staging;
+existing toolchain files were copied into this worktree's build/.tools, never
+linked to main build products. A temporary fixture path was corrected before
+WOW probe execution. Publication scripting first encountered PS array wrapping
+and then unavailable Get-FileHash; corrected using the existing package hash
+helper and reused the same owned runtime. Final26hash checks passed. No product
+source was changed to bypass any of these setup failures.
+
+Next file in DIR order:base/ntos/rtl/i386/movemem.asm.

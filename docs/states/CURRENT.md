@@ -2,65 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T485 S25** (Ordinary Mode), XP production-contract reconciliation.
-S24 closes with P42 ca69a5c13 and Full33/33.
-[Closure](../etc/evidence/t485-s24/closure.md),
-[final receipt](../etc/evidence/t485-s24/p42-result.json).
-All159 migration directories remain complete. Continue S25, S26 and S27
-under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
+**Active: M0 T485 S26** (Ordinary Mode, owner-authorized independent worktree).
+Main-worktree S25 continues separately. Do not merge this branch or overwrite
+its runtime publication until the owner requests integration.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S25, Ordinary Mode. |
 | Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner authorizes automatic S25 admission after successful S24 closure and full XP upgrade, beyond the four known defects. |
-| Objective | Reconcile production interfaces and providers with XP SP1; remove or upgrade remaining NT4 contracts while preserving modern-host integration. |
-| Reference Baseline | S24 P42 ca69a5c13, Full33/33; pinned XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing159-directory migration and audit records. |
-| Files And ABI Surface | WOW color/brush providers, console pseudo-handle classification, DEM completion ABI, USER registration profile; expand to all evidenced remaining production legacy consumers and providers. |
+| Parallel S Reservation | M0 T485 S25; owner-authorized independent worktree; [admission evidence](../etc/evidence/t485-s26/README.md) |
+| Identifier Mode | M0 T485 S26, Ordinary Mode, independent worktree. |
+| Admission And Approval | Owner explicitly admits S26 in parallel with S25 on 2026-12-02, with a separate worktree and later owner-directed integration. |
+| Objective | Minimize every non-excluded non-mvdm mirror difference against pinned XP SP1; retain only differences supported by concrete evidence. |
+| Reference Baseline | Branch fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
+| Files And ABI Surface | src/non-mvdm in DIR order; coupled compat/build/test changes only when necessary and architecture-compliant. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Ordinary P: cached full build, dual publication, relevant final-package tests, commit/push. Every ten completed files and S closure: Full, retaining valid unchanged gates. |
-| Expected Markers | Caller/provider agreement with XP ABI and semantics, meaningful positive/negative regressions, no unsupported legacy production contract silently retained. |
-| Asset Needs | Existing pinned source objects, original XP runtime media, cached build and owned native/guest fixtures. |
-| Constraints | Preserve unrelated edits and original guest. S24 mirror read-only constraint no longer applies; normal mirror approvals and minimality rules remain. No duplicate state authority or outward dependency. |
-| Non-goals | S26 whole non-mvdm diff minimization, S27 final reconciliation, Win95 restart-to-DOS queued outside T485. Historical provenance names are not production defects. |
-| Reporting Requirements | Per-file issue/caller/provider evidence, mirror points/lines before-after, full census and delta for mirror commits, verification/publication/delivery status and cumulative inventory. |
-| Stop Conditions | Material unapproved mirror growth or architecture change requires approval; resolve contradicted evidence before changing production. |
-| Exit Criteria | All production contract findings resolved with current evidence, complete inventory beyond four initial defects, final Full and coherent publication committed/pushed. |
-| Original Owner Request | Finish S24, automatically enter S25 and correctly upgrade all components to XP baseline; S26 then minimizes non-mvdm mirror diff. |
-| Similar-Issue Sweep | Legacy structure widths, counts, masks, registration constants and matching actual providers across production components. |
+| Verification | Cached full build and relevant tests per substantive batch; Full every ten completed audit files and at closure. Publish only worktree-owned assets and isolated runtime, never shared O:/WINNT during parallel work. |
+| Expected Markers | Original-first dispositions, complete call-chain evidence for residuals, nonerror point/line reduction without shifted complexity or outward dependencies. |
+| Asset Needs | Pinned local XP objects, existing original guest archive, worktree-owned build cache and isolated runtime. |
+| Constraints | Preserve S25 and original guest; no lib-nxvm changes; no unauthorized mirror growth; no shared build trees or publication. |
+| Non-goals | S25 production-contract sweep, S27 guest reconciliation, merge into main before owner instruction. |
+| Reporting Requirements | Each file entry/exit: points/lines and deltas, evidence, verification, cumulative progress and current total; distinguish local verification from integrated delivery. |
+| Stop Conditions | Material unapproved mirror growth or architectural change requires approval; missing evidence requires investigation, not automatic retention. |
+| Exit Criteria | All non-mvdm residuals adjudicated; required independent build/publication/tests and branch delivery complete. Integration and shared publication remain explicitly pending owner instruction. |
+| Original Owner Request | Execute S26 in a separate worktree concurrently with S25; overlay changes only after owner instruction. |
+| Similar-Issue Sweep | Unconditional omitted functions/declarations/tables, unnecessary guards, formatting and ABI adaptations across every retained branch. |
 
-## S25 Progress
+## S26 Progress
 
-Owner correction: the four initial production defects were delivered in P1-P4.
-Latest owner direction: complete the current Full five-step delivery, then
-continue S25 with a frozen DIR-ordered complete file audit. Do not close S25
-or admit S26 at this checkpoint. Reuse completed reviews and deliveries;
-review only uncovered portions of each file, without repeating valid evidence.
-The1873-input inventory supplies scope/identity, not whole-file completion.
-Preserve additional delivered repairs. Owner explicitly excludes journal hook
-recording/playback; fixed FALSE remains, without desktop-state adaptation.
-
-Original four repairs were delivered in P1-P4; additional delivered findings
-and unchanged reviews remain in the [contract register](../etc/evidence/t485-s25/contracts.csv).
-It contains19 repair groups,15 verified unchanged groups and one owner-approved
-unsupported journal recording/playback boundary. These are not whole-file counts.
-Detailed delivery evidence: [P1](../etc/evidence/t485-s25/p1.md), [P2](../etc/evidence/t485-s25/p2.md), [P3](../etc/evidence/t485-s25/p3.md), [P4](../etc/evidence/t485-s25/p4.md), [P5](../etc/evidence/t485-s25/p5.md), [P6](../etc/evidence/t485-s25/p6.md), [P7](../etc/evidence/t485-s25/p7.md), [P8](../etc/evidence/t485-s25/p8.md), [P9](../etc/evidence/t485-s25/p9.md), [P10](../etc/evidence/t485-s25/p10.md), [P11](../etc/evidence/t485-s25/p11.md), [P12](../etc/evidence/t485-s25/p12.md), [P13](../etc/evidence/t485-s25/p13.md), [P14](../etc/evidence/t485-s25/p14.md), [P15](../etc/evidence/t485-s25/p15.md), [P16](../etc/evidence/t485-s25/p16.md), [P17](../etc/evidence/t485-s25/p17.md).
-[P18](../etc/evidence/t485-s25/p18.md) completed cached build0,dual26 and
-Full33/33. All3086 mirror and1873 production-input hashes match; product source
-is unchanged since P17. Native lifecycle24-group evidence and P18 passes may be
-reused only while their relevant inputs remain unchanged. S25 is not closed.
-
-[Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
-1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed65/1873 unchanged production files, through common/rpc/worker_control.h.
-Next compat/base_capture_heap.c. Owner-authorized parallel contiguous reviews
-are reconciled in DIR order; assignment alone never counts as completion.
-P22 repairs two associated stale package tests; both targeted gates pass,
-including the corrected missing-component negative. No production/mirror delta.
-Checkpoints20-60 reuse P18 Full33 after1873 source/26 published-image and Full
-input identity checks. Detailed attempts and conclusions remain in the ledger.
+Independent branch codex/t485-s26-non-mvdm forks the recorded S25 commit.
+[Ordered audit and baseline](../etc/evidence/t485-s26/README.md):267files,
+99initial differing files,881points/32920lines. Source-reviewed5/99files and
+10/881points; locally restored3points and minimized2;7residual decisions pending.
+Current878points/32910lines,97differing files. P1 cached full build, independent dual publication and targeted verification passed;
+branch commit/push in progress. Three restored points verified independently;
+no integrated delivery claim. Next base/ntos/rtl/i386/movemem.asm.
+Main S25 is untouched. [Working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## Side audio follow-up
 
