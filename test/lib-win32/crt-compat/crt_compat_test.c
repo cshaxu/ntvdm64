@@ -17,6 +17,11 @@ int main(void)
     if (sscanf("invalid", "%d", &number) != 0) return 3;
     if (_swprintf(wide, L"%ls:%d", L"wide", 37) != 7 ||
         wcscmp(wide, L"wide:37") != 0) return 4;
+    /* XP BaseClient STARTF_USEHOTKEY passes WCHAR reserved text through %s. */
+    if (_swprintf(wide, L"hotkey.%u %s", 37u, L"reserved") != 18 ||
+        wcscmp(wide, L"hotkey.37 reserved") != 0) return 5;
+    if (_swprintf(wide, L"hotkey.%u %s", 37u, L"") != 10 ||
+        wcscmp(wide, L"hotkey.37 ") != 0) return 6;
     puts("PASS CRT compatibility formatting, scanning and failure");
     return 0;
 }

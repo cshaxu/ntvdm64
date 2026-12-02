@@ -38,7 +38,7 @@ static void trace_named_class(HINSTANCE module, const UNICODE_STRING *name,
     ATOM atom, const void *result)
 {
     char path[MAX_PATH], line[320], class_name[96] = "<invalid>";
-    DWORD written, bytes, saved = GetLastError();
+    DWORD written, bytes, path_length, saved = GetLastError();
     HANDLE file;
     if (name && name->Buffer && name->Length && HIWORD(name->Buffer)) {
         int copied = WideCharToMultiByte(CP_ACP, 0, name->Buffer,
@@ -46,8 +46,9 @@ static void trace_named_class(HINSTANCE module, const UNICODE_STRING *name,
             (int)sizeof(class_name) - 1, NULL, NULL);
         if (copied > 0) class_name[copied] = '\0';
     }
-    if (!GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH", path,
-            sizeof(path))) { SetLastError(saved); return; }
+    path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path)) { SetLastError(saved); return; }
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) { SetLastError(saved); return; }

@@ -54,9 +54,13 @@ reused only while their relevant inputs remain unchanged. S25 is not closed.
 
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed111/1873 contract reviews, through compat/mvdm_redirector_guest_copy.c.
-Next compat/mvdm_shadow_registry.c. Owner-authorized parallel contiguous reviews
-are reconciled in DIR order; assignment alone never counts as completion.
+Reviewed1873/1873 production inputs in frozen DIR order; completed1870,
+including1859 unchanged and11 repaired in the ordered pass. Three reviewed
+files still require verified repair:165,166 (WOW class tracing) and1679
+(XP dialog pointer projection). P24 corrected eight files in registry, RTL,
+WOW trace and CRT contracts. [P24](../etc/evidence/t485-s25/p24-result.json)
+records cached build, dual26, targeted checks and Full33/33. It also records
+the rebuilt CCPU fixture checks supplementing P23. No mirror source changed.
 P22 repairs two associated stale package tests; both targeted gates pass,
 including the corrected missing-component negative. No production/mirror delta.
 Checkpoints20-60 reuse P18 Full33 after1873 source/26 published-image and Full

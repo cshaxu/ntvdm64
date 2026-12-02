@@ -8,6 +8,7 @@
  */
 #include <stdarg.h>
 #include <stddef.h>
+#include <corecrt_stdio_config.h>
 
 extern int __cdecl __stdio_common_vsprintf(unsigned __int64 options,
                                             char *buffer,
@@ -60,7 +61,8 @@ int __cdecl _swprintf(wchar_t *buffer, const wchar_t *format, ...)
     int result;
 
     va_start(arguments, format);
-    result=__stdio_common_vswprintf(0u,buffer,(size_t)-1,format,NULL,arguments);
+    result=__stdio_common_vswprintf(_CRT_INTERNAL_PRINTF_LEGACY_WIDE_SPECIFIERS,
+        buffer,(size_t)-1,format,NULL,arguments);
     va_end(arguments);
     return result;
 }
