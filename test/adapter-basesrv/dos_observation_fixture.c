@@ -13,7 +13,6 @@ int main(void)
     CHECK(service && self && !OpenNtBaseServiceConnect(service,self,&worker,&generation));
     watch.service=service;watch.kind=OPENNT_BASE_WORKER_DOS;watch.process=worker->process;
     InitializeListHead(&watch.management_labels);
-    InitializeListHead(&watch.management_labels);
     EnterCriticalSection(&service->lock);
     worker->process.fVDM=TRUE;InsertTailList(&service->worker_watches,&watch.link);
     CHECK(!service_observation_dos_bind(service,generation,500,1,L"ROOT.COM"));
@@ -65,8 +64,49 @@ int main(void)
         CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
         CHECK(service->observation_count==1); /* Resident reuse cannot fill a history quota. */
     }
-    EnterCriticalSection(&service->lock);RemoveEntryList(&watch.link);worker->process.fVDM=FALSE;LeaveCriticalSection(&service->lock);
+    {
+        /* Deliver the actual termination callback after a real process exit.
+         * The trusted watch seed isolates observation retirement, not worker
+         * admission or registration of the production process wait. */
+        OPENNT_BASE_WORKER_WATCH *dead=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*dead));
+        WCHAR image[MAX_PATH],line[MAX_PATH+32];STARTUPINFOW startup={sizeof(startup)};
+        PROCESS_INFORMATION child={0};DWORD dead_generation=generation+100;
+        CHECK(dead && GetModuleFileNameW(NULL,image,MAX_PATH));
+        swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
+        CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        dead->service=service;dead->kind=OPENNT_BASE_WORKER_DOS;
+        dead->process.SequenceNumber=dead_generation;
+        dead->process.ClientId.UniqueProcess=(HANDLE)(ULONG_PTR)child.dwProcessId;
+        CHECK(DuplicateHandle(GetCurrentProcess(),child.hProcess,GetCurrentProcess(),
+            &dead->process.ProcessHandle,0,FALSE,DUPLICATE_SAME_ACCESS));
+        InitializeListHead(&dead->management_labels);InitializeListHead(&dead->wow_task_closes);
+        EnterCriticalSection(&service->lock);
+        InsertTailList(&service->worker_watches,&dead->link);
+        CHECK(!service_observation_dos_bind(service,dead_generation,600,2,L"MISSING-EXIT.COM"));
+        service_observation_bind(service,dead_generation,3,self);
+        CHECK(service->observation_count==3);
+        LeaveCriticalSection(&service->lock);
+        CHECK(TerminateProcess(child.hProcess,23) && WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
+        service_worker_terminated(dead,FALSE);
+        EnterCriticalSection(&service->lock);
+        CHECK(!service_find_worker_watch(service,dead_generation) && service->observation_count==2);
+        CHECK(service_observation_native_direct(service,dead_generation,3));
+        service_observation_dos_retire(service,dead_generation); /* Repeated retirement is harmless. */
+        CHECK(service->observation_count==2);
+        LeaveCriticalSection(&service->lock);
+        CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&coverage,&rows,&count) && count==1 && rows[0].node==500);
+        HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+        CloseHandle(child.hThread);CloseHandle(child.hProcess);
+    }
+    /* Missing internal EXIT is removed too; it cannot complete a Direct task. */
+    fact.occurrence=304;fact.event=DOS_OBSERVATION_ENTER;
+    CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
+    CHECK(service->observation_count==3);
+    EnterCriticalSection(&service->lock);
+    service_observation_dos_retire(service,generation);
+    CHECK(service->observation_count==1 && service_observation_native_direct(service,generation+100,3));
+    RemoveEntryList(&watch.link);worker->process.fVDM=FALSE;LeaveCriticalSection(&service->lock);
     CHECK(OpenNtBaseServiceDisconnect(worker)==ERROR_SUCCESS);CHECK(OpenNtBaseServiceIsEmpty(service));CHECK(OpenNtBaseServiceStop(service));
     CloseHandle(self);
-    puts("PASS unit DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty, scope/quota and non-retention");return 0;
+    puts("PASS unit DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty, scope/quota, dead-worker retirement and surviving native observation");return 0;
 }

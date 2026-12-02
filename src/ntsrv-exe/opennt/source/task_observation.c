@@ -78,6 +78,16 @@ void service_observation_dos_forget(OPENNT_BASE_SERVICE *service,DWORD generatio
     }
 }
 
+void service_observation_dos_retire(OPENNT_BASE_SERVICE *service,DWORD generation)
+{
+    LIST_ENTRY *link=service->observations.Flink;
+    while(link!=&service->observations) {
+        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
+        link=link->Flink;
+        if(node->generation==generation && !node->process)observation_delete(node);
+    }
+}
+
 static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
     DWORD direct_request,HANDLE process,uint64_t parent,DWORD flags,SERVICE_OBSERVATION **out)
 {
@@ -382,15 +392,7 @@ DWORD service_observation_native_tree(OPENNT_BASE_SERVICE *service,OPENNT_BASE_W
 
 void service_observation_stop(OPENNT_BASE_SERVICE *service)
 {
-    /* Calls are drained. Callback may need service->lock, so never hold it
-     * while unregistering/draining or free a still-observed process handle. */
-    while(!IsListEmpty(&service->observations)) {
-        LIST_ENTRY *entry=RemoveHeadList(&service->observations);
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(entry,SERVICE_OBSERVATION,link);
-        if(node->wait && !win32_process_observation_drain(node->wait))
-            RaiseFailFastException(NULL,NULL,0);
-        if(node->process)CloseHandle(node->process);
-        HeapFree(GetProcessHeap(),0,node);
-    }
-    service->observation_count=0;
+    /* Calls are drained; the event-only callback never takes the service lock. */
+    while(!IsListEmpty(&service->observations))
+        observation_delete(CONTAINING_RECORD(service->observations.Flink,SERVICE_OBSERVATION,link));
 }

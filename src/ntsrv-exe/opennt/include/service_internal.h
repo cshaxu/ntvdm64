@@ -376,6 +376,7 @@ void service_observation_copy(OPENNT_BASE_SERVICE *,DWORD,common_task_trace_node
 void service_observation_stop(OPENNT_BASE_SERVICE *);
 void service_observation_prune(OPENNT_BASE_SERVICE *); /* Service lock held. */
 void service_observation_dos_forget(OPENNT_BASE_SERVICE *,DWORD,uint64_t);
+void service_observation_dos_retire(OPENNT_BASE_SERVICE *,DWORD);
 DWORD service_append_management(OPENNT_BASE_WORKER_INFO **,uint32_t *,uint32_t *,
     const OPENNT_BASE_WORKER_INFO *);
 DWORD service_observation_native_tree(OPENNT_BASE_SERVICE *,OPENNT_BASE_WORKER_INFO **,

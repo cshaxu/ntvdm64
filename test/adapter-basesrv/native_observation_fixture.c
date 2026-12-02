@@ -55,9 +55,10 @@ int main(void)
         }
         LeaveCriticalSection(&service->lock);
         CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&actual) && actual==8);
-        CHECK(tree[0].key.generation==23 && tree[1].key.generation==21 && tree[2].key.generation==22);
-        CHECK(tree[3].key.generation==24 && tree[4].key.generation==20);
-        CHECK(tree[5].key.category==MANAGEMENT_NATIVE_TASK && tree[6].parent.object==tree[5].key.object);
+        CHECK(tree[0].key.generation==22); /* WOW group, then the intact native tree. */
+        CHECK(tree[1].key.category==MANAGEMENT_NATIVE_TASK && tree[2].parent.object==tree[1].key.object);
+        CHECK(tree[3].key.generation==24 && tree[4].key.generation==23 &&
+            tree[5].key.generation==20 && tree[6].key.generation==21 && tree[7].key.generation==7);
         HeapFree(GetProcessHeap(),0,tree);
         EnterCriticalSection(&service->lock);
         for(uint32_t index=0;index<5;++index)RemoveEntryList(&seeded[index].link);

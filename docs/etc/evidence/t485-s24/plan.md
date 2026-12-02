@@ -84,3 +84,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P21 native result lookup](p21.md): cached build, dual publication, five service fixtures and four final-package native cases passed; containing P21 commit.
 
 - [P22 connection failure cleanup](p22.md): cached build, dual publication, five rollback cases and Product8/8 passed; containing P22 commit.
+
+- [P23 DOS observation retirement](p23.md): cached build, dual publication, DOS/native lifecycle fixtures and Product8/8 passed; containing P23 commit.

@@ -130,6 +130,7 @@ VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
         connection->retired=TRUE;
         InsertTailList(&watch->service->retired_connections,&connection->retired_link);
     }
+    service_observation_dos_retire(watch->service,watch->process.SequenceNumber);
     RemoveEntryList(&watch->link);
     service_release_frontend_association(watch->frontend_association);watch->frontend_association=NULL;
     if(root_generation)service_advance_terminal_root_retire(watch->service,root_generation);
