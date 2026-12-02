@@ -2,36 +2,44 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T485 S25 is closed. T485 remains open.
+**Active: M0 T485 S25** (Ordinary Mode), reopened by the owner for non-production contracts.
 S24 closes with P42 ca69a5c13 and Full33/33.
 [Closure](../etc/evidence/t485-s24/closure.md),
 [final receipt](../etc/evidence/t485-s24/p42-result.json).
 All159 migration directories remain complete. Continue S25, S26 and S27
 under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
-## S25 Closure Scope
+## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T485 S25, Ordinary Mode. |
 | Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Admission And Approval | Owner authorizes automatic S25 admission after successful S24 closure and full XP upgrade, beyond the four known defects. |
-| Objective | Reconcile production interfaces and providers with XP SP1; remove or upgrade remaining NT4 contracts while preserving modern-host integration. |
-| Reference Baseline | S24 P42 ca69a5c13, Full33/33; pinned XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing159-directory migration and audit records. |
-| Files And ABI Surface | WOW color/brush providers, console pseudo-handle classification, DEM completion ABI, USER registration profile; expand to all evidenced remaining production legacy consumers and providers. |
+| Admission And Approval | Owner reopens S25 on 2026-12-02 to reconcile non-production code. P25 is the delivered production checkpoint. |
+| Objective | Make active tests, tools, addons and workflows runnable with the XP package and current providers; repair or retire confirmed stale artifacts. |
+| Reference Baseline | P25 e88c90e96, production1873/1873 and Full33/33; pinned XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
+| Files And ABI Surface | DIR-ordered tracked test, tools, src/addon and .github inputs. Record entry point, actual dependencies, expected contract and verification. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
 | Verification | Ordinary P: cached full build, dual publication, relevant final-package tests, commit/push. Every ten completed files and S closure: Full, retaining valid unchanged gates. |
-| Expected Markers | Caller/provider agreement with XP ABI and semantics, meaningful positive/negative regressions, no unsupported legacy production contract silently retained. |
-| Asset Needs | Existing pinned source objects, original XP runtime media, cached build and owned native/guest fixtures. |
+| Expected Markers | Exact observed process outcomes, package-derived expectations, current fixture providers, clean-tree inputs, isolated install/uninstall and rollback evidence. |
+| Asset Needs | P25 isolated evidence, released assets, original XP media and clean owned guest installation copies. |
 | Constraints | Preserve unrelated edits and original guest. S24 mirror read-only constraint no longer applies; normal mirror approvals and minimality rules remain. No duplicate state authority or outward dependency. |
 | Non-goals | S26 whole non-mvdm diff minimization, S27 final reconciliation, Win95 restart-to-DOS queued outside T485. Historical provenance names are not production defects. |
 | Reporting Requirements | Per-file issue/caller/provider evidence, mirror points/lines before-after, full census and delta for mirror commits, verification/publication/delivery status and cumulative inventory. |
 | Stop Conditions | Material unapproved mirror growth or architecture change requires approval; resolve contradicted evidence before changing production. |
-| Exit Criteria | All production contract findings resolved with current evidence, complete inventory beyond four initial defects, final Full and coherent publication committed/pushed. |
-| Original Owner Request | Finish S24, automatically enter S25 and correctly upgrade all components to XP baseline; S26 then minimizes non-mvdm mirror diff. |
-| Similar-Issue Sweep | Legacy structure widths, counts, masks, registration constants and matching actual providers across production components. |
+| Exit Criteria | Non-production inventory complete and confirmed defects resolved; final Full and coherent publication committed and pushed. |
+| Original Owner Request | Reopen S25 to include non-production code and act on the side session findings. |
+| Similar-Issue Sweep | Retired tools, stale header and fixture references, hidden build inputs, legacy media defaults and incorrect failure diagnostics. |
 
-## S25 Closure Record
+## S25 Production Checkpoint
+
+The reopened [non-production inventory](../etc/evidence/t485-s25/nonproduction-inputs.csv)
+freezes1902 tracked inputs at P25 in DIR order. Production evidence remains valid.
+[P26](../etc/evidence/t485-s25/p26-result.json) records307 scoped file reviews,
+including27 retirements and12 verified repairs.1595 rows await review; several
+reviewed rows still need runtime evidence or disposition. COMMAND Console and
+Window gates passed, and unchanged P25 Full results retain their package hashes.
+See the [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse
@@ -54,9 +62,9 @@ reused only while their relevant inputs remain unchanged.
 Completed1873/1873 production inputs in frozen DIR order, including1859
 unchanged and14 repaired during the ordered pass. [P25 final delivery](../etc/evidence/t485-s25/p25-result.json)
 records the two WOW class trace repairs and XP dialog pointer correction,
-cached build, dual26, targeted checks and Full33/33. No findings remain pending
-in the S25 inventory. The pre-existing cross-VM OBSERVED PSP identity issue is
-outside this XP contract correction. S26 remains the next planned S.
+cached build, dual26, targeted checks and Full33/33. No production findings
+remain pending in the ordered inventory. The pre-existing cross-VM OBSERVED PSP
+identity issue is outside this XP contract correction. S26 follows S25 closure.
 [P24](../etc/evidence/t485-s25/p24-result.json) records the earlier eight repairs
 and the rebuilt CCPU fixture checks supplementing P23.
 P22 repairs two associated stale package tests; both targeted gates pass,

@@ -38,7 +38,7 @@ worker_unit("obj/tests/dem_directory_reset_test.obj"
   "${NTVDM_REPO}/test/mvdm-host/dem_directory_reset_test.c" "${profile_8} /Gy")
 worker_link("dem-directory-reset-test.exe"
   "/nologo /OPT:REF /force:multiple /alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12 /out:$out /map:$out.map"
-  "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib legacy_stdio_definitions.lib"
+  "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/dem_directory_reset_test.obj" ${host_fixture})
 
 set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_oem_fixture_binding.h\"")

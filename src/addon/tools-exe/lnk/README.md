@@ -29,7 +29,7 @@ temporary file and atomic replacement. Inputs are bounded to 1 MiB.
 
 Build from an owned background process with `BUILD.CMD <build-output>/LNK.EXE`.
 Intermediates belong under the repository build directory. The shared add-on
-manifest owns publication, separately from the ten host components.
+manifest owns publication, separately from the host release manifest.
 
 Format references: Microsoft's [MS-SHLLINK structures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/747629b3-b5be-452a-8101-b9a2ec49978c)
 and [LinkInfo](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/6813269d-0cc8-4be2-933f-e96e8e3412dc).

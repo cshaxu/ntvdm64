@@ -35,19 +35,18 @@ Microsoft binary content are embedded in it. ABI research uses the repository's
 `doswow.h`/`demfile.c`, and the owner's existing retail Windows probe evidence.
 No new external source or redistribution rights are introduced.
 
-`test/integration/prepare-sftcon.ps1` assembles the driver/probe under
-`build/.ninja/addon/sftcon` and prepares a fresh installation under
-`O:\winnt\tests\SFT31` from `O:\W31`. Run it in an owned background process.
-It checks exact input hashes, restores the two SFT probes and verifies retail
-identity (KRNL386 retains the separately required classification byte).
-It rebases installation paths and creates independent PIFs, with DOSONLY=0.
-The original installation remains unchanged. The copied WIN.CMD launches:
+The original diagnostic `test/integration/prepare-sftcon.ps1` accepted the
+then-patched KRNL386 and WIN386 input identities. It reconstructed the two
+SFT probes in a fresh copy and retained the classification-byte patch. That
+diagnostic applies to the historical package. Current Win30 and Win31 setup
+profiles retain their original kernel bytes and load KRNLEXEC before SFTCON.
+The historical copy's `WIN.CMD` supported:
 
 - no argument: enhanced mode;
 - `/S`: standard mode;
 - `/TEST`: DOS driver probe.
 
-The bounded private-desktop runner is `test/integration/run-sftcon.ps1`.
+The historical private-desktop runner is `test/integration/run-sftcon.ps1`.
 Cases are SFTTEST, NODRIVER, WINSTD and WIN386. It must run in a desktop-capable
 background pwsh process; it uses the existing console observer and only
 dismisses recognized unavailable-serial-port dialogs for the selected worker.

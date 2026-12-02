@@ -128,6 +128,13 @@ separate ordered non-mvdm mirror audit.
 
 Record any new mirror difference in the pending diff decision tracker. Apply the existing build, publication and final-package test cadence.
 
+Owner reopened S25 after P25 to cover non-production contracts too. Keep
+the production checkpoint and review the [1902 tracked inputs](../evidence/t485-s25/nonproduction-inputs.csv)
+in DIR order. For active tests, tools, addons and workflows, record the
+entry point, actual inputs, expected contract and current evidence. Resolve
+obsolete fixtures, package-default mismatches and checkout-only failures.
+Verify install, uninstall and rollback using isolated copies before closing.
+
 ## Appended XP mirror-diff audit scope
 
 Owner addition 2026-11-29 originally planned S22-S25. Owner insertion on 2026-12-01 adds cleanup S24 and shifts the two later scopes to S25/S26 at that time. The subsequent owner insertion reserves S25 for the four production contracts and shifts non-mvdm and final reconciliation to S26/S27.

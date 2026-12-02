@@ -15,7 +15,6 @@ param(
     [switch]$OrdinaryFrontend
 )
 $ErrorActionPreference = 'Stop'
-$commandBanner = if ($XpGuestMedia) { 'Microsoft(R) Windows DOS' } else { 'Microsoft(R) Windows NT DOS' }
 if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1' -and
     $env:MVDM_OBSERVER_CAF_OWNED_CONSOLE -ne '1') {
     throw 'Window input tests require a private desktop or an explicitly owned Console; no product process was started.'
@@ -31,6 +30,20 @@ $Observer = (Resolve-Path -LiteralPath $Observer).Path
 $PackageRoot = (Resolve-Path -LiteralPath $PackageRoot).Path
 $LogRoot = (Resolve-Path -LiteralPath $LogRoot).Path
 if ($LogPrefix -notmatch '^[a-z0-9-]+$') { throw 'Invalid log prefix' }
+$binaryRoot=Get-PackageBinaryRoot $PackageRoot
+$commandPath=Join-Path $binaryRoot 'COMMAND.COM'
+$commandHash=Get-IsolatedFileSha256 $commandPath
+$guestManifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../assets/winnt-guest-manifest.json') -Raw | ConvertFrom-Json
+$xpCommand=@($guestManifest.files | Where-Object path -eq 'WINNT/SYSTEM32/COMMAND.COM')
+if ($xpCommand.Count -ne 1) { throw 'Guest manifest must declare exactly one COMMAND.COM' }
+if ($commandHash -eq $xpCommand[0].sha256) {
+    $commandBanner='Microsoft(R) Windows DOS'
+} elseif (!$XpGuestMedia -and $commandHash -eq '908A77AC617C2D741F0AA1B73F73973DCF29ADC91F092E5BCB02173C8C732C43') {
+    # OpenNT COMMAND.COM in the sealed execution-performance baselines.
+    $commandBanner='Microsoft(R) Windows NT DOS'
+} else {
+    throw "Unexpected package COMMAND.COM identity: $commandPath (SHA256 $commandHash)"
+}
 $runtimeFixtureRoot = Join-Path $PackageRoot 'tests'
 if (!(Test-Path -LiteralPath $runtimeFixtureRoot)) {
     New-Item -ItemType Directory -Path $runtimeFixtureRoot -Force | Out-Null
@@ -63,7 +76,6 @@ $generatedFixtures = @(
     (Join-Path $runtimeFixtureRoot 'D7.CMD')
 )
 $productNames = @('run16.exe','ntvdm.exe','ntsrv.exe','ntcon.exe')
-$binaryRoot=Get-PackageBinaryRoot $PackageRoot
 if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1' -and
     $env:MVDM_OBSERVER_CAF_OUTER_COMMAND -ne ('"'+(Join-Path $binaryRoot 'run16.exe')+'"')) {
     throw 'Owned-Console launcher identity does not match the selected package.'
@@ -315,11 +327,24 @@ try {
                     $path=$_.Groups[2].Value.Trim()
                     if ($path -in $productPaths) { [int]$_.Groups[1].Value }
                 })
-            $actual=[Convert]::ToUInt32([regex]::Match($record,'(?m)^exit=0x([0-9a-f]+)').Groups[1].Value,16)
-            if ($record -notmatch '(?m)^result=exited' -or $actual -ne $case.Code) {
+            $result=[regex]::Match($record,'(?m)^result=([^\r\n]+)\r?$').Groups[1].Value
+            $inputStatus=[regex]::Match($record,'(?m)^scripted-console-input=([^\r\n]+)\r?$').Groups[1].Value
+            if (!$inputStatus) { $inputStatus='unreported' }
+            if ($result -eq 'timeout') {
+                $timeout=[regex]::Match($record,'(?m)^timeout-ms=(\d+)\r?$').Groups[1].Value
+                if (!$timeout) { $timeout=$caseTimeout }
+                throw "Observation timed out for $($case.Name) after $timeout ms (scripted input: $inputStatus). Report: $report"
+            }
+            if ($result -ne 'exited') {
+                throw "Expected launcher exit for $($case.Name); observer result='$result', scripted input='$inputStatus'. Report: $report"
+            }
+            $exitCode=[regex]::Match($record,'(?im)^exit=0x([0-9a-f]{1,8})\r?$')
+            if (!$exitCode.Success) { throw "Missing or invalid launcher exit code for $($case.Name). Report: $report" }
+            $actual=[Convert]::ToUInt32($exitCode.Groups[1].Value,16)
+            if ($actual -ne $case.Code) {
                 throw "Unexpected $($case.Name) result: $actual; expected $($case.Code)"
             }
-            if (($case.Text -or $case.Edit) -and $record -notmatch '(?m)^scripted-console-input=delivered') {
+            if (($case.Text -or $case.Edit) -and $inputStatus -ne 'delivered') {
                 throw "Input not delivered: $($case.Name)"
             }
             if($env:MVDM_OBSERVER_GRAPHICS_RETURN -eq '1' -and

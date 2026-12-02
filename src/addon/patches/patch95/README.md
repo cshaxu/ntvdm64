@@ -12,10 +12,10 @@ by Run16, NTSRV, NTVDM, NTVWM or a guest.
   `JHRobotics/patcher9x` `pe/ds_decompress.c` revision
   `b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e`, under the retained MIT notice
   `DS-LICENSE.txt`.
-`BUILD.CMD` is the sole producer entry point and compiles it with the local
-MSVC Build Tools in `/W4 /WX /MT` mode. Installation and rollback ownership
-resides in `tools/win95-launch` and `tools/win95-path`; do not add a runtime
-consumer or treat these tools as guest inputs.
+`tools/build-addon.cmd patch95` compiles it with the local MSVC Build Tools
+in `/W4 /WX /MT` mode. `BUILD.CMD` delegates to the same producer and can
+copy its output to a caller-specified path. Installation and rollback ownership
+resides in `tools/win95-launch` and `tools/win95-path`.
 
 The separate src/addon/patches/path95 component produces path95.exe for path repair.
 
