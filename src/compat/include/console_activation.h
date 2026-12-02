@@ -14,17 +14,16 @@ typedef enum compat_console_activation_operation {
     CONSOLE_ACTIVATION_UNBIND_INPUT
 } compat_console_activation_operation;
 
-/* The endpoint lock protects the request and the borrowed handles. The
- * product observes the native request event and supplies the broker result. */
+/* The endpoint lock protects borrowed handles. The synchronous provider and
+ * its context remain bound for the owning console client lifetime. */
 typedef struct compat_console_activation {
     struct compat_console_endpoint *endpoint;
     struct mvdm_mouse_bridge *mouse;
     HANDLE ready, stop, failure_event;
-    HANDLE request, completed;
+    DWORD (*invoke)(void *,compat_console_activation_operation);
+    void *context;
     HANDLE released_pipe, released_peer;
     BOOL release_pending;
-    compat_console_activation_operation operation;
-    DWORD status;
 } compat_console_activation;
 
 DWORD compat_console_activate(compat_console_activation *, BOOL active);

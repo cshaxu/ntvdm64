@@ -5,6 +5,7 @@
 #include "common/base_srv/base_rpc_client.h"
 #include "ntvdm-exe/win32/console_client.h"
 #include "compat/include/console_activation.h"
+#include "compat/include/console_endpoint.h"
 #include "compat/include/command_process.h"
 #include "compat/include/wow_startup_report.h"
 #include "ntvdm-exe/win32/worker_lifecycle.h"
@@ -54,6 +55,19 @@ static BOOL native_set_display(HANDLE h,DWORD flags,COORD *size)
 static session owner;
 static HANDLE command_entered, command_release;
 
+static DWORD activation_caller,activation_seen;
+static int activation_failure=-1;
+static DWORD (*activation_provider)(void *,compat_console_activation_operation);
+static DWORD checked_activation(void *context,compat_console_activation_operation operation)
+{
+    CHECK(GetCurrentThreadId()==activation_caller);
+    activation_seen|=1u<<operation;
+    if((int)operation==activation_failure) {
+        activation_failure=-1;
+        return ERROR_WRITE_FAULT;
+    }
+    return activation_provider(context,operation);
+}
 static __declspec(thread) DWORD command_caller;
 void ntvdm_command_start_original(void *target, compat_command_child_request *request)
 {
@@ -651,6 +665,24 @@ int main(int argc,char **argv)
         prepare_error=ERROR_SUCCESS;
         CHECK(ntvdm_console_set_active(TRUE) && dos_active && prepare_calls>=4);
         puts("PASS acquisition selects current VGA geometry at worker boundary; conversion failure releases owner before guest resume");
+        {
+            compat_console_activation *activation=owner.host_context.console_endpoint->activation;
+            unsigned operation;
+            activation_provider=activation->invoke;activation_caller=GetCurrentThreadId();
+            activation_seen=0;activation->invoke=checked_activation;
+            for(operation=0;operation<=CONSOLE_ACTIVATION_UNBIND_INPUT;++operation) {
+                BOOL activate=operation==CONSOLE_ACTIVATION_OPEN || operation==CONSOLE_ACTIVATION_BIND_INPUT;
+                if(operation==CONSOLE_ACTIVATION_OPEN)CHECK(ntvdm_console_set_active(FALSE));
+                activation_failure=(int)operation;
+                CHECK(!ntvdm_console_set_active(activate) && GetLastError()==ERROR_WRITE_FAULT);
+                CHECK(activation_failure==-1);
+                CHECK(dos_active==(operation!=CONSOLE_ACTIVATION_OPEN && operation!=CONSOLE_ACTIVATION_UNBIND_INPUT));
+                CHECK(ntvdm_console_set_active(TRUE) && dos_active);
+            }
+            CHECK(activation_seen==31);
+            activation->invoke=activation_provider;
+            puts("PASS five synchronous activation providers on caller thread; each error propagated, close ownership retained and retry succeeds");
+        }
     }
     {
         HANDLE input=CreateFileA("CONIN$",GENERIC_READ|GENERIC_WRITE,

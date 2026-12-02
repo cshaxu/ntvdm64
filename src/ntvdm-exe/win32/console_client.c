@@ -26,24 +26,20 @@ typedef struct console_client {
     session *owner;
     compat_console_endpoint endpoint;
     compat_console_activation activation;
-    PTP_WAIT activation_wait;
     HANDLE shutdown;
     worker_base_input_watch *input_watch;
     HANDLE capability;
     mvdm_mouse_bridge mouse;
 } console_client;
-static void CALLBACK service_activation(PTP_CALLBACK_INSTANCE instance,
-    void *context, PTP_WAIT wait, TP_WAIT_RESULT result)
+static DWORD service_activation(void *context,compat_console_activation_operation operation)
 {
     console_client *client = context;
     compat_console_activation *activation = &client->activation;
     ntcon_worker_client *channel = &client->endpoint.channel;
     DWORD decision = WORKER_IO_KEEP;
     DWORD status = ERROR_INVALID_FUNCTION;
-    (void)instance;
-    (void)result;
 
-    switch (activation->operation) {
+    switch (operation) {
     case CONSOLE_ACTIVATION_OPEN:
         status = worker_base_io_open(&channel->pipe, &channel->peer,
             &activation->ready, &channel->generation);
@@ -64,25 +60,9 @@ static void CALLBACK service_activation(PTP_CALLBACK_INSTANCE instance,
         break;
     }
 
-    activation->status = status;
-    SetThreadpoolWait(wait, activation->request, NULL);
-    SetEvent(activation->completed);
+    return status;
 }
 
-static DWORD start_activation(console_client *client)
-{
-    compat_console_activation *activation = &client->activation;
-    activation->endpoint = &client->endpoint;
-    activation->mouse = &client->mouse;
-    activation->request = CreateEventW(NULL, FALSE, FALSE, NULL);
-    if (!activation->request) return GetLastError();
-    activation->completed = CreateEventW(NULL, FALSE, FALSE, NULL);
-    if (!activation->completed) return GetLastError();
-    client->activation_wait = CreateThreadpoolWait(service_activation, client, NULL);
-    if (!client->activation_wait) return GetLastError();
-    SetThreadpoolWait(client->activation_wait, activation->request, NULL);
-    return ERROR_SUCCESS;
-}
 static void console_input_failed(void *context,DWORD error)
 {
     console_client *client=context;
@@ -96,13 +76,6 @@ static void console_client_destroy(console_client *client)
     client->owner->host_context.console_endpoint=NULL;
     client->owner->console_client=NULL;
     OpenNtBaseClientSetCommandBinding(NULL,NULL);
-    if (client->activation_wait) {
-        SetThreadpoolWait(client->activation_wait, NULL, NULL);
-        WaitForThreadpoolWaitCallbacks(client->activation_wait, TRUE);
-        CloseThreadpoolWait(client->activation_wait);
-    }
-    if (client->activation.completed) CloseHandle(client->activation.completed);
-    if (client->activation.request) CloseHandle(client->activation.request);
     if (client->activation.stop) SetEvent(client->activation.stop);
     worker_base_publication_destroy(client->endpoint.publisher);
     worker_base_input_watch_destroy(client->input_watch);
@@ -169,7 +142,11 @@ DWORD ntvdm_console_client_begin(session *owner)
     client->input_watch=worker_base_input_watch_create(NULL,NULL,NULL,client->activation.stop,
         NULL,NULL,NULL,NULL,console_input_failed,client);
     client->mouse.input_ready=worker_base_input_watch_event(client->input_watch);
-    error=client->input_watch ? start_activation(client) : GetLastError();
+    client->activation.endpoint=&client->endpoint;
+    client->activation.mouse=&client->mouse;
+    client->activation.invoke=service_activation;
+    client->activation.context=client;
+    error=client->input_watch ? ERROR_SUCCESS : GetLastError();
     if (!error) error=compat_console_activate(&client->activation, TRUE);
     if (error) {
         console_client_destroy(client);return error;

@@ -1,0 +1,282 @@
+{
+  "packet": "M0 T485 S24 P5",
+  "finding": "Q009",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "mirror_diff_points": 0,
+  "mirror_diff_lines": 0,
+  "removed_rendezvous": 1,
+  "removed_events": 2,
+  "removed_threadpool_waits": 1,
+  "forwarded_operations_replaced": 5,
+  "transport_cases": [
+    "normal:73",
+    "broken:0",
+    "close-hang:0xc000013a"
+  ],
+  "window_cases": [
+    {
+      "Case": "empty",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-empty.txt",
+      "BodyMs": 3507,
+      "CleanupMs": 281
+    },
+    {
+      "Case": "native-zero",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-native-zero.txt",
+      "BodyMs": 3382,
+      "CleanupMs": 200
+    },
+    {
+      "Case": "missing",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-missing.txt",
+      "BodyMs": 3994,
+      "CleanupMs": 183
+    },
+    {
+      "Case": "native-seven",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-native-seven.txt",
+      "BodyMs": 1120,
+      "CleanupMs": 194
+    },
+    {
+      "Case": "native-streams",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-native-streams.txt",
+      "BodyMs": 1185,
+      "CleanupMs": 141
+    },
+    {
+      "Case": "native-eof",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-native-eof.txt",
+      "BodyMs": 1220,
+      "CleanupMs": 180
+    },
+    {
+      "Case": "mem",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-mem.txt",
+      "BodyMs": 2629,
+      "CleanupMs": 191
+    },
+    {
+      "Case": "nested-empty",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-nested-empty.txt",
+      "BodyMs": 3347,
+      "CleanupMs": 176
+    },
+    {
+      "Case": "nested-mem",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-nested-mem.txt",
+      "BodyMs": 5167,
+      "CleanupMs": 192
+    },
+    {
+      "Case": "mem-repeat",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-mem-repeat.txt",
+      "BodyMs": 3160,
+      "CleanupMs": 182
+    },
+    {
+      "Case": "direct-mem",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-direct-mem.txt",
+      "BodyMs": 1336,
+      "CleanupMs": 188
+    },
+    {
+      "Case": "command-c",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-command-c.txt",
+      "BodyMs": 913,
+      "CleanupMs": 185
+    },
+    {
+      "Case": "command-c-seven",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-command-c-seven.txt",
+      "BodyMs": 1656,
+      "CleanupMs": 183
+    },
+    {
+      "Case": "guest-seven",
+      "Expected": 7,
+      "Actual": 7,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-guest-seven.txt",
+      "BodyMs": 876,
+      "CleanupMs": 187
+    },
+    {
+      "Case": "command-c-mem",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-command-c-mem.txt",
+      "BodyMs": 1436,
+      "CleanupMs": 203
+    },
+    {
+      "Case": "direct-seven",
+      "Expected": 7,
+      "Actual": 7,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-direct-seven.txt",
+      "BodyMs": 1825,
+      "CleanupMs": 183
+    },
+    {
+      "Case": "edit",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\window\\window-17-edit.txt",
+      "BodyMs": 3661,
+      "CleanupMs": 207
+    }
+  ],
+  "handoff_exit": 0,
+  "handoff": "actual CMD/DOS input, parent return and direct exit23",
+  "graphics_cases": [
+    {
+      "Case": "direct-graphics-return",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\graphics\\graphics-return-direct-graphics-return.txt",
+      "BodyMs": 2599,
+      "CleanupMs": 211
+    },
+    {
+      "Case": "graphics-return",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p5\\graphics\\graphics-return-graphics-return.txt",
+      "BodyMs": 5079,
+      "CleanupMs": 164
+    }
+  ],
+  "publication": [
+    {
+      "sha256": "29B7A27BCBD0F4277B56D2EA3F3F548516C79715F552991A53A37F1FA1372734",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "29B7A27BCBD0F4277B56D2EA3F3F548516C79715F552991A53A37F1FA1372734",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DCA3A3790338FBED5741CB50A2B273E3CEE52F83451431FB926AFE10578E2810",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "DCA3A3790338FBED5741CB50A2B273E3CEE52F83451431FB926AFE10578E2810",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "1AD599F3615F680C4D9CAD16FD8F5B5B10DC2DB1153903E472D528813C148393",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "1AD599F3615F680C4D9CAD16FD8F5B5B10DC2DB1153903E472D528813C148393",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "CA5D6342DC36DE796C18EA0B919ED3EFA857F8711BF4BE80447DF63281588E74",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "CA5D6342DC36DE796C18EA0B919ED3EFA857F8711BF4BE80447DF63281588E74",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "16D336D53F8B6F0E9D25E9DE17B02DD4EC73EC6D69C0340B8EE9FF8BAD1621D6",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "16D336D53F8B6F0E9D25E9DE17B02DD4EC73EC6D69C0340B8EE9FF8BAD1621D6",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "187B63472A70F80D966280AAF3D902B012DEFC40425CE195FB74F34506399711",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "187B63472A70F80D966280AAF3D902B012DEFC40425CE195FB74F34506399711",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "67EE866FF92CD7E718219F29D05E8BB8552A32692118ACCF18B31BBDB7F11A9B",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "67EE866FF92CD7E718219F29D05E8BB8552A32692118ACCF18B31BBDB7F11A9B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "47A7BC3A2EDFBFA515C29389A44A72C95FDB28E2AC2991AB21E34CF9A723C497",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "47A7BC3A2EDFBFA515C29389A44A72C95FDB28E2AC2991AB21E34CF9A723C497",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "CA4A9558C4408476C19B6A2A51D2233FC409F3F4E34DBBFB8336B24318438444",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "CA4A9558C4408476C19B6A2A51D2233FC409F3F4E34DBBFB8336B24318438444",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "F207C8358F3C936B2FBC6E0AE69FF1F5902750E406627AB676C870BDDCF4975D",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "F207C8358F3C936B2FBC6E0AE69FF1F5902750E406627AB676C870BDDCF4975D",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "711713DDBF4824D0374AB80BE6EC5552AFC56026948D214B7939AB8DC73070F0",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "711713DDBF4824D0374AB80BE6EC5552AFC56026948D214B7939AB8DC73070F0",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "D784396808938AFD34AEB5EC3B1058685D3208985F28465F22494F4AB44A90D8",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "D784396808938AFD34AEB5EC3B1058685D3208985F28465F22494F4AB44A90D8",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "49FBF3AF50B0CE1CCE9129A8861A79EB10E733AC739517EA6061E7477B742B0B",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "49FBF3AF50B0CE1CCE9129A8861A79EB10E733AC739517EA6061E7477B742B0B",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "evidence_root": "build/t485-s24/p5"
+}

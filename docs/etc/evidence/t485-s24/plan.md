@@ -47,3 +47,4 @@ First P owns Q002's seven invalid-key early returns; mirror diff target is zero.
 - [P2 unconsumed input event](p2.md): cached build, dual publication, three native fixtures and Product8/8 passed; containing P2 commit.
 - [P3 unused input close state](p3.md): cached build, dual publication, private Window and Window17/17 passed; containing P3 commit.
 - [P4 presentation cancellation](p4.md): cached build, dual publication, cancellation/lifecycle fixtures and Window17/17 passed; containing P4 commit.
+- [P5 synchronous activation](p5.md): cached build, dual publication, transport3/3, Window17/17, native/DOS parent return and graphics2/2 passed; containing P5 commit.

@@ -5,30 +5,20 @@
 #include "include/mvdm_softpc_mouse_bridge.h"
 #include <limits.h>
 
-static DWORD exchange_activation(compat_console_activation *activation,
-    compat_console_activation_operation operation)
-{
-    activation->operation = operation;
-    if (!SetEvent(activation->request) ||
-        WaitForSingleObject(activation->completed, INFINITE) != WAIT_OBJECT_0)
-        return GetLastError();
-    return activation->status;
-}
-
 DWORD compat_console_activate(compat_console_activation *activation, BOOL active)
 {
     compat_console_endpoint *endpoint = activation->endpoint;
     DWORD error=ERROR_SUCCESS;
     EnterCriticalSection(&endpoint->lock);
     if(active && !endpoint->channel.pipe) {
-        error=exchange_activation(activation, CONSOLE_ACTIVATION_OPEN);
+        error=activation->invoke(activation->context, CONSOLE_ACTIVATION_OPEN);
         if(!error)error=ntcon_worker_client_init(&endpoint->channel,endpoint->channel.pipe,
             endpoint->channel.peer,activation->stop,endpoint->channel.generation);
         if(!error)endpoint->channel.failure_event=activation->failure_event;
     }
     if(!active && endpoint->channel.pipe) {
         console_io_request barrier={0};console_io_reply reply;
-        error=exchange_activation(activation, CONSOLE_ACTIVATION_CHECK_PAUSE);
+        error=activation->invoke(activation->context, CONSOLE_ACTIVATION_CHECK_PAUSE);
         if(error || !activation->release_pending) {
             LeaveCriticalSection(&endpoint->lock);return error;
         }
@@ -37,12 +27,12 @@ DWORD compat_console_activate(compat_console_activation *activation, BOOL active
         if(!error) {
             activation->released_pipe=endpoint->channel.pipe;
             activation->released_peer=endpoint->channel.peer;
-            error=exchange_activation(activation, CONSOLE_ACTIVATION_CLOSE);
+            error=activation->invoke(activation->context, CONSOLE_ACTIVATION_CLOSE);
             /* A rejected release leaves the usable transport intact. Only
              * after physical closure discard its local operation state. */
             if(!activation->released_pipe) {
                 ntcon_worker_client_dispose(&endpoint->channel);
-                DWORD disabled=exchange_activation(activation, CONSOLE_ACTIVATION_UNBIND_INPUT);
+                DWORD disabled=activation->invoke(activation->context, CONSOLE_ACTIVATION_UNBIND_INPUT);
                 if(!error)error=disabled;
             }
         }
@@ -72,7 +62,7 @@ DWORD compat_console_activate(compat_console_activation *activation, BOOL active
      * Original nt_block_event_thread has quiesced the event/timer producers
      * before this call. Match that acknowledged retirement locally; the next
      * DOS activation will receive a fresh ENTER. Never reset on failed RPC. */
-    if(!error && active)error=exchange_activation(activation, CONSOLE_ACTIVATION_BIND_INPUT);
+    if(!error && active)error=activation->invoke(activation->context, CONSOLE_ACTIVATION_BIND_INPUT);
     if(!error && !active)mvdm_softpc_mouse_reset(activation->mouse);
     LeaveCriticalSection(&endpoint->lock);
     return error;

@@ -2753,3 +2753,4 @@ post-publication targeted checks.
 - [S24 P2 unused input event](evidence/t485-s24/p2.md).
 - [S24 P3 unused input close state](evidence/t485-s24/p3.md).
 - [S24 P4 presentation cancellation](evidence/t485-s24/p4.md).
+- [S24 P5 synchronous activation](evidence/t485-s24/p5.md).
