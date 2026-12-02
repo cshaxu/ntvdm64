@@ -124,6 +124,20 @@ static BOOL wow_network_font_is_remote(LPCWSTR path, LPWSTR full_path)
     case DRIVE_CDROM:
     case DRIVE_RAMDISK:
         return FALSE;
+    case DRIVE_REMOTE:
+        /* XP font.c:2262-2319,2359-2370: the WinPE remote boot
+         * Windows drive is local for font lifetime. Reuse this call's
+         * resolved Windows directory; do not cache host installation state. */
+        if (root[0] == fonts[0]) {
+            HKEY key;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                    L"SYSTEM\\CurrentControlSet\\Control\\MiniNT",
+                    0, KEY_READ, &key) == ERROR_SUCCESS) {
+                RegCloseKey(key);
+                return FALSE;
+            }
+        }
+        return TRUE;
     default:
         return TRUE;
     }

@@ -63,18 +63,12 @@ the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
 gates. All33 gates are complete without repeating prior passes.
 [P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming;
 build, dual publication, init/lifecycle and SOL Options passed. No new WOW64 capability.
-[P7](../etc/evidence/t485-s25/p7.md): BASE/CSR contracts and actual providers;
-140 dispatch assertions with mocked transport. [P8](../etc/evidence/t485-s25/p8.md):
-capture/RPC ownership,3475 native assertions per architecture. Neither changes
-production. Original abnormal wait cleanup is not claimed repaired.
-[P9](../etc/evidence/t485-s25/p9.md) restores XP HBRUSH storage. Cached
-build0,dual26,controls40/40 and SOL Options pass; mirror delta0.
-GetFullUserHandle and16 button rows verified against XP.
-[P10](../etc/evidence/t485-s25/p10.md): XP FNID range/cleanup contract and
-default-message merge restored. Cached build0,dual26,controls40/40 and SOL
-Options passed; containing P10 commit delivers both repairs. Control-state
-bodies already match XP. Register:11 repairs/11 unchanged groups; mirror
-delta0; four changed production files since P5 Full. Broader inventory open.
+[P7](../etc/evidence/t485-s25/p7.md): BASE/CSR140 mocked-transport assertions.
+[P8](../etc/evidence/t485-s25/p8.md): capture/RPC3475 assertions per architecture.
+Neither changes production or repairs original abnormal wait cleanup.
+[P9](../etc/evidence/t485-s25/p9.md): XP HBRUSH; handle and button rows verified.
+[P10](../etc/evidence/t485-s25/p10.md): XP FNID/cleanup and default-message merge.
+Both delivered build0,dual26,controls40/40,SOL Options; mirror delta0.
 [P11](../etc/evidence/t485-s25/p11.md): XP class copy, style mask and color
 limits restored. Cached build0,dual26,class-client/query/lifetime and SOL
 Options passed; containing P11 commit delivers the batch. Register:13 repairs/
@@ -96,6 +90,10 @@ Broader S25 contracts remain open; no S closure is claimed.
 cached build0,dual26,controls40/40 and published SOL Options passed.
 Containing P14 commit delivers the batch;16 repairs/11 unchanged groups.
 One production file since P13 Full; mirror/guest delta0. Wider S25 remains open.
+[P15](../etc/evidence/t485-s25/p15.md): XP remote-boot font classification restored;
+build0,dual26,font5/5 and published SOL Options passed. Containing P15 commit
+delivers17 repairs/11 unchanged groups; two production files since P13 Full.
+Mirror delta0; S24 font ownership repair remains intact. Wider S25 open.
 
 ## Side audio follow-up
 

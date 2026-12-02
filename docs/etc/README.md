@@ -2849,3 +2849,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P12 message-dispatch ownership and XP ABI](evidence/t485-s25/p12.md).
 - [S25 P13 XP input attachment algorithms](evidence/t485-s25/p13.md).
 - [S25 P14 keyboard-layout codepage contract](evidence/t485-s25/p14.md).
+- [S25 P15 XP network-font classification](evidence/t485-s25/p15.md).

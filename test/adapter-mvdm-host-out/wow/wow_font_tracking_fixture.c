@@ -10,6 +10,25 @@ static BOOL remove_result = TRUE, fail_allocation;
 static unsigned search_calls, fonts_calls;
 static BOOL fonts_hit = TRUE, search_failure;
 static WCHAR last_removed[MAX_PATH];
+static BOOL remote_boot;
+static unsigned registry_calls, registry_closes;
+static LSTATUS WINAPI fixture_registry_open(HKEY root, LPCWSTR name,
+    DWORD options, REGSAM access, PHKEY key)
+{
+    ++registry_calls;
+    if (root != HKEY_LOCAL_MACHINE || options || access != KEY_READ ||
+        wcscmp(name, L"SYSTEM\\CurrentControlSet\\Control\\MiniNT"))
+        return ERROR_INVALID_PARAMETER;
+    if (!remote_boot) return ERROR_FILE_NOT_FOUND;
+    *key = (HKEY)(ULONG_PTR)1;
+    return ERROR_SUCCESS;
+}
+static LSTATUS WINAPI fixture_registry_close(HKEY key)
+{
+    if (key != (HKEY)(ULONG_PTR)1) return ERROR_INVALID_HANDLE;
+    ++registry_closes;
+    return ERROR_SUCCESS;
+}
 
 static UINT WINAPI fixture_drive(LPCWSTR path)
 {
@@ -69,7 +88,11 @@ static HLOCAL WINAPI fixture_free(HLOCAL value)
 #define RemoveFontResourceW fixture_remove
 #define LocalAlloc fixture_alloc
 #define LocalFree fixture_free
+#define RegOpenKeyExW fixture_registry_open
+#define RegCloseKey fixture_registry_close
 #include "../../../src/compat/wow_fonts.c"
+#undef RegCloseKey
+#undef RegOpenKeyExW
 #undef LocalFree
 #undef LocalAlloc
 #undef RemoveFontResourceW
@@ -119,6 +142,28 @@ int __cdecl main(void)
         CHECK(drive_calls == 0);
     }
     puts("WOW_FONT_ORIGINAL_DRIVE_CLASSIFICATION_OK");
+    {
+        WCHAR windows[MAX_PATH], boot_font[] = L"X:\\fixture.fon";
+        CHECK(GetWindowsDirectoryW(windows, MAX_PATH));
+        boot_font[0] = windows[0];
+        drive_type = DRIVE_REMOTE;
+        registry_calls = registry_closes = 0;
+        CHECK(wow_network_font_is_remote(boot_font, full));
+        CHECK(registry_calls == 1 && registry_closes == 0);
+        remote_boot = TRUE;
+        CHECK(!wow_network_font_is_remote(boot_font, full));
+        CHECK(registry_calls == 2 && registry_closes == 1);
+        boot_font[0] = windows[0] == L'X' ? L'Y' : L'X';
+        CHECK(wow_network_font_is_remote(boot_font, full));
+        CHECK(wow_network_font_is_remote(L"\\\\fixture-host\\fonts\\fixture.fon", full));
+        CHECK(registry_calls == 2 && registry_closes == 1);
+        drive_type = DRIVE_FIXED;
+        boot_font[0] = windows[0];
+        CHECK(!wow_network_font_is_remote(boot_font, full));
+        CHECK(registry_calls == 2 && registry_closes == 1);
+        remote_boot = FALSE;
+    }
+    puts("WOW_FONT_XP_REMOTE_BOOT_CLASSIFICATION_OK");
     CHECK(AddFontResourceTracking(unc, 1) == 1);
     CHECK(AddFontResourceTracking("\\\\FIXTURE-HOST\\FONTS\\FIXTURE.FON", 1) == 1);
     CHECK(AddFontResourceTracking(unc, 2) == 1);

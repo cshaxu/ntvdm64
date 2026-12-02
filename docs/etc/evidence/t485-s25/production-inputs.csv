@@ -444,7 +444,7 @@ src/compat/wow_edit_lookaside_bindings.c,explicit-input;translation-unit,wow32.d
 src/compat/wow_edit_native_bindings.c,explicit-input;translation-unit,wow32.dll,7824eab683d63d680d3f44de1855c140de121cacb858e58aa69af6b48e4e6397
 src/compat/wow_edit_state_bindings.c,explicit-input;translation-unit,wow32.dll,5a7ff1652dc38d5b416ce2bbf0c57a4d86038a7055b24b9945dc28b86f233169
 src/compat/wow_edit_thread_bindings.c,explicit-input;translation-unit,wow32.dll,6eeda7c99d98f18b919d37c2fc814ddc6d3339cd6473291cdac91253dc7aefba
-src/compat/wow_fonts.c,explicit-input;translation-unit,wow32.dll,26c40df1818cc2c2efb9333d06bd6f9bd2065c61c0030add20bc54faf9aef2c3
+src/compat/wow_fonts.c,explicit-input;translation-unit,wow32.dll,da2e0f9c9f7f2b640d51a96787378e9800f9d8ec1e866ef9a37500d2225061dc
 src/compat/wow_gdi_alias.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,f4f86264d8f57a4e18425261e660cd86aac6087b84c4a647c4b6192fb7da447d
 src/compat/wow_hard_error.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,21e47cf8f5bdb3b9b1d4cd20529db1e4c765f251cd55f208e22be8f311f6bb7e
 src/compat/wow_hook_callback.c,translation-unit,wow32.dll,381d9e608f55d73193096cfce314e2157ab900a69857ce33d98fb8f57f5ef61d

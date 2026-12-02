@@ -16,7 +16,7 @@ target_compile_definitions(wow-font-tracking-search_objects PRIVATE WOW_FONT_NAT
 foreach(kind IN ITEMS glyph etm etm-native tracking tracking-search)
   set_property(TARGET wow-font-${kind}_objects PROPERTY COMPILE_OPTIONS
     /nologo /TC /W4 /Gz /external:anglebrackets /external:W0)
-  set_property(TARGET wow-font-${kind}_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib user32.lib kernel32.lib)
+  set_property(TARGET wow-font-${kind}_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib user32.lib kernel32.lib advapi32.lib)
 endforeach()
 target_compile_options(wow-font-glyph_objects PRIVATE /WX)
 add_custom_target(wow-font-contracts DEPENDS wow-font-glyph wow-font-etm wow-font-etm-native wow-font-tracking wow-font-tracking-search)
