@@ -12,12 +12,9 @@ typedef struct run16_frontend_seed {
 DWORD run16_frontend_seed_read(run16_frontend_seed *);
 void run16_frontend_seed_release(run16_frontend_seed *);
 typedef struct run16_frontend_scope run16_frontend_scope;
-/* Requires the caller's connected BaseClient. End before disconnecting it. */
-DWORD run16_frontend_scope_begin(run16_frontend_scope **);
+/* Borrows the supplied seed; caller releases it. GUI never acquires a text
+ * frontend. Requires connected BaseClient; end before disconnecting it. */
 DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **,const run16_frontend_seed *,BOOL gui,BOOL console_owned);
-DWORD run16_frontend_scope_begin_lease(run16_frontend_scope **,BOOL console_owned);
-/* Authenticate inherited context only; never acquire a text frontend. */
-DWORD run16_frontend_scope_begin_gui(run16_frontend_scope **);
 void run16_frontend_scope_end(run16_frontend_scope *);
 HANDLE run16_frontend_scope_capability(run16_frontend_scope *);
 BOOL run16_frontend_scope_has_execution(run16_frontend_scope *);

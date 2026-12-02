@@ -314,6 +314,14 @@ static void service_controls_fault(void)
     fault_mode=FALSE;InterlockedExchange(&broker_shutdown,0);
     puts("PASS frontend fault reports once; no local retirement; service orders return/final close; service loss exits; failed report/restore never acknowledges success");
 }
+static DWORD fixture_scope_begin(run16_frontend_scope **output,BOOL gui)
+{
+    run16_frontend_seed seed;
+    DWORD error=run16_frontend_seed_read(&seed);
+    if(!error)error=run16_frontend_scope_begin_seeded(output,&seed,gui,FALSE);
+    run16_frontend_seed_release(&seed);
+    return error;
+}
 int main(void)
 {
     run16_frontend_scope *scope=NULL,*inner=NULL;
@@ -326,43 +334,43 @@ int main(void)
         const char *invalid[]={"0","-1","12junk","10000000000000000"};
         for(i=0;i<ARRAYSIZE(invalid);++i) {
             CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",invalid[i]));
-            CHECK(run16_frontend_scope_begin_gui(&inner)==ERROR_INVALID_DATA && !inner);
+            CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_INVALID_DATA && !inner);
         }
         CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY","123456789abcdef0"));
 #ifdef _WIN64
-        CHECK(run16_frontend_scope_begin_gui(&inner)==ERROR_ACCESS_DENIED && !inner);
+        CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_ACCESS_DENIED && !inner);
         CHECK(observed_capability==(ULONG_PTR)UINT64_C(0x123456789abcdef0));
 #else
-        CHECK(run16_frontend_scope_begin_gui(&inner)==ERROR_INVALID_DATA && !inner);
+        CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_INVALID_DATA && !inner);
 #endif
         retains=0;
         CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",NULL));
     }
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE","1"));
-    CHECK(run16_frontend_scope_begin(&inner)==ERROR_INVALID_DATA && !inner && !registrations);
+    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner && !registrations);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     InitializeCriticalSection(&lock);
     ready=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(ready);
     disconnect_seen=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(disconnect_seen);
-    CHECK(run16_frontend_scope_begin(&scope)==0);
+    CHECK(fixture_scope_begin(&scope,FALSE)==0);
     CHECK(scope && !run16_frontend_scope_capability(NULL));
     CHECK(registrations==1);
     CHECK(GetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",frontend_text,sizeof(frontend_text)));
-    CHECK(run16_frontend_scope_begin(&inner)==ERROR_ACCESS_DENIED && !inner);
+    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner);
     CHECK(registrations==1 && retains==1 && !bindings);
     retain_error=ERROR_PIPE_NOT_CONNECTED;
-    CHECK(run16_frontend_scope_begin(&inner)==ERROR_PIPE_NOT_CONNECTED && !inner && registrations==1);
+    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_PIPE_NOT_CONNECTED && !inner && registrations==1);
     retain_error=ERROR_SUCCESS;
-    CHECK(run16_frontend_scope_begin(&inner)==0 && inner);
+    CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
     run16_frontend_scope_end(inner);inner=NULL;
     CHECK(registrations==1 && !created && !stopped && !bindings);
     execution=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(execution);
     sprintf_s(execution_text,sizeof(execution_text),"%lx",(unsigned long)(ULONG_PTR)execution);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",execution_text));
-    CHECK(run16_frontend_scope_begin(&inner)==ERROR_ACCESS_DENIED && !inner);
+    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner);
     CHECK(registrations==1 && bindings==1);
     expected_execution=execution;
-    CHECK(run16_frontend_scope_begin(&inner)==0 && inner);
+    CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
     run16_frontend_scope_end(inner);inner=NULL;
     CHECK(registrations==1 && bindings==2 && !created && !stopped);
     {
@@ -370,18 +378,18 @@ int main(void)
         HANDLE read_pipe,write_pipe;
         CHECK(endpoint && SetStdHandle(STD_OUTPUT_HANDLE,endpoint));
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"2"));
-        CHECK(run16_frontend_scope_begin(&inner)==0 && inner);
+        CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
         CHECK(run16_frontend_scope_has_execution(inner) && run16_frontend_scope_console_mask(inner)==2);
         CHECK(!GetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,retained_text,sizeof(retained_text)) && GetLastError()==ERROR_ENVVAR_NOT_FOUND);
         run16_frontend_scope_end(inner);inner=NULL;
         CHECK(CreatePipe(&read_pipe,&write_pipe,NULL,0) && SetStdHandle(STD_OUTPUT_HANDLE,write_pipe));
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"2"));
-        CHECK(run16_frontend_scope_begin(&inner)==ERROR_INVALID_HANDLE && !inner);
+        CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_HANDLE && !inner);
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"0"));
-        CHECK(run16_frontend_scope_begin(&inner)==0 && run16_frontend_scope_console_mask(inner)==0);
+        CHECK(fixture_scope_begin(&inner,FALSE)==0 && run16_frontend_scope_console_mask(inner)==0);
         run16_frontend_scope_end(inner);inner=NULL;
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"8"));
-        CHECK(run16_frontend_scope_begin(&inner)==ERROR_INVALID_DATA && !inner);
+        CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner);
         CHECK(SetStdHandle(STD_OUTPUT_HANDLE,saved));
         CloseHandle(endpoint);CloseHandle(read_pipe);CloseHandle(write_pipe);
         puts("PASS one-hop stream roles consumed; actual pipes cannot be reclassified as Console endpoints");
@@ -391,7 +399,7 @@ int main(void)
     CHECK(GetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",retained_text,sizeof(retained_text)) &&
         !strcmp(retained_text,frontend_text));
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE","not-a-handle"));
-    CHECK(run16_frontend_scope_begin(&inner)==ERROR_INVALID_DATA && !inner && registrations==1);
+    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner && registrations==1);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     CloseHandle(execution);
     puts("PASS inner joins without frontend ownership; orphan, invalid and disconnected capabilities never promote to root");

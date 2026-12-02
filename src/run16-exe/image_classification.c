@@ -5,12 +5,6 @@
 #include "image_classification.h"
 #include "common/native_image.h"
 
-DWORD run16_classify_native_image(PCWSTR application,DWORD *subsystem)
-{
-    DWORD machine;
-    return common_native_image(application,&machine,subsystem);
-}
-
 DWORD run16_classify_native_launch_type(PCWSTR application,DWORD *native_type)
 {
     DWORD machine,subsystem,error;

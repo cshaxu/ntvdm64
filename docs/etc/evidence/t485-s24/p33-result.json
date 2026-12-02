@@ -1,0 +1,162 @@
+{
+  "mirror_points_delta": 0,
+  "mirror_lines_delta": 0,
+  "classifier": "process bootstrap handles=65 first=70 second=70\r\nimage-classification checks=424 failures=0 handle-delta=0\r\n",
+  "source": [
+    {
+      "path": "src/run16-exe/frontend_scope.c",
+      "sha256": "F9C4F5508FBFB339CF71E6FCAF72931E7B8A570407B2BAE1EB9ABADD6A6828C6"
+    },
+    {
+      "path": "src/run16-exe/frontend_scope.h",
+      "sha256": "FC2E04FF93D7DC4DF12AD1EB487F9D3FE8E93C1518AA3F79D1CFCE5056116A74"
+    },
+    {
+      "path": "src/run16-exe/image_classification.c",
+      "sha256": "785BF1185188D39DEBBE3359FB138D90E501EB7D41D0B58E640D1910F897625B"
+    },
+    {
+      "path": "src/run16-exe/image_classification.h",
+      "sha256": "AB0B7B3082611AED155B1F6208C8D9A732E089C9948C392C7C6B5925CA21682C"
+    },
+    {
+      "path": "test/app/frontend_scope_lifetime_test.c",
+      "sha256": "3E8067FFB501CF801EB2A9F61FDCFB69D23BFB33BD4DB71A9BFCFBD40E990DD2"
+    },
+    {
+      "path": "test/observation/run16_image_classification_test.c",
+      "sha256": "DC22A8D99F66DD4ADADF599B5309585F12DBF2CC03C860FA60C04EDE303212A3"
+    }
+  ],
+  "build_exit": 0,
+  "machinery_removed": 0,
+  "publish_exit": 0,
+  "item": "M0 T485 S24 P33 Q055",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5BD5683C6414C0A6C055AA79AE382A28E2C95F9D9E2D3933E5EF7B2C9AB1056F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5BD5683C6414C0A6C055AA79AE382A28E2C95F9D9E2D3933E5EF7B2C9AB1056F"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "99F168DE472DF75A8C9BEE37D70452080FE6FA6589C7264D4E5A6BEF70B6CEE9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "99F168DE472DF75A8C9BEE37D70452080FE6FA6589C7264D4E5A6BEF70B6CEE9"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "B7917751DCB76EDE6D150DF1D18ADD8C306069158AD534809A61ED6D3A07C359"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "B7917751DCB76EDE6D150DF1D18ADD8C306069158AD534809A61ED6D3A07C359"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "EEDAC1BA2FA2514956C796351820D2AADB67F1A0E0EB220591BC234D3745CB57"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "EEDAC1BA2FA2514956C796351820D2AADB67F1A0E0EB220591BC234D3745CB57"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "4F4A0661E95D1D2C22C7447F126F7CF2E6655C402B0816D5F7B178428378E722"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "4F4A0661E95D1D2C22C7447F126F7CF2E6655C402B0816D5F7B178428378E722"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "FD996D0907BE036C08FD3F917516E294E0194C11230FB2C2421349200AE1765A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "FD996D0907BE036C08FD3F917516E294E0194C11230FB2C2421349200AE1765A"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "73905079BEA1AF02FA59CC3AE091D9AC9F3546B1EE2DB4030BC0035000025F0D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "73905079BEA1AF02FA59CC3AE091D9AC9F3546B1EE2DB4030BC0035000025F0D"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "B8E5718A78F15BAAE9D161AE3E971C5590C39CCC0478074547B3B0026862D814"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "B8E5718A78F15BAAE9D161AE3E971C5590C39CCC0478074547B3B0026862D814"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "74F67100FFAFC733707A062FD8346BB8296C23C27F905368608C1AAA6CB08DE1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "74F67100FFAFC733707A062FD8346BB8296C23C27F905368608C1AAA6CB08DE1"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "4801A5D8E4AB453E2299B6603E319A50BB0C9584A565343B57604F61BFFCEB58"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "4801A5D8E4AB453E2299B6603E319A50BB0C9584A565343B57604F61BFFCEB58"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "07050956CD240AFF6E22543ACDD049F4D1DB62157A68FCCDE87C2D6F799A9124"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "07050956CD240AFF6E22543ACDD049F4D1DB62157A68FCCDE87C2D6F799A9124"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "F07AF43B70FE598592E281928732C6BBC3019B134EB86175EBFF915870948FCC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "F07AF43B70FE598592E281928732C6BBC3019B134EB86175EBFF915870948FCC"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "9852F7335827149F945EC80ECFD5E21C0A38309DAB738024EBB53D23C20A7FAA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "9852F7335827149F945EC80ECFD5E21C0A38309DAB738024EBB53D23C20A7FAA"
+    }
+  ],
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "fixtures": [
+    {
+      "test": "scope",
+      "sha256": "85229C33D6435903B745222256AD6C6DBB9B2551E61A34AD788715198BABF010",
+      "exit": 0,
+      "architecture": "msvc-x64-release/launcher"
+    },
+    {
+      "test": "scope",
+      "sha256": "DC9B262BAC14E6A3743B857B8A89533703818026A3B599A01C86D6D7CB93F8F3",
+      "exit": 0,
+      "architecture": "msvc-x86-release/worker"
+    },
+    {
+      "test": "classification",
+      "sha256": "02C9E846672915DD7ADC3D84423C6A94174B29F11360B72C8BC756727A392269",
+      "exit": 0
+    }
+  ],
+  "limitations": "Scope uses transport substitutes; seven final-package native/DOS cases complement it. No Full claim. Initial publication was blocked by owned installed instances; resumed same staged package after closing them. Initial runner used old PowerShell and lacked module; current project runtime passed."
+}

@@ -76,7 +76,7 @@ DWORD run16_frontend_seed_read(run16_frontend_seed *seed)
     if(error)run16_frontend_seed_release(seed);
     return error;
 }
-static DWORD scope_begin(run16_frontend_scope **output,BOOL lease,BOOL console_owned,BOOL acquire_frontend,const run16_frontend_seed *provided)
+DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **output,const run16_frontend_seed *provided,BOOL gui,BOOL console_owned)
 {
     run16_frontend_scope *scope;
     char text[32];
@@ -85,8 +85,8 @@ static DWORD scope_begin(run16_frontend_scope **output,BOOL lease,BOOL console_o
     nthook_context seed;BOOL seeded=FALSE;
     if (!output) return ERROR_INVALID_PARAMETER;
     *output=NULL;
-    if(provided) {seed=provided->context;seeded=provided->found;}
-    else error=nthook_context_read(&seed,&seeded);
+    if(!provided)return ERROR_INVALID_PARAMETER;
+    seed=provided->context;seeded=provided->found;
     if(!error && seeded) {
         if(seed.mode!=NATIVE_HOOK_LAUNCHER)error=ERROR_INVALID_DATA;
         else { inherited_frontend=seed.frontend;inherited_execution=seed.execution; }
@@ -98,13 +98,7 @@ static DWORD scope_begin(run16_frontend_scope **output,BOOL lease,BOOL console_o
     /* An orphan execution locator cannot promote this launcher to root. */
     if (inherited_execution && !inherited_frontend) return ERROR_INVALID_DATA;
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
-    if (!scope) {
-        if(seeded && !provided) {
-            if(inherited_frontend)CloseHandle(inherited_frontend);
-            if(inherited_execution)CloseHandle(inherited_execution);
-        }
-        return ERROR_NOT_ENOUGH_MEMORY;
-    }
+    if (!scope) return ERROR_NOT_ENOUGH_MEMORY;
     if (inherited_frontend) {
         /* The broker first authenticates a worker-local execution context,
          * when present, then verifies that its owner is the retained root. */
@@ -118,10 +112,10 @@ static DWORD scope_begin(run16_frontend_scope **output,BOOL lease,BOOL console_o
         if (error) goto fail;
         if (!DuplicateHandle(GetCurrentProcess(),inherited_frontend,GetCurrentProcess(),
             &scope->capability,SYNCHRONIZE,FALSE,0)) { error=GetLastError();goto fail; }
-    } else if(acquire_frontend) {
+    } else if(!gui) {
         frontend_connection connection={0};
         uint64_t console_window=frontend_console_window();
-        error=OpenNtBaseClientStartFrontend(console_window,lease && !console_owned,
+        error=OpenNtBaseClientStartFrontend(console_window,!console_owned,
             &connection.process,&connection.capability,&connection.restored);
         if(error)goto fail;
         scope->capability=connection.capability;connection.capability=NULL;
@@ -147,17 +141,9 @@ static DWORD scope_begin(run16_frontend_scope **output,BOOL lease,BOOL console_o
             }
         }else if(GetLastError()!=ERROR_ENVVAR_NOT_FOUND){error=ERROR_INVALID_DATA;goto fail;}
     }
-    if(seeded && !provided) {
-        if(inherited_frontend)CloseHandle(inherited_frontend);
-        if(inherited_execution)CloseHandle(inherited_execution);
-    }
     *output=scope;
     return ERROR_SUCCESS;
 fail:
-    if(seeded && !provided) {
-        if(inherited_frontend)CloseHandle(inherited_frontend);
-        if(inherited_execution)CloseHandle(inherited_execution);
-    }
     /* Retaining/creating a frontend may have succeeded before later setup
      * failed. Complete that request through the same service-owned barrier;
      * preserve the original setup error rather than inventing task success. */
@@ -165,17 +151,6 @@ fail:
     run16_frontend_scope_end(scope);
     return error;
 }
-DWORD run16_frontend_scope_begin(run16_frontend_scope **output)
-{ return scope_begin(output,FALSE,FALSE,TRUE,NULL); }
-DWORD run16_frontend_scope_begin_lease(run16_frontend_scope **output,BOOL console_owned)
-{ return scope_begin(output,TRUE,console_owned,TRUE,NULL); }
-DWORD run16_frontend_scope_begin_gui(run16_frontend_scope **output)
-{ return scope_begin(output,FALSE,FALSE,FALSE,NULL); }
-
-DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **output,
-    const run16_frontend_seed *seed,BOOL gui,BOOL console_owned)
-{ return scope_begin(output,!gui,console_owned,!gui,seed); }
-
 HANDLE run16_frontend_scope_capability(run16_frontend_scope *scope)
 {
     return scope ? scope->capability : NULL;
@@ -233,17 +208,14 @@ DWORD run16_frontend_scope_wait_native(run16_frontend_scope *scope,DWORD *result
     DWORD error=0;
     if(!scope || !result || !target_completed)return ERROR_INVALID_PARAMETER;
     *result=*target_completed=0;
-    if(scope->receipt){
-        /* NTSRV owns completion and fails outstanding receipts on worker
-         * rundown. Its authenticated death watcher covers broker loss. */
-        error=run16_wait_direct_event(scope->receipt);
-        if(error)return error;
-    }else return ERROR_INVALID_STATE;
-    if(scope->receipt){
-        /* NTSRV joins the real task result with the final I/O acknowledgement. */
-        error=run16_native_request_finish(scope->native_request,result,target_completed);
-        CloseHandle(scope->receipt);scope->receipt=NULL;
-    }
+    if(!scope->receipt)return ERROR_INVALID_STATE;
+    /* NTSRV owns completion and fails outstanding receipts on worker
+     * rundown. Its authenticated death watcher covers broker loss. */
+    error=run16_wait_direct_event(scope->receipt);
+    if(error)return error;
+    /* NTSRV joins the real task result with the final I/O acknowledgement. */
+    error=run16_native_request_finish(scope->native_request,result,target_completed);
+    CloseHandle(scope->receipt);scope->receipt=NULL;
     return error;
 }
 DWORD run16_frontend_scope_finish(run16_frontend_scope *scope)

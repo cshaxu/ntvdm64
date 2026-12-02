@@ -62,20 +62,20 @@ int wmain(int argc,WCHAR **argv)
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     for(i=0;i<32;++i) {
         subsystem=MAXDWORD;
-        error=run16_classify_native_image(argv[1],&subsystem);
-        CHECK(error==ERROR_SUCCESS && subsystem==IMAGE_SUBSYSTEM_WINDOWS_GUI);
+        error=run16_classify_native_launch_type(argv[1],&subsystem);
+        CHECK(error==ERROR_SUCCESS && (subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN32_GUI || subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI));
         subsystem=MAXDWORD;
-        error=run16_classify_native_image(argv[2],&subsystem);
-        CHECK(error==ERROR_SUCCESS && subsystem==IMAGE_SUBSYSTEM_WINDOWS_CUI);
+        error=run16_classify_native_launch_type(argv[2],&subsystem);
+        CHECK(error==ERROR_SUCCESS && subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI);
         subsystem=MAXDWORD;
-        error=run16_classify_native_image(argv[3],&subsystem);
+        error=run16_classify_native_launch_type(argv[3],&subsystem);
         CHECK(error==ERROR_BAD_EXE_FORMAT && subsystem==0);
         subsystem=MAXDWORD;
-        CHECK(run16_classify_native_image(L"",&subsystem)==ERROR_INVALID_PARAMETER && !subsystem);
-        CHECK(run16_classify_native_image(NULL,&subsystem)==ERROR_INVALID_PARAMETER && !subsystem);
-        CHECK(run16_classify_native_image(argv[1],NULL)==ERROR_INVALID_PARAMETER);
+        CHECK(run16_classify_native_launch_type(L"",&subsystem)==ERROR_INVALID_PARAMETER && !subsystem);
+        CHECK(run16_classify_native_launch_type(NULL,&subsystem)==ERROR_INVALID_PARAMETER && !subsystem);
+        CHECK(run16_classify_native_launch_type(argv[1],NULL)==ERROR_INVALID_PARAMETER);
         subsystem=MAXDWORD;
-        CHECK(run16_classify_native_image(L"?:\\invalid-image",&subsystem)!=ERROR_SUCCESS && !subsystem);
+        CHECK(run16_classify_native_launch_type(L"?:\\invalid-image",&subsystem)!=ERROR_SUCCESS && !subsystem);
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));
     CHECK(after==before);
