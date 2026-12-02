@@ -2833,3 +2833,5 @@ Archived proposal records (historical rationale, not executable plans):
 
 - [S24 P41 Win30 enhanced roundtrip and observer cleanup](evidence/t485-s24/p41.md).
 - [S24 P42 KRNLEXEC return ownership](evidence/t485-s24/p42.md).
+
+- [S24 closure and S25 handoff](evidence/t485-s24/closure.md).

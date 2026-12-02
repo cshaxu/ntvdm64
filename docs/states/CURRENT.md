@@ -2,35 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T485 S24** (Ordinary Mode), non-mirror queue and state ownership cleanup.
-S21 audio completes with runtime2 final-package Full28/28.
-[Closure](../etc/evidence/t485-s1/s21-closure.md),
-[receipt](../etc/evidence/t485-s1/s21-final-result.json).
-All159 migration directories remain complete. T485 continues through S22-S27;
-Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
-[Working plan](../etc/operations/m0-t485-h-repair-plan.md).
+**Active: M0 T485 S25** (Ordinary Mode), XP production-contract reconciliation.
+S24 closes with P42 ca69a5c13 and Full33/33.
+[Closure](../etc/evidence/t485-s24/closure.md),
+[final receipt](../etc/evidence/t485-s24/p42-result.json).
+All159 migration directories remain complete. Continue S25, S26 and S27
+under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T485 S24, Ordinary Mode. |
-| Candidate Proposal | [Queue/state cleanup](../proposals/proposal-redundant-queue-state-machine-cleanup-001.md). |
-| Admission And Approval | Owner inserts cleanup as S24; the subsequent owner insertion schedules XP production interface repairs at S25, non-mvdm minimization at S26 and final reconciliation at S27. Each item gets a P and small five-step delivery; S closure gets Full. |
-| Objective | Implement source-proven redundant machinery, resource-lifecycle and obsolete-code dispositions without another queue or state machine; reconcile the Win1.x/2.x/3.x/95 driver and patch-toolkit upgrades under the expanded owner goal. |
-| Reference Baseline | Closed S23 P102 package; completed 328-file/58-mechanism audit; seven active machinery candidates (Q030 retained by owner) and separately listed correctness/structural items. |
-| Files And ABI Surface | Non-mirror production files and coupled tests/build bindings in the [37-slot register: 36 active, Q030 retained](../etc/evidence/t485-s24/items.csv). |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Each P: cached full build, dual publication, targeted tests, commit, push. S closure: cached full build, dual publication, Full, commit, push; final-package evidence. |
-| Expected Markers | Every item implemented/verified/delivered or explicitly disproved with current evidence; no unresolved ownership gap or silent scope deletion. |
-| Asset Needs | Existing cached build and tests, approved runtime/guest fixtures; no new guest media. |
-| Constraints | Preserve other-session edits, original guest, required concurrency, callback lifetimes and NTSRV authority. No new application queue or duplicate state machine. lib-nxvm and mirror code are read-only unless explicitly approved by owner. |
-| Non-goals | S25 XP production interface repairs, S26 non-mvdm mirror minimization and S27 final guest reconciliation; unrelated program-identity redesign. |
-| Reporting Requirements | Per-P finding, files, behavior, removed handoffs/state, tests, publication/commit/push; cumulative items and machinery reductions. |
-| Stop Conditions | Resolve contradicted audit evidence before editing; request approval for material unapproved boundary/mirror changes. |
-| Exit Criteria | All36 active items delivered or explicitly disproved with current production evidence, and Q030 retained as approved; architecture/quality review, final Full and coherent publication committed/pushed. |
-| Original Owner Request | Insert S24 state-machine cleanup using the audit list, one P/small five-step delivery per item, big five-step S closure. |
-| Similar-Issue Sweep | Same-thread forwarding, duplicated completion state, unowned handles/buffers, premature release and obsolete production surfaces. |
+| Identifier Mode | M0 T485 S25, Ordinary Mode. |
+| Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
+| Admission And Approval | Owner authorizes automatic S25 admission after successful S24 closure and full XP upgrade, beyond the four known defects. |
+| Objective | Reconcile production interfaces and providers with XP SP1; remove or upgrade remaining NT4 contracts while preserving modern-host integration. |
+| Reference Baseline | S24 P42 ca69a5c13, Full33/33; pinned XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing159-directory migration and audit records. |
+| Files And ABI Surface | WOW color/brush providers, console pseudo-handle classification, DEM completion ABI, USER registration profile; expand to all evidenced remaining production legacy consumers and providers. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
+| Verification | Ordinary P: cached full build, dual publication, relevant final-package tests, commit/push. Every ten completed files and S closure: Full, retaining valid unchanged gates. |
+| Expected Markers | Caller/provider agreement with XP ABI and semantics, meaningful positive/negative regressions, no unsupported legacy production contract silently retained. |
+| Asset Needs | Existing pinned source objects, original XP runtime media, cached build and owned native/guest fixtures. |
+| Constraints | Preserve unrelated edits and original guest. S24 mirror read-only constraint no longer applies; normal mirror approvals and minimality rules remain. No duplicate state authority or outward dependency. |
+| Non-goals | S26 whole non-mvdm diff minimization, S27 final reconciliation, Win95 restart-to-DOS queued outside T485. Historical provenance names are not production defects. |
+| Reporting Requirements | Per-file issue/caller/provider evidence, mirror points/lines before-after, full census and delta for mirror commits, verification/publication/delivery status and cumulative inventory. |
+| Stop Conditions | Material unapproved mirror growth or architecture change requires approval; resolve contradicted evidence before changing production. |
+| Exit Criteria | All production contract findings resolved with current evidence, complete inventory beyond four initial defects, final Full and coherent publication committed/pushed. |
+| Original Owner Request | Finish S24, automatically enter S25 and correctly upgrade all components to XP baseline; S26 then minimizes non-mvdm mirror diff. |
+| Similar-Issue Sweep | Legacy structure widths, counts, masks, registration constants and matching actual providers across production components. |
+
+## S25 Progress
+
+Admitted after S24 delivery. Four known starting defects are recorded in the
+working plan; full production-consumer inventory is not yet complete.
+First: WOW color-table capacity/initialization and XP drawing color range.
+No S25 production changes or acceptance are claimed yet.
 
 ## Side audio follow-up
 
@@ -45,40 +51,17 @@ Dual-published; owner accepted WAV/MIDI. CPU2304/0 and40MCI/two-tone pass.
 Known exit1 remains. [Receipt](../etc/evidence/win95-softpc-sound-result.json)
 records backups, source census and limitations; P40 Full is not reused.
 
-## S24 Progress
+## S24 Closure Record
 
-Owner requests continuation through successful S24 closure and automatic S25
-admission. S24 mirror read-only restriction is scoped to this cleanup, not
-S25/S26; ordinary mirror rules and guest immutability still apply afterward.
-S25 includes all remaining production OpenNT/NT4 contract cleanup, not only the
-four known issues. S27 reconciles all T485 outcomes and acceptance obligations.
-The remaining Win31 exit255 is traced to KRNLEXEC's post-EXEC wrapper returning
-through an invalidated caller stack into0000:0000, followed by VMM fatal exit.
-An owned-copy tail-chain candidate passes the real roundtrip and normal exit0.
-[P42](../etc/evidence/t485-s24/p42.md) implements tail chaining with one-shot
-classification/Ctrl+C cleanup, including the owned saved PSP hook. Cached build,
-dual host hashes, addon publication and core23 groups pass. The four desktop
-gates and all four affected audio gates pass on the published driver.
-Full is33/33: eight affected passes plus25 unchanged retained passes. P42
-commit/push and the separate S24 closure record remain to be completed.
-Owner added Win3.0 enhanced windowed-DOS/fullscreen roundtrip acceptance from
-O:/w30. Its gate passes on the final driver, including normal exit0.
-Win30's independent witness had a one-byte empty NE entry bundle that exhausted
-the original loader's header allocation. The complete two-byte bundle now
-passes actual window/fullscreen roundtrip, normal exit0 and copy cleanup.
-Original failed attempts and32-gate receipts are retained in the evidence;
-no original guest or host product was changed for this test correction.
-[P41](../etc/evidence/t485-s24/p41.md) delivers this gate and bounded observer
-child cleanup: cached build0, unchanged13 build hashes, dual26 publication
-hashes, published Win30/Win95 roundtrips and negative timeout cleanup passed.
-Win95 retains its approved exit1 boundary. P41's32/33 is historical;
-P42 resolves the remaining failure without discarding prior evidence.
-
-P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-36/36 active items resolved: 35 implementation deliveries and P36 retained after production evidence disproved removal. 7/7 machinery reductions delivered; Q030 withdrawn, not completed. P37 at c175dbe28.
-P15/Q030 is skipped. P25 passed cached build, dual13, lifecycle/receipt/protocol fixtures and four final-package native cases. P26/Q046 delivered cached build, dual13, four affected fixtures and Product8/8. P27/Q047 delivered cached build, dual13, CPU/Console/font and four final-package native cases. P28/Q048 delivered cached build, dual13, cleanup failure ownership and seven native/DOS cases. P29/Q051 delivered cached build, dual13, original environment/component checks and seven native/DOS cases. P30/Q053a delivered cached build, dual13, failure contract, real request1107/0, guard/Console and seven native/DOS cases. P31/Q053b delivered cached build, dual13, request1107/0 and seven native/DOS cases. P32/Q054 delivered cached build, dual13, failure contract, publisher50 cycles, presentation612/0 and seven native/DOS cases. P33/Q055 delivered cached build, dual13, x86/x64 scope, classification424/0 and seven native/DOS cases. P34/Q056 delivered cached build, dual13, native/DOS7, GUI5, startup rejection and actual WINOLDAP return. P35/Q057 delivered cached build, dual13, failure contract, input watcher641/50 cycles and seven native/DOS cases. P36/Q058a retained unchanged after production-provider proof; cached build/dual13/native7/real Win16 return passed and conclusion pushed. Not a code simplification. P37/Q058b passed cached build, dual13, task-close/failure/fast-arm/50-cycle, native7 and real Win16 return; delivered at c175dbe28. S24 closure build and dual publication passed. Full is in progress; newer Win31 input completes fullscreen transitions but exits255 twice, so its enhanced normal-exit gate remains failed. P38 integrated all stopped side-session changes at 6e788e6d6. Full also exposed a stale B console registration parameter type; [P39](../etc/evidence/t485-s24/p39.md) corrects it; cached build, dual publication and input/native7 pass. P39 Full reached31/32: all18 remaining gates passed; the separate Win31 enhanced exit255 remains failed. [Full progress](../etc/evidence/t485-s24/full-progress.md) records controls and retained evidence. See [integrated review](../etc/evidence/t485-s24/integration-audit.md).
-[Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
-has no source changes and resumes as S26 (99files/881points).
+[Closure](../etc/evidence/t485-s24/closure.md),
+[register](../etc/evidence/t485-s24/items.csv),
+[final receipt](../etc/evidence/t485-s24/p42-result.json).
+36/36 active dispositions resolved:35 implemented, one disproved removal;
+Q030 separately withdrawn by owner. Seven machinery reductions delivered.
+P42 ca69a5c13 preserves original EXEC return ownership and passes Full33/33,
+including Win30 enhanced roundtrip and Win31 normal exit. Win95 exit1 remains
+approved. Cached build/dual publication and39 identity checks pass; mirror
+and original guest delta0. Prior failed attempts remain indexed in the closure.
 
 ## S23 Closure Record
 
@@ -248,7 +231,7 @@ Current non-guest source census at S23 P102:1340files,799byte-identical,
 1067nonerror-identical,273different,2250points/39347lines;
 deleted32346/added7001. All use pinned XP raw objects.
 P102 versus P101: nonerror-identical+3,different-3;points-11/lines-10.
-[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); S23 closure reuses Full429; S24 first ten-file checkpoint pending.
+[Receipt](../etc/evidence/t485-s1/s23-p102-result.json); S23 closure reuses its final Full; S24 preserves this census with zero mirror changes.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
 ## Recent Governance
