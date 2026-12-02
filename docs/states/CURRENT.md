@@ -62,6 +62,10 @@ The ledger records121 retirements and80 verified repairs. Next DIR352.
 through DIR370. Real KRNLEXEC on/off and the explicit-input model pass.
 Production hashes and Full gate inputs retain P25 Full33/33 coverage.
 The ledger records121 retirements and82 verified repairs. Next DIR371.
+[P41](../etc/evidence/t485-s25/p41-result.json) completes DIR371,372,375–379.
+Application search17/17, six CPU controls, both native input controls and
+five RPC waits pass. The ledger records122 retirements and86 verified repairs.
+Next DIR381.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

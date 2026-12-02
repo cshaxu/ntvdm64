@@ -357,6 +357,25 @@ their selected inputs are unchanged by P40; the published package still
 matches 26 hashes. The 1,902-file ledger records 121 retirements and 82
 verified repairs. The next ordered group starts at DIR371.
 
+## P41 application search, CPU controls, input and RPC waits
+
+[P41](p41-result.json) completes seven dispositions. The current native
+probe builds in the maintained graph and Run16 search passes seventeen
+cases, including Unicode PATH and explicit no-fallback rejection. The
+opposite-policy comparator is retired and its historical Git object kept
+in the original record.
+
+ALU, SignFlags and Transfer use six separate package identities and pass
+their positive and deliberately changed-reference controls. All six
+stages were removed. The ten other SignFlags-script selectors keep their
+existing behavior and were not rerun in this packet. The current native
+input driver passes real input and missing-prompt rejection. All five
+current real RPC waits pass on independently stamped stages.
+
+The sealed XP source retains its 98 file hashes and all 26 published hash
+checks match. The 1,902-file ledger records 122 retirements and 86 verified
+repairs. The next ordered group starts at DIR381.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
