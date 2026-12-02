@@ -277,6 +277,7 @@ if ($Case -eq 'process-retirement' -and
 }
 if ($Case -eq 'native-dispatch-gate' -and
     (!($fixtureOutput -match '^WOW_NATIVE_DISPATCH_GATE errors=0 native=3 guest-entry=1$') -or
+     !($fixtureOutput -match '^WOW_RAW_DISPATCH errors=0 guest=2 native=3$') -or
      !($fixtureOutput -match '^WOW_NATIVE_CALLPROC token=FFFF[0-9A-F]{4} calls=2 restored=1$'))) {
     throw 'Native dispatch fixture exited without its successful completion marker'
 }

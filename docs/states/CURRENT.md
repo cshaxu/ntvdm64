@@ -42,7 +42,10 @@ Unchanged P25 Full results retain their package hashes.
 Class lookup and query, the typed predecessor, creation unwind and original
 x86 probe pass. Native class metadata mutation matches the direct host
 refusal. The1902-file ledger records99 retirements and67 verified repairs.
-The next group begins at DIR160.
+[P35](../etc/evidence/t485-s25/p35-result.json) completes DIR160–162,165,172,
+181–184. Current x86 dispatch/retirement and x86/x64 callback lease cases pass.
+The ledger records107 retirements and71 verified repairs. The next group
+starts at DIR187; the full pending scope remains in the inventory.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

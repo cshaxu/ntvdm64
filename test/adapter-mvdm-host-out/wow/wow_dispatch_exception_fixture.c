@@ -41,6 +41,10 @@ __declspec(noreturn) void __cdecl fixture_unreachable_dependency(void);
  * from their complete selected TU below, so this is not a retyped filter. */
 static unsigned idle_blocks,idle_unblocks,stack_enters,stack_leaves,unwinds;
 static WW callback_words;
+static HWND ordinary_window;
+static DWORD ordinary_procedure;
+static unsigned ordinary_calls;
+static BOOL ordinary_success;
 __declspec(noreturn) static void fixture_unexpected_conversion(void)
 { fputs("FAIL unexpected conversion path reached\n",stderr); ExitProcess(91); }
 void WINAPI wow_message_stack_enter(wow_message_stack *scope)
@@ -116,6 +120,16 @@ VOID __cdecl BlockWOWIdle(BOOL blocking)
 }
 BOOL CallBack16(WORD ret,PPARM16 args,VPPROC proc,PULONG result)
 {
+    if (ordinary_window) {
+        ++ordinary_calls;
+        if (ret != RET_WNDPROC || proc != (VPPROC)ordinary_procedure ||
+            args->WndProc.hwnd != GETHWND16(ordinary_window) ||
+            args->WndProc.wMsg != WM_USER + 7 || args->WndProc.wParam != 0x4567 ||
+            args->WndProc.lParam != -17 || args->WndProc.hInst != 0x5678 ||
+            idle_unblocks != idle_blocks + 1) ++errors;
+        *result = 0x76543210u;
+        return ordinary_success;
+    }
     if(phase==7 || phase==8){
         if(ret!=RET_WNDPROC || proc!=(VPPROC)0x12370056 ||
                 args->WndProc.wMsg!=WM_USER+7 || idle_unblocks!=idle_blocks+1){++errors; printf("CALLBACK ret=%04x proc=%08lx msg=%04x idle=%u/%u\n",ret,proc,args->WndProc.wMsg,idle_blocks,idle_unblocks);}
@@ -184,6 +198,52 @@ ULONG WINAPI wow_user_invoke_thunk(LPFNW32 thunk,PVDMFRAME supplied)
     }
     return 0x1234abcd;
 }
+static BOOL ordinary_wndproc_cases(void)
+{
+    unsigned mode, failures = 0;
+    DWORD old_module_proc = gpfn16GetProcModule;
+    DWORD old_flags = task.dwFlags;
+    BOOL old_ignore = gfIgnoreInputAssertGiven;
+    HWND window = CreateWindowExA(0, "STATIC", "", 0, 0, 0, 0, 0,
+        HWND_MESSAGE, NULL, GetModuleHandleA(NULL), NULL);
+
+    if (!window) return FALSE;
+    ordinary_window = window;
+    callback_words.hModule = (HANDLE)0x5678;
+    for (mode = 0; mode < 4; ++mode) {
+        VPWNDPROC marked;
+        LONG result;
+        unsigned expected_calls = mode == 2 ? 0u : 1u;
+        LONG expected = mode == 0 || mode == 3 ? 0x76543210 :
+            DefWindowProcA(window, WM_USER + 7, 0x12344567, -17);
+
+        ordinary_procedure = mode == 1 ? 0x92370056u : 0x12370056u;
+        MarkWOWProc(ordinary_procedure, marked);
+        ordinary_success = mode != 1;
+        task.dwFlags = mode >= 2 ? TDF_IGNOREINPUT : 0;
+        gpfn16GetProcModule = mode == 3 ? 0x12370040u : 0x43210040u;
+        ordinary_calls = idle_blocks = idle_unblocks = 0;
+        stack_enters = stack_leaves = unwinds = errors = 0;
+        result = W32Win16WndProcEx(window, WM_USER + 7, 0x12344567u, -17,
+            marked, &callback_words);
+        if (errors || result != expected || ordinary_calls != expected_calls ||
+            idle_blocks != expected_calls || idle_unblocks != expected_calls ||
+            stack_enters != 1 || stack_leaves != 1 || unwinds != 1) {
+            ++failures;
+            printf("WNDPROC_ORDINARY_WRONG mode=%u result=%08lx calls=%u idle=%u/%u stack=%u/%u unwind=%u\n",
+                mode, result, ordinary_calls, idle_blocks, idle_unblocks,
+                stack_enters, stack_leaves, unwinds);
+        }
+    }
+    task.dwFlags = old_flags;
+    gpfn16GetProcModule = old_module_proc;
+    gfIgnoreInputAssertGiven = old_ignore;
+    ordinary_window = NULL;
+    if (!DestroyWindow(window) || failures) return FALSE;
+    puts("WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1");
+    return TRUE;
+}
+
 static BOOL search_debuggee(void)
 {
     char image[MAX_PATH], command[MAX_PATH+40];
@@ -279,6 +339,7 @@ int __cdecl main(int argc,char **argv)
     if(debuggee || only)return 0;
     if(!search_debuggee())return 3;
     if(!hard_error_scope_cases())return 4;
+    if(!ordinary_wndproc_cases())return 5;
     puts("PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries");
     return 0;
 }

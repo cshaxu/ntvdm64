@@ -29,6 +29,7 @@ try {
     Run-Owned 'fixture' "$root/fixture.exe" '--verify' 30
     $output=Get-Content "$root/fixture.out" -Raw
     if($output -notmatch 'PASS selected W32Dispatch and W32Exception' -or
+        $output -notmatch '(?m)^WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1\r?$' -or
         $output -notmatch 'DISPATCH_SEARCH debugger-first-chance=1 child-exit=0' -or
         ([regex]::Matches($output,'DISPATCH_EXCEPTION phase=')).Count -ne 8 -or
         ([regex]::Matches($output,'HARD_ERROR_SCOPE mode=')).Count -ne 5){throw 'Missing boundary assertions'}

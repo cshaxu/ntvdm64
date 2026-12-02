@@ -246,6 +246,26 @@ The 1,902-file ledger records 99 retirements and 67 verified repairs.
 All 26 published product hashes still match. This test-only batch ran
 the affected x86 cases. The next group begins at DIR160.
 
+## P35 current dispatch, lease and process retirement checks
+
+[P35](p35-result.json) completes nine dispositions. DIR160–162 preserve the
+current original subclass, raw nested dispatch and ordinary WndProc contracts.
+DIR165 combines the relevant lease refusal, cleared view and retry checks
+in the active x86 and x64 case. DIR172 is the unchanged provider used by
+the passing process-retirement fixture. DIR181–184 retire detached
+historical witnesses after confirming their frozen identities and absence
+from maintained builds and runners.
+
+The 1,902-file inventory records 107 retirements and 71 verified repairs.
+The summary of pending, broken, unsafe, stale and blocked statuses is
+116 entries. A further 91 entries carry other explicitly open repair,
+portability, detached or manual-review statuses. These counts describe
+inventory dispositions; they do not claim runtime coverage of every
+source-reviewed entry. The next group starts at DIR187.
+
+Both locations still match all 26 published product hashes. The new
+test-only changes passed their selected x86 or x64 targets.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
