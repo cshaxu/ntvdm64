@@ -2774,3 +2774,5 @@ post-publication targeted checks.
 - [S24 P23 DOS observation retirement](evidence/t485-s24/p23.md).
 
 - [S24 P24 worker wait release](evidence/t485-s24/p24.md).
+
+- [S24 P25 unused delivery journal](evidence/t485-s24/p25.md).

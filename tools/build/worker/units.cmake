@@ -203,26 +203,21 @@ worker_archive("opennt-base-bindings.lib"
 worker_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${profile_41}")
 worker_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${profile_41}")
 worker_unit("obj/broker-transport/vdm_receipt.obj" "${NTVDM_REPO}/src/compat/vdm_receipt.c" "${profile_41}")
-worker_unit("obj/broker-transport/vdm_delivery.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/vdm_delivery.c" "${profile_41}")
 worker_unit("obj/broker-transport/vdm_payload.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_payload.c" "${profile_41}")
 worker_unit("obj/broker-transport/vdm_message.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_message.c" "${profile_41}")
 worker_archive("common-base-srv-transport.lib"
   "obj/broker-transport/rpc_scope.obj" "obj/broker-transport/vdm_payload.obj" "obj/broker-transport/vdm_message.obj")
 worker_archive("broker-transport.lib"
-  "obj/broker-transport/rpc_security.obj" "obj/broker-transport/vdm_receipt.obj" "obj/broker-transport/vdm_delivery.obj")
+  "obj/broker-transport/rpc_security.obj" "obj/broker-transport/vdm_receipt.obj")
 worker_unit("obj/tests/vdm_protocol_test.obj" "${NTVDM_REPO}/test/common/base_srv/vdm_payload_test.c" "${profile_42}")
 worker_link("vdm-protocol-test.exe" "/nologo /out:$out /map:vdm-protocol-test.exe.map" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/vdm_protocol_test.obj" "common-base-srv-transport.lib")
-worker_unit("obj/tests/delivery_journal.obj" "${NTVDM_REPO}/test/broker/delivery_journal.c" "${profile_42}")
-worker_link("delivery-journal-test.exe" "/nologo /out:$out /map:delivery-journal-test.exe.map"
-  "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/delivery_journal.obj" "broker-transport.lib")
 worker_unit("obj/tests/package_identity.obj" "${NTVDM_REPO}/test/broker/package_identity_test.c" "${profile_42}")
 worker_link("package-identity-test.exe" "/nologo /out:$out"
   "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib"
   INPUTS "obj/tests/package_identity.obj" "common-base-srv-transport.lib")
 worker_group("package-identity" "package-identity-test.exe")
-worker_group("broker-protocol-fixtures" "vdm-protocol-test.exe" "delivery-journal-test.exe")
+worker_group("broker-protocol-fixtures" "vdm-protocol-test.exe")
 worker_group("opennt-broker-owners" "opennt-base-client.lib" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib")
 worker_unit("obj/tests/base_reservation_test.obj" "${NTVDM_REPO}/test/adapter-basesrv/base_reservation_test.c" "${profile_43}")
 worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"

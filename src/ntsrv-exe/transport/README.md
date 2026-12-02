@@ -84,22 +84,17 @@ and concurrent endpoint integration remain unfinished. It is not yet selected
 by a published product executable. Details are in the
 [S3 entry evidence](../../docs/etc/evidence/m0-t412-s3-entry-integration.md).
 
-`vdm_delivery.c/.h` is the pending-acquisition journal required by original
-BaseSrv's partial stream update behavior. Reserve bookkeeping before RPC,
-acknowledge only a validated generation/receipt, and commit at original
-successful ownership publication. Rollback revokes only acknowledged receipts,
-retains failed revocations for retry, and leaves unknown replies pending. The
-explicit forget operation requires proven non-delivery or recipient rundown;
-it must never discard an indeterminate live-peer receipt. Endpoint contexts
-and journal storage must outlive pending work. Operations are owner-serialized;
-callbacks must not mutate/reenter that journal. This is resource cleanup only,
-not a new task transaction or a replacement of original service ordering.
-The focused local test passes; real transport integration/rundown is pending.
+The former pending-acquisition journal had only test callers and was never
+integrated into production delivery. It has been removed. Actual production
+receipt ownership, export failure cleanup and connection rundown remain with
+their existing providers. The original lifecycle fixture directly revokes its
+one accepted test receipt after a deliberately failed second delivery; this
+does not claim that the original stream-copy function performs rollback itself.
 
 The formal x86 `opennt-broker-owners` target also builds `broker-transport.lib`
-from rpc_security, vdm_receipt and vdm_delivery using native SDK declarations
-and /MT. Its manifest records source hashes and object membership. Resource,
-delivery and original-lifecycle tests link this archive and check map providers,
+from rpc_security and vdm_receipt using native SDK declarations
+and /MT. Its manifest records source hashes and object membership. Resource
+and original-lifecycle tests link this archive and check map providers,
 rather than privately recompiling those production units. This is a shared
 build input for the pending product links, not a completed broker executable.
 

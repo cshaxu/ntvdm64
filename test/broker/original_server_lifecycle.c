@@ -21,7 +21,6 @@ extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include "compat/include/base_stream.h"
 #include "compat/include/base_wait.h"
 #include "compat/include/vdm_receipt.h"
-#include "ntsrv-exe/transport/vdm_delivery.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -58,38 +57,26 @@ static NTSTATUS reject_wait_target(void *context,HANDLE event,uint32_t *receipt)
 }
 typedef struct stream_rollback_test {
     broker_vdm_receipts receipts;
-    broker_vdm_delivery delivery;
     ULONG attempts;
 } stream_rollback_test;
-static DWORD revoke_pending_stream(void *context,uint32_t generation,uint32_t receipt)
-{
-    stream_rollback_test *test=context;
-    return broker_vdm_receipt_revoke(&test->receipts,generation,receipt);
-}
 static NTSTATUS deliver_stream_then_fail(void *context,HANDLE sourceProcess,HANDLE source,HANDLE targetProcess,
     PHANDLE target,ACCESS_MASK access,ULONG attributes,ULONG options)
 {
     stream_rollback_test *test=context;
-    broker_vdm_delivery_item *ticket;
     uint32_t receipt;
     DWORD error;
     (void)sourceProcess; (void)targetProcess; (void)access; (void)attributes; (void)options;
-    error=broker_vdm_delivery_prepare(&test->delivery,test,revoke_pending_stream,&ticket);
-    if (error) return (NTSTATUS)0xc0000017L;
     if (++test->attempts==2) {
-        broker_vdm_delivery_forget(&test->delivery,ticket); /* Explicit non-delivery. */
         return (NTSTATUS)0xc0000022L;
     }
     error=broker_vdm_receipt_accept(&test->receipts,BROKER_VDM_STDIN,source,&receipt);
     if (error) {
-        broker_vdm_delivery_forget(&test->delivery,ticket);
         return (NTSTATUS)0xc0000008L;
     }
-    if (broker_vdm_delivery_acknowledge(ticket,7,receipt)) return (NTSTATUS)0xc000000dL;
     *target=(HANDLE)receipt;
     return STATUS_SUCCESS;
 }
-/* Adapter callback target uses the existing journalled failure fixture above,
+/* Adapter callback target uses the existing partial failure fixture above,
  * after the formal source-side receipt translator has resolved the resource. */
 static NTSTATUS accept_stream_then_fail(void *context,HANDLE resource,uint32_t *receipt)
 {
@@ -425,7 +412,7 @@ static DWORD WINAPI enqueue_after_wait(LPVOID unused)
     return 0;
 }
 
-#define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while(0)
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line %d error %lu: %s\n",__LINE__,GetLastError(),#x); return 1; } } while(0)
 
 static int registry_setup(void)
 {
@@ -810,7 +797,7 @@ int main(int argc, char **argv)
             info.StdIn=info.StdOut=(HANDLE)second;
             CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==(ULONG)STATUS_ACCESS_DENIED);
             CHECK(failed.attempts==2 && info.StdIn==(HANDLE)1 && info.StdOut==(HANDLE)second && !info.StdErr);
-            CHECK(!broker_vdm_delivery_rollback(&failed.delivery) && !failed.delivery.pending);
+            CHECK(!broker_vdm_receipt_revoke(&failed.receipts,7,(uint32_t)info.StdIn));
             CHECK(!broker_vdm_receipt_resolve(&source,1,second,BROKER_VDM_STDIN,&borrowed));
             CHECK(WriteFile(borrowed,"y",1,&bytes,NULL) && bytes==1);
             CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='y');
@@ -1073,13 +1060,13 @@ int main(int argc, char **argv)
         CHECK(!broker_vdm_receipt_resolve(&test.receipts,7,(uint32_t)info.StdIn,BROKER_VDM_STDIN,&received));
         CHECK(GetFileSize(received,NULL)==1);
         CHECK(GetHandleInformation(received,&handleFlags) && (handleFlags&HANDLE_FLAG_INHERIT));
-        CHECK(!broker_vdm_delivery_rollback(&test.delivery));
-        CHECK(!test.delivery.pending && !test.receipts.entries);
+        CHECK(!broker_vdm_receipt_revoke(&test.receipts,7,(uint32_t)info.StdIn));
+        CHECK(!test.receipts.entries);
         CHECK(broker_vdm_receipt_resolve(&test.receipts,7,(uint32_t)info.StdIn,BROKER_VDM_STDIN,&received)==ERROR_NOT_FOUND);
         CHECK(WriteFile(source,"B",1,&written,NULL) && written==1 && GetFileSize(source,NULL)==2);
         broker_vdm_receipts_drain(&test.receipts);
         CHECK(CloseHandle(source) && DeleteFileW(name));
-        puts("PASS: original partial stream failure rolls back actual receipt without closing sender file");
+        puts("PASS: original partial stream failure preserves sender file; receiver cleanup releases actual receipt");
     }
     { LUID negative=RtlConvertLongToLuid(-1), positive=RtlConvertLongToLuid(0x7fffffff);
       CHECK(negative.LowPart==0xffffffff && negative.HighPart==-1);

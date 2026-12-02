@@ -1,0 +1,176 @@
+{
+  "item": "M0 T485 S24 P25 Q043",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixture_exit": 0,
+  "protocol": "PASS: eleven operation envelopes, version/length/direction/generation negatives and explicit reply status\r\nPASS: all eight copied VDM fields, independent presence/capacity, short-output nonmutation, truncation/overlap/overflow rejection\r\n",
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\n",
+  "publication": [
+    {
+      "sha256": "7144C28666DB287B3D789CB9E477F630CEE47C1D4D036BD2DE7F9DC4340178F3",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "7144C28666DB287B3D789CB9E477F630CEE47C1D4D036BD2DE7F9DC4340178F3",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "D964C8461A0946F6F94E24655109C0AA986BA279FE7C86312EC063DDB8C2ECB4",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "D964C8461A0946F6F94E24655109C0AA986BA279FE7C86312EC063DDB8C2ECB4",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "DA4E771B5036B7773953D20C31055305277A09AF4AEF60363D9785BAE26A9354",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "DA4E771B5036B7773953D20C31055305277A09AF4AEF60363D9785BAE26A9354",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "DB0C99AF1AC6A9BBA37F8AA8A2A83E758FF729F86F16BB7547F8377645B5E86D",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "DB0C99AF1AC6A9BBA37F8AA8A2A83E758FF729F86F16BB7547F8377645B5E86D",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "85D96F0F7348484CBA5F1CA7D1ACEF46414C6312AC7D370970686E496634F1E4",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "85D96F0F7348484CBA5F1CA7D1ACEF46414C6312AC7D370970686E496634F1E4",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "9A275BBABF5E85871FD552192CDF741C5E3892AC6E0786A600D0C8FC186852CC",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "9A275BBABF5E85871FD552192CDF741C5E3892AC6E0786A600D0C8FC186852CC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "1B3113BB0BAF5AAD732780EB5410628F7F98F84125F5A45D8E1F4F1A9751631F",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "1B3113BB0BAF5AAD732780EB5410628F7F98F84125F5A45D8E1F4F1A9751631F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "32A5AE091AB1F4ED031D42598EA2CB627A669DE4E7AEE9F339832A1B741B1121",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "32A5AE091AB1F4ED031D42598EA2CB627A669DE4E7AEE9F339832A1B741B1121",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "D546FA5EB2B0DF43CC0415F47C320A76C33577C7D67E07FDCC8ED47E921F31A5",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "D546FA5EB2B0DF43CC0415F47C320A76C33577C7D67E07FDCC8ED47E921F31A5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "382B66971C96C2788D471C77930DAB0DF4DD17BA0FCA020A8C3A5F8BED796100",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "382B66971C96C2788D471C77930DAB0DF4DD17BA0FCA020A8C3A5F8BED796100",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "300B756BC0363E22FB827CD6856A2734DE15F260B7A0DDDD297B5E8CF8D0AF09",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "300B756BC0363E22FB827CD6856A2734DE15F260B7A0DDDD297B5E8CF8D0AF09",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "87949BD6C4BAD18D30CE7BD18B6560E258EB28262B38C44124CA35495559E4F1",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "87949BD6C4BAD18D30CE7BD18B6560E258EB28262B38C44124CA35495559E4F1",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "36CEDD86B2332F12771B9EF18222CCAAE02C74BD591DB62AAFB07CA1F33A40A0",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "36CEDD86B2332F12771B9EF18222CCAAE02C74BD591DB62AAFB07CA1F33A40A0",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "media": [
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/MEM.EXE",
+      "target": "MEM.EXE",
+      "path": "O:\\tmp\\nA6F\\MEM.EXE",
+      "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/WRITE.EXE",
+      "target": "system32/WRITE.EXE",
+      "path": "O:\\tmp\\nA6F\\system32\\WRITE.EXE",
+      "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/KRNL386.EXE",
+      "target": "system32/KRNL386.exe",
+      "path": "O:\\tmp\\nA6F\\system32\\KRNL386.exe",
+      "sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 1,
+  "final_sources": [
+    {
+      "sha256": "D31799907D49C7CCA6D34B1FF63AE03B66F72271CBC5BC64C1C6B7667597A2D0",
+      "path": "src/ntsrv-exe/transport/README.md"
+    },
+    {
+      "sha256": "0CF72116894D1C961B55B85EBFB8D1691C2B377C0BEBCF3EA0B862992090E8C4",
+      "path": "test/broker/original_server_lifecycle.c"
+    },
+    {
+      "sha256": "44B2323A02F5E1DCB4F78682BCACB077DFB61C8A04221ADB05C20F4BFAF7228E",
+      "path": "test/broker/verify-protocol-contracts.ps1"
+    },
+    {
+      "sha256": "E2ABE67CC367E859E84F02C81EF69708E6FD7003BCF012EEFB6543A81005726E",
+      "path": "tools/build/worker/units.cmake"
+    },
+    {
+      "sha256": "963B86428911D6B4762126252A89E6BDA98398277C24852C893E999B396B2012",
+      "path": "tools/build/native-family/service.cmake"
+    },
+    {
+      "sha256": "EC9AFCFA93505F95D02187120BEB72790C5B67CC7DA91A820BCECF7F50DE3ED2",
+      "path": "tools/build/native-family/monitor.cmake"
+    }
+  ],
+  "deleted": [
+    "src/ntsrv-exe/transport/vdm_delivery.c",
+    "src/ntsrv-exe/transport/vdm_delivery.h",
+    "test/broker/delivery_journal.c"
+  ],
+  "limitations": [
+    "Initial runner omitted required immutable fixture media; corrected without product edits",
+    "Explicit fixture receipt cleanup is not original stream-copy rollback",
+    "S24 Full remains required"
+  ]
+}

@@ -8,9 +8,6 @@ New-Item -ItemType Directory -Force $OutputRoot | Out-Null
 if($LASTEXITCODE){throw "Build failed; see $OutputRoot/build.log"}
 $root="$repo/build/.ninja/msvc-x86-release/worker"
 $cases=@{
- 'delivery-journal-test'=@('broker_vdm_delivery_rollback|broker-transport:vdm_delivery.obj',
-   'broker_vdm_receipt_accept|broker-transport:vdm_receipt.obj',
-   'broker_vdm_receipt_take|broker-transport:vdm_receipt.obj')
  'vdm-protocol-test'=@('broker_vdm_payload_encode|common-base-srv-transport:vdm_payload.obj',
    'broker_vdm_payload_validate|common-base-srv-transport:vdm_payload.obj',
    'broker_vdm_message_read|common-base-srv-transport:vdm_message.obj')
