@@ -69,7 +69,11 @@ Next DIR381.
 [P42](../etc/evidence/t485-s25/p42-result.json) verifies DIR381–383 and
 DIR385–388. The ledger records122 retirements and92 verified repairs.
 [P43](../etc/evidence/t485-s25/p43-result.json) resolves DIR384 and DIR390
-and verifies DIR391. The next ordered group starts at DIR392.
+and verifies DIR391.
+[P44](../etc/evidence/t485-s25/p44-result.json) validates DIR393–397 and DIR399.
+DIR392 now reproduces both DOSONLY cases on the copied XP-compatible profile;
+normal diagnostic shutdown remains open. Ledger:1902/1902 source reviewed,
+122 retired and105 verified repairs. Next ordered group: DIR400.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

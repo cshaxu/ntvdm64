@@ -1,73 +1,78 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Observer,
-    [Parameter(Mandatory)][string]$Nasm,
     [Parameter(Mandatory)][string]$BuildRoot,
     [Parameter(Mandatory)][string]$Prefix,
-    [string]$PackageRoot='O:\winnt',
+    [Parameter(Mandatory)][string]$PackageRoot,
+    [string]$FixtureRoot,
     [switch]$NativeBatch
 )
 $ErrorActionPreference='Stop'
-$repo=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
-$binary=Get-PackageBinaryRoot $PackageRoot
+$repo=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $build=[IO.Path]::GetFullPath($BuildRoot)
-if(!$build.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase)){
-    throw 'BuildRoot must be below repository build'
-}
+if(!$build.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or
+   (Test-Path -LiteralPath $build)){throw 'Use fresh repository-build evidence'}
 if($Prefix -notmatch '^[a-z0-9-]+$'){throw 'Invalid evidence prefix'}
-$report=Join-Path $PackageRoot "logs\$Prefix.txt"
-$guest=Join-Path $PackageRoot 'tests\S2EXIT7.COM'
+$Observer=(Resolve-Path -LiteralPath $Observer).Path
+if(!$FixtureRoot){$FixtureRoot=Join-Path $repo 'build/.ninja/fixtures-x86/guest-probes/command'}
 $batchName=if($NativeBatch){'S2NN.BAT'}else{'S2NZ.BAT'}
-$batchSource=if($NativeBatch){'dos-nonzero-native.bat'}else{'dos-nonzero-continue.bat'}
-$batch=Join-Path $PackageRoot "tests\$batchName"
-if(Test-Path -LiteralPath $report){throw "Refusing to overwrite $report"}
-New-Item -ItemType Directory -Path $build -Force | Out-Null
-$image=Join-Path $build 'S2EXIT7.COM'
-& $Nasm -f bin (Join-Path $PSScriptRoot '../observation/dpmi_exec_child.asm') -o $image
-if($LASTEXITCODE){throw 'Guest test probe assembly failed'}
-# Existing independently authored probe: valid tail returns 7, absent tail 99.
-# Original guest media and production configuration are never modified.
-foreach($pair in @(@($image,$guest),@((Join-Path $PSScriptRoot $batchSource),$batch))){
-    if((Test-Path -LiteralPath $pair[1]) -and
-        (Get-FileHash -LiteralPath $pair[0]).Hash -ne (Get-FileHash -LiteralPath $pair[1]).Hash){
-        throw "Refusing to replace different test input $($pair[1])"
+$inputs=@(Join-Path $FixtureRoot 'S2EXIT7.COM'; Join-Path $FixtureRoot $batchName)
+foreach($inputFile in $inputs){
+    if(!(Test-Path -LiteralPath $inputFile -PathType Leaf)){
+        throw "Missing COMMAND fixture $inputFile; run tools\build-fixtures.cmd x86 guest-command"
     }
-    Copy-Item -LiteralPath $pair[0] -Destination $pair[1]
 }
-$prior=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_PRIVATE_DESKTOP')
+$report=Join-Path $build "$Prefix.txt"
+$batch="tests\$batchName"
+$priorDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $priorPath=$env:PATH
+$stage=$null;$scope=$null
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 try {
-    # Match the retained product command matrix's controlled executable
-    # lookup. The toolchain PATH is not a DOS command-lookup test input.
+    $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles $inputs
+    $scope=New-IsolatedPackageScope $stage
+    $binary=Get-PackageBinaryRoot $stage
+    $null=New-Item -ItemType Directory -Path $build
+    Save-IsolatedPackageManifest $stage (Join-Path $build 'stage-manifest.json')
     $env:PATH=$binary+';'+(Join-Path $env:SystemRoot 'System32')
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
+    $argsList=@((Join-Path $binary 'run16.exe'),$stage,$report,(Join-Path $binary 'COMMAND.COM'),
+        '--observation-timeout-ms','40000')
     if($NativeBatch){
-        # Native CMD has no OS-integrated DOS CreateProcess support on Win64.
-        # Each DOS invocation explicitly uses run16, including MEM.
-        & $Observer (Join-Path $binary 'run16.exe') $PackageRoot $report (Join-Path $binary 'COMMAND.COM') `
-            --observation-timeout-ms 40000 --observe-console-input-text "tests\$batchName`rexit`r"
+        # Interactive COMMAND sends the BAT to native CMD. The BAT uses
+        # Run16 explicitly for each DOS COM and MEM, then COMMAND resumes.
+        $argsList+=@('--observe-console-input-text',($batch+[char]13+'exit'+[char]13))
         $expected='00000001'
     } else {
-        & $Observer (Join-Path $binary 'run16.exe') $PackageRoot $report (Join-Path $binary 'COMMAND.COM') /c "tests\$batchName" `
-            --observation-timeout-ms 40000
+        # COMMAND /c owns both DOS EXEC operations and interprets ERRORLEVEL.
+        $argsList+=@('/c',$batch)
         $expected='00000000'
     }
+    & $Observer @argsList
     if($LASTEXITCODE){throw 'Observer failed'}
     $result=Get-Content -LiteralPath $report -Raw
-    if($result -notmatch '(?m)^result=exited\s*$' -or $result -notmatch "(?m)^exit=0x$expected\s*$"){
+    if($result -notmatch '(?m)^result=exited\r?$' -or $result -notmatch "(?m)^exit=0x$expected\r?$"){
         throw "COMMAND did not finish with expected code $expected"
     }
+    if($NativeBatch -and $result -notmatch '(?m)^scripted-console-input=delivered\r?$'){
+        throw 'Interactive COMMAND did not receive the scripted batch and exit'
+    }
     $screen=Get-Content -LiteralPath ($report+'.console.txt') -Raw
+    $next=0
     foreach($marker in @('S38_EXEC_CHILD_TAIL_OK','S2-DOS-EXIT-7-RETAINED',
         'S38_FAIL_EXEC_CHILD_TAIL','S2-DOS-EXIT-99-RETAINED',
         'bytes total conventional memory','S2-DOS-AFTER-NONZERO')){
-        if(!$screen.Contains($marker)){throw "Missing actual guest output: $marker"}
+        $index=$screen.IndexOf($marker,$next,[StringComparison]::Ordinal)
+        if($index -lt 0){throw "Missing or out-of-order guest output: $marker"}
+        $next=$index+$marker.Length
     }
     if($screen.Contains('S2-DOS-NONZERO-FAILED')){throw 'Guest errorlevel assertion failed'}
     "PASS: DOS exits 7 and 99 retain errorlevel; subsequent MEM runs; COMMAND returns $expected"
 } finally {
-    $env:PATH=$priorPath
-    [Environment]::SetEnvironmentVariable('MVDM_OBSERVER_PRIVATE_DESKTOP',$prior)
+    try {if($scope){Stop-IsolatedPackageScope $scope}}
+    finally {
+        $env:PATH=$priorPath
+        $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$priorDesktop
+        if($stage){Remove-PhysicalRuntimeStage $stage}
+    }
 }

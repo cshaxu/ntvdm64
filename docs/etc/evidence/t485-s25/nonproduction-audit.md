@@ -407,6 +407,28 @@ success marker and requires the observed target to have exited. The raw
 DIR391 passes SHARE and both ANSI cases, including XP ANSI cursor placement.
 All 26 published hashes still match.
 
+## P44 DOS observation and execution fixtures
+
+[P44](p44-result.json) handles the next DOS group through DIR399. DIR398
+keeps its existing P25 KEYB TSR result. The frame tests share the diagnostic
+package preparation and use separately stamped runtimes. XP COMMAND and EDIT
+pass both idle paths. The three mouse cases compare ordered payloads from
+actual Window frames and, for the route case, the frontend's sink acknowledgement.
+
+The native continuation tests require the actual GUI marker, child exit codes
+7 and 99, and post-child MEM as applicable. The DOS observation matrix verifies
+eight cases, including separate DOSONLY profiles, PSP reuse, and the TSR return
+boundary. The DOS/WOW isolation test pins both original identities and proves
+that the same DOS worker and frontend survive the loss of the WOW worker.
+
+DIR392 now retains the copied startup devices. The old fixture overwrote
+CONFIG.NT, dropped KRNLEXEC and SFTCON, and stopped with an unsupported
+DOS version before guest startup. With the corrected profile both DOSONLY
+cases capture A/B creation and termination. They reproduce the previously
+reported observer mismatch, and DOSONLY=0 retires the wrong Run16 waiter.
+The final host signal uses a DOS 8.3 name. The Windows shutdown timeout
+still occurs and remains an open diagnostic result.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

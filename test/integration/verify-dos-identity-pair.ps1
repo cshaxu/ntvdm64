@@ -3,21 +3,22 @@ param(
  [ValidateSet(0,1)][int]$DosOnly,
  [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='a',
  [Parameter(Mandatory)][string]$BaselineRoot,
- [Parameter(Mandatory)][string]$Observer
+ [Parameter(Mandatory)][string]$Observer,
+ [Parameter(Mandatory)][string]$InstallSource
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $base=Join-Path $repo 'build/side-dos-identity'
 $out=Join-Path $base "dos$DosOnly-$Run"
-$dest="O:\tmp\i31$DosOnly"
+$dest=Join-Path 'O:\tmp' ('i'+[Guid]::NewGuid().ToString('N').Substring(0,7))
 $pwsh=(Get-Process -Id $PID).Path
 $BaselineRoot=(Resolve-Path -LiteralPath $BaselineRoot).Path
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
 $package=Join-Path $out 'package'
 $cache="$repo/build/.ninja/msvc-x86-release/worker"
 $diagnostic="$cache/diagnostics/dos-identity/ntvdm.exe"
-$copy=& "$repo/test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstallSource 'O:/w31' -InstallRoot $dest -OutputRoot $out
 . "$repo/test/observation/isolated_package_cleanup.ps1"
+$copy=& "$repo/test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstallSource $InstallSource -InstallRoot $dest -OutputRoot $out
 $proc=$null
 $savedLog=$env:MVDM_DOS_IDENTITY_LOG
 try {
@@ -63,9 +64,10 @@ try {
  Start-Sleep -Seconds 2
  Copy-Item -LiteralPath $log "$out/after-b-events.log"
  foreach($role in 'A','B'){Copy-Item "$dest/PATCH/$role.END" "$out/$role.END"}
- [IO.File]::WriteAllText("$dest/PATCH/ALL.DONE",'done')
+ [IO.File]::WriteAllText("$dest/PATCH/ALL.DON",'done')
  if(!$proc.WaitForExit(30000)){throw 'Runner did not retire'}
  "runner_exit=$($proc.ExitCode)"|Set-Content "$out/result.txt"
+ if($proc.ExitCode){throw "Win31 matrix runner failed: $($proc.ExitCode)"}
 } catch {
  $_|Out-String|Set-Content "$out/failure.txt"
  throw

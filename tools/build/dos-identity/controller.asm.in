@@ -76,6 +76,6 @@ keys_%1: dw %2,0x34be,0x2e43,0x184f,0x324d,0x1c0d,0
 %endmacro
 child_data A,0x1e41
 child_data B,0x3042
-all_done: db W31_INSTALL,'\PATCH\ALL.DONE',0
+all_done: db W31_INSTALL,'\PATCH\ALL.DON',0
 data_end:
 image_end:

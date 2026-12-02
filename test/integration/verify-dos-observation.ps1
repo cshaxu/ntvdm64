@@ -9,40 +9,18 @@ param(
  [ValidateSet('Normal','Reuse','Tsr','Exclusions')][string]$Case='Normal',
  [switch]$Command,
  [switch]$NativeFirst,
- [ValidateSet(0,1)][Nullable[int]]$DosOnly=$null,
- [string]$PifBuilder=''
+ [ValidateSet(0,1)][Nullable[int]]$DosOnly=$null
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$physical=(Resolve-Path $RuntimeRoot).Path
-$scope=New-IsolatedPackageScope $physical
 $log=[IO.Path]::GetFullPath($LogRoot)
 if(!$log.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $log)){throw 'Fresh build evidence required'}
-if(Test-Path Z:\){throw 'Z occupied'}
 New-Item -ItemType Directory -Path $log|Out-Null
-$fixture=Join-Path $physical 'tests\OBS';New-Item -ItemType Directory -Path $fixture -Force|Out-Null
 $root=(Resolve-Path $ProbeRoot).Path
-Copy-Item (Join-Path $root $(if($Case -eq 'Reuse'){'P2.COM'}elseif($Case -eq 'Exclusions'){'PN.COM'}else{'P.COM'})) (Join-Path $fixture 'P.COM')
-Copy-Item (Join-Path $root $(if($Case -eq 'Tsr'){'TSR.COM'}else{'C.COM'})) (Join-Path $fixture 'C.COM')
-Copy-Item (Join-Path $root 'F.COM') (Join-Path $fixture 'F.COM')
-foreach($name in @('J.BIN','GO0','GO1')){if(Test-Path (Join-Path $fixture $name)){Remove-Item -LiteralPath (Join-Path $fixture $name)}}
-if($NativeFirst) {
- $Command=$true
- $batch=[IO.File]::ReadAllText("$PSScriptRoot/../observation/dos-observation-resume.bat")
- [IO.File]::WriteAllText((Join-Path $fixture 'B.BAT'),[regex]::Replace($batch,'\r?\n',"`r`n"),[Text.Encoding]::ASCII)
- if(Test-Path (Join-Path $fixture 'N.OK')){Remove-Item -LiteralPath (Join-Path $fixture 'N.OK')}
-}
-if($null -ne $DosOnly) {
- if(!$PifBuilder){throw 'Explicit DOSONLY requires authored PIF builder'}
- $Command=$true;$pif=Join-Path $fixture 'P.PIF'
- if(Test-Path $pif){Remove-Item -LiteralPath $pif}
- & (Resolve-Path $PifBuilder).Path $pif 'Z:\system32\command.com' '/c Z:\tests\OBS\P.COM' ([string][int]$DosOnly)
- if($LASTEXITCODE){throw 'Authored NT31 PIF failed'}
- Copy-Item $pif "$log/P.PIF"
-}
-$oldPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP;$mapped=$false;$process=$null
-$tool=(Resolve-Path $MonitorRpc).Path
+$oldPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
+$stage=$null;$scope=$null;$fixture=$null;$process=$null
+$monitorSource=(Resolve-Path $MonitorRpc).Path
 function Journal {
  $path=Join-Path $fixture 'J.BIN';if(!(Test-Path $path)){return @()}
  $stream=$null
@@ -67,15 +45,47 @@ function Trace([int]$WorkerId,[string]$Name) {
  $text|Set-Content "$log/$Name.json";return (($text -join "`n")|ConvertFrom-Json)
 }
 try {
- subst.exe Z: $physical;if($LASTEXITCODE){throw 'subst failed'};$mapped=$true
- $scope.Paths+=@($scope.Paths|ForEach-Object {Join-Path 'Z:\' $_.Substring($physical.Length+1)})
+ Assert-TestEnvironment $Observer @('private-desktop') "$log/environment.txt"
+ $stage=New-PhysicalRuntimeStage $RuntimeRoot -FreshPackageIdentity -TestFiles @($monitorSource) -BindTestIdentity -ReplaceTestFiles
+ $scope=New-IsolatedPackageScope $stage
+ $binary=Get-PackageBinaryRoot $stage
+ $tool=Join-Path $binary (Split-Path -Leaf $monitorSource)
+ $scope.Paths+=$tool
+ Save-IsolatedPackageManifest $stage "$log/stage-manifest.json"
+ $fixture=Join-Path $stage 'tests\OBS'
+ New-Item -ItemType Directory -Path $fixture|Out-Null
+ $parent=Join-Path $fixture 'P.COM';$shell=Join-Path $binary 'COMMAND.COM'
+ Copy-Item -LiteralPath (Join-Path $root $(if($Case -eq 'Reuse'){'P2.COM'}elseif($Case -eq 'Exclusions'){'PN.COM'}else{'P.COM'})) -Destination $parent
+ Copy-Item -LiteralPath (Join-Path $root $(if($Case -eq 'Tsr'){'TSR.COM'}else{'C.COM'})) -Destination (Join-Path $fixture 'C.COM')
+ Copy-Item -LiteralPath (Join-Path $root 'F.COM') -Destination (Join-Path $fixture 'F.COM')
+ $target=@($parent)
+ if($Command){$target=@($shell,'/c',$parent)}
+ if($NativeFirst) {
+  $Command=$true;$batchPath=Join-Path $fixture 'B.BAT'
+  $batch=[IO.File]::ReadAllText("$PSScriptRoot/../observation/dos-observation-resume.bat").Replace('@NATIVE_CMD@',(Join-Path $env:SystemRoot 'System32\cmd.exe'))
+  [IO.File]::WriteAllText($batchPath,[regex]::Replace($batch,'\r?\n',"`r`n"),[Text.Encoding]::ASCII)
+  $target=@($shell,'/c',$batchPath)
+ }
+ if($null -ne $DosOnly) {
+  $entry=if($NativeFirst){$batchPath}else{$parent}
+  $Command=$true;$pif=Join-Path $fixture 'P.PIF';$config=Join-Path $fixture 'CONFIG.NT'
+  $lines=@(Get-Content -LiteralPath (Join-Path $binary 'config.nt') | Where-Object {$_ -notmatch '^\s*dosonly\s*$'})
+  if($DosOnly -eq 1){$lines+='dosonly'}
+  [IO.File]::WriteAllLines($config,$lines,[Text.Encoding]::ASCII)
+  & "$repo/assets/release/PIF.EXE" create $pif --title 'DOS observation' --program $shell --directory $fixture `
+      --arguments "/c $entry" --config $config --autoexec (Join-Path $binary 'autoexec.nt') --close-on-exit `
+      --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 *> "$log/pif.log"
+  if($LASTEXITCODE){throw 'Released PIF tool did not create the observation profile'}
+  Copy-Item -LiteralPath $pif,$config -Destination $log
+  $target=@($pif)
+ }
  $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
  $report=Join-Path $log 'observer.txt'
- $target=if($Command){@('Z:\system32\command.com','/c','Z:\tests\OBS\P.COM')}else{@('Z:\tests\OBS\P.COM')}
- if($null -ne $DosOnly){$target=@('Z:\tests\OBS\P.PIF')}
- if($NativeFirst){$target=@('Z:\system32\command.com','/c','Z:\tests\OBS\B.BAT')}
- $arguments=@('Z:\system32\run16.exe','Z:\',$report)+$target+@('--observation-timeout-ms','20000')
- $process=Start-Process -FilePath (Resolve-Path $Observer).Path -ArgumentList $arguments -WindowStyle Hidden -PassThru
+ $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path)
+ $start.UseShellExecute=$false;$start.CreateNoWindow=$true
+ $arguments=@((Join-Path $binary 'run16.exe'),$fixture,$report)+$target+@('--observation-timeout-ms','20000')
+ foreach($argument in $arguments){$start.ArgumentList.Add($argument)}
+ $process=[Diagnostics.Process]::Start($start)
  $deadline=[DateTime]::UtcNow.AddSeconds(10)
  $childIndex=if($Case -eq 'Exclusions'){4}else{1};$afterIndex=$childIndex+1
  do {$journal=@(Journal);if($journal.Count -ge $childIndex+1){break};if($process.HasExited){throw 'Guest ended before actual child witness'};Start-Sleep -Milliseconds 20}while([DateTime]::UtcNow -lt $deadline)
@@ -152,8 +162,15 @@ try {
  $journal|ConvertTo-Json|Set-Content "$log/journal.json"
  "PASS actual DOS $Case PSP/parent/exit facts; baseline Direct$expected unchanged"
 }finally {
- foreach($name in @('GO0','GO1')){[IO.File]::WriteAllBytes((Join-Path $fixture $name),[byte[]]@(1))}
+ if($fixture -and (Test-Path -LiteralPath $fixture)) {
+  $journalPath=Join-Path $fixture 'J.BIN'
+  if((Test-Path -LiteralPath $journalPath) -and !(Test-Path -LiteralPath "$log/journal.bin")) {
+   $rows=@(Journal)
+   if($rows.Count){$rows|ConvertTo-Json|Set-Content "$log/journal.json"}
+  }
+  foreach($name in @('GO0','GO1')){[IO.File]::WriteAllBytes((Join-Path $fixture $name),[byte[]]@(1))}
+ }
  if($process){if(!$process.HasExited){$null=$process.WaitForExit(3000)};if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
  $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate
- try{Stop-IsolatedPackageScope $scope}finally{if($mapped){subst.exe Z: /d}}
+ try{if($scope){Stop-IsolatedPackageScope $scope}}finally{if($stage){Remove-PhysicalRuntimeStage $stage}}
 }

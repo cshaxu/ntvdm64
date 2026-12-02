@@ -43,6 +43,8 @@ endforeach()
 guest_probe(api O37.COM oem_file_contract.asm)
 guest_probe(api MSTATE.COM t448_mouse_checksum_probe.asm)
 guest_probe(api CURSOR.COM vga-cursor-registers.asm)
+guest_probe(api MCTEXT.COM mouse-cursor-text.asm)
+guest_probe(api MCROUTE.COM mouse-cursor-route.asm)
 guest_probe(api SFTTEST.COM ../integration/sftcon_probe.asm)
 guest_probe(api KRNTEST.EXE ../integration/krnlexec_fixture.asm)
 guest_probe(api KRNPROBE.COM ../integration/krnlexec_probe.asm)
@@ -132,6 +134,14 @@ guest_probe(comms-medium C31.COM comms_loopback.asm)
 guest_probe(comms-medium L30.COM lpt_host_medium.asm)
 guest_probe(dem D33.COM dem_capability.asm)
 guest_probe(command G7.COM command_return_seven.asm)
+guest_probe(command S2EXIT7.COM dpmi_exec_child.asm)
+configure_file("${NTVDM_REPO}/test/observation/dos-nonzero-continue.bat"
+  "${CMAKE_BINARY_DIR}/guest-probes/command/S2NZ.BAT" @ONLY NEWLINE_STYLE CRLF)
+configure_file("${NTVDM_REPO}/test/observation/dos-nonzero-native.bat"
+  "${CMAKE_BINARY_DIR}/guest-probes/command/S2NN.BAT" @ONLY NEWLINE_STYLE CRLF)
+set_property(GLOBAL APPEND PROPERTY guest_command
+  "${CMAKE_BINARY_DIR}/guest-probes/command/S2NZ.BAT"
+  "${CMAKE_BINARY_DIR}/guest-probes/command/S2NN.BAT")
 guest_probe(vdd S44BOP.COM s44_vdd_bop.asm)
 guest_probe(ems E30.COM ems_capability.asm)
 guest_probe(ems D30.COM dosx_himem_capability.asm)

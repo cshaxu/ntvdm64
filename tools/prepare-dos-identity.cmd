@@ -31,13 +31,10 @@ if errorlevel 1 exit /b 1
 call "%~dp0build-dos-identity.cmd" "%TASK%\fixtures" "%DEST%"
 if errorlevel 1 exit /b 1
 copy /b /y "%TASK%\identity-no-bridge.ini" "%DEST%\SYSTEM.INI" >nul || exit /b 1
-(
- echo dos=high,umb
- echo device=%%SystemRoot%%\system32\himem.sys
- echo files=128
- if "%~3"=="1" echo dosonly
-) >"%DEST%\PATCH\CONFIG.NT"
+findstr /i /v /r /c:"^[ ]*dosonly[ ]*$" "%DEST%\PATCH\CONFIG.NT" >"%TASK%\identity-config.nt"
 if errorlevel 1 exit /b 1
+if "%~3"=="1" >>"%TASK%\identity-config.nt" echo dosonly
+copy /b /y "%TASK%\identity-config.nt" "%DEST%\PATCH\CONFIG.NT" >nul || exit /b 1
 set "FAILED="
 for %%I in (A B) do if not defined FAILED (
  copy /b /y "%TASK%\fixtures\%%I.COM" "%DEST%\%%I.COM" >nul

@@ -1,0 +1,307 @@
+{
+  "task": "T485 S25 P44",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    392,
+    393,
+    394,
+    395,
+    396,
+    397,
+    399
+  ],
+  "nextPendingRepair": 400,
+  "inventoryStatus": {
+    "active": 368,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 284,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 15,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 9,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 29,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 105,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-dos-idle-frame-publication.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS idle-frame verifier",
+      "direct_inputs": "Scoped wire diagnostic worker, current host protocol version, pinned XP package",
+      "xp_contract": "Exercise COMMAND and EDIT in Console and CAF Window; compare the published idle sequence and payload.",
+      "evidence": "Both modes passed for both guests; zero redundant or changed frames during all four idle intervals."
+    },
+    {
+      "path": "test/integration/verify-dos-mouse-frame-publication.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS mouse frame verifier",
+      "direct_inputs": "Scoped wire diagnostic worker, native test sink and authored guest-api COM inputs",
+      "xp_contract": "Observe visible published cell changes, CRTC cursor state and guest/host route transitions with CAF active.",
+      "evidence": "Mouse, Registers and Route passed with five acknowledged frames apiece in exact expected state order. The Route input sink was acknowledged."
+    },
+    {
+      "path": "test/integration/verify-dos-native-gui.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS to native GUI verifier",
+      "direct_inputs": "Current separately built native GUI startup probe, pinned XP COMMAND and scoped observer",
+      "xp_contract": "Require independent GUI marker, DOS MEM continuation and launcher completion.",
+      "evidence": "Real GUI marker and post-child MEM passed; guest status 1 recorded separately from test success."
+    },
+    {
+      "path": "test/integration/verify-dos-nonzero-continue.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS and native nonzero-child verifier",
+      "direct_inputs": "guest-command target, current XP package and private console observer",
+      "xp_contract": "Preserve the separately observed child codes 7 and 99 and reach MEM and the final marker in both execution routes.",
+      "evidence": "Separate DOS and native stages passed. Outer statuses 0 and 1 match the two launch contracts."
+    },
+    {
+      "path": "test/integration/verify-dos-observation.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS observation verifier",
+      "direct_inputs": "Fresh physical package, its own authenticated monitor, authored COMs and released PIF.EXE",
+      "xp_contract": "Observe real PSP and parent events, reuse, EXEC exclusions, TSR return, native reentry and both DOSONLY modes.",
+      "evidence": "All eight modes passed. TSR preserves the advertised resident-return boundary; its target is explicitly cleaned, not counted as a normal exit."
+    },
+    {
+      "path": "test/observation/dos_observation_probe.asm",
+      "status": "verified-repaired",
+      "entry_or_consumer": "DIR397 observation runner",
+      "direct_inputs": "Authored probes and stage-local DOS paths",
+      "xp_contract": "Use the owned working directory for files and preserve journal witnesses across COMMAND and native execution.",
+      "evidence": "Current authored guests rebuilt and all eight real cases passed."
+    },
+    {
+      "path": "test/observation/dos-observation-resume.bat",
+      "status": "verified-repaired",
+      "entry_or_consumer": "DIR397 observation runner",
+      "direct_inputs": "Authored probes and stage-local DOS paths",
+      "xp_contract": "Use the owned working directory for files and preserve journal witnesses across COMMAND and native execution.",
+      "evidence": "Current authored guests rebuilt and all eight real cases passed."
+    },
+    {
+      "path": "test/integration/verify-dos-wow-isolation.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DOS survival and WOW loss verifier",
+      "direct_inputs": "Manifest-owned XP runtime, distinct real DOS and WOW workers, original Minesweeper window",
+      "xp_contract": "Terminate only the confirmed WOW worker; prove the same DOS worker and frontend survive before input release and later complete MEM and COMMAND.",
+      "evidence": "Isolated XP run passed with real WOW window, DOS MEM and COMMAND exit 1; all 98 source files unchanged."
+    },
+    {
+      "path": "test/observation/mouse-cursor-route.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-api and DIR394 real frame verifier",
+      "direct_inputs": "Current NASM guest-api outputs",
+      "xp_contract": "Preserve the specific cursor probe's ordered state witness.",
+      "evidence": "Rebuilt unchanged guest probe exercised by the matching DIR394 scenario."
+    },
+    {
+      "path": "test/observation/mouse-cursor-text.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-api and DIR394 real frame verifier",
+      "direct_inputs": "Current NASM guest-api outputs",
+      "xp_contract": "Preserve the specific cursor probe's ordered state witness.",
+      "evidence": "Rebuilt unchanged guest probe exercised by the matching DIR394 scenario."
+    },
+    {
+      "path": "test/observation/vga-cursor-registers.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-api and DIR394 real frame verifier",
+      "direct_inputs": "Current NASM guest-api outputs",
+      "xp_contract": "Preserve the specific cursor probe's ordered state witness.",
+      "evidence": "Rebuilt unchanged guest probe exercised by the matching DIR394 scenario."
+    },
+    {
+      "path": "test/observation/dos-nonzero-continue.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-command and DIR396 runner",
+      "direct_inputs": "Current package and authored fixture inputs",
+      "xp_contract": "Publish and keep the actual child return controls and verify subsequent MEM.",
+      "evidence": "Unchanged authored input used by a verified staged DIR396 case."
+    },
+    {
+      "path": "test/observation/dos-nonzero-native.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-command and DIR396 runner",
+      "direct_inputs": "Current package and authored fixture inputs",
+      "xp_contract": "Publish and keep the actual child return controls and verify subsequent MEM.",
+      "evidence": "Unchanged authored input used by a verified staged DIR396 case."
+    },
+    {
+      "path": "test/observation/dpmi_exec_child.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "guest-command and DIR396 runner",
+      "direct_inputs": "Current package and authored fixture inputs",
+      "xp_contract": "Publish and keep the actual child return controls and verify subsequent MEM.",
+      "evidence": "Unchanged authored input used by a verified staged DIR396 case."
+    },
+    {
+      "path": "tools/build/fixtures/guest-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current guest-api and guest-command graph",
+      "direct_inputs": "Existing authored guest probes, same NASM and CMake selectors",
+      "xp_contract": "Supply ordered cursor fixtures and console continuation inputs from the maintained graph.",
+      "evidence": "Cached builds succeeded; the three DIR394 and both DIR396 cases consumed the outputs."
+    },
+    {
+      "path": "test/integration/verify-dos-identity-pair.ps1",
+      "status": "diagnostic-verified-shutdown-open",
+      "entry_or_consumer": "Opt-in two-VM DOS identity diagnostic",
+      "direct_inputs": "Explicit install source, owned short guest copy and isolated manifest-bound XP diagnostic package",
+      "xp_contract": "Preserve separate diagnostic isolation and fail explicitly if Windows does not exit.",
+      "evidence": "Both DOSONLY settings reach real A/B creation and termination on the copied installation; the analyzer confirms the pre-existing identity mismatch. The matrix still times out during Windows shutdown, separately recorded."
+    },
+    {
+      "path": "test/observation/dos-identity-probe.md",
+      "status": "diagnostic-verified-shutdown-open",
+      "entry_or_consumer": "Two-VM diagnostic runbook",
+      "direct_inputs": "Current diagnostic owner and independent DOS/Win16 fixtures",
+      "xp_contract": "Document replay command, actual observer scope and normal-shutdown limitation.",
+      "evidence": "Reproduction documented and A/B evidence captured from owned copies."
+    },
+    {
+      "path": "tools/prepare-dos-identity.cmd",
+      "status": "verified-repaired",
+      "entry_or_consumer": "DIR392 copied Win31 startup profile",
+      "direct_inputs": "Copied CONFIG.NT with KRNLEXEC and SFTCON and pinned XP package",
+      "xp_contract": "Preserve current required startup devices and change only DOSONLY.",
+      "evidence": "Both DOSONLY settings reach real A/B creation and termination on the copied installation; the analyzer confirms the pre-existing identity mismatch."
+    },
+    {
+      "path": "tools/build/dos-identity/controller.asm.in",
+      "status": "diagnostic-verified-shutdown-open",
+      "entry_or_consumer": "DIR392 test-only Win16 controller",
+      "direct_inputs": "Authored A/B COM and host control files",
+      "xp_contract": "Use a DOS 8.3-compatible final release marker shared by both participants.",
+      "evidence": "Assembles and executes A/B launch and release; changed marker alone does not close the shutdown boundary."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR392 diagnoses a confirmed OBSERVED identity collision and wrong DIRECT waiter. Even with sound XP setup, its Win16 matrix does not show normal Windows shutdown. Preserve the failed shutdown result; no product claim."
+  ],
+  "supplementalTestSupport": [
+    {
+      "path": "test/observation/console_wire_diagnostic.ps1",
+      "purpose": "Shared owned diagnostic stamp for the two wire observation tests; independent of production.",
+      "sha256": "d5664de4bae24d3155c82eb21e92d19ed090eb3de6b48efd4856921d5059ea51"
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p44/dir393-shared-Console.log": {
+      "sha256": "e4909442206eb42e181ec89fd4464f1e164ea41f726f6ff0983a02a2079925b6",
+      "assertions": "XP COMMAND and EDIT Console with zero redundant and changed idle frames."
+    },
+    "build/t485-s25/p44/dir393-shared-Window.log": {
+      "sha256": "e4909442206eb42e181ec89fd4464f1e164ea41f726f6ff0983a02a2079925b6",
+      "assertions": "XP COMMAND and EDIT CAF Window with zero redundant and changed idle frames."
+    },
+    "build/t485-s25/p44/dir394-v1-mouse/mouse-assertions.txt": {
+      "sha256": "da7bd3707cd3e56c0f98ece4397595c95b07c2b25ccc9f27a1f7f2b4fb6e5317",
+      "assertions": "Real ordered frame payloads and CAF owner verification."
+    },
+    "build/t485-s25/p44/dir394-v1-registers/mouse-assertions.txt": {
+      "sha256": "a194110c938f32edc37f1c260ebffb02ce856d07f14b15e728b61963a0a26077",
+      "assertions": "Real ordered frame payloads and CAF owner verification."
+    },
+    "build/t485-s25/p44/dir394-v1-route/mouse-assertions.txt": {
+      "sha256": "63cfe96ca207b466f66126a035fd93d084e902de0ccbfb021ab287bf74194fae",
+      "assertions": "Real ordered frame payloads and CAF owner verification."
+    },
+    "build/t485-s25/p44/dir395.log": {
+      "sha256": "b3c7460b6cb1250fade2f6f9cea65a1decaf29f9fd48100124f3b1c5514f6688",
+      "assertions": "Independent GUI marker, DOS MEM continuation and launcher completion."
+    },
+    "build/t485-s25/p44/dir396-verified-results.json": {
+      "sha256": "1e6f6eb64915242f0437cc7c6c577afe914e2ca8cad32c5717e7cbcc5800fa44",
+      "assertions": "Both scopes recorded ordered return codes, MEM and continuation, with all 98 source hashes unchanged."
+    },
+    "build/t485-s25/p43/dir397/results.json": {
+      "sha256": "6c6062e814fb395edf66b0bf4e4b6163c2eafe1c14662679c720a13d99ca1b2f",
+      "assertions": "Eight real scoped cases; all eight stages retired; distinct package identities."
+    },
+    "build/t485-s25/p44/dir399-final/isolation.json": {
+      "sha256": "1eb181b467006d3c35b4648a39fc1bcb485b63391a69b4091131f37926aca6a2",
+      "assertions": "WOW terminated while the same DOS worker and frontend were alive."
+    },
+    "build/t485-s25/p44/dir399-final/dir399.txt": {
+      "sha256": "940fc2b5ca08dff431d293d24861ba4b7857b9bbc64e4eeb2600d416dd5985f9",
+      "assertions": "Actual scoped observer input delivery; COMMAND completion retained."
+    },
+    "build/side-dos-identity/findings-p44-dosname.json": {
+      "sha256": "a9629a020a79d266ec6b217a6be0c09d8a431e13b29cb4785294fad7e8e4bac4",
+      "assertions": "Two distinct guest VMs retain the known identical-PSP observer collision. DOSONLY=0 reproduces the wrong Run16 waiter completion."
+    },
+    "build/side-dos-identity/dos1-p44-dosname/run/matrix-results.json": {
+      "sha256": "a3a66c237b92663bdc9ffb04c72a854af0636d234ff3c85cf731ee4fd7fd6e01",
+      "assertions": "Both DOS programs provided END evidence, and normal Windows shutdown remained unresolved."
+    },
+    "build/side-dos-identity/dos0-p44-dosname/run/matrix-results.json": {
+      "sha256": "cc6be80d8542de89b23f3ec6eb463d698922f1237ce5877a003ae5e5a2681459",
+      "assertions": "Both DOS programs provided END evidence, and normal Windows shutdown remained unresolved."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P44 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

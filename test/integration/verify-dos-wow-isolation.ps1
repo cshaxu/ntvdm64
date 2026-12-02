@@ -37,9 +37,10 @@ $runtime=$null;$scope=$null;$controller=$null;$firstLineGate=$null
 $pinned=@()
 $lastWindows=''
 try {
-    $runtime=New-PhysicalRuntimeStage $PackageRoot
+    $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
     $scope=New-IsolatedPackageScope $runtime
     $binary=Get-PackageBinaryRoot $runtime
+    Save-IsolatedPackageManifest $runtime (Join-Path $evidence 'stage-manifest.json')
     $run=Join-Path $binary 'run16.exe'
     $worker=@((Join-Path $binary 'ntvdm.exe'))
     $frontend=@((Join-Path $binary 'ntcon.exe'))
@@ -98,6 +99,7 @@ try {
                 $wow=Get-Process -Id $entry.ProcessId
                 $null=$wow.Handle
                 $pinned+=$wow
+                if($wow.HasExited -or $wow.Path -notin $worker){throw 'WOW process identity changed'}
                 break
             }
         }
@@ -117,16 +119,23 @@ try {
         $process=Get-Process -Id $entry.ProcessId
         $null=$process.Handle
         $pinned+=$process
+        if($process.HasExited -or $process.Path -ne $entry.ExecutablePath){throw 'DOS owner or frontend identity changed'}
     }
     # Deliberate failure of the identified test WOW worker, not a process tree.
     $wow.Kill()
     if(!$wow.WaitForExit(5000)){throw 'Identified WOW worker did not exit after deliberate test termination'}
+    if($pinned[1].HasExited -or $pinned[2].HasExited){throw 'WOW failure ended the DOS worker or its frontend'}
+    [ordered]@{stage=$runtime;wowPid=$wow.Id;dosPid=$pinned[1].Id;frontendPid=$pinned[2].Id;
+        wowExited=$true;dosAndFrontendAliveBeforeRelease=$true} |
+        ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'isolation.json')
     $null=$firstLineGate.Set()
     if(!$controller.WaitForExit(20000)){throw 'DOS parent did not recover from WOW worker failure'}
     $record=Get-Content -LiteralPath $report -Raw
     $screen=Get-Content -LiteralPath ($report+'.console.txt') -Raw
-    if($record -notmatch '(?m)^result=exited' -or $record -notmatch '(?m)^exit=0x00000001\r?$' -or
-        $screen -notmatch 'bytes.*memory' -or $screen -match 'Bad command or filename'){
+    if($controller.ExitCode -or $record -notmatch '(?m)^result=exited\r?$' -or
+        $record -notmatch '(?m)^exit=0x00000001\r?$' -or
+        $record -notmatch '(?m)^scripted-console-input=delivered\r?$' -or
+        $screen -notmatch 'bytes total conventional memory' -or $screen -match 'Bad command or filename'){
         throw 'No successful MEM/COMMAND return witness after WOW failure'
     }
     Write-Output 'PASS separate WOW worker failure returns to DOS MEM/COMMAND without a GUI-owned frontend'
