@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "src/common/base_srv/base_command.c": "e7faabd54bec22fa41deb78dee98f3ec0941cadb579729011b32528cc992a328",
+    "src/common/base_srv/base_payload.c": "080ba4019b8a0771e4f2c9fd43c70c1ba45f8528e5d407e3ebdf88d002823be2",
+    "src/common/base_srv/base_startup.c": "1d9df8672d89586ef8c245393b01085daab1c6f198e0a706e9dade3ed66e2c21",
+    "src/common/base_srv/base_values.c": "3e0b04998eb4cd45d5f5ccb04ae25d2d085edda1b2d82655499b2b46c18424b2",
+    "src/non-mvdm/base/win32/inc/basemsg.h": "b0975f20076cd944af8a79b9797592b7f627574881d320a098c7fbd822df0b46",
+    "test/broker/original_server_lifecycle.c": "0cf72116894d1c961b55b85ebfb8d1691c2b377c0bebcf3ea0b862992090e8c4"
+  },
+  "build": 0,
+  "lifecycle": 0
+}

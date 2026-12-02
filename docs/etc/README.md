@@ -2854,3 +2854,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P17 native startup notification](evidence/t485-s25/p17.md).
 - [S25 native environment contract review](evidence/t485-s25/native-environment-review.md).
 - [S25 journal input boundary investigation](evidence/t485-s25/journal-boundary-review.md).
+- [S25 BASE command projection review](evidence/t485-s25/base-wire-review.md), [receipt](evidence/t485-s25/base-wire-result.json).

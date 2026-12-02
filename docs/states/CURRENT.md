@@ -72,15 +72,12 @@ Both delivered build0,dual26,controls40/40,SOL Options; mirror delta0.
 [P11](../etc/evidence/t485-s25/p11.md): XP class copy/style/color limits restored;
 build0,dual26,class/client/lifetime and SOL Options passed; mirror delta0.
 [P12](../etc/evidence/t485-s25/p12.md): XP dispatch ABI and modern USER
-timer/context ownership verified; stale NT4 test target corrected. Cached
-build0,dual26,dispatch/subclass/context and published SOL Options passed.
-Containing P12 commit delivers the batch; register14 repairs/11 unchanged
-groups, eight production files since P5 Full. Mirror delta0; wider S25 open.
+timer/context ownership verified; stale test target corrected. Build0,dual26,
+dispatch/subclass/context/SOL Options passed; mirror delta0.
 [P13](../etc/evidence/t485-s25/p13.md): XP input attachment reconciliation;
 cached build0,dual26,input services/lifetime,task lifecycle and Full33/33 pass.
-Containing P13 commit delivers the batch and resets the11-file Full counter.
-Register15 repairs/11 unchanged groups; mirror delta0. Failed initial build
-and premature old-cache publication remain excluded from acceptance.
+Resets the11-file Full counter; mirror delta0. Failed build and premature
+old-cache publication are excluded from acceptance.
 Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
 Broader S25 contracts remain open; no S closure is claimed.
 [P14](../etc/evidence/t485-s25/p14.md): layout-file codepage selection restored;
@@ -100,6 +97,9 @@ groups; production-input scope1873 remains open. No product change or repeated t
 [Journal boundary](../etc/evidence/t485-s25/journal-boundary-review.md): native
 private-desktop registration rejected; Windows11 journal support is unavailable.
 One cross-version boundary remains open; not counted as repaired or verified unchanged.
+[BASE wire review](../etc/evidence/t485-s25/base-wire-review.md): four providers
+match XP fields; x86 lifecycle passed24 groups. Register19 repairs/13 unchanged/
+one open boundary; production/mirror delta0.
 
 ## Side audio follow-up
 
