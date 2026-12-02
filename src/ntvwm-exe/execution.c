@@ -136,7 +136,7 @@ static DWORD WINAPI serve(void *context)
     ntvwm_executions *owner=request->owner;
     DWORD startup_status=ERROR_SUCCESS;
     BYTE *payload=request->payload;HANDLE target=NULL,receipt=NULL;DWORD error=ERROR_SUCCESS;
-    BOOL bound=FALSE,broker_completed=FALSE,startup_reported=FALSE;
+    BOOL bound=FALSE,broker_completed=FALSE;
     if(!request->bytes) {
         startup_status=owner->io.begin ? owner->io.begin(owner->io.context,owner->stop) : ERROR_NOT_SUPPORTED;
         if(!startup_status) {
@@ -145,38 +145,30 @@ static DWORD WINAPI serve(void *context)
         }
         error=OpenNtBaseClientNativeStartupResult(request->caller_generation,request->request,
             startup_status,NULL,NULL);
-        startup_reported=TRUE;
         if(error)ntvwm_executions_note_broker_failure(owner,error);
         goto done;
     }
     if(!payload || request->bytes<sizeof(run16_native_launch_packet) ||
         request->bytes>NATIVE_LAUNCH_MAX_BYTES) {
         startup_status=ERROR_INVALID_DATA;
+    } else if(request->preflight_error) {
+        /* Publish validation failure before completing the broker record. */
+        startup_status=request->preflight_error;
     } else {
-        {
-            /* Validate copied command data, then publish preflight
-             * failure through RPC before completing its broker record. */
-            if(request->preflight_error) {
-                startup_status=request->preflight_error;
-                goto reply_ready;
-            }
-            /* Prepare the completion object before target side effects.
-             * Its typed binding is authenticated before ResumeThread. */
-            receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
-            if(!receipt)startup_status=GetLastError();
-            if(!startup_status) {
-                startup_status=worker_base_start_character_io(request->root_capability!=NULL,
-                    owner->io.begin,owner->io.context,owner->stop);
-                bound=request->root_capability!=NULL && !startup_status;
-            }
-            if(!startup_status)startup_status=launch_request(request,payload,request->bytes,receipt,&target);
-            if(bound && owner->io.release_launch)owner->io.release_launch(owner->io.context);
+        /* Prepare the completion object before target side effects.
+         * Its typed binding is authenticated before ResumeThread. */
+        receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
+        if(!receipt)startup_status=GetLastError();
+        if(!startup_status) {
+            startup_status=worker_base_start_character_io(request->root_capability!=NULL,
+                owner->io.begin,owner->io.context,owner->stop);
+            bound=request->root_capability!=NULL && !startup_status;
         }
+        if(!startup_status)startup_status=launch_request(request,payload,request->bytes,receipt,&target);
+        if(bound && owner->io.release_launch)owner->io.release_launch(owner->io.context);
     }
-reply_ready:
     error=OpenNtBaseClientNativeStartupResult(request->caller_generation,request->request,
         startup_status,startup_status ? NULL : target,startup_status ? NULL : receipt);
-    startup_reported=TRUE;
     if(error)ntvwm_executions_note_broker_failure(owner,error);
     if(!error && !startup_status && !request->root_capability) {
         /* NTSRV retains only an observation reference and real exit watch.
@@ -214,11 +206,6 @@ reply_ready:
         }
     }
 done:
-    if(!startup_reported) {
-        DWORD startup_error=OpenNtBaseClientNativeStartupResult(request->caller_generation,
-            request->request,error ? error : ERROR_PROCESS_ABORTED,NULL,NULL);
-        if(startup_error)ntvwm_executions_note_broker_failure(owner,startup_error);
-    }
     if(bound)(void)owner->io.end(owner->io.context,request->request);
     if(receipt)CloseHandle(receipt);
     if(target)CloseHandle(target);

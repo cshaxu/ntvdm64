@@ -100,3 +100,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P29 unused environment installer](p29.md): removes the uncalled worker wrapper; original Base environment projection remains.
 
 - [P30 native joins](p30.md): retains necessary thread handoffs and checks completion before releasing borrowed state.
+
+- [P31 request execution flow](p31.md): removes unreachable startup fallback and flattens preflight while preserving ownership.

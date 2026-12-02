@@ -1,0 +1,138 @@
+{
+  "item": "M0 T485 S24 P31 Q053b",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "lifetime": {
+    "sha256": "F766AED70ADA3031A16B63A1A611F0E8924101417427615756FEAD1D9100575E",
+    "witness": "RAW-CreateProcess-failure handles-before=61 handles-after=105 error=2\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nNTVWM-REQUEST-LIFETIME checks=1107 failures=0 completed=49 cancelled=16 target-survival=yes remaining-handles=0\r\n",
+    "observer": "container=console-owning-nondebug\npid=33400\nresult=exited\nexit=0x00000000\ngraphics-handshake=none\npost-exit-observation-ms=0\nconsole-owner-observer=3148\nconsole-members-after-wait=1\nconsole-member=3148\ntimeout-ms=120000\nmilestone-input=0 milestone-waits=0 milestone-wait-ms=0\nwindow-key-message-count=0 window-enter-count=0\nwindow-key-failure=none error=0 message=0 key=0\nscripted-console-input=none\nconsole-mouse-mode-observed=no\nconsole-mouse-input=none\nfixed-system-root=O:\\tmp\\n7D8\nfixed-system-root-chars=11\nfixed-system-root-short-chars=11\nfixed-system-root-short=O:\\tmp\\n7D8\nimage-identity=unavailable\n"
+  },
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "D39472A8C126FE26B12ACCAAAE8BA58ACFE171B9374DF446DDC6D1B66668A73B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "D39472A8C126FE26B12ACCAAAE8BA58ACFE171B9374DF446DDC6D1B66668A73B"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "34B98340D0AF3B94E532FA136D5CA653949315A20036DF24AAB26097D96CF4F1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "34B98340D0AF3B94E532FA136D5CA653949315A20036DF24AAB26097D96CF4F1"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "355062874B007B72F6D7DFBF2EAD0C0BFC8A5C4FA9ED7A352B3A3A920E39E9F8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "355062874B007B72F6D7DFBF2EAD0C0BFC8A5C4FA9ED7A352B3A3A920E39E9F8"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "86408C13BEB38251178FF7E4A6B35A5776C4937FB7B5B8EFBDC025C16E4CDDBF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "86408C13BEB38251178FF7E4A6B35A5776C4937FB7B5B8EFBDC025C16E4CDDBF"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "27987D516450ACE015DEBDFA6CBF5692560981B6042AC2EC26570E7AB69F4752"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "27987D516450ACE015DEBDFA6CBF5692560981B6042AC2EC26570E7AB69F4752"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "82F902D92C698DAD7434383B59A0B7703CB7221294D74B940A49C69095DA4D5E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "82F902D92C698DAD7434383B59A0B7703CB7221294D74B940A49C69095DA4D5E"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "DB4B071F963D1CDBBB00DADE8B5AB7CB75AE7CF872FFC62C3E1193BE8830CFDE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "DB4B071F963D1CDBBB00DADE8B5AB7CB75AE7CF872FFC62C3E1193BE8830CFDE"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "66813DDEB191B1EBB23E669A2CED581DC33A016032BDB005877C5617F368425B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "66813DDEB191B1EBB23E669A2CED581DC33A016032BDB005877C5617F368425B"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "BA7EBD7C2EAE97774B0A72FD12C4A4389C093642B94C6C15A7067EA4B9FDDDC5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "BA7EBD7C2EAE97774B0A72FD12C4A4389C093642B94C6C15A7067EA4B9FDDDC5"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "38E811B7A449351A9E48A8A338CE1E85FA39640AF6BAEEA51553C3CDA00AEE1C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "38E811B7A449351A9E48A8A338CE1E85FA39640AF6BAEEA51553C3CDA00AEE1C"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "F6852002A38203E06DF29D627FFA3E160E6229FC13F68B087BF77D43107BC2E3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "F6852002A38203E06DF29D627FFA3E160E6229FC13F68B087BF77D43107BC2E3"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "EFF37582762C98902E9F8C3A91831E707796E8AB1C3D6603B81A9B19EAD2A83B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "EFF37582762C98902E9F8C3A91831E707796E8AB1C3D6603B81A9B19EAD2A83B"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "84D013F6C11674B41EEB8D88AE454516A45B5ABC5AD0AE1D27DEB402840DAF45"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "84D013F6C11674B41EEB8D88AE454516A45B5ABC5AD0AE1D27DEB402840DAF45"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "final_sources": [
+    {
+      "path": "src/ntvwm-exe/execution.c",
+      "sha256": "29E543A3FAEDE0A81694D0B3264D6D0699892520F57CAEF2C166A376B577E22E"
+    }
+  ],
+  "removed": [
+    "startup_reported flag and unreachable fallback",
+    "preflight nested scope and reply_ready jump"
+  ],
+  "limitations": [
+    "Existing request fixture substitutes RPC transport; final-package cases use real service",
+    "Necessary asynchronous request owners retained",
+    "S24 Full remains required"
+  ]
+}
