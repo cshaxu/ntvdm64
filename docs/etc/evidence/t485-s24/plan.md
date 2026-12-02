@@ -106,3 +106,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P32 publication/member cleanup](p32.md): checks successful thread release and removes inert presentation/loop branches.
 
 - [P33 launcher entry cleanup](p33.md): removes test-only wrappers and uses explicit borrowed seed ownership.
+
+- [P34 launcher cleanup](p34.md): removes unreachable undo bookkeeping and consolidates final cleanup.

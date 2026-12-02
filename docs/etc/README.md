@@ -2792,3 +2792,5 @@ post-publication targeted checks.
 - [S24 P32 publication and membership](evidence/t485-s24/p32.md).
 
 - [S24 P33 launcher entry cleanup](evidence/t485-s24/p33.md).
+
+- [S24 P34 launcher cleanup](evidence/t485-s24/p34.md).

@@ -231,9 +231,6 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
     ULONG task = 0;
     HANDLE parent_wait;
     DWORD result = ERROR_GEN_FAILURE;
-    BOOL published = FALSE;
-    BOOL service_start_attempted = FALSE;
-    BOOL resumed = FALSE;
     /* A Console-subsystem launcher started by Explorer already has a new
      * Console. Original CreateProcess classified this as a new DOS session
      * before that Console existed. Preserve its session/CloseOnExit path,
@@ -344,21 +341,14 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
     /* PIF is a CheckVDM input subtype, not a distinct worker kind.
      * Config/Update and Console creation consume the original base type. */
     binary &= ~BINARY_SUBTYPE_MASK;
-    /* CheckVDM has published an original DOS/WOW record.  Every failure
-     * before the worker actually runs must use the matching original
-     * UPDATE_VDM_UNDO_CREATION cleanup, not leave that record to a later
-     * unrelated launcher. */
-    published = TRUE;
     /* NTSRV owns exact sibling configuration, reservation, suspended creation,
      * original Update, frontend admission, Resume and startup rollback. The
      * launcher passes only the already-projected environment and show state. */
-    service_start_attempted=TRUE;
     result=OpenNtBaseClientStartVdmWorker(unicode_environment.Buffer,
         unicode_environment.Length/sizeof(WCHAR),
         (startup.dwFlags & STARTF_USESHOWWINDOW) ? startup.wShowWindow : SW_SHOWDEFAULT,
         frontend_capability,&worker.hProcess,&parent_wait);
     if(result)goto done;
-    resumed = TRUE;
     if (binary==BINARY_TYPE_WIN16 || binary==BINARY_TYPE_SEPWOW) {
         result=wait_wow_startup(parent_wait);
         if (result || !wait_target) goto waited;
@@ -376,14 +366,6 @@ waited:
 done:
     end_worker_win16_directory(&win16_directory);
     NtCurrentPeb()->ProcessParameters->ConsoleHandle=saved_console;
-    if (published && !service_start_attempted && !resumed && result)
-    {
-        HANDLE undo_task = (HANDLE)(ULONG_PTR)task;
-        ULONG undo_state = VDM_PARTIALLY_CREATED;
-        /* Preserve the launch failure.  This is best-effort only because the
-         * original record owner may itself report an earlier cleanup fault. */
-        (void)BaseUpdateVDMEntry(UPDATE_VDM_UNDO_CREATION, &undo_task, undo_state, binary);
-    }
     if (worker.hThread)
         CloseHandle(worker.hThread);
     if (worker.hProcess)
@@ -400,14 +382,14 @@ static BOOL WINAPI launcher_control(DWORD event)
     return event == CTRL_C_EVENT || event == CTRL_BREAK_EVENT;
 }
 
-static DWORD launch_native(run16_frontend_scope *scope,PCWSTR application,PCWSTR command,DWORD native_type,BOOL wait,
-    const run16_launch_options *options)
+static DWORD launch_native(run16_frontend_scope *scope,PCWSTR application,PCWSTR command,DWORD native_type,BOOL wait)
 {
     run16_native_start start={0};
     WCHAR directory[32768];
     PWSTR environment=NULL;
     DWORD error,result=ERROR_PROCESS_ABORTED,mode,i,length;
     if(!scope)return ERROR_INVALID_PARAMETER;
+    if(!OpenNtBaseNativeLaunchTypeIsValid(native_type))return ERROR_BAD_EXE_FORMAT;
     length=GetCurrentDirectoryW(ARRAYSIZE(directory),directory);
     if(!length || length>=ARRAYSIZE(directory))return ERROR_PATH_NOT_FOUND;
     environment=GetEnvironmentStringsW();
@@ -426,7 +408,6 @@ static DWORD launch_native(run16_frontend_scope *scope,PCWSTR application,PCWSTR
     start.console_mask=run16_frontend_scope_console_mask(scope);
     for(i=0;i<3;++i)
         if(GetConsoleMode(start.standard[i],&mode))start.console_mask|=1u<<i;
-    if(!OpenNtBaseNativeLaunchTypeIsValid(native_type))return ERROR_BAD_EXE_FORMAT;
     error=run16_frontend_scope_launch_native(scope,&start,native_type);
     if(!error && !wait)result=ERROR_SUCCESS;
     if(!error && wait) {
@@ -454,6 +435,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     WCHAR shell_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     DWORD type, result = ERROR_INVALID_PARAMETER, binary = 0, comspec_bytes, native_type=0;
     BOOL image_resolved,initial_console_only,binary_classified;
+    BOOL capture_heap=FALSE;
     DWORD console_member;
     int count;
     (void)instance;
@@ -549,7 +531,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         if (!result) result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,FALSE,initial_console_only);
         if (result) goto done;
         result=run16_classify_native_launch_type(application,&native_type);
-        if(!result)result=launch_native(frontend_scope,application,shell_command,native_type,TRUE,&options);
+        if(!result)result=launch_native(frontend_scope,application,shell_command,native_type,TRUE);
         goto done;
     }
     if ((seed.context.creation_flags & NATIVE_HOOK_FORCE_DOS) &&
@@ -589,6 +571,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
             result = ERROR_NOT_ENOUGH_MEMORY;
             goto done;
         }
+        capture_heap=TRUE;
         result = connect_broker();
         if (!result)
         {
@@ -600,18 +583,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
                 binary=BINARY_TYPE_SEPWOW;
             if (!result) result = launch_vdm(binary, application, launch_command,frontend_scope,initial_console_only,options.wait);
         }
-        {
-            DWORD completion=run16_frontend_scope_finish(frontend_scope);
-            DWORD failure=OpenNtBaseClientFailure(0);
-            /* A task's numeric exit code is not a transport status. Only
-             * an independently latched loss/timeout supersedes that result. */
-            if(failure)result=failure;
-            else if(!result)result=completion;
-        }
-        run16_frontend_scope_end(frontend_scope);frontend_scope=NULL;
-        OpenNtBaseClientDisconnectCurrent();
-        if (!opennt_base_capture_heap_end() && !result)
-            result = ERROR_BUSY;
         goto done;
     }
     if (type != SCS_32BIT_BINARY && type != SCS_64BIT_BINARY)
@@ -631,21 +602,25 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         }
     }
     if(frontend_scope) {
-        result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,TRUE,&options);
+        result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,TRUE);
         goto done;
     }
     result=connect_broker();
     if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,TRUE,FALSE);
-    if(!result)result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,options.wait,&options);
+    if(!result)result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,options.wait);
 done:
     {
         DWORD completion=run16_frontend_scope_finish(frontend_scope);
         DWORD failure=OpenNtBaseClientFailure(0);
+        /* Task exit values are not transport status; only independently
+         * latched connection failure supersedes the task result. */
         if(failure)result=failure;
         else if(!result)result=completion;
     }
     run16_frontend_scope_end(frontend_scope);
     OpenNtBaseClientDisconnectCurrent();
+    if(capture_heap && !opennt_base_capture_heap_end() && !result)
+        result=ERROR_BUSY;
     run16_frontend_seed_release(&seed);
     LocalFree(arguments);
     return (int)result;

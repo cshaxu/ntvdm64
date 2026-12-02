@@ -1,0 +1,137 @@
+{
+  "gui": "PASS GUI startup exit=0x00000000 \r\nPASS GUI wait exit=0x00000025 \r\nPASS GUI gui-fresh-text exit=0x00000025 \r\nPASS GUI carrier-residency exit=0x00000000 PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI text-gui-text exit=0x00000013 S9-GUI-TEXT-RESUMED\r\n",
+  "sources": [
+    {
+      "sha256": "E4AE3440FEA72AB1AEBFE16DE6A9172F6DC0C138095BBDD798BB9B2FED2A1280",
+      "path": "src/run16-exe/main.c"
+    },
+    {
+      "sha256": "CE83BFDDED8A9ABAAC1D59662FAF164333A891B666D5B6D80D5C319A19CC1258",
+      "path": "src/run16-exe/native_request_client.c"
+    }
+  ],
+  "mirror_points_delta": 0,
+  "wow": {
+    "originalModule": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p34\\runtime\\system32\\WINOLDAP.MOD",
+    "explicitMediaOverride": false,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "startup": "PASS startup-rejections actual fixture exit zero and assertion output\r\n",
+  "mirror_lines_delta": 0,
+  "build_exit": 0,
+  "wow_witness": "PASS original WINOLDAP launch, native output and module retirement\r\n",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8B601A17FAEC93BBEDF6633E21B7ECE309ABC1BE7DE8F95E85661B246AC67A46"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8B601A17FAEC93BBEDF6633E21B7ECE309ABC1BE7DE8F95E85661B246AC67A46"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "C22AE6DF2B75B5EBD5A21363653FD2AF7CD79E88F13E3881974C6D97543E5365"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "C22AE6DF2B75B5EBD5A21363653FD2AF7CD79E88F13E3881974C6D97543E5365"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "0ED57D89D6B0BFB22E34850F2DE6DDD5E6765E43D14126EEC187B262F52089B3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "0ED57D89D6B0BFB22E34850F2DE6DDD5E6765E43D14126EEC187B262F52089B3"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "5CAC8C3244DD1770429472FC0BEC23F8E7C35A8D443B97E8C5509005E0E4264B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "5CAC8C3244DD1770429472FC0BEC23F8E7C35A8D443B97E8C5509005E0E4264B"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "3A54D34CFEFA6761A7591AB55E86FCCE72F249C8269826C76E5407EF365364FB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "3A54D34CFEFA6761A7591AB55E86FCCE72F249C8269826C76E5407EF365364FB"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "2F92836E67336318F54D1A67420F27D5E6D497C8C6407EB3401406B1265968DA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "2F92836E67336318F54D1A67420F27D5E6D497C8C6407EB3401406B1265968DA"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "A88710F2589A094FEB4EEA46A334392EA7844E6B4886479104C99DCABB34C711"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "A88710F2589A094FEB4EEA46A334392EA7844E6B4886479104C99DCABB34C711"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "AC43CC7F1ABF44D1CE231DD1109A4C5CC32F433086D42D41581BF79AE786CC40"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "AC43CC7F1ABF44D1CE231DD1109A4C5CC32F433086D42D41581BF79AE786CC40"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "716BB4A97276F27ED1191A46715AFFFB4D13BCEE6AEA67CC12D58D622397BAF1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "716BB4A97276F27ED1191A46715AFFFB4D13BCEE6AEA67CC12D58D622397BAF1"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "C0738DAAB90386FCCBECC5B7EC50350F4E7C03564C02FFD5201706234C081B07"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "C0738DAAB90386FCCBECC5B7EC50350F4E7C03564C02FFD5201706234C081B07"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "BF6CCE1D65C14816FED7006907FA39B9F312D63F523F191C8562771A9AFF74A3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "BF6CCE1D65C14816FED7006907FA39B9F312D63F523F191C8562771A9AFF74A3"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "5831545F6B48EFCDC7AAE6256901EE4F2D97C9AB9262E661ACBCFC72D637B560"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "5831545F6B48EFCDC7AAE6256901EE4F2D97C9AB9262E661ACBCFC72D637B560"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "02D7CF99651630A4ACF4D332487695BEBD2819F3C2D61151E72189677C2FB18F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "02D7CF99651630A4ACF4D332487695BEBD2819F3C2D61151E72189677C2FB18F"
+    }
+  ],
+  "machinery_removed": 0,
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "limitations": "No Full claim. GUI residency deadline extension not requested. First Win16 attempt failed before runtime creation because nested temporary stage is not accepted; final attempt uses original published staging package. Service rollback implementation unchanged.",
+  "publish_exit": 0,
+  "item": "M0 T485 S24 P34 Q056"
+}

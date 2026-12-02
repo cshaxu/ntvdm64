@@ -7,7 +7,7 @@ DWORD run16_native_request_submit(HANDLE root_capability,const run16_native_star
     BYTE *payload=NULL;DWORD error,bytes=0,native_request=0;
     WCHAR application[32767];
     if(!start || !target || !receipt || !request)return ERROR_INVALID_PARAMETER;
-    *target=NULL;*receipt=NULL;local.capabilities[0]=local.capabilities[1]=NULL;
+    *target=NULL;*receipt=NULL;
     *request=0;
     {
         local=*start;local.capabilities[0]=local.capabilities[1]=NULL;
