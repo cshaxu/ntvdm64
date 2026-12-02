@@ -1,3 +1,15 @@
+ntvdm_source_projection(native-guard-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/console_state.c"
+  "struct ntvwm_console_guard {" "/* WinEvent" "" TRUE)
+ntvdm_source_projection(native-execution-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
+  "struct ntvwm_executions {" "typedef struct ntvwm_execution {" "" TRUE)
+ntvdm_source_projection(native-guard-join.inc "${NTVDM_REPO}/src/ntvwm-exe/console_state.c"
+  "void ntvwm_console_guard_stop(" "BOOL ntvwm_console_quiescent(" "" TRUE)
+ntvdm_source_projection(native-execution-join.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
+  "void ntvwm_executions_close(" "" "" TRUE)
+ntvdm_source_projection(native-execution-finish.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
+  "static void finish_request(" "void ntvwm_executions_note_broker_failure(" "" TRUE)
+fixture(native-join CL test/ntvwm-exe/native_join_test.c)
+target_include_directories(native-join_objects PRIVATE "${CMAKE_BINARY_DIR}")
 ntvdm_source_projection(native_input_geometry.inc "${NTVDM_REPO}/src/ntvwm-exe/presentation.c"
   "DWORD ntvwm_presentation_input(" "DWORD ntvwm_presentation_capture(" "" FALSE)
 set(window_diagnostics src/compat/native_console_diagnostics.c

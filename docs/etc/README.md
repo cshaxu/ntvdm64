@@ -2784,3 +2784,5 @@ post-publication targeted checks.
 - [S24 P28 cleanup ownership](evidence/t485-s24/p28.md).
 
 - [S24 P29 environment installer removal](evidence/t485-s24/p29.md).
+
+- [S24 P30 native join ownership](evidence/t485-s24/p30.md).

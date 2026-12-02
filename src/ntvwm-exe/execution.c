@@ -46,7 +46,8 @@ static void release_unstarted_request(ntvwm_execution *request)
 static void finish_request(ntvwm_executions *owner)
 {
     EnterCriticalSection(&owner->lock);
-    if(!--owner->active)SetEvent(owner->idle);
+    if(!--owner->active && !SetEvent(owner->idle))
+        RaiseFailFastException(NULL,NULL,0); /* Cannot confirm the drain. */
     LeaveCriticalSection(&owner->lock);
 }
 void ntvwm_executions_note_broker_failure(ntvwm_executions *owner,DWORD error)
@@ -294,7 +295,10 @@ DWORD ntvwm_execution_start(ntvwm_executions *owner,ntvwm_next_command *command,
     if(WaitForSingleObject(owner->stop,0)!=WAIT_TIMEOUT) {
         LeaveCriticalSection(&owner->lock);release_unstarted_request(request);return ERROR_OPERATION_ABORTED;
     }
-    if(!owner->active)ResetEvent(owner->idle);
+    if(!owner->active && !ResetEvent(owner->idle)) {
+        error=GetLastError();LeaveCriticalSection(&owner->lock);
+        release_unstarted_request(request);return error;
+    }
     ++owner->active;
     LeaveCriticalSection(&owner->lock);
     thread=CreateThread(NULL,0,serve,request,0,NULL);
@@ -305,9 +309,11 @@ DWORD ntvwm_execution_start(ntvwm_executions *owner,ntvwm_next_command *command,
 }
 void ntvwm_executions_close(ntvwm_executions *owner)
 {
+    BOOL stopped;
     if(!owner)return;
-    EnterCriticalSection(&owner->lock);SetEvent(owner->stop);LeaveCriticalSection(&owner->lock);
-    WaitForSingleObject(owner->idle,INFINITE);
+    EnterCriticalSection(&owner->lock);stopped=SetEvent(owner->stop);LeaveCriticalSection(&owner->lock);
+    if(!stopped || WaitForSingleObject(owner->idle,INFINITE)!=WAIT_OBJECT_0)
+        RaiseFailFastException(NULL,NULL,0); /* Serving threads still own this state. */
     /* Last cleanup signals idle under lock; do not destroy the lock until it
      * has finished touching the owner. No target process is terminated. */
     EnterCriticalSection(&owner->lock);LeaveCriticalSection(&owner->lock);

@@ -54,8 +54,10 @@ static DWORD WINAPI carrier_guard_thread(void *context)
         guard->start_error=GetLastError();
         if(!guard->start_error)guard->start_error=ERROR_GEN_FAILURE;
     }
-    SetEvent(guard->ready);
-    if(hook) {
+    if(!SetEvent(guard->ready)) {
+        guard->start_error=GetLastError();
+        if(!guard->start_error)guard->start_error=ERROR_GEN_FAILURE;
+    } else if(hook) {
         for(;;) {
             DWORD wait=MsgWaitForMultipleObjectsEx(1,&guard->stop,INFINITE,
                 QS_ALLINPUT,MWMO_INPUTAVAILABLE);
@@ -69,8 +71,8 @@ static DWORD WINAPI carrier_guard_thread(void *context)
                 TranslateMessage(&message);DispatchMessageW(&message);
             }
         }
-        UnhookWinEvent(hook); /* Must run on the installing thread. */
     }
+    if(hook)UnhookWinEvent(hook); /* Must run on the installing thread. */
     event_guard=NULL;
     return 0;
 }
@@ -79,8 +81,9 @@ void ntvwm_console_guard_stop(ntvwm_console_guard *guard)
 {
     if(!guard)return;
     if(guard->thread) {
-        SetEvent(guard->stop);
-        WaitForSingleObject(guard->thread,INFINITE);
+        if(!SetEvent(guard->stop) ||
+            WaitForSingleObject(guard->thread,INFINITE)!=WAIT_OBJECT_0)
+            RaiseFailFastException(NULL,NULL,0); /* Context may still be borrowed. */
         CloseHandle(guard->thread);
     }
     if(guard->ready)CloseHandle(guard->ready);
@@ -91,7 +94,7 @@ void ntvwm_console_guard_stop(ntvwm_console_guard *guard)
 
 DWORD ntvwm_console_guard_start(HWND window,ntvwm_console_guard **result)
 {
-    ntvwm_console_guard *guard;DWORD error;
+    ntvwm_console_guard *guard;DWORD error,wait;HANDLE ready[2];
     if(!result)return ERROR_INVALID_PARAMETER;
     *result=NULL;
     if(!window)return ERROR_SUCCESS;
@@ -103,8 +106,10 @@ DWORD ntvwm_console_guard_start(HWND window,ntvwm_console_guard **result)
     if(!guard->stop || !guard->ready){error=GetLastError();goto fail;}
     guard->thread=CreateThread(NULL,0,carrier_guard_thread,guard,0,NULL);
     if(!guard->thread){error=GetLastError();goto fail;}
-    WaitForSingleObject(guard->ready,INFINITE);
-    error=guard->start_error;
+    ready[0]=guard->ready;ready[1]=guard->thread;
+    wait=WaitForMultipleObjects(2,ready,FALSE,INFINITE);
+    error=wait==WAIT_FAILED ? GetLastError() : guard->start_error;
+    if(!error && wait!=WAIT_OBJECT_0)error=ERROR_OPERATION_ABORTED;
     if(error)goto fail;
     *result=guard;
     /* Close the initialization interval after the hook is installed. */
