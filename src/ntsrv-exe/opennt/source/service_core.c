@@ -194,10 +194,9 @@ DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *service,HANDLE process,
                 watch->native_gui_launcher=connection->native_gui_launcher;
                 watch->reservation=reservation;
                 watch->native_launch_type=native_type;
-                watch->shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
-                watch->console_close=CreateEventW(NULL,TRUE,FALSE,NULL);
-                watch->wow_task_close=CreateEventW(NULL,TRUE,FALSE,NULL);
-                if(!watch->shutdown || !watch->console_close || !watch->wow_task_close)error=GetLastError();
+                if(!(watch->shutdown=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+                    !(watch->console_close=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+                    !(watch->wow_task_close=CreateEventW(NULL,TRUE,FALSE,NULL)))error=GetLastError();
                 InitializeListHead(&watch->management_labels);
                 InitializeListHead(&watch->wow_task_closes);
                 /* The first DOS record precedes the worker's first RPC.  Copy
@@ -261,6 +260,8 @@ DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *service,HANDLE process,
                     CloseHandle(watch->process.ProcessHandle);
                     if(watch->shutdown)CloseHandle(watch->shutdown);
                     if(watch->console_close)CloseHandle(watch->console_close);
+                    if(watch->wow_task_close)CloseHandle(watch->wow_task_close);
+                    service_clear_management_labels(watch);
                     service_release_frontend_association(watch->frontend_association);
                     HeapFree(GetProcessHeap(),0,watch);
                     if(!connection->native_worker)BaseSrvCleanupVDMResources(&connection->process);

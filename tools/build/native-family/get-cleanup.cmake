@@ -23,3 +23,9 @@ family_unit("obj/tests/get_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/get_
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
   "obj/basesrv/service.h" "get-cleanup/export.inc" "get-cleanup/rpc.inc" "get-cleanup/service.inc")
 family_image("get-cleanup-test.exe" "${flags}" "obj/tests/get_cleanup.obj" ${inputs})
+get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/service_core.c"
+  "DWORD OpenNtBaseServiceConnect(" "DWORD OpenNtBaseServiceDisconnect(" connect.inc)
+family_unit("obj/tests/connect_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/connect_cleanup_test.c"
+  "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
+  "get-cleanup/connect.inc")
+family_image("connect-cleanup-test.exe" "${flags}" "obj/tests/connect_cleanup.obj" ${inputs})
