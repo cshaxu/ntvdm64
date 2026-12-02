@@ -336,6 +336,27 @@ valid for the current app probe build helper.
 The 1,902-file ledger records 121 retirements and 80 verified repairs.
 All 26 published hashes match. The next ordered group starts at DIR352.
 
+## P40 authored KRNLEXEC and release tool verification
+
+[P40](p40-result.json) completes eleven dispositions through DIR370. The
+current fixture graph builds both authored KRNLEXEC test inputs. The real
+driver-on case passes three EXECs returning 0x2A, flag consumption and the
+missing-file check. The no-driver case exits 1 at the statistics query,
+before attempting EXEC. Independently stamped stages were removed and
+all 98 sealed source package files retained their hashes. The explicit
+Unicorn input case passes 26 recorded checks with simulated DOS services.
+The Windows hook-count probe stays historical with its exact old receipt.
+
+Matching input, tool and log hashes support the LNK, PATCH95, PIF/HASH, PIF
+root and SZDD results. The earlier real SFTCON positive and negative runs
+apply to the unchanged authored source, release driver and runner.
+
+The packet changes only isolated test entry points and adds two opt-in
+fixture outputs to the guest-api graph. Existing Full gate entries and
+their selected inputs are unchanged by P40; the published package still
+matches 26 hashes. The 1,902-file ledger records 121 retirements and 82
+verified repairs. The next ordered group starts at DIR371.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

@@ -58,6 +58,10 @@ The ledger records119 retirements and77 verified repairs. Next DIR279.
 [P39](../etc/evidence/t485-s25/p39-result.json) completes DIR279,280,340,345,
 348,351. Original and real broker receipt checks, frontend and GRP pass.
 The ledger records121 retirements and80 verified repairs. Next DIR352.
+[P40](../etc/evidence/t485-s25/p40-result.json) completes 11 dispositions
+through DIR370. Real KRNLEXEC on/off and the explicit-input model pass.
+Production hashes and Full gate inputs retain P25 Full33/33 coverage.
+The ledger records121 retirements and82 verified repairs. Next DIR371.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

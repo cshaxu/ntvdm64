@@ -4,21 +4,21 @@ DOS file/interrupt services are mocked. This supplements, not replaces, a
 real NTDOS session. No guest input is modified on disk.
 """
 import argparse
+import hashlib
 import json
 import re
 import struct
-import sys
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'build/krnlexec/python'))
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR
 from unicorn.x86_const import *
 
 
-def symbols():
-    source = (ROOT / 'src/addon/krnlexec-sys/krnlexec.asm').read_text().splitlines()
-    listing = (ROOT / 'build/.ninja/addon/krnlexec/krnlexec.lst').read_text().splitlines()
+def symbols(source_path, listing_path):
+    source = source_path.read_text().splitlines()
+    listing = listing_path.read_text().splitlines()
     addresses = {}
     for line in listing:
         m = re.match(r'\s*(\d+)\s+([0-9A-F]{8})\s', line)
@@ -35,11 +35,11 @@ def symbols():
 
 
 class Machine:
-    def __init__(self, data=b'', duplicate=False, corrupt=False):
+    def __init__(self, data=b'', duplicate=False, corrupt=False, *, driver, ntdos, symbol_map):
         self.u = Uc(UC_ARCH_X86, UC_MODE_16)
         self.u.mem_map(0, 0x200000)
-        self.sy = symbols()
-        self.u.mem_write(0x20000, (ROOT / 'build/.ninja/addon/krnlexec/KRNLEXEC.SYS').read_bytes())
+        self.sy = symbol_map
+        self.u.mem_write(0x20000, driver)
         self.u.mem_write(0x90000, b'\xcf')
         self.u.mem_write(0x2ff00, b'\xf4')
         self.data, self.pos, self.opened = data, 0, False
@@ -60,7 +60,7 @@ class Machine:
         self.vector(0x2f, 0x9000, 0)
         self.u.mem_write(0x70100, bytes.fromhex('eb03e800002eff2e2000'))
         self.u.mem_write(0x70020, struct.pack('<HH', 0x100, 0x8000))
-        raw = bytearray(Path('O:/WINNT/system32/ntdos.sys').read_bytes())
+        raw = bytearray(ntdos)
         if corrupt:
             raw[0x32ac] ^= 1
         self.u.mem_write(0x80000, bytes(raw))
@@ -202,21 +202,36 @@ class Machine:
         assert self.break_state == 1, 'break policy not restored'
 
 
+def fingerprint(path):
+    return {'path': str(path.resolve()), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--driver', type=Path, required=True)
+    parser.add_argument('--listing', type=Path, required=True,
+                        help='NASM listing from the same build as --driver')
+    parser.add_argument('--source', type=Path, default=ROOT / 'src/addon/krnlexec-sys/krnlexec.asm')
+    parser.add_argument('--ntdos', type=Path, required=True)
+    parser.add_argument('--kernel', type=Path, action='append', required=True)
+    parser.add_argument('--non-kernel', type=Path, action='append', required=True)
+    args = parser.parse_args()
+    if len(args.kernel) < 6 or len(args.non_kernel) < 3:
+        parser.error('supply at least six kernel and three ordinary NE launch samples')
+    if len({p.resolve() for p in args.kernel + args.non_kernel}) != len(args.kernel + args.non_kernel):
+        parser.error('sample paths must be distinct')
     results=[]
     inputs=[]
-    for root in ['O:/W30/SYSTEM','O:/W31/SYSTEM','O:/WINDOWS/SYSTEM']:
-        for name in ['KERNEL.EXE','KRNL286.EXE','KRNL386.EXE']:
-            p=Path(root)/name
-            if p.exists():
-                data=bytearray(p.read_bytes())
-                # Restore only the pointer in this in-memory test input.
-                struct.pack_into('<I',data,60,1024)
-                inputs.append((str(p),bytes(data)))
-    assert len(inputs)>=6
+    machine = partial(Machine, driver=args.driver.read_bytes(), ntdos=args.ntdos.read_bytes(),
+                      symbol_map=symbols(args.source, args.listing))
+    for path in args.kernel:
+        data=bytearray(path.read_bytes())
+        # Restore only the pointer in this in-memory test input.
+        struct.pack_into('<I',data,60,1024)
+        inputs.append((str(path),bytes(data)))
     for name,data in inputs:
-        m=Machine(data);m.run('inspect');assert m.value('matched')==1,name
-        m=Machine(data);m.run('exec_hook',interrupt=True)
+        m=machine(data);m.run('inspect');assert m.value('matched')==1,name
+        m=machine(data);m.run('exec_hook',interrupt=True)
         assert m.execs==[1] and m.u.mem_read(0x713cc,1)==b'\0'
         assert m.u.reg_read(UC_X86_REG_EFLAGS)&0x200
         m.run('exec_hook', interrupt=True, ax=0x3500)
@@ -231,12 +246,13 @@ def main():
                                ('imports',0x41e,1),('hidden',0x3d,0)]:
         data=bytearray(base);data[offset]=value;mutations[label]=bytes(data)
     for name,data in mutations.items():
-        m=Machine(data);m.run('inspect');assert not m.value('matched'),name
+        m=machine(data);m.run('inspect');assert not m.value('matched'),name
         results.append({'negative':name,'rejected':True})
-    for p in ['O:/W30/SYSTEM/USER.EXE','O:/W31/SYSTEM/GDI.EXE','O:/W31/PROGMAN.EXE']:
-        m=Machine(Path(p).read_bytes());m.run('inspect');assert not m.value('matched'),p
+    for path in args.non_kernel:
+        m=machine(path.read_bytes());m.run('inspect');assert not m.value('matched'),path
+        results.append({'input':str(path),'recognized':False})
     for case in ['short-read','exec-rejected','ctrl-c']:
-        m=Machine(base)
+        m=machine(base)
         if case=='short-read':
             m.short_read=True;m.run('inspect');assert not m.value('matched')
         else:
@@ -246,39 +262,46 @@ def main():
             m.run('exec_hook', interrupt=True, ax=0x3500)
             assert m.u.mem_read(0x713cc,1)==b'\0' and not m.value('armed')
         results.append({'case':case,'pass':True})
-    m=Machine(base);m.discard_exec_stack=True
+    m=machine(base);m.discard_exec_stack=True
     m.run('exec_hook',interrupt=True)
     m.run('exec_hook',interrupt=True,ax=0x3500)
     assert not m.value('armed')
     assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0,0x9000)
     results.append({'case':'nonlocal-exec-return','pass':True})
-    m=Machine(base)
+    m=machine(base)
     m.u.mem_write(0x713cc,b'\1')
     m.run('exec_hook',interrupt=True)
     assert not m.value('armed')
     assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0,0x9000)
     results.append({'case':'preclassified-no-hook-ownership','pass':True})
-    m=Machine(base);m.run('exec_hook',interrupt=True)
+    m=machine(base);m.run('exec_hook',interrupt=True)
     # A later owner is not removed, but our saved PSP hook is still retired.
     m.vector(0x23,0x9100,0x20)
     m.run('exec_hook',interrupt=True,ax=0x3500)
     assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0x20,0x9100)
     assert m.u.mem_read(m.psp*16+0x0e,4)==struct.pack('<HH',0,0x9000)
     results.append({'case':'preserve-new-vector-owner','pass':True})
-    m=Machine(base);m.run('exec_hook',interrupt=True)
+    m=machine(base);m.run('exec_hook',interrupt=True)
     m.u.mem_write(m.psp*16+0x0e,struct.pack('<HH',0x30,0x9200))
     m.run('exec_hook',interrupt=True,ax=0x3500)
     assert m.u.mem_read(m.psp*16+0x0e,4)==struct.pack('<HH',0x30,0x9200)
     results.append({'case':'preserve-unrelated-psp-vector','pass':True})
     for case in ['unique','duplicate','corrupt']:
-        m=Machine(duplicate=case=='duplicate',corrupt=case=='corrupt')
+        m=machine(duplicate=case=='duplicate',corrupt=case=='corrupt')
         m.put('request',struct.pack('<HH',0x100,0x3000))
         m.u.mem_write(0x30100,b'\0'*32)
         m.run('interrupt',far=True)
         status=int.from_bytes(m.u.mem_read(0x30103,2),'little')
         assert status==(0x100 if case=='unique' else 0x810c),(case,hex(status))
         results.append({'locator':case,'status':hex(status)})
-    print(json.dumps({'kind':'mock DOS services; actual assembled x86 instructions','results':results},indent=2))
+    provenance = {
+        'driver': fingerprint(args.driver), 'source': fingerprint(args.source),
+        'listing': fingerprint(args.listing), 'ntdos': fingerprint(args.ntdos),
+        'kernels': [fingerprint(path) for path in args.kernel],
+        'nonKernels': [fingerprint(path) for path in args.non_kernel],
+    }
+    print(json.dumps({'kind':'mock DOS services; actual assembled x86 instructions',
+                      'inputs':provenance,'results':results},indent=2))
 
 
 if __name__=='__main__':
