@@ -17,11 +17,12 @@
 #define ghdcBits2 (wow_control_draw_current->bits_dc)
 #define gcxGray (wow_control_draw_current->gray_width)
 #define gcyGray (wow_control_draw_current->gray_height)
-#define gcsHdc (wow_control_draw_current->lock)
 #define gpsi wow_control_draw_current
 #define FUNCLOG10(...)
-#define RtlEnterCriticalSection EnterCriticalSection
-#define RtlLeaveCriticalSection LeaveCriticalSection
+/* This translation unit's original gcsHdc pair protects scratch objects that
+ * are now private to the current invocation, including nested invocations. */
+#define RtlEnterCriticalSection(lock) ((void)0)
+#define RtlLeaveCriticalSection(lock) ((void)0)
 #define ghFontSys ((HFONT)GetStockObject(SYSTEM_FONT))
 
 #define SYSMET(index) GetSystemMetrics(SM_##index)

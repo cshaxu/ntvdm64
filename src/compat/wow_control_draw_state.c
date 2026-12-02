@@ -29,7 +29,6 @@ static void release_context(wow_control_draw_context *context)
     /* Any bitmap left selected here by an exceptional callback is borrowed. */
     if (context->bits_dc) DeleteDC(context->bits_dc);
     wow_button_resources_release(&context->atlas);
-    if (context->lock_ready) DeleteCriticalSection(&context->lock);
     SetLastError(error);
 }
 
@@ -47,8 +46,6 @@ static BOOL create_context(wow_control_draw_context *context)
     context->oembmi = context->atlas.bm;
     context->BitCount = context->atlas.BitCount;
     context->hbrGray = wow_edit_gray_brush;
-    if (!InitializeCriticalSectionEx(&context->lock, 0, 0)) return FALSE;
-    context->lock_ready = TRUE;
     context->gray_dc = CreateCompatibleDC(NULL);
     context->bits_dc = CreateCompatibleDC(NULL);
     if (!context->gray_dc || !context->bits_dc) return FALSE;

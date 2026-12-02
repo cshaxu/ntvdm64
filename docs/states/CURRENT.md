@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-7/37 delivered; 3/8 machinery reductions delivered. P7 at 29050d734.
-P8 Q015 verified: x86/x64 lifetime, Product8/8 and dual13; commit/push pending.
+8/37 delivered; 3/8 machinery reductions delivered. P8 at bdecc1c3f.
+P9 Q017 verified: original DrawState/GDI, dual13; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

@@ -34,6 +34,15 @@ DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
     return call ? call(dc, width, layout) : GDI_ERROR;
 }
 static unsigned failures, unions;
+static __declspec(thread) unsigned dc_failure, dc_calls;
+HDC WINAPI draw_state_create_dc(HDC dc)
+{
+    if (dc_failure && ++dc_calls == dc_failure) {
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        return NULL;
+    }
+    return CreateCompatibleDC(dc);
+}
 static BOOL nested, raise_callback, select_borrowed, check_origin;
 static HBITMAP borrowed;
 #define DRAW_EXCEPTION 0xe0477116u
@@ -137,6 +146,71 @@ static void check_icon_size(void)
 
 #pragma comment(linker, "/alternatename:_wow_original_DrawStateW@40=_DrawStateW@40")
 BOOL WINAPI wow_original_DrawStateW(HDC, HBRUSH, DRAWSTATEPROC, LPARAM, WPARAM, int, int, int, int, UINT);
+
+typedef struct concurrent_draw {
+    HANDLE entered, release;
+    wow_control_draw_context *context;
+    BOOL restored;
+} concurrent_draw;
+
+static BOOL CALLBACK concurrent_paint(HDC dc, LPARAM data, WPARAM parameter, int width, int height)
+{
+    concurrent_draw *draw = (concurrent_draw *)data;
+    (void)dc; (void)parameter; (void)width; (void)height;
+    draw->context = wow_control_draw_current;
+    SetEvent(draw->entered);
+    if (WaitForSingleObject(draw->release, 10000) != WAIT_OBJECT_0) return FALSE;
+    draw->restored = wow_control_draw_current == draw->context;
+    return TRUE;
+}
+
+static DWORD WINAPI concurrent_thread(PVOID argument)
+{
+    concurrent_draw *draw = argument;
+    wow_edit_context context = {0};
+    HDC dc = CreateCompatibleDC(NULL);
+    BOOL result;
+    if (!dc) return 1;
+    context.screen.BitCount = 32;
+    wow_edit_current = &context;
+    result = wow_control_draw_state(dc, NULL, concurrent_paint, (LPARAM)draw,
+        0, 0, 0, 3, 3, DST_COMPLEX | DSS_DISABLED);
+    DeleteDC(dc);
+    wow_edit_current = NULL;
+    return !result || !draw->restored || wow_control_draw_current != NULL;
+}
+
+static void check_concurrent_draw(void)
+{
+    concurrent_draw draw[2] = {0};
+    HANDLE threads[2] = {0}, entered[2], release;
+    DWORD result;
+    unsigned i;
+    release = CreateEventW(NULL, TRUE, FALSE, NULL);
+    CHECK(release != NULL);
+    if (!release) return;
+    for (i = 0; i != 2; ++i) {
+        entered[i] = draw[i].entered = CreateEventW(NULL, TRUE, FALSE, NULL);
+        draw[i].release = release;
+        CHECK(entered[i] != NULL);
+        if (entered[i]) threads[i] = CreateThread(NULL, 0, concurrent_thread, &draw[i], 0, NULL);
+        CHECK(threads[i] != NULL);
+    }
+    CHECK(WaitForMultipleObjects(2, entered, TRUE, 10000) == WAIT_OBJECT_0);
+    CHECK(draw[0].context && draw[1].context && draw[0].context != draw[1].context);
+    CHECK(!wow_control_draw_current);
+    SetEvent(release);
+    for (i = 0; i != 2; ++i) {
+        if (threads[i]) {
+            CHECK(WaitForSingleObject(threads[i], 10000) == WAIT_OBJECT_0);
+            CHECK(GetExitCodeThread(threads[i], &result) && result == 0);
+            CloseHandle(threads[i]);
+        }
+        if (entered[i]) CloseHandle(entered[i]);
+    }
+    CloseHandle(release);
+}
+
 int __cdecl main(void)
 {
     if (!wow_button_resources_bind(wow_original_button_resources())) return 3;
@@ -189,6 +263,15 @@ int __cdecl main(void)
     GdiFlush();
     after = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     CHECK(before == after && !wow_control_draw_current);
+    for (i = 1; i <= 2; ++i) {
+        dc_calls = 0; dc_failure = i;
+        CHECK(!wow_control_draw_state(dc, NULL, paint, 0, 0, 1, 2, 7, 3, DST_COMPLEX));
+        CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && !wow_control_draw_current);
+        dc_failure = 0;
+        GdiFlush();
+        CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == after);
+    }
+    check_concurrent_draw();
     CHECK(wow_control_draw_state(dc, NULL, NULL, (LPARAM)L"A&B", 3, 0, 0, 20, 20, DST_PREFIXTEXT));
     CHECK(!wow_control_draw_state(dc, NULL, NULL, 0, 0, 0, 0, 1, 1, 5));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);

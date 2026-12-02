@@ -102,7 +102,7 @@ control_unit(button_resource_provider_faults "${CMAKE_BINARY_DIR}/button-resourc
 control_unit(state_drawing_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/DWOW_ORIGINAL_STATE_DRAWING /I \"${NTVDM_REPO}/src/compat/include/control-draw-state\"")
 control_unit(state_icon_size "${NTVDM_REPO}/src/compat/wow_icon_size.c" "")
 control_unit(dialog_slots "${NTVDM_REPO}/src/compat/wow_dialog_slots.c" "")
-control_unit(state_drawing_adapter "${NTVDM_REPO}/src/compat/wow_control_draw_state.c" "")
+control_unit(state_drawing_adapter "${NTVDM_REPO}/src/compat/wow_control_draw_state.c" "/FI \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/draw-state-failure.h\"")
 control_unit(state_drawing_brushes "${NTVDM_REPO}/src/compat/wow_control_brushes.c" "")
 control_unit(state_drawing_atlas "${NTVDM_REPO}/src/compat/wow_button_resources.c" "")
 control_unit(state_drawing_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_control_draw_state_fixture.c" "")

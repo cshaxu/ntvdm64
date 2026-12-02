@@ -9,8 +9,6 @@ typedef struct wow_control_draw_context {
     HGDIOBJ original_gray_bitmap;
     HBITMAP owned_gray_bitmap;
     int gray_width, gray_height;
-    CRITICAL_SECTION lock;
-    BOOL lock_ready;
     wow_button_resources atlas;
     /* Borrowed XP inputs for this invocation. */
     struct tagOEMBITMAPINFO *oembmi;

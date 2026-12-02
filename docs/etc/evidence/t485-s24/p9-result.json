@@ -1,0 +1,120 @@
+{
+  "packet": "M0 T485 S24 P9",
+  "finding": "Q017",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "observer_exit": 0,
+  "fixture_exit": "0x00000000",
+  "fixture_failures": 0,
+  "scope": "Original DrawState algorithm and real GDI on private desktop; two concurrent contexts, nested callbacks, exceptions, two DC allocation failures, borrowed bitmap and resource counts",
+  "mirror_diff_points": 0,
+  "mirror_diff_lines": 0,
+  "removed_machinery": 1,
+  "publication": [
+    {
+      "sha256": "448C9CF8F302FA7C2350C1AA2B193DD0E7CE69F3179E5F09164FF354383FEBF5",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "448C9CF8F302FA7C2350C1AA2B193DD0E7CE69F3179E5F09164FF354383FEBF5",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "1C3544B407BB5388634338CD3A1C5D4CC6D18A8682104B4C64B306561FC5ADE7",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "1C3544B407BB5388634338CD3A1C5D4CC6D18A8682104B4C64B306561FC5ADE7",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "530AD8694CE9C700642A8DFD853A6886601989FA091552876D138574192D9F1F",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "530AD8694CE9C700642A8DFD853A6886601989FA091552876D138574192D9F1F",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "6428719C36A044D965FB256F3F1A51BE69C78318DE2C5068CF5CD9689D01B745",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "6428719C36A044D965FB256F3F1A51BE69C78318DE2C5068CF5CD9689D01B745",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "B8505566890DA50ABC537A2414A1D81484C1584695D98586F2A37284D27CEA6E",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "B8505566890DA50ABC537A2414A1D81484C1584695D98586F2A37284D27CEA6E",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "8C98BF5EDB3E21821177C92B5BC979DDBBF9522FCF80D7D0D1EB43D1A896147B",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "8C98BF5EDB3E21821177C92B5BC979DDBBF9522FCF80D7D0D1EB43D1A896147B",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "CCA3A6EC8E4AF3F66E6EAD088FD6B13464C1894F909CEEC347B3B458046FD348",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "CCA3A6EC8E4AF3F66E6EAD088FD6B13464C1894F909CEEC347B3B458046FD348",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "1F848D2478A19F5FB92814D3E7D030CE2E4F7B6F6BE51538068F886A5EB991B8",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "1F848D2478A19F5FB92814D3E7D030CE2E4F7B6F6BE51538068F886A5EB991B8",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "A4F23D8683C1696FE98333012EA3776FFA8B5A37E41411035B23413F51AC8232",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "A4F23D8683C1696FE98333012EA3776FFA8B5A37E41411035B23413F51AC8232",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "4EA7B4AE9972FEEDD798B20F265632381902CE62205E6A96DFF19DAA7167ACB8",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "4EA7B4AE9972FEEDD798B20F265632381902CE62205E6A96DFF19DAA7167ACB8",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "F5EC26026B43EE2805058D22B7CF12B8A323F3063D72EEF72C1286D154A5A8AD",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "F5EC26026B43EE2805058D22B7CF12B8A323F3063D72EEF72C1286D154A5A8AD",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "8A0ADF11F166855FD4D6571547D7BCB33D2B4C846F1302901A87E371D4D9815F",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "8A0ADF11F166855FD4D6571547D7BCB33D2B4C846F1302901A87E371D4D9815F",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "23CDFBBF7EBD40E86F242F5D4F2E35DE2AB8FD53E937F7D2D92F5B94FB31AF6E",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "23CDFBBF7EBD40E86F242F5D4F2E35DE2AB8FD53E937F7D2D92F5B94FB31AF6E",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "evidence_root": "build/t485-s24/p9"
+}

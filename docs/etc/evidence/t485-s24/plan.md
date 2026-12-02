@@ -55,3 +55,4 @@ First P owns Q002's seven invalid-key early returns; mirror diff target is zero.
 Owner update 2026-12-01: lib-nxvm and mirror code are read-only by default.
 Every new change needs explicit approval; earlier small-diff blanket approval
 does not apply. P1-P7 and the current P8 contain no changes to these roots.
+- [P9 invocation-private drawing lock](p9.md): cached build, dual publication and private original-algorithm/GDI tests passed; containing P9 commit.
