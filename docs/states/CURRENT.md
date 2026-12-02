@@ -61,9 +61,8 @@ roles), zero unresolved object edges. This fixes the earlier explicit-only
 238-input scope; it is not a completed interface-review count. Full has passed
 the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
 gates. All33 gates are complete without repeating prior passes.
-[P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming.
-Cached build0,dual26,init/lifecycle and SOL Options passed; no new WOW64
-capability claimed. First changed production file after P5 Full.
+[P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming;
+build, dual publication, init/lifecycle and SOL Options passed. No new WOW64 capability.
 [P7](../etc/evidence/t485-s25/p7.md): BASE/CSR contracts and actual providers;
 140 dispatch assertions with mocked transport. [P8](../etc/evidence/t485-s25/p8.md):
 capture/RPC ownership,3475 native assertions per architecture. Neither changes
@@ -93,6 +92,10 @@ Register15 repairs/11 unchanged groups; mirror delta0. Failed initial build
 and premature old-cache publication remain excluded from acceptance.
 Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
 Broader S25 contracts remain open; no S closure is claimed.
+[P14](../etc/evidence/t485-s25/p14.md): layout-file codepage selection restored;
+cached build0,dual26,controls40/40 and published SOL Options passed.
+Containing P14 commit delivers the batch;16 repairs/11 unchanged groups.
+One production file since P13 Full; mirror/guest delta0. Wider S25 remains open.
 
 ## Side audio follow-up
 

@@ -25,3 +25,4 @@ I023,src/wow32-dll/source/wow_class_client.c,XP aligned class registration copy,
 I024,src/wow32-dll/include/wow_original_class_client_bindings.h,XP class style and system-color validation bounds,delivered,p11-result.json
 I025,src/compat/wow_client_dispatch.c,XP dispatch ABI and actual modern USER timer/context ownership,delivered,p12-result.json
 I026,src/compat/wow_input_membership.c,XP input attachment functions and finite scratch-label provider,delivered,p13-result.json
+I027,src/compat/ntuser_rtl_compat.c,XP layout-file language and charset codepage selection,delivered,p14-result.json

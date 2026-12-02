@@ -4,20 +4,22 @@
  */
 
 #include "include/wow_char_conversion_abi.h"
+#include <stdlib.h>
 
-/* OPENNT-HOST-119: native input layout owns this value. Original
- * client/client.c ToAsciiEx uses this public locale query; the original
- * kernel layout producer falls back to CP_ACP if charset discovery fails.
- * Do not cache it across layout changes or read a private CLIENTINFO. */
+/* XP kernel/kbdlyout.c:869-881,978-985 and inc/ntcb.h:5288-5296:
+ * use the layout file's language, not the input language in LOWORD(HKL).
+ * Native USER supplies the active KLID; GDI supplies its charset information.
+ * Do not cache across layout changes or read private CLIENTINFO storage. */
 USHORT WINAPI OpenNtUserThreadCodePage(VOID)
 {
     DWORD error = GetLastError();
     DWORD page = CP_ACP;
-    HKL layout = GetKeyboardLayout(0);
-    if (!layout || !GetLocaleInfoW(LOWORD((ULONG_PTR)layout),
-            LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER,
-            (LPWSTR)&page, sizeof(page) / sizeof(WCHAR)) || page > 0xffffu)
-        page = CP_ACP;
+    WCHAR layout[KL_NAMELENGTH];
+    CHARSETINFO charset;
+    if (GetKeyboardLayoutNameW(layout) &&
+        TranslateCharsetInfo((DWORD *)(ULONG_PTR)wcstoul(layout + 4, NULL, 16),
+            &charset, TCI_SRCLOCALE) && charset.ciACP <= 0xffffu)
+        page = charset.ciACP;
     SetLastError(error);
     return (USHORT)page;
 }

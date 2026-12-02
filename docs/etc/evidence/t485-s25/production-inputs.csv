@@ -394,7 +394,7 @@ src/compat/native_console_diagnostics.c,translation-unit,ntvwm.exe,beaa8b6419b3e
 src/compat/native_console_publication.c,translation-unit,ntvwm.exe,290414fa1bf641b400503937d785bacd3c12f87cca6e06f9f8f7503b60258988
 src/compat/native_console_text_frame.c,translation-unit,ntvwm.exe,27cf4a92bb22651f41e9be173e2e2511c9a405dfff8d98873b3e4f6f6a0f8ecc
 src/compat/ntioapi_facade.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,48efbb33e80421f9d7d7a91eb99a1985e11f7fce7fdecdc4a53474c798113256
-src/compat/ntuser_rtl_compat.c,explicit-input;translation-unit,wow32.dll,07da47ddec2bf1beb76b4eb2c45f72754824a26df83d9fbd03df11ba2ea9c083
+src/compat/ntuser_rtl_compat.c,explicit-input;translation-unit,wow32.dll,ae001c09bafef95375b5feccaf17ef1234fcb69ef4814f538486d394b46c2066
 src/compat/opennt_support_rtl.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntcon.exe;nthook32.dll;nthook64.dll;ntsrv.exe;ntvdm.exe;ntvwm.exe;run16.exe,97988c8d82b127d8db5dfb69f01d76033b91cf8cbbfbb909626463b25acf0057
 src/compat/physical_mapping.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,0a238e4a6958cf884af1c593572d0a36eb7b3a206113477ce3f8b4a8d3c64cd1
 src/compat/pif_path.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe,239c065c42806a23aa121a211489cb99e7e19f3ef196dd9a2bbffc51df7d5d95

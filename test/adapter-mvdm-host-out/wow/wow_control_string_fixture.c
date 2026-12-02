@@ -19,6 +19,66 @@ USHORT WINAPI OpenNtUserThreadCodePage(VOID);
 void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const LARGE_STRING *);
 static int failures;
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); ++failures; } } while (0)
+/* Compile the real provider with only native discovery calls substituted.
+ * The input language deliberately differs from the layout-file language. */
+static unsigned layout_case, charset_calls;
+static BOOL WINAPI fixture_layout_name(LPWSTR name)
+{
+    SetLastError(ERROR_ACCESS_DENIED);
+    if (layout_case == 2) return FALSE;
+    wcscpy(name, layout_case == 1 ? L"00010419" : L"00000409");
+    return TRUE;
+}
+static HKL WINAPI fixture_input_layout(DWORD thread)
+{
+    (void)thread;
+    return (HKL)(ULONG_PTR)0x04090409;
+}
+static BOOL WINAPI fixture_charset(DWORD *source, LPCHARSETINFO result, DWORD flags)
+{
+    ++charset_calls;
+    CHECK(flags == TCI_SRCLOCALE);
+    CHECK((ULONG_PTR)source == (layout_case == 1 ? 0x0419 : 0x0409));
+    SetLastError(ERROR_INVALID_PARAMETER);
+    if (layout_case == 3) return FALSE;
+    ZeroMemory(result, sizeof(*result));
+    result->ciACP = layout_case == 1 ? 1251 : layout_case == 4 ? 0x10000 : 1252;
+    return TRUE;
+}
+#define GetKeyboardLayoutNameW fixture_layout_name
+#define GetKeyboardLayout fixture_input_layout
+#define TranslateCharsetInfo fixture_charset
+#define OpenNtUserThreadCodePage fixture_thread_codepage
+#define OpenNtUserRtlAllocMem fixture_alloc_mem
+#define OpenNtUserRtlFreeMem fixture_free_mem
+#include "../../../src/compat/ntuser_rtl_compat.c"
+#undef GetKeyboardLayoutNameW
+#undef GetKeyboardLayout
+#undef TranslateCharsetInfo
+#undef OpenNtUserThreadCodePage
+#undef OpenNtUserRtlAllocMem
+#undef OpenNtUserRtlFreeMem
+static void layout_codepage_contract(void)
+{
+    static const USHORT expected[] = {1252, 1251, CP_ACP, CP_ACP, CP_ACP};
+    WCHAR name[KL_NAMELENGTH];
+    CHARSETINFO charset;
+    USHORT native_expected = CP_ACP;
+    for (layout_case = 0; layout_case < ARRAYSIZE(expected); ++layout_case) {
+        charset_calls = 0;
+        SetLastError(0x447119);
+        CHECK(fixture_thread_codepage() == expected[layout_case]);
+        CHECK(GetLastError() == 0x447119);
+        CHECK(charset_calls == (layout_case == 2 ? 0u : 1u));
+    }
+    if (GetKeyboardLayoutNameW(name) &&
+        TranslateCharsetInfo((DWORD *)(ULONG_PTR)wcstoul(name + 4, NULL, 16),
+            &charset, TCI_SRCLOCALE) && charset.ciACP <= 0xffffu)
+        native_expected = (USHORT)charset.ciACP;
+    SetLastError(0x447119);
+    CHECK(OpenNtUserThreadCodePage() == native_expected);
+    CHECK(GetLastError() == 0x447119);
+}
 DWORD RtlGetExpWinVer(HANDLE);
 static void expected_version_contract(void)
 {
@@ -228,6 +288,7 @@ int main(void)
     password_transform_boundary();
     descriptor_contract();
     counted_conversion_contract();
+    layout_codepage_contract();
     message_character_contract();
     mnemonic_prefix_contract();
     mnemonic_extent_contract();
