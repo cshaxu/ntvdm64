@@ -6,7 +6,9 @@ param(
     [string]$FixturePath = "$PSScriptRoot/../mvdm-host/fixtures/S45-CPUENV-NTVDM.REG",
     [string]$ExpectedTraceCsv = 'LOAD_OK,NT_OPEN_OK,NT_ENUM_OK,NT_ENUM_END,NT_CLOSE',
     [switch]$NoShadow,
-    [string[]]$GuestArguments = @('MEM.EXE')
+    [string[]]$GuestArguments = @('MEM.EXE'),
+    [ValidateSet('BootDriveAbsent','BootDriveMalformed','BootDriveValid','CpuEnvMalformed','WowSizeValid','WowSizeMalformed')]
+    [string]$Case
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -15,6 +17,22 @@ if(!$build.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
     throw 'Require fresh build-owned evidence'
 }
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
+if($Case){
+    if($NoShadow -or $PSBoundParameters.ContainsKey('FixturePath') -or
+       $PSBoundParameters.ContainsKey('ExpectedTraceCsv')){
+        throw 'A named case supplies its own shadow fixture and expectations'
+    }
+    $stem=@{
+        BootDriveAbsent='BOOTDRIVE-ABSENT'
+        BootDriveMalformed='BOOTDRIVE-MALFORMED'
+        BootDriveValid='BOOTDRIVE'
+        CpuEnvMalformed='CPUENV-MALFORMED'
+        WowSizeValid='WOW-CONFIG'
+        WowSizeMalformed='WOW-CONFIG-MALFORMED'
+    }[$Case]
+    $FixturePath="$PSScriptRoot/../mvdm-host/fixtures/S45-$stem-NTVDM.REG"
+    $ExpectedTraceCsv='LOAD_OK'
+}
 $fixture=if(!$NoShadow){(Resolve-Path -LiteralPath $FixturePath).Path}
 New-Item -ItemType Directory $build|Out-Null
 . "$repo/test/observation/isolated_package_cleanup.ps1"
@@ -59,6 +77,30 @@ try {
     $actual=@(Get-Content -LiteralPath $trace)
     $missing=@($ExpectedTraceCsv.Split(',').Trim() | Where-Object {$_ -and $_ -notin $actual})
     if($missing.Count){throw "Original-reader trace lacks: $($missing -join ', ')"}
+    if($Case -eq 'CpuEnvMalformed'){
+        $cpuEnv='HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Wow\CpuEnv'
+        if(($actual -join "`n") -notmatch "(?m)^NT_OPEN_SECTION:$([regex]::Escape($cpuEnv))`nNT_ENUM_MALFORMED`nCLOSE`nNT_CLOSE$"){
+            throw 'Original CpuEnv reader did not reject the non-string value'
+        }
+        "S45 $Case NT_ENUM_MALFORMED"
+    } elseif($Case -in 'WowSizeValid','WowSizeMalformed'){
+        $expected=if($Case -eq 'WowSizeValid'){'QUERY_OK'}else{'QUERY_MALFORMED'}
+        if(($actual -join "`n") -notmatch "(?m)^NT_OPEN_ABSENT`n$expected`nCLOSE$"){
+            throw "Initial XP VDM-size read did not report $expected"
+        }
+        "S45 $Case $expected"
+    } elseif($Case){
+        $setup=[regex]::Escape('HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Setup')
+        $pattern="(?m)^(?:OPEN_SECTION|HOST_SNAPSHOT_OK):$setup`n(QUERY_\w+)(?:`nQUERY_ABSENT_SECTION:$setup)?`nCLOSE$"
+        $query=[regex]::Match(($actual -join "`n"),$pattern,'IgnoreCase').Groups[1].Value
+        $expected=@{
+            BootDriveAbsent=@('QUERY_HOST_OK','QUERY_ABSENT')
+            BootDriveMalformed=@('QUERY_MALFORMED')
+            BootDriveValid=@('QUERY_OK')
+        }[$Case]
+        if($query -notin $expected){throw "Original Setup BootDir reader reported unexpected result '$query'"}
+        "S45 $Case $query"
+    }
     'S45_SHADOW_REGISTRY_REAL_WORKER_OK'
 } finally {
     if($process){

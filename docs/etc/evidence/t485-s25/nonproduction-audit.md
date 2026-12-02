@@ -541,6 +541,20 @@ failed PIF generation. DIR481 stays open after 22 links on a second
 uninstrumented run and 30 links under added observation. Both copies came
 from the same host installation, which remained unchanged.
 
+## P52 existing XP shadow and VM tests
+
+[P52](p52-result.json) connects the preserved registry cases to the current
+VDD and original-reader test entries. The real P45 scopes verify memory,
+IRQ and DMA callbacks, worker termination and multiline fixture loading.
+The BootDir cases verify actual reader outcomes, while CPUEnv and WOW size
+cover malformed input and MEM continuation. The old size 16384 fails
+startup after a successful read. XP expects MiB, and size 16 passes.
+
+Three CMake files previously marked detached are actually registered by the
+root build. Targeted command capture, VM text, notification, execution and
+ingress all build and pass. The notification target needed the two missing
+test bindings for its unbound Console case.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

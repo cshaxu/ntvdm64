@@ -60,6 +60,8 @@ obsolete derived-media check. DIR481 full menu enumeration remains open.
 detached fixtures retire, both registered KVM tests pass and the four
 Win95 configuration cases pass with short owned copies. Next DIR648
 alongside the open DIR481 result.
+[P52](../etc/evidence/t485-s25/p52-result.json) verifies DIR881–891 shadow
+samples and five selected VM tests in the active root CMake graph.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

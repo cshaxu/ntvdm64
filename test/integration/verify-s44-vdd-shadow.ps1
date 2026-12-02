@@ -2,8 +2,9 @@
 param(
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$Observer,
-    [Parameter(Mandatory)][string]$EntryHookVdd,
+    [Parameter(Mandatory)][Alias('EntryHookVdd')][string]$Vdd,
     [Parameter(Mandatory)][string]$LogRoot,
+    [ValidateSet('Startup','Memory','Terminate','Multiline')][string]$Case='Startup',
     [switch]$WorkerLoss
 )
 
@@ -15,8 +16,21 @@ $LogRoot = [IO.Path]::GetFullPath($LogRoot)
 if (!$LogRoot.StartsWith($build, [StringComparison]::OrdinalIgnoreCase) -or
     (Test-Path -LiteralPath $LogRoot)) { throw 'Require fresh repository build evidence' }
 $Observer = (Resolve-Path -LiteralPath $Observer).Path
-$EntryHookVdd = (Resolve-Path -LiteralPath $EntryHookVdd).Path
-$registryTemplate = "$PSScriptRoot/../mvdm-host/fixtures/S44-ENTRY-HOOK-NTVDM.REG"
+$Vdd = (Resolve-Path -LiteralPath $Vdd).Path
+if ($WorkerLoss -and $Case -ne 'Startup') { throw 'WorkerLoss uses the ordinary entry-hook fixture' }
+$template = switch ($Case) {
+    Memory { 'S44-MEMORY-NTVDM.REG' }
+    Terminate { 'S44-TERMINATE-NTVDM.REG' }
+    Multiline { 'S45-VDD-MULTILINE-NTVDM.REG' }
+    default { 'S44-ENTRY-HOOK-NTVDM.REG' }
+}
+$expectedVdd = switch ($Case) {
+    Memory { 's44-memory-vdd.dll' }
+    Terminate { 's44-terminate-vdd.dll' }
+    default { 's44-entry-hook-vdd.dll' }
+}
+if ([IO.Path]::GetFileName($Vdd) -ine $expectedVdd) { throw "$Case requires $expectedVdd" }
+$registryTemplate = "$PSScriptRoot/../mvdm-host/fixtures/$template"
 
 function Start-S44Observation([string]$Name, [string]$Command, [string]$InputText, [string]$GateName) {
     $report = Join-Path $LogRoot "$Name.txt"
@@ -83,7 +97,9 @@ function Assert-S44Mem([string]$Report) {
         $console -notmatch 'MS-DOS resident in High Memory Area' -or
         $console -match 'Bad command or filename') { throw "Missing successful guest MEM output: $Report" }
     $markers = @(Get-Content -LiteralPath $trace)
-    foreach ($marker in @('CREATE', 'TERMINATE', 'BLOCK')) {
+    $required = @('CREATE', 'TERMINATE', 'BLOCK')
+    if ($Case -eq 'Memory') { $required += @('MEMORY_CYCLE_OK', 'IRQ_CYCLE_OK', 'DMA_CYCLE_OK') }
+    foreach ($marker in $required) {
         if ($markers -notcontains $marker) { throw "Missing shadow VDD callback: $marker in $trace" }
     }
 }
@@ -93,18 +109,22 @@ $scope = $null
 $gate = $null
 $observations = [Collections.Generic.List[Diagnostics.Process]]::new()
 try {
-    $runtime = New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles $EntryHookVdd
+    $runtime = New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles $Vdd
     $scope = New-IsolatedPackageScope $runtime
     $binary = Get-PackageBinaryRoot $runtime
     $launcher = Join-Path $binary 'run16.exe'
     $null = New-Item -ItemType Directory -Path $LogRoot
     Save-IsolatedPackageManifest $runtime (Join-Path $LogRoot 'stage-manifest.json')
-    $testVdd = Join-Path "$runtime/tests" ([IO.Path]::GetFileName($EntryHookVdd))
-    Get-FileHash -LiteralPath $Observer, $EntryHookVdd, $registryTemplate |
+    Get-FileHash -LiteralPath $Observer, $Vdd, $registryTemplate |
         Export-Csv -LiteralPath (Join-Path $LogRoot 'inputs.csv') -NoTypeInformation
-    $bytes = [Text.Encoding]::ASCII.GetBytes($testVdd + "`0`0")
+    $bytes = [Text.Encoding]::ASCII.GetBytes($runtime)
     $payload = ($bytes | ForEach-Object { $_.ToString('x2') }) -join ','
-    $registry = (Get-Content -LiteralPath $registryTemplate -Raw) -replace '(?m)^"VDD"=hex\(7\):[^\r\n]*', ('"VDD"=hex(7):' + $payload)
+    $registry = Get-Content -LiteralPath $registryTemplate -Raw
+    $prefix = '"VDD"=hex(7):'
+    $originalRoot = '4f,3a,5c,77,69,6e,6e,74,'
+    if (!$registry.Contains($prefix + $originalRoot)) { throw 'Missing original fixture root bytes' }
+    # Substitute only O:\winnt, keeping the selected REG_MULTI_SZ line structure.
+    $registry = $registry.Replace($prefix + $originalRoot, $prefix + $payload + ',')
     [IO.File]::WriteAllText((Join-Path $binary 'NTVDM.REG'), $registry, [Text.Encoding]::ASCII)
     [IO.File]::WriteAllText((Join-Path $LogRoot 'NTVDM.REG'), $registry, [Text.Encoding]::ASCII)
 
@@ -112,8 +132,24 @@ try {
     if (!$WorkerLoss) {
         $startup = Start-S44Observation 'startup-mem' 'MEM.EXE' '' ''
         if ((Read-S44Result $startup) -ne 0) { throw 'Independent MEM launcher returned a failure' }
-        Assert-S44Mem $startup.Report
-        'S44_VDD_SHADOW_END_TO_END_OK'
+        if ($Case -eq 'Terminate') {
+            $markers = @(Get-Content -LiteralPath $trace)
+            if (($markers -join ',') -ne 'CREATE,TERMINATE_VDM_REQUEST') { throw 'Missing exact VDD termination request' }
+            $report = Get-Content -LiteralPath $startup.Report -Raw
+            $liveBroker = @(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'" |
+                Where-Object ExecutablePath -eq (Join-Path $binary 'ntsrv.exe'))
+            if ($liveBroker.Count -ne 1 -or $report -notmatch "(?m)^direct-child pid=$($liveBroker[0].ProcessId) name=ntsrv\.exe " -or
+                @(Get-CimInstance Win32_Process -Filter "Name='ntvdm.exe'" |
+                    Where-Object ExecutablePath -eq (Join-Path $binary 'ntvdm.exe')).Count) {
+                throw 'VDD termination must retire only the worker and preserve its broker'
+            }
+            $console = Get-Content -LiteralPath ($startup.Report + '.console.txt') -Raw
+            if ($console -match 'bytes total conventional memory') { throw 'MEM executed after VDD termination request' }
+            'S44_VDD_TERMINATE_END_TO_END_OK'
+        } else {
+            Assert-S44Mem $startup.Report
+            'S44_VDD_SHADOW_END_TO_END_OK'
+        }
     } else {
         $gateName = 'Local\MvdmS44-' + [guid]::NewGuid().ToString('N')
         $gate = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, $gateName)
