@@ -56,6 +56,10 @@ DIR458 stock guest completion and the separate diagnostic frame receiver.
 [P50](../etc/evidence/t485-s25/p50-result.json) verifies DIR480 paging, the
 three Win95 app canaries and DIR529 prepared profiles. It retires DIR523's
 obsolete derived-media check. DIR481 full menu enumeration remains open.
+[P51](../etc/evidence/t485-s25/p51-result.json) disposes DIR556–642. Eight
+detached fixtures retire, both registered KVM tests pass and the four
+Win95 configuration cases pass with short owned copies. Next DIR648
+alongside the open DIR481 result.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

@@ -526,6 +526,21 @@ WIN.PIF route. Targeted P45 runs reach the Win31 standard, Win31 enhanced
 and Win95 desktops. Both Win31 modes exit normally and Win95 retains the
 documented exit 1 boundary.
 
+## P51 detached DOS fixtures and Win95 launch profiles
+
+[P51](p51-result.json) retires eight fixtures whose old providers and build
+edges are gone. The XP BIOS and command providers retain their direct
+selectors. Current command capture passes 167 assertions, and actual DOS
+observation still covers parent/PSP, exit, exclusions, reuse and TSR. The
+OEM fixture now opens the non-ASCII file again and reads the exact bytes.
+
+Both KVM fixtures remain active CMake tests and pass on private desktops.
+All four Win95 launch configurations pass with short owned paths, along
+with recovery and existing-file refusal. The prior repository-long path
+failed PIF generation. DIR481 stays open after 22 links on a second
+uninstrumented run and 30 links under added observation. Both copies came
+from the same host installation, which remained unchanged.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

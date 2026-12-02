@@ -9,6 +9,7 @@ int main(void)
     CHAR cwd[MAX_PATH], path[MAX_PATH], temp[MAX_PATH], short_path[MAX_PATH];
     CHAR root[4], volume[MAX_PATH], fs[MAX_PATH], computer[MAX_COMPUTERNAME_LENGTH+1];
     CHAR first[] = "a\x82.dat", second[] = "b\x82.dat", third[] = "c\x82.dat";
+    CHAR contents[3];
     CHAR *part;
     WCHAR original[MAX_PATH];
     HANDLE file, find;
@@ -24,6 +25,12 @@ int main(void)
     file = CreateFileOem(first, GENERIC_READ|GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
     CHECK(file != INVALID_HANDLE_VALUE);
     CHECK(WriteFile(file, "OEM", 3, &n, NULL) && n == 3 && CloseHandle(file));
+    file = CreateFileOem(first, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                         NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(file != INVALID_HANDLE_VALUE);
+    CHECK(ReadFile(file, contents, sizeof(contents), &n, NULL) && n == sizeof(contents) &&
+          !memcmp(contents, "OEM", sizeof(contents)) && CloseHandle(file));
+    puts("S37_OEM_OPEN_EXISTING_READ_OK");
     CHECK(MoveFileOem(first, second));
     CHECK(MoveFileExOem(second, third, 0));
     CHECK(SetFileAttributesOem(third, FILE_ATTRIBUTE_READONLY));
