@@ -2868,3 +2868,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 srvvdm review](evidence/t485-s26/srvvdm.md).
 
 [S26 P3 final delivery receipt](evidence/t485-s26/p3-result.json).
+
+[S26 thoputil review](evidence/t485-s26/thoputil.md).
+
+[S26 P4 verification receipt](evidence/t485-s26/p4-result.json).

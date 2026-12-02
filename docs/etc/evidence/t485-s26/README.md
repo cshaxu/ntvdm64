@@ -176,3 +176,20 @@ retained same-package evidence and documented retries. Build0, dual26 and
 targeted completion/lifecycle tests passed. Fourteen restored original points
 verified;32pending;837unreviewed. Cumulative reduction12points/128lines;
 non-mvdm869/32792, nonguest2238/39217. No main integration.
+
+## P4 audit stage
+
+[Eleventh file thoputil.cxx](thoputil.md):22/3936 to8/1441, net -14/-2495.
+Six original headers restored byte-exact.11/99 files,66/881 original points
+reviewed plus4 replacement points;14restored delivered,16local pending
+verification,40residual decisions,815unreviewed. Current855/30297; cumulative
+local -26/-2623. Cached full link initially failed on missing OLE32 import
+library; the existing product link now explicitly includes ole32. Final
+verification pending; no main integration.
+
+## P4 verification
+
+[P4 receipt](p4-result.json): cached full build0, dual26 publication and
+real Win16 OLE targeted roundtrip pass.11/99 files,66/881 original points
+plus4replacement points reviewed;30restored verified,40pending,815unreviewed.
+Current non-mvdm855/30297; cumulative reduction26points/2623lines.

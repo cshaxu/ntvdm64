@@ -1,4 +1,3 @@
-#line 1
 //+---------------------------------------------------------------------------
 //
 //  Microsoft Windows
@@ -12,10 +11,434 @@
 //
 //----------------------------------------------------------------------------
 
-/* DIVERGENCE(OPENNT-HOST-297): selected descriptor conversion closure. */
+#include <windows.h>
+extern "C" {
+#include "wownt32.h"
+}
+#include "wow32fn.h"
 #include "wow_ole_descriptor_private.h"
+#line 15
+#pragma hdrstop
 
-#line 504
+#include <stdio.h>
+#include <limits.h>
+
+#include <vdmdbg.h>
+#include <valid.h>
+
+//
+//  Chicago doesn't support the NT ExpLdr API, use the new Chicago
+//  WOWGetDescriptor that copies the LDT info to a provided buffer.
+//
+#if defined(_CHICAGO_)
+extern "C" WOWGetDescriptor(VPVOID, VDMLDT_ENTRY *);
+#else
+extern "C" DECLSPEC_IMPORT VDMLDT_ENTRY *ExpLdt;
+#endif
+
+#include "struct16.hxx"
+
+#define CF_INVALID ((CLIPFORMAT)0)
+
+#define OBJDESC_CF(cf) \
+    ((cf) == g_cfObjectDescriptor || (cf) == g_cfLinkSourceDescriptor)
+
+#line 73
+//+---------------------------------------------------------------------------
+//
+//  Function:   TaskMalloc32, public
+//
+//  Synopsis:   Task allocation for 32-bits
+//
+//  History:    01-Mar-94       DrewB   Created
+//
+//  Notes:      Temporary until CoTaskMemAlloc is hooked up
+//
+//----------------------------------------------------------------------------
+
+#ifndef COTASK_DEFINED
+LPVOID TaskMalloc32(SIZE_T cb)
+{
+    IMalloc *pm;
+    LPVOID pv;
+
+    if (FAILED(GetScode(CoGetMalloc(MEMCTX_TASK, &pm))))
+    {
+        return NULL;
+    }
+    else
+    {
+        pv = pm->Alloc(cb);
+        pm->Release();
+    }
+    return pv;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   TaskFree32, public
+//
+//  Synopsis:   Task free for 32-bits
+//
+//  History:    01-Mar-94       DrewB   Created
+//
+//  Notes:      Temporary until CoTaskMemAlloc is hooked up
+//
+//----------------------------------------------------------------------------
+
+void TaskFree32(LPVOID pv)
+{
+    IMalloc *pm;
+
+    if (FAILED(GetScode(CoGetMalloc(MEMCTX_TASK, &pm))))
+    {
+        thkAssert(!"CoGetMalloc failed");
+    }
+    else
+    {
+        pm->Free(pv);
+        pm->Release();
+    }
+}
+#endif
+
+#line 168
+struct SHrMapping
+{
+    HRESULT hr16;
+    HRESULT hr32;
+};
+
+// Since we're including 32-bit headers in this code we can use
+// the defines for the 32-bit values but we must specify the
+// 16-bit values explicitly
+static SHrMapping hmMappings[] =
+{
+    0x80000001, E_NOTIMPL,
+    0x80000002, E_OUTOFMEMORY,
+    0x80000003, E_INVALIDARG,
+    0x80000004, E_NOINTERFACE,
+    0x80000005, E_POINTER,
+    0x80000006, E_HANDLE,
+    0x80000007, E_ABORT,
+    0x80000008, E_FAIL,
+    0x80000009, E_ACCESSDENIED
+};
+#define NMAPPINGS (sizeof(hmMappings)/sizeof(hmMappings[0]))
+
+#define HR16_ERROR 0x80000000
+#define HR16_MAP_FIRST 1
+#define HR16_MAP_LAST 9
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   TransformHRESULT_1632, public
+//
+//  Synopsis:   Translates a 16-bit hresult into a 32-bit hresult
+//
+//  Arguments:  [hresult] - 16-bit hresult to transform
+//
+//  History:    15-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+STDAPI_(DWORD) TransformHRESULT_1632( DWORD hresult )
+{
+    ULONG ulIndex;
+
+    // We only map error codes
+    if (hresult & HR16_ERROR)
+    {
+        // The 16-bit HRESULTs to be mapped are known quantities
+        // whose values are sequential, so we can map directly from
+        // the value to an array index
+
+        ulIndex = hresult & ~HR16_ERROR;
+        if (ulIndex >= HR16_MAP_FIRST && ulIndex <= HR16_MAP_LAST)
+        {
+            // Known value, index array to find 32-bit HRESULT
+            return hmMappings[ulIndex-HR16_MAP_FIRST].hr32;
+        }
+    }
+
+    // No mapping found, so return the original
+    return hresult;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   TransformHRESULT_3216, public
+//
+//  Synopsis:   Translates a 32-bit hresult into a 16-bit hresult
+//
+//  Arguments:  [hresult] - 32-bit hresult to transform
+//
+//  History:    15-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+STDAPI_(DWORD) TransformHRESULT_3216( DWORD hresult )
+{
+    int i;
+    SHrMapping *phm;
+
+    // We don't know the true values of 32-bit HRESULTs since we're
+    // using the defines and they may change, so we have to look up
+    // the hard way
+
+    phm = hmMappings;
+    for (i = 0; i < NMAPPINGS; i++)
+    {
+        if (phm->hr32 == (HRESULT)hresult)
+        {
+            return phm->hr16;
+        }
+
+        phm++;
+    }
+
+    // No mapping found, so return the original
+    return hresult;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   RecordStackState, public debug
+//
+//  Synopsis:   Records the current state of the stack
+//
+//  Arguments:  [psr] - Storage space for information
+//
+//  Modifies:   [psr]
+//
+//  History:    28-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+void RecordStackState16(SStackRecord *psr)
+{
+    CStackAllocator *psa;
+
+    psa = TlsThkGetStack16();
+    psa->RecordState(psr);
+}
+
+void RecordStackState32(SStackRecord *psr)
+{
+    CStackAllocator *psa;
+
+    psa = TlsThkGetStack32();
+    psa->RecordState(psr);
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   CheckStackState, public debug
+//
+//  Synopsis:   Checks recorded information about the stack against its
+//              current state
+//
+//  Arguments:  [psr] - Recorded information
+//
+//  History:    28-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+void CheckStackState16(SStackRecord *psr)
+{
+    CStackAllocator *psa;
+
+    psa = TlsThkGetStack16();
+    psa->CheckState(psr);
+}
+
+void CheckStackState32(SStackRecord *psr)
+{
+    CStackAllocator *psa;
+
+    psa = TlsThkGetStack32();
+    psa->CheckState(psr);
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Convert_VPSTR_to_LPOLESTR
+//
+//  Synopsis:   Converts 16-bit VPSTR to 32-bit LPOLESTR pointer
+//
+//  Arguments:  [vpstr] - VPSTR
+//              [lpOleStr] - OLESTR
+//              [uiSizeInPlace] - Amount of data available in [lpOleStr]
+//                      for in-place conversion (in characters, not bytes)
+//                      including nul
+//
+//  Returns:    Pointer to LPOLESTR with data
+//
+//  History:    24-Feb-94       BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+LPOLESTR Convert_VPSTR_to_LPOLESTR(
+    THUNKINFO   *pti,
+    VPSTR       vpstr,
+    LPOLESTR    lpOleStr,
+    UINT        uiSizeInPlace
+)
+{
+    LPSTR       lpstr;
+    UINT        uiSize;
+    LPOLESTR    lpOleStrResult;
+    UINT        cChars;
+
+    // We shouldn't be calling here for null strings
+    thkAssert( vpstr != NULL );
+
+    lpstr = GetStringPtr16(pti, vpstr, CCHMAXSTRING, &uiSize);
+    if ( lpstr == NULL )
+    {
+        //
+        // GetStringPtr will have filled in the pti->scResult
+        //
+        return( NULL );
+    }
+
+    // The string has to have at least one character in it
+    // because it must be null-terminated to be valid
+    thkAssert(uiSize > 0);
+
+    lpOleStrResult = lpOleStr;
+
+    if ( uiSize > uiSizeInPlace )
+    {
+        lpOleStrResult = (LPOLESTR)TaskMalloc32(uiSize*sizeof(OLECHAR));
+        if (lpOleStrResult == NULL)
+        {
+            pti->scResult = E_OUTOFMEMORY;
+            return NULL;
+        }
+    }
+
+    cChars = MultiByteToWideChar( AreFileApisANSI() ? CP_ACP : CP_OEMCP,
+                                  0,
+                                  lpstr,
+                                  uiSize,
+                                  lpOleStrResult,
+                                  uiSize );
+
+    WOWRELVDMPTR(vpstr);
+
+    if ( cChars == 0 )
+    {
+        if (lpOleStrResult != lpOleStr)
+        {
+            TaskFree32(lpOleStrResult);
+        }
+
+        pti->scResult = E_UNEXPECTED;
+        return( NULL );
+    }
+    else
+    {
+        return( lpOleStrResult );
+    }
+}
+//+---------------------------------------------------------------------------
+//
+//  Function:   Convert_LPOLESTR_to_VPSTR
+//
+//  Synopsis:   Converts 32-bit LPOLESTR to 16-bit VPSTR pointer
+//
+//  Arguments:  [lpOleStr] - OLESTR
+//              [vpstr] - VPSTR
+//              [uiSize32] - Length of OLESTR in characters (not bytes)
+//                      including nul
+//              [uiSize16] - Byte length of buffer referred to by VPSTR
+//
+//  Returns:    Appropriate status code
+//
+//  History:    24-Feb-94       BobDay  Created
+//
+//  Notes:      Always converts in place
+//
+//----------------------------------------------------------------------------
+
+SCODE Convert_LPOLESTR_to_VPSTR(
+    LPCOLESTR    lpOleStr,
+    VPSTR       vpstr,
+    UINT        uiSize32,
+    UINT        uiSize16
+)
+{
+    LPSTR       lpstr;
+    UINT        cChars;
+    SCODE       sc;
+
+    sc = S_OK;
+
+    lpstr = (LPSTR)WOWFIXVDMPTR(vpstr, uiSize16);
+
+    cChars = WideCharToMultiByte( AreFileApisANSI() ? CP_ACP : CP_OEMCP,
+                                  0,
+                                  lpOleStr,
+                                  uiSize32,
+                                  lpstr,
+                                  uiSize16,
+                                  NULL,
+                                  NULL );
+
+    if ( cChars == 0 && uiSize32 != 0 )
+    {
+        sc = E_UNEXPECTED;
+    }
+
+    WOWRELVDMPTR(vpstr);
+
+    return sc;
+}
+#ifdef _CHICAGO_
+//+---------------------------------------------------------------------------
+//
+//  Function:   Convert_LPSTR_to_VPSTR
+//
+//  Synopsis:   Converts 32-bit LPSTR to 16-bit VPSTR pointer
+//
+//  Arguments:  [lpOleStr] - LPSTR
+//              [vpstr] - VPSTR
+//              [uiSize32] - Length of LPSTR in bytes including nul
+//              [uiSize16] - Byte length of buffer referred to by VPSTR
+//
+//  Returns:    Appropriate status code
+//
+//  History:    10-21-95 KevinRo Created
+//
+//  Notes:
+//
+//----------------------------------------------------------------------------
+
+SCODE Convert_LPSTR_to_VPSTR(
+    LPCSTR	lpOleStr,
+    VPSTR       vpstr,
+    UINT        uiSize32,
+    UINT        uiSize16
+)
+{
+    LPSTR       lpstr;
+
+    lpstr = (LPSTR)WOWFIXVDMPTR(vpstr, uiSize16);
+
+    memcpy(lpstr,lpOleStr,uiSize32);
+
+    WOWRELVDMPTR(vpstr);
+
+    return S_OK;
+}
+#endif // _CHICAGO_
+
+// Selector bit constants
 #define SEL_TI          0x0004
 #define SEL_RPL         0x0003
 #define SEL_INDEX       0xfff8
@@ -43,12 +466,40 @@ typedef struct _VPTRDESC
     DWORD dwLengthLeft;
 } VPTRDESC;
 
+// VDM memory is always zero-based on Win95
+#ifndef _CHICAGO_
+DWORD dwBaseVDMMemory = 0xFFFFFFFF;
+#else
+#define dwBaseVDMMemory 0
+#endif
 
-#line 539
+// Extended success returns from GetPtr16Description
 #define S_GDTENTRY      MAKE_SCODE(SEVERITY_SUCCESS, FACILITY_NULL, 1)
 #define S_SYSLDTENTRY   MAKE_SCODE(SEVERITY_SUCCESS, FACILITY_NULL, 2)
 
-#line 565
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetPtr16Description, public
+//
+//  Synopsis:   Validates access for a VDM pointer and returns
+//              information about it
+//              Also forces not-present segments into memory by
+//              touching them
+//
+//  Arguments:  [vp] - VDM pointer
+//              [grfAccess] - Desired access
+//              [dwSize] - Desired size of access, must be >= 1
+//              [pvpd] - VPTRDESC out
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [pvpd]
+//
+//  History:    26-Apr-94       DrewB   Created
+//
+//  Notes:      Returns fixed memory
+//
+//----------------------------------------------------------------------------
 
 SCODE GetPtr16Description(VPVOID vp,
                           WORD grfAccess,
@@ -59,7 +510,6 @@ SCODE GetPtr16Description(VPVOID vp,
 #if defined(_CHICAGO_)
 #error Excluded unselected original OLE profile
 #endif
-#line 575
     WORD wSel;
     WORD wOff;
     DWORD dwLength;
@@ -88,8 +538,11 @@ SCODE GetPtr16Description(VPVOID vp,
 
 #if defined(_CHICAGO_)
 #error Excluded unselected original OLE profile
+
+
+
+
 #else
-#line 608
     vle = (VDMLDT_ENTRY *)((BYTE *)(ExpLdt)+(wSel & SEL_INDEX));
 #endif
 
@@ -144,21 +597,24 @@ SCODE GetPtr16Description(VPVOID vp,
 
         // On Win95, this will call GlobalFix on the pointer
         // to ensure that it stays in memory
-        /* DIVERGENCE(OPENNT-HOST-297): same original kernel segment fault. */
         (void)WOWGetVDMPointer(vp, 1, TRUE);
-#line 663
 
 #if defined(_CHICAGO_)
 #error Excluded unselected original OLE profile
+
 #endif
-#line 668
 
         thkAssert(vle->HighWord.Bits.Pres);
     }
 #ifdef _CHICAGO_
 #error Excluded unselected original OLE profile
+
+
+
+
+
+
 #endif
-#line 680
 
 
     dwLength = ((DWORD)vle->LimitLow |
@@ -209,19 +665,37 @@ SCODE GetPtr16Description(VPVOID vp,
         }
     }
 
-    /* DIVERGENCE(OPENNT-HOST-297): use the existing synchronous WOW
-     * pointer boundary, not a reconstructed flat-memory base. */
     pvpd->pbFlat = (BYTE *)WOWFIXVDMPTR(vp, dwSize);
 #line 745
 
 #if DBG == 1
 #error Excluded unselected original OLE profile
+
+
+
+
+
 #endif
-#line 754
 
     return S_OK;
 }
-#line 774
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetReadPtr16
+//
+//  Synopsis:   Validates a 16-bit pointer for reading and converts it into
+//              a flat 32 pointer.
+//
+//  Arguments:  [pti] - THUNKINFO * for updating error code
+//              [vp] - 16-bit pointer to validate/convert
+//              [dwSize] - Length to validate
+//
+//  Returns:    Appropriate status code
+//
+//  History:    22-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
 
 VOID  *
 GetReadPtr16(
@@ -243,7 +717,139 @@ GetReadPtr16(
         return vpd.pbFlat;
     }
 }
-#line 928
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetWritePtr16
+//
+//  Synopsis:   Validates a 16-bit pointer for writing and converts it into
+//              a flat 32 pointer.
+//
+//  Arguments:  [pti] - THUNKINFO * for updating error code
+//              [vp] - 16-bit pointer to validate/convert
+//              [dwSize] - Length to validate
+//
+//  Returns:    Appropriate status code
+//
+//  History:    22-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+VOID  *
+GetWritePtr16(
+    THUNKINFO   *pti,
+    VPVOID      vp,
+    DWORD       dwSize )
+{
+    VPTRDESC vpd;
+    SCODE sc;
+
+    sc = GetPtr16Description(vp, PACC_WRITE, dwSize, &vpd);
+    if (FAILED(sc))
+    {
+        pti->scResult = sc;
+        return NULL;
+    }
+    else
+    {
+        return vpd.pbFlat;
+    }
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetCodePtr16
+//
+//  Synopsis:   Validates a 16-bit pointer for execution and converts it
+//              into a flat 32 pointer.
+//
+//  Arguments:  [pti] - THUNKINFO * for updating error code
+//              [vp] - 16-bit pointer to validate/convert
+//              [dwSize] - Length to validate
+//
+//  Returns:    Appropriate status code
+//
+//  History:    22-Jul-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+VOID  *
+GetCodePtr16(
+    THUNKINFO   *pti,
+    VPVOID      vp,
+    DWORD       dwSize )
+{
+    VPTRDESC vpd;
+    SCODE sc;
+
+    sc = GetPtr16Description(vp, PACC_CODE, dwSize, &vpd);
+    if (FAILED(sc))
+    {
+        pti->scResult = sc;
+        return NULL;
+    }
+    else
+    {
+        return vpd.pbFlat;
+    }
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetReadWritePtr16
+//
+//  Synopsis:   Validates a 16-bit pointer for reading and writing and
+//              converts it into a flat 32 pointer.
+//
+//  Arguments:  [pti] - THUNKINFO * for updating error code
+//              [vp] - 16-bit pointer to validate/convert
+//              [dwSize] - Length to validate
+//
+//  Returns:    Appropriate status code
+//
+//  History:    22-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
+
+VOID  *
+GetReadWritePtr16(
+    THUNKINFO   *pti,
+    VPVOID      vp,
+    DWORD       dwSize )
+{
+    VPTRDESC vpd;
+    SCODE sc;
+
+    sc = GetPtr16Description(vp, PACC_READ | PACC_WRITE, dwSize, &vpd);
+    if (FAILED(sc))
+    {
+        pti->scResult = sc;
+        return NULL;
+    }
+    else
+    {
+        return vpd.pbFlat;
+    }
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GetStringPtr16
+//
+//  Synopsis:   Validates a 16-bit pointer to a string for reading and
+//              converts it (the pointer) into a flat 32 pointer. It also
+//              returns the length, since it has to compute it anyway.
+//
+//  Arguments:  [pti] - THUNKINFO * for updating error code
+//              [vp] - 16-bit pointer to validate/convert
+//              [cchMax] - Maximum legal length
+//              [lpSize] - Place to return length
+//
+//  Returns:    Appropriate status code
+//
+//  History:    22-Mar-94   BobDay  Created
+//
+//----------------------------------------------------------------------------
 
 CHAR  *
 GetStringPtr16(
@@ -313,7 +919,1596 @@ Exit:
         }
     }
 }
-#line 2605
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ValidatePtr16, public
+//
+//  Synopsis:   Calls an appropriate validation routine for 16-bit
+//              memory based on in/out status
+//
+//  Arguments:  [pti] - Thunk info, can be NULL for no validation
+//              [vp16] - 16-bit pointer
+//              [dwSize] - Size
+//              [thopInOut] - In/out type
+//
+//  Returns:    Pointer or NULL
+//
+//  Modifies:   [pti]->scResult for errors
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//  Notes:      0 - No validation
+//              THOP_IN - Read validation
+//              THOP_OUT - Write validation
+//              THOP_INOUT - Read/write validation
+//
+//----------------------------------------------------------------------------
+
+VOID  *
+ValidatePtr16(THUNKINFO *pti,
+                     VPVOID vp16,
+                     DWORD dwSize,
+                     THOP thopInOut)
+{
+    VPTRDESC vpd;
+    SCODE sc;
+
+    thopInOut &= THOP_INOUT;
+    if (thopInOut != 0)
+    {
+        sc = GetPtr16Description(vp16, thopInOut, dwSize, &vpd);
+        if (FAILED(sc))
+        {
+            pti->scResult = sc;
+            return NULL;
+        }
+        else
+        {
+            return vpd.pbFlat;
+        }
+    }
+    else
+    {
+        return WOWFIXVDMPTR(vp16, dwSize);
+    }
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   IsValidInterface16, public
+//
+//  Synopsis:   Validates that a provided 16-bit interface is really valid
+//              (uses the same validation technique as 16-bit OLE 2.01)
+//
+//  Arguments:  [pti] - Thunk info, can be NULL for no validation
+//              [vp16] - 16-bit pointer
+//
+//  Returns:    BOOL - true for valid, false for invalid
+//
+//  Modifies:   [pti]->scResult for errors
+//
+//  History:    22-Jul-92       BobDay      Created
+//
+//----------------------------------------------------------------------------
+
+BOOL IsValidInterface16( THUNKINFO *pti, VPVOID vp )
+{
+    VPVOID UNALIGNED *pvpv;
+    VPVOID  vpvtbl;
+    VPVOID  vpfn;
+    LPVOID  lpfn;
+
+    //
+    // Make sure we can read the vtbl pointer from the object.
+    //
+    pvpv = (VPVOID FAR *)GetReadPtr16(pti, vp, sizeof(VPVOID));
+    if ( pvpv == NULL )
+    {
+        thkDebugOut((DEB_WARN, "IsValidInterface16: "
+                     "Interface ptr invalid %p\n", vp));
+        return FALSE;
+    }
+
+    vpvtbl = *pvpv;     // Read the vtbl ptr
+
+    WOWRELVDMPTR(vp);
+
+    // Make sure we can read the first entry from the vtbl (QI)
+
+    pvpv = (VPVOID FAR *)GetReadPtr16(pti, vpvtbl, sizeof(VPVOID));
+    if ( pvpv == NULL )
+    {
+        thkDebugOut((DEB_WARN, "Vtbl ptr invalid %p:%p\n", vp, vpvtbl));
+        return FALSE;
+    }
+
+    vpfn = *pvpv;           // Get the QI Function
+
+    WOWRELVDMPTR(vpvtbl);
+
+    if ( vpfn == 0 )
+    {
+        thkDebugOut((DEB_WARN, "QI function NULL %p:%p\n", vp, vpvtbl));
+        pti->scResult = E_INVALIDARG;
+        return FALSE;
+    }
+
+    // Why it has to be 9 bytes long, I have no idea.
+    // This check was taken from valid.cpp in
+    // \src\ole2\dll\src\debug the 16-bit ole2.01
+    // sources...
+    lpfn = (LPVOID)GetCodePtr16(pti, vpfn, 9);
+
+    WOWRELVDMPTR(vpfn);
+
+    if ( lpfn == NULL )
+    {
+        thkDebugOut((DEB_WARN, "QI function ptr invalid %p:%p:%p\n",
+                     vp,vpvtbl,vpfn));
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   GuidString, debug public
+//
+//  Synopsis:   Converts a guid to a string
+//
+//  Arguments:  [pguid] - GUID
+//
+//  Returns:    Pointer to string
+//
+//  History:    08-Mar-94       DrewB   Created
+//
+//  Notes:      Uses a static buffer
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+
+#pragma pack(1)
+struct SplitGuid
+{
+    DWORD dw1;
+    WORD w1;
+    WORD w2;
+    BYTE b[8];
+};
+#pragma pack()
+
+char *GuidString(GUID const *pguid)
+{
+    static char ach[39];
+    SplitGuid *psg = (SplitGuid *)pguid;
+
+    wsprintfA(ach, "{%08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X}",
+            psg->dw1, psg->w1, psg->w2, psg->b[0], psg->b[1], psg->b[2],
+            psg->b[3], psg->b[4], psg->b[5], psg->b[6], psg->b[7]);
+    return ach;
+}
+
+#endif
+
+#if DBG == 1
+ char *apszThopNames[] =
+{
+    "THOP_END",
+    "THOP_SHORTLONG",
+    "THOP_WORDDWORD",
+    "THOP_COPY",
+    "THOP_LPSTR",
+    "THOP_LPLPSTR",
+    "THOP_BUFFER",
+    "THOP_HUSER",
+    "THOP_HGDI",
+    "THOP_SIZE",
+    "THOP_RECT",
+    "THOP_MSG",
+    "THOP_HRESULT",
+    "THOP_STATSTG",
+    "THOP_DVTARGETDEVICE",
+    "THOP_STGMEDIUM",
+    "THOP_FORMATETC",
+    "THOP_HACCEL",
+    "THOP_OIFI",
+    "THOP_BINDOPTS",
+    "THOP_LOGPALETTE",
+    "THOP_SNB",
+    "THOP_CRGIID",
+    "THOP_OLESTREAM",
+    "THOP_HTASK",
+    "THOP_INTERFACEINFO",
+    "THOP_IFACE",
+    "THOP_IFACEOWNER",
+    "THOP_IFACENOADDREF",
+    "THOP_IFACECLEAN",
+    "THOP_IFACEGEN",
+    "THOP_IFACEGENOWNER",
+    "THOP_UNKOUTER",
+    "THOP_UNKINNER",
+    "THOP_ROUTINEINDEX",
+    "THOP_RETURNTYPE",
+    "THOP_NULL",
+    "THOP_ERROR",
+    "THOP_ENUM",
+    "THOP_CALLBACK",
+    "THOP_RPCOLEMESSAGE",
+    "THOP_ALIAS32",
+    "THOP_CLSCONTEXT",
+    "THOP_FILENAME",
+    "THOP_SIZEDSTRING"
+};
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ThopName, debug public
+//
+//  Synopsis:   Returns the string name of a thop
+//
+//  Arguments:  [thop] - Thop
+//
+//  Returns:    Pointer to string
+//
+//  History:    11-Mar-94       DrewB   Created
+//
+//  Notes:      Uses a static buffer
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+char *ThopName(THOP thop)
+{
+    static char achString[80];
+    char *psz;
+
+    thkAssert((thop & THOP_OPMASK) < THOP_LASTOP);
+    thkAssert(THOP_LASTOP ==
+              (sizeof(apszThopNames)/sizeof(apszThopNames[0])));
+
+    strcpy(achString, apszThopNames[thop & THOP_OPMASK]);
+
+    psz = achString+strlen(achString);
+    if (thop & THOP_IN)
+    {
+        strcpy(psz, " | THOP_IN");
+        psz += strlen(psz);
+    }
+    if (thop & THOP_OUT)
+    {
+        strcpy(psz, " | THOP_OUT");
+    }
+
+    return achString;
+}
+#endif
+
+#if DBG == 1
+ char *apszEnumThopNames[] =
+{
+    "STRING",
+    "UNKNOWN",
+    "STATSTG",
+    "FORMATETC",
+    "STATDATA",
+    "MONIKER",
+    "OLEVERB"
+};
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   EnumThopName, debug public
+//
+//  Synopsis:   Returns the string name of an enum thop
+//
+//  Arguments:  [thopEnum] - Thop
+//
+//  Returns:    Pointer to string
+//
+//  History:    11-Mar-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+char *EnumThopName(THOP thopEnum)
+{
+    thkAssert(thopEnum <
+              (sizeof(apszEnumThopNames)/sizeof(apszEnumThopNames[0])));
+    return apszEnumThopNames[thopEnum];
+}
+#endif
+
+#if DBG == 1
+// Maintain current thunking invocation nesting level
+int _iThunkNestingLevel = 1;
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   NestingSpaces, debug public
+//
+//  Synopsis:   Spaces for each nesting level
+//
+//  History:    22-Mar-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+
+#define NESTING_SPACES 32
+#define SPACES_PER_LEVEL 2
+
+static char achSpaces[NESTING_SPACES+1] = "                                ";
+
+void NestingSpaces(char *psz)
+{
+    int iSpaces, i;
+
+    iSpaces = _iThunkNestingLevel*SPACES_PER_LEVEL;
+
+    while (iSpaces > 0)
+    {
+        i = min(iSpaces, NESTING_SPACES);
+        memcpy(psz, achSpaces, i);
+        psz += i;
+        *psz = 0;
+        iSpaces -= i;
+    }
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   NestingLevelString, debug public
+//
+//  Synopsis:   Provides a string describing the nesting level
+//
+//  History:    22-Mar-94       DrewB   Created
+//
+//  Notes:      Uses a static buffer
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+char *NestingLevelString(void)
+{
+    static char ach[256];
+    char *psz;
+
+    if ((thkInfoLevel & DEB_NESTING) == 0)
+    {
+        return "";
+    }
+
+    wsprintfA(ach, "%2d:", _iThunkNestingLevel);
+    psz = ach+strlen(ach);
+
+    if (sizeof(ach)/SPACES_PER_LEVEL <= _iThunkNestingLevel)
+    {
+        strcpy(psz, "...");
+    }
+    else
+    {
+        NestingSpaces(psz);
+    }
+    return ach;
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   IidOrInterfaceString, debug public
+//
+//  Synopsis:   Returns the interface name for known interfaces or
+//              the IID string itself
+//
+//  Arguments:  [piid] - IID
+//
+//  Returns:    char *
+//
+//  History:    18-Jun-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+char *IidOrInterfaceString(IID const *piid)
+{
+    return IidIdxString(IidToIidIdx(*piid));
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   IidIdxString, debug public
+//
+//  Synopsis:   Returns the interface name for known interfaces or
+//              the IID string itself
+//
+//  Arguments:  [iidx] - IID or index
+//
+//  Returns:    char *
+//
+//  History:    07-Jul-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+char *IidIdxString(IIDIDX iidx)
+{
+    if (IIDIDX_IS_IID(iidx))
+    {
+        return GuidString(IIDIDX_IID(iidx));
+    }
+    else if (IIDIDX_INDEX(iidx) == THI_COUNT)
+    {
+        // Special case here because of IMalloc's unusual unthunked-
+        // but-indexed existence
+        return "IMalloc";
+    }
+    else
+    {
+        return inInterfaceNames[IIDIDX_INDEX(iidx)].pszInterface;
+    }
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Handler routines, public
+//
+//  Synopsis:   Generic conversion routines for the generic thop handler
+//
+//  Arguments:  [pbFrom] - Data to convert from
+//              [pbTo] - Buffer to convert into
+//              [cbFrom] - Size of source data
+//              [cbTo] - Size of destination data
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   FhCopyMemory, public
+//
+//  Synopsis:   Handler routine for memory copies
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhCopyMemory(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == cbTo);
+
+    memcpy(pbTo, pbFrom, cbFrom);
+
+#if DBG == 1
+    if (cbFrom == sizeof(DWORD))
+    {
+        thkDebugOut((DEB_ARGS, "Arg     DWORD: 0x%08lX\n",
+                *(DWORD UNALIGNED *)pbFrom));
+    }
+    else if (cbFrom == sizeof(LARGE_INTEGER))
+    {
+        thkDebugOut((DEB_ARGS, "Arg     8 byte: 0x%08lX:%08lX\n",
+                     *(DWORD UNALIGNED *)(pbFrom+1*sizeof(DWORD)),
+                     *(DWORD UNALIGNED *)(pbFrom+0*sizeof(DWORD))));
+    }
+    else if (cbFrom == sizeof(GUID))
+    {
+        thkDebugOut((DEB_ARGS, "Arg     16 byte: 0x%08lX:%08lX:%08lX:%08lX\n",
+                     *(DWORD UNALIGNED *)(pbFrom+3*sizeof(DWORD)),
+                     *(DWORD UNALIGNED *)(pbFrom+2*sizeof(DWORD)),
+                     *(DWORD UNALIGNED *)(pbFrom+1*sizeof(DWORD)),
+                     *(DWORD UNALIGNED *)(pbFrom+0*sizeof(DWORD))));
+    }
+    else
+    {
+        thkDebugOut((DEB_ARGS, "Arg     %d byte copy\n", cbFrom));
+    }
+#endif
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   FhShortToLong, FhLongToShort, public
+//
+//  Synopsis:   Signed int conversion
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhShortToLong(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(SHORT));
+    thkAssert(cbTo == sizeof(LONG));
+
+    *(LONG UNALIGNED *)pbTo = (LONG)*(SHORT UNALIGNED *)pbFrom;
+
+    thkDebugOut((DEB_ARGS, "ShToLo  %d -> %d\n",
+                 *(SHORT UNALIGNED *)pbFrom, *(LONG UNALIGNED *)pbTo));
+}
+
+void FhLongToShort(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(LONG));
+    thkAssert(cbTo == sizeof(SHORT));
+
+    // Not used in situations where clamping is meaningful
+    *(SHORT UNALIGNED *)pbTo = (SHORT)*(LONG UNALIGNED *)pbFrom;
+
+    thkDebugOut((DEB_ARGS, "LoToSh  %d -> %d\n",
+                 *(LONG UNALIGNED *)pbFrom, *(SHORT UNALIGNED *)pbTo));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   FhWordToDword, FhDwordToWord, public
+//
+//  Synopsis:   Handler routine for memory copies
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhWordToDword(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(WORD));
+    thkAssert(cbTo == sizeof(DWORD));
+
+    *(DWORD UNALIGNED *)pbTo = (DWORD)*(WORD UNALIGNED *)pbFrom;
+
+    thkDebugOut((DEB_ARGS, "WoToDw  0x%04lX -> 0x%08lX\n",
+                 *(WORD UNALIGNED *)pbFrom, *(DWORD UNALIGNED *)pbTo));
+}
+
+void FhDwordToWord(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(DWORD));
+    thkAssert(cbTo == sizeof(WORD));
+
+    // Not used in situations where clamping is meaningful
+    *(WORD UNALIGNED *)pbTo = (WORD)*(DWORD UNALIGNED *)pbFrom;
+
+    thkDebugOut((DEB_ARGS, "DwToWo  0x%08lX -> 0x%04lX\n",
+                 *(DWORD UNALIGNED *)pbFrom, *(WORD UNALIGNED *)pbTo));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Handle routines, public
+//
+//  Synopsis:   Handler routine for Windows handles
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhGdiHandle1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HAND16));
+    thkAssert(cbTo == sizeof(HANDLE));
+
+    *(HBITMAP *)pbTo = HBITMAP_32(*(HBITMAP16 UNALIGNED *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "1632    HGdi: 0x%04lX -> 0x%p\n",
+                 *(HAND16 UNALIGNED *)pbFrom, *(HANDLE *)pbTo));
+}
+
+void FhGdiHandle3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HANDLE));
+    thkAssert(cbTo == sizeof(HAND16));
+
+    *(HAND16 UNALIGNED *)pbTo = HBITMAP_16(*(HANDLE *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "3216    HGdi: 0x%p -> 0x%04lX\n",
+                 *(HANDLE *)pbFrom, *(HAND16 UNALIGNED *)pbTo));
+}
+
+void FhUserHandle1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HAND16));
+    thkAssert(cbTo == sizeof(HANDLE));
+
+    // Even though the constant is WOW_TYPE_FULLHWND, it
+    // works for any user handle
+
+    *(HANDLE *)pbTo = WOWHandle32(*(HAND16 UNALIGNED *)pbFrom,
+                                  WOW_TYPE_FULLHWND);
+
+    thkDebugOut((DEB_ARGS, "1632    HUser: 0x%04lX -> 0x%p\n",
+                 *(HAND16 UNALIGNED *)pbFrom, *(HANDLE *)pbTo));
+}
+
+void FhUserHandle3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HANDLE));
+    thkAssert(cbTo == sizeof(HAND16));
+
+    *(HAND16 UNALIGNED *)pbTo = HWND_16(*(HANDLE *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "3216    HUser: 0x%p -> 0x%04lX\n",
+                 *(HANDLE *)pbFrom, *(HAND16 UNALIGNED *)pbTo));
+}
+
+void FhHaccel1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HAND16));
+    thkAssert(cbTo == sizeof(HANDLE));
+
+    *(HANDLE *)pbTo = HACCEL_32(*(HAND16 UNALIGNED *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "1632    HACCEL: 0x%04lX -> 0x%p\n",
+                 *(HAND16 UNALIGNED *)pbFrom, *(HANDLE *)pbTo));
+}
+
+void FhHaccel3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HANDLE));
+    thkAssert(cbTo == sizeof(HAND16));
+
+    *(HAND16 UNALIGNED *)pbTo = HACCEL_16(*(HANDLE *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "3216    HACCEL: 0x%p -> 0x%04lX\n",
+                 *(HANDLE *)pbFrom, *(HAND16 UNALIGNED *)pbTo));
+}
+
+void FhHtask1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    HAND16  h16;
+    DWORD   h32;
+    thkAssert(cbFrom == sizeof(HAND16));
+    thkAssert(cbTo == sizeof(HANDLE));
+
+    h16 = *(HAND16 UNALIGNED *)pbFrom;
+    if ( h16 == 0 )
+    {
+        h32 = 0;
+    }
+    else
+    {
+        h32 = HTASK_32(h16);
+    }
+    *(DWORD *)pbTo = h32;
+
+    thkDebugOut((DEB_ARGS, "1632    HTASK: 0x%04lX -> 0x%p\n", h16, h32));
+}
+
+void FhHtask3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    HAND16  h16;
+    HANDLE  h32;
+
+    thkAssert(cbFrom == sizeof(HANDLE));
+    thkAssert(cbTo == sizeof(HAND16));
+
+    h32 = *(HANDLE *)pbFrom;
+    if ( h32 == NULL )
+    {
+        h16 = 0;
+    }
+    else
+    {
+        h16 = HTASK_16(h32);
+    }
+    *(HAND16 UNALIGNED *)pbTo = h16;
+
+    thkDebugOut((DEB_ARGS, "3216    HTASK: 0x%p -> 0x%04lX\n",h32, h16));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   HRESULT routines, public
+//
+//  Synopsis:   Handler routine for HRESULTs
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhHresult1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HRESULT));
+    thkAssert(cbTo == sizeof(HRESULT));
+
+    *(HRESULT *)pbTo = TransformHRESULT_1632(*(HRESULT UNALIGNED *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "1632    HRESULT: 0x%08lX -> 0x%08lX\n",
+                 *(HRESULT UNALIGNED *)pbFrom, *(HRESULT *)pbTo));
+}
+
+void FhHresult3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(HRESULT));
+    thkAssert(cbTo == sizeof(HRESULT));
+
+    *(HRESULT UNALIGNED *)pbTo = TransformHRESULT_3216(*(HRESULT *)pbFrom);
+
+    thkDebugOut((DEB_ARGS, "3216    HRESULT: 0x%08lX -> 0x%08lX\n",
+                 *(HRESULT *)pbFrom, *(HRESULT UNALIGNED *)pbTo));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   NULL routines, public
+//
+//  Synopsis:   Handler routine for NULL
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhNull(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    thkAssert(cbFrom == sizeof(void *));
+    thkAssert(cbTo == sizeof(void *));
+
+    thkDebugOut((DEB_WARN, "FhNull: %p NULL value not NULL\n", pbFrom));
+    *(void UNALIGNED **)pbTo = NULL;
+
+    thkDebugOut((DEB_ARGS, "Arg     NULL\n"));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Rect routines, public
+//
+//  Synopsis:   Handler routines for RECT
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhRect1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    RECT *pr32;
+    RECT16 UNALIGNED * pr16;
+
+    thkAssert(cbFrom == sizeof(RECT16));
+    thkAssert(cbTo == sizeof(RECT));
+
+    pr16 = (RECT16 UNALIGNED *)pbFrom;
+    pr32 = (RECT *)pbTo;
+
+    pr32->left   = (LONG)pr16->left;   // Sign extend
+    pr32->top    = (LONG)pr16->top;    // Sign extend
+    pr32->right  = (LONG)pr16->right;  // Sign extend
+    pr32->bottom = (LONG)pr16->bottom; // Sign extend
+
+    thkDebugOut((DEB_ARGS, "1632    RECT: {%d, %d, %d, %d}\n",
+                 pr32->left, pr32->top, pr32->right, pr32->bottom));
+}
+
+void FhRect3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    RECT *pr32;
+    RECT16 UNALIGNED *pr16;
+
+    thkAssert(cbFrom == sizeof(RECT));
+    thkAssert(cbTo == sizeof(RECT16));
+
+    pr32 = (RECT *)pbFrom;
+    pr16 = (RECT16 UNALIGNED *)pbTo;
+
+    pr16->left   = ClampLongToShort(pr32->left);
+    pr16->top    = ClampLongToShort(pr32->top);
+    pr16->right  = ClampLongToShort(pr32->right);
+    pr16->bottom = ClampLongToShort(pr32->bottom);
+
+    thkDebugOut((DEB_ARGS, "3216    RECT: {%d, %d, %d, %d}\n",
+                 pr32->left, pr32->top, pr32->right, pr32->bottom));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Size routines, public
+//
+//  Synopsis:   Handler routines for SIZE
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhSize1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    SIZE16 UNALIGNED *psize16;
+    SIZE *psize32;
+
+    thkAssert(cbFrom == sizeof(SIZE16));
+    thkAssert(cbTo == sizeof(SIZE));
+
+    psize16 = (SIZE16 UNALIGNED *)pbFrom;
+    psize32 = (SIZE *)pbTo;
+
+    psize32->cx = (LONG)psize16->cx;
+    psize32->cy = (LONG)psize16->cy;
+
+    thkDebugOut((DEB_ARGS, "1632    SIZE: {%d, %d}\n",
+                 psize32->cx, psize32->cy));
+}
+
+void FhSize3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    SIZE16 UNALIGNED *psize16;
+    SIZE *psize32;
+
+    thkAssert(cbFrom == sizeof(SIZE));
+    thkAssert(cbTo == sizeof(SIZE16));
+
+    psize32 = (SIZE *)pbFrom;
+    psize16 = (SIZE16 UNALIGNED *)pbTo;
+
+    psize16->cx = ClampLongToShort(psize32->cx);
+    psize16->cy = ClampLongToShort(psize32->cy);
+
+    thkDebugOut((DEB_ARGS, "3216    SIZE: {%d, %d}\n",
+                 psize32->cx, psize32->cy));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   Message routines, public
+//
+//  Synopsis:   Handler routines for MSG
+//
+//  History:    05-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+void FhMsg1632(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    MSG16 UNALIGNED *pmsg16;
+    MSG *pmsg32;
+
+    thkAssert(cbFrom == sizeof(MSG16));
+    thkAssert(cbTo == sizeof(MSG));
+
+    pmsg16 = (MSG16 UNALIGNED *)pbFrom;
+    pmsg32 = (MSG *)pbTo;
+
+    pmsg32->hwnd    = HWND_32(pmsg16->hwnd);
+    pmsg32->message = (UINT)pmsg16->message;
+    pmsg32->wParam  = (WPARAM)pmsg16->wParam; // Should we sign extend?
+    pmsg32->lParam  = (LPARAM)pmsg16->lParam;
+    pmsg32->time    = pmsg16->time;
+    pmsg32->pt.x    = (LONG)(SHORT)LOWORD(pmsg16->pt);   // Sign extend
+    pmsg32->pt.y    = (LONG)(SHORT)HIWORD(pmsg16->pt);   // Sign extend
+
+    thkDebugOut((DEB_ARGS, "1632    MSG: {0x%p, %d, 0x%08lX, 0x%08lX, "
+                 "0x%08lX, {%d, %d}}\n",
+                 pmsg32->hwnd, pmsg32->message, pmsg32->wParam,
+                 pmsg32->lParam, pmsg32->time, pmsg32->pt.x,
+                 pmsg32->pt.y));
+}
+
+void FhMsg3216(BYTE *pbFrom, BYTE *pbTo, UINT cbFrom, UINT cbTo)
+{
+    MSG16 UNALIGNED *pmsg16;
+    MSG *pmsg32;
+
+    thkAssert(cbFrom == sizeof(MSG));
+    thkAssert(cbTo == sizeof(MSG16));
+
+    pmsg32 = (MSG *)pbFrom;
+    pmsg16 = (MSG16 UNALIGNED *)pbTo;
+
+    pmsg16->hwnd    = HWND_16(pmsg32->hwnd);
+    pmsg16->message = (WORD)pmsg32->message;
+    pmsg16->wParam  = (WORD)pmsg32->wParam;           // Sign truncate
+    pmsg16->lParam  = (LONG)pmsg32->lParam;
+    pmsg16->time    = pmsg32->time;
+    pmsg16->pt      = MAKELONG(ClampLongToShort(pmsg32->pt.x),
+                               ClampLongToShort(pmsg32->pt.y));
+
+    thkDebugOut((DEB_ARGS, "3216    MSG: {0x%p, %d, 0x%08lX, 0x%08lX, "
+                 "0x%08lX, {%d, %d}}\n",
+                 pmsg32->hwnd, pmsg32->message, pmsg32->wParam,
+                 pmsg32->lParam, pmsg32->time, pmsg32->pt.x,
+                 pmsg32->pt.y));
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ALLOCROUTINE, public
+//
+//  Synopsis:   A routine which allocates memory
+//
+//  Arguments:  [cb] - Amount to allocate
+//
+//  Returns:    Pointer to memory
+//
+//  History:    19-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   FREEROUTINE, public
+//
+//  Synopsis:   A routine which frees memory
+//
+//  Arguments:  [pv] - Memory to free
+//              [cb] - Size of memory to free
+//
+//  History:    19-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#line 1930
+void *ArTask32(UINT cb)
+{
+    return TaskMalloc32(cb);
+}
+
+void FrTask32(void *pv, UINT cb)
+{
+    TaskFree32(pv);
+}
+
+#line 1950
+void *ArStack32(UINT cb)
+{
+    // Can't use STACKALLOC32 on NT since it may be _alloca which wouldn't
+    // live beyond this routine
+#ifdef _CHICAGO_
+    return STACKALLOC32(cb);
+#else
+    return (void *)LocalAlloc(LMEM_FIXED, cb);
+#endif
+}
+
+void FrStack32(void *pv, UINT cb)
+{
+#ifdef _CHICAGO_
+    STACKFREE32(pv, cb);
+#else
+    LocalFree(pv);
+#endif
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertDvtd1632, private
+//
+//  Synopsis:   Converts a DVTARGETDEVICE from 16 to 32-bits
+//
+//  Arguments:  [pti] - Thunking state information
+//              [vpdvtd16] - Source
+//              [pfnAlloc] - ALLOCROUTINE
+//              [pfnFree] - FREEROUTINE
+//              [ppdvtd32] - Destination
+//              [pcbSize] - Size return
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [ppdvtd32]
+//              [pcbSize]
+//
+//  History:    18-Apr-94       DrewB   Created
+//
+//  Notes:      [pfnAlloc/Free] must deal with 32-bit memory
+//
+//----------------------------------------------------------------------------
+
+SCODE ConvertDvtd1632(THUNKINFO *pti,
+                      VPVOID vpdvtd16,
+                      ALLOCROUTINE pfnAlloc,
+                      FREEROUTINE pfnFree,
+                      DVTARGETDEVICE **ppdvtd32,
+                      UINT *pcbSize)
+{
+    DVTARGETDEVICE UNALIGNED *pdvtd16;
+    DVTARGETDEVICE *pdvtd32;
+    DVTDINFO dvtdi;
+
+    pdvtd16 = (DVTARGETDEVICE UNALIGNED *)GetReadPtr16(pti, vpdvtd16,
+                                                       sizeof(DVTARGETDEVICE));
+    if (pdvtd16 == NULL)
+    {
+        return pti->scResult;
+    }
+
+    pdvtd16 = (DVTARGETDEVICE UNALIGNED *)GetReadPtr16(pti, vpdvtd16,
+                                                       pdvtd16->tdSize);
+
+    WOWRELVDMPTR(vpdvtd16);
+
+    if (pdvtd16 == NULL)
+    {
+        return pti->scResult;
+    }
+
+    pti->scResult = UtGetDvtd16Info( pdvtd16, &dvtdi );
+
+    if ( FAILED(pti->scResult) )
+    {
+        WOWRELVDMPTR(vpdvtd16);
+        return pti->scResult;
+    }
+
+    pdvtd32 = (DVTARGETDEVICE *)pfnAlloc(dvtdi.cbConvertSize);
+    if (pdvtd32 == NULL)
+    {
+        WOWRELVDMPTR(vpdvtd16);
+        return E_OUTOFMEMORY;
+    }
+
+    pti->scResult = UtConvertDvtd16toDvtd32( pdvtd16, &dvtdi, pdvtd32 );
+
+    WOWRELVDMPTR(vpdvtd16);
+
+    if ( FAILED(pti->scResult) )
+    {
+        pfnFree(pdvtd32, dvtdi.cbConvertSize);
+        return pti->scResult;
+    }
+
+    *ppdvtd32 = pdvtd32;
+    *pcbSize = dvtdi.cbConvertSize;
+
+    return S_OK;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertDvtd3216, private
+//
+//  Synopsis:   Converts a DVTARGETDEVICE from 32 to 16-bits
+//
+//  Arguments:  [pti] - Thunking state information
+//              [pdvtd32] - Source
+//              [pfnAlloc] - Allocator
+//              [pfnFree] - Freer
+//              [ppvdvtd16] - Destination
+//              [pcbSize] - Size return
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [ppvdvtd16]
+//              [pcbSize]
+//
+//  History:    18-Apr-94       DrewB   Created
+//
+//  Notes:      [pfnAlloc/Free] must deal with 16-bit memory
+//
+//----------------------------------------------------------------------------
+
+SCODE ConvertDvtd3216(THUNKINFO *pti,
+                      DVTARGETDEVICE *pdvtd32,
+                      ALLOCROUTINE pfnAlloc,
+                      FREEROUTINE pfnFree,
+                      VPVOID *ppvdvtd16,
+                      UINT *pcbSize)
+{
+    DVTARGETDEVICE UNALIGNED *pdvtd16;
+    VPVOID vpdvtd16;
+    DVTDINFO dvtdi;
+
+    if (IsBadReadPtr(pdvtd32, sizeof(DVTARGETDEVICE)) ||
+        IsBadReadPtr(pdvtd32, pdvtd32->tdSize))
+    {
+        return E_INVALIDARG;
+    }
+
+    pti->scResult = UtGetDvtd32Info( pdvtd32, &dvtdi );
+
+    if ( FAILED(pti->scResult) )
+    {
+        return pti->scResult;
+    }
+
+    vpdvtd16 = (VPVOID)pfnAlloc(dvtdi.cbConvertSize);
+    if (vpdvtd16 == 0)
+    {
+        return E_OUTOFMEMORY;
+    }
+
+    pdvtd16 = (DVTARGETDEVICE UNALIGNED *)WOWFIXVDMPTR(vpdvtd16,
+                                                       dvtdi.cbConvertSize);
+
+    pti->scResult = UtConvertDvtd32toDvtd16( pdvtd32, &dvtdi, pdvtd16 );
+
+    WOWRELVDMPTR(vpdvtd16);
+
+    if ( FAILED(pti->scResult) )
+    {
+        pfnFree((void *)vpdvtd16, dvtdi.cbConvertSize);
+        return pti->scResult;
+    }
+
+    *ppvdvtd16 = vpdvtd16;
+    *pcbSize = dvtdi.cbConvertSize;
+
+    return S_OK;
+}
+
+#if !defined(_CHICAGO_)
+
+SCODE ConvertHDrop1632(HMEM16 hg16, HGLOBAL* phg32)
+{
+    SCODE sc = S_OK;
+
+    *phg32 = CopyDropFilesFrom16(hg16);
+    if (!*phg32)
+        sc = E_INVALIDARG;
+
+    return sc;
+}
+
+
+SCODE ConvertHDrop3216(HGLOBAL hg32, HMEM16* phg16)
+{
+    SCODE sc = S_OK;
+
+    *phg16 = CopyDropFilesFrom32(hg32);
+    if (!*phg16)
+        sc = E_INVALIDARG;
+
+    return sc;
+}
+
+#endif
+
+
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertHGlobal1632, public
+//
+//  Synopsis:   Creates a 32-bit HGLOBAL for a 16-bit HGLOBAL
+//
+//  Arguments:  [pti] - Thunk info, can be NULL for no validation
+//              [hg16] - 16-bit HGLOBAL
+//              [thopInOut] - Validation type
+//              [phg32] - 32-bit HGLOBAL in/out
+//              [pdwSize] - Size in/out
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg32]
+//              [pdwSize]
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//  Notes:      If [phg32] is non-NULL on entry, [pdwSize] must be set
+//              appropriately also
+//
+//----------------------------------------------------------------------------
+
+SCODE ConvertHGlobal1632(THUNKINFO *pti,
+                         HMEM16 hg16,
+                         THOP thopInOut,
+                         HGLOBAL *phg32,
+                         DWORD *pdwSize)
+{
+    SCODE sc;
+    VPVOID vpdata16;
+    LPVOID lpdata16;
+    LPVOID lpdata32;
+    HGLOBAL hg32;
+    DWORD dwSize;
+    BOOL fOwn;
+
+    sc = S_OK;
+
+    vpdata16 = WOWGlobalLockSize16( hg16, &dwSize );
+    if ( vpdata16 == 0 )
+    {
+        sc = E_INVALIDARG;
+    }
+    else
+    {
+        if (*phg32 != 0 && *pdwSize == dwSize)
+        {
+            hg32 = *phg32;
+            fOwn = FALSE;
+        }
+        else
+        {
+            hg32 = GlobalAlloc( GMEM_MOVEABLE, dwSize );
+            fOwn = TRUE;
+        }
+
+        if ( hg32 == 0 )
+        {
+            sc = E_OUTOFMEMORY;
+        }
+        else
+        {
+            lpdata32 = GlobalLock( hg32 );
+
+            lpdata16 = (LPVOID)ValidatePtr16(pti, vpdata16, dwSize, thopInOut);
+            if ( lpdata16 != NULL )
+            {
+                memcpy( lpdata32, lpdata16, dwSize );
+                WOWRELVDMPTR(vpdata16);
+            }
+            else
+            {
+                sc = pti->scResult;
+            }
+
+            GlobalUnlock(hg32);
+
+            if (FAILED(sc) && fOwn)
+            {
+                GlobalFree(hg32);
+            }
+        }
+
+        WOWGlobalUnlock16( hg16 );
+    }
+
+    if (SUCCEEDED(sc))
+    {
+        if (*phg32 != 0 && hg32 != *phg32)
+        {
+            GlobalFree(*phg32);
+        }
+
+        *phg32 = hg32;
+        *pdwSize = dwSize;
+
+        thkDebugOut((DEB_ARGS, "1632    HGLOBAL: 0x%04X -> 0x%p, %u\n",
+                     hg16, hg32, dwSize));
+    }
+
+    return sc;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertHGlobal3216, public
+//
+//  Synopsis:   Creates a 16-bit HGLOBAL for a 32-bit HGLOBAL
+//
+//  Arguments:  [pti] - Thunk info, can be NULL for no validation
+//              [hg32] - 32-bit HGLOBAL
+//              [thopInOut] - Validation type
+//              [phg16] - 16-bit HGLOBAL in/out
+//              [pdwSize] - Size in/out
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg16]
+//              [pdwSize]
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//  Notes:      If [phg16] is non-NULL on entry, [pdwSize] must be set
+//              appropriately also
+//
+//----------------------------------------------------------------------------
+
+SCODE ConvertHGlobal3216(THUNKINFO *pti,
+                         HGLOBAL hg32,
+                         THOP thopInOut,
+                         HMEM16 *phg16,
+                         DWORD *pdwSize)
+{
+    SCODE sc;
+    VPVOID vpdata16;
+    LPVOID lpdata16;
+    LPVOID lpdata32;
+    HMEM16 hg16;
+    DWORD dwSize;
+    BOOL fOwn;
+
+    sc = S_OK;
+
+    dwSize = (DWORD) GlobalSize(hg32);
+    if (dwSize == 0)
+    {
+        sc = E_INVALIDARG;
+    }
+    else
+    {
+        lpdata32 = GlobalLock(hg32);
+
+        if (*phg16 != 0 && *pdwSize == dwSize)
+        {
+            hg16 = *phg16;
+            vpdata16 = WOWGlobalLock16(hg16);
+            fOwn = FALSE;
+        }
+        else
+        {
+            vpdata16 = WOWGlobalAllocLock16(GMEM_MOVEABLE | GMEM_DDESHARE,
+                                            dwSize, &hg16);
+            fOwn = TRUE;
+        }
+
+        if (vpdata16 == 0)
+        {
+            sc = E_OUTOFMEMORY;
+        }
+        else
+        {
+            lpdata16 = (LPVOID)WOWFIXVDMPTR( vpdata16, dwSize );
+            if ( lpdata16 == NULL )
+            {
+                sc = E_UNEXPECTED;
+            }
+            else
+            {
+                memcpy( lpdata16, lpdata32, dwSize );
+
+                WOWRELVDMPTR(vpdata16);
+            }
+
+            WOWGlobalUnlock16( hg16 );
+
+            if (FAILED(sc) && fOwn)
+            {
+                WOWGlobalFree16(hg16);
+            }
+        }
+
+        GlobalUnlock(hg32);
+    }
+
+    if (SUCCEEDED(sc))
+    {
+        if (*phg16 != 0 && hg16 != *phg16)
+        {
+            WOWGlobalFree16(*phg16);
+        }
+
+        *phg16 = hg16;
+        *pdwSize = dwSize;
+
+        thkDebugOut((DEB_ARGS, "3216    HGLOBAL: 0x%p -> 0x%04X, %u\n",
+                     hg32, hg16, dwSize));
+    }
+
+    return sc;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertMfPict1632, public
+//
+//  Synopsis:   Converts a 16-bit METAFILEPICT to 32-bit
+//
+//  Arguments:  [pti] - Thunk info
+//              [hg16] - 16-bit HGLOBAL containing METAFILEPICT
+//              [phg32] - 32-bit HGLOBAL return
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg32]
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+ SCODE ConvertMfPict1632(THUNKINFO *pti,
+                               HMEM16 hg16,
+                               HGLOBAL *phg32)
+{
+    SCODE sc;
+    VPVOID vpmfp16;
+    METAFILEPICT16 UNALIGNED *pmfp16;
+    METAFILEPICT *pmfp32;
+    HGLOBAL hg32;
+    DWORD dwSize;
+#if DBG == 1
+    BOOL fSaveToFile = FALSE;
+#endif
+
+    thkDebugOut((DEB_ITRACE, "In  ConvertMfPict1632(%p, 0x%04X, %p)\n",
+                 pti, hg16, phg32));
+
+    *phg32 = 0;
+    sc = S_OK;
+
+    vpmfp16 = WOWGlobalLockSize16( hg16, &dwSize );
+    if ( vpmfp16 == 0 || dwSize < sizeof(METAFILEPICT16))
+    {
+        sc = E_INVALIDARG;
+    }
+    else
+    {
+        hg32 = GlobalAlloc( GMEM_MOVEABLE, sizeof(METAFILEPICT) );
+        if ( hg32 == 0 )
+        {
+            sc = E_OUTOFMEMORY;
+        }
+        else
+        {
+            pmfp32 = (METAFILEPICT *)GlobalLock( hg32 );
+
+            pmfp16 = (METAFILEPICT16 UNALIGNED *)GetReadPtr16(pti, vpmfp16,
+                                                              dwSize);
+            if ( pmfp16 != NULL )
+            {
+                pmfp32->mm = (LONG)pmfp16->mm;
+                pmfp32->xExt = (LONG)pmfp16->xExt;
+                pmfp32->yExt = (LONG)pmfp16->yExt;
+
+                pmfp32->hMF = HMETAFILE_32(pmfp16->hMF);
+
+                thkDebugOut((DEB_ARGS, "1632    METAFILEPICT: "
+                         "{%d, %d, %d, 0x%p} -> {%d, %d, %d, 0x%4x}\n",
+                         pmfp16->mm, pmfp16->xExt, pmfp16->yExt, pmfp16->hMF,
+                         pmfp32->mm, pmfp32->xExt, pmfp32->yExt, pmfp32->hMF));
+
+                WOWRELVDMPTR(vpmfp16);
+
+#if DBG == 1
+                if (fSaveToFile)
+                {
+                    HMETAFILE hmf;
+
+                    hmf = CopyMetaFile(pmfp32->hMF, __TEXT("thkmf.wmf"));
+                    if (hmf != NULL)
+                    {
+                        DeleteMetaFile(hmf);
+                    }
+                }
+#endif
+            }
+            else
+            {
+                sc = pti->scResult;
+            }
+
+            GlobalUnlock(hg32);
+
+            if (FAILED(sc))
+            {
+                GlobalFree(hg32);
+            }
+        }
+
+        WOWGlobalUnlock16( hg16 );
+    }
+
+    if (SUCCEEDED(sc))
+    {
+        *phg32 = hg32;
+    }
+
+    thkDebugOut((DEB_ITRACE, "Out ConvertMfPict1632 => 0x%08lX, 0x%p\n",
+                 sc, *phg32));
+
+    return sc;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertMfPict3216, public
+//
+//  Synopsis:   Converts a 32-bit METAFILEPICT to 16-bit
+//
+//  Arguments:  [pti] - Thunk info
+//              [hg32] - 32-bit HGLOBAL containing METAFILEPICT
+//              [phg16] - 16-bit HGLOBAL return
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg16]
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+ SCODE ConvertMfPict3216(THUNKINFO *pti,
+                               HGLOBAL hg32,
+                               HMEM16 *phg16)
+{
+    SCODE sc;
+    VPVOID vpmfp16;
+    METAFILEPICT16 UNALIGNED *pmfp16;
+    METAFILEPICT *pmfp32;
+    DWORD dwSize;
+    HMEM16 hg16;
+#if DBG == 1
+    BOOL fSaveToFile = FALSE;
+#endif
+
+    thkDebugOut((DEB_ITRACE, "In  ConvertMfPict3216(%p, 0x%p, %p)\n",
+                 pti, hg32, phg16));
+
+    *phg16 = 0;
+    sc = S_OK;
+
+    dwSize = (DWORD) GlobalSize(hg32);
+    pmfp32 = (METAFILEPICT *)GlobalLock(hg32);
+    if (dwSize == 0 || dwSize < sizeof(METAFILEPICT) || pmfp32 == NULL)
+    {
+        sc = E_INVALIDARG;
+    }
+    else
+    {
+        vpmfp16 = WOWGlobalAllocLock16(GMEM_MOVEABLE | GMEM_DDESHARE,
+                                       sizeof(METAFILEPICT16), &hg16);
+        if (vpmfp16 == 0)
+        {
+            sc = E_OUTOFMEMORY;
+        }
+        else
+        {
+            pmfp16 = FIXVDMPTR(vpmfp16, METAFILEPICT16);
+            if ( pmfp16 != NULL )
+            {
+                pmfp16->mm = (SHORT)pmfp32->mm;
+                pmfp16->xExt = ClampLongToShort(pmfp32->xExt);
+                pmfp16->yExt = ClampLongToShort(pmfp32->yExt);
+                pmfp16->hMF = HMETAFILE_16(pmfp32->hMF);
+
+                thkDebugOut((DEB_ARGS, "3216    METAFILEPICT: "
+                         "{%d, %d, %d, 0x%p} -> {%d, %d, %d, 0x%4x}\n",
+                         pmfp32->mm, pmfp32->xExt, pmfp32->yExt, pmfp32->hMF,
+                         pmfp16->mm, pmfp16->xExt, pmfp16->yExt, pmfp16->hMF));
+
+                RELVDMPTR(vpmfp16);
+
+#if DBG == 1
+                if (fSaveToFile)
+                {
+                    HMETAFILE hmf;
+
+                    hmf = CopyMetaFile(pmfp32->hMF, __TEXT("thkmf.wmf"));
+                    if (hmf != NULL)
+                    {
+                        DeleteMetaFile(hmf);
+                    }
+                }
+#endif
+            }
+            else
+            {
+                sc = E_UNEXPECTED;
+            }
+
+            WOWGlobalUnlock16(hg16);
+
+            if (FAILED(sc))
+            {
+                WOWGlobalFree16(hg16);
+            }
+        }
+
+        GlobalUnlock(hg32);
+    }
+
+    if (SUCCEEDED(sc))
+    {
+        *phg16 = hg16;
+    }
+
+    thkDebugOut((DEB_ITRACE, "Out ConvertMfPict3216 => 0x%08lX, 0x%04X\n",
+                 sc, *phg16));
+
+    return sc;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertObjDesc1632, public
+//
+//  Synopsis:   Converts an OBJECTDESCRIPTOR structure
+//
+//  Arguments:  [pti] - THUNKINFO
+//              [hg16] - HGLOBAL containing structure
+//              [phg32] - Output HGLOBAL
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg32]
+//
+//  History:    04-May-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
 
 SCODE ConvertObjDesc1632(THUNKINFO *pti,
                          HMEM16 hg16,
@@ -423,8 +2618,27 @@ SCODE ConvertObjDesc1632(THUNKINFO *pti,
 
 #if DBG == 1
 #error Excluded unselected original OLE profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2735
 
     GlobalUnlock(hg32);
 
@@ -453,7 +2667,24 @@ SCODE ConvertObjDesc1632(THUNKINFO *pti,
     GlobalFree(hg32);
     goto EH_Unlock;
 }
-#line 2781
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertObjDesc3216, public
+//
+//  Synopsis:   Converts an OBJECTDESCRIPTOR structure
+//
+//  Arguments:  [pti] - THUNKINFO
+//              [hg32] - HGLOBAL containing structure
+//              [phg16] - Output HGLOBAL
+//
+//  Returns:    Appropriate status code
+//
+//  Modifies:   [phg16]
+//
+//  History:    04-May-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
 
 SCODE ConvertObjDesc3216(THUNKINFO *pti,
                          HGLOBAL hg32,
@@ -558,8 +2789,27 @@ SCODE ConvertObjDesc3216(THUNKINFO *pti,
 
 #if DBG == 1
 #error Excluded unselected original OLE profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2906
 
     RELVDMPTR(vp16);
 
@@ -577,13 +2827,182 @@ SCODE ConvertObjDesc3216(THUNKINFO *pti,
     goto EH_Unlock;
 }
 
-#line 4412
+#line 4242
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   DebugValidateProxy1632, debug public
+//
+//  Synopsis:   Validates a 16->32 proxy pointer and its memory
+//
+//  Arguments:  [vpvProxy] - Proxy
+//
+//  History:    07-Jul-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+void DebugValidateProxy1632(VPVOID vpvProxy)
+{
+    THUNK1632OBJ UNALIGNED *pto;
+    THUNKINFO ti;
+
+    thkAssert(vpvProxy != 0 && "Invalid proxy pointer");
+
+    pto = (THUNK1632OBJ UNALIGNED *)
+        GetReadWritePtr16(&ti, vpvProxy, sizeof(THUNK1632OBJ));
+    thkAssert(pto != NULL && "Invalid proxy pointer");
+
+    thkAssert(pto->dwSignature == PSIG1632 && "Dead or invalid proxy!");
+
+    thkAssert(pto->cRefLocal>=0 && "Invalid proxy refcount");
+    thkAssert(pto->cRefLocal>=pto->cRef && "Invalid proxy refcount");
+    thkAssert((pto->cRefLocal>0 && pto->cRef>0) || (pto->cRef==0 && pto->cRefLocal==0));
+    thkAssert(pto->pphHolder && "Proxy without a holder");
+
+    if (!IsValidInterface(pto->punkThis32))
+    {
+        thkDebugOut((DEB_ERROR, "1632 %p: Invalid proxied object %p\n",
+                     vpvProxy, pto->punkThis32));
+    }
+
+    WOWRELVDMPTR(vpvProxy);
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   DebugValidateProxy3216, debug public
+//
+//  Synopsis:   Validates a 32->16 proxy pointer and its memory
+//
+//  Arguments:  [pto] - Proxy
+//
+//  History:    07-Jul-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+#if DBG == 1
+void DebugValidateProxy3216(THUNK3216OBJ *pto)
+{
+    THUNKINFO ti;
+
+    thkAssert(pto != 0 && "Invalid proxy pointer");
+
+    thkAssert(!IsBadReadPtr(pto, sizeof(THUNK3216OBJ)) &&
+              !IsBadWritePtr(pto, sizeof(THUNK3216OBJ)) &&
+              "Invalid proxy pointer");
+
+    thkAssert(pto->dwSignature == PSIG3216 && "Dead or invalid proxy!");
+
+    thkAssert(pto->cRefLocal>=0 && "Invalid proxy refcount");
+    thkAssert(pto->cRefLocal>=pto->cRef && "Invalid proxy refcount");
+    thkAssert((pto->cRefLocal>0 && pto->cRef>0) || (pto->cRef==0 && pto->cRefLocal==0));
+    thkAssert(pto->pphHolder && "Proxy without a holder");
+
+    if (!IsValidInterface16(&ti, pto->vpvThis16))
+    {
+        thkDebugOut((DEB_ERROR, "3216 %p: Invalid proxied object %p\n",
+                     pto, pto->vpvThis16));
+    }
+}
+#endif
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ClampLongToShort, public
+//
+//  Synopsis:   Restricts a long value to a short value by clamping
+//
+//  Arguments:  [l] - Long
+//
+//  Returns:    Short
+//
+//  History:    16-Aug-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+SHORT ClampLongToShort(LONG l)
+{
+    SHORT s;
+
+    if (l < SHRT_MIN)
+    {
+        s = SHRT_MIN;
+        thkDebugOut((DEB_WARN, "ClampLongToShort: %ld -> %d\n", l, s));
+    }
+    else if (l > SHRT_MAX)
+    {
+        s = SHRT_MAX;
+        thkDebugOut((DEB_WARN, "ClampLongToShort: %ld -> %d\n", l, s));
+    }
+    else
+    {
+        s = (SHORT)l;
+    }
+
+    return s;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ClampULongToUShort, public
+//
+//  Synopsis:   Restricts an unsigned long value to an unsigned short value
+//              by clamping
+//
+//  Arguments:  [ul] - Long
+//
+//  Returns:    UShort
+//
+//  History:    16-Aug-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+USHORT ClampULongToUShort(ULONG ul)
+{
+    USHORT us;
+
+    if (ul > USHRT_MAX)
+    {
+        us = USHRT_MAX;
+        thkDebugOut((DEB_WARN, "ClampULongToUShort: %ld -> %d\n", ul, us));
+    }
+    else
+    {
+        us = (USHORT)ul;
+    }
+
+    return us;
+}
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   ConvertObjDescriptor
+//
+//  Synopsis:   Exported API called by WOW to convert ObjectDescriptors to
+//              the indicated format.
+//
+//
+//  Arguments:  [hMem] --  Handle to the ObjectDescriptor to convert.
+//              [flag] --  Flag indicating which direction the convertion
+//              should take place.  Valid values are:
+//                          CFOLE_UNICODE_TO_ANSI.
+//                          CFOLE_ANSI_TO_UNICODE.
+//
+//  Returns:    HGLOBAL to the converted ObjectDescriptor,
+//              or NULL on failure.
+//
+//  History:    8-16-94   terryru   Created
+//
+//  Notes:
+//
+//----------------------------------------------------------------------------
 STDAPI_(HGLOBAL) ConvertObjDescriptor( HANDLE hMem, UINT flag )
 {
 
-   /* DIVERGENCE(OPENNT-HOST-297): C constant expressions; values already
-    * come from the selected WOW clipboard declarations. */
-#line 4417
+   const UINT CFOLE_UNICODE_TO_ANSI = 0;
+   const UINT CFOLE_ANSI_TO_UNICODE = 1;
 
    THUNKINFO ti;
    HGLOBAL hMem32;
@@ -619,3 +3038,109 @@ STDAPI_(HGLOBAL) ConvertObjDescriptor( HANDLE hMem, UINT flag )
     }
     return (HGLOBAL) NULL;
 }
+
+#if defined(_CHICAGO_)
+
+//
+//  A hack so everyone can build Chicago OLE until I write the thunking
+//  library later this week.
+//
+//  (15-Feb-2000:  I find the fact that this comment is still here amazingly
+//                 entertaining - JohnDoty)
+//
+
+#define ERR ((char*) -1)
+
+#if DBG==1
+int UnicodeToAnsi(LPSTR sz, LPCWSTR pwsz, LONG cb)
+{
+    int ret;
+
+    ret = WideCharToMultiByte(CP_ACP, WC_COMPOSITECHECK, pwsz, -1, sz, cb, NULL, NULL);
+
+    thkAssert(ret != 0 && "Lost characters in thk Unicode->Ansi conversion");
+    if (ret == 0)
+    {
+        DebugBreak();
+    }
+
+    return ret;
+}
+#else
+#define UnicodeToAnsi(sz,pwsz,cb) WideCharToMultiByte(CP_ACP, WC_COMPOSITECHECK, pwsz, -1, sz, cb, NULL, NULL)
+#endif
+
+
+#if DBG==1
+int AnsiToUnicode(LPWSTR pwsz, LPCSTR sz, LONG cb)
+{
+    int ret;
+
+    ret = MultiByteToWideChar (CP_ACP, MB_PRECOMPOSED, sz, -1, pwsz, cb);
+
+    thkAssert(ret != 0 && "Lost characters in thk Ansi->Unicode conversion");
+    if (ret == 0)
+    {
+        DebugBreak();
+    }
+
+    return ret;
+}
+#else
+#define AnsiToUnicode(pwsz,sz,cb) MultiByteToWideChar (CP_ACP, MB_PRECOMPOSED, sz, -1, pwsz, cb)
+#endif
+
+
+
+extern "C"
+DWORD
+WINAPI
+GetShortPathNameX(
+    LPCWSTR lpszFullPath,
+    LPWSTR  lpszShortPath,
+    DWORD   cchBuffer
+    )
+{
+    #ifdef DEBUG_OUTPUT
+    OutputDebugString("GetShortPathName\n");
+    #endif
+
+    CHAR  szFullPath[MAX_PATH];
+    CHAR  szShortBuffer[MAX_PATH];
+    DWORD ret;
+
+
+    UnicodeToAnsi(szFullPath, lpszFullPath, sizeof(szFullPath));
+
+    if (lpszShortPath == NULL)
+    {
+        ret = GetShortPathNameA(szFullPath, NULL, cchBuffer);
+    }
+    else
+    {
+        ret = GetShortPathNameA(szFullPath, szShortBuffer,
+                                sizeof(szShortBuffer));
+
+        thkAssert(ret != cchBuffer &&
+                  "GetShortPathName - Output buffer too short");
+        //
+        // Don't convert the buffer if the
+        // call to GetShortPathNameA() failed.
+        //
+        if(0 != ret)
+        {
+            //
+            //  Only convert the actual data, not the whole buffer.
+            //
+            if (cchBuffer > ret + 1)
+                cchBuffer = ret + 1;
+
+            AnsiToUnicode(lpszShortPath, szShortBuffer, cchBuffer);
+        }
+    }
+
+    return ret;
+}
+
+#endif  // _CHICAGO_
+
