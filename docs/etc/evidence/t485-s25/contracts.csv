@@ -13,3 +13,5 @@ I011,src/compat/include/section_image_information.h,XP complete image-informatio
 I012,src/compat/include/base_client.h,XP CSR capture and BASE client parameter shapes,unchanged-source-verified,p7.md
 I013,src/compat/base_dispatch.c,XP-symbolic eight-operation synchronous dispatch,unchanged-tested,p7.md
 I014,src/compat/base_vdm_config.c,XP selected configuration reservation and capacity,unchanged-source-verified,p7.md
+I015,src/non-mvdm/base/ntdll/csrutil.c,XP capture layout and native alignment contract,unchanged-tested,p8.md
+I016,src/common/base_srv/base_rpc_client_launch.c,Synchronous capture borrow copy and reply ownership,unchanged-source-verified,p8.md

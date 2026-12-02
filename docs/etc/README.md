@@ -2842,3 +2842,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P5 XP USER declarations and wake masks](evidence/t485-s25/p5.md).
 - [S25 P6 XP task-initialization flag contract](evidence/t485-s25/p6.md).
 - [S25 P7 BASE and CSR contract review](evidence/t485-s25/p7.md).
+- [S25 P8 CSR capture ownership review](evidence/t485-s25/p8.md).

@@ -1,0 +1,48 @@
+{
+  "task": "T485 S25 P8",
+  "baseCommit": "9adc37a9e9fbcc8c09e517ee0e58e3e145074f0f",
+  "sourceHashes": {
+    "src/compat/base_capture_heap.c": "97AB8F7B59A780B7E065AD40C05F33CBECC3E63B234B2F21AD879A86EE87363E",
+    "src/compat/include/base_capture_heap.h": "0575E0F55493B6E11718FE99DCE79406349F538271D2DB53F197D75C4AF51E8D",
+    "src/non-mvdm/base/ntdll/csrutil.c": "500341AE7191E537587F47FC4936B03CD2C7893767174A39AADCDBC3D2DEB56A",
+    "src/non-mvdm/public/sdk/inc/ntcsrmsg.h": "0FD969E6E2B545E02E7255F97A8BBBFC8961020938298746D7AF5723DF980D43",
+    "src/non-mvdm/base/win32/client/vdm.c": "0B97C74E47758A475908A6F2A51C0F93A9A7DCE234B188CE7A0F2B255F484104",
+    "src/compat/base_dispatch.c": "63279DED1DDC041AFC8DEE753D2FC6C8D6969FDA48020799EB21B244D714C1EC",
+    "src/common/base_srv/base_rpc_client_launch.c": "19597637D850FF6581D143EE8F8AF08C9B8F6215961D0B72FF13ABCE765E8DA4",
+    "src/common/base_srv/base_command.c": "E7FAABD54BEC22FA41DEB78DEE98F3EC0941CADB579729011B32528CC992A328",
+    "src/common/base_srv/base_payload.c": "080BA4019B8A0771E4F2C9FD43C70C1BA45F8528E5D407E3EBDF88D002823BE2",
+    "src/ntsrv-exe/opennt/source/base_dispatch.c": "E51091D650F3CF071C10DC97BB6ED79C19A1927721D24D40A551B2AC8F682FB3",
+    "src/compat/base_process.c": "5036773516F949766AA547CA3E4B9AF16C9F18CD22033F4DF44126CCD0C68515",
+    "src/non-mvdm/base/win32/server/srvvdm.c": "A0755654CF76A21A577B7A75DC1695B6D2C53000F2A7F9FB861CB2CFF80941F4",
+    "test/adapter-basesrv/native_capture_test.c": "4D56D9AAB26D58DC1C6C8E4E6F14C5E34C9F5F735372623358A0C23624C0BE6D"
+  },
+  "nativeReports": {
+    "x86": "native capture bits=32 checks=3475 failures=0; original allocation/table/cleanup",
+    "x64": "native capture bits=64 checks=3475 failures=0; original allocation/table/cleanup"
+  },
+  "buildLogSha256": "8E6C191ADE5EB18606BFCCBFA7F24F9FB7E2668610BA2D50D18D5061C3BEAA2F",
+  "fixtureHashes": {
+    "x86": "DA017DACB7B010F6C68D3595134FF7D59625E67F5B2C413E95AB91B7953C46E8",
+    "x64": "9C92E81D3274746A035810FFA23C197E4A26BC839E04A57C60CD761C5408B1F2"
+  },
+  "productionChanges": 0,
+  "publicationReceipt": "p6-result.json",
+  "recheckedPublicationCount": 26,
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 799,
+    "nonerrorIdentical": 1067,
+    "different": 273,
+    "points": 2250,
+    "lines": 39345
+  },
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "limits": [
+    "Native fixture does not exercise RPC transport.",
+    "Original XP abnormal wait return precedes capture free; not claimed repaired.",
+    "No product rebuild, republish or repeated Full for unchanged production inputs."
+  ]
+}

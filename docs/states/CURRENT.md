@@ -33,25 +33,15 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## S25 Progress
 
-Admitted after S24 delivery. Four known starting defects are recorded in the
-working plan; full production-consumer inventory is not yet complete.
-First: WOW color-table capacity/initialization and XP drawing color range.
-[P1](../etc/evidence/t485-s25/p1.md) unifies the colour-table extent with the
-existing XP colour limit, removes stale overrides and adds drawing capacity
-and highest-colour checks. Cached full build0,dual26 hashes,40/40 native controls
-and real published SOL Options pass. The containing P1 commit delivers the
-first of four known starting fixes; wider inventory remains open. Mirror delta0.
-[P2](../etc/evidence/t485-s25/p2.md) restores the XP console signature mask
-and extends the existing resource fixture to actual console/pipe/file handles.
-Cached build0,dual26 hashes, real-handle/resource fixture and seven published
-native/DOS cases pass. The containing P2 commit delivers the second known fix;
-two initial defects and the wider production inventory remain outstanding.
-[P3](../etc/evidence/t485-s25/p3.md) replaces the duplicate NT4 completion
-record with native XP-compatible IO_STATUS_BLOCK and removes pointer casts.
-Caller-owned asynchronous lifetime remains unchanged. Cached build0,dual26
-hashes,native ABI comparison,68 completion checks and concurrent published
-DOS/WOW LFN pass. Three initial fixes delivered by P1-P3; USER registration
-profile and broader production inventory remain open. Mirror delta0.
+Admitted after S24 delivery; all four initial fixes delivered, broader
+production-contract review remains open. Each P1-P4 completed cached build,
+dual26 publication and its relevant published-package tests.
+[P1](../etc/evidence/t485-s25/p1.md): XP colour count,40 native controls and
+SOL Options. [P2](../etc/evidence/t485-s25/p2.md): console signature mask,
+real console/pipe/file handles and seven native/DOS cases.
+[P3](../etc/evidence/t485-s25/p3.md): native XP IO_STATUS_BLOCK replaces NT4
+duplicate; native ABI,68 completion checks and concurrent DOS/WOW LFN pass.
+P1-P3 mirror delta0; asynchronous caller ownership unchanged.
 [P4](../etc/evidence/t485-s25/p4.md) corrects the host registration identity
 independently of guest WOWDBG and modern SDK WINVER. Cached build0,dual26,
 actual registration/lifecycle and published SOL Options passed. Four initial
@@ -93,6 +83,11 @@ retain an explicit modern-host boundary; existing BASE dispatch fixture140
 assertions passed with mocked transport. No production change or republish.
 Register:8 delivered repairs,6 unchanged checked groups; wider S25 review
 still open. Changed production files since P5 Full remain1.
+[P8](../etc/evidence/t485-s25/p8.md) checks XP capture allocation and the
+actual synchronous RPC copy/borrow boundary. Both native architectures pass
+3475 assertions; no product change. Register:8 repairs/8 unchanged groups.
+Original abnormal wait-return cleanup is not claimed repaired. Broader S25
+inventory remains open; changed-file checkpoint stays1.
 
 ## Side audio follow-up
 
