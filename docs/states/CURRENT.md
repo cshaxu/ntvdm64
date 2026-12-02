@@ -46,6 +46,9 @@ refusal. The1902-file ledger records99 retirements and67 verified repairs.
 181–184. Current x86 dispatch/retirement and x86/x64 callback lease cases pass.
 The ledger records107 retirements and71 verified repairs. The next group
 starts at DIR187; the full pending scope remains in the inventory.
+[P36](../etc/evidence/t485-s25/p36-result.json) completes DIR187,193,195.
+Five isolated native fixtures pass. The ledger records110 retirements and71
+verified repairs. The next ordered group starts at DIR197.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

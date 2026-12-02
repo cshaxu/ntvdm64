@@ -266,6 +266,20 @@ source-reviewed entry. The next group starts at DIR187.
 Both locations still match all 26 published product hashes. The new
 test-only changes passed their selected x86 or x64 targets.
 
+## P36 current window owners, create order and cross-process refusal
+
+[P36](p36-result.json) retires three detached fixtures. Menu cleanup proves
+the same HWND remains live with its retained class after the original native
+procedure gives way to DefWindowProc. Native creation proves early minmax
+delivery alongside nested, veto and retirement cases. Graph snapshot checks
+foreign window refusal for the full HWND and two short forms, successful
+owned native paint and unchanged foreign property read by its owner process.
+The related native-foreign and process-retirement cases also pass.
+
+The 1,902-file ledger records 110 retirements and 71 verified repairs.
+All 26 published product hashes match the existing package. The next group
+starts at DIR197.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

@@ -1286,6 +1286,7 @@ static BOOL WINAPI destroy_cleanup_fixture_class(
 
 static LRESULT CALLBACK cleanup_fixture_window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp)
 {
+    if (message == WM_APP + 17) return 0x187;
     return DefWindowProcA(window, message, wp, lp);
 }
 
@@ -1341,6 +1342,7 @@ static void verify_original_cleanup_ownership(void)
         return;
     }
     classes.pclsPrivateList->flags |= CSF_WOWDEFERDESTROY;
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
 
     windows[0].bType = windows[1].bType = TYPE_WINDOW;
     windows[0].phead = &window_view;
@@ -1354,10 +1356,14 @@ static void verify_original_cleanup_ownership(void)
     context.last_handle = ARRAYSIZE(windows) - 1;
     wow_cleanup_provider_current()->cleanup((HANDLE)1, task.hTaskWow, &context);
     CHECK(!context.object_release_failed && window_view.lpfnWndProc == cleanup_fixture_window_proc);
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
     window_view.serverSideProc = FALSE;
     wow_cleanup_provider_current()->cleanup((HANDLE)1, task.hTaskWow, &context);
     CHECK(!context.object_release_failed && window_view.lpfnWndProc == DefWindowProcA);
     CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == DefWindowProcA);
+    CHECK(IsWindow(window) && classes.pclsPrivateList);
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0);
+    fprintf(stderr, "WOW_TASK_WINDOW_MODULE_DETACH errors=%u\n", errors);
 
     FillMemory(and_mask, sizeof(and_mask), 0xff);
     for (i = 0; i < ARRAYSIZE(types); ++i) {

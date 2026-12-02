@@ -1,0 +1,159 @@
+{
+  "task": "T485 S25 P36",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    187,
+    193,
+    195
+  ],
+  "nextPendingRepair": 197,
+  "inventoryStatus": {
+    "active": 370,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 57,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 110,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 26,
+    "source-reviewed": 253,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 7,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 71,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_task_window_lifecycle_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current menu-cleanup, native-foreign and process-retirement cases",
+      "direct_inputs": "Selected current task/window ownership and native procedure",
+      "xp_contract": "Preserve same-window procedure handoff and retained class without carrying obsolete synthetic shutdown contracts.",
+      "evidence": "P36 menu-cleanup and companions pass with WOW_TASK_WINDOW_MODULE_DETACH errors=0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_task_lifecycle_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing menu-cleanup lifecycle case",
+      "direct_inputs": "Actual task/window owner, native old procedure and DefWindowProc",
+      "xp_contract": "Require same live HWND and retained class after the explicit module detach and prove the call reaches the new procedure.",
+      "evidence": "P36 menu-cleanup exits 0, with original cleanup ownership still passing."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_window_creation_order_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current native-creation gate",
+      "direct_inputs": "Actual selected XP creation/provider and owned native window",
+      "xp_contract": "Preserve early minmax and actual typed creation and retirement checks.",
+      "evidence": "P36 native-creation exits 0, early_minmax=2 and actual nested, veto and retirement checks pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-creation case",
+      "direct_inputs": "Selected XP native creation, owner bindings and callback provider",
+      "xp_contract": "Observe WM_GETMINMAXINFO before the relevant application initialization and keep actual nested, veto and cleanup checks.",
+      "evidence": "P36 WOW_NATIVE_CREATION_ORDER early_minmax=2 errors=0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_window_ownership_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current graph-snapshot gate",
+      "direct_inputs": "Actual separate-process window, owned native drawing and selected WOW ownership boundary",
+      "xp_contract": "Preserve full and two short HWND refusal and unchanged child property with actual drawing.",
+      "evidence": "P36 graph-snapshot passes identities=3, painting=1 and owned child exits 0 after property check."
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing graph-snapshot gate",
+      "direct_inputs": "Separate owned child and actual selected WOW view and FillWindow providers",
+      "xp_contract": "Reject foreign operations for three identities, paint in current native draw case, and verify unchanged foreign property in its owner process.",
+      "evidence": "P36 both actual foreign ownership and exact child property markers pass."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p36/menu-cleanup.log": {
+      "sha256": "70e9a96536734b655370d7624f53b39426390aa9edbe0a8067ae2a94656db0a2",
+      "assertions": "Same-window detach, retained class and existing ownership checks."
+    },
+    "build/t485-s25/p36/native-foreign.log": {
+      "sha256": "f34b1deb0b8477db093f2245da183cd7576171e872cfc6319533e250dcecb8d9",
+      "assertions": "Current independent foreign native send."
+    },
+    "build/t485-s25/p36/process-retirement.log": {
+      "sha256": "7796d0c4b97e12d1cf718b779154755495ad758b2af612975fcf5f3443d58174",
+      "assertions": "Current independent task/process cleanup."
+    },
+    "build/t485-s25/p36/native-creation.log": {
+      "sha256": "db8e8af81e720b2cad259f63d1df277afe4c3f387219d3e71df312fdc6f81a32",
+      "assertions": "Actual early native creation order."
+    },
+    "build/t485-s25/p36/graph-snapshot-owner.log": {
+      "sha256": "7367b5618a0867555ac63af28c9addd941839cd1a16d597e72120ab421f5bb94",
+      "assertions": "Three foreign HWND representations, native paint, and child-owned unchanged property check."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P36 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

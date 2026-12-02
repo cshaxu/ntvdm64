@@ -19,7 +19,7 @@ static const char name[] = "S40_NATIVE_CREATE_BINDING";
 static DWORD class_words[2] = {0x12340056, 0x11223344};
 static HHOOK veto_hook;
 static BOOL veto;
-static unsigned mdi_created;
+static unsigned mdi_created, early_minmax;
 static wow_window_words_binding *rejected_borrow, *vetoed_borrow;
 static DWORD WINAPI raising_callback(HWND window, UINT message, UINT wp,
     LONG lp, DWORD procedure, PVOID words)
@@ -110,6 +110,8 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     CHECK(fixture_creation_objects.entries[LOWORD(window)].phead==wow_window_words_cleanup_value(borrow));
     CHECK(fixture_creation_objects.entries[LOWORD(window)].wUniq==HIWORD(window));
     CHECK(words->hModule == instance);
+    if (message == WM_GETMINMAXINFO && !GetWindowLongPtrA(window, GWLP_USERDATA))
+        ++early_minmax;
     if (message == WM_NCCREATE) {
         CREATESTRUCTA *cs = (CREATESTRUCTA *)lp;
         ULONG_PTR identity = (ULONG_PTR)cs->lpCreateParams;
@@ -965,6 +967,8 @@ int __cdecl main(void)
     CHECK(veto_hook != NULL); if (!veto_hook) goto done;
     fixture_creation_thread.TIF_flags |= WOW_TASK_TIF_16BIT;
     window = create(1); CHECK(window != NULL);
+    CHECK(early_minmax != 0);
+    fprintf(stderr, "WOW_NATIVE_CREATION_ORDER early_minmax=%u errors=%u\n", early_minmax, errors);
     if (window) CHECK(DestroyWindow(window));
     window = create(3); CHECK(window == NULL);
     if (window) DestroyWindow(window);

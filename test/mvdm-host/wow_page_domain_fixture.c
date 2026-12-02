@@ -3430,6 +3430,8 @@ cleanup:
 }
 
 #ifdef WOW_GRAPH_SNAPSHOT_FIXTURE
+#include "compat/include/wow_edit_native_bindings.h"
+
 static void verify_terminal_failure(const char *option, const char *marker)
 {
     char exe[MAX_PATH], command[4 * MAX_PATH], name[96], error_log[2 * MAX_PATH];
@@ -3492,11 +3494,15 @@ static void verify_class_retirement_failure(void)
         borrow_errors - before);
 }
 
+static const WCHAR foreign_window_property[] = L"NTVDM.WOW.WindowWords";
+static const HANDLE foreign_window_marker = (HANDLE)(ULONG_PTR)1;
+
 static int external_window_churn(const char *stop_name, const char *ready_name, BOOL hold)
 {
     HANDLE stop = OpenEventA(SYNCHRONIZE, FALSE, stop_name);
     HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, ready_name);
     ULONGLONG deadline = GetTickCount64() + 120000u;
+    int result = 0;
     if (!stop || !ready) return 2;
     do {
         HWND window = CreateWindowExA(0, "STATIC", "External observation churn",
@@ -3505,14 +3511,51 @@ static int external_window_churn(const char *stop_name, const char *ready_name, 
         if (!window) return 3;
         child = CreateWindowExA(0, "STATIC", "External child", WS_CHILD,
             0, 0, 8, 8, window, (HMENU)19, GetModuleHandle(NULL), NULL);
-        SetEvent(ready);
-        if (hold) WaitForSingleObject(stop, 120000);
+        if (hold) {
+            if (!SetPropW(window, foreign_window_property, foreign_window_marker)) result = 4;
+            else {
+                SetEvent(ready);
+                if (WaitForSingleObject(stop, 120000) != WAIT_OBJECT_0) result = 4;
+                /* The child owns this process-private property. Its final
+                 * removal must return the exact value installed before the parent ran. */
+                if (RemovePropW(window, foreign_window_property) != foreign_window_marker) result = 4;
+            }
+        } else SetEvent(ready);
         SetWindowPos(window, HWND_TOP, 4, 6, 32, 32, SWP_NOACTIVATE);
         if (child) DestroyWindow(child);
         DestroyWindow(window);
+        if (hold) break;
     } while (WaitForSingleObject(stop, 1) == WAIT_TIMEOUT && GetTickCount64() < deadline);
     CloseHandle(ready); CloseHandle(stop);
-    return 0;
+    return result;
+}
+
+static void verify_foreign_window_ownership(HWND foreign, HWND local)
+{
+    const HWND aliases[] = {foreign, (HWND)(ULONG_PTR)LOWORD(foreign),
+        (HWND)(LONG_PTR)(SHORT)LOWORD(foreign)};
+    unsigned before = borrow_errors, index;
+    HDC dc = GetDC(local);
+    WW words = {0};
+
+    BORROW_CHECK(dc != NULL);
+    for (index = 0; index < ARRAYSIZE(aliases); ++index) {
+        HWND window = aliases[index];
+        wow_window_words_binding *binding;
+        SetLastError(ERROR_SUCCESS);
+        BORROW_CHECK(!GetWindowLongA(window, GWL_WNDPROC));
+        BORROW_CHECK(GetLastError() == ERROR_ACCESS_DENIED);
+        binding = wow_window_words_acquire(window);
+        BORROW_CHECK(!binding && GetLastError() == ERROR_ACCESS_DENIED);
+        wow_window_words_release(binding);
+        BORROW_CHECK(!wow_window_words_attach(window, &words));
+        BORROW_CHECK(GetLastError() == ERROR_ACCESS_DENIED);
+        if (dc) BORROW_CHECK(wow_edit_native_NtUserFillWindow(window, local, dc,
+            (HBRUSH)(ULONG_PTR)CTLCOLOR_STATIC));
+    }
+    if (dc) BORROW_CHECK(ReleaseDC(local, dc));
+    fprintf(stderr, "WOW_FOREIGN_WINDOW_OWNERSHIP errors=%u identities=3 painting=1\n",
+        borrow_errors - before);
 }
 
 static void verify_external_observation_churn(BOOL hold)
@@ -3582,6 +3625,7 @@ static void verify_external_observation_churn(BOOL hold)
                 if (view[at].process_id != process.dwProcessId ||
                         (view[at].style & WS_CHILD)) continue;
                 foreign = (HWND)(ULONG_PTR)view[at].links.window;
+                verify_foreign_window_ownership(foreign, local);
                 previous = view[at].context_help_id;
                 /* Original route-E contract: native resource authority may
                  * change without becoming a global freshness gate. Local
@@ -3675,8 +3719,11 @@ cleanup:
     BORROW_CHECK(wow_user_window_project_graph(&root, 1));
     if (stop) CloseHandle(stop);
     if (ready) CloseHandle(ready);
-    if (hold) fprintf(stderr, "WOW_EXTERNAL_CAPTURE_CCPU errors=%u dead_native=1 committed_observation=1\n",
-        borrow_errors - before);
+    if (hold) {
+        fprintf(stderr, "WOW_FOREIGN_CHILD_PROPERTY exit=%lu\n", exit_code);
+        fprintf(stderr, "WOW_EXTERNAL_CAPTURE_CCPU errors=%u dead_native=1 committed_observation=1\n",
+            borrow_errors - before);
+    }
     else fprintf(stderr, "WOW_EXTERNAL_OBSERVATION_CCPU errors=%u separate_process=1 local_updates=32\n",
         borrow_errors - before);
 }
