@@ -106,6 +106,11 @@ contracts/host boundaries. Reuses unchanged x86 lifecycle24 groups; register
 Full33/33 passed;3086 mirror and1873 input hashes match. Product source unchanged
 since P17. S25 remains active for the owner's DIR-ordered complete audit,
 reusing valid unit evidence and reporting per-file coverage and progress.
+[Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
+1873 production inputs in actual DIR order;33 files have prior unit evidence.
+Completed4/1873 unchanged files: application_search.c/.h and native_image.c/.h.
+Next native_process.c. No source edits or mirror delta; P7 layout and P18
+strict-dir/native launch evidence reused, not counted as newly executed tests.
 
 ## Side audio follow-up
 
@@ -165,20 +170,16 @@ coverage and excluded physical-speaker/input-capture claims remain in the receip
 
 [Closure](../etc/evidence/t485-s1/s20-closure.md),
 [receipt](../etc/evidence/t485-s1/s20-final-result.json).
-P1 repairs counted OEM output. P2 proves concurrent DOS/WOW LFN searches and
-adds guest-lfn to Full. Runtime2 build,dual26 hashes and Full27/27 pass across
-an interrupted run and remaining-gate resume; no completed gate was rerun.
-No guest/archive/mirror changes. Cold simultaneous broker startup is not
-claimed repaired; Win95 normal-exit remains the approved boundary.
+Counted OEM output and concurrent DOS/WOW LFN delivered; runtime2 dual26 and
+Full27 passed. Interrupted-attempt evidence and limits remain in the receipt.
 
 ## S19 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s19-closure.md),
 [inventory](../etc/evidence/t485-s1/s19-closure-inventory.json),
 [receipt](../etc/evidence/t485-s1/s19-final-result.json).
-22/22 directories delivered; runtime9 build,dual28,71 media identities,
-Full26/26 passed. Original WINOLDAP replaces RASAPI16 with owner approval.
-All1746 guest files are raw XP originals; detailed counts remain in the receipt.
+22/22 directories and Full26 delivered;1746 raw XP guest files exact.
+Approved WINOLDAP/RASAPI16 replacement and media identities are in the receipt.
 
 ## S18 Closure Record
 

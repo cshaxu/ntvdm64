@@ -2853,6 +2853,7 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P16 retired NT4 resource selector](evidence/t485-s25/p16.md).
 - [S25 P17 native startup notification](evidence/t485-s25/p17.md).
 - [S25 P18 Full checkpoint and ordered-audit continuation](evidence/t485-s25/p18.md).
+- [S25 ordered production-contract audit](evidence/t485-s25/ordered-audit.md).
 - [S25 native environment contract review](evidence/t485-s25/native-environment-review.md).
 - [S25 journal input boundary investigation](evidence/t485-s25/journal-boundary-review.md).
 - [S25 BASE command projection review](evidence/t485-s25/base-wire-review.md), [receipt](evidence/t485-s25/base-wire-result.json).
