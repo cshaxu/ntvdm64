@@ -45,6 +45,14 @@ static BOOL frame_test_write_console_output(HANDLE output,const CHAR_INFO *cells
     }
     return WriteConsoleOutputW(output,cells,size,origin,region);
 }
+static HANDLE barrier_wait_target,barrier_wait_entered;
+static DWORD WINAPI barrier_test_wait(DWORD count,const HANDLE *handles,BOOL all,DWORD timeout)
+{
+    if(count && handles[0]==barrier_wait_target)SetEvent(barrier_wait_entered);
+    return WaitForMultipleObjects(count,handles,all,timeout);
+}
+static int test_present_cancellation(void);
+#define WaitForMultipleObjects barrier_test_wait
 #define HeapAlloc frame_test_heap_alloc
 #define WriteConsoleOutputW frame_test_write_console_output
 #define SetConsoleMode restore_test_mode
@@ -52,6 +60,7 @@ static BOOL frame_test_write_console_output(HANDLE output,const CHAR_INFO *cells
 #define SetConsoleCursorInfo restore_test_cursor
 #define SetConsoleActiveScreenBuffer restore_test_buffer
 #include "../../src/ntcon-exe/frontend_session.c"
+#undef WaitForMultipleObjects
 #undef HeapAlloc
 #undef WriteConsoleOutputW
 #undef SetConsoleMode
@@ -91,3 +100,63 @@ static int test_restore_failures(void)
 }
 #define NTCON_FRAME_FAILURE_TEST
 #include "console_channel_lifetime_test.c"
+
+typedef struct barrier_call {
+    frontend_io_channel channel;
+    frontend_base_cancel cancel;
+} barrier_call;
+static DWORD WINAPI run_barrier_dispatch(void *context)
+{
+    barrier_call *call=context;
+    console_io_request request={0};console_io_reply reply={0};frontend_base_result result={0};
+    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
+    request.operation=CONSOLE_IO_PRESENT_BARRIER;request.state.mode=1;
+    return dispatch(&call->channel,&call->cancel,&request,&reply,&result);
+}
+static int test_present_cancellation(void)
+{
+    DWORD mode,before,after;
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    for(mode=0;mode<4;++mode) {
+        frontend_session frontend={0};barrier_call call={0};HANDLE thread;DWORD code;
+        InitializeCriticalSection(&frontend.io_lock);
+        frontend.video_committed=CreateEventW(NULL,TRUE,TRUE,NULL);
+        frontend.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+        /* No renderer advances the frontier until the test explicitly commits. */
+        frontend.thread=CreateEventW(NULL,TRUE,FALSE,NULL);
+        call.cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+        call.cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
+        barrier_wait_entered=CreateEventW(NULL,TRUE,FALSE,NULL);
+        CHECK(frontend.video_committed && frontend.stop && frontend.thread &&
+            call.cancel.stop && call.cancel.worker && barrier_wait_entered);
+        call.channel.root=&frontend;call.channel.console.generation=1;
+        frontend.owner=&call.channel;frontend.video=&call.channel.console.video;
+        call.channel.console.video.published_serial=1;
+        barrier_wait_target=frontend.video_committed;
+        thread=CreateThread(NULL,0,run_barrier_dispatch,&call,0,NULL);CHECK(thread);
+        CHECK(WaitForSingleObject(barrier_wait_entered,5000)==WAIT_OBJECT_0);
+        CHECK(WaitForSingleObject(frontend.video_committed,0)==WAIT_TIMEOUT);
+        CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
+        if(mode<2)CHECK(SetEvent(mode ? call.cancel.worker : call.cancel.stop));
+        else {
+            EnterCriticalSection(&frontend.io_lock);
+            frontend.committed_video=frontend.video;
+            frontend.committed_video_serial=mode==2 ? 1 : 2;
+            CHECK(SetEvent(frontend.video_committed));
+            LeaveCriticalSection(&frontend.io_lock);
+        }
+        CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
+        CHECK(GetExitCodeThread(thread,&code));
+        CHECK(code==(mode<2 ? ERROR_OPERATION_ABORTED : mode==2 ? ERROR_SUCCESS : ERROR_NOT_READY));
+        if(mode<2)CHECK(!frontend.committed_video && !frontend.committed_video_serial);
+        /* All borrowed frame/cancel storage survives until dispatch has joined. */
+        CloseHandle(thread);CloseHandle(barrier_wait_entered);barrier_wait_entered=NULL;
+        barrier_wait_target=NULL;CloseHandle(frontend.video_committed);
+        CloseHandle(frontend.stop);CloseHandle(frontend.thread);
+        CloseHandle(call.cancel.stop);CloseHandle(call.cancel.worker);
+        DeleteCriticalSection(&frontend.io_lock);
+    }
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    puts("PASS actual dispatch/frame wait: channel stop, worker cancellation signal, exact commit, replacement rejection; joined before release; handle delta=0");
+    return 0;
+}

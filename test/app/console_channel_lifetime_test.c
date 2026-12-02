@@ -1709,6 +1709,7 @@ int main(int argc,char **argv)
     SMALL_RECT reduced;
 #ifdef NTCON_FRAME_FAILURE_TEST
     if(argc==2 && !strcmp(argv[1],"--restore-failures"))return test_restore_failures();
+    if(argc==2 && !strcmp(argv[1],"--present-cancellation"))return test_present_cancellation();
 #endif
     if((argc==2 || argc==3) && !strcmp(argv[1],"--management-return")) {
         int result;

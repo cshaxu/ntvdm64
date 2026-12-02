@@ -274,7 +274,6 @@ static DWORD dispatch(void *context,const frontend_base_cancel *cancel,const con
     frontend_io_channel *channel=context;
     DWORD error=ERROR_SUCCESS;
     BOOL video_locked=FALSE,video_part=FALSE,video_final=FALSE;
-    (void)cancel; /* Existing NTCON presentation owns its cancellation path. */
         /* No activation, input wait or publication is legal while this
          * channel holds the screen lock across the native read tiles. In
          * particular, an activation would wait for the presentation thread
@@ -323,7 +322,7 @@ static DWORD dispatch(void *context,const frontend_base_cancel *cancel,const con
          * retain their original logical ordering semantics. */
         if(!error && reply->result && request->operation==CONSOLE_IO_PRESENT_BARRIER)
             error=frontend_session_present_barrier(channel->root,channel,&channel->console.video,
-                request->state.mode);
+                request->state.mode,cancel);
         if(!error && reply->result && !channel->publication_surface && !channel->console.video.pending && (request->operation==CONSOLE_IO_VIDEO_BEGIN ||
             request->operation==CONSOLE_IO_VIDEO_TEXT))
             error=frontend_session_video(channel->root,channel,&channel->console.video,TRUE);

@@ -1205,11 +1205,13 @@ DWORD frontend_session_video(frontend_session *frontend,const void *owner,
     return publish_video(frontend,owner,video,import_text,NULL,(SMALL_RECT){0},NULL);
 }
 DWORD frontend_session_present_barrier(frontend_session *frontend,const void *owner,
-    const frontend_video *video,uint32_t serial)
+    const frontend_video *video,uint32_t serial,const frontend_base_cancel *cancel)
 {
-    HANDLE waits[3];
-    if(!frontend || !owner || !video || !serial)return ERROR_INVALID_PARAMETER;
+    HANDLE waits[5];
+    if(!frontend || !owner || !video || !serial || !cancel || !cancel->stop || !cancel->worker)
+        return ERROR_INVALID_PARAMETER;
     waits[0]=frontend->video_committed;waits[1]=frontend->stop;waits[2]=frontend->thread;
+    waits[3]=cancel->stop;waits[4]=cancel->worker;
     for(;;) {
         DWORD wait,error;
         EnterCriticalSection(&frontend->io_lock);
@@ -1233,9 +1235,10 @@ DWORD frontend_session_present_barrier(frontend_session *frontend,const void *ow
             error=GetLastError();LeaveCriticalSection(&frontend->io_lock);return error;
         }
         LeaveCriticalSection(&frontend->io_lock);
-        wait=WaitForMultipleObjects(3,waits,FALSE,INFINITE);
+        wait=WaitForMultipleObjects(ARRAYSIZE(waits),waits,FALSE,INFINITE);
         if(wait==WAIT_OBJECT_0)continue;
-        if(wait==WAIT_OBJECT_0+1)return ERROR_OPERATION_ABORTED;
+        if(wait==WAIT_OBJECT_0+1 || wait==WAIT_OBJECT_0+3 || wait==WAIT_OBJECT_0+4)
+            return ERROR_OPERATION_ABORTED;
         if(wait==WAIT_OBJECT_0+2) {
             if(!GetExitCodeThread(frontend->thread,&error))return GetLastError();
             return error ? error : ERROR_BROKEN_PIPE;

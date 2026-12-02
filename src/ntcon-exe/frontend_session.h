@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "compat/include/console_video_buffer.h"
 #include "compat/include/console_io.h"
+#include "frontend-base/channel.h"
 typedef struct frontend_session frontend_session;
 DWORD frontend_session_create(frontend_session **);
 /* Caller owns non-inheritable duplicates of the session's canonical handles. */
@@ -46,7 +47,7 @@ DWORD frontend_session_video(frontend_session *,const void *,frontend_video *,BO
 /* The caller owns an authenticated channel but no session I/O lock. This
  * waits only for that channel's requested complete video serial to reach the
  * presentation-thread commit frontier; stop/thread loss is an explicit error. */
-DWORD frontend_session_present_barrier(frontend_session *,const void *,const frontend_video *,uint32_t);
+DWORD frontend_session_present_barrier(frontend_session *,const void *,const frontend_video *,uint32_t,const frontend_base_cancel *);
 /* Complete batch grid/frame/font publication uses the same transaction.
  * Surface is consumed iff committed is TRUE, including projection failure. */
 DWORD frontend_session_publish_text(frontend_session *,const void *,

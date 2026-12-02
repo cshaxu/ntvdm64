@@ -1,0 +1,259 @@
+{
+  "packet": "M0 T485 S24 P4",
+  "finding": "Q007",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "mirror_diff_points": 0,
+  "mirror_diff_lines": 0,
+  "new_wait_handles": 0,
+  "borrowed_cancel_handles_connected": 2,
+  "present_cancellation_exit": 0,
+  "channel_lifetime_exit": 0,
+  "window_exit": 0,
+  "window_cases": [
+    {
+      "Case": "empty",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-empty.txt",
+      "BodyMs": 3728,
+      "CleanupMs": 178
+    },
+    {
+      "Case": "native-zero",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-native-zero.txt",
+      "BodyMs": 2811,
+      "CleanupMs": 163
+    },
+    {
+      "Case": "missing",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-missing.txt",
+      "BodyMs": 3716,
+      "CleanupMs": 178
+    },
+    {
+      "Case": "native-seven",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-native-seven.txt",
+      "BodyMs": 1234,
+      "CleanupMs": 136
+    },
+    {
+      "Case": "native-streams",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-native-streams.txt",
+      "BodyMs": 1219,
+      "CleanupMs": 184
+    },
+    {
+      "Case": "native-eof",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-native-eof.txt",
+      "BodyMs": 1248,
+      "CleanupMs": 140
+    },
+    {
+      "Case": "mem",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-mem.txt",
+      "BodyMs": 2657,
+      "CleanupMs": 192
+    },
+    {
+      "Case": "nested-empty",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-nested-empty.txt",
+      "BodyMs": 3233,
+      "CleanupMs": 207
+    },
+    {
+      "Case": "nested-mem",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-nested-mem.txt",
+      "BodyMs": 5873,
+      "CleanupMs": 174
+    },
+    {
+      "Case": "mem-repeat",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-mem-repeat.txt",
+      "BodyMs": 3479,
+      "CleanupMs": 168
+    },
+    {
+      "Case": "direct-mem",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-direct-mem.txt",
+      "BodyMs": 860,
+      "CleanupMs": 148
+    },
+    {
+      "Case": "command-c",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-command-c.txt",
+      "BodyMs": 1362,
+      "CleanupMs": 158
+    },
+    {
+      "Case": "command-c-seven",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-command-c-seven.txt",
+      "BodyMs": 1679,
+      "CleanupMs": 173
+    },
+    {
+      "Case": "guest-seven",
+      "Expected": 7,
+      "Actual": 7,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-guest-seven.txt",
+      "BodyMs": 868,
+      "CleanupMs": 173
+    },
+    {
+      "Case": "command-c-mem",
+      "Expected": 0,
+      "Actual": 0,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-command-c-mem.txt",
+      "BodyMs": 1409,
+      "CleanupMs": 183
+    },
+    {
+      "Case": "direct-seven",
+      "Expected": 7,
+      "Actual": 7,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-direct-seven.txt",
+      "BodyMs": 1357,
+      "CleanupMs": 168
+    },
+    {
+      "Case": "edit",
+      "Expected": 1,
+      "Actual": 1,
+      "Report": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p4\\window\\window-17-edit.txt",
+      "BodyMs": 4153,
+      "CleanupMs": 176
+    }
+  ],
+  "publication": [
+    {
+      "sha256": "DD213D62A0F16D420168DE6B4B3E304F00D344789842EDF203B18890F8D4C8F0",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DD213D62A0F16D420168DE6B4B3E304F00D344789842EDF203B18890F8D4C8F0",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "DDE388C7D89A3BF1F8907FC7FC382E1B9CA04F97DF41EDF71A7FED72FDB94357",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "DDE388C7D89A3BF1F8907FC7FC382E1B9CA04F97DF41EDF71A7FED72FDB94357",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "475578A63F7434BFF735819096C813DF8DBCD5FC7DF9945572021455AF48D0BB",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "475578A63F7434BFF735819096C813DF8DBCD5FC7DF9945572021455AF48D0BB",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "2E8606BE71FC96C1635D398D4899F208267C6B3B0E544553E065E58EEF469276",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "2E8606BE71FC96C1635D398D4899F208267C6B3B0E544553E065E58EEF469276",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "99A98971E569DC15882A240CB20C147A97D4E74AAD7F592F26451039BE4601A0",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "99A98971E569DC15882A240CB20C147A97D4E74AAD7F592F26451039BE4601A0",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "509006A43E13969C077D7A8046491D901AD7CD7BB54771543970626C5635D347",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "509006A43E13969C077D7A8046491D901AD7CD7BB54771543970626C5635D347",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "C268954D0C76CD791E3153E1779D40E6CE710437F9E580C24448D928186F0E11",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "C268954D0C76CD791E3153E1779D40E6CE710437F9E580C24448D928186F0E11",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "0DE13DC652828A836E57B7CC6065FEBF43B2FB26CC61FB2E27B1D8CE4504A0DD",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "0DE13DC652828A836E57B7CC6065FEBF43B2FB26CC61FB2E27B1D8CE4504A0DD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "CAA84E3811023A867D33FBE700B253F82E439C8D4FCB79EDE49B7AB6E2178697",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "CAA84E3811023A867D33FBE700B253F82E439C8D4FCB79EDE49B7AB6E2178697",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "7146D6C45B1E303512AE8AC6BE2EBCCD30F4D891BC2D8B99DF3510752293FA93",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "7146D6C45B1E303512AE8AC6BE2EBCCD30F4D891BC2D8B99DF3510752293FA93",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "BF705C45672BE8A3038775B6191005CC1F525ABC0AA3EB133BDA1BFE804CA6D0",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "BF705C45672BE8A3038775B6191005CC1F525ABC0AA3EB133BDA1BFE804CA6D0",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "6AAB50CC035BF0D5FB8B9111E97CA942A9DCA14AC5CABBCD845D77EC3E33D497",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "6AAB50CC035BF0D5FB8B9111E97CA942A9DCA14AC5CABBCD845D77EC3E33D497",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "965716F6ABFF5CDE10ADB20315BD52E424736833207740823E85039B93ABB953",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "965716F6ABFF5CDE10ADB20315BD52E424736833207740823E85039B93ABB953",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "limitations": "Worker cancellation fixture signals a waitable handle, not an actual worker crash. Existing real-pipe/private desktop fixture exercises lifecycle and normal presentation.",
+  "evidence_root": "build/t485-s24/p4"
+}
