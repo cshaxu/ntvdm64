@@ -14,6 +14,7 @@ int __cdecl main(void)
     static const wow_default_message_provider provider = {
         InitMessageTables, wow_default_message_copy, wow_default_message_reset };
     CHECK(wow_default_messages_bind(&provider));
+    CHECK(WOW_EDIT_COLOR_COUNT == COLOR_MENUBAR + 1);
     SetLastError(456);
     CHECK(wow_default_capture_context(&context, WM_CTLCOLOREDIT));
     CHECK(GetLastError() == 456 && !wow_default_current);

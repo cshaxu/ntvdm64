@@ -2,8 +2,6 @@
 #define WOW_EDIT_DRAWING_FIXTURE_PRECOMP_H
 #include <windows.h>
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
-/* Original winuserp.h color range, not a modern extended palette. */
-#define COLOR_MAX (COLOR_INFOBK + 1)
 #include "compat/include/opennt_user_multipass.h"
 
 /* Test-only finite GDI boundary. Compile the two original RTL units with

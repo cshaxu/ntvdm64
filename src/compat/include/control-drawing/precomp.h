@@ -5,8 +5,9 @@
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "non-mvdm/public/internal/windows/inc/wingdip.h"
 #include "wow_edit_entry_bindings.h"
-#define COLOR_MAX WOW_EDIT_COLOR_COUNT
 #include "compat/include/opennt_user_multipass.h"
+typedef char wow_drawing_color_capacity[(sizeof(wow_edit_system_brushes) /
+    sizeof(wow_edit_system_brushes[0]) == COLOR_MAX) ? 1 : -1];
 
 /* OPENNT-HOST-077: resource/metric leaves only. Original DrawFrame retains
  * its geometry, raster operation, brush selection and return behavior. */

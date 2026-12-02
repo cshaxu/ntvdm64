@@ -130,7 +130,6 @@ DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #ifndef WOW_ORIGINAL_DIALOG_CLIENT
 #define rcScreen (wow_edit_current->screen_rect)
 #endif
-#define COLOR_MAX WOW_EDIT_COLOR_COUNT
 /* The geometry context deliberately captures border units, not colors.
  * Query the actual host palette, as the existing bitmap binding does;
  * never read the zero/unpopulated geometry snapshot as a color table. */

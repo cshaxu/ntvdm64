@@ -145,6 +145,12 @@ int __cdecl main(void)
     rectangle(2, 10, 87, 98, 3, ghbrGray);
     rectangle(3, 108, 23, 2, 67, ghbrGray);
     CHECK(EqualRect(&input, &output));
+    CHECK(COLOR_MAX == COLOR_MENUBAR + 1);
+    ahbrSystem[COLOR_MENUBAR] = (HBRUSH)(ULONG_PTR)31;
+    CHECK(DrawFrame(expected_dc, &input, 1, COLOR_MENUBAR << 3));
+    CHECK(calls == 3 && operation == PATCOPY);
+    rectangle(0, 10, 20, 2, 67, ahbrSystem[COLOR_MENUBAR]);
+    CHECK((DF_GRAY >> 3) == COLOR_MAX);
     push_button_contract();
     mapping_sign_contract();
     client_frame_contract();

@@ -36,7 +36,11 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 Admitted after S24 delivery. Four known starting defects are recorded in the
 working plan; full production-consumer inventory is not yet complete.
 First: WOW color-table capacity/initialization and XP drawing color range.
-No S25 production changes or acceptance are claimed yet.
+[P1](../etc/evidence/t485-s25/p1.md) unifies the colour-table extent with the
+existing XP colour limit, removes stale overrides and adds drawing capacity
+and highest-colour checks. Cached full build0,dual26 hashes,40/40 native controls
+and real published SOL Options pass. The containing P1 commit delivers the
+first of four known starting fixes; wider inventory remains open. Mirror delta0.
 
 ## Side audio follow-up
 
