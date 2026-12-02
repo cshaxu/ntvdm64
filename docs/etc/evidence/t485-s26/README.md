@@ -568,3 +568,26 @@ x86/x64 capture/layout, native control boundaries and real Win16 controls pass.
 46/99files;300/881original points plus4replacements;150restored verified,0local,
 151pending,3measurement corrections,581unreviewed. Batch reduction10/12;
 cumulative actual146/3021. No Full or main integration.
+
+## File47: classc.c
+
+X07622 initial original12 -332/+1, remaining original86 -258/+1:
+restore complete original declarations/tables; nonerror1/333 ->1/259.
+Whole-file recovery was tried but fails final linking on three private USER
+providers, including explicit REF/LTCG controls. The earlier0/0 local candidate
+is withdrawn, not counted as a restored/delivered point.
+Independent C compilation replaces inclusion into the F registration unit.
+Two original client/kernel table symbols are distinguished in compile definitions;
+existing USER precomp and atom lookup are reused. No algorithm is copied.
+47/99files;301/881original rows plus4replacements;150delivered restorations,
+0whole local restorations,152pending,3measurement corrections,580unreviewed.
+Non-mvdm732/29813; cumulative actual146/3095, pending final P14 verification.
+[File evidence](classc.md). No Full or main integration.
+
+## P14 final verification
+
+[P14 receipt](p14-result.json): cached full build, independent dual26,
+x86/x64 capture/layout, four native class contracts and real Win16 controls pass.
+47/99files;301/881original points plus4replacements;150restored verified,0local,
+152pending,3measurement corrections,580unreviewed. Batch reduction0/74;
+cumulative actual146/3095. No Full or main integration.

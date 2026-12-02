@@ -2442,7 +2442,7 @@ X07618,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,753,814,0,2,pendi
 X07619,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1234,1297,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
 X07620,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1796,1861,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
 X07621,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1894,1961,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
-X07622,src/non-mvdm/windows/core/ntuser/client/classc.c,replace,12,12,332,1,unreviewed,
+X07622,src/non-mvdm/windows/core/ntuser/client/classc.c,replace,86,86,258,1,pending-decision,"S26 P14 partial restoration verified; remaining1point259lines private USER queries need original provider closure. Final cached build, dual26 and native/guest class tests pass. See t485-s26/classc.md and p14-result.json; owner retention decision pending."
 X07623,src/non-mvdm/windows/core/ntuser/client/cldib.c,replace,10,10,1,1,unreviewed,
 X07624,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,19,19,1,5,unreviewed,
 X07625,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,51,55,1,1,unreviewed,

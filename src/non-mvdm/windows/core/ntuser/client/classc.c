@@ -9,6 +9,80 @@
 * 15-Dec-1993 JohnC      Pulled functions from user\server.
 \***************************************************************************/
 
+#include "precomp.h"
+#pragma hdrstop
+
+/*
+ * These arrays are used by GetClassWord/Long.
+ */
+
+// !!! can't we get rid of this and just special case GCW_ATOM
+
+CONST BYTE afClassDWord[] = {
+     FIELD_SIZE(CLS, spicnSm),          // GCL_HICONSM       (-34)
+     0,
+     FIELD_SIZE(CLS, atomNVClassName),    // GCW_ATOM          (-32)
+     0,
+     0,
+     0,
+     0,
+     0,
+     FIELD_SIZE(CLS, style),            // GCL_STYLE         (-26)
+     0,
+     FIELD_SIZE(CLS, lpfnWndProc),      // GCL_WNDPROC       (-24)
+     0,
+     0,
+     0,
+     FIELD_SIZE(CLS, cbclsExtra),       // GCL_CBCLSEXTRA    (-20)
+     0,
+     FIELD_SIZE(CLS, cbwndExtra),       // GCL_CBWNDEXTRA    (-18)
+     0,
+     FIELD_SIZE(CLS, hModule),          // GCL_HMODULE       (-16)
+     0,
+     FIELD_SIZE(CLS, spicn),            // GCL_HICON         (-14)
+     0,
+     FIELD_SIZE(CLS, spcur),            // GCL_HCURSOR       (-12)
+     0,
+     FIELD_SIZE(CLS, hbrBackground),    // GCL_HBRBACKGROUND (-10)
+     0,
+     FIELD_SIZE(CLS, lpszMenuName)      // GCL_HMENUNAME      (-8)
+};
+
+CONST BYTE aiClassOffset[] = {
+    FIELD_OFFSET(CLS, spicnSm),         // GCL_HICONSM
+    0,
+    FIELD_OFFSET(CLS, atomNVClassName), // GCW_ATOM
+    0,
+    0,
+    0,
+    0,
+    0,
+    FIELD_OFFSET(CLS, style),           // GCL_STYLE
+    0,
+    FIELD_OFFSET(CLS, lpfnWndProc),     // GCL_WNDPROC
+    0,
+    0,
+    0,
+    FIELD_OFFSET(CLS, cbclsExtra),      // GCL_CBCLSEXTRA
+    0,
+    FIELD_OFFSET(CLS, cbwndExtra),      // GCL_CBWNDEXTRA
+    0,
+    FIELD_OFFSET(CLS, hModule),         // GCL_HMODULE
+    0,
+    FIELD_OFFSET(CLS, spicn),           // GCL_HICON
+    0,
+    FIELD_OFFSET(CLS, spcur),           // GCL_HCURSOR
+    0,
+    FIELD_OFFSET(CLS, hbrBackground),   // GCL_HBRBACKGROUND
+    0,
+    FIELD_OFFSET(CLS, lpszMenuName)     // GCL_MENUNAME
+};
+
+/*
+ * INDEX_OFFSET must refer to the first entry of afClassDWord[]
+ */
+#define INDEX_OFFSET GCLP_HICONSM
+
 #line 344
 /***************************************************************************\
 * ClassNameToVersion

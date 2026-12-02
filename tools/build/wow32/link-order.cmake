@@ -68,6 +68,7 @@ set(wow_extra_order
   obj_opennt-user_profile_obj
   obj_opennt-user_queue_obj
   obj_opennt-user_exitwin_obj
+  obj_opennt-user_class-client_obj
   obj_wow32-dll_wow_class_client_obj
   obj_opennt-user_class_obj
   obj_opennt-user_edit-menu_res
