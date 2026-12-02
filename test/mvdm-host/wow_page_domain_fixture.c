@@ -2262,11 +2262,32 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                 BORROW_CHECK(SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)"item") == 0);
                 BORROW_CHECK(SendMessageA(combo, CB_GETCOUNT, 0, 0) == 1);
                 veto_native_atom = (ATOM)GetClassLongA(children[1], GCW_ATOM);
-                BORROW_CHECK(DestroyWindow(combo));
-                BORROW_CHECK(objects.entries[LOWORD(combo)].bType == TYPE_FREE);
-                for (i = 0; i < ARRAYSIZE(children); ++i)
-                    BORROW_CHECK(children[i] && !IsWindow(children[i]) &&
-                        objects.entries[LOWORD(children[i])].bType == TYPE_FREE);
+                {
+                    const HWND controls[] = {combo, children[0], children[1]};
+                    const WORD fnids[] = {FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX};
+                    wow_window_words_binding *retained[ARRAYSIZE(controls)] = {0};
+                    PWND states[ARRAYSIZE(controls)] = {0};
+                    unsigned end_before = borrow_errors;
+                    for (i = 0; i < ARRAYSIZE(controls); ++i) {
+                        retained[i] = wow_window_words_acquire(controls[i]);
+                        if (retained[i])
+                            states[i] = wow_window_words_client_state_value(retained[i]);
+                        BORROW_CHECK(states[i] && GETFNID(states[i]) == fnids[i] &&
+                            !(states[i]->fnid & FNID_CLEANEDUP_BIT));
+                    }
+                    BORROW_CHECK(DestroyWindow(combo));
+                    for (i = 0; i < ARRAYSIZE(controls); ++i) {
+                        BORROW_CHECK(!IsWindow(controls[i]) &&
+                            objects.entries[LOWORD(controls[i])].bType == TYPE_FREE);
+                        BORROW_CHECK(states[i] && states[i] ==
+                            wow_window_words_client_state_value(retained[i]) &&
+                            GETFNID(states[i]) == fnids[i] &&
+                            (states[i]->fnid & FNID_CLEANEDUP_BIT));
+                        wow_window_words_release(retained[i]);
+                    }
+                    fprintf(stderr, "WOW_NATIVE_CONTROL_TERMINAL errors=%u controls=3\n",
+                        borrow_errors - end_before);
+                }
                 vetoed_native = NULL;
                 veto = SetWindowsHookExA(WH_CBT, veto_native_creation, NULL,
                     GetCurrentThreadId());
@@ -3671,8 +3692,9 @@ static void verify_local_observation_commit(void)
     WW words = {0};
     unsigned before = borrow_errors;
     for (i = 0; i < 2; ++i) {
-        windows[i] = CreateWindowExA(0, "STATIC", "Local commit", WS_POPUP,
-            0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
+        windows[i] = CreateWindowExA(0, "STATIC", "Local commit",
+            i ? WS_CHILD : WS_POPUP, 0, 0, 24, 24, i ? windows[0] : NULL,
+            i ? (HMENU)71 : NULL, GetModuleHandleA(NULL), NULL);
         BORROW_CHECK(windows[i] != NULL);
         if (!windows[i]) goto done;
         BORROW_CHECK(wow_window_words_attach(windows[i], &words));
@@ -3699,8 +3721,10 @@ static void verify_local_observation_commit(void)
         if (!backings[i]) goto done;
         /* Synthetic observations test the commit, not native style policy. */
         view[indices[i]].style ^= WS_DISABLED;
-        view[indices[i]].module = 0x12340000u + i;
+        view[indices[i]].module = i ? 0 : 0x12340000u;
     }
+    BORROW_CHECK(view[indices[1]].control_id == 71);
+    view[indices[1]].control_id = 0x4321u;
     {
         WORD atom = view[indices[1]].descriptor.atom;
         view[indices[1]].descriptor.atom = 0;
@@ -3768,9 +3792,16 @@ static void verify_local_observation_commit(void)
         BORROW_CHECK((DWORD)(ULONG_PTR)wow_window_words_value(bindings[i])->hModule == view[indices[i]].module);
         BORROW_CHECK(c_sas_dw_at(backings[i] + 32u) == view[indices[i]].style);
     }
+    {
+        mvdm_softpc_wow_window_observation observed = {0};
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_view(backings[1], &observed));
+        BORROW_CHECK(observed.control_id == 0x4321u && observed.module == 0);
+        BORROW_CHECK(GetWindowLongA(windows[1], GWL_ID) == 71 && GetParent(windows[1]) == windows[0]);
+        BORROW_CHECK(c_sas_dw_at(backings[1] + 120u) == 0x4321u);
+    }
 done:
     if (view) HeapFree(GetProcessHeap(), 0, view);
-    for (i = 0; i < 2; ++i) {
+    for (i = 2; i-- > 0;) {
         if (windows[i]) wow_window_words_detach(windows[i]);
         wow_window_words_release(bindings[i]);
         if (backings[i]) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));

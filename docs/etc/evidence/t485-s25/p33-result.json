@@ -1,0 +1,154 @@
+{
+  "task": "T485 S25 P33",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    114,
+    149
+  ],
+  "nextPendingRepair": 148,
+  "inventoryStatus": {
+    "active": 370,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 290,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 75,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 94,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 27,
+    "source-reviewed": 255,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 63,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_edit_state_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing native-creation and graph-snapshot fixtures",
+      "direct_inputs": "Current XP-selected control termination and observed batch providers",
+      "xp_contract": "Preserve live title/ID ownership, three control terminal states, observed zero module and child-ID precedence.",
+      "evidence": "P31 title and MDI tests passed; P33 real native-creation and graph-snapshot exit 0. Old unused single-window helper is superseded by the actual batch."
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-creation and graph-snapshot private-desktop cases",
+      "direct_inputs": "Selected original XP control finalizer and actual current observed batch graph owner",
+      "xp_contract": "Verify retained cleaned state for EDIT, ComboBox and ListBox, and exact commit/rollback of observed ID and zero module state.",
+      "evidence": "P33 WOW_NATIVE_CONTROL_TERMINAL errors=0 controls=3 and WOW_LOCAL_OBSERVATION_COMMIT_CCPU errors=0 rows=2 rollback=1 commit=1."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_typed_procedure_callers.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing class-procedure lifecycle case",
+      "direct_inputs": "Actual typed WU32SetClassLong and native HWND",
+      "xp_contract": "Reject unowned-native GCL_CBCLSEXTRA mutation without changing native metadata.",
+      "evidence": "P33 WOW_CLASS_PROCEDURE errors=0 callbacks=40. The guest token restore request in DIR148 remains open."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_bitmap_header_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Maintained bitmap-binding suite",
+      "direct_inputs": "Current XP clres CopyDibHdr and native GDI providers",
+      "xp_contract": "Preserve distinct layout, palette, invalid and allocation-denial coverage in linked tests.",
+      "evidence": "P33 bitmap suite exits 0 with XP_BITMAP_HEADER_FORMS and existing resource balance markers."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/bitmap-native-fixture.h",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing bitmap-binding projection",
+      "direct_inputs": "Fixture-only heap failure control and native GDI operations",
+      "xp_contract": "Inject one allocation failure in the real selected XP template reader and bitmap path.",
+      "evidence": "P33 bitmap suite reports allocation-failure=1 and underlying resource balance."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing WOW bitmap bindings verifier",
+      "direct_inputs": "Actual XP CopyDibHdr, native GDI, current binding failure test",
+      "xp_contract": "Verify INFO/CORE/legacy forms, invalid headers, exact pixels, allocation failure and ownership.",
+      "evidence": "P33 XP_BITMAP_HEADER_FORMS info=6 core=1 old=2 invalid=1 allocation-failure=1 native-gdi=2."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p33/dir114-native-creation.log": {
+      "sha256": "81bf6c863df20557de3d033128cc72b833e6e5007122303f9d190944d3e210b1",
+      "assertions": "Current real EDIT, ComboBox and ListBox terminal states."
+    },
+    "build/t485-s25/p33/dir114-graph-snapshot.log": {
+      "sha256": "473cefc57aa96bc1d02da19cd8e5f67c0474aae145a44b39fd7605ffb59bc96e",
+      "assertions": "Actual graph observation commit and rollback with no native metadata mutation."
+    },
+    "build/t485-s25/p33/dir148-class-procedure.log": {
+      "sha256": "7496d0a576e77ad4cd4164243f6d0f2bcd352007538db4dd513670821211bcb9",
+      "assertions": "Current class-procedure native rejection and existing callback assertions."
+    },
+    "build/t485-s25/p33/dir149-bitmap-final/binding-run.stdout.log": {
+      "sha256": "d3076d8e46931ed456d9ffff33fe51c6340e3e0b538ed47005209e27a3f07bf6",
+      "assertions": "Current XP bitmap header families, failure and two actual GDI bitmap results."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P33 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

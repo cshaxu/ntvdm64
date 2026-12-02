@@ -65,6 +65,11 @@ verified-repaired. DIR124 and DIR134 are the next independent repair group.
 The current CCPU thread and private-desktop menu-resource cases pass. The
 1902-file ledger records92 retirements and61 verified repairs. The DIR114
 follow-up and DIR148/149 are the next active validation group.
+[P33](../etc/evidence/t485-s25/p33-result.json) completes DIR114 and DIR149.
+The current native-control teardown, graph observation and bitmap bindings
+pass. DIR148 has a passing native rejection test; guest thunk round-trip
+verification remains open. The1902-file ledger records94 retirements and63
+verified repairs.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

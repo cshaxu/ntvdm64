@@ -24,15 +24,19 @@ static ULONG query(HWND window, BOOL is_class)
     args->f2=(SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC);
     return wow_user_invoke_thunk(is_class ? WU32GetClassLong : WU32GetWindowLong,frame);
 }
-static ULONG update(HWND window, BOOL is_class, DWORD value)
+static ULONG update_index(HWND window, BOOL is_class, SHORT index, DWORD value)
 {
     BYTE storage[sizeof(VDMFRAME)+sizeof(SETWINDOWLONG16)]={0};
     PVDMFRAME frame=(PVDMFRAME)storage;
     PSETWINDOWLONG16 args=(PSETWINDOWLONG16)&frame->bArgs;
     args->f1=GETHWND16(window);
-    args->f2=(SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC);
+    args->f2=index;
     args->f3=value;
     return wow_user_invoke_thunk(is_class ? WU32SetClassLong : WU32SetWindowLong,frame);
+}
+static ULONG update(HWND window, BOOL is_class, DWORD value)
+{
+    return update_index(window, is_class, (SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC), value);
 }
 int __cdecl wow_typed_procedure_callers(HWND window)
 {
@@ -60,8 +64,11 @@ int __cdecl wow_typed_procedure_callers(HWND window)
         CHECK(native!=NULL);
         if(native) {
             DWORD before=GetClassLongA(native,GCL_WNDPROC);
+            DWORD extra=GetClassLongA(native,GCL_CBCLSEXTRA);
             CHECK(update(native,TRUE,0x7fff0004)==0);
             CHECK(GetClassLongA(native,GCL_WNDPROC)==before);
+            CHECK(update_index(native,TRUE,GCL_CBCLSEXTRA,extra+1)==0);
+            CHECK(GetClassLongA(native,GCL_CBCLSEXTRA)==extra);
             CHECK(DestroyWindow(native));
         }
     }

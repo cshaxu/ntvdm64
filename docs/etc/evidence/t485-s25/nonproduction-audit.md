@@ -208,6 +208,24 @@ The frozen inventory remains 1,902 reviewed files, with 92 retirements
 and 61 verified repairs. All 26 publication hashes match the same tested
 product payload. The DIR114 follow-up remains open alongside DIR148/149.
 
+## P33 terminal state, observed child metadata and bitmap formats
+
+[P33](p33-result.json) completes DIR114 and DIR149. Native creation now checks
+the retained terminal state of real EDIT, ComboBox and ListBox controls.
+Graph snapshot verifies the observer's exact child ID and explicit zero
+module, atomic rollback, and preservation of the native ID and parent. The
+retired fixture's standalone per-window refresh has no current caller.
+
+The maintained bitmap suite uses the selected XP `CopyDibHdr` and real GDI
+to verify INFO, CORE and legacy forms, correct pixels, invalid input,
+allocation rollback and existing ownership checks. The detached bitmap
+header fixture is retired. DIR148's unowned-native class rejection passes;
+the guest thunk round-trip still requires direct evidence.
+
+The 1,902-file inventory records 94 retirements and 63 verified repairs.
+Both publication locations still match all 26 recorded hashes. This
+test-only batch ran the affected private-desktop and bitmap suites.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
