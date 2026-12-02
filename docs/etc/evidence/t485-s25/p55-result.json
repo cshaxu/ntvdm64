@@ -1,0 +1,158 @@
+{
+  "task": "T485 S25 P55",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR1295/1297/1304/1346/1348/1349",
+  "nextPendingRepair": "DIR481/648/1048/1049 and unresolved Console, native and guest observer rows.",
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 15,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 278,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "detached-disposition-pending": 4,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 1,
+    "legacy-live-root-reader": 1,
+    "legacy-live-root-writer": 1,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 142,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 72,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 60,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 160
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 1295,
+      "path": "test/observation/verify-wow32-client-view-gap.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Standalone source ownership check",
+      "direct_inputs": "Current compat page domain, registration bridge and objects; original USER registrar and mouse/color producers",
+      "xp_contract": "Check existing shared info, bounded handle table, registrar callback and cursor publication after scale and before dispatch",
+      "evidence": "Passed against current files. The check distinguishes compact bootstrap from the original output-table assignment and checks the actual cursor invocation."
+    },
+    {
+      "order": 1297,
+      "path": "test/observation/verify-wow32-dynamic-host-surface.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Standalone native export verifier",
+      "direct_inputs": "Selected MSVC dumpbin, current x86 system library directory and selected WOW sources",
+      "xp_contract": "Verify source-driven dynamic export names and ordinals using the resolved x86 system directory",
+      "evidence": "Current host provides all 49 socket ordinals, 15 spool names and two selected multimedia names."
+    },
+    {
+      "order": 1304,
+      "path": "test/observation/verify-wow-client-view-translation-contract.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Standalone bounded desk-view arithmetic fixture",
+      "direct_inputs": "Current compat page-domain entry and fixed positive/overflow arithmetic inputs",
+      "xp_contract": "Check zero desktop/delta source guard, round-trip and 32-bit wrap rejection",
+      "evidence": "Passed with the relocated current owner. The arithmetic fixture is a model and does not execute the guest desktop path."
+    },
+    {
+      "order": 1346,
+      "path": "test/observation/verify-wow-spool-profile.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Read-only deployed XP guest NE checker",
+      "direct_inputs": "Explicit package, approved winnt guest manifest and its XP WINSPOOL.EXE",
+      "xp_contract": "Check image identity, KERNEL-only import, three print thunk encodings, and the original ExtTextOut trap",
+      "evidence": "Passed on the P45 XP package. Removed the stale NT4 stager; no printing or ExtTextOut runtime claim."
+    },
+    {
+      "order": 1348,
+      "path": "test/observation/verify-wow-user-callback-abi.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Static ABI verification of actual WOW32 object files",
+      "direct_inputs": "XP USER binding header and current CMake-linked original/compat source objects",
+      "xp_contract": "Check every 25-slot input-table entry, including 24 resolved providers, intentional NULL and exact compiled /Gz decoration",
+      "evidence": "Passed on actual CMake objects. The older obj/wow32.obj alias lacked XP symbols. Checked XP dialog registrar and its real thunk consumers, message filters and native callback definitions."
+    },
+    {
+      "order": 1349,
+      "path": "test/observation/verify-wow-user-profile.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Read-only XP USER binary profile",
+      "direct_inputs": "Explicit USER.EXE from P45 and the existing XP export profile captured at N023",
+      "xp_contract": "Validate approved image hash and exact bytes for five Win16 exports",
+      "evidence": "All five entries pass; no installed O:/WINNT default or mutation."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR1329 is separate. Its historical CCPU test expects a 127-byte validator at offset 08F8, which is not the XP code at that offset.",
+    "The current checks are source, object, host export and sealed binary checks. They do not establish additional live Win16 behavior."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p55/dir1295.log": {
+      "sha256": "91d3367f251e5a3ed324ddefc2ed3516f33ea23d7685baff47d2b109ac7f86f4",
+      "assertions": "Passed against current files. The check distinguishes compact bootstrap from the original output-table assignment and checks the actual cursor invocation."
+    },
+    "build/t485-s25/p55/dir1297-r2.log": {
+      "sha256": "8ea6267a9093eed2dcf14ee1e50fdffd99b8f8937d0b42e8bab7d9d90a149f3a",
+      "assertions": "Current host provides all 49 socket ordinals, 15 spool names and two selected multimedia names."
+    },
+    "build/t485-s25/p55/dir1304.log": {
+      "sha256": "37f240eb5e249eb6bd56000080d1961e8ad36d04362d583b0fd5d1576a2f8b8c",
+      "assertions": "Passed with the relocated current owner. The arithmetic fixture is a model and does not execute the guest desktop path."
+    },
+    "build/t485-s25/p55/dir1346.log": {
+      "sha256": "ff0e20f4d595af2d5a3e624b80a96d48f566956391310eb6ed7aa77de4175b7d",
+      "assertions": "Passed on the P45 XP package. Removed the stale NT4 stager; no printing or ExtTextOut runtime claim."
+    },
+    "build/t485-s25/p55/dir1348-r5.log": {
+      "sha256": "49e025e67ab5122f85b60d88de18aa29ea4ed1073f07f8bf2cfeff3a4dd54d9b",
+      "assertions": "Passed on actual CMake objects. The older obj/wow32.obj alias lacked XP symbols. Checked XP dialog registrar and its real thunk consumers, message filters and native callback definitions."
+    },
+    "build/t485-s25/p55/dir1349.log": {
+      "sha256": "68743465a0b7995b9549c00ed2cb428b00809349d7481d10f125bfa1f20c82d4",
+      "assertions": "All five entries pass; no installed O:/WINNT default or mutation."
+    }
+  },
+  "fullEvidence": "Test-only P55 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

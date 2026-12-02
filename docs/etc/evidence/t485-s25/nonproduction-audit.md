@@ -600,6 +600,21 @@ against the actual frontend RPC and dispatch owners. The native acquisition
 source check now verifies the six-event wait set, including Console-close
 priority, and retains the 20ms output and event-driven input assertions.
 
+## P55 XP WOW static and sealed-media checks
+
+[P55](p55-result.json) points the client-view checks at their current owners
+and resolves dumpbin and x86 system libraries from the selected environment.
+The host export check finds 49 socket ordinals, 15 spool names and two
+multimedia names. The callback ABI check now inspects the actual CMake
+objects. Old flat object aliases could still contain the NT4 table. All 25
+XP slots match, including the deliberately unbound scheduling slot. The real
+dialog and window thunk objects reference the XP `W32Win16DlgProcEx@24`.
+
+The USER and WINSPOOL readers verify sealed XP package inputs. WINSPOOL still
+has the three known print thunk encodings and the ExtTextOut trap. The script
+no longer stages the old image. The separate native CCPU handle-validator
+case remains open because it loads an NT4 code offset and length.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

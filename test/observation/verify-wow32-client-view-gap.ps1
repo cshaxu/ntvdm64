@@ -5,19 +5,21 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
-$domain = Join-Path $root 'src\ntvdm-exe\softpc\mvdm_softpc_wow_page_domain.c'
+$domain = Join-Path $root 'src\compat\mvdm_softpc_wow_page_domain.c'
 $bridge = Join-Path $root 'src\compat\wow_user_registration_bridge.c'
-$objects = Join-Path $root 'src\wow32-dll\source\wow_user_object_bindings.c'
+$objects = Join-Path $root 'src\compat\wow_user_object_bindings.c'
+$registrar = Join-Path $root 'src\non-mvdm\windows\core\ntuser\client\clglobal.c'
 $wuman = Join-Path $root 'src\mvdm-host\wow32\wuman.c'
 $mouse = Join-Path $root 'src\mvdm-host\softpc.new\host\src\nt_mouse.c'
 
-foreach ($path in @($domain, $bridge, $objects, $wuman, $mouse)) {
+foreach ($path in @($domain, $bridge, $objects, $registrar, $wuman, $mouse)) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing selected source: $path" }
 }
 
 $domainText = Get-Content -LiteralPath $domain -Raw
 $bridgeText = Get-Content -LiteralPath $bridge -Raw
 $objectsText = Get-Content -LiteralPath $objects -Raw
+$registrarText = Get-Content -LiteralPath $registrar -Raw
 $wumanText = Get-Content -LiteralPath $wuman -Raw
 $mouseText = Get-Content -LiteralPath $mouse -Raw
 
@@ -48,14 +50,14 @@ if (-not $bridgeText.Contains('mvdm_softpc_wow_page_domain_client_desktop_ready(
 if (-not $domainText.Contains('ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];')) {
     throw 'The page domain has no bounded per-handle guest WND lifecycle table.'
 }
-if (-not $bridgeText.Contains('output->pfnGetFullUserHandle = registered_full_handle;')) {
+if (-not $registrarText.Contains('output->pfnGetFullUserHandle = registered_full_handle;')) {
     throw 'The original full-handle output remains disconnected from the worker association.'
 }
 if (-not $objectsText.Contains('wow_user_window_full_handle')) {
     throw 'The worker-local native HWND association has no full-handle lookup.'
 }
 
-$mouseScale = $mouseText.IndexOf('ScaleToWindowedVirtualCoordinates')
+$mouseScale = $mouseText.IndexOf('ScaleToWindowedVirtualCoordinates(&mcs->position.x,')
 $cursorPublish = if ($mouseScale -ge 0) {
     $mouseText.IndexOf('mvdm_softpc_wow_page_domain_publish_cursor', $mouseScale)
 } else { -1 }
@@ -76,7 +78,7 @@ $setSysColors = $userText.IndexOf('SetSysColors(')
 $colourCall = if ($setSysColors -ge 0) {
     $userText.IndexOf('mvdm_softpc_wow_page_domain_publish_system_color', $setSysColors + 1)
 } else { -1 }
-if ($colourCall -lt $setSysColors) {
+if ($colourCall -lt 0) {
     throw 'The original SetSysColors success path does not publish shared USER colour data.'
 }
 
@@ -97,4 +99,3 @@ Write-Output 'SERVERINFO metric/color/cursor bootstrap: active'
 Write-Output 'SERVERINFO cursor publication: SoftPC post-transform boundary active'
 Write-Output 'SERVERINFO colour publication: original SetSysColors success path active'
 Write-Output 'TEB expected-Windows-version task carrier: active'
-Write-Output 'callback-visible mutation: pending later S2 closure edge'

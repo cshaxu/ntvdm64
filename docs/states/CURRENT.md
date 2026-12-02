@@ -67,6 +67,8 @@ mouse, VCD and selected DPMI fixtures. 29/1902 remain open, including DIR648
 and DIR1048/1049 failed live behavior. Targeted checks only.
 [P54](../etc/evidence/t485-s25/p54-result.json) verifies three live INT33
 cases and the current acquisition/diagnostic contracts. 22/1902 remain open.
+[P55](../etc/evidence/t485-s25/p55-result.json) reconciles six WOW static,
+compiled ABI and XP media checks. 16/1902 remain open. Targeted checks only.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

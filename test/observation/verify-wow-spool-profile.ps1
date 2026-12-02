@@ -1,24 +1,18 @@
 param(
     [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
-    [string]$PackageRoot
+    [Parameter(Mandatory)][string]$PackageRoot
 )
 $ErrorActionPreference = 'Stop'
-function Get-SpoolSha256([string]$Path) {
-    $stream = [IO.File]::OpenRead($Path)
-    $algorithm = [Security.Cryptography.SHA256]::Create()
-    try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '') }
-    finally { $algorithm.Dispose(); $stream.Dispose() }
-}
-# Original, load-only guest companion. No compilation or guest-byte changes.
-$relative = 'src/mvdm-guest/wow16/winspool/WINSPOOL.EXE'
-$source = Join-Path $RepositoryRoot $relative
-$expected = 'E4E787340F124476090ED0F22837D7D7ACAB37FD7BBE49DB46CAE9AC4944D535'
-if ((Get-SpoolSha256 $source) -ne $expected) {
-    throw 'Unrecognized original WINSPOOL.EXE'
+# Read the approved XP companion from the selected staged package.
+$source = Join-Path (Resolve-Path -LiteralPath $PackageRoot).Path 'system32/WINSPOOL.EXE'
+$manifest = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'assets/winnt-guest-manifest.json') -Raw | ConvertFrom-Json
+$member = @($manifest.files | Where-Object path -eq 'WINNT/SYSTEM32/WINSPOOL.EXE')
+if ($member.Count -ne 1 -or (Get-FileHash -LiteralPath $source).Hash -ine $member[0].sha256) {
+    throw 'Unrecognized XP WINSPOOL.EXE'
 }
 $bytes = [IO.File]::ReadAllBytes($source)
 $ne = [BitConverter]::ToInt32($bytes, 0x3c)
-if ($bytes.Length -ne 2112 -or [BitConverter]::ToUInt16($bytes, $ne) -ne 0x454e) {
+if ($bytes.Length -ne $member[0].bytes -or [BitConverter]::ToUInt16($bytes, $ne) -ne 0x454e) {
     throw 'Unexpected WINSPOOL NE profile'
 }
 $moduleCount = [BitConverter]::ToUInt16($bytes, $ne + 0x1e)
@@ -40,30 +34,9 @@ foreach ($row in @(@(0x10, '6A-0C-68-00-00-68-C4-01'),
 }
 # Entry 0x37 has the original cProc prologue; int 3 is at 0x41 (LST line 133).
 if ($bytes[$code + 0x41] -ne 0xcc) { throw 'Original ExtTextOut limitation changed' }
-$record = [ordered]@{
-    source = $relative; destination = 'system32/WINSPOOL.EXE'
-    sha256 = $expected.ToLowerInvariant(); bytes = $bytes.Length
+[pscustomobject]@{
+    result = 'XP_WINSPOOL_NE_PROFILE_OK'; source = $source
+    sha256 = $member[0].sha256; bytes = $bytes.Length
     role = 'immutable original WOW16 printing facade'; imports = @($dependency)
     limitations = @('Original ExtTextOut export executes int 3; not repaired or accepted as functional')
-}
-if ($PackageRoot) {
-    $package = (Resolve-Path -LiteralPath $PackageRoot).Path
-    $build = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot 'build')) + [IO.Path]::DirectorySeparatorChar
-    if (!$package.StartsWith($build, [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'This acceptance stager only accepts a build-owned package'
-    }
-    foreach ($required in @('system32/USER.EXE', 'system32/KRNL386.EXE', 'system32/WOW32.DLL')) {
-        if (!(Test-Path -LiteralPath (Join-Path $package $required) -PathType Leaf)) {
-            throw "Incomplete WOW acceptance package: $required"
-        }
-    }
-    $target = Join-Path $package $record.destination
-    if (Test-Path -LiteralPath $target) {
-        if ((Get-SpoolSha256 $target) -ne $expected) {
-            throw 'Refusing to replace a different guest spool module'
-        }
-    } else { Copy-Item -LiteralPath $source -Destination $target }
-    if ((Get-SpoolSha256 $target) -ne $expected) { throw 'Staged guest identity mismatch' }
-    $record | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $package 'wow-spool-companion.json')
-}
-[pscustomobject]$record
+} | ConvertTo-Json -Depth 3

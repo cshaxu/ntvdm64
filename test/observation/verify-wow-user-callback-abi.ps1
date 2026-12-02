@@ -1,21 +1,24 @@
 param(
     [string]$RepositoryRoot,
     [Parameter(Mandatory=$true)][string]$BuildRoot,
-    [string]$Dumpbin = 'C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx86/x86/dumpbin.exe'
+    [string]$Dumpbin = 'dumpbin.exe'
 )
 $ErrorActionPreference = 'Stop'
 if (!$RepositoryRoot) {
     $RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 }
-# Complete PFNWOWHANDLERSIN x86 ABI, not a real guest/provider acceptance test.
+$Dumpbin = (Get-Command $Dumpbin -CommandType Application | Select-Object -First 1).Path
+# XP PFNWOWHANDLERSIN x86 ABI and the intentionally unbound scheduling slot.
 $bytes = [ordered]@{
     pfnLocalAlloc=12; pfnLocalReAlloc=20; pfnLocalLock=8; pfnLocalUnlock=8
-    pfnLocalSize=8; pfnLocalFree=8; pfnGetExpWinVer=4; pfnInitDlgCb=8
+    pfnLocalSize=8; pfnLocalFree=8; pfnGetExpWinVer=4
     pfn16GlobalAlloc=8; pfn16GlobalFree=4; pfnEmptyCB=0; pfnFindResourceEx=16
     pfnLoadResource=8; pfnFreeResource=8; pfnLockResource=8; pfnUnlockResource=8
-    pfnSizeofResource=8; pfnWowWndProcEx=24; pfnWowEditNextWord=20
-    pfnWowSetFakeDialogClass=4; pfnWowCBStoreHandle=8
+    pfnSizeofResource=8; pfnWowWndProcEx=24; pfnWowDlgProcEx=24; pfnWowEditNextWord=20
+    pfnWowCBStoreHandle=8; pfnGetProcModule16=4; pfnWowMsgBoxIndirectCallback=8
+    pfnWowIlstrsmp=8; pfnWOWTellWOWThehDlg=4; pfnWowTask16SchedNotify=8
 }
+$fastCall = @('pfnGetProcModule16','pfnWowMsgBoxIndirectCallback','pfnWOWTellWOWThehDlg','pfnWowTask16SchedNotify')
 $source = Join-Path $RepositoryRoot 'src/mvdm-host/wow32/wow32.c'
 $header = Join-Path $RepositoryRoot 'src/non-mvdm/public/internal/windows/inc/wowuserp.h'
 $code = Get-Content -Raw -LiteralPath $source
@@ -31,33 +34,43 @@ foreach ($assignment in $assignments) {
     $slot = $assignment.Groups[1].Value
     $target = $assignment.Groups[2].Value.Trim()
     # Original LONG-to-DWORD return cast; the object must still prove @24.
-    if ($slot -eq 'pfnWowWndProcEx' -and
-        $target -eq '(PFNWOWWNDPROCEX)W32Win16WndProcEx') {
-        $target = 'W32Win16WndProcEx'
-    }
+    if ($slot -eq 'pfnWowWndProcEx' -and $target -eq '(PFNWOWWNDPROCEX)W32Win16WndProcEx') { $target = 'W32Win16WndProcEx' }
+    if ($slot -eq 'pfnWowDlgProcEx' -and $target -eq '(PFNWOWDLGPROCEX)W32Win16DlgProcEx') { $target = 'W32Win16DlgProcEx' }
     if (!$bytes.Contains($slot) -or $assigned.ContainsKey($slot) -or $target -notmatch '^\w+$') {
         throw "Unknown, duplicate or cast callback assignment: $slot = $target"
     }
     $assigned[$slot] = $target
 }
-$objects = @('obj/wow32.obj','obj/wcall32.obj','obj/wres32.obj','obj/wuclip.obj','obj/wmdisp32.obj',
+$BuildRoot = (Resolve-Path -LiteralPath $BuildRoot).Path
+$objects = @('obj/wow32.obj','obj/wcall32.obj','obj/wcall16.obj','obj/wcommdlg.obj','obj/win95.obj','obj/wres32.obj','obj/wuclip.obj','obj/wmdisp32.obj',
     'obj/wudlg.obj','obj/wumsg.obj','obj/wuwind.obj','obj/wgfont.obj','obj/wuser.obj','obj/wdde.obj',
     'obj/compat/wow_user_task_lifecycle.obj')
 $symbolSets = @{}
 $identities = foreach ($relative in $objects) {
-    $path = Join-Path $BuildRoot $relative
+    $module = [IO.Path]::GetFileNameWithoutExtension($relative)
+    $target = if ($relative.StartsWith('obj/compat/')) { "obj_compat_${module}_obj" } else { "original_$module" }
+    $matches = @(Get-ChildItem -LiteralPath (Join-Path $BuildRoot "CMakeFiles/$target.dir") -Recurse -File -Filter "$module.c.obj")
+    if ($matches.Count -ne 1) { throw "Expected one CMake object for $target" }
+    $path = $matches[0].FullName
     $lines = @(& $Dumpbin /symbols $path)
     if ($LASTEXITCODE) { throw "Unable to inspect $path" }
     $symbolSets[$relative] = $lines
-    [pscustomobject]@{path=$relative; sha256=(Get-FileHash -LiteralPath $path).Hash}
+    [pscustomobject]@{path=[IO.Path]::GetRelativePath($BuildRoot, $path); sha256=(Get-FileHash -LiteralPath $path).Hash}
 }
 $rows = foreach ($field in $fields) {
     $type = $field.Groups[1].Value
     $slot = $field.Groups[2].Value
     if (!$assigned.ContainsKey($slot)) { throw "Unassigned $slot" }
-    if ($declarations -notmatch ('\(WINAPI\s*\*'+[regex]::Escape($type)+'\)')) {
+    $convention = if ($slot -in $fastCall) { 'FASTCALL' } else { 'WINAPI' }
+    if ($declarations -notmatch ('\('+$convention+'\s*\*'+[regex]::Escape($type)+'\)')) {
         throw "Calling convention changed for $type"
     }
+    if ($slot -eq 'pfnWowTask16SchedNotify') {
+        if ($assigned[$slot] -ne 'NULL') { throw 'Scheduling slot must remain explicitly unbound' }
+        [pscustomobject]@{slot=$slot; type=$type; convention=$convention; symbol=$null; argumentBytes=$bytes[$slot]}
+        continue
+    }
+    # The selected CCPU producer expands FASTCALL to empty and builds with /Gz.
     $symbol = '_'+$assigned[$slot]+'@'+$bytes[$slot]
     $suffix = '\|\s*'+[regex]::Escape($symbol)+'\s*$'
     if (!@($symbolSets['obj/wow32.obj'] | Where-Object { $_ -match 'UNDEF' -and $_ -match $suffix }).Count) {
@@ -67,15 +80,12 @@ $rows = foreach ($field in $fields) {
         @($symbolSets[$_] | Where-Object { $_ -match 'SECT\w+' -and $_ -match $suffix }).Count -gt 0
     })
     if ($owners.Count -ne 1) { throw "Expected one definition of $symbol, got $($owners.Count)" }
-    [pscustomobject]@{slot=$slot; type=$type; symbol=$symbol; object=$owners[0]; argumentBytes=$bytes[$slot]}
+    [pscustomobject]@{slot=$slot; type=$type; convention=$convention; symbol=$symbol; object=$owners[0]; argumentBytes=$bytes[$slot]}
 }
-$dialogSymbol = '\|\s*_W32DialogFunc@16\s*$'
-if (!@($symbolSets['obj/wudlg.obj'] | Where-Object { $_ -match 'SECT\w+' -and $_ -match $dialogSymbol }).Count) {
-    throw 'Original DLGPROC definition is not WINAPI/16-byte'
-}
-foreach ($consumer in @('obj/wumsg.obj','obj/wuwind.obj')) {
+$dialogSymbol = '\|\s*_W32Win16DlgProcEx@24\s*$'
+foreach ($consumer in @('obj/wudlg.obj','obj/wuwind.obj')) {
     if (!@($symbolSets[$consumer] | Where-Object { $_ -match 'UNDEF' -and $_ -match $dialogSymbol }).Count) {
-        throw "DWL_DLGPROC consumer ABI mismatch: $consumer"
+        throw "XP dialog dispatch consumer ABI mismatch: $consumer"
     }
 }
 $nativeCallbacks = [ordered]@{
@@ -111,11 +121,11 @@ if (!@($symbolSets['obj/wumsg.obj'] | Where-Object {
     throw 'Original ANSI CallMsgFilter still bypasses the WOW native-call boundary'
 }
 [pscustomobject]@{
-    marker='WOW_USER_INPUT_CALLBACK_ABI_21_OK'
+    marker='WOW_USER_INPUT_CALLBACK_ABI_XP25_OK'
     sourceSha256=(Get-FileHash -LiteralPath $source).Hash
     headerSha256=(Get-FileHash -LiteralPath $header).Hash
     callbacks=$rows
-    dialogCallback='W32DialogFunc@16: original definition and both DWL_DLGPROC consumers match'
+    dialogCallback='W32Win16DlgProcEx@24: XP registrar, dialog thunk and window thunk reference the same definition'
     nativeCallbacks=$nativeCallbacks
     nativeMessageFilters='Both @8 definitions call their matching A/W USER import; original ANSI consumer references the bridge'
     objects=$identities
