@@ -74,3 +74,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P14 invocation-owned tracing](p14.md): cached build, dual publication, six scope/trace fixtures and Product8/8 passed; containing P14 commit.
 - [P16 failed-start rollback](p16.md): three creators share synchronous cleanup; cached build, dual publication, six x86/x64 fixture runs and Product8/8 passed; containing P16 commit.
 - [P17 Monitor input mode](p17.md): cached build, dual publication, six cleanup combinations and actual Monitor session passed; containing P17 commit.
+
+- [P18 standard-stream cleanup](p18.md): cached build, dual publication,19 ownership/EOF cases and Product8/8 passed; containing P18 commit.

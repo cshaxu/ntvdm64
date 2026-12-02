@@ -1,0 +1,25 @@
+# Compile the current ownership functions, not a copied cleanup algorithm.
+function(get_cleanup_slice file begin end output)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+  file(READ "${file}" text)
+  string(FIND "${text}" "${begin}" first)
+  string(FIND "${text}" "${end}" last)
+  if(first LESS 0 OR last LESS first)
+    message(FATAL_ERROR "Get cleanup fixture boundary changed: ${output}")
+  endif()
+  math(EXPR length "${last}-${first}")
+  string(SUBSTRING "${text}" ${first} ${length} body)
+  file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/get-cleanup/${output}" CONTENT "${body}" @ONLY)
+endfunction()
+set(entry "${NTVDM_REPO}/src/ntsrv-exe/main.c")
+get_cleanup_slice("${entry}" "static DWORD export_handles(" "error_status_t Server_Connect(" export.inc)
+get_cleanup_slice("${entry}" "error_status_t Server_Get(PRPC_ASYNC_STATE" "error_status_t Server_Exit(" rpc.inc)
+get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_service.c"
+  "DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION" "DWORD OpenNtBaseServiceExit(" service.inc)
+get_target_property(inputs image_basesrv_service_reservation_test_exe FAMILY_LINK_INPUTS)
+get_target_property(flags image_basesrv_service_reservation_test_exe FAMILY_LINK_FLAGS)
+list(REMOVE_ITEM inputs "obj/tests/base_service_reservation_test.obj" "obj/tests/base_service_fixture.obj")
+family_unit("obj/tests/get_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/get_cleanup_test.c"
+  "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
+  "obj/basesrv/service.h" "get-cleanup/export.inc" "get-cleanup/rpc.inc" "get-cleanup/service.inc")
+family_image("get-cleanup-test.exe" "${flags}" "obj/tests/get_cleanup.obj" ${inputs})

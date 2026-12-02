@@ -837,17 +837,12 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
     }
     if (wait_event) {
         error=export_handles(&wait_event,1,waitEvents);
-        if (error) {
-            OpenNtBaseServiceReleaseCommandReply(source_reply);
-            return basesrv_complete_rpc(async,error);
-        }
+        if (error) goto done;
         *waitEventCount=1;
     }
     if (!bytes || !(*reply=MIDL_user_allocate(bytes))) {
-        if (*waitEvents) { CloseHandle(**waitEvents); MIDL_user_free(*waitEvents);
-            *waitEvents=NULL; *waitEventCount=0; }
-        OpenNtBaseServiceReleaseCommandReply(source_reply);
-        return basesrv_complete_rpc(async,ERROR_NOT_ENOUGH_MEMORY);
+        error=ERROR_NOT_ENOUGH_MEMORY;
+        goto done;
     }
     memcpy(*reply,source_reply,bytes);
     for (index=0;index<standard_count;++index) if (standard[index]) {
@@ -863,6 +858,8 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
     }
     error=export_handles(pipe_standard,*pipeStreamCount,pipeStreams);
     if (!error) error=export_handles(file_standard,*fileStreamCount,fileStreams);
+    if (!error) *replyBytes=bytes;
+done:
     if (error) {
         ULONG close_index;
         MIDL_user_free(*reply); *reply=NULL;
@@ -879,11 +876,9 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
         *pipeStreamMask=*pipeStreamCount=*fileStreamMask=*fileStreamCount=0;
         if (*waitEvents) { CloseHandle(**waitEvents); MIDL_user_free(*waitEvents);
             *waitEvents=NULL; *waitEventCount=0; }
-        OpenNtBaseServiceReleaseCommandReply(source_reply); return basesrv_complete_rpc(async,error);
     }
-    /* Get consumed reservation ownership.  RPC has independently duplicated
-     * each selected resource into the worker, so close the broker's source
-     * copies now; do not let a resident broker keep a host-pipe writer open. */
+    /* Successful Get consumed receipt ownership. Close its distinct sources
+     * on every export outcome, independently of the RPC-owned duplicates. */
     for (index=0;index<standard_count;++index) {
         ULONG previous;
         if (!standard[index]) continue;
@@ -892,8 +887,7 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
         if (previous==index) CloseHandle(standard[index]);
     }
     OpenNtBaseServiceReleaseCommandReply(source_reply);
-    *replyBytes=bytes;
-    return basesrv_complete_rpc(async,ERROR_SUCCESS);
+    return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_Exit(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,ULONG isWow,ULONG wowTask,ULONG *closeWorkerWait)

@@ -780,8 +780,8 @@ done:
             for (previous=0;previous<index;++previous)
                 if (standard[previous]==standard[index]) break;
             if (previous==index) CloseHandle(standard[index]);
-            standard[index]=NULL;
         }
+        standard[0]=standard[1]=standard[2]=NULL;
         *standard_count=0;
     }
     OpenNtBaseReleaseGetCommand(&state);

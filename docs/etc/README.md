@@ -2765,3 +2765,4 @@ post-publication targeted checks.
 - [S24 P14 invocation-owned tracing](evidence/t485-s24/p14.md).
 - [S24 P16 native startup rollback](evidence/t485-s24/p16.md).
 - [S24 P17 Monitor input-mode restoration](evidence/t485-s24/p17.md).
+- [S24 P18 standard-stream cleanup](evidence/t485-s24/p18.md).
