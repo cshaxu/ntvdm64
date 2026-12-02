@@ -78,3 +78,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P18 standard-stream cleanup](p18.md): cached build, dual publication,19 ownership/EOF cases and Product8/8 passed; containing P18 commit.
 
 - [P19 unreachable frontend cleanup](p19.md): cached build, dual publication, instance lifecycle and two final-package native cases passed; containing P19 commit.
+
+- [P20 production snapshot consolidation](p20.md): cached build, dual publication, three service fixtures and final Monitor session passed; containing P20 commit.

@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-17/36 active items delivered; 5/7 machinery reductions delivered; Q030 withdrawn, not completed. P18 at 951a7bca3.
-P15/Q030 is skipped. P18 passed cached build, dual13 publication,19 cleanup/EOF cases and final Product8/8. P19/Q036 removed the never-assigned local worker handle/branch; cached build, dual13, frontend-instance lifecycle and two final-package native cases passed; commit/push pending.
+18/36 active items delivered; 5/7 machinery reductions delivered; Q030 withdrawn, not completed. P19 at 26efb8cb0.
+P15/Q030 is skipped. P19 passed cached build, dual13, frontend-instance lifecycle and two final-package native cases. P20/Q038 removed the test-only flat snapshot API; assertions now use production SnapshotCopy. Cached build, dual13, three service fixtures and final Monitor session passed; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

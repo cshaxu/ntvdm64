@@ -1,0 +1,164 @@
+{
+  "item": "M0 T485 S24 P20 Q038",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "tests": [
+    {
+      "case": "default",
+      "exit": "0x00000000",
+      "witness": [
+        "[1] PASS new-Console original process completion authorizes only the registered live worker",
+        "[3] PASS new-Console original process completion authorizes only the registered live worker",
+        "[5] PASS new-Console original process completion authorizes only the registered live worker",
+        "[6] PASS DOS Get replaces previous request on resident-worker reuse",
+        "[7] PASS WOW request/worker rejects valid character frontend/context without changing original WOW Get/Exit",
+        "[8] PASS WOW task close binds opaque management identity, delivers once, retries only on later intent and retires safely",
+        "[9] PASS rejected ExitVDM preserves both observed WOW tickets and parent wait",
+        "[10] PASS WOW startup authentication, wait-only notification and immediate-completion latch",
+        "[11] PASS reused WOW gets a fresh receipt/latch; stale startup identity rejected",
+        "[12] PASS reused WOW receipt mismatch, retired task and worker reuse checked",
+        "[13] PASS failed WOW completion has no startup acknowledgement; late report rejected",
+        "[14] PASS closing original WOW head rejects new task without publishing a record",
+        "[15] PASS: original Check/Update/Get/ExitVDM lifecycle completes through authenticated worker binding"
+      ],
+      "report": "build/t485-s24/p20/default.txt"
+    },
+    {
+      "case": "native-worker",
+      "exit": "0x00000000",
+      "witness": [
+        "[0] PASS independent native worker: reservation/authentication, same-root copied command and negative capabilities, no guest"
+      ],
+      "report": "build/t485-s24/p20/native-worker.txt"
+    },
+    {
+      "case": "native-backend",
+      "exit": "0x00000000",
+      "witness": [
+        "[0] PASS native backend registry: rejects unreserved backend registration"
+      ],
+      "report": "build/t485-s24/p20/native-backend.txt"
+    },
+    {
+      "case": "session",
+      "exit": "0x00000000",
+      "witness": [
+        "[0] PASS monitor restores exact input mode after ESCr",
+        "[1] PASS actual standalone native monitor: exact title/footer, disconnected survival"
+      ],
+      "report": "build/t485-s24/p20/session.txt"
+    }
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "6BC9A21FE5E6F5D03610B1D3A2DC1098B9E9EF18E03F90EF8C4F0B62303A658E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "6BC9A21FE5E6F5D03610B1D3A2DC1098B9E9EF18E03F90EF8C4F0B62303A658E"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "043AD3D0D85F187CB123B71466B00D4E7464DE3EBD8DCB239C08AD8E0991F29C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "043AD3D0D85F187CB123B71466B00D4E7464DE3EBD8DCB239C08AD8E0991F29C"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "98270004377B9EDCF8789D026C77AD5C4551B63E9179E644E360022833782FEA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "98270004377B9EDCF8789D026C77AD5C4551B63E9179E644E360022833782FEA"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "84235FE7D00B95FB00067C063DA4E1300C4346192942360258E645F0F3A35070"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "84235FE7D00B95FB00067C063DA4E1300C4346192942360258E645F0F3A35070"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "7A1AC847942882E6F6E67CE3B0AC4F23E99726E6F68E254B4FCE9386AFB56FF1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "7A1AC847942882E6F6E67CE3B0AC4F23E99726E6F68E254B4FCE9386AFB56FF1"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "061F8BF99AB056E70C5E43B249F91BA68D62F3BD81E24A2EF2B20EA212FD9404"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "061F8BF99AB056E70C5E43B249F91BA68D62F3BD81E24A2EF2B20EA212FD9404"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "970E236DB84A1DE8D21AAA13954730273A2DD76A3ECFC07A40625512D96F929A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "970E236DB84A1DE8D21AAA13954730273A2DD76A3ECFC07A40625512D96F929A"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "706044CE8BDEEBB37FE3DA1AF0277A856CCBA9ED5421D5C7510370F869088063"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "706044CE8BDEEBB37FE3DA1AF0277A856CCBA9ED5421D5C7510370F869088063"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "4C2635B9223F6027BB5E0E1C789233D62D40AACD139CD9805CF77BE72BA2CD23"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "4C2635B9223F6027BB5E0E1C789233D62D40AACD139CD9805CF77BE72BA2CD23"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "B0351A91C4BB60F6EE74B22EECA241ECB149054F4E79E44E670C11B31A85A52F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "B0351A91C4BB60F6EE74B22EECA241ECB149054F4E79E44E670C11B31A85A52F"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "A0E5BF5CA4C62A0E2035DDA567F14DA8163602A4F6A19A2DD5169BC03FB84903"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "A0E5BF5CA4C62A0E2035DDA567F14DA8163602A4F6A19A2DD5169BC03FB84903"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "9EE10BAA2321CB422178D8F69B0D8EA9CC4644DAA4BE5D64FAA2FD0457610212"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "9EE10BAA2321CB422178D8F69B0D8EA9CC4644DAA4BE5D64FAA2FD0457610212"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "D0EDBC6DE035562A70882876C9CD9E05A381995714C5F676F9C5ABD0B5682EB4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "D0EDBC6DE035562A70882876C9CD9E05A381995714C5F676F9C5ABD0B5682EB4"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0
+}

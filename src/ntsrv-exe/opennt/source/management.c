@@ -20,7 +20,6 @@ static OPENNT_BASE_WORKER_WATCH *service_find_management_watch_for_console(
     OPENNT_BASE_SERVICE *service,HANDLE console);
 static void service_copy_vdm_management_record(OPENNT_BASE_WORKER_WATCH *watch,
     OPENNT_BASE_WORKER_INFO *item);
-static void service_sort_management_records(OPENNT_BASE_WORKER_INFO *entries,uint32_t count);
 static void service_copy_win32record(OPENNT_BASE_CONNECTION *native,
     OPENNT_BASE_WORKER_INFO *item);
 static void service_copy_worker(OPENNT_BASE_WORKER_WATCH *,OPENNT_BASE_WORKER_INFO *);
@@ -370,20 +369,6 @@ static void service_copy_vdm_management_record(OPENNT_BASE_WORKER_WATCH *watch,
         }
     }
     RtlLeaveCriticalSection(&BaseSrvDOSCriticalSection);
-}
-
-static void service_sort_management_records(OPENNT_BASE_WORKER_INFO *entries,uint32_t count)
-{
-    uint32_t index,insert;
-    /* Original lists are ownership chains, not a UI ordering contract. */
-    for (index=1;index<count;++index) {
-        OPENNT_BASE_WORKER_INFO value=entries[index];
-        for (insert=index;insert &&
-            (entries[insert-1].sequence>value.sequence ||
-             (entries[insert-1].sequence==value.sequence && entries[insert-1].task>value.task));--insert)
-            entries[insert]=entries[insert-1];
-        entries[insert]=value;
-    }
 }
 
 static void service_copy_win32record(OPENNT_BASE_CONNECTION *native,
@@ -847,30 +832,4 @@ done:
     LeaveCriticalSection(&service->lock);
     if(rows)HeapFree(GetProcessHeap(),0,rows);
     return error;
-}
-
-DWORD OpenNtBaseServiceSnapshot(OPENNT_BASE_SERVICE *service,uint64_t *epoch,
-    OPENNT_BASE_WORKER_INFO *entries,uint32_t capacity,uint32_t *count)
-{
-    LIST_ENTRY *link;
-    uint32_t needed=0,index=0;
-    if (!service || !epoch || !count) return ERROR_INVALID_PARAMETER;
-    *count=0; *epoch=0;
-    EnterCriticalSection(&service->lock);
-    for (link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) ++needed;
-    *epoch=service->management_epoch;
-    *count=needed;
-    if (needed>capacity || (needed && !entries)) {
-        LeaveCriticalSection(&service->lock);
-        return ERROR_INSUFFICIENT_BUFFER;
-    }
-    for (link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        OPENNT_BASE_WORKER_INFO *item=&entries[index++];
-        service_copy_worker(watch,item);
-    }
-    *count=index;
-    service_sort_management_records(entries,index);
-    LeaveCriticalSection(&service->lock);
-    return ERROR_SUCCESS;
 }

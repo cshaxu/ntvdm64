@@ -1056,6 +1056,21 @@ static int wow_window_child(DWORD parent)
     DestroyWindow(window);return 0;
 }
 
+/* Inspect worker rows from the same tree used by production management RPC. */
+static DWORD snapshot_worker(OPENNT_BASE_SERVICE *service,uint64_t *epoch,
+    OPENNT_BASE_WORKER_INFO *worker,uint32_t *count)
+{
+    OPENNT_BASE_WORKER_INFO *tree=NULL;
+    uint32_t rows=0;
+    DWORD error=OpenNtBaseServiceSnapshotCopy(service,epoch,&tree,&rows);
+    *count=0;ZeroMemory(worker,sizeof(*worker));
+    if(!error)for(uint32_t i=0;i<rows;++i)if(tree[i].key.category==MANAGEMENT_WORKER) {
+        if(!*count)*worker=tree[i];
+        ++*count;
+    }
+    if(tree)HeapFree(GetProcessHeap(),0,tree);
+    return error;
+}
 int main(int argc,char **argv)
 {
     OPENNT_BASE_SERVICE *service=NULL;
@@ -1224,7 +1239,7 @@ int main(int argc,char **argv)
         CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&worker,&workerGeneration));
         CHECK(OpenNtBaseServiceWorkerReservation(worker,&claimed,&task,&console));
         CHECK(claimed==reservation && !task && console && !DOSHead && !BaseSrvFindSharedWowBySequence(wowGeneration));
-        CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+        CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
         CHECK(workerInfoCount==1 && workerInfo.kind==2 && workerInfo.sequence==workerGeneration &&
             workerInfo.process_id==child.dwProcessId && workerInfo.state);
         /* Cancellation before backend registration has its own isolated
@@ -1351,7 +1366,7 @@ int main(int argc,char **argv)
                 /* Bind precedes resume; it publishes only the admitted Direct
                  * target identity, never a sampled Console participant. */
                 CHECK(ResumeThread(laterChild.hThread)!=(DWORD)-1);
-                CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+                CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
                 CHECK(workerInfoCount==1 && workerInfo.kind==
                     (sizeof(void *)==8 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32) &&
                     workerInfo.stack_depth==1 &&
@@ -1406,7 +1421,7 @@ int main(int argc,char **argv)
                     CHECK(OpenNtBaseServiceFinishNativeRequest(launcher,GetCurrentProcessId(),launcherGeneration,
                         test_native_request,&exit_code,&target_completed)==ERROR_NOT_FOUND);
                     CHECK(!exit_code && !target_completed);}
-                CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+                CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
                 /* The still-live native process is not a broker task after
                  * its Direct receipt completes. Windows owns its lifetime. */
                 CHECK(workerInfoCount==1 && workerInfo.state && !workerInfo.stack_depth &&
@@ -1418,7 +1433,7 @@ int main(int argc,char **argv)
              * the old resident worker to switch to a different root. */
             CHECK(!OpenNtBaseServiceRegisterNativeBackend(worker,child.dwProcessId,workerGeneration,
                 capability));
-            CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+            CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
             /* Re-registering presentation does not turn an ordinary attached
              * native process into a broker Direct task. */
             CHECK(workerInfoCount==1 && workerInfo.kind==2 && !workerInfo.stack_depth &&
@@ -1503,7 +1518,7 @@ int main(int argc,char **argv)
             CHECK(WaitForSingleObject(laterChild.hProcess,5000)==WAIT_OBJECT_0);
             /* No Job observer is admitted: exit does not complete an invented
              * Win32Record or change the already READY resident worker. */
-            CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+            CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
             CHECK(workerInfoCount==1 && workerInfo.state && !workerInfo.stack_depth &&
                 !workerInfo.task);
             CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
@@ -1521,7 +1536,7 @@ int main(int argc,char **argv)
         CHECK(!initial_root);
         {DWORD deadline=GetTickCount()+5000;
             while(!OpenNtBaseServiceIsEmpty(service) && (LONG)(deadline-GetTickCount())>0)Sleep(10);}
-        CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+        CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
         CHECK(!workerInfoCount && !DOSHead && !BaseSrvFindSharedWowBySequence(wowGeneration) && OpenNtBaseServiceIsEmpty(service));
         {
             OPENNT_BASE_WORKER_INFO *tree=NULL;uint32_t count=0;uint64_t epoch=0;
@@ -1552,7 +1567,7 @@ int main(int argc,char **argv)
          * reserved registration/rebind path is exercised by --native-worker. */
         CHECK(OpenNtBaseServiceRegisterNativeBackend(worker,child.dwProcessId,workerGeneration,
             capability)==ERROR_INVALID_STATE);
-        CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+        CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
         CHECK(!workerInfoCount);
         CHECK(!OpenNtBaseServiceDisconnect(worker));worker=NULL;
         CHECK(!OpenNtBaseServiceDisconnect(launcher));launcher=NULL;
@@ -2224,12 +2239,8 @@ int main(int argc,char **argv)
         CloseHandle(ui);
     }
     CHECK(claimed==reservation && task==reply.u.CheckVDM.iTask && console!=NULL);
-    /* The management plane copies a server-owned worker projection.  First
-     * probe the count, then require the same broker generation/sequence
-     * which original BaseSrv assigned at authenticated registration. */
-    CHECK(OpenNtBaseServiceSnapshot(service,&managementEpoch,NULL,0,&workerInfoCount)==ERROR_INSUFFICIENT_BUFFER);
-    CHECK(managementEpoch!=0 && workerInfoCount==1);
-    CHECK(OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount)==ERROR_SUCCESS);
+    /* Check the production tree against authenticated worker registration. */
+    CHECK(snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount)==ERROR_SUCCESS);
     CHECK(workerInfoCount==1 && workerInfo.sequence==workerGeneration &&
         workerInfo.started_filetime!=0 && !wcscmp(workerInfo.image,L"MEM.EXE"));
     {
@@ -2836,7 +2847,7 @@ int main(int argc,char **argv)
     swprintf_s(wowWindowName,80,L"ntvdm-wow-fixture-%lu",wowChild.dwProcessId);
     wowExecWindow=FindWindowExW(HWND_MESSAGE,NULL,L"STATIC",wowWindowName);CHECK(wowExecWindow);
     CHECK(OpenNtBaseServiceConnect(service,wowChild.hProcess,&wowWorker,&wowGeneration)==ERROR_SUCCESS);
-    CHECK(!OpenNtBaseServiceSnapshot(service,&managementEpoch,&workerInfo,1,&workerInfoCount));
+    CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
     CHECK(workerInfoCount==1 && workerInfo.kind==1 && workerInfo.stack_depth==1 &&
         workerInfo.task==wowTask);
     CHECK(OpenNtBaseServiceWowStarted(launcher,GetCurrentProcessId(),launcherGeneration,

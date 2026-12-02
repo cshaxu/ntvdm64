@@ -63,10 +63,7 @@ DWORD OpenNtBaseServiceWorkerIoReleaseEvent(OPENNT_BASE_CONNECTION *,DWORD,DWORD
 DWORD OpenNtBaseServiceReconcileFrontends(OPENNT_BASE_SERVICE *);
 /* Management callers are authenticated by transport. Wire close resolves a
  * full service/node identity and pins the actual object under the same lock.
- * Snapshot is the worker-only local compatibility projection; SnapshotCopy
- * returns the complete management tree used by production RPC. */
-DWORD OpenNtBaseServiceSnapshot(OPENNT_BASE_SERVICE *,uint64_t *epoch,
-    OPENNT_BASE_WORKER_INFO *entries,uint32_t capacity,uint32_t *count);
+ * SnapshotCopy returns the complete management tree used by production RPC. */
 /* Atomic owner-side allocation/copy; caller owns the returned process-heap
  * block. Outputs are empty on failure. Original projection and locks remain
  * with the service; RPC serialization never traverses live service lists. */
