@@ -54,9 +54,8 @@ static BOOL finish(BOOL created,DWORD flags,PROCESS_INFORMATION *child,BOOL laun
     if(!error && !(flags&CREATE_SUSPENDED) && ResumeThread(child->hThread)==(DWORD)-1)
         error=GetLastError();
     if(error) {
-        TerminateProcess(child->hProcess,error);
-        CloseHandle(child->hThread);CloseHandle(child->hProcess);
-        ZeroMemory(child,sizeof(*child));SetLastError(error);return FALSE;
+        (void)nthook_abort_child(child,error);
+        return FALSE;
     }
     SetLastError(saved);return TRUE;
 }

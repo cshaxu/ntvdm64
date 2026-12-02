@@ -8,6 +8,8 @@ static FILE *log_file;
 static volatile LONG checks,failures,completed_resume_count,completed_direct_count,completed_cleanup_count;
 static unsigned serial;
 static DWORD completion_error,observed_broker_fault;
+static BOOL reject_target;
+static HANDLE rejected_target;
 static DWORD completed_exit,completed_io_error,completed_io_flags;
 typedef struct startup_observation {
     HANDLE ready,target,receipt;
@@ -29,7 +31,14 @@ DWORD ntvwm_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error
     InterlockedIncrement(&completed_direct_count);return completion_error;
 }
 DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receipt)
-{ return request && target && receipt ? ERROR_SUCCESS : ERROR_INVALID_PARAMETER; }
+{
+    if(reject_target) {
+        CHECK(DuplicateHandle(GetCurrentProcess(),target,GetCurrentProcess(),
+            &rejected_target,SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0));
+        return ERROR_ACCESS_DENIED;
+    }
+    return request && target && receipt ? ERROR_SUCCESS : ERROR_INVALID_PARAMETER;
+}
 
 /* Substitute the authenticated RPC carrier only. Observations are local typed
  * handles, not old control headers or trusted sender-local handle numbers. */
@@ -367,6 +376,29 @@ static void gui_startup_failure_cleans_request(void)
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_after));
     fprintf(log_file,"GUI-failed-start handles-before=%lu handles-after=%lu\n",handles_before,handles_after);
 }
+static void rejected_startup_retires_child(void)
+{
+    ntvwm_executions *owner=NULL;BYTE *payload=NULL;DWORD bytes;unsigned id=0;
+    CHECK(!ntvwm_executions_open(&owner));if(!owner)return;
+    reject_target=TRUE;
+    if(!make_target_packet(L"--held-target",NULL,&payload,&bytes)) {
+        id=submit_kind(owner,payload,bytes,SENDER_ACCESS,0,1,TRUE);
+        if(id) {
+            startup_observation *result=collect(id);
+            CHECK(result && result->status==ERROR_ACCESS_DENIED && !result->target && !result->receipt);
+            CHECK(!ntvwm_executions_wait_idle(owner));
+            CHECK(rejected_target!=NULL);
+            if(rejected_target) {
+                DWORD code=0;
+                CHECK(WaitForSingleObject(rejected_target,0)==WAIT_OBJECT_0);
+                CHECK(GetExitCodeProcess(rejected_target,&code) && code==ERROR_ACCESS_DENIED);
+            }
+        }
+    }
+    ntvwm_executions_close(owner);reject_target=FALSE;
+    if(rejected_target)CloseHandle(rejected_target);rejected_target=NULL;
+    if(id)dispose_observation(id);if(payload)HeapFree(GetProcessHeap(),0,payload);
+}
 static void gui_startup_releases_execution(void)
 {
     ntvwm_executions *owner=NULL;BYTE *payload=NULL;DWORD bytes;unsigned id=0;
@@ -427,6 +459,7 @@ int wmain(int argc,WCHAR **argv)
     gui_startup_releases_execution();
     {unsigned attempt;for(attempt=0;attempt<8;++attempt)gui_startup_failure_cleans_request();}
     no_launch_failure(FALSE);no_launch_failure(TRUE);broker_completion_failure_stops_reentry();
+    rejected_startup_retires_child();
     target_case(FALSE,0,0);target_case(FALSE,ERROR_WRITE_FAULT,0);
     target_case(FALSE,ERROR_BROKEN_PIPE,0);target_case(FALSE,0,RPC_S_SERVER_UNAVAILABLE);
     resume_barrier(ERROR_SUCCESS,ERROR_SUCCESS);resume_barrier(ERROR_ACCESS_DENIED,ERROR_SUCCESS);

@@ -53,10 +53,8 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     if(!error && !(flags&CREATE_SUSPENDED) && ResumeThread(process->hThread)==(DWORD)-1)
         error=GetLastError();
     if(error){
-        TerminateProcess(process->hProcess,error);
-        WaitForSingleObject(process->hProcess,INFINITE);
-        CloseHandle(process->hThread);CloseHandle(process->hProcess);
-        ZeroMemory(process,sizeof(*process));SetLastError(error);return FALSE;
+        (void)nthook_abort_child(process,error);
+        return FALSE;
     }
     return TRUE;
 }

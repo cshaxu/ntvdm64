@@ -7,6 +7,32 @@
 #include "common/native_image.h"
 #include "lib-win32/process-image/image.h"
 #include <wchar.h>
+#include <stdio.h>
+DWORD nthook_abort_child(PROCESS_INFORMATION *child,DWORD startup_error)
+{
+    DWORD error=ERROR_SUCCESS;
+    if(child->hProcess) {
+        BOOL terminated=TerminateProcess(child->hProcess,startup_error);
+        DWORD termination_error=terminated ? ERROR_SUCCESS : GetLastError();
+        /* Failed termination must not turn into an infinite wait. A racing
+         * natural exit is nevertheless a completed rollback. */
+        DWORD wait=WaitForSingleObject(child->hProcess,terminated ? 5000 : 0);
+        if(wait!=WAIT_OBJECT_0) {
+            error=termination_error ? termination_error :
+                wait==WAIT_TIMEOUT ? ERROR_TIMEOUT : GetLastError();
+            char message[160];
+            sprintf_s(message,sizeof(message),
+                "Native child rollback unconfirmed: pid=%lu startup=%lu cleanup=%lu\n",
+                child->dwProcessId,startup_error,error);
+            OutputDebugStringA(message);
+        }
+    }
+    if(child->hThread)CloseHandle(child->hThread);
+    if(child->hProcess)CloseHandle(child->hProcess);
+    ZeroMemory(child,sizeof(*child));
+    SetLastError(startup_error);
+    return error;
+}
 DWORD nthook_launcher_target(HANDLE child,const nthook_context *context,BOOL *launcher)
 {
     WCHAR actual[MAX_PATH+32];DWORD error=ERROR_SUCCESS;

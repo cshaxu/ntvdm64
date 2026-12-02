@@ -113,13 +113,13 @@ static DWORD launch_request(ntvwm_execution *request,BYTE *payload,DWORD bytes,
         if(!error)error=OpenNtBaseClientBindNativeTarget(request->request,process.hProcess,receipt);
         if(!error && ResumeThread(process.hThread)==(DWORD)-1)error=GetLastError();
         if(local_payload)HeapFree(GetProcessHeap(),0,local_payload);
-        if(process.hThread)CloseHandle(process.hThread);
-        if(!error)*target=process.hProcess;
-        else if(process.hProcess) {
+        if(!error) {
+            if(process.hThread)CloseHandle(process.hThread);
+            *target=process.hProcess;
+        } else {
             /* The target has not been handed off until ResumeThread succeeds.
              * This is the one permitted startup rollback, never a tree kill. */
-            (void)TerminateProcess(process.hProcess,error ? error : ERROR_OPERATION_ABORTED);
-            CloseHandle(process.hProcess);
+            (void)nthook_abort_child(&process,error);
         }
     }
 done:

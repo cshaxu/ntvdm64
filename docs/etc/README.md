@@ -2763,3 +2763,4 @@ post-publication targeted checks.
 - [S24 P12 registry output validation](evidence/t485-s24/p12.md).
 - [S24 P13 identical setter branch](evidence/t485-s24/p13.md).
 - [S24 P14 invocation-owned tracing](evidence/t485-s24/p14.md).
+- [S24 P16 native startup rollback](evidence/t485-s24/p16.md).

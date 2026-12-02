@@ -1,0 +1,256 @@
+{
+  "item": "M0 T485 S24 P16 Q031",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "tests": [
+    {
+      "case": "rollback",
+      "report": "build/t485-s24/p16/x86-rollback.txt",
+      "output": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] NATIVE-ROLLBACK-PASS assertions=27\r\n",
+      "architecture": "x86"
+    },
+    {
+      "case": "install",
+      "report": "build/t485-s24/p16/x86-install.txt",
+      "output": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] case=context install=0 exit=0\r\n[1] case=separate-context install=0 exit=0\r\n[2] case=grandchild install=87 exit=4294967295\r\n[3] case=nested install=0 exit=0\r\n[4] case=legacy-request install=0 exit=0\r\n[5] case=ansi install=0 exit=0\r\n[6] case=cmd install=0 exit=0\r\n[7] case=attributes install=0 exit=0\r\n[8] case=cui-to-gui install=0 exit=0\r\n[9] case=nested install=0 exit=0\r\n[10] case=gui-to-cui install=0 exit=0\r\n[11] case=gui install=0 exit=0\r\n[12] case=alternate \"O:/tmp/s24p16-native/x64/system32/nthook-install-test.exe\" \"O:\\tmp\\s24p16-native\\x86\\system32\\nthook-ins\r\n[13] tall-test.exe\" install=0 exit=0\r\n[14] case=nested install=0 exit=0\r\n[15] case=nested install=0 exit=0\r\n[16] case=gui install=0 exit=0\r\n[17] helper-fault=0 error=5 elapsed=0\r\n[18] helper-fault=1 error=1460 elapsed=10016\r\n[19] helper-fault=2 error=1067 elapsed=15\r\n[20] case=grandchild install=6 exit=4294967295\r\n[21] case=grandchild install=2 exit=4294967295\r\n[22] NTHOOK-INSTALL-PASS assertions=168\r\n",
+      "architecture": "x86"
+    },
+    {
+      "case": "lifetime",
+      "report": "build/t485-s24/p16/x86-lifetime.txt",
+      "output": "RAW-CreateProcess-failure handles-before=81 handles-after=124 error=2\r\nGUI-failed-start handles-before=124 handles-after=126\r\nGUI-failed-start handles-before=126 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nGUI-failed-start handles-before=124 handles-after=124\r\nNTVWM-REQUEST-LIFETIME checks=1107 failures=0 completed=49 cancelled=16 target-survival=yes remaining-handles=0\r\n",
+      "architecture": "x86"
+    },
+    {
+      "case": "rollback",
+      "report": "build/t485-s24/p16/x64-rollback.txt",
+      "output": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] NATIVE-ROLLBACK-PASS assertions=27\r\n",
+      "architecture": "x64"
+    },
+    {
+      "case": "install",
+      "report": "build/t485-s24/p16/x64-install.txt",
+      "output": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] case=context install=0 exit=0\r\n[1] case=separate-context install=0 exit=0\r\n[2] case=grandchild install=87 exit=4294967295\r\n[3] case=nested install=0 exit=0\r\n[4] case=legacy-request install=0 exit=0\r\n[5] case=ansi install=0 exit=0\r\n[6] case=cmd install=0 exit=0\r\n[7] case=attributes install=0 exit=0\r\n[8] case=cui-to-gui install=0 exit=0\r\n[9] case=nested install=0 exit=0\r\n[10] case=gui-to-cui install=0 exit=0\r\n[11] case=gui install=0 exit=0\r\n[12] case=alternate \"O:/tmp/s24p16-native/x86/system32/nthook-install-test.exe\" \"O:\\tmp\\s24p16-native\\x64\\system32\\nthook-ins\r\n[13] tall-test.exe\" install=0 exit=0\r\n[14] case=nested install=0 exit=0\r\n[15] case=nested install=0 exit=0\r\n[16] case=gui install=0 exit=0\r\n[17] helper-fault=0 error=5 elapsed=0\r\n[18] helper-fault=1 error=1460 elapsed=10015\r\n[19] helper-fault=2 error=1067 elapsed=0\r\n[20] case=grandchild install=6 exit=4294967295\r\n[21] case=grandchild install=2 exit=4294967295\r\n[22] NTHOOK-INSTALL-PASS assertions=168\r\n",
+      "architecture": "x64"
+    },
+    {
+      "case": "lifetime",
+      "report": "build/t485-s24/p16/x64-lifetime.txt",
+      "output": "RAW-CreateProcess-failure handles-before=61 handles-after=105 error=2\r\nGUI-failed-start handles-before=105 handles-after=107\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=105\r\nGUI-failed-start handles-before=105 handles-after=107\r\nGUI-failed-start handles-before=106 handles-after=105\r\nNTVWM-REQUEST-LIFETIME checks=1107 failures=0 completed=49 cancelled=16 target-survival=yes remaining-handles=0\r\n",
+      "architecture": "x64"
+    }
+  ],
+  "product_status": "passed",
+  "publication": [
+    {
+      "sha256": "9E7B39B0FCC779DB9425AB932A75A61BA123BC369E5090AD3F58E15F60412C84",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "9E7B39B0FCC779DB9425AB932A75A61BA123BC369E5090AD3F58E15F60412C84",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "1D766104F0017B20C58216482889C9949C66EDF20C787E881F3C2E35FC06503A",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "1D766104F0017B20C58216482889C9949C66EDF20C787E881F3C2E35FC06503A",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "F75159B7BCBA291638D7855D3CBA9453B6206F73AD831436666F6854678C40F2",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "F75159B7BCBA291638D7855D3CBA9453B6206F73AD831436666F6854678C40F2",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "23E38C1FB5BBF9E015C65EE4A16AC9136C4663A2478629EC14609C5D07798BF2",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "23E38C1FB5BBF9E015C65EE4A16AC9136C4663A2478629EC14609C5D07798BF2",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "F4A1C97B9D96742E77D260DFA2A8DB112F8C0603CDB8F97FE0ABA8F912BABC76",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "F4A1C97B9D96742E77D260DFA2A8DB112F8C0603CDB8F97FE0ABA8F912BABC76",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "D94BAA188565D93E4513784B7DB553C3EA95AFE1B6147CECD5C19F06A0B23C8D",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "D94BAA188565D93E4513784B7DB553C3EA95AFE1B6147CECD5C19F06A0B23C8D",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "BC60EAE4236651C87EC3E565CD25681BF7B715F60B47A8E34811FA9E746FBD85",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "BC60EAE4236651C87EC3E565CD25681BF7B715F60B47A8E34811FA9E746FBD85",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "F40DC956A450F49C440C745AC35DCCE8F7BA13D3CEE74F9EF51C17BC88795949",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "F40DC956A450F49C440C745AC35DCCE8F7BA13D3CEE74F9EF51C17BC88795949",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "E09F5E94C4608645CD8202B2F5C2519685E401D210DDF4BC1470C7022D2EF452",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "E09F5E94C4608645CD8202B2F5C2519685E401D210DDF4BC1470C7022D2EF452",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "B90A5EC76CFAC6403834A58CE3883B6D944F4E6D7F0F004A340287E11FD471D9",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "B90A5EC76CFAC6403834A58CE3883B6D944F4E6D7F0F004A340287E11FD471D9",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "AB27BC1B42B1899EAF2A96E3B88E4F6DCA195DA5135639D7703373C2F006EFCE",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "AB27BC1B42B1899EAF2A96E3B88E4F6DCA195DA5135639D7703373C2F006EFCE",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "BB0B65E7B0239A80E4116693E8F421B5D934FAD38C6C59E301F81346B90BA02F",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "BB0B65E7B0239A80E4116693E8F421B5D934FAD38C6C59E301F81346B90BA02F",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "A0C334AA462489F067241E9E2EB29206883C571FA48C03985CCA50571093F4FF",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "A0C334AA462489F067241E9E2EB29206883C571FA48C03985CCA50571093F4FF",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "lines": 0,
+    "points": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "rollback_sites_consolidated": 3,
+  "product": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1370,
+      "CleanupMs": 478,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 19850,
+      "CleanupMs": 502,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 18768,
+      "CleanupMs": 418,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19232,
+      "CleanupMs": 435,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 294,
+      "CleanupMs": 437,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65514,
+      "CleanupMs": 446,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41204,
+      "CleanupMs": 392,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 38353,
+      "CleanupMs": 415,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "limitations": [
+    "No artificial post-TerminateProcess timeout or WAIT_FAILED injection. Real insufficient-rights failure is tested.",
+    "First temporary runner attempt failed before creating a stage because its path was escaped incorrectly; corrected before native cases.",
+    "Required process-terminal suspended-thread carrier retained. Final S24 Full remains pending."
+  ]
+}

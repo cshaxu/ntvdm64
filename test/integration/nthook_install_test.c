@@ -11,6 +11,46 @@ static void check(BOOL condition,PCSTR message)
     ++assertions;
     if(!condition){fprintf(stderr,"FAIL: %s (%lu)\n",message,GetLastError());ExitProcess(1);}
 }
+static void rollback_cases(PCWSTR image)
+{
+    for(unsigned kind=0;kind<3;++kind) {
+        STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION target={0};
+        WCHAR command[MAX_PATH+32];HANDLE witness=NULL;
+        swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" held-helper",image);
+        check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+            NULL,NULL,&startup,&target),"create rollback target");
+        check(DuplicateHandle(GetCurrentProcess(),target.hProcess,GetCurrentProcess(),
+            &witness,0,FALSE,DUPLICATE_SAME_ACCESS),"pin rollback identity");
+        if(kind==1) {
+            check(TerminateProcess(witness,37),"prepare exited target");
+            check(WaitForSingleObject(witness,10000)==WAIT_OBJECT_0,"prepare confirmed exit");
+        } else if(kind==2) {
+            HANDLE limited=NULL;
+            check(DuplicateHandle(GetCurrentProcess(),target.hProcess,GetCurrentProcess(),
+                &limited,SYNCHRONIZE,FALSE,0),"remove termination authority for negative case");
+            CloseHandle(target.hProcess);target.hProcess=limited;
+        }
+        ULONGLONG begin=GetTickCount64();
+        DWORD cleanup=nthook_abort_child(&target,ERROR_DLL_INIT_FAILED),saved=GetLastError();
+        check(saved==ERROR_DLL_INIT_FAILED,"preserve original startup error");
+        check(!target.hProcess && !target.hThread && !target.dwProcessId && !target.dwThreadId,
+            "rollback consumes and clears unpublished output");
+        check(cleanup==(DWORD)(kind==2 ? ERROR_ACCESS_DENIED : ERROR_SUCCESS),"report actual rollback result");
+        if(kind==2) {
+            check(GetTickCount64()-begin<2000,"failed termination does not wait indefinitely");
+            check(WaitForSingleObject(witness,0)==WAIT_TIMEOUT,"failed rollback is not reported as exit");
+            check(TerminateProcess(witness,37),"test owner retires denied target");
+            check(WaitForSingleObject(witness,10000)==WAIT_OBJECT_0,"join denied test target");
+        } else {
+            DWORD code=0;
+            check(WaitForSingleObject(witness,0)==WAIT_OBJECT_0,"successful rollback confirms exit before return");
+            check(GetExitCodeProcess(witness,&code) && code==(DWORD)(kind==1 ? 37 : ERROR_DLL_INIT_FAILED),
+                "preserve natural exit or supplied abort status");
+        }
+        CloseHandle(witness);
+    }
+    printf("NATIVE-ROLLBACK-PASS assertions=%u\n",assertions);fflush(stdout);
+}
 static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
 {
     if(!wcscmp(mode,L"held-helper")) {
@@ -277,8 +317,8 @@ static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_
     check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"create suspended no-inherit child");
     DWORD error=nthook_install(process.hProcess,context,install_mode),result=MAXDWORD;
     if(error) {
-        check(TerminateProcess(process.hProcess,error),"abort exact unpublished fixture child");
-        check(WaitForSingleObject(process.hProcess,10000)==WAIT_OBJECT_0,"join fixture rollback");
+        check(nthook_abort_child(&process,error)==ERROR_SUCCESS,"abort and join exact unpublished fixture child");
+        check(GetLastError()==error,"rollback preserves installer error");
     }
     else {
         check(WaitForSingleObject(process.hProcess,0)==WAIT_TIMEOUT,"installer did not resume child");
@@ -288,7 +328,8 @@ static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_
         check(wait==WAIT_OBJECT_0,"child completed without timed retry");
         check(GetExitCodeProcess(process.hProcess,&result),"real Windows exit code");
     }
-    CloseHandle(process.hThread);CloseHandle(process.hProcess);
+    if(process.hThread)CloseHandle(process.hThread);
+    if(process.hProcess)CloseHandle(process.hProcess);
     printf("case=%ls install=%lu exit=%lu\n",mode,error,result);fflush(stdout);
     return error ? error : result;
 }
@@ -380,6 +421,10 @@ static void malformed(PCWSTR image,const nthook_context *context,unsigned mutati
 }
 int wmain(int argc,WCHAR **argv)
 {
+    if(argc==2 && !wcscmp(argv[1],L"rollback")) {
+        WCHAR image[MAX_PATH];check(GetModuleFileNameW(NULL,image,MAX_PATH)!=0,"rollback image");
+        rollback_cases(image);return 0;
+    }
     /* The launcher fixture observes the selected legacy image plus the exact
      * OpenNT BaseCheckVDM-style tail encoded by the Hook. */
     {
