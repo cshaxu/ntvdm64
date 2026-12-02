@@ -123,17 +123,14 @@ static int check_inner_liveness(void)
     session_initialize(&owner, 606u);
     if (!session_activate(&owner) || !session_thread_bind(&owner) ||
             !wow_user_worker_active()) return 31;
-    if (!session_request_cancellation(&owner, SESSION_CANCELLATION_REQUESTED) ||
-            wow_user_worker_active() ||
+    /* Exercise the inactive-state guard without a test-only product setter. */
+    owner.host_context.state = SESSION_STATE_CANCELLED;
+    if (wow_user_worker_active() ||
             compat_host_context_register(&owner.host_context, record_teardown, NULL))
         return 32;
     if (!session_thread_unbind(&owner) || wow_user_worker_active() ||
             !session_dispose(&owner)) return 33;
-    session_initialize(&owner, 707u);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 34;
-    session_complete(&owner, 42u);
-    if (wow_user_worker_active() || owner.completion_code != 42u ||
-            !session_thread_unbind(&owner) || !session_dispose(&owner)) return 35;
+    /* check_escape_owner covers actual completion, result and liveness. */
     return 0;
 }
 
@@ -178,16 +175,10 @@ int main(void)
         compat_host_context_register(&first.host_context, record_teardown, (void *)&one) == 0 ||
         first.host_context.cleanup_count != 2u)
         return 3;
-    session_complete(&second, 37u);
-    if (second.host_context.state != SESSION_STATE_COMPLETED || second.completion_code != 37u ||
-        session_request_cancellation(&second, SESSION_CANCELLATION_REQUESTED) != 0)
-        return 4;
     if (!compat_host_text_acquire_writable(&first.host_context, 1u, 1u, 2u, &text_writer))
         return 6;
-    if (session_request_cancellation(&first, SESSION_CANCELLATION_REQUESTED) == 0 ||
-        first.host_context.state != SESSION_STATE_CANCELLED ||
-        first.cancellation_reason != SESSION_CANCELLATION_REQUESTED ||
-        compat_host_context_register(&first.host_context, record_teardown, (void *)&one) != 0)
+    first.host_context.state = SESSION_STATE_CANCELLED;
+    if (compat_host_context_register(&first.host_context, record_teardown, (void *)&one) != 0)
         return 5;
     first.console_client = &first;
     if (session_dispose(&first) || teardown_count != 0u ||

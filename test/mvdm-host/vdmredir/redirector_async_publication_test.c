@@ -182,8 +182,9 @@ int main(void)
     check(!mvdm_redirector_async_complete(request.PrivateAsyncState, 3, 0) && m.write_count == 0,
         "stale owner epoch rejected before publication");
     --s.host_context.epoch;
-    check(session_request_cancellation(&s, SESSION_CANCELLATION_REQUESTED) &&
-        !mvdm_redirector_async_complete(request.PrivateAsyncState, 3, 0) && m.write_count == 0,
+    /* Seed the rejected owner state; no product cancellation is simulated. */
+    s.host_context.state = SESSION_STATE_CANCELLED;
+    check(!mvdm_redirector_async_complete(request.PrivateAsyncState, 3, 0) && m.write_count == 0,
         "cancelled owner rejects original completion entry");
     session_guest_memory_end(&s);
     check(!mvdm_redirector_async_complete(request.PrivateAsyncState, 3, 0) && m.write_count == 0,

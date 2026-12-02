@@ -1,0 +1,275 @@
+{
+  "item": "M0 T485 S24 P26 Q046",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixture_build_exit": 0,
+  "fixture_exit": 0,
+  "fixture_witness": [
+    {
+      "sha256": "6CF3AA80222DEA2202476E56E9B5AC0D3204D2E3F09C85E40618D871764D1AE3",
+      "pid": 20404,
+      "name": "session-lifecycle-test",
+      "exit": 0,
+      "stdout": null
+    },
+    {
+      "sha256": "5ADD9EA620CF8E926B094C50C11B80F78D9C7F545740B0D0DF3AE6B81B377619",
+      "pid": 23732,
+      "name": "guest-location-test",
+      "exit": 0,
+      "stdout": null
+    },
+    {
+      "sha256": "D9D328B14101FE3A59616EF612AC902DD7690D176005C72E6E518F2D95F93E17",
+      "pid": 26620,
+      "name": "physical-mapping-observation-test",
+      "exit": 0,
+      "stdout": "physical page binding and observation test passed\r\nPHYSICAL_ALIAS_EMPTY_CONTRACT errors=0 empty=1 null=1 invalid_owner=1 bounds=1 multi_owner=1 remap=1 teardown=1 physical_retained=1\r\n"
+    },
+    {
+      "sha256": "DC7DFEFBB41C92ECDABB04F0344D8D57899A2DF36EADDD1AD07A72E462B06DFD",
+      "pid": 7856,
+      "name": "redirector_async_publication_test",
+      "exit": 0,
+      "stdout": "PASS original request does not require Type2 extension\r\nPASS partial read completion succeeds\r\nPASS payload precedes error then count publication\r\nPASS partial read preserves actual bytes and error\r\nPASS release is idempotent and leases are closed\r\nPASS fresh LocalAlloc request needs no private-field initialization\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS Type2 rejects unreadable semaphore extension\r\nPASS oversized read publishes nothing\r\nPASS write completion does not copy staging back\r\nPASS zero read publishes only completion words\r\nPASS production thread bridge binds before direct completion\r\nPASS production thread bridge leaves parent binding unchanged\r\nPASS unbound thread cannot publish\r\nPASS failed completion does not bind caller\r\nPASS stale owner epoch rejected before publication\r\nPASS cancelled owner rejects original completion entry\r\nPASS ended guest memory cannot publish\r\nPASS final session cleanup succeeds\r\nassertions=27 failures=0\r\n"
+    }
+  ],
+  "product_exit": 0,
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1256,
+      "CleanupMs": 479,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 18452,
+      "CleanupMs": 448,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 17813,
+      "CleanupMs": 453,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 20831,
+      "CleanupMs": 459,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 196,
+      "CleanupMs": 327,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65782,
+      "CleanupMs": 443,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 42245,
+      "CleanupMs": 422,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 38512,
+      "CleanupMs": 426,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "902578CA1B76BB665265B2D38AB7CE5DF2FE77293EF5C183F931949A581FEE7C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "902578CA1B76BB665265B2D38AB7CE5DF2FE77293EF5C183F931949A581FEE7C"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "DD3E572F24BBBF496D9363527919DD028B53CD2AAACD6FCC34EC316F2C267389"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "DD3E572F24BBBF496D9363527919DD028B53CD2AAACD6FCC34EC316F2C267389"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "1250A97A292B0840AB31C748B1672381683C52095D6A2EC1E55DC962DA64B197"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "1250A97A292B0840AB31C748B1672381683C52095D6A2EC1E55DC962DA64B197"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "4E54A0C5EC7BA4D5BE84E2ACB91E2E7CA46489B43E937B3EEB411E1631321D06"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "4E54A0C5EC7BA4D5BE84E2ACB91E2E7CA46489B43E937B3EEB411E1631321D06"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "694413FEF2361C08D260CB75D364FDB53EFC4DCAD6C167ABBD1D6EFE5F121247"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "694413FEF2361C08D260CB75D364FDB53EFC4DCAD6C167ABBD1D6EFE5F121247"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "C97141A2B5C01F490FFFFDA07EAF6902FFA564124CB33AC8A174AB86C604BCC6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "C97141A2B5C01F490FFFFDA07EAF6902FFA564124CB33AC8A174AB86C604BCC6"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "CDED39A200A926799E04BA3294A17CECD92039C10BA69AAAF42B70B727D0601A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "CDED39A200A926799E04BA3294A17CECD92039C10BA69AAAF42B70B727D0601A"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "5339BB584E3E544CAA464C42551D7A053204D57E0B73BF80E9222B5F1D9B7FC1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "5339BB584E3E544CAA464C42551D7A053204D57E0B73BF80E9222B5F1D9B7FC1"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "6639FFBCD75445EBB97C3CC5CC14C0D2936B93CCC62C8E3CD4E3220B02178B1A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "6639FFBCD75445EBB97C3CC5CC14C0D2936B93CCC62C8E3CD4E3220B02178B1A"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "A709B514CAF70D429900F7A8E5AE9E844461034820972D54ACCCEBF9B1137684"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "A709B514CAF70D429900F7A8E5AE9E844461034820972D54ACCCEBF9B1137684"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "4D6D67DB07ADE89DE4A2D8EEA42FBAF9252CB7B93BF764BF80F2A599ECF0CD2F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "4D6D67DB07ADE89DE4A2D8EEA42FBAF9252CB7B93BF764BF80F2A599ECF0CD2F"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "7CABDECBC580C866BA486D286BDC135C00EEE57DA1286DA87BB8755967BE6A78"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "7CABDECBC580C866BA486D286BDC135C00EEE57DA1286DA87BB8755967BE6A78"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "1F44165485CBA57BDBE4A0835F9391A867A44AAEBCF77912635C802E9728BEA5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "1F44165485CBA57BDBE4A0835F9391A867A44AAEBCF77912635C802E9728BEA5"
+    }
+  ],
+  "mirror_delta": {
+    "lines": 0,
+    "points": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "final_sources": [
+    {
+      "sha256": "F020F2432DC2B0535359D7A8EDF8CDEA35FE261F00FB987FA2B7FDCEB9BDD2E3",
+      "path": "src/ntvdm-exe/session/session.c"
+    },
+    {
+      "sha256": "38888F2EF1E3FEF6AF145A01C68BA79BBE89A8872DC3C0545A5F74D13516A398",
+      "path": "src/ntvdm-exe/session/session.h"
+    },
+    {
+      "sha256": "7B929428374B893AFBAD7BFF7CB79C6ED15E558CDDBD4DE6DC321EAEEA39EA89",
+      "path": "test/session/session_lifecycle_test.c"
+    },
+    {
+      "sha256": "8D61237C9F70857D973C83475A64113158A7B5C54B81C143F4995343B1A78C65",
+      "path": "test/compat/physical_mapping_test.c"
+    },
+    {
+      "sha256": "985C959DB7D1DBDF96440DDD021581428D3EED2E61C4A3CA5B410E1CDA6BD01A",
+      "path": "test/adapter-mvdm-host-out/softpc/t280_s20_mvdm_guest_location_fixture.c"
+    },
+    {
+      "sha256": "88624B01302ADC7DDDA284327203E5DAB7679AD407F99B0C358BD17190872AEE",
+      "path": "test/mvdm-host/vdmredir/redirector_async_publication_test.c"
+    }
+  ],
+  "limitations": [
+    "Inactive-owner fixtures seed state; actual completion is tested through existing escape provider",
+    "No live state machine removal claimed",
+    "S24 Full remains required at closure"
+  ]
+}

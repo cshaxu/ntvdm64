@@ -114,8 +114,9 @@ int main(void)
                 !session_thread_bind(&instance)) return 22;
         lease = saved;
         if (!mvdm_guest_location_release(&lease, 0)) return 23;
-        if (!session_request_cancellation(&instance, SESSION_CANCELLATION_REQUESTED) ||
-                mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
+        /* Seed an inactive owner to test lease admission, not cancellation policy. */
+        instance.host_context.state = SESSION_STATE_CANCELLED;
+        if (mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
                     &lease) || lease.lease || lease.bytes) return 24;
     }
     if (!session_thread_unbind(&instance)) return 11;

@@ -8,7 +8,7 @@
 #include "compat/include/host_context.h"
 
 #define SESSION_MAGIC UINT32_C(0x53455353)
-#define SESSION_ABI_VERSION UINT32_C(15)
+#define SESSION_ABI_VERSION UINT32_C(16)
 #define SESSION_PRESENTATION_PALETTE_ENTRIES 256u
 #define SESSION_FIRMWARE_ROOT_BYTES COMPAT_MVDM_SYSTEM_ROOT_BYTES
 
@@ -24,11 +24,6 @@ enum session_state {
     SESSION_STATE_ACTIVE = COMPAT_HOST_CONTEXT_ACTIVE,
     SESSION_STATE_CANCELLED = COMPAT_HOST_CONTEXT_CANCELLED,
     SESSION_STATE_COMPLETED = COMPAT_HOST_CONTEXT_COMPLETED
-};
-
-enum session_cancellation_reason {
-    SESSION_CANCELLATION_NONE = 0u,
-    SESSION_CANCELLATION_REQUESTED = 1u
 };
 
 /* A session-owned explanation of the existing dispose precondition.  These
@@ -69,7 +64,6 @@ typedef struct session {
     uint32_t struct_bytes;
     uint32_t identity;
     uint32_t completion_code;
-    uint32_t cancellation_reason;
     uint32_t machine_backend;
     compat_host_context host_context;
     /* Worker-local endpoint of the authenticated run16 I/O channel. */
@@ -91,8 +85,6 @@ int session_register_thread_hook(session *instance, session_thread_bind_fn bind,
     session_thread_unbind_fn unbind, void *context);
 int session_unregister_thread_hook(session *instance, session_thread_bind_fn bind,
     session_thread_unbind_fn unbind, void *context);
-int session_request_cancellation(session *instance, uint32_t reason);
-void session_complete(session *instance, uint32_t completion_code);
 int session_dispose(session *instance);
 /* The worker supplies its own Console close operation when a client is
  * attached. It is used synchronously after registered compatibility cleanup. */

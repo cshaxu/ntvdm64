@@ -95,7 +95,8 @@ int main(int argc, char **argv)
     CHECK(session_activate(&owner) && session_thread_bind(&owner));
     CHECK(!mvdm_softpc_physical_mapping_translate(0x100005, &translated));
     CHECK(!mvdm_softpc_physical_mapping_resolve(0x400001, &resolved));
-    session_complete(&owner, 0u);
+    /* Seed the inactive-owner precondition; completion is tested via escape. */
+    owner.host_context.state = SESSION_STATE_COMPLETED;
     CHECK(VdmMapDosMemory(0x100, 0x200, 1) == (int32_t)0xc0000001u);
     CHECK(!mvdm_softpc_physical_mapping_initialize(normal, 0x800000));
     CHECK(!mvdm_softpc_physical_mapping_translate(0x100005, &translated));

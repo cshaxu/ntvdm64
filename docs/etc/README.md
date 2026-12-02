@@ -2776,3 +2776,5 @@ post-publication targeted checks.
 - [S24 P24 worker wait release](evidence/t485-s24/p24.md).
 
 - [S24 P25 unused delivery journal](evidence/t485-s24/p25.md).
+
+- [S24 P26 session facade cleanup](evidence/t485-s24/p26.md).

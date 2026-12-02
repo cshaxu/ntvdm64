@@ -90,3 +90,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P24 worker wait release](p24.md): cached build, dual publication,16 real wait lifecycles and Product8/8 passed; containing P24 commit.
 
 - [P25 unused delivery journal](p25.md): cached build, dual publication, original lifecycle, receipt/protocol fixtures and four native cases passed; containing P25 commit.
+
+- [P26 session facade cleanup](p26.md): cached build, dual13, four affected fixtures and Product8/8 passed; containing P26 commit.

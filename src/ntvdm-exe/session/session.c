@@ -66,23 +66,6 @@ int session_unregister_thread_hook(session *instance, session_thread_bind_fn bin
         compat_host_thread_unregister(&instance->host_context, bind, unbind, context);
 }
 
-int session_request_cancellation(session *instance, uint32_t reason)
-{
-    if (!session_valid(instance) || instance->host_context.state != SESSION_STATE_ACTIVE ||
-        reason != SESSION_CANCELLATION_REQUESTED) return 0;
-    instance->cancellation_reason = reason;
-    instance->host_context.state = SESSION_STATE_CANCELLED;
-    return 1;
-}
-
-void session_complete(session *instance, uint32_t completion_code)
-{
-    if (!session_valid(instance) || instance->host_context.state != SESSION_STATE_ACTIVE)
-        return;
-    instance->completion_code = completion_code;
-    instance->host_context.state = SESSION_STATE_COMPLETED;
-}
-
 static uint32_t session_dispose_reason(const session *instance)
 {
     if (!session_valid(instance)) return SESSION_DISPOSE_REASON_INVALID;
