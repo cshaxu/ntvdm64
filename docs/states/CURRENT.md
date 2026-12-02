@@ -35,45 +35,16 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 The reopened [non-production inventory](../etc/evidence/t485-s25/nonproduction-inputs.csv)
 freezes1902 tracked inputs at P25 in DIR order. P29 finished source review.
-P26–P33 dispositions and targeted verification are indexed in the
+P26–P43 dispositions and targeted verification are indexed in the
 [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
-Unchanged P25 Full results retain their package hashes.
-[P34](../etc/evidence/t485-s25/p34-result.json) completes DIR148,151–153,155,159.
-Class lookup and query, the typed predecessor, creation unwind and original
-x86 probe pass. Native class metadata mutation matches the direct host
-refusal. The1902-file ledger records99 retirements and67 verified repairs.
-[P35](../etc/evidence/t485-s25/p35-result.json) completes DIR160–162,165,172,
-181–184. Current x86 dispatch/retirement and x86/x64 callback lease cases pass.
-The ledger records107 retirements and71 verified repairs. The next group
-starts at DIR187; the full pending scope remains in the inventory.
-[P36](../etc/evidence/t485-s25/p36-result.json) completes DIR187,193,195.
-Five isolated native fixtures pass. The ledger records110 retirements and71
-verified repairs. The next ordered group starts at DIR197.
-[P37](../etc/evidence/t485-s25/p37-result.json) completes DIR197–199,226,230–232.
-Nested WOW borrow, x86 mixed ABI and both private-Console references pass.
-The ledger records114 retirements and74 verified repairs. Next DIR246.
-[P38](../etc/evidence/t485-s25/p38-result.json) completes DIR246,259,266–269,
-273. Hidden Console/GUI, original TDB parent and DLL package-scope tests pass.
-The ledger records119 retirements and77 verified repairs. Next DIR279.
-[P39](../etc/evidence/t485-s25/p39-result.json) completes DIR279,280,340,345,
-348,351. Original and real broker receipt checks, frontend and GRP pass.
-The ledger records121 retirements and80 verified repairs. Next DIR352.
-[P40](../etc/evidence/t485-s25/p40-result.json) completes 11 dispositions
-through DIR370. Real KRNLEXEC on/off and the explicit-input model pass.
-Production hashes and Full gate inputs retain P25 Full33/33 coverage.
-The ledger records121 retirements and82 verified repairs. Next DIR371.
-[P41](../etc/evidence/t485-s25/p41-result.json) completes DIR371,372,375–379.
-Application search17/17, six CPU controls, both native input controls and
-five RPC waits pass. The ledger records122 retirements and86 verified repairs.
-Next DIR381.
-[P42](../etc/evidence/t485-s25/p42-result.json) verifies DIR381–383 and
-DIR385–388. The ledger records122 retirements and92 verified repairs.
-[P43](../etc/evidence/t485-s25/p43-result.json) resolves DIR384 and DIR390
-and verifies DIR391.
+P25 Full33/33 evidence remains tied to its original package.
 [P44](../etc/evidence/t485-s25/p44-result.json) validates DIR393–397 and DIR399.
 DIR392 now reproduces both DOSONLY cases on the copied XP-compatible profile;
-normal diagnostic shutdown remains open. Ledger:1902/1902 source reviewed,
-122 retired and105 verified repairs. Next ordered group: DIR400.
+normal diagnostic shutdown remains open.
+[P45](../etc/evidence/t485-s25/p45-result.json) resolves DIR400–405 and fixes
+the selected XP DPMI watchpoint BX return. The final package passes the DPMI
+and DOS4GW affected tests. Ledger:1902/1902 source reviewed,122 retired and115
+verified repairs. The next ordered group starts at DIR409.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse
@@ -83,7 +54,7 @@ recording/playback; fixed FALSE remains, without desktop-state adaptation.
 
 Original four repairs were delivered in P1-P4; additional delivered findings
 and unchanged reviews remain in the [contract register](../etc/evidence/t485-s25/contracts.csv).
-It contains19 repair groups,15 verified unchanged groups and one owner-approved
+It contains20 repair groups,15 verified unchanged groups and one owner-approved
 unsupported journal recording/playback boundary. These are not whole-file counts.
 Detailed delivery evidence: [P1](../etc/evidence/t485-s25/p1.md), [P2](../etc/evidence/t485-s25/p2.md), [P3](../etc/evidence/t485-s25/p3.md), [P4](../etc/evidence/t485-s25/p4.md), [P5](../etc/evidence/t485-s25/p5.md), [P6](../etc/evidence/t485-s25/p6.md), [P7](../etc/evidence/t485-s25/p7.md), [P8](../etc/evidence/t485-s25/p8.md), [P9](../etc/evidence/t485-s25/p9.md), [P10](../etc/evidence/t485-s25/p10.md), [P11](../etc/evidence/t485-s25/p11.md), [P12](../etc/evidence/t485-s25/p12.md), [P13](../etc/evidence/t485-s25/p13.md), [P14](../etc/evidence/t485-s25/p14.md), [P15](../etc/evidence/t485-s25/p15.md), [P16](../etc/evidence/t485-s25/p16.md), [P17](../etc/evidence/t485-s25/p17.md).
 [P18](../etc/evidence/t485-s25/p18.md) completed cached build0,dual26 and

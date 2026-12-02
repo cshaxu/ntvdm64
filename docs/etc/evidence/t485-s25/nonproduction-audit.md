@@ -429,6 +429,24 @@ reported observer mismatch, and DOSONLY=0 retires the wrong Run16 waiter.
 The final host signal uses a DOS 8.3 name. The Windows shutdown timeout
 still occurs and remains an open diagnostic result.
 
+## P45 DPMI handle return and native fixture restoration
+
+[P45](p45-result.json) verifies DIR400–405. The original XP host installed a
+watchpoint with carry clear and returned the address high word in BX. The
+next call used BX as a slot index and rejected it. WATCH on P25 reached
+explicit removal after actual scalar, read-modify-write and REP MOVSB hits.
+Both LIFE runs independently returned the input BX of 7FF0h. On P45 the
+single success-path write supplies the selected slot. WATCH and both LIFE
+cases pass. The old status-query behavior and same-worker implicit debug
+handle cleanup are outside those assertions.
+
+The final package also passes all four INT 21h cases, four allocation exits
+with restored DPMI capacity, and DOS4GW with visible NESticle menu pixels and
+Escape hide/restore. Both publication targets match all 13 manifest hashes.
+Forced DOS, cold startup, and frontend lifetime retain their 9/12/8 passes
+from the pinned P25 package. Those test receipts retain their package
+identities. DIR406–408 already carry their verified Full evidence.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

@@ -1,1 +1,2 @@
 id,path,remaining_points,remaining_lines,necessity_evidence,minimal_alternative,owner_decision
+X08290,src/mvdm-host/dpmi32/int31.c,1,1,Real XP DOSX WATCH and LIFE fail with original BX unchanged and pass after the existing allocated slot is returned. See ../t485-s25/p45-result.json.,One register write at the existing success return with the existing Handle value.,pending

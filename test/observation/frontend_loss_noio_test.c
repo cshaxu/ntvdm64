@@ -19,18 +19,28 @@ static BOOL CALLBACK fault_window(HWND window,LPARAM context)
     if(!wcscmp(kind,L"#32770"))EnumChildWindows(window,fault_window,context);
     return TRUE;
 }
-static HANDLE find_child(DWORD parent,PCWSTR name)
+static HANDLE find_component(PCWSTR name, HANDLE exclude)
 {
     PROCESSENTRY32W entry={sizeof(entry)};
-    HANDLE snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0),worker=NULL;
+    WCHAR relative[MAX_PATH],expected[MAX_PATH];
+    DWORD exclude_pid=exclude ? GetProcessId(exclude) : 0;
+    HANDLE snapshot, result=NULL;
+    if(swprintf_s(relative,MAX_PATH,L"system32\\%ls",name)<0 ||
+        !GetFullPathNameW(relative,MAX_PATH,expected,NULL))return NULL;
+    snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
     if(snapshot==INVALID_HANDLE_VALUE) return NULL;
     if(Process32FirstW(snapshot,&entry)) do {
-        if(entry.th32ParentProcessID==parent && !_wcsicmp(entry.szExeFile,name)) {
-            worker=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_TERMINATE,FALSE,entry.th32ProcessID);
-            break;
-        }
+        WCHAR image[MAX_PATH];DWORD length=MAX_PATH;
+        HANDLE process;
+        if(entry.th32ProcessID==exclude_pid || _wcsicmp(entry.szExeFile,name))continue;
+        process=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_TERMINATE,FALSE,entry.th32ProcessID);
+        if(!process)continue;
+        if(!QueryFullProcessImageNameW(process,0,image,&length) || _wcsicmp(image,expected) ||
+            WaitForSingleObject(process,0)!=WAIT_TIMEOUT){CloseHandle(process);continue;}
+        if(result){CloseHandle(process);CloseHandle(result);result=NULL;break;}
+        result=process;
     } while(Process32NextW(snapshot,&entry));
-    CloseHandle(snapshot);return worker;
+    CloseHandle(snapshot);return result;
 }
 typedef struct test_window { DWORD pid;HWND window; } test_window;
 static BOOL CALLBACK find_test_window(HWND window,LPARAM context)
@@ -67,6 +77,7 @@ int main(int argc,char **argv)
 {
     STARTUPINFOW startup={sizeof(startup)};
     PROCESS_INFORMATION child={0},bystander={0};
+    static const WCHAR launcher[]=L"system32\\run16.exe";
     WCHAR command[1024]=L"run16.exe tests\\NOIO.COM",image[MAX_PATH];
     HANDLE file,nested=NULL,worker=NULL,frontend=NULL;
     HANDLE peer_ready=NULL,peer_go=NULL,peer_frontend=NULL;
@@ -79,6 +90,8 @@ int main(int argc,char **argv)
     BOOL worker_loss=argc>=2 && !strcmp(argv[1],"--worker-loss");
     BOOL frontend_loss=argc>=2 && !strcmp(argv[1],"--frontend-loss");
     BOOL window_verified=FALSE;
+    WCHAR result_path[MAX_PATH];
+    FILE *result_file=NULL;
     DWORD report_mode=0;BOOL have_report_mode=GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE),&report_mode);
     const char *verdict=NULL;
     const char *phase="guest-ready";
@@ -96,6 +109,11 @@ int main(int argc,char **argv)
         for(i=0;i<(DWORD)argc;++i) fprintf(stderr,"argument[%lu]=%s\n",i,argv[i]);
         return 64;
     }
+    if(GetFileAttributesW(L".ntvdm64-test-stage.json")==INVALID_FILE_ATTRIBUTES)return 64;
+    if(!spawn){
+        DWORD length=GetEnvironmentVariableW(L"MVDM_LIFETIME_RESULT",result_path,MAX_PATH);
+        if(!length || length>=MAX_PATH)return 64;
+    }
     for(i=0;i<sizeof(markers)/sizeof(markers[0]);++i) if(GetFileAttributesW(markers[i])!=INVALID_FILE_ATTRIBUTES) {
         fprintf(stderr,"Existing marker; refusing test\n");return 2;
     }
@@ -110,10 +128,12 @@ int main(int argc,char **argv)
         if(!peer_ready || !peer_go)goto cleanup;
         swprintf_s(peer_command,1536,L"run16.exe \"%ls\" --bystander %ls %ls",image,ready_name,go_name);
         peer_startup.dwFlags=STARTF_USESHOWWINDOW;peer_startup.wShowWindow=SW_HIDE;
-        if(!CreateProcessW(L"run16.exe",peer_command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,
-            NULL,NULL,&peer_startup,&bystander) ||
-            WaitForSingleObject(peer_ready,10000)!=WAIT_OBJECT_0)goto cleanup;
-        peer_frontend=find_child(bystander.dwProcessId,L"ntcon.exe");
+        if(!CreateProcessW(launcher,peer_command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,
+            NULL,NULL,&peer_startup,&bystander))goto cleanup;
+        phase="independent-session-ready";
+        if(WaitForSingleObject(peer_ready,10000)!=WAIT_OBJECT_0)goto cleanup;
+        phase="independent-frontend-identity";
+        peer_frontend=find_component(L"ntcon.exe",NULL);
         if(!peer_frontend)goto cleanup;
     }
     if(normal) {
@@ -122,7 +142,7 @@ int main(int argc,char **argv)
     }
     /* The nested launcher must inherit the authenticated frontend capability,
      * just as CMD does. The external controller has no such capability. */
-    if(!CreateProcessW(L"run16.exe",command,NULL,NULL,spawn,0,NULL,NULL,&startup,&child))
+    if(!CreateProcessW(launcher,command,NULL,NULL,spawn,0,NULL,NULL,&startup,&child))
         return 3;
     deadline=GetTickCount64()+15000;
     while(GetFileAttributesW(markers[0])==INVALID_FILE_ATTRIBUTES &&
@@ -165,9 +185,12 @@ int main(int argc,char **argv)
         nested=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
         if(!nested || WaitForSingleObject(nested,0)!=WAIT_TIMEOUT) goto cleanup;
     }
-    worker=find_child(normal ? pid : child.dwProcessId,L"ntvdm.exe");
-    frontend=find_child(child.dwProcessId,L"ntcon.exe");
-    if(!worker || !frontend) goto cleanup;
+    phase="dos-worker-identity";
+    worker=find_component(L"ntvdm.exe",NULL);
+    if(!worker)goto cleanup;
+    phase="frontend-identity";
+    frontend=find_component(L"ntcon.exe",peer_frontend);
+    if(!frontend)goto cleanup;
     if(peer_frontend && GetProcessId(peer_frontend)==GetProcessId(frontend))goto cleanup;
     if(GetEnvironmentVariableA("MVDM_LIFETIME_WINDOW",NULL,0)) {
         phase="actual-window-before-fault";
@@ -194,8 +217,12 @@ int main(int argc,char **argv)
     code=1;
     if(normal || launcher_loss){
         DWORD result;
-        if(WaitForSingleObject(child.hProcess,5000)!=WAIT_OBJECT_0 ||
-            !GetExitCodeProcess(child.hProcess,&result) || result!=(normal ? 37u : 91u))goto cleanup;
+        /* The native launcher's I/O restoration is still held by the nested
+         * DOS request. Forced launcher loss must not retire that request. */
+        if(normal){
+            if(WaitForSingleObject(child.hProcess,250)!=WAIT_TIMEOUT)goto cleanup;
+        }else if(WaitForSingleObject(child.hProcess,5000)!=WAIT_OBJECT_0 ||
+            !GetExitCodeProcess(child.hProcess,&result) || result!=91)goto cleanup;
         phase="guest-survives-launcher";
         if(WaitForSingleObject(worker,250)!=WAIT_TIMEOUT ||
             WaitForSingleObject(frontend,0)!=WAIT_TIMEOUT)goto cleanup;
@@ -209,10 +236,14 @@ int main(int argc,char **argv)
         phase="nested-dos-result";
         if(normal && (WaitForSingleObject(nested,5000)!=WAIT_OBJECT_0 ||
             !GetExitCodeProcess(nested,&result) || result!=7))goto cleanup;
-        phase="frontend-resource-lifetime";
-        if(WaitForSingleObject(frontend,8000)!=WAIT_OBJECT_0)goto cleanup;
-        verdict=normal ? "PASS direct native result 37; orphan nested DOS survives and returns 7; empty frontend retires" :
-            "PASS killed launcher preserves frontend and guest file work; frontend retires after last task";
+        phase="native-result-after-dos-return";
+        if(normal && (WaitForSingleObject(child.hProcess,5000)!=WAIT_OBJECT_0 ||
+            !GetExitCodeProcess(child.hProcess,&result) || result!=37))goto cleanup;
+        phase="resident-frontend-and-worker";
+        if(WaitForSingleObject(frontend,0)!=WAIT_TIMEOUT ||
+            WaitForSingleObject(worker,250)!=WAIT_TIMEOUT)goto cleanup;
+        verdict=normal ? "PASS nested DOS returns 7 before native launcher returns 37; frontend and worker remain resident" :
+            "PASS killed launcher exits 91; guest completes and frontend and worker remain resident";
     }else{
         DWORD result;
         phase="frontend-closes-worker";
@@ -224,10 +255,8 @@ int main(int argc,char **argv)
         verdict=worker_loss ? "PASS worker failure completes direct task with 1067 and releases frontend" :
             "PASS independent frontend death closes associated worker without guest Console I/O; task fails 1067";
     }
-    phase="worker-retirement-before-test-cleanup";
-    /* The completed task result is checked before frontend retirement. Its
-     * subsequent Console close ends the associated DOS worker, not vice versa. */
-    if(WaitForSingleObject(worker,8000)!=WAIT_OBJECT_0)goto cleanup;
+    /* The fault paths already observed affected worker exit. Normal and
+     * launcher-loss keep the still-owned Console and its worker resident. */
     if(isolated) {
         DWORD peer_code;
         phase="unrelated-session-survival";
@@ -245,17 +274,21 @@ int main(int argc,char **argv)
         if(!SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE),report_mode) ||
            !SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE),origin))goto cleanup;
     }
-    puts(verdict);
-    if(isolated)puts("PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty");
+    phase="save-assertions";
+    if(_wfopen_s(&result_file,result_path,L"wx"))goto cleanup;
+    fprintf(result_file,"%s\n",verdict);
+    if(isolated)fputs("PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty\n",result_file);
     if(window_verified)
-        puts("PASS tested frontend has actual visible Window before lifecycle transition");
-    code=0;
+        fputs("PASS tested frontend has actual visible Window before lifecycle transition\n",result_file);
+    if(!ferror(result_file))code=0;
+    if(fclose(result_file))code=1;
 cleanup:
     if(code) {
         DWORD child_code=0;
-        GetExitCodeProcess(child.hProcess,&child_code);
+        DWORD error=GetLastError();
+        if(child.hProcess)GetExitCodeProcess(child.hProcess,&child_code);
         fprintf(stderr,"FAIL phase=%s spawn=%d normal=%d child=%lu error=%lu\n",
-            phase,spawn,normal,child_code,GetLastError());
+            phase,spawn,normal,child_code,error);
         {
             HANDLE observed[]={nested,worker,frontend,peer_frontend};
             const char *names[]={"nested","worker","frontend","peer-frontend"};

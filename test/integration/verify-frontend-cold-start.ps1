@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$PackageRoot,
-    [string]$ProcessPackageRoot,
+    [Parameter(Mandatory)][string]$LogRoot,
     [Parameter(Mandatory)][string]$LogPrefix,
     [ValidateRange(1,100)][int]$Iterations=4
 )
@@ -10,23 +10,13 @@ $ErrorActionPreference='Stop'
 if($LogPrefix -notmatch '^[a-z0-9-]+$'){throw 'Invalid log prefix'}
 $PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
-$paths=@('run16.exe','ntcon.exe','ntvdm.exe','ntsrv.exe') |
-    ForEach-Object {Join-Path $PackageRoot $_}
-if($ProcessPackageRoot){
-    $ProcessPackageRoot=(Resolve-Path -LiteralPath $ProcessPackageRoot).Path
-    foreach($name in @('run16.exe','ntcon.exe','ntvdm.exe','ntsrv.exe')){
-        $physical=Join-Path $ProcessPackageRoot $name
-        if((Get-FileHash $physical).Hash -ne (Get-FileHash (Join-Path $PackageRoot $name)).Hash){
-            throw "Process package differs from launch package: $name"
-        }
-        $paths+=$physical
-    }
-}
-function Get-TestProcesses {
-    @(Get-CimInstance Win32_Process | Where-Object {$_.ExecutablePath -in $paths})
-}
-if((Get-TestProcesses).Count){throw 'Candidate package already in use'}
-if(@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'").Count){throw 'Another broker is running'}
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+$log=[IO.Path]::GetFullPath($LogRoot)
+if(!$log.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or
+   (Test-Path -LiteralPath $log)){throw 'Use a fresh build-owned log root'}
+New-Item -ItemType Directory -Path $log|Out-Null
+Assert-TestEnvironment $Observer @('private-desktop') "$log/environment.txt"
 $oldPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 try {
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
@@ -35,23 +25,19 @@ try {
             # A new broker, frontend and worker for every case. Warm successes
             # cannot stand in for startup coverage. The observer captures live
             # child stacks on timeout before this exact-package cleanup.
-            if((Get-TestProcesses).Count){throw 'Cold start prerequisite failed: previous package process is live'}
+            $stage=$null;$scope=$null
             try {
-                & "$PSScriptRoot/../../tools/audit/Verify-CommandExitStatus.ps1" `
-                    -Observer $Observer -PackageRoot $PackageRoot `
-                    -ProcessPackageRoot $ProcessPackageRoot `
+                $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+                $scope=New-IsolatedPackageScope $stage
+                Save-IsolatedPackageManifest $stage "$log/$LogPrefix-$iteration-$case.manifest.json"
+                & "$repo/tools/audit/Verify-CommandExitStatus.ps1" `
+                    -Observer $Observer -PackageRoot $stage -LogRoot $log -OrdinaryFrontend `
                     -LogPrefix "$LogPrefix-$iteration-$case" -Cases $case
             } finally {
-                foreach($entry in Get-TestProcesses){
-                    $process=Get-Process -Id $entry.ProcessId -ErrorAction SilentlyContinue
-                    if($process){
-                        try {$null=$process.Handle;$process.Kill();$null=$process.WaitForExit(5000)}
-                        finally {$process.Dispose()}
-                    }
-                }
+                try {if($scope){Stop-IsolatedPackageScope $scope}}
+                finally {if($stage){Remove-PhysicalRuntimeStage $stage}}
             }
-            if((Get-TestProcesses).Count){throw 'Candidate cleanup incomplete'}
         }
     }
-    Write-Output "PASS $($Iterations*3) isolated cold starts; this alone does not explain historical timeouts"
+    Write-Output "PASS $($Iterations*3) isolated cold starts"
 } finally {$env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate}

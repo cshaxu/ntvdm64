@@ -5317,9 +5317,9 @@ Reviewed preimage SHA256 5c47ae69cd261b0cdcbdbc939951fe761ef1b685bc35e3258d065f6
 
 dpmi32/int31.c
 
-XP byte-identical. Original selector, DOS/extended memory, interrupt, callback, virtual-interrupt and debug-register dispatch uses guest register widths and actual DOSX tables. Selected x86 debug branch obtains six DWORDs from current CCPU provider; allocation handles are x86 worker pointers, not x64-native ABI. No API constant/version transplant needed.
+Original selector, DOS/extended memory, interrupt, callback and virtual-interrupt dispatch retain the DOSX and CCPU bindings. P45 found that the selected x86 0B00h branch installed the debug register and returned the input BX unchanged. The original DOSX client then sent that value to 0B01h, which rejected it. The host now writes the selected slot to BX after the existing register update succeeds. Actual WATCH and both LIFE cases pass.
 
-Reviewed preimage SHA256 13d69fb9932c212af05fa01cb61b581b4f08eb9f7196880f8ad76bcccf9a4c2b. Current SHA256 13d69fb9932c212af05fa01cb61b581b4f08eb9f7196880f8ad76bcccf9a4c2b.
+Reviewed preimage SHA256 13d69fb9932c212af05fa01cb61b581b4f08eb9f7196880f8ad76bcccf9a4c2b. Current SHA256 f7b438000dd00633602035d3d4fcbb4485a9d40a83f7c34349cd7a9ba5f3d6d1.
 
 ### 0671 src/mvdm-host/dpmi32/modesw.c
 

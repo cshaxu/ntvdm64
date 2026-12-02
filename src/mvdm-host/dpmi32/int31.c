@@ -1183,6 +1183,7 @@ Return Value:
 #endif
 
                 if (DpmiSetDebugRegisters(DebugRegisters)) {
+                    setBX(Handle);
                     return;
                 }
                 break;

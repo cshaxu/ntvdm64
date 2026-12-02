@@ -12,12 +12,13 @@ $r=(Resolve-Path "$PSScriptRoot/../..").Path
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($r+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Use a fresh repository-build evidence directory'}
 $Observer=(Resolve-Path $Observer).Path
-$null=New-Item -ItemType Directory $root
-& "$r/tools/build-fixtures.cmd" x86 guest-forcedos
-if($LASTEXITCODE){throw 'FORCEDOS fixture build failed'}
 $cache="$r/build/.ninja/fixtures-x86/guest-probes/forcedos"
 if(!$NativeParent){$NativeParent="$r/build/.ninja/fixtures-x86/forcedos-parent.exe"}
 if(!$GenericHostDll){$GenericHostDll="$r/build/.ninja/fixtures-x86/guest-probes/generic-normal/GENHOST.DLL"}
+foreach($file in @("$cache/DUAL.EXE","$cache/PARENT.EXE",$NativeParent,$GenericHostDll)){
+ if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw 'Build the fixtures with tools\build-fixtures.cmd x86 guest-forcedos'}
+}
+$null=New-Item -ItemType Directory $root
 $NativeParent=(Resolve-Path $NativeParent).Path
 $GenericHostDll=(Resolve-Path $GenericHostDll).Path
 $template=if($Case.Contains('nested')){'PARENT.EXE'}else{'DUAL.EXE'}
@@ -27,10 +28,11 @@ if($Case.Contains('nested')){$copyArgs+=@("$cache/DUAL.EXE",'FCHILD.EXE');$input
 & "$r/tools/prepare-test-inputs.cmd" @copyArgs
 if($LASTEXITCODE){throw 'ForceDOS input preparation failed'}
 . "$r/test/observation/isolated_package_cleanup.ps1"
-$runtime=New-PhysicalRuntimeStage $PackageRoot -TestFiles $inputs
-$scope=New-IsolatedPackageScope $runtime
+$runtime=$null;$scope=$null
 $saved=@{};foreach($n in @('PATH','TEMP','TMP','MVDM_OBSERVER_PRIVATE_DESKTOP')){$saved[$n]=[Environment]::GetEnvironmentVariable($n)}
 try {
+ $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles $inputs
+ $scope=New-IsolatedPackageScope $runtime
  Save-IsolatedPackageManifest $runtime "$root/manifest.json"
  $target=if($Case.Contains("native")){"$runtime/tests/PARENT.EXE"}else{"$runtime/tests/DUAL.EXE"}
  $flags=if($Case -ne 'normal'){'0x2000'}else{'0'}
@@ -40,6 +42,7 @@ try {
  if($LASTEXITCODE){throw 'Observer failed'}
  Copy-Item "$runtime/tests/output.txt" "$root/output.txt"
  $report=Get-Content "$root/observer.txt" -Raw
+ if($report -notmatch '(?m)^result=exited\r?$'){throw 'ForceDOS observer did not record an actual exit'}
  if($Case.Contains('native')) {
   if($report -notmatch 'exit=0x0000005a'){throw 'Native PE route changed'}
  } elseif($flags -ne '0' -and $Case -ne 'sequence') {
@@ -64,6 +67,9 @@ try {
  }
  'PASS '+$Case | Set-Content "$root/result.txt"
 } finally {
- try {Stop-IsolatedPackageScope $scope;Remove-PhysicalRuntimeStage $runtime}
- finally {foreach($n in $saved.Keys){[Environment]::SetEnvironmentVariable($n,$saved[$n])}}
+ try {if($scope){Stop-IsolatedPackageScope $scope}}
+ finally {
+  foreach($n in $saved.Keys){[Environment]::SetEnvironmentVariable($n,$saved[$n])}
+  if($runtime){Remove-PhysicalRuntimeStage $runtime}
+ }
 }
