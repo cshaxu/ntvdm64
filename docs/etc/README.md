@@ -2796,3 +2796,5 @@ post-publication targeted checks.
 - [S24 P34 launcher cleanup](evidence/t485-s24/p34.md).
 
 - [S24 P35 input watcher join](evidence/t485-s24/p35.md).
+
+- [S24 P36 class capture disposition](evidence/t485-s24/p36.md).

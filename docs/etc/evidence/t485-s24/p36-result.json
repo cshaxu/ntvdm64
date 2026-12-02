@@ -1,0 +1,153 @@
+{
+  "build_exit": 0,
+  "production_changes": 0,
+  "disposition": "retain-current-implementation-removal-disproved",
+  "mirror_points_delta": 0,
+  "item": "M0 T485 S24 P36 Q058a",
+  "mirror_lines_delta": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5222D986973AA6F4D23880D0D4AFBD9E3F274624537DD13D0F175D675FE75760"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5222D986973AA6F4D23880D0D4AFBD9E3F274624537DD13D0F175D675FE75760"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "B05B112E8CE70DA336C5CD676EDDE4B4846042B6B1AEA1342CDEB06C369E7027"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "B05B112E8CE70DA336C5CD676EDDE4B4846042B6B1AEA1342CDEB06C369E7027"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "F8D3379790739E0BF94FF7C2A429499680BED6E367C2966DAA51A710AC211141"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "F8D3379790739E0BF94FF7C2A429499680BED6E367C2966DAA51A710AC211141"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "0D4CEDDE4085B7592CD51F589354ED4D31BF4421377F57FE0AB936A409119DBA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "0D4CEDDE4085B7592CD51F589354ED4D31BF4421377F57FE0AB936A409119DBA"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "07C400CE7D7859E836FC9311D630987B67F04E1490BCCE9F7184BBA6467B56BD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "07C400CE7D7859E836FC9311D630987B67F04E1490BCCE9F7184BBA6467B56BD"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "1A282DCDEB1BBE6A8AC6D4568CA68E4647B38094940046B0B9956FACC421DE37"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "1A282DCDEB1BBE6A8AC6D4568CA68E4647B38094940046B0B9956FACC421DE37"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "9DD3D2F09812D910E7A5850C2343573DBA993E7876ADC9A6E33A8EECA86279DE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "9DD3D2F09812D910E7A5850C2343573DBA993E7876ADC9A6E33A8EECA86279DE"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "1FA27D3D6472CC06D01DF192FCB27408DDFC87564FC113D39B51F56A08F1FC8E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "1FA27D3D6472CC06D01DF192FCB27408DDFC87564FC113D39B51F56A08F1FC8E"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "13F4E1C83D35A80497EA2C99DDF17B00B7489A2C89584D940E07C14BEA87F500"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "13F4E1C83D35A80497EA2C99DDF17B00B7489A2C89584D940E07C14BEA87F500"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "855F50E4A42A075A86CCD1CFE1685A295697D3EC19914C9240B00673BACBFE8A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "855F50E4A42A075A86CCD1CFE1685A295697D3EC19914C9240B00673BACBFE8A"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "B868B7B9D190929F6E43823F9A0FB27979E10C9FEBD5DA76888EF335CDCCDE82"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "B868B7B9D190929F6E43823F9A0FB27979E10C9FEBD5DA76888EF335CDCCDE82"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "13BEC67AE37F80796A647FCD93B2265F94331239385FF3E65C9D69BACDB6790B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "13BEC67AE37F80796A647FCD93B2265F94331239385FF3E65C9D69BACDB6790B"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "0CD9F8BE8ACB14C34FAA7F9269C33ECBB4E8AA31E51EE84D3E83EACFCB7EE9F1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "0CD9F8BE8ACB14C34FAA7F9269C33ECBB4E8AA31E51EE84D3E83EACFCB7EE9F1"
+    }
+  ],
+  "production_chain": [
+    {
+      "Path": "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+      "SHA256": "0F374D743C09A554051A062D946AB1A8C1CB256210A4B6A4D4C73D087AA589B0"
+    },
+    {
+      "Path": "src/compat/wow_user_registration_state.c",
+      "SHA256": "B506DF5F02CA3FEE7F61C9612C163C946D947ED03B96E8950156E4CB56AE7DB4"
+    },
+    {
+      "Path": "src/compat/wow_user_task_lifecycle.c",
+      "SHA256": "ACF1AB096D383D98688B0BCA74CE917766C41019DC20CC41650183EE91B677A3"
+    },
+    {
+      "Path": "src/compat/wow_standard_class_bindings.c",
+      "SHA256": "E47935F3AB4BE1E4E9554BAC87D4E76B19C85F41AE83EA4005A5349FC79228FA"
+    },
+    {
+      "Path": "src/compat/include/wow_standard_class_provider.h",
+      "SHA256": "A82A7DEE2BAE414EFC42F44C960F0743128FDEEC1BC10856995AC1FD19D2EA0D"
+    },
+    {
+      "Path": "src/wow32-dll/source/wow_class_client.c",
+      "SHA256": "2E7B5687AA5EB1343F1C5C9D4F5D264C9202AA1F32D3ACDD8581D8D74C2148C2"
+    }
+  ],
+  "wow": {
+    "originalModule": "O:\\repos.hobby\\ntvdm64\\build\\t485-s24\\p36\\runtime\\system32\\WINOLDAP.MOD",
+    "explicitMediaOverride": false,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "machinery_removed": 0,
+  "limitations": "Retention is not a simplification. Source provider chain proves production use; real guest test corroborates successful unchanged initialization. No Full claim.",
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "wow_witness": "PASS original WINOLDAP launch, native output and module retirement\r\n",
+  "publish_exit": 0
+}

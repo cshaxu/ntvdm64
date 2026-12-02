@@ -1874,9 +1874,10 @@ headers and the original W32HungAppNotifyThread entry and terminal paths as call
 provider evidence only. No mirror source is a cleanup target in this audit.
 
 Class registration uses the original class implementation with existing host
-providers. The standalone wow_original_class_capture helper has only fixture
-references; reconcile these tests and remove that helper from the production
-interface, preserving actual original class registration. Brush ThreadLock maps
+providers. The standalone wow_original_class_capture helper has a production
+provider binding used by standard-control class preparation. S24 P36 corrects
+the earlier fixture-only claim: retain it and withdraw that removal
+recommendation. Brush ThreadLock maps
 to the caller's exception-safe borrow scope, with release in its finally; the
 adapter does not own a second lock lifetime. Control extent is immutable layout
 metadata; FNID/state use the existing window view. Default-message bits merge
@@ -2202,7 +2203,7 @@ They cannot be merged simply because several values change on completion.
   lookup and single-pass loop; Q046 test-only session wrappers; Q047 test-only
   execution/font units; Q051 unused environment wrapper; Q053 redundant flow;
   Q055 unused wrappers and classifier; Q056 unreachable flags/duplicated cleanup;
-  Q058 test-only class-capture helper. Production callers and test migration must
+  Q058 class-capture removal withdrawn after P36 proved production use. Production callers and test migration must
   be rechecked when implementing; this audit does not authorize deleting an
   original mirror unit or weakening an integration test.
 - Existing DOS program identity mismatch (Q004/Q038/Q050) remains a separate

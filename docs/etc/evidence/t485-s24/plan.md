@@ -8,7 +8,7 @@ reconciliation S25 moves to S26. Preserve their scope and existing evidence.
 
 Use the completed [source audit](../queue-state-audit.md) and
 [production snapshot](../queue-state-production-files.csv). The
-[item register](items.csv) preserves 37 numbered slots in finding order: 36 active deliveries and one owner-withdrawn Q030 slot; seven
+[item register](items.csv) preserves 37 numbered slots in finding order: 36 active dispositions and one owner-withdrawn Q030 slot; seven
 machinery reductions plus the separately recorded correctness and obsolete-code
 items. Repeated mentions of one shared fix are one item, not duplicate commits.
 Retained mechanisms are not changes. Recheck current callers before each item;
@@ -110,3 +110,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P34 launcher cleanup](p34.md): removes unreachable undo bookkeeping and consolidates final cleanup.
 
 - [P35 input watcher join](p35.md): require confirmed thread completion before releasing borrowed input state.
+
+- [P36 class capture retained](p36.md): current production callback chain disproves fixture-only removal; not a code simplification.
