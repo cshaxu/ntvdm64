@@ -27,7 +27,6 @@ Revision History:
 #include "nt.h"
 #include "ntrtl.h"
 #include "nturtl.h"
-#include <ntlpcapi.h>
 #include <base.h>
 
 //

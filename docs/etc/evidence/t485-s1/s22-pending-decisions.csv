@@ -21,3 +21,13 @@ X07345,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.m
 X07346,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
 X07347,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
 X07348,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07349,src/non-mvdm/base/win32/server/basesrv.h,1,1,docs/etc/evidence/t485-s26/basesrv.md,Kernel umbrella control fails; redundant LPC removed.,pending
+X07350,src/non-mvdm/base/win32/server/basesrv.h,1,2,docs/etc/evidence/t485-s26/basesrv.md,Existing authenticated request and resource binding; no new state.,pending
+X07351,src/non-mvdm/base/win32/server/srvvdm.c,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07352,src/non-mvdm/base/win32/server/srvvdm.c,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07356,src/non-mvdm/base/win32/server/srvvdm.c,1,4,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07357,src/non-mvdm/base/win32/server/srvvdm.c,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07360,src/non-mvdm/base/win32/server/srvvdm.c,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07363,src/non-mvdm/base/win32/server/srvvdm.c,1,66,docs/etc/evidence/t485-s26/srvvdm.md,Existing owner and ABI boundary; per-point evidence in record; no new state.,pending
+X07364,src/non-mvdm/base/win32/server/srvvdm.h,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Declaration paired with existing production provider.,pending
+X07365,src/non-mvdm/base/win32/server/srvvdm.h,1,2,docs/etc/evidence/t485-s26/srvvdm.md,Declaration paired with existing production provider.,pending

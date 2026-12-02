@@ -32,13 +32,14 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-[Ordered evidence](../etc/evidence/t485-s26/README.md):7/99 initial differing files,
-27/881 original points reviewed plus2 replacement call points. Seven original
-points restored and independently verified;22 residual decisions pending;
-854 original points unreviewed. Current non-mvdm876points/32802lines across97
-differing files; cumulative reduction5points/118lines. P2 cached full build,
-independent dual publication and targeted tests pass; branch submission pending.
-No integrated delivery claim. Next DIR file follows base/win32/client/vdm.c.
+Source review10/99 initial differing files,44/881 original points plus2
+replacement points;837initial points unreviewed. Fourteen restorations
+independently verified;32residual owner decisions. Current non-mvdm869points/
+32792lines across97differing files. Cumulative reduction12points/128lines.
+P3 cached build,dual26 identity checks, targeted tests and Full33/33 passed
+against the final published package; this is the independent P3 delivery.
+No main integration claim. [P3 receipt](../etc/evidence/t485-s26/p3-result.json).
+[Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## Side audio follow-up
 

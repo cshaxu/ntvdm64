@@ -157,4 +157,22 @@ explicit call-site boundaries. Seven original points restored and verified;
 Cumulative reduction5points/118lines; current non-mvdm876/32802,170nonerror
 identical and97differing files of267. Nonguest total2245/39227 over1340files;
 1069nonerror-identical and271differing. Original guest1746 byte-identical.
-No source work remains unverified in this batch; branch commit/push pending.
+P2 was committed and pushed as d0740c8e4; no main integration.
+
+## P3 audit-stage record
+
+[basesrv.h](basesrv.md):2/4 to2/3; [srvvdm.c and srvvdm.h](srvvdm.md):
+13/87 to6/78 and unchanged2/4. Source review10/99 files,44/881 original
+points plus2 replacement points. Seven restored delivered, seven restored
+locally pending P3 verification;32residual decisions;837unreviewed original
+points. Current869/32792; cumulative local-12points/-128lines; delivered
+-5/-118. At the tenth-file gate P3 requires Full. P2 branch commit d0740c8e4
+was pushed; no main integration. Fixed baseline files.csv is not current census.
+
+## P3 final verification
+
+[P3 receipt](p3-result.json): tenth-file checkpoint Full33/33 passed with
+retained same-package evidence and documented retries. Build0, dual26 and
+targeted completion/lifecycle tests passed. Fourteen restored original points
+verified;32pending;837unreviewed. Cumulative reduction12points/128lines;
+non-mvdm869/32792, nonguest2238/39217. No main integration.

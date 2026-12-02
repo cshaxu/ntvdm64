@@ -2169,23 +2169,23 @@ X07345,src/non-mvdm/base/win32/client/vdm.c,insert,2695,2793,0,4,pending-decisio
 X07346,src/non-mvdm/base/win32/client/vdm.c,insert,3067,3169,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
 X07347,src/non-mvdm/base/win32/client/vdm.c,insert,3376,3482,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
 X07348,src/non-mvdm/base/win32/client/vdm.c,insert,4008,4118,0,2,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
-X07349,src/non-mvdm/base/win32/server/basesrv.h,replace,30,30,1,1,unreviewed,
-X07350,src/non-mvdm/base/win32/server/basesrv.h,insert,38,38,0,2,unreviewed,
-X07351,src/non-mvdm/base/win32/server/srvvdm.c,insert,59,59,0,2,unreviewed,
-X07352,src/non-mvdm/base/win32/server/srvvdm.c,replace,124,126,1,1,unreviewed,
-X07353,src/non-mvdm/base/win32/server/srvvdm.c,insert,580,575,0,1,unreviewed,
-X07354,src/non-mvdm/base/win32/server/srvvdm.c,insert,824,820,0,1,unreviewed,
-X07355,src/non-mvdm/base/win32/server/srvvdm.c,insert,831,828,0,1,unreviewed,
-X07356,src/non-mvdm/base/win32/server/srvvdm.c,replace,978,976,1,3,unreviewed,
-X07357,src/non-mvdm/base/win32/server/srvvdm.c,insert,980,980,0,2,unreviewed,
-X07358,src/non-mvdm/base/win32/server/srvvdm.c,insert,2006,2008,0,1,unreviewed,
-X07359,src/non-mvdm/base/win32/server/srvvdm.c,insert,3433,3429,0,1,unreviewed,
-X07360,src/non-mvdm/base/win32/server/srvvdm.c,insert,3562,3559,0,2,unreviewed,
-X07361,src/non-mvdm/base/win32/server/srvvdm.c,insert,3661,3660,0,1,unreviewed,
-X07362,src/non-mvdm/base/win32/server/srvvdm.c,insert,3695,3695,0,1,unreviewed,
-X07363,src/non-mvdm/base/win32/server/srvvdm.c,insert,4015,4016,0,68,unreviewed,
-X07364,src/non-mvdm/base/win32/server/srvvdm.h,insert,106,106,0,2,unreviewed,
-X07365,src/non-mvdm/base/win32/server/srvvdm.h,insert,202,204,0,2,unreviewed,
+X07349,src/non-mvdm/base/win32/server/basesrv.h,delete,30,30,1,0,pending-decision,See docs/etc/evidence/t485-s26/basesrv.md; original kernel umbrella compilation fails; duplicate LPC include removed locally. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07350,src/non-mvdm/base/win32/server/basesrv.h,insert,38,37,0,2,pending-decision,See docs/etc/evidence/t485-s26/basesrv.md; standalone authenticated request ABI differs from CSRSS TEB. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07351,src/non-mvdm/base/win32/server/srvvdm.c,insert,59,59,0,2,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07352,src/non-mvdm/base/win32/server/srvvdm.c,replace,124,126,1,1,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07353,src/non-mvdm/base/win32/server/srvvdm.c,insert,580,575,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07354,src/non-mvdm/base/win32/server/srvvdm.c,insert,824,820,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07355,src/non-mvdm/base/win32/server/srvvdm.c,insert,831,828,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07356,src/non-mvdm/base/win32/server/srvvdm.c,replace,978,980,1,3,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07357,src/non-mvdm/base/win32/server/srvvdm.c,insert,980,984,0,2,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07358,src/non-mvdm/base/win32/server/srvvdm.c,insert,2006,2008,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07359,src/non-mvdm/base/win32/server/srvvdm.c,insert,3433,3429,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07360,src/non-mvdm/base/win32/server/srvvdm.c,insert,3562,3568,0,2,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07361,src/non-mvdm/base/win32/server/srvvdm.c,insert,3661,3660,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07362,src/non-mvdm/base/win32/server/srvvdm.c,insert,3695,3695,0,0,restored-verified-independent,"S26 P3 original line extents restored; cached build, dual26 identity checks and final-package Full33/33 passed. See t485-s26/p3-result.json."
+X07363,src/non-mvdm/base/win32/server/srvvdm.c,insert,4015,4023,0,66,pending-decision,Specific production provider and failure evidence: docs/etc/evidence/t485-s26/srvvdm.md. P3 final verification pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07364,src/non-mvdm/base/win32/server/srvvdm.h,insert,106,106,0,2,pending-decision,Production completion-latch/record-lookup declaration; see docs/etc/evidence/t485-s26/srvvdm.md. P3 final tests pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
+X07365,src/non-mvdm/base/win32/server/srvvdm.h,insert,202,204,0,2,pending-decision,Production completion-latch/record-lookup declaration; see docs/etc/evidence/t485-s26/srvvdm.md. P3 final tests pending. Final independent P3 build/publication/Full33 passed; retention decision remains pending.
 X07366,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,insert,1,1,0,1,unreviewed,
 X07367,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,replace,14,15,2,2,unreviewed,
 X07368,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,replace,17,18,487,1,unreviewed,
