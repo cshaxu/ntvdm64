@@ -38,7 +38,7 @@ wow_unit(obj_opennt-user_cldib_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntus
 wow_unit(obj_opennt-user_rtlinit_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/rtlinit.c" "${cflags}")
 wow_unit(obj_opennt-user_ntstubs_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/ntstubs.c" "${cflags}")
 wow_unit(obj_opennt-user_clmenu_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmenu.c" "${cflags}")
-wow_unit(obj_opennt-user_clglobal_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c" "${cflags} ${control_user_flags}")
+wow_unit(obj_opennt-user_clglobal_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c" "/I \"${NTVDM_REPO}/src/compat/include/user-globals\" ${cflags} ${control_user_flags} /Dgpsi=wow_user_gpsi")
 wow_unit(obj_wow32-dll_wow_client_dispatch_obj "${NTVDM_REPO}/src/compat/wow_client_dispatch.c" "${compat_wow_cflags}")
 wow_unit(obj_opennt-user_dialog-template_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER /DWOW_ORIGINAL_DIALOG_TEMPLATE")
 wow_unit(obj_opennt-user_control-text_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/ntstubs.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_CONTROL_TEXT")

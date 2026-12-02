@@ -16,11 +16,7 @@
 * 10-18-90 DarrinM Created.
 \***************************************************************************/
 
-#include <windows.h>
-#include "compat/include/wow_shared_user_abi.h"
-#include "compat/include/wow_user_client_view_layout.h"
-#include "compat/include/wow_user_globals_binding.h"
-#line 20
+#include "precomp.h"
 #pragma hdrstop
 
 
@@ -52,7 +48,7 @@ int gcWheelDelta;
 WCHAR awchSlashStar[] = L"\\*";
 CHAR achSlashStar[] = "\\*";
 
-#line 52
+PSERVERINFO gpsi;
 SHAREDINFO gSharedInfo;
 HMODULE hmodUser;               // USER.DLL's hmodule
 ULONG_PTR gHighestUserAddress;
@@ -111,7 +107,6 @@ FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut = UserLpkTabbedTextOut;
 FPLPKPSMTEXTOUT fpLpkPSMTextOut       = UserLpkPSMTextOut;
 FPLPKDRAWTEXTEX fpLpkDrawTextEx       = (FPLPKDRAWTEXTEX)NULL;
 PLPKEDITCALLOUT fpLpkEditControl      = (PLPKEDITCALLOUT)NULL;
-#line 112
 
 /*
  * These are the resource call procedure addresses. If WOW is running,

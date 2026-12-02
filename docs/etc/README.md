@@ -2925,3 +2925,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 P14 receipt](evidence/t485-s26/p14-result.json).
 
 [S26 P15 receipt](evidence/t485-s26/p15-result.json).
+
+[S26 P16 receipt](evidence/t485-s26/p16-result.json).
+
+[S26 clglobal evidence](evidence/t485-s26/clglobal.md).

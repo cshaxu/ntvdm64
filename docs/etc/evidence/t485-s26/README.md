@@ -609,3 +609,18 @@ bitmap success/failure and registration surface tests pass.
 48/99files;302/881original points plus4replacements;151restored verified,0local,
 152pending,3measurement corrections,579unreviewed. Batch reduction1/2;
 cumulative actual147/3097. No Full or main integration.
+
+## File49: clglobal.c
+
+[Per-point evidence](clglobal.md). Nonerror8/170 ->5/161, reduction3/9.
+49/99 files;310/881original rows plus4replacement points.151restored delivered,
+3local,157pending,3measurement corrections,571unreviewed.
+Cumulative actual150/3106; non-mvdm728/29802. P16 delivery pending.
+
+## P16 final verification
+
+[P16 receipt](p16-result.json): cached full build, independent dual26, native
+lifecycle/class and real Win16 controls pass.49/99files;310/881original rows
+plus4replacements;154restored verified,0local,157pending,3measurement
+corrections,571unreviewed. Batch reduction3/9; cumulative actual150/3106.
+Non-mvdm728/29802. No Full or main integration.

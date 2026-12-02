@@ -1,0 +1,581 @@
+{
+  "batch": "T485 S26 P16",
+  "publication": {
+    "HashChecks": 26,
+    "PackageId": "C607DE40-73C6-458D-9A90-BDD585ACAE46",
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Runtime": "O:\\tmp\\nDD6",
+    "Count": 13
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "8d06b7e3552955f22a31727727fd7842bc871689d03a5a961ab65f81bc787be5"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\NTVDMD.DLL",
+      "sha256": "8d06b7e3552955f22a31727727fd7842bc871689d03a5a961ab65f81bc787be5"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "818844bb0b5b530115833119b57a0bc0ef367eae85b3e0876a7e9293e03945fd"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\VJOY.DLL",
+      "sha256": "818844bb0b5b530115833119b57a0bc0ef367eae85b3e0876a7e9293e03945fd"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "0c0445e06557f5d7dc88856724b8a534987ba965d64e0f8a80db122b54f5ecab"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\VCDEX.DLL",
+      "sha256": "0c0445e06557f5d7dc88856724b8a534987ba965d64e0f8a80db122b54f5ecab"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "58e1dbbf25f72aaaac7de90cbbc66006d55b3c7c61181bae69192b63565b6a50"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\run16.exe",
+      "sha256": "58e1dbbf25f72aaaac7de90cbbc66006d55b3c7c61181bae69192b63565b6a50"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "945f5830c6e06971189c99d12bd34eb2fd369f89f8919ec1d786855e373e4580"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\ntsrv.exe",
+      "sha256": "945f5830c6e06971189c99d12bd34eb2fd369f89f8919ec1d786855e373e4580"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "f1c62143671d7efe857446c8d54a982065380a0e079233b5b416125cb310e043"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\ntcon.exe",
+      "sha256": "f1c62143671d7efe857446c8d54a982065380a0e079233b5b416125cb310e043"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "91b9bbee963ca8e78c602b64a678fb7121b63b9473e1789b6efea6e564489140"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\ntvdm.exe",
+      "sha256": "91b9bbee963ca8e78c602b64a678fb7121b63b9473e1789b6efea6e564489140"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "15d4f668e1165c6f88116f82cf8295b29f2b23c28d993a4f1c5330d820e3e410"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\ntvwm.exe",
+      "sha256": "15d4f668e1165c6f88116f82cf8295b29f2b23c28d993a4f1c5330d820e3e410"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "485ba7f00ef545546bdf0a624f8a0eae9d529f9a313444c4da1d30023d67a469"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\ntmon.exe",
+      "sha256": "485ba7f00ef545546bdf0a624f8a0eae9d529f9a313444c4da1d30023d67a469"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "b1ec8bd78bf276d60c46f1b36f1934a5c26532abbbe6250838072a14e8eda347"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\WOW32.DLL",
+      "sha256": "b1ec8bd78bf276d60c46f1b36f1934a5c26532abbbe6250838072a14e8eda347"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "3778e8fb7b984afdbeef3443d77b65cf0df92c25b0058b258983472a4c467155"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\VDMREDIR.DLL",
+      "sha256": "3778e8fb7b984afdbeef3443d77b65cf0df92c25b0058b258983472a4c467155"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "2d84e8b8352cdc6b81e2e5ae3c70482deaf73eb1b757201a1587b9a66d82453d"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\nthook32.dll",
+      "sha256": "2d84e8b8352cdc6b81e2e5ae3c70482deaf73eb1b757201a1587b9a66d82453d"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "f81b77e842ecdca61ff57fa8bd0ef0fa7a484ed04a8d4a3b2e8cbf7a44550a76"
+    },
+    {
+      "path": "O:\\tmp\\nDD6\\system32\\nthook64.dll",
+      "sha256": "f81b77e842ecdca61ff57fa8bd0ef0fa7a484ed04a8d4a3b2e8cbf7a44550a76"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 174,
+        "nonerror_identical": 209,
+        "different": 73,
+        "points": 728,
+        "lines": 29802
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 816,
+        "nonerror_identical": 1108,
+        "different": 247,
+        "points": 2097,
+        "lines": 36227
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "fcdcab578ddf0c88443f1cf83dd4aba19129e0f2"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 174,
+      "nonerror_identical": 209,
+      "different": 73,
+      "points": 731,
+      "lines": 29811
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 816,
+      "nonerror_identical": 1108,
+      "different": 247,
+      "points": 2100,
+      "lines": 36236
+    }
+  },
+  "actualCodeReduction": {
+    "points": 3,
+    "lines": 9
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 150,
+    "lines": 3106
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "nativeFixtures": [
+    {
+      "case": "task-lifecycle",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_STANDARD_CLASS_ADMISSION projected=9 calls=10 retry=1 errors=0\nWOW_CONTROL_CALLOUT paints=2 texts=3 errors=0\nWOW_NATIVE_EXECUTION_SCOPES errors=0 inline=1 nested=1 wait=1 unbind_rejected=1\nWOW_NATIVE_QUEUE_PRECONDITION errors=0 drained=0 own_preserved=1\nWOW_NATIVE_QUIT_ORDER errors=0 wide=0 sentinel=1 exit=41 bound=64\nWOW_NATIVE_QUIT_ORDER errors=0 wide=1 sentinel=1 exit=42 bound=64\nWOW_USER_TASK_LIFECYCLE errors=0 native_direct=5\n"
+    },
+    {
+      "case": "class-client",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_XP_CLASS_LIMITS colors=6 shadow=1 invalid_color=1 errors=0\nWOW_CLASS_CLIENT errors=0 version_calls=41 version_domains=5 server_owner=1 cpd=2\n"
+    }
+  ],
+  "guestControls": {
+    "worker": "A61D878E3B1665B271C7D75A048B962552B19D37FF4A088EE7D03CF830674822",
+    "wow": "61D10405980E0B794C7F939830A6F7441333DEF2F0943E6184CEEC93ECC7E763",
+    "records": [
+      {
+        "phase": 0,
+        "errors": 0,
+        "created": 0,
+        "button": 0,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 1,
+        "errors": 0,
+        "created": 2,
+        "button": 1,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 2,
+        "errors": 0,
+        "created": 3,
+        "button": 1,
+        "single": 1,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 3,
+        "errors": 0,
+        "created": 4,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 4,
+        "errors": 0,
+        "created": 8,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 0
+      },
+      {
+        "phase": 5,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 6,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 7,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 8,
+        "errors": 0,
+        "created": 13,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 2,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      }
+    ],
+    "package": "4A609DA07AE91E5BC741E7B8C522D537714718728ECB7D6AEA40675336552677",
+    "pass": true
+  },
+  "gpsiMap": [
+    " 0003:000045d0       _gpsi                      100b75d0     wow32.c.obj",
+    "Final object defines separate COMMON _wow_user_gpsi; unused symbol is removed by final linking."
+  ],
+  "mirrorFile": {
+    "order": 1,
+    "path": "src/non-mvdm/windows/core/ntuser/client/clglobal.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/clglobal.c",
+    "original_blob": "6cbb445357c5944f6112900df64c8bb5a9a8c389",
+    "original_sha256": "a2df1035770b0ed7e258dbd02757583981453e713701266d24faae874072f85e",
+    "current_sha256": "5363cac776b1475e47173393baf5a3791212f722e7cf555e851fdf1f3ebfba37",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 8,
+    "raw_lines": 190,
+    "nonerror_points": 5,
+    "nonerror_lines": 161,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "reviewedFiles": 49,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 310,
+  "initialRows": 881,
+  "replacementPoints": 4,
+  "restoredVerified": 154,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 157,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 571,
+  "limits": [
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files.",
+    "Five residual decisions remain pending; negative restoration experiments are evidence, not product passes."
+  ],
+  "lineProof": {
+    "current": {
+      "checked": 87,
+      "mismatches": []
+    },
+    "X07626": {
+      "checked": 87,
+      "mismatches": [
+        {
+          "physical": 98,
+          "logical": 98,
+          "original": 101,
+          "text": "HDC    ghdcBits2;"
+        },
+        {
+          "physical": 99,
+          "logical": 99,
+          "original": 102,
+          "text": "HDC    ghdcGray;"
+        },
+        {
+          "physical": 100,
+          "logical": 100,
+          "original": 103,
+          "text": "HFONT  ghFontSys;"
+        },
+        {
+          "physical": 101,
+          "logical": 101,
+          "original": 104,
+          "text": "HBRUSH ghbrWindowText;"
+        },
+        {
+          "physical": 102,
+          "logical": 102,
+          "original": 105,
+          "text": "int    gcxGray;"
+        },
+        {
+          "physical": 103,
+          "logical": 103,
+          "original": 106,
+          "text": "int    gcyGray;"
+        },
+        {
+          "physical": 105,
+          "logical": 105,
+          "original": 108,
+          "text": "FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut = UserLpkTabbedTextOut;"
+        },
+        {
+          "physical": 106,
+          "logical": 106,
+          "original": 109,
+          "text": "FPLPKPSMTEXTOUT fpLpkPSMTextOut       = UserLpkPSMTextOut;"
+        },
+        {
+          "physical": 107,
+          "logical": 107,
+          "original": 110,
+          "text": "FPLPKDRAWTEXTEX fpLpkDrawTextEx       = (FPLPKDRAWTEXTEX)NULL;"
+        },
+        {
+          "physical": 108,
+          "logical": 108,
+          "original": 111,
+          "text": "PLPKEDITCALLOUT fpLpkEditControl      = (PLPKEDITCALLOUT)NULL;"
+        }
+      ]
+    },
+    "X07627": {
+      "checked": 87,
+      "mismatches": []
+    },
+    "X07630": {
+      "checked": 87,
+      "mismatches": [
+        {
+          "physical": 166,
+          "logical": 205,
+          "original": 225,
+          "text": "HINSTANCE ghinstOLE;"
+        },
+        {
+          "physical": 167,
+          "logical": 206,
+          "original": 226,
+          "text": "FARPROC gpfnOLEOleUninitialize;"
+        },
+        {
+          "physical": 168,
+          "logical": 207,
+          "original": 227,
+          "text": "FARPROC gpfnOLERegisterDD;"
+        },
+        {
+          "physical": 169,
+          "logical": 208,
+          "original": 228,
+          "text": "FARPROC gpfnOLERevokeDD;"
+        },
+        {
+          "physical": 170,
+          "logical": 209,
+          "original": 229,
+          "text": "FARPROC gpfnOLEDoDD;"
+        },
+        {
+          "physical": 175,
+          "logical": 214,
+          "original": 234,
+          "text": "PACCELCACHE gpac;"
+        },
+        {
+          "physical": 180,
+          "logical": 219,
+          "original": 239,
+          "text": "DWORD gfConIme = UNKNOWN_CONIME;"
+        },
+        {
+          "physical": 185,
+          "logical": 224,
+          "original": 244,
+          "text": "FARPROC     gfnWinStationSendMessageW;"
+        },
+        {
+          "physical": 186,
+          "logical": 225,
+          "original": 245,
+          "text": "HINSTANCE   ghinstWinStaDll;"
+        },
+        {
+          "physical": 191,
+          "logical": 230,
+          "original": 250,
+          "text": "BOOL gfLogonProcess;"
+        }
+      ]
+    }
+  }
+}

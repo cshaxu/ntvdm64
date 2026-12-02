@@ -32,13 +32,13 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review48/99files,302/881historical rows plus4replacement points;
-579initial rows unreviewed.151whole restorations verified,0local whole
-restorations;152residual decisions;3excluded-arm measurement corrections.
-File48 byte-exact recovery verified by P15.
-Current non-mvdm731points/29811lines across73differing files of282.
-Actual source reduction147points/3097lines; separate measurement correction3/12.
-Latest verified package: P15; branch history records the independent delivery.
+Source review49/99files,310/881historical rows plus4replacement points;
+571initial rows unreviewed.154whole restorations verified,0local whole
+restorations;157residual decisions;3excluded-arm measurement corrections.
+File49 three restorations verified by P16; five residual decisions remain.
+Current non-mvdm728points/29802lines across73differing files of282.
+Actual source reduction150points/3106lines; separate measurement correction3/12.
+Latest verified package: P16; branch history records the independent delivery.
 Full only after all99files per owner revision. No main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -218,8 +218,8 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Independent S26 non-guest census:1355files,816byte-identical,1108nonerror-identical,
-247different,2100points/36236lines. All use pinned XP raw objects.
-[P15 receipt](../etc/evidence/t485-s26/p15-result.json) records current scope;
+247different,2097points/36227lines. All use pinned XP raw objects.
+[P16 receipt](../etc/evidence/t485-s26/p16-result.json) records current scope;
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.

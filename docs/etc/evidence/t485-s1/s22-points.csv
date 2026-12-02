@@ -2444,14 +2444,14 @@ X07620,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1796,1861,0,0,res
 X07621,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1894,1961,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
 X07622,src/non-mvdm/windows/core/ntuser/client/classc.c,replace,86,86,258,1,pending-decision,"S26 P14 partial restoration verified; remaining1point259lines private USER queries need original provider closure. Final cached build, dual26 and native/guest class tests pass. See t485-s26/classc.md and p14-result.json; owner retention decision pending."
 X07623,src/non-mvdm/windows/core/ntuser/client/cldib.c,replace,10,10,0,0,restored-verified-independent,"S26 P15 original precomp.h spelling and exact XP bytes restored. Same bitmap-native provider, final cached build, dual26, bitmap success/failure and registration tests pass. See t485-s26/p15-result.json."
-X07624,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,19,19,1,5,unreviewed,
-X07625,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,51,55,1,1,unreviewed,
-X07626,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,100,101,0,1,unreviewed,
-X07627,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,112,114,0,1,unreviewed,
-X07628,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,125,128,6,1,unreviewed,
-X07629,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,157,155,34,1,unreviewed,
-X07630,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,220,165,0,1,unreviewed,
-X07631,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,251,197,0,117,unreviewed,
+X07624,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,19,19,0,0,restored-verified-independent,"S26 P16 original include/global and redundant anchor restored; final cached build, dual26, native lifecycle/class and real Win16 controls pass. See t485-s26/p16-result.json."
+X07625,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,51,55,0,0,restored-verified-independent,"S26 P16 original include/global and redundant anchor restored; final cached build, dual26, native lifecycle/class and real Win16 controls pass. See t485-s26/p16-result.json."
+X07626,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,100,97,0,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
+X07627,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,112,114,0,0,restored-verified-independent,"S26 P16 original include/global and redundant anchor restored; final cached build, dual26, native lifecycle/class and real Win16 controls pass. See t485-s26/p16-result.json."
+X07628,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,125,123,6,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
+X07629,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,157,150,34,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
+X07630,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,220,160,0,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
+X07631,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,251,192,0,117,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
 X07632,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,14,14,1,3,unreviewed,
 X07633,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,359,361,8,1,unreviewed,
 X07634,src/non-mvdm/windows/core/ntuser/client/clmenu.c,delete,659,654,36,0,unreviewed,
