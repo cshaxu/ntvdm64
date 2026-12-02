@@ -138,8 +138,8 @@ VOID WINAPI SetLastConsoleEventActive(VOID)
 }
 
 BOOL WINAPI RegisterConsoleVDM(DWORD flags, HANDLE start_event,
-                               HANDLE end_event, LPWSTR state_name,
-                               DWORD state_name_length, LPDWORD state_length,
+                               HANDLE end_event, HANDLE error_event,
+                               DWORD reserved, LPDWORD state_length,
                                PVOID *state, LPWSTR buffer_name,
                                DWORD buffer_name_length, COORD buffer_size,
                                PVOID *buffer)
@@ -147,7 +147,7 @@ BOOL WINAPI RegisterConsoleVDM(DWORD flags, HANDLE start_event,
     compat_host_context *owner = compat_host_context_current();
     uint8_t *text_buffer;
 
-    /* DIVERGENCE(ADAPTER-WIN32-032): preserve the full NT4 source-facing
+    /* DIVERGENCE(ADAPTER-WIN32-032): preserve the full XP source-facing
      * registration ABI.  Modern public Console APIs do not expose the
      * Console-Server controller/fullscreen protocol, but the selected
      * windowed CPU40 path requires its host-local text-buffer result.  Supply
@@ -156,8 +156,8 @@ BOOL WINAPI RegisterConsoleVDM(DWORD flags, HANDLE start_event,
      * accepts when fullscreen hardware is unavailable. */
     (void)start_event;
     (void)end_event;
-    (void)state_name;
-    (void)state_name_length;
+    (void)error_event;
+    (void)reserved;
     (void)buffer_name;
     (void)buffer_name_length;
     if (!compat_host_context_valid(owner) ||

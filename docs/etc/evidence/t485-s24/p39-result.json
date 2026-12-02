@@ -1,0 +1,694 @@
+{
+  "build_exit": 0,
+  "publish_exit": 0,
+  "tests_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5E74913E6A42E9BE08210158E725EA535366097774322B3CAF57CC5DFBC6DDA7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5E74913E6A42E9BE08210158E725EA535366097774322B3CAF57CC5DFBC6DDA7"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "E2401752772E294B0E03F67A58BF9DE8A6CEE16B5C97E4F3840367BA0310C370"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "E2401752772E294B0E03F67A58BF9DE8A6CEE16B5C97E4F3840367BA0310C370"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "E84C21CDF512AFB83F8ED75979E1632028B724294E6CAF9B9C742D73EE75234D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "E84C21CDF512AFB83F8ED75979E1632028B724294E6CAF9B9C742D73EE75234D"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "7AC91093F6BAA2C90AD2A2383AB6C68C1D55E0237169DED211D6DADFA486F54A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "7AC91093F6BAA2C90AD2A2383AB6C68C1D55E0237169DED211D6DADFA486F54A"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "A14851E5CF40BCDE5E9767AA36A88D6869D6D6A04B4BE93BBDF1C919EE8E1B9D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "A14851E5CF40BCDE5E9767AA36A88D6869D6D6A04B4BE93BBDF1C919EE8E1B9D"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "EA2258F4C9B9FFB6F8D16F77F59E9EBF74AC20E6B60240D9A1F0ED7DD47602B3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "EA2258F4C9B9FFB6F8D16F77F59E9EBF74AC20E6B60240D9A1F0ED7DD47602B3"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "46331B6350092337A0C108B483BE8BF78F4BF10BDE0F526F3DEBCA3863B56275"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "46331B6350092337A0C108B483BE8BF78F4BF10BDE0F526F3DEBCA3863B56275"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "CE819ECF14A012082E499B198C98EF2BF03FCC08E953ACC5F9DC0EFA4C54A3B4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "CE819ECF14A012082E499B198C98EF2BF03FCC08E953ACC5F9DC0EFA4C54A3B4"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "988BD88F865A4FF9CAA88E9DBA9229FB84A69C2BB38486E936CCB163F634B5D9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "988BD88F865A4FF9CAA88E9DBA9229FB84A69C2BB38486E936CCB163F634B5D9"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "2905F5790DAE9865DD7C94DC69D8EF4E86A0A8DCFA49022B61AA7043FA0595A2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "2905F5790DAE9865DD7C94DC69D8EF4E86A0A8DCFA49022B61AA7043FA0595A2"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "4B36EF6EDE603EEF6DECEA794B46F91A727A71EBCB506BE2F82E7305F130A351"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "4B36EF6EDE603EEF6DECEA794B46F91A727A71EBCB506BE2F82E7305F130A351"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "3040A977770E00AC5075D0F2DD2E17504E219C999E891E34E3B4C4116ABE7AA6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "3040A977770E00AC5075D0F2DD2E17504E219C999E891E34E3B4C4116ABE7AA6"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "043FCE9FD504DE199557F2EF08A1220124EF76088D7EFF06BA7DD9B933EE7B49"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "043FCE9FD504DE199557F2EF08A1220124EF76088D7EFF06BA7DD9B933EE7B49"
+    }
+  ],
+  "sections": [
+    {
+      "file": "NTVDMD.DLL",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "621CCB64CF5F796640D6EC8AF41049954CC4525FBB9D0875C75A64B8109F407A",
+      "new_sha": "621CCB64CF5F796640D6EC8AF41049954CC4525FBB9D0875C75A64B8109F407A"
+    },
+    {
+      "file": "NTVDMD.DLL",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "6F14378B856B84CB95A13CCEA343CFC86423DDB9FBC0D0F14D5D02EA2069473F",
+      "new_sha": "6F14378B856B84CB95A13CCEA343CFC86423DDB9FBC0D0F14D5D02EA2069473F"
+    },
+    {
+      "file": "NTVDMD.DLL",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "5ADE248229001932E9A656F745CB2CB64D58563107EF0073AB36431CFBCFB1D8",
+      "new_sha": "5ADE248229001932E9A656F745CB2CB64D58563107EF0073AB36431CFBCFB1D8"
+    },
+    {
+      "file": "NTVDMD.DLL",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "09A8763A1F908886CEDBB32D818E8E00F4DAE098DE48E1AC0D0F8B5B1F9FFD81",
+      "new_sha": "AFF52D821522F633E8FCFFDA674C8051951BD0B57C8689D228510AD1B630A4D3"
+    },
+    {
+      "file": "NTVDMD.DLL",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "DFEAAB7B3B0DB96AB477868796FAD7F0EC898FD5451A319D63F52C491A3859C6",
+      "new_sha": "DFEAAB7B3B0DB96AB477868796FAD7F0EC898FD5451A319D63F52C491A3859C6"
+    },
+    {
+      "file": "VJOY.DLL",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "198D43450027E2D61F76BB9B677AF9F2D9D1F072A24850AE542E0EA739A2DA08",
+      "new_sha": "198D43450027E2D61F76BB9B677AF9F2D9D1F072A24850AE542E0EA739A2DA08"
+    },
+    {
+      "file": "VJOY.DLL",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "475A14718E44E4C98DC786FE3D9983B135DB8D1E96A153C4B0DF5C9DF575BAB9",
+      "new_sha": "475A14718E44E4C98DC786FE3D9983B135DB8D1E96A153C4B0DF5C9DF575BAB9"
+    },
+    {
+      "file": "VJOY.DLL",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "1D6C1379C18A7E454663EA9D0AD11A148942150804DFF40D0BE22E7C32F78FE1",
+      "new_sha": "1D6C1379C18A7E454663EA9D0AD11A148942150804DFF40D0BE22E7C32F78FE1"
+    },
+    {
+      "file": "VJOY.DLL",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "0B044831C4292D2D7BD3E780087A8F1135941DA52D629EA91F2CC95B9CAEE5BA",
+      "new_sha": "D30124468FB027744CE8E7C5A38D24376A4813A1362F30D9AC94F10C9F780AEF"
+    },
+    {
+      "file": "VJOY.DLL",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "75B9187F6AEBD03DB13FB6A8BE412DC5F57617863F148ED83605DAF3433447B9",
+      "new_sha": "75B9187F6AEBD03DB13FB6A8BE412DC5F57617863F148ED83605DAF3433447B9"
+    },
+    {
+      "file": "VCDEX.DLL",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "2B8F6C865943759883E16556DD82D3B37B4394942FCFE6A996D4C3D743487B52",
+      "new_sha": "2B8F6C865943759883E16556DD82D3B37B4394942FCFE6A996D4C3D743487B52"
+    },
+    {
+      "file": "VCDEX.DLL",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "EAEE02F87B6E655E976584E71F49899B4989849F728DCA15EC32294192ACA5EB",
+      "new_sha": "EAEE02F87B6E655E976584E71F49899B4989849F728DCA15EC32294192ACA5EB"
+    },
+    {
+      "file": "VCDEX.DLL",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "5616DDB7E301FDEB997056B586EEBEE009175E535ADA61FBAD4E5E00AB753BCC",
+      "new_sha": "5616DDB7E301FDEB997056B586EEBEE009175E535ADA61FBAD4E5E00AB753BCC"
+    },
+    {
+      "file": "VCDEX.DLL",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "1D601EA9AB4F9C130A99FCBAE24BB4774F28480FCBC0F5BE24A61FF412FF3108",
+      "new_sha": "8012C0DC5F116BD4606F15F19207D35982ED77208764A9A27ED5D8A1EF455E02"
+    },
+    {
+      "file": "VCDEX.DLL",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "5453BD940B37A4DA9C7BE7F7429CB51486F41D8334572096C92A4AE96EA84604",
+      "new_sha": "5453BD940B37A4DA9C7BE7F7429CB51486F41D8334572096C92A4AE96EA84604"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "783A6B4E122F10BFDBC684A4DE378626D0B37999D4E454A07CC2C0FDFB67A4E1",
+      "new_sha": "783A6B4E122F10BFDBC684A4DE378626D0B37999D4E454A07CC2C0FDFB67A4E1"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "FD7DAFFBAD5A59248CE673345AEB778F1D6F41C8F093CAD4911CC3775C60D9CC",
+      "new_sha": "FD7DAFFBAD5A59248CE673345AEB778F1D6F41C8F093CAD4911CC3775C60D9CC"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "F7DABDCA133BD484907F8E1A9525367B512025E801355CEDB420DA7F5C479FFD",
+      "new_sha": "F7DABDCA133BD484907F8E1A9525367B512025E801355CEDB420DA7F5C479FFD"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "7206C7D6D1B732EDCCF76B944AE9BD46498A5546CDB49334233173F05A3EA8C7",
+      "new_sha": "7206C7D6D1B732EDCCF76B944AE9BD46498A5546CDB49334233173F05A3EA8C7"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "C1365F20538030083D66225E2F1D4D61F62266A76FEF4716E1585C27FF248B2E",
+      "new_sha": "1D38CDBA6E42DA40BDB9A47771162E555FA2AF836BC918F148A015A36FF3BD74"
+    },
+    {
+      "file": "run16.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "8D6745C4546371DAA95E0208E23FEBB22BA573D3895D9CFD3043AE97998F3845",
+      "new_sha": "8D6745C4546371DAA95E0208E23FEBB22BA573D3895D9CFD3043AE97998F3845"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "C5448921B2964A64406D8DF65857D56924AD57962566729A0A03B4C4B06B0444",
+      "new_sha": "C5448921B2964A64406D8DF65857D56924AD57962566729A0A03B4C4B06B0444"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "D7D8B49D0C052F0DD8006663A036CD6F13FD0C0D3663690EE46B96E76C528F46",
+      "new_sha": "D7D8B49D0C052F0DD8006663A036CD6F13FD0C0D3663690EE46B96E76C528F46"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "EDBFCD8A058AA2754B036E297E6E002AEF6C0F2D75E8D98343B537327AF165F8",
+      "new_sha": "EDBFCD8A058AA2754B036E297E6E002AEF6C0F2D75E8D98343B537327AF165F8"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "D2A971D9192FBFC5FD3B77CC74C9027DE308A122EAAB4A6DDE3E5B25A928DDF7",
+      "new_sha": "D2A971D9192FBFC5FD3B77CC74C9027DE308A122EAAB4A6DDE3E5B25A928DDF7"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "8CCF6B52A64D5922B0067A2790FF974275F038DC4BDDAFEB6C01905545117067",
+      "new_sha": "811264DEAB0EED522B7A33F6BCF8B580D136DDDB7F272149F9E5C478BC94B899"
+    },
+    {
+      "file": "ntsrv.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "5E2FDA339605C3721553A97D40C5572EB32F255FCA51C61BA2725711D4995A8A",
+      "new_sha": "5E2FDA339605C3721553A97D40C5572EB32F255FCA51C61BA2725711D4995A8A"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "C0DC6C14B450E6CF0CACF1C3447BC5ED8BA59369CE1E90A5B5AD3B2312AC48AD",
+      "new_sha": "C0DC6C14B450E6CF0CACF1C3447BC5ED8BA59369CE1E90A5B5AD3B2312AC48AD"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "E103CA5F568CD2646604772AF9A28AE75E2F57681A112CF2737619D67B2A9203",
+      "new_sha": "E103CA5F568CD2646604772AF9A28AE75E2F57681A112CF2737619D67B2A9203"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "0406FB68ECE4034C25DD9F029AD9237F41048B79358596F6DD97A4C98657A4D7",
+      "new_sha": "0406FB68ECE4034C25DD9F029AD9237F41048B79358596F6DD97A4C98657A4D7"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "70BDE848EC536716869291F3A890E6143D586A022BE850D6AD56BE4B1C2043B7",
+      "new_sha": "70BDE848EC536716869291F3A890E6143D586A022BE850D6AD56BE4B1C2043B7"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "7CD018A496322BE4FF55772DB79F6FA23DE53399B2412EEBE8F5721A571B8284",
+      "new_sha": "DDE428BC5C8E37949D49784F7F75BB319E8C52056875D5A5F32FD000A3839865"
+    },
+    {
+      "file": "ntcon.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "BF4FABF8D0F74B333C383C0A132DADF62B14E364A2B2DFF6BB93179E48ADC0CD",
+      "new_sha": "BF4FABF8D0F74B333C383C0A132DADF62B14E364A2B2DFF6BB93179E48ADC0CD"
+    },
+    {
+      "file": "ntvdm.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "24954C3E40E693800CCFF656A84A8F7263DC51C89CCCE0D4678B0925A8C6A052",
+      "new_sha": "24954C3E40E693800CCFF656A84A8F7263DC51C89CCCE0D4678B0925A8C6A052"
+    },
+    {
+      "file": "ntvdm.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": false,
+      "old_sha": "6C639A83BA8EB675F1725884B1FD6E1D6A7ECE3FC8E074CF4801B020A326296B",
+      "new_sha": "8449227D108C74FBBCBDD4824DF02BDB6D3E2CC0654F5F3D6FFED85C0C275D04"
+    },
+    {
+      "file": "ntvdm.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "EF4FA713847A69FA01688DA5FF308665C9A0466ADBC16E1B3D6CAFA86AEA36AD",
+      "new_sha": "EF4FA713847A69FA01688DA5FF308665C9A0466ADBC16E1B3D6CAFA86AEA36AD"
+    },
+    {
+      "file": "ntvdm.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "6973D357208F1EA428823DD1049A5F71A7B73108F57D6D5DF51DDA3D5A1E7C02",
+      "new_sha": "9FE6724A32A60402E27C52AFEAE05564E616687D8C8F13664CBAC43AD6948C4A"
+    },
+    {
+      "file": "ntvdm.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "A61F658B7C820C9611E8D4BCF7698F1DAAA4428EE522C635F049BFC410D29EA5",
+      "new_sha": "A61F658B7C820C9611E8D4BCF7698F1DAAA4428EE522C635F049BFC410D29EA5"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "7A6EFA042591398316D4C08923C34B30F5233A2F2033F931C882EB05E07781B1",
+      "new_sha": "7A6EFA042591398316D4C08923C34B30F5233A2F2033F931C882EB05E07781B1"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "CCCF34906C84A49EB8AD40A22468CAE04B77349BDC277919CFEA81594B423997",
+      "new_sha": "CCCF34906C84A49EB8AD40A22468CAE04B77349BDC277919CFEA81594B423997"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "A1AA61BF82EEA615FD9EEC1F0410286273781155BCEF23C499F4AB01A99844FD",
+      "new_sha": "A1AA61BF82EEA615FD9EEC1F0410286273781155BCEF23C499F4AB01A99844FD"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "30E33B2DDEAFA4CE462D320315F7E4DACC53DE1EE1D0D3B41BC3234CEF92D7D2",
+      "new_sha": "30E33B2DDEAFA4CE462D320315F7E4DACC53DE1EE1D0D3B41BC3234CEF92D7D2"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "8C7F7A9A5FF5E2C8812FAE409C94298BDB31B7E294CDCB7384909F607B22CDAA",
+      "new_sha": "68889123131C65ACFF6AF284C72AFBF51AC50772B144CEC2ED36CEA1463F2E18"
+    },
+    {
+      "file": "ntvwm.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "6CF5A854A8223411E671E114175F6886223E998AE2AE9703111EE1774711D8BA",
+      "new_sha": "6CF5A854A8223411E671E114175F6886223E998AE2AE9703111EE1774711D8BA"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "CF624AD7E62196F6ECA426F23AA92800DE9110D1A5DF3090032077C5C920D473",
+      "new_sha": "CF624AD7E62196F6ECA426F23AA92800DE9110D1A5DF3090032077C5C920D473"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "C0AB555DDA45B5295A69F9D8621A5C9CC29CEA113874D02E078D6C1FB02BD7F9",
+      "new_sha": "C0AB555DDA45B5295A69F9D8621A5C9CC29CEA113874D02E078D6C1FB02BD7F9"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "8DE5663B180D6F89B97C5EF14CD2CAB1581460C0CBC009C6BFE9B019F1FB0F7A",
+      "new_sha": "8DE5663B180D6F89B97C5EF14CD2CAB1581460C0CBC009C6BFE9B019F1FB0F7A"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "5493DB421101C83CEF90014F4201E2232F8D598175BA6789996E1FA515AA1BE6",
+      "new_sha": "5493DB421101C83CEF90014F4201E2232F8D598175BA6789996E1FA515AA1BE6"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "28BBF77D2E603D8BF47CA12BD6872548F695648FD90BC69819939B3DC2B00655",
+      "new_sha": "6968CB090E8F0BCD4788C91037148AE977487797001D1D033FF305354B658222"
+    },
+    {
+      "file": "ntmon.exe",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "EB55A60086774A1850271EA0533A4A73A2FD41F800250F76BEAFF37008ECAEDD",
+      "new_sha": "EB55A60086774A1850271EA0533A4A73A2FD41F800250F76BEAFF37008ECAEDD"
+    },
+    {
+      "file": "WOW32.DLL",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "0C8D1EA70E10FEDB9F48B692FC646163A0616AE67CFB6F168A6E4666B597B8F2",
+      "new_sha": "0C8D1EA70E10FEDB9F48B692FC646163A0616AE67CFB6F168A6E4666B597B8F2"
+    },
+    {
+      "file": "WOW32.DLL",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "9F2A129ACEEF072CF73B4CA07FDDBA4094FED5B1E641C9649EFAC5E4A88817D9",
+      "new_sha": "9F2A129ACEEF072CF73B4CA07FDDBA4094FED5B1E641C9649EFAC5E4A88817D9"
+    },
+    {
+      "file": "WOW32.DLL",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "3C424513B17394EEC4CD97059308E0ED3A3CFA12DC5582CC27C6A749DB4C4C98",
+      "new_sha": "3C424513B17394EEC4CD97059308E0ED3A3CFA12DC5582CC27C6A749DB4C4C98"
+    },
+    {
+      "file": "WOW32.DLL",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "CFF949521DBD840E3868EE0F6C3DEAF4368DE0DD074B316076FAC8020494BBC2",
+      "new_sha": "787A511D694139DF640B0354F032263E2EC2336F02DAACA8B567EFCF0C3034C1"
+    },
+    {
+      "file": "WOW32.DLL",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "95794F7C163F819824FC0AB0FD16A5F9E77FF3C52790A18352213B69C2E9F111",
+      "new_sha": "95794F7C163F819824FC0AB0FD16A5F9E77FF3C52790A18352213B69C2E9F111"
+    },
+    {
+      "file": "VDMREDIR.DLL",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "70B83BD2BE645F57F586F246A90370074319FB898BD167C337563324E41E5F6C",
+      "new_sha": "70B83BD2BE645F57F586F246A90370074319FB898BD167C337563324E41E5F6C"
+    },
+    {
+      "file": "VDMREDIR.DLL",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "E6F07976618CA6A7E5B55E601C41912289F833ABE5D261A0D757A2DCE1013B84",
+      "new_sha": "E6F07976618CA6A7E5B55E601C41912289F833ABE5D261A0D757A2DCE1013B84"
+    },
+    {
+      "file": "VDMREDIR.DLL",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "DC92D510C546C4E6916897B0E60D1040ECD49908BB0FC001D3EC0380F46ED8D8",
+      "new_sha": "DC92D510C546C4E6916897B0E60D1040ECD49908BB0FC001D3EC0380F46ED8D8"
+    },
+    {
+      "file": "VDMREDIR.DLL",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "5A9F00FF54225608C07A890FA7F5DE4D4CC126BA81D6854D628FC9EAAE9E108A",
+      "new_sha": "6B05B1CE1B5D77E4EA9E58118DE5074D6AFE024B9ACD29DAD7F5B66F583069E3"
+    },
+    {
+      "file": "VDMREDIR.DLL",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "B5D941CB241F1BE9E36B5B2B07E1934CBF861A574DD9EA4F663B98D13A29AAA4",
+      "new_sha": "B5D941CB241F1BE9E36B5B2B07E1934CBF861A574DD9EA4F663B98D13A29AAA4"
+    },
+    {
+      "file": "nthook32.dll",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "53544D18F7A9BA859ED43440D6EC80E87138359B69612FF0E15D05DEF92AC43A",
+      "new_sha": "53544D18F7A9BA859ED43440D6EC80E87138359B69612FF0E15D05DEF92AC43A"
+    },
+    {
+      "file": "nthook32.dll",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "063DD864911D866700662548B6AAFEE6DB5A688E60ACCC62B67E22607D3BF373",
+      "new_sha": "063DD864911D866700662548B6AAFEE6DB5A688E60ACCC62B67E22607D3BF373"
+    },
+    {
+      "file": "nthook32.dll",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "550B0685C938077E988B946ED40E56E3A8DC615E1A4030E8FAD1BBCCD397C132",
+      "new_sha": "550B0685C938077E988B946ED40E56E3A8DC615E1A4030E8FAD1BBCCD397C132"
+    },
+    {
+      "file": "nthook32.dll",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "0388FD2ABE82502EBF6F3D0BD26C5597B287004316B3DBFE50A5CF8E640B3695",
+      "new_sha": "EF6DFACEE3B150014D382ADD822A6A4D956B8BE5B9C49D6F64A45B849C816589"
+    },
+    {
+      "file": "nthook32.dll",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "374F1048EA4CDF02E02D9EE6823CDF7363FAF1DC2E6737EF7C1D83956331F473",
+      "new_sha": "374F1048EA4CDF02E02D9EE6823CDF7363FAF1DC2E6737EF7C1D83956331F473"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".text",
+      "executable": true,
+      "equal": true,
+      "old_sha": "AFE8CD8A5BFE167145EF7A66A7690A12E99075DA3696FFDB776A94D1ABB80C18",
+      "new_sha": "AFE8CD8A5BFE167145EF7A66A7690A12E99075DA3696FFDB776A94D1ABB80C18"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".rdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "7AE4DE1D45E149102E02FE0165E9332B68243BC5C71F34BDE92F4C37ADFA2494",
+      "new_sha": "7AE4DE1D45E149102E02FE0165E9332B68243BC5C71F34BDE92F4C37ADFA2494"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".data",
+      "executable": false,
+      "equal": true,
+      "old_sha": "AC36908103D2A5A3ACA089E0DE1DC18C8182CC186D8F1BF5360595523A6E0A8E",
+      "new_sha": "AC36908103D2A5A3ACA089E0DE1DC18C8182CC186D8F1BF5360595523A6E0A8E"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".pdata",
+      "executable": false,
+      "equal": true,
+      "old_sha": "3F3207E1FF9A5713824E737D37E95CFB2F16B306042F57F2525ABF1D02EDC886",
+      "new_sha": "3F3207E1FF9A5713824E737D37E95CFB2F16B306042F57F2525ABF1D02EDC886"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".rsrc",
+      "executable": false,
+      "equal": false,
+      "old_sha": "00810B9B077AA8E769ABCC6BE81C1C7166367BD2BE3D3765F4D267D4FD80BD38",
+      "new_sha": "D469917E9510D23368FF0B0B2B84BF4C9E4BCD602B5565DE5F2E8C68286F91DB"
+    },
+    {
+      "file": "nthook64.dll",
+      "section": ".reloc",
+      "executable": false,
+      "equal": true,
+      "old_sha": "2A47469D401A22E7639D34531197025ECD04F0038DCB06D090F7C87DC7BBF8E3",
+      "new_sha": "2A47469D401A22E7639D34531197025ECD04F0038DCB06D090F7C87DC7BBF8E3"
+    }
+  ],
+  "rdata_delta": {
+    "debug_directory_offset": 1793496,
+    "timestamp_offset": 1793500,
+    "observed_changed_offsets": [
+      1793500,
+      1793501
+    ],
+    "classification": "PE debug directory timestamp only"
+  },
+  "input": "BATCH-PRESSURE full queue consumes nothing; partial capacity and recovery PASS\r\nBATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\r\nBATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS\r\nBATCH-SCANLESS-TEXT punctuation/case/modifiers/key-up PASS\r\nBATCH-KEY expansion/mixed-order/capacity/Alt-Enter PASS\r\nBATCH-RECEIPT identical keys remain distinct through normalization and original history PASS\r\nPASS registration, unregister backing lifetime and invalidation fallback\r\n",
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "mirror_points_delta": 0,
+  "mirror_lines_delta": 0
+}

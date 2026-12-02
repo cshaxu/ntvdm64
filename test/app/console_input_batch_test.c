@@ -6,6 +6,10 @@
 #include "conapi.h"
 #include "compat/include/console_mouse.h"
 #include "compat/include/mvdm_keyboard_history.h"
+typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
+    DWORD, LPDWORD, PVOID *, LPWSTR, DWORD, COORD, PVOID *);
+_Static_assert(_Generic(&RegisterConsoleVDM, xp_register_console_vdm: 1, default: 0),
+    "XP RegisterConsoleVDM signature");
 static mvdm_keyboard_history nt_keyboard_history;
 static INPUT_RECORD queue[1024];
 static DWORD queued, position, reads, peeks;static BOOL use_receipts;
@@ -79,8 +83,6 @@ static int verify_registration(void)
     DWORD bytes = 99;
     HANDLE error_event;
     BOOL registered;
-    typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
-        DWORD, LPDWORD, PVOID *, LPWSTR, DWORD, COORD, PVOID *);
 
     CHECK(!InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect));
     CHECK(GetLastError() == ERROR_INVALID_HANDLE);
@@ -113,7 +115,6 @@ static int verify_registration(void)
     CHECK(compat_host_context_unbind(&context));
     compat_host_context_dispose(&context);
     puts("PASS registration, unregister backing lifetime and invalidation fallback");
-    CHECK(_Generic(&RegisterConsoleVDM, xp_register_console_vdm: 1, default: 0));
     return 0;
 }
 static void reset(DWORD count)

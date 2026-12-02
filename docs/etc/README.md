@@ -2826,3 +2826,5 @@ Archived proposal records (historical rationale, not executable plans):
 - [S24 P37 task-close completion](evidence/t485-s24/p37.md).
 
 - [S24 integrated side-session review](evidence/t485-s24/integration-audit.md).
+
+- [S24 P39 XP console registration declaration](evidence/t485-s24/p39.md).
