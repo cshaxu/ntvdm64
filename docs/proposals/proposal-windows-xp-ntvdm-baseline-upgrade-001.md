@@ -70,7 +70,7 @@ S14 resumes N004-N012; S15 carries N013-N026; S16-S19 retain the original
 G001-G097 groups; S20 focuses on LFN support, followed by S21 audio
 support. Owner addition 2026-11-29 appends S22-S25 for a fresh XP mirror-diff
 census, mvdm-host simplification, non-mvdm simplification, and guest/final
-reconciliation respectively. Final coherent-package closure follows S25.
+reconciliation respectively. The subsequent insertions schedule S24 queue/state cleanup, S25 XP production interface repairs, S26 non-mvdm simplification and S27 guest reconciliation and final coherent-package closure.
 Win95 restart-to-DOS is queued separately. This renumbers only unstarted S
 packets, does not redo delivered N001-N003, and leaves all 159 directory batch
 IDs, membership, ordering and Full cadence unchanged. N004 requires the

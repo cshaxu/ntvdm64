@@ -1,0 +1,194 @@
+[
+  {
+    "Gate": "Console-17",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "console-font-restore",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "console-input-batch",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "cooked-return",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "dos4gw-nesticle",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "guest-audio",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "guest-lfn",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "guest-media",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "interactive-relaunch",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "keyb-tsr-exit",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "modern-edit-return",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "native-gui",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "nested-window-handoff",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "ntvdm-export-ordinals",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "rapid-relaunch",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "retirement-wiring",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "rpc",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "session-isolation",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "startup-presentation",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "strict-dir",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "version-negatives",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win31-enhanced",
+    "Passed": false,
+    "Source": "build/t485-s24/closure/full-resume3/completed-gates.json",
+    "Failure": "Win31 runtime matrix did not pass all selected cases"
+  },
+  {
+    "Gate": "win31-midi",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win31-standard",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume3/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win31-wav",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win95",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win95-midi",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win95-wav",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "Window-17",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "wow-frontiers",
+    "Passed": true,
+    "Source": "build/t485-s24/p39/full/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "wow-native-launch",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "wow-sol-options",
+    "Passed": true,
+    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  }
+]

@@ -1,8 +1,8 @@
 # T485 S24 - Queue and state ownership cleanup
 
 Owner admitted this S on 2026-12-01. [Current](../../../states/CURRENT.md)
-is the active authority. Original non-mvdm S24 moves to S25; original final
-reconciliation S25 moves to S26. Preserve their scope and existing evidence.
+is the active authority. The next packet is S25 XP production interface repairs. Non-mvdm mirror
+minimization follows at S26 and final guest reconciliation at S27. Preserve their scope and existing evidence.
 
 ## Scope and ordered delivery
 
