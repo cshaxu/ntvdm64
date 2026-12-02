@@ -376,6 +376,22 @@ The sealed XP source retains its 98 file hashes and all 26 published hash
 checks match. The 1,902-file ledger records 122 retirements and 86 verified
 repairs. The next ordered group starts at DIR381.
 
+## P42 Console ownership and DOS fixture verification
+
+[P42](p42-result.json) verifies seven dispositions. CAF self-delete,
+natural exit and externally managed close pass. The Console close tests
+pass their three return controls and 30 service modes. Repeated source
+handoff and the separate Window-close control pass for CMD and COMMAND.COM
+with the designated terminal observer.
+
+FCB enumeration, three directory pressure cases, four Direct trace modes
+and the DLC unavailable-provider result pass with independently scoped
+XP stages. All 26 published hashes still match the P25 package.
+The 1,902-file ledger records 122 retirements and 92 verified repairs.
+DIR384 stopped at the first guest stage. DIR390 observed authenticated close
+and parent echo for COMMAND, but the observer target returned 1067. The
+candidate changes for both items remain outside this delivery.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

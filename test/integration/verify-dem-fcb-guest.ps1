@@ -21,7 +21,7 @@ try{
     if($LASTEXITCODE){throw 'Guest probe assembly failed'}
     $cache="$repo/build/.ninja/fixtures-x86/guest-probes/api"
     $probe=Join-Path $cache 'FCBTEST.COM'
-    $runtime=New-PhysicalRuntimeStage $package -TestSubdirectory DFCB01 -TestFiles @($probe,"$cache/AAA.TST","$cache/BBB.TST","$cache/CCC.TST")
+    $runtime=New-PhysicalRuntimeStage $package -FreshPackageIdentity -TestSubdirectory DFCB01 -TestFiles @($probe,"$cache/AAA.TST","$cache/BBB.TST","$cache/CCC.TST")
     $scope=New-IsolatedPackageScope $runtime
     $owned=Join-Path $runtime 'tests/DFCB01'
     $env:PATH=(Join-Path $runtime 'system32')+';'+(Join-Path $env:SystemRoot 'System32')

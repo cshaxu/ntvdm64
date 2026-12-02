@@ -50,8 +50,19 @@ try{
   try{
    # COMMAND renders its DOS path in uppercase. Use the same exact spelling
    # in both outer and inner prompts; retain the strict idle-prompt assertion.
-   $stage=(New-PhysicalRuntimeStage $PackageRoot).ToUpperInvariant()
+   $staging=@{PackageRoot=$PackageRoot;FreshPackageIdentity=$true}
+   if($managementTool){
+    $staging.TestFiles=@($managementTool)
+    $staging.BindTestIdentity=$true
+    $staging.ReplaceTestFiles=$true
+   }
+   $stage=(New-PhysicalRuntimeStage @staging).ToUpperInvariant()
    $scope=New-IsolatedPackageScope $stage
+   if($managementTool){
+    $peer=Join-Path (Get-PackageBinaryRoot $stage) (Split-Path -Leaf $managementTool)
+    $scope.Paths+=$peer
+    $env:MVDM_OBSERVER_MANAGEMENT_CLOSE_TOOL=$peer
+   }
    # Fixed probe commands come from this package or host System32. Inheriting
    # a build-tool PATH changes DOS startup before the handoff under test.
    if(!$InheritPath){$env:PATH="$stage\system32;"+(Join-Path $env:SystemRoot 'System32')}

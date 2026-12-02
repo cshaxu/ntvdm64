@@ -66,6 +66,9 @@ The ledger records121 retirements and82 verified repairs. Next DIR371.
 Application search17/17, six CPU controls, both native input controls and
 five RPC waits pass. The ledger records122 retirements and86 verified repairs.
 Next DIR381.
+[P42](../etc/evidence/t485-s25/p42-result.json) verifies DIR381–383 and
+DIR385–388. The ledger records122 retirements and92 verified repairs.
+DIR384 continuous-chain and DIR390 managed CAF remain open after runtime attempts.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

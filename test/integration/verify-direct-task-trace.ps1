@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PackageRoot,
-    [Parameter(Mandatory)][string]$ProcessPackageRoot,
+    [string]$ProcessPackageRoot,
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$MonitorRpc,
     [Parameter(Mandatory)][string]$LogRoot,
@@ -10,10 +10,8 @@ param(
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$scope=New-IsolatedPackageScope $ProcessPackageRoot $PackageRoot
-$binary=Get-PackageBinaryRoot $PackageRoot
 $observerPath=(Resolve-Path $Observer).Path
-$probe=(Resolve-Path $MonitorRpc).Path
+$probeSource=(Resolve-Path -LiteralPath $MonitorRpc).Path
 $log=[IO.Path]::GetFullPath($LogRoot)
 if(!$log.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or
     (Test-Path $log)){throw 'Require fresh build-owned evidence directory'}
@@ -23,8 +21,14 @@ foreach($name in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SHORT_HISTORY'
     'MVDM_OBSERVER_INPUT_GATE','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_WINDOW_INPUT')) {
     $saved[$name]=[Environment]::GetEnvironmentVariable($name)
 }
-$gate=$null;$observerProcess=$null
+$gate=$null;$observerProcess=$null;$runtime=$null;$scope=$null
 try {
+    $source=if($ProcessPackageRoot){$ProcessPackageRoot}else{$PackageRoot}
+    $runtime=New-PhysicalRuntimeStage $source -FreshPackageIdentity -TestFiles @($probeSource) -BindTestIdentity -ReplaceTestFiles
+    $scope=New-IsolatedPackageScope $runtime
+    $binary=Get-PackageBinaryRoot $runtime
+    $probe=Join-Path $binary (Split-Path -Leaf $probeSource)
+    $scope.Paths+=$probe
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1';$env:MVDM_OBSERVER_SHORT_HISTORY='1'
     Remove-Item Env:MVDM_OBSERVER_MILESTONE_INPUT -ErrorAction SilentlyContinue
     Remove-Item Env:MVDM_OBSERVER_WINDOW_INPUT -ErrorAction SilentlyContinue
@@ -35,11 +39,14 @@ try {
     $native=$Case -in @('Native','Native32')
     $target=if($Case -eq 'Native32'){Join-Path $env:SystemRoot 'SysWOW64\cmd.exe'}elseif($native){'cmd.exe'}else{Join-Path $binary 'COMMAND.COM'}
     $command=if($native){"echo DIRECT-TRACE-WITNESS`rexit /b 37`r"}else{"echo DIRECT-TRACE-WITNESS`rver`rexit`r"}
-    $arguments=@((Join-Path $binary 'run16.exe'),$PackageRoot,$report,$target)
+    $arguments=@((Join-Path $binary 'run16.exe'),$runtime,$report,$target)
     if($Case -eq 'NestedDOS'){$arguments+=@('/c','system32\COMMAND.COM')}
     if($native){$arguments+=@('/d','/k')}
-    $arguments+=@('--observation-timeout-ms','20000','--observe-console-input-text',('"'+$command+'"'))
-    $observerProcess=Start-Process -FilePath $observerPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    $arguments+=@('--observation-timeout-ms','20000','--observe-console-input-text',$command)
+    $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
+    $start.UseShellExecute=$false;$start.CreateNoWindow=$true
+    foreach($argument in $arguments){$start.ArgumentList.Add($argument)}
+    $observerProcess=[Diagnostics.Process]::Start($start)
     # /C of a known DOS file uses original INT21/EXEC; it is not another
     # broker admission. S4 must observe that guest child, never invent Direct.
     $expected=1
@@ -107,7 +114,10 @@ try {
         $observerProcess.Dispose()
     }
     if($gate){$gate.Dispose()}
-    try {Stop-IsolatedPackageScope $scope} finally {
+    try {
+        if($scope){Stop-IsolatedPackageScope $scope}
+        if($runtime){Remove-PhysicalRuntimeStage $runtime}
+    } finally {
         foreach($name in $saved.Keys){[Environment]::SetEnvironmentVariable($name,$saved[$name])}
     }
 }
