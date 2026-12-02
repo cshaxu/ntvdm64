@@ -87,6 +87,12 @@ containing P6 commit delivers this batch. Mirror delta0; first production
 file after P5 Full checkpoint. Contract register now8 delivered repairs and
 2 unchanged declarations checked. Broader S25 review continues from the
 production inventory; no whole-file closure count is implied by that register.
+[P7](../etc/evidence/t485-s25/p7.md) checked eight BASE/CSR binding files and
+actual mirror decoder/RPC providers. Four more contract groups match XP or
+retain an explicit modern-host boundary; existing BASE dispatch fixture140
+assertions passed with mocked transport. No production change or republish.
+Register:8 delivered repairs,6 unchanged checked groups; wider S25 review
+still open. Changed production files since P5 Full remain1.
 
 ## Side audio follow-up
 

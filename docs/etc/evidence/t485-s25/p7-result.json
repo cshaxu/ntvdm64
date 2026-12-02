@@ -1,0 +1,143 @@
+{
+  "task": "T485 S25 P7",
+  "baseCommit": "aab2d0b2f7d5c659cde331aa22167d53e15370df",
+  "sourceHashes": {
+    "src/compat/base_dispatch.c": "63279DED1DDC041AFC8DEE753D2FC6C8D6969FDA48020799EB21B244D714C1EC",
+    "src/compat/base_vdm_config.c": "1F3995DD3ECFD34332EF1475FD6625C88AF81A0A589FC82FD0514A4CB6F598F4",
+    "src/compat/include/base_classifier.h": "1387254B429D50D6BFB98B77173B53A55E86053EAA3012D6CC89B560A678FE08",
+    "src/compat/include/base_client.h": "82EE4B167D999D73EBBBF262BF455D069B2F2E12CF18E29CC03EBAB69AB19054",
+    "src/compat/include/base_config.h": "D0A283C8582C5DA4F9D35EAFEABE03151DBDA15EF28AA820218945B0D5112941",
+    "src/compat/include/base_transport.h": "DB3DF572560D12442410A0BA6C5E95FDF6E5C801F696E3096994997B40AECAC8",
+    "src/compat/include/base_vdm_config.h": "BA9E3A7E794A2A2378AE017D620F1CDEC49FCA9BF2B8687B06146A25D207B3D1",
+    "src/compat/include/section_image_information.h": "C8863DF4664C646926E0CE1499C2312763E0AC022F05D0FF7AEE3C4D3C76272B",
+    "src/non-mvdm/base/win32/client/vdm.c": "0B97C74E47758A475908A6F2A51C0F93A9A7DCE234B188CE7A0F2B255F484104",
+    "src/common/base_srv/base_rpc_client_launch.c": "19597637D850FF6581D143EE8F8AF08C9B8F6215961D0B72FF13ABCE765E8DA4"
+  },
+  "fixtureReport": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\nPASS 140 assertions\n",
+  "fixtureSha256": "57B221E34D4F072263838FE7363C9573CA6AB8D460EF9CA7BF8C1093DFB77918",
+  "buildLogSha256": "71AA391EC7D7E291B419A7F40FBA91919E14AC2394AB4E8B66ED126E267D70F6",
+  "productionChanges": 0,
+  "recheckedPublication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "392E4F77030DA409B32C6A366C10EFC19864184F45CD2DEDA66BEF273C7BE863"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "392E4F77030DA409B32C6A366C10EFC19864184F45CD2DEDA66BEF273C7BE863"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "94B3A1D3753874F36BB5D6F5B71EB2DA0E1898191AED329BA8B59F5805351788"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "94B3A1D3753874F36BB5D6F5B71EB2DA0E1898191AED329BA8B59F5805351788"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "C0570E108C6ED5E199677C229406F319A8E00021851D41D1CDDAA73D552B8AAD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "C0570E108C6ED5E199677C229406F319A8E00021851D41D1CDDAA73D552B8AAD"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "2607854A40A5625AD22A73127DE42383A15F3247C0AD4BB6A8A30626743FD0D6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "2607854A40A5625AD22A73127DE42383A15F3247C0AD4BB6A8A30626743FD0D6"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "E5F61FBA5CD0164B6FD3BFF5B098E504805ACA3DAE815874AED76396C70E0C15"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "E5F61FBA5CD0164B6FD3BFF5B098E504805ACA3DAE815874AED76396C70E0C15"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "9D2BE1B61C4AED10E4239225800A5060402CB07DEAB0F851A6E244F6E59ACFFB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "9D2BE1B61C4AED10E4239225800A5060402CB07DEAB0F851A6E244F6E59ACFFB"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "3E7390ECA10AD016FF85EFFC5B723AAC62EF7CE9DB4294C2EBAB590ABCE319BB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "3E7390ECA10AD016FF85EFFC5B723AAC62EF7CE9DB4294C2EBAB590ABCE319BB"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "E625CBB5115A490DD372B20A97142A1AEEFEB8D2D1A97EBF143BABCC25251996"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "E625CBB5115A490DD372B20A97142A1AEEFEB8D2D1A97EBF143BABCC25251996"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "B4C23F70A3922F2946AC5D8B88B441D9C0BAF9E04340DA76868170B863D97019"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "B4C23F70A3922F2946AC5D8B88B441D9C0BAF9E04340DA76868170B863D97019"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "E7149C1E00CD9614DD52439D897BD0E0F87C1BEB76BD6C6F91953648F150A2A6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "E7149C1E00CD9614DD52439D897BD0E0F87C1BEB76BD6C6F91953648F150A2A6"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "E221C041EF238F21E20F09994663DE07BE46ABC05D80D79F55611309343035AE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "E221C041EF238F21E20F09994663DE07BE46ABC05D80D79F55611309343035AE"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "BC78131BE6260F2CC605F29E802718F918AF7DAD053B9D1064C965E2D0879490"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "BC78131BE6260F2CC605F29E802718F918AF7DAD053B9D1064C965E2D0879490"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "E26696FB9F6ECF989C4A0327C3723555D32DE11EC487005CE6952D51680BA0AD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "E26696FB9F6ECF989C4A0327C3723555D32DE11EC487005CE6952D51680BA0AD"
+    }
+  ],
+  "publicationReceipt": "p6-result.json",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 799,
+    "nonerrorIdentical": 1067,
+    "different": 273,
+    "points": 2250,
+    "lines": 39345
+  },
+  "limitations": [
+    "Eight-operation fixture mocks transport; actual C1 decoding and B dispatch are exercised.",
+    "No product rebuild or repeat Full for documentation-only review."
+  ]
+}

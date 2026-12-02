@@ -9,3 +9,7 @@ I007,src/compat/include/wow_task_order_bindings.h,XP scheduler input wake mask,d
 I008,src/compat/base_classifier_path.c,XP relative-name field shape,unchanged-source-verified,p5.md
 I009,src/compat/include/conapi.h,XP graphics buffer APPKEY and VDM registration declarations,unchanged-source-verified,p5.md
 I010,src/compat/include/wow_task_init_bindings.h,XP process bit0x80 name replaces unused NT4 flag,delivered,p6-result.json
+I011,src/compat/include/section_image_information.h,XP complete image-information field shape,unchanged-source-verified,p7.md
+I012,src/compat/include/base_client.h,XP CSR capture and BASE client parameter shapes,unchanged-source-verified,p7.md
+I013,src/compat/base_dispatch.c,XP-symbolic eight-operation synchronous dispatch,unchanged-tested,p7.md
+I014,src/compat/base_vdm_config.c,XP selected configuration reservation and capacity,unchanged-source-verified,p7.md
