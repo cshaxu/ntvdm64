@@ -193,3 +193,26 @@ verification pending; no main integration.
 real Win16 OLE targeted roundtrip pass.11/99 files,66/881 original points
 plus4replacement points reviewed;30restored verified,40pending,815unreviewed.
 Current non-mvdm855/30297; cumulative reduction26points/2623lines.
+
+## Files12–14 local review
+
+[Netlib headers and allocator](net-debug.md) remove18points/22lines,
+formatting only.14/99files,84/881original points plus4replacement points
+reviewed;30delivered restorations,18local,40pending,797unreviewed.
+Current837/30275; cumulative local-44/-2645, delivered-26/-2623.
+P4 was committed/pushed as8b075d358; main remains untouched.
+
+## P5 audit stage
+
+[Files15–16](xactsrv-server.md) restore original server Enum3, original Browser
+header and line extents. Together with files12–14, P5 reduces22points/212lines.
+16/99files,88/881original points plus4replacement points reviewed;30delivered
+restorations,22local,40pending,793unreviewed. Current833/30085; cumulative
+local-48/-2835, delivered-26/-2623. Final verification pending.
+
+## P5 verification
+
+[P5 receipt](p5-result.json) records final cached build, dual26 publication,
+original Enum2/3 fixture, native DLL binding and actual DOS redirector pass.
+16/99files,88/881original points plus4replacement points reviewed;52restored
+verified,40pending,793unreviewed. Current833/30085; net reduction48/2835.

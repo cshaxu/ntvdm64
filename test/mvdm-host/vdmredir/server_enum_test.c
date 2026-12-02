@@ -2,9 +2,12 @@
 #include "xactsrvp.h"
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 static unsigned mode,calls,frees,failures,checks;
 static SERVER_INFO_100 info0={500,L"ALPHA"};
 static SERVER_INFO_101 info1={500,L"BETA",6,1,SV_TYPE_SERVER,L"COMMENT"};
+NET_API_STATUS WINAPI fixture_server_enum_ex(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
+    LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPCWSTR first);
 NET_API_STATUS WINAPI fixture_server_enum(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
     LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPDWORD resume)
 {
@@ -20,11 +23,17 @@ NET_API_STATUS WINAPI fixture_net_free(LPVOID p)
     if(p!=&info0 && p!=&info1)++failures;
     ++frees;return 0;
 }
+NET_API_STATUS WINAPI fixture_server_enum_ex(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
+    LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPCWSTR first)
+{
+    if(!first || wcscmp(first,L"ALPHA") || !domain || wcscmp(domain,L"DOMAIN"))++failures;
+    return fixture_server_enum(server,level,out,bytes,read,total,type,domain,NULL);
+}
 static void check(int good,const char *name)
 {++checks;if(!good)++failures;printf("%s %s\n",good?"PASS":"FAIL",name);}
-static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport)
+static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport,BOOL extended)
 {
-    XS_PARAMETER_HEADER h={0};XS_NET_SERVER_ENUM_2 p={0};
+    XS_PARAMETER_HEADER h={0};XS_NET_SERVER_ENUM_3 p={0};
     BYTE buffer[1026];memset(buffer,0xa5,sizeof(buffer));
     mode=m;calls=frees=0;
     h.Converter=0xbeef;
@@ -32,7 +41,11 @@ static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport)
     SmbPutUshort(&p.Level,level);SmbPutUshort(&p.BufLen,capacity);
     SmbPutUlong(&p.Buffer,(ULONG)(ULONG_PTR)(buffer+1));
     SmbPutUlong(&p.ServerType,SV_TYPE_ALL);
-    NTSTATUS status=XsNetServerEnum2(&h,&p,NULL,NULL);
+    if(extended){
+        SmbPutUlong(&p.Domain,(ULONG)(ULONG_PTR)"DOMAIN");
+        SmbPutUlong(&p.FirstNameToReturn,(ULONG)(ULONG_PTR)"ALPHA");
+    }
+    NTSTATUS status=extended?XsNetServerEnum3(&h,&p,NULL,NULL):XsNetServerEnum2(&h,&p,NULL,NULL);
     check(status==0,"original handler NTSTATUS completion");
     /* Failed replies have no data; the original handler leaves Converter unused. */
     if(m==1 || m==5 || level>1 || private_transport)check(h.Converter==0xbeef,"early-failure unused converter preserved");
@@ -54,9 +67,11 @@ static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport)
 }
 int main(void)
 {
-    run(0,0,1024,FALSE);run(0,1,1024,FALSE);run(1,0,1024,FALSE);
-    run(0,2,1024,FALSE);run(0,0,1,FALSE);run(3,0,1024,FALSE);
-    run(5,0,1024,FALSE);run(4,0,1024,FALSE);run(0,0,1024,TRUE);
+    for(BOOL extended=FALSE;extended<=TRUE;++extended){
+        run(0,0,1024,FALSE,extended);run(0,1,1024,FALSE,extended);run(1,0,1024,FALSE,extended);
+        run(0,2,1024,FALSE,extended);run(0,0,1,FALSE,extended);run(3,0,1024,FALSE,extended);
+        run(5,0,1024,FALSE,extended);run(4,0,1024,FALSE,extended);run(0,0,1024,TRUE,extended);
+    }
     printf("SERVER_ENUM checks=%u failures=%u\n",checks,failures);
     return failures?1:0;
 }

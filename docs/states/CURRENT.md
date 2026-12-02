@@ -32,15 +32,14 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review11/99 initial differing files,66/881 original points plus4
-replacement points;815initial points unreviewed. Thirty restorations
+Source review16/99 initial differing files,88/881 original points plus4
+replacement points;793initial points unreviewed. Fifty-two restorations
 independently verified;0local restorations await verification;40residual
-owner decisions. Current non-mvdm855points/30297lines across97differing files
-of273, including six newly restored byte-exact original headers. Cumulative
-reduction26points/2623lines. P4 cached build, dual26 publication and real
-Win16 OLE conversion/ownership targeted verification passed; commit/push pending.
-P3 Full33/33 remains the tenth-file checkpoint; no main integration claim.
-[Ordered evidence](../etc/evidence/t485-s26/README.md).
+owner decisions. Current non-mvdm833points/30085lines across92differing files
+of274. Cumulative reduction48points/2835lines. P5 cached full build, dual publication
+and original Enum2/3/native-import/real DOS tests pass; commit/push follows.
+P4 delivered8b075d358; P3 Full33/33 remains the tenth-file checkpoint.
+No main integration. [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## Side audio follow-up
 
@@ -217,9 +216,9 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Independent S26 non-guest census:1346files,805byte-identical,1075nonerror-identical,
-271different,2224points/36722lines. All use pinned XP raw objects.
-[P4 receipt](../etc/evidence/t485-s26/p4-result.json) records current scope;
+Independent S26 non-guest census:1347files,806byte-identical,1081nonerror-identical,
+266different,2202points/36510lines. All use pinned XP raw objects.
+[P5 receipt](../etc/evidence/t485-s26/p5-result.json) records current scope;
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.

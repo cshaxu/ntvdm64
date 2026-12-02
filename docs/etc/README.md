@@ -2872,3 +2872,9 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 thoputil review](evidence/t485-s26/thoputil.md).
 
 [S26 P4 verification receipt](evidence/t485-s26/p4-result.json).
+
+[S26 Netlib line-extent audit](evidence/t485-s26/net-debug.md).
+
+[S26 XACTSRV restoration](evidence/t485-s26/xactsrv-server.md).
+
+[S26 P5 delivery receipt](evidence/t485-s26/p5-result.json).

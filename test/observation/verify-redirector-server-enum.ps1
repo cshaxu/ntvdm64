@@ -12,6 +12,6 @@ if($LASTEXITCODE){throw 'Native server enumeration build failed'}
 Copy-Item "$cache/server-enum-test.exe" "$out/enum-test.exe"
 Copy-Item "$cache/server-enum-test.exe.map" "$out/enum-test.map"
 $map=Get-Content "$out/enum-test.map" -Raw
-if($map -notmatch '_XsNetServerEnum2\s+.*apisrv-test.obj' -or $map -notmatch '_XsFillEnumBuffer\s+.*xssubs.obj'){throw 'Original handler/conversion owners missing'}
+if($map -notmatch '_XsNetServerEnum2\s+.*apisrv-test.obj' -or $map -notmatch '_XsNetServerEnum3\s+.*apisrv-test.obj' -or $map -notmatch '_XsFillEnumBuffer\s+.*xssubs.obj'){throw 'Original handler/conversion owners missing'}
 & "$out/enum-test.exe" | Tee-Object -FilePath "$out/result.txt"
 if($LASTEXITCODE){throw 'Original server enumeration assertions failed'}

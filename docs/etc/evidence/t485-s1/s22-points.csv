@@ -2208,28 +2208,28 @@ X07384,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,insert,2906,562,0,0
 X07385,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,replace,2923,2830,1319,1,pending-decision,S26 P4 source/ABI/provider evidence and restoration controls: docs/etc/evidence/t485-s26/thoputil.md. Final P4 cached build, dual publication and real Win16 OLE test passed; residual decision remains pending.
 X07386,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,replace,4415,584,0,0,restored-verified-independent,"S26 P4 original code restored; final cached build, dual26 publication and real Win16 OLE roundtrip pass. See t485-s26/p4-result.json."
 X07387,src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,delete,4452,622,0,0,restored-verified-independent,"S26 P4 original code restored; final cached build, dual26 publication and real Win16 OLE roundtrip pass. See t485-s26/p4-result.json."
-X07388,src/non-mvdm/ds/netapi/inc/debuglib.h,insert,148,144,0,1,unreviewed,
-X07389,src/non-mvdm/ds/netapi/inc/debuglib.h,insert,155,152,0,1,unreviewed,
-X07390,src/non-mvdm/ds/netapi/inc/rapdebug.h,insert,61,55,0,1,unreviewed,
-X07391,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,4,3,0,1,unreviewed,
-X07392,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,5,6,0,1,unreviewed,
-X07393,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,71,73,0,1,unreviewed,
-X07394,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,73,75,0,1,unreviewed,
-X07395,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,74,78,0,1,unreviewed,
-X07396,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,126,123,0,2,unreviewed,
-X07397,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,127,127,0,1,unreviewed,
-X07398,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,178,169,0,2,unreviewed,
-X07399,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,179,173,0,1,unreviewed,
-X07400,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,240,234,0,1,unreviewed,
-X07401,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,241,237,0,1,unreviewed,
-X07402,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,243,240,0,1,unreviewed,
-X07403,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,282,255,0,2,unreviewed,
-X07404,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,287,259,0,2,unreviewed,
-X07405,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,288,263,0,1,unreviewed,
-X07406,src/non-mvdm/ds/netapi/xactsrv/apimsg.c,insert,114,111,0,1,unreviewed,
-X07407,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,28,28,1,1,unreviewed,
-X07408,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,357,357,185,1,unreviewed,
-X07409,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,insert,651,463,0,1,unreviewed,
+X07388,src/non-mvdm/ds/netapi/inc/debuglib.h,insert,148,144,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07389,src/non-mvdm/ds/netapi/inc/debuglib.h,insert,155,152,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07390,src/non-mvdm/ds/netapi/inc/rapdebug.h,insert,61,55,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07391,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,4,3,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07392,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,5,6,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07393,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,71,73,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07394,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,73,75,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07395,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,74,78,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07396,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,126,123,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07397,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,127,127,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07398,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,178,169,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07399,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,179,173,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07400,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,240,234,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07401,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,241,237,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07402,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,243,240,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07403,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,282,255,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07404,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,287,259,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07405,src/non-mvdm/ds/netapi/netlib/memalloc.c,insert,288,263,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07406,src/non-mvdm/ds/netapi/xactsrv/apimsg.c,insert,114,111,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07407,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,28,28,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07408,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,replace,357,357,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
+X07409,src/non-mvdm/ds/netapi/xactsrv/apisrv.c,insert,651,463,0,0,restored-verified-independent,"S26 P5 original code/header/line extent restored; final cached build, dual26 and original Enum2/3/native-import/real DOS targeted tests passed. See t485-s26/p5-result.json."
 X07410,src/non-mvdm/ds/netapi/xactsrv/apisvc.c,insert,894,894,0,1,unreviewed,
 X07411,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,insert,36,34,0,1,unreviewed,
 X07412,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,63,62,2,1,unreviewed,

@@ -1,9 +1,7 @@
 #ifndef CDEBUG
 #ifndef WIN32
-#line 3
 #error Unsupported excluded original configuration
 #endif
-#line 5
 #endif
 
 /*++
@@ -70,12 +68,9 @@ Revision History:
 #include <netdebug.h>   // NetpAssert(), NetpKdPrint(()), FORMAT_ equates.
 #include <netlib.h>     // My prototypes, NetpMoveMemory().
 #include <prefix.h>     // PREFIX_ equates.
-#line 71
 #ifdef CDEBUG
-#line 72
 #error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
 #endif // def CDEBUG
-#line 74
 
 
 // Define memory alloc/realloc flags.  We are NOT using movable or zeroed
@@ -120,11 +115,15 @@ Return Value:
         NewAddress = (LPVOID) hMem;
     }
 #else // ndef WIN32
-#line 118
 #error Unsupported excluded original configuration
-#line 126
+
+
+
+
+
+
+
 #endif // ndef WIN32
-#line 127
 
     NetpAssert( ROUND_UP_POINTER( NewAddress, ALIGN_WORST) == NewAddress);
     return (NewAddress);
@@ -166,11 +165,17 @@ Return Value:
         NetpAssert(FALSE);
     }
 #else // ndef WIN32
-#line 168
 #error Unsupported excluded original configuration
-#line 178
+
+
+
+
+
+
+
+
+
 #endif // ndef WIN32
-#line 179
 } // NetpMemoryFree
 
 
@@ -231,13 +236,10 @@ Return Value:
         HANDLE hOldMem;
 
 #ifdef notdef // LocalHandle returns 0 for LMEM_FIXED block
-#line 239
 #error DIVERGENCE OPENNT-HOST-136: notdef branch is not selected; see mirror register.
 #else
-#line 241
         hOldMem = (HANDLE) OldAddress;
 #endif // notdef
-#line 243
         NetpAssert(hOldMem != NULL);
 
         hNewMem = LocalReAlloc(
@@ -252,15 +254,37 @@ Return Value:
         NewAddress = (LPVOID) hNewMem;
 
 #elif !defined(CDEBUG)  // not WIN32 or CDEBUG, must be NT
-#line 257
 #error Unsupported excluded original configuration
-#line 282
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // must be CDEBUG
-#line 283
 #error Unsupported excluded original configuration
-#line 287
+
+
+
 #endif // CDEBUG
-#line 288
 
     } // must be realloc of something to something else
 

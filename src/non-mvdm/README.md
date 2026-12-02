@@ -3064,3 +3064,11 @@ records original identities, paired OpenNT consumers and residual boundaries.
 
 T485 S15 P33 restores XP clmenu.c parsing and validation; native USER32 owns
 menu objects. [Menu evidence](../../docs/etc/evidence/t485-s1/n022-menu.md).
+
+### T485 S26 P5 XACTSRV restoration
+
+Restore original XsNetServerEnum3 and public/sdk/inc/lmbrowsr.h. The earlier
+N012 NetServerEnumEx deletion is superseded; existing native NetAPI supports
+this function. Private Browser transport remains separately unavailable in
+the existing provider. Both mirror sources retain only original error-arm
+exclusions. [Current evidence](../../docs/etc/evidence/t485-s26/xactsrv-server.md).

@@ -1,0 +1,190 @@
+{
+  "batch": "T485 S26 P5",
+  "status": "Independent final-code build, dual publication and targeted tests passed",
+  "publication": {
+    "Runtime": "O:\\tmp\\n66C",
+    "Scope": "Independent worktree release and isolated runtime only",
+    "HashChecks": 26,
+    "Count": 13,
+    "PackageId": "8A5AAE92-4159-445A-B3CE-6701E8371DE9"
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "4c6e83a983bfc183d4130689bce80e82df23a0ae27665e885a4a994993825528"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\NTVDMD.DLL",
+      "sha256": "4c6e83a983bfc183d4130689bce80e82df23a0ae27665e885a4a994993825528"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "c5579ec6ee7070274513b9bb04e59d29166c55e872bb9894167b1cd1fb048d07"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\VJOY.DLL",
+      "sha256": "c5579ec6ee7070274513b9bb04e59d29166c55e872bb9894167b1cd1fb048d07"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "362467b761802e56b570c38d474247f84810bb5a81e3b057898d5402e2e518cb"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\VCDEX.DLL",
+      "sha256": "362467b761802e56b570c38d474247f84810bb5a81e3b057898d5402e2e518cb"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "2588c4555a96fe366b8b0fa0ad6ab13877c242f52be29fc6512efe8fb249c0f7"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\run16.exe",
+      "sha256": "2588c4555a96fe366b8b0fa0ad6ab13877c242f52be29fc6512efe8fb249c0f7"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "ac6dbcef5560983a85a8fef9f014a00778f3c143bc58ce23daf3b215999943d6"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\ntsrv.exe",
+      "sha256": "ac6dbcef5560983a85a8fef9f014a00778f3c143bc58ce23daf3b215999943d6"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "d2c74f5bf1f98da27cae7bee95ff52dc8c74ffb2b90ff372ac05816b06b397e7"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\ntcon.exe",
+      "sha256": "d2c74f5bf1f98da27cae7bee95ff52dc8c74ffb2b90ff372ac05816b06b397e7"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "aaecf4635918bbe8c5b5e6e8405f238b0ce239bf179f4220340dde4f4f07caec"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\ntvdm.exe",
+      "sha256": "aaecf4635918bbe8c5b5e6e8405f238b0ce239bf179f4220340dde4f4f07caec"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "2d6fa9fa7d3b7be6911a52fafe7b630ae0076feba44797776a7ac1cf9a3c2e59"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\ntvwm.exe",
+      "sha256": "2d6fa9fa7d3b7be6911a52fafe7b630ae0076feba44797776a7ac1cf9a3c2e59"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "0dd36e9e375867083acfbf04dcb65fc30cc64183ad20108793f584641c2e48cb"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\ntmon.exe",
+      "sha256": "0dd36e9e375867083acfbf04dcb65fc30cc64183ad20108793f584641c2e48cb"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "454912867a20d380b4d66806ada7559c12c13d2aa53d146e093e1034af670aa7"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\WOW32.DLL",
+      "sha256": "454912867a20d380b4d66806ada7559c12c13d2aa53d146e093e1034af670aa7"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "0c17718e4f85df2a91c6fa199c539b5b3b453052a00623f77b73e74307677f93"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\VDMREDIR.DLL",
+      "sha256": "0c17718e4f85df2a91c6fa199c539b5b3b453052a00623f77b73e74307677f93"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "0605e82de3825f956c722a878b3abd061cbfab0323a31a7d3be16d503ced7fca"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\nthook32.dll",
+      "sha256": "0605e82de3825f956c722a878b3abd061cbfab0323a31a7d3be16d503ced7fca"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "b8937ebee0701809a3fad84458ce3840c1f09d96611d91f9b3eb9624e44ce587"
+    },
+    {
+      "path": "O:\\tmp\\n66C\\system32\\nthook64.dll",
+      "sha256": "b8937ebee0701809a3fad84458ce3840c1f09d96611d91f9b3eb9624e44ce587"
+    }
+  ],
+  "census": {
+    "head": "8b075d358ae9e090036906ab0c5758dbe4d86ee0",
+    "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "script_sha256": "7ae5f17e6f769460c01378730c41f71d74f440f95860e2eab7a46aaaeb320c1e",
+    "input_ledger_sha256": "d6391df642ab9bd2b5fd003575409310a82ec533ba60d41f8556006d1c1a6882",
+    "tracked": 3088,
+    "measured": 3086,
+    "metadata": 2,
+    "unresolved": 0,
+    "missing_from_old": [],
+    "absent_from_tree": [],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "nonerror_points": 1369,
+        "nonerror_lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 274,
+        "byte_identical": 164,
+        "nonerror_identical": 182,
+        "nonerror_points": 833,
+        "nonerror_lines": 30085
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "status": "lexical census complete; semantic review and decisions remain pending",
+    "verification": "All source hashes verified; five changed files measured with unchanged scanner, one new original header exact.",
+    "changed_files": [
+      "src/non-mvdm/ds/netapi/inc/debuglib.h",
+      "src/non-mvdm/ds/netapi/inc/rapdebug.h",
+      "src/non-mvdm/ds/netapi/netlib/memalloc.c",
+      "src/non-mvdm/ds/netapi/xactsrv/apimsg.c",
+      "src/non-mvdm/ds/netapi/xactsrv/apisrv.c",
+      "src/non-mvdm/public/sdk/inc/lmbrowsr.h"
+    ]
+  },
+  "batchReduction": {
+    "points": 22,
+    "lines": 212
+  },
+  "cumulativeReduction": {
+    "points": 48,
+    "lines": 2835
+  },
+  "buildExit": 0,
+  "priorAttempts": [
+    "build exit1120: SDK import library omitted native NetServerEnumEx export",
+    "build2 exit0: import-name check required undecorated DLL name, final binding corrected and rebuilt"
+  ],
+  "serverEnum": "PASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original version fields\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS native error with allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS invalid level skips provider\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS short buffer returns zero entries\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS XP exception converted and allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS empty enumeration\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS private browser remains unavailable\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original version fields\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS native error with allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS invalid level skips provider\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS short buffer returns zero entries\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS XP exception converted and allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS empty enumeration\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS private browser remains unavailable\nSERVER_ENUM checks=84 failures=0",
+  "remote": "PASS actual DOS remote/transact/null-transact failure, enum counts and local workstation provider",
+  "nativeImport": "native-import.c\nNATIVE_IMPORT linked=5 resolved=5 rows=0/0 totals=0/0",
+  "newHeader": {
+    "path": "src/non-mvdm/public/sdk/inc/lmbrowsr.h",
+    "original_path": "Source/XPSP1/NT/public/sdk/inc/lmbrowsr.h",
+    "original_blob": "3aab45e9caaf1458f332d9d5553191cfeb88dfb0",
+    "sha256": "16cb774ad7d10c9caf72195063b4d11bf9a65b4e1b84556fed1ac364a67f2752"
+  },
+  "limits": [
+    "Original private Browser transport provider remains unsupported.",
+    "The native import control verifies actual DLL binding and invalid-level behavior; does not claim successful network discovery.",
+    "Real DOS remote integration covers existing redirector behavior; Enum3 positive/negative coverage is a controlled native fixture using the actual original handler/converters.",
+    "No original guest or main-worktree changes. No Full required at file16; file20 is next checkpoint."
+  ]
+}
