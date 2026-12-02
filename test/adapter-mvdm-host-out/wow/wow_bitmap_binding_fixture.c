@@ -1,5 +1,6 @@
 #include "wow_bitmap_bindings.h"
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
+int wow_bitmap_thunk_integration(void);
 #include <stdio.h>
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)
 static DWORD WINAPI parallel_convert(void *start)
@@ -170,6 +171,7 @@ int __cdecl main(void)
     }
     CHECK(xp_scaling() == 0);
     CHECK(xp_resources() == 0);
+    CHECK(wow_bitmap_thunk_integration() == 0);
     wow_bitmap_bindings_shutdown();
     wow_bitmap_bindings_shutdown();
     printf("WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=%lu gdi-after=%lu\n", before, after);

@@ -1,6 +1,13 @@
 # Current product object closure; synthetic bitmap input is not guest media.
 get_target_property(bitmap_flags obj_compat_wow_bitmap_bindings_obj COMPILE_FLAGS)
 get_target_property(resource_flags obj_opennt-user_clres_obj COMPILE_FLAGS)
+include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_function_body(bitmap_thunk "${NTVDM_REPO}/src/mvdm-host/wow32/wuser.c" WU32LoadBitmap)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/bitmap-call.inc" CONTENT "${bitmap_thunk}" @ONLY)
+wow_unit(bitmap_thunk_integration
+  "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_bitmap_thunk_integration_fixture.c"
+  "${bitmap_flags} /I \"${CMAKE_BINARY_DIR}\"")
+set_property(TARGET bitmap_thunk_integration PROPERTY EXCLUDE_FROM_ALL TRUE)
 wow_unit(bitmap_resource_owner "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c"
   "${resource_flags} /DWOW_BITMAP_FIXTURE_BINDINGS /FI \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/bitmap-native-fixture.h\"")
 set_property(TARGET bitmap_resource_owner PROPERTY EXCLUDE_FROM_ALL TRUE)
@@ -15,7 +22,7 @@ foreach(kind IN ITEMS binding binding_failure)
   set_property(TARGET bitmap_${kind} PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(providers bitmap_${kind})
   if(kind STREQUAL "binding")
-    list(APPEND providers bitmap_resource bitmap_resource_owner obj_compat_wow_bitmap_bindings_obj
+    list(APPEND providers bitmap_thunk_integration bitmap_resource bitmap_resource_owner obj_compat_wow_bitmap_bindings_obj
       obj_opennt-user_cldib_obj obj_adapter-win32_chartran_obj obj_compat_ntuser_rtl_compat_obj)
   endif()
   set(objects)

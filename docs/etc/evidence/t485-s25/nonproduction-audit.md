@@ -134,6 +134,24 @@ review, and the new authored Win95 shell fixture. Distinct test and wrapper
 changes were verified on the existing P25 product package. The subsequent
 repair order resumes at DIR46, the detached WOW bitmap chain fixture.
 
+## P29 source census and ordered repairs
+
+The [P29 receipt](p29-result.json) records source review for all 1,902 frozen
+entries. Runtime, retirement and pending findings retain separate statuses.
+The numbers cover the original scope; the authored P28 Win95 shell probe is
+tracked separately in its receipt.
+
+DIR46 rejoins the existing WOW bitmap suite. The real XP thunk and GDI
+provider converted 98,304 bytes, produced the two expected pixels, rejected
+the invalid DIB and left GDI counts balanced. The original resource-call,
+binding, failure and registration checks passed.
+
+DIR59, DIR60 and DIR61 retired obsolete standalone tests after implementing
+the applicable assertions in their current class-client, class-lifetime and
+menu-cleanup fixtures. The native gates verified the original class flags,
+module selection, captured name/menu ownership and eligible class resource
+cleanup across native failure and retry. The next pending repair is DIR77.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

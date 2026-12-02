@@ -48,6 +48,10 @@ cases passed.1271 rows still await review. The S25 audit remains active.
 baseline entries,80 retired and39 with verified repairs, plus one newly built
 test input.587 entries still await review. Remaining repair disposition starts
 with DIR46 and progresses in order.
+[P29](../etc/evidence/t485-s25/p29-result.json) records source review for all1902
+baseline entries. DIR46,59,60,61 have verified dispositions. Across P26-P29,
+83 baseline entries are retired and46 carry verified repairs. Behavioral
+verification and pending dispositions remain open. The next repair is DIR77.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

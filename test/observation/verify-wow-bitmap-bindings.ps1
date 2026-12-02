@@ -29,6 +29,8 @@ try {
         $marker=if($case -eq 'binding'){'WOW_BITMAP_BINDING_OK'}else{'WOW_BITMAP_BINDING_FAILURE_OK'}
         if(!(Select-String -LiteralPath "$out/$case-run.stdout.log" -SimpleMatch $marker)){throw "Missing $marker"}
     }
+    $thunk='WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0'
+    if(!(Select-String -LiteralPath "$out/binding-run.stdout.log" -SimpleMatch $thunk)){throw "Missing $thunk"}
     Invoke-Owned 'registration' (Get-Process -Id $PID).Path ('-NoProfile -ExecutionPolicy Bypass -File "'+$repo+'/test/observation/verify-wow32-registration-surface.ps1" -RepositoryRoot "'+$repo+'"') 60
     0 | Set-Content "$out/suite.exit"
 } catch {
