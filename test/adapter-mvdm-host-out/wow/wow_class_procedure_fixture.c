@@ -59,6 +59,7 @@ int __cdecl main(void)
     ATOM atom;
     RtlInitUnicodeString(&name, L"S40_CLASS_PROCEDURE");
     cls.lpfnWndProc = wow_window_class_creation_proc;
+    cls.cbClsExtra = 16;
     cls.hInstance = GetModuleHandleA(NULL); cls.lpszClassName = "S40_CLASS_PROCEDURE";
     bad.procedure = 0;
     bad.wow_encoded = FALSE;
@@ -92,8 +93,8 @@ int __cdecl main(void)
     second = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, &override);
     CHECK(first && second);
     if (first && second) {
-        extern int __cdecl wow_typed_procedure_callers(HWND);
-        CHECK(!wow_typed_procedure_callers(first));
+        extern int __cdecl wow_typed_procedure_callers(HWND, HWND);
+        CHECK(!wow_typed_procedure_callers(first, second));
         CHECK(GetClassLongA(first, GCL_WNDPROC) == (DWORD)wow_window_class_creation_proc);
         CHECK(wow_user_get_class_longA(first, GCL_WNDPROC) == 0xd2300056);
         CHECK((DWORD)context.pclsPrivateList->lpfnWndProc == 0xd2300056);

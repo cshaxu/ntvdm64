@@ -1,0 +1,218 @@
+{
+  "task": "T485 S25 P34",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    148,
+    151,
+    152,
+    153,
+    155,
+    159
+  ],
+  "nextPendingRepair": 160,
+  "inventoryStatus": {
+    "active": 370,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 289,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 69,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 99,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 26,
+    "source-reviewed": 254,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 67,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_class_lookup_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing class-client lifecycle fixture",
+      "direct_inputs": "Selected original GetClassPtr and fixture-owned class lists",
+      "xp_contract": "Keep original private/public/system ordering, deferred entries and exact mutable owning link.",
+      "evidence": "P34 class-client exits 0 with WOW_CLASS_MODULE_SELECTION errors=0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_class_client_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 class-client case",
+      "direct_inputs": "Actual selected XP class lookup provider and fixture-owned list inputs",
+      "xp_contract": "Verify public/system fallback, deferred entries, same module and exact returned links.",
+      "evidence": "P34 class-client passes selected module lookup plus existing tests."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_class_query_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing class-query lifecycle fixture",
+      "direct_inputs": "Selected XP GetClassWOWWords with current capture and borrow providers",
+      "xp_contract": "Retain explicit current class-word lookup capture and lifetime assertions.",
+      "evidence": "P34 class-query exits 0 with WOW_ORIGINAL_CLASS_QUERY errors=0 real_capture=1 real_tls=1."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_class_query_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 class-query case",
+      "direct_inputs": "Current selected class-word lookup, real capture and nested caller scope",
+      "xp_contract": "Retain optional, missing, class name and registered-record ownership cases including nested/unregistered reads.",
+      "evidence": "P34 original class query and existing current class-query reports pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_probe_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing WOW Controls capture fixture",
+      "direct_inputs": "Selected actual XP probe.c and test-owned virtual page",
+      "xp_contract": "Verify original structural read/alignment semantics using current x86 STATUS behavior.",
+      "evidence": "Build, linked capture fixture and original probe marker pass. Map resolves _ProbeForRead@12 from probe.c.obj."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_capture_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing WOW Controls capture executable",
+      "direct_inputs": "Original structural probe and current XP user string capture",
+      "xp_contract": "Run the original probe assertions alongside existing real capture/TLS checks.",
+      "evidence": "P34 WOW_USER_CAPTURE errors=0 real_tls=1 real_conversion=1."
+    },
+    {
+      "path": "tools/build/wow-controls/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 wow-controls",
+      "direct_inputs": "Selected actual original probe.c and existing maintained capture target",
+      "xp_contract": "Reuse existing test graph and real XP implementation for probe verification.",
+      "evidence": "P34 independently cached WOW Controls build exits 0; current capture executable passes."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_alias_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing class-procedure and window-procedure lifecycle tests",
+      "direct_inputs": "Selected XP WU32 getters/setters, original wsubcls thunk recognition, native USER metadata",
+      "xp_contract": "Preserve owned typed class-extra contract, native comparator and exact previous procedure round trip in both kinds of slot.",
+      "evidence": "P34 two maintained procedure cases pass; legacy two reserved DWORD sizing is absent from pinned XP."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_class_procedure_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 class-procedure case",
+      "direct_inputs": "Actual original class APIs, native SetClassLongA and selected thunk owners",
+      "xp_contract": "Compare XP bound class extra mutation to the host call; both reject on this host and retain size and sibling state.",
+      "evidence": "P34 native class evidence shows previous=0 error=87 size=16; current thunk predecessor and procedure cases pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_typed_procedure_callers.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing class/window procedure cases",
+      "direct_inputs": "Actual selected WU32 callers and original GetThunkWindowProc/IsThunkWindowProc implementations",
+      "xp_contract": "Check both typed slots preserve and return the exact previous native thunk across restoration.",
+      "evidence": "P34 WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=0 and window-procedure exit0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_create_entry_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing native-creation and creation-unwind fixtures",
+      "direct_inputs": "Selected current XP native create, task/borrow context, callback providers",
+      "xp_contract": "Retain current creation, refusal and unwind semantics. Retire old NT4 extractor-only callback ABI.",
+      "evidence": "P34 actual creation-unwind exits 0 with tls=1 hooks=0 scope_release=1 restored=1 retry=1."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_dialog_init_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing actual dialog-lifecycle/initialization tests",
+      "direct_inputs": "Current XP selected native dialog initialization and lifecycle providers",
+      "xp_contract": "Retain current real dialog lifetime rather than uncalled former W32InitDlg body.",
+      "evidence": "Current dialog provider and corresponding runner match P30 evidence: real init/destruction, nested/exception callbacks and cleanup pass."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p34/class-procedure-native.log": {
+      "sha256": "de4234be18b2b87a1ab5ed8f033bec326514fed2fb175b204579d252ff92666c",
+      "assertions": "Exact current native differential and both thunk predecessor slots."
+    },
+    "build/t485-s25/p34/window-procedure.log": {
+      "sha256": "40fe999f013316e47f3b558a8e9c5ad8bf15c9e288a2c63cea1ee9f16a3792ab",
+      "assertions": "Current original typed window procedure behavior."
+    },
+    "build/t485-s25/p34/class-client.log": {
+      "sha256": "76b3be6210384ef9c84aea421b95801fd3fe464ce450e4ef4ede8d674b99b5f6",
+      "assertions": "Actual current class lookup ownership and module precedence."
+    },
+    "build/t485-s25/p34/class-query.log": {
+      "sha256": "fac19b39aa9fe1a17e9bfee4f1150995f000bbd63500f65738ec20f6c8800743",
+      "assertions": "Actual class-word capture and scope."
+    },
+    "build/t485-s25/p34/creation-unwind.log": {
+      "sha256": "7e694f734dff6581e24522d880db918b8f4c5b1ad9f2c148892a8573dfaf2069",
+      "assertions": "Actual native creation scope rollback and retry."
+    },
+    "build/t485-s25/p30/dir97-dialog-lifecycle/stderr.txt": {
+      "sha256": "8449343c6c38b488b2611a9aee074ffe94ab3d841de10ac7902a41d761039c76",
+      "assertions": "Reused unchanged current dialog initialization/lifecycle receipt."
+    },
+    "build/t485-s25/p34/dir159-capture-run.log": {
+      "sha256": "32d18a8f2e428d4ed1a0680c350b53a605a228a664bdd7517299d4b2217424c0",
+      "assertions": "Original XP probe checks and existing actual user capture fixture."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P34 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

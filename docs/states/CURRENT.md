@@ -34,42 +34,15 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 ## S25 Production Checkpoint
 
 The reopened [non-production inventory](../etc/evidence/t485-s25/nonproduction-inputs.csv)
-freezes1902 tracked inputs at P25 in DIR order. Production evidence remains valid.
-[P26](../etc/evidence/t485-s25/p26-result.json) records307 scoped file reviews,
-including27 retirements and12 verified repairs.1595 rows await review; several
-reviewed rows still need runtime evidence or disposition. COMMAND Console and
-Window gates passed, and unchanged P25 Full results retain their package hashes.
-See the [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
-[P27](../etc/evidence/t485-s25/p27-result.json) brings recorded reviews to
-631/1902, with44 retirements and27 verified repairs across P26/P27. Current
-broker isolation, x86/x64 system fixtures, default G7 and all four SFTCON
-cases passed.1271 rows still await review. The S25 audit remains active.
-[P28](../etc/evidence/t485-s25/p28-result.json) extends the record to1315/1902
-baseline entries,80 retired and39 with verified repairs, plus one newly built
-test input.587 entries still await review. Remaining repair disposition starts
-with DIR46 and progresses in order.
-[P29](../etc/evidence/t485-s25/p29-result.json) records source review for all1902
-baseline entries. DIR46,59,60,61 have verified dispositions. Across P26-P29,
-83 baseline entries are retired and46 carry verified repairs. Behavioral
-verification and pending dispositions remain open. The next repair is DIR77.
-[P30](../etc/evidence/t485-s25/p30-result.json) resolves DIR77,80,97,100,104
-against the current WOW control and dialog providers. The source census remains
-1902/1902, with85 retired and54 verified-repaired baseline entries. The next
-pending repair is DIR112.
-[P31](../etc/evidence/t485-s25/p31-result.json) resolves DIR112,113,117 and
-verifies DIR114 title ownership and native MDI child IDs. DIR114 remains open
-for the detached fixture's terminal dispatch and explicit source-projection
-precedence. The current census is1902/1902 reviewed,87 retired and58
-verified-repaired. DIR124 and DIR134 are the next independent repair group.
-[P32](../etc/evidence/t485-s25/p32-result.json) resolves DIR124,134,140,146,147.
-The current CCPU thread and private-desktop menu-resource cases pass. The
-1902-file ledger records92 retirements and61 verified repairs. The DIR114
-follow-up and DIR148/149 are the next active validation group.
-[P33](../etc/evidence/t485-s25/p33-result.json) completes DIR114 and DIR149.
-The current native-control teardown, graph observation and bitmap bindings
-pass. DIR148 has a passing native rejection test; guest thunk round-trip
-verification remains open. The1902-file ledger records94 retirements and63
-verified repairs.
+freezes1902 tracked inputs at P25 in DIR order. P29 finished source review.
+P26–P33 dispositions and targeted verification are indexed in the
+[non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
+Unchanged P25 Full results retain their package hashes.
+[P34](../etc/evidence/t485-s25/p34-result.json) completes DIR148,151–153,155,159.
+Class lookup and query, the typed predecessor, creation unwind and original
+x86 probe pass. Native class metadata mutation matches the direct host
+refusal. The1902-file ledger records99 retirements and67 verified repairs.
+The next group begins at DIR160.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

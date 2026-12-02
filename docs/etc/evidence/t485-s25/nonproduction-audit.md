@@ -226,6 +226,26 @@ The 1,902-file inventory records 94 retirements and 63 verified repairs.
 Both publication locations still match all 26 recorded hashes. This
 test-only batch ran the affected private-desktop and bitmap suites.
 
+## P34 current class lookup, procedure and probe checks
+
+[P34](p34-result.json) closes DIR148,151–153,155,159. The current class
+procedure compares the owned class metadata request against direct native
+USER. Both reject with error 87 on this host and preserve the 16-byte
+allocation. Both actual XP thunk predecessor slots pass restoration.
+Class-client and class-query verify the selected class fallback lists,
+owning links, actual string capture and nested class-word scope.
+
+The original native creation unwind passed its restoration and retry
+checks. The unchanged live dialog lifecycle evidence still applies to
+DIR155, where the obsolete fixture's NT4-only entry is disconnected.
+The existing WOW capture target now links the selected original XP
+`ProbeForRead` and passes alignment, range and owned-page assertions
+alongside its own current capture suite.
+
+The 1,902-file ledger records 99 retirements and 67 verified repairs.
+All 26 published product hashes still match. This test-only batch ran
+the affected x86 cases. The next group begins at DIR160.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

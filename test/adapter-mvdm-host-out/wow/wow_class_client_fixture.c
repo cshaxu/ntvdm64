@@ -279,19 +279,52 @@ static void verify_class_module_selection(void)
 {
     wow_class_lookup_context classes = {0};
     wow_class_lookup_entry private_class = {0}, public_class = {0};
+    wow_class_lookup_entry system_class = {0}, client_class = {0}, other = {0};
+    wow_class_lookup_entry **owning_link;
+    HANDLE module = (HANDLE)0x23451234, same_module = (HANDLE)0x23455678;
+    HANDLE outside = (HANDLE)0x45671234;
     ATOM atom = 0x4322;
 
-    private_class.atomClassName = public_class.atomClassName = atom;
-    private_class.hModule = (HANDLE)0x23451234;
+    private_class.atomClassName = public_class.atomClassName = system_class.atomClassName = atom;
+    private_class.hModule = module;
     public_class.hModule = (HANDLE)0x12345678;
     classes.client_module = (HANDLE)0x56781234;
     classes.pclsPrivateList = &private_class;
-    CHECK(GetClassPtr(atom, &classes, (HANDLE)0x23455678) == &classes.pclsPrivateList);
-    CHECK(GetClassPtr(atom, &classes, (HANDLE)0x45671234) == NULL);
+    CHECK(GetClassPtr(atom, &classes, same_module) == &classes.pclsPrivateList);
+    CHECK(!GetClassPtr(atom, &classes, outside));
     classes.pclsPublicList = &public_class;
-    CHECK(GetClassPtr(atom, &classes, (HANDLE)0x45671234) == &classes.pclsPublicList);
-    CHECK(GetClassPtr(atom, &classes, (HANDLE)0x23455678) == &classes.pclsPrivateList);
-    CHECK(!GetClassPtr(0, &classes, (HANDLE)0x23455678));
+    classes.system_classes = &system_class;
+    CHECK(GetClassPtr(atom, &classes, outside) == &classes.pclsPublicList);
+    CHECK(GetClassPtr(atom, &classes, same_module) == &classes.pclsPrivateList);
+    CHECK(!GetClassPtr(0, &classes, same_module));
+    CHECK(!GetClassPtr((ATOM)(atom + 1), &classes, module));
+
+    private_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.pclsPublicList);
+    public_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.system_classes);
+    system_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(!GetClassPtr(atom, &classes, module));
+    system_class.flags = 0;
+
+    client_class.atomClassName = atom;
+    client_class.hModule = classes.client_module;
+    private_class.next = &client_class;
+    owning_link = GetClassPtr(atom, &classes, outside);
+    CHECK(owning_link == &private_class.next);
+    if (owning_link == &private_class.next) *owning_link = NULL;
+    CHECK(!private_class.next);
+    public_class.next = &client_class;
+    CHECK(GetClassPtr(atom, &classes, outside) == &public_class.next);
+
+    other.atomClassName = atom;
+    other.hModule = outside;
+    private_class.next = &other;
+    private_class.flags = 0;
+    CHECK(GetClassPtr(atom, &classes, outside) == &private_class.next);
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.pclsPrivateList);
+    CHECK(_InnerGetClassPtr(atom, &classes.pclsPrivateList, NULL) == &classes.pclsPrivateList);
+    CHECK(FIELD_OFFSET(wow_class_lookup_entry, next) == 0);
     fprintf(stderr, "WOW_CLASS_MODULE_SELECTION private=1 public=1 errors=%u\n", errors);
 }
 
