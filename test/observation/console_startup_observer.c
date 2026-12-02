@@ -2534,6 +2534,10 @@ int main(int argc, char **argv)
         CONSOLE_SCREEN_BUFFER_INFO info;
         DWORD written; unsigned int row;
         char geometry_path[MAX_PATH]; FILE *geometry;
+        char short_history[8];
+        const char *prior = GetEnvironmentVariableA("MVDM_OBSERVER_SHORT_HISTORY", short_history, sizeof(short_history)) == 5 &&
+            !memcmp(short_history, "blank", 5) ?
+            "                  \r\n" : "prior shell output\r\n";
         unsigned step=1;
         BOOL ok=SetConsoleWindowInfo(output,TRUE,&tiny);
         if(ok){step=2;ok=SetConsoleCursorPosition(output,origin);}
@@ -2553,7 +2557,7 @@ int main(int argc, char **argv)
             if(geometry){fprintf(geometry,"FAILED step=%u error=%lu buffer=%d,%d view=%d,%d,%d,%d\n",step,error,info.dwSize.X,info.dwSize.Y,info.srWindow.Left,info.srWindow.Top,info.srWindow.Right,info.srWindow.Bottom);fclose(geometry);}
             return 93;
         }
-        for(row=0;row<40;row++) WriteConsoleA(output,"prior shell output\r\n",20,&written,NULL);
+        for(row=0;row<40;row++) WriteConsoleA(output,prior,20,&written,NULL);
         if(!GetConsoleScreenBufferInfo(output,&info) ||
            info.srWindow.Right-info.srWindow.Left+1!=80 ||
            info.srWindow.Bottom-info.srWindow.Top+1!=5 ||

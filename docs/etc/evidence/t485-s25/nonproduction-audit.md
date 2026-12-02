@@ -492,6 +492,14 @@ callbacks and real worker-loss recovery, with BOP lifecycle validated
 by the existing standalone case. CPUEnv validates MEM and reader traces
 with and without the isolated configuration. P45 publication is unchanged.
 
+## P48 XP COMMAND typeahead
+
+[P48](p48-result.json) verifies DIR455. The wrapper removes disabled
+observer flags instead of leaving empty values. The observer uses blank
+prefill for these cases and retains the original short history dimensions.
+Both Console and CAF Window pass both nested DOS and DOS/native controls,
+with exact echo, actual MEM output, zero milestone waits and exit 1.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

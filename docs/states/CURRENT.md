@@ -50,7 +50,8 @@ the fixed desktop/audio test-copy collision. Targeted Win95 and Win31 WAV pass.
 DIR419 still reproduces the known native-output loss. The owner canceled the
 test-only Full attempt.
 [P47](../etc/evidence/t485-s25/p47-result.json) verifies actionable DIR423–448
-entries with targeted tests. Next DIR455.
+entries with targeted tests. [P48](../etc/evidence/t485-s25/p48-result.json)
+verifies DIR455. Next DIR458.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
