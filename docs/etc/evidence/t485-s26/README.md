@@ -391,3 +391,45 @@ real DOS redirector and DOS/WOW LFN pass.29restorations now delivered in
 the independent branch;114total verified,45pending decisions,3measurement
 corrections,723unreviewed.33/99initial files audited. Actual cumulative source
 reduction110points/2905lines; measurement correction3/12 remains separate.
+
+## Files34-35: winddi.h and align.h
+
+X07480/481 (winddi.h original3857/3896) are two redundant line anchors after
+shortened excluded FLOATOBJ implementation. Restore original physical extents,
+retain the one error arm and exact conditional framework.2points/2lines->0/0.
+X07482 (align.h original147) similarly restores the excluded AMD64 arm extent,
+retaining both the exclusion and original unknown-architecture error.1/1->0/0.
+Each file has one mapped exclusion; all nonerror bytes are original. Source
+proof and before/after measurements:build/t485-s26/xactsrv-header/<stem>-after.
+Format-only changes accumulate for the next complete substantive file.
+
+35/99files,161/881historical rows plus4replacements reviewed;114delivered,
+3local restorations,45pending decisions,3measurement corrections,720unreviewed.
+Current non-mvdm281files,172byte-identical,205nonerror-identical,76different,
+765points/30000lines. Actual cumulative reduction113points/2908lines;
+separate measurement correction3/12. All3100source hashes verified.
+Non-guest1354files,814byte-identical,1104nonerror-identical,250different,
+2134points/36425lines. P8 delivered84be6ea7c; no main integration.
+
+## File36: nt.h
+
+[Point evidence](nt-header.md).14points/40lines ->10points/34lines.
+Restore original ntkeapi header and inclusion; remove two B duplicate types.
+Original end comment and two redundant line anchors restored. Two error arms
+preserved;44 original logical-line checks pass. Three actual production
+compile controls pass; final cached build/publication/targeted tests pending.
+36/99files;175/881historical rows plus4replacement points reviewed;
+114delivered restorations,7local,55pending decisions,3measurement corrections,
+706unreviewed. Non-mvdm282files,173byte-identical,206nonerror-identical,
+76different,761points/29994lines. Actual cumulative reduction117points/2914lines;
+measurement correction3/12 separate. Non-guest1355files,815byte-identical,
+1105nonerror-identical,250different,2130points/36419lines.3101hashes checked.
+
+## P9 final verification
+
+[P9 receipt](p9-result.json): cached full build, independent dual26 publication,
+x86/x64 capture and native layout, Enum84, real DOS redirector and DOS/WOW
+LFN pass.36/99 files,175/881 original rows plus4 replacements reviewed;
+121restorations verified,0local,55pending,3measurement corrections,706unreviewed.
+Batch reduced7points/9lines; cumulative117/2914 plus measurement3/12.
+No Full or main integration. Branch commit/push follows.

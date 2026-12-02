@@ -3072,3 +3072,10 @@ N012 NetServerEnumEx deletion is superseded; existing native NetAPI supports
 this function. Private Browser transport remains separately unavailable in
 the existing provider. Both mirror sources retain only original error-arm
 exclusions. [Current evidence](../../docs/etc/evidence/t485-s26/xactsrv-server.md).
+
+### T485 S26 P9 original kernel declarations
+
+Restore byte-exact XP public/sdk/inc/ntkeapi.h, blob
+cb5ab0a2b3aa251d5b52d8f4f4100e5b79e2f005 from pinned SP1
+a2f6d7c93aa4f11efc51147566d5961c59a8ef89. Remove duplicate B declarations;
+no kernel algorithm imported. [Evidence](../../docs/etc/evidence/t485-s26/nt-header.md).

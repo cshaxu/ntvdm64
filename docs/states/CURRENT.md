@@ -32,12 +32,12 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review33/99files,158/881historical rows plus4replacement points;
-723initial rows unreviewed.114restorations verified,0local restorations
-await verification;45residual decisions;3excluded-arm measurement corrections.
-Current non-mvdm768points/30003lines across78differing files of281.
-Actual source reduction110points/2905lines; separate measurement correction3/12.
-P8 cached full build,dual26 and targeted tests pass; branch commit/push follows.
+Source review36/99files,175/881historical rows plus4replacement points;
+706initial rows unreviewed.121restorations verified,0local restorations
+await verification;55residual decisions;3excluded-arm measurement corrections.
+Current non-mvdm761points/29994lines across76differing files of282.
+Actual source reduction117points/2914lines; separate measurement correction3/12.
+P9 cached build,dual26 and targeted tests pass; branch commit/push follows.
 Full only after all99files per owner revision. No main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -216,9 +216,9 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Independent S26 non-guest census:1354files,814byte-identical,1102nonerror-identical,
-252different,2137points/36428lines. All use pinned XP raw objects.
-[P8 receipt](../etc/evidence/t485-s26/p8-result.json) records current scope;
+Independent S26 non-guest census:1355files,815byte-identical,1105nonerror-identical,
+250different,2130points/36419lines. All use pinned XP raw objects.
+[P9 receipt](../etc/evidence/t485-s26/p9-result.json) records current scope;
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.

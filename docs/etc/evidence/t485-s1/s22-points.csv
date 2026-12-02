@@ -2300,23 +2300,23 @@ X07476,src/non-mvdm/public/internal/windows/inc/shimdb.h,insert,1803,1803,0,2,pe
 X07477,src/non-mvdm/public/internal/windows/inc/shimdb.h,replace,1824,1826,2,4,pending-decision,S26 file32: native APPHELP writes72bytes and returns ret20h with arguments7/8; actual layout and final wshimdb compile pass. See t485-s26/shimdb-header.md; P8 final cached build/dual26/targeted tests pass; owner decision pending.
 X07478,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,55,55,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
 X07479,src/non-mvdm/public/internal/windows/inc/wowuserp.h,insert,281,284,0,0,restored-verified-independent,"S26 P8 original header bytes/line extents restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p8-result.json."
-X07480,src/non-mvdm/public/oak/inc/winddi.h,insert,3857,3819,0,1,unreviewed,
-X07481,src/non-mvdm/public/oak/inc/winddi.h,insert,3896,3859,0,1,unreviewed,
-X07482,src/non-mvdm/public/sdk/inc/align.h,insert,147,145,0,1,unreviewed,
-X07483,src/non-mvdm/public/sdk/inc/nt.h,replace,27,27,2,5,unreviewed,
-X07484,src/non-mvdm/public/sdk/inc/nt.h,replace,59,62,1,1,unreviewed,
-X07485,src/non-mvdm/public/sdk/inc/nt.h,replace,62,65,1,1,unreviewed,
-X07486,src/non-mvdm/public/sdk/inc/nt.h,replace,65,68,1,1,unreviewed,
-X07487,src/non-mvdm/public/sdk/inc/nt.h,insert,73,76,0,1,unreviewed,
-X07488,src/non-mvdm/public/sdk/inc/nt.h,replace,79,83,4,1,unreviewed,
-X07489,src/non-mvdm/public/sdk/inc/nt.h,replace,84,85,1,1,unreviewed,
-X07490,src/non-mvdm/public/sdk/inc/nt.h,replace,88,89,1,1,unreviewed,
-X07491,src/non-mvdm/public/sdk/inc/nt.h,replace,90,91,1,1,unreviewed,
-X07492,src/non-mvdm/public/sdk/inc/nt.h,replace,92,93,2,1,unreviewed,
-X07493,src/non-mvdm/public/sdk/inc/nt.h,insert,98,98,0,7,unreviewed,
-X07494,src/non-mvdm/public/sdk/inc/nt.h,replace,100,107,1,1,unreviewed,
-X07495,src/non-mvdm/public/sdk/inc/nt.h,insert,111,118,0,1,unreviewed,
-X07496,src/non-mvdm/public/sdk/inc/nt.h,replace,122,130,1,1,unreviewed,
+X07480,src/non-mvdm/public/oak/inc/winddi.h,insert,3857,3819,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07481,src/non-mvdm/public/oak/inc/winddi.h,insert,3896,3859,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07482,src/non-mvdm/public/sdk/inc/align.h,insert,147,145,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07483,src/non-mvdm/public/sdk/inc/nt.h,replace,27,27,2,5,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07484,src/non-mvdm/public/sdk/inc/nt.h,replace,59,62,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07485,src/non-mvdm/public/sdk/inc/nt.h,replace,62,65,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07486,src/non-mvdm/public/sdk/inc/nt.h,replace,65,68,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07487,src/non-mvdm/public/sdk/inc/nt.h,insert,73,76,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07488,src/non-mvdm/public/sdk/inc/nt.h,replace,79,82,4,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07489,src/non-mvdm/public/sdk/inc/nt.h,replace,84,84,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07490,src/non-mvdm/public/sdk/inc/nt.h,replace,88,88,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07491,src/non-mvdm/public/sdk/inc/nt.h,replace,90,90,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07492,src/non-mvdm/public/sdk/inc/nt.h,replace,92,92,2,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07493,src/non-mvdm/public/sdk/inc/nt.h,insert,98,97,0,7,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07494,src/non-mvdm/public/sdk/inc/nt.h,replace,100,106,1,1,pending-decision,S26 P9: actual SDK type/import compiler controls and original-first restoration documented in t485-s26/nt-header.md. Final P9 build/dual26/targeted pass; retention not approved.
+X07495,src/non-mvdm/public/sdk/inc/nt.h,insert,111,118,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
+X07496,src/non-mvdm/public/sdk/inc/nt.h,replace,122,130,0,0,restored-verified-independent,"S26 P9: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p9-result.json."
 X07497,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,261,261,1,1,unreviewed,
 X07498,src/non-mvdm/public/sdk/inc/nt_vdd.h,replace,267,267,1,1,unreviewed,
 X07499,src/non-mvdm/public/sdk/inc/ntexapi.h,replace,296,296,3,1,unreviewed,

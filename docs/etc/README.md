@@ -2891,3 +2891,7 @@ Archived proposal records (historical rationale, not executable plans):
 
 [S26 terminal-services header review](evidence/t485-s26/tsappcmp-header.md).
 [S26 APPHELP header review](evidence/t485-s26/shimdb-header.md).
+
+[S26 nt.h evidence](evidence/t485-s26/nt-header.md).
+
+[S26 P9 receipt](evidence/t485-s26/p9-result.json).
