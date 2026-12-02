@@ -1,0 +1,226 @@
+{
+  "task": "T485 S25 P38",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    246,
+    259,
+    266,
+    267,
+    268,
+    269,
+    273
+  ],
+  "nextPendingRepair": 279,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 73,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 2,
+    "detached-review": 9,
+    "disposition-pending": 54,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 119,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 26,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 9,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 77,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/app/lifecycle_test.c",
+      "status": "retired",
+      "entry_or_consumer": "Current session lifecycle and CCPU thread tests",
+      "direct_inputs": "Removed lifecycle policy; present session ownership providers",
+      "xp_contract": "Retain real session/thread shutdown, retire unused instruction-budget runner.",
+      "evidence": "Current lifecycle graph owns the surviving behavior; no tracked runner referenced this exact fixture."
+    },
+    {
+      "path": "test/app/t245_s22_dos_safe_alias_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current guest file/path tests",
+      "direct_inputs": "Removed private DOS alias interface",
+      "xp_contract": "Keep actual guest file name behavior in current tests, retire missing provider mock.",
+      "evidence": "Current tree has no live producer/caller for this unsupported standalone source."
+    },
+    {
+      "path": "test/app/wow_console_native_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native Console reference runner, WowHidden case",
+      "direct_inputs": "Actual CREATE_NO_WINDOW child, Console I/O and private desktop HWND",
+      "xp_contract": "Verify same native child can round-trip the hidden Console and create a visible GUI window.",
+      "evidence": "P38 private desktop actual exit 0 with PASS: no-window Console I/O and independent GUI visibility."
+    },
+    {
+      "path": "test/app/wow_console_startup_test.mjs",
+      "status": "retired",
+      "entry_or_consumer": "Current product Full wow-native-launch and opt-in native reference",
+      "direct_inputs": "Retired static CreateProcessW ordering assumption",
+      "xp_contract": "Keep real host/product Console behavior without requiring withdrawn implementation ordering.",
+      "evidence": "No current maintained caller; P38 actual hidden native I/O and GUI case passes independently."
+    },
+    {
+      "path": "test/app/wow_task_parent_test.c",
+      "status": "retired",
+      "entry_or_consumer": "Current x86 wow-callback-frame mixed ABI executable",
+      "direct_inputs": "Actual current wow_task_parent.c and selected lease provider",
+      "xp_contract": "Preserve original TDB signature, root and selector/error paths and exact lease counters.",
+      "evidence": "P38 current TDB and mixed ABI exit 0; map selects wow_task_parent.c.obj."
+    },
+    {
+      "path": "test/audit/verify-t476-s1-exclusions.py",
+      "status": "retired",
+      "entry_or_consumer": "Historical T476 receipt and current XP exclusion inventory",
+      "direct_inputs": "Removed branch tool imports and obsolete suballoc classification",
+      "xp_contract": "Retain indexed historical result; current XP policy uses current sources and census.",
+      "evidence": "No current consumer; exact historical fixture retired in P38."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 wow-callback-frame mixed ABI fixture",
+      "direct_inputs": "Current XP TDB parent reader and actual lease projection",
+      "xp_contract": "Check original task parent results and error paths without altering mixed calling convention checks.",
+      "evidence": "P38 WOW_TASK_PARENT_TDB_OK acquire=6 release=5 and mixed ABI marker pass."
+    },
+    {
+      "path": "tools/build/fixtures/CMakeLists.txt",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing build-fixtures.cmd x86 wow-callback-frame",
+      "direct_inputs": "Actual wow_task_parent.c, original fixture graph and current callback lease",
+      "xp_contract": "Link the real TDB caller into the existing selected ABI test target.",
+      "evidence": "P38 x86 fixture build, ABI/TDB and portable lease cases exit 0."
+    },
+    {
+      "path": "tools/build/fixtures/native-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing build-fixtures.cmd x86 native-payload-probes",
+      "direct_inputs": "Retained native no-window Console fixture source",
+      "xp_contract": "Build the maintained opt-in hidden Console plus GUI reference with the same owner.",
+      "evidence": "P38 x86 native-payload-probes build and WowHidden pass."
+    },
+    {
+      "path": "test/broker/package_identity_dll_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 package-identity fixture, module option",
+      "direct_inputs": "Actual common broker scope provider inside a loaded fixture DLL",
+      "xp_contract": "Use the module package identity even in an executable from outside either package.",
+      "evidence": "P38 module A/B endpoint matches direct scope and rejects mixed components."
+    },
+    {
+      "path": "test/broker/package_identity_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 package-identity fixture executable",
+      "direct_inputs": "Direct provider and explicitly supplied fixture DLL mode",
+      "xp_contract": "Retain direct package behavior and report equivalent DLL-derived scope under the same token.",
+      "evidence": "P38 module path and legacy direct path both exit 0."
+    },
+    {
+      "path": "test/broker/verify-package-identity.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing package identity validator",
+      "direct_inputs": "Build-owned two-package fixture copies and optional actual scope module",
+      "xp_contract": "Preserve direct package checks, exercise module-owned identities and reject a mixed module package.",
+      "evidence": "P38 legacy and module cases pass; mixed module reports ERROR_REVISION_MISMATCH."
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing build-fixtures.cmd x86 package-identity",
+      "direct_inputs": "Existing worker fixture owner and current common transport scope provider",
+      "xp_contract": "Build DLL and direct identity fixtures under one existing target.",
+      "evidence": "P38 existing package-identity x86 build and both verifiers exit0."
+    }
+  ],
+  "supplementalTestSupport": [
+    {
+      "path": "test/integration/verify-native-console-reference.ps1",
+      "entry": "Existing selected x86 Console reference runner, additional WowHidden case",
+      "evidence": "P38 actual owned desktop run exit 0.",
+      "sha256": "96e2b79165ed6108a9c0657d9e5c8dcaefe1193d54073414600dee28e7a91c73"
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p38/dir266-native-reference/WowHidden.txt.console.txt": {
+      "sha256": "33663165abe1f32a1eab36620b6205dcfa9c75ded0cd9675772616e83cea8ec0",
+      "assertions": "Actual private desktop native Console and visible GUI."
+    },
+    "build/t485-s25/p38/dir268-abi.log": {
+      "sha256": "5a98fc04b21db8a7bb8b02a872f6164451c39c3875536e10f88535503b67ef37",
+      "assertions": "Current TDB and mixed calling convention source."
+    },
+    "build/t485-s25/p38/dir268-frame.log": {
+      "sha256": "2d1e7e71a341197a51b8f1bf29beb8fda7df189a707bcb40a5ebcda98e9c3653",
+      "assertions": "Existing portable callback carrier constraints."
+    },
+    "build/t485-s25/p38/dir273-legacy.log": {
+      "sha256": "1ef29e8a76d8cd9e0596c8978071c858a06faa3e1ed9219561bb4cc1a2b1574a",
+      "assertions": "Current direct package identity test unchanged behavior."
+    },
+    "build/t485-s25/p38/dir273-module.log": {
+      "sha256": "52889141650841398c115addeed90d15e0a6c53e6037c1c6d56afd0f5ec1ad00",
+      "assertions": "Module scope follows its own staged package and rejects mixed component controls."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P38 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

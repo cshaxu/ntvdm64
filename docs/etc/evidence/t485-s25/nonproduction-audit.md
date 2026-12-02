@@ -300,6 +300,24 @@ The 1,902-file ledger records 114 retirements and 74 verified repairs.
 All 26 published hash checks still match. The next ordered group starts at
 DIR246.
 
+## P38 hidden Console, original parent TDB and module identity
+
+[P38](p38-result.json) completes seven dispositions. The native Console
+reference proves the same no-window child can round-trip Console I/O and
+create its own visible GUI on the private desktop. The selected x86
+mixed-ABI test now links the current original TDB parent reader and checks
+its exact errors and six acquisitions/five releases; the existing stack
+and portable lease checks also pass.
+
+The existing package-identity harness now proves that a DLL loaded by an
+external fixture executable chooses the DLL's own stamped package. It
+checks two independent package identities, rejects a mixed module package,
+and also passes the legacy direct executable cases. Five disconnected
+fixture sources are retired, including the narrower original TDB mock.
+
+The 1,902-file ledger records 119 retirements and 77 verified repairs.
+All 26 published hash checks match. The next ordered group starts at DIR279.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

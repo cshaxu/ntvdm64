@@ -52,6 +52,9 @@ verified repairs. The next ordered group starts at DIR197.
 [P37](../etc/evidence/t485-s25/p37-result.json) completes DIR197–199,226,230–232.
 Nested WOW borrow, x86 mixed ABI and both private-Console references pass.
 The ledger records114 retirements and74 verified repairs. Next DIR246.
+[P38](../etc/evidence/t485-s25/p38-result.json) completes DIR246,259,266–269,
+273. Hidden Console/GUI, original TDB parent and DLL package-scope tests pass.
+The ledger records119 retirements and77 verified repairs. Next DIR279.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

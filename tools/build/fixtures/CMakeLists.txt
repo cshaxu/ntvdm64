@@ -225,6 +225,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     "#include \"compat/include/wow_callback_frame_lease.h\"\n#include \"wow-callback-frame-address.h\"\n#include <string.h>\n" TRUE)
   fixture(wow_callback_frame_abi_test CL
     test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c
+    src/wow32-dll/source/wow_task_parent.c
     "${CMAKE_BINARY_DIR}/wow-callback-frame-abi.c")
   target_compile_options(wow_callback_frame_abi_test_objects PRIVATE /Gz /std:c11 /WX)
   target_include_directories(wow_callback_frame_abi_test_objects PRIVATE

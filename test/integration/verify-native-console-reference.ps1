@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$OutputRoot,
-    [ValidateSet('All','Prepend','Inheritance')][string]$Case='All'
+    [ValidateSet('All','Prepend','Inheritance','WowHidden')][string]$Case='All'
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
@@ -22,7 +22,9 @@ $cases=@(
         'PASS CMD inheritance, restricted rights, completion=37',
         'PASS nested CMD inheritance, restricted rights, completion=37',
         'PASS inherited visible membership -> hidden helper -> CMD child',
-        'PASS helper death=99, native child survives with hidden Console')}
+        'PASS helper death=99, native child survives with hidden Console')},
+    @{Name='WowHidden';Image='wow-console-native.exe';Timeout=20000;Witnesses=@(
+        'PASS: no-window Console I/O and independent GUI visibility (0)')}
 ) | Where-Object {$Case -eq 'All' -or $_.Name -eq $Case}
 foreach($probe in $cases){
     if(!(Test-Path -LiteralPath (Join-Path $fixtures $probe.Image) -PathType Leaf)){

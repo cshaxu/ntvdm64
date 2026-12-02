@@ -5,13 +5,29 @@
 #include <wchar.h>
 #include "ntsrv-exe/transport/rpc_security.h"
 
+typedef DWORD (WINAPI *scope_test_fn)(broker_rpc_scope *);
+
 int wmain(int argc,WCHAR **argv)
 {
     broker_rpc_scope scope;
     WCHAR endpoint[128];
-    if (argc!=2)return 2;
-    if (!broker_rpc_capture_scope(&scope)) {
-        DWORD error=GetLastError();
+    DWORD error = ERROR_SUCCESS;
+    if (argc != 2 && argc != 3) return 2;
+    if (argc == 3) {
+        HMODULE module = LoadLibraryW(argv[2]);
+        scope_test_fn capture;
+        if (!module) return 6;
+        capture = (scope_test_fn)(ULONG_PTR)GetProcAddress(module, "TestPackageIdentity");
+#ifndef _WIN64
+        if (!capture) capture = (scope_test_fn)(ULONG_PTR)GetProcAddress(module, "_TestPackageIdentity@4");
+#endif
+        if (capture) error = capture(&scope);
+        FreeLibrary(module);
+        if (!capture) return 7;
+    } else if (!broker_rpc_capture_scope(&scope)) {
+        error = GetLastError();
+    }
+    if (error != ERROR_SUCCESS) {
         wprintf(L"identity-error=%lu\n",error);
         return !_wcsicmp(argv[1],L"reject") ? 0 : 3;
     }

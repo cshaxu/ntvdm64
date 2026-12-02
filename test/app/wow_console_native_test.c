@@ -37,7 +37,9 @@ int main(int argc,char **argv)
     HDESK desktop;
     DWORD result=1,wait;
     if (argc==2 && !strcmp(argv[1],"--child")) return child();
-    if (!GetModuleFileNameW(NULL,image,MAX_PATH)) return 1;
+    result=GetModuleFileNameW(NULL,image,ARRAYSIZE(image));
+    if (!result || result>=ARRAYSIZE(image)) return 1;
+    result=1;
     swprintf_s(name,64,L"ntvdm-wow-console-test-%lu",GetCurrentProcessId());
     desktop=CreateDesktopW(name,NULL,NULL,0,GENERIC_ALL,NULL);
     if (!desktop) return 2;
@@ -48,7 +50,7 @@ int main(int argc,char **argv)
     wait=WaitForSingleObject(process.hProcess,10000);
     if (wait!=WAIT_OBJECT_0) {
         TerminateProcess(process.hProcess,15);
-        WaitForSingleObject(process.hProcess,INFINITE);
+        WaitForSingleObject(process.hProcess,5000);
         result=15;
     } else GetExitCodeProcess(process.hProcess,&result);
     CloseHandle(process.hThread);CloseHandle(process.hProcess);CloseDesktop(desktop);
