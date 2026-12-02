@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
-#include "wow_edit_native_bindings.h"
+#include "wow_native_controls.h"
 /* Native pixel/identity witness only. Task ownership and reentry are tested
  * by wow_edit_call_fixture and must also pass through the real registered
  * guest callback in grouped acceptance. This standalone fixture has no WOW
@@ -8,6 +8,7 @@
 
 static unsigned color_calls;
 static HBRUSH reply;
+static HWND color_receiver, color_child;
 static POINT callback_origin;
 static BOOL destroy_on_color;
 
@@ -16,6 +17,8 @@ static LRESULT CALLBACK fixture_window(HWND window, UINT message,
 {
     if (message == WM_CTLCOLORSTATIC) {
         ++color_calls;
+        color_receiver = window;
+        color_child = (HWND)lparam;
         GetBrushOrgEx((HDC)wparam, &callback_origin);
         if (destroy_on_color) DestroyWindow(window);
         return (LRESULT)reply;
@@ -23,7 +26,7 @@ static LRESULT CALLBACK fixture_window(HWND window, UINT message,
     return DefWindowProcA(window, message, wparam, lparam);
 }
 
-int __cdecl main(void)
+int wow_fill_window_fixture(void)
 {
     WNDCLASSA klass = {0};
     HWND parent = NULL, child = NULL;
@@ -32,6 +35,7 @@ int __cdecl main(void)
     HBRUSH red = NULL;
     HRGN empty = NULL;
     POINT origin;
+    HBRUSH fallback;
     RECT whole = {0, 0, 64, 64};
     int passed = 0;
 
@@ -51,25 +55,34 @@ int __cdecl main(void)
     red = CreateSolidBrush(RGB(255, 0, 0));
     empty = CreateRectRgn(0, 0, 0, 0);
     if (!parent || !child || !dc || !bitmap || !red || !empty) goto done;
-#ifdef WOW_TEST_SHORT_HWND
-    parent = (HWND)(LONG)(SHORT)LOWORD(parent);
-    child = (HWND)(LONG)(SHORT)LOWORD(child);
-#endif
     previous = (HBITMAP)SelectObject(dc, bitmap);
     FillRect(dc, &whole, (HBRUSH)GetStockObject(BLACK_BRUSH));
     SetBrushOrgEx(dc, 3, 7, NULL);
     reply = red;
+    if (wow_edit_native_NtUserGetControlColor(parent, child, dc, WM_CTLCOLORSTATIC) != red ||
+        color_calls != 1 || color_receiver != parent || color_child != child) goto done;
+    reply = NULL;
+    fallback = wow_edit_native_NtUserGetControlColor(parent, child, dc, WM_CTLCOLORSTATIC);
+    if (!fallback || GetObjectType(fallback) != OBJ_BRUSH || color_calls != 2 ||
+        color_receiver != parent || color_child != child) goto done;
+    color_calls = 0;
+    reply = red;
     if (!wow_edit_native_NtUserFillWindow(parent, child, dc,
             (HBRUSH)CTLCOLOR_STATIC) || color_calls != 1 ||
+        color_receiver != parent || color_child != child ||
         callback_origin.x != -10 || callback_origin.y != -12 ||
         GetPixel(dc, 19, 23) != RGB(255, 0, 0) ||
         GetPixel(dc, 20, 23) != RGB(0, 0, 0) ||
         GetPixel(dc, 19, 24) != RGB(0, 0, 0)) goto done;
     if (!GetBrushOrgEx(dc, &origin) || origin.x != 3 || origin.y != 7)
         goto done;
+    if (!wow_edit_native_NtUserFillWindow(parent, child, dc,
+            (HBRUSH)GetStockObject(BLACK_BRUSH)) || color_calls != 1 ||
+        GetPixel(dc, 19, 23) != RGB(0, 0, 0)) goto done;
     reply = (HBRUSH)(ULONG_PTR)0x12345678;
     if (!wow_edit_native_NtUserFillWindow(NULL, child, dc,
             (HBRUSH)CTLCOLOR_STATIC) || color_calls != 2 ||
+        color_receiver != child || color_child != child ||
         callback_origin.x != 0 || callback_origin.y != 0) goto done;
     /* Original GreGetClipBox(TRUE) returns logical coordinates. Preserve
      * that ordering even with a non-unit viewport; do not add a guessed

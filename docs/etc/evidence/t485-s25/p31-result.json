@@ -1,0 +1,171 @@
+{
+  "task": "T485 S25 P31",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    112,
+    113,
+    117
+  ],
+  "nextPendingRepair": 114,
+  "inventoryStatus": {
+    "active": 371,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 290,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 29,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 81,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 18,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 87,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 27,
+    "source-reviewed": 258,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 58,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_edit_menu_binding_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing selected XP edit-menu production compile and maintained menu-resource test",
+      "direct_inputs": "XP editec.c and present native menu-resource provider",
+      "xp_contract": "Keep actual menu resource coverage and remove checks that only echo literals through macro test doubles.",
+      "evidence": "No tracked executable consumers; maintained native menu-resource test covers bindings, without claiming interactive edit-popup coverage."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_edit_native_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current native controls and native-creation cases",
+      "direct_inputs": "Selected real edit text, CPD, window-style, timer, and edit-context providers",
+      "xp_contract": "Retain unique current native EDIT contracts in selected test graph.",
+      "evidence": "Targeted control-string and real private-desktop native-creation cases pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_control_string_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "x86 WOW Controls fixture",
+      "direct_inputs": "Actual selected original capture and current native EDIT providers",
+      "xp_contract": "Counted ANSI/Unicode text and null clears without WM_SETTEXT, CPD lifetime, style projection and independent timers.",
+      "evidence": "WOW_CONTROL_STRING_OK."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_native_creation_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current native-creation test",
+      "direct_inputs": "Selected wow_edit_capture_context and native DISPLAY, font and system preferences",
+      "xp_contract": "Observe actual snapshot settings and untouched current context/error.",
+      "evidence": "Native-creation private-desktop runner exits 0 with edit-context case executed."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_fill_window_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-control-boundary selected executable",
+      "direct_inputs": "Actual native FillWindow path and owned native GDI resources",
+      "xp_contract": "Keep real nonunit viewport pixels, empty clip and destruction during brush callback.",
+      "evidence": "P31 native-controls exits 0 with all three FillWindow markers."
+    },
+    {
+      "path": "test/compat/wow_native_controls.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 native control test",
+      "direct_inputs": "Current native USER/GDI and selected FillWindow helper test",
+      "xp_contract": "Run the current real drawing and callback checks within the existing maintained native fixture.",
+      "evidence": "P31 native-controls failures=0."
+    },
+    {
+      "path": "tools/build/wow-controls/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 wow-controls",
+      "direct_inputs": "Current native control executable and selected FillWindow assertion object",
+      "xp_contract": "Build the newly selected drawing evidence in the existing target.",
+      "evidence": "P31 selected x86 WOW Controls target exits 0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing private-desktop native-creation lifecycle gate",
+      "direct_inputs": "Current projected WOW owner state and matched native HWNDs",
+      "xp_contract": "Observe coherent real title refresh and retained snapshot, including concurrent reader, and ordinary native MDI child-ID variants.",
+      "evidence": "P31 native-creation passes with errors=0. Old standalone DIR114 terminal dispatch and explicit ID precedence remain open."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p31/dir113-controls-test-final.log": {
+      "sha256": "1efdabbf7aadcba861771da3fe7077c54fe5dd89c34567831c2ca312a5a16697",
+      "assertions": "Current native string, CPD, style and timer cases."
+    },
+    "build/t485-s25/p31/dir113-edit-context.log": {
+      "sha256": "da74d3451e12ad2be51cfab6e983fba452c304a32592018072dc57cb2acc79c1",
+      "assertions": "Current EDIT context snapshot and nil, font, timer and scope checks."
+    },
+    "build/t485-s25/p31/dir114-owned-view-explicit/stderr.txt": {
+      "sha256": "d87e81a50fc199cad06dbf2501610669f1ec49c7881a7eadb52aeaf0b87a81c1",
+      "assertions": "Coherent long and empty title snapshots, correct live MDI IDs, exact retained name after retirement."
+    },
+    "build/t485-s25/p31/dir117-controls-test.log": {
+      "sha256": "0a48461ff55b1dd093afa5d1c4862f1433c1900218151d8bacb06e51332f7701",
+      "assertions": "Real native FillWindow pixels, clipping, callback destruction and fallback."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P31 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

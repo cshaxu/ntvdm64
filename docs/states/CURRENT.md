@@ -56,6 +56,11 @@ verification and pending dispositions remain open. The next repair is DIR77.
 against the current WOW control and dialog providers. The source census remains
 1902/1902, with85 retired and54 verified-repaired baseline entries. The next
 pending repair is DIR112.
+[P31](../etc/evidence/t485-s25/p31-result.json) resolves DIR112,113,117 and
+verifies DIR114 title ownership and native MDI child IDs. DIR114 remains open
+for the detached fixture's terminal dispatch and explicit source-projection
+precedence. The current census is1902/1902 reviewed,87 retired and58
+verified-repaired. DIR124 and DIR134 are the next independent repair group.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

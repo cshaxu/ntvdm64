@@ -174,6 +174,25 @@ All 26 recorded publication hashes matched. Targeted checks exercise the
 changed test paths. P25 remains the prior Full result for that product
 payload. The next pending repair is DIR112.
 
+## P31 current EDIT and native drawing tests
+
+[P31](p31-result.json) retires the mock-only DIR112 menu fixture and the
+detached DIR113 aggregate. The maintained fixtures now check real counted
+ANSI and Unicode text, CPD lifetime, style, timers and the EDIT environment
+snapshot. DIR117 joins the native-control target with real viewport pixels,
+clipping, brush fallback and destruction during callback.
+
+DIR114's maintained native-creation case passes title refresh, concurrent
+snapshot reads, retained text after destruction and native MDI child-ID
+refresh. The old source remains listed for the distinct terminal dispatch
+and explicit source-projection assertions. Evidence for those assertions
+is still required for a complete disposition.
+
+The inventory now records 87 retirements and 58 verified repairs, with
+1,902 source entries reviewed. The published product payload remains
+unchanged and all 26 recorded publication hashes match. This batch ran
+affected non-production test targets.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

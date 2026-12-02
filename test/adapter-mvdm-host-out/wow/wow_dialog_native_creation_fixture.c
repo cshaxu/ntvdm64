@@ -1,4 +1,6 @@
 #include "wow_dialog_native_bindings.h"
+#include "wow_edit_entry_bindings.h"
+#include "wow_edit_native_bindings.h"
 #include "wow_native_text_descriptor.h"
 #include "wow_user_client_view_layout.h"
 #include <stdio.h>
@@ -100,6 +102,50 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
     CHECK(destroys == 1 && !IsWindow(window));
 }
 
+static void check_edit_context(void)
+{
+    wow_edit_context context = {0};
+    wow_edit_context *outer = wow_edit_current;
+    TEXTMETRICW metrics = {0};
+    UINT lines = 0;
+    HDC dc;
+    HGDIOBJ font;
+    int height = 0;
+
+    CHECK(!wow_edit_capture_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    SetLastError(0x7319);
+    CHECK(wow_edit_capture_context(&context));
+    CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
+    CHECK(context.dtLBSearch == GetDoubleClickTime() * 4);
+    CHECK(context.dtScroll == context.dtLBSearch / 5);
+    CHECK(context.dtCaretBlink == GetCaretBlinkTime());
+    CHECK(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, &lines, 0) &&
+        context.ucWheelScrollLines == lines);
+    dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);
+    CHECK(dc != NULL);
+    if (dc) {
+        CHECK(!context.screen_rect.left && !context.screen_rect.top &&
+            context.screen_rect.right == GetDeviceCaps(dc, DESKTOPHORZRES) &&
+            context.screen_rect.bottom == GetDeviceCaps(dc, DESKTOPVERTRES));
+        CHECK(context.screen.BitCount == (UINT)GetDeviceCaps(dc, PLANES) *
+            (UINT)GetDeviceCaps(dc, BITSPIXEL));
+        CHECK(DeleteDC(dc));
+    }
+    dc = CreateCompatibleDC(NULL);
+    CHECK(dc != NULL);
+    if (!dc) return;
+    font = SelectObject(dc, GetStockObject(SYSTEM_FONT));
+    CHECK(font && font != HGDI_ERROR);
+    if (font && font != HGDI_ERROR) {
+        int width = wow_edit_native_GdiGetCharDimensions(dc, &metrics, &height);
+        CHECK(width > 0 && context.cxSysFontChar == width &&
+            context.cySysFontChar == height &&
+            !memcmp(&context.tmSysFont, &metrics, sizeof(metrics)));
+        SelectObject(dc, font);
+    }
+    CHECK(DeleteDC(dc));
+}
+
 int __cdecl wow_dialog_native_creation_fixture(void)
 {
     HINSTANCE module = GetModuleHandleW(NULL);
@@ -119,6 +165,7 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     }
     run_creation(atom, module, FALSE);
     run_creation(atom, module, TRUE);
+    check_edit_context();
 
     SetLastError(0);
     CHECK(wow_dialog_native_create_window(0, 0, NULL, 0, 0, 0, 0, 0,
