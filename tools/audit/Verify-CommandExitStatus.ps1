@@ -117,26 +117,21 @@ if ((Get-PackageProcesses).Count) { throw 'Package already in use; no existing p
 if ((!$Cases -or 'guest-seven' -in $Cases) -and !$GuestFixturePath) {
     throw 'Guest cases require -GuestFixturePath with a verified build-root fixture.'
 }
-# Runtime observers belong under PackageRoot/tests; generated guest input
-# remains in its separately supplied build root, not beside the observer.
-$fixtureRoot=if ($GuestFixturePath) {
-    Split-Path -Parent ([IO.Path]::GetFullPath($GuestFixturePath))
-} else { Split-Path -Parent $Observer }
 if ($GuestFixturePath) {
     # Test-only DOS program: write a guest-owned textual witness, then
     # MOV AX,4C07h; INT 21h.  The outer launcher exit alone is not proof that
     # DOS opened and executed this COM image.  Never replaces package media.
-    $guest=Join-Path $fixtureRoot 'G7.COM'
+    $guest=(Resolve-Path -LiteralPath $GuestFixturePath).Path
     $ownedBuild=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../build'))+'\'
     if (!$guest.StartsWith($ownedBuild,[StringComparison]::OrdinalIgnoreCase)) { throw 'Guest fixture must stay below repository build' }
-    [IO.File]::WriteAllBytes($guest,[byte[]](
+    $expected=[byte[]](
         0xba,0x0c,0x01,             # MOV DX,010Ch (COM message)
         0xb4,0x09,0xcd,0x21,         # MOV AH,09h; INT 21h
         0xb8,0x07,0x4c,0xcd,0x21,    # MOV AX,4C07h; INT 21h
         0x53,0x31,0x30,0x5f,0x47,0x55,0x45,0x53,0x54,0x5f,0x53,0x45,0x56,0x45,0x4e,0x24
-    ))
-    if (!(Test-ExactFileBytes -Left $GuestFixturePath -Right $guest)) {
-        throw 'Short-path fixture does not match the build artifact'
+    )
+    if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($guest)) -cne [Convert]::ToBase64String($expected)) {
+        throw 'Guest fixture bytes do not match the expected exit-seven witness'
     }
     # Guest fixture provenance remains the admitted build-root input.  A
     # short, package-local test path is required by DOS COMMAND, but mapping a

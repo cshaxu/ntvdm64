@@ -9,18 +9,14 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+. "$repo/test/observation/isolated_package_cleanup.ps1"
 $build=[IO.Path]::GetFullPath((Join-Path $repo 'build'))+'\'
 $output=[IO.Path]::GetFullPath($OutputRoot)
 if(!$output.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $output)) {
     throw 'Use a fresh repository-build evidence directory'
 }
 $packages=@((Resolve-Path $PackageA).Path,(Resolve-Path $PackageB).Path)
-$ids=@($packages | ForEach-Object {
-    $rows=@((Get-Content (Join-Path $_ 'product-system32-manifest.json') -Raw | ConvertFrom-Json))
-    $values=@($rows | Select-Object -ExpandProperty PackageId -Unique)
-    if($rows.Count -ne 11 -or $values.Count -ne 1){throw "Invalid package manifest: $_"}
-    $values[0]
-})
+$ids=@($packages | ForEach-Object { Get-IsolatedManifestIdentity $_ })
 if($ids[0] -eq $ids[1]){throw 'The packages must have different identities'}
 $observerPath=(Resolve-Path $Observer).Path
 $tempPath=(Resolve-Path $TempRoot).Path

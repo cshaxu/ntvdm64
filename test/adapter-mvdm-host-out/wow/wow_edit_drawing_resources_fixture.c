@@ -1,4 +1,4 @@
-#include "wow_edit_drawing_bindings.h"
+#include "wow_control_brushes.h"
 #include <stdio.h>
 
 /* Actual resource adapter with injected GDI failures. Original geometry is
@@ -9,7 +9,7 @@ static BOOL fail_bitmap, fail_brush;
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 static HBRUSH WINAPI color(int index)
 { return index == fail_color ? NULL : (HBRUSH)(ULONG_PTR)(100 + index); }
-static HBITMAP WINAPI bitmap(int width, int height, UINT planes, UINT bits,
+static HBITMAP WINAPI create_fixture_bitmap(int width, int height, UINT planes, UINT bits,
     const void *data)
 {
     const WORD *pattern = data;
@@ -25,10 +25,10 @@ static BOOL WINAPI discard(HGDIOBJ value)
 { ++deletes; CHECK(value == (HGDIOBJ)(ULONG_PTR)1); return TRUE; }
 
 #define GetSysColorBrush color
-#define CreateBitmap bitmap
+#define CreateBitmap create_fixture_bitmap
 #define CreatePatternBrush brush
 #define DeleteObject discard
-#include "wow32-dll/source/wow_edit_drawing_bindings.c"
+#include "../../../src/compat/wow_control_brushes.c"
 
 static void unpublished(void)
 {
@@ -36,7 +36,7 @@ static void unpublished(void)
     CHECK(!wow_edit_gray_brush);
     for (i = 0; i != WOW_EDIT_COLOR_COUNT; ++i) CHECK(!wow_edit_system_brushes[i]);
 }
-int main(void)
+int __cdecl main(void)
 {
     unsigned i;
     fail_color = 3;

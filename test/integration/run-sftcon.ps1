@@ -1,71 +1,98 @@
-param([ValidateSet('SFTTEST','NODRIVER','WINSTD','WIN386')][string]$Case='SFTTEST',[ValidateRange(10000,60000)][int]$TimeoutMs=30000,[ValidatePattern('^[a-zA-Z0-9-]*$')][string]$Attempt='')
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidateSet('SFTTEST','NODRIVER','WINSTD','WIN386')][string]$Case,
+    [Parameter(Mandatory)][string]$PackageRoot,
+    [Parameter(Mandatory)][string]$Observer,
+    [Parameter(Mandatory)][string]$OutputRoot,
+    [string]$InstallSource,
+    [string]$ProbeInstallRoot
+)
+
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
-$log='O:\winnt\logs\sftcon'
-$dest='O:\winnt\tests\SFT31'
-$tag="$Case$Attempt"
-$report="$log/$tag-observation.txt"
-if(Test-Path $report){throw 'Keep the earlier observation; select a fresh report before retry'}
-$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
-$env:MVDM_OBSERVER_OWN_JOB='1'
-$env:MVDM_OBSERVER_SERIAL_NTVDM='O:\winnt\system32\ntvdm.exe'
-$observer="$repo/build/.ninja/fixtures-x64/console-startup-observer.exe"
-$arguments="O:\winnt\system32\run16.exe O:\winnt $report $dest\PATCH\$Case.PIF --observation-timeout-ms $TimeoutMs"
-$windows=$Case -in 'WINSTD','WIN386'
-$markers=if($windows){@('PATCH/W31BOOT.BIN','PATCH/W31READY.BIN','PATCH/W31DOS.BIN')}else{@('SFT.OK','SFT.BAD')}
-foreach($name in $markers){if(Test-Path "$dest/$name"){throw "Archive earlier marker before retry: $name"}}
+$out=[IO.Path]::GetFullPath($OutputRoot)
+$package=(Resolve-Path -LiteralPath $PackageRoot).Path
+$observerPath=(Resolve-Path -LiteralPath $Observer).Path
+if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $out)){
+    throw 'Fresh repository build output required'
+}
+if($Case -in 'WINSTD','WIN386'){
+    if(!$InstallSource){throw 'Supply the installed Win31 source for Windows cases'}
+    $desktopCase=if($Case -eq 'WINSTD'){'win31-standard'}else{'win31-enhanced'}
+    $arguments=@{Case=$desktopCase;InstallSource=$InstallSource;PackageRoot=$package;Observer=$observerPath;OutputRoot=$out}
+    if($ProbeInstallRoot){$arguments.ProbeInstallRoot=$ProbeInstallRoot}
+    & "$PSScriptRoot/verify-guest-desktop-startup.ps1" @arguments
+    return
+}
+
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+New-Item -ItemType Directory $out | Out-Null
+Assert-TestEnvironment $observerPath @('private-desktop') "$out/environment.txt"
+$inputs=@(& "$PSScriptRoot/prepare-sftcon.ps1" -OutputRoot $out)
+$stage=$null
+$scope=$null
+$process=$null
 try {
-if($windows){
- $build="$repo/build/.ninja/addon/sftcon"
- if(!(Test-Path "$build/W31CHECK.EXE")){
-  & nasm -f bin "$repo/test/observation/win31_startup_contract.asm" -o "$build/W31CHECK.EXE"
-  if($LASTEXITCODE){throw 'Win16 witness build failed'}
-  & nasm -f bin "$repo/test/observation/win31_dosonly_contract.asm" -o "$build/W31DOS.COM"
-  if($LASTEXITCODE){throw 'DOSONLY witness build failed'}
-  & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" "$build/W31CHECK.EXE" "$build/W31DOS.COM" "$dest\PATCH"
-  if($LASTEXITCODE){throw 'Witness path binding failed'}
- }
- Copy-Item "$build/W31CHECK.EXE","$build/W31DOS.COM" "$dest/PATCH"
- Copy-Item "$dest/WIN.INI" "$log/$tag-WIN.INI"
- Copy-Item "$dest/PATCH/AUTOEXEC.NT" "$log/$tag-AUTOEXEC.NT"
- & "$dest/PATCH/INI.EXE" "$dest/WIN.INI" "$build/$Case.candidate" set windows run "$dest\PATCH\W31CHECK.EXE"
- if($LASTEXITCODE){throw 'Witness startup configuration failed'}
- Move-Item "$build/$Case.candidate" "$dest/WIN.INI" -Force
- Add-Content "$dest/PATCH/AUTOEXEC.NT" "$dest\PATCH\W31DOS.COM" -Encoding ascii
-}
-$p=Start-Process $observer -ArgumentList $arguments -WorkingDirectory $dest -WindowStyle Hidden -PassThru -RedirectStandardOutput "$log/$tag.out" -RedirectStandardError "$log/$tag.err"
-@{pid=$p.Id;start=$p.StartTime;command=$arguments} | ConvertTo-Json | Set-Content "$log/$tag-process.json"
-if(!$p.WaitForExit($TimeoutMs+20000)){$p.Kill();throw 'Observer exceeded diagnostic deadline'}
-$p.Refresh()
-@{pid=$p.Id;exit=$p.ExitCode;finished=(Get-Date)} | ConvertTo-Json | Set-Content "$log/$tag-exit.json"
-Get-Content $report | Select-Object -First 5
-if($Case -eq 'SFTTEST'){
- if(!(Test-Path "$dest/SFT.OK") -or (Test-Path "$dest/SFT.BAD")){throw 'Guest probe did not pass'}
- if([IO.File]::ReadAllBytes("$dest/SFT.OK")[0] -ne 6){throw 'Guest probe did not finish all stages'}
- 'PASS SFTCON three cycles of ten opens, extended open, NUL, disk read/write and DOS error propagation'
-}
-if($Case -eq 'NODRIVER'){
- if(!(Test-Path "$dest/SFT.BAD") -or [IO.File]::ReadAllBytes("$dest/SFT.BAD")[0] -ne 1){throw 'No-driver negative control did not reject missing driver'}
- 'PASS no-driver negative control'
-}
-if($windows){
- $ready=[IO.File]::ReadAllBytes("$dest/PATCH/W31READY.BIN")
- $dos=[IO.File]::ReadAllBytes("$dest/PATCH/W31DOS.BIN")
- if($ready.Length -ne 10 -or [Text.Encoding]::ASCII.GetString($ready,0,4) -ne 'W31C'){throw 'Missing Win16 witness'}
- $flags=[BitConverter]::ToUInt32($ready,4)
- $hwnd=[BitConverter]::ToUInt16($ready,8)
- if(!$hwnd -or (($flags -band 0x20) -ne 0) -ne ($Case -eq 'WIN386')){throw 'Wrong Windows mode or missing Program Manager'}
- if($dos.Length -ne 5 -or $dos[4] -ne 0){throw 'Expected DOSONLY=0'}
- if((Get-Content $report -Raw) -notmatch '(?m)^exit=0x00000000\r?$'){throw 'Windows did not exit normally'}
- @{mode=$Case;flags=$flags;progman=$hwnd;dosonly=$dos[4];normalExit=$true} | ConvertTo-Json | Set-Content "$log/$tag-result.json"
- 'PASS original SFT probes, Program Manager, requested Windows mode and normal ExitWindows'
-}
+    $stage=New-PhysicalRuntimeStage $package -FreshPackageIdentity -TestSubdirectory SFTCON -TestFiles $inputs
+    $scope=New-IsolatedPackageScope $stage
+    Save-IsolatedPackageManifest $stage "$out/runtime-manifest.json"
+    $binary=Get-PackageBinaryRoot $stage
+    $guest=Join-Path $stage 'tests/SFTCON'
+    $config=Join-Path $guest 'CONFIG.NT'
+    $autoexec=Join-Path $guest 'AUTOEXEC.NT'
+    $pif=Join-Path $guest 'SFT.PIF'
+    $probe=Join-Path $guest 'SFTTEST.COM'
+    $devices=@('dos=high, umb','device=%SystemRoot%\system32\himem.sys','files=128',"device=$guest\KRNLEXEC.SYS")
+    if($Case -eq 'SFTTEST'){$devices+="device=$guest\SFTCON.SYS"}
+    [IO.File]::WriteAllText($config,($devices -join "`r`n")+"`r`n",[Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText($autoexec,"@echo off`r`n",[Text.Encoding]::ASCII)
+    Copy-Item -LiteralPath $config -Destination "$out/CONFIG.NT"
+    $pifArguments=@('create',$pif,'--title',"SFTCON $Case",'--program',$probe,'--directory',$guest,
+        '--arguments','','--config',$config,'--autoexec',$autoexec,'--close-on-exit',
+        '--w386-max-xms','65535','--w386-flags','0x1003','--nt31-flags','1')
+    & "$repo/assets/release/PIF.EXE" @pifArguments *> "$out/pif.log"
+    if($LASTEXITCODE){throw 'SFTCON PIF creation failed'}
+
+    $report=Join-Path $out 'observer.txt'
+    $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
+    $start.UseShellExecute=$false
+    $start.CreateNoWindow=$true
+    $start.WorkingDirectory=$guest
+    $start.Environment['PATH']=$binary+';'+(Join-Path $env:SystemRoot 'System32')
+    $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+    $start.Environment['MVDM_OBSERVER_OWN_JOB']='1'
+    foreach($arg in @((Join-Path $binary 'run16.exe'),$guest,$report,'--wait',$pif,'--observation-timeout-ms','20000')){
+        $start.ArgumentList.Add($arg)
+    }
+    $process=[Diagnostics.Process]::Start($start)
+    [ordered]@{pid=$process.Id;startUtc=$process.StartTime.ToUniversalTime().ToString('o');arguments=@($start.ArgumentList);timeoutSeconds=30} |
+        ConvertTo-Json | Set-Content "$out/observer-process.json"
+    if(!$process.WaitForExit(30000)){throw 'SFTCON observer timed out'}
+    $observation=Get-Content -LiteralPath $report -Raw
+    if($process.ExitCode -or $observation -notmatch '(?m)^result=exited\r?$' -or
+        $observation -notmatch '(?m)^exit=0x00000000\r?$'){
+        throw 'SFTCON probe did not finish with a normal direct receipt'
+    }
+
+    $positive=$Case -eq 'SFTTEST'
+    $expected=if($positive){'SFT.OK'}else{'SFT.BAD'}
+    $unexpected=if($positive){'SFT.BAD'}else{'SFT.OK'}
+    $expectedStage=if($positive){6}else{1}
+    $witness=Join-Path $guest $expected
+    if(!(Test-Path -LiteralPath $witness) -or (Test-Path -LiteralPath (Join-Path $guest $unexpected))){
+        throw "Wrong SFTCON result marker for $Case"
+    }
+    $bytes=[IO.File]::ReadAllBytes($witness)
+    if($bytes.Length -ne 1 -or $bytes[0] -ne $expectedStage){throw "Wrong SFTCON witness phase for $Case"}
+    Copy-Item -LiteralPath $witness -Destination $out
+    [ordered]@{case=$Case;marker=$expected;phase=$expectedStage;exit=0;passed=$true} |
+        ConvertTo-Json | Set-Content "$out/result.json"
+    "PASS SFTCON $Case, marker $expected phase $expectedStage, normal exit"
 } finally {
- if($windows){
-  if(Test-Path "$log/$tag-WIN.INI"){Copy-Item "$log/$tag-WIN.INI" "$dest/WIN.INI"}
-  if(Test-Path "$log/$tag-AUTOEXEC.NT"){Copy-Item "$log/$tag-AUTOEXEC.NT" "$dest/PATCH/AUTOEXEC.NT"}
-  foreach($name in 'W31BOOT.BIN','W31READY.BIN','W31DOS.BIN'){
-   if(Test-Path "$dest/PATCH/$name"){Move-Item "$dest/PATCH/$name" "$log/$tag-$name"}
-  }
- }
+    if($process){
+        if(!$process.HasExited){$process.Kill($true);$process.WaitForExit()}
+        $process.Dispose()
+    }
+    try {if($scope){Stop-IsolatedPackageScope $scope}}
+    finally {if($stage){Remove-PhysicalRuntimeStage $stage}}
 }

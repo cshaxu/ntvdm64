@@ -40,6 +40,10 @@ including27 retirements and12 verified repairs.1595 rows await review; several
 reviewed rows still need runtime evidence or disposition. COMMAND Console and
 Window gates passed, and unchanged P25 Full results retain their package hashes.
 See the [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
+[P27](../etc/evidence/t485-s25/p27-result.json) brings recorded reviews to
+631/1902, with44 retirements and27 verified repairs across P26/P27. Current
+broker isolation, x86/x64 system fixtures, default G7 and all four SFTCON
+cases passed.1271 rows still await review. The S25 audit remains active.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

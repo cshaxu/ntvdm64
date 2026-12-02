@@ -13,18 +13,14 @@ if(!$output.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-P
     throw 'Use a fresh repository-build evidence directory'
 }
 New-Item -ItemType Directory -Path $output | Out-Null
+$probe=Join-Path $output 'rpc-probe.exe'
+Copy-Item -LiteralPath $RpcProbe -Destination $probe
 $stages=@();$scopes=@()
 try {
     foreach($i in 0..1) {
-        $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+        $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles @($probe) -BindTestIdentity
         $stages+=,$stage
         $scopes+=,(New-IsolatedPackageScope $stage)
-        $rows=@((Get-Content (Join-Path $stage 'product-system32-manifest.json') -Raw | ConvertFrom-Json))
-        $identity=[guid]$rows[0].PackageId
-        $probe=Join-Path $stage 'system32/rpc-probe.exe'
-        Copy-Item -LiteralPath $RpcProbe -Destination $probe
-        & "$repo/build/.ninja/build-tools/ntvdm-package-id.exe" (([guid]($identity)).ToString()) $probe
-        if($LASTEXITCODE){throw "Native package identity write failed ($LASTEXITCODE)"}
     }
     & "$PSScriptRoot/verify-package-isolation.ps1" -PackageA $stages[0] -PackageB $stages[1] -OutputRoot (Join-Path $output 'rpc')
     & "$PSScriptRoot/verify-package-session-isolation.ps1" -PackageA $stages[0] -PackageB $stages[1] `

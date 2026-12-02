@@ -2,10 +2,15 @@ param([Parameter(Mandatory)][string]$PackageRoot,
       [Parameter(Mandatory)][string]$Probe,
       [Parameter(Mandatory)][string]$Observer,
       [Parameter(Mandatory)][string]$RunRoot,
-      [switch]$DiagnoseWindows)
+      [switch]$DiagnoseWindows,
+      [string]$WindowObserver)
 $ErrorActionPreference='Stop'
 $PackageRoot=(Resolve-Path $PackageRoot).Path
 $Probe=(Resolve-Path $Probe).Path;$Observer=(Resolve-Path $Observer).Path
+if($DiagnoseWindows){
+    if(!$WindowObserver){throw 'Supply -WindowObserver when requesting window diagnostics'}
+    $WindowObserver=(Resolve-Path -LiteralPath $WindowObserver).Path
+}
 $RunRoot=[IO.Path]::GetFullPath($RunRoot)
 $build=(Resolve-Path "$PSScriptRoot/../../build").Path+'\'
 if(!$RunRoot.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
@@ -32,10 +37,9 @@ try{
         '--wait','Z:\tests\DIRP.EXE','--observation-timeout-ms','20000')){$start.ArgumentList.Add($argument)}
     $process=[Diagnostics.Process]::Start($start)
     if($DiagnoseWindows -and !$process.WaitForExit(1500)){
-        $windows=Join-Path $PSScriptRoot '../../build/M0-T425/S9/r033/worker-window-snapshot.exe'
         foreach($worker in @(Get-CimInstance Win32_Process -Filter "Name='ntvdm.exe'"|
             Where-Object {$_.ExecutablePath -in $scope.Paths})){
-            & $windows $worker.ProcessId ('NTVDMConsoleTest-'+$process.Id)|
+            & $WindowObserver $worker.ProcessId ('NTVDMConsoleTest-'+$process.Id)|
                 Set-Content (Join-Path $RunRoot 'diagnostic-windows.txt')
         }
     }

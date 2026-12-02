@@ -242,9 +242,12 @@ add_custom_target(wow-controls DEPENDS original-control-bodies "${CMAKE_BINARY_D
 
 control_unit(default_state_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_default_state_fixture.c" "")
 control_unit(default_state_owner "${NTVDM_REPO}/src/compat/wow_default_state_bindings.c" "")
+control_unit(edit_drawing_resources_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_edit_drawing_resources_fixture.c" "")
 control_link(wow_default_state_fixture.exe "" default_state_fixture default_state_owner state_drawing_brushes def_bits_owner def_bits_tables def_bits_state)
+control_link(wow_edit_drawing_resources_fixture.exe "" edit_drawing_resources_fixture)
 add_custom_target(default-state-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_default_state_fixture.exe")
-add_dependencies(wow-controls default-state-boundary)
+add_custom_target(edit-drawing-resource-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_edit_drawing_resources_fixture.exe")
+add_dependencies(wow-controls default-state-boundary edit-drawing-resource-boundary)
 
 
 foreach(unit IN ITEMS string_prefix state_drawing_text state_tab_text mnemonic_body)

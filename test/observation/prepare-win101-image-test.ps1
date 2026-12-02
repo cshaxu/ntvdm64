@@ -1,17 +1,19 @@
 param(
     [Parameter(Mandatory)][string]$BuildRoot,
     [Parameter(Mandatory)][string]$PatchedImageRoot,
-    [string]$PackageInput='build/M0-T434/S5/r037-runtime',
-    [string]$OriginalInstallation='O:\Windows',
-    [string]$Setver='O:\winnt\system32\setver.exe'
+    [Parameter(Mandatory)][string]$PackageInput,
+    [Parameter(Mandatory)][string]$OriginalInstallation,
+    [Parameter(Mandatory)][string]$Setver
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $prefix=(Join-Path $repo 'build')+'\'
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned test required'}
-$patch=(Resolve-Path (Join-Path $repo $PatchedImageRoot)).Path
-$package=(Resolve-Path (Join-Path $repo $PackageInput)).Path
+$patch=(Resolve-Path -LiteralPath $PatchedImageRoot).Path
+$package=(Resolve-Path -LiteralPath $PackageInput).Path
+$OriginalInstallation=(Resolve-Path -LiteralPath $OriginalInstallation).Path
+$Setver=(Resolve-Path -LiteralPath $Setver).Path
 $proof=Get-Content "$patch/installation.json" -Raw | ConvertFrom-Json
 if(!$proof.allOtherBytesUnchanged -or $proof.originalSha256 -ne (Get-FileHash "$OriginalInstallation/WIN100.BIN").Hash -or
    $proof.outputSha256 -ne (Get-FileHash "$patch/WIN100.BIN").Hash){throw 'Image installation proof mismatch'}

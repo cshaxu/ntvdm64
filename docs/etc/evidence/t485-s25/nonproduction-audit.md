@@ -58,6 +58,54 @@ P26 changes test, tool and documentation inputs only. The inventoried 307
 rows include leads awaiting disposition as well as verified results; 1,595
 remain to be reviewed. The S25 non-production closure is still open.
 
+## P27 clean-input checks
+
+The historical-path sweep found 16 affected scripts at the P25 baseline.
+The removed Win1.01 Full wrapper, deployed smoke wrapper and ten-image
+publisher have no current caller. Common Full and the coherent 13-image
+publication procedures cover their current contracts. The separate Win1.01
+image-replay script now accepts explicit installation source, runtime, image
+proof and SETVER paths. A synthetic image/proof replay verified staging with
+absolute inputs. Historical runtime evidence remains in the T435 record.
+
+The Win16 directory probe now accepts a current window observer when optional
+diagnostics are selected. An isolated live guest run verified the Windows,
+system and kernel directory APIs. Five extractors under `test/observation/historical`
+already take a historical source root. Four other scripts use the old names
+only for generated output (frontend library, guest memory lease, PM entry and
+WOW task lifecycle). The late Console probe also writes a historically named
+trace under a caller-owned run. The worker-boundary benchmark's legacy package
+is a named comparison input; Full does not depend on it.
+
+Full now gets G7.COM from `build-fixtures.cmd x86 guest-command` when an
+explicit build artifact is absent. The COMMAND gate compares the supplied
+bytes before copying, avoiding the old sequence that wrote the expected
+program over its own input and then compared the rewritten file. Both 17-case
+gates passed with the default build, including a genuine guest exit 7. A
+corrupted G7 input was rejected and retained unchanged.
+
+The x86 and x64 system fixture groups pass. The `VDM_TIB` and detailed CLI
+layout checks remain selected on x86; the portable unavailable-service and
+untouched-data checks ran on both hosts. The native I/O fixture now exercises
+the missing-file status in both builds. The reconnected WOW brush fixture
+checks rollback against the actual current provider.
+
+[Broker and package checks](nonprod-broker-package.md) exercised the canonical
+13-member manifest, bad-member and wrong-identity refusals, independent NTSRV
+endpoints, concurrent XP COMMAND exits, and no cross-package fallthrough.
+
+SFTCON now builds its authored probe through the existing guest fixture target
+and stages the released drivers in an independent package. The separate DOS
+controls produced `SFT.OK` phase6 and `SFT.BAD` phase1 with normal exit0.
+The current Win3.1 standard and enhanced profiles use the existing owned-copy
+desktop gate, and both passed with the supplied O:/W31 as the read-only
+source. The runner uses the current original guest rather than a historical
+patched-kernel specimen.
+
+[P27 results](p27-result.json) register 631 reviewed inputs across P26/P27,
+including 44 retirements and 27 verified repairs. Another 1,271 rows await
+review. Reviewed rows with outstanding evidence retain their individual status.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

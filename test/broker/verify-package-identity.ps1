@@ -8,6 +8,8 @@ if(!$root.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Pat
     throw 'Use a fresh build-owned fixture root'
 }
 $source=(Resolve-Path -LiteralPath $Fixture).Path
+# The broker requires these identity participants even when the release also
+# contains VCDEX and VJOY. This synthetic fixture tests that broker contract.
 $names=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe',
     'WOW32.DLL','VDMREDIR.DLL','nthook32.dll','nthook64.dll','NTVDMD.DLL')
 $ids=@([guid]::NewGuid(),[guid]::NewGuid())
