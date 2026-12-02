@@ -2923,3 +2923,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 original class client](evidence/t485-s26/classc.md).
 
 [S26 P14 receipt](evidence/t485-s26/p14-result.json).
+
+[S26 P15 receipt](evidence/t485-s26/p15-result.json).

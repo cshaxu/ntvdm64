@@ -581,7 +581,7 @@ Two original client/kernel table symbols are distinguished in compile definition
 existing USER precomp and atom lookup are reused. No algorithm is copied.
 47/99files;301/881original rows plus4replacements;150delivered restorations,
 0whole local restorations,152pending,3measurement corrections,580unreviewed.
-Non-mvdm732/29813; cumulative actual146/3095, pending final P14 verification.
+At P14: non-mvdm732/29813; cumulative actual146/3095; verification below.
 [File evidence](classc.md). No Full or main integration.
 
 ## P14 final verification
@@ -591,3 +591,21 @@ x86/x64 capture/layout, four native class contracts and real Win16 controls pass
 47/99files;301/881original points plus4replacements;150restored verified,0local,
 152pending,3measurement corrections,580unreviewed. Batch reduction0/74;
 cumulative actual146/3095. No Full or main integration.
+
+## File48: cldib.c
+
+X07623 original10 -1/+1: restore original precomp.h spelling through the
+same wow_bitmap_native.h provider, selected by a one-line per-unit assembly
+header. Whole source matches pinned XP bytes:1point2lines ->0/0.
+No algorithm, calling convention, memory operation or error branch changes.
+48/99files;302/881original rows plus4replacements;150restored delivered,
+1local restoration,152pending,3measurement corrections,579unreviewed.
+At P15: non-mvdm731/29811; cumulative actual147/3097; verification below.
+
+## P15 final verification
+
+[P15 receipt](p15-result.json): cached full build, independent dual26,
+bitmap success/failure and registration surface tests pass.
+48/99files;302/881original points plus4replacements;151restored verified,0local,
+152pending,3measurement corrections,579unreviewed. Batch reduction1/2;
+cumulative actual147/3097. No Full or main integration.

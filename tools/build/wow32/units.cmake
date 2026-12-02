@@ -34,7 +34,7 @@ wow_unit(obj_opennt-user_control-view-winmgr_obj "${NTVDM_REPO}/src/non-mvdm/win
 wow_unit(obj_opennt-user_control-view-wow_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/wow.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /FIprecomp.h")
 wow_unit(obj_opennt-user_hdata_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/hdata.c" "${cflags}")
 wow_unit(obj_opennt-user_clres_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c" "${cflags}")
-wow_unit(obj_opennt-user_cldib_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/cldib.c" "${cflags}")
+wow_unit(obj_opennt-user_cldib_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/cldib.c" "/I \"${NTVDM_REPO}/src/compat/include/bitmap-client\" ${cflags}")
 wow_unit(obj_opennt-user_rtlinit_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/rtlinit.c" "${cflags}")
 wow_unit(obj_opennt-user_ntstubs_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/ntstubs.c" "${cflags}")
 wow_unit(obj_opennt-user_clmenu_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmenu.c" "${cflags}")
