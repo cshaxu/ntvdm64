@@ -12,6 +12,7 @@
 #include "wow_user_object_bindings.h"
 #include "wow_native_gui_thread.h"
 #include "wow_native_controls.h"
+#include "wow_native_environment.h"
 #include "wow_menu_client_bindings.h"
 #include "wow_menu_native_bindings.h"
 #include "wow_task_profile_bindings.h"
@@ -355,10 +356,7 @@ static BOOL WINAPI reattach(wow_task_order_process *process, BOOL journal)
 static void WINAPI start_cursor(wow_task_order_process *process, DWORD timeout)
 {
     (void)process;
-    /* The retained product boundary has no CSRSS presentation owner.  This
-     * call is intentionally kept as a W1-visible no-presentation boundary;
-     * it does not alter task scheduling or synthesize a cursor. */
-    (void)timeout;
+    ShowStartGlass(timeout);
 }
 
 static const wow_task_init_ops init_ops = {

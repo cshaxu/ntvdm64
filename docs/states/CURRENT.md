@@ -95,6 +95,10 @@ Mirror delta0; S24 font ownership repair remains intact. Wider S25 open.
 XP NULL module-name test corrected. Build0,dual26,resource4 and SOL Options
 passed; containing commit delivers18 repairs/11 unchanged groups. Mirror delta0;
 four production files since P13 Full. Broader S25 remains open.
+[P17](../etc/evidence/t485-s25/p17.md): startup notification uses native USER32;
+build0,dual26,binding/init/lifecycle and published SOL Options passed. Containing
+commit delivers19 repairs/11 unchanged groups; seven production files since
+P13 Full. Mirror delta0; wider S25 remains open.
 
 ## Side audio follow-up
 
@@ -180,18 +184,16 @@ All1746 guest files are raw XP originals; detailed counts remain in the receipt.
 [Closure](../etc/evidence/t485-s1/s18-closure.md),
 [inventory](../etc/evidence/t485-s1/s18-closure-inventory.json),
 [receipt](../etc/evidence/t485-s1/g069-g075-result.json).
-27/27 directories,496 raw originals plus2 dependencies,313 retired paths,
-17 duplicate mappings. Final runtime5 build,dual30 hashes,71 media identities,
-real multimedia/timer/MCIOLE checks and Full25/25 passed. Zero guest XP diffs.
+27/27 directories delivered. Runtime5 build,dual30,71 media identities,
+multimedia/timer/MCIOLE and Full25/25 passed; guest XP diff0.
 
 ## S17 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s17-closure.md),
 [186-entry inventory](../etc/evidence/t485-s1/s17-closure-inventory.json),
 [final receipt](../etc/evidence/t485-s1/g044-g048-result.json).
-15/15 directories;137 raw XP originals,40 retired products,9 duplicate mappings.
-Final runtime3 build,dual32 hashes,71 identities,four utility checks and
-Full25/25 passed. No guest patches/rebuilds. Win95 normal exit remains bounded.
+15/15 directories delivered. Runtime3 build,dual32,71 media identities,
+utilities and Full25/25 passed. Original guest preserved; Win95 exit bounded.
 
 ## S16 Closure Record
 

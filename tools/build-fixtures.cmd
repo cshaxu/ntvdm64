@@ -89,6 +89,8 @@ if "%TARGET%"=="broker-original-fixtures" if not "%~1"=="x86" exit /b 2
 for %%T in (wow-gdi-alias wow-hard-error-decoder wow-hook-native-binding) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="wow-hard-error-decoder" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-hook-native-binding" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="wow-start-glass" set "SELECTED=1"
+if "%TARGET%"=="wow-start-glass" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-reverse-construction" set "SELECTED=1"
 if "%TARGET%"=="wow-reverse-construction" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-resource-calls" set "SELECTED=1"

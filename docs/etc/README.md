@@ -2851,3 +2851,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P14 keyboard-layout codepage contract](evidence/t485-s25/p14.md).
 - [S25 P15 XP network-font classification](evidence/t485-s25/p15.md).
 - [S25 P16 retired NT4 resource selector](evidence/t485-s25/p16.md).
+- [S25 P17 native startup notification](evidence/t485-s25/p17.md).

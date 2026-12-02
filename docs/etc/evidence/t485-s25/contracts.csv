@@ -28,3 +28,4 @@ I026,src/compat/wow_input_membership.c,XP input attachment functions and finite 
 I027,src/compat/ntuser_rtl_compat.c,XP layout-file language and charset codepage selection,delivered,p14-result.json
 I028,src/compat/wow_fonts.c,XP remote-boot Windows drive font classification with S24 ownership repair retained,delivered,p15-result.json
 I029,src/compat/wow_private_user_compat.c,Retire absent NT4 directory-selector slot and align resource-caller test with XP NULL module name,delivered,p16-result.json
+I030,src/compat/wow_start_glass.c,Replace unavailable startup no-ops with shared named native USER provider,delivered,p17-result.json
