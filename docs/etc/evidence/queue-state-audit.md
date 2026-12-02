@@ -767,26 +767,20 @@ use-after-free. Further provider additions must preserve that contract. Native
 base task primitives separately retain their cancellation storage until join.
 No new removable mechanism is established in these seven files.
 
-### Q030: window mouse self-post — simplify, retain the real input handoff
+### Q030: window mouse self-post — retain; simplification withdrawn
 
-The complete native Window component reads WM_INPUT on its UI thread, accumulates
-pending_mouse_dx/dy/buttons, and posts WIN32_WINDOW_MOUSE_READY to the same HWND.
-That message flushes into the existing input callback on the same thread. Posting
-failure already flushes synchronously; button changes and capture release also
-flush synchronously. Therefore asynchronous execution is not a required calling
-contract here. This is movement batching, not cross-thread ownership transfer.
+Owner decision 2026-12-01: retain the existing implementation and withdraw this
+round's simplification recommendation. The same-thread message batches mouse
+movement before the existing bounded input FIFO; same-thread delivery alone
+does not establish that removing batching is a justified simplification.
+Keep the posted message, pending deltas/buttons and current flush ordering.
+Do not replace this path with direct per-event delivery in S24.
 
-Recommended simplification: deliver each validated scaled delta through the
-existing win32_window_emit_mouse callback with current button state; remove the
-self-post message, posted flag, pending accumulators, clamp and flush call sites.
-Retain capture/release ordering and the real NTCON input FIFO. Its production
-callback window_input copies into frontend_window_input_queue and signals the
-controller wake; it does not execute guest code directly. That queue is bounded,
-so increased event rate must be measured before landing the simplification.
-Verify high-rate relative and RDP absolute input, motion/button order, capture
-loss, freeze, callback failure and FIFO capacity. No runtime throughput result
-or production patch is claimed; if capacity fails, revisit this proposal without
-silently adding another queue or changing input loss policy.
+This is a scope adjustment, not an implemented cleanup or delivered reduction.
+Removing Q030 changes the original eight-candidate scope to seven. At the
+owner's stated three-completed checkpoint, five remaining becomes four only
+because one recommendation was withdrawn; none of the other four becomes
+complete. Later actual deliveries are counted separately in Current.
 
 Other Window state has concrete ownership: mailbox notifications cross into the
 native UI thread, consuming/notified prevent recursive native message drains,
@@ -2171,7 +2165,7 @@ the provisional open statements retained in the chronological entries above.
 There are zero remaining source-investigation items in this audit. Future
 implementation tests are requirements, not claimed runtime results.
 
-### Eight machinery simplification candidates
+### Seven retained machinery simplification candidates
 
 | Record | Current mechanism | Recommended change | Required preservation / validation |
 | --- | --- | --- | --- |
@@ -2180,18 +2174,17 @@ implementation tests are requirements, not claimed runtime results.
 | Q009 | Five synchronous activation operations forwarded through a pool job and two events | Call existing providers directly on requester thread | Provider thread safety, reentry, error propagation, disposal |
 | Q017 | DrawState invocation-private critical section | Remove private lock lifecycle | Stack-local drawing/resource cleanup |
 | Q026 | Diagnostic TLS admission stack | Use invocation-local context with existing unwind | Nested calls, exception unwind, no identity corruption |
-| Q030 | UI-thread mouse handler posts to itself | Direct same-thread delivery | Ordering with keyboard/buttons, burst capacity, focus and mode switches |
 | Q043 | Production-linked delivery journal with only test callers | Remove production selection/API and consolidate tests | Real service delivery/rollback path and tracing authority |
 | Q058 | Auxiliary handler-wait thread plus ready event | One native completion wait callback | Original handler thread, serial gate, actual exit result, ticket ownership |
 
-These are eight distinct mechanisms, not eight removed FIFO queues. None has
+These are seven distinct mechanisms, not seven removed FIFO queues. Q030 is withdrawn by owner decision above. None has
 been implemented in this audit. The original handler in Q058 and real CPU/IO,
 UI, service-lifetime, PCM, observer and per-VM execution handoffs remain needed.
 Q005/Q049 distinguish result identity, job ownership, wake sequence and actual
 active work; Q006/Q008 distinguish thread-affine control and frame-slot owners.
 They cannot be merged simply because several values change on completion.
 
-### Other actionable findings (not added to the eight)
+### Other actionable findings (not added to the seven)
 
 - Resource/failure correctness: Q002 early-return events; Q010 partial clone;
   Q013 asynchronous completion storage; Q015 TLS snapshot; Q018 font tracking;
@@ -2226,7 +2219,7 @@ All 328 rows are source-reviewed, with no duplicate or unreviewed file. Sources
 without keyword matches were reviewed too. Generated bindings and mirror
 provider reads are evidence for those rows, not additional completion counts.
 
-Totals: 328/328 files, 58 mechanism records, eight machinery candidates,
+Totals: 328/328 files, 58 mechanism records, seven active machinery candidates (Q030 withdrawn),
 zero unresolved source follow-ups, zero production fixes/releases/runtime tests.
 Previously delivered T483 removals are not counted again. No original guest,
 production source, build selection or active CURRENT/QUEUE packet was changed.

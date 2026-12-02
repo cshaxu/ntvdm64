@@ -18,8 +18,8 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Candidate Proposal | [Queue/state cleanup](../proposals/proposal-redundant-queue-state-machine-cleanup-001.md). |
 | Admission And Approval | Owner inserts cleanup as S24; original non-mvdm S24 moves to S25, final S25 to S26. Each item gets a P and small five-step delivery; S closure gets Full. |
 | Objective | Implement source-proven redundant machinery, resource-lifecycle and obsolete-code dispositions without another queue or state machine. |
-| Reference Baseline | Closed S23 P102 package; completed 328-file/58-mechanism audit; eight machinery candidates and separately listed correctness/structural items. |
-| Files And ABI Surface | Non-mirror production files and coupled tests/build bindings in the [37-item register](../etc/evidence/t485-s24/items.csv). |
+| Reference Baseline | Closed S23 P102 package; completed 328-file/58-mechanism audit; seven active machinery candidates (Q030 retained by owner) and separately listed correctness/structural items. |
+| Files And ABI Surface | Non-mirror production files and coupled tests/build bindings in the [37-slot register: 36 active, Q030 retained](../etc/evidence/t485-s24/items.csv). |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md). |
 | Verification | Each P: cached full build, dual publication, targeted tests, commit, push. S closure: cached full build, dual publication, Full, commit, push; final-package evidence. |
 | Expected Markers | Every item implemented/verified/delivered or explicitly disproved with current evidence; no unresolved ownership gap or silent scope deletion. |
@@ -28,7 +28,7 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Non-goals | S25 non-mvdm mirror minimization and S26 final guest reconciliation; unrelated program-identity redesign. |
 | Reporting Requirements | Per-P finding, files, behavior, removed handoffs/state, tests, publication/commit/push; cumulative items and machinery reductions. |
 | Stop Conditions | Resolve contradicted audit evidence before editing; request approval for material unapproved boundary/mirror changes. |
-| Exit Criteria | All37 register items resolved; architecture/quality review, final Full and coherent publication committed/pushed. |
+| Exit Criteria | All36 active items delivered and Q030 retained as approved; architecture/quality review, final Full and coherent publication committed/pushed. |
 | Original Owner Request | Insert S24 state-machine cleanup using the audit list, one P/small five-step delivery per item, big five-step S closure. |
 | Similar-Issue Sweep | Same-thread forwarding, duplicated completion state, unowned handles/buffers, premature release and obsolete production surfaces. |
 
@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-8/37 delivered; 3/8 machinery reductions delivered. P8 at bdecc1c3f.
-P9 Q017 verified: original DrawState/GDI, dual13; commit/push pending.
+9/36 active items delivered; 4/7 machinery reductions delivered; Q030 withdrawn, not completed. P9 at 0c7ac3015.
+P10 Q018 verified: font5/5 and dual13; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

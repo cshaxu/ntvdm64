@@ -141,27 +141,41 @@ int AddFontResourceTracking(LPCSTR path, UINT owner_id)
     WOW_NETWORK_FONT *entry;
     WCHAR name[MAX_PATH], full_path[MAX_PATH];
     int result;
+    BOOL new_entry;
 
     if (!MultiByteToWideChar(CP_ACP, 0, path, -1, name, MAX_PATH)) return 0;
-    result = AddFontResourceW(name);
-    if (result == 0 || !wow_network_font_is_remote(name, full_path)) return result;
+    if (!wow_network_font_is_remote(name, full_path)) return AddFontResourceW(name);
     (void)InitOnceExecuteOnce(&wow_network_font_once,
         wow_network_font_initialize, NULL, NULL);
     EnterCriticalSection(&wow_network_font_lock);
     for (entry = wow_network_fonts; entry != NULL; entry = entry->next) {
         if (entry->owner_id == owner_id && _wcsicmp(entry->path, full_path) == 0) {
-            ++entry->load_count;
-            LeaveCriticalSection(&wow_network_font_lock);
-            return result;
+            break;
         }
     }
-    entry = (WOW_NETWORK_FONT *)LocalAlloc(LMEM_FIXED, sizeof(*entry));
-    if (entry != NULL) {
+    new_entry = entry == NULL;
+    if (new_entry) {
+        entry = (WOW_NETWORK_FONT *)LocalAlloc(LMEM_FIXED, sizeof(*entry));
+        if (entry == NULL) {
+            LeaveCriticalSection(&wow_network_font_lock);
+            SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+            return 0;
+        }
         entry->owner_id = owner_id;
-        entry->load_count = 1;
+        entry->load_count = 0;
         lstrcpynW(entry->path, full_path, MAX_PATH);
-        entry->next = wow_network_fonts;
-        wow_network_fonts = entry;
+    }
+    result = AddFontResourceW(name);
+    if (result) {
+        if (new_entry) {
+            entry->next = wow_network_fonts;
+            wow_network_fonts = entry;
+        }
+        ++entry->load_count;
+    } else if (new_entry) {
+        DWORD error = GetLastError();
+        (void)LocalFree(entry);
+        SetLastError(error);
     }
     LeaveCriticalSection(&wow_network_font_lock);
     return result;

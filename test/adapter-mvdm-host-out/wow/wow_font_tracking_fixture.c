@@ -4,7 +4,7 @@
 #include "compat/include/wow32_provider_private.h"
 
 static UINT drive_type;
-static unsigned drive_calls, remove_calls;
+static unsigned drive_calls, remove_calls, add_calls, allocations;
 static int add_result = 1;
 static BOOL remove_result = TRUE, fail_allocation;
 static unsigned search_calls, fonts_calls;
@@ -20,6 +20,8 @@ static UINT WINAPI fixture_drive(LPCWSTR path)
 static int WINAPI fixture_add(LPCWSTR path)
 {
     (void)path;
+    ++add_calls;
+    if (!add_result) SetLastError(ERROR_INVALID_DATA);
     return add_result;
 }
 static BOOL WINAPI fixture_remove(LPCWSTR path)
@@ -46,7 +48,15 @@ static DWORD WINAPI fixture_search(LPCWSTR directory, LPCWSTR name,
 #endif
 static HLOCAL WINAPI fixture_alloc(UINT flags, SIZE_T size)
 {
-    return fail_allocation ? NULL : LocalAlloc(flags, size);
+    HLOCAL result = fail_allocation ? NULL : LocalAlloc(flags, size);
+    if (result) ++allocations;
+    return result;
+}
+static HLOCAL WINAPI fixture_free(HLOCAL value)
+{
+    HLOCAL result = LocalFree(value);
+    if (value && !result) --allocations;
+    return result;
 }
 
 /* Real adapter/list/locking and ACP conversion; deterministic search results
@@ -58,7 +68,9 @@ static HLOCAL WINAPI fixture_alloc(UINT flags, SIZE_T size)
 #define AddFontResourceW fixture_add
 #define RemoveFontResourceW fixture_remove
 #define LocalAlloc fixture_alloc
+#define LocalFree fixture_free
 #include "../../../src/compat/wow_fonts.c"
+#undef LocalFree
 #undef LocalAlloc
 #undef RemoveFontResourceW
 #undef AddFontResourceW
@@ -132,16 +144,29 @@ int __cdecl main(void)
     CHECK(remove_calls == 2 && wow_network_fonts == NULL);
     add_result = 0;
     CHECK(AddFontResourceTracking(unc, 4) == 0 && wow_network_fonts == NULL);
+    CHECK(GetLastError() == ERROR_INVALID_DATA && allocations == 0);
     add_result = 1;
     fail_allocation = TRUE;
-    CHECK(AddFontResourceTracking(unc, 4) == 1 && wow_network_fonts == NULL);
+    add_calls = 0;
+    CHECK(AddFontResourceTracking(unc, 4) == 0 && wow_network_fonts == NULL);
+    CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && add_calls == 0 && allocations == 0);
+    fail_allocation = FALSE;
+    CHECK(AddFontResourceTracking(unc, 4) == 1);
+    fail_allocation = TRUE;
+    CHECK(AddFontResourceTracking(unc, 4) == 1 && allocations == 1);
+    CHECK(wow_network_fonts->load_count == 2);
+    add_result = 0;
+    CHECK(AddFontResourceTracking(unc, 4) == 0);
+    CHECK(wow_network_fonts->load_count == 2 && allocations == 1);
+    add_result = 1;
     fail_allocation = FALSE;
     remove_calls = 0;
     UnloadNetworkFonts(4);
-    CHECK(remove_calls == 0);
+    CHECK(remove_calls == 2 && allocations == 0 && wow_network_fonts == NULL);
     drive_type = DRIVE_FIXED;
     CHECK(AddFontResourceTracking("X:\\fixture.fon", 5) == 1);
     CHECK(wow_network_fonts == NULL);
+    CHECK(allocations == 0);
     puts("WOW_FONT_TASK_REFERENCE_AND_FAILURE_CONTRACT_OK");
     drive_type = DRIVE_REMOTE;
     search_calls = fonts_calls = 0;

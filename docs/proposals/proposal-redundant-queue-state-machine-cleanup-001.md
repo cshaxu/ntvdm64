@@ -99,6 +99,6 @@ Do not reclassify these as outstanding; the wider inventory remains queued.
 ## Source audit completed — 2026-12-01
 
 The owner authorized the production audit. [Inventory and findings](../etc/evidence/queue-state-audit.md)
-record 328 reviewed production files, 58 mechanism records and eight machinery simplification candidates. Source follow-ups are resolved; implementation and runtime validation remain pending. This does not close the cleanup
+record 328 reviewed production files, 58 mechanism records and originally eight machinery simplification candidates. The owner subsequently withdrew Q030: retain its existing implementation, leaving seven active candidates. This scope adjustment is not a code simplification completion. Source follow-ups are resolved; implementation and runtime validation remain pending. This does not close the cleanup
 package or replace the concurrently active mirror-audit packet. No product
 changes have been made by this audit.

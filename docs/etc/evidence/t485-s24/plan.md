@@ -8,7 +8,7 @@ reconciliation S25 moves to S26. Preserve their scope and existing evidence.
 
 Use the completed [source audit](../queue-state-audit.md) and
 [production snapshot](../queue-state-production-files.csv). The
-[item register](items.csv) assigns 37 P deliveries in finding order: eight
+[item register](items.csv) preserves 37 numbered slots in finding order: 36 active deliveries and one owner-withdrawn Q030 slot; seven
 machinery reductions plus the separately recorded correctness and obsolete-code
 items. Repeated mentions of one shared fix are one item, not duplicate commits.
 Retained mechanisms are not changes. Recheck current callers before each item;
@@ -56,3 +56,15 @@ Owner update 2026-12-01: lib-nxvm and mirror code are read-only by default.
 Every new change needs explicit approval; earlier small-diff blanket approval
 does not apply. P1-P7 and the current P8 contain no changes to these roots.
 - [P9 invocation-private drawing lock](p9.md): cached build, dual publication and private original-algorithm/GDI tests passed; containing P9 commit.
+- [P10 network font ownership](p10.md): cached build, dual publication and five font fixtures passed; containing P10 commit.
+
+## Owner scope adjustment: Q030
+
+Retain the existing implementation; withdraw this round's simplification
+recommendation. Slot P15 remains indexed but requires no code change or empty
+P commit. It is excluded from cleanup-delivery and machinery-reduction counts.
+The initial remaining-five to remaining-four adjustment changes scope only.
+After the independently delivered P9, actual machinery progress is four of
+seven delivered, three pending (Q026, Q043, Q058). No pending item is counted
+as complete because Q030 was withdrawn. Historical P receipts keep their
+then-current counts; Current and this register carry the revised scope.
