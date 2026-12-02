@@ -1,14 +1,15 @@
 /* Modern capability binding for BaseCheckVDM's original CONSOLE_HANDLE
- * predicate (OpenNT public/internal/base/inc/conroute.h).  Retain the
- * original low-bit pseudo-handle identity as well as recognizing a modern
+ * predicate (XP public/internal/windows/inc/conroute.h). Retain the
+ * original signature/never-set-bit identity as well as recognizing a modern
  * Console object at the adapter resource boundary. */
 #include "include/base_console_handle.h"
 BOOL OpenNtBaseIsConsoleHandle(HANDLE handle)
 {
-    enum { opennt_console_handle_signature = 0x00000003u };
+    enum { console_handle_signature = 0x00000003u,
+        console_handle_mask = 0x10000003u };
     DWORD mode, saved=GetLastError();
-    BOOL result=((ULONG_PTR)handle & opennt_console_handle_signature) ==
-        opennt_console_handle_signature || GetConsoleMode(handle,&mode);
+    BOOL result=((ULONG_PTR)handle & console_handle_mask) ==
+        console_handle_signature || GetConsoleMode(handle,&mode);
     SetLastError(saved);
     return result;
 }

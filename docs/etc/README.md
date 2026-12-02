@@ -2836,3 +2836,4 @@ Archived proposal records (historical rationale, not executable plans):
 
 - [S24 closure and S25 handoff](evidence/t485-s24/closure.md).
 - [S25 P1 XP control colour contract](evidence/t485-s25/p1.md).
+- [S25 P2 XP Console handle classification](evidence/t485-s25/p2.md).

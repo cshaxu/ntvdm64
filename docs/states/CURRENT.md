@@ -41,6 +41,11 @@ existing XP colour limit, removes stale overrides and adds drawing capacity
 and highest-colour checks. Cached full build0,dual26 hashes,40/40 native controls
 and real published SOL Options pass. The containing P1 commit delivers the
 first of four known starting fixes; wider inventory remains open. Mirror delta0.
+[P2](../etc/evidence/t485-s25/p2.md) restores the XP console signature mask
+and extends the existing resource fixture to actual console/pipe/file handles.
+Cached build0,dual26 hashes, real-handle/resource fixture and seven published
+native/DOS cases pass. The containing P2 commit delivers the second known fix;
+two initial defects and the wider production inventory remain outstanding.
 
 ## Side audio follow-up
 
