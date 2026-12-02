@@ -354,19 +354,16 @@ DWORD ntvwm_presentation_begin(ntvwm_presentation *client,HANDLE output)
     DWORD error;
     if(!client || !output || output==INVALID_HANDLE_VALUE)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&client->lock);
-    error=ERROR_SUCCESS; /* NTSRV granted the connected transport already. */
+    error=ntvwm_presentation_seed(client,output);
     if(!error) {
-        error=ntvwm_presentation_seed(client,output);
-        if(!error) {
-            console_io_request request={0};console_io_reply reply;
-            request.operation=CONSOLE_IO_SET_MODE;request.state.input=1;
-            request.state.mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS;
-            error=ntvwm_presentation_exchange(client,&request,&reply);
-        }
-        /* A new frontend must receive its first complete source sample even
-         * when its hidden Console still matches the previous owner. */
-        if(!error)native_sample_clear(client);
+        console_io_request request={0};console_io_reply reply;
+        request.operation=CONSOLE_IO_SET_MODE;request.state.input=1;
+        request.state.mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS;
+        error=ntvwm_presentation_exchange(client,&request,&reply);
     }
+    /* A new frontend must receive its first complete source sample even
+     * when its hidden Console still matches the previous owner. */
+    if(!error)native_sample_clear(client);
     LeaveCriticalSection(&client->lock);
     if(!error)error=worker_base_publication_active(client->publisher,TRUE);
     return error;

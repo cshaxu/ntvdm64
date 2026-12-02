@@ -236,8 +236,12 @@ DWORD worker_base_publication_commit(worker_base_publication *p,const void *payl
 void worker_base_publication_destroy(worker_base_publication *p)
 {
     if(!p)return;
-    if(p->stop)SetEvent(p->stop);
-    if(p->thread){WaitForSingleObject(p->thread,INFINITE);CloseHandle(p->thread);}
+    if(p->stop && !SetEvent(p->stop))RaiseFailFastException(NULL,NULL,0);
+    if(p->thread) {
+        if(WaitForSingleObject(p->thread,INFINITE)!=WAIT_OBJECT_0)
+            RaiseFailFastException(NULL,NULL,0); /* Sender may still borrow frame/context. */
+        CloseHandle(p->thread);
+    }
     free_frame(&p->pending);
     if(p->timer)CloseHandle(p->timer);if(p->idle)CloseHandle(p->idle);
     if(p->changed)CloseHandle(p->changed);if(p->stop)CloseHandle(p->stop);

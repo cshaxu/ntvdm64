@@ -1,0 +1,167 @@
+{
+  "item": "M0 T485 S24 P32 Q054",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixtures": [
+    {
+      "stdout": "NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership publisher membership\r\n",
+      "name": "native-join",
+      "exit": 0,
+      "pid": 31736,
+      "sha256": "2E82D65AD2AEC30406BAB88D5214E7834DD0E0B42027B4007EDF6826EB8BBF27"
+    },
+    {
+      "stdout": "PASS production publisher: latest of200, >=20ms, no-submit idle, explicit repeat, palette-only change, deferred source capture, forced final drain, resume, sticky failed send, 50 stop/join cycles without handle leaks\r\n",
+      "name": "software-video-publisher",
+      "exit": 0,
+      "pid": 30236,
+      "sha256": "4A452655FF5DB6CC3032F3726D3F7186C505C34BECAB27FA2C8E5091DC7C7A64"
+    }
+  ],
+  "presentation": {
+    "observer": "container=console-owning-nondebug\npid=21500\nresult=exited\nexit=0x00000000\ngraphics-handshake=none\npost-exit-observation-ms=0\nconsole-owner-observer=4632\nconsole-members-after-wait=1\nconsole-member=4632\ntimeout-ms=120000\nmilestone-input=0 milestone-waits=0 milestone-wait-ms=0\nwindow-key-message-count=0 window-enter-count=0\nwindow-key-failure=none error=0 message=0 key=0\nscripted-console-input=none\nconsole-mouse-mode-observed=no\nconsole-mouse-input=none\nfixed-system-root=O:\\tmp\\n3A5\nfixed-system-root-chars=11\nfixed-system-root-short-chars=11\nfixed-system-root-short=O:\\tmp\\n3A5\nimage-identity=unavailable\n",
+    "witness": "input case=7 accepted=3 queued=3\r\ninput record=0 type=1 flags=0\r\ninput record=1 type=1 flags=0\r\ninput record=2 type=2 flags=1\r\nmode=7 calls=1\r\ninput case=8 accepted=0 queued=0\r\nmode=8 calls=1\r\ninput case=19 accepted=3 queued=3\r\ninput record=0 type=2 flags=1\r\ninput record=1 type=2 flags=0\r\ninput record=2 type=2 flags=0\r\nmode=19 calls=1\r\ncase=0 first_error=21 reply_error=21\r\nmode=0 calls=4\r\ncase=1 first_error=13 reply_error=0\r\nmode=1 calls=1\r\ncase=2 first_error=13 reply_error=0\r\nmode=2 calls=1\r\ncase=3 first_error=13 reply_error=5\r\nmode=3 calls=1\r\ncase=4 first_error=233 reply_error=0\r\nmode=4 calls=1\r\ncase=5 first_error=995 reply_error=0\r\nmode=5 calls=0\r\ncase=6 first_error=21 reply_error=21\r\ncapture_window ok=1 error=0 previous=120x30 max=120x30\r\nmode=6 calls=98\r\nmode=9 calls=24\r\nmode=10 calls=6\r\nmode=11 calls=55\r\nmode=12 calls=4\r\nmode=13 calls=24\r\nmode=14 calls=8\r\nmode=15 calls=8\r\nmode=17 calls=1\r\nmode=18 calls=1\r\nmode=20 calls=19\r\nmode=21 calls=11\r\nmode=11 calls=64\r\nCP850 o-slash glyph=009b expected=009b\r\nmode=11 calls=64\r\nNTVWM-PRESENTATION checks=612 failures=0 named-pipe=yes production-activation=no\r\n",
+    "sha256": "5AA53A3E210BFDB8894E60C9DADF7FE5739231CBA9DFC26583CB574B09A7C898"
+  },
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n",
+  "publication": [
+    {
+      "sha256": "0709B78132BAF26E954C319AA4200483DF8C20AAE2450C2775770210B1272E38",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "0709B78132BAF26E954C319AA4200483DF8C20AAE2450C2775770210B1272E38",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "D12A69B030ABA7751701410BADE1A7517189E84F28F22B0CFE67EDC3FADC6540",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "D12A69B030ABA7751701410BADE1A7517189E84F28F22B0CFE67EDC3FADC6540",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "201103C84876118D90092B5A09D1D2A72B778B39183DD37D0486BD5FB3BF2AF3",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "201103C84876118D90092B5A09D1D2A72B778B39183DD37D0486BD5FB3BF2AF3",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "28516DE56F7A652837DCD3E29A2B60DB8C492DC13E8E995C2E563DCA27269F55",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "28516DE56F7A652837DCD3E29A2B60DB8C492DC13E8E995C2E563DCA27269F55",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "77E012FB56E21E4D6F50EAC89612E5C0B7D06346FD38741E5DDA8A34589756A9",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "77E012FB56E21E4D6F50EAC89612E5C0B7D06346FD38741E5DDA8A34589756A9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "E7462099C54CEBE7EC09D8FF4C11627585C7D686D74176EBC2179A36A314DDBD",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "E7462099C54CEBE7EC09D8FF4C11627585C7D686D74176EBC2179A36A314DDBD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "FDCDCEC716E9F47C681B650B87439E2A063A1EEEA91F915B6E553680AA59963F",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "FDCDCEC716E9F47C681B650B87439E2A063A1EEEA91F915B6E553680AA59963F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "BFF651BE1534D4867C37A94E2C7E86E5C67585D6DFECB47ABCD43B0807C03517",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "BFF651BE1534D4867C37A94E2C7E86E5C67585D6DFECB47ABCD43B0807C03517",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "301C8F2C35FB8F8B637EC5EF5FD1CF317D90F3608BC3DB0BD8DEBAB027100E47",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "301C8F2C35FB8F8B637EC5EF5FD1CF317D90F3608BC3DB0BD8DEBAB027100E47",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "728F9A2FF9010FEE955B8570E8B16B0A425D3A25D20B6B3408C1A15462B5C5A6",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "728F9A2FF9010FEE955B8570E8B16B0A425D3A25D20B6B3408C1A15462B5C5A6",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "17A6B6405C8BEFAF5AE9479C4C0814B2909A86FFD9046B5C2B0C858DB66480A3",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "17A6B6405C8BEFAF5AE9479C4C0814B2909A86FFD9046B5C2B0C858DB66480A3",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "3325E866271D78433C4427722E7DB3CCB74EBB58E5C365B1FCC53E3BB6F04700",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "3325E866271D78433C4427722E7DB3CCB74EBB58E5C365B1FCC53E3BB6F04700",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "421279CD433FDFF0C64F901C095AE4E3BB1027264A73410F4E0444059B491A96",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "421279CD433FDFF0C64F901C095AE4E3BB1027264A73410F4E0444059B491A96",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "final_sources": [
+    {
+      "sha256": "B1C588E51CE8A7D29876BB0507C10C20224CEB16D55EC35A05CE6B52DB608F10",
+      "path": "src/compat/publication.c"
+    },
+    {
+      "sha256": "69CD309EAC05BF48B4623D9005673C61F8F4F234E899102B8FBF0EC7BA20EF0A",
+      "path": "src/ntvwm-exe/main.c"
+    },
+    {
+      "sha256": "74DDC25D98502275A685F83D04D9DB61D2182746822DFB7E6916919538ECC05E",
+      "path": "src/ntvwm-exe/presentation.c"
+    },
+    {
+      "sha256": "CCAE5294F0A06F8CCAAE381324B5E79A38D6E484FD547C8ABFEDA37F53F55BA6",
+      "path": "test/ntvwm-exe/native_join_test.c"
+    },
+    {
+      "sha256": "A440C1892B7F7C369C9C89C3310EDB6BED298FBFBB578C1F6F5A733CB9ECE605",
+      "path": "tools/build/fixtures/window-tests.cmake"
+    }
+  ],
+  "limitations": [
+    "Failure contract uses substituted native API outcomes; not real OS failure reproduction",
+    "Presentation fixture uses named pipe and substituted activation provider; real product startup tested separately",
+    "Necessary publisher/membership threads retained",
+    "S24 Full remains required"
+  ]
+}

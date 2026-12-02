@@ -311,8 +311,12 @@ static void membership_close(native_membership *state)
 {
     CRITICAL_SECTION *lock=state->lock;
     worker_base_unwatch_service();
-    if(state->quit)SetEvent(state->quit);
-    if(state->thread){WaitForSingleObject(state->thread,INFINITE);CloseHandle(state->thread);}
+    if(state->quit && !SetEvent(state->quit))RaiseFailFastException(NULL,NULL,0);
+    if(state->thread) {
+        if(WaitForSingleObject(state->thread,INFINITE)!=WAIT_OBJECT_0)
+            RaiseFailFastException(NULL,NULL,0); /* Membership state is still borrowed. */
+        CloseHandle(state->thread);
+    }
     worker_base_input_watch_destroy(state->input_watch);
     ntvwm_console_guard_stop(state->guard);state->guard=NULL;
     ntvwm_presentation_close(state->presentation);
@@ -508,7 +512,6 @@ int wmain(int argc,WCHAR **argv)
                 error=drained ? drained : binding;
                 break;
             }
-            continue;
         }
     }
     close_if_service_lost(&membership);

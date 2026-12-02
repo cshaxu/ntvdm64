@@ -102,3 +102,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P30 native joins](p30.md): retains necessary thread handoffs and checks completion before releasing borrowed state.
 
 - [P31 request execution flow](p31.md): removes unreachable startup fallback and flattens preflight while preserving ownership.
+
+- [P32 publication/member cleanup](p32.md): checks successful thread release and removes inert presentation/loop branches.

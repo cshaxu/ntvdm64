@@ -2788,3 +2788,5 @@ post-publication targeted checks.
 - [S24 P30 native join ownership](evidence/t485-s24/p30.md).
 
 - [S24 P31 execution flow](evidence/t485-s24/p31.md).
+
+- [S24 P32 publication and membership](evidence/t485-s24/p32.md).

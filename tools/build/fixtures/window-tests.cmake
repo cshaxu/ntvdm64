@@ -1,3 +1,13 @@
+ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/publication.c"
+  "typedef struct frame_copy {" "static HANDLE create_publication_timer(" "" TRUE)
+ntvdm_source_projection(native-publication-free.inc "${NTVDM_REPO}/src/compat/publication.c"
+  "static void free_frame(" "/* Only one sender:" "" TRUE)
+ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/publication.c"
+  "void worker_base_publication_destroy(" "" "" TRUE)
+ntvdm_source_projection(native-membership-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
+  "typedef struct native_membership {" "/* Called with the execution/I/O lock" "" TRUE)
+ntvdm_source_projection(native-membership-join.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
+  "static void membership_close(" "static DWORD membership_initialize(" "" TRUE)
 ntvdm_source_projection(native-guard-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/console_state.c"
   "struct ntvwm_console_guard {" "/* WinEvent" "" TRUE)
 ntvdm_source_projection(native-execution-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
