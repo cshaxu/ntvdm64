@@ -392,6 +392,21 @@ DIR384 stopped at the first guest stage. DIR390 observed authenticated close
 and parent echo for COMMAND, but the observer target returned 1067. The
 candidate changes for both items remain outside this delivery.
 
+## P43 continuous chain, managed CAF and DOS media controls
+
+[P43](p43-result.json) closes DIR384 and DIR390, which remained open in P42.
+The continuous chain verifies all sixteen checkpoints, stable frontend and
+worker identities, original DOS parent restoration and a final authenticated
+empty snapshot on the same broker. Its first failures came from the old
+fixture path layout and snapshot schema. The final empty response contains
+no epoch row, so the oracle pins the exact broker process across that query.
+
+Both managed CAF variants pass. The parser accepts CRLF on the helper's
+success marker and requires the observed target to have exited. The raw
+1067 belongs to the outer CMD; the management helper and test return zero.
+DIR391 passes SHARE and both ANSI cases, including XP ANSI cursor placement.
+All 26 published hashes still match.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
