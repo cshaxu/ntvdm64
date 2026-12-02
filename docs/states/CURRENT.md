@@ -42,75 +42,21 @@ The1873-input inventory supplies scope/identity, not whole-file completion.
 Preserve additional delivered repairs. Owner explicitly excludes journal hook
 recording/playback; fixed FALSE remains, without desktop-state adaptation.
 
-Admitted after S24 delivery; all four initial fixes delivered, broader
-production-contract review remains open. Each P1-P4 completed cached build,
-dual26 publication and its relevant published-package tests.
-[P1](../etc/evidence/t485-s25/p1.md) restores XP colour count;
-[P2](../etc/evidence/t485-s25/p2.md) console signature;
-[P3](../etc/evidence/t485-s25/p3.md) native IO_STATUS_BLOCK. Their controls,
-actual handles, DOS/WOW and completion tests pass; mirror delta0.
-[P4](../etc/evidence/t485-s25/p4.md) corrects the host registration identity
-independently of guest WOWDBG and modern SDK WINVER. Cached build0,dual26,
-actual registration/lifecycle and published SOL Options passed. Four initial
-contract findings are implemented; the broader production inventory remains
-open. clglobal.c nonexcluded8/172 becomes8/170: delta0points/-2lines.
-Current census1340/799/1067/273 files,2250points/39345lines
-(32346deleted/6999added); all3086 registered source hashes verified.
-[P5](../etc/evidence/t485-s25/p5.md) delivers XP hook-count, Console declarations
-and scheduler input-mask bindings. Cached build0,dual26,targeted and
-[Full33/33](../etc/evidence/t485-s25/p5-result.json) passed at the ten-file
-checkpoint. Failed mask and MIDI attempts remain recorded; only failed or
-unexecuted gates were retried without source changes. Mirror delta0.
-[Contract findings](../etc/evidence/t485-s25/contracts.csv) count bounded groups,
-not whole-file completion.
-The [production input inventory](../etc/evidence/t485-s25/production-inputs.csv)
-joins13 targets and compile/header edges:1873 inputs,875 translation units,
-970 headers (overlapping roles), zero unresolved object edges. It supersedes
-the explicit-only238 scope, not a review-completion count. Full33 passed,
-including Win30 enhanced roundtrip and Win31/Win95; prior passes not repeated.
-[P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming;
-build, dual publication, init/lifecycle and SOL Options passed. No new WOW64 capability.
-[P7](../etc/evidence/t485-s25/p7.md): BASE/CSR140 mocked-transport assertions.
-[P8](../etc/evidence/t485-s25/p8.md): capture/RPC3475 assertions per architecture.
-Neither changes production or repairs original abnormal wait cleanup.
-[P9](../etc/evidence/t485-s25/p9.md): XP HBRUSH; handle and button rows verified.
-[P10](../etc/evidence/t485-s25/p10.md): XP FNID/cleanup and default-message merge.
-Both delivered build0,dual26,controls40/40,SOL Options; mirror delta0.
-[P11](../etc/evidence/t485-s25/p11.md): XP class copy/style/color limits restored;
-build0,dual26,class/client/lifetime and SOL Options passed; mirror delta0.
-[P12](../etc/evidence/t485-s25/p12.md): XP dispatch ABI and modern USER
-timer/context ownership verified; stale test target corrected. Build0,dual26,
-dispatch/subclass/context/SOL Options passed; mirror delta0.
-[P13](../etc/evidence/t485-s25/p13.md): XP input attachment reconciliation;
-cached build0,dual26,input services/lifetime,task lifecycle and Full33/33 pass.
-Resets the11-file Full counter; mirror delta0. Failed build and premature
-old-cache publication are excluded from acceptance.
-Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
-Broader S25 contracts remain open; no S closure is claimed.
-[P14](../etc/evidence/t485-s25/p14.md): layout-file codepage selection restored;
-[P15](../etc/evidence/t485-s25/p15.md): XP remote-boot font classification restored;
-[P16](../etc/evidence/t485-s25/p16.md): unused NT4 selector/extractor removed;
-[P17](../etc/evidence/t485-s25/p17.md): startup notification uses native USER32;
-each passed cached build, dual26 publication and its recorded targeted tests.
-Seven production files changed since P13 Full; mirror delta0.
-[Native environment review](../etc/evidence/t485-s25/native-environment-review.md)
-verifies two existing native providers unchanged; no product changes.
-[Journal boundary](../etc/evidence/t485-s25/journal-boundary-review.md): native
-private-desktop registration rejected; Windows11 journal support is unavailable.
-Owner approved recording/playback as unsupported; not a pending repair or blocker.
-[BASE review](../etc/evidence/t485-s25/base-wire-review.md): four wire providers,
-registry/request lifetime and counted impersonation match the selected XP
-contracts/host boundaries. Reuses unchanged x86 lifecycle24 groups; register
-19 repairs/15 unchanged/one approved unsupported boundary. Production/mirror delta0.
-[P18](../etc/evidence/t485-s25/p18.md) checkpoint: cached build0,dual26 and
-Full33/33 passed;3086 mirror and1873 input hashes match. Product source unchanged
-since P17. S25 remains active for the owner's DIR-ordered complete audit,
-reusing valid unit evidence and reporting per-file coverage and progress.
+Original four repairs were delivered in P1-P4; additional delivered findings
+and unchanged reviews remain in the [contract register](../etc/evidence/t485-s25/contracts.csv).
+It contains19 repair groups,15 verified unchanged groups and one owner-approved
+unsupported journal recording/playback boundary. These are not whole-file counts.
+Detailed delivery evidence: [P1](../etc/evidence/t485-s25/p1.md), [P2](../etc/evidence/t485-s25/p2.md), [P3](../etc/evidence/t485-s25/p3.md), [P4](../etc/evidence/t485-s25/p4.md), [P5](../etc/evidence/t485-s25/p5.md), [P6](../etc/evidence/t485-s25/p6.md), [P7](../etc/evidence/t485-s25/p7.md), [P8](../etc/evidence/t485-s25/p8.md), [P9](../etc/evidence/t485-s25/p9.md), [P10](../etc/evidence/t485-s25/p10.md), [P11](../etc/evidence/t485-s25/p11.md), [P12](../etc/evidence/t485-s25/p12.md), [P13](../etc/evidence/t485-s25/p13.md), [P14](../etc/evidence/t485-s25/p14.md), [P15](../etc/evidence/t485-s25/p15.md), [P16](../etc/evidence/t485-s25/p16.md), [P17](../etc/evidence/t485-s25/p17.md).
+[P18](../etc/evidence/t485-s25/p18.md) completed cached build0,dual26 and
+Full33/33. All3086 mirror and1873 production-input hashes match; product source
+is unchanged since P17. Native lifecycle24-group evidence and P18 passes may be
+reused only while their relevant inputs remain unchanged. S25 is not closed.
+
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed4/1873 unchanged files: application_search.c/.h and native_image.c/.h.
-Next native_process.c. No source edits or mirror delta; P7 layout and P18
-strict-dir/native launch evidence reused, not counted as newly executed tests.
+Completed8/1873 unchanged files, through base_srv/base_command.h.
+Next base_srv/base_payload.c. No source edits or mirror delta; prior layout,
+native lifecycle and P18 Full evidence reused, not claimed as new test runs.
 
 ## Side audio follow-up
 

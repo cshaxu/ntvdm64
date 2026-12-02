@@ -89,8 +89,71 @@ Autonomous file; mirror delta0points/0lines.
 
 ## Progress at this delivery
 
-Whole files completed4/1873, remaining1869. Four unchanged-source conclusions;
+Whole files completed8/1873, remaining1865. Eight unchanged-source conclusions;
 no new repairs or pending decisions. Prior35 bounded contract groups are not
 added to this whole-file count. Mirror census remains1340/799/1067/273 files,
 2250points/39345lines; ordered-audit cumulative delta0points/0lines.
-Next file is src/common/native_process.c. Review of unrelated files has not begun.
+Next file is src/common/base_srv/base_payload.c. Review of unrelated files has not begun.
+
+## Continued file dispositions
+
+### 0005 src/common/native_process.c
+
+Covered environment_copy, native_launch_start and both public wrappers.
+The caller ntvwm-exe/execution.c materializes authenticated local handles,
+packs a bounded local request, starts suspended, binds the direct target and
+then resumes it. The common provider does not own admission or task completion.
+The codec verifies the four text lengths, total packet bound and environment
+double-NUL before environment_copy walks them. Capability variables replace
+stale inherited values, console command-stream metadata is removed, and no
+raw guest pointer is introduced. Duplicate handle aliases share one temporary
+copy and one close; a single cleanup path frees the environment and attribute
+list, including partial initialization failure. STARTUPINFOEX and the explicit
+inherited-handle list are modern native process integration, not NT4 contracts
+to reproduce. Process API implementation is the existing A-layer CreateProcessW
+provider; no outward implementation call or added state machine exists.
+
+P18 Console17/Window17 native-stream and native-command results cover the
+unchanged published path. Existing frontend_request_client_test.c and
+native_vt_fidelity_test.c assert actual native creation and redirected output;
+their source was read, not newly executed. Keep unchanged; mirror delta0/0.
+
+### 0006 src/common/native_process.h
+
+Covered both declarations, codec type dependency and ownership comments.
+BYTE payload/DWORD length/PROCESS_INFORMATION output and default C convention
+match both implementations and the C consumers. Suspended start remains an
+explicit caller choice. No copied NT4 record, guest state or new ABI shim.
+Reuse0005, no source edit; mirror delta0/0.
+
+### 0007 src/common/base_srv/base_command.c
+
+Reuse I033 and base-wire-result.json after checking its source hash; do not
+repeat the already completed XP field-direction/layout analysis. Whole-file
+coverage additionally accounts for Check/Update reply encode/apply, Update
+request encode/decode, Check request encode/decode, Get encode/prepare/finish/
+apply, observation extraction and release, plus all four private wire records.
+Wire sizes are compile-time asserted. Generation/request/op validation and
+temporary decode precede publication. Get reserves payload and reply storage
+before original server dispatch and cleans both on allocation failure.
+Release is repeat-safe after zero initialization and resets the entire state.
+
+base_service.c authenticates before decode/prepare, binds original service
+resources before dispatch and releases the prepared Get command at done.
+base_rpc_client_launch.c applies the validated reply before reading observation
+and adopts separately delivered standard handles. Observation is metadata,
+not completion authority. These project envelopes are not stale native CSR
+structures; the existing OpenNt spelling alone does not warrant a rewrite.
+Reuse the24-group native lifecycle fixture and P18 real RPC/command gates.
+No new fixture run claimed; no production edit; mirror delta0/0.
+
+### 0008 src/common/base_srv/base_command.h
+
+Covered three Console semantic sentinels, every matching function declaration,
+OPENNT_BASE_GET_COMMAND local-owner record and borrow/lifetime documentation.
+The service-local sentinels are resolved by the actual service binding;
+the pointer-bearing owner record is not serialized. Its reply/payload buffers
+are owned, startup/message payload pointers are synchronous borrows, and
+authenticated handles remain separate from the byte codec. All declared
+operations have their corresponding0007 implementation. No XP-private ABI is
+redefined as a project wire record. Keep unchanged; reuse0007; mirror delta0/0.
