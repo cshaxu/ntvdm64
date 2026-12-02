@@ -1,4 +1,4 @@
-/* Actual standalone NTMON and x86 NTSRV, in a test-owned hidden Console.
+/* Actual standalone NTMON and package NTSRV, in a test-owned hidden Console.
  * No renderer replacement, arbitrary process lookup or desktop activation. */
 #include <windows.h>
 #include <stdio.h>
@@ -41,7 +41,7 @@ int wmain(int argc,WCHAR **argv)
     PROCESS_INFORMATION monitor={0},server={0};
     HANDLE output=INVALID_HANDLE_VALUE,input=INVALID_HANDLE_VALUE;
     CONSOLE_FONT_INFOEX font={sizeof(font)};
-    INPUT_RECORD records[2]={0};DWORD written,code;
+    INPUT_RECORD records[2]={0};DWORD written,code,input_mode,restored_mode;
     int result=0;
     WCHAR directory[MAX_PATH],*slash;
     SECURITY_ATTRIBUTES inherit={sizeof(inherit),NULL,TRUE};
@@ -61,6 +61,9 @@ int wmain(int argc,WCHAR **argv)
     REQUIRE(SetConsoleCursorPosition(output,(COORD){0,0}));
     REQUIRE(SetConsoleScreenBufferSize(output,(COORD){80,25}));
     REQUIRE(FlushConsoleInputBuffer(input));
+    REQUIRE(GetConsoleMode(input,&input_mode));
+    input_mode&=~ENABLE_WINDOW_INPUT;
+    REQUIRE(SetConsoleMode(input,input_mode));
     REQUIRE(start_sibling(directory,L"ntmon.exe",0,&monitor,input,output));
     REQUIRE(wait_text(output,monitor.hProcess,L"BaseSrv not connected"));
     REQUIRE(contains(output,L"NTVDM Task Monitor") && contains(output,L"UP/DOWN=Select Task DEL=End Task ESC=EXIT"));
@@ -79,7 +82,9 @@ int wmain(int argc,WCHAR **argv)
     REQUIRE(WriteConsoleInputW(input,records,2,&written) && written==2);
     REQUIRE(WaitForSingleObject(monitor.hProcess,10000)==WAIT_OBJECT_0);
     REQUIRE(GetExitCodeProcess(monitor.hProcess,&code) && code==0);
-    puts("PASS actual standalone native monitor: exact title/footer, disconnected survival, x86 broker connect/loss/restart, ESC exit0");
+    REQUIRE(GetConsoleMode(input,&restored_mode) && restored_mode==input_mode);
+    puts("PASS monitor restores exact input mode after ESC");
+    puts("PASS actual standalone native monitor: exact title/footer, disconnected survival, package broker connect/loss/restart, ESC exit0");
 done:
     if(!stop_child(&monitor))result=1;
     if(!stop_child(&server))result=1;

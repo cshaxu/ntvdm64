@@ -40,12 +40,14 @@ static DTASKMGR_KEY closed_key;
 static BOOL loop_test;
 static DWORD writes,last_writes,waits;
 static ULONGLONG clock_value;
+static unsigned loop_exit;
 static ULONGLONG WINAPI fixture_ticks(void){return loop_test ? clock_value : GetTickCount64();}
 static BOOL WINAPI fixture_write(HANDLE h,LPCWSTR text,DWORD count,COORD at,LPDWORD written)
 { ++writes;return WriteConsoleOutputCharacterW(h,text,count,at,written); }
 static BOOL WINAPI fixture_input(HANDLE h,PINPUT_RECORD record,DWORD count,LPDWORD read)
 {
     if(!loop_test)return ReadConsoleInputW(h,record,count,read);
+    if(loop_exit==1){SetLastError(ERROR_READ_FAULT);return FALSE;}
     ZeroMemory(record,sizeof(*record));record->EventType=KEY_EVENT;
     record->Event.KeyEvent.bKeyDown=TRUE;record->Event.KeyEvent.wVirtualKeyCode=VK_ESCAPE;
     *read=1;return TRUE;
@@ -59,6 +61,7 @@ static DWORD WINAPI fixture_wait(HANDLE h,DWORD timeout)
     last_writes=writes;
     if(waits==2)reply_count=0; /* Removal must paint on the next sample. */
     if(waits==3)reply_error=ERROR_ACCESS_DENIED;
+    if(waits==5 && loop_exit==2){SetLastError(ERROR_INVALID_HANDLE);return WAIT_FAILED;}
     return waits==5 ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
 }
 DWORD fixture_task_trace(const common_rpc_management *client,const DTASKMGR_KEY *key,
@@ -441,10 +444,19 @@ int wmain(void)
         assert(!same_trace(&trace,1,&other,1));
         assert(same_view(&state,&view));++view.horizontal_offset;
         assert(!same_view(&state,&view));
-        reply_items=items;reply_count=1;reply_error=0;loop_test=TRUE;
-        writes=last_writes=waits=0;clock_value=0;
-        assert(!monitor_product_main() && waits==5);
+        HANDLE input=GetStdHandle(STD_INPUT_HANDLE);DWORD original,expected,after;
+        assert(GetConsoleMode(input,&original));
+        for(unsigned enabled=0;enabled<2;++enabled)for(loop_exit=0;loop_exit<3;++loop_exit) {
+            expected=(original&~ENABLE_WINDOW_INPUT)|(enabled ? ENABLE_WINDOW_INPUT : 0);
+            assert(SetConsoleMode(input,expected));
+            reply_items=items;reply_count=1;reply_error=0;loop_test=TRUE;
+            writes=last_writes=waits=0;clock_value=0;
+            assert(!monitor_product_main() && waits==5);
+            assert(GetConsoleMode(input,&after) && after==expected);
+        }
+        assert(SetConsoleMode(input,original));
         loop_test=FALSE;reply_error=0;
+        puts("PASS monitor input-mode restoration cases=6 ESC/read-failure/wait-failure");
     }
     CloseHandle(output);
     if (allocated) FreeConsole();

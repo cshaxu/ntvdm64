@@ -73,3 +73,4 @@ then-current counts; Current and this register carry the revised scope.
 - [P13 identical setter branch](p13.md): cached build, dual publication and three native/CCPU window fixtures passed; containing P13 commit.
 - [P14 invocation-owned tracing](p14.md): cached build, dual publication, six scope/trace fixtures and Product8/8 passed; containing P14 commit.
 - [P16 failed-start rollback](p16.md): three creators share synchronous cleanup; cached build, dual publication, six x86/x64 fixture runs and Product8/8 passed; containing P16 commit.
+- [P17 Monitor input mode](p17.md): cached build, dual publication, six cleanup combinations and actual Monitor session passed; containing P17 commit.

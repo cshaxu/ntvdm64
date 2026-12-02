@@ -608,5 +608,6 @@ int wmain(void)
     if (state.process) CloseHandle(state.process);
     if (state.cursor_saved) (void)SetConsoleCursorInfo(output,&state.cursor);
     restore_presentation(output,&state);
+    if (!SetConsoleMode(input,mode)) return (int)GetLastError();
     return 0;
 }

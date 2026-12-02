@@ -1,0 +1,134 @@
+{
+  "item": "M0 T485 S24 P17 Q034",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "tests": [
+    {
+      "report": "build/t485-s24/p17/layout.txt",
+      "case": "layout",
+      "witness": [
+        "PASS monitor input-mode restoration cases=6 ESC/read-failure/wait-failure"
+      ]
+    },
+    {
+      "report": "build/t485-s24/p17/session.txt",
+      "case": "session",
+      "witness": [
+        "PASS monitor restores exact input mode after ESC"
+      ]
+    }
+  ],
+  "publication": [
+    {
+      "sha256": "11009D133F90D417E93C7BA201FF10DF8DA722DEB80AD6324D71BFC638E555E8",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "11009D133F90D417E93C7BA201FF10DF8DA722DEB80AD6324D71BFC638E555E8",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "E1D72F905E74F2FF829A88C936DF5145BD7C3E385ACD54CA3BC7BBD3E6530530",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "E1D72F905E74F2FF829A88C936DF5145BD7C3E385ACD54CA3BC7BBD3E6530530",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "694FB69C5F8564070A567C19761DE28171469EECBAEB753361A8931C26F2344B",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "694FB69C5F8564070A567C19761DE28171469EECBAEB753361A8931C26F2344B",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "EEDF82E1D37D04F56DD8B7182D97ADDCCD77251F5421C5CD3B17A6672026053F",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "EEDF82E1D37D04F56DD8B7182D97ADDCCD77251F5421C5CD3B17A6672026053F",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "22C944D64367F6F10BDA1494F0B7AE04B24B84B8DC0B9B2E0B2D5B49BB89FCAE",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "22C944D64367F6F10BDA1494F0B7AE04B24B84B8DC0B9B2E0B2D5B49BB89FCAE",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "7B293A9149CF393195D23257FFE4001DC63C205F45002B0B48EA5465CEA182E8",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "7B293A9149CF393195D23257FFE4001DC63C205F45002B0B48EA5465CEA182E8",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "E8F4860D8F49BE080A37BAD26934637F938C851730DB956DC7ED7220E4343DBC",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "E8F4860D8F49BE080A37BAD26934637F938C851730DB956DC7ED7220E4343DBC",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "58D2F22FD6E0796E9746004BBE4250158D07689AF0F9B04A7A7BD1B3F7D167BE",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "58D2F22FD6E0796E9746004BBE4250158D07689AF0F9B04A7A7BD1B3F7D167BE",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "8356C61D3EFFEBD899DA447E535FA6C7AF58636152287715C066FFAE636838A2",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "8356C61D3EFFEBD899DA447E535FA6C7AF58636152287715C066FFAE636838A2",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "E9EDDE0E4EF37D7FAB0AC52105C7452BA898C881B68DC398EFD63E01E27E27D4",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "E9EDDE0E4EF37D7FAB0AC52105C7452BA898C881B68DC398EFD63E01E27E27D4",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "D49C53F315CBCB79C653350086AAC47B99511318CA630213CDFB440189F9C798",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "D49C53F315CBCB79C653350086AAC47B99511318CA630213CDFB440189F9C798",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "FF74AD80DA8D0E2C8B2219D2EDB52524E9F66589901388EEE1711DEB329978D4",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "FF74AD80DA8D0E2C8B2219D2EDB52524E9F66589901388EEE1711DEB329978D4",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "0D88043801108943852652DA0C1370FD332765977A67BBEDE4164FA44D18B1BD",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "0D88043801108943852652DA0C1370FD332765977A67BBEDE4164FA44D18B1BD",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "scope": "Targeted monitor acceptance; no repeated unrelated Product or Full."
+}
