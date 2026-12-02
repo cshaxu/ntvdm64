@@ -1,7 +1,7 @@
 #include "non-mvdm/public/sdk/inc/nt.h"
 /* Copyright (c) 1985-1995, Microsoft Corporation.
- * Derived from OpenNT windows/core/ntuser/client/client.c, revision
- * 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+ * Derived from XP SP1 windows/core/ntuser/client/client.c:2698-2716,
+ * revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
  * T483 S6 P24 owner-approved extraction: RegisterClassWOWA.
  * Original function bodies and existing host bindings are preserved.
  */
@@ -25,7 +25,13 @@ RegisterClassWOWA(
 {
     WNDCLASSEXA wc;
 
-    memcpy(&(wc.style), lpWndClass, sizeof(WNDCLASSA));
+    /*
+     * On 64-bit plaforms we'll have 32 bits of padding between style and
+     * lpfnWndProc in WNDCLASS, so start the copy from the first 64-bit
+     * aligned field and hand copy the rest.
+     */
+    RtlCopyMemory(&(wc.lpfnWndProc), &(lpWndClass->lpfnWndProc), sizeof(WNDCLASSA) - FIELD_OFFSET(WNDCLASSA, lpfnWndProc));
+    wc.style = lpWndClass->style;
     wc.hIconSm = NULL;
     wc.cbSize = sizeof(WNDCLASSEXA);
 

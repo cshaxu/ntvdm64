@@ -69,14 +69,9 @@ roles), zero unresolved object edges. This fixes the earlier explicit-only
 238-input scope; it is not a completed interface-review count. Full has passed
 the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
 gates. All33 gates are complete without repeating prior passes.
-[P6](../etc/evidence/t485-s25/p6.md) completes the same-file binding review
-and replaces unused NT4 W32PF_HAVECOMPATFLAGS at0x80 with XP W32PF_WOW64.
-No runtime defect or new WOW64 capability claimed. Cached build0, dual26,
-init-notification, task-lifecycle and published SOL Options passed; the
-containing P6 commit delivers this batch. Mirror delta0; first production
-file after P5 Full checkpoint. Contract register now8 delivered repairs and
-2 unchanged declarations checked. Broader S25 review continues from the
-production inventory; no whole-file closure count is implied by that register.
+[P6](../etc/evidence/t485-s25/p6.md) restores XP W32PF_WOW64 naming.
+Cached build0,dual26,init/lifecycle and SOL Options passed; no new WOW64
+capability claimed. First changed production file after P5 Full.
 [P7](../etc/evidence/t485-s25/p7.md): BASE/CSR contracts and actual providers;
 140 dispatch assertions with mocked transport. [P8](../etc/evidence/t485-s25/p8.md):
 capture/RPC ownership,3475 native assertions per architecture. Neither changes
@@ -92,6 +87,11 @@ default-message merge restored. Cached build0,dual26,controls40/40 and SOL
 Options passed; containing P10 commit delivers both repairs. Control-state
 bodies already match XP. Register:11 repairs/11 unchanged groups; mirror
 delta0; four changed production files since P5 Full. Broader inventory open.
+[P11](../etc/evidence/t485-s25/p11.md): XP class copy, style mask and color
+limits restored. Cached build0,dual26,class-client/query/lifetime and SOL
+Options passed; containing P11 commit delivers the batch. Register:13 repairs/
+11 unchanged groups; mirror delta0. Six production files since P5 Full.
+Win30 enhanced window/fullscreen roundtrip remains a required Full gate.
 
 ## Side audio follow-up
 

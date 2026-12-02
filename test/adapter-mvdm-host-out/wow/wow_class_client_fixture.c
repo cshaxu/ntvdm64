@@ -163,6 +163,44 @@ static void procedure_encoding(void)
     }
 }
 
+static void xp_class_limits(void)
+{
+    wow_class_lookup_context classes={0};
+    wow_task_client_info client_info={0,0x0400};
+    wow_task_order_thread thread={0};
+    wow_class_client_context context={&classes,get_version,callback,&thread,NULL};
+    WNDCLASSA wc={0};
+    WNDCLASSEXA native_class={0};
+    DWORD words[2]={0};
+    UINT color;
+    ATOM atom;
+    thread.pClientInfo=&client_info;
+    version=0x0400;
+    wc.lpfnWndProc=(WNDPROC)FIXTURE_GUEST_PROC;
+    wc.hInstance=module;
+    wc.lpszClassName="S25_XP_CLASS_LIMITS";
+    wc.style=CS_DROPSHADOW;
+    for(color=COLOR_INFOBK+1;color<=COLOR_MENUBAR;++color) {
+        wc.hbrBackground=(HBRUSH)(ULONG_PTR)(color+1);
+        atom=wow_class_client_register_guest(&context,&wc,words);
+        CHECK(atom!=0);
+        if(atom) {
+            native_class.cbSize=sizeof(native_class);
+            CHECK(GetClassInfoExA(module,wc.lpszClassName,&native_class));
+            CHECK((native_class.style&CS_DROPSHADOW)!=0);
+            CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
+        }
+        CHECK(classes.pclsPrivateList==NULL && wow_class_client_current()==NULL);
+    }
+    wc.hbrBackground=(HBRUSH)(ULONG_PTR)(COLOR_MENUBAR+2);
+    CHECK(!wow_class_client_register_guest(&context,&wc,words));
+    CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
+    CHECK(classes.pclsPrivateList==NULL && wow_class_client_current()==NULL);
+    fprintf(stderr,"WOW_XP_CLASS_LIMITS colors=%u shadow=1 invalid_color=1 errors=%u\n",
+        COLOR_MENUBAR-COLOR_INFOBK,errors);
+    version=0x030a;
+}
+
 int __cdecl main(void)
 {
     if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
@@ -240,6 +278,7 @@ int __cdecl main(void)
     }
     procedure_encoding();
     class_version_resolution();
+    xp_class_limits();
     fprintf(stderr,"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 cpd=%u\n",errors,version_calls,cpd_calls);
     return errors != 0;
 }

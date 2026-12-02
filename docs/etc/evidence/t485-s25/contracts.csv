@@ -21,3 +21,5 @@ I019,src/compat/include/wow_button_style_table.h,XP sixteen production button ro
 I020,src/wow32-dll/source/wow_control_fnid.c,XP control identity range and cleanup exception,delivered,p10-result.json
 I021,src/wow32-dll/source/wow_default_window_bits.c,XP default-message merge function body,delivered,p10-result.json
 I022,src/wow32-dll/source/wow_control_state.c,XP SetWindowState and ClearWindowState bodies,unchanged-source-verified,p10.md
+I023,src/wow32-dll/source/wow_class_client.c,XP aligned class registration copy,delivered,p11-result.json
+I024,src/wow32-dll/include/wow_original_class_client_bindings.h,XP class style and system-color validation bounds,delivered,p11-result.json

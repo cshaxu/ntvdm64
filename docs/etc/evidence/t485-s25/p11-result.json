@@ -1,0 +1,253 @@
+{
+  "task": "T485 S25 P11",
+  "baseCommit": "bf3adf7424715d6c65541c4dacc9d758b9348831",
+  "sourceHashes": {
+    "src/wow32-dll/include/wow_original_class_client_bindings.h": "B803F0DE6AC2D1763980D4077C0C4385659BC992A46C891D7A7F1777EF631950",
+    "src/wow32-dll/source/wow_class_client.c": "0C2D2DBB174E5F12CB70AE2478E895FF77A8AF5B36CFE07EDBDA4C1BE9E03221",
+    "test/adapter-mvdm-host-out/wow/wow_class_client_fixture.c": "6483887B6D58A2B87FCFB903F4807580135ECA8B9E7F3F83B2CA398347E2FE60"
+  },
+  "sourceComparison": "RegisterClassWOWA exact XP body after newline normalization",
+  "buildExit": 0,
+  "publicationChecks": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "92961C549080F0332D98BE0102D1A5C4C1591C1A7EF35939394DA0D5A853E739"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "92961C549080F0332D98BE0102D1A5C4C1591C1A7EF35939394DA0D5A853E739"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "F70B119899B3ED11AAFAF4A987071CE1A4811E05FB5525D8496C6449ED6BEA4C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "F70B119899B3ED11AAFAF4A987071CE1A4811E05FB5525D8496C6449ED6BEA4C"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "41CCB8E915CBAEEEC18B21DE6EA9A2D9C13914E9312C8D3CDC81BD4862DB2283"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "41CCB8E915CBAEEEC18B21DE6EA9A2D9C13914E9312C8D3CDC81BD4862DB2283"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "5541E00F8CB5299974C2B4252600E9AC3BF73B71F0CF7CE82472A2338A23E171"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "5541E00F8CB5299974C2B4252600E9AC3BF73B71F0CF7CE82472A2338A23E171"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "CFF0BBAF9B86897DA7DAA4F6EE5AA5DFFA2C6A18E7CC3F96D9C16F3477B15E3E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "CFF0BBAF9B86897DA7DAA4F6EE5AA5DFFA2C6A18E7CC3F96D9C16F3477B15E3E"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "D0B80BCCB5C4A96D987270F399332DF6AA0A30E9C801FC252B01C7E1B9A927EC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "D0B80BCCB5C4A96D987270F399332DF6AA0A30E9C801FC252B01C7E1B9A927EC"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "62AA9FC6B92D7ED7C8E7A561E8F457638DFBF47FE9B4F8F297C1DB159C25EB55"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "62AA9FC6B92D7ED7C8E7A561E8F457638DFBF47FE9B4F8F297C1DB159C25EB55"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "8E4AC81705C4F77A88A6E0F9403FB8DF95D1024C2CF8437E4D2265F843A024E4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "8E4AC81705C4F77A88A6E0F9403FB8DF95D1024C2CF8437E4D2265F843A024E4"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "23B365BEB7485F15BC71B9218FE1E538E50FDFC579E6E24908C8A88239C9759E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "23B365BEB7485F15BC71B9218FE1E538E50FDFC579E6E24908C8A88239C9759E"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "850C506B4F0106F6C6AD3174F571FEB081FF9DA52873FC32F2061832EDBF3224"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "850C506B4F0106F6C6AD3174F571FEB081FF9DA52873FC32F2061832EDBF3224"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "E29DC543E895AE989178B7AA5767B2EF109344BFFDCC06C16F705012BC106655"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "E29DC543E895AE989178B7AA5767B2EF109344BFFDCC06C16F705012BC106655"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "D3EC421BAADCF8846EAA3B12F3E58284CD2EEFFFD53239670A14647EBC2F1E6B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "D3EC421BAADCF8846EAA3B12F3E58284CD2EEFFFD53239670A14647EBC2F1E6B"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "534200AFC2D885298393A54933F1BBB77EC6739A45067A91821EF332CEFF82B9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "534200AFC2D885298393A54933F1BBB77EC6739A45067A91821EF332CEFF82B9"
+    }
+  ],
+  "packageManifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "92961C549080F0332D98BE0102D1A5C4C1591C1A7EF35939394DA0D5A853E739",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "53679E8749AD063969FD91E521536E712EA9FB42B3B271FC107CE63FB78541F3"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "F70B119899B3ED11AAFAF4A987071CE1A4811E05FB5525D8496C6449ED6BEA4C",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "6AD8B12C5A572E294D55BA5DB507572C8C32D2C4C6FFD5C763E8194D87550019"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "41CCB8E915CBAEEEC18B21DE6EA9A2D9C13914E9312C8D3CDC81BD4862DB2283",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "500C8356A86C8557B1FE83F8BAB45588E759D30AA7B917865FBB66604C63C544"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "5541E00F8CB5299974C2B4252600E9AC3BF73B71F0CF7CE82472A2338A23E171",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "A1CCCF9BA8CBA19FD58028E7CABD4059E3CA8741110FE93D94739ACED50D97FC"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "CFF0BBAF9B86897DA7DAA4F6EE5AA5DFFA2C6A18E7CC3F96D9C16F3477B15E3E",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "8CACFC99F680806B1479EDA0C2AEE7CC538BC28CC1FAD626F0E33903882E8B8A"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "D0B80BCCB5C4A96D987270F399332DF6AA0A30E9C801FC252B01C7E1B9A927EC",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "5EDA44CA55A9D977103BC820AE95C754ADE108E8886BD86A7E14A27CF38ECF5B"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "62AA9FC6B92D7ED7C8E7A561E8F457638DFBF47FE9B4F8F297C1DB159C25EB55",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "F99EB82EEF40BC4197021DCE550600D7A1593ABB13CF6DC0C9BE5A9E6E215C00"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "8E4AC81705C4F77A88A6E0F9403FB8DF95D1024C2CF8437E4D2265F843A024E4",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "5BF9342A083837AB5AE8C6E552FDE1932C064AEEF54236E5688A68856D7CEFAC"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "23B365BEB7485F15BC71B9218FE1E538E50FDFC579E6E24908C8A88239C9759E",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "850C506B4F0106F6C6AD3174F571FEB081FF9DA52873FC32F2061832EDBF3224",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "9D8CA270438CE80D039D3D47575DDA6494BE13AE648AB2BE820D2E9D0C99AB62"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "E29DC543E895AE989178B7AA5767B2EF109344BFFDCC06C16F705012BC106655",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "AC7D0AB62725931146F52EE74A507259A0F94C56C5D77599D02AC57747F3BB48"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "D3EC421BAADCF8846EAA3B12F3E58284CD2EEFFFD53239670A14647EBC2F1E6B",
+      "Machine": 332,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "564310C444F1FBF671FCA474387715899C06CC44D9465AA84AEF599F095D0EB1"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "534200AFC2D885298393A54933F1BBB77EC6739A45067A91821EF332CEFF82B9",
+      "Machine": 34404,
+      "PackageId": "B99795B3-3495-46F2-BDC0-EDB8E5229C27",
+      "InputSha256": "204049DB6951548CFA657D01C9F8FA5A5DE22B745BBFD0AEB6ABB40F7C9746D0"
+    }
+  ],
+  "classReports": {
+    "class-client": "WOW_XP_CLASS_LIMITS colors=6 shadow=1 invalid_color=1 errors=0\nWOW_CLASS_CLIENT errors=0 version_calls=41 version_domains=5 server_owner=1 cpd=2\nWOW_FIXTURE_OK case=class-client\n",
+    "class-query": "WOW_CLASS_QUERY errors=0 queries=6 logical=1 native=1\nWOW_CLASS_COMMIT errors=0 publications=3 rollback=1 original_task=1\nWOW_FIXTURE_OK case=class-query\n",
+    "class-lifetime": "WOW_WINDOW_CLASS_SHARED_LIFETIME errors=0 callbacks=1 native_failure_retains_node=32\nWOW_FIXTURE_OK case=class-lifetime\n"
+  },
+  "solOptions": {
+    "result": "pass",
+    "probeSha256": "D3DF6A35E87D0D6009727116011134EDD45F647D154A7136C748B24C6929A465"
+  },
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 799,
+    "nonerrorIdentical": 1067,
+    "different": 273,
+    "points": 2250,
+    "lines": 39345,
+    "deleted": 32346,
+    "added": 6999
+  },
+  "mirrorHashesVerified": 3086,
+  "productionInventoryHashesVerified": 1873,
+  "limitations": [
+    "Native class fixture uses controlled WOW task context, not a guest application supplying XP class styles.",
+    "No x86 padding fault or guest crash claimed.",
+    "P5 Full33 belongs to P5; this ordinary P uses targeted verification."
+  ]
+}

@@ -1861,10 +1861,10 @@ src/worker-base/input_watch.h,compiled-header,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;
 src/worker-base/shutdown_close.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe;ntvwm.exe,e69607df1b3f7cb846024383631e47c519dd29e3785518c28c96686e6692e2d4
 src/worker-base/task_observation.c,translation-unit,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe;ntvwm.exe,4c6e02334c1de05506ea4ba1ffa85bf54c9dabda642970afe6938c4d3e0f469a
 src/worker-base/task_observation.h,compiled-header,NTVDMD.DLL;VCDEX.DLL;VDMREDIR.dll;VJOY.DLL;ntvdm.exe;ntvwm.exe,113e7e4a5e91756de15c22f3f0e945f4cf20ac3eb236c25e6736c96c0e296616
-src/wow32-dll/include/wow_original_class_client_bindings.h,compiled-header,wow32.dll,ca7d39c3baeab9f33b2cca5ef8791e222c6831a72369cd2ecf1e7f576716ffef
+src/wow32-dll/include/wow_original_class_client_bindings.h,compiled-header,wow32.dll,b803f0de6ac2d1763980d4077c0c4385659bc992a46c891d7a7f1777ef631950
 src/wow32-dll/include/wow_task_parent.h,compiled-header,wow32.dll,0fbdd11eb0c4d82be6f81ce62943f64ddc731b9bcd6fadddff2008c672e88a2f
 src/wow32-dll/include/wow_task_termination.h,compiled-header,wow32.dll,7f1f1b4f54b8ee4d8c0bf749d211a646c733ae271ff300f3e80640318cd0d44e
-src/wow32-dll/source/wow_class_client.c,explicit-input;translation-unit,wow32.dll,2e7b5687aa5eb1343f1c5c9d4f5d264c9202aa1f32d3acdd8581d8d74c2148c2
+src/wow32-dll/source/wow_class_client.c,explicit-input;translation-unit,wow32.dll,0c2d2dbb174e5f12cb70ae2478e895ff77a8af5b36cfe07edbda4c1be9e03221
 src/wow32-dll/source/wow_control_brush.c,explicit-input;translation-unit,wow32.dll,d8fa316ea727c6169f94dd8eff278af0e0e8b5cc5ea552806c98da8ebf581702
 src/wow32-dll/source/wow_control_extent_bindings.c,explicit-input;translation-unit,wow32.dll,d06f9e2f65b11bd7cbe6631227b04e87511ea544fd83bb0850e05568baf696fc
 src/wow32-dll/source/wow_control_fnid.c,explicit-input;translation-unit,wow32.dll,1e1a3f0651fa7a0b5529b6bf105368665ba06aa111c3daf31c30f47d4e3f11d4

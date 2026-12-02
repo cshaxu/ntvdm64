@@ -30,9 +30,8 @@ DWORD GetAppCompatFlags2(WORD);
 #define VER30 0x0300
 #define VER31 0x030a
 #define VER40 0x0400
-#define CS_VALID40 0x0801feeb
+#define CS_VALID40 0x0803feeb
 #define FNID_DDE_BIT 0x2000
-#define COLOR_MAX (COLOR_INFOBK + 1)
 #define RIPMSG1(level,text,arg) ((void)0)
 #define RIPERR0(code,level,text) SetLastError(code)
 #define GdiValidateHandle(handle) (GetObjectType(handle) != 0)
