@@ -48,6 +48,8 @@ class Machine:
         self.break_exec = False
         self.short_read = False
         self.break_state = 1
+        self.psp = 0x6000
+        self.discard_exec_stack = False
         self.put('old21', struct.pack('<HH', 0x100, 0x7000))
         self.put('dosdata', struct.pack('<H', 0x7000))
         self.put('flagoff', struct.pack('<H', 0x13cc))
@@ -117,6 +119,8 @@ class Machine:
             u.reg_write(UC_X86_REG_ES, seg)
         elif ah == 0x25:
             self.vector(ax & 255, u.reg_read(UC_X86_REG_DS), u.reg_read(UC_X86_REG_DX))
+        elif ah == 0x51:
+            u.reg_write(UC_X86_REG_BX, self.psp)
         elif ah == 0x3d:
             assert not self.opened
             self.opened = True
@@ -142,6 +146,9 @@ class Machine:
         elif ax == 0x4b00:
             flag = u.mem_read(0x713cc, 1)[0]
             self.execs.append(flag)
+            loc = u.reg_read(UC_X86_REG_SS)*16+u.reg_read(UC_X86_REG_SP)
+            destination = struct.unpack('<HH', u.mem_read(loc, 4))
+            assert destination == (0xff00, 0x2000), 'EXEC replaced original PDB_Exit/INT22 target'
             if self.break_exec:
                 # Simulate DOS dispatch invoking INT23 before consuming flag.
                 self.push(u.reg_read(UC_X86_REG_EFLAGS))
@@ -151,8 +158,19 @@ class Machine:
                 u.reg_write(UC_X86_REG_CS, seg)
                 u.reg_write(UC_X86_REG_IP, off)
                 return
+            # NTDOS consumes the classification before file/environment errors.
+            u.mem_write(0x713cc, b'\0')
             if not self.reject_exec:
-                u.mem_write(0x713cc, b'\0')
+                u.mem_write(self.psp*16+0x0e, bytes(u.mem_read(0x23*4, 4)))
+            if self.discard_exec_stack:
+                # VMM teardown can return through INT22 without retaining the
+                # extra stack data a wrapping INT21 hook would have required.
+                u.mem_write(loc, b'\0'*16)
+                u.reg_write(UC_X86_REG_SS, 0x5000)
+                u.reg_write(UC_X86_REG_SP, 0x800)
+                u.reg_write(UC_X86_REG_CS, destination[1])
+                u.reg_write(UC_X86_REG_IP, destination[0])
+                return
             error = self.reject_exec
             u.reg_write(UC_X86_REG_AX, 2 if error else 0)
         else:
@@ -164,13 +182,13 @@ class Machine:
         u.reg_write(UC_X86_REG_CS, 0x9000)
         u.reg_write(UC_X86_REG_IP, 0)
 
-    def run(self, label, far=False, interrupt=False):
+    def run(self, label, far=False, interrupt=False, ax=0x4b00):
         for reg, value in [(UC_X86_REG_CS,0x2000),(UC_X86_REG_DS,0x2000),
                            (UC_X86_REG_ES,0x3000),(UC_X86_REG_SS,0x4000),
                            (UC_X86_REG_SP,0xff00),(UC_X86_REG_EFLAGS,0x202)]:
             self.u.reg_write(reg,value)
         if interrupt:
-            self.u.reg_write(UC_X86_REG_AX,0x4b00)
+            self.u.reg_write(UC_X86_REG_AX,ax)
             self.u.reg_write(UC_X86_REG_DS,0x3000)
             self.u.reg_write(UC_X86_REG_DX,0)
             self.push(0x202)
@@ -201,7 +219,10 @@ def main():
         m=Machine(data);m.run('exec_hook',interrupt=True)
         assert m.execs==[1] and m.u.mem_read(0x713cc,1)==b'\0'
         assert m.u.reg_read(UC_X86_REG_EFLAGS)&0x200
+        m.run('exec_hook', interrupt=True, ax=0x3500)
         assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0,0x9000)
+        assert m.u.mem_read(m.psp*16+0x0e,4)==struct.pack('<HH',0,0x9000)
+        assert not m.value('armed')
         results.append({'input':name,'recognized':True,'execFlag':1})
     base=inputs[0][1]
     mutations={'truncated':base[:70]}
@@ -221,9 +242,34 @@ def main():
         else:
             m.reject_exec=case=='exec-rejected';m.break_exec=case=='ctrl-c'
             m.run('exec_hook',interrupt=True)
-            assert m.u.mem_read(0x713cc,1)==b'\0' and not m.value('armed')
             if m.reject_exec:assert m.u.reg_read(UC_X86_REG_EFLAGS)&1
+            m.run('exec_hook', interrupt=True, ax=0x3500)
+            assert m.u.mem_read(0x713cc,1)==b'\0' and not m.value('armed')
         results.append({'case':case,'pass':True})
+    m=Machine(base);m.discard_exec_stack=True
+    m.run('exec_hook',interrupt=True)
+    m.run('exec_hook',interrupt=True,ax=0x3500)
+    assert not m.value('armed')
+    assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0,0x9000)
+    results.append({'case':'nonlocal-exec-return','pass':True})
+    m=Machine(base)
+    m.u.mem_write(0x713cc,b'\1')
+    m.run('exec_hook',interrupt=True)
+    assert not m.value('armed')
+    assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0,0x9000)
+    results.append({'case':'preclassified-no-hook-ownership','pass':True})
+    m=Machine(base);m.run('exec_hook',interrupt=True)
+    # A later owner is not removed, but our saved PSP hook is still retired.
+    m.vector(0x23,0x9100,0x20)
+    m.run('exec_hook',interrupt=True,ax=0x3500)
+    assert m.u.mem_read(0x23*4,4)==struct.pack('<HH',0x20,0x9100)
+    assert m.u.mem_read(m.psp*16+0x0e,4)==struct.pack('<HH',0,0x9000)
+    results.append({'case':'preserve-new-vector-owner','pass':True})
+    m=Machine(base);m.run('exec_hook',interrupt=True)
+    m.u.mem_write(m.psp*16+0x0e,struct.pack('<HH',0x30,0x9200))
+    m.run('exec_hook',interrupt=True,ax=0x3500)
+    assert m.u.mem_read(m.psp*16+0x0e,4)==struct.pack('<HH',0x30,0x9200)
+    results.append({'case':'preserve-unrelated-psp-vector','pass':True})
     for case in ['unique','duplicate','corrupt']:
         m=Machine(duplicate=case=='duplicate',corrupt=case=='corrupt')
         m.put('request',struct.pack('<HH',0x100,0x3000))

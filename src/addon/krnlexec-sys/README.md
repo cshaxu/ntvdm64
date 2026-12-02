@@ -19,9 +19,14 @@ module name, library flags, no imports, the DOS bootstrap's NE-location
 calculation, and EXITKERNEL/GETVERSION/INITTASK at their expected ordinals.
 There is no filename or file-hash allowlist. Hashes used in test receipts
 identify test inputs only. Matching files get the existing one-shot DOS
-classification flag immediately before chaining EXEC. NTDOS consumes it;
-return/error and Ctrl+C cleanup prevent a leftover mark. DOSONLY is never
-changed. The file and NTDOS.SYS on disk remain untouched.
+classification flag immediately before tail-chaining EXEC. The original
+interrupt frame and PDB_Exit/INT22 target remain intact; no wrapper waits
+across the child's lifetime. NTDOS consumes the mark before load errors.
+The next DOS entry releases the consumed mark's Ctrl+C hook, including its
+saved PSP copy only when it still points to this driver. Ctrl+C before
+consumption cancels the mark and releases the same hook before forwarding.
+A caller-provided classification flag is not owned by this driver. DOSONLY
+is never changed. The executable file and NTDOS.SYS on disk remain untouched.
 
 INT 2Fh AX=E7A2h BX=4B45h is a diagnostic query: AX=4B45h and ES:DI point
 to four words (ABI=1, DOSDATA segment, flag offset, matched EXEC count).

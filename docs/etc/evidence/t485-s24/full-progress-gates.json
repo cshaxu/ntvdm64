@@ -127,46 +127,68 @@
   },
   {
     "Gate": "win31-enhanced",
-    "Passed": false,
-    "Source": "build/t485-s24/closure/full-resume3/completed-gates.json",
-    "Failure": "Win31 runtime matrix did not pass all selected cases"
+    "Passed": true,
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win31-enhanced/runtime/matrix-results.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume3/completed-gates.json"
+    ],
+    "PriorFailure": "Win31 runtime matrix did not pass all selected cases"
   },
   {
     "Gate": "win31-midi",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win31-midi/result.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume4/completed-gates.json"
+    ]
   },
   {
     "Gate": "win31-standard",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full-resume3/completed-gates.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win31-standard/runtime/matrix-results.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume3/completed-gates.json"
+    ]
   },
   {
     "Gate": "win31-wav",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win31-wav/result.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume4/completed-gates.json"
+    ]
   },
   {
     "Gate": "win95",
     "Passed": true,
-    "Source": "build\\t485-s24\\p41\\published-win95\\runtime\\matrix-results.json",
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win95/runtime/matrix-results.json",
     "Failure": null,
-    "PreviousSource": "build/t485-s24/closure/full/completed-gates.json"
+    "PreviousSource": "build/t485-s24/closure/full/completed-gates.json",
+    "PriorSources": [
+      "build\\t485-s24\\p41\\published-win95\\runtime\\matrix-results.json"
+    ]
   },
   {
     "Gate": "win95-midi",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win95-midi/result.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume2/completed-gates.json"
+    ]
   },
   {
     "Gate": "win95-wav",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full-resume2/completed-gates.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win95-wav/result.json",
+    "Failure": null,
+    "PriorSources": [
+      "build/t485-s24/closure/full-resume2/completed-gates.json"
+    ]
   },
   {
     "Gate": "Window-17",
@@ -195,7 +217,10 @@
   {
     "Gate": "win30-enhanced",
     "Passed": true,
-    "Source": "build\\t485-s24\\p41\\published-win30-enhanced\\runtime\\matrix-results.json",
-    "Failure": null
+    "Source": "O:/repos.hobby/ntvdm64/build/t485-s24/p42/win30-enhanced/runtime/matrix-results.json",
+    "Failure": null,
+    "PriorSources": [
+      "build\\t485-s24\\p41\\published-win30-enhanced\\runtime\\matrix-results.json"
+    ]
   }
 ]

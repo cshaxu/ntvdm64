@@ -52,12 +52,17 @@ admission. S24 mirror read-only restriction is scoped to this cleanup, not
 S25/S26; ordinary mirror rules and guest immutability still apply afterward.
 S25 includes all remaining production OpenNT/NT4 contract cleanup, not only the
 four known issues. S27 reconciles all T485 outcomes and acceptance obligations.
-The latest S24 diagnostic captures guest CMDINFO return255 and matching host
-return255: normal COMMAND propagation, not an unassigned host default. The
-first observed255 originates in WIN386; its return-message producer remains
-open. [Evidence](../etc/evidence/t485-s24/full-progress.md#win386-return-instruction-observation).
+The remaining Win31 exit255 is traced to KRNLEXEC's post-EXEC wrapper returning
+through an invalidated caller stack into0000:0000, followed by VMM fatal exit.
+An owned-copy tail-chain candidate passes the real roundtrip and normal exit0.
+[P42](../etc/evidence/t485-s24/p42.md) implements tail chaining with one-shot
+classification/Ctrl+C cleanup, including the owned saved PSP hook. Cached build,
+dual host hashes, addon publication and core23 groups pass. The four desktop
+gates and all four affected audio gates pass on the published driver.
+Full is33/33: eight affected passes plus25 unchanged retained passes. P42
+commit/push and the separate S24 closure record remain to be completed.
 Owner added Win3.0 enhanced windowed-DOS/fullscreen roundtrip acceptance from
-O:/w30. The expanded Full set is33 gates:32 passed, Win31 exit failed.
+O:/w30. Its gate passes on the final driver, including normal exit0.
 Win30's independent witness had a one-byte empty NE entry bundle that exhausted
 the original loader's header allocation. The complete two-byte bundle now
 passes actual window/fullscreen roundtrip, normal exit0 and copy cleanup.
@@ -66,7 +71,8 @@ no original guest or host product was changed for this test correction.
 [P41](../etc/evidence/t485-s24/p41.md) delivers this gate and bounded observer
 child cleanup: cached build0, unchanged13 build hashes, dual26 publication
 hashes, published Win30/Win95 roundtrips and negative timeout cleanup passed.
-Win95 retains its approved exit1 boundary. Full is32/33, not closed.
+Win95 retains its approved exit1 boundary. P41's32/33 is historical;
+P42 resolves the remaining failure without discarding prior evidence.
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
 36/36 active items resolved: 35 implementation deliveries and P36 retained after production evidence disproved removal. 7/7 machinery reductions delivered; Q030 withdrawn, not completed. P37 at c175dbe28.

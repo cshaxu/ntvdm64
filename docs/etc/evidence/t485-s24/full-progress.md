@@ -1,4 +1,10 @@
-# S24 final Full progress (not closure)
+# S24 Full evidence and retained attempts
+
+Current result: [P42](p42.md) reconciles Full33/33, with eight affected gates
+passing on the published repaired driver and25 unchanged passes retained.
+The failures below are historical evidence, not current open gate results.
+
+## Historical P39 and P41 progress
 
 [P41 Win30 test and cleanup delivery](p41.md) tracks the added gate and its
 affected-test validation separately from the unresolved Win31 exit.
@@ -8,8 +14,8 @@ Full receipt is reconciled across retained passing attempts and the remaining
 run. All18 remaining gates passed, including console-input-batch, actual
 DOS4GW/NESticle menu rendering and Escape, request/worker retirement, two-session
 isolation, and native/DOS relaunch. That receipt has31 passed and1 failed.
-The owner-added Win30 enhanced gate brings the current total to32/33;
-the Win31 enhanced normal-exit failure remains open.
+The owner-added Win30 enhanced gate brought P41 to32/33;
+the then-open Win31 enhanced normal-exit failure is resolved by P42.
 
 The failed gate is Win31 enhanced desktop/fullscreen normal exit on the new
 frozen installation. All actual window/fullscreen handshake markers pass but
@@ -202,3 +208,53 @@ the first observed255 to WIN386 termination; it does not establish why WIN386
 chose that value. Evidence: build/t485-s24/p39/exit-code-chain-events.txt.
 Like the previous hardware-breakpoint runs, this is diagnostic evidence with
 altered timing, not a replacement for final-package acceptance.
+
+## Win31 exit: KRNLEXEC return-stack lifetime
+
+The follow-up on P41 host identity `46cac6152` traces the failure before
+WIN386's final return. `build/t485-s24/p41/vmm-client-events.txt` records
+VMM `Crash_Cur_VM` calling `Fatal_Error_Handler` with ESI=0. The latter selects
+its default CR/LF message at800137ec. The saved V86 client is0000:0077,
+EFLAGS00037207; it is executing interrupt-vector data, not valid program code.
+This disproves treating255 as a harmless return-code difference. Partial DWORD
+writes observed by the watchpoint are not independent valid message pointers.
+
+The next read-only hardware breakpoint observes `load_CS_cache` when its
+requested selector is zero. At host caller RVA00024d49 (RETF), the prior guest
+instruction ends at0335:0839; the validated addon listing places `retf 2` at
+KRNLEXEC offset0836. The current guest stack is1270:0384 and begins with zero
+return words. The following VMM IRET also restores a zero CS. Evidence:
+`build/t485-s24/p41/cs-origin-events.txt`, `cs-origin.c`, and the original
+`build/.ninja/addon/krnlexec/krnlexec.lst`. Breakpoint overhead caused this run's
+observer timeout; its control-transfer evidence is valid, but it is not a
+normal-exit acceptance result.
+
+KRNLEXEC's matching EXEC path pushes extra context and calls the original
+INT21 handler, intending to resume cleanup after the child finishes. Original
+NTDOS `msproc.asm:1313` takes the EXEC return CS:IP as the child's PDB_Exit and
+INT22 target. The addon therefore substitutes its own continuation for the
+original launcher's continuation. In this actual enhanced-mode teardown the
+wrapper resumes without the original additional caller frame; its final RETF
+then selects0000:0000. This is an addon return-lifetime defect, not evidence of
+a CCPU permission-check or DPMI ownership defect.
+
+A bounded single-variable candidate removes that post-EXEC wrapper and
+tail-chains the original handler with the original interrupt frame. Only the
+owned q31 copy receives the independently assembled `TAILKERN.SYS`; no original
+guest, mirror, installed source or published asset changes. The unattached
+run `build/t485-s24/p41/win31-tail-exec/runtime/matrix-results.json` reports
+started=true, correct desktop/mode, normalExit=true, passed=true. All five
+window/fullscreen markers pass and the actual exit is0. Candidate source and
+runner are `tail-krnlexec.asm`, `tail-matrix.ps1`, and `tail-runner.ps1` in that
+build directory. The candidate has not been published and cannot close the
+final-package Full failure.
+
+Before production delivery, complete the one-shot classification and Ctrl+C
+hook lifecycle review: ordinary EXEC errors consume the flag in original
+`msproc.asm:394`, but extended Ctrl+C dispatch can precede that consumption
+(`msdisp.asm:634`). Removing the return wrapper must not abandon a stale mark,
+misroute a nested Ctrl+C handler, or replace the removed stack dependency with
+an unowned persistent callback. Existing mock tests model ordinary synchronous
+DOS return and do not cover this VMM return-frame lifetime. Extend them and
+retain real enhanced-mode shutdown coverage. S24 remains active; formal Full
+remains32/33 until the final repair is delivered and affected gates pass.

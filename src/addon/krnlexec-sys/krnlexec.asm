@@ -81,11 +81,49 @@ cancel:
     mov es,[cs:dosdata]
     mov bx,[cs:flagoff]
     mov byte [es:bx],0
-    mov byte [cs:armed],0
+    call release_mark
 .done:
     pop es
     pop bx
     pop ax
+    ret
+
+; The mark is consumed before DOS creates the child's PSP. Complete its
+; ownership at the next DOS entry, not after a potentially nonlocal EXEC.
+; DOS saves INT23 in the child PSP: remove only our own saved hook as well
+; as the live vector, so termination cannot resurrect a stale callback.
+release_mark:
+    pushad
+    push ds
+    push es
+    mov byte [cs:armed],0
+    mov ax,3523h
+    call dos
+    mov ax,es
+    push cs
+    pop dx
+    cmp ax,dx
+    jne .psp
+    cmp bx,break_handler
+    jne .psp
+    lds dx,[cs:old23]
+    mov ax,2523h
+    call dos
+.psp:
+    mov ah,51h
+    call dos
+    mov es,bx
+    cmp word [es:0eh],break_handler
+    jne .done
+    mov ax,cs
+    cmp [es:10h],ax
+    jne .done
+    mov eax,[cs:old23]
+    mov [es:0eh],eax
+.done:
+    pop es
+    pop ds
+    popad
     ret
 break_handler:
     pushf
@@ -119,7 +157,9 @@ exec_hook:
     mov bx,[cs:flagoff]
     cmp byte [es:bx],0
     jne .checked
-    mov byte [cs:armed],0
+    cmp byte [cs:armed],0
+    je .checked
+    call release_mark
 .checked:
     pop es
     pop bx
@@ -167,13 +207,15 @@ exec_hook:
     mov byte [cs:busy],0
     cmp byte [cs:matched],0
     je .chain
-    popf
-    push dword [cs:old23]
     ; Save the currently installed Ctrl+C handler, which belongs to the
     ; caller PSP, not the CONFIG.NT loader. DOS restores it on child exit.
     pushad
     push ds
     push es
+    mov es,[cs:dosdata]
+    mov bx,[cs:flagoff]
+    cmp byte [es:bx],0
+    jne .already
     mov ax,3523h
     call dos
     mov ax,es
@@ -201,41 +243,12 @@ exec_hook:
     mov byte [es:bx],1
     mov byte [armed],1
 .already:
-    inc word [matches]
+    inc word [cs:matches]
     pop es
     pop ds
     popad
-    push bp
-    mov bp,sp
-    push word [ss:bp+10]
-    popf
-    pop bp
-    pushf
-    call far [cs:old21]
-    pushf
-    call cancel
-    pushad
-    push ds
-    push es
-    mov ax,3523h
-    call dos
-    cmp bx,break_handler
-    jne .restored
-    mov ax,es
-    push cs
-    pop dx
-    cmp ax,dx
-    jne .restored
-    lds dx,[cs:old23]
-    mov ax,2523h
-    call dos
-.restored:
-    pop es
-    pop ds
-    popad
-    popf
-    pop dword [cs:old23]
-    retf 2
+    ; Preserve the original EXEC return frame and PDB_Exit/INT22 identity.
+    ; Win386's return does not promise to preserve an added wrapper frame.
 .chain:
     popf
     jmp far [cs:old21]
