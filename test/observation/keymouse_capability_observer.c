@@ -281,9 +281,9 @@ int main(int argc, char **argv)
     PROCESS_INFORMATION child = { 0 };
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = { 0 };
     HANDLE job = NULL, output = INVALID_HANDLE_VALUE;
-    char runtime[MAX_PATH] = "O:\\winnt";
+    const char *launcher, *runtime, *guest, *report;
     char command[MAX_PATH + 32];
-    char guest[MAX_PATH] = "W:\\KMTST.COM";
+    int command_length;
     BOOL passed = FALSE;
     BOOL captured_capability = FALSE;
     DWORD wait, exit_code = 0u;
@@ -292,20 +292,26 @@ int main(int argc, char **argv)
     BOOL shared_console = GetEnvironmentVariableA("MVDM_TEST_KEYMOUSE_SHARED_CONSOLE",NULL,0)!=0;
     BOOL focus_transition = GetEnvironmentVariableA("MVDM_TEST_KEYMOUSE_FOCUS_TRANSITION",NULL,0)!=0;
 
-    if (argc != 2) return 64;
-    GetEnvironmentVariableA("TEST_RUNTIME_ROOT", runtime, sizeof(runtime));
-    GetEnvironmentVariableA("MVDM_TEST_KEYMOUSE_COMMAND", guest, sizeof(guest));
+    if (argc != 5 || !argv[1][0] || !argv[2][0] || !argv[3][0] || !argv[4][0]) {
+        fputs("Usage: keymouse-capability-observer <run16.exe> <runtime-directory> <DOS-probe-command> <report>\n", stderr);
+        return 64;
+    }
+    launcher = argv[1];
+    runtime = argv[2];
+    guest = argv[3];
+    report = argv[4];
     {
         DWORD length=GetFullPathNameA(runtime,MAX_PATH,expected_prompt,NULL);
-        if(!length || length>=MAX_PATH)return 64;
+        if(!length || length>=sizeof(expected_prompt)-1)return 64;
         while(length>3 && expected_prompt[length-1]=='\\')expected_prompt[--length]=0;
         expected_prompt[length]='>';expected_prompt[length+1]=0;
     }
-    snprintf(command, sizeof(command), "%s\\run16.exe COMMAND.COM", runtime);
+    command_length = snprintf(command, sizeof(command), "\"%s\" COMMAND.COM", launcher);
+    if (command_length < 0 || command_length >= sizeof(command)) return 64;
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;
     job = CreateJobObjectA(NULL, NULL);
-    if (job == NULL || !CreateProcessA(NULL, command, NULL, NULL, FALSE,
+    if (job == NULL || !CreateProcessA(launcher, command, NULL, NULL, FALSE,
             (shared_console ? 0 : CREATE_NEW_CONSOLE) | CREATE_SUSPENDED,
             NULL, runtime, &startup, &child)) goto done;
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
@@ -356,8 +362,8 @@ int main(int argc, char **argv)
         !screen_contains(output, "S25_MOUSE_POSITION_OK") ||
         !screen_contains(output, "S25_MOUSE_CALLBACK_OK") ||
         !screen_contains(output, "S25_MOUSE_TEARDOWN_OK") ||
-        !snapshot(output, argv[1])) goto done;
-    if (!append_confirmed_guest_markers(argv[1])) goto done;
+        !snapshot(output, report)) goto done;
+    if (!append_confirmed_guest_markers(report)) goto done;
     captured_capability = TRUE;
     stage = "probe-return-prompt";
     if (!wait_prompt(output, 6000u)) goto done;
@@ -377,17 +383,17 @@ int main(int argc, char **argv)
 done:
     failure_error = passed ? ERROR_SUCCESS : GetLastError();
     if (output != INVALID_HANDLE_VALUE && !captured_capability)
-        (void)snapshot(output, argv[1]);
+        (void)snapshot(output, report);
     if (!passed && output != INVALID_HANDLE_VALUE && captured_capability) {
         char failure_path[MAX_PATH];
-        if (snprintf(failure_path, sizeof(failure_path), "%s.failure.txt",
-                argv[1]) < (int)sizeof(failure_path))
+        int length = snprintf(failure_path, sizeof(failure_path), "%s.failure.txt", report);
+        if (length >= 0 && length < (int)sizeof(failure_path))
             (void)snapshot(output, failure_path);
     }
     printf("keymouse passed=%s exit=%lu\n", passed ? "yes" : "no",
         (unsigned long)exit_code);
     { FILE *diagnostic = NULL;
-      if (fopen_s(&diagnostic, argv[1], "ab") == 0 && diagnostic) {
+      if (fopen_s(&diagnostic, report, "ab") == 0 && diagnostic) {
           fprintf(diagnostic,"\nkeymouse passed=%s stage=%s error=%lu exit=%lu focus-record-transition=%s\n",
               passed ? "yes" : "no",stage,failure_error,exit_code,
               focus_transition ? "injected" : "not-requested");

@@ -1,9 +1,7 @@
 /* Native regression for the NT4 row-preserving resize binding. */
 #include <windows.h>
 #include <stdio.h>
-#include "conapi.h"
-#undef SetConsoleScreenBufferSize
-#undef SetConsoleWindowInfo
+#include "compat/include/console_grid.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
 int main(void)
 {
@@ -14,10 +12,11 @@ int main(void)
     SMALL_RECT window={0,0,19,9}, rect={0,0,79,24};
     int x,y;
     FreeConsole(); CHECK(AllocConsole()); ShowWindow(GetConsoleWindow(),SW_HIDE);
-    output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+    output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     CHECK(output!=INVALID_HANDLE_VALUE);
-    CHECK(MvdmSetConsoleWindowInfo(output,TRUE,&window));
+    CHECK(SetConsoleCursorPosition(output,zero));
+    CHECK(opennt_console_resize_grid(output,NULL,TRUE,&window));
     CHECK(SetConsoleScreenBufferSize(output,size));
     for(y=0;y<25;++y)for(x=0;x<80;++x) {
         cells[y*80+x].Char.UnicodeChar=(WCHAR)(L'A'+y);
@@ -32,7 +31,7 @@ int main(void)
     CHECK(info.dwSize.X==80 && info.dwSize.Y==25);
     CHECK(info.dwCursorPosition.X==70 && info.dwCursorPosition.Y==20);
     size.X=40; size.Y=12;
-    CHECK(MvdmSetConsoleScreenBufferSize(output,size));
+    CHECK(opennt_console_resize_grid(output,&size,FALSE,NULL));
     CHECK(GetConsoleScreenBufferInfo(output,&info));
     CHECK(info.dwCursorPosition.X==0 && info.dwCursorPosition.Y==11);
     rect.Left=rect.Top=0;rect.Right=39;rect.Bottom=11;
@@ -40,7 +39,7 @@ int main(void)
     for(y=0;y<12;++y)for(x=0;x<40;++x)
         CHECK(readback[y*40+x].Char.UnicodeChar==(WCHAR)(L'A'+y+9));
     size.X=80;size.Y=25;
-    CHECK(MvdmSetConsoleScreenBufferSize(output,size));
+    CHECK(opennt_console_resize_grid(output,&size,FALSE,NULL));
     rect.Right=79;rect.Bottom=24;
     CHECK(ReadConsoleOutputW(output,readback,size,zero,&rect));
     for(y=0;y<25;++y)for(x=0;x<80;++x)
@@ -48,12 +47,12 @@ int main(void)
     readonly=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     CHECK(readonly!=INVALID_HANDLE_VALUE);
-    CHECK(!MvdmSetConsoleScreenBufferSize(readonly,size));
+    CHECK(!opennt_console_resize_grid(readonly,&size,FALSE,NULL));
     CloseHandle(readonly);
-    CHECK(!MvdmSetConsoleScreenBufferSize(INVALID_HANDLE_VALUE,size));
-    size.X=0; CHECK(!MvdmSetConsoleScreenBufferSize(output,size));
+    CHECK(!opennt_console_resize_grid(INVALID_HANDLE_VALUE,&size,FALSE,NULL));
+    size.X=0; CHECK(!opennt_console_resize_grid(output,&size,FALSE,NULL));
     rect.Left=10;rect.Right=5;
-    CHECK(!MvdmSetConsoleWindowInfo(output,TRUE,&rect));
+    CHECK(!opennt_console_resize_grid(output,NULL,TRUE,&rect));
     CloseHandle(output);FreeConsole();
     fprintf(stderr,"PASS row crop, grow, cursor clamp, invalid handle/size/window\n");
     return 0;

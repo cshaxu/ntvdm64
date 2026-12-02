@@ -1,4 +1,4 @@
-; S45 real-worker check of VCD_PM_Get_Port_Array.
+; Real-worker checks of the DOSX VCD protected-mode entry.
 ; EXPECT_PORT_MASK is generated from the public host DOS-device namespace;
 ; neither this probe nor the product reads or changes the Windows Registry.
 bits 16
@@ -39,10 +39,18 @@ org 100h
     jz failed
     mov [service], di
     mov [service+2], ax
+    xor dx, dx
+    call far [service]
+    cmp ax, 030Ah
+    jne failed
     mov dx, 1
     call far [service]
     cmp ax, EXPECT_PORT_MASK
     jne failed
+    mov dx, 0FFFFh
+    clc
+    call far [service]
+    jnc failed
     mov ax, 4C00h
     int 21h
 failed:

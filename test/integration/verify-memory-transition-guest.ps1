@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory)][string]$RuntimeRoot,
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$BuildRoot,
-    [Parameter(Mandatory)][ValidateSet('interrupt16','interrupt32','code32','task-cleanup','ems-call','xms-failure')][string]$Case
+    [Parameter(Mandatory)][ValidateSet('interrupt16','interrupt32','code32','task-cleanup','ems-call','xms-failure',
+        'descriptor16','descriptor32','descriptor-lifetime','memory-info','memory-info-high',
+        'tsr-resident','tsr-pm-resident')][string]$Case
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -15,22 +17,68 @@ if(!$out.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgn
 # A fresh test-only package preserves the published inputs and sealed baseline.
 New-Item -ItemType Directory $out | Out-Null
 $definitions=@(); $target='COMMAND.COM'; $expected=@()
+$tsr=$Case -in @('tsr-resident','tsr-pm-resident')
 switch($Case){
     'interrupt16' {$source='dpmi_interrupt_return.asm';$expected=@('S38_INT16_RETURN_OK','S38_FAULT16_RETURN_NEGATIVE_OK','S38_HARDWARE_IRQ_RETURN_OK')}
     'interrupt32' {$source='dpmi_interrupt_return.asm';$definitions=@('-DCLIENT32');$expected=@('S38_INT32_RETURN_OK','S38_FAULT32_RETURN_NEGATIVE_OK','S38_HARDWARE_IRQ_RETURN_OK')}
     'code32' {$source='dpmi_interrupt_return.asm';$definitions=@('-DCLIENT32','-DCODE32');$expected=@('S38_INT32_RETURN_OK','S38_FAULT32_RETURN_NEGATIVE_OK','S38_HARDWARE_IRQ_RETURN_OK')}
+    'descriptor16' {$source='dpmi_descriptor_contract.asm';$expected=@('S38_DESCRIPTOR_REJECTION_PRESERVATION_OK')}
+    {$_ -in 'descriptor32','descriptor-lifetime'} {
+        $source='dpmi_descriptor_contract.asm';$definitions=@('-DCLIENT32')
+        $expected=@('S38_DESCRIPTOR_CLIENT32_OK','S38_DESCRIPTOR_REJECTION_PRESERVATION_OK')
+    }
+    'memory-info' {$source='dpmi_memory_info.asm';$expected=@('S38_MEMORY_INFO_ALLOC_FREE_FIELDS_OK')}
+    'memory-info-high' {
+        $source='dpmi_memory_info.asm';$definitions=@('-DCLIENT32','-DHIGH_OFFSET')
+        $expected=@('S38_MEMORY_INFO_HIGH_EDI_OK','S38_MEMORY_INFO_CLIENT32_OK','S38_MEMORY_INFO_ALLOC_FREE_FIELDS_OK')
+    }
+    {$_ -in 'tsr-resident','tsr-pm-resident'} {
+        $source='dpmi_int21_state.asm';$definitions=@('-DTSR_EXIT')
+        $expected=@('S38_TSR_PARENT_RETURN_OK','S38_TSR_FOLLOWING_DPMI_CLIENTS_OK','S38_TSR_MCB_OWNER_SIZE_CONTENT_OK',
+            'S38_DESCRIPTOR_CLIENT32_OK','S38_DESCRIPTOR_REJECTION_PRESERVATION_OK')
+        if($_ -eq 'tsr-pm-resident'){
+            $definitions+='-DTSR_PM_RETENTION'
+            $expected+='S38_TSR_PM_SELECTOR_MEMORY_RETAINED_OK'
+        }
+    }
     'task-cleanup' {$source='dpmi_task_cleanup.asm';$expected=@('S36_DPMI_TASK_EXIT_CAPACITY_RESTORED_OK')}
     'ems-call' {$source='ems_call_return_probe.asm';$expected=@('T430_EMS_CALL_RETURN_STACK_MAP_OK');$target='E30.PIF'}
     'xms-failure' {$source='xms_capability.asm';$definitions=@('-DFORCED_RELOCATION');$expected=@('S36_XMS_FORCED_RELOCATION_DATA_RELEASE_OK')}
 }
 $cache="$repo/build/.ninja/fixtures-x86"
-$template=if($Case -eq 'ems-call'){"$cache/guest-probes/cpu-integration/CallReturn.COM"}else{"$cache/guest-probes/memory-transition/$Case.COM"}
+$probeName='S6PROBE.COM'
+$fixtureName=$Case
+if($Case -eq 'descriptor-lifetime'){$probeName='D38I.COM';$fixtureName='descriptor32'}
+if($tsr){$probeName='D38T16.COM'}
+$template=if($Case -eq 'ems-call'){"$cache/guest-probes/cpu-integration/CallReturn.COM"}else{"$cache/guest-probes/memory-transition/$fixtureName.COM"}
 if(!(Test-Path -LiteralPath $template -PathType Leaf) -or !(Test-Path -LiteralPath "$cache/logon-environment.exe" -PathType Leaf)){
     throw 'Build with tools\build-fixtures.cmd x86 guest-memory-transition'
 }
-& "$repo/tools/prepare-test-inputs.cmd" $out $template S6PROBE.COM
+$copyArgs=@($out,$template,$probeName)
+if($tsr){
+    $checker=$fixtureName.Replace('-resident','-check')
+    $copyArgs+=@("$cache/guest-probes/memory-transition/$checker.COM",'D38R.COM',
+        "$cache/guest-probes/memory-transition/descriptor32.COM",'D38I.COM')
+}
+& "$repo/tools/prepare-test-inputs.cmd" @copyArgs
 if($LASTEXITCODE){throw 'Memory probe preparation failed'}
-$inputs=@(Join-Path $out 'S6PROBE.COM')
+$inputs=@(Join-Path $out $probeName)
+$sourceInputs=@(Join-Path "$PSScriptRoot/../observation" $source)
+if($tsr){
+    $sourceInputs+=@((Join-Path "$PSScriptRoot/../observation" 'dpmi_tsr_resident.asm'),
+        (Join-Path "$PSScriptRoot/../observation" 'dpmi_descriptor_contract.asm'))
+    $inputs+=@((Join-Path $out 'D38R.COM'),(Join-Path $out 'D38I.COM'))
+}
+if($Case -eq 'descriptor-lifetime' -or $tsr){
+    $batchName=if($tsr){'dpmi_tsr_lifetime.bat'}else{'dpmi_pm_lifetime.bat'}
+    $batchSource=Join-Path "$PSScriptRoot/../observation" $batchName
+    $sourceInputs+=$batchSource
+    $probeName='S6PROBE.BAT'
+    $batch=Join-Path $out $probeName
+    $commands=Get-Content -LiteralPath $batchSource -Raw
+    [IO.File]::WriteAllText($batch, ($commands -replace '\r?\n', "`r`n"), [Text.Encoding]::ASCII)
+    $inputs+=$batch
+}
 if($Case -eq 'task-cleanup'){
     foreach($child in @('D36N.COM','D36L.COM')){
         $inputs+="$cache/guest-probes/memory-transition/$child"
@@ -45,13 +93,13 @@ $scope=New-IsolatedPackageScope $runtime
 Save-IsolatedPackageManifest $runtime (Join-Path $out 'stage-manifest.json')
 @{runtime=$runtime}|ConvertTo-Json|Set-Content (Join-Path $out 'stage.json')
 $binary=Get-PackageBinaryRoot $runtime
-$probe=Join-Path $runtime 'tests/S6PROBE.COM'
+$probe=Join-Path "$runtime/tests" $probeName
 $names='run16.exe','ntsrv.exe','ntvdm.exe','ntvwm.exe','ntcon.exe','ntmon.exe','WOW32.DLL','VDMREDIR.DLL'
 $identity=@($names | ForEach-Object {
     [pscustomobject]@{name=$_;sha256=(Get-FileHash (Join-Path $binary $_)).Hash}
 })
 $identity | ConvertTo-Json | Set-Content (Join-Path $out 'package.json')
-Get-FileHash (Join-Path "$PSScriptRoot/../observation" $source),$probe,$PSCommandPath,$observerPath |
+Get-FileHash -LiteralPath ($sourceInputs+$inputs+@($probe,$PSCommandPath,$observerPath)) |
     ConvertTo-Json | Set-Content (Join-Path $out 'guest-identity.json')
 if($Case -eq 'task-cleanup'){
     Get-FileHash "$PSScriptRoot/../observation/dpmi_suballoc.asm",(Join-Path $runtime 'tests/D36N.COM'),(Join-Path $runtime 'tests/D36L.COM') |
@@ -89,9 +137,12 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
     $start.EnvironmentVariables['MVDM_OBSERVER_INITIAL_GEOMETRY']='80,30'
     $start.EnvironmentVariables['TEMP']=$runtime;$start.EnvironmentVariables['TMP']=$runtime
     $probeArgs=@((Join-Path $binary 'run16.exe'),$runtime,$report,'--wait',$target)
-    # /c propagates the actual probe completion instead of treating bare EXIT's
-    # established outer-shell status as the guest's result.
-    if($Case -ne 'ems-call'){$probeArgs+=@('/c',$probe)}
+    if($tsr){
+        # Keep the original interactive DOS parent alive across INT 21h/31h.
+        $probeArgs+=@('--observe-console-input-text',("tests\$probeName`rexit`r"))
+    }elseif($Case -ne 'ems-call'){
+        $probeArgs+=@('/c',$probe)
+    }
     $probeArgs+=@('--observation-timeout-ms','25000')
     foreach($arg in $probeArgs){$start.ArgumentList.Add($arg)}
     $start.RedirectStandardOutput=$true; $start.RedirectStandardError=$true
@@ -103,15 +154,27 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
         ($stdout.Result+$stderr.Result) | Set-Content (Join-Path $out 'observer.txt')
         if($p.ExitCode -or !(Test-Path $report)){throw 'Missing/failed observer report'}
         $text=Get-Content $report -Raw
-        if($text -notmatch '(?m)^result=exited\r?$' -or $text -notmatch '(?m)^exit=0x00000000\r?$'){
-            throw 'Guest/outer COMMAND did not exit zero'
+        $exit=if($tsr){1}else{0}
+        $exitPattern="(?m)^exit=0x$($exit.ToString('x8'))\r?$"
+        if($text -notmatch '(?m)^result=exited\r?$' -or $text -notmatch $exitPattern){
+            throw "Guest/outer COMMAND did not exit naturally with $exit"
+        }
+        if($tsr -and $text -notmatch '(?m)^scripted-console-input=delivered\r?$'){
+            throw 'Interactive TSR batch and parent exit input were not delivered'
         }
         $screenPath="$report.console.txt"
         $screen=Get-Content $screenPath -Raw
-        foreach($marker in $expected){if($screen -notmatch [regex]::Escape($marker)){throw "Missing actual guest marker: $marker"}}
+        foreach($marker in $expected){
+            $count=([regex]::Matches($screen,[regex]::Escape($marker))).Count
+            if(!$count -or ($Case -eq 'descriptor-lifetime' -and $count -ne 5)){throw "Unexpected guest marker count: $marker"}
+            if($tsr -and $marker.StartsWith('S38_DESCRIPTOR_') -and $count -ne 2){
+                throw "Expected two successful following clients: $marker"
+            }
+        }
+        if($Case -eq 'descriptor-lifetime' -and $screen -notmatch 'S38_PM_FIVE_CLIENTS_OK'){throw 'Five-client batch did not complete'}
         if($screen -match 'S38_FAIL|S36_DPMI_FAIL|S36_DPMI_TASK_EXIT_FAIL|T430_EMS_CALL_RETURN_FAIL|S35_XMS_FAIL'){throw 'Guest failure marker'}
         foreach($row in $identity){if((Get-FileHash (Join-Path $binary $row.name)).Hash -ne $row.sha256){throw 'Product changed during test'}}
-        [pscustomobject]@{case=$Case;result='PASS';markers=$expected;exit=0;definitions=$definitions} |
+        [pscustomobject]@{case=$Case;result='PASS';markers=$expected;exit=$exit;definitions=$definitions} |
             ConvertTo-Json | Set-Content (Join-Path $out 'result.json')
         "PASS actual guest $Case"
     }finally{$p.Dispose()}

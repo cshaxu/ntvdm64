@@ -555,6 +555,32 @@ root build. Targeted command capture, VM text, notification, execution and
 ingress all build and pass. The notification target needed the two missing
 test bindings for its unbound Console case.
 
+## P53 Console, mouse and guest DPMI fixtures
+
+[P53](p53-result.json) moves the detached mouse queue assertions into the
+current bridge test and wires two Console fixtures to their current owners.
+All three exact targets pass. The existing keymouse test now takes a staged
+launcher, working directory, guest command and report path explicitly. Its
+live private-console case confirms the guest focus-record and input markers,
+MEM continuation and COMMAND exit.
+
+The DPMI fixture runner checks 16- and 32-bit descriptor behavior, the memory
+info guard and repeated clients in one COMMAND. The debug fixture observes
+five explicit releases and the separately established implicit exhaustion
+case. The VCD serial fixture also verifies the original version and invalid
+function outcome, so the detached VCD duplicate can be removed. The three
+detached modal/launcher/watchdog utilities had no current runner.
+
+The two added TSR cases retain the original resident witnesses and strict
+exit check. In the live interactive parent, both fail at `S38_FAIL_TSR_LIFETIME`
+and the observer times out. Protected selector retention and normal exit
+remain unverified. DIR1048 and DIR1049 stay open.
+
+The DIR648 path port leaves the behavioral gate open. Original and migrated
+combined runs yield identical A and native-binding files, then time out before
+the native-ready and B witnesses. Plain reuse captures generation 2 to 4 but
+does not complete Windows exit. These are retained as failed observations.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

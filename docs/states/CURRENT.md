@@ -62,6 +62,9 @@ Win95 configuration cases pass with short owned copies. Next DIR648
 alongside the open DIR481 result.
 [P52](../etc/evidence/t485-s25/p52-result.json) verifies DIR881–891 shadow
 samples and five selected VM tests in the active root CMake graph.
+[P53](../etc/evidence/t485-s25/p53-result.json) verifies current Console,
+mouse, VCD and selected DPMI fixtures. 29/1902 remain open, including DIR648
+and DIR1048/1049 failed live behavior. Targeted checks only.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

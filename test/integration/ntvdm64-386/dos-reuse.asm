@@ -155,7 +155,9 @@ output_name: db 'REUSE.BIN',0
 input: times 72 db 0
 %ifdef RETIRE_COMMAND
 default_drive: db 0
-command: db 'C:\Windows\System32\cmd.exe /c exit 37',0
+command: db '@VM_NATIVE_COMMAND@',0
+times 256-($-command) db 0
 align 16, db 0
-environment: db 'PATH=C:\Windows\System32;C:\Windows',0,0
+environment: db '@VM_ENVIRONMENT@',0
+times 512-($-environment) db 0
 %endif

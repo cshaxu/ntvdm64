@@ -1,0 +1,389 @@
+{
+  "task": "T485 S25 P53",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR400/414/648/681/944/946/1008/1010/1033–1081 and their existing build entries",
+  "nextPendingRepair": "DIR481, DIR648 and subsequent marked non-production entries",
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 14,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 278,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "detached-disposition-pending": 7,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 2,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 139,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 72,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 58,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 153
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 400,
+      "path": "test/integration/verify-dpmi-debug-context.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current XP DOSX debug-context integration",
+      "direct_inputs": "WATCH and real implicit/explicit LIFE batches",
+      "xp_contract": "Watchpoint delivery and ownership on multiple clients inside one COMMAND",
+      "evidence": "WATCH and five explicit releases pass. The separate implicit case reaches the archived fifth-allocation failure exactly, with no claim of implicit release."
+    },
+    {
+      "order": 414,
+      "path": "test/integration/verify-memory-transition-guest.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing isolated XP DOSX protected-mode integration",
+      "direct_inputs": "X86 fixture COM and staged same-worker BAT cases",
+      "xp_contract": "Descriptors, memory information and retained client-state observations",
+      "evidence": "Five focused positive P45 modes passed; retained prior evidence for unchanged cases. Any new TSR result is recorded independently."
+    },
+    {
+      "order": 648,
+      "path": "test/integration/ntvdm64-386/dos-reuse.asm",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Win3.1 VM identity same-worker reuse",
+      "direct_inputs": "Existing native command/environment binder, original and migrated P45 controls",
+      "xp_contract": "Real A/B guest identity, native readiness and retirement/reuse, natural guest exit",
+      "evidence": "Host path port landed. Same failure before native readiness as original byte-identical A.BIN and PAIR.KEY under P45. Plain mode records successful generation 2-to-4 reuse but times out on Win3.1 exit. End-to-end coverage remains pending."
+    },
+    {
+      "order": 681,
+      "path": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+      "status": "active",
+      "entry_or_consumer": "Same maintained VM identity runner",
+      "direct_inputs": "SystemRoot-derived native command and environment; stage-specific DOS witnesses",
+      "xp_contract": "Port host fixture paths while keeping exact guest predicates",
+      "evidence": "P45 original and migrated combined failure boundary matched; plain reuse fixture unchanged byte-for-byte. Tracked continuation at DIR648."
+    },
+    {
+      "order": 944,
+      "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_bridge_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "X86 relative-mouse-bridge-test target",
+      "direct_inputs": "Same bridge and raw queue objects",
+      "xp_contract": "Signed displacement conservation, bounded coalescing, ordered edges, pressure and wake",
+      "evidence": "Build and exact three-part unit run exited 0, including newly migrated 1000-input test."
+    },
+    {
+      "order": 946,
+      "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_queue_test.c",
+      "status": "retired",
+      "entry_or_consumer": "Now covered by relative-mouse-bridge-test",
+      "direct_inputs": "Exact raw queue in current bridge fixture",
+      "xp_contract": "Unique signed/coalescing assertions migrated; existing pressure, rejection and wake assertions retained",
+      "evidence": "Verified real queue target exited 0 before the duplicate detached fixture was retired."
+    },
+    {
+      "order": 1008,
+      "path": "test/observation/console_resize_contract.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "X64 console-resize-contract target",
+      "direct_inputs": "Actual opennt_console_resize_grid in a private inactive screen buffer",
+      "xp_contract": "Native unbound grid crop, expand, clamp and argument errors",
+      "evidence": "Target exited 0. Earlier active Terminal buffer setup failed before the assertions and remains recorded separately."
+    },
+    {
+      "order": 1010,
+      "path": "test/observation/console_snapshot_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "X64 console-snapshot-test target",
+      "direct_inputs": "Current observer snapshot header and seven controlled input cases",
+      "xp_contract": "Stable content, resize, repeated resize, short read, API failure and bounds on unstable results",
+      "evidence": "All seven cases passed, including first and last character checks."
+    },
+    {
+      "order": 1033,
+      "path": "test/observation/dpmi_debug_lifetime.bat",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current verify-dpmi-debug-context.ps1 runner",
+      "direct_inputs": "Real protected-mode LIFE.COM and explicit release control",
+      "xp_contract": "Repeated debug-register allocation within one guest COMMAND",
+      "evidence": "Four implicit allocations and exact fifth-failure marker; separate five explicit releases all reuse handle zero."
+    },
+    {
+      "order": 1034,
+      "path": "test/observation/dpmi_descriptor_contract.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Guest-memory-transition descriptor16, descriptor32 and descriptor-lifetime",
+      "direct_inputs": "Current authored DPMI probe on P45 XP DOSX",
+      "xp_contract": "16-/32-bit descriptor rejected operation, bytes preserved, five same-worker repetitions",
+      "evidence": "Three focused P45 cases prove exact markers and exit 0."
+    },
+    {
+      "order": 1041,
+      "path": "test/observation/dpmi_ioctl_boundary.c",
+      "status": "active-diagnostic",
+      "entry_or_consumer": "Current diagnostic target worker_trace(dpmi-ioctl)",
+      "direct_inputs": "tools/build/worker/diagnostic-tests.cmake and original int21map.c consumer",
+      "xp_contract": "Retain diagnostic buffer/device metadata and asynchronous cleanup observation",
+      "evidence": "Direct current build entry re-established by source inspection. No new runtime result for this opt-in observer."
+    },
+    {
+      "order": 1042,
+      "path": "test/observation/dpmi_memory_info.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Guest-memory-transition memory-info and memory-info-high",
+      "direct_inputs": "Real P45 DOSX INT31/0500, 16-/32-bit pointers and allocator",
+      "xp_contract": "Query field consistency, allocate/free accounting and high EDI guard",
+      "evidence": "Two focused P45 cases prove exact markers and exit 0. Optional ES-limit defect diagnostic is separate."
+    },
+    {
+      "order": 1043,
+      "path": "test/observation/dpmi_network_spool.bat",
+      "status": "retired",
+      "entry_or_consumer": "No supported runner. Reusable authored NETWORK_SPOOL diagnostic remains",
+      "direct_inputs": "Historical original DOS redirector and explicit recorded error1",
+      "xp_contract": "No successful positive completion contract established for this obsolete BAT",
+      "evidence": "Archived test found REDIR loaded and error1 on both real and protected service calls. Retired unsupported positive wrapper; no spool capability claim."
+    },
+    {
+      "order": 1044,
+      "path": "test/observation/dpmi_pm_lifetime.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "P45 descriptor-lifetime case of memory transition runner",
+      "direct_inputs": "Same archived BAT with selected D38I.COM",
+      "xp_contract": "Five consecutive released descriptor clients under one COMMAND",
+      "evidence": "Exact five markers and batch completion passed; true exit 0."
+    },
+    {
+      "order": 1048,
+      "path": "test/observation/dpmi_tsr_lifetime.bat",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Existing memory transition guest runner with explicit TSR case",
+      "direct_inputs": "Original authored BAT, ordinary and protected resident probe inputs",
+      "xp_contract": "Report parent continuation, two following DOSX clients, resident state and natural shell exit",
+      "evidence": "Live interactive runs for both variants show S38_FAIL_TSR_LIFETIME and forced timeout. The comparison /c trials exited 1067 before the markers. Strict expectations remain open."
+    },
+    {
+      "order": 1049,
+      "path": "test/observation/dpmi_tsr_resident.asm",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Current guest-memory-transition CMake-produced TSR witness",
+      "direct_inputs": "Actual MCB owner/size/content witness; additional protected selector marker in TSR_PM_RETENTION",
+      "xp_contract": "Preserve DOS memory and protected selector after deliberately resident termination and two ordinary clients",
+      "evidence": "Build and input binding pass; execution fails before the success markers. Neither residency nor natural exit is established."
+    },
+    {
+      "order": 1050,
+      "path": "test/observation/dpmi_vcd_serial_ports.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing VCD serial discovery verifier and COM fixture",
+      "direct_inputs": "Host QueryDosDevice COM mask and actual XP DOSX INT2F VCD provider",
+      "xp_contract": "Exact VCD version and serial array, invalid service reports carry",
+      "evidence": "Both real routes exited 0, mask 4; direct program and twice-nested COMMAND."
+    },
+    {
+      "order": 1051,
+      "path": "test/observation/dpmi_vcd_service.asm",
+      "status": "retired",
+      "entry_or_consumer": "Merged into existing VCD serial probe",
+      "direct_inputs": "Same DOSX INT2F/1684 entry, current VCD serial fixture",
+      "xp_contract": "Distinct version and invalid service assertions now share existing exact host mask check",
+      "evidence": "Two real routes pass all three predicates; old overlapping assembly removed."
+    },
+    {
+      "order": 1058,
+      "path": "test/observation/fatal_dialog.cs",
+      "status": "retired",
+      "entry_or_consumer": "No tracked build, test or tool consumer",
+      "direct_inputs": "Historical case-specific dialog reader and button driver only",
+      "xp_contract": "Manual instrumentation has no XP acceptance assertion requiring migration",
+      "evidence": "Current Windows startup observer records PID-owned modal state; retirement does not claim a current Ignore/worker-thread exit test."
+    },
+    {
+      "order": 1074,
+      "path": "test/observation/Invoke-StandaloneCliWatchdog.ps1",
+      "status": "retired",
+      "entry_or_consumer": "No tracked caller; current test-owned deadlines and observer receipts are separate",
+      "direct_inputs": "Uncalled one-off launch, timeout and receipt utility",
+      "xp_contract": "No XP program behavior or selected test to preserve",
+      "evidence": "Current native-root console and mixed batch use actual completion and owned process scopes; removed the detached duplicate wrapper."
+    },
+    {
+      "order": 1080,
+      "path": "test/observation/keymouse_capability_observer.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current x86 guest-keymouse CMake target, explicitly selected launcher, package root, DOS probe and report",
+      "direct_inputs": "Actual KMTST.COM and shared private-console worker, injected focus records",
+      "xp_contract": "Prove keyboard/PPI, modifier release, mouse reset/move/callback/teardown, MEM and real COMMAND completion",
+      "evidence": "Both tracked fixture build and isolated live test passed. Observer exit0, XP bare COMMAND exit1; does not assert physical mouse or RDP focus."
+    },
+    {
+      "order": 1081,
+      "path": "test/observation/launcher_receipt_probe.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical diagnostic-only composition, with no current caller",
+      "direct_inputs": "Old native launcher outcome wrappers and retired experimental build",
+      "xp_contract": "Keep baseline evidence for diagnostic-only r014/r015; no current private-internal binding required",
+      "evidence": "Real launcher exits already proven by P47 exact exit and P46 mixed batch. Removed detached wrappers, not an active acceptance test."
+    },
+    {
+      "order": 1640,
+      "path": "tools/build/fixtures/console-contracts.cmake",
+      "status": "targeted-verified",
+      "entry_or_consumer": "X64 system fixture build selectors for Console",
+      "direct_inputs": "Existing CMake native fixture helper and exact implementation object",
+      "xp_contract": "Wire native resize and snapshot contracts to current graph",
+      "evidence": "Both exact targets built and ran successfully."
+    },
+    {
+      "order": 1644,
+      "path": "tools/build/fixtures/guest-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 guest-memory-transition and guest fixture suites",
+      "direct_inputs": "NASM-selected current authored test variants",
+      "xp_contract": "Maintain independent current descriptors and memory cases without reusing NT4 outputs",
+      "evidence": "Current targeted build and five positive P45 integration cases passed."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR481 incomplete Win95 menu enumeration remains open.",
+    "DIR648 active guest/native readiness and ordinary Windows exit failure remains open.",
+    "DIR1048/DIR1049 live TSR batches fail before residency and natural exit markers.",
+    "Archived implicit debug slot exhaustion is a negative diagnostic, not a success promise."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p53/dir946-test.log": {
+      "sha256": "ee5e3960d6b74c4a3c64f86114fe458b5ee34834ead26610c52e22cc7c2e3960",
+      "assertions": "Current queue and bridge contract."
+    },
+    "build/t485-s25/p53/dir1008-test-r2.log": {
+      "sha256": "a84eaae2e01244d396bb131d3ca3dcd775962875e3cde64c2ca75c8aed697eb9",
+      "assertions": "Actual unbound resize, with independent Win32 screen buffer."
+    },
+    "build/t485-s25/p53/dir1010-test.log": {
+      "sha256": "37d1262138f30924da775215416fe3a96b62f5a665b8dd0689f4164c1a92495f",
+      "assertions": "Seven linear Console read fixture scenarios."
+    },
+    "build/t485-s25/p53/dir1033-debug-final/result.txt": {
+      "sha256": "c4fad08f065a4e7869f12a7a466aace162770e9a55591eeeda2c4c6cee2e2c2d",
+      "assertions": "Exact implicit exhaustion and five explicit release iterations."
+    },
+    "build/t485-s25/p53/dir1034-1044-descriptor16/result.json": {
+      "sha256": "2118385ef9f3696974d59b2a5d0a5d55bf628db87fd244911d4aad08cdd98ac3",
+      "assertions": "Live XP guest descriptor16 case with strict markers and zero exit."
+    },
+    "build/t485-s25/p53/dir1034-1044-descriptor32/result.json": {
+      "sha256": "c5bb48cb491f74d2fd5619da0a8c7f986e6e00786cb2173b9014ddb646c37649",
+      "assertions": "Live XP guest descriptor32 case with strict markers and zero exit."
+    },
+    "build/t485-s25/p53/dir1034-1044-descriptor-lifetime/result.json": {
+      "sha256": "08f563a6739c623880a8d05cc92c2fad402f2770b0a50bfa33997e5cce9a3c73",
+      "assertions": "Live XP guest descriptor-lifetime case with strict markers and zero exit."
+    },
+    "build/t485-s25/p53/dir1034-1044-memory-info/result.json": {
+      "sha256": "b89b80a87a3f8eebd5317ea1e7894eaab74393173556aba2a829a81eda897147",
+      "assertions": "Live XP guest memory-info case with strict markers and zero exit."
+    },
+    "build/t485-s25/p53/dir1034-1044-memory-info-high/result.json": {
+      "sha256": "4e9977ca54c1e84b807ec0c7ecb1d287f49e712293f6c9403caed3a6d8a43d0d",
+      "assertions": "Live XP guest memory-info-high case with strict markers and zero exit."
+    },
+    "build/t485-s25/p53/dir1051/result.json": {
+      "sha256": "be73c09634644a894195194ef692a8e95a2df0f36cb094dbfd33bb8ee886d92e",
+      "assertions": "Exact mapped serial mask and two real DOSX routes both returned zero."
+    },
+    "build/t485-s25/p53/dir1051/observer-1.txt": {
+      "sha256": "1c905acf5ff7cf24922772d5f03f51967c169ce9668b5ce5cd414b84e08412ba",
+      "assertions": "Direct authored VCD program returned zero."
+    },
+    "build/t485-s25/p53/dir1051/observer-2.txt": {
+      "sha256": "8b4c1ab86750c4dcd91e7abca3005f6fcebf9b2f08d7aa72c914df91eb0784d9",
+      "assertions": "VCD program via twice-nested XP COMMAND returned zero."
+    },
+    "build/t485-s25/p53/dir1080-r2.log": {
+      "sha256": "085bfae9671bf07c083bd062d07395b489668043496131b0cbba8a8c83cfeaa2",
+      "assertions": "Actual KMTST focus-record lifecycle returned zero."
+    },
+    "build/t485-s25/p53/dir1080-r2-guest.txt": {
+      "sha256": "301a479f74e814c08dd01b72a1e03c186ba47c05ce4a0bf3ef90a05cab1e89e3",
+      "assertions": "Exact modifier release, callback teardown and CMD completion."
+    },
+    "build/t485-s25/p53/retired-consumers.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions": "No active test/tool/component/workflow references to the retired standalone probes."
+    },
+    "build/t485-s25/p53/dir1048-1049-tsr-resident-interactive/guest.txt": {
+      "sha256": "1a6dbb30a2224ed3e21f93f0d47296752dc9540676a751ed433c7cc4d7456f92",
+      "assertions": "Live COMMAND timed out after the TSR batch reached a failure marker."
+    },
+    "build/t485-s25/p53/dir1048-1049-tsr-resident-interactive/guest.txt.console.txt": {
+      "sha256": "7d86bc040b510263ffc0e9f425c6b40d71cff72a6a6e18dc54986287bc9fe175",
+      "assertions": "The retained guest BAT reported failure before the expected residency markers."
+    },
+    "build/t485-s25/p53/dir1048-1049-tsr-pm-resident-interactive/guest.txt": {
+      "sha256": "af8764b3fcdb981f396c6a07d0376b297206fc40e4319826c8c8f9d6ec895bd1",
+      "assertions": "Live COMMAND timed out after the TSR batch reached a failure marker."
+    },
+    "build/t485-s25/p53/dir1048-1049-tsr-pm-resident-interactive/guest.txt.console.txt": {
+      "sha256": "f76aaa5676b10a48278d4bac3b8b950cbb187b5ab9d1931f01666b172fd935d7",
+      "assertions": "The retained guest BAT reported failure before the expected residency markers."
+    },
+    "build/t485-s25/p52/dir648-original-combined-final/runtime/matrix-results.json": {
+      "sha256": "c8fa220db0f4c9d937d6105692ed87f14bf533dd789d575acb9931f6ee31cd1a",
+      "assertions": "Comparison receipt, Linux-independent Windows test; timeout and setup preserved."
+    },
+    "build/t485-s25/p52/dir648-retirement-reuse-final/runtime/matrix-results.json": {
+      "sha256": "e8aa09699a5e9d3b5f43f1b2848619c8cda0a9e0b558cd87698f7cc9e1277f17",
+      "assertions": "Comparison receipt, Linux-independent Windows test; timeout and setup preserved."
+    },
+    "build/t485-s25/p52/dir648-plain-reuse/runtime/matrix-results.json": {
+      "sha256": "158d8889841fbbabf2069ad1382e47279f175a0f59710e1556f95c0a05bfd06f",
+      "assertions": "Comparison receipt, Linux-independent Windows test; timeout and setup preserved."
+    }
+  },
+  "fullEvidence": "Test-only P53 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}
