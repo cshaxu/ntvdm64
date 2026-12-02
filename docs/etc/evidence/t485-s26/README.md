@@ -474,3 +474,33 @@ LFN pass.38/99 files,197/881 original rows plus4 replacements reviewed;
 127restorations verified,0local,71pending,3measurement corrections,684unreviewed.
 Batch reduced6points/33lines; cumulative123/2947 plus measurement3/12.
 No Full or main integration. Branch commit/push follows.
+
+## File39: ntlpcapi.h
+
+X07519/520/521 original50/55/139 each insert one redundant line anchor.
+Restore excluded physical extents, preserve both USE_LPC6432 error arms
+and original conditional framework.3points/3lines ->0/0; nonerror bytes exact.
+Proof:build/t485-s26/xactsrv-header/ntlpcapi-before and ntlpcapi-after.
+Format-only work accumulates.39/99files,200/881original rows plus4replacements:
+127delivered,3local,71pending,3measurement corrections,681unreviewed.
+Non-mvdm282files,173byte-identical,207nonerror-identical,75different,752/29958.
+Cumulative actual126/2950; separate measurement3/12. Non-guest1355files,
+815byte-identical,1106nonerror-identical,249different,2121/36383.
+All3101source hashes checked. P10 delivered68358813f; no Full or main merge.
+
+## File40: ntpsapi.h
+
+[Evidence](ntpsapi-header.md).32/280 ->30/248:2points/32lines reduced.
+Two whole points restored;four declarations narrowed;30residuals pending.
+40/99files;232/881original rows plus4replacements;127delivered,5local,
+101pending,3measurement corrections,649unreviewed. Non-mvdm750/29926;
+cumulative actual reduction128/2982. Non-guest2119/36351.
+Final P11 small five pending; no Full.
+
+## P11 final verification
+
+[P11 receipt](p11-result.json): cached full build, independent dual26 publication,
+x86/x64 capture/layout, Enum84, real DOS redirector and DOS/WOW LFN pass.
+40/99files;232/881original rows plus4replacements;132restored verified,0local,
+101pending,3measurement corrections,649unreviewed. Batch reduction5/35;
+cumulative actual128/2982. No Full or main integration.

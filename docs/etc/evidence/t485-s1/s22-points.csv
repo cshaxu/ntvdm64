@@ -2339,41 +2339,41 @@ X07515,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1877,1605,0,0,restored-verif
 X07516,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,1886,1615,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
 X07517,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2140,1837,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
 X07518,src/non-mvdm/public/sdk/inc/ntexapi.h,insert,2149,1847,0,0,restored-verified-independent,"S26 P10: original restored; cached full build, dual26, native x86/x64 ABI, Enum84, real DOS redirector and DOS/WOW LFN pass. See t485-s26/p10-result.json."
-X07519,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,50,47,0,1,unreviewed,
-X07520,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,55,53,0,1,unreviewed,
-X07521,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,139,137,0,1,unreviewed,
-X07522,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,111,111,5,1,unreviewed,
-X07523,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,126,122,9,1,unreviewed,
-X07524,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,174,162,4,1,unreviewed,
-X07525,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,198,183,5,1,unreviewed,
-X07526,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,227,208,12,1,unreviewed,
-X07527,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,244,214,12,1,unreviewed,
-X07528,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,257,216,12,1,unreviewed,
-X07529,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,307,255,1,1,unreviewed,
-X07530,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,332,280,4,1,unreviewed,
-X07531,src/non-mvdm/public/sdk/inc/ntpsapi.h,insert,389,323,0,1,unreviewed,
-X07532,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,435,370,36,1,unreviewed,
-X07533,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,476,376,22,1,unreviewed,
-X07534,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,543,422,8,1,unreviewed,
-X07535,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,628,500,8,1,unreviewed,
-X07536,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,646,511,8,1,unreviewed,
-X07537,src/non-mvdm/public/sdk/inc/ntpsapi.h,insert,805,662,0,1,unreviewed,
-X07538,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,878,736,1,1,unreviewed,
-X07539,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,882,740,1,1,unreviewed,
-X07540,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,887,745,10,1,unreviewed,
-X07541,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1001,850,10,1,unreviewed,
-X07542,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1013,853,9,1,unreviewed,
-X07543,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1149,981,10,1,unreviewed,
-X07544,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1160,983,11,1,unreviewed,
-X07545,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1172,985,8,1,unreviewed,
-X07546,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1181,987,5,1,unreviewed,
-X07547,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1187,989,3,1,unreviewed,
-X07548,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1191,991,7,1,unreviewed,
-X07549,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1199,993,3,1,unreviewed,
-X07550,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1203,995,4,1,unreviewed,
-X07551,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1208,997,4,1,unreviewed,
-X07552,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1213,999,3,1,unreviewed,
-X07553,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1298,1082,13,1,unreviewed,
+X07519,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,50,47,0,0,restored-verified-independent,"S26 P11 original restored; cached full build, dual26, targeted native ABI and real DOS/WOW tests passed. See t485-s26/p11-result.json."
+X07520,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,55,53,0,0,restored-verified-independent,"S26 P11 original restored; cached full build, dual26, targeted native ABI and real DOS/WOW tests passed. See t485-s26/p11-result.json."
+X07521,src/non-mvdm/public/sdk/inc/ntlpcapi.h,insert,139,137,0,0,restored-verified-independent,"S26 P11 original restored; cached full build, dual26, targeted native ABI and real DOS/WOW tests passed. See t485-s26/p11-result.json."
+X07522,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,111,111,5,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07523,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,126,122,9,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07524,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,174,162,4,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07525,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,200,185,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07526,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,227,212,12,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07527,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,244,218,12,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07528,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,257,220,12,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07529,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,307,259,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07530,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,332,284,4,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07531,src/non-mvdm/public/sdk/inc/ntpsapi.h,insert,389,323,0,0,restored-verified-independent,"S26 P11 original restored; cached full build, dual26, targeted native ABI and real DOS/WOW tests passed. See t485-s26/p11-result.json."
+X07532,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,435,384,36,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07533,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,476,390,22,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07534,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,543,436,8,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07535,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,628,514,8,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07536,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,646,525,8,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07537,src/non-mvdm/public/sdk/inc/ntpsapi.h,insert,805,662,0,0,restored-verified-independent,"S26 P11 original restored; cached full build, dual26, targeted native ABI and real DOS/WOW tests passed. See t485-s26/p11-result.json."
+X07538,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,878,750,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07539,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,882,754,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07540,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,887,759,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07541,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1001,873,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07542,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1013,885,1,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07543,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1149,1021,10,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07544,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1160,1023,11,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07545,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1172,1025,8,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07546,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1181,1027,5,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07547,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1187,1029,3,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07548,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1191,1031,7,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07549,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1199,1033,3,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07550,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1203,1035,4,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07551,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1208,1037,4,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07552,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1213,1039,3,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
+X07553,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1298,1122,13,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
 X07554,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,255,255,4,1,unreviewed,
 X07555,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,294,291,6,1,unreviewed,
 X07556,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,417,409,1,1,unreviewed,

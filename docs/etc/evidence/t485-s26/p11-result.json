@@ -1,0 +1,252 @@
+{
+  "batch": "T485 S26 P11",
+  "publication": {
+    "Scope": "Independent worktree release and isolated runtime only",
+    "PackageId": "6517D2A4-30F7-4A92-9BBF-BD4EB0F24258",
+    "HashChecks": 26,
+    "Runtime": "O:\\tmp\\nAFB",
+    "Count": 13
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "a90a689c607b7422d2a93cef41ddf1886a6ce7239ee2661c737695164046c038"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\NTVDMD.DLL",
+      "sha256": "a90a689c607b7422d2a93cef41ddf1886a6ce7239ee2661c737695164046c038"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "d45a375283b73e060dfbe6e798fca63eb993841b4254fb3c4909f2eb5b5c408e"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\VJOY.DLL",
+      "sha256": "d45a375283b73e060dfbe6e798fca63eb993841b4254fb3c4909f2eb5b5c408e"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "eeb2e60862a7a9da0efc7d02442623c201adf7a61c04ebc80f29c073f7b15d65"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\VCDEX.DLL",
+      "sha256": "eeb2e60862a7a9da0efc7d02442623c201adf7a61c04ebc80f29c073f7b15d65"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "1a5abc70cd001fc5a3987207160f5b282f0c441390fbbe9dc07e8b5b547b96c6"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\run16.exe",
+      "sha256": "1a5abc70cd001fc5a3987207160f5b282f0c441390fbbe9dc07e8b5b547b96c6"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "b552193545a670c4f52d64f584e57d2e91617bc65f1474dca8c007b1575ac8f5"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\ntsrv.exe",
+      "sha256": "b552193545a670c4f52d64f584e57d2e91617bc65f1474dca8c007b1575ac8f5"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "91588bcd6652f0b97f2251d04dedaacad47432ecd04b43fbdd4722f5827dff3f"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\ntcon.exe",
+      "sha256": "91588bcd6652f0b97f2251d04dedaacad47432ecd04b43fbdd4722f5827dff3f"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "8498e775dc549999ecf9d954be7674a0575aa369cb189b519199acfc9078796a"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\ntvdm.exe",
+      "sha256": "8498e775dc549999ecf9d954be7674a0575aa369cb189b519199acfc9078796a"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "12db898d27f25a669558acf87cc57ebec67907ae477677e6076f9a57f79d448f"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\ntvwm.exe",
+      "sha256": "12db898d27f25a669558acf87cc57ebec67907ae477677e6076f9a57f79d448f"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "4e229cb235beb503ce8e162bba470e65bf5269f52fc5d0f2bad0b6a55dd8fea5"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\ntmon.exe",
+      "sha256": "4e229cb235beb503ce8e162bba470e65bf5269f52fc5d0f2bad0b6a55dd8fea5"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "821ae8b8c6aee5bcab9074197bd6e4ad8f3f9c48fe43a0552017d21b46091684"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\WOW32.DLL",
+      "sha256": "821ae8b8c6aee5bcab9074197bd6e4ad8f3f9c48fe43a0552017d21b46091684"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "b404a19926fdb8d5cd74879d58acb937d8ab2b40244f09bbfcb483433270e943"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\VDMREDIR.DLL",
+      "sha256": "b404a19926fdb8d5cd74879d58acb937d8ab2b40244f09bbfcb483433270e943"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "251c505c2c750f24b7daf77df9fa47597bb514271ab82819b45e67e9f5d8ce02"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\nthook32.dll",
+      "sha256": "251c505c2c750f24b7daf77df9fa47597bb514271ab82819b45e67e9f5d8ce02"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "2bcd0fcf623c5a7b5f3677a1cee1da6043030b7c4bdc459e4fdabe19796ab850"
+    },
+    {
+      "path": "O:\\tmp\\nAFB\\system32\\nthook64.dll",
+      "sha256": "2bcd0fcf623c5a7b5f3677a1cee1da6043030b7c4bdc459e4fdabe19796ab850"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 173,
+        "nonerror_identical": 207,
+        "different": 75,
+        "points": 750,
+        "lines": 29926
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 815,
+        "nonerror_identical": 1106,
+        "different": 249,
+        "points": 2119,
+        "lines": 36351
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "68358813ff1c83363d67e44c31ba66561628cf4c"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 173,
+      "nonerror_identical": 206,
+      "different": 76,
+      "points": 755,
+      "lines": 29961
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 815,
+      "nonerror_identical": 1105,
+      "different": 250,
+      "points": 2124,
+      "lines": 36386
+    }
+  },
+  "actualCodeReduction": {
+    "points": 5,
+    "lines": 35
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 128,
+    "lines": 2982
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "abiExit": 0,
+  "serverEnum": "PASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original version fields\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS native error with allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS invalid level skips provider\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS short buffer returns zero entries\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS XP exception converted and allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS empty enumeration\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS private browser remains unavailable\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original version fields\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS native error with allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS invalid level skips provider\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS short buffer returns zero entries\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS converted count and continuation status\nPASS original native-to-RAP name conversion\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS XP exception converted and allocated buffer cleaned\nPASS original handler NTSTATUS completion\nPASS output capacity canaries\nPASS public provider and exactly-once buffer retirement\nPASS empty enumeration\nPASS original handler NTSTATUS completion\nPASS early-failure unused converter preserved\nPASS output capacity canaries\nPASS private browser remains unavailable\nSERVER_ENUM checks=84 failures=0",
+  "remote": "PASS actual DOS remote/transact/null-transact failure, enum counts and local workstation provider",
+  "lfn": [
+    {
+      "kind": "COM",
+      "enumerationOemBytes": "exact",
+      "exit": 0,
+      "result": "PASS",
+      "codepage": 437,
+      "phase": 7
+    },
+    {
+      "kind": "EXE",
+      "enumerationOemBytes": "exact",
+      "exit": 0,
+      "result": "PASS",
+      "codepage": 437,
+      "phase": 7
+    }
+  ],
+  "reviewedFiles": 40,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 232,
+  "initialRows": 881,
+  "replacementPoints": 4,
+  "restoredVerified": 132,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 101,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 649,
+  "limits": [
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files.",
+    "Thirty ntpsapi.h residuals pending owner decision."
+  ],
+  "attempts": [
+    "Individual original restoration controls expose SDK conflicts; x86-only exception-record success fails actual x64 service compile, so restoration withdrawn before product build. Restoring missing original pebteb.h proves PEB/TEB conflicts. First cached product build failed kernel RTL macro recovery X07538; withdrawn before publication, failure retained. Second product build exposed X07525 default x86 calling convention conflict; reduced to explicit NTAPI pointer. Final product evidence is separate."
+  ]
+}

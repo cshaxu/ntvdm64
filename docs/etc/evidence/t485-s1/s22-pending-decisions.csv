@@ -70,3 +70,33 @@ X07511,src/non-mvdm/public/sdk/inc/ntexapi.h,1,6,docs/etc/evidence/t485-s26/ntex
 X07512,src/non-mvdm/public/sdk/inc/ntexapi.h,1,9,docs/etc/evidence/t485-s26/ntexapi-header.md,Original function signatures restored except import decoration; eleven SDK type collisions retained without new guards.,pending
 X07513,src/non-mvdm/public/sdk/inc/ntexapi.h,1,12,docs/etc/evidence/t485-s26/ntexapi-header.md,Original function signatures restored except import decoration; eleven SDK type collisions retained without new guards.,pending
 X07514,src/non-mvdm/public/sdk/inc/ntexapi.h,1,2,docs/etc/evidence/t485-s26/ntexapi-header.md,Original function signatures restored except import decoration; eleven SDK type collisions retained without new guards.,pending
+X07522,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,6,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07523,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,10,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07524,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07525,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07526,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,13,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07527,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,13,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07528,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,13,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07529,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07530,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07532,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,37,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07533,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,23,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07534,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,9,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07535,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,9,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07536,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,9,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07538,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07539,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07540,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07541,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07542,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,2,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07543,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,11,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07544,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,12,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07545,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,9,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07546,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,6,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07547,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,4,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07548,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,8,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07549,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,4,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07550,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07551,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07552,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,4,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07553,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,14,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
