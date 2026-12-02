@@ -2756,3 +2756,4 @@ post-publication targeted checks.
 - [S24 P5 synchronous activation](evidence/t485-s24/p5.md).
 - [S24 P6 partial registry clone](evidence/t485-s24/p6.md).
 - [S24 P7 async completion storage](evidence/t485-s24/p7.md).
+- [S24 P8 thread environment ownership](evidence/t485-s24/p8.md).

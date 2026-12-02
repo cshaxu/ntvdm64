@@ -34,6 +34,30 @@ static __declspec(thread) OPENNT_SUPPORT_THREAD_STATE opennt_support_thread_stat
 static INIT_ONCE opennt_support_lock_once = INIT_ONCE_STATIC_INIT;
 static CRITICAL_SECTION opennt_support_lock;
 
+/* The original RTL can replace Parameters.Environment itself. Release the
+ * final value, not a second cached pointer, when its owning thread departs. */
+static VOID NTAPI opennt_support_thread_detach(PVOID module, DWORD reason, PVOID reserved)
+{
+    PVOID environment;
+    (void)module;
+    (void)reserved;
+    if (reason != DLL_THREAD_DETACH && reason != DLL_PROCESS_DETACH) return;
+    environment = opennt_support_thread_state.Parameters.Environment;
+    opennt_support_thread_state.Parameters.Environment = NULL;
+    if (environment != NULL) (void)VirtualFree(environment, 0u, MEM_RELEASE);
+}
+
+#pragma section(".CRT$XLB", read)
+__declspec(allocate(".CRT$XLB")) const PIMAGE_TLS_CALLBACK
+    opennt_support_tls_cleanup = opennt_support_thread_detach;
+#ifdef _WIN64
+#pragma comment(linker, "/include:_tls_used")
+#pragma comment(linker, "/include:opennt_support_tls_cleanup")
+#else
+#pragma comment(linker, "/include:__tls_used")
+#pragma comment(linker, "/include:_opennt_support_tls_cleanup")
+#endif
+
 /* DIVERGENCE(ADAPTER-WIN32-026): the imported OpenNT RTL owns environment
  * allocation, mutation, replacement and release.  A standalone worker lacks
  * NT4's directly addressable current PEB environment field, so establish one

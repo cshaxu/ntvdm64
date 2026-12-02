@@ -50,3 +50,8 @@ First P owns Q002's seven invalid-key early returns; mirror diff target is zero.
 - [P5 synchronous activation](p5.md): cached build, dual publication, transport3/3, Window17/17, native/DOS parent return and graphics2/2 passed; containing P5 commit.
 - [P6 partial registry clone](p6.md): cached build, dual publication, all22 allocation failures, deep clone, persistence/concurrency/rollback and Product8/8 passed; containing P6 commit.
 - [P7 async completion storage](p7.md): cached build, dual publication, completion68/0 and Product8/8 passed; containing P7 commit.
+- [P8 thread environment ownership](p8.md): cached build and dual publication passed; x86/x64 thread lifetime and final Product8/8 passed; containing P8 commit.
+
+Owner update 2026-12-01: lib-nxvm and mirror code are read-only by default.
+Every new change needs explicit approval; earlier small-diff blanket approval
+does not apply. P1-P7 and the current P8 contain no changes to these roots.

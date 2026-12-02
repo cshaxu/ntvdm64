@@ -24,7 +24,7 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Verification | Each P: cached full build, dual publication, targeted tests, commit, push. S closure: cached full build, dual publication, Full, commit, push; final-package evidence. |
 | Expected Markers | Every item implemented/verified/delivered or explicitly disproved with current evidence; no unresolved ownership gap or silent scope deletion. |
 | Asset Needs | Existing cached build and tests, approved runtime/guest fixtures; no new guest media. |
-| Constraints | Preserve other-session edits, original guest, required concurrency, callback lifetimes and NTSRV authority. No new application queue or duplicate state machine. Mirror edits follow existing approval rules. |
+| Constraints | Preserve other-session edits, original guest, required concurrency, callback lifetimes and NTSRV authority. No new application queue or duplicate state machine. lib-nxvm and mirror code are read-only unless explicitly approved by owner. |
 | Non-goals | S25 non-mvdm mirror minimization and S26 final guest reconciliation; unrelated program-identity redesign. |
 | Reporting Requirements | Per-P finding, files, behavior, removed handoffs/state, tests, publication/commit/push; cumulative items and machinery reductions. |
 | Stop Conditions | Resolve contradicted audit evidence before editing; request approval for material unapproved boundary/mirror changes. |
@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-6/37 delivered; 3/8 machinery reductions delivered. P6 at 1578c078b.
-P7 Q013 verified: completion68/0, Product8/8 and dual13; commit/push pending.
+7/37 delivered; 3/8 machinery reductions delivered. P7 at 29050d734.
+P8 Q015 verified: x86/x64 lifetime, Product8/8 and dual13; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

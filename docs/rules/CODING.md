@@ -4,6 +4,15 @@ Project-owned non-mirror text uses LF in both the working tree and Git. Original
 mirrors, pinned third-party inputs, immutable evidence and media retain their
 original bytes; do not normalize their line endings.
 
+## Explicit approval for protected source
+
+Owner direction on 2026-12-01 makes `src/lib-nxvm` and original mirror code
+read-only by default. Before any change, identify the exact scope, reason and
+diff cost and obtain explicit owner approval. Earlier blanket approvals for
+small mirror increments do not authorize new changes to these sources.
+Read-only inspection and building unchanged sources remain allowed. Preserve
+other sessions' changes; this rule does not authorize reverting their work.
+
 ## CMD-only build scripting
 
 Owner direction on 2026-11-22 requires CMD-only project build, generation,
