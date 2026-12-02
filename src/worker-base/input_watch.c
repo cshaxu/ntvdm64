@@ -120,8 +120,12 @@ HANDLE worker_base_input_watch_event(worker_base_input_watch *watch)
 void worker_base_input_watch_destroy(worker_base_input_watch *watch)
 {
     if(!watch)return;
-    if(watch->local_stop)SetEvent(watch->local_stop);
-    if(watch->thread){WaitForSingleObject(watch->thread,INFINITE);CloseHandle(watch->thread);}
+    if(watch->local_stop && !SetEvent(watch->local_stop))RaiseFailFastException(NULL,NULL,0);
+    if(watch->thread) {
+        if(WaitForSingleObject(watch->thread,INFINITE)!=WAIT_OBJECT_0)
+            RaiseFailFastException(NULL,NULL,0); /* Thread may still borrow readiness/context. */
+        CloseHandle(watch->thread);
+    }
     if(watch->source)CloseHandle(watch->source);
     if(watch->readiness.wake)CloseHandle(watch->readiness.wake);
     if(watch->readiness.rearm)CloseHandle(watch->readiness.rearm);

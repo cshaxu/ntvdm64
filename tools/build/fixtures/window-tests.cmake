@@ -1,3 +1,7 @@
+ntvdm_source_projection(native-input-watch-owner.inc "${NTVDM_REPO}/src/worker-base/input_watch.c"
+  "struct worker_base_input_watch {" "static DWORD fail_watch(" "" TRUE)
+ntvdm_source_projection(native-input-watch-join.inc "${NTVDM_REPO}/src/worker-base/input_watch.c"
+  "void worker_base_input_watch_destroy(" "" "" TRUE)
 ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/publication.c"
   "typedef struct frame_copy {" "static HANDLE create_publication_timer(" "" TRUE)
 ntvdm_source_projection(native-publication-free.inc "${NTVDM_REPO}/src/compat/publication.c"

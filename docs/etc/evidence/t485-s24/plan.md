@@ -108,3 +108,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P33 launcher entry cleanup](p33.md): removes test-only wrappers and uses explicit borrowed seed ownership.
 
 - [P34 launcher cleanup](p34.md): removes unreachable undo bookkeeping and consolidates final cleanup.
+
+- [P35 input watcher join](p35.md): require confirmed thread completion before releasing borrowed input state.

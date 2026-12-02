@@ -7,6 +7,7 @@
 #include "ntvwm-exe/presentation.h"
 #include "compat/include/publication.h"
 #include "worker-base/input_watch.h"
+#include "native-input-watch-owner.inc"
 #include "native-publication-owner.inc"
 #include "native-membership-owner.inc"
 #include "native-guard-owner.inc"
@@ -57,10 +58,14 @@ void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;++disposed;}
 #include "native-publication-free.inc"
 #include "native-publication-join.inc"
 #include "native-membership-join.inc"
+#define worker_base_input_watch_destroy fixture_watch_destroy
+#include "native-input-watch-join.inc"
+#undef worker_base_input_watch_destroy
 #define CHECK(x) do{if(!(x)){printf("FAIL %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(void)
 {
     static ntvwm_executions owner;static worker_base_publication publisher;
+    static worker_base_input_watch watch;
     static native_membership membership;ntvwm_console_guard *out=NULL;unsigned i;
     owner.stop=owner.idle=owner.broker_failed=(HANDLE)1;
     for(i=0;i<2;++i){
@@ -72,6 +77,15 @@ int main(void)
         if(!setjmp(fatal)){ntvwm_executions_close(&owner);CHECK(0);}
         CHECK(!closed && !freed && !locks && signals==1 && waits==i);
     }
+    watch.local_stop=watch.thread=watch.source=watch.readiness.wake=watch.readiness.rearm=(HANDLE)1;
+    for(i=0;i<2;++i) {
+        reset();signal_ok=i!=0;join_result=i==1 ? WAIT_FAILED : WAIT_OBJECT_0;
+        if(!setjmp(fatal)){fixture_watch_destroy(&watch);CHECK(0);}
+        CHECK(!closed && !freed && signals==1 && waits==i);
+    }
+    reset();fixture_watch_destroy(&watch);CHECK(freed==1 && closed==5);
+    ZeroMemory(&watch,sizeof(watch));
+    reset();fixture_watch_destroy(&watch);CHECK(freed==1 && !closed && !waits);
     publisher.stop=publisher.thread=(HANDLE)1;
     publisher.pending.payload=(BYTE*)1;membership.quit=membership.thread=(HANDLE)1;
     membership.lock=&owner.lock;
@@ -101,5 +115,5 @@ int main(void)
     if(!setjmp(fatal)){finish_request(&owner);CHECK(0);}
     CHECK(!freed && !closed && owner.active==0);
     reset();owner.active=1;finish_request(&owner);CHECK(signals==1 && !locks);
-    puts("NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership publisher membership");return 0;
+    puts("NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership publisher membership input-watch");return 0;
 }

@@ -1,0 +1,144 @@
+{
+  "item": "M0 T485 S24 P35 Q057",
+  "machinery_removed": 0,
+  "sources": [
+    {
+      "path": "src/worker-base/input_watch.c",
+      "sha256": "60F8ABA6D4C9BAD84514D334B7F54E96F8762B8E83C0DD9B8DA53D08BD0E95DD"
+    },
+    {
+      "path": "test/ntvwm-exe/native_join_test.c",
+      "sha256": "5B94D2F5EEDFA5DF63D9BE848F25266F0E2B58B4C371E90D0C14580CE7AF35F8"
+    },
+    {
+      "path": "tools/build/fixtures/window-tests.cmake",
+      "sha256": "250B9CDCCD6435EDC7837562BE2140F1E43D34E06524B2FF15F49FDD6C50A4C8"
+    }
+  ],
+  "build_exit": 0,
+  "mirror_points_delta": 0,
+  "mirror_lines_delta": 0,
+  "limitations": "API-failure substitution proves destructor control flow, not a real OS failure; real input watcher 641 assertions and 50 cycles complement final-package seven cases. No Full claim.",
+  "publish_exit": 0,
+  "fixtures": [
+    {
+      "output": "NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership publisher membership input-watch\r\n",
+      "image": "build/.ninja/fixtures-x64/native-join.exe",
+      "exit": 0,
+      "sha256": "2E7D5C92DF683E0A6411A691E1EA4FF138B2AEC33E50A66F5E4E61C2527227A2"
+    },
+    {
+      "output": "PASS shared input watcher: 641 assertions; event/callback, rearm, source replacement, close priority, 50-cycle handles\r\n",
+      "image": "build/.ninja/msvc-x86-release/worker/worker-input-watch-test.exe",
+      "exit": 0,
+      "sha256": "5BC54ABC23FB5E5B57BEB666CC997777433B5B2E34BE52F636BF559AC3C03E49"
+    }
+  ],
+  "publication": [
+    {
+      "sha256": "D264E684F07D369E4CCD32796104208C3B7396776AC038E4435E8CB4B4D41D55",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "D264E684F07D369E4CCD32796104208C3B7396776AC038E4435E8CB4B4D41D55",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "AD0033A062C4FF7791C9178811F7048C24AEF1DA940545AAD7D402642F6CF5C4",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "AD0033A062C4FF7791C9178811F7048C24AEF1DA940545AAD7D402642F6CF5C4",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "C8A5A5A900F7F9899B7FB87B81C7A8CCEE1C46EB4318194C96D9AA148B2E884B",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "C8A5A5A900F7F9899B7FB87B81C7A8CCEE1C46EB4318194C96D9AA148B2E884B",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "2405C97E2F8C99EB9D90F78B40B3263D8EBBD68FB66CBA20B93E95604C88EA4D",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "2405C97E2F8C99EB9D90F78B40B3263D8EBBD68FB66CBA20B93E95604C88EA4D",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "DFAE5BC3AB421D34B4903903C4C16FF1D8AF5BB2AA593BEBFB676AFAD9FE54B9",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "DFAE5BC3AB421D34B4903903C4C16FF1D8AF5BB2AA593BEBFB676AFAD9FE54B9",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "A3CB9E3B17C884BED9CA0222C2DCC84ED9A5BF32311F67B7B3498D60FA1476A6",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "A3CB9E3B17C884BED9CA0222C2DCC84ED9A5BF32311F67B7B3498D60FA1476A6",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "8C3808450CBB9DA116BAF77A2AB3FF31417EBF87193D353B22A27BD04D053257",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "8C3808450CBB9DA116BAF77A2AB3FF31417EBF87193D353B22A27BD04D053257",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "47B9954258A5CC3FF337F1EE791CFF4940C9AC48A0BE0B31CF04CF08F5947B4F",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "47B9954258A5CC3FF337F1EE791CFF4940C9AC48A0BE0B31CF04CF08F5947B4F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "847DF648B0C04DA2AD062A8F3C72D0AB0FD7CCF9837CC8FECA3DDAABCEA7A052",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "847DF648B0C04DA2AD062A8F3C72D0AB0FD7CCF9837CC8FECA3DDAABCEA7A052",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "0C3BDFF833FD51498FCAE76E75775A4562729D4817E416F78693D5CF70FD6DD6",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "0C3BDFF833FD51498FCAE76E75775A4562729D4817E416F78693D5CF70FD6DD6",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "2D27C98C95316A75C94BBF33676EF8954C15B2DAC80FA71ECB3D8ED999BD1C7F",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "2D27C98C95316A75C94BBF33676EF8954C15B2DAC80FA71ECB3D8ED999BD1C7F",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "9EFDDCC797936F5DB72F6256FCD4BA62237F6AB359B15B7571DF85EBB4D30259",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "9EFDDCC797936F5DB72F6256FCD4BA62237F6AB359B15B7571DF85EBB4D30259",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "DDE1201FD8374C80FD3D95CDC4C66487586BE6159C20C6B4659C60C27B2FE1D7",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "DDE1201FD8374C80FD3D95CDC4C66487586BE6159C20C6B4659C60C27B2FE1D7",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\nPASS direct-mem: 0\r\nPASS command-c: 0\r\nPASS command-c-seven: 0\r\n"
+}
