@@ -581,6 +581,25 @@ combined runs yield identical A and native-binding files, then time out before
 the native-ready and B witnesses. Plain reuse captures generation 2 to 4 but
 does not complete Windows exit. These are retained as failed observations.
 
+## P54 mouse visibility and current diagnostics
+
+[P54](p54-result.json) attaches the original authored visibility count and
+Mode 13h cursor draw/restore probes to the current guest-api build and existing
+INT33 test entry. The default checksum case and both new cases pass against
+the P45 release, with the exact guest markers and natural launcher exit 0.
+The graphics case verifies VGA memory; it is independent of the frontend
+frame-publication check.
+
+Three detached inputs are retired. The mapping workload recorder was used for
+the historical T406 experiment. The worker timing wrapper's producer was
+retired in T484. The isolated NT-transition benchmark references a provider
+no longer present. Existing historical evidence stays indexed.
+
+The command-client diagnostic remains selected in the worker build and links
+against the actual frontend RPC and dispatch owners. The native acquisition
+source check now verifies the six-event wait set, including Console-close
+priority, and retains the 20ms output and event-driven input assertions.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

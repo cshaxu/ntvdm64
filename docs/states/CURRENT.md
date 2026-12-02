@@ -65,6 +65,8 @@ samples and five selected VM tests in the active root CMake graph.
 [P53](../etc/evidence/t485-s25/p53-result.json) verifies current Console,
 mouse, VCD and selected DPMI fixtures. 29/1902 remain open, including DIR648
 and DIR1048/1049 failed live behavior. Targeted checks only.
+[P54](../etc/evidence/t485-s25/p54-result.json) verifies three live INT33
+cases and the current acquisition/diagnostic contracts. 22/1902 remain open.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

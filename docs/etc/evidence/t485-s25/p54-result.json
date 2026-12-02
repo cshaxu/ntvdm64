@@ -1,0 +1,188 @@
+{
+  "task": "T485 S25 P54",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR418/1086/1090/1105/1108/1123/1125/1261/1644",
+  "nextPendingRepair": "DIR481, DIR648, DIR1048/1049 and the next current unresolved observers.",
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 15,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 278,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 3,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "detached-disposition-pending": 4,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 1,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 1,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 142,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 72,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 60,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 154
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 418,
+      "path": "test/integration/verify-mouse-state-checksum.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current isolated actual INT33 guest runner",
+      "direct_inputs": "Guest-api MSTATE, MCCOUNT and MCVIDEO fixture images",
+      "xp_contract": "Preserve state checksum and add exact visibility count and graphics pixel restore assertions",
+      "evidence": "Default State remains compatible. State: Live XP guest emitted its exact INT33 success marker and exited naturally with code 0. VisibilityCount: Live XP guest emitted its exact INT33 success marker and exited naturally with code 0. GraphicsVisibility: Live XP guest emitted its exact INT33 success marker and exited naturally with code 0."
+    },
+    {
+      "order": 1086,
+      "path": "test/observation/mapping_workload_observer.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical physical-mapping experiment only",
+      "direct_inputs": "Flat O:/ntvdm64/ntvdm32.exe experiment and fixed log root",
+      "xp_contract": "Manual observation, with no mapping correctness assertion",
+      "evidence": "No active consumer. T406 experiment remains indexed. Current native-root, COMMAND and graphics tests check actual workload outcomes; no claim of a new physical-mapping test."
+    },
+    {
+      "order": 1090,
+      "path": "test/observation/measure-worker-boundaries.ps1",
+      "status": "retired",
+      "entry_or_consumer": "No current consumer or diagnostic producer",
+      "direct_inputs": "Retired build-worker-performance and historical fixed WMS7/hook installation",
+      "xp_contract": "Reproducible measurements require the specific diagnostic producer and fixture identities",
+      "evidence": "T484 S3 retired the unusable producer. Historical timings stay in evidence. Independent current execution-performance comparison and mouse tests remain."
+    },
+    {
+      "order": 1105,
+      "path": "test/observation/mouse-cursor-count.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Guest-api fixture and existing INT33 runner VisibilityCount",
+      "direct_inputs": "P45 package and original authored test probe",
+      "xp_contract": "Exact signed visibility-count sequence with reset",
+      "evidence": "Live XP guest emitted its exact INT33 success marker and exited naturally with code 0."
+    },
+    {
+      "order": 1108,
+      "path": "test/observation/mouse-cursor-video.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Guest-api fixture and existing INT33 runner GraphicsVisibility",
+      "direct_inputs": "P45 package and original authored test probe",
+      "xp_contract": "Mode 13h draws cursor pixels and hide restores VGA memory",
+      "evidence": "Live XP guest emitted its exact INT33 success marker and exited naturally with code 0."
+    },
+    {
+      "order": 1123,
+      "path": "test/observation/nt_transition_cost.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical microbenchmark; no current build consumer",
+      "direct_inputs": "Original optional mvdm_softpc_report_nt_transition provider was removed",
+      "xp_contract": "Old benchmark measured disabled instrumentation overhead and LastError",
+      "evidence": "The symbol is absent from current product and build. Keep T429 measurements as history; no similar performance result inferred."
+    },
+    {
+      "order": 1125,
+      "path": "test/observation/ntvdm_command_client_diagnostic.c",
+      "status": "active-diagnostic",
+      "entry_or_consumer": "tools/build/worker/diagnostic-tests.cmake selects command-client",
+      "direct_inputs": "Exact current base RPC launch source, frontend RPC client, base dispatch",
+      "xp_contract": "Optional diagnostic traces actual client decisions",
+      "evidence": "Targeted x86 diagnostic rebuild and all three map-ownership checks passed. No runtime assertion was added or run for this diagnostic."
+    },
+    {
+      "order": 1261,
+      "path": "test/observation/verify-native-acquisition-interval.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Standalone source-contract test of NTVWM presentation loop",
+      "direct_inputs": "Current Console-close handler, six-event priority, event watcher and timeout-driven capture",
+      "xp_contract": "Console close first, only capture on the 20ms presentation interval, event-driven input",
+      "evidence": "Current targeted source check exits 0; no product or live timing change."
+    },
+    {
+      "order": 1644,
+      "path": "tools/build/fixtures/guest-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 guest-api and guest-memory-transition selectors",
+      "direct_inputs": "Current NASM builds of the independent INT33 fixtures",
+      "xp_contract": "Declare exact test probe inputs in current build graph",
+      "evidence": "MCCOUNT.COM and MCVIDEO.COM generated successfully. Their live outcomes are recorded per case."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p54/int33-State/result.txt": {
+      "sha256": "f54e4fd721f348d3f152996c2ba3efb8552f980aa0757d50b8477835d8641d6b",
+      "assertions": "Independent live INT33 State verification."
+    },
+    "build/t485-s25/p54/int33-VisibilityCount/result.txt": {
+      "sha256": "cfcab61788b63c4cb6e40b160e4d7ea24f8c42f9db07e41a979c0867f5e4e597",
+      "assertions": "Independent live INT33 VisibilityCount verification."
+    },
+    "build/t485-s25/p54/int33-GraphicsVisibility/result.txt": {
+      "sha256": "ce311c765fe0f0826fcc7d511675b4c205631becceef75e08dcdc3ee12a7cad5",
+      "assertions": "Independent live INT33 GraphicsVisibility verification."
+    },
+    "build/t485-s25/p54/retired-consumers.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions": "No current test, tool, production or workflow consumer for the three retired inputs."
+    },
+    "build/t485-s25/p54/dir1125-map.log": {
+      "sha256": "d7224112dda6f971d606b6866975747f0456a663b3c1fb7344b43b862d948d16",
+      "assertions": "Exact diagnostic object, frontend_rpc_client and base_dispatch all selected."
+    },
+    "build/t485-s25/p54/dir1105-1108-build.log": {
+      "sha256": "d1811e57dc9e020312c4d670b3a3aab47002b422866a3298dce305a1138c6dc9",
+      "assertions": "Both newly selected authored INT33 probes assembled."
+    },
+    "build/t485-s25/p54/dir1261.log": {
+      "sha256": "9a0ca09a8c472770905c6371b4e68f1f45f550b06f4407b5530cc638ea2fb536",
+      "assertions": "Source contract observes six prioritized events and output-only capture."
+    }
+  },
+  "fullEvidence": "Test-only P54 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

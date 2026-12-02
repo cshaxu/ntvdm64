@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$Observer,
-    [Parameter(Mandatory)][string]$OutputRoot
+    [Parameter(Mandatory)][string]$OutputRoot,
+    [ValidateSet('State','VisibilityCount','GraphicsVisibility')][string]$Case='State'
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -16,14 +17,19 @@ New-Item -ItemType Directory -Path $out | Out-Null
 Assert-TestEnvironment $observerPath @('private-desktop') "$out/environment.txt"
 & "$repo/tools/build-fixtures.cmd" x86 guest-api *> "$out/build.log"
 if($LASTEXITCODE){throw 'Mouse probe assembly failed'}
-$probe="$repo/build/.ninja/fixtures-x86/guest-probes/api/MSTATE.COM"
+$test = switch ($Case) {
+    State { @{ Image='MSTATE.COM'; Marker='MOUSE-STATE-PASS'; Detail='state save/restore, invalid checksum and invalid cookie' } }
+    VisibilityCount { @{ Image='MCCOUNT.COM'; Marker='CURSOR-COUNT-PASS'; Detail='visibility count after show, hide and reset' } }
+    GraphicsVisibility { @{ Image='MCVIDEO.COM'; Marker='CURSOR-VIDEO-PASS'; Detail='graphics cursor draws and restores VGA pixels' } }
+}
+$probe=Join-Path "$repo/build/.ninja/fixtures-x86/guest-probes/api" $test.Image
 $runtime=$null;$scope=$null;$process=$null
 try {
     $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles @($probe)
     $scope=New-IsolatedPackageScope $runtime
     Save-IsolatedPackageManifest $runtime "$out/manifest.json"
     $binary=Get-PackageBinaryRoot $runtime
-    $stagedProbe=Join-Path $runtime 'tests/MSTATE.COM'
+    $stagedProbe=Join-Path "$runtime/tests" $test.Image
     Get-FileHash -LiteralPath $probe,$stagedProbe | ConvertTo-Json | Set-Content "$out/probe-inputs.json"
     $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
     $start.UseShellExecute=$false
@@ -40,11 +46,13 @@ try {
     if(!$process.WaitForExit(75000)){throw 'Observer timeout'}
     $report=Get-Content "$out/report.txt" -Raw
     $screen=Get-Content "$out/report.txt.console.txt" -Raw
-    $checksum=[regex]::Match($screen,'SUM=([0-9A-F]{2}) SAVED=([0-9A-F]{2})')
     if($process.ExitCode -ne 0 -or $report -notmatch '(?m)^result=exited\r?$' -or $report -notmatch '(?m)^exit=0x00000000\r?$' -or
-       !$checksum.Success -or $checksum.Groups[1].Value -ne $checksum.Groups[2].Value -or
-       $screen -notmatch 'MOUSE-STATE-PASS') { throw 'Mouse save/restore witness failed' }
-    'PASS actual INT33 state save/restore, invalid checksum and invalid cookie' | Set-Content "$out/result.txt"
+       !$screen.Contains($test.Marker)) { throw "Guest INT33 $Case witness failed" }
+    if($Case -eq 'State') {
+        $checksum=[regex]::Match($screen,'SUM=([0-9A-F]{2}) SAVED=([0-9A-F]{2})')
+        if(!$checksum.Success -or $checksum.Groups[1].Value -ne $checksum.Groups[2].Value) {throw 'Mouse saved state checksum differs'}
+    }
+    "PASS actual INT33 $($test.Detail)" | Set-Content "$out/result.txt"
     Get-Content "$out/result.txt"
 } finally {
     if($process){if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
