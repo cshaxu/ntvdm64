@@ -136,12 +136,9 @@ LONG WINAPI wow_user_set_window_longA(HWND window, int index, LONG value)
     LONG client_previous;
     if (wow_window_client_try_set_long(window, index, value, TRUE, &client_previous))
         return client_previous;
-    if (index == GWL_WNDPROC) {
-        /* Untyped public/native calls carry native procedures. Original WOW
-         * guest branches use the explicit typed service above. Do not guess
-         * source intent from the numeric tag or normalize native CPDs here. */
-        return wow_native_SetWindowLongA(window, index, value);
-    }
+    /* Untyped public/native calls carry native procedures. Original WOW
+     * guest branches use the explicit typed service above. Do not guess
+     * source intent from the numeric tag or normalize native CPDs here. */
     return wow_native_SetWindowLongA(window, index, value);
 }
 

@@ -29,11 +29,13 @@ BOOL WINAPI wow_task_callback_leave(wow_task_callback_scope *scope)
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 static DWORD WINAPI callback(HWND hwnd, UINT msg, UINT wp, LONG lp, DWORD proc, PVOID words)
 {
-    CHECK(((PWW)words)->vpfnWndProc == 0x11112222);
+    /* XP WW aliases live WND fields rather than storing a procedure sentinel.
+     * The callback must receive this window's current native instance view. */
+    CHECK(words && ((PWW)words)->hModule == (DWORD)GetWindowLongA(hwnd, GWL_HINSTANCE));
     if (msg == WM_USER) {
         ++calls;
-        if (forward_overlay && proc == 0x92300056)
-            CHECK((DWORD)CallWindowProcA(overlay_previous, hwnd, msg, wp, lp) == 0x92340056);
+        if (forward_overlay && proc == (WOW_WINDOW_PROC_TAG | 0x12300056u))
+            CHECK((DWORD)CallWindowProcA(overlay_previous, hwnd, msg, wp, lp) == (WOW_WINDOW_PROC_TAG | 0x12340056u));
         return proc;
     }
     return DefWindowProcA(hwnd, msg, wp, lp);
@@ -70,7 +72,7 @@ static void class_callproc_contract(WNDPROC callproc)
         (PWSTR)name_text};
     wow_class_lookup_context classes = {0};
     WNDCLASSEXA cls = {sizeof(cls)};
-    wow_window_dispatch_target target = {0x92340056, callback, TRUE}, snapshot;
+    wow_window_dispatch_target target = {(WOW_WINDOW_PROC_TAG | 0x12340056u), callback, TRUE}, snapshot;
     wow_class_words_binding *binding, *window_class;
     DWORD words[2] = {0}, previous = 0;
     BOOL previous_guest;
@@ -180,19 +182,19 @@ static void native_callproc_contract(void)
     CHECK(wow_window_procedure_read(hwnd, &unchanged) && unchanged == (DWORD)ansi_view);
     CHECK(SendMessageA(hwnd, WM_SETTEXT, 0,
         (LPARAM)"S40 conversion"));
-    unchanged = wow_user_set_procedure(hwnd, FALSE, 0x92340056, TRUE, &previous_guest);
+    unchanged = wow_user_set_procedure(hwnd, FALSE, (WOW_WINDOW_PROC_TAG | 0x12340056u), TRUE, &previous_guest);
     CHECK(unchanged == (DWORD)ansi_view && !previous_guest);
     unchanged = wow_user_set_procedure(hwnd, FALSE, (DWORD)ansi_view, FALSE, &previous_guest);
-    CHECK(unchanged == 0x92340056 && previous_guest);
+    CHECK(unchanged == (WOW_WINDOW_PROC_TAG | 0x12340056u) && previous_guest);
     CHECK(!wow_window_dispatch_bound(hwnd, WM_USER, 0, 0,
         0xffff1234, callback, &result));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER && result == 0x12345678);
     CHECK(calls == 0);
     wow_window_words_detach(hwnd);
-    CHECK(!wow_user_set_procedure(hwnd, FALSE, 0x92340056, TRUE, &previous_guest));
+    CHECK(!wow_user_set_procedure(hwnd, FALSE, (WOW_WINDOW_PROC_TAG | 0x12340056u), TRUE, &previous_guest));
     CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
     CHECK((WNDPROC)GetWindowLongW(hwnd, GWL_WNDPROC) == unicode_native);
-    CHECK(!wow_user_set_procedure(hwnd, TRUE, 0x92340056, TRUE, &previous_guest));
+    CHECK(!wow_user_set_procedure(hwnd, TRUE, (WOW_WINDOW_PROC_TAG | 0x12340056u), TRUE, &previous_guest));
     CHECK(GetLastError() == ERROR_INVALID_STATE);
     CHECK((WNDPROC)GetClassLongW(hwnd, GCL_WNDPROC) == unicode_native);
     previous = (WNDPROC)wow_user_set_window_longA(hwnd, GWL_WNDPROC, (LONG)native);
@@ -244,7 +246,7 @@ static void transferred_callproc_contract(BOOL unicode_source)
     HWND source = NULL, destination[2] = {0};
     BOOL destination_registered[2] = {FALSE, FALSE};
     WW words = {0};
-    wow_window_dispatch_target target = {0x92340056, callback, TRUE};
+    wow_window_dispatch_target target = {(WOW_WINDOW_PROC_TAG | 0x12340056u), callback, TRUE};
     WNDPROC token;
     LONG previous;
     BOOL previous_guest;
@@ -272,7 +274,6 @@ static void transferred_callproc_contract(BOOL unicode_source)
     token = (WNDPROC)(unicode_source ? GetWindowLongA(source, GWL_WNDPROC) :
         GetWindowLongW(source, GWL_WNDPROC));
     CHECK(token != NULL && token != source_class.lpfnWndProc);
-    words.vpfnWndProc = 0x11112222;
     destination_class.lpfnWndProc = native;
     destination_class.hInstance = source_class.hInstance;
     for (i = 0; i != 2; ++i) {
@@ -337,7 +338,7 @@ int __cdecl main(void)
 {
     HWND windows[2];
     WW words = {0};
-    wow_window_dispatch_target target = {0x92340056, callback, TRUE};
+    wow_window_dispatch_target target = {(WOW_WINDOW_PROC_TAG | 0x12340056u), callback, TRUE};
     wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
     wow_user_runtime_thread runtime_thread = {0};
     wow_class_lookup_context classes = {0};
@@ -365,7 +366,6 @@ int __cdecl main(void)
     CHECK(terminal != NULL);
     if (!terminal || !runtime_thread.runtime) return 3;
     native_callproc_contract();
-    words.vpfnWndProc = 0x11112222;
     saved_entry = wow_window_entry_for_guest(&target);
     CHECK(saved_entry != NULL);
     for (i = 0; i != 2; ++i) {
@@ -375,27 +375,27 @@ int __cdecl main(void)
         CHECK(wow_window_words_attach_target(windows[i], &words, NULL, &target));
         CHECK(SetWindowLongA(windows[i], GWL_WNDPROC, (LONG)saved_entry) != 0);
     }
-    CHECK(wow_window_procedure_read(windows[0], &value) && value == 0x92340056);
+    CHECK(wow_window_procedure_read(windows[0], &value) && value == (WOW_WINDOW_PROC_TAG | 0x12340056u));
     CHECK(GetWindowLongA(windows[0], GWL_WNDPROC) == (LONG)saved_entry);
     CHECK(SetWindowSubclass(windows[0], overlay, 1, 0));
     host_top = GetWindowLongA(windows[0], GWL_WNDPROC);
     CHECK(host_top != (LONG)saved_entry);
     CHECK(wow_user_get_procedure(windows[0], FALSE, &previous_guest) == (DWORD)host_top);
     CHECK(!previous_guest);
-    previous = wow_user_set_procedure(windows[0], FALSE, 0x92300056, TRUE, &previous_guest);
+    previous = wow_user_set_procedure(windows[0], FALSE, (WOW_WINDOW_PROC_TAG | 0x12300056u), TRUE, &previous_guest);
     CHECK(previous == (DWORD)host_top && !previous_guest);
     overlay_previous = (WNDPROC)previous;
     CHECK(GetWindowLongA(windows[0], GWL_WNDPROC) != host_top);
-    CHECK((DWORD)wow_user_get_window_longA(windows[0], GWL_WNDPROC) == 0x92300056);
+    CHECK((DWORD)wow_user_get_window_longA(windows[0], GWL_WNDPROC) == (WOW_WINDOW_PROC_TAG | 0x12300056u));
     forward_overlay = TRUE;
-    CHECK((DWORD)SendMessageA(windows[0], WM_USER, 0, 0) == 0x92300056);
-    CHECK((DWORD)SendMessageA(windows[1], WM_USER, 0, 0) == 0x92340056);
+    CHECK((DWORD)SendMessageA(windows[0], WM_USER, 0, 0) == (WOW_WINDOW_PROC_TAG | 0x12300056u));
+    CHECK((DWORD)SendMessageA(windows[1], WM_USER, 0, 0) == (WOW_WINDOW_PROC_TAG | 0x12340056u));
     CHECK(calls == 3 && overlay_calls == 1);
     CHECK((DWORD)CallWindowProcA(saved_entry, windows[0], WM_USER, 0, 0) == target.procedure);
     CHECK(calls == 4); /* Saved entry did not select the newest HWND target. */
     forward_overlay = FALSE;
     previous = wow_user_set_procedure(windows[0], FALSE, (DWORD)native, FALSE, &previous_guest);
-    CHECK(previous == 0x92300056 && previous_guest);
+    CHECK(previous == (WOW_WINDOW_PROC_TAG | 0x12300056u) && previous_guest);
     CHECK(wow_user_get_window_longA(windows[0], GWL_WNDPROC) == (LONG)native);
     CHECK(SendMessageA(windows[0], WM_USER, 0, 0) == 42);
     CHECK(!wow_user_set_procedure(windows[0], FALSE, 0, TRUE, &previous_guest));
