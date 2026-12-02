@@ -2238,36 +2238,36 @@ X07414,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,69,67,0,0,restored-veri
 X07415,src/non-mvdm/ds/netapi/xactsrv/xactsrvp.h,replace,86,84,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
 X07416,src/non-mvdm/ds/netapi/xactsrv/xsunicod.h,insert,84,68,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
 X07417,src/non-mvdm/public/ddk/inc/ntddser.h,insert,43,39,0,0,restored-verified-independent,"S26 P6 restored original declarations and excluded-arm extent; cached full build, dual26 publication and final-package targeted tests pass. See t485-s26/p6-result.json."
-X07418,src/non-mvdm/public/ddk/inc/ntddvdeo.h,insert,1686,1626,0,1,unreviewed,
-X07419,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,90,88,4,0,unreviewed,
-X07420,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,104,93,0,1,unreviewed,
-X07421,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,144,129,0,1,unreviewed,
-X07422,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,185,169,4,0,unreviewed,
-X07423,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,200,174,0,1,unreviewed,
-X07424,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,246,215,0,1,unreviewed,
-X07425,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,286,254,4,0,unreviewed,
-X07426,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,301,259,0,1,unreviewed,
-X07427,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,354,298,0,1,unreviewed,
-X07428,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,394,334,0,1,unreviewed,
-X07429,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,452,377,0,1,unreviewed,
-X07430,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,498,418,0,1,unreviewed,
-X07431,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,557,462,0,1,unreviewed,
-X07432,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,606,503,0,1,unreviewed,
-X07433,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,660,549,0,1,unreviewed,
-X07434,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,701,583,0,1,unreviewed,
-X07435,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,735,613,0,1,unreviewed,
-X07436,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,784,654,0,1,unreviewed,
-X07437,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,838,700,0,1,unreviewed,
-X07438,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,879,734,0,1,unreviewed,
-X07439,src/non-mvdm/public/internal/base/inc/smbmacro.h,insert,100,96,0,1,unreviewed,
-X07440,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,51,50,0,1,unreviewed,
-X07441,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,113,110,0,1,unreviewed,
-X07442,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,118,116,0,1,unreviewed,
-X07443,src/non-mvdm/public/internal/base/inc/vdm.h,replace,46,46,1,1,unreviewed,
-X07444,src/non-mvdm/public/internal/base/inc/vdm.h,insert,115,112,0,1,unreviewed,
-X07445,src/non-mvdm/public/internal/base/inc/vdm.h,insert,125,123,0,1,unreviewed,
-X07446,src/non-mvdm/public/internal/base/inc/vdm.h,replace,126,125,1,1,unreviewed,
-X07447,src/non-mvdm/public/internal/base/inc/vdm.h,replace,287,286,1,1,unreviewed,
+X07418,src/non-mvdm/public/ddk/inc/ntddvdeo.h,insert,1686,1626,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07419,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,90,88,0,0,excluded-measurement-correction,Original excluded SMBDBG1 arm mispaired by logical-line fallback overriding exact ancestry. Not a code restoration. See S26 smbgtpt record.
+X07420,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,104,93,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07421,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,144,129,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07422,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,185,169,0,0,excluded-measurement-correction,Original excluded SMBDBG1 arm mispaired by logical-line fallback overriding exact ancestry. Not a code restoration. See S26 smbgtpt record.
+X07423,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,200,174,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07424,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,246,215,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07425,src/non-mvdm/public/internal/base/inc/smbgtpt.h,delete,286,254,0,0,excluded-measurement-correction,Original excluded SMBDBG1 arm mispaired by logical-line fallback overriding exact ancestry. Not a code restoration. See S26 smbgtpt record.
+X07426,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,301,259,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07427,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,354,298,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07428,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,394,334,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07429,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,452,377,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07430,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,498,418,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07431,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,557,462,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07432,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,606,503,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07433,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,660,549,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07434,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,701,583,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07435,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,735,613,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07436,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,784,654,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07437,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,838,700,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07438,src/non-mvdm/public/internal/base/inc/smbgtpt.h,insert,879,734,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07439,src/non-mvdm/public/internal/base/inc/smbmacro.h,insert,100,96,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07440,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,51,50,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07441,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,113,110,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07442,src/non-mvdm/public/internal/base/inc/smbtypes.h,insert,118,116,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07443,src/non-mvdm/public/internal/base/inc/vdm.h,replace,46,46,1,1,pending-decision,S26 vdm.h final real DEM/entry compile and symbol binding evidence; see t485-s26/vdm-header.md. Final batch build/tests pending.
+X07444,src/non-mvdm/public/internal/base/inc/vdm.h,insert,115,112,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07445,src/non-mvdm/public/internal/base/inc/vdm.h,insert,125,123,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07446,src/non-mvdm/public/internal/base/inc/vdm.h,replace,126,125,0,0,restored-verified-independent,"S26 P7 original code/line extent restored; final cached build, dual26 and Enum84/real DOS redirector/DOS-WOW LFN pass. See t485-s26/p7-result.json."
+X07447,src/non-mvdm/public/internal/base/inc/vdm.h,replace,287,287,1,1,pending-decision,S26 vdm.h final real DEM/entry compile and symbol binding evidence; see t485-s26/vdm-header.md. Final batch build/tests pending.
 X07448,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,121,119,0,1,unreviewed,
 X07449,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,129,124,0,1,unreviewed,
 X07450,src/non-mvdm/public/internal/ds/inc/netdebug.h,insert,135,131,0,1,unreviewed,

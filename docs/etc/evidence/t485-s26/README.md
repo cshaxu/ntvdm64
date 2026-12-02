@@ -230,3 +230,74 @@ P5 delivered2e3677bd5; P6 Full checkpoint pending.
 [P6 receipt](p6-result.json): final cached build, independent dual26 publication
 and targeted tests pass at file20.60restored verified,40pending,785unreviewed.
 Cumulative reduction56points/2848lines; main integration not performed.
+
+## File21: ntddvdeo.h
+
+X07418 at original1686 is a one-line added line anchor compensating for an
+excluded branch's shortened extent. Restore original line extent with blank
+lines while preserving all3 error arms, then remove that redundant anchor.
+Every nonexcluded byte matches XP; points1->0, lines1->0. No declarations,
+layout, API or effective selected tokens change. Measurement and exact-byte
+proof: build/t485-s26/xactsrv-header/ntddvdeo-before and ntddvdeo-after.
+Format-only restoration accumulates pending next batch verification.
+21/99files,97/881original points plus4replacements reviewed;60delivered,
+1local restoration,40pending,784unreviewed. Current824points/30071lines;
+cumulative local reduction57points/2849lines. P6 delivered622d8cf75.
+
+## File22: smbgtpt.h
+
+Initial20points/29lines included3 false deletions: X07419 original90,
+X07422 original185 and X07425 original286 (4lines each), all original
+excluded SMBDBG1 arms. The scanner's logical-anchor fallback overwrote
+correct conditional-ancestry matches and paired two errors to one arm.
+Exact ancestry now takes precedence. Corrected unchanged-code count17/17;
+measurement correction3points/12lines is not a code-restoration result.
+The other17 rows X07420/421/423/424/426-438 are added line anchors.
+Preserve all40 error arms at original physical extents, remove anchors:
+17points/17lines restored; every nonexcluded byte equals the original.
+Evidence: build/t485-s26/xactsrv-header/smbgtpt-before,
+smbgtpt-corrected-before and smbgtpt-after. Full read-only census rerun is
+in progress to identify any other effect of the scanner correction.
+22/99files and117/881 historical rows reviewed:60delivered restorations,
+18local format restorations,40pending,3measurement corrections,764unreviewed.
+Source reduction74points/2866lines is separate from measurement correction.
+No new product behavior, original guest or lib-nxvm changes.
+
+## Files23-24 and scanner trial disposition
+
+smbmacro.h X07439(original100,+1line) and smbtypes.h X07440/441/442
+(original51/113/118,each+1line) are line anchors. Original physical branch
+extents restored with existing error bodies retained; selected macros and
+every nonexcluded byte unchanged. Respectively1/1->0/0 and3/3->0/0;
+1 and4 excluded arms remain. Local format-only changes await batch delivery.
+
+The global scanner precedence trial was withdrawn: it also changed counts
+in mouse_io.c, ntcftxt.h, ntstubs.c, profile.c and queue.c without source
+changes; those alternate mappings are not adopted without per-file proof.
+The production scanner is unchanged. smbgtpt.h's original scanner now also
+reports0/0 after original physical extents restore unambiguous anchors.
+Its3 false historical deletions remain individually proven corrections.
+Experimental global output under build/t485-s26/scanner-corrected is not
+the current census. Final census uses prior unchanged measurements plus the
+four final files, verifies all3100source hashes, and is saved under
+build/t485-s26/xactsrv-header/current-census-files.json.
+
+24/99files,121/881historical rows plus4replacement points reviewed:
+60delivered restorations,22local format restorations,40pending decisions,
+3measurement corrections,760unreviewed. Non-mvdm281files,171byte-identical,
+197nonerror-identical,84different,800points/30038lines.
+Source reduction78points/2870lines; separate measurement correction3/12.
+No mvdm-host, guest or lib-nxvm code changed.
+
+## File25 and P7
+
+[VDM declarations](vdm-header.md):5/8->2/4; two evidence-backed residuals.
+P7 includes files21-25:25points/26lines actual restoration, plus3/12
+measurement correction. Cached full build running; targeted delivery only.
+
+## P7 final verification
+
+[P7 receipt](p7-result.json): cached full build, dual26 publication, Enum84,
+real DOS redirector and DOS/WOW LFN passed.25restorations now verified;
+85total verified,42pending decisions,3measurement corrections,755unreviewed.
+Actual source reduction81/2874 is separate from measurement correction3/12.

@@ -92,8 +92,11 @@ Revision History:
 
 #else
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
-#line 100
 
 //
 // Macro to find the offset of a followon command to an and X command.

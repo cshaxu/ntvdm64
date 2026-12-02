@@ -1622,8 +1622,67 @@ typedef struct _DISPLAY_BRIGHTNESS {
 
 #ifndef _WINCON_
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // _WINCON_
-#line 1686
 
 
 typedef struct _FSCNTL_SCREEN_INFO {
