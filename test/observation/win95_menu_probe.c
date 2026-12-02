@@ -19,7 +19,7 @@ static BOOL (WINAPI *shell_execute)(SHELLEXECUTEINFOA*);
 #define ShellExecuteExA shell_execute
 static HANDLE output;
 static char line[2048],module[MAX_PATH],programs[MAX_PATH];
-static unsigned links,missing;
+static unsigned links,missing,enum_errors;
 static BOOL launchCanaries=TRUE;
 static BOOL appsOnly=FALSE;
 static unsigned add(unsigned n,const char *s){while(*s&&n<2000)line[n++]=*s++;return n;}
@@ -50,16 +50,47 @@ static BOOL inspect(const char *file){
  }
  IShellLinkA_Release(link);return ok;
 }
-static void enumerate(const char *root,unsigned depth){
- char pattern[MAX_PATH],path[MAX_PATH];WIN32_FIND_DATAA data;HANDLE search;unsigned n;
- if(depth>5)return;lstrcpyA(pattern,root);lstrcatA(pattern,"\\*.*");
- search=FindFirstFileA(pattern,&data);if(search==INVALID_HANDLE_VALUE){value("ENUM_ERROR",GetLastError());return;}
- do {
-  if(data.cFileName[0]=='.')continue;lstrcpyA(path,root);lstrcatA(path,"\\");lstrcatA(path,data.cFileName);
-  text("ENTRY",path);
-  if(data.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY){enumerate(path,depth+1);continue;}
-  n=(unsigned)lstrlenA(path);if(n>=4&&!lstrcmpiA(path+n-4,".lnk")){links++;if(!inspect(path))missing++;}
- }while(FindNextFileA(search,&data));FindClose(search);
+static void enum_error(DWORD error){enum_errors++;value("ENUM_ERROR",error);}
+static void enumerate(const char *root){
+ static struct {char path[MAX_PATH];unsigned depth;} directories[64];
+ static char files[128][MAX_PATH];
+ unsigned directory_count=1,dir,index;
+ lstrcpyA(directories[0].path,root);
+
+ /* Complete each DOS directory search before opening a child search or
+  * invoking SHELL32, which can perform its own filesystem work. */
+ for(dir=0;dir<directory_count;dir++){
+  const char *parent=directories[dir].path;
+  char pattern[MAX_PATH],path[MAX_PATH];WIN32_FIND_DATAA data;HANDLE search;
+  DWORD result;unsigned parent_len=(unsigned)lstrlenA(parent),n;
+  if(parent_len+5>MAX_PATH){enum_error(ERROR_FILENAME_EXCED_RANGE);continue;}
+  lstrcpyA(pattern,parent);lstrcatA(pattern,"\\*.*");
+  search=FindFirstFileA(pattern,&data);
+  if(search==INVALID_HANDLE_VALUE){
+   result=GetLastError();if(result!=ERROR_FILE_NOT_FOUND || dir==0)enum_error(result);
+   continue;
+  }
+  do {
+   if(!lstrcmpA(data.cFileName,".") || !lstrcmpA(data.cFileName,".."))continue;
+   n=parent_len+1+(unsigned)lstrlenA(data.cFileName);
+   if(n>=MAX_PATH){enum_error(ERROR_FILENAME_EXCED_RANGE);continue;}
+   lstrcpyA(path,parent);lstrcatA(path,"\\");lstrcatA(path,data.cFileName);
+   text("ENTRY",path);
+   if(data.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY){
+    if(directories[dir].depth==5)continue;
+    if(directory_count==ARRAYSIZE(directories)){enum_error(ERROR_INSUFFICIENT_BUFFER);continue;}
+    lstrcpyA(directories[directory_count].path,path);
+    directories[directory_count++].depth=directories[dir].depth+1;
+   }else if(n>=4&&!lstrcmpiA(path+n-4,".lnk")){
+    if(links==ARRAYSIZE(files)){enum_error(ERROR_INSUFFICIENT_BUFFER);continue;}
+    lstrcpyA(files[links++],path);
+   }
+  }while(FindNextFileA(search,&data));
+  result=GetLastError();
+  if(result!=ERROR_NO_MORE_FILES)enum_error(result);
+  FindClose(search);
+ }
+ for(index=0;index<links;index++)if(!inspect(files[index]))missing++;
 }
 static BOOL CALLBACK childText(HWND window,LPARAM unused){char label[256];(void)unused;GetClassNameA(window,label,sizeof(label));text("CHILD_CLASS",label);GetWindowTextA(window,label,sizeof(label));text("CHILD_TEXT",label);return TRUE;}
 static BOOL CALLBACK processWindow(HWND window,LPARAM processId){DWORD owner;char label[256];GetWindowThreadProcessId(window,&owner);if(owner==(DWORD)processId){GetClassNameA(window,label,sizeof(label));text("PROCESS_WINDOW_CLASS",label);GetWindowTextA(window,label,sizeof(label));text("PROCESS_WINDOW_TEXT",label);EnumChildWindows(window,childText,0);}return TRUE;}
@@ -117,8 +148,8 @@ __declspec(noreturn) void entry(void){
  if(SUCCEEDED(hr)){
   value("REGOPEN",RegOpenKeyExA(HKEY_CURRENT_USER,"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders",0,KEY_QUERY_VALUE,&key));
   if(key){value("REGQUERY",RegQueryValueExA(key,"Programs",0,&type,(BYTE*)programs,&size));RegCloseKey(key);}
-  text("PROGRAMS",programs);if(programs[0]&&!appsOnly)enumerate(programs,0);
-  value("MENU_LINKS",links);value("MENU_MISSING",missing);
+  text("PROGRAMS",programs);if(programs[0]&&!appsOnly)enumerate(programs);
+  value("MENU_LINKS",links);value("MENU_MISSING",missing);value("MENU_ENUM_ERRORS",enum_errors);
   {char path[MAX_PATH];lstrcpyA(path,module);lstrcatA(path,"\xb2\xe2\xca\xd4.LNK");value("CHINESE_FILENAME",inspect(path));}
   canary("NOTEPAD","NOTE.LNK","Notepad");
   canary("PAINT","PAINT.LNK","MSPaintApp");

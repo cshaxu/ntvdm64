@@ -49,30 +49,11 @@ verified repairs.
 the fixed desktop/audio test-copy collision. Targeted Win95 and Win31 WAV pass.
 DIR419 still reproduces the known native-output loss. The owner canceled the
 test-only Full attempt.
-[P47](../etc/evidence/t485-s25/p47-result.json) verifies actionable DIR423–448
-entries with targeted tests. [P48](../etc/evidence/t485-s25/p48-result.json)
-verifies DIR455. [P49](../etc/evidence/t485-s25/p49-result.json) verifies
-DIR458 stock guest completion and the separate diagnostic frame receiver.
-[P50](../etc/evidence/t485-s25/p50-result.json) verifies DIR480 paging, the
-three Win95 app canaries and DIR529 prepared profiles. It retires DIR523's
-obsolete derived-media check. DIR481 full menu enumeration remains open.
-[P51](../etc/evidence/t485-s25/p51-result.json) disposes DIR556–642. Eight
-detached fixtures retire, both registered KVM tests pass and the four
-Win95 configuration cases pass with short owned copies. Next DIR648
-alongside the open DIR481 result.
-[P52](../etc/evidence/t485-s25/p52-result.json) verifies DIR881–891 shadow
-samples and five selected VM tests in the active root CMake graph.
-[P53](../etc/evidence/t485-s25/p53-result.json) verifies current Console,
-mouse, VCD and selected DPMI fixtures. 29/1902 remain open, including DIR648
-and DIR1048/1049 failed live behavior. Targeted checks only.
-[P54](../etc/evidence/t485-s25/p54-result.json) verifies three live INT33
-cases and the current acquisition/diagnostic contracts. 22/1902 remain open.
-[P55](../etc/evidence/t485-s25/p55-result.json) reconciles six WOW static,
-compiled ABI and XP media checks. 16/1902 remain open. Targeted checks only.
-[P56](../etc/evidence/t485-s25/p56-result.json) verifies native colour,
-video, caret and worker fixture changes. 9/1902 remain open.
-[P57](../etc/evidence/t485-s25/p57-result.json) consolidates Console and
-redirector fixtures. 6/1902 remain open, including the live boundary failures.
+P47–P57 delivery and verification receipts are indexed in the
+[non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
+[P58](../etc/evidence/t485-s25/p58-result.json) retires the NT4-only USER
+fixture. Five rows remain open: DIR481/1431 Win95 enumeration, DIR648 VM
+reuse, and DIR1048/1049 TSR. The latest Win95 repeat reports invalid handle 6.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

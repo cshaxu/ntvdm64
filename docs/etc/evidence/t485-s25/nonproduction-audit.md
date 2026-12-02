@@ -649,6 +649,23 @@ two-way transfer and removal of the pipe association. The first isolated run
 omitted the I/O lock normally set up by the guest loader. The final fixture
 initializes that lock and does not simulate the pipe operations.
 
+## P58 XP USER validation and Win95 enumeration evidence
+
+[P58](p58-result.json) retires an NT4-only fixture that executed a 127-byte
+inline USER validator at one fixed segment offset. The pinned XP USER image
+contains neither that exact span nor its defining FS access. Actual XP USER
+discovery passed on the isolated package. The native live/stale HWND control
+passed 231 checks. Its product symbol check now includes the generated XP
+WOWIT object that actually consumes the property and region APIs. The separate
+CCPU high-linear mapping test still passes.
+
+The Win95 probe now closes each search before opening another and resolves
+links only after collecting paths. The strict menu case first found 30 links,
+all valid. A fresh copy with the identical binary found 28 and reported
+ERROR_INVALID_HANDLE (6). The three application canaries and the localized
+link passed in both runs. The runner counts enumeration errors explicitly and
+keeps both directory-coverage rows open.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

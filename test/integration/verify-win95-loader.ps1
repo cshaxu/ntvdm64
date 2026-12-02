@@ -85,7 +85,10 @@ try {
  if($isMenu){
   $menuCount=[Convert]::ToInt32([regex]::Match($log,'MENU_LINKS=([0-9A-F]{8})').Groups[1].Value,16)
   $missing=[Convert]::ToInt32([regex]::Match($log,'MENU_MISSING=([0-9A-F]{8})').Groups[1].Value,16)
-  $result.menuLinks=$menuCount;$result.missingTargets=$missing
+  $enumReport=[regex]::Match($log,'(?m)^MENU_ENUM_ERRORS=([0-9A-F]{8})\r?$')
+  if(!$enumReport.Success){throw 'Win95 menu probe did not report enumeration status'}
+  $enumErrors=[Convert]::ToInt32($enumReport.Groups[1].Value,16)
+  $result.menuLinks=$menuCount;$result.missingTargets=$missing;$result.enumerationErrors=$enumErrors
   $prefix=($log -split '(?m)^CANARY=',2)[0]
   $chineseTarget='(?m)^TARGET='+[regex]::Escape($targets['NOTE.LNK'])+'\r?$'
   $result.chinese=($prefix -match '(?m)^LINK=.*测试\.LNK\r?$' -and $prefix -match $chineseTarget -and $prefix -match '(?m)^CHINESE_FILENAME=00000001\r?$')
@@ -103,7 +106,7 @@ try {
   }
   $result.pathsPassed=$result.chinese -and @($result.canaries.Values|Where-Object {!$_.target}).Count -eq 0
   $result.launchPassed=@($result.canaries.Values|Where-Object {!$_.launched -or !$_.window -or !$_.closed}).Count -eq 0
-  $result.passed=$result.diagnosticComplete -and $result.pathsPassed -and ($Case -eq 'MenuPaths' -or $result.launchPassed) -and ($Case -eq 'AppsOnly' -or ($menuCount -ge 25 -and $missing -eq 0))
+  $result.passed=$result.diagnosticComplete -and $result.pathsPassed -and ($Case -eq 'MenuPaths' -or $result.launchPassed) -and ($Case -eq 'AppsOnly' -or ($menuCount -ge 25 -and $missing -eq 0 -and $enumErrors -eq 0))
  }else{
   $result.childEntry=(Test-Path -LiteralPath $child) -and (Get-Content -LiteralPath $child -Raw) -match '(?m)^CHILD_ENTRY=OK\r?$'
   $result.passed=$result.diagnosticComplete -and $result.childEntry
