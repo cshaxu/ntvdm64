@@ -1,0 +1,139 @@
+{
+  "batch": "T485 S26 P2",
+  "scope": "Independent worktree; no main integration or shared runtime publication",
+  "build_exit": 0,
+  "publication": {
+    "Runtime": "O:\\tmp\\n513",
+    "HashChecks": 26,
+    "PackageId": "1020A7AA-4BE6-4D26-B97C-BF082604D337",
+    "Count": 13,
+    "Scope": "Independent worktree release and isolated runtime only"
+  },
+  "abi": [
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\native-capture-test.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\frontend-scope-lifetime-test.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\rtl-x86-fixture.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\native-capture-test.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\frontend-scope-lifetime-test.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\rtl-x86-fixture.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\application-search-test.exe",
+      "Exit": 0
+    },
+    {
+      "Fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\run16-image-classification-test.exe",
+      "Exit": 0
+    }
+  ],
+  "runtime": {
+    "Output": "S26_CAPTURE_ENV_OK",
+    "Runtime": "O:\\tmp\\n513",
+    "PackageId": "1020A7AA-4BE6-4D26-B97C-BF082604D337",
+    "Exit": 0
+  },
+  "classifier": {
+    "fixture": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-classifier-test.exe",
+    "sha256": "6F47A6717549313851A112260533B1D4661F316160DA50248563AD68794C24DD",
+    "pid": 33728,
+    "exit": 0,
+    "media": [
+      {
+        "source": "assets/winnt.zip:WINNT/SYSTEM32/MEM.EXE",
+        "target": "MEM.EXE",
+        "path": "O:\\tmp\\n513\\classifier-check\\media\\MEM.EXE",
+        "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+      },
+      {
+        "source": "assets/winnt.zip:WINNT/SYSTEM32/COMMAND.COM",
+        "target": "COMMAND.COM",
+        "path": "O:\\tmp\\n513\\classifier-check\\media\\COMMAND.COM",
+        "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+      },
+      {
+        "source": "assets/winnt.zip:WINNT/EDIT.COM",
+        "target": "EDIT.COM",
+        "path": "O:\\tmp\\n513\\classifier-check\\media\\EDIT.COM",
+        "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+      },
+      {
+        "source": "assets/winnt.zip:WINNT/WRITE.EXE",
+        "target": "WRITE.EXE",
+        "path": "O:\\tmp\\n513\\classifier-check\\media\\WRITE.EXE",
+        "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+      }
+    ]
+  },
+  "base_vdm_config": {
+    "x64_failures": 0,
+    "x86_failures": 0
+  },
+  "base_dispatch_assertions": 140,
+  "original_server_lifecycle_exit": 0,
+  "census": {
+    "head": "7e022decc64abdef5cec7831ec3e49a7e08acb5f",
+    "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "script_sha256": "7ae5f17e6f769460c01378730c41f71d74f440f95860e2eab7a46aaaeb320c1e",
+    "input_ledger_sha256": "d6391df642ab9bd2b5fd003575409310a82ec533ba60d41f8556006d1c1a6882",
+    "tracked": 3088,
+    "measured": 3086,
+    "metadata": 2,
+    "unresolved": 0,
+    "missing_from_old": [],
+    "absent_from_tree": [],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "nonerror_points": 1369,
+        "nonerror_lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 267,
+        "byte_identical": 157,
+        "nonerror_identical": 170,
+        "nonerror_points": 876,
+        "nonerror_lines": 32802
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "status": "lexical census complete; semantic review and decisions remain pending",
+    "verification": "Rehashed every source; unchanged hash and fixed original/exclusion mapping reuse P1 census. Only vdm.c recalculated with unchanged scanner algorithms; temporary driver restricts iteration to that file.",
+    "changed_files": [
+      "src/non-mvdm/base/win32/client/vdm.c"
+    ]
+  },
+  "full": "not due until tenth completed file; targeted tests only",
+  "before": {
+    "points": 16,
+    "lines": 234
+  },
+  "after": {
+    "points": 14,
+    "lines": 126
+  }
+}

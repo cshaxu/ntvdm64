@@ -2153,22 +2153,22 @@ X07329,src/non-mvdm/base/ntos/rtl/environ.c,insert,34,30,0,0,restored-verified-i
 X07330,src/non-mvdm/base/ntos/rtl/error.c,insert,34,29,0,0,restored-verified-independent,S26: retained bytes and lines match original outside proven exclusion.
 X07331,src/non-mvdm/base/ntos/rtl/generr.c,replace,23,23,3,2,pending-owner-decision,S26 restores four original SDK/status includes; finite build binding replaces three historical NT headers. Entire CodePairs unchanged; generated error.h matches pre-change control byte-for-byte; S26 P1 build and targeted tests passed.
 X07332,src/non-mvdm/base/ntos/rtl/i386/movemem.asm,insert,798,798,0,1,pending-owner-decision,S26 exact-product MASM control: original A2085/A1008 exit1; current exit0. One keyword directive preserves original macro unchanged. See t485-s26/movemem.md.
-X07333,src/non-mvdm/base/win32/client/vdm.c,replace,21,21,2,5,unreviewed,
-X07334,src/non-mvdm/base/win32/client/vdm.c,insert,25,28,0,15,unreviewed,
-X07335,src/non-mvdm/base/win32/client/vdm.c,insert,275,286,0,1,unreviewed,
-X07336,src/non-mvdm/base/win32/client/vdm.c,insert,327,339,0,76,unreviewed,
-X07337,src/non-mvdm/base/win32/client/vdm.c,insert,453,541,0,1,unreviewed,
-X07338,src/non-mvdm/base/win32/client/vdm.c,replace,793,882,1,3,unreviewed,
-X07339,src/non-mvdm/base/win32/client/vdm.c,insert,1193,1221,0,1,unreviewed,
-X07340,src/non-mvdm/base/win32/client/vdm.c,replace,1194,1223,100,1,unreviewed,
-X07341,src/non-mvdm/base/win32/client/vdm.c,replace,2252,2182,1,2,unreviewed,
-X07342,src/non-mvdm/base/win32/client/vdm.c,insert,2340,2271,0,4,unreviewed,
-X07343,src/non-mvdm/base/win32/client/vdm.c,insert,2403,2338,0,4,unreviewed,
-X07344,src/non-mvdm/base/win32/client/vdm.c,replace,2505,2444,1,2,unreviewed,
-X07345,src/non-mvdm/base/win32/client/vdm.c,insert,2695,2635,0,4,unreviewed,
-X07346,src/non-mvdm/base/win32/client/vdm.c,insert,3067,3011,0,4,unreviewed,
-X07347,src/non-mvdm/base/win32/client/vdm.c,insert,3376,3324,0,4,unreviewed,
-X07348,src/non-mvdm/base/win32/client/vdm.c,insert,4008,3960,0,2,unreviewed,
+X07333,src/non-mvdm/base/win32/client/vdm.c,replace,21,21,2,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07334,src/non-mvdm/base/win32/client/vdm.c,insert,25,27,0,14,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07335,src/non-mvdm/base/win32/client/vdm.c,insert,275,286,0,0,restored-verified-independent,S26 P2 restored original code/line extent; verified independently. X07340 replacement call boundaries are separately tracked as X08290/X08291; see t485-s26/vdm.md.
+X07336,src/non-mvdm/base/win32/client/vdm.c,insert,327,343,0,72,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07337,src/non-mvdm/base/win32/client/vdm.c,insert,453,541,0,0,restored-verified-independent,S26 P2 restored original code/line extent; verified independently. X07340 replacement call boundaries are separately tracked as X08290/X08291; see t485-s26/vdm.md.
+X07338,src/non-mvdm/base/win32/client/vdm.c,replace,793,881,1,3,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07339,src/non-mvdm/base/win32/client/vdm.c,insert,1193,1221,0,0,restored-verified-independent,S26 P2 restored original code/line extent; verified independently. X07340 replacement call boundaries are separately tracked as X08290/X08291; see t485-s26/vdm.md.
+X07340,src/non-mvdm/base/win32/client/vdm.c,replace,1194,1223,0,0,restored-verified-independent,S26 P2 restored original code/line extent; verified independently. X07340 replacement call boundaries are separately tracked as X08290/X08291; see t485-s26/vdm.md.
+X07341,src/non-mvdm/base/win32/client/vdm.c,replace,2252,2342,1,1,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07342,src/non-mvdm/base/win32/client/vdm.c,insert,2340,2430,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07343,src/non-mvdm/base/win32/client/vdm.c,insert,2403,2497,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07344,src/non-mvdm/base/win32/client/vdm.c,replace,2505,2603,1,1,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07345,src/non-mvdm/base/win32/client/vdm.c,insert,2695,2793,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07346,src/non-mvdm/base/win32/client/vdm.c,insert,3067,3169,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07347,src/non-mvdm/base/win32/client/vdm.c,insert,3376,3482,0,4,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X07348,src/non-mvdm/base/win32/client/vdm.c,insert,4008,4118,0,2,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
 X07349,src/non-mvdm/base/win32/server/basesrv.h,replace,30,30,1,1,unreviewed,
 X07350,src/non-mvdm/base/win32/server/basesrv.h,insert,38,38,0,2,unreviewed,
 X07351,src/non-mvdm/base/win32/server/srvvdm.c,insert,59,59,0,2,unreviewed,
@@ -3036,3 +3036,5 @@ X08286,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,replace,3698,3763,1,1,appr
 X08287,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,3990,4055,0,2,approved-retain,"HLT consumes the existing coalesced SIGIO event on the CPU executor; audio thread only raises the event, avoiding stream/ICA lock inversion. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
 X08288,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,insert,4351,4424,0,3,approved-retain,Ordinary instruction boundary consumes the same SIGIO event after RESET priority; no new queue or scheduler. Delivered ec0f49b70; actual CCPU2304/0 and SIGIO normal/HLT/reset/coalescing/reassertion evidence in win95-softpc-sound.md. P102 rechecked current source and fixture; no new code or test claim. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth.
 X08289,src/mvdm-host/softpc.new/base/inc/sndblst.h,insert,115,115,0,1,approved-retain,Delivered DSP command0x36 consumer in nt_sbdsp.c:1099 uses the timestamp/poll-write UART command. This one symbolic constant supplies that selected command without a parallel decoder. Removing it breaks the selected consumer compilation; original guest MIDI uses the delivered decoder. See win95-softpc-sound-result.json; runtime acceptance is not mirror-retention approval. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth.
+X08290,src/non-mvdm/base/win32/client/vdm.c,replace,2465,2563,1,1,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.
+X08291,src/non-mvdm/base/win32/client/vdm.c,replace,2468,2566,1,1,pending-decision,S26 P2 source/ABI/link evidence and minimal alternatives: docs/etc/evidence/t485-s26/vdm.md. Final build/publication/targeted tests passed; owner retention decision pending.

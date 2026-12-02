@@ -7,7 +7,7 @@ static unsigned failures;
 static BOOL read_dos(char *out, DWORD *size)
 {
     DWORD reserve = 0;
-    BOOL result = BaseGetVDMKeyword(CMDLINE, out, size, DOSSIZE, &reserve);
+    BOOL result = OpenNtBaseGetVDMKeyword(CMDLINE, out, size, DOSSIZE, &reserve);
     if (result) CHECK(reserve == 32UL * 1024 * 1024);
     return result;
 }
@@ -42,7 +42,7 @@ int main(void)
     CHECK(OpenNtBaseVdmImageEnd(text) == text + first.ImageLength);
     CHECK(OpenNtBaseVdmImageEnd("different.exe") == NULL);
     size = sizeof(text); reserve = 0;
-    CHECK(BaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
+    CHECK(OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
     CHECK(!strcmp(text, first.Wow));
     memset(text, 'x', sizeof(text)); memcpy(expected, text, sizeof(text));
     size = first.ImageLength;

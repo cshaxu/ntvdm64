@@ -7,3 +7,17 @@ X07326,src/non-mvdm/base/ntdll/csrutil.c,1,2,docs/etc/evidence/t485-s26/README.m
 X07327,src/non-mvdm/base/ntos/ex/probe.c,1,4,docs/etc/evidence/t485-s26/README.md,Original algorithm retained; kernel exp.h cannot supply user-mode process limit and exception providers. Typed B bindings only.,pending
 X07331,src/non-mvdm/base/ntos/rtl/generr.c,1,5,docs/etc/evidence/t485-s26/README.md,Restore four original includes; preserve host-only error-constant carrier without kernel headers or added declaration graph.,pending
 X07332,src/non-mvdm/base/ntos/rtl/i386/movemem.asm,1,1,docs/etc/evidence/t485-s26/movemem.md,One local MASM keyword directive avoids renaming original macro or introducing an assembler wrapper.,pending
+X07333,src/non-mvdm/base/win32/client/vdm.c,1,6,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07334,src/non-mvdm/base/win32/client/vdm.c,1,14,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07336,src/non-mvdm/base/win32/client/vdm.c,1,72,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07338,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07341,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07342,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07343,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X08290,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X08291,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07344,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07345,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07346,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07347,src/non-mvdm/base/win32/client/vdm.c,1,4,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending
+X07348,src/non-mvdm/base/win32/client/vdm.c,1,2,docs/etc/evidence/t485-s26/vdm.md,Ordered per-point evidence and failed consolidation controls recorded; no new state or dependency closure.,pending

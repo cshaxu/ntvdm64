@@ -31,14 +31,14 @@ its runtime publication until the owner requests integration.
 
 ## S26 Progress
 
-Independent branch codex/t485-s26-non-mvdm forks the recorded S25 commit.
-[Ordered audit and baseline](../etc/evidence/t485-s26/README.md):267files,
-99initial differing files,881points/32920lines. Source-reviewed6/99files and
-11/881points; independently delivered3restored points and minimized2;8residual decisions pending.
-Current878points/32910lines,97differing files. P1 cached full build, independent dual publication and targeted verification passed;
-P1 commit20a0cefd2 pushed to codex/t485-s26-non-mvdm. Three restored points verified independently;
-no integrated delivery claim. Current base/win32/client/vdm.c (16points; investigation ongoing).
-Main S25 is untouched. [Working plan](../etc/operations/m0-t485-h-repair-plan.md).
+Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
+[Ordered evidence](../etc/evidence/t485-s26/README.md):7/99 initial differing files,
+27/881 original points reviewed plus2 replacement call points. Seven original
+points restored and independently verified;22 residual decisions pending;
+854 original points unreviewed. Current non-mvdm876points/32802lines across97
+differing files; cumulative reduction5points/118lines. P2 cached full build,
+independent dual publication and targeted tests pass; branch submission pending.
+No integrated delivery claim. Next DIR file follows base/win32/client/vdm.c.
 
 ## Side audio follow-up
 

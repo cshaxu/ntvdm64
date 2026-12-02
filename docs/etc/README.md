@@ -2,6 +2,9 @@
 
 [S26 independent non-mvdm audit](evidence/t485-s26/README.md) records the separate worktree baseline, ordered review and integration boundary.
 
+[S26 movemem review](evidence/t485-s26/movemem.md) records the assembler keyword control.
+[S26 vdm review](evidence/t485-s26/vdm.md) records original restoration, residual bindings and final verification.
+
 [SFTCON Setup-package release](evidence/sftcon-setup-release.md) records the main-worktree driver build/publication and NE-only Win30/Win31 Setup packages awaiting manual acceptance.
 
 [SFTCON Win3.1 test candidate](evidence/sftcon-win31-test.md) records the owner-requested independent DOS driver, restored original SFT probes, and standard/enhanced-mode test results.

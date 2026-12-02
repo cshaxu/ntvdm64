@@ -149,13 +149,12 @@ edit; one more pending owner decision. Current6/99 files and11/881 points;
 3restored independently delivered,8residual pending,870not yet reviewed.
 Cumulative reduction remains3points/10lines, non-mvdm878points/32910lines.
 
-The seventh file base/win32/client/vdm.c is now under investigation:
-X07333-X07348,16points/234lines. No production edit or final disposition yet.
-Read-only evidence build/t485-s26/vdm/diff.txt compares the pinned original.
-Trace found classifier and command objects compiled from the same source,
-plus an environment-only object and an extracted configuration function.
-Final link consumers and binding scope must be traced before consolidating
-guards. The removed BaseGetVDMKeyword is replaced by package-bound configuration;
-restoring the unused original while adapting the actual call sites is under
-review. Neither finding is treated as proof that the existing difference must
-remain. The active16points are included in870not yet completed, not added to it.
+[Seventh file vdm.c](vdm.md) is complete:16points/234lines to14/126.
+[P2 receipt](p2-result.json) records final-code verification and independent
+publication. Current7/99 files and27/881 original points reviewed, plus2 new
+explicit call-site boundaries. Seven original points restored and verified;
+22 residual points pending decisions;854 original points unreviewed.
+Cumulative reduction5points/118lines; current non-mvdm876/32802,170nonerror
+identical and97differing files of267. Nonguest total2245/39227 over1340files;
+1069nonerror-identical and271differing. Original guest1746 byte-identical.
+No source work remains unverified in this batch; branch commit/push pending.

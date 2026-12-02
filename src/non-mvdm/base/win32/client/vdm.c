@@ -19,7 +19,6 @@ Revision History:
 --*/
 
 #include <nt.h>
-#include <ntrtl.h>
 #include <wchar.h>
 #include <zwapi.h>
 #line 23
@@ -28,7 +27,6 @@ Revision History:
 typedef struct _BASE_API_MSG *PBASE_API_MSG;
 typedef struct _VDMINFO *PVDMINFO;
 #include "vdm.h"
-#define VDM_TAG 0
 #define MAKE_TAG(Tag) 0
 
 static VOID BaseSetLastNTError(NTSTATUS Status)
@@ -282,8 +280,14 @@ Return Value:
 
 #ifdef MIPS
 #error Excluded unsupported original MIPS configuration
+
+
+
+
+
+
+
 #else
-#line 275
         switch ( ImageInformation.Machine ) {
         case IMAGE_FILE_MACHINE_I386:
           fBinaryType = SCS_32BIT_BINARY;
@@ -340,16 +344,12 @@ GBTtryexit:;
 #endif
 
 #if defined(OPENNT_BASE_CLIENT_VDM_COMMANDS)
-#include <ntlpcapi.h>
+#include "non-mvdm/base/win32/inc/basevdm.h"
 #include <ntcsrmsg.h>
 #include "non-mvdm/base/win32/inc/basemsg.h"
-#include "non-mvdm/base/win32/inc/basevdm.h"
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include <base_config.h>
-#define FULL_INFO_BUFFER_SIZE (sizeof(KEY_VALUE_FULL_INFORMATION) + MAX_VDM_CFG_LINE)
-/* DIVERGENCE(NON-MVDM-DIV-BASE-REQUEST): expose original request layout to B. */
-#include "compat/include/base_transport.h"
 void BaseDecodeVdmRequest(void *message, ULONG number, ULONG length, ntvdm_base_request *r)
 {
     PBASE_API_MSG m = message;
@@ -538,7 +538,6 @@ Return Value:
     // a->VDMState & ASKING_FOR_WOW_BINARY indicates wow
 
     a->ConsoleHandle = NtCurrentPeb()->ProcessParameters->ConsoleHandle;
-#line 453
 
     if (lpVDMInfo->VDMState & ASKING_FOR_PIF) {
        a->iTask = lpVDMInfo->iTask;
@@ -1218,9 +1217,170 @@ BaseCloseStandardHandle(
 
 #ifdef OLD_CFG_BASED
 #error Excluded unsupported original OLD_CFG_BASED configuration
-#line 1193
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1294
+
+BOOL
+BaseGetVDMKeyword(
+    LPWSTR  KeywordLine,
+    LPSTR   KeywordLineValue,
+    LPDWORD KeywordLineSize,
+    LPWSTR  KeywordSize,
+    LPDWORD VdmSize
+    )
+{
+    NTSTATUS NtStatus;
+    UNICODE_STRING UnicodeString,UnicodeTemp;
+    UNICODE_STRING KeyName;
+    ANSI_STRING AnsiString;
+    LPWSTR UnicodeBuffer,Temp;
+    OBJECT_ATTRIBUTES ObjectAttributes;
+    HANDLE hKey = NULL;
+    PKEY_VALUE_FULL_INFORMATION pKeyValueInformation;
+
+    //
+    // Allocate Work buffer
+    //
+
+    UnicodeBuffer = RtlAllocateHeap(RtlProcessHeap(), MAKE_TAG( VDM_TAG ), FULL_INFO_BUFFER_SIZE);
+    if (!UnicodeBuffer) {
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        return(FALSE);
+    }
+
+    // Open the WOW key
+
+    RtlInitUnicodeString (&KeyName, WOW_ROOT);
+
+    InitializeObjectAttributes(&ObjectAttributes,
+                              &KeyName,
+                              OBJ_CASE_INSENSITIVE,
+                              NULL,
+                              NULL
+                              );
+
+    NtStatus = NtOpenKey(&hKey, KEY_READ, &ObjectAttributes);
+
+    if (NtStatus == STATUS_OBJECT_NAME_NOT_FOUND) {
+        BaseSetLastNTError(NtStatus);
+        return FALSE;
+    }
+
+    if (!GetVDMConfigValue(hKey,KeywordLine,UnicodeBuffer)) {
+        NtClose (hKey);
+        RtlFreeHeap(RtlProcessHeap(), 0, UnicodeBuffer);
+        return(FALSE);
+    }
+
+    //
+    // Now convert back to ANSI for the caller after doing all the substitution
+    //
+    pKeyValueInformation = (PVOID)UnicodeBuffer;
+    Temp = (LPWSTR)((PBYTE) pKeyValueInformation + pKeyValueInformation->DataOffset);
+    RtlInitUnicodeString( &UnicodeString, Temp );
+    UnicodeTemp.Buffer =  (LPWSTR)KeywordLineValue;
+    UnicodeTemp.Length =  0;
+    UnicodeTemp.MaximumLength = MAX_VDM_CFG_LINE;
+    NtStatus = RtlExpandEnvironmentStrings_U    (NULL,&UnicodeString, &UnicodeTemp, NULL);
+    if (!NT_SUCCESS( NtStatus )){
+        NtClose (hKey);
+        RtlFreeHeap(RtlProcessHeap(), 0, UnicodeBuffer);
+        return FALSE;
+    }
+    wcscpy(UnicodeString.Buffer,UnicodeTemp.Buffer);
+    UnicodeString.Length = UnicodeTemp.Length;
+
+    //
+    // Set up an ANSI_STRING that points to the user's buffer
+    //
+
+    AnsiString.MaximumLength = (USHORT) *KeywordLineSize;
+    AnsiString.Length = 0;
+    AnsiString.Buffer = KeywordLineValue;
+
+
+    RtlUnicodeStringToAnsiString(&AnsiString, &UnicodeString, FALSE);
+
+    *KeywordLineSize = AnsiString.Length;
+
+    // Always set the VDMSize to 16Mb. (This is for reservation only)
+    // Actual commit is done by SAS_INIT.
+    //
+    // jarbats
+    // for meow subsystem we need more than 16mb reserved for
+    // loading win32 pe exes
+    // VDMSize is set to 32Mb.
+
+    *VdmSize = 32L;             //default value is 32
+    *VdmSize *= 1024L * 1024L;  // convert From MB
+
+    NtClose (hKey);
+    RtlFreeHeap(RtlProcessHeap(), 0, UnicodeBuffer);
+    return(TRUE);
+
+}
 
 BOOL
 GetVDMConfigValue(
@@ -2179,8 +2339,7 @@ BaseCheckVDM(
         lpDesktopOld = lpStartupInfo->lpDesktop;
                                       
         lpStartupInfo->lpDesktop =
-                 (LPWSTR)((POPENNT_SUPPORT_PROCESS_PARAMETERS)NtCurrentPeb()->
-#line 2253
+                 (LPWSTR)(NtCurrentPeb()->
                      ProcessParameters)->DesktopInfo.Buffer;
           
         Status = BaseCheckVDMp(
@@ -2401,10 +2560,10 @@ Notes:
 
 
     if (BinaryType == BINARY_TYPE_DOS) {
-        bRet = BaseGetVDMKeyword(CMDLINE, CmdLine, &Len, DOSSIZE, VdmSize);
+        bRet = OpenNtBaseGetVDMKeyword(CMDLINE, CmdLine, &Len, DOSSIZE, VdmSize);
         }
     else {
-        bRet = BaseGetVDMKeyword(WOWCMDLINE, CmdLine, &Len, WOWSIZE, VdmSize);
+        bRet = OpenNtBaseGetVDMKeyword(WOWCMDLINE, CmdLine, &Len, WOWSIZE, VdmSize);
         }
 
     if (!bRet) {
@@ -2442,7 +2601,6 @@ Notes:
     // safely.
     //
     pch = OpenNtBaseVdmImageEnd(pSrc);
-#line 2506
     if (!pch) {
         BaseSetLastNTError(STATUS_INVALID_PARAMETER);
         return FALSE;
@@ -3010,7 +3168,7 @@ gsnTryExit:;
 **/
 #endif
 
-#if (!defined(OPENNT_BASE_CLIENT_VDM_COMMANDS) && !defined(OPENNT_BASE_CLIENT_CLASSIFIER)) || defined(OPENNT_BASE_CLIENT_VDM_ENVIRONMENT)
+#if !defined(OPENNT_BASE_CLIENT_CLASSIFIER)
 #line 3067
 BOOL BaseCreateVDMEnvironment(
     PWCHAR lpEnvironment,
