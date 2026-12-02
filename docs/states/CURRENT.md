@@ -33,11 +33,11 @@ its runtime publication until the owner requests integration.
 
 Independent branch codex/t485-s26-non-mvdm forks the recorded S25 commit.
 [Ordered audit and baseline](../etc/evidence/t485-s26/README.md):267files,
-99initial differing files,881points/32920lines. Source-reviewed5/99files and
-10/881points; locally restored3points and minimized2;7residual decisions pending.
+99initial differing files,881points/32920lines. Source-reviewed6/99files and
+11/881points; independently delivered3restored points and minimized2;8residual decisions pending.
 Current878points/32910lines,97differing files. P1 cached full build, independent dual publication and targeted verification passed;
-branch commit/push in progress. Three restored points verified independently;
-no integrated delivery claim. Next base/ntos/rtl/i386/movemem.asm.
+P1 commit20a0cefd2 pushed to codex/t485-s26-non-mvdm. Three restored points verified independently;
+no integrated delivery claim. Current base/win32/client/vdm.c (16points; investigation ongoing).
 Main S25 is untouched. [Working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## Side audio follow-up

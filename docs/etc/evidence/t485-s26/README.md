@@ -139,4 +139,23 @@ and then unavailable Get-FileHash; corrected using the existing package hash
 helper and reused the same owned runtime. Final26hash checks passed. No product
 source was changed to bypass any of these setup failures.
 
-Next file in DIR order:base/ntos/rtl/i386/movemem.asm.
+P1 was committed and pushed as20a0cefd2 on codex/t485-s26-non-mvdm.
+
+## Current ordered progress
+
+[Sixth file](movemem.md) completed source review: original MASM control fails
+A2085/A1008 while the current one-line keyword adaptation assembles. No source
+edit; one more pending owner decision. Current6/99 files and11/881 points;
+3restored independently delivered,8residual pending,870not yet reviewed.
+Cumulative reduction remains3points/10lines, non-mvdm878points/32910lines.
+
+The seventh file base/win32/client/vdm.c is now under investigation:
+X07333-X07348,16points/234lines. No production edit or final disposition yet.
+Read-only evidence build/t485-s26/vdm/diff.txt compares the pinned original.
+Trace found classifier and command objects compiled from the same source,
+plus an environment-only object and an extracted configuration function.
+Final link consumers and binding scope must be traced before consolidating
+guards. The removed BaseGetVDMKeyword is replaced by package-bound configuration;
+restoring the unused original while adapting the actual call sites is under
+review. Neither finding is treated as proof that the existing difference must
+remain. The active16points are included in870not yet completed, not added to it.

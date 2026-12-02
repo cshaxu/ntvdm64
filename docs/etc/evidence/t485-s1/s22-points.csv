@@ -2152,7 +2152,7 @@ X07328,src/non-mvdm/base/ntos/ex/probe.c,insert,34,35,0,0,restored-verified-inde
 X07329,src/non-mvdm/base/ntos/rtl/environ.c,insert,34,30,0,0,restored-verified-independent,S26: retained bytes and lines match original outside proven exclusion.
 X07330,src/non-mvdm/base/ntos/rtl/error.c,insert,34,29,0,0,restored-verified-independent,S26: retained bytes and lines match original outside proven exclusion.
 X07331,src/non-mvdm/base/ntos/rtl/generr.c,replace,23,23,3,2,pending-owner-decision,S26 restores four original SDK/status includes; finite build binding replaces three historical NT headers. Entire CodePairs unchanged; generated error.h matches pre-change control byte-for-byte; S26 P1 build and targeted tests passed.
-X07332,src/non-mvdm/base/ntos/rtl/i386/movemem.asm,insert,798,798,0,1,unreviewed,
+X07332,src/non-mvdm/base/ntos/rtl/i386/movemem.asm,insert,798,798,0,1,pending-owner-decision,S26 exact-product MASM control: original A2085/A1008 exit1; current exit0. One keyword directive preserves original macro unchanged. See t485-s26/movemem.md.
 X07333,src/non-mvdm/base/win32/client/vdm.c,replace,21,21,2,5,unreviewed,
 X07334,src/non-mvdm/base/win32/client/vdm.c,insert,25,28,0,15,unreviewed,
 X07335,src/non-mvdm/base/win32/client/vdm.c,insert,275,286,0,1,unreviewed,
