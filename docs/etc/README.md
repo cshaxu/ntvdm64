@@ -2852,3 +2852,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P15 XP network-font classification](evidence/t485-s25/p15.md).
 - [S25 P16 retired NT4 resource selector](evidence/t485-s25/p16.md).
 - [S25 P17 native startup notification](evidence/t485-s25/p17.md).
+- [S25 native environment contract review](evidence/t485-s25/native-environment-review.md).

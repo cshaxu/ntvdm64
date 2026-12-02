@@ -84,21 +84,19 @@ and premature old-cache publication remain excluded from acceptance.
 Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
 Broader S25 contracts remain open; no S closure is claimed.
 [P14](../etc/evidence/t485-s25/p14.md): layout-file codepage selection restored;
-cached build0,dual26,controls40/40 and published SOL Options passed.
-Containing P14 commit delivers the batch;16 repairs/11 unchanged groups.
-One production file since P13 Full; mirror/guest delta0. Wider S25 remains open.
+build0,dual26,controls40/40 and SOL Options passed; mirror/guest delta0.
 [P15](../etc/evidence/t485-s25/p15.md): XP remote-boot font classification restored;
-build0,dual26,font5/5 and published SOL Options passed. Containing P15 commit
-delivers17 repairs/11 unchanged groups; two production files since P13 Full.
-Mirror delta0; S24 font ownership repair remains intact. Wider S25 open.
+build0,dual26,font5/5 and SOL Options passed. Mirror delta0; S24 ownership retained.
 [P16](../etc/evidence/t485-s25/p16.md): unused NT4 selector/extractor removed;
-XP NULL module-name test corrected. Build0,dual26,resource4 and SOL Options
-passed; containing commit delivers18 repairs/11 unchanged groups. Mirror delta0;
-four production files since P13 Full. Broader S25 remains open.
+XP NULL module-name test corrected. Build0,dual26,resource4/SOL Options passed;
+mirror delta0. Four production files since P13 Full.
 [P17](../etc/evidence/t485-s25/p17.md): startup notification uses native USER32;
 build0,dual26,binding/init/lifecycle and published SOL Options passed. Containing
 commit delivers19 repairs/11 unchanged groups; seven production files since
 P13 Full. Mirror delta0; wider S25 remains open.
+[Native environment review](../etc/evidence/t485-s25/native-environment-review.md)
+verifies two existing native providers unchanged. Register19 repairs/12 unchanged
+groups; production-input scope1873 remains open. No product change or repeated tests.
 
 ## Side audio follow-up
 
