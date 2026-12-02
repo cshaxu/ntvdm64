@@ -199,5 +199,5 @@ T412 stays open between S packets; no next S/T is activated. Await owner directi
 | Exit Criteria | Proven exit semantics, minimal repair, passing positive/nonzero/nested regressions without normalization; verified publication, reviewed evidence, commit/push and scoped test cleanup. Unresolved mandatory results block closure. |
 | Original Owner Request | “提交推送收口s任务 再准入一个新的s任务解决退出码问题”. |
 | Similar-Issue Sweep | RetCode initialization and lifetime, dwExitCode32 ownership, nested completion association, receipt/result conversion, wait-before-query ordering and failure paths; include mirrors, overlays and adapters in this bounded chain. |
-| Candidate Proposal | [Broker design](../../proposals/proposal-cross-process-broker-closure-001.md). |
+| Candidate Proposal | [Broker design](../../history/m0-td-retired-proposal-cross-process-broker-closure-001.md). |
 | Working Plan | [T412 sequential S plan](../operations/m0-t412-broker-restoration-plan.md). |

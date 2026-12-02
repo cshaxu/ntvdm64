@@ -7,6 +7,8 @@ Microsoft guest sources, installed systems and media are not build targets.
 
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
+| krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
+| sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm plus bootlogo.inc/root.inc → compat95.sys | tools/build-addon.cmd compat95 |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
@@ -15,8 +17,6 @@ Microsoft guest sources, installed systems and media are not build targets.
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
-| patch30 | patch30.c → patch30.exe | tools/build-addon.cmd patch30 |
-| patch31 | patch31.c → patch31.exe | patches/patch31/BUILD.CMD |
 | patch95 | patch95.c → patch95.exe | patches/patch95/BUILD.CMD |
 | path95 | path95.c → path95.exe | patches/path95/BUILD.CMD |
 | path31 | path31.c → path31.exe | patches/path31/BUILD.CMD |

@@ -114,3 +114,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P36 class capture retained](p36.md): current production callback chain disproves fixture-only removal; not a code simplification.
 
 - [P37 task-close completion](p37.md): replaces auxiliary waiter/ready event with one native completion callback.
+
+Owner update: all stopped side-session changes are included in the unified review and delivery; see [integrated review](integration-audit.md). This supersedes the earlier exclusion of other-session files from this batch.

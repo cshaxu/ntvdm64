@@ -1,2 +1,0 @@
-// Historical entrypoint retained for indexed evidence links; never report a pass.
-throw new Error("Retired T412 x86/private-launcher-role runner. Use test/integration/verify-s7-rpc-fixtures.ps1 with the current coherent package and frontend-root-parent, admitted-vdm, ntvwm-execution, ntvwm-public-startup cases; also run verify-service-fixtures.ps1 and the current wire/runtime gates. Historical runner invocation is not acceptance.");

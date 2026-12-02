@@ -748,6 +748,11 @@ int main(int argc,char **argv)
         name=wcsrchr(executable,L'\\');
         if(name && !_wcsicmp(name+1,L"ntvdm.exe"))return admitted_vdm_child();
     }
+    SetLastError(ERROR_RETRY);
+    REQUIRE(CONSOLE_HANDLE((HANDLE)(ULONG_PTR)0x7u));
+    REQUIRE(!CONSOLE_HANDLE((HANDLE)(ULONG_PTR)0x10000007u));
+    REQUIRE(GetLastError() == ERROR_RETRY);
+    if(argc==2 && !lstrcmpA(argv[1],"--console-handle-contract")) return 0;
     if(argc==2 && !lstrcmpA(argv[1],"--admitted-vdm"))return admitted_vdm_parent(FALSE);
     if(argc==2 && !lstrcmpA(argv[1],"--frontend-io-fault"))return admitted_vdm_parent(TRUE);
     if(argc==2 && !lstrcmpA(argv[1],"--worker-console-exit"))return admitted_vdm_parent(2);

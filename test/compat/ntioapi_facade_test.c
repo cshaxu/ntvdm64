@@ -7,8 +7,11 @@
 #include "compat/include/ntioapi.h"
 #include "compat/include/dem_restart_hint.h"
 
-_Static_assert(sizeof(IO_STATUS_BLOCK) == sizeof(NTSTATUS) + sizeof(ULONG),
-    "IO_STATUS_BLOCK source layout");
+_Static_assert(FIELD_OFFSET(IO_STATUS_BLOCK, Status) == 0 &&
+    FIELD_OFFSET(IO_STATUS_BLOCK, Pointer) == 0, "XP status/pointer union");
+_Static_assert(FIELD_OFFSET(IO_STATUS_BLOCK, Information) == sizeof(PVOID) &&
+    sizeof(((IO_STATUS_BLOCK *)0)->Information) == sizeof(ULONG_PTR) &&
+    sizeof(IO_STATUS_BLOCK) == 2 * sizeof(PVOID), "XP pointer-sized completion information");
 _Static_assert(sizeof(((FILE_BOTH_DIR_INFORMATION *)0)->ShortName) == 12 * sizeof(WCHAR),
     "FILE_BOTH_DIR_INFORMATION source layout");
 _Static_assert(sizeof(FILE_FS_DEVICE_INFORMATION) == 2 * sizeof(ULONG),

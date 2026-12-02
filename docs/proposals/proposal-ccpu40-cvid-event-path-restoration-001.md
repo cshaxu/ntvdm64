@@ -3,7 +3,7 @@
 ## Status and objective
 
 On 2026-09-12 the owner requested this unadmitted candidate immediately before
-[broker reconstruction](proposal-cross-process-broker-closure-001.md) in
+[broker reconstruction](../history/m0-td-retired-proposal-cross-process-broker-closure-001.md) in
 [Queue](../states/QUEUE.md). Continue U01 research to establish a genuinely
 CCPU40-compatible original C-VID binding and event-timing path, then restore
 the proved original composition and retire superseded autonomous policy.

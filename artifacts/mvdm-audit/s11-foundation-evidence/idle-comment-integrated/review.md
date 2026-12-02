@@ -156,7 +156,7 @@ After publication, a separate three-round WINMINE Custom-dialog probe passed
 each dialog close and parent recovery, followed by normal launcher completion.
 Its ten-image manifest matched `assets/release/release-manifest.json` exactly;
 the [result](winmine-dialog/result.txt), [probe](winmine-dialog/probe.txt),
-and [manifest](winmine-dialog/manifest.json) are retained. The probe recorded
+and [manifest](../current-wow32-real-loader/manifest.json) are retained. The probe recorded
 the main window minimized, so this verifies its message-driven dialog path,
 not on-screen placement or a forced concurrent retirement. Three passes do
 not identify or disprove the intermittent 1400 failure.

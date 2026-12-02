@@ -1,12 +1,9 @@
-Windows 3.1 Setup patch
+Windows 3.1 Setup package
 
-Run APPLY.CMD against a copy of the installation media, then run its
-PATCH\SETUP.CMD. After graphical Setup finishes, enter the installed directory.
-Both .386 drivers, PIF.EXE and INI.EXE are always copied to the installed PATCH.
-
-Start the installed PATCH\WIN.CMD. Select Standard or 386 Enhanced, DOSONLY
-0 or 1, and (Enhanced only) whether to enable the two drivers. WIN.CMD
-regenerates CONFIG.NT, AUTOEXEC.NT and WIN.PIF; it toggles the two owned
-SYSTEM.INI entries by commenting/uncommenting them. Other entries are kept.
-run16 must be on PATH. Do not reconfigure a running Windows installation.
-No PowerShell or repository path is needed by the installed launcher.
+Run APPLY.CMD on an original media copy, then PATCH\SETUP.CMD.
+KRNLEXEC.SYS and SFTCON.SYS are loaded for Setup and installed startup.
+All Windows kernel files stay unchanged, including NE headers.
+Only the mouse driver is replaced with an adjacent .BAK recovery copy.
+Use the matching UNAPPLY.CMD to restore it. Unapply an older package with
+its own tools before using this version; no old kernel-patch migration is performed.
+See README.md and the krnlexec-sys README for verification limits.

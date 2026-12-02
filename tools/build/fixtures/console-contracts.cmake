@@ -6,6 +6,7 @@ set_property(TARGET console-graphics-publication_objects PROPERTY COMPILE_OPTION
 target_include_directories(console-graphics-publication_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET console-graphics-publication_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
 if(NTVDM_ARCH STREQUAL "x86")
+  set_source_files_properties("${NTVDM_REPO}/test/app/console_input_batch_test.c" PROPERTIES COMPILE_OPTIONS /std:c11)
   fixture(console-input-batch LINK test/app/console_input_batch_test.c
     test/app/console_input_batch_stubs.c src/compat/mvdm_keyboard_history.c
     src/compat/mvdm_softpc_mouse_context.c src/compat/console_transport.c

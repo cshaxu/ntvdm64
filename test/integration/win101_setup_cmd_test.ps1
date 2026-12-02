@@ -14,7 +14,7 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $release = Join-Path $repo 'assets/release'
 $displayVersion = if($Version -eq '101'){'1.01'}else{'2.03'}
 $winBin = if($Version -eq '101'){'WIN100'}else{'WIN200'}
-foreach ($name in @('PIF.EXE','HASH.EXE','MOUSE.DRV')) {
+foreach ($name in @('PIF.EXE','HASH.EXE','MOUSE.DRV','SETVER.EXE')) {
     if (Test-Path -LiteralPath (Join-Path $ToolRoot $name)) {
         throw "Win1.01 tool directory must not duplicate released $name"
     }

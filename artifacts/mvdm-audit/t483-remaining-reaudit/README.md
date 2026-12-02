@@ -1303,29 +1303,29 @@ P216: [whole BUTTON review and controls](p216-button-review.json):87->19(-68),22
 
 P216: [delivery receipt](batch-p216-checkpoint.json),[cumulative witness](cumulative-diff-p216-delta.json):net15123.12 residual points remain pending owner decisions.
 
-P217: [cldib whole-file review](p217-cldib-review.json):7->2(-5),one restored diagnostic point and one minimized header substitution pending owner;cached,publish11x2,bitmap focused/Full19 passed. [Receipt](batch-p217-checkpoint.json). [Cumulative witness](cumulative-diff-p217-delta.json):net15128.
+P217: [cldib whole-file review](batch-p217-checkpoint.json):7->2(-5),one restored diagnostic point and one minimized header substitution pending owner;cached,publish11x2,bitmap focused/Full19 passed. [Receipt](batch-p217-checkpoint.json). [Cumulative witness](cumulative-diff-p217-delta.json):net15128.
 
-P218: [clglobal whole-file review](p218-clglobal-review.json):133->39(-94),coupled user.h -20;three restored points,four minimized residual decisions;cached,publish11x2,31 focused/Full19 passed. [Receipt](batch-p218-checkpoint.json). [Cumulative witness](cumulative-diff-p218-delta.json):net15242.
+P218: [clglobal whole-file review](batch-p218-checkpoint.json):133->39(-94),coupled user.h -20;three restored points,four minimized residual decisions;cached,publish11x2,31 focused/Full19 passed. [Receipt](batch-p218-checkpoint.json). [Cumulative witness](cumulative-diff-p218-delta.json):net15242.
 
 P220 source-stage record (superseded by the delivery receipt below): [client restoration and verification state](p220-client-progress.json). Mirror diff3664->3572(-92);initial verification state retained for traceability.
 
-P220: [whole-file dispositions and final source controls](p220-client-review.json). Four restorations,seven minimized residual decisions;final product delivery recorded below.
+P220: [whole-file dispositions and final source controls](batch-p220-checkpoint.json). Four restorations,seven minimized residual decisions;final product delivery recorded below.
 
 P220: [delivery receipt](batch-p220-checkpoint.json), [cumulative diff](cumulative-diff-p220-delta.json). Cached,publish11x2,32 focused,Full19 passed;four restored points,seven residual decisions.
 
-P221: [clmenu whole-file review](p221-clmenu-review.json). Original parser/task predicate restored;396->343(-53);runtime delivery pending.
+P221: [clmenu whole-file review](batch-p221-checkpoint.json). Original parser/task predicate restored;396->343(-53);runtime delivery pending.
 
 P221: [delivery receipt](batch-p221-checkpoint.json), [cumulative diff](cumulative-diff-p221-delta.json). Cached,publish11x2,menu-resource/32 controls,Full19 passed;12 restored points,2 residual decisions.
 
 P222: [DPMI/DOS4GW repair receipt](../dos4gw-pif-sti-20261115/main-production-candidate.json). Supplemental +74 mirror difference;cached,publish11x2,CCPU58,Full and Win3.1 four profiles passed. Original2720-point census unchanged;nextR2175.
 
-P223: [clmsg review](p223-clmsg-review.json), [original restoration controls](p223-clmsg-investigation.json). Whole-file1608->1535(-73);delivery pending.
+P223: [clmsg review](batch-p223-checkpoint.json), [original restoration controls](p223-clmsg-investigation.json). Whole-file1608->1535(-73);delivery pending.
 
 P223: [delivery receipt](batch-p223-checkpoint.json). Cached,publish11x2,32 controls,Full20 and governance passed;clmsg1608->1535(-73);six restored points,two residual decisions.
 
 P224: [clres investigation and build-only candidate](p224-clres-investigation.json);not production delivery.
 
-P224: [whole-file clres review](p224-clres-review.json);source applied,full delivery pending.
+P224: [whole-file clres review](batch-p224-checkpoint.json);source applied,full delivery pending.
 
 P224: [delivery receipt](batch-p224-checkpoint.json). Cached,publish11x2,32 controls,Full20 and governance passed;clres4129->3437(-692);four restored points,five residual decisions.
 

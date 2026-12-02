@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)][string]$InstallRoot,
     [Parameter(Mandatory)][string]$ProfileDirectory,
     [string]$BeforeHashes = '',
-    [string]$ExpectedKernelHash = '75E931AE000FB7C70CF686DA6F7D3FCB032FDC0E0A4E3187ED68179B85E2CD4A',
+    [string]$ExpectedKernelHash = 'FBEAF672EE9E917318CE8FCD1D560DB805DBFADF4777039ABBAAFF1A9C75B980',
     [bool]$ExpectDosOnly = $false,
     [switch]$SetupMode
 )
@@ -53,7 +53,7 @@ foreach($pair in @(@('WINSTD.CMD','WINSTD.PIF'), @('WIN386.CMD','WIN386.PIF'))) 
     if((!$SetupMode -and !$launch.Contains('where /q run16')) -or !$launch.Contains('set "TEMP=%~dp0TEMP"') -or !$launch.Contains('mkdir "%TEMP%"')) {throw "Launcher does not establish its local runtime prerequisites: $($pair[0])"}
 }
 foreach($forbidden in @('win.cmd','start.cmd','WIN31.PIF')) {if(Test-Path -LiteralPath (Join-Path $patch $forbidden)) {throw "Ambiguous installed launcher remains: $forbidden"}}
-if((Get-FileHash -LiteralPath (Join-Path $root 'SYSTEM\WIN386.EXE')).Hash -ne 'C67E667E25E91C65EFB5ACDDEC437DA8B586037DA7DE502228CA8FBD806CF3F8') {throw 'Installed WIN386 is not the checked enhanced candidate'}
+if((Get-FileHash -LiteralPath (Join-Path $root 'SYSTEM\WIN386.EXE')).Hash -ne '6006860AE1003114583D70A1C6447247E1280A99633202912092A5F06A0C22A5') {throw 'Installed WIN386 is not the checked enhanced candidate'}
 if(!$SetupMode -and (Get-FileHash -LiteralPath (Join-Path $root 'SYSTEM\WIN386.EXE.BAK')).Hash -ne '6006860AE1003114583D70A1C6447247E1280A99633202912092A5F06A0C22A5') {throw 'Original WIN386 backup is missing'}
 if((Get-FileHash -LiteralPath (Join-Path $root 'SYSTEM\KRNL386.EXE')).Hash -ne $ExpectedKernelHash) {throw 'Installed KRNL386 is not the checked standard candidate'}
 if(!$SetupMode -and (Get-FileHash -LiteralPath (Join-Path $root 'SYSTEM\KRNL386.EXE.BAK')).Hash -ne 'FBEAF672EE9E917318CE8FCD1D560DB805DBFADF4777039ABBAAFF1A9C75B980') {throw 'Original KRNL386 backup is missing'}

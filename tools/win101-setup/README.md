@@ -7,7 +7,7 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`, and
-`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, and `MOUSE.DRV`
+`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, `SETVER.EXE`, and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
 starts original Setup through plain `run16`, and removes those files before

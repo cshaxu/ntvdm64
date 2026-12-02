@@ -7,9 +7,31 @@ import argparse
 import json
 import re
 import struct
+import subprocess
 from pathlib import Path
 
 from verify_ccpu_sign_flag_image import Coff, Image, sha
+
+
+XP_REVISION = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89'
+CCPU_DIR = Path('softpc.new/base/ccpu386')
+
+
+def verify_source(xp_root, stem, source):
+    path = (CCPU_DIR / (stem + '.c')).as_posix()
+    blob = f'{XP_REVISION}:Source/XPSP1/NT/base/mvdm/{path}'
+    original = subprocess.check_output(['git', '-C', xp_root, 'cat-file', 'blob', blob])
+    expected = original
+    if stem in ('lidt', 'sidt'):
+        # Both USE16 and USE32 helpers exclude the original non-ANSI declaration.
+        old = b'#else\n   (op1)\n   IU32 op1[2];\n#endif'
+        excluded = b'#else\n#error Unsupported excluded original configuration\n\n#endif'
+        if original.count(old) != 2:
+            raise ValueError(f'Unexpected XP non-ANSI declarations in {path}')
+        expected = original.replace(old, excluded)
+    if source != expected:
+        raise ValueError(f'Source differs from pinned XP SP1 baseline: {path}')
+    return sha(original)
 
 
 def main():
@@ -17,6 +39,7 @@ def main():
     parser.add_argument('--worker-build', type=Path, required=True)
     parser.add_argument('--image', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--xp-root', type=Path, default=Path('O:/repos.external/winxpscodes'))
     args = parser.parse_args()
     image = Image(args.image)
     cached = Image(args.worker_build / 'ntvdm.exe')
@@ -42,9 +65,8 @@ def main():
     records = []
     for stem, names in selected.items():
         obj = Coff(args.worker_build / 'obj/ccpu' / (stem + '.obj'))
-        source = Path('src/mvdm-host/softpc.new/base/ccpu386') / (stem + '.c')
-        original = Path('O:/repos.external/OpenNT/base/mvdm/softpc.new/base/ccpu386') / (stem + '.c')
-        assert sha(source.read_bytes()) == sha(original.read_bytes())
+        source = (Path(__file__).resolve().parents[2] / 'src/mvdm-host' / CCPU_DIR / (stem + '.c')).read_bytes()
+        original_hash = verify_source(args.xp_root, stem, source)
         for name in names:
             symbol = '_' + name
             target, owner = functions[symbol]
@@ -70,12 +92,12 @@ def main():
             assert references, name
             records.append(dict(name=name, function_va=target, body_bytes=len(body),
                                 masked_relocation_words=len(relocations), object_sha256=sha(obj.data),
-                                source_sha256=sha(source.read_bytes()), decoder_references=references,
+                                xp_source_sha256=original_hash, source_sha256=sha(source), decoder_references=references,
                                 guest_scope='Real-mode rejection only; helper not entered' if name == 'STR' else 'See separate control guest assertions'))
     nop = Coff(args.worker_build / 'obj/ccpu/nop.obj')
     nop.function('_NOP')
     assert '_NOP' not in functions and all(symbol != '_NOP' for _, symbol, _ in entries)
-    result = dict(result='pass', image_sha256=sha(image.data), map_sha256=sha(map_path.read_bytes()),
+    result = dict(result='pass', xp_revision=XP_REVISION, image_sha256=sha(image.data), map_sha256=sha(map_path.read_bytes()),
                   cached_worker_sha256=sha(cached.data), executable_sections_equal=True,
                   checker_sha256=sha(Path(__file__).read_bytes()),
                   parser_sha256=sha(Path(__file__).with_name('verify_ccpu_sign_flag_image.py').read_bytes()),

@@ -1,0 +1,1262 @@
+{
+  "scope": "Owner-approved byte-identical historical data/log consolidation. Original sources, media, archives and narrative records excluded. Historical receipts are not rewritten. Resolve retired paths through this map.",
+  "aliases": {
+    "artifacts/build-migration/t484/s2-native-tib/published-manifest.json": {
+      "canonical": "artifacts/build-migration/t484/s2-hook/previous-manifest.json",
+      "sha256": "5bef6ecfc319652e09b93d485f71cfbd9a5b86ec381e94e9d0687fa0d3766866",
+      "bytes": 3575
+    },
+    "artifacts/build-migration/t484/s2-wow-profile/previous-manifest.json": {
+      "canonical": "artifacts/build-migration/t484/s2-hook/published-manifest.json",
+      "sha256": "506157d8bbac6d76ab00fa54f6b38d3fac46383229c88c62fe1a2ee85fa319db",
+      "bytes": 3575
+    },
+    "artifacts/build-migration/t484/s2-native-tib/previous-manifest.json": {
+      "canonical": "artifacts/build-migration/t484/s2-native-generators/published-manifest.json",
+      "sha256": "c8805a20fc74aa71b072b8a43dcd9cf018f550b83e8bc2b2f89683c8b41eaff8",
+      "bytes": 3575
+    },
+    "artifacts/build-migration/t484/s3-dpmi-contracts/port-result.json": {
+      "canonical": "artifacts/build-migration/t484/s3-callf/port-result.json",
+      "sha256": "a91ea26fef4d3859e31fd6d38ebf55e044b2490900f1938ae2e4b60e0dac9995",
+      "bytes": 30885
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-candidate-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/control-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/control/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/sign-flags-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/bios-runs/bios-dispatch/sign-flags/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/pm-gp-control-inconclusive/guest/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/pm-transition-control/guest/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/bit-baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/bit-candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/control-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/control/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/sign-flags-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/regression/sign-flags/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/x87-direct-inconclusive/guest/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/x87-dpmi-inconclusive/guest/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/ccpu-header-macros/x87-dpmi-setup/guest/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-guest/baseline-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-guest/baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-guest/candidate-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-guest/candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/bios-control-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/bios-control/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/dummy-baseline-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/dummy-baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/dummy-candidate-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/dummy-candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/system-baseline-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/system-baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/system-candidate-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/system-candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-dispatch-control/baseline-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-dispatch-control/baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-invalid-guest/baseline-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-invalid-guest/baseline/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-invalid-guest/candidate-negative/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/video-runs/video-invalid-guest/candidate/token-context.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/bios-runs/bios-dispatch/bios-baseline-negative/token-context.stdout.txt",
+      "sha256": "9fad13d44d6d2886982cd368db74ef818327cc7418c50788bd6fb991df5fc7bf",
+      "bytes": 1481
+    },
+    "artifacts/mvdm-audit/sol-creation-debugger/candidate-package-inputs.json": {
+      "canonical": "artifacts/mvdm-audit/candidate-runtime/candidate-manifest.json",
+      "sha256": "641c009b5a4d8137d90c3bbd965c96cb918d83e1c674f312a3b3e703310335be",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-owner-review/ios/result.json": {
+      "canonical": "artifacts/mvdm-audit/disk-runs/disk-owner-review/ios.stdout.txt",
+      "sha256": "17b283ccaacff083500ded4a45fb09d18ed8c395953d53979ad4b1e32c5e3aee",
+      "bytes": 5185
+    },
+    "artifacts/mvdm-audit/disk-runs/disk-owner-review/qevnt/result.json": {
+      "canonical": "artifacts/mvdm-audit/disk-runs/disk-owner-review/qevnt.stdout.txt",
+      "sha256": "74a0b329696d7b37926d1f76e92f207624237c4ff071e2e030f149d448123e1d",
+      "bytes": 3203
+    },
+    "artifacts/mvdm-audit/disk-runs/gfi-object-contract/supervisor.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/disk-runs/gfi-object-contract/result.json",
+      "sha256": "d8121384018ca4afc8ebf36e571740bf6fce0d85f41de94c28005d112e6bfdee",
+      "bytes": 4695
+    },
+    "artifacts/mvdm-audit/host-ch-scope/guest-header-round4-refresh-inventory.csv": {
+      "canonical": "artifacts/mvdm-audit/host-ch-scope/guest-header-round4-inventory.csv",
+      "sha256": "b63574f4017d97d21e0bebc4a8b864e2a40977de0dfe5df17d5f0c256f533259",
+      "bytes": 54970
+    },
+    "artifacts/mvdm-audit/input-runs/input-object-contracts/ios/result.json": {
+      "canonical": "artifacts/mvdm-audit/input-runs/input-object-contracts/ios.stdout.txt",
+      "sha256": "efe0cfeeeaca1fcecfc1bc9619b80be39c3e4b244343e7424226839314612dd8",
+      "bytes": 5209
+    },
+    "artifacts/mvdm-audit/input-runs/input-object-contracts/keycode/result.json": {
+      "canonical": "artifacts/mvdm-audit/input-runs/input-object-contracts/keycode.stdout.txt",
+      "sha256": "6bc77a5779792aadd327c8754965b0a09c3bd636e001f9e029a76ee557d44282",
+      "bytes": 4270
+    },
+    "artifacts/mvdm-audit/input-runs/input-object-contracts/nls/result.json": {
+      "canonical": "artifacts/mvdm-audit/input-runs/input-object-contracts/nls.stdout.txt",
+      "sha256": "284016b3937a74208f1640439591e6161d273e362617e6f7d0cd78ef35b50778",
+      "bytes": 4251
+    },
+    "artifacts/mvdm-audit/input-runs/keycode-object-contract/supervisor.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/input-runs/keycode-object-contract/result.json",
+      "sha256": "e4f3ce07ad6f8de8b517c5ea5ecfe74a511481d228e87d99834726ef7f598f55",
+      "bytes": 4230
+    },
+    "artifacts/mvdm-audit/memory-role-runs/memory-ios-supervisor-stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/memory-object-runs/ios/result.json",
+      "sha256": "d6ad7b1cb850ba0484721e9f91a774b46c54995d7b2f7b8bf3bb38ff138dae48",
+      "bytes": 5166
+    },
+    "artifacts/mvdm-audit/memory-role-runs/umb-supervisor-r3-stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/memory-object-runs/umb/result.json",
+      "sha256": "78ffb932db5f2247d8b22e42dee60231d5c9e12bb99309cc1c2b3e173f9b17a7",
+      "bytes": 4478
+    },
+    "artifacts/mvdm-audit/s11-cpu30-subset-evidence/ccpu-final.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-cpu30-subset-evidence/ccpu-boundary.txt",
+      "sha256": "a7717dd7540cd7b8e03538723943e6416520a0a2dd0cdfb81f520df6cd3d0e9f",
+      "bytes": 7450
+    },
+    "artifacts/mvdm-audit/s11-v86-monitor-removal-evidence/ccpu-boundary.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-cpu30-subset-evidence/ccpu-boundary.txt",
+      "sha256": "a7717dd7540cd7b8e03538723943e6416520a0a2dd0cdfb81f520df6cd3d0e9f",
+      "bytes": 7450
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/no-trace-package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-baseline/product-system32-manifest.json",
+      "sha256": "d3b7dc24f8543e1228210b1f13d4f696572f6c5fe00aef58463b8bb3bdcc3d6f",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/final-package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-baseline/product-system32-manifest.json",
+      "sha256": "d3b7dc24f8543e1228210b1f13d4f696572f6c5fe00aef58463b8bb3bdcc3d6f",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-options-final-failure/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-baseline/product-system32-manifest.json",
+      "sha256": "d3b7dc24f8543e1228210b1f13d4f696572f6c5fe00aef58463b8bb3bdcc3d6f",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-matrix/product-system32-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-failure/product-system32-manifest.json",
+      "sha256": "75de9ae0607566f797f77520d9170cf155025a4bf6ce7635ba5d4108742fe808",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/class-index-full-pass/product-system32-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-clean-failure/product-system32-manifest.json",
+      "sha256": "75de9ae0607566f797f77520d9170cf155025a4bf6ce7635ba5d4108742fe808",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/two-task-prebuilt/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/class-index-context/product-system32-manifest.json",
+      "sha256": "590f89bb1e9dc4ddfe3323891ef818b4060196eee9b0d97107c86cd47b7de290",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/resource-reuse-current-results/baseline-after-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/resource-reuse-current-results/baseline-before-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-ten-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-ten-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-ten-notepad-write/input-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-ten-progman/input-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-ten-sol/input-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/a1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-a/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/reverse-a/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/sol-a1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/sol-a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-cpu-sample/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-empty-alias-ab/a1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-empty-alias-ab/a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-pc-sample/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-stack-sample/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/stage-manifest-receipt/notepad-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/stage-manifest-receipt/sol-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/graph-row-hash-results/baseline-manifest.json",
+      "sha256": "37823ea1869847ede3e2a89ef7fc8ad120713a315f268a6a343d7916e438f8a8",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/native-nested/stderr.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/idle-shared-regression/selected-lifecycles/native-nested.stderr.txt",
+      "sha256": "d1b0b3c1036263062cdf2192ec5a4e119002eeee65e168cbb670738333d2c96d",
+      "bytes": 1597
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/index-trace/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/index-candidate-package-manifest.json",
+      "sha256": "df8ed5a7c73e76095d720a39065f2d8d69064bdb0b5e42a261586949336442a5",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/scope-reuse-trace/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/scope-reuse-experiment/package-manifest.json",
+      "sha256": "02c7388b1090cea54070b1051fb6ddc349500ad33ba0ea2d7052092ac2e33053",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/two-task-graph-nonpass/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/two-task-graph-diagnostic/package-manifest.json",
+      "sha256": "34d39b34116f5d3ac456b71e10ca5c3d3dbe91a99de75a06a9a82476ee95d108",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dialog-performance/two-task-view-nonpass2/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-dialog-performance/two-task-view-nonpass/package-manifest.json",
+      "sha256": "7106c13e27ca9c5730f90e55d73fde6f4ddc2b5d41401d0796e8611e10e401f9",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/monitor-suite.log": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/actual-chain-monitor-suite.log",
+      "sha256": "6fecb9a1020f3b4a09c801d85534dde70ebcc325383cb686dc1ae208aef6e675",
+      "bytes": 5582
+    },
+    "artifacts/mvdm-audit/s11-monitor-minimization-evidence/operand-limit/boundary.log": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/actual-chain-monitor-suite.log",
+      "sha256": "6fecb9a1020f3b4a09c801d85534dde70ebcc325383cb686dc1ae208aef6e675",
+      "bytes": 5582
+    },
+    "artifacts/mvdm-audit/s11-monitor-minimization-evidence/prefix-limit/boundary.log": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/actual-chain-monitor-suite.log",
+      "sha256": "6fecb9a1020f3b4a09c801d85534dde70ebcc325383cb686dc1ae208aef6e675",
+      "bytes": 5582
+    },
+    "artifacts/mvdm-audit/s11-swint-limit-evidence/mirror-audit.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-swint-null-evidence/mirror-audit.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-swint-null-evidence/narrow-final-mirror-audit.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-idt-candidate-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-low-int-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-low-iopl-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-low-trap-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-paged-prefix-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-prefix-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-prefix-group-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-rep-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-trap-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-v86-trap-refusal-evidence/mirror-coverage.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-dpmi-mapped-code-evidence/mirror-coverage.txt",
+      "sha256": "f3bf0a2f002340d033998df6b27eb123922190742766ddd25583250e6ebb0eae",
+      "bytes": 1094
+    },
+    "artifacts/mvdm-audit/s11-int2a-mode-evidence/ccpu-suite.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-fault-rollback-evidence/ccpu-suite.txt",
+      "sha256": "6c07d5001f584d83809a7cf68615154ecd2fadd6725db08f9b0f4380abe58e41",
+      "bytes": 7756
+    },
+    "artifacts/mvdm-audit/s11-v86-origin-evidence/a20-package/ccpu-suite.log": {
+      "canonical": "artifacts/mvdm-audit/s11-fault-rollback-evidence/ccpu-suite.txt",
+      "sha256": "6c07d5001f584d83809a7cf68615154ecd2fadd6725db08f9b0f4380abe58e41",
+      "bytes": 7756
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/notepad/manifest.json",
+      "sha256": "ad4606a94451c6430ee85ea203fbe02c185035e7af503a1ac16f4054c2903058",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/notepad/manifest.json",
+      "sha256": "ad4606a94451c6430ee85ea203fbe02c185035e7af503a1ac16f4054c2903058",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/alt-enter/notepad/manifest.json",
+      "sha256": "ad4606a94451c6430ee85ea203fbe02c185035e7af503a1ac16f4054c2903058",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/integrated-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/integrated-notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/integrated-progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/integrated-sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/integrated-write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/a1/manifest.json",
+      "sha256": "e1873575cbeaa187b5a2f1a783d6387b991b1b73811e234240f072640fb5c1ef",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/product-system32-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-fixed-ab/b/manifest.json",
+      "sha256": "6d3992c146a0509c42ccef805c6379ce8b893db1353fe14b9e83e5a042d0fe73",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-multidialog/notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-matrix/manifest.json",
+      "sha256": "fd0c73d8bef82b8b2e17937441bb0731cf8539e1c36b8a4798da1cd9de9d4493",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-multidialog/write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-matrix/manifest.json",
+      "sha256": "fd0c73d8bef82b8b2e17937441bb0731cf8539e1c36b8a4798da1cd9de9d4493",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/alias-worktree-matrix/manifest.json",
+      "sha256": "fd0c73d8bef82b8b2e17937441bb0731cf8539e1c36b8a4798da1cd9de9d4493",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/extended-sol/integrated/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/integrated-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/integrated-notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/integrated-progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/integrated-sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/integrated-write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/sol-loaded-path/assert-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/sol-loaded-path/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/thread-cpu/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/thread-pc/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/baseline-failfast-trace/manifest.json",
+      "sha256": "75fc323c74c22051c2fccb8bf900ffdc77e8f4b0df816d7937e55626b30c69a7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/ab/a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/ab/a1/manifest.json",
+      "sha256": "09c9e25c097434a88102d9aded045196d2341410733414ee21dbe6daf376dd1e",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/withdrawn-lazy/sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/ab/a1/manifest.json",
+      "sha256": "09c9e25c097434a88102d9aded045196d2341410733414ee21dbe6daf376dd1e",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/ab/b/manifest.json",
+      "sha256": "360d80b7bf50eb93b75fcbd1e59bae7362d05117cc7649dbaaf966b1f467062e",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/product-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/manifest.json",
+      "sha256": "eaa1174312b0bee1015f04faef68f882f1366e589e1f243b14d85d351a1b4062",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/sol-options/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/manifest.json",
+      "sha256": "eaa1174312b0bee1015f04faef68f882f1366e589e1f243b14d85d351a1b4062",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/extended-sol/baseline/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/reverse-a/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/sol-a1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/sol-a2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/registered-calc/manifest.json",
+      "sha256": "723af7d5dd51bdcc009153a6ac01dde8c0f6a6aa1d9206a7ea794d576f981337",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-b2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-b1/manifest.json",
+      "sha256": "20a595f842b49c0fb4bcc2c6b9851b13d3fe0fff47a494f42b4acb49905dc9c4",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/reverse-b1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-b1/manifest.json",
+      "sha256": "20a595f842b49c0fb4bcc2c6b9851b13d3fe0fff47a494f42b4acb49905dc9c4",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/reverse-b2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-b1/manifest.json",
+      "sha256": "20a595f842b49c0fb4bcc2c6b9851b13d3fe0fff47a494f42b4acb49905dc9c4",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/sol-b/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-batch-ab/clean-reverse-b1/manifest.json",
+      "sha256": "20a595f842b49c0fb4bcc2c6b9851b13d3fe0fff47a494f42b4acb49905dc9c4",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/reverse-b1/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/product-system32-manifest.json",
+      "sha256": "651cabd06dc65103ae654dcab2dba500c88ad5a7beba54ba003c4be29e6a4382",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/reverse-b2/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/product-system32-manifest.json",
+      "sha256": "651cabd06dc65103ae654dcab2dba500c88ad5a7beba54ba003c4be29e6a4382",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/sol-b/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/product-system32-manifest.json",
+      "sha256": "651cabd06dc65103ae654dcab2dba500c88ad5a7beba54ba003c4be29e6a4382",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-failure-only/run-03/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-failure-only/manifest.json",
+      "sha256": "588b4d0f29f0c26441b1642e235e0879e329f06e39377c5da35da10a3e9b357e",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/run-01/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/external-01/manifest.json",
+      "sha256": "b57ea5581ae493a50021e0bd136ca18612e4720f09962ebfd00de997841459a1",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/run-02/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/external-01/manifest.json",
+      "sha256": "b57ea5581ae493a50021e0bd136ca18612e4720f09962ebfd00de997841459a1",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/run-03/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-stage-diagnostic/external-01/manifest.json",
+      "sha256": "b57ea5581ae493a50021e0bd136ca18612e4720f09962ebfd00de997841459a1",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/churn-02/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/churn-01/manifest.json",
+      "sha256": "bb3874f8854d09e3bf52a133b84b15ffa5ad7bdfcdded941efc0a9e2feed6771",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/churn-01/manifest.json",
+      "sha256": "bb3874f8854d09e3bf52a133b84b15ffa5ad7bdfcdded941efc0a9e2feed6771",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/traced-02/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/return-window-identity-diag/churn-01/manifest.json",
+      "sha256": "bb3874f8854d09e3bf52a133b84b15ffa5ad7bdfcdded941efc0a9e2feed6771",
+      "bytes": 3675
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/product-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/manifest.json",
+      "sha256": "a461b2623f0331ae33e975a3f40680720dc313bcfc65e3dd72f12914b3f78169",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/sol-options/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/manifest.json",
+      "sha256": "a461b2623f0331ae33e975a3f40680720dc313bcfc65e3dd72f12914b3f78169",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/calc/manifest.json",
+      "sha256": "53e1e57f50df5712400a39beae2f5b52505afb0b4651bd2976ae3ffa6dcc7320",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/calc/manifest.json",
+      "sha256": "53e1e57f50df5712400a39beae2f5b52505afb0b4651bd2976ae3ffa6dcc7320",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/calc/manifest.json",
+      "sha256": "53e1e57f50df5712400a39beae2f5b52505afb0b4651bd2976ae3ffa6dcc7320",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/calc/manifest.json",
+      "sha256": "53e1e57f50df5712400a39beae2f5b52505afb0b4651bd2976ae3ffa6dcc7320",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/calc/manifest.json",
+      "sha256": "53e1e57f50df5712400a39beae2f5b52505afb0b4651bd2976ae3ffa6dcc7320",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/far-exception/result.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/coherent-current/far-exception-result.json",
+      "sha256": "0e24060ac5ae96c4b58b2a8ceee5d3c15deae23df2311c672104603136e315f3",
+      "bytes": 1125
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/current-return-identity/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-return-identity-dual/source-manifest.json",
+      "sha256": "e929d52ce7ba1b9241be719930d324fd87c60b5d3f97539a58bb6ec517cdf8c8",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/winmine-return-identity-current/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-return-identity-dual/source-manifest.json",
+      "sha256": "e929d52ce7ba1b9241be719930d324fd87c60b5d3f97539a58bb6ec517cdf8c8",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/current-return-stage-sol/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-return-stage-repeat/manifest.json",
+      "sha256": "38ce65a7b9f26594bc7c81fc1b21de9596892a966cc20d33a583dfe16b90d926",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/calc-arithmetic-formal/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/calc-ordinary-formal/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/calc/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/candidate-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/frontiers-history-only/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/frontiers-long-synthetic/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/frontiers-path-only/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/frontiers-uncontrolled-nonpass/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/frontiers/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/sol-correctness/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/winmine-dialog/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/win87em-install-gap/complete-package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/win87em-install-gap/guest-absence-calc-probe-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/win87em-install-gap/win87em-absence-calc-probe-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/win87em-install-gap/win87em-absence-error-details-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/current-wow32-real-loader/manifest.json",
+      "sha256": "23215fc128955641de7895c0ba6f4354c11e172b6105644025cb6595faadb0ed",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/graph-owner-dpmi-cleanup/guest.txt.console.txt": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/dpmi-prebuilt-cleanup/guest.txt.console.txt",
+      "sha256": "a5e4fc11324673650ce6036f84a9df8855726ca777bd3916d25ec4723a1ca0da",
+      "bytes": 1539
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/graph-owner-mine-cbt/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/graph-owner-candidate/package-manifest.json",
+      "sha256": "d7082ba07a2beef85d954cea45660aea7bfad4397b56090f53a9ca27a1b715a1",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/runtime-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/full-user-authorized/runtime-manifest.json",
+      "sha256": "8161577bc404c7c57d69cbfb72b4a91a00d01dbf16159452276d747ee6bbee46",
+      "bytes": 1426
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/wow-env-attribution/short-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/wow-env-attribution/long-manifest.json",
+      "sha256": "b008aa9e5b24c7aee0e8a8caa240f37eed61f5916dcbe731d091f67503e80db7",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/published-shared-retirement-current/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/published-separate-worker-exit-current/product-system32-manifest.json",
+      "sha256": "94a2d05859b343874cd6eafaa9a607f96d60abd2b0fc71b5d75ffb620049ed06",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/guest-media-gate/product-negative/runtime-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/control/runtime-manifest.json",
+      "sha256": "e41f9e4a4b1a2bc43e9a78d05316098f1030d534b44d51fece73e92e641d386d",
+      "bytes": 1426
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/control/runtime-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/control/runtime-manifest.json",
+      "sha256": "e41f9e4a4b1a2bc43e9a78d05316098f1030d534b44d51fece73e92e641d386d",
+      "bytes": 1426
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/product-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/manifest.json",
+      "sha256": "b89810956e2b457b45c408683ee226e95fce366d9a5ce2168a51f1dfc415bd32",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/manifest.json",
+      "sha256": "b89810956e2b457b45c408683ee226e95fce366d9a5ce2168a51f1dfc415bd32",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/product-matrix/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/manifest.json",
+      "sha256": "b89810956e2b457b45c408683ee226e95fce366d9a5ce2168a51f1dfc415bd32",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/sol-options/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/manifest.json",
+      "sha256": "b89810956e2b457b45c408683ee226e95fce366d9a5ce2168a51f1dfc415bd32",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/sol-gameplay/inputs.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/reconciled-boundary/complete-media/sol-gameplay/inputs.json",
+      "sha256": "2993cbbac539fccfc073957dbede8c13358b0a47dac0aa085e8964369dfac02e",
+      "bytes": 1421
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/calc/manifest.json",
+      "sha256": "395748fdb88821a637aff27fc8afe06f531375d449498c2375cc42bbedd728f2",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/notepad/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/calc/manifest.json",
+      "sha256": "395748fdb88821a637aff27fc8afe06f531375d449498c2375cc42bbedd728f2",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/progman/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/calc/manifest.json",
+      "sha256": "395748fdb88821a637aff27fc8afe06f531375d449498c2375cc42bbedd728f2",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/write/manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/retirement-error-integrated/calc/manifest.json",
+      "sha256": "395748fdb88821a637aff27fc8afe06f531375d449498c2375cc42bbedd728f2",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-attach-marked-baseline-run/default-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/separate-wow-attach-failure/separate-wow-failure-baseline/manifest.json",
+      "sha256": "001116e8598272fe5d8f1c06fa92d987de68d6bf686459b69408e6994a785d4e",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-attach-marked-baseline-run/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/separate-wow-attach-failure/separate-wow-failure-baseline/manifest.json",
+      "sha256": "001116e8598272fe5d8f1c06fa92d987de68d6bf686459b69408e6994a785d4e",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-attach-marked-fixed-run/default-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/separate-wow-attach-failure/separate-wow-failure-run2/manifest.json",
+      "sha256": "15ce0d547a7fcbf976d9e28356e4d239df84b16be01f0367793089109ed9008f",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-attach-marked-fixed-run/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/separate-wow-attach-failure/separate-wow-failure-run2/manifest.json",
+      "sha256": "15ce0d547a7fcbf976d9e28356e4d239df84b16be01f0367793089109ed9008f",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-separate-startup-current/package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/sol-current-lifecycle/manifest.json",
+      "sha256": "8ad3804b0946f5cfda137a1c238e92b5f6b59013d33e787cdc5d0ebdb9da6621",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-host-attach-formal-baseline/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-host-attach-formal-baseline/default-manifest.json",
+      "sha256": "d398f56318adcbe2fcb6169750865d8f1af41149d28e86e32ed39c0a06a491be",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-host-attach-formal/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/wow-host-attach-failure/wow-host-attach-formal/default-manifest.json",
+      "sha256": "532da62cfa1a37852d8dc58afcd523e8712e22d9dcea005066de5d01a854f33d",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow32-empty-cleanup/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/wow32-empty-cleanup/default-manifest.json",
+      "sha256": "a5d7a66b58fd0464b0a81908f6320f1ce652e38513eb5d0379754e5164213b04",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-foundation-evidence/wow32-explicit-unload/wait-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-foundation-evidence/wow32-explicit-unload/default-manifest.json",
+      "sha256": "77ade6675061ceacb12f5ca83d09a73f5357fdb84e33e6d5f69416f2bb8be489",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-swint-frame-evidence/ccpu-boundary.log": {
+      "canonical": "artifacts/mvdm-audit/s11-gp-dispatch-evidence/ccpu-boundary.log",
+      "sha256": "3dce4fe2e0d1b5d7423a6f87d9a032565a566da31ddbadf7b36d3a11fe1108a7",
+      "bytes": 6127
+    },
+    "artifacts/mvdm-audit/s11-swint-null-evidence/narrow-package-manifest.json": {
+      "canonical": "artifacts/mvdm-audit/s11-swint-null-evidence/narrow-final-package-manifest.json",
+      "sha256": "e4aff24056a091705e0e5cef6cff081ae97c35845e8c269547522239553c4edd",
+      "bytes": 3335
+    },
+    "artifacts/mvdm-audit/s11-swint-null-evidence/narrow-producer-hashes.csv": {
+      "canonical": "artifacts/mvdm-audit/s11-swint-null-evidence/narrow-final-producer-hashes.csv",
+      "sha256": "46a48b1f9f0508831f6082f038be5387b18d88ded09dd2caba0980367cbb70b6",
+      "bytes": 1556
+    },
+    "artifacts/mvdm-audit/s13-bfs-depth1-wusercli-package-compare.json": {
+      "canonical": "artifacts/mvdm-audit/s13-bfs-depth1-fastwow-package-compare.json",
+      "sha256": "9b412de6f74a79c8f10b7a94df5488c9d39fa3a56bc9234e9076f4a2c9a89e6f",
+      "bytes": 3174
+    },
+    "artifacts/mvdm-audit/s13-bfs-depth1-guard-tests-batch184.json": {
+      "canonical": "artifacts/mvdm-audit/s13-bfs-depth1-guard-tests-batch165.json",
+      "sha256": "5f5673765bb6efaae846e050249493c9dcd092f517b23960592fc96fc305169c",
+      "bytes": 1473
+    },
+    "artifacts/mvdm-audit/s13-bfs-depth1-guard-tests-batch188.json": {
+      "canonical": "artifacts/mvdm-audit/s13-bfs-depth1-guard-tests-batch165.json",
+      "sha256": "5f5673765bb6efaae846e050249493c9dcd092f517b23960592fc96fc305169c",
+      "bytes": 1473
+    },
+    "artifacts/mvdm-audit/s13-bfs-depth1-timing-header-standalone-compare.json": {
+      "canonical": "artifacts/mvdm-audit/s13-bfs-depth1-ntvdm-header-standalone-compare.json",
+      "sha256": "2c3f0459c92ccfaf9d173e44bc99664f122ac17e3c0d70c5c7cd82dabdd32146",
+      "bytes": 3629
+    },
+    "artifacts/mvdm-audit/shard-1/historical-tools16-recheck-observations.json": {
+      "canonical": "artifacts/mvdm-audit/shard-1/historical-tools16-owner-observations.json",
+      "sha256": "043ba66aa584eb2f4d3024b6b351452937313a0b064ee93719bd023b83ae4fc5",
+      "bytes": 9052
+    },
+    "artifacts/mvdm-audit/shard-2/ddeml-ccpu-repeat-2.json": {
+      "canonical": "artifacts/mvdm-audit/shard-2/ddeml-ccpu-repeat-1.json",
+      "sha256": "4e0cf401a364531042d0ab719e32271bd4e1cc525c7478750c60159463ec5163",
+      "bytes": 4501
+    },
+    "artifacts/mvdm-audit/shard-2/ddeml-ccpu-repeat-3.json": {
+      "canonical": "artifacts/mvdm-audit/shard-2/ddeml-ccpu-repeat-1.json",
+      "sha256": "4e0cf401a364531042d0ab719e32271bd4e1cc525c7478750c60159463ec5163",
+      "bytes": 4501
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r3/incremental.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/system-runs/system-integration-r2/incremental.stdout.txt",
+      "sha256": "643d7ba3030a9bd06e59940389b598bee2ecac9d9a16af392193db770b19e9ab",
+      "bytes": 1610
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r4/incremental.stdout.txt": {
+      "canonical": "artifacts/mvdm-audit/system-runs/system-integration-r2/incremental.stdout.txt",
+      "sha256": "643d7ba3030a9bd06e59940389b598bee2ecac9d9a16af392193db770b19e9ab",
+      "bytes": 1610
+    },
+    "artifacts/mvdm-audit/system-runs/system-integration-r5/preserved-production-inputs.csv": {
+      "canonical": "artifacts/mvdm-audit/system-runs/system-integration-r4/preserved-production-inputs.csv",
+      "sha256": "d8ff7ddde298da0984143594ea2d1ef6aece6aa5aba22f98d2b16cc605ff891b",
+      "bytes": 1630
+    },
+    "artifacts/mvdm-audit/t483-b-c1-dependencies/p81-mirror-before.json": {
+      "canonical": "artifacts/mvdm-audit/t483-b-c1-dependencies/class-owner-pending-mirror-before.json",
+      "sha256": "7e60ef2f08fdbaba5f9a2496be775de6f42ff4e84696755f923c496802a9bb9f",
+      "bytes": 1322
+    },
+    "artifacts/mvdm-audit/t483-b-c1-dependencies/p80-mirror-before.json": {
+      "canonical": "artifacts/mvdm-audit/t483-b-c1-dependencies/p70-mirror-after.json",
+      "sha256": "0e60bb7951c5ce3d2b399139f4193290ea6a8292097917caf28f406bb19ca7dd",
+      "bytes": 1161
+    },
+    "artifacts/mvdm-audit/t483-b-c1-dependencies/p73-mirror-before.json": {
+      "canonical": "artifacts/mvdm-audit/t483-b-c1-dependencies/p71-mirror-after.json",
+      "sha256": "991dede1ea80fec501b68f97b4fa7f81ceb2545946b5b5168a564f1856507716",
+      "bytes": 1953
+    },
+    "artifacts/mvdm-audit/t483-b-c1-dependencies/p76-compiled-headers.tsv": {
+      "canonical": "artifacts/mvdm-audit/t483-b-c1-dependencies/p74-compiled-headers.tsv",
+      "sha256": "85bf18355156b8038afce35ded7739a809bb704521c02ca5a0736c15613f56de",
+      "bytes": 7158
+    },
+    "artifacts/mvdm-audit/t483-b-c1-dependencies/p78-mirror-before.json": {
+      "canonical": "artifacts/mvdm-audit/t483-b-c1-dependencies/p77-mirror-after.json",
+      "sha256": "bd690a7377e810762e86a19cc90efdca2d17d37cca458af8329c19e1084f6861",
+      "bytes": 1163
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p217-cldib-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p217-checkpoint.json",
+      "sha256": "f2b956b3399143a32635b250a742f2e24dfc9aa4cca605aff21a2e2550189b3f",
+      "bytes": 22873
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p218-clglobal-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p218-checkpoint.json",
+      "sha256": "ff19f55d8c1454245ec7068d9ae668bec1c0d632e8a1999a962f5795db73eca1",
+      "bytes": 56309
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p220-client-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p220-checkpoint.json",
+      "sha256": "c7c2ff1aee24d0ea3fb343226899458f7f9df8d2df70c95b78814001258cacad",
+      "bytes": 65851
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p221-clmenu-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p221-checkpoint.json",
+      "sha256": "472164c8bb6d4cd74f96139d4f45076314deab764f714d00b4d6a30140b4b65c",
+      "bytes": 52396
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p223-clmsg-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p223-checkpoint.json",
+      "sha256": "40c790d7e7291fbd91d9c031a5f548b2c739a9cbcc2c19977ba301e99003434e",
+      "bytes": 47816
+    },
+    "artifacts/mvdm-audit/t483-remaining-reaudit/p224-clres-review.json": {
+      "canonical": "artifacts/mvdm-audit/t483-remaining-reaudit/batch-p224-checkpoint.json",
+      "sha256": "514ae717a82012b12666ebf55fb086d885e30d745d3e8213ca9d16793c229ed5",
+      "bytes": 77004
+    },
+    "artifacts/research/m0-t318-s2-p56-runtime-r34-session-alignment.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p57-fixed-r33-path-capacity.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p58-fixed-r33-application-path.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p59-fixed-r33-basedvm-publish.json.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p60-fixed-r33-command-current-directory.json.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p65-cvid-timing-provider-observation.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p72-command-ingress-after-host-path-fix.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p72-command-ingress-observation.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p56-fixed-r33-session-alignment.txt.console.txt",
+      "sha256": "46e4e5b3fe2549da0ecfcf8d067ac060b3b8fd132981043eeb66c7c3be875848",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p70-fixed-container-after-binding-audit.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p67-original-bop-ingress.txt.console.txt",
+      "sha256": "8ddd6056514ede737d03b54e10853233256ec8badc8467af03f19d9dc73f413b",
+      "bytes": 4097
+    },
+    "artifacts/research/m0-t327-s2-cpu40-wait-diagnostic.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p72-command-ingress-after-complete-host-path-fix.txt.console.txt",
+      "sha256": "c4082c5c38535f7893c929464f31c3960a19fbf103e66e010989d5d370e2f694",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t327-s3-command-exit-bop-report.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p72-command-ingress-after-complete-host-path-fix.txt.console.txt",
+      "sha256": "c4082c5c38535f7893c929464f31c3960a19fbf103e66e010989d5d370e2f694",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t327-s3-command-exit.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p72-command-ingress-after-complete-host-path-fix.txt.console.txt",
+      "sha256": "c4082c5c38535f7893c929464f31c3960a19fbf103e66e010989d5d370e2f694",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t318-s2-p73-short-root-no-ordinary-child-observation.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p73-short-root-command-config-observation.txt.console.txt",
+      "sha256": "aef6dbd649a6c2d4804704ea92d339308c0562d06c8a903d10b4ad7c86d85122",
+      "bytes": 4096
+    },
+    "artifacts/research/m0-t327-s3-command-exit-short-root.txt.console.txt": {
+      "canonical": "artifacts/research/m0-t318-s2-p73-short-root-command-config-observation.txt.console.txt",
+      "sha256": "aef6dbd649a6c2d4804704ea92d339308c0562d06c8a903d10b4ad7c86d85122",
+      "bytes": 4096
+    },
+    "artifacts/research/t225-s6-reference-inputs-r3/reference-input-manifest.json": {
+      "canonical": "artifacts/research/t225-s6-reference-inputs-r2/reference-input-manifest.json",
+      "sha256": "15567a939faba292a4256481707834e29acedbe404025758c8d6019cdc5a7b07",
+      "bytes": 1619
+    },
+    "artifacts/research/t225-s6-reference-inputs-r4/profile.json": {
+      "canonical": "artifacts/research/t225-s6-reference-inputs-r3/profile.json",
+      "sha256": "cfb9471e05f520f2bab534218a9177fef5089c39282e842219b74dc1caf49d89",
+      "bytes": 2372
+    }
+  },
+  "redirected_markdown": [
+    "artifacts/mvdm-audit/s11-foundation-evidence/idle-comment-integrated/review.md",
+    "artifacts/mvdm-audit/s11-foundation-evidence/win87em-install-gap/review.md",
+    "artifacts/mvdm-audit/s11-live-mirror-delta.md",
+    "artifacts/mvdm-audit/t483-remaining-reaudit/README.md",
+    "docs/etc/evidence/t484-s3-dpmi-contracts.md"
+  ]
+}

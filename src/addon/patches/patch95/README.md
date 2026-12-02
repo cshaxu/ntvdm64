@@ -6,7 +6,7 @@ by Run16, NTSRV, NTVDM, NTVWM or a guest.
 
 - `patch95.c` validates the exact expanded VMM32 input identity, applies only
   the byte ranges in `deltas.h`, validates the exact patched identity, and
-  writes a fresh output file. It also prepares identity-checked kernel and
+  writes a fresh output file. It also prepares identity-checked
   SETVER copies; already-patched inputs produce the same output and unknown
   inputs are rejected. Its DS decompressor is a bounded adaptation of
   `JHRobotics/patcher9x` `pe/ds_decompress.c` revision
@@ -33,3 +33,6 @@ LE fixups, object sizes and all other bytes remain original. This bound image
 requires the paired compat95 provider; it is not a standalone DOS7 update.
 Neither Microsoft binary is committed here. The file regression is
 `test/integration/verify-win95-rmm-binding.ps1`; runtime acceptance is separate.
+
+The former prepare-kernel command is retired. KRNLEXEC.SYS provides DOS
+execution classification without changing KRNL386.EXE.

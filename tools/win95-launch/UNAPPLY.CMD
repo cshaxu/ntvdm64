@@ -26,7 +26,7 @@ if exist "%MOUSE_PATH%.BAK" (
 if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
   move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 5
 )
-for %%F in (VMM32.VXD KRNL386.EXE) do (
+for %%F in (VMM32.VXD) do (
   if exist "%SYSTEM%\%%F.BAK" (
     move /y "%SYSTEM%\%%F.BAK" "%SYSTEM%\%%F" >nul || exit /b 5
   )

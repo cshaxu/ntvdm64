@@ -22,7 +22,7 @@ Final evidence:
   failures, nested fault/interrupt returns, fault rollback and vector14 frames.
 - PM entry:65536 FLAGS combinations plus two descriptor-boundary cases.
 
-The [port receipt](../../../artifacts/build-migration/t484/s3-dpmi-contracts/port-result.json)
+The [port receipt](../../../artifacts/build-migration/t484/s3-callf/port-result.json)
 retains its bounded device/TSS and duplicate-symbol limitations.
 The [initial runtime receipt](../../../artifacts/build-migration/t484/s3-dpmi-contracts/runtime-result.json)
 records the failed PM setup honestly; its

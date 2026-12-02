@@ -59,9 +59,9 @@ package alone owns the cross-owner compatibility matrix.
 Each candidate has its own proposal below. The
 [runtime recovery program](../../proposals/proposal-ntvdm-runtime-recovery-program-20260901.md)
 provides shared background for the runtime candidates. The former queue-head
- [broker candidate](../../proposals/proposal-cross-process-broker-closure-001.md)
+ [broker candidate](../../history/m0-td-retired-proposal-cross-process-broker-closure-001.md)
 has closed with its D01--D07/D10 restoration recorded in the
-[Broker proposal's closure record](../../proposals/proposal-cross-process-broker-closure-001.md).
+[Broker proposal's closure record](../../history/m0-td-retired-proposal-cross-process-broker-closure-001.md).
 The owner-promoted [C-VID accessor proposal](../../proposals/proposal-ccpu40-cvid-accessor-layout-restoration-001.md)
 has now been admitted in Status and is absent from the remaining candidates.
 
@@ -95,7 +95,7 @@ later package merely because an earlier linked component has no runtime proof.
 
 | Next order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Windows 3.1 window appearance — give supported Win16, Win32 and Win64 window-program presentations one classic Windows 3.1 non-client appearance, after proving each visible-window ownership boundary. | [Proposal](../../proposals/proposal-win31-window-appearance-001.md) |
+| 1 | Windows 3.1 window appearance — give supported Win16, Win32 and Win64 window-program presentations one classic Windows 3.1 non-client appearance, after proving each visible-window ownership boundary. | [Proposal](../../history/m0-td-retired-proposal-win31-window-appearance-001.md) |
 | 2 | WOW32 messages, callbacks and task execution — complete this original-owner capability with guest, failure and cleanup tests; inherit the shared program gates. | [Proposal](../../proposals/proposal-wow32-message-task-execution-001.md) |
 | 3 | WOW32 USER objects and shared view — complete this original-owner capability with guest, failure and cleanup tests; inherit the shared program gates. | [Proposal](../../proposals/proposal-wow32-user-objects-shared-view-001.md) |
 | 4 | WOW32 modules, memory and resource aliases — complete this original-owner capability with guest, failure and cleanup tests; inherit the shared program gates. | [Proposal](../../proposals/proposal-wow32-modules-memory-aliases-001.md) |

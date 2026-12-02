@@ -17,11 +17,11 @@ for %%F in ("%TARGET%\WIN.COM" "%SYSTEM%\VMM32.VXD" "%SYSTEM%\KRNL386.EXE" "%SYS
   echo Missing Win95 installation file: %%~F
   exit /b 2
 )
-for %%F in (patch95.exe compat95.sys PIF.EXE INI.EXE MOUSE.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
+for %%F in (patch95.exe compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE MOUSE.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
   echo Missing released component: %RELEASE%\%%F
   exit /b 3
 )
-for %%F in (PIF.EXE INI.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys SETVER.EXE VMM32.W95NEW KERNEL.W95NEW RMM.W95NEW MULTITASK.LAUNCH MULTITASK.INI.BAK MULTITASK.INI.NEW MULTITASK.HASH INSIGNIA.386 NTVDM64.386 TEMP) do if exist "%PATCH%\%%F" (
+for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys SETVER.EXE VMM32.W95NEW RMM.W95NEW MULTITASK.LAUNCH MULTITASK.INI.BAK MULTITASK.INI.NEW MULTITASK.HASH INSIGNIA.386 NTVDM64.386 TEMP) do if exist "%PATCH%\%%F" (
   echo Refusing to overwrite pre-existing PATCH content: %%F
   exit /b 5
 )
@@ -49,10 +49,7 @@ if exist "%MOUSE_PATH%.BAK" (
   echo Existing mouse recovery copy; refusing to take over a prior preparation.
   exit /b 5
 )
-if exist "%SYSTEM%\KRNL386.EXE.BAK" (
-  echo Existing kernel recovery copy.
-  exit /b 5
-)
+
 if exist "%SYSTEM%\VMM32.VXD.BAK" (
   echo Existing VMM32 recovery copy; refusing to take over a prior preparation.
   exit /b 5
@@ -72,8 +69,6 @@ if not exist "%PATCH%\TEMP\" (
 )
 "%RELEASE%\patch95.exe" prepare "%SYSTEM%\VMM32.VXD" "%PATCH%\VMM32.W95NEW" || goto fail
 if not exist "%PATCH%\VMM32.W95NEW" goto fail
-"%RELEASE%\patch95.exe" prepare-kernel "%SYSTEM%\KRNL386.EXE" "%PATCH%\KERNEL.W95NEW" || goto fail
-if not exist "%PATCH%\KERNEL.W95NEW" goto fail
 "%RELEASE%\patch95.exe" prepare-setver "%RELEASE%\SETVER.EXE" "%PATCH%\SETVER.EXE" || goto fail
 "%RELEASE%\patch95.exe" prepare-rmm "%SYSTEM%\IOSUBSYS\RMM.PDR" "%PATCH%\RMM.W95NEW" || goto fail
 
@@ -84,16 +79,13 @@ move /y "%PATCH%\RMM.W95NEW" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || goto fail
 move /y "%SYSTEM%\VMM32.VXD" "%SYSTEM%\VMM32.VXD.BAK" >nul || goto fail
 set "NEW_VMM_BACKUP=1"
 move /y "%PATCH%\VMM32.W95NEW" "%SYSTEM%\VMM32.VXD" >nul || goto fail
-move /y "%SYSTEM%\KRNL386.EXE" "%SYSTEM%\KRNL386.EXE.BAK" >nul || goto fail
-set "NEW_KERNEL_BACKUP=1"
-move /y "%PATCH%\KERNEL.W95NEW" "%SYSTEM%\KRNL386.EXE" >nul || goto fail
 copy /y "%RELEASE%\compat95.sys" "%PATCH%\compat95.sys" >nul || goto fail
 
 move /y "%MOUSE_PATH%" "%MOUSE_PATH%.BAK" >nul || goto fail
 set "NEW_MOUSE_BACKUP=1"
 copy /y "%RELEASE%\MOUSE.DRV" "%MOUSE_PATH%" >nul || goto fail
 
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 copy /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 call "%PATCH%\WIN.CMD" --install || goto fail
 echo Win95 launcher prepared: %PATCH%\WIN.CMD
@@ -145,15 +137,11 @@ if defined NEW_MOUSE_BACKUP if exist "%MOUSE_PATH%.BAK" (
   del /q "%MOUSE_PATH%" >nul 2>nul
   move /y "%MOUSE_PATH%.BAK" "%MOUSE_PATH%" >nul
 )
-if defined NEW_KERNEL_BACKUP if exist "%SYSTEM%\KRNL386.EXE.BAK" (
-  del /q "%SYSTEM%\KRNL386.EXE" >nul 2>nul
-  move /y "%SYSTEM%\KRNL386.EXE.BAK" "%SYSTEM%\KRNL386.EXE" >nul
-)
 if defined NEW_VMM_BACKUP if exist "%SYSTEM%\VMM32.VXD.BAK" (
   del /q "%SYSTEM%\VMM32.VXD" >nul 2>nul
   move /y "%SYSTEM%\VMM32.VXD.BAK" "%SYSTEM%\VMM32.VXD" >nul
 )
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 VMM32.W95NEW KERNEL.W95NEW RMM.W95NEW SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" >nul 2>nul
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS VMM32.W95NEW RMM.W95NEW SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" >nul 2>nul
 if defined NEW_TEMP rmdir "%PATCH%\TEMP" 2>nul
 if defined NEW_PATCH rmdir "%PATCH%" 2>nul
 exit /b 5

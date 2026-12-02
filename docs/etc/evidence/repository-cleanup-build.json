@@ -1,0 +1,32 @@
+{
+  "scope": "owner-approved obsolete repository cleanup",
+  "closedTaskDirectories": 1216,
+  "closedTaskFiles": 329340.0,
+  "closedTaskBytes": 30478915382.0,
+  "oldCopyFiles": 33362,
+  "oldCopyBytes": 1006118565,
+  "totalFiles": 362702.0,
+  "totalBytes": 31485033947.0,
+  "groups": [
+    {
+      "task": "build/t481",
+      "directories": 1,
+      "files": 4.0,
+      "bytes": 208893.0
+    },
+    {
+      "task": "build/t483",
+      "directories": 917,
+      "files": 294831.0,
+      "bytes": 28658316832.0
+    },
+    {
+      "task": "build/t484",
+      "directories": 298,
+      "files": 34505.0,
+      "bytes": 1820389657.0
+    }
+  ],
+  "fullCleanupReceiptSha256": "14F41EFEE1856EA8CF1CA3258B9799CD1D83ECF181CE094DA8DEF505DE903039",
+  "retained": "Persistent caches; current T485; unclassified or separately owned build roots; user installations; original source and media"
+}

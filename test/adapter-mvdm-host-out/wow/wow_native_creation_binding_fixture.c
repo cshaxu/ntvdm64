@@ -112,7 +112,13 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     if (message == WM_NCCREATE) {
         CREATESTRUCTA *cs = (CREATESTRUCTA *)lp;
         ULONG_PTR identity = (ULONG_PTR)cs->lpCreateParams;
-        if (identity < 1 || identity > 5) identity = 0;
+        if (identity < 1 || identity > 5) {
+#ifdef WOW_CREATION_UNWIND_FIXTURE
+            /* The exception and retry cases pass their own creation tokens. */
+            if (identity != 8 && identity != 9)
+#endif
+                identity = 0;
+        }
         if (cs->lpCreateParams == (LPVOID)0x12345677) {
             PWND state = wow_window_client_validate_hwnd(window);
             /* The counted original creator must expose WND before the

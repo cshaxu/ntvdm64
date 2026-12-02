@@ -6,7 +6,7 @@ if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIg
 $bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM')|Out-Null
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
-foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
+foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','KRNLEXEC.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}
 foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE.DRV'){
@@ -37,6 +37,9 @@ try {
   if($LASTEXITCODE){throw 'Invalid PIF'}
   foreach($v in @("PROGRAM=$install\WIN.COM","DIRECTORY=$install","ARGUMENTS=","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
   if(((Get-Content "$dest/CONFIG.NT" -Raw) -match '(?im)^dosonly\s*$') -ne ($dos -eq 1)){throw 'DOSONLY mismatch'}
+  $config=Get-Content "$dest/CONFIG.NT" -Raw
+  $krnl=$config.IndexOf("device=$install\PATCH\KRNLEXEC.SYS")
+  if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\SETVER.EXE")){throw 'Missing or misordered KRNLEXEC driver'}
   $actual=[IO.File]::ReadAllText("$install/SYSTEM.INI")
   foreach($n in 'INSIGNIA.386','NTVDM64.386'){
    $prefix=if($n -eq 'INSIGNIA.386' -or $drivers){''}else{';'}

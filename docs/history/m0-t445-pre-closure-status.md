@@ -21,7 +21,7 @@ See the [S1 closure design](../etc/evidence/m0-t445-s1-installation-design.md).
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T445 S9, Ordinary Mode; single-person implementation then sequential review. |
-| Candidate Proposal | [Window appearance](../proposals/proposal-win31-window-appearance-001.md). |
+| Candidate Proposal | [Window appearance](m0-td-retired-proposal-win31-window-appearance-001.md). |
 | Admission And Approval | Owner accepts S9 P1, requests one additional commit restoring20px demo proportions and removing every generated title prefix, and permits the native-menu animation investigation to remain TODO at T closure. |
 | Objective | Retain delivered20px renderer/menu/About fixes; restore W16Style demo geometry to20px proportions and remove the owner-retired title prefix from all styled windows, preserving original captions and policy propagation; verify and republish. |
 | Non-goals | No guest/mirror edits, new public option, RPC redesign, global theme mutation, NTCON styling, ntvdm.exe appearance owner or unrelated WOW recovery. |

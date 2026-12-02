@@ -1,7 +1,7 @@
 # Win95 launch tools
 
 `APPLY.CMD` prompts for the installed Windows 95 directory and prepares it.
-It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE` and one `WIN.CMD`
+It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS` and one `WIN.CMD`
 into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled.
 
 Run the installed `PATCH\WIN.CMD` to choose DOSONLY (`0` host commands,
@@ -15,8 +15,13 @@ errors stop before launch. Do not reconfigure a running installation.
 Package runtime uses only CMD and released addon tools. Materials come from
 `assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE.DRV`,
 `SETVER.EXE` and the two drivers. The existing identity-checked preparation of
-`SYSTEM\VMM32.VXD` and `SYSTEM\KRNL386.EXE`, their adjacent
+`SYSTEM\VMM32.VXD`, its adjacent
 `.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
+KRNLEXEC.SYS replaces the former KRNL386 NE-pointer patch. The kernel stays
+original; the driver loads after HIMEM and before other compatibility drivers.
+Use an original kernel input. This package does not restore earlier kernel
+patches automatically or consume an unrelated KRNL386.EXE.BAK.
+Unapply older packages with their matching tools before adopting this version.
 The owner-approved RMM binding also prepares `SYSTEM\IOSUBSYS\RMM.PDR`,
 retaining its adjacent `.BAK`. It binds the registered original's
 DOS7 metadata queries to compat95's private block-mapping capability view.

@@ -15,15 +15,21 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Windows 2.03 Setup patch package — establish tools/win203-setup and verify installation, startup, display/input, application interaction, exit and restart. | [Proposal](../proposals/proposal-win203-setup-installation-001.md) |
-| 2 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
-| 3 | WOW multi-window performance recovery — attribute and reduce the latency of SOL Options and other Win16 secondary windows while preserving original callback, identity and lifecycle behavior. | [Proposal](../proposals/proposal-wow-multiwindow-performance-recovery-001.md) |
-| 4 | Windows 95 Setup installation package — prepare a recoverable media copy and run original Setup through a launchable, verified Win95 installation. | [Proposal](../proposals/proposal-win95-setup-installation-001.md) |
-| 5 | Windows 1.01 application launch from the host — classify and launch a selected application through its matching Windows 1.01 guest environment, preserving arguments, environment selection and truthful application lifecycle results. | [Proposal](../proposals/proposal-win101-host-application-launch-001.md) |
-| 6 | Guest Windows / host bidirectional launch routing research — investigate redirecting guest double-click launches to the host and routing MS-DOS VM host-command requests back to guest Windows, with explicit execution-location choices. | [Proposal](../proposals/proposal-win31-bidirectional-launch-routing-001.md) |
-| 7 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
-| 8 | Win3.1 interactive performance root-cause recovery — repair the failed active-interaction measurement path, attribute actual input/IRQ/CCPU/VGA/presentation cost, then change only a proved project-owned bottleneck while retaining independently correct optimizations. | [Proposal](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
-| 10 | Windows 95 restart into MS-DOS — support real localized Exit-to-DOS PIF creation and the independent interactive DOS-return/re-entry lifecycle; transferred out of the XP migration by owner direction. | [Proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md) |
+| 1 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
+| 2 | WOW multi-window performance recovery — attribute and reduce the latency of SOL Options and other Win16 secondary windows while preserving original callback, identity and lifecycle behavior. | [Proposal](../proposals/proposal-wow-multiwindow-performance-recovery-001.md) |
+| 3 | Windows 95 Setup installation package — prepare a recoverable media copy and run original Setup through a launchable, verified Win95 installation. | [Proposal](../proposals/proposal-win95-setup-installation-001.md) |
+| 4 | Guest Windows / host bidirectional launch routing research — investigate redirecting guest double-click launches to the host and routing MS-DOS VM host-command requests back to guest Windows, with explicit execution-location choices. | [Proposal](../proposals/proposal-win31-bidirectional-launch-routing-001.md) |
+| 5 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
+| 6 | Win3.1 interactive performance root-cause recovery — repair the failed active-interaction measurement path, attribute actual input/IRQ/CCPU/VGA/presentation cost, then change only a proved project-owned bottleneck while retaining independently correct optimizations. | [Proposal](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
+| 7 | Windows 95 restart into MS-DOS — support real localized Exit-to-DOS PIF creation and the independent interactive DOS-return/re-entry lifecycle; transferred out of the XP migration by owner direction. | [Proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md) |
+
+The owner confirms the Windows 2.03 Setup patch package is complete and removes
+it from the queue. Its [proposal](../proposals/proposal-win203-setup-installation-001.md)
+is retained for traceability, not pending work.
+
+The owner cancels the Windows 1.01 host-application launch candidate and removes
+it from the queue. Its [proposal](../proposals/proposal-win101-host-application-launch-001.md)
+is historical planning material, not pending work.
 
 The external system launch loader candidate was removed from the queue.
 Its proposal remains as historical planning material; it is not pending.
@@ -56,7 +62,7 @@ update does not change the active packet.
 
 [Prior planning and unresolved audit-family mapping](../etc/operations/queue-planning-history.md)
 are retained as supporting history, not additional queued or admitted tasks.
-The [closed broker proposal](../proposals/proposal-cross-process-broker-closure-001.md)
+The [closed broker proposal](../history/m0-td-retired-proposal-cross-process-broker-closure-001.md)
 also remains linked for requirement traceability; it is not a queued candidate.
 
 The guest multitasking bridge task is closed; see [closed multitask task](CURRENT.md#recent-m0-closures). Remaining candidates retain their relative order.
@@ -68,7 +74,7 @@ limitations for traceability. It is not an additional queued task, and its
 historical inventory coverage does not create pending work. The candidates above retain their current scope and order.
 
 The mirror-diff audit/minimization and component ownership task is
-[closed](CURRENT.md#recent-m0-closures). Its [proposal](../proposals/proposal-unconnected-mirror-diff-cleanup-001.md)
+[closed](CURRENT.md#recent-m0-closures). Its [proposal](../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md)
 is historical; retained decisions remain explicit. Remaining candidates keep their order.
 
 The former windowed DOS text candidate was handled by [closed multitask task](CURRENT.md#recent-m0-closures); it is not a separate queued task.

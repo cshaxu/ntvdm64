@@ -47,6 +47,6 @@ Exact S11 product hashes and final-build observations remain in its evidence.
 - Full WOW/debugger and WRITE workload restoration retain their separate
   queued owners. The x87 layout candidate remains distinct from video accessors.
 
-The [Broker proposal](../proposals/proposal-cross-process-broker-closure-001.md)
+The [Broker proposal](m0-td-retired-proposal-cross-process-broker-closure-001.md)
 and [working plan](../etc/operations/m0-t412-broker-restoration-plan.md) are
 retained historical requirements/evidence pointers, not an active T packet.

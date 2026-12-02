@@ -1,6 +1,10 @@
 # Supporting Material
 
-[Production queue/state audit](evidence/queue-state-audit.md) records the completed source lifecycle review.
+[SFTCON Setup-package release](evidence/sftcon-setup-release.md) records the main-worktree driver build/publication and NE-only Win30/Win31 Setup packages awaiting manual acceptance.
+
+[SFTCON Win3.1 test candidate](evidence/sftcon-win31-test.md) records the owner-requested independent DOS driver, restored original SFT probes, and standard/enhanced-mode test results.
+
+[Production queue/state audit](evidence/queue-state-audit.md) records the owner-requested runtime inventory, concrete cleanup findings and completed source lifecycle review (production repairs remain pending).
 
 [Win30 ROM/UMB boundary repair](evidence/t485-s1/s23-win30-rom-umb-repair.md) records the active fullscreen-font investigation and final-package verification status.
 
@@ -2692,6 +2696,19 @@ post-publication targeted checks.
 
 - [S23 P89 delivery](evidence/t485-s1/s23-p89-result.json).
 
+[Repository cleanup](evidence/repository-cleanup.md) records retired entrypoints, dead fixtures, archived proposals, duplicate-evidence aliases and reviewed local-output cleanup.
+
+Archived proposal records (historical rationale, not executable plans):
+
+- [proposal-bop-internal-dependency-closure-001](../history/m0-td-retired-proposal-bop-internal-dependency-closure-001.md)
+- [proposal-cross-process-broker-closure-001](../history/m0-td-retired-proposal-cross-process-broker-closure-001.md)
+- [proposal-mvdm-host-support-reintegration-001](../history/m0-td-retired-proposal-mvdm-host-support-reintegration-001.md)
+- [proposal-rebootstrap-historical-interface-adapter-recovery-001](../history/m0-td-retired-proposal-rebootstrap-historical-interface-adapter-recovery-001.md)
+- [proposal-softpc-pre-bop-startup-continuity-001](../history/m0-td-retired-proposal-softpc-pre-bop-startup-continuity-001.md)
+- [proposal-unconnected-mirror-diff-cleanup-001](../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md)
+- [proposal-win31-window-appearance-001](../history/m0-td-retired-proposal-win31-window-appearance-001.md)
+- [proposal-cpu40-package-stage-observation-001](../history/m0-td-retired-proposal-cpu40-package-stage-observation-001.md)
+
 - [S23 P91 WOW shell and shim review](evidence/t485-s1/s23-wow-shell-shim-review.md).
 
 - [S23 P91 delivery](evidence/t485-s1/s23-p91-result.json).
@@ -2765,10 +2782,15 @@ post-publication targeted checks.
 - [S24 P14 invocation-owned tracing](evidence/t485-s24/p14.md).
 - [S24 P16 native startup rollback](evidence/t485-s24/p16.md).
 - [S24 P17 Monitor input-mode restoration](evidence/t485-s24/p17.md).
+
 - [S24 P18 standard-stream cleanup](evidence/t485-s24/p18.md).
+
 - [S24 P19 unreachable frontend cleanup](evidence/t485-s24/p19.md).
+
 - [S24 P20 production snapshot consolidation](evidence/t485-s24/p20.md).
+
 - [S24 P21 native result lookup](evidence/t485-s24/p21.md).
+
 - [S24 P22 connection failure cleanup](evidence/t485-s24/p22.md).
 
 - [S24 P23 DOS observation retirement](evidence/t485-s24/p23.md).
@@ -2799,4 +2821,8 @@ post-publication targeted checks.
 
 - [S24 P36 class capture disposition](evidence/t485-s24/p36.md).
 
+- [KRNLEXEC guest launch addon](evidence/krnlexec-release.md).
+
 - [S24 P37 task-close completion](evidence/t485-s24/p37.md).
+
+- [S24 integrated side-session review](evidence/t485-s24/integration-audit.md).

@@ -14,7 +14,7 @@
   "file" : "compat95.sys",
   "id" : "win95-compat",
   "kind" : "dos-character-driver",
-  "source" : "src/addon/compat95/compat95.asm",
+  "source" : "src/addon/compat95-sys/compat95.asm",
   "sourceSha256" : "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E",
   "sources" :
   [
@@ -63,16 +63,35 @@
   "verifiedScope" : "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified."
 ,
 "sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
+,
+{
+  "acceptance" : "candidate",
+  "architecture" : "i386-real-mode",
+  "file" : "SFTCON.SYS",
+  "id" : "sftcon",
+  "kind" : "dos-character-driver",
+  "source" : "src/addon/sftcon-sys/sftcon.asm",
+  "sourceSha256" : "657CD3F789F79436A5A66CC891C099DCE893A0111E6D22158B9F62CBEDDC0951"
+,
+"sha256":"BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D"}
+,
+{
+  "acceptance" : "candidate",
+  "file" : "KRNLEXEC.SYS",
+  "id" : "krnlexec",
+  "source" : "src/addon/krnlexec-sys/krnlexec.asm",
+  "sourceSha256" : "7C0FD10E3C5F60AB7148BEB569A078F7DBD40E7E9D7BBA30E946A6E41BADB068",
+  "validation" : "Passed instruction tests, real NTDOS EXEC and Win3.1 standard/enhanced startup; full Setup and Win95 manual acceptance pending"
+,
+"sha256":"0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
 ,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}
 ,{"id":"ini","file":"INI.EXE","architecture":"amd64","sha256":"2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5","source":"src/addon/tools-exe/ini/ini.c","sourceSha256":"314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"}
 ,{"id":"lnk","file":"LNK.EXE","architecture":"amd64","sha256":"D90E386DA1E5830030373CABAB98108076D38D628EAA79011BDA53A2E9BB8E46","source":"src/addon/tools-exe/lnk/lnk.c","sourceSha256":"5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9"}
 ,{"id":"szdd","file":"SZDD.EXE","architecture":"amd64","sha256":"EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027","source":"src/addon/tools-exe/szdd/szdd.c","sourceSha256":"2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0"}
-,{"id":"patch30","file":"patch30.exe","architecture":"amd64","sha256":"FD4BD6676708B53A6DFB5CABC8405EA8CB4A1A43404A692A4DDBE7A1A822F1B2","source":"src/addon/patches/patch30/patch30.c","sourceSha256":"53143E8C5D592DB0BC9A3EE1AACFCD92292753A8B25853F1E86E41ED0EE8BC6F"}
-,{"id":"patch31","file":"patch31.exe","architecture":"amd64","sha256":"BBD74DA255B8490254610FEFEEFE5E6166101AB147D190C658C62931746ECE18","source":"src/addon/patches/patch31/patch31.c","sourceSha256":"2CCC44725EBA2594FDA16BC2492CFBEFEC5106A99C018B4CB41B29A4337AE092"}
 ,{"id":"path31","file":"path31.exe","architecture":"amd64","sha256":"55776412EA3D06E136C3B738C7B622CDA0C7DCDF48C22EF6D6F7EAC36E47B3E8","source":"src/addon/patches/path31/path31.c","sourceSha256":"04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"}
-,{"id":"patch95","file":"patch95.exe","architecture":"amd64","sha256":"559254B4A94E82DF50E0C23298E92573434C5E81CFB4A4C6BC42798C9B852739","source":"src/addon/patches/patch95/patch95.c","sourceSha256":"4273E671140EE62FB4DC246E67F654E75AEBAD2B3F308A262910041CA6D3F418"}
+,{"id":"patch95","file":"patch95.exe","architecture":"amd64","sha256":"DEC85986B1B4D12C0F6D7485BA14A0AB1940232F7D29CE0B3F9A782A5CB6CC5E","source":"src/addon/patches/patch95/patch95.c","sourceSha256":"016DE2A35B7EB7FB02CE9C70CB4F50A0012763B95C14C3203EE27DE3D4630C52"}
 ,{"id":"path95","file":"path95.exe","architecture":"amd64","sha256":"A8BAE60971A401C268565356D1A3D05336023126FD541AB9DA2C6143B00E27D3","source":"src/addon/patches/path95/path95.c","sourceSha256":"065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A"}
 ,{"id":"pif","file":"PIF.EXE","architecture":"amd64","sha256":"8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"}
 ]}

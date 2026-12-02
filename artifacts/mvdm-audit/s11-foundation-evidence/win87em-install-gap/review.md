@@ -42,7 +42,7 @@ A subsequent same-package single-file absence run extended only the test
 observer's owned-dialog reporting. It captured the dialog body
 `Cannot find WIN87EM.DLL` and again observed no Calculator main window; the
 [negative receipt](win87em-absence-error-details.txt) and its ten-image
-[manifest](win87em-absence-error-details-manifest.json) are retained. All ten
+[manifest](../current-wow32-real-loader/manifest.json) are retained. All ten
 host hashes match the published release. This identifies the missing module
 reported in the isolated control, not the precise file chosen by the loader
 in the complete-package run or the behavior of the other 14 missing files.

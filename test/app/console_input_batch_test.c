@@ -77,6 +77,10 @@ static int verify_registration(void)
     COORD extent = {2, 1};
     PVOID state = NULL, buffer = NULL, original;
     DWORD bytes = 99;
+    HANDLE error_event;
+    BOOL registered;
+    typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
+        DWORD, LPDWORD, PVOID *, LPWSTR, DWORD, COORD, PVOID *);
 
     CHECK(!InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect));
     CHECK(GetLastError() == ERROR_INVALID_HANDLE);
@@ -86,8 +90,12 @@ static int verify_registration(void)
     CHECK(GetLastError() == ERROR_INVALID_HANDLE);
 
     context.state = COMPAT_HOST_CONTEXT_ACTIVE;
-    CHECK(RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0,
-        &bytes, &state, NULL, 0, extent, &buffer));
+    error_event = CreateEventW(NULL, TRUE, FALSE, NULL);
+    CHECK(error_event != NULL);
+    registered = RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, error_event, 0,
+        &bytes, &state, NULL, 0, extent, &buffer);
+    CHECK(CloseHandle(error_event));
+    CHECK(registered);
     CHECK(bytes == 0 && state == NULL && buffer != NULL);
     original = buffer;
     ((BYTE *)buffer)[0] = 'K';
@@ -105,6 +113,7 @@ static int verify_registration(void)
     CHECK(compat_host_context_unbind(&context));
     compat_host_context_dispose(&context);
     puts("PASS registration, unregister backing lifetime and invalidation fallback");
+    CHECK(_Generic(&RegisterConsoleVDM, xp_register_console_vdm: 1, default: 0));
     return 0;
 }
 static void reset(DWORD count)

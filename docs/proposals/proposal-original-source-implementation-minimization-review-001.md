@@ -20,7 +20,7 @@ claim and does not pre-authorize unrelated architectural changes.
 
 This candidate is an independent audit after
 [implementation of the existing DOS16 and WOW32 inventories](proposal-mvdm-whole-closure-recovery-001.md)
-and [mirror-diff review](proposal-unconnected-mirror-diff-cleanup-001.md).
+and [mirror-diff review](../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md).
 All three serve the same goals: maximize justified original integration while
 excluding ineligible original parts, and minimize mirror differences and
 autonomous implementation without losing verified capabilities. This task

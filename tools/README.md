@@ -16,11 +16,13 @@ are provenance-bound inputs, not project-generated release copies.
 | win95-launch | Offline Win95 preparation and journaled restoration. |
 | win95-path | Offline Win95 path migration and restoration. |
 | win101-setup | Win1.01 media-copy preparation and launch profiles. |
+| win203-setup | Win2.03 media-copy preparation and launch profiles. |
+| win30-setup | Win3.0 media-copy preparation and three-mode launch profiles. |
 
 The project-owned native/driver sources are indexed in
 [src/addon](../src/addon/README.md). Scripts consume released components;
 PIF/HASH documentation belongs with those source components. The original
-SETVER.EXE supplied to win101-setup remains a separately retained input.
+SETVER.EXE is retained once in assets/release and shared by the setup packages.
 These operator workflows do not authorize changes to original supplied media
 or recompilation of original Microsoft guests; apply the
 [source policy](../docs/etc/operations/policy/source-policy.md).
@@ -131,9 +133,23 @@ The former New-T310OriginalSoftpcNinja.ps1 was retired after its five remaining
 test consumers were migrated or removed as obsolete. Current call chains,
 declared manual entrypoints and evidence dependencies determine retention.
 
-The retained historical/, import/, observation/ and research/ directories,
-and dated one-off probe scripts, are assessed in the
-[directory review](../artifacts/mvdm-audit/tool-directory-review.md).
-Archive obsolete tool closures with their old consumers, manifests and
-provenance; never move a producer alone and leave live callers behind.
+Superseded task-specific generators, completed documentation migrations and retired
+startup probes have been removed. Their former implementations remain in Git.
+Current build/publication, Full verification, architecture checks and native
+probe entrypoints remain. The current XP audit still uses the guest archive
+inspector, object comparator and mirror-diff inventory.
 They do not grant an exception to the current guest-immutability policy.
+
+## Current cleanup boundary
+
+The owner-requested cleanup removed 76 obsolete scripts (370,505 bytes):
+55 audit producers/checks, 19 governance migration/export scripts and two
+retired startup probes. No current tracked build/test/authority caller remains;
+the current T485 build-script consumers were checked separately. Git retains
+the removed implementations; historical reports are not executable callers.
+Windows patch/path packages, production build/publication and reusable checks
+remain. tools/opennt is a previously owner-retained original asset collection,
+not a current production compiler dependency; it was not removed in this pass.
+
+The retired fixed-container startup observer and unused SoftPC composition
+candidate inspector are retained in Git history, not as current entrypoints.

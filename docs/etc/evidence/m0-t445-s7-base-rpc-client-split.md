@@ -311,7 +311,7 @@ permission to override host protection.
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T445 S7, Ordinary Mode; one implementer with sequential review. |
-| Candidate Proposal | [Window appearance](../../proposals/proposal-win31-window-appearance-001.md). |
+| Candidate Proposal | [Window appearance](../../history/m0-td-retired-proposal-win31-window-appearance-001.md). |
 | Admission And Approval | Owner requests a new S to replace the frontend-only conditional experiment with separate core and launch-style source/link closures. |
 | Objective | NTCON links only BaseSrv connection, frontend/control and resource-transfer mechanics; launch/execution clients separately link style request/delivery/query state, with no OPENNT_BASE_RPC_FRONTEND_ONLY switch. |
 | Non-goals | No security exclusion, obfuscation, new launcher semantics, separate-WOW ingress expansion, automatic retro renderer, original mirror or guest changes. |

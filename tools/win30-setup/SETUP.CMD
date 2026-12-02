@@ -14,7 +14,7 @@ where run16 >nul 2>nul || (
   exit /b 2
 )
 set "RUN16="
-for /f "delims=" %%I in ('where run16.exe') do if not defined RUN16 set "RUN16=%%I"
+for /f "delims=" %%I in ('where run16') do if not defined RUN16 set "RUN16=%%I"
 for %%I in ("%RUN16%") do set "RUNTIME=%%~dpI"
 pushd "%~dp0.." || (
   echo Cannot enter the original Setup media directory.
@@ -23,10 +23,12 @@ pushd "%~dp0.." || (
   exit /b 3
 )
 for %%I in (".") do set "MEDIA=%%~fI"
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 WIN.CMD) do if not exist "%~dp0%%F" (echo Missing setup component: %%F& popd& exit /b 3)
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS WIN.CMD) do if not exist "%~dp0%%F" (echo Missing setup component: %%F& popd& exit /b 3)
 >"%TEMP%\CONFIG.NT" echo dos=high, umb
 >>"%TEMP%\CONFIG.NT" echo device=%%SystemRoot%%\system32\himem.sys
 >>"%TEMP%\CONFIG.NT" echo files=128
+>>"%TEMP%\CONFIG.NT" echo device=%~dp0KRNLEXEC.SYS
+>>"%TEMP%\CONFIG.NT" echo device=%~dp0SFTCON.SYS
 >>"%TEMP%\CONFIG.NT" echo dosonly
 >"%TEMP%\AUTOEXEC.NT" echo @echo off
 >>"%TEMP%\AUTOEXEC.NT" echo SET PATH=%MEDIA%;%%SystemRoot%%\system32
@@ -63,9 +65,9 @@ for %%I in ("%INSTALLROOT%") do set "INSTALLROOT=%%~fI"
 set "DEST=%INSTALLROOT%\PATCH"
 if not exist "%~dp0PIF.EXE" (echo Missing PIF.EXE.& exit /b 3)
 for %%F in (SYSTEM\MOUSE.DRV SYSTEM\DOSX.EXE SYSTEM\KRNL386.EXE SYSTEM\WIN386.EXE SYSTEM.INI) do if not exist "%INSTALLROOT%\%%F" (echo Missing installed file: %%F& exit /b 5)
-for %%F in (WIN.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%~dp0%%F" (echo Missing setup component: %%F& exit /b 3)
+for %%F in (WIN.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%~dp0%%F" (echo Missing setup component: %%F& exit /b 3)
 if not exist "%DEST%\" mkdir "%DEST%" || exit /b 4
-for %%F in (WIN.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do copy /y "%~dp0%%F" "%DEST%\%%F" >nul || exit /b 5
+for %%F in (WIN.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y "%~dp0%%F" "%DEST%\%%F" >nul || exit /b 5
 call "%DEST%\WIN.CMD" --install
 set "patch_result=%errorlevel%"
 if "%patch_result%"=="0" for %%F in (WINSTD.CMD WIN386.CMD WINSTD.PIF WIN386.PIF) do if exist "%DEST%\%%F" del /q "%DEST%\%%F" || exit /b 5

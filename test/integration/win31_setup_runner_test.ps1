@@ -15,9 +15,10 @@ New-Item -ItemType Directory -Path $root | Out-Null
 $package = Join-Path $root 'package'
 Copy-Item -LiteralPath $source -Destination $package -Recurse
 $shim = Join-Path $root 'shim'; New-Item -ItemType Directory -Path $shim | Out-Null
+$log = Join-Path $root 'run16-args.txt'
 @"
 @echo off
-echo %* > "%NTVDM_WIN31_RUNNER_LOG%"
+echo %* > "$log"
 exit /b 37
 "@ | Set-Content -LiteralPath (Join-Path $shim 'run16.cmd') -Encoding ASCII
 $log = Join-Path $root 'run16-args.txt'
@@ -28,9 +29,9 @@ try {
     if($p.ExitCode -ne 37) {throw "SETUP.CMD did not preserve run16 exit code: $($p.ExitCode)"}
 } finally {$env:PATH = $savedPath; Remove-Item Env:NTVDM_WIN31_RUNNER_LOG -ErrorAction SilentlyContinue; Remove-Item Env:NTVDM_SETUP_TEST_NO_PAUSE -ErrorAction SilentlyContinue}
 if(!(Test-Path -LiteralPath $log)) {throw 'SETUP.CMD did not invoke PATH run16'}
-if((Get-Content -LiteralPath $log -Raw).Trim() -ne 'command /c SETUP.EXE') {throw 'SETUP.CMD did not launch the DOS COMMAND setup entry'}
+if((Get-Content -LiteralPath $log -Raw).Trim().Trim('"') -ine "$package\PATCH\TEMP\SETUP.PIF") {throw 'SETUP.CMD did not launch its driver-enabled PIF'}
 $entry = Get-Content -LiteralPath "$package\PATCH\SETUP.CMD" -Raw
-if($entry -match '(?i)powershell|\.ps1|SETUP\.PIF') {throw 'SETUP.CMD retains a PowerShell or Win16-installer dependency'}
+if($entry -match '(?i)powershell|\.ps1') {throw 'SETUP.CMD retains a PowerShell or Win16-installer dependency'}
 foreach($name in @('SETUP.PIF','CONFIG.NT','AUTOEXEC.NT','WORK')) {if(Test-Path -LiteralPath "$package\PATCH\$name") {throw "SETUP.CMD unexpectedly generated a setup artifact: $name"}}
 if(Test-Path -LiteralPath "$package\PATCH\TEMP") {throw 'Empty Setup temporary directory was not removed'}
-'PASS SETUP.CMD invokes PATH run16 on DOS COMMAND /c SETUP.EXE, preserves its result and uses package-local TEMP'
+'PASS SETUP.CMD invokes PATH run16 on the driver-enabled SETUP.PIF, preserves its result and uses package-local TEMP'

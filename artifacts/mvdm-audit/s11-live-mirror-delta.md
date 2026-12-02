@@ -38,7 +38,7 @@ The subsequent pending `PushInt` stack-limit candidate retains the same row
 counts and 98.11% textual estimate; the refreshed CSV SHA-256 is
 `0D102FA8553EE5691750099025D2676761A0CC70DDDEF9E00F6CCCDB38BB5CB8`.
 This is source matching, not behavior or coverage.
-The candidate's independent [C/H inventory check](s11-swint-limit-evidence/mirror-audit.txt)
+The candidate's independent [C/H inventory check](s11-dpmi-mapped-code-evidence/mirror-coverage.txt)
 found 1,794 listed paths, no unlisted differences or stale estimates, and no
 recorded C/H differences classified other than partial. Its 278 role-pending,
 195 guest-target and 72 tool/scaffold entries still need scoped disposition.

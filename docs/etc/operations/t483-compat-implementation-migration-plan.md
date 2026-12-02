@@ -16,7 +16,7 @@ the named repository sources and isolated test-owned processes. Preserve
 original behavior and immutable guest binaries; no Computer Use.
 
 [Current](../../states/CURRENT.md) is the sole active packet.
-[Proposal](../../proposals/proposal-unconnected-mirror-diff-cleanup-001.md)
+[Proposal](../../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md)
 records the approved scope. This worklist belongs to the current T, not the
 candidate T Queue. Only the current S is active; later S entries are planned.
 

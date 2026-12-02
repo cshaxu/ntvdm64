@@ -4,7 +4,7 @@ $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned root required'}
 $source=(Resolve-Path $Win95Source).Path
-if((Get-FileHash "$repo/assets/release/SETVER.EXE").Hash -ne (Get-FileHash "$repo/tools/win101-setup/SETVER.EXE").Hash){throw 'Released SETVER differs from the preserved original'}
+if((Get-FileHash "$repo/assets/release/SETVER.EXE").Hash -ne '7D8B0765C302358117186D93283AB70D2D0DC72852757AFB4CFEECA69FD74653'){throw 'Released SETVER differs from the preserved original'}
 New-Item -ItemType Directory $root|Out-Null
 $oldPath=$env:PATH
 try {

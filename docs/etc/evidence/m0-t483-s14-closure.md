@@ -40,7 +40,7 @@ implementation migration. The broader C-layer cleanup remains active.
 | Applicable Rules | Six-layer architecture, original-first source policy, coding/execution/documentation rules and approved implementation migration. |
 | Verification | Cached full x86/x64/reference builds; dual11-image publication and22 hashes; affected memory/lease/page-domain and isolated guest tests; governance and relative links; commit and push. |
 | Asset Needs | Existing fixed OpenNT baseline, cached graphs and approved immutable guest fixtures. |
-| Candidate Proposal | [T483 parent proposal](../../proposals/proposal-unconnected-mirror-diff-cleanup-001.md) |
+| Candidate Proposal | [T483 parent proposal](../../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md) |
 | Identifier Mode | M0 T483 S14, Ordinary Mode. |
 | Admission And Approval | Owner approved sequential implementation migration on2026-11-19. S13 first-chain verification completed; S14 admitted at its closure delivery. Later S remain planned. |
 | Non-goals | No guest modification/rebuild, whole-session/core migration, duplicate TLS/state machine, private outer implementation dependency or forwarding-only completion. |

@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI SYSTEM\MOUSE.DRV) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
 set "MULTITASK=0"
@@ -41,6 +41,8 @@ if "%MODE%"=="2" set "TITLE=Windows 3.0 Real"
 >>"%WORK%\CONFIG.NT" echo dos=high, umb
 >>"%WORK%\CONFIG.NT" echo device=%%SystemRoot%%\system32\himem.sys
 >>"%WORK%\CONFIG.NT" echo files=128
+>>"%WORK%\CONFIG.NT" echo device=%PATCH%KRNLEXEC.SYS
+>>"%WORK%\CONFIG.NT" echo device=%PATCH%SFTCON.SYS
 >>"%WORK%\CONFIG.NT" echo switches=/w
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off

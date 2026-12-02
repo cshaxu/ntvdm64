@@ -1,7 +1,7 @@
 # T480 mirror-diff review plan
 
 Owner admission: queue head, latest main157c31855, dedicated worktree.
-The [proposal](../../proposals/proposal-unconnected-mirror-diff-cleanup-001.md)
+The [proposal](../../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md)
 supplies the review method; [Current](../../states/CURRENT.md) alone owns the active S.
 Main T479 remains independently active. Historical proposal queue positions
 are superseded by this admission and the current queue.

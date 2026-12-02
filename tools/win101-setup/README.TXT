@@ -12,7 +12,7 @@ Windows 1.01 NTVDM installer patch
 4. Run installed PATCH\WIN.CMD. It resolves run16 from PATH.
 
 Media PATCH contains only SETUP.CMD, PIF.EXE, HASH.EXE and SETVER.EXE. APPLY.CMD
-gets PIF.EXE, HASH.EXE and MOUSE.DRV from the repository release directory;
+gets PIF.EXE, HASH.EXE, SETVER.EXE and MOUSE.DRV from the repository release directory;
 its tool directory does not retain duplicate utility or mouse-driver copies. Its transient
 PIF/configuration files are removed on normal return, including an original
 Setup failure.

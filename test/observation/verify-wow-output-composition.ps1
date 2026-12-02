@@ -1,5 +1,6 @@
 param(
-    [string]$BuildRoot = 'build/M0-T420/S40/provider-stdcall-r1',
+    [string]$BuildRoot = 'build/.ninja/msvc-x86-release/wow32',
+    [string]$XpRoot = 'O:/repos.external/winxpscodes',
     [switch]$RequireLocalRegistration
 )
 $ErrorActionPreference = 'Stop'
@@ -8,14 +9,14 @@ $build = (Resolve-Path (Join-Path $root $BuildRoot)).Path
 if (!$build.StartsWith(($root + '\build\'), [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Select a repository build root.'
 }
-$source = 'O:/repos.external/OpenNT/windows/core/ntuser/client/client.c'
-if ((Get-FileHash $source).Hash -ne '787EDA33785A87CE9E71202C97B5913E2857F7106FED5BB97103049B1D5E3472') {
-    throw 'Original USER registration source changed.'
-}
-$text = [IO.File]::ReadAllText($source)
-$start = $text.IndexOf('DWORD UserRegisterWowHandlers(')
-$end = $text.IndexOf('return (DWORD)&gSharedInfo;', $start)
-if ($start -lt 0 -or $end -le $start) { throw 'Original registration boundary changed.' }
+$revision = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89'
+$source = 'Source/XPSP1/NT/windows/core/ntuser/client/client.c'
+$text = (& git -C $XpRoot cat-file blob "${revision}:$source") -join "`n"
+if ($LASTEXITCODE) { throw 'Pinned XP registration source unavailable.' }
+$start = $text.IndexOf('ULONG_PTR UserRegisterWowHandlers(')
+if ($start -lt 0) { throw 'XP registration entry missing.' }
+$end = $text.IndexOf('return (ULONG_PTR)&gSharedInfo;', $start)
+if ($end -le $start) { throw 'XP registration return missing.' }
 $assignments = [regex]::Matches($text.Substring($start, $end - $start),
     'apfnWowOut->(pfn\w+)\s*=\s*(\w+)\s*;')
 $header = [IO.File]::ReadAllText((Join-Path $root 'src/non-mvdm/public/internal/windows/inc/wowuserp.h'))
@@ -29,19 +30,15 @@ if ($assignments.Count -ne 20 -or $fields.Count -ne 20 -or
     @(Compare-Object $names $fields).Count -ne 0) { throw 'Output ABI/source slots do not match.' }
 $bridgePath = Join-Path $root 'src/compat/wow_user_registration_bridge.c'
 $bridge = [IO.File]::ReadAllText($bridgePath)
-$profile = (& (Join-Path $PSScriptRoot 'verify-wow-user-profile.ps1')) | ConvertFrom-Json
-$buildInfo = [regex]::Match($bridge, 'output->dwBldInfo\s*=\s*0x([0-9a-fA-F]{8})u;')
-if (!$buildInfo.Success -or $buildInfo.Groups[1].Value -ine $profile.userRegistration.buildInfo) {
-    throw 'Registration build/layout identity differs from the pinned immutable USER consumer.'
-}
-$bridgeStart = $bridge.IndexOf('DWORD WINAPI UserRegisterWowHandlers(')
-if ($bridgeStart -lt 0) { throw 'Local registration bridge is missing.' }
-$bridgeEnd = $bridge.IndexOf('return shared;', $bridgeStart)
-if ($bridgeEnd -le $bridgeStart) { throw 'Local registration bridge return boundary changed.' }
-$bridgeAssignments = @([regex]::Matches($bridge.Substring($bridgeStart, $bridgeEnd - $bridgeStart),
-    'output->(pfn\w+)\s*=\s*([^;]+);') | ForEach-Object {
-        [pscustomobject]@{ slot = $_.Groups[1].Value; target = $_.Groups[2].Value.Trim() }
-    })
+$surface = (& (Join-Path $PSScriptRoot 'verify-wow32-registration-surface.ps1') -RepositoryRoot $root) | ConvertFrom-Json
+$ownerPath = Join-Path $root 'src/non-mvdm/windows/core/ntuser/client/clglobal.c'
+$ownerText = [IO.File]::ReadAllText($ownerPath)
+if (!$bridge.Contains('provider->exchange(input, output);')) { throw 'Registration no longer calls the provider exchange.' }
+$exchange = [regex]::Match($ownerText, '(?ms)^void WINAPI wow_original_registration_exchange\(.*?^}')
+if (!$exchange.Success) { throw 'Registration exchange missing.' }
+$bridgeAssignments = @([regex]::Matches($exchange.Value, 'output->(pfn\w+)\s*=\s*([^;]+);') | ForEach-Object {
+    [pscustomobject]@{ slot = $_.Groups[1].Value; target = $_.Groups[2].Value.Trim() }
+})
 if ($bridgeAssignments.Count -ne 20 -or
     @(Compare-Object @($bridgeAssignments.slot) $fields).Count -ne 0 -or
     @($bridgeAssignments | Where-Object { [string]::IsNullOrWhiteSpace($_.target) }).Count -ne 0) {
@@ -52,10 +49,9 @@ $map = [IO.File]::ReadAllText($mapPath)
 $bindings = @{
     pfnServerLoadCreateCursorIcon = 'wow_private_user_load_create_cursor_icon'
     pfnServerLoadCreateMenu = 'wow_private_user_load_create_menu'
-    pfnWOWGetIdFromDirectory = 'wow_private_user_get_id_from_directory'
     pfnGetMenuIndex = 'wow_private_user_get_menu_index'
     pfnWowGetDefWindowProcBits = 'wow_private_user_get_def_window_proc_bits'
-    pfnFillWindow = 'wow_edit_FillWindow'
+    pfnFillWindow = 'registered_fill_window'
 }
 # A recovered core has a different ABI from the output-table callback. Its
 # presence is useful recovery evidence, never permission to assign the slot.
@@ -96,7 +92,10 @@ $rows = @($assignments | ForEach-Object {
 })
 [ordered]@{
     kind = 'composition-observation-not-runtime-acceptance'
-    originalRegistrationSHA256 = (Get-FileHash $source).Hash
+    originalRegistrationRevision = $revision
+    originalRegistrationSource = $source
+    localExchangeSHA256 = (Get-FileHash $ownerPath).Hash
+    registrationSurface = $surface.result
     localRegistrationBridgeSHA256 = (Get-FileHash $bridgePath).Hash
     providerSHA256 = (Get-FileHash (Join-Path $build 'wow32.dll')).Hash
     mapSHA256 = (Get-FileHash $mapPath).Hash

@@ -12,7 +12,7 @@ Closure evidence: [installation design](m0-t445-s1-installation-design.md).
 | Field | Record |
 | --- | --- |
 | Identifier Mode | `M0 T445 S1`, Ordinary Mode; one implementer with a separate final review pass. |
-| Candidate Proposal | [Windows 3.1 window appearance](../../proposals/proposal-win31-window-appearance-001.md). |
+| Candidate Proposal | [Windows 3.1 window appearance](../../history/m0-td-retired-proposal-win31-window-appearance-001.md). |
 | Admission And Approval | Owner directs: “好的，准入队列第一条”. Admit ownership/API audit and design first, not live window restyling. |
 | Objective | Establish the actual host HWND/window-procedure owners for representative Win16, Win32 and Win64 GUI programs and design one shared non-client appearance implementation with two installation entries. First establish authentic Windows 3.1 visuals/interaction from original manuals and owner reference images, explicitly not Windows 95. |
 | Non-goals | No NTCON, Console/text rendering, guest Windows desktop framing, client-pixel changes, lifecycle changes, global hooks, helper processes or guest/media modifications. No appearance implementation is delivered by admission. |

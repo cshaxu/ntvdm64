@@ -1,9 +1,9 @@
-param([Parameter(Mandatory)][string]$Patcher,[Parameter(Mandatory)][string]$Vmm,[Parameter(Mandatory)][string]$Kernel,[Parameter(Mandatory)][string]$Setver,[Parameter(Mandatory)][string]$OutputRoot)
+param([Parameter(Mandatory)][string]$Patcher,[Parameter(Mandatory)][string]$Vmm,[Parameter(Mandatory)][string]$Setver,[Parameter(Mandatory)][string]$OutputRoot)
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $OutputRoot){throw 'Output root must be fresh'}
 New-Item -ItemType Directory -Path $OutputRoot | Out-Null
-$inputs=@($Vmm,$Kernel,$Setver);$hashes=@{};foreach($p in $inputs){$hashes[$p]=(Get-FileHash -LiteralPath $p).Hash}
-$cases=@(@('prepare',$Vmm,'vmm'),@('prepare-kernel',$Kernel,'kernel'),@('prepare-setver',$Setver,'setver'))
+$inputs=@($Vmm,$Setver);$hashes=@{};foreach($p in $inputs){$hashes[$p]=(Get-FileHash -LiteralPath $p).Hash}
+$cases=@(@('prepare',$Vmm,'vmm'),@('prepare-setver',$Setver,'setver'))
 foreach($c in $cases){
  $out=Join-Path $OutputRoot ($c[2]+'.out');$repeat=Join-Path $OutputRoot ($c[2]+'.repeat')
  & $Patcher $c[0] $c[1] $out;if($LASTEXITCODE -ne 0){throw "prepare failed: $($c[2])"}

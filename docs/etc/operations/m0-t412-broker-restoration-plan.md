@@ -13,7 +13,7 @@ for S decomposition first. [Status](../../states/CURRENT.md) alone owns the
 active packet. S1 design is closed by the
 [consolidated review](../evidence/m0-t412-s1-design-closure.md). S2-S9 reached
 their recorded bounded deliveries; the owner now admits S10 final integration,
-accounting and closure. The [single broker proposal](../../proposals/proposal-cross-process-broker-closure-001.md)
+accounting and closure. The [single broker proposal](../../history/m0-td-retired-proposal-cross-process-broker-closure-001.md)
 retains the detailed requirements; this plan supersedes its provisional stage
 grouping without creating another proposal.
 

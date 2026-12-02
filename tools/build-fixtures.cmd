@@ -12,7 +12,7 @@ goto other_arguments
 :profile_arguments
 set "PROFILE_PATH=%~3"
 if not "%PROFILE_PATH:~1,2%"==":\" if not "%PROFILE_PATH:~1,2%"==":/" exit /b 2
-for /f "delims=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ .:/\-" %%I in ("%PROFILE_PATH%") do exit /b 2
+for /f "delims=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.:/\- " %%I in ("%PROFILE_PATH%") do exit /b 2
 set "PROFILE_PATH=%~f3"
 if "%PROFILE_PATH:~3%"=="" exit /b 2
 if not "%PROFILE_PATH:~100,1%"=="" exit /b 2

@@ -218,7 +218,7 @@ footprint, never a lower line count obtained by losing working capability.
 
 ## Relationship to other queued work
 
-The subsequent [mirror-diff review](proposal-unconnected-mirror-diff-cleanup-001.md)
+The subsequent [mirror-diff review](../history/m0-td-retired-proposal-unconnected-mirror-diff-cleanup-001.md)
 independently evaluates every mirror difference, including connected and
 unconnected changes. The [project-wide implementation review](proposal-original-source-implementation-minimization-review-001.md)
 independently evaluates autonomous implementations and original-owner choices.

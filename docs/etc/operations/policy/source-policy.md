@@ -1,5 +1,19 @@
 # Source And Research Policy
 
+The following SFTCON approval records the earlier package stage. The later
+KRNLEXEC approval below supersedes its NE-header rewrites and patch30/patch31
+tools; current packages retain original kernel bytes and load both addons.
+
+Owner request dated 2026-12-02 admits publishing the independently authored
+`src/addon/sftcon-sys` driver and integrating it into win30-setup/win31-setup.
+The driver writes CON markers only in the selected NTDOS SFT chain field;
+NTDOS/NTIO files and original guest code remain unchanged. Recoverable media
+copies retain all original SFT probe instructions; patch30/patch31 now change
+only the already-approved DOS-launch NE-header classification byte where
+needed. Setup and installed launch profiles load the released driver.
+The new packages are manual-acceptance candidates, not blanket compatibility
+approval for other DOS layouts or external SFT consumers.
+
 The selected original MVDM mirror is partitioned between `src/mvdm-host`
 and `src/mvdm-guest`. The guest root contains guest-executed DOS/WOW, DOSX,
 SIM16, guest tools, BIOS, firmware and guest-side VDD examples; the host root
@@ -498,6 +512,18 @@ replacements do not require repeated owner approval. Record original input
 identity and package changes, preserve unrelated files, and perform the
 applicable delivery verification. This authorizes original-file replacement,
 not modification or rebuilding of original guest binaries.
+
+### Owner-directed KRNLEXEC addon (2026-12-02)
+
+The owner explicitly authorized this side conversation to implement, build,
+test and publish KRNLEXEC and the win30-setup, win31-setup and win95-launch
+packages. This scope permits read-only inspection of local NTDOS/Windows
+inputs and independent addon assembly. It removes the package's NE-header
+rewrites and retires patch30/patch31; it does not authorize changes to the
+NTDOS source mirrors or existing user installations. Isolated test copies
+may reconstruct original bytes, verified against recorded retail identities.
+The main active packet is unchanged. See
+[delivery evidence](../../evidence/krnlexec-release.md).
 
 ### Owner-directed Win95 SoftPC sound import (2026-11-29)
 

@@ -40,8 +40,12 @@ static int verify_text_plane(session *owner, HANDLE output)
     PVOID state = (PVOID)1, buffer = NULL, repeated = NULL;
     uint32_t columns, rows, capacity, row, column;
     uint8_t short_copy[1];
-    if (!RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0u,
-            &state_length, &state, NULL, 0u, size, &buffer) ||
+    HANDLE error_event = CreateEventW(NULL, TRUE, FALSE, NULL);
+    BOOL registered;
+    if (!error_event) return 30;
+    registered = RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, error_event, 0u,
+        &state_length, &state, NULL, 0u, size, &buffer);
+    if (!CloseHandle(error_event) || !registered ||
         state_length != 0u || state != NULL || buffer == NULL ||
         !compat_host_text_describe(&owner->host_context, &columns, &rows, &capacity) ||
         columns != 80u || rows != 50u ||
