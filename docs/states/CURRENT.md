@@ -71,6 +71,8 @@ cases and the current acquisition/diagnostic contracts. 22/1902 remain open.
 compiled ABI and XP media checks. 16/1902 remain open. Targeted checks only.
 [P56](../etc/evidence/t485-s25/p56-result.json) verifies native colour,
 video, caret and worker fixture changes. 9/1902 remain open.
+[P57](../etc/evidence/t485-s25/p57-result.json) consolidates Console and
+redirector fixtures. 6/1902 remain open, including the live boundary failures.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

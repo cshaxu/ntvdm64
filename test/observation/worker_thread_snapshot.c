@@ -1,10 +1,111 @@
-/* Reuse the existing test observer's bounded suspend/read/resume stack
- * capture. This does not launch a workload or alter product code. */
-#define main native_console_observer_main
-#include "native_console_observer.c"
-#undef main
+/* Collect bounded x86 stack and wait-chain observations for a test process. */
+#define _WIN32_WINNT 0x0600
+#include <windows.h>
+#include <tlhelp32.h>
+#include <dbghelp.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <wct.h>
+
+static void
+record_modules(FILE *log, DWORD process_id)
+{
+    HANDLE snapshot;
+    MODULEENTRY32 entry;
+
+    if (process_id == 0u) return;
+    snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32,
+                                        process_id);
+    if (snapshot == INVALID_HANDLE_VALUE) return;
+    entry.dwSize = sizeof(entry);
+    if (Module32First(snapshot, &entry)) {
+        do {
+            fprintf(log, "module=%s base=%08lX size=%08lX\n", entry.szModule,
+                    (unsigned long)(ULONG_PTR)entry.modBaseAddr,
+                    (unsigned long)entry.modBaseSize);
+        } while (Module32Next(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+}
+
+static void
+record_thread_ips(FILE *log, DWORD process_id)
+{
+    HANDLE snapshot;
+    HANDLE process;
+    BOOL symbols;
+    THREADENTRY32 entry;
+
+    fprintf(log, "process=%lu\n", (unsigned long)process_id);
+    process = process_id ? OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION,
+                                       FALSE, process_id) : NULL;
+    symbols = process && SymInitialize(process, NULL, TRUE);
+    snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        if (symbols) SymCleanup(process);
+        if (process) CloseHandle(process);
+        return;
+    }
+    entry.dwSize = sizeof(entry);
+    if (Thread32First(snapshot, &entry)) {
+        do {
+            HANDLE thread;
+            CONTEXT context = { 0 };
+            if (entry.th32OwnerProcessID != process_id) continue;
+            thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT,
+                                FALSE, entry.th32ThreadID);
+            if (thread == NULL) continue;
+            if (SuspendThread(thread) != (DWORD)-1) {
+                context.ContextFlags = CONTEXT_CONTROL;
+                if (GetThreadContext(thread, &context)) {
+                    STACKFRAME64 frame = { 0 };
+                    CONTEXT walk = context;
+                    DWORD stack[8] = { 0 };
+                    SIZE_T bytes = 0u;
+                    fprintf(log, "thread=%lu eip=%08lX esp=%08lX\n",
+                            (unsigned long)entry.th32ThreadID,
+                            (unsigned long)context.Eip,
+                            (unsigned long)context.Esp);
+                    if (process && ReadProcessMemory(process,
+                            (const void *)(ULONG_PTR)context.Esp, stack,
+                            sizeof(stack), &bytes) && bytes == sizeof(stack)) {
+                        DWORD index;
+                        for (index = 0u; index < ARRAYSIZE(stack); ++index) {
+                            fprintf(log, "thread=%lu stack%lu=%08lX\n",
+                                    (unsigned long)entry.th32ThreadID,
+                                    (unsigned long)index,
+                                    (unsigned long)stack[index]);
+                        }
+                    }
+                    if (symbols) {
+                        DWORD frame_index;
+                        frame.AddrPC.Offset = walk.Eip;
+                        frame.AddrPC.Mode = AddrModeFlat;
+                        frame.AddrStack.Offset = walk.Esp;
+                        frame.AddrStack.Mode = AddrModeFlat;
+                        frame.AddrFrame.Offset = walk.Ebp;
+                        frame.AddrFrame.Mode = AddrModeFlat;
+                        for (frame_index = 0u; frame_index < 16u && StackWalk64(
+                                IMAGE_FILE_MACHINE_I386, process, thread,
+                                &frame, &walk, NULL, SymFunctionTableAccess64,
+                                SymGetModuleBase64, NULL); ++frame_index) {
+                            fprintf(log, "thread=%lu frame%lu=%08llX\n",
+                                    (unsigned long)entry.th32ThreadID,
+                                    (unsigned long)frame_index,
+                                    (unsigned long long)frame.AddrPC.Offset);
+                            if (frame.AddrReturn.Offset == 0u) break;
+                        }
+                    }
+                }
+                (void)ResumeThread(thread);
+            }
+            CloseHandle(thread);
+        } while (Thread32Next(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+    if (symbols) SymCleanup(process);
+    if (process) CloseHandle(process);
+}
 
 static void record_wait_chains(DWORD target)
 {
@@ -48,7 +149,10 @@ static void record_wait_chains(DWORD target)
 int main(int argc, char **argv)
 {
     DWORD target;
-    if (argc != 2 || !(target = strtoul(argv[1], NULL, 10))) return 64;
+    char *end;
+    if (argc != 2) return 64;
+    target = strtoul(argv[1], &end, 10);
+    if (!target || *end || target == GetCurrentProcessId()) return 64;
     record_modules(stdout, target);
     record_thread_ips(stdout, target);
     record_wait_chains(target);

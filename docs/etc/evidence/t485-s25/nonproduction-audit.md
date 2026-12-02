@@ -635,6 +635,20 @@ The paths substitute correctly for a directory with spaces. The exact broker
 protocol, policy and package identity fixture targets also build and pass their
 targeted checks. No product source or sealed image changed.
 
+## P57 Console and redirector fixture consolidation
+
+[P57](p57-result.json) retires the flat-root Console launcher. Its still-used
+module and stack diagnostics now live in the standalone x86 thread snapshot,
+which recorded modules, registers and a wait chain from a test-owned child.
+
+The detached native mouse probe's record-order assertion now runs against a
+real hidden Console queue. The separate frame test verifies the 80x50 bounds
+and reports 133 passing checks. The obsolete redirector fixture's live checks
+now use the current provider target. All 29 assertions pass, including the
+two-way transfer and removal of the pipe association. The first isolated run
+omitted the I/O lock normally set up by the guest loader. The final fixture
+initializes that lock and does not simulate the pipe operations.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
