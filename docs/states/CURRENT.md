@@ -52,6 +52,10 @@ with DIR46 and progresses in order.
 baseline entries. DIR46,59,60,61 have verified dispositions. Across P26-P29,
 83 baseline entries are retired and46 carry verified repairs. Behavioral
 verification and pending dispositions remain open. The next repair is DIR77.
+[P30](../etc/evidence/t485-s25/p30-result.json) resolves DIR77,80,97,100,104
+against the current WOW control and dialog providers. The source census remains
+1902/1902, with85 retired and54 verified-repaired baseline entries. The next
+pending repair is DIR112.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

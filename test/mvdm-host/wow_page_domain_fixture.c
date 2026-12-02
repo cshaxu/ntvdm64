@@ -6257,6 +6257,13 @@ guest_window_failure:
         extern int __cdecl wow_native_creation_fixture(void);
         stage = "native-creation-owner";
         if (wow_native_creation_fixture()) goto done;
+#ifdef WOW_DIRECT_DIALOG_NATIVE_FIXTURE
+        {
+            extern int __cdecl wow_dialog_native_creation_fixture(void);
+            stage = "native-dialog-creation";
+            if (wow_dialog_native_creation_fixture()) goto done;
+        }
+#endif
     }
 #endif
 #ifdef WOW_STANDARD_CLASS_FIXTURE
@@ -6467,7 +6474,8 @@ done:
     return 0;
 }
 
-#ifdef WOW_WINDOW_BORROW_FIXTURE
+#if defined(WOW_WINDOW_BORROW_FIXTURE) && !defined(WOW_ORIGINAL_MODAL_FIXTURE) && \
+    !defined(WOW_DIRECT_DIALOG_NATIVE_FIXTURE)
 static DWORD WINAPI run_graph_desktop(void *desktop)
 {
     if (!SetThreadDesktop((HDESK)desktop)) return 2;
@@ -6558,20 +6566,23 @@ int main(int argc, char **argv)
         SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
     }
 #endif
-#ifdef WOW_ORIGINAL_MODAL_FIXTURE
+#if defined(WOW_ORIGINAL_MODAL_FIXTURE) || defined(WOW_DIRECT_DIALOG_NATIVE_FIXTURE)
     {
         WCHAR name[80];PROCESS_INFORMATION child={0};
         HDESK desktop;DWORD result=3;
-        if(argc==2 && !strcmp(argv[1],"--modal-worker"))return run_fixture();
-        wsprintfW(name,L"T447Modal-%lu",GetCurrentProcessId());
+        if(argc==2 && !strcmp(argv[1],"--private-desktop-worker"))return run_fixture();
+        wsprintfW(name,L"T447Gui-%lu",GetCurrentProcessId());
         desktop=CreateDesktopW(name,NULL,NULL,0,GENERIC_ALL,NULL);
-        if(!desktop)return 2;
+        if(!desktop){
+            fprintf(stderr,"WOW_PAGE_DOMAIN_DESKTOP_UNAVAILABLE error=%lu\n",GetLastError());
+            return 2;
+        }
         /* The parent never joins the test desktop. A complete child-process
          * lifetime also bounds USER/UxTheme's auxiliary GUI threads. */
         {
             STARTUPINFOW wide={sizeof(wide)};WCHAR executable[MAX_PATH],command[MAX_PATH+40];
             if(!GetModuleFileNameW(NULL,executable,MAX_PATH)){CloseDesktop(desktop);return 3;}
-            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --modal-worker",executable);
+            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --private-desktop-worker",executable);
             wide.lpDesktop=name;wide.dwFlags=STARTF_USESTDHANDLES|STARTF_USESHOWWINDOW;
             wide.wShowWindow=SW_HIDE;wide.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
             wide.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);wide.hStdError=GetStdHandle(STD_ERROR_HANDLE);
@@ -6582,7 +6593,10 @@ int main(int argc, char **argv)
                 GetExitCodeProcess(child.hProcess,&result);CloseHandle(child.hThread);CloseHandle(child.hProcess);
             }
         }
-        if(!CloseDesktop(desktop))result=4;
+        if(!CloseDesktop(desktop)){
+            fprintf(stderr,"WOW_PAGE_DOMAIN_DESKTOP_CLOSE_FAILED error=%lu\n",GetLastError());
+            result=4;
+        }
         return (int)result;
     }
 #elif defined(WOW_WINDOW_BORROW_FIXTURE) && !defined(WOW_INITIAL_PUBLICATION_FIXTURE)

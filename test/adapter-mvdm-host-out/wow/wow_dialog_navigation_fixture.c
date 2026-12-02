@@ -219,6 +219,22 @@ static void verify_dialog_geometry(void)
     int caption = GetSystemMetrics(SM_CYCAPTION), menu = GetSystemMetrics(SM_CYMENU);
     wow_default_current = &context;
     context.server.gclBorder = 3;
+    CHECK(GetWindowBorders(0, 0, TRUE, TRUE) == 0);
+    CHECK(GetWindowBorders(WS_BORDER, 0, TRUE, FALSE) == 1);
+    CHECK(GetWindowBorders(WS_DLGFRAME, 0, TRUE, FALSE) == 1);
+    CHECK(GetWindowBorders(0, WS_EX_DLGMODALFRAME, TRUE, FALSE) == 1);
+    CHECK(GetWindowBorders(0, WS_EX_STATICEDGE, TRUE, FALSE) == 1);
+    CHECK(GetWindowBorders(0, WS_EX_WINDOWEDGE | WS_EX_STATICEDGE, TRUE, FALSE) == 2);
+    CHECK(GetWindowBorders(WS_THICKFRAME, 0, TRUE, FALSE) == 3);
+    CHECK(GetWindowBorders(WS_CAPTION | WS_THICKFRAME,
+        WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE, TRUE, TRUE) == 8);
+    CHECK(GetWindowBorders(WS_CAPTION | WS_THICKFRAME,
+        WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE, FALSE, TRUE) == 2);
+    CHECK(GetWindowBorders(WS_CAPTION | WS_THICKFRAME,
+        WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE, FALSE, FALSE) == 0);
+    context.server.gclBorder = 7;
+    CHECK(GetWindowBorders(WS_THICKFRAME, 0, TRUE, FALSE) == 7);
+    context.server.gclBorder = 3;
     CHECK(!NeedsWindowEdge(WS_CAPTION, 0, FALSE));
     CHECK(NeedsWindowEdge(WS_CAPTION, 0, TRUE));
     CHECK(NeedsWindowEdge(WS_DLGFRAME, 0, FALSE));

@@ -152,6 +152,28 @@ menu-cleanup fixtures. The native gates verified the original class flags,
 module selection, captured name/menu ownership and eligible class resource
 cleanup across native failure and retry. The next pending repair is DIR77.
 
+## P30 ordered WOW control and dialog fixtures
+
+[P30](p30-result.json) resolves five more primary rows in frozen order. DIR77
+moves all 11 original border assertions into the maintained dialog-navigation
+fixture. DIR80 uses the selected native window provider for ANSI and Unicode
+dispatch, nonclient hit testing, rejection and error preservation.
+
+DIR97 retires the detached NT4 dialog lifecycle witness. The maintained dialog
+lifecycle case passes three initializations, two terminal cases, nested and
+exception callbacks, and rejected reentry after retirement. DIR100 tests the
+current guarded ANSI title, both creator encodings, and silent native focus
+reset. It uses the XP title producer to construct a valid counted string and
+reuses the original-modal test's private-desktop child-process ownership so
+native auxiliary threads exit before the parent closes the desktop. DIR104
+links the original XP template reader and client entry from `clres.c` and
+checks record spans, malformed input, version and flags.
+
+The 1,902-file census now records 85 retirements and 54 verified repairs.
+All 26 recorded publication hashes matched. Targeted checks exercise the
+changed test paths. P25 remains the prior Full result for that product
+payload. The next pending repair is DIR112.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
