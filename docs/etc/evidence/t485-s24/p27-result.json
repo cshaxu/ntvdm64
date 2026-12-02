@@ -1,0 +1,219 @@
+{
+  "item": "M0 T485 S24 P27 Q047",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "fixtures_exit": 0,
+  "cpu": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "original-callback-ccpu",
+        "pid": 6836,
+        "exit": 0,
+        "sha256": "88710E3BEDA55C08B5CFEE217243D665B89609D006BB8B42EAE3E09AA65411B2"
+      },
+      {
+        "name": "ccpu-high-linear-page-test",
+        "pid": 33552,
+        "exit": 0,
+        "sha256": "D1E3F529602DA64DC6C64BD37C9E1928C125AFD656023F3C23C3959E61772E9F"
+      }
+    ]
+  },
+  "console": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "console-display-toggle",
+        "architecture": "x86",
+        "exit": 0,
+        "sha256": "562D6791BFCAEF64D583D8F792B9C349ADECB0B66BE7C2FF1F215DDADDD19DB3"
+      },
+      {
+        "name": "console-input-contract",
+        "architecture": "x86",
+        "exit": 0,
+        "sha256": "F823C16EC05D18991C1A3DDC7EDE1C47BDD18EBF93AC4CA90D7C9D56312B6D9A"
+      }
+    ],
+    "scope": "Native Console cells/input; no guest GUI acceptance"
+  },
+  "font": "PASS font fixed expected exit=0\r\nPASS font regression-control expected exit=1\r\n",
+  "native": "PASS native-zero: 0\r\nPASS native-seven: 0\r\nPASS native-streams: 0\r\nPASS native-eof: 0\r\n",
+  "publication": [
+    {
+      "sha256": "16B46231438509FBAB2F8DD0C9E957D09FC871651A058322EFAEA4BBFA1D2828",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "16B46231438509FBAB2F8DD0C9E957D09FC871651A058322EFAEA4BBFA1D2828",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "F9BB8140C55FF3BCCE90100AF84462B92AA5578EA4C494CA880926FACD0A2DFD",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "F9BB8140C55FF3BCCE90100AF84462B92AA5578EA4C494CA880926FACD0A2DFD",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "9E8D68A8609EE5357A99C1D7FF4838AFFAE6601E1412BA4765FE240E9A5E82AE",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "9E8D68A8609EE5357A99C1D7FF4838AFFAE6601E1412BA4765FE240E9A5E82AE",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "4862D5FCBC0CE417DFADA86D869EE3DE41B10DC4C9A451AB90D37C140E831628",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "4862D5FCBC0CE417DFADA86D869EE3DE41B10DC4C9A451AB90D37C140E831628",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "9BC89B5E3A6E4EF4108091BC9E1F9083751F42CCB479F8C8038481DB398DE78F",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "9BC89B5E3A6E4EF4108091BC9E1F9083751F42CCB479F8C8038481DB398DE78F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "43EE2A2A8C2D659BA5E508920FCAD1B4E820282E772DA9EC1954C773F4117BC8",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "43EE2A2A8C2D659BA5E508920FCAD1B4E820282E772DA9EC1954C773F4117BC8",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "89C49360ABA67EB2CF5E7BF72BADBB9B472B3A7A123C795206F012984BB24ACD",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "89C49360ABA67EB2CF5E7BF72BADBB9B472B3A7A123C795206F012984BB24ACD",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "D0059F4595D9902784214550BED66701D3552E3D5ECC78EA1CF997BEBC3AC7A5",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "D0059F4595D9902784214550BED66701D3552E3D5ECC78EA1CF997BEBC3AC7A5",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "2FC3FA4E5FA71AE3F002945D3E6D369E207EBBCEF13576B1560514DFD2CC1752",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "2FC3FA4E5FA71AE3F002945D3E6D369E207EBBCEF13576B1560514DFD2CC1752",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "E4446F9CAC1924013A0BD8912D0A18C51DD3899C2F13F0A8128044A2070E1BC0",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "E4446F9CAC1924013A0BD8912D0A18C51DD3899C2F13F0A8128044A2070E1BC0",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "944085DE5312453EA6066FDF9221B618007168D32D26E650AACD205BA355384E",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "944085DE5312453EA6066FDF9221B618007168D32D26E650AACD205BA355384E",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "2C957142730021F999E329430D8CE1B5ED8BE65A4149CF04C50F89457ECC1202",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "2C957142730021F999E329430D8CE1B5ED8BE65A4149CF04C50F89457ECC1202",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "8AE9091358E6A663D4043913B6234E3886083E0DD4C3B58BE068CF8CA13D394A",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "8AE9091358E6A663D4043913B6234E3886083E0DD4C3B58BE068CF8CA13D394A",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0,
+  "final_sources": [
+    {
+      "path": "src/ntvdm-exe/softpc/include/mvdm_dpmi_binding.h",
+      "sha256": "48433DCBFCE36D94DDA4CCFCD46F477061CDFCC73D47D243E99E81C85F24BB2E"
+    },
+    {
+      "path": "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c",
+      "sha256": "1663530BA3D35FFA72CBFC6DBE59EC5C17FC834B5781760F47901072C6AABD1B"
+    },
+    {
+      "path": "src/ntvdm-exe/softpc/mvdm_standalone_worker.c",
+      "sha256": "1890995DE2ABA3D0C230F1C732E1C2308DFD90677FA1B48E6AD56F463321B7FD"
+    },
+    {
+      "path": "test/mvdm-host/ccpu_bounded_execution_fixture.c",
+      "sha256": "4B2D7C481EB4BABE99FCCB24779069F7A0A90F3635D0F23D205FACE0C7733886"
+    },
+    {
+      "path": "test/mvdm-host/ccpu_halt_reset_test.c",
+      "sha256": "9D25EB4F22910282AD7B2E2A8F8AB83A0C4A069382E76C4FBA3AA525A8C04023"
+    },
+    {
+      "path": "test/mvdm-host/original_external_memory_test.c",
+      "sha256": "468C0E7271B0A4E1400DA45D983855D83591F62EDB6DE0B51AB288B8C2C2D292"
+    },
+    {
+      "path": "test/mvdm-host/t335_s3_original_callback_ccpu_fixture.c",
+      "sha256": "67381761196017C7ADABE193FB638903FE6102BC17E066CDAAFF187CA19CB0AC"
+    },
+    {
+      "path": "test/mvdm-host/t335_s3_wcall16_unreachable_seams.c",
+      "sha256": "4726A848177BA9CAB2C6827347A1DE3A10D2796AAD62AC3544018773C3703100"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/win32/console_input_contract_fixture.c",
+      "sha256": "4656725287F24F790AD3961059CB85961C9C7CFC97D4F72AB77449830F9408E1"
+    },
+    {
+      "path": "test/observation/verify-console-contracts.ps1",
+      "sha256": "FC0BECBC166045EEB51CD1DC07F52A530856825567C1C1EF90D297E7E37D3A59"
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "sha256": "F4E044423DA33E27E8D3EFD7050F78A3C5D7EBA74B7EE080C9D0BA7AB8510A89"
+    },
+    {
+      "path": "tools/build/worker/observation-tests.cmake",
+      "sha256": "584CB47BCF04758B10CCF20CF8711E8779225B30B2CA6DDEA2CACE92F0B244C3"
+    },
+    {
+      "path": "tools/build/fixtures/CMakeLists.txt",
+      "sha256": "14BC89ECD42CA17DA56F63D952050465FDE2E799DAFAD49D7FD9D5D1B3A96148"
+    },
+    {
+      "path": "tools/build-fixtures.cmd",
+      "sha256": "6AF01689C99A1E3B29AD3F9F57781C78FF92D45106AD8C014A03FFCBDFBA35F0"
+    }
+  ],
+  "limitations": [
+    "Bounded real-mode callback, not protected WOW trampoline",
+    "Inactive font snapshot removed; actual font-provider fixed/regression controls retained",
+    "Initial stale fixture failures retained; no product changes after publication",
+    "S24 Full remains required"
+  ]
+}

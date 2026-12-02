@@ -340,13 +340,6 @@ endforeach()
 add_custom_target(package-resources DEPENDS package-layout-fixture
   softpc-firmware-resource-fixture softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
 
-fixture(presentation-font-snapshot-fixture LINK ${resource_session}
-  src/ntvdm-exe/softpc/mvdm_softpc_presentation_font.c
-  test/adapter-mvdm-host-out/softpc/presentation_font_snapshot_fixture.c)
-target_compile_options(presentation-font-snapshot-fixture_objects PRIVATE /WX)
-target_include_directories(presentation-font-snapshot-fixture_objects PRIVATE
-  "${NTVDM_REPO}/src/compat/include")
-add_custom_target(presentation-font DEPENDS presentation-font-snapshot-fixture)
 include(thread-tests.cmake)
 include(keyboard-tests.cmake)
 include(window-tests.cmake)

@@ -92,3 +92,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P25 unused delivery journal](p25.md): cached build, dual publication, original lifecycle, receipt/protocol fixtures and four native cases passed; containing P25 commit.
 
 - [P26 session facade cleanup](p26.md): cached build, dual13, four affected fixtures and Product8/8 passed; containing P26 commit.
+
+- [P27 fixture-only SoftPC units](p27.md): cached build, dual13, CPU/Console/font and four final-package native cases passed; containing P27 commit.

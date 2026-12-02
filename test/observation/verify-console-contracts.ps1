@@ -7,14 +7,6 @@ if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
     (Test-Path $out)){throw 'Require a fresh evidence directory under build/.'}
 $null=New-Item -ItemType Directory $out
 $results=[Collections.Generic.List[object]]::new()
-foreach($architecture in 'x86','x64'){
-    & "$repo/tools/build-fixtures.cmd" $architecture presentation-font *> "$out/font-$architecture-build.log"
-    if($LASTEXITCODE){throw "Font build failed: $architecture"}
-    $exe="$repo/build/.ninja/fixtures-$architecture/presentation-font-snapshot-fixture.exe"
-    & $exe
-    if($LASTEXITCODE){throw "Font snapshot failed: $architecture"}
-    $results.Add([pscustomobject]@{name='font-snapshot';architecture=$architecture;exit=0;sha256=(Get-FileHash $exe).Hash})
-}
 & "$repo/tools/build-fixtures.cmd" x86 console-contracts *> "$out/console-build.log"
 if($LASTEXITCODE){throw 'Console build failed'}
 & "$repo/tools/build-fixtures.cmd" x64 observation-tools *> "$out/observer-build.log"
@@ -34,5 +26,5 @@ try {
         $results.Add([pscustomobject]@{name=$name;architecture='x86';exit=0;sha256=(Get-FileHash $exe).Hash})
     }
 } finally {$env:MVDM_OBSERVER_PRIVATE_DESKTOP=$old}
-[pscustomobject]@{exit=0;cases=$results;scope='Native Console cells/input and font snapshot; no guest GUI acceptance'} |
+[pscustomobject]@{exit=0;cases=$results;scope='Native Console cells/input; no guest GUI acceptance'} |
     ConvertTo-Json -Depth 4 | Set-Content "$out/result.json"

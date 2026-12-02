@@ -13,6 +13,26 @@
 BOOL fWowMode = FALSE;
 HMODCACHE ghModCache[CHMODCACHE] = { 0 };
 
+/* XP added these adjacent string/common-dialog paths. This bounded callback
+ * has no common-dialog task or stack allocation; fail if it reaches them. */
+VPVOID FASTCALL stackalloc16(UINT bytes)
+{
+    (void)bytes;
+    abort();
+}
+
+VOID FASTCALL StackFree16(UINT bytes)
+{
+    (void)bytes;
+    abort();
+}
+
+VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD task, BOOL direction, VPVOID thunk)
+{
+    (void)task; (void)direction; (void)thunk;
+    abort();
+}
+
 /* The original body reaches the worker's private WOW32Reserved slot.  This
  * focused fixture supplies only that per-thread storage; it is not a product
  * TEB provider and cannot stand in for a guest callback. */

@@ -20,8 +20,6 @@ static const mvdm_text_video_provider text_route = {
     unexpected_flush, unexpected_paint
 };
 
-HANDLE GetConsoleInputWaitHandle(VOID);
-
 /* No frontend is selected. The shared worker fixture owns broker seams;
  * Console operations and services remain actual product providers. */
 

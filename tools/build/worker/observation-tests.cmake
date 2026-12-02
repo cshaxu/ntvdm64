@@ -109,7 +109,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
 endforeach()
 add_custom_target(host-thread-boundaries DEPENDS "${CMAKE_BINARY_DIR}/softpc-delay-heartbeat.exe"
   "${CMAKE_BINARY_DIR}/softpc-ica-lock.exe")
-set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
+set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
 set(callback_objects)
 foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_unreachable_seams t335_s3_callback_test_boundary)
   set(extra)
@@ -131,7 +131,7 @@ endforeach()
 # The shared CCPU fixture already selects bounded seams before host archives.
 # Preserve that fixture link policy; it is not a production link profile.
 worker_link("original-callback-ccpu.exe" "/nologo /OPT:REF /force:multiple /alternatename:_CallBack16@16=_wow_original_CallBack16@16 ${callback_aliases} /out:$out /map:$out.map"
-  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib"
+  "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS ${callback_objects} ${callback_providers})
 add_custom_target(ccpu-callback DEPENDS "${CMAKE_BINARY_DIR}/original-callback-ccpu.exe"
   "${CMAKE_BINARY_DIR}/ccpu-high-linear-page-test.exe")

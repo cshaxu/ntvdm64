@@ -22,7 +22,7 @@
 #include "c_main.h"
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_execution.h"
+#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_cvidc_vector_binding.h"
 
 extern BOOL WINAPI wow_original_CallBack16(INT, PPARM16, VPPROC, PVPVOID);
@@ -118,7 +118,6 @@ int main(void)
      * dispatches WOW work.  The fixture creates no second task model. */
     task.vpStack = (VPVOID)caller_address;
     task.vpCBStack = (VPVOID)caller_address;
-    task.dwFlags = TDF_INITCALLBACKSTACK;
     task.htask16 = caller.wTDB;
     NtCurrentTeb()->WOW32Reserved = &task;
     write_guest(caller_address, &caller, sizeof(caller));
@@ -152,7 +151,8 @@ int main(void)
     if (!callback_bop_entered || !callback_result || returned != 0u ||
         c_getIP() != (IU16)(callback_program_ip + 4u) ||
         task.vpStack != (VPVOID)caller_address ||
-        task.vpCBStack != (VPVOID)callback_address) {
+        /* XP restores both saved stack pointers after the callback. */
+        task.vpCBStack != (VPVOID)caller_address || task.cStackAlloc16 != 0) {
         fprintf(stderr, "original CallBack16/CCPU40 ordering failed "
             "entered=%d result=%d return=%08lx ip=%04x stack=%08lx callback=%08lx\n",
             callback_bop_entered, callback_result,

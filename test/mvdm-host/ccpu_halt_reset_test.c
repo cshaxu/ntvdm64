@@ -6,7 +6,7 @@
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "compat/include/mvdm_cpu_access.h"
 #include "compat/include/mvdm_vm_bridge.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_execution.h"
+#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 
 /* Formal original CCPU/SAS providers, not replacement decode/reset bodies. */
 extern void *setup_global_data_ptr(void);

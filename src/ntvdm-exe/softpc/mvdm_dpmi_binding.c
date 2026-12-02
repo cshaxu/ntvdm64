@@ -1,3 +1,4 @@
+#include "mvdm_dpmi_binding.h"
 #include "compat/include/dpmi_services.h"
 #include "compat/include/mvdm_cpu_access.h"
 #include "compat/include/guest_memory_access.h"

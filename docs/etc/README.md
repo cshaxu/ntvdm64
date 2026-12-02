@@ -2778,3 +2778,5 @@ post-publication targeted checks.
 - [S24 P25 unused delivery journal](evidence/t485-s24/p25.md).
 
 - [S24 P26 session facade cleanup](evidence/t485-s24/p26.md).
+
+- [S24 P27 fixture-only SoftPC units](evidence/t485-s24/p27.md).

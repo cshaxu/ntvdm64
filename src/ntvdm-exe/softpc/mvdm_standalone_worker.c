@@ -14,7 +14,7 @@ extern void (*BIOS[])(void);
 #include "common/base_srv/base_rpc_client.h"
 #include "compat/include/console_io.h"
 #include "compat/include/base_capture_heap.h"
-#include "mvdm_softpc_execution.h"
+#include "mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "mvdm_softpc_guest_memory.h"
 #include "mvdm_vm_executor.h"
