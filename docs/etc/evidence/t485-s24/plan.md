@@ -80,3 +80,5 @@ then-current counts; Current and this register carry the revised scope.
 - [P19 unreachable frontend cleanup](p19.md): cached build, dual publication, instance lifecycle and two final-package native cases passed; containing P19 commit.
 
 - [P20 production snapshot consolidation](p20.md): cached build, dual publication, three service fixtures and final Monitor session passed; containing P20 commit.
+
+- [P21 native result lookup](p21.md): cached build, dual publication, five service fixtures and four final-package native cases passed; containing P21 commit.

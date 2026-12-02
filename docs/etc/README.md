@@ -2768,3 +2768,4 @@ post-publication targeted checks.
 - [S24 P18 standard-stream cleanup](evidence/t485-s24/p18.md).
 - [S24 P19 unreachable frontend cleanup](evidence/t485-s24/p19.md).
 - [S24 P20 production snapshot consolidation](evidence/t485-s24/p20.md).
+- [S24 P21 native result lookup](evidence/t485-s24/p21.md).

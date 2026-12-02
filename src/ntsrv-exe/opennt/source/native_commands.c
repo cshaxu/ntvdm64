@@ -279,35 +279,18 @@ DWORD OpenNtBaseServiceNativeExitCode(OPENNT_BASE_CONNECTION *launcher,DWORD pid
     DWORD generation,DWORD request,DWORD *exit_code)
 {
     OPENNT_BASE_SERVICE *service;
-    LIST_ENTRY *link;
+    OPENNT_BASE_WIN32RECORD *record;
     DWORD error=ERROR_NOT_FOUND;
     if(!launcher || !request || !exit_code)return ERROR_INVALID_PARAMETER;
     service=launcher->service;
     EnterCriticalSection(&service->lock);
     if(!OpenNtBaseServicePeer(launcher,pid,generation) || launcher->native_worker ||
         launcher->process.fVDM){error=ERROR_ACCESS_DENIED;goto done;}
-    for(link=service->gui_records.Flink;link!=&service->gui_records;link=link->Flink) {
-        OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(link,OPENNT_BASE_WIN32RECORD,link);
-        if(record->request!=request || record->launcher_generation!=generation)continue;
+    record=service_native_result_record(launcher,request,NULL);
+    if(record) {
         if(!record->completed){error=ERROR_NOT_READY;goto done;}
         *exit_code=record->exit_code;error=record->completion_error;
-        service_delete_win32record(record);goto done;
-    }
-    for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *worker=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        LIST_ENTRY *entry;
-        /* Rundown-retained results live on the existing launcher record list;
-         * active requests still belong exclusively to their native worker. */
-        if(!worker->native_worker && worker!=launcher)continue;
-        for(entry=worker->win32records.Flink;entry!=&worker->win32records;entry=entry->Flink) {
-            OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(entry,OPENNT_BASE_WIN32RECORD,link);
-            if(record->request!=request || record->launcher_generation!=generation)continue;
-            if(!record->completed){error=ERROR_NOT_READY;goto done;}
-            *exit_code=record->exit_code;
-            error=record->completion_error;
-            service_delete_win32record(record);
-            goto done;
-        }
+        service_delete_win32record(record);
     }
 done:
     LeaveCriticalSection(&service->lock);
@@ -390,26 +373,22 @@ DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
         if (capability && !DuplicateHandle(GetCurrentProcess(),capability,GetCurrentProcess(),&frontend,
                 SYNCHRONIZE,FALSE,0)) { error=GetLastError();goto done; }
     }
-    error=ERROR_ACCESS_DENIED;
-    do {
-
-        if(capability) {
-            HANDLE origin=NULL;
-            error=service_acquire_console_context(selected_root,connection->console,worker_generation,&origin);
-            if(error)goto done;
-            CloseHandle(execution);execution=origin;
-        }
-        connection->native_command_payload=owned_payload;owned_payload=NULL;
-        connection->native_command_bytes=bytes;connection->native_command_pending=TRUE;
-        connection->frontend_execution=execution;execution=NULL;
-        connection->frontend_channel_root=root_generation;
-        connection->channel_worker_generation=worker_generation;
-        connection->channel_frontend=frontend;frontend=NULL;
-        connection->pending_win32record=record;record=NULL;
-        WakeAllConditionVariable(&connection->service->frontend_changed);
-        service_signal_frontend_states(connection->service);
-        error=ERROR_SUCCESS;break;
-    } while(0);
+    if(capability) {
+        HANDLE origin=NULL;
+        error=service_acquire_console_context(selected_root,connection->console,worker_generation,&origin);
+        if(error)goto done;
+        CloseHandle(execution);execution=origin;
+    }
+    connection->native_command_payload=owned_payload;owned_payload=NULL;
+    connection->native_command_bytes=bytes;connection->native_command_pending=TRUE;
+    connection->frontend_execution=execution;execution=NULL;
+    connection->frontend_channel_root=root_generation;
+    connection->channel_worker_generation=worker_generation;
+    connection->channel_frontend=frontend;frontend=NULL;
+    connection->pending_win32record=record;record=NULL;
+    WakeAllConditionVariable(&connection->service->frontend_changed);
+    service_signal_frontend_states(connection->service);
+    error=ERROR_SUCCESS;
 done:
     if (root_process) CloseHandle(root_process);
     if (worker) CloseHandle(worker);

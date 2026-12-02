@@ -1,0 +1,155 @@
+{
+  "item": "M0 T485 S24 P21 Q039",
+  "build_exit": 0,
+  "publish_exit": 0,
+  "tests": [
+    {
+      "report": "build/t485-s24/p21/native-worker.txt",
+      "case": "native-worker",
+      "exit": "0x00000000",
+      "witness": "PASS independent native worker: reservation/authentication, same-root copied command and negative capabilities, no guest record, broker root-loss retirement, actual process rundown"
+    },
+    {
+      "report": "build/t485-s24/p21/native-command.txt",
+      "case": "native-command",
+      "exit": "0x00000000",
+      "witness": "PASS native copied command: authenticated worker/root/sender, capacity/copy ownership, one pending command, no presentation wake, delivered/undelivered rundown"
+    },
+    {
+      "report": "build/t485-s24/p21/management-gui.txt",
+      "case": "management-gui",
+      "exit": "0x00000000",
+      "witness": "PASS management GUI: observed target has no close action; actual exit owns completion"
+    },
+    {
+      "report": "build/t485-s24/p21/io-authority.txt",
+      "case": "io-authority",
+      "exit": "0x00000000",
+      "witness": "PASS broker I/O authority: acquisition cannot evict; admitted handoff waits for both close acknowledgements; parent cannot reacquire without resume grant"
+    },
+    {
+      "report": "build/t485-s24/p21/parent-resume-origin.txt",
+      "case": "parent-resume-origin",
+      "exit": "0x00000000",
+      "witness": "PASS parent origin: authenticated bind, no premature/foreign resume, native grant, DOS no-op, failed/stale origin"
+    }
+  ],
+  "published_tests": [
+    "PASS native-zero: 0",
+    "PASS native-seven: 0",
+    "PASS native-streams: 0",
+    "PASS native-eof: 0"
+  ],
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "872D34B0B9A1B63371604E2DD763B50F3A428E3DD4CD37CE5C49CB70302512B5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "872D34B0B9A1B63371604E2DD763B50F3A428E3DD4CD37CE5C49CB70302512B5"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "A635E3A213B753A00A1D992D9AC09172FDB71D81AC45570F566FBD9F9D5D4340"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "A635E3A213B753A00A1D992D9AC09172FDB71D81AC45570F566FBD9F9D5D4340"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "57806F36560A7D7BE74DF84557E5F000FC817AD0EE2191772BEA68B686E99421"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "57806F36560A7D7BE74DF84557E5F000FC817AD0EE2191772BEA68B686E99421"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "D85987EC8EC62E9B91D2569CC3DD3CDF48E52C45C23305C6BB6668D42906A457"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "D85987EC8EC62E9B91D2569CC3DD3CDF48E52C45C23305C6BB6668D42906A457"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "CB204AD2085361A0774A3C118F0A4C98CF05039EA7710CFF888E26B6C62309C6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "CB204AD2085361A0774A3C118F0A4C98CF05039EA7710CFF888E26B6C62309C6"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "27D0C63FB9ACA6860CECF8B7230A2BA2302EFC7C73092832FFE3FB55B9B9B174"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "27D0C63FB9ACA6860CECF8B7230A2BA2302EFC7C73092832FFE3FB55B9B9B174"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "587FE04D5269DE7CA3E0ED0062CBBD6CCE949F47188E3B68BFE9CCD692A64EF9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "587FE04D5269DE7CA3E0ED0062CBBD6CCE949F47188E3B68BFE9CCD692A64EF9"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "7AA1575D30B5EF05FF709F2BD469B6CBDFB94B67599B08C186027E34CC6491C7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "7AA1575D30B5EF05FF709F2BD469B6CBDFB94B67599B08C186027E34CC6491C7"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "0F51C0A0662A39A8E8237406D9BE0D3EA5CF110B42F05073F1D5F5FB7D6A61AD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "0F51C0A0662A39A8E8237406D9BE0D3EA5CF110B42F05073F1D5F5FB7D6A61AD"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "8994FCBBF83B8E9A63FC0FACD75F2BA417BEF0B59892785642440DB487B85D20"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "8994FCBBF83B8E9A63FC0FACD75F2BA417BEF0B59892785642440DB487B85D20"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "35098DFE48DD602D19B67BFFCD25FEE3E9283A21FBC09D546E217BE2074558C6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "35098DFE48DD602D19B67BFFCD25FEE3E9283A21FBC09D546E217BE2074558C6"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "DD93BBFCE37C9EEDB06004C7B618125321EB820933E69AD115424BD2BAAB98EF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "DD93BBFCE37C9EEDB06004C7B618125321EB820933E69AD115424BD2BAAB98EF"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "1EA4A2EB5174CC9217F6B8F63AA33039DF98294CDC60FECF6BD8D4145E172E4E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "1EA4A2EB5174CC9217F6B8F63AA33039DF98294CDC60FECF6BD8D4145E172E4E"
+    }
+  ],
+  "mirror_delta": {
+    "lines": 0,
+    "points": 0
+  },
+  "lib_nxvm_changed": false,
+  "machinery_removed": 0
+}
