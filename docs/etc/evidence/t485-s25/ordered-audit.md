@@ -89,11 +89,11 @@ Autonomous file; mirror delta0points/0lines.
 
 ## Progress at this delivery
 
-Whole files completed8/1873, remaining1865. Eight unchanged-source conclusions;
+Whole files completed10/1873, remaining1863. Ten unchanged-source conclusions;
 no new repairs or pending decisions. Prior35 bounded contract groups are not
 added to this whole-file count. Mirror census remains1340/799/1067/273 files,
 2250points/39345lines; ordered-audit cumulative delta0points/0lines.
-Next file is src/common/base_srv/base_payload.c. Review of unrelated files has not begun.
+Next file is src/common/base_srv/base_rpc_client.h. Review of unrelated files has not begun.
 
 ## Continued file dispositions
 
@@ -157,3 +157,44 @@ are owned, startup/message payload pointers are synchronous borrows, and
 authenticated handles remain separate from the byte codec. All declared
 operations have their corresponding0007 implementation. No XP-private ABI is
 redefined as a project wire record. Keep unchanged; reuse0007; mirror delta0/0.
+
+### 0009 src/common/base_srv/base_payload.c
+
+Covered CHECK_FIELDS and all seven encode/decode/apply/prepare/finish/release
+functions. Reuse I033's XP basemsg.h:222-293 field comparison and the unchanged
+six-source identity receipt. The first four lengths remain USHORT, the other
+four ULONG. Actual pointer/capacity ownership stays in vdm.c/srvvdm.c; this
+file binds copied buffers at the standalone transport boundary.
+
+The subordinate span validator bounds the full header and each contiguous
+data range before field access. Check validates all text/environment endings
+and narrow widths before publishing pointers. Get validates all capacities
+before copying, reserves zeroed reply memory before original consumption,
+checks total-size overflow, and releases/reset state on the caller's cleanup
+path. Finish retains returned required lengths separately from allocated data
+capacity; these cannot be merged without breaking the original zero-length
+PIF terminator behavior. Existing lifecycle assertions at864-966 cover these
+cases, including unchanged destination on rejection and repeat release.
+Their successful24-group run and P18 RPC/command results are reused; no new
+test execution is claimed. No NT4-only field shape or algorithm needs repair.
+Keep unchanged; autonomous file, mirror delta0/0.
+
+### 0010 src/common/base_srv/base_payload.h
+
+Covered seven declarations, prerequisite BASE message-type contract and the
+OPENNT_BASE_GET_PAYLOAD owner record. Only base_payload.c and base_command.c/.h
+include this header in src; native definitions precede it in their compiled
+translation units. Pointer storage and span snapshots are local allocations,
+never transmitted as this structure. Comments correctly require synchronous
+borrows, disjoint copy buffers, original capacities and pointer retirement
+before release. Declarations match0009 and its direct callers. Keep unchanged;
+reuse0009 evidence; mirror delta0/0.
+
+### Ten-file unchanged-source checkpoint
+
+No src/test/tools implementation or runtime payload changed since P18.
+The owner's no-repeat rule takes precedence over rerunning identical Full:
+verify all1873 production hashes,3086 mirror hashes,26 published images and
+P18 Full input hashes, and reuse the33 passing gates. This is identity-bound
+reuse, not a new build/publication/test execution. The checkpoint receipt is
+[ordered-checkpoint-010-result.json](ordered-checkpoint-010-result.json).

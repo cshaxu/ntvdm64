@@ -54,9 +54,9 @@ reused only while their relevant inputs remain unchanged. S25 is not closed.
 
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed8/1873 unchanged files, through base_srv/base_command.h.
-Next base_srv/base_payload.c. No source edits or mirror delta; prior layout,
-native lifecycle and P18 Full evidence reused, not claimed as new test runs.
+Completed10/1873 unchanged files, through base_srv/base_payload.h.
+Next base_srv/base_rpc_client.h. No source edits or mirror delta; ten-file
+checkpoint reuses P18 Full33 after source/package/input identity validation.
 
 ## Side audio follow-up
 
