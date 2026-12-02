@@ -33,6 +33,15 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 
 ## S25 Progress
 
+Owner correction: the four initial production defects were delivered in P1-P4.
+Latest owner direction: complete the current Full five-step delivery, then
+continue S25 with a frozen DIR-ordered complete file audit. Do not close S25
+or admit S26 at this checkpoint. Reuse completed reviews and deliveries;
+review only uncovered portions of each file, without repeating valid evidence.
+The1873-input inventory supplies scope/identity, not whole-file completion.
+Preserve additional delivered repairs. Owner explicitly excludes journal hook
+recording/playback; fixed FALSE remains, without desktop-state adaptation.
+
 Admitted after S24 delivery; all four initial fixes delivered, broader
 production-contract review remains open. Each P1-P4 completed cached build,
 dual26 publication and its relevant published-package tests.
@@ -79,26 +88,24 @@ old-cache publication are excluded from acceptance.
 Win30 enhanced roundtrip and Win31/Win95 sound gates passed on the final package.
 Broader S25 contracts remain open; no S closure is claimed.
 [P14](../etc/evidence/t485-s25/p14.md): layout-file codepage selection restored;
-build0,dual26,controls40/40 and SOL Options passed; mirror/guest delta0.
 [P15](../etc/evidence/t485-s25/p15.md): XP remote-boot font classification restored;
-build0,dual26,font5/5 and SOL Options passed. Mirror delta0; S24 ownership retained.
 [P16](../etc/evidence/t485-s25/p16.md): unused NT4 selector/extractor removed;
-XP NULL module-name test corrected. Build0,dual26,resource4/SOL Options passed;
-mirror delta0. Four production files since P13 Full.
 [P17](../etc/evidence/t485-s25/p17.md): startup notification uses native USER32;
-build0,dual26,binding/init/lifecycle and published SOL Options passed. Containing
-commit delivers19 repairs/11 unchanged groups; seven production files since
-P13 Full. Mirror delta0; wider S25 remains open.
+each passed cached build, dual26 publication and its recorded targeted tests.
+Seven production files changed since P13 Full; mirror delta0.
 [Native environment review](../etc/evidence/t485-s25/native-environment-review.md)
-verifies two existing native providers unchanged. Register19 repairs/12 unchanged
-groups; production-input scope1873 remains open. No product change or repeated tests.
+verifies two existing native providers unchanged; no product changes.
 [Journal boundary](../etc/evidence/t485-s25/journal-boundary-review.md): native
 private-desktop registration rejected; Windows11 journal support is unavailable.
-One cross-version boundary remains open; not counted as repaired or verified unchanged.
+Owner approved recording/playback as unsupported; not a pending repair or blocker.
 [BASE review](../etc/evidence/t485-s25/base-wire-review.md): four wire providers,
 registry/request lifetime and counted impersonation match the selected XP
 contracts/host boundaries. Reuses unchanged x86 lifecycle24 groups; register
-19 repairs/15 unchanged/one open boundary. Production/mirror delta0.
+19 repairs/15 unchanged/one approved unsupported boundary. Production/mirror delta0.
+[P18](../etc/evidence/t485-s25/p18.md) checkpoint: cached build0,dual26 and
+Full33/33 passed;3086 mirror and1873 input hashes match. Product source unchanged
+since P17. S25 remains active for the owner's DIR-ordered complete audit,
+reusing valid unit evidence and reporting per-file coverage and progress.
 
 ## Side audio follow-up
 
@@ -144,20 +151,15 @@ current ledger, not new differences or blanket future retention.
 [Closure](../etc/evidence/t485-s1/s22-closure.md),
 [receipt](../etc/evidence/t485-s1/s22-final-result.json),
 [registers and method](../etc/evidence/t485-s1/s22-census-method.md).
-All3086 originals mapped;1746 guest files exact. Corrected measurement is
-8202points/45664lines, not a source delta. Source delta0; stale nt_event.c row
-reconciled. All new points unreviewed; pending decision register empty.
-Unchanged runtime2 build/dual26 hashes/Full28 reused under no-repeat rule.
+All3086 originals mapped;1746 guest files exact. Corrected historical census
+8202points/45664lines is a measurement change, not source delta; Full28 reused.
 
 ## S21 Closure Record
 
 [Closure](../etc/evidence/t485-s1/s21-closure.md),
 [receipt](../etc/evidence/t485-s1/s21-final-result.json).
-Runtime2 cached build,dual26 host hashes and one uninterrupted Full28/28 pass.
-Actual WOW/DOS PCM output, queued buffer reset/close/reopen, completion IRQ and
-Win16 timer callback/cancel pass. No product/mirror/original guest change.
-MIDI synthesis, physical speaker and input capture are not claimed; Win95
-normal-exit retains its approved boundary. The commit containing this record is the S21 closure delivery.
+Runtime2 build,dual26 and Full28 passed; source delta0. Detailed audio/timer
+coverage and excluded physical-speaker/input-capture claims remain in the receipt.
 
 ## S20 Closure Record
 

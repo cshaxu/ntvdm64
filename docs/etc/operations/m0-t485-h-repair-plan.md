@@ -105,6 +105,20 @@ architectural dependency rules or introducing duplicate adapters. S27 must
 reconcile all earlier T485 outcomes and acceptance obligations as well as guest
 and final-package identities; it is not only a guest hash check.
 
+Latest owner direction after S25 P17: finish the current full five-step
+checkpoint, then continue S25 as a complete file audit in frozen DIR order.
+Do not close S25 at this checkpoint. The four listed repairs are delivered in
+P1-P4. Reuse their evidence and the additional completed contract reviews;
+never repeat a covered unit merely to follow the new cursor. Record uncovered
+portions and complete each file once. The1873 production inputs are scope and
+identity data, not evidence that all files have been semantically audited. Preserve
+additional delivered fixes and explicit limitations without silently claiming
+that an unsupported boundary has been repaired. Owner decision2026-12-02
+excludes journal hook recording/playback: retain fixed FALSE and add no desktop
+state tracking or input-queue adaptation. It is not pending work or a closure
+blocker. S26 retains the
+separate ordered non-mvdm mirror audit.
+
 | Order | Production change | Acceptance |
 | --- | --- | --- |
 | 1 | Unify the WOW control brush table, default color array, initialization and DrawFrame color range using the existing XP system-color limit. The selected drawing unit accepts 31 colors while the table holds 25. | Assert table capacity in the drawing compilation unit. Verify whole-table initialization, COLOR_MENUBAR, DF_GRAY and an ordinary window frame. |

@@ -30,7 +30,7 @@ I028,src/compat/wow_fonts.c,XP remote-boot Windows drive font classification wit
 I029,src/compat/wow_private_user_compat.c,Retire absent NT4 directory-selector slot and align resource-caller test with XP NULL module name,delivered,p16-result.json
 I030,src/compat/wow_start_glass.c,Replace unavailable startup no-ops with shared named native USER provider,delivered,p17-result.json
 I031,src/compat/wow_native_environment.c,XP native GUI-thread connection and current-process maximum-user-address providers,unchanged-source-verified,native-environment-review.md
-I032,src/compat/wow_user_task_lifecycle.c,Desktop-wide journal condition versus native-host capability,host-boundary-open,journal-boundary-review.md
+I032,src/compat/wow_user_task_lifecycle.c,Journal recording and playback explicitly unsupported on modern host,owner-approved-unsupported,journal-boundary-review.md
 I033,src/common/base_srv/base_command.c,XP scalar and variable-field projection across command payload startup and value providers,unchanged-tested,base-wire-review.md
 I034,src/compat/base_process.c,XP held lookup lifetime with local registry ownership and nested request binding,unchanged-tested,base-wire-review.md
 I035,src/compat/base_process.c,XP request impersonation count with authenticated native process-token provider,unchanged-tested,base-wire-review.md

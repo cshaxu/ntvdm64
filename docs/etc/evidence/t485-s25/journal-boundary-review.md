@@ -46,7 +46,7 @@ states journaling hooks are unsupported starting with Windows11. This supplies
 the platform boundary independently of the probe's error code. The old comment
 about absence of a public query is insufficient evidence by itself.
 
-## Disposition and remaining work
+## Owner-approved disposition
 
 No new journaling implementation, emulated global input queue, private kernel
 layout access or SendInput replacement is justified by this investigation.
@@ -54,14 +54,16 @@ Current native registration rejection is preserved. On this Windows11 host,
 the test cannot exercise an installed journal hook or prove journal-aware
 reattachment. Existing P13 input tests also do not cover that condition.
 
-Record this as a host boundary with cross-version coverage still open, not as
-a repaired defect or an unconditional XP-equivalence claim. Before declaring
-the entire lifecycle contract complete, reconcile the project's supported host
-range: if a supported native host permits journaling, its authoritative
-desktop-wide state and attachment behavior must be addressed. An installation
-failure on this host must not become a blanket FALSE justification elsewhere.
+Owner decision2026-12-02: journal hook recording and playback are unsupported
+product capabilities on the modern Windows target. Keep journal_hooked()
+returning FALSE. Do not add desktop-wide state tracking, input-queue adaptation
+or a replacement macro system. This is an explicit scope boundary, not a claim
+that the native error5 probe proves equivalence across host versions. It
+supersedes the earlier cross-version investigation request and is neither a
+pending repair nor an S25 closure blocker.
 
 Production/mirror/guest delta0; no new build/publication/Full of the product.
 The isolated probe is diagnostic evidence, not an integration acceptance gate.
-Totals remain19 delivered repairs and12 verified unchanged groups, plus this
-one open boundary. Seven changed production files since P13 Full; S25 open.
+Current register totals:19 delivered repair groups,15 unchanged verified groups
+and one owner-approved unsupported boundary. This disposition changes no
+production code and does not invalidate passing runtime evidence.
