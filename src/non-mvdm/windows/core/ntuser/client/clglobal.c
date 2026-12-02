@@ -285,9 +285,7 @@ void WINAPI wow_original_registration_exchange(struct tagAPFNWOWHANDLERSIN *inpu
     const wow_registration_provider *provider = wow_registration_provider_current();
     wow_original_set_registered_callbacks(input);
     ZeroMemory(output, sizeof(*output));
-    /* Pinned USER.EXE publishes WOW 0400 with WOWDBG layout (init.c).
-     * The shared view uses that checked layout, including 16-byte handles. */
-    output->dwBldInfo = 0x84000000u;
+    output->dwBldInfo = WOW_USER_BUILD_INFO;
     output->aiWowClass = aiClassWow;
     output->pfnCsCreateWindowEx = registered_create_window_ex;
     output->pfnDirectedYield = registered_directed_yield;

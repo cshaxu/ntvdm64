@@ -45,7 +45,7 @@ $missingOutput = @(Compare-Object $outputFields $outputAssignments -PassThru)
 if ($missingInput.Count -ne 0) { throw "Original input slots not assigned by W32Init: $($missingInput -join ', ')" }
 if ($missingOutput.Count -ne 0) { throw "Provider output slots not assigned: $($missingOutput -join ', ')" }
 if (-not $registrationCode.Contains('wow_input_handlers = *input;')) { throw 'Provider does not retain the original input callback record.' }
-if (-not $registrationOwnerText.Contains('output->dwBldInfo = 0x84000000u;')) { throw 'Provider does not declare the pinned USER build layout.' }
+if (-not $registrationOwnerText.Contains('output->dwBldInfo = WOW_USER_BUILD_INFO;')) { throw 'Provider does not use the XP USER32 registration profile.' }
 if (-not $registrationOwnerText.Contains('output->pfnGetFullUserHandle = registered_full_handle;')) {
     throw 'The full-handle output is not bound to the worker-local window association.'
 }
@@ -71,5 +71,5 @@ foreach ($entry in @(
     inputSlots = $inputFields.Count
     outputSlots = $outputFields.Count
     unboundUnusedOutputSlots = @()
-    pinnedBuildInfo = '84000000'
+    pinnedBuildInfo = '05010000'
 } | ConvertTo-Json

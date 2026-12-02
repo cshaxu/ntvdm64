@@ -138,6 +138,7 @@ int __cdecl main(void)
     CHECK(wow_user_runtime_bind(&binding, &runtime, NULL, NULL));
     input.pfnGetProcModule16 = abi_module;
     CHECK(UserRegisterWowHandlers(&input, &output) == 0x1000);
+    CHECK(output.dwBldInfo == 0x05010000UL);
     CHECK(output.aiWowClass[FNID_SCROLLBAR-FNID_START] == WOWCLASS_SCROLLBAR);
     CHECK(output.aiWowClass[FNID_ICONTITLE-FNID_START] == WOWCLASS_ICONTITLE);
     CHECK(output.aiWowClass[FNID_MENU-FNID_START] == WOWCLASS_MENU);

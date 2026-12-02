@@ -52,6 +52,13 @@ Caller-owned asynchronous lifetime remains unchanged. Cached build0,dual26
 hashes,native ABI comparison,68 completion checks and concurrent published
 DOS/WOW LFN pass. Three initial fixes delivered by P1-P3; USER registration
 profile and broader production inventory remain open. Mirror delta0.
+[P4](../etc/evidence/t485-s25/p4.md) corrects the host registration identity
+independently of guest WOWDBG and modern SDK WINVER. Cached build0,dual26,
+actual registration/lifecycle and published SOL Options passed. Four initial
+contract findings are implemented; the broader production inventory remains
+open. clglobal.c nonexcluded8/172 becomes8/170: delta0points/-2lines.
+Current census1340/799/1067/273 files,2250points/39345lines
+(32346deleted/6999added); all3086 registered source hashes verified.
 
 ## Side audio follow-up
 

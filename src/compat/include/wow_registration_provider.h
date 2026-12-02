@@ -2,6 +2,9 @@
 #define WOW_REGISTRATION_PROVIDER_H
 #include <windows.h>
 #include "wow_user_task_lifecycle.h"
+/* XP USER32 free profile: tools/makefile.def WINVER=0x0501, DBG=0.
+ * Independent of the modern SDK WINVER and guest USER.EXE WOWDBG layout. */
+#define WOW_USER_BUILD_INFO (0x0501UL << 16)
 struct tagAPFNWOWHANDLERSIN;
 struct tagAPFNWOWHANDLERSOUT;
 
