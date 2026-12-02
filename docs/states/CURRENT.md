@@ -97,13 +97,15 @@ P13 Full. Mirror delta0; wider S25 remains open.
 [Native environment review](../etc/evidence/t485-s25/native-environment-review.md)
 verifies two existing native providers unchanged. Register19 repairs/12 unchanged
 groups; production-input scope1873 remains open. No product change or repeated tests.
+[Journal boundary](../etc/evidence/t485-s25/journal-boundary-review.md): native
+private-desktop registration rejected; Windows11 journal support is unavailable.
+One cross-version boundary remains open; not counted as repaired or verified unchanged.
 
 ## Side audio follow-up
 
-Runtime4 paused-DMA completion-IRQ repair is delivered and owner accepted repeated
-play and audio quality. Cached build, dual26 hashes, core/DOS/WOW/real Win31
-playback and normal exit passed. [Evidence and original attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
-This independent repair does not increase ordered audit-file completion counts.
+Runtime4 paused-DMA IRQ repair delivered; owner accepted repeat play and quality.
+[Build/publication/tests and attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
+Independent repair, not an ordered audit-file completion.
 
 ## Win95 sound repair
 
