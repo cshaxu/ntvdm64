@@ -339,6 +339,9 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         return 0;
     }
     if (message == WM_APP + 71 || message == WM_APP + 72) {
+        wow_window_words_binding *nested = wow_window_words_acquire(window);
+        wow_window_words_binding *after_destroy;
+        BORROW_CHECK(nested && wow_window_words_value(nested) == words);
         callback_backing = c_sas_dw_at(callback_teb + 0x70u);
         BORROW_CHECK(c_sas_dw_at(callback_teb + 0x6cu) == (ULONG)(ULONG_PTR)window);
         BORROW_CHECK(callback_backing != 0u);
@@ -355,6 +358,11 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         BORROW_CHECK(!IsWindow(window));
         BORROW_CHECK(c_sas_dw_at(callback_teb + 0x70u) == callback_backing);
         BORROW_CHECK(c_sas_dw_at(callback_backing) == (ULONG)(ULONG_PTR)window);
+        after_destroy = wow_window_words_acquire(window);
+        BORROW_CHECK(!after_destroy);
+        wow_window_words_release(after_destroy);
+        BORROW_CHECK(nested && wow_window_words_value(nested) == words);
+        wow_window_words_release(nested);
         BORROW_CHECK(((WW *)words)->hMod16 == 0x5678u);
         if (message == WM_APP + 72) RaiseException(0xe0420057u, 0, 0, NULL);
         return 0x55aau;
@@ -1204,6 +1212,9 @@ static int verify_callback_scope(ULONG teb)
         HWND window = CreateWindowExA(0, "STATIC", "S2 callback borrow",
             0, 20, 30, 180, 120, NULL, NULL, GetModuleHandle(NULL), NULL);
         wow_window_words_binding *borrow;
+        const WW *held_words;
+        ULONG held_backing;
+        mvdm_softpc_wow_window_words_view held_view;
         WW words = {0};
         LONG result = 0x123456;
         ULONG free_before, free_after, largest;
@@ -1279,7 +1290,6 @@ static int verify_callback_scope(ULONG teb)
             BORROW_CHECK(objects.entries[LOWORD(window)].bType == TYPE_WINDOW);
             BORROW_CHECK(mvdm_softpc_wow_page_domain_reenter_protected());
         }
-        wow_window_words_release(borrow);
         BORROW_CHECK(SetWindowLongA(window, GWL_WNDPROC, (LONG)entry) != 0);
         if (mode == 0) {
             /* Force only the graph owner lookup to fail. A zero native result
@@ -1302,6 +1312,9 @@ static int verify_callback_scope(ULONG teb)
             fprintf(stderr,"WOW_IMMUTABLE_CARRIERS callbacks=%u full=1 zero16=1 signed16=1 live=%d\n",
                 callback_zero_count,IsWindow(window));
         }
+        held_words = wow_window_words_value(borrow);
+        held_backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)window);
+        BORROW_CHECK(held_words && held_backing);
         callback_backing = 0u;
         __try {
             BORROW_CHECK(wow_window_dispatch_bound(window, WM_APP + 71 + mode,
@@ -1323,6 +1336,18 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(wow_user_window_public_guest_handle(window) == NULL);
         BORROW_CHECK(c_sas_dw_at(teb + 0x6cu) == 0u &&
             c_sas_dw_at(teb + 0x70u) == 0u);
+        /* The caller's WW and explicit guest pins survive both callback exits. */
+        BORROW_CHECK(held_words && wow_window_words_value(borrow) == held_words &&
+            held_words->hMod16 == 0x5678u && callback_backing == held_backing);
+        wow_window_words_release(borrow);
+        BORROW_CHECK(held_backing &&
+            mvdm_softpc_wow_page_domain_read_window_words_view(held_backing, &held_view) &&
+            held_view.module16 == 0x5678u);
+        if (held_backing) {
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held_backing));
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(held_backing, &held_view));
+        }
+        fprintf(stderr, "WOW_NESTED_FINAL_BORROW mode=%u errors=%u\n", mode, borrow_errors);
         /* Query the original allocator instead of attempting a double free.
          * Callback execution can also collect an older, deferred retired
          * backing: a larger free count is therefore valid.  A smaller count

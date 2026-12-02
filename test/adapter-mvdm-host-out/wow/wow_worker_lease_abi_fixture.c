@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "compat/include/wow_callback_frame_lease.h"
+#include "wow-callback-frame-address.h"
 
 /* Native ABI fixture: real /Gz WOW binding, cdecl worker stand-ins. No guest
  * execution or real session/memory publication is claimed by this test. */

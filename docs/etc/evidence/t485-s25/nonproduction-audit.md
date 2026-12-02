@@ -280,6 +280,26 @@ The 1,902-file ledger records 110 retirements and 71 verified repairs.
 All 26 published product hashes match the existing package. The next group
 starts at DIR197.
 
+## P37 final borrowing, x86 ABI and native Console references
+
+[P37](p37-result.json) completes DIR197–199,226,230–232. The current window
+borrow cases prove backing stays readable through the final reference in
+ordinary and exceptional returns. The x86 mixed calling-convention target
+links the current lease code and observes zero stack delta and exact
+provider counts. Its portable companion also passes.
+
+The two original native Console reference sources are now selected by
+`native-payload-probes`. An opt-in runner uses the existing owned private
+desktop and Console observer. The actual prepend produced A,B,C and the
+actual inheritance case passed five modes, including helper death 99 with
+child Console I/O and completion 37. An earlier restricted-token desktop
+preflight failed before any native probe ran. The two disconnected engine
+files are retired.
+
+The 1,902-file ledger records 114 retirements and 74 verified repairs.
+All 26 published hash checks still match. The next ordered group starts at
+DIR246.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

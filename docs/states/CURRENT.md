@@ -49,6 +49,9 @@ starts at DIR187; the full pending scope remains in the inventory.
 [P36](../etc/evidence/t485-s25/p36-result.json) completes DIR187,193,195.
 Five isolated native fixtures pass. The ledger records110 retirements and71
 verified repairs. The next ordered group starts at DIR197.
+[P37](../etc/evidence/t485-s25/p37-result.json) completes DIR197–199,226,230–232.
+Nested WOW borrow, x86 mixed ABI and both private-Console references pass.
+The ledger records114 retirements and74 verified repairs. Next DIR246.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse
