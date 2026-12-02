@@ -32,12 +32,12 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review40/99files,232/881historical rows plus4replacement points;
-649initial rows unreviewed.132restorations verified,0local restorations
-await verification;101residual decisions;3excluded-arm measurement corrections.
-Current non-mvdm750points/29926lines across75differing files of282.
-Actual source reduction128points/2982lines; separate measurement correction3/12.
-P11 build,dual publication and targeted tests passed; commit/push follows.
+Source review42/99files,259/881historical rows plus4replacement points;
+622initial rows unreviewed.140restorations verified,0local restorations
+await verification;120residual decisions;3excluded-arm measurement corrections.
+Current non-mvdm742points/29899lines across75differing files of282.
+Actual source reduction136points/3009lines; separate measurement correction3/12.
+P12 build,dual publication and targeted tests passed; commit/push follows.
 Full only after all99files per owner revision. No main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -217,8 +217,8 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Independent S26 non-guest census:1355files,815byte-identical,1106nonerror-identical,
-249different,2119points/36351lines. All use pinned XP raw objects.
-[P11 receipt](../etc/evidence/t485-s26/p11-result.json) records current scope;
+249different,2111points/36324lines. All use pinned XP raw objects.
+[P12 receipt](../etc/evidence/t485-s26/p12-result.json) records current scope;
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.

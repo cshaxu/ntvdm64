@@ -2905,3 +2905,9 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 process header](evidence/t485-s26/ntpsapi-header.md).
 
 [S26 P11 receipt](evidence/t485-s26/p11-result.json).
+
+[S26 registry header](evidence/t485-s26/ntregapi-header.md).
+
+[S26 RTL header](evidence/t485-s26/ntrtl-header.md).
+
+[S26 P12 receipt](evidence/t485-s26/p12-result.json).

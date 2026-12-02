@@ -100,3 +100,22 @@ X07550,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntps
 X07551,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,5,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
 X07552,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,4,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
 X07553,src/non-mvdm/public/sdk/inc/ntpsapi.h,1,14,docs/etc/evidence/t485-s26/ntpsapi-header.md,SDK types and private PEB ownership retained; API signatures restored except import decoration.,pending
+X07554,src/non-mvdm/public/sdk/inc/ntregapi.h,1,5,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07555,src/non-mvdm/public/sdk/inc/ntregapi.h,1,7,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07556,src/non-mvdm/public/sdk/inc/ntregapi.h,1,2,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07557,src/non-mvdm/public/sdk/inc/ntregapi.h,1,2,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07558,src/non-mvdm/public/sdk/inc/ntregapi.h,1,2,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07559,src/non-mvdm/public/sdk/inc/ntregapi.h,1,2,docs/etc/evidence/t485-s26/ntregapi-header.md,SDK-owned types and single import-decoration differences already minimal; no duplicated shim or guard.,pending
+X07560,src/non-mvdm/public/sdk/inc/ntrtl.h,1,2,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07565,src/non-mvdm/public/sdk/inc/ntrtl.h,1,36,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07566,src/non-mvdm/public/sdk/inc/ntrtl.h,1,4,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07567,src/non-mvdm/public/sdk/inc/ntrtl.h,1,4,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07568,src/non-mvdm/public/sdk/inc/ntrtl.h,1,4,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07569,src/non-mvdm/public/sdk/inc/ntrtl.h,1,4,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07570,src/non-mvdm/public/sdk/inc/ntrtl.h,1,16,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07573,src/non-mvdm/public/sdk/inc/ntrtl.h,1,6,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07574,src/non-mvdm/public/sdk/inc/ntrtl.h,1,6,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07575,src/non-mvdm/public/sdk/inc/ntrtl.h,1,5,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07576,src/non-mvdm/public/sdk/inc/ntrtl.h,1,9,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07577,src/non-mvdm/public/sdk/inc/ntrtl.h,1,9,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending
+X07578,src/non-mvdm/public/sdk/inc/ntrtl.h,1,27,docs/etc/evidence/t485-s26/ntrtl-header.md,Explicit SDK ABI; original memory signatures with macro-safe declarators; no second shim.,pending

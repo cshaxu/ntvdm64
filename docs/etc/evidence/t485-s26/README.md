@@ -504,3 +504,26 @@ x86/x64 capture/layout, Enum84, real DOS redirector and DOS/WOW LFN pass.
 40/99files;232/881original rows plus4replacements;132restored verified,0local,
 101pending,3measurement corrections,649unreviewed. Batch reduction5/35;
 cumulative actual128/2982. No Full or main integration.
+
+## File41: ntregapi.h
+
+[Evidence](ntregapi-header.md).6/20 unchanged; six SDK conflicts proven by
+real production compile controls. No source change or restoration.
+41/99files;238/881original rows plus4replacement points;132delivered,0local,
+107pending,3measurement corrections,643unreviewed. Non-mvdm750/29926,
+cumulative reduction128/2982 unchanged. P11 delivered efad855195; no Full.
+
+## File42: ntrtl.h
+
+[Evidence](ntrtl-header.md).21/159 ->13/132, reduction8points/27lines.
+42/99files;259/881original points plus4replacements;132delivered,8local,
+120pending,3measurement corrections,622unreviewed. Non-mvdm742/29899;
+cumulative actual136/3009. Non-guest2111/36324. P12 small five pending.
+
+## P12 final verification
+
+[P12 receipt](p12-result.json): cached full build, independent dual26,
+x86/x64 capture/layout, Enum84, real DOS redirector and DOS/WOW LFN pass.
+42/99files;259/881original points plus4replacements;140restored verified,0local,
+120pending,3measurement corrections,622unreviewed. Batch reduction8/27;
+cumulative actual136/3009. No Full or main integration.

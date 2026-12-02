@@ -2374,33 +2374,33 @@ X07550,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1203,1035,4,1,pending-decis
 X07551,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1208,1037,4,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
 X07552,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1213,1039,3,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
 X07553,src/non-mvdm/public/sdk/inc/ntpsapi.h,replace,1298,1122,13,1,pending-decision,S26 P11 original-first evidence: docs/etc/evidence/t485-s26/ntpsapi-header.md. Final P11 build/publication/targeted passed; owner decision pending.
-X07554,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,255,255,4,1,unreviewed,
-X07555,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,294,291,6,1,unreviewed,
-X07556,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,417,409,1,1,unreviewed,
-X07557,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,484,476,1,1,unreviewed,
-X07558,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,505,497,1,1,unreviewed,
-X07559,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,590,582,1,1,unreviewed,
-X07560,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,164,164,0,2,unreviewed,
-X07561,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,254,221,0,1,unreviewed,
-X07562,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,268,236,0,1,unreviewed,
-X07563,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,2437,2403,0,1,unreviewed,
-X07564,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,2443,2410,0,1,unreviewed,
-X07565,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,3717,3685,35,1,unreviewed,
-X07566,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4015,3949,8,1,unreviewed,
-X07567,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4037,3964,8,1,unreviewed,
-X07568,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4046,3966,8,1,unreviewed,
-X07569,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4055,3968,7,1,unreviewed,
-X07570,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4074,3981,15,1,unreviewed,
-X07571,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,4296,4175,0,1,unreviewed,
-X07572,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,4313,4193,0,1,unreviewed,
-X07573,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6553,6434,5,1,unreviewed,
-X07574,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6561,6438,5,1,unreviewed,
-X07575,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6567,6440,4,1,unreviewed,
-X07576,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7135,7005,8,1,unreviewed,
-X07577,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7144,7007,8,1,unreviewed,
-X07578,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7162,7018,26,1,unreviewed,
-X07579,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7539,7368,0,1,unreviewed,
-X07580,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7540,7370,0,1,unreviewed,
+X07554,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,255,255,4,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07555,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,294,291,6,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07556,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,417,409,1,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07557,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,484,476,1,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07558,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,505,497,1,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07559,src/non-mvdm/public/sdk/inc/ntregapi.h,replace,590,582,1,1,pending-decision,"S26 file41: all six raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/ntregapi-header.md. Owner decision pending."
+X07560,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,164,164,0,2,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07561,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,254,221,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07562,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,268,236,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07563,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,2437,2403,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07564,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,2443,2410,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07565,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,3717,3719,35,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07566,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4017,3985,2,2,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07567,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4039,4007,2,2,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07568,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4048,4016,2,2,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07569,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4057,4025,2,2,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07570,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,4074,4042,15,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07571,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,4296,4175,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07572,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,4313,4193,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07573,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6553,6507,5,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07574,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6561,6511,5,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07575,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,6567,6513,4,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07576,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7135,7078,8,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07577,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7144,7080,8,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07578,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7162,7091,26,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
+X07579,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7539,7368,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
+X07580,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7540,7370,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
 X07581,src/non-mvdm/public/sdk/inc/nturtl.h,replace,59,59,9,1,unreviewed,
 X07582,src/non-mvdm/public/sdk/inc/nturtl.h,replace,72,64,14,1,unreviewed,
 X07583,src/non-mvdm/public/sdk/inc/nturtl.h,replace,1113,1092,5,1,unreviewed,
