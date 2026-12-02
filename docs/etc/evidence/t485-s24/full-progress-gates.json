@@ -152,8 +152,9 @@
   {
     "Gate": "win95",
     "Passed": true,
-    "Source": "build/t485-s24/closure/full/completed-gates.json",
-    "Failure": null
+    "Source": "build\\t485-s24\\p41\\published-win95\\runtime\\matrix-results.json",
+    "Failure": null,
+    "PreviousSource": "build/t485-s24/closure/full/completed-gates.json"
   },
   {
     "Gate": "win95-midi",
@@ -189,6 +190,12 @@
     "Gate": "wow-sol-options",
     "Passed": true,
     "Source": "build/t485-s24/closure/full-resume4/completed-gates.json",
+    "Failure": null
+  },
+  {
+    "Gate": "win30-enhanced",
+    "Passed": true,
+    "Source": "build\\t485-s24\\p41\\published-win30-enhanced\\runtime\\matrix-results.json",
     "Failure": null
   }
 ]

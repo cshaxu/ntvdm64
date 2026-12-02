@@ -17,7 +17,7 @@ Win95 restart-to-DOS remains outside this T at the end of [Queue](QUEUE.md).
 | Identifier Mode | M0 T485 S24, Ordinary Mode. |
 | Candidate Proposal | [Queue/state cleanup](../proposals/proposal-redundant-queue-state-machine-cleanup-001.md). |
 | Admission And Approval | Owner inserts cleanup as S24; the subsequent owner insertion schedules XP production interface repairs at S25, non-mvdm minimization at S26 and final reconciliation at S27. Each item gets a P and small five-step delivery; S closure gets Full. |
-| Objective | Implement source-proven redundant machinery, resource-lifecycle and obsolete-code dispositions without another queue or state machine. |
+| Objective | Implement source-proven redundant machinery, resource-lifecycle and obsolete-code dispositions without another queue or state machine; reconcile the Win1.x/2.x/3.x/95 driver and patch-toolkit upgrades under the expanded owner goal. |
 | Reference Baseline | Closed S23 P102 package; completed 328-file/58-mechanism audit; seven active machinery candidates (Q030 retained by owner) and separately listed correctness/structural items. |
 | Files And ABI Surface | Non-mirror production files and coupled tests/build bindings in the [37-slot register: 36 active, Q030 retained](../etc/evidence/t485-s24/items.csv). |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md). |
@@ -47,9 +47,30 @@ records backups, source census and limitations; P40 Full is not reused.
 
 ## S24 Progress
 
+Owner requests continuation through successful S24 closure and automatic S25
+admission. S24 mirror read-only restriction is scoped to this cleanup, not
+S25/S26; ordinary mirror rules and guest immutability still apply afterward.
+S25 includes all remaining production OpenNT/NT4 contract cleanup, not only the
+four known issues. S27 reconciles all T485 outcomes and acceptance obligations.
+The latest S24 diagnostic captures guest CMDINFO return255 and matching host
+return255: normal COMMAND propagation, not an unassigned host default. The
+first observed255 originates in WIN386; its return-message producer remains
+open. [Evidence](../etc/evidence/t485-s24/full-progress.md#win386-return-instruction-observation).
+Owner added Win3.0 enhanced windowed-DOS/fullscreen roundtrip acceptance from
+O:/w30. The expanded Full set is33 gates:32 passed, Win31 exit failed.
+Win30's independent witness had a one-byte empty NE entry bundle that exhausted
+the original loader's header allocation. The complete two-byte bundle now
+passes actual window/fullscreen roundtrip, normal exit0 and copy cleanup.
+Original failed attempts and32-gate receipts are retained in the evidence;
+no original guest or host product was changed for this test correction.
+[P41](../etc/evidence/t485-s24/p41.md) delivers this gate and bounded observer
+child cleanup: cached build0, unchanged13 build hashes, dual26 publication
+hashes, published Win30/Win95 roundtrips and negative timeout cleanup passed.
+Win95 retains its approved exit1 boundary. Full is32/33, not closed.
+
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
 36/36 active items resolved: 35 implementation deliveries and P36 retained after production evidence disproved removal. 7/7 machinery reductions delivered; Q030 withdrawn, not completed. P37 at c175dbe28.
-P15/Q030 is skipped. P25 passed cached build, dual13, lifecycle/receipt/protocol fixtures and four final-package native cases. P26/Q046 delivered cached build, dual13, four affected fixtures and Product8/8. P27/Q047 delivered cached build, dual13, CPU/Console/font and four final-package native cases. P28/Q048 delivered cached build, dual13, cleanup failure ownership and seven native/DOS cases. P29/Q051 delivered cached build, dual13, original environment/component checks and seven native/DOS cases. P30/Q053a delivered cached build, dual13, failure contract, real request1107/0, guard/Console and seven native/DOS cases. P31/Q053b delivered cached build, dual13, request1107/0 and seven native/DOS cases. P32/Q054 delivered cached build, dual13, failure contract, publisher50 cycles, presentation612/0 and seven native/DOS cases. P33/Q055 delivered cached build, dual13, x86/x64 scope, classification424/0 and seven native/DOS cases. P34/Q056 delivered cached build, dual13, native/DOS7, GUI5, startup rejection and actual WINOLDAP return. P35/Q057 delivered cached build, dual13, failure contract, input watcher641/50 cycles and seven native/DOS cases. P36/Q058a retained unchanged after production-provider proof; cached build/dual13/native7/real Win16 return passed and conclusion pushed. Not a code simplification. P37/Q058b passed cached build, dual13, task-close/failure/fast-arm/50-cycle, native7 and real Win16 return; delivered at c175dbe28. S24 closure build and dual publication passed. Full is in progress; newer Win31 input completes fullscreen transitions but exits255 twice, so its enhanced normal-exit gate remains failed. P38 integrated all stopped side-session changes at 6e788e6d6. Full also exposed a stale B console registration parameter type; [P39](../etc/evidence/t485-s24/p39.md) corrects it; cached build, dual publication and input/native7 pass. Full is now31/32: all18 remaining gates passed; the separate Win31 enhanced exit255 remains failed. [Full progress](../etc/evidence/t485-s24/full-progress.md) records controls and retained evidence. See [integrated review](../etc/evidence/t485-s24/integration-audit.md).
+P15/Q030 is skipped. P25 passed cached build, dual13, lifecycle/receipt/protocol fixtures and four final-package native cases. P26/Q046 delivered cached build, dual13, four affected fixtures and Product8/8. P27/Q047 delivered cached build, dual13, CPU/Console/font and four final-package native cases. P28/Q048 delivered cached build, dual13, cleanup failure ownership and seven native/DOS cases. P29/Q051 delivered cached build, dual13, original environment/component checks and seven native/DOS cases. P30/Q053a delivered cached build, dual13, failure contract, real request1107/0, guard/Console and seven native/DOS cases. P31/Q053b delivered cached build, dual13, request1107/0 and seven native/DOS cases. P32/Q054 delivered cached build, dual13, failure contract, publisher50 cycles, presentation612/0 and seven native/DOS cases. P33/Q055 delivered cached build, dual13, x86/x64 scope, classification424/0 and seven native/DOS cases. P34/Q056 delivered cached build, dual13, native/DOS7, GUI5, startup rejection and actual WINOLDAP return. P35/Q057 delivered cached build, dual13, failure contract, input watcher641/50 cycles and seven native/DOS cases. P36/Q058a retained unchanged after production-provider proof; cached build/dual13/native7/real Win16 return passed and conclusion pushed. Not a code simplification. P37/Q058b passed cached build, dual13, task-close/failure/fast-arm/50-cycle, native7 and real Win16 return; delivered at c175dbe28. S24 closure build and dual publication passed. Full is in progress; newer Win31 input completes fullscreen transitions but exits255 twice, so its enhanced normal-exit gate remains failed. P38 integrated all stopped side-session changes at 6e788e6d6. Full also exposed a stale B console registration parameter type; [P39](../etc/evidence/t485-s24/p39.md) corrects it; cached build, dual publication and input/native7 pass. P39 Full reached31/32: all18 remaining gates passed; the separate Win31 enhanced exit255 remains failed. [Full progress](../etc/evidence/t485-s24/full-progress.md) records controls and retained evidence. See [integrated review](../etc/evidence/t485-s24/integration-audit.md).
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S26 (99files/881points).
 

@@ -153,7 +153,10 @@ function Remove-OwnedGuestProbeCopy([string]$Destination,[string]$Task,[string]$
         (($_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) -or
          ($_.CommandLine -and $_.CommandLine.IndexOf($prefix,[StringComparison]::OrdinalIgnoreCase) -ge 0))
     })
-    if($active.Count){throw 'Refuse guest probe cleanup: directory still in use'}
+    if($active.Count){
+        $holders=($active|ForEach-Object {"PID=$($_.ProcessId) parent=$($_.ParentProcessId) image=$($_.ExecutablePath)"}) -join '; '
+        throw "Refuse guest probe cleanup: directory still in use ($holders)"
+    }
     $contents=@(Get-ChildItem -LiteralPath $root -Force -Recurse -ErrorAction Stop)
     if(@($contents|Where-Object {$_.Name -ieq '.git' -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)}).Count){
         throw 'Refuse guest probe cleanup: Git data or link'

@@ -33,8 +33,8 @@ ROI is qualitative: prevent actual corruption first, establish trustworthy exclu
 | S21 continuation | Audio support. | Owner split 2026-11-29. | Actual output and lifecycle, coherent package, applicable regression and rollback. |
 | S22 appended | Establish the current XP mirror-diff census and ordered repair register. | Owner addition 2026-11-29. | Pinned XP raw Git objects, current hashes, proven exclusion masks, file/point order, synchronized pending decisions; no reuse of stale necessary-retain conclusions. |
 | S23 appended | Audit and simplify mvdm-host residual XP differences. | Follow S22 DIR file order and original line order. | Continue current progress; restore complete original units, batch mechanical line fragments within each file, and minimize individually evidenced functional adaptations. |
-| S24 inserted | Implement the non-mirror queue/state audit dispositions. | Owner admission 2026-12-01; ordered per-item P delivery. | Each item: cached full build, dual publication, targeted tests, commit/push. S closure: Full and final evidence reconciliation. See [execution register](../evidence/t485-s24/plan.md). |
-| S25 inserted | Upgrade four remaining XP production contracts. | After S24 closure, follow the four work items below. | Verify each selected build and runtime boundary against pinned XP SP1. |
+| S24 inserted | Implement the non-mirror queue/state/resource-lifecycle dispositions and reconcile the Win1.x/2.x/3.x/95 driver and patch-toolkit upgrades. | Owner admission 2026-12-01 and expanded active goal; retain delivered progress. | Each item: cached full build, dual publication, targeted tests, commit/push. S closure: Full and final evidence reconciliation, including the unfinished Win31 enhanced exit. See [execution register](../evidence/t485-s24/plan.md). |
+| S25 inserted | Upgrade XP production contracts and eliminate remaining production OpenNT/NT4 legacy code and interfaces. | After S24 closure; the four known work items below are a starting list, not a scope limit. | Verify each selected build and runtime boundary against pinned XP SP1; account for additional legacy consumers and their providers. |
 | S26 appended | Audit and simplify non-mvdm residual XP differences. | Follow S22 DIR file order and original line order. | Audit USER/OLE unconditional omissions by complete function/declaration/table; retain original C1/C2 and DLL ABI boundaries only with concrete evidence. |
 | S27 appended | Reconcile mvdm-guest originals and close the final XP diff/package audit. | Last component, then consolidated closure. | Verify original guest and final mirror/package identities, register completeness and historical same-metric reconciliation; final published-package Full. No guest rebuild. |
 
@@ -89,7 +89,21 @@ S21 owns audio. Neither split declares those capabilities complete.
 
 ## S25 XP production interface repairs
 
+Owner clarification: complete S24 successfully, then automatically admit S25.
+S24's special prohibition on mirror changes does not apply to S25 or S26.
+S25 must correctly upgrade the affected components to XP contracts; S26 must
+minimize non-mvdm mirror differences under the original-first rules. Existing
+guest immutability, architecture, evidence and delivery requirements remain.
+
 Use the pinned XP SP1 source identified below. S24 P39 already delivered RegisterConsoleVDM. Carry its existing regression forward.
+
+The owner's active goal requires a complete production-contract upgrade, not
+closure after only these four known issues. Reuse the existing migration and
+audit records to identify remaining OpenNT/NT4 production interfaces and their
+actual consumers. Remove or upgrade legacy contracts without changing the
+architectural dependency rules or introducing duplicate adapters. S27 must
+reconcile all earlier T485 outcomes and acceptance obligations as well as guest
+and final-package identities; it is not only a guest hash check.
 
 | Order | Production change | Acceptance |
 | --- | --- | --- |

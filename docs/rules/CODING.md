@@ -13,6 +13,13 @@ small mirror increments do not authorize new changes to these sources.
 Read-only inspection and building unchanged sources remain allowed. Preserve
 other sessions' changes; this rule does not authorize reverting their work.
 
+Owner clarification for T485: the above per-change mirror read-only restriction
+applies to S24 cleanup only, not S25 XP component/interface upgrades or S26
+non-mvdm mirror minimization. Those admitted scopes may modify mirrors under
+the ordinary original-first, evidence, diff accounting and delivery rules.
+This does not authorize original guest binary modification/recompilation or
+remove the separate lib-nxvm restriction.
+
 ## CMD-only build scripting
 
 Owner direction on 2026-11-22 requires CMD-only project build, generation,

@@ -371,7 +371,26 @@ try {
                 }
               } catch { Write-Warning "Scheduling failure capture: $_" }
             }
-            if($process){if(!$process.HasExited){$process.Kill();[void]$process.WaitForExit(5000)};$process.Dispose()}
+            if($process){
+                # The private-desktop observer owns a second observer process.
+                # Kill(tree) and WaitForExit(parent) do not wait for that child.
+                $children=[Collections.Generic.List[Diagnostics.Process]]::new()
+                try {
+                    foreach($row in @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($process.Id)" |
+                        Where-Object {$_.ExecutablePath -ieq $observer -and $_.CommandLine.Contains($report)})) {
+                        try {$child=[Diagnostics.Process]::GetProcessById($row.ProcessId)}catch [ArgumentException]{continue}
+                        $children.Add($child);$null=$child.Handle
+                        if(!$child.HasExited -and ($child.MainModule.FileName -ine $row.ExecutablePath -or
+                            [Math]::Abs(($child.StartTime.ToUniversalTime()-$row.CreationDate.ToUniversalTime()).Ticks) -gt 10)){
+                            throw 'Observer child identity changed before cleanup'
+                        }
+                    }
+                    if(!$process.HasExited){$process.Kill($true);[void]$process.WaitForExit(5000)}
+                    foreach($child in $children){
+                        if(!$child.WaitForExit(5000)){$child.Kill($true);if(!$child.WaitForExit(5000)){throw 'Observer child did not exit'}}
+                    }
+                } finally {foreach($child in $children){$child.Dispose()};$process.Dispose()}
+            }
             if($scope){Stop-IsolatedPackageScope $scope}
             if($stage){Remove-PhysicalRuntimeStage $stage}
         }

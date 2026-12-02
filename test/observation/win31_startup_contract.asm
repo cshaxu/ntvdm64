@@ -33,6 +33,9 @@
 ; Program Manager HWND and GetWinFlags. ExitWindows requests guest shutdown.
 bits 16
 org 0
+%ifndef W31_EXPECTED_VERSION
+%define W31_EXPECTED_VERSION 0x030a
+%endif
 %ifdef W31_AUDIO
 %include "win31_audio.inc"
 %endif
@@ -58,7 +61,7 @@ dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
 dd 0
 dw 0,4,0
 db 2,0
-dw 0,0,0,0x030a
+dw 0,0,0,W31_EXPECTED_VERSION
 segments:
 dw (code-$$)/16,code_end-code,0x0150,code_end-code
 dw (data-$$)/16,data_end-data,0x0c51,0x4000
@@ -77,7 +80,9 @@ user: db 4,'USER'
 %ifdef W31_AUDIO
 mmsystem: db 8,'MMSYSTEM'
 %endif
-entries: db 0
+; The Win3.0 loader expands even an empty entry bundle to three words.
+; Supply both bundle bytes so its 3*cbenttab allocation covers that record.
+entries: dw 0
 entries_end:
 %assign calls 0
 %macro api 2

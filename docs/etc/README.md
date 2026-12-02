@@ -2830,3 +2830,5 @@ Archived proposal records (historical rationale, not executable plans):
 - [S24 P39 XP console registration declaration](evidence/t485-s24/p39.md).
 
 - [S24 Full progress, not closure](evidence/t485-s24/full-progress.md).
+
+- [S24 P41 Win30 enhanced roundtrip and observer cleanup](evidence/t485-s24/p41.md).

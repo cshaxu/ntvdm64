@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('win31-standard','win31-enhanced','win95')][string]$Case,
+    [Parameter(Mandatory)][ValidateSet('win30-enhanced','win31-standard','win31-enhanced','win95')][string]$Case,
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$InstallSource,
     [Parameter(Mandatory)][string]$Observer,
@@ -11,9 +11,10 @@ param(
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $is95=$Case -eq 'win95'
-$version=if($is95){'95'}else{'31'}
+$version=if($is95){'95'}elseif($Case -eq 'win30-enhanced'){'30'}else{'31'}
 $mode=if($Case -eq 'win31-standard'){'std'}else{'386'}
-$prepare="$PSScriptRoot/ntvdm64-386/New-Win${version}ProbeCopy.ps1"
+$copyVersion=if($is95){'95'}else{'31'} # Win3.x shares the INI/PIF and owned-copy format.
+$prepare="$PSScriptRoot/ntvdm64-386/New-Win${copyVersion}ProbeCopy.ps1"
 if(!$ProbeInstallRoot){$ProbeInstallRoot="O:/tmp/q$version"}
 $copy=& $prepare -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
 try {
@@ -37,7 +38,8 @@ try {
         if($LASTEXITCODE){throw 'Cannot stage fullscreen keyboard witness'}
         & "$repo/assets/release/PIF.EXE" create "$($copy.Destination)/DOSCHECK.PIF" --title 'DOS fullscreen roundtrip' --program "$($copy.Destination)\PATCH\COMMAND.COM" --directory $copy.Destination --arguments "/c $($copy.Destination)\FULLKEY.COM" --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
         if($LASTEXITCODE){throw 'Cannot configure windowed DOS prompt'}
-        $runtimeOptions=@{WindowsProbeImage="$cache/ROUND.EXE";FullscreenRoundtrip=$true}
+        $roundImage=if($version -eq '30'){'ROUND30.EXE'}else{'ROUND.EXE'}
+        $runtimeOptions=@{WindowsProbeImage="$cache/$roundImage";FullscreenRoundtrip=$true}
     }
     & "$PSScriptRoot/win31_runtime_matrix_test.ps1" -PreparedProfile -PackageRoot $PackageRoot -InstallRoot $copy.Destination -Observer $Observer -OutputRoot "$OutputRoot/runtime" -Cases "$mode-dosonly0" -Windows95:$is95 -Win95ExitBoundary:$is95 -TimeoutMs 150000 @runtimeOptions
     if($DosFullscreenRoundtrip) {

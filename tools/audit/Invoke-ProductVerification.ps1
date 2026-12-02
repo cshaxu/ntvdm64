@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$LogRoot,
     [ValidateSet('Product','Control','Full')][string]$Suite='Full',
+    [string]$Win30InstallRoot='O:\w30',
     [string]$Win31InstallRoot='O:\w31',
     [string]$Win95InstallRoot='O:\WINDOWS',
     [string]$Win95ProbeRoot,
@@ -173,7 +174,9 @@ function Invoke-Gate([string]$Name,[scriptblock]$Body) {
     $entry=$environmentRequirements.gates.PSObject.Properties[$Name]
     if(!$entry){throw "Gate $Name has no environment classification"}
     $requirements=@($entry.Value)
-    if($Name -in @('win31-standard','win31-enhanced')){
+    if($Name -eq 'win30-enhanced'){
+        $requirements+=@(Get-GuestAudioRequirements $Win30InstallRoot)
+    }elseif($Name -in @('win31-standard','win31-enhanced')){
         $requirements+=@(Get-GuestAudioRequirements $Win31InstallRoot)
     }
     $watch=[Diagnostics.Stopwatch]::StartNew();$passed=$false;$status='failed'
@@ -229,10 +232,10 @@ try {
     }
     if ($Suite -eq 'Full') {
         $desktopFailures=@()
-        foreach ($desktop in 'win31-standard','win31-enhanced','win95') {
+        foreach ($desktop in 'win30-enhanced','win31-standard','win31-enhanced','win95') {
             try {
                 Invoke-Gate $desktop {
-                    $install=if($desktop -eq 'win95'){$Win95InstallRoot}else{$Win31InstallRoot}
+                    $install=if($desktop -eq 'win95'){$Win95InstallRoot}elseif($desktop -eq 'win30-enhanced'){$Win30InstallRoot}else{$Win31InstallRoot}
                     $probeOptions=@{}
                     if($desktop -eq 'win95' -and $Win95ProbeRoot){$probeOptions.ProbeInstallRoot=$Win95ProbeRoot}
                     & "$repo/test/integration/verify-guest-desktop-startup.ps1" -Case $desktop -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$desktop" -DosFullscreenRoundtrip:($desktop -ne 'win31-standard') @probeOptions
