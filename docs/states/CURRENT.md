@@ -59,6 +59,29 @@ contract findings are implemented; the broader production inventory remains
 open. clglobal.c nonexcluded8/172 becomes8/170: delta0points/-2lines.
 Current census1340/799/1067/273 files,2250points/39345lines
 (32346deleted/6999added); all3086 registered source hashes verified.
+[P5](../etc/evidence/t485-s25/p5.md) addresses newly found NT4 hook-count,
+incomplete Console declarations and scheduler input-mask bindings.
+Cached build0, dual26 hashes, real task-order, hook cleanup and published SOL
+Options passed. [Full receipt](../etc/evidence/t485-s25/p5-result.json):33/33
+passed, retaining first-attempt10 passes and resuming only the failed Win95
+MIDI gate plus22 unexecuted gates. Product/test code unchanged between attempts;
+the first MIDI endpoint-recognition failure remains recorded. The containing
+P5 commit delivers the ten-file checkpoint. No mirror change. The initial overly broad SDK
+mask failed the task-order assertion and was corrected before this Full.
+[Contract findings](../etc/evidence/t485-s25/contracts.csv):7 delivered,
+2 unchanged declarations checked; not a whole-file
+completion count. P5 reaches10 distinct changed production files since S24
+closure; its required Full passed before delivery.
+The [production input inventory](../etc/evidence/t485-s25/production-inputs.csv)
+now joins13 published targets to compile edges, object aliases and recorded
+headers:1873 unique inputs,875 translation units,970 headers (overlapping
+roles), zero unresolved object edges. This fixes the earlier explicit-only
+238-input scope; it is not a completed interface-review count. Full has passed
+the Win30 enhanced DOS window/fullscreen roundtrip and Win31/Win95 startup
+gates. All33 gates are complete without repeating prior passes.
+Next S25 review continues from the production inventory. A read-only finding
+in wow_task_init_bindings.h retains unused NT4 W32PF_HAVECOMPATFLAGS at0x80,
+where XP names W32PF_WOW64; no runtime defect claimed or code changed yet.
 
 ## Side audio follow-up
 

@@ -2839,3 +2839,4 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 P2 XP Console handle classification](evidence/t485-s25/p2.md).
 - [S25 P3 XP completion-record contract](evidence/t485-s25/p3.md).
 - [S25 P4 USER32 registration identity](evidence/t485-s25/p4.md).
+- [S25 P5 XP USER declarations and wake masks](evidence/t485-s25/p5.md).

@@ -1,0 +1,10 @@
+id,path,contract,status,evidence
+I001,src/compat/include/wow_control_brushes.h,XP colour count,delivered,p1-result.json
+I002,src/compat/base_console_handle.c,XP console signature mask,delivered,p2-result.json
+I003,src/compat/include/ntioapi.h,XP native completion record,delivered,p3-result.json
+I004,src/non-mvdm/windows/core/ntuser/client/clglobal.c,XP USER32 free registration identity,delivered,p4-result.json
+I005,src/compat/include/winuserp.h,XP CWINHOOKS expression,delivered,p5-result.json
+I006,src/compat/include/winuserp.h,XP Console control enum completeness,delivered,p5-result.json
+I007,src/compat/include/wow_task_order_bindings.h,XP scheduler input wake mask,delivered,p5-result.json
+I008,src/compat/base_classifier_path.c,XP relative-name field shape,unchanged-source-verified,p5.md
+I009,src/compat/include/conapi.h,XP graphics buffer APPKEY and VDM registration declarations,unchanged-source-verified,p5.md

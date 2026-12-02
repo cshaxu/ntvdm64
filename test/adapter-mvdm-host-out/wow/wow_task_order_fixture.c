@@ -397,7 +397,7 @@ static void sleeping(void)
     test.begin=CreateEventW(NULL,FALSE,FALSE,NULL);
     helper=CreateThread(NULL,0,interrupt_thread,&test,0,NULL);CHECK(helper!=NULL);
     CHECK(xxxSleepTask(FALSE,test.interrupt,&thread));
-    CHECK(queue.fsWakeMask==0x20ff);
+    CHECK(queue.fsWakeMask==0x24ff); /* XP QS_ALLINPUT includes QS_RAWINPUT. */
     CHECK(state.CSOwningThread==&thread && state.CSLockCount==0);
     CHECK(task.nEvents==0 && shared.nEvents==0 && !(process.W32PF_Flags&0x10000));
     CHECK(test.released==3 && test.acquired==3);

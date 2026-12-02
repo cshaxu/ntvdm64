@@ -198,12 +198,9 @@ typedef wow_task_order_waiter *PWOWTHREADINFO;
 #define TIF_SHAREDWOW 0x00001000
 #define W32PF_WAKEWOWEXEC 0x00010000
 #define QS_EVENT 0x2000
-/* Original winuser.h mask excludes modern QS_RAWINPUT. This is the
- * historical queue view, not the native host's GetQueueStatus mask. */
+/* XP winuser.h:5161-5164; modern SDK also includes touch/pointer input. */
 #undef QS_INPUT
-#define QS_INPUT (QS_MOUSE | QS_KEY)
-#undef QS_ALLINPUT
-#define QS_ALLINPUT (QS_INPUT | QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_HOTKEY | QS_SENDMESSAGE)
+#define QS_INPUT (QS_MOUSE | QS_KEY | QS_RAWINPUT)
 #define STATUS_WAIT_1 ((NTSTATUS)1)
 #define KeClearEvent(event) ResetEvent(event)
 #define UserAllocPoolNonPaged(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)

@@ -59,7 +59,7 @@ typedef DWORD JIF, *PJIF;
 /* Original winuserp.h:1521. Declaration-only dependency of userk.h
  * cursor prototypes; no private USER implementation is imported. */
 
-/* Original windows/core/w32inc/winuserk.h declaration enums. */
+/* XP windows/core/w32inc/winuserk.h:31-42,161-175 declaration enums. */
 typedef enum _CONSOLECONTROL {
     ConsoleDesktopConsoleThread,     // 0
     ConsoleClassAtom,                // 1
@@ -67,7 +67,10 @@ typedef enum _CONSOLECONTROL {
     ConsoleSetVDMCursorBounds,       // 3
     ConsoleNotifyConsoleApplication, // 4
     ConsolePublicPalette,            // 5
-    ConsoleWindowStationProcess      // 6
+    ConsoleWindowStationProcess,     // 6
+    ConsoleRegisterConsoleIME,       // 7
+    ConsoleFullscreenSwitch,         // 8
+    ConsoleSetCaretInfo              // 9
 } CONSOLECONTROL;
 
 typedef enum _USERTHREADINFOCLASS {
@@ -264,8 +267,8 @@ typedef struct tagPOWERSTATEPARAMS {
 #define TAGMSG1(flags, szFmt, p1)
 #endif
 
-/* Original NT4 hook range WH_MIN=-1,WH_MAX=12;not modern SDK hook count. */
-#define CWINHOOKS 14
+/* XP user.h:2402; the selected XP/public SDK range includes both LL hooks. */
+#define CWINHOOKS (WH_MAX - WH_MIN + 1)
 
 #if !defined(WOW_ORIGINAL_TASK_ORDER)
 /* Original w32p.h:96, pointer-only process declaration. */
