@@ -318,6 +318,24 @@ fixture sources are retired, including the narrower original TDB mock.
 The 1,902-file ledger records 119 retirements and 77 verified repairs.
 All 26 published hash checks match. The next ordered group starts at DIR279.
 
+## P39 broker receipts, frontend witnesses and tool cases
+
+[P39](p39-result.json) completes six dispositions. The original BaseSrv
+fixture and isolated real NTSRV both verify shared receipts and pipe EOF.
+The original lifecycle executable passes in a short build-owned media
+directory; a deep evidence path failed a later BaseCheckVDM check. The
+real broker also verifies wrong generations and roles, repeated revocation
+and normal disconnect. Both disconnected service test sources are retired.
+
+The existing frontend verifier passes channel, service and video on x86
+and x64, and the snapshot grammar check passes. The GRP test now verifies
+the WINFILE item at its actual source index, including tagged and tagless
+outputs. The unchanged SOL Options producer and real modal result remain
+valid for the current app probe build helper.
+
+The 1,902-file ledger records 121 retirements and 80 verified repairs.
+All 26 published hashes match. The next ordered group starts at DIR352.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

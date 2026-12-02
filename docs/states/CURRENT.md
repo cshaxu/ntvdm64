@@ -55,6 +55,9 @@ The ledger records114 retirements and74 verified repairs. Next DIR246.
 [P38](../etc/evidence/t485-s25/p38-result.json) completes DIR246,259,266–269,
 273. Hidden Console/GUI, original TDB parent and DLL package-scope tests pass.
 The ledger records119 retirements and77 verified repairs. Next DIR279.
+[P39](../etc/evidence/t485-s25/p39-result.json) completes DIR279,280,340,345,
+348,351. Original and real broker receipt checks, frontend and GRP pass.
+The ledger records121 retirements and80 verified repairs. Next DIR352.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

@@ -1,0 +1,189 @@
+{
+  "task": "T485 S25 P39",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    279,
+    280,
+    340,
+    345,
+    348,
+    351
+  ],
+  "nextPendingRepair": 352,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 72,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "disposition-pending": 50,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 121,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 12,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 80,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/broker/service_client.c",
+      "status": "retired",
+      "entry_or_consumer": "Current original BaseSrv lifecycle and real NTSRV integration",
+      "direct_inputs": "Original receipt translation and actual NTVWM endpoint",
+      "xp_contract": "Preserve shared output receipts, duplicate closure and EOF.",
+      "evidence": "Both maintained gates passed before removal."
+    },
+    {
+      "path": "test/broker/service_stream_source.c",
+      "status": "retired",
+      "entry_or_consumer": "Current original BaseSrv lifecycle and real NTSRV integration",
+      "direct_inputs": "Original stream callbacks and actual broker attachments",
+      "xp_contract": "Preserve alias, revocation and recipient drain order.",
+      "evidence": "Both maintained gates passed before removal."
+    },
+    {
+      "path": "test/broker/original_server_lifecycle.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing original lifecycle verifier",
+      "direct_inputs": "Current original stream lifecycle and test-owned pipes",
+      "xp_contract": "Verify shared output receipt, invalidated close and early EOF.",
+      "evidence": "P39 official verifier exits 0 from short build-owned root."
+    },
+    {
+      "path": "test/integration/base_client_rpc_first_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing ntvwm-execution integration case",
+      "direct_inputs": "Actual NTSRV in separate owned package",
+      "xp_contract": "Verify invalid generation/role, repeated revocation and EOF on revoke/disconnect.",
+      "evidence": "P39 existing NTVWM and new real receipts checks pass, exit 0."
+    },
+    {
+      "path": "test/frontend-base/verify-frontend-base.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing opt-in frontend-base verifier",
+      "direct_inputs": "Built x86 and x64 channel, service and video fixtures, fresh evidence roots",
+      "xp_contract": "Run hash-bound bounded native checks for frontend isolation, release ordering, fault handling and video commit.",
+      "evidence": "Current cached x86 and x64 fixtures each pass all three explicit witnesses."
+    },
+    {
+      "path": "test/integration/console_text_snapshots_test.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Direct authored snapshot merge test",
+      "direct_inputs": "Current Merge-ConsoleTextSnapshots helper and authored viewport snapshots",
+      "xp_contract": "Reject disjoint/failed capture and preserve exact overlapping transcript output through prompt growth and Console resize.",
+      "evidence": "P36 parallel tool evidence passes with the identical unchanged test/helper inputs."
+    },
+    {
+      "path": "test/integration/grp_tool_test.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing published GRP integration test",
+      "direct_inputs": "Current released GRP.EXE and owned tagless and tagged Program Manager group samples",
+      "xp_contract": "Find the unique existing WINFILE item, require relocation at the same index, preserve tag/checksum behavior and reject invalid groups.",
+      "evidence": "P39 exact tracked test passes both samples; verified old hardcoded first-item failure against correct item 2 relocation."
+    },
+    {
+      "path": "test/integration/Invoke-WowAppProbeBuild.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing SOL/WRITE observation wrappers",
+      "direct_inputs": "Existing build-wow-app-probe.cmd and actual SOL Options authored probe",
+      "xp_contract": "Use current canonical command build, bounded producer and actual result evidence.",
+      "evidence": "P25 SOL Options gate producer exit 0 and actual modal route verifies unchanged helper, caller, and build entry."
+    }
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p39/dir279-280/original-lifecycle-r4.log": {
+      "sha256": "8203ce6c3ff267c4bf637c92adcabd915d0f6e5f574bc43a04da0daee4a7c063",
+      "assertions": "Original receipt and EOF lifecycle."
+    },
+    "build/t485-s25/p39/dir279-280/real-rpc-r2.log": {
+      "sha256": "d7613ab9601d0ecd4c8b20154ba248851bf4ae72d1f0097235320ac017fb3244",
+      "assertions": "Real broker invalid identities, revoke and EOF."
+    },
+    "build/t485-s25/p36/tool-evidence/dir340-x86.log": {
+      "sha256": "6b95f7bcb8a04c0ba2d0edd4d8fbb82b45d7ad2d11de7665d506b0b1e3fa5c88",
+      "assertions": "All three exact frontend witnesses at x86."
+    },
+    "build/t485-s25/p36/tool-evidence/dir340-x64.log": {
+      "sha256": "6b95f7bcb8a04c0ba2d0edd4d8fbb82b45d7ad2d11de7665d506b0b1e3fa5c88",
+      "assertions": "All three exact frontend witnesses at x64."
+    },
+    "build/t485-s25/p36/tool-evidence/dir345.log": {
+      "sha256": "17067e3bf3e2723bf618de4f43bc94016aa9173a4d80b5c6951b6ac5cce7511a",
+      "assertions": "Current text snapshot grammar and continuity."
+    },
+    "build/t485-s25/p39/dir348-tagless.log": {
+      "sha256": "9d378a990a36b3d2cdfb4d29ab6b6a0a1fd0d29a22e197e067fd965ac88f10fc",
+      "assertions": "Exact current GRP script and tagless second-item fixture."
+    },
+    "build/t485-s25/p39/dir348-tagged.log": {
+      "sha256": "aa05dd2d977acf7a2fe44c5e12506a2329163080d5c91d2f1c5e96af3e0cbc93",
+      "assertions": "Current GRP script and tagged second-item fixture."
+    },
+    "build/t485-s25/ordered/p25/full-resume/sol-options/result.txt": {
+      "sha256": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+      "assertions": "Unchanged SOL helper/caller/build entry with actual modal result."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P39 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

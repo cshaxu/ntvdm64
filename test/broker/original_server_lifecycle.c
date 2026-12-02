@@ -759,7 +759,7 @@ int main(int argc, char **argv)
         OPENNT_BASE_RESOURCE_BINDING resources={&streams,OpenNtBaseDuplicateStream,NULL};
         VDMINFO info={0}; DOSRECORD record={0};
         HANDLE reader,writer,event,borrowed;
-        uint32_t id,padding;
+        uint32_t id,padding,shared;
         DWORD bytes;char value;
         CHECK(broker_vdm_receipts_initialize(&source,1)==0);
         CHECK(broker_vdm_receipts_initialize(&target.receipts,2)==0);
@@ -782,11 +782,14 @@ int main(int argc, char **argv)
         CHECK(target.copies==0 && info.StdOut==(HANDLE)id && info.StdErr==(HANDLE)id);
         CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==0);
         CHECK(target.copies==1 && info.StdOut==info.StdErr && info.StdOut!=(HANDLE)id);
-        CHECK(!broker_vdm_receipt_resolve(&target.receipts,2,(uint32_t)info.StdOut,BROKER_VDM_STDERR,&borrowed));
+        shared=(uint32_t)(ULONG_PTR)info.StdOut;
+        CHECK(!broker_vdm_receipt_resolve(&target.receipts,2,shared,BROKER_VDM_STDERR,&borrowed));
         CHECK(WriteFile(borrowed,"x",1,&bytes,NULL) && bytes==1);
         CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='x');
         BaseSrvCloseStandardHandles(GetCurrentProcess(),&record);
         CHECK(target.closes==2 && !info.StdOut && !info.StdErr);
+        CHECK(broker_vdm_receipt_resolve(&target.receipts,2,shared,
+            BROKER_VDM_STDERR,&borrowed)==ERROR_NOT_FOUND && !borrowed);
         {
             stream_rollback_test failed={0};
             uint32_t second;
@@ -806,8 +809,11 @@ int main(int argc, char **argv)
         }
         CHECK(OpenNtBaseBindResources(NULL)==&resources);
         CHECK(OpenNtBaseBindServerRequestThread(NULL)==&thread);
-        broker_vdm_receipts_drain(&source);broker_vdm_receipts_drain(&target.receipts);
-        CHECK(CloseHandle(writer) && CloseHandle(reader) && CloseHandle(event));
+        broker_vdm_receipts_drain(&source);
+        CHECK(CloseHandle(writer));
+        CHECK(!PeekNamedPipe(reader,NULL,0,NULL,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+        broker_vdm_receipts_drain(&target.receipts);
+        CHECK(CloseHandle(reader) && CloseHandle(event));
         puts("PASS: original stream copy/alias/close calls use receipt translation and actual pipe data");
     }
     thread.Process = &caller;
