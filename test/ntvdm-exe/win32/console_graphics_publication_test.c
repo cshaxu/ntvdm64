@@ -52,6 +52,14 @@ int main(void)
     shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);delivered=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(shutdown && delivered);
     graphics=ntvdm_console_graphics_create();CHECK(graphics);current=graphics;
+    /* Non-graphics handles keep the native failure contract even while a
+     * graphics context is installed. The adapter must not replace it with 0. */
+    SetLastError(ERROR_SUCCESS);
+    CHECK(!MvdmCloseConsoleHandle(NULL) && GetLastError()==ERROR_INVALID_HANDLE);
+    {
+        HANDLE ordinary=CreateEventW(NULL,TRUE,FALSE,NULL);
+        CHECK(ordinary && MvdmCloseConsoleHandle(ordinary));
+    }
     publisher=worker_base_publication_create(send_frame,NULL,shutdown);CHECK(publisher);
     CHECK(!ntvdm_console_graphics_attach_publisher(graphics,publisher));
     CHECK(!worker_base_publication_active(publisher,TRUE));

@@ -227,7 +227,10 @@ BOOL WINAPI MvdmCloseConsoleHandle(HANDLE handle)
     AcquireSRWLockExclusive(&state->lock);
     if (handle && handle==state->identity) {
         retire=state->active;close_graphics=TRUE;result=TRUE;
-    } else result=CloseHandle(handle);
+    } else {
+        result=CloseHandle(handle);
+        if (!result) error=GetLastError();
+    }
     ReleaseSRWLockExclusive(&state->lock);
     if(retire) {
         result=ntvdm_console_publish_video(NULL,NULL,0);

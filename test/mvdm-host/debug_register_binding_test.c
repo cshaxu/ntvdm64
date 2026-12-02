@@ -51,13 +51,17 @@ void ccpu_capture_debug_context(ULONG *registers, BOOL *pending)
     *pending = debug_exception_pending;
 }
 static IU32 table_address = 0x100, memory_size = 0x200000;
-static int paging, mapping_ok = 1, decodes;
+static int paging, mapping_ok = 1, decodes, supervisor_only;
+static IUH current_cpl;
 IBOOL c_getPG(void) { return paging; }
 IBOOL c_getVM(void) { return 0; }
-IUH c_getCPL(void) { return 0; }
+IUH c_getCPL(void) { return current_cpl; }
 IU32 c_sas_memory_size(void) { return memory_size; }
 IBOOL xtrn2phy(LIN_ADDR address, IUM8 access, PHY_ADDR *physical)
-{ (void)access; *physical = address; return mapping_ok; }
+{
+    *physical = address;
+    return mapping_ok && !(supervisor_only && address >= 0x1000 && (access & 2));
+}
 
 /* Unrelated dispatcher endpoints must never be called by this fixture. */
 BOOL mvdm_debugger_is_debugged(void) { abort(); return FALSE; }
@@ -307,6 +311,17 @@ int main(void)
     mapping_ok = 1;
     CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
     CHECK(decodes == 1);
+    /* Descriptor lookup is supervisory; the supplied register block obeys
+     * the current CPL's paging permission, as in the original CCPU. */
+    supervisor_only = 1;
+    current_cpl = 0;
+    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
+    current_cpl = 3;
+    copies = 0;
+    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output) && copies == 0);
+    supervisor_only = 0;
+    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
+    current_cpl = 0;
     CHECK(!ThreadSetDebugContext(NULL) && moves == 0);
     CHECK(ThreadSetDebugContext(input) && moves == 6);
     for (i = 0; i < 6; ++i) {

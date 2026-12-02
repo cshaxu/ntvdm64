@@ -885,7 +885,11 @@ static int monitor_tib_contract(void)
             VdmTib.PrinterInfo.prt_HostState != host ||
             VdmTib.PrinterInfo.prt_PortAddr[1] != ports[1] ||
             VdmTib.PrinterInfo.prt_Mode[0] != PRT_MODE_SIMULATE_STATUS_PORT ||
-            MonitorEnablePrinterDirectAccess(2, handle, TRUE)) return 0;
+            VdmTib.PrinterInfo.prt_Mode[1] != PRT_MODE_SIMULATE_STATUS_PORT ||
+            VdmTib.PrinterInfo.prt_Mode[2] != PRT_MODE_SIMULATE_STATUS_PORT) return 0;
+    /* XP initializes all ports first; a subsequent VDD claim owns the port. */
+    VdmTib.PrinterInfo.prt_Mode[2] = PRT_MODE_VDD_CONNECTED;
+    if (MonitorEnablePrinterDirectAccess(2, handle, TRUE)) return 0;
     if (!MonitorEnablePrinterDirectAccess(0, handle, TRUE) ||
             !MonitorPrinterWriteData(0, 0x5a) ||
             VdmTib.PrinterInfo.prt_Buffer[0][0] != 0x5a ||

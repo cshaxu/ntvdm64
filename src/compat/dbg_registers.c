@@ -144,7 +144,7 @@ BOOL mvdm_debugger_read_debug_registers(USHORT selector, USHORT offset,
             last > ((rights & 0x4000) ? UINT32_MAX : 0xffff)) return FALSE;
     } else if (last > limit) return FALSE;
     if (base > UINT32_MAX - last) return FALSE;
-    access = mvdm_cpu_access_current()->privilege() != 3 ? MVDM_CPU_ACCESS_USER : 0;
+    access = mvdm_cpu_access_current()->privilege() == 3 ? MVDM_CPU_ACCESS_USER : 0;
     if (mvdm_cpu_access_current()->virtual_mode()) access |= MVDM_CPU_ACCESS_V86;
     if (!debug_readable_span(base + offset, 24, access)) return FALSE;
     return mvdm_cpu_access_current()->read_memory(base + offset,

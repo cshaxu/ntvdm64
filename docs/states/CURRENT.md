@@ -54,13 +54,17 @@ reused only while their relevant inputs remain unchanged. S25 is not closed.
 
 [Ordered audit](../etc/evidence/t485-s25/ordered-audit.md) freezes the existing
 1873 production inputs in actual DIR order;33 files have prior unit evidence.
-Completed65/1873 unchanged production files, through common/rpc/worker_control.h.
-Next compat/base_capture_heap.c. Owner-authorized parallel contiguous reviews
+Completed111/1873 contract reviews, through compat/mvdm_redirector_guest_copy.c.
+Next compat/mvdm_shadow_registry.c. Owner-authorized parallel contiguous reviews
 are reconciled in DIR order; assignment alone never counts as completion.
 P22 repairs two associated stale package tests; both targeted gates pass,
 including the corrected missing-component negative. No production/mirror delta.
 Checkpoints20-60 reuse P18 Full33 after1873 source/26 published-image and Full
 input identity checks. Detailed attempts and conclusions remain in the ledger.
+P23 covers reviews through file111, with three compat repairs: native Console
+close error propagation, CCPU debug-page privilege, and XP LPT initialization.
+The final cached product build, dual publication, three targeted suites and
+[Full33/33](../etc/evidence/t485-s25/p23-result.json) passed. No mirror source changed.
 
 ## Side audio follow-up
 
