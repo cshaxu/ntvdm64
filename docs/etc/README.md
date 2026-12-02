@@ -2911,3 +2911,11 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 RTL header](evidence/t485-s26/ntrtl-header.md).
 
 [S26 P12 receipt](evidence/t485-s26/p12-result.json).
+
+[S26 registry header](evidence/t485-s26/nturtl-header.md).
+
+[S26 VDD services header](evidence/t485-s26/vddsvc-header.md).
+
+[S26 button client](evidence/t485-s26/btnctl.md).
+
+[S26 P13 receipt](evidence/t485-s26/p13-result.json).

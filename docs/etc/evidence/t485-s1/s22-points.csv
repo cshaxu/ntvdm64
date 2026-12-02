@@ -2401,47 +2401,47 @@ X07577,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7144,7080,8,1,pending-decisio
 X07578,src/non-mvdm/public/sdk/inc/ntrtl.h,replace,7162,7091,26,1,pending-decision,S26 P12: concrete SDK conflicts including actual CCPU calling-convention failure; docs/etc/evidence/t485-s26/ntrtl-header.md. Final P12 build/publication/targeted passed; owner decision pending.
 X07579,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7539,7368,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
 X07580,src/non-mvdm/public/sdk/inc/ntrtl.h,insert,7540,7370,0,0,restored-verified-independent,"S26 P12 original restored; cached full build, independent dual26 and targeted ABI/DOS/WOW passed. See t485-s26/p12-result.json."
-X07581,src/non-mvdm/public/sdk/inc/nturtl.h,replace,59,59,9,1,unreviewed,
-X07582,src/non-mvdm/public/sdk/inc/nturtl.h,replace,72,64,14,1,unreviewed,
-X07583,src/non-mvdm/public/sdk/inc/nturtl.h,replace,1113,1092,5,1,unreviewed,
-X07584,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2471,2446,13,1,unreviewed,
-X07585,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2496,2459,4,1,unreviewed,
-X07586,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2556,2516,8,1,unreviewed,
-X07587,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2575,2528,24,1,unreviewed,
-X07588,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2602,2532,14,1,unreviewed,
-X07589,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,139,59,0,1,unreviewed,
-X07590,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,140,61,0,1,unreviewed,
-X07591,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,188,95,0,1,unreviewed,
-X07592,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,189,97,0,1,unreviewed,
-X07593,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,236,145,2,2,unreviewed,
-X07594,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,240,149,1,1,unreviewed,
-X07595,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,244,153,1,1,unreviewed,
-X07596,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,248,157,1,1,unreviewed,
-X07597,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,252,161,1,1,unreviewed,
-X07598,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,254,163,1,1,unreviewed,
-X07599,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,256,165,1,1,unreviewed,
-X07600,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,258,167,1,1,unreviewed,
-X07601,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,260,169,1,1,unreviewed,
-X07602,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,265,174,1,1,unreviewed,
-X07603,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,350,190,0,1,unreviewed,
-X07604,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,351,192,0,1,unreviewed,
-X07605,src/non-mvdm/public/sdk/inc/vdmdbg.h,insert,230,97,0,1,unreviewed,
-X07606,src/non-mvdm/public/sdk/inc/vdmdbg.h,insert,231,99,0,1,unreviewed,
-X07607,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,15,15,0,44,unreviewed,
-X07608,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,264,308,0,2,unreviewed,
-X07609,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,272,318,0,2,unreviewed,
-X07610,src/non-mvdm/windows/core/ntuser/client/btnctl.c,replace,294,342,1,1,unreviewed,
-X07611,src/non-mvdm/windows/core/ntuser/client/btnctl.c,replace,301,349,1,2,unreviewed,
-X07612,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,610,659,0,2,unreviewed,
-X07613,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,643,694,0,2,unreviewed,
-X07614,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,676,729,0,2,unreviewed,
-X07615,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,680,735,0,2,unreviewed,
-X07616,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,690,747,0,2,unreviewed,
-X07617,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,701,760,0,2,unreviewed,
-X07618,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,753,814,0,2,unreviewed,
-X07619,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1234,1297,0,2,unreviewed,
-X07620,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1796,1861,0,2,unreviewed,
-X07621,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1894,1961,0,2,unreviewed,
+X07581,src/non-mvdm/public/sdk/inc/nturtl.h,replace,59,59,9,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07582,src/non-mvdm/public/sdk/inc/nturtl.h,replace,72,64,14,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07583,src/non-mvdm/public/sdk/inc/nturtl.h,replace,1113,1092,5,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07584,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2471,2446,13,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07585,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2496,2459,4,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07586,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2556,2516,8,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07587,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2575,2528,24,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07588,src/non-mvdm/public/sdk/inc/nturtl.h,replace,2602,2532,14,1,pending-decision,"S26 file43: all eight raw-original controls fail against external SDK; signatures already minimal, no source edit. docs/etc/evidence/t485-s26/nturtl-header.md. Owner decision pending."
+X07589,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,139,59,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07590,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,140,61,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07591,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,188,95,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07592,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,189,97,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07593,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,236,236,2,2,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07594,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,240,240,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07595,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,244,244,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07596,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,248,248,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07597,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,252,252,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07598,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,254,254,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07599,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,256,256,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07600,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,258,258,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07601,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,260,260,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07602,src/non-mvdm/public/sdk/inc/vddsvc.h,replace,265,265,1,1,pending-decision,S26 file44: pinned XP ntvdm.lib @4 exports and actual VCDEX object symbols; docs/etc/evidence/t485-s26/vddsvc-header.md. Existing conventions unchanged; owner decision pending.
+X07603,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,350,190,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07604,src/non-mvdm/public/sdk/inc/vddsvc.h,insert,351,192,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07605,src/non-mvdm/public/sdk/inc/vdmdbg.h,insert,230,97,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07606,src/non-mvdm/public/sdk/inc/vdmdbg.h,insert,231,99,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07607,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,15,15,0,44,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07608,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,264,308,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07609,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,272,318,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07610,src/non-mvdm/windows/core/ntuser/client/btnctl.c,replace,294,342,1,1,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07611,src/non-mvdm/windows/core/ntuser/client/btnctl.c,replace,301,349,1,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07612,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,610,659,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07613,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,643,694,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07614,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,676,729,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07615,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,680,735,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07616,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,690,747,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07617,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,701,760,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07618,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,753,814,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07619,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1234,1297,0,2,pending-decision,S26 file46: real HWND reentry restoration controls and native resource/layout boundary; docs/etc/evidence/t485-s26/btnctl.md. Residual owner decision pending.
+X07620,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1796,1861,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
+X07621,src/non-mvdm/windows/core/ntuser/client/btnctl.c,insert,1894,1961,0,0,restored-verified-independent,"S26 P13 original restored; cached full build, independent dual26, ABI and native/guest controls passed. See t485-s26/p13-result.json."
 X07622,src/non-mvdm/windows/core/ntuser/client/classc.c,replace,12,12,332,1,unreviewed,
 X07623,src/non-mvdm/windows/core/ntuser/client/cldib.c,replace,10,10,1,1,unreviewed,
 X07624,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,19,19,1,5,unreviewed,

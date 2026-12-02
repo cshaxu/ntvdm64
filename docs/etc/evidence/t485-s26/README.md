@@ -527,3 +527,44 @@ x86/x64 capture/layout, Enum84, real DOS redirector and DOS/WOW LFN pass.
 42/99files;259/881original points plus4replacements;140restored verified,0local,
 120pending,3measurement corrections,622unreviewed. Batch reduction8/27;
 cumulative actual136/3009. No Full or main integration.
+
+## File43: nturtl.h
+
+[Evidence](nturtl-header.md).8/99 unchanged; eight SDK conflicts proven by
+real production compile controls. No source change or restoration.
+43/99files;267/881original rows plus4replacement points;140delivered,0local,
+128pending,3measurement corrections,614unreviewed. Non-mvdm742/29899,
+cumulative reduction136/3009 unchanged. P12 delivered ba698041ac; no Full.
+
+## File44: vddsvc.h
+
+[Evidence](vddsvc-header.md).16/28 ->10/22, reduction6points/6lines, format-only.
+44/99files;283/881original rows plus4replacements;140delivered,6local,
+138pending,3measurement corrections,598unreviewed. Non-mvdm736/29893;
+cumulative actual142/3015. Non-guest2105/36318. Next batch pending.
+
+## File45: vdmdbg.h
+
+X07605/606 original230/231: redundant line anchors restored through original
+excluded physical extent. One error arm retained; nonerror bytes exact.
+2/2 ->0/0. Evidence:build/t485-s26/xactsrv-header/vdmdbg-after.
+45/99files;285/881original rows plus4replacements;140delivered,8local,138pending,
+3measurement corrections,596unreviewed. Non-mvdm282files,173byte-identical,
+208nonerror-identical,74different,734/29891. Cumulative actual144/3017.
+Non-guest1355files,815byte-identical,1107nonerror-identical,248different,2103/36316.
+Format-only batch pending; no Full or main integration.
+
+## File46: btnctl.c
+
+[Evidence](btnctl.md).15/73 ->13/69; X07620/621 restored locally, thirteen residual decisions.
+46/99files;300/881original rows plus4replacements;140delivered,10local,151pending,
+3measurement corrections,581unreviewed. Non-mvdm732/29887; cumulative actual146/3021.
+Non-guest2101/36312. Final combined-code small five pending; no Full.
+
+## P13 final verification
+
+[P13 receipt](p13-result.json): cached full build, independent dual26,
+x86/x64 capture/layout, native control boundaries and real Win16 controls pass.
+46/99files;300/881original points plus4replacements;150restored verified,0local,
+151pending,3measurement corrections,581unreviewed. Batch reduction10/12;
+cumulative actual146/3021. No Full or main integration.

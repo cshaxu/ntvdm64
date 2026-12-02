@@ -1858,8 +1858,6 @@ CheckIt:
             }
         }
 
-        if (!pbutn->spwnd) break;
-#line 1796
         lResult = _DefSetText(hwnd, (LPWSTR)lParam, (BOOL)fAnsi);
 
         NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, hwnd, OBJID_WINDOW, INDEXID_CONTAINER);
@@ -1958,8 +1956,6 @@ DoEnable:
     case WM_UPDATEUISTATE:
         {
             DefWindowProcWorker(pwnd, message, wParam, lParam, fAnsi);
-            if (!pbutn->spwnd) break;
-#line 1894
             if (ISBSTEXTOROD(pwnd)) {
                 pbutn->fPaintKbdCuesOnly = TRUE;
                 RepaintButton(pbutn);
