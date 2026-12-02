@@ -1,88 +1,129 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$OutputRoot,
+param(
+ [Parameter(Mandatory)][string]$OutputRoot,
+ [Parameter(Mandatory)][string]$RuntimeRoot,
+ [Parameter(Mandatory)][string]$InstallSource,
+ [Parameter(Mandatory)][string]$Observer,
  [Parameter(Mandatory)][string]$GuestProbe,
- [Parameter(Mandatory)][string]$Lnk,
- [ValidateSet('Keep','On','Off')][string]$Paging='Keep',[switch]$AfterMigration,[switch]$MenuOnly,[string]$WindowsRoot='O:\WINDOWS',
- [int]$XmsKB=65535,
- [string]$RuntimeRoot='O:\WINNT',
- [string]$GuestDesktopObserver='O:\assets\win95-ntvdm-research\display256\hostfix\OBS95.EXE',
- [string]$Observer='O:\WINNT\logs\win95-research\observer.exe')
+ [ValidateSet('PagingOff','PagingOn','Menu','MenuPaths','AppsOnly')][string]$Case='PagingOn',
+ [ValidateRange(30000,180000)][int]$ObservationTimeoutMs=60000
+)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$release=Join-Path $repo 'assets/release'
 $out=[IO.Path]::GetFullPath($OutputRoot)
 if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Fresh build output required'}
-$availability=[Diagnostics.Stopwatch]::StartNew()
-while(@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'").Count){if($availability.Elapsed.TotalSeconds -gt 90){throw 'Shared runtime busy; no case started'};Start-Sleep -Seconds 1}
-New-Item -ItemType Directory "$out/package/system32" -Force|Out-Null
-Get-ChildItem "$RuntimeRoot/system32" -File|Copy-Item -Destination "$out/package/system32"
+$source=(Resolve-Path -LiteralPath $InstallSource).Path
+$runtime=(Resolve-Path -LiteralPath $RuntimeRoot).Path
+$observerPath=(Resolve-Path -LiteralPath $Observer).Path
+$probe=(Resolve-Path -LiteralPath $GuestProbe).Path
+$isMenu=$Case -in @('Menu','MenuPaths','AppsOnly')
+$paging=if($Case -eq 'PagingOff'){'Off'}else{'On'}
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$stage=$null;$scope=$null;$process=$null;$saved=@();$passed=$false
-$createdTests=!(Test-Path "$WindowsRoot/PATCH/TESTS")
-$logPath="$WindowsRoot/PATCH/TESTS/MENU95.LOG"
+$null=New-Item -ItemType Directory -Path $out
+Assert-TestEnvironment $observerPath (@('private-desktop')+@(Get-GuestAudioRequirements $source -Windows95)) "$out/environment.txt"
+
+$copy=$null;$stage=$null;$scope=$null;$process=$null;$diagnostic=$null;$child=$null
 try {
- $stage=New-PhysicalRuntimeStage "$out/package" -TopLevelNames @('system32')
+ $copy=& "$PSScriptRoot/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage "$release/NTVDM64.386" `
+   -InstanceDriver "$release/INSIGNIA.386" -InstallSource $source `
+   -InstallRoot (Get-FreshGuestProbePath $source -MatchSourceLength) -OutputRoot "$out/guest"
+ $dest=$copy.Destination
+ $patch=Join-Path $dest 'PATCH'
+ $diagnostic=Join-Path $patch 'MENU95.LOG'
+ $child=Join-Path $patch 'CHILD95.LOG'
+ foreach($path in @($diagnostic,$child,"$patch/INSPECT.TAG","$patch/APPS.TAG")){
+  if([IO.File]::Exists($path)){Remove-Item -LiteralPath $path -Force}
+ }
+ & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task "$release/compat95.sys" compat95.sys $probe MENU95.EXE *> "$out/stage-inputs.txt"
+ if($LASTEXITCODE){throw 'Owned diagnostic input staging failed'}
+ & "$repo/tools/select-guest-launch.cmd" $dest $copy.Task 95 0 0 install *> "$out/select.txt"
+ if($LASTEXITCODE){throw 'Owned Win95 launch profile failed'}
+ & "$release/INI.EXE" "$dest/SYSTEM.INI" "$out/SYSTEM.INI.candidate" set 386Enh Paging $paging
+ if($LASTEXITCODE){throw 'Owned Paging setup failed'}
+ Copy-Item -LiteralPath "$out/SYSTEM.INI.candidate" -Destination "$dest/SYSTEM.INI" -Force
+ & "$release/INI.EXE" "$dest/WIN.INI" "$out/WIN.INI.run" set windows run "$patch\MENU95.EXE"
+ if($LASTEXITCODE){throw 'Owned WIN.INI diagnostic setup failed'}
+ & "$release/INI.EXE" "$out/WIN.INI.run" "$out/WIN.INI.candidate" set windows load ''
+ if($LASTEXITCODE){throw 'Owned WIN.INI load isolation failed'}
+ Copy-Item -LiteralPath "$out/WIN.INI.candidate" -Destination "$dest/WIN.INI" -Force
+
+ $targets=[ordered]@{'NOTE.LNK'="$dest\NOTEPAD.EXE";'PAINT.LNK'="$dest\APPS95\ACCESS~1\MSPAINT.EXE";'WORD.LNK'="$dest\APPS95\ACCESS~1\WORDPAD.EXE"}
+ if($isMenu){
+  $encoding=[Text.Encoding]::GetEncoding(936)
+  $chinese=[Text.Encoding]::GetEncoding(437).GetString([byte[]](0xb2,0xe2,0xca,0xd4))+'.LNK'
+  $targets[$chinese]=$targets['NOTE.LNK']
+  foreach($link in $targets.Keys){
+   $target=$targets[$link]
+   if(!(Test-Path -LiteralPath $target -PathType Leaf)){throw "Missing owned canary input: $target"}
+   & "$release/LNK.EXE" create (Join-Path $patch $link) --target $target --directory (Split-Path $target) --codepage 936
+   if($LASTEXITCODE){throw "Canary link preparation failed: $link"}
+  }
+  if($Case -eq 'MenuPaths'){[IO.File]::WriteAllText("$patch/INSPECT.TAG",'path inspection')}
+  if($Case -eq 'AppsOnly'){[IO.File]::WriteAllText("$patch/APPS.TAG",'application lifecycle')}
+ }
+
+ $stage=New-PhysicalRuntimeStage $runtime -FreshPackageIdentity
  $scope=New-IsolatedPackageScope $stage
- Copy-Item $GuestProbe "$stage/MENU95.EXE"
- if($MenuOnly){[IO.File]::WriteAllText("$stage/INSPECT.TAG",'explicit menu-only gate; program launch remains a separate non-pass')}
- Copy-Item $GuestDesktopObserver "$stage/DSP95.EXE"
- if(!$AfterMigration){Copy-Item -LiteralPath 'O:\Program Files' -Destination "$stage/APPS95" -Recurse}
- $apps=if($AfterMigration){"$WindowsRoot\APPS95"}else{"$stage\APPS95"}
- $dosChinese=[Text.Encoding]::GetEncoding(437).GetString([Text.Encoding]::GetEncoding(936).GetBytes('测试'))+'.LNK'
- foreach($item in @(@{file='NOTE.LNK';target="$WindowsRoot\NOTEPAD.EXE"},@{file='PAINT.LNK';target="$apps\ACCESS~1\MSPAINT.EXE"},@{file='WORD.LNK';target="$apps\ACCESS~1\WORDPAD.EXE"},@{file=$dosChinese;target="$WindowsRoot\NOTEPAD.EXE"})){
-  & $Lnk create (Join-Path $stage $item.file) --target $item.target --directory (Split-Path $item.target) --codepage 936
-  if($LASTEXITCODE){throw 'Classic canary link creation failed'}
- }
- New-Item -ItemType Directory "$stage/TEMP","$WindowsRoot/PATCH/TESTS" -Force|Out-Null
- foreach($file in @('WIN.INI','SYSTEM.INI','SYSTEM.DAT','USER.DAT','PATCH/TESTS/MENU95.LOG','PATCH/TESTS/OBS95.LOG')){
-  $path=Join-Path $WindowsRoot $file;$row=@{path=$path;exists=[IO.File]::Exists($path)}
-  if($row.exists){$row.backup=Join-Path $out ($file.Replace('/','_')+'.before');$row.hash=(Get-FileHash -LiteralPath $path).Hash;$row.attributes=(Get-Item -LiteralPath $path -Force).Attributes;[IO.File]::Copy($path,$row.backup,$true)}
-  $saved+=,$row
- }
- if($Paging -ne 'Keep'){
-  $sysEncoding=[Text.Encoding]::GetEncoding(936)
-  $sysPath="$WindowsRoot/SYSTEM.INI"
-  $sys=$sysEncoding.GetString([IO.File]::ReadAllBytes($sysPath))
-  $sys=[regex]::Replace($sys,'(?im)^Paging=[^\r\n]*',"Paging=$Paging")
-  [IO.File]::SetAttributes($sysPath,[IO.FileAttributes]::Normal)
-  [IO.File]::WriteAllBytes($sysPath,$sysEncoding.GetBytes($sys))
- }
- Copy-Item "$WindowsRoot/PATCH/CONFIG.NT" "$stage/CONFIG.NT"
- $auto="@echo off`r`nSET windir=$WindowsRoot`r`nSET winbootdir=$WindowsRoot`r`nSET TEMP=$stage\TEMP`r`nSET TMP=$stage\TEMP`r`nSET PATH=$WindowsRoot;$WindowsRoot\SYSTEM;$stage\system32`r`n"
- [IO.File]::WriteAllText("$stage/AUTOEXEC.NT",$auto,[Text.Encoding]::ASCII)
- Copy-Item "$WindowsRoot/PATCH/WIN.PIF" "$stage/WIN.PIF"
- & "$RuntimeRoot/system32/PIF.EXE" update "$stage/WIN.PIF" --config "$stage/CONFIG.NT" --autoexec "$stage/AUTOEXEC.NT" --w386-max-xms $XmsKB
- if($LASTEXITCODE){throw 'Witness PIF edit failed'}
- $encoding=[Text.Encoding]::GetEncoding(936);$ini=$encoding.GetString([IO.File]::ReadAllBytes("$WindowsRoot/WIN.INI"))
- $ini=[regex]::Replace($ini,'(?im)^run=[^\r\n]*',"run=$stage\MENU95.EXE")
- $ini=[regex]::Replace($ini,'(?im)^load=[^\r\n]*',"load=$stage\DSP95.EXE")
- [IO.File]::SetAttributes("$WindowsRoot/WIN.INI",[IO.FileAttributes]::Normal)
- [IO.File]::WriteAllBytes("$WindowsRoot/WIN.INI",$encoding.GetBytes($ini))
- if([IO.File]::Exists($logPath)){Remove-Item -LiteralPath $logPath -Force}
- if([IO.File]::Exists("$WindowsRoot/PATCH/TESTS/OBS95.LOG")){Remove-Item -LiteralPath "$WindowsRoot/PATCH/TESTS/OBS95.LOG" -Force}
- $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path)
- $start.UseShellExecute=$false;$start.WindowStyle='Hidden';$start.WorkingDirectory=$WindowsRoot
+ Save-IsolatedPackageManifest $stage "$out/runtime-manifest.json"
+ $system=Get-PackageBinaryRoot $stage
+ $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
+ $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.WorkingDirectory=$dest
  $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1';$start.Environment['MVDM_OBSERVER_OWN_JOB']='1'
- $start.Environment['PATH']="$stage\system32;$env:SystemRoot\System32"
- $start.Environment['TEMP']="$stage\TEMP";$start.Environment['TMP']="$stage\TEMP"
- foreach($arg in @("$stage/system32/run16.exe",$WindowsRoot,"$out/observer.txt","$stage/WIN.PIF",'--observation-timeout-ms','60000')){$start.ArgumentList.Add($arg)}
+ $start.Environment['PATH']="$system;$env:SystemRoot\System32"
+ $start.Environment['TEMP']="$patch\TEMP";$start.Environment['TMP']="$patch\TEMP"
+ foreach($arg in @("$system/run16.exe",$dest,"$out/observer.txt","$patch/WIN.PIF",'--observation-timeout-ms',[string]$ObservationTimeoutMs)){$start.ArgumentList.Add($arg)}
  $process=[Diagnostics.Process]::Start($start)
- @{pid=$process.Id;started=$process.StartTime;command=$start.FileName;arguments=@($start.ArgumentList);stage=$stage}|ConvertTo-Json -Depth 4|Set-Content "$out/process.json"
- if(!$process.WaitForExit(80000)){throw 'Menu witness diagnostic deadline'}
- if([IO.File]::Exists($logPath)){Copy-Item -LiteralPath $logPath "$out/MENU95.LOG"}
- if([IO.File]::Exists("$stage/CHILD95.LOG")){Copy-Item -LiteralPath "$stage/CHILD95.LOG" "$out/CHILD95.LOG"}
- if([IO.File]::Exists("$WindowsRoot/PATCH/TESTS/OBS95.LOG")){Copy-Item -LiteralPath "$WindowsRoot/PATCH/TESTS/OBS95.LOG" "$out/OBS95.LOG"}
- $log=if([IO.File]::Exists("$out/MENU95.LOG")){[IO.File]::ReadAllText("$out/MENU95.LOG",$encoding)}else{''}
- $passed=$log.Contains('LOADER_DIAGNOSTIC_COMPLETE=1')
- @{diagnosticComplete=$passed;paging=$Paging;computerUse=$false;inputInjected=$false;workerSha256=(Get-FileHash "$stage/system32/ntvdm.exe").Hash;probeSha256=(Get-FileHash $GuestProbe).Hash}|ConvertTo-Json|Set-Content "$out/result.json"
- if(!$passed){throw 'Loader diagnostic did not complete; retain partial log'}
-}catch{($_|Out-String)+$_.ScriptStackTrace|Set-Content "$out/failure.txt";throw}
-finally{
- if($process){if(!$process.HasExited){$process.Kill($true);$process.WaitForExit()};$process.Dispose()}
- if($scope){Stop-IsolatedPackageScope $scope}
- if(Test-Path -LiteralPath $logPath){Copy-Item -LiteralPath $logPath "$out/MENU95.LOG" -Force}
- if($stage -and (Test-Path "$stage/CHILD95.LOG")){Copy-Item -LiteralPath "$stage/CHILD95.LOG" "$out/CHILD95.LOG" -Force}
- if(Test-Path "$WindowsRoot/PATCH/TESTS/OBS95.LOG"){Copy-Item "$WindowsRoot/PATCH/TESTS/OBS95.LOG" "$out/OBS95.LOG" -Force}
- foreach($row in $saved){if($row.exists){[IO.File]::SetAttributes($row.path,[IO.FileAttributes]::Normal);[IO.File]::Copy($row.backup,$row.path,$true);[IO.File]::SetAttributes($row.path,$row.attributes);if((Get-FileHash -LiteralPath $row.path).Hash -ne $row.hash){throw 'Guest configuration restoration failed'}}elseif([IO.File]::Exists($row.path)){Remove-Item -LiteralPath $row.path -Force}}
- if($createdTests -and (Test-Path "$WindowsRoot/PATCH/TESTS") -and @(Get-ChildItem "$WindowsRoot/PATCH/TESTS" -Force).Count -eq 0){Remove-Item -LiteralPath "$WindowsRoot/PATCH/TESTS"}
- if($stage){Remove-PhysicalRuntimeStage $stage}
+ if(!$process.WaitForExit($ObservationTimeoutMs+20000)){throw 'Owned Win95 diagnostic deadline'}
+ $record=Get-Content -LiteralPath "$out/observer.txt" -Raw
+ $guestExited=$process.ExitCode -eq 0 -and $record -match '(?m)^result=exited\r?$' -and $record -match '(?m)^exit=0x0000000[01]\r?$'
+ $log=[IO.File]::ReadAllText($diagnostic,[Text.Encoding]::GetEncoding(936))
+ # Win95 can close the probe before ExitWindowsEx returns to write its result.
+ $desktop=$log -match '(?m)^DESKTOP=READY\r?$' -and $log -notmatch '(?m)^SHUTDOWN_REQUESTED=00000000\r?$'
+ $complete=if($isMenu){$log -match '(?m)^MENU_INSPECTION_COMPLETE\r?$'}else{$log -match '(?m)^LOADER_DIAGNOSTIC_COMPLETE=1\r?$'}
+ $result=@{diagnosticComplete=($guestExited -and $desktop -and $complete);case=$Case;paging=$paging;install=$dest;stage=$stage;guestExited=$guestExited;observerExit=$process.ExitCode;probeSha256=(Get-IsolatedFileSha256 $probe);workerSha256=(Get-IsolatedFileSha256 "$(Get-PackageBinaryRoot $runtime)/ntvdm.exe")}
+ if($isMenu){
+  $menuCount=[Convert]::ToInt32([regex]::Match($log,'MENU_LINKS=([0-9A-F]{8})').Groups[1].Value,16)
+  $missing=[Convert]::ToInt32([regex]::Match($log,'MENU_MISSING=([0-9A-F]{8})').Groups[1].Value,16)
+  $result.menuLinks=$menuCount;$result.missingTargets=$missing
+  $prefix=($log -split '(?m)^CANARY=',2)[0]
+  $chineseTarget='(?m)^TARGET='+[regex]::Escape($targets['NOTE.LNK'])+'\r?$'
+  $result.chinese=($prefix -match '(?m)^LINK=.*测试\.LNK\r?$' -and $prefix -match $chineseTarget -and $prefix -match '(?m)^CHINESE_FILENAME=00000001\r?$')
+  $result.canaries=[ordered]@{}
+  foreach($pair in @(@('NOTEPAD','NOTE.LNK'),@('PAINT','PAINT.LNK'),@('WORDPAD','WORD.LNK'))){
+   $canary=[regex]::Match($log,'(?ms)^CANARY='+$pair[0]+'\r?\n(.*?)(?=^CANARY=|^MENU_INSPECTION_COMPLETE)')
+   $details=$canary.Groups[1].Value
+   $target='(?im)^TARGET='+[regex]::Escape($targets[$pair[1]])+'\r?$'
+   $result.canaries[$pair[0]]=@{
+    target=($details -match $target -and $details -match '(?m)^CANARY_TARGET_OK=00000001\r?$')
+    launched=($details -match '(?m)^CREATEPROCESS=00000001\r?$')
+    window=($details -match '(?m)^CANARY_WINDOW=00000001\r?$')
+    closed=($details -match '(?m)^CANARY_CLOSE_WAIT=00000000\r?$')
+   }
+  }
+  $result.pathsPassed=$result.chinese -and @($result.canaries.Values|Where-Object {!$_.target}).Count -eq 0
+  $result.launchPassed=@($result.canaries.Values|Where-Object {!$_.launched -or !$_.window -or !$_.closed}).Count -eq 0
+  $result.passed=$result.diagnosticComplete -and $result.pathsPassed -and ($Case -eq 'MenuPaths' -or $result.launchPassed) -and ($Case -eq 'AppsOnly' -or ($menuCount -ge 25 -and $missing -eq 0))
+ }else{
+  $result.childEntry=(Test-Path -LiteralPath $child) -and (Get-Content -LiteralPath $child -Raw) -match '(?m)^CHILD_ENTRY=OK\r?$'
+  $result.passed=$result.diagnosticComplete -and $result.childEntry
+ }
+ $changed=@($copy.Original|Where-Object {(Get-IsolatedFileSha256 ($copy.Source+$_.path)) -ne $_.sha256})
+ $result.originalChanged=$changed
+ $result|ConvertTo-Json -Depth 5|Set-Content "$out/result.json"
+ if($changed.Count){throw 'Win95 source changed during isolated integration test'}
+ if(!$result.passed){throw 'Win95 diagnostic contract failed. Inspect result and guest output.'}
+} finally {
+ try{
+  if($process){if(!$process.HasExited){$process.Kill($true);$process.WaitForExit()};$process.Dispose()}
+  if($scope){Stop-IsolatedPackageScope $scope}
+ } finally {
+  try {if($stage){Remove-PhysicalRuntimeStage $stage}}
+  finally {
+   if($copy){
+    try{foreach($path in @($diagnostic,$child)){if($path -and [IO.File]::Exists($path)){Copy-Item -LiteralPath $path -Destination $out -Force}}}
+    finally{Remove-OwnedGuestProbeCopy $copy.Destination $copy.Task $copy.Source}
+   }
+  }
+ }
 }

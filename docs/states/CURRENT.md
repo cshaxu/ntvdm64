@@ -53,7 +53,9 @@ test-only Full attempt.
 entries with targeted tests. [P48](../etc/evidence/t485-s25/p48-result.json)
 verifies DIR455. [P49](../etc/evidence/t485-s25/p49-result.json) verifies
 DIR458 stock guest completion and the separate diagnostic frame receiver.
-Next DIR480.
+[P50](../etc/evidence/t485-s25/p50-result.json) verifies DIR480 paging, the
+three Win95 app canaries and DIR529 prepared profiles. It retires DIR523's
+obsolete derived-media check. DIR481 full menu enumeration remains open.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

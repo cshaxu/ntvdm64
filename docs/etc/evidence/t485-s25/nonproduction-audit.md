@@ -508,6 +508,24 @@ marker and exits 0. The test receiver records the exact 640×400 frame,
 both palette entries, and the subsequent text frame. It observes after the
 current standalone commit, which bypassed the old batch-only probe.
 
+## P50 independent Win95 diagnostics
+
+[P50](p50-result.json) uses independent short Windows installation copies
+and the P45 release. The final Paging Off and On pair passes the six sizes,
+OLE32, Notepad and self-child controls. The first Off failure at 512 KiB
+and the self-child is retained. The cause of the first result is unconfirmed.
+
+The merged runner also confirms real Notepad, Paint and WordPad windows,
+normal close, and the original ACP936 link. DIR481 still fails its complete
+menu gate. The host copy contains links in the Programs tree, while the
+guest records two entries and no links. The cause is unconfirmed.
+
+DIR523 retires the comparator for the removed derived-media producer.
+Historical hashes remain indexed. DIR529 retains the current prepared
+WIN.PIF route. Targeted P45 runs reach the Win31 standard, Win31 enhanced
+and Win95 desktops. Both Win31 modes exit normally and Win95 retains the
+documented exit 1 boundary.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

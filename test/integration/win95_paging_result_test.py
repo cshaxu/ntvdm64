@@ -26,7 +26,7 @@ def main():
     logs = []
     for root in (args.off, args.on):
         result = json.loads((root / 'result.json').read_text(encoding='utf-8-sig'))
-        assert result['diagnosticComplete'], result
+        assert result['diagnosticComplete'] and result['childEntry'], result
         lines = (root / 'MENU95.LOG').read_bytes().decode('cp936').splitlines()
         assert 'VERSION=C0000004' in lines
         assert 'LOADER_DIAGNOSTIC_COMPLETE=1' in lines
@@ -35,7 +35,7 @@ def main():
     assert logs[1][0]['paging'] == 'On'
     for field in ('probeSha256', 'workerSha256'):
         assert logs[0][0][field] == logs[1][0][field], field
-    for enabled, (_, lines) in enumerate(logs):
+    for enabled, (receipt, lines) in enumerate(logs):
         matrix = blocks(lines, 'MATRIX_SIZE')
         assert len(matrix) == 6
         for size, values in matrix.items():
@@ -48,7 +48,9 @@ def main():
         assert bool(int(dll['LOAD'], 16)) == bool(enabled)
         assert int(dll['LOAD_ERROR'], 16) == (0 if enabled else 8)
         processes = blocks(lines, 'PROCESS')
-        note = processes[r'O:\WINDOWS\NOTEPAD.EXE']
+        notepad = receipt['install'].rstrip('\\') + r'\NOTEPAD.EXE'
+        note = next(value for key, value in processes.items()
+                    if key.casefold() == notepad.casefold())
         assert int(note['CREATE_PROCESS'], 16) == enabled
         assert int(note['PROCESS_ERROR'], 16) == (0 if enabled else 8)
         child = next(value for key, value in processes.items() if key.endswith(' child'))

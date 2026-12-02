@@ -1,5 +1,5 @@
 /* Independent original-Win95 shell link/menu witness; no input synthesis.
- * Own canary processes are opened through shell links and closed normally.
+ * Original IShellLink resolves the canary targets before launching them.
  */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
@@ -63,34 +63,54 @@ static void enumerate(const char *root,unsigned depth){
 }
 static BOOL CALLBACK childText(HWND window,LPARAM unused){char label[256];(void)unused;GetClassNameA(window,label,sizeof(label));text("CHILD_CLASS",label);GetWindowTextA(window,label,sizeof(label));text("CHILD_TEXT",label);return TRUE;}
 static BOOL CALLBACK processWindow(HWND window,LPARAM processId){DWORD owner;char label[256];GetWindowThreadProcessId(window,&owner);if(owner==(DWORD)processId){GetClassNameA(window,label,sizeof(label));text("PROCESS_WINDOW_CLASS",label);GetWindowTextA(window,label,sizeof(label));text("PROCESS_WINDOW_TEXT",label);EnumChildWindows(window,childText,0);}return TRUE;}
+struct CanaryWindow { DWORD pid; const char *name; HWND window; };
+static BOOL CALLBACK canaryWindow(HWND window,LPARAM parameter){
+ struct CanaryWindow *search=(struct CanaryWindow*)parameter;DWORD owner;char name[64];
+ GetWindowThreadProcessId(window,&owner);
+ if(owner==search->pid&&IsWindowVisible(window)&&GetClassNameA(window,name,sizeof(name))&&!lstrcmpiA(name,search->name)){
+  search->window=window;return FALSE;
+ }
+ return TRUE;
+}
 static void canary(const char *name,const char *file,const char *className){
- static STARTUPINFOA startup;static PROCESS_INFORMATION process;char path[MAX_PATH];DWORD i,code=0;HWND window=0;BOOL loaded;
+ static STARTUPINFOA startup;static PROCESS_INFORMATION process;char path[MAX_PATH];DWORD start,code=0;BOOL loaded;
+ struct CanaryWindow search;
  lstrcpyA(path,module);lstrcatA(path,file);text("CANARY",name);loaded=inspect(path);value("CANARY_TARGET_OK",loaded);
  if(!loaded||!launchCanaries)return;
  startup.cb=sizeof(startup);process.hProcess=0;process.hThread=0;
  value("CREATEPROCESS",CreateProcessA(lastTarget,0,0,0,FALSE,0,0,0,&startup,&process));value("CREATE_ERROR",GetLastError());
- for(i=0;i<60;i++){window=FindWindowA(className,0);if(window)break;if(i==3&&process.hProcess)EnumWindows(processWindow,(LPARAM)process.dwProcessId);Sleep(10);}
- text("CANARY_CLASS",className);value("CANARY_WINDOW",!!window);
- if(!window&&process.hProcess)EnumWindows(processWindow,(LPARAM)process.dwProcessId);
+ search.pid=process.dwProcessId;search.name=className;search.window=0;start=GetTickCount();
+ if(process.hProcess)do{
+  EnumWindows(canaryWindow,(LPARAM)&search);
+  if(search.window||WaitForSingleObject(process.hProcess,25)!=WAIT_TIMEOUT)break;
+ }while(GetTickCount()-start<5000);
+ text("CANARY_CLASS",className);value("CANARY_WINDOW",!!search.window);
+ if(!search.window&&process.hProcess)EnumWindows(processWindow,(LPARAM)process.dwProcessId);
  if(process.hProcess){GetExitCodeProcess(process.hProcess,&code);value("CANARY_PROCESS",code);}
- if(window)PostMessageA(window,WM_CLOSE,0,0);
+ if(search.window)PostMessageA(search.window,WM_CLOSE,0,0);
  if(process.hThread)CloseHandle(process.hThread);
  if(process.hProcess){value("CANARY_CLOSE_WAIT",WaitForSingleObject(process.hProcess,5000));CloseHandle(process.hProcess);}
 }
 __declspec(noreturn) void entry(void){
- HRESULT hr;HKEY key=0;DWORD size=MAX_PATH,type=0,i,version=GetVersion();MEMORYSTATUS memory;
- output=CreateFileA("O:\\WINDOWS\\PATCH\\TESTS\\MENU95.LOG",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
+ HRESULT hr;HKEY key=0;DWORD size=MAX_PATH,type=0,i,start,version=GetVersion();MEMORYSTATUS memory;char path[MAX_PATH];
+ GetModuleFileNameA(0,module,MAX_PATH);
+ for(i=(DWORD)lstrlenA(module);i;i--)if(module[i-1]=='\\'){module[i]=0;break;}
+ lstrcpyA(path,module);lstrcatA(path,"MENU95.LOG");
+ output=CreateFileA(path,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
  if(output==INVALID_HANDLE_VALUE)ExitProcess(91);
- value("GUEST_VERSION",version);value("ACP",GetACP());GetModuleFileNameA(0,module,MAX_PATH);
+ start=GetTickCount();
+ while(!FindWindowA("Shell_TrayWnd",0)||!FindWindowA("Progman",0)){
+  if(GetTickCount()-start>=20000){text("DESKTOP","TIMEOUT");CloseHandle(output);ExitProcess(93);}
+  Sleep(100);
+ }
+ text("DESKTOP","READY");
+ value("GUEST_VERSION",version);value("ACP",GetACP());
  memory.dwLength=sizeof(memory);GlobalMemoryStatus(&memory);value("TOTAL_PHYS",memory.dwTotalPhys);value("AVAIL_PHYS",memory.dwAvailPhys);value("AVAIL_VIRTUAL",memory.dwAvailVirtual);
- value("LONG_PROGRAM_FILES_ATTR",GetFileAttributesA("O:\\Program Files\\ACCESS~1\\MSPAINT.EXE"));
- value("SHORT_PROGRAM_FILES_ATTR",GetFileAttributesA("O:\\PROGRA~1\\ACCESS~1\\MSPAINT.EXE"));
  if(!(version&0x80000000u)||(version&0xffffu)!=4){CloseHandle(output);ExitProcess(90);}
  reg_open=(void*)bind("ADVAPI32.DLL","RegOpenKeyExA");reg_query=(void*)bind("ADVAPI32.DLL","RegQueryValueExA");reg_close=(void*)bind("ADVAPI32.DLL","RegCloseKey");
  shell_execute=(void*)bind("SHELL32.DLL","ShellExecuteExA");
  shell_factory=(void*)bind("SHELL32.DLL","DllGetClassObject");
  if(!shell_factory||!reg_open||!reg_query||!reg_close||!shell_execute){CloseHandle(output);ExitProcess(92);}
- for(i=(DWORD)lstrlenA(module);i;i--)if(module[i-1]=='\\'){module[i]=0;break;}
  {char path[MAX_PATH];lstrcpyA(path,module);lstrcatA(path,"INSPECT.TAG");if(GetFileAttributesA(path)!=INVALID_FILE_ATTRIBUTES)launchCanaries=FALSE;value("LAUNCH_ENABLED",launchCanaries);}
  {char path[MAX_PATH];lstrcpyA(path,module);lstrcatA(path,"APPS.TAG");appsOnly=GetFileAttributesA(path)!=INVALID_FILE_ATTRIBUTES;value("APPS_ONLY",appsOnly);}
  hr=S_OK;
@@ -104,5 +124,6 @@ __declspec(noreturn) void entry(void){
   canary("PAINT","PAINT.LNK","MSPaintApp");
   canary("WORDPAD","WORD.LNK","WordPadClass");
  }
- write(add(0,"MENU_INSPECTION_COMPLETE"));CloseHandle(output);ExitProcess(0);
+ write(add(0,"MENU_INSPECTION_COMPLETE"));
+ value("SHUTDOWN_REQUESTED",ExitWindowsEx(EWX_SHUTDOWN,0));CloseHandle(output);ExitProcess(0);
 }
