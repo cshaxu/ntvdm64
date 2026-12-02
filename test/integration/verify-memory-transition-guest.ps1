@@ -9,7 +9,7 @@ $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 $baseline=(Resolve-Path $RuntimeRoot).Path
 $observerPath=(Resolve-Path $Observer).Path
-$out=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
+$out=[IO.Path]::GetFullPath($BuildRoot,$repo)
 if(!$out.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or
     (Test-Path $out)){throw 'Require a fresh build run root'}
 # A fresh test-only package preserves the published inputs and sealed baseline.
@@ -23,10 +23,11 @@ switch($Case){
     'ems-call' {$source='ems_call_return_probe.asm';$expected=@('T430_EMS_CALL_RETURN_STACK_MAP_OK');$target='E30.PIF'}
     'xms-failure' {$source='xms_capability.asm';$definitions=@('-DFORCED_RELOCATION');$expected=@('S36_XMS_FORCED_RELOCATION_DATA_RELEASE_OK')}
 }
-& "$repo/tools/build-fixtures.cmd" x86 guest-memory-transition *> (Join-Path $out 'build.txt')
-if($LASTEXITCODE){throw 'Memory transition fixture build failed'}
 $cache="$repo/build/.ninja/fixtures-x86"
 $template=if($Case -eq 'ems-call'){"$cache/guest-probes/cpu-integration/CallReturn.COM"}else{"$cache/guest-probes/memory-transition/$Case.COM"}
+if(!(Test-Path -LiteralPath $template -PathType Leaf) -or !(Test-Path -LiteralPath "$cache/logon-environment.exe" -PathType Leaf)){
+    throw 'Build with tools\build-fixtures.cmd x86 guest-memory-transition'
+}
 & "$repo/tools/prepare-test-inputs.cmd" $out $template S6PROBE.COM
 if($LASTEXITCODE){throw 'Memory probe preparation failed'}
 $inputs=@(Join-Path $out 'S6PROBE.COM')
@@ -35,7 +36,13 @@ if($Case -eq 'task-cleanup'){
         $inputs+="$cache/guest-probes/memory-transition/$child"
     }
 }
-$runtime=New-PhysicalRuntimeStage $baseline -TestFiles $inputs
+$runtime=$null;$scope=$null
+$environmentNames='PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_SHORT_HISTORY'
+$saved=@{}; foreach($name in $environmentNames){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+try{
+$runtime=New-PhysicalRuntimeStage $baseline -FreshPackageIdentity -TestFiles $inputs
+$scope=New-IsolatedPackageScope $runtime
+Save-IsolatedPackageManifest $runtime (Join-Path $out 'stage-manifest.json')
 @{runtime=$runtime}|ConvertTo-Json|Set-Content (Join-Path $out 'stage.json')
 $binary=Get-PackageBinaryRoot $runtime
 $probe=Join-Path $runtime 'tests/S6PROBE.COM'
@@ -52,11 +59,6 @@ if($Case -eq 'task-cleanup'){
 }
 Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
     ConvertTo-Json | Set-Content (Join-Path $out 'original-media.json')
-$scope=New-IsolatedPackageScope $runtime
-$environmentNames='PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_SHORT_HISTORY'
-$saved=@{}; foreach($name in $environmentNames){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
-$passed=$false
-try{
     $env:PATH=$binary+';'+$saved['PATH']
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
     $env:MVDM_OBSERVER_MILESTONE_INPUT='1'
@@ -97,7 +99,7 @@ try{
     try{
         if(!$p.Start()){throw 'Observer did not start'}
         $stdout=$p.StandardOutput.ReadToEndAsync(); $stderr=$p.StandardError.ReadToEndAsync()
-        if(!$p.WaitForExit(35000)){$p.Kill();$p.WaitForExit();throw 'Observer timeout, not pass'}
+        if(!$p.WaitForExit(35000)){$p.Kill($true);$p.WaitForExit();throw 'Observer timed out'}
         ($stdout.Result+$stderr.Result) | Set-Content (Join-Path $out 'observer.txt')
         if($p.ExitCode -or !(Test-Path $report)){throw 'Missing/failed observer report'}
         $text=Get-Content $report -Raw
@@ -111,15 +113,14 @@ try{
         foreach($row in $identity){if((Get-FileHash (Join-Path $binary $row.name)).Hash -ne $row.sha256){throw 'Product changed during test'}}
         [pscustomobject]@{case=$Case;result='PASS';markers=$expected;exit=0;definitions=$definitions} |
             ConvertTo-Json | Set-Content (Join-Path $out 'result.json')
-        $passed=$true
         "PASS actual guest $Case"
     }finally{$p.Dispose()}
 }finally{
-    try{Stop-IsolatedPackageScope $scope}finally{
-        if($passed){Remove-PhysicalRuntimeStage $runtime}
+    try{if($scope){Stop-IsolatedPackageScope $scope}}finally{
         foreach($name in $environmentNames){
             if($null -eq $saved[$name]){Remove-Item -LiteralPath ('Env:'+$name) -ErrorAction SilentlyContinue}
             else{[Environment]::SetEnvironmentVariable($name,$saved[$name],'Process')}
         }
+        if($runtime){Remove-PhysicalRuntimeStage $runtime}
     }
 }

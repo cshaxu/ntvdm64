@@ -447,6 +447,36 @@ Forced DOS, cold startup, and frontend lifetime retain their 9/12/8 passes
 from the pinned P25 package. Those test receipts retain their package
 identities. DIR406–408 already carry their verified Full evidence.
 
+## P46 transport, mixed batch and native startup
+
+[P46](p46-result.json) covers DIR409 through DIR422, including existing
+verification evidence for the unchanged Full gates in that interval. The
+restoration and transport fixtures check their actual per-family inputs.
+P45 passes the six guest transitions with the authored out-of-range vector
+20h and all four native caller/target width pairs with both hook DLLs absent.
+The original 11h rejection assertion does not hold for the shipped XP DOSX.
+
+The mixed BAT matrix passes 22 cases. The monitor closes only the chosen
+DOS tree, and the detached GUI rejects monitor close before it returns 37
+on its own signal. INT 33h checksum and cookie cases pass. Both host CMD
+widths pass 22 total hook chain cases including a real Minesweeper window.
+All three host-root routes ignore the misleading inherited NTVDM root.
+
+DIR419 retains the existing strict concurrent native output assertion.
+The real P45 run shows the output at the native write and loses it at the
+final capture after DOS returns. The known
+[product investigation](../../../states/TODO.md) remains open.
+
+The owner corrected the Full cadence while P46 was in progress. Only ten
+distinct modified production code files or S closure now trigger Full.
+The early P46 Full stopped before Win95 because an independent worktree
+owned the fixed q95 path. The resumed Full was canceled and its temporary
+paths were cleaned. Desktop and audio verifiers now use fresh short probe
+paths. Win95 keeps the source path length required for hive relocation.
+The targeted Win95 fullscreen roundtrip and Win31 WAV at 500 and 1000 Hz
+both pass with separate copies. P46 has no production changes and acceptance
+uses targeted verification.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

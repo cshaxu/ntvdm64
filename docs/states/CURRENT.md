@@ -20,7 +20,7 @@ under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
 | Reference Baseline | P25 e88c90e96, production1873/1873 and Full33/33; pinned XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. |
 | Files And ABI Surface | DIR-ordered tracked test, tools, src/addon and .github inputs. Record entry point, actual dependencies, expected contract and verification. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Ordinary P: cached full build, dual publication, relevant final-package tests, commit/push. Every ten completed files and S closure: Full, retaining valid unchanged gates. |
+| Verification | Ordinary P: relevant targeted checks and applicable build/publication, commit and push. Full after ten distinct production code files change or at S closure. Test/tool-only batches run only their affected checks. |
 | Expected Markers | Exact observed process outcomes, package-derived expectations, current fixture providers, clean-tree inputs, isolated install/uninstall and rollback evidence. |
 | Asset Needs | P25 isolated evidence, released assets, original XP media and clean owned guest installation copies. |
 | Constraints | Preserve unrelated edits and original guest. S24 mirror read-only constraint no longer applies; normal mirror approvals and minimality rules remain. No duplicate state authority or outward dependency. |
@@ -44,7 +44,12 @@ normal diagnostic shutdown remains open.
 [P45](../etc/evidence/t485-s25/p45-result.json) resolves DIR400–405 and fixes
 the selected XP DPMI watchpoint BX return. The final package passes the DPMI
 and DOS4GW affected tests. Ledger:1902/1902 source reviewed,122 retired and115
-verified repairs. The next ordered group starts at DIR409.
+verified repairs.
+[P46](../etc/evidence/t485-s25/p46-result.json) handles DIR409–422, including
+the fixed desktop/audio test-copy collision. Targeted Win95 and Win31 WAV pass.
+DIR419 still reproduces the known native-output loss. The owner canceled the
+test-only Full attempt. Next DIR423.
+The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

@@ -17,18 +17,25 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
-$runtime=(Resolve-Path $RuntimeRoot).Path;$observerPath=(Resolve-Path $Observer).Path
+$package=(Resolve-Path $RuntimeRoot).Path;$observerPath=(Resolve-Path $Observer).Path
 $build=(Join-Path $repo 'build')+'\';$log=[IO.Path]::GetFullPath($LogRoot)
-if(!$runtime.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
+if(!$package.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
  !$log.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $log)){throw 'Require build-owned runtime and fresh evidence'}
 if(@($Shells|Where-Object {$_ -notin @('COMMAND','CMD32','CMD64')}).Count -or
  @($Modes|Where-Object {$_ -notin @('Console','Window')}).Count){throw 'Unknown shell/display case'}
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 . "$PSScriptRoot/../observation/batch_journal_witness.ps1"
+$runtime=$null;$scope=$null
+$saved=@{};foreach($name in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SHORT_HISTORY','MVDM_OBSERVER_WINDOW_INPUT','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_POST_EXIT_MS','PATH')){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+$results=[Collections.Generic.List[object]]::new()
+try{
+$runtime=New-PhysicalRuntimeStage $package -FreshPackageIdentity
 $scope=New-IsolatedPackageScope $runtime
-if(Test-Path Z:\){throw 'Do not replace occupied Z:'}
 $binary=Get-PackageBinaryRoot $runtime
+$run16=Join-Path $binary 'run16.exe'
+$env:PATH=$binary+';'+(Join-Path $env:SystemRoot 'System32')
 $null=New-Item -ItemType Directory -Path $log
+Save-IsolatedPackageManifest $runtime "$log/stage-manifest.json"
 $fixture=Join-Path $runtime 'tests\S7';$null=New-Item -ItemType Directory -Path $fixture -Force
 function Machine([string]$Image){$b=[IO.File]::ReadAllBytes($Image);[BitConverter]::ToUInt16($b,[BitConverter]::ToInt32($b,60)+4)}
 if((Machine $Probe32) -ne 0x14c -or (Machine $Probe64) -ne 0x8664){throw 'Actual probe machine mismatch'}
@@ -39,10 +46,12 @@ if($Cases -contains 'Native'){
  if(!$Gui32 -or !$Gui64 -or (Machine $Gui32) -ne 0x14c -or (Machine $Gui64) -ne 0x8664){throw 'Native cases require both GUI probe widths'}
  Copy-Item $Gui32 (Join-Path $fixture 'G32.EXE');Copy-Item $Gui64 (Join-Path $fixture 'G64.EXE')
 }
-if($Cases -contains 'Search' -and !$PifBuilder){throw 'Search requires authored PIF builder'}
+if($Cases -contains 'Search' -and !$PifBuilder){$PifBuilder=Join-Path $repo 'assets/release/PIF.EXE'}
 if($Cases -contains 'Wow' -and !$WindowObserver){throw 'WOW BAT needs actual private-desktop window observation'}
 $templates=@{}
-foreach($name in 'mixed_batch.bat','mixed_batch_child.bat','mixed_batch_native.bat','mixed_batch_search.bat','mixed_batch_wow.bat'){$templates[$name]=Get-Content (Join-Path $PSScriptRoot $name) -Raw}
+foreach($name in 'mixed_batch.bat','mixed_batch_child.bat','mixed_batch_native.bat','mixed_batch_search.bat','mixed_batch_wow.bat'){
+ $templates[$name]=Get-Content -LiteralPath (Join-Path "$PSScriptRoot/../observation" $name) -Raw
+}
 @{ObserverHash=(Get-FileHash $observerPath).Hash;Probe32Hash=(Get-FileHash $Probe32).Hash;Probe64Hash=(Get-FileHash $Probe64).Hash;GuestHash=(Get-FileHash $GuestFixture).Hash;Typeahead=[bool]$Typeahead;Templates=$templates}|ConvertTo-Json -Depth 5|Set-Content "$log/inputs.json"
 $identity=@(foreach($name in 'run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe','WOW32.DLL','VDMREDIR.DLL','nthook32.dll','nthook64.dll'){
  $path=Join-Path $binary $name;@{Name=$name;Sha256=(Get-FileHash $path).Hash}
@@ -52,37 +61,39 @@ $identity|ConvertTo-Json|Set-Content "$log/package.json"
 @{RunnerHash=(Get-FileHash $PSCommandPath).Hash;CheckerHash=(Get-FileHash "$PSScriptRoot/../observation/batch_journal_witness.ps1").Hash;
   Gui32Hash=$(if($Gui32){(Get-FileHash $Gui32).Hash});Gui64Hash=$(if($Gui64){(Get-FileHash $Gui64).Hash});
   PifBuilderHash=$(if($PifBuilder){(Get-FileHash $PifBuilder).Hash})}|ConvertTo-Json|Set-Content "$log/harness.json"
-$saved=@{};foreach($name in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SHORT_HISTORY','MVDM_OBSERVER_WINDOW_INPUT','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_POST_EXIT_MS')){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
-$results=[Collections.Generic.List[object]]::new();$mapped=$false
-try{
- subst.exe Z: $runtime;if($LASTEXITCODE){throw 'Cannot map Z:'};$mapped=$true
- $scope.Paths+=@($scope.Paths|ForEach-Object {'Z:\'+$_.Substring($runtime.Length+1)})
+ $minesWindow='(?m)^(?:window=\S+ class=Minesweeper visible=1 text=Minesweeper|window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7) text=\1)\r?$'
  # Fixture-owned native targets can outlive a failing launcher. Their exact
  # copied images are cleanup-owned too; never kill host CMD/GUI by name.
  foreach($name in 'P32.EXE','P64.EXE','PICK.EXE','G32.EXE','G64.EXE'){
-  $scope.Paths+=@(Join-Path $fixture $name),('Z:\tests\S7\'+$name)
+  $scope.Paths+=@(Join-Path $fixture $name)
  }
  $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1';$env:MVDM_OBSERVER_SHORT_HISTORY='1'
  foreach($mode in $Modes){foreach($shell in $Shells){foreach($kind in $Cases){
   if($kind -eq 'Native' -and $shell -eq 'COMMAND'){continue} # START is native CMD syntax.
   $id=([guid]::NewGuid().ToString('N')).Substring(0,8)
   $case="$shell-$mode-$kind-$id";$dir=Join-Path $fixture $id;$null=New-Item -ItemType Directory -Path $dir
-  $alias="Z:\tests\S7\$id";$trace="$alias\TRACE.TXT"
-  $tokens=@{'@CASE@'=$case;'@TRACE@'=$trace;'@DOS@'='Z:\tests\S7\G7.COM';'@N32@'='Z:\tests\S7\P32.EXE';'@N64@'='Z:\tests\S7\P64.EXE';'@N32OUT@'="$alias\N32.OUT";'@N32ERR@'="$alias\N32.ERR";'@CHILD@'="$alias\CHILD.BAT"}
+  $trace=Join-Path $dir 'TRACE.TXT'
+  $guest=Join-Path $fixture 'G7.COM'
+  $tokens=@{'@CASE@'=$case;'@TRACE@'=$trace;'@DOS@'=$guest;'@N32@'=(Join-Path $fixture 'P32.EXE');'@N64@'=(Join-Path $fixture 'P64.EXE');
+   '@N32OUT@'="$dir\N32.OUT";'@N32ERR@'="$dir\N32.ERR";'@CHILD@'="$dir\CHILD.BAT";
+   '@FIXTURE@'=$fixture;'@BINARY@'=$binary;'@WINMINE@'=(Join-Path $runtime 'WINMINE.EXE')}
   $eventBase="Local\S7-$id";$eventBase2="Local\S7B-$id";$events=[Collections.Generic.List[IDisposable]]::new()
   if($kind -eq 'Native'){
    foreach($name in @($eventBase,$eventBase2)){foreach($suffix in 'R','G','D'){$events.Add([Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,"$name-$suffix"))}}
   }
-  $tokens['@GUI32@']='Z:\tests\S7\G32.EXE';$tokens['@GUI64@']='Z:\tests\S7\G64.EXE'
-  $tokens['@EVENT@']=$eventBase;$tokens['@EVENT2@']=$eventBase2;$tokens['@INPUT@']="$alias\INPUT.TXT"
-  $tokens['@RUN16@']='Z:\system32\run16.exe';$tokens['@MISSING@']="$alias\NOMISS.EXE"
-  $tokens['@DIR@']=$alias;$tokens['@PIF@']="$alias\G7.PIF"
+  $tokens['@GUI32@']=Join-Path $fixture 'G32.EXE';$tokens['@GUI64@']=Join-Path $fixture 'G64.EXE'
+  $tokens['@EVENT@']=$eventBase;$tokens['@EVENT2@']=$eventBase2;$tokens['@INPUT@']="$dir\INPUT.TXT"
+  $tokens['@RUN16@']=$run16;$tokens['@MISSING@']="$dir\NOMISS.EXE"
+  $tokens['@DIR@']=$dir;$tokens['@PIF@']="$dir\G7.PIF"
   if($kind -eq 'Search'){
    Copy-Item $GuestFixture (Join-Path $dir 'DUAL.COM');Copy-Item $Probe32 (Join-Path $dir 'DUAL.EXE')
    Copy-Item $Probe64 (Join-Path $dir 'PICK.EXE')
-   $scope.Paths+=@(Join-Path $dir 'PICK.EXE'),("$alias\PICK.EXE")
+   $scope.Paths+=@(Join-Path $dir 'PICK.EXE')
    [IO.File]::WriteAllText((Join-Path $dir 'FIND.BAT'),"@echo off`r`necho FOUND:$case>>$trace`r`n",[Text.ASCIIEncoding]::new())
-   & $PifBuilder "$alias\G7.PIF" 'Z:\tests\S7\G7.COM';if($LASTEXITCODE){throw 'PIF generation failed'}
+   $pif=Join-Path $dir 'G7.PIF'
+   Copy-Item -LiteralPath "$PSScriptRoot/../observation/fixtures/standard-profile.pif" -Destination $pif
+   & $PifBuilder update $pif --program $guest --close-on-exit
+   if($LASTEXITCODE){throw 'PIF generation failed'}
   }
   foreach($template in @(@{Source='mixed_batch.bat';Name='MAIN.BAT'},@{Source='mixed_batch_child.bat';Name='CHILD.BAT'})){
    $source=if($template.Name -eq 'MAIN.BAT' -and $kind -ne 'Mixed'){$('mixed_batch_'+$kind.ToLowerInvariant()+'.bat')}else{$template.Source}
@@ -90,15 +101,15 @@ try{
    foreach($token in $tokens.Keys){$contents=$contents.Replace($token,$tokens[$token])}
    [IO.File]::WriteAllText((Join-Path $dir $template.Name),($contents -replace '\r?\n',"`r`n"),[Text.ASCIIEncoding]::new())
   }
-  $target=if($shell -eq 'COMMAND'){'Z:\system32\COMMAND.COM'}elseif($shell -eq 'CMD32'){Join-Path $env:WINDIR 'SysWOW64\cmd.exe'}else{Join-Path $env:WINDIR 'System32\cmd.exe'}
+  $target=if($shell -eq 'COMMAND'){Join-Path $binary 'COMMAND.COM'}elseif($shell -eq 'CMD32'){Join-Path $env:WINDIR 'SysWOW64\cmd.exe'}else{Join-Path $env:WINDIR 'System32\cmd.exe'}
   if($shell -ne 'COMMAND' -and (Machine $target) -ne $(if($shell -eq 'CMD32'){0x14c}else{0x8664})){throw 'Real CMD machine mismatch'}
   if($Typeahead){Remove-Item Env:MVDM_OBSERVER_MILESTONE_INPUT -ErrorAction SilentlyContinue}else{$env:MVDM_OBSERVER_MILESTONE_INPUT='1'}
   if($mode -eq 'Window'){$env:MVDM_OBSERVER_WINDOW_INPUT='1'}else{Remove-Item Env:MVDM_OBSERVER_WINDOW_INPUT -ErrorAction SilentlyContinue}
   # Launch an interactive shell first: Window route must exist before the BAT.
   # The evidence is the journal, not the old prompt or submission acknowledgement.
-  $input="$alias\MAIN.BAT`rexit`r"
+  $input="$dir\MAIN.BAT`rexit`r"
   $report=Join-Path $log "$shell-$mode-$kind.txt"
-  $args=@('Z:\system32\run16.exe','Z:\system32',$report,$target)
+  $args=@($run16,$binary,$report,$target)
   if($shell -ne 'COMMAND'){$args+='/d'}
   $args+=@('--observe-console-input-text',$input,'--observation-timeout-ms','45000')
   $env:MVDM_OBSERVER_POST_EXIT_MS=if($kind -eq 'Wow'){'5000'}else{'0'}
@@ -118,7 +129,7 @@ try{
        $sample=@(& $WindowObserver ([string]$worker.ProcessId) ('NTVDMConsoleTest-'+$process.Id)) -join "`n"
        if(!$LASTEXITCODE){$wowWindows+=$sample+"`n"}
       }
-      if($wowWindows -match '(?m)^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7) text=\1\r?$'){break}
+      if($wowWindows -match $minesWindow){break}
       $null=$process.WaitForExit(100)
      }
      if(!$process.WaitForExit(50000) -or $process.ExitCode){throw 'WOW BAT observer did not complete'}
@@ -136,7 +147,7 @@ try{
     $expected=@("WOWBEGIN:$case","WOWSTARTED:$case","FINAL:$case|bits=64|arg=|hook=1")
     $windows=$wowWindows
     $windows|Set-Content (Join-Path $log "$shell-$mode-Wow-windows.txt")
-    if($windows -notmatch '(?m)^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7) text=\1\r?$'){throw 'Actual Mines UI frontier absent after BAT startup'}
+    if($windows -notmatch $minesWindow){throw 'Actual Mines UI frontier absent after BAT startup'}
    }
    Assert-BatchJournal $lines $expected
    if($kind -in @('Mixed','Native')){
@@ -144,17 +155,22 @@ try{
     $step=if($kind -eq 'Mixed'){'N32'}else{'IN32'}
     if(!$out.Contains("S7-NATIVE-32:${step}:${case}:") -or !$err.Contains("S7-STDERR-32:${step}:$case")){throw 'Native stdout/stderr redirection changed'}
    }
-   Copy-Item (Join-Path $dir 'TRACE.TXT') (Join-Path $log "$shell-$mode-$kind-journal.txt")
    $passed=$true;"PASS $kind BAT $shell/$mode; exact sequence, actual widths/results and cleanup"
   }finally{
-   Stop-IsolatedPackageScope $scope
-   foreach($event in $events){$event.Dispose()}
-   $results.Add(@{Shell=$shell;Mode=$mode;Kind=$kind;RunId=$id;Passed=$passed;ElapsedMs=$timer.ElapsedMilliseconds;Fixture=$dir})
+   try {
+    if(Test-Path -LiteralPath $trace){Copy-Item -LiteralPath $trace -Destination (Join-Path $log "$shell-$mode-$kind-journal.txt")}
+    Stop-IsolatedPackageScope $scope
+   }finally{
+    foreach($event in $events){$event.Dispose()}
+    $results.Add(@{Shell=$shell;Mode=$mode;Kind=$kind;RunId=$id;Passed=$passed;ElapsedMs=$timer.ElapsedMilliseconds;Fixture=$dir})
+   }
   }
  }}}
  foreach($row in $identity){if((Get-FileHash (Join-Path $binary $row.Name)).Hash -ne $row.Sha256){throw 'Production package changed during tests'}}
 }finally{
- try{Stop-IsolatedPackageScope $scope}finally{if($mapped){subst.exe Z: /d}}
- foreach($name in $saved.Keys){[Environment]::SetEnvironmentVariable($name,$saved[$name],'Process')}
- $results|ConvertTo-Json -Depth 5|Set-Content "$log/results.json"
+ try{if($scope){Stop-IsolatedPackageScope $scope}}finally{
+  foreach($name in $saved.Keys){[Environment]::SetEnvironmentVariable($name,$saved[$name],'Process')}
+  if(Test-Path -LiteralPath $log){$results|ConvertTo-Json -Depth 5|Set-Content "$log/results.json"}
+  if($runtime){Remove-PhysicalRuntimeStage $runtime}
+ }
 }

@@ -16,6 +16,21 @@ function Assert-TestEnvironment([string]$Observer,[string[]]$Requirements,[strin
     }
     if($result){throw "Environment observer failed ($result); rebuild observation-tools. Inspect $ReportPath"}
 }
+function Get-FreshGuestProbePath([string]$InstallSource,[switch]$MatchSourceLength) {
+    $parent='O:\tmp\'
+    $length=3
+    if($MatchSourceLength){
+        $length=(Resolve-Path -LiteralPath $InstallSource).Path.TrimEnd('\').Length-$parent.Length
+    }
+    if($length -lt 2 -or $length -gt 8){throw 'Cannot allocate an equal-length DOS guest probe path'}
+    for($attempt=0;$attempt -lt 64;$attempt++){
+        $name='q'+[IO.Path]::GetRandomFileName().Substring(0,$length-1)
+        $candidate=Join-Path $parent $name
+        if(!(Test-Path -LiteralPath $candidate)){return $candidate}
+    }
+    throw 'No fresh short guest probe path available'
+}
+
 function Get-GuestAudioRequirements([string]$InstallRoot,[switch]$Windows95) {
     if($Windows95 -or (Get-Content -LiteralPath (Join-Path $InstallRoot 'SYSTEM.INI') -Raw) -match '(?im)^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]') {
         return @('wave-output')

@@ -38,7 +38,12 @@ ROI is qualitative: prevent actual corruption first, establish trustworthy exclu
 | S26 appended | Audit and simplify non-mvdm residual XP differences. | Follow S22 DIR file order and original line order. | Audit USER/OLE unconditional omissions by complete function/declaration/table; retain original C1/C2 and DLL ABI boundaries only with concrete evidence. |
 | S27 appended | Reconcile mvdm-guest originals and close the final XP diff/package audit. | Last component, then consolidated closure. | Verify original guest and final mirror/package identities, register completeness and historical same-metric reconciliation; final published-package Full. No guest rebuild. |
 
-Repair S packets do not increment the 159-directory migration counter: it stays 39/159 until N004 delivers. N004 becomes 40/159 and still triggers the original Full cadence. Owner update 2026-11-26: every S closure additionally requires cached full build, dual publication, Full regression, commit and push irrespective of that counter. Every ten completed audit files also require that full five-step delivery; finish the current file before the checkpoint. Other P batches retain targeted tests. S13 retains its independent reconciliation responsibility. Existing G-series strict original-first policy remains unchanged.
+Repair S packets do not increment the 159-directory migration counter. The
+migration counter records directory progress. The current Full schedule follows
+[execution rules](../../rules/EXECUTION.md): ten distinct modified production
+code files or S closure. Other P batches use targeted verification. S13
+retains its independent reconciliation responsibility, and G-series work
+follows the original-first policy.
 
 ## Exclusive whole-file ownership
 
@@ -168,8 +173,9 @@ and lines, with before/after/delta. Guest counts are separate.
 
 Complete all reducible points in a file before building its cumulative batch.
 Use cached full build, dual publication, targeted tests, commit and push for
-ordinary substantive P delivery; every ten completed files and every S closure
-require Full on the final published package. Without code/input changes retry
+ordinary substantive P delivery. Accumulate ten distinct modified production
+code files for Full on the published package and run Full at S closure.
+Test/tool-only P batches verify their affected tests. Without code/input changes retry
 only failed/unexecuted gates. Preserve all original guest binaries unmodified.
 S27 consolidates actual final identities and evidence; audit completion alone
 never substitutes for restored-and-delivered code or accepted residuals.
@@ -197,7 +203,7 @@ No new exclusion guards to conceal omissions, text deletion to merge blocks,
 or complexity shifted into shims. Mirror retirement is a separate architecture
 decision, not restoration. Pending decisions exclude unfinished investigations.
 
-Retain ordinary substantive-batch small five-step delivery, every-ten-file and
+Retain ordinary substantive-batch small five-step delivery, production-file and
 S-closure Full checkpoints, complete-file-before-build, and failed/unexecuted-only
 retry for unchanged inputs. This rule synchronization alone requires no new
 whole-repository validation. Preserve all existing verified progress and packages.

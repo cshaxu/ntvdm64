@@ -8,37 +8,39 @@ $Probe=(Resolve-Path $Probe).Path;$Observer=(Resolve-Path $Observer).Path
 $RunRoot=[IO.Path]::GetFullPath($RunRoot)
 $build=(Resolve-Path "$PSScriptRoot/../../build").Path+'\'
 if(!$RunRoot.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
-   (Test-Path $RunRoot) -or (Test-Path Z:\)){throw 'Require fresh build root and free Z:'}
+   (Test-Path -LiteralPath $RunRoot)){throw 'Require fresh build evidence'}
 $null=New-Item -ItemType Directory -Path $RunRoot
-$runtime=Join-Path $RunRoot 'runtime'
-Copy-Item -LiteralPath $PackageRoot -Destination $runtime -Recurse
-$tests=Join-Path $runtime 'tests'
-if(!(Test-Path $tests)){$null=New-Item -ItemType Directory -Path $tests}
-Copy-Item -LiteralPath $Probe -Destination (Join-Path $tests 'HROOT.EXE')
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$scope=New-IsolatedPackageScope $runtime
-$mapped=$false
+Assert-TestEnvironment $Observer @('private-desktop') (Join-Path $RunRoot 'environment.txt')
+Get-FileHash -LiteralPath $Probe,$Observer | Select-Object Path,Hash | ConvertTo-Json | Set-Content "$RunRoot/inputs.json"
+$runtime=$null;$scope=$null
 try{
-    & subst.exe Z: $runtime
-    if($LASTEXITCODE){throw 'SUBST failed'}
-    $mapped=$true
-    $scope.Paths+=@($scope.Paths|ForEach-Object {Join-Path Z:\ $_.Substring($runtime.Length+1)})
+    $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+    $scope=New-IsolatedPackageScope $runtime
+    $binary=Get-PackageBinaryRoot $runtime
+    Save-IsolatedPackageManifest $runtime (Join-Path $RunRoot 'stage-manifest.json')
+    $tests=Join-Path $runtime 'tests'
+    $nativeProbe=Join-Path $tests 'HROOT.EXE'
+    if(Test-Path -LiteralPath $nativeProbe){throw 'Existing staged HROOT.EXE'}
+    if(!(Test-Path -LiteralPath $tests)){$null=New-Item -ItemType Directory -Path $tests}
+    Copy-Item -LiteralPath $Probe -Destination $nativeProbe
+    $scope.Paths+=@($nativeProbe)
     foreach($case in @('direct','dos-native','nested-dos-native')){
         $tail=switch($case){
-            'direct' {@('Z:\tests\HROOT.EXE')}
-            'dos-native' {@('Z:\system32\COMMAND.COM','/c','HROOT.EXE')}
-            'nested-dos-native' {@('Z:\system32\COMMAND.COM','/c','COMMAND.COM','/c','HROOT.EXE')}
+            'direct' {@($nativeProbe)}
+            'dos-native' {@((Join-Path $binary 'COMMAND.COM'),'/c','HROOT.EXE')}
+            'nested-dos-native' {@((Join-Path $binary 'COMMAND.COM'),'/c','COMMAND.COM','/c','HROOT.EXE')}
         }
         $report=Join-Path $RunRoot ($case+'.txt')
         $hostReport=Join-Path $RunRoot ($case+'.host.txt')
         $start=[Diagnostics.ProcessStartInfo]::new($Observer)
-        $start.UseShellExecute=$false;$start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+        $start.UseShellExecute=$false;$start.CreateNoWindow=$true
         $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
         $start.Environment['MVDM_OBSERVER_SHORT_HISTORY']='1'
         $start.Environment['HOST_ROOT_REPORT']=$hostReport
         $start.Environment['NtvdmSystemRoot']='C:\wrong-root'
-        $start.Environment['PATH']='Z:\system32;'+(Join-Path $env:SystemRoot 'System32')
-        foreach($argument in (@('Z:\system32\run16.exe','Z:\tests',$report)+$tail+@('--observation-timeout-ms','20000'))){$start.ArgumentList.Add($argument)}
+        $start.Environment['PATH']=($binary+';')+(Join-Path $env:SystemRoot 'System32')
+        foreach($argument in (@((Join-Path $binary 'run16.exe'),$tests,$report)+$tail+@('--observation-timeout-ms','20000'))){$start.ArgumentList.Add($argument)}
         $process=[Diagnostics.Process]::Start($start)
         try{
             if(!$process.WaitForExit(30000)){throw "Owned observer timeout $($process.Id)"}
@@ -52,6 +54,13 @@ try{
             }
             if(!(Get-Content ($report+'.console.txt') -Raw).Contains('NATIVE-HOST-ROOT-PASS')){throw 'Missing actual native output'}
             "PASS native host root retained: $case"
-        }finally{$process.Dispose();Stop-IsolatedPackageScope $scope}
+        }finally{
+            if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)}
+            $process.Dispose()
+            Stop-IsolatedPackageScope $scope
+        }
     }
-}finally{try{Stop-IsolatedPackageScope $scope}finally{if($mapped){& subst.exe Z: /d}}}
+}finally{
+    try{if($scope){Stop-IsolatedPackageScope $scope}}
+    finally{if($runtime){Remove-PhysicalRuntimeStage $runtime}}
+}

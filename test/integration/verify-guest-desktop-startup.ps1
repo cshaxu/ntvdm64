@@ -15,10 +15,10 @@ $version=if($is95){'95'}elseif($Case -eq 'win30-enhanced'){'30'}else{'31'}
 $mode=if($Case -eq 'win31-standard'){'std'}else{'386'}
 $copyVersion=if($is95){'95'}else{'31'} # Win3.x shares the INI/PIF and owned-copy format.
 $prepare="$PSScriptRoot/ntvdm64-386/New-Win${copyVersion}ProbeCopy.ps1"
-if(!$ProbeInstallRoot){$ProbeInstallRoot="O:/tmp/q$version"}
+. "$repo/test/observation/isolated_package_cleanup.ps1"
+if(!$ProbeInstallRoot){$ProbeInstallRoot=Get-FreshGuestProbePath $InstallSource -MatchSourceLength:$is95}
 $copy=& $prepare -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
 try {
-    . "$repo/test/observation/isolated_package_cleanup.ps1"
     $requirements=@('private-desktop')+@(Get-GuestAudioRequirements $InstallSource -Windows95:$is95)
     Assert-TestEnvironment $Observer $requirements "$OutputRoot/environment.txt"
     $options=if($is95){@()}elseif($mode -eq 'std'){@('1')}else{@('2')}
