@@ -46,6 +46,12 @@ and extends the existing resource fixture to actual console/pipe/file handles.
 Cached build0,dual26 hashes, real-handle/resource fixture and seven published
 native/DOS cases pass. The containing P2 commit delivers the second known fix;
 two initial defects and the wider production inventory remain outstanding.
+[P3](../etc/evidence/t485-s25/p3.md) replaces the duplicate NT4 completion
+record with native XP-compatible IO_STATUS_BLOCK and removes pointer casts.
+Caller-owned asynchronous lifetime remains unchanged. Cached build0,dual26
+hashes,native ABI comparison,68 completion checks and concurrent published
+DOS/WOW LFN pass. Three initial fixes delivered by P1-P3; USER registration
+profile and broader production inventory remain open. Mirror delta0.
 
 ## Side audio follow-up
 

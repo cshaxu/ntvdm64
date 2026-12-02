@@ -1,17 +1,15 @@
 /*
- * Reached same-shaped subset of OpenNT ntioapi.h.
+ * Reached same-shaped subset of XP ntioapi.h.
  *
- * The byte-exact historical carrier remains in opennt-abi. This
- * facade exposes only declarations reached by the original DEM source, where
- * current winternl.h has no compatible public declaration.
+ * The facade exposes declarations reached by the original DEM source where
+ * current winternl.h has no compatible public declaration, and reuses native
+ * declarations where the XP contract is already identical.
  */
 #ifndef ADAPTER_WIN32_NTIOAPI_H
 #define ADAPTER_WIN32_NTIOAPI_H
 
-typedef struct _OPENNT_IO_STATUS_BLOCK {
-    NTSTATUS Status;
-    ULONG Information;
-} OPENNT_IO_STATUS_BLOCK, *POPENNT_IO_STATUS_BLOCK;
+/* XP ntioapi.h:453-460 and native winternl.h share this completion ABI. */
+typedef IO_STATUS_BLOCK OPENNT_IO_STATUS_BLOCK, *POPENNT_IO_STATUS_BLOCK;
 
 typedef struct _OPENNT_FILE_BOTH_DIR_INFORMATION {
     ULONG NextEntryOffset;
@@ -216,12 +214,8 @@ NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
     ULONG IoControlCode, PVOID InputBuffer, ULONG InputBufferLength,
     PVOID OutputBuffer, ULONG OutputBufferLength);
 
-/* DIVERGENCE: current winternl.h defines pointer-sized IO_STATUS_BLOCK on
- * x64, while the imported NT4 DEM contract has a 32-bit Information member.
- * Source uses the original spelling below; wrappers marshal only the
- * host-local transient record at the modern ntdll boundary. */
-#define IO_STATUS_BLOCK OPENNT_IO_STATUS_BLOCK
-#define PIO_STATUS_BLOCK POPENNT_IO_STATUS_BLOCK
+/* Source IO_STATUS_BLOCK remains the native XP-compatible declaration.
+ * Completion providers borrow that caller-owned record without conversion. */
 #define FILE_BOTH_DIR_INFORMATION OPENNT_FILE_BOTH_DIR_INFORMATION
 #define PFILE_BOTH_DIR_INFORMATION POPENNT_FILE_BOTH_DIR_INFORMATION
 #define FILE_FS_DEVICE_INFORMATION OPENNT_FILE_FS_DEVICE_INFORMATION

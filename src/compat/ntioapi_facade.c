@@ -6,9 +6,6 @@
 #include <devioctl.h>
 #include "compat/include/ntioapi.h"
 
-#undef IO_STATUS_BLOCK
-#undef PIO_STATUS_BLOCK
-
 typedef NTSTATUS (NTAPI *PFN_NT_QUERY_DIRECTORY_FILE)(
     HANDLE, HANDLE, PIO_APC_ROUTINE, PVOID, PIO_STATUS_BLOCK, PVOID, ULONG,
     ADAPTER_FILE_INFORMATION_CLASS, BOOLEAN, PUNICODE_STRING, BOOLEAN);
@@ -44,7 +41,9 @@ static FARPROC ntioapi_lookup(const char *name)
  * outlive the call, so the native provider must retain the caller's record. */
 C_ASSERT(sizeof(OPENNT_IO_STATUS_BLOCK)==sizeof(IO_STATUS_BLOCK));
 C_ASSERT(offsetof(OPENNT_IO_STATUS_BLOCK,Status)==offsetof(IO_STATUS_BLOCK,Status));
+C_ASSERT(offsetof(OPENNT_IO_STATUS_BLOCK,Pointer)==0);
 C_ASSERT(offsetof(OPENNT_IO_STATUS_BLOCK,Information)==offsetof(IO_STATUS_BLOCK,Information));
+C_ASSERT(sizeof(((OPENNT_IO_STATUS_BLOCK *)0)->Information)==sizeof(ULONG_PTR));
 NTSTATUS NTAPI opennt_NtQueryDirectoryFile(
     HANDLE file, HANDLE event, PIO_APC_ROUTINE apc, PVOID context,
     POPENNT_IO_STATUS_BLOCK status, PVOID information, ULONG length,
@@ -54,7 +53,7 @@ NTSTATUS NTAPI opennt_NtQueryDirectoryFile(
     PFN_NT_QUERY_DIRECTORY_FILE entry =
         (PFN_NT_QUERY_DIRECTORY_FILE)ntioapi_lookup("NtQueryDirectoryFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, information, length,
+    return entry(file, event, apc, context, status, information, length,
                    information_class, one_entry, name, restart);
 }
 
@@ -65,7 +64,7 @@ NTSTATUS NTAPI opennt_NtQueryVolumeInformationFile(
     PFN_NT_QUERY_VOLUME_INFORMATION_FILE entry =
         (PFN_NT_QUERY_VOLUME_INFORMATION_FILE)ntioapi_lookup("NtQueryVolumeInformationFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, (PIO_STATUS_BLOCK)status, information, length, information_class);
+    return entry(file, status, information, length, information_class);
 }
 
 NTSTATUS NTAPI opennt_NtOpenSymbolicLinkObject(
@@ -91,7 +90,7 @@ NTSTATUS NTAPI opennt_NtOpenFile(
 {
     PFN_NT_OPEN_FILE entry = (PFN_NT_OPEN_FILE)ntioapi_lookup("NtOpenFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, access, attributes, (PIO_STATUS_BLOCK)status, share, options);
+    return entry(file, access, attributes, status, share, options);
 }
 
 NTSTATUS NTAPI opennt_NtCreateFile(
@@ -103,7 +102,7 @@ NTSTATUS NTAPI opennt_NtCreateFile(
     PFN_NT_CREATE_FILE entry =
         (PFN_NT_CREATE_FILE)ntioapi_lookup("NtCreateFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, access, attributes, (PIO_STATUS_BLOCK)status, allocation_size,
+    return entry(file, access, attributes, status, allocation_size,
                    attributes_flags, share, disposition, options, ea_buffer,
                    ea_length);
 }
@@ -126,7 +125,7 @@ NTSTATUS NTAPI opennt_NtQueryInformationFile(
     PFN_NT_QUERY_INFORMATION_FILE entry =
         (PFN_NT_QUERY_INFORMATION_FILE)ntioapi_lookup("NtQueryInformationFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, (PIO_STATUS_BLOCK)status, information, length, (ULONG)information_class);
+    return entry(file, status, information, length, (ULONG)information_class);
 }
 
 NTSTATUS NTAPI opennt_NtFsControlFile(
@@ -137,7 +136,7 @@ NTSTATUS NTAPI opennt_NtFsControlFile(
     PFN_NT_FS_CONTROL_FILE entry =
         (PFN_NT_FS_CONTROL_FILE)ntioapi_lookup("NtFsControlFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, code, input,
+    return entry(file, event, apc, context, status, code, input,
                    input_length, output, output_length);
 }
 
@@ -149,6 +148,6 @@ NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
     PFN_NT_DEVICE_IO_CONTROL_FILE entry =
         (PFN_NT_DEVICE_IO_CONTROL_FILE)ntioapi_lookup("NtDeviceIoControlFile");
     if (entry == NULL) return STATUS_NOT_IMPLEMENTED;
-    return entry(file, event, apc, context, (PIO_STATUS_BLOCK)status, code, input,
+    return entry(file, event, apc, context, status, code, input,
                    input_length, output, output_length);
 }
