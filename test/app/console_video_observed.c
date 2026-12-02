@@ -1,9 +1,11 @@
 /* Test-only link substitution: all operations still execute the production
  * receiver; record completed frames and copied input for boundary diagnosis.
  * Never a product input. */
+#define frontend_video_commit_pending production_video_commit_pending
 #define frontend_video_data production_video_data
 #define frontend_video_text production_video_text
 #include "../../src/compat/console_video_buffer.c"
+#undef frontend_video_commit_pending
 #undef frontend_video_data
 #undef frontend_video_text
 #include <stdio.h>
@@ -66,26 +68,10 @@ DWORD frontend_keyboard_dispatch(frontend_keyboard_delivery *delivery,
     return error;
 }
 
-DWORD frontend_video_data(frontend_video *video,uint32_t serial,
-    uint32_t offset,const void *data,uint32_t bytes)
+static void observe_committed_frame(const frontend_video *video,uint32_t previous_serial)
 {
-    console_text_style failed_style={0};
-    DWORD result;
-    if(video->pending && video->pending_description.kind==CONSOLE_VIDEO_TEXT_FRAME &&
-        video->received>=offsetof(console_text_style,fonts))
-        memcpy(&failed_style,video->pending,offsetof(console_text_style,fonts));
-    result=production_video_data(video,serial,offset,data,bytes);
-    if(result) {
-        FILE *file=report();
-        if(file) {
-            fprintf(file,"FRAME_ERROR serial=%u error=%lu offset=%u bytes=%u font=%u select=%u cursor=%d,%d/%d,%d visible=%u\n",
-                serial,result,offset,bytes,failed_style.font_height,failed_style.attribute_font_select,
-                failed_style.cursor_start,failed_style.cursor_height,failed_style.cursor_start1,
-                failed_style.cursor_height1,failed_style.cursor_visible);
-            close_report(file);
-        }
-    }
-    if (!result && video->published_serial==serial && !video->pending) {
+    uint32_t serial=video->published_serial;
+    if(video->pixels && serial!=previous_serial) {
         FILE *file=report();
         if (file) {
             if(video->description.kind==CONSOLE_VIDEO_TEXT_FRAME) {
@@ -102,7 +88,7 @@ DWORD frontend_video_data(frontend_video *video,uint32_t serial,
                     serial,video->description.width,video->description.height,style->font_height,
                     style->attribute_font_select,nonblank,font_hash,cell_hash,
                     style->cursor_column,style->cursor_row,GetCurrentProcessId());
-                close_report(file);return result;
+                close_report(file);return;
             }
             uint32_t x,y,a=0,b=0,other=0;
             for(y=0;y<video->description.height;++y)
@@ -116,6 +102,37 @@ DWORD frontend_video_data(frontend_video *video,uint32_t serial,
                 serial,video->description.width,video->description.height,
                 video->description.depth,a,b,other,
                 video->description.palette[0x12],video->description.palette[0x2a],GetCurrentProcessId());
+            close_report(file);
+        }
+    }
+}
+
+DWORD frontend_video_commit_pending(frontend_video *video)
+{
+    uint32_t previous_serial=video ? video->published_serial : 0;
+    DWORD result=production_video_commit_pending(video);
+    if(!result)observe_committed_frame(video,previous_serial);
+    return result;
+}
+
+DWORD frontend_video_data(frontend_video *video,uint32_t serial,
+    uint32_t offset,const void *data,uint32_t bytes)
+{
+    console_text_style failed_style={0};
+    uint32_t previous_serial=video->published_serial;
+    DWORD result;
+    if(video->pending && video->pending_description.kind==CONSOLE_VIDEO_TEXT_FRAME &&
+        video->received>=offsetof(console_text_style,fonts))
+        memcpy(&failed_style,video->pending,offsetof(console_text_style,fonts));
+    result=production_video_data(video,serial,offset,data,bytes);
+    if(!result)observe_committed_frame(video,previous_serial);
+    else {
+        FILE *file=report();
+        if(file) {
+            fprintf(file,"FRAME_ERROR serial=%u error=%lu offset=%u bytes=%u font=%u select=%u cursor=%d,%d/%d,%d visible=%u\n",
+                serial,result,offset,bytes,failed_style.font_height,failed_style.attribute_font_select,
+                failed_style.cursor_start,failed_style.cursor_height,failed_style.cursor_start1,
+                failed_style.cursor_height1,failed_style.cursor_visible);
             close_report(file);
         }
     }

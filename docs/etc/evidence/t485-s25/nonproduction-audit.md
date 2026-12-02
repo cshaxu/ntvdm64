@@ -500,6 +500,14 @@ prefill for these cases and retains the original short history dimensions.
 Both Console and CAF Window pass both nested DOS and DOS/native controls,
 with exact echo, actual MEM output, zero milestone waits and exit 1.
 
+## P49 standalone frame delivery
+
+[P49](p49-result.json) verifies DIR458 on stock P45 and a separate scope
+with the test receiver. Stock P45 displays the guest graphics return
+marker and exits 0. The test receiver records the exact 640×400 frame,
+both palette entries, and the subsequent text frame. It observes after the
+current standalone commit, which bypassed the old batch-only probe.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
