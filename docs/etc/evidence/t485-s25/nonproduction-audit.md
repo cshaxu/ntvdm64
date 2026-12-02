@@ -615,6 +615,26 @@ has the three known print thunk encodings and the ExtTextOut trap. The script
 no longer stages the old image. The separate native CCPU handle-validator
 case remains open because it loads an NT4 code offset and length.
 
+## P56 graphics, caret and native fixture ownership
+
+[P56](p56-result.json) removes the unused TICK_REPORT branch that wrote into
+O:/WINNT. The paced video probe still publishes the expected pixels and palette
+before returning to a text frame, and the immediate variant returns normally.
+The current Win16 caret probe already has a real build and test entry. It
+passes on the XP package, including six native checks and guest position (7,9).
+
+The native colour probe now takes the host Editor and a fresh report path.
+Both console profiles exit normally. Their foreground attribute counts and
+all palette entries match the actual frame packer after COLORREF conversion.
+Three detached files are retired. Current palette observers preserve cache and
+GDI fallback evidence, and the maintained session and lease tests cover the
+surviving lifecycle obligations of the removed singleton mapping registry.
+
+Worker profiles 41, 42 and 45 now resolve includes from the configured checkout.
+The paths substitute correctly for a directory with spaces. The exact broker
+protocol, policy and package identity fixture targets also build and pass their
+targeted checks. No product source or sealed image changed.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

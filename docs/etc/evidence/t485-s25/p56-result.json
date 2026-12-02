@@ -1,0 +1,178 @@
+{
+  "task": "T485 S25 P56",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR1136/DIR1356/DIR1365/DIR1369/DIR1370/DIR1558/DIR1728/DIR1734",
+  "nextPendingRepair": "Remaining live boundary failures, Console observers and old WOW or redirector fixtures.",
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 15,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 278,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static-and-live-root-write": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "detached-disposition-pending": 1,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-live-root-reader": 1,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 145,
+    "retired-producer-candidate": 2,
+    "retirement-review": 1,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 72,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 61,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 163
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 1136,
+      "path": "test/observation/ntvwm_native_colour_probe.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native colour diagnostic build target",
+      "direct_inputs": "Explicit installed host Editor path, fresh report, actual NTVWM text frame packer",
+      "xp_contract": "Observe native Console attributes, palette and corresponding packed frame attributes with and without the terminal environment",
+      "evidence": "Both native Editor samples completed. Captured cells and actual NTVWM packer records were compared by the acceptance audit."
+    },
+    {
+      "order": 1356,
+      "path": "test/observation/video_frame_delivery.asm",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing actual DOS graphics-to-text runner",
+      "direct_inputs": "Authored mode-13 probe, scoped P45 package and independent text/frame receiver",
+      "xp_contract": "Preserve paced and immediate natural exit, and avoid writing into production O:/WINNT",
+      "evidence": "Retired unused TICK_REPORT disk-write branch. Paced case showed the exact graphics pixels, distinct palette and subsequent text. Immediate P45 case exited 0 with the expected guest marker."
+    },
+    {
+      "order": 1365,
+      "path": "test/observation/win101_palette_snapshot.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical T434 one-image cache snapshot; no current target",
+      "direct_inputs": "Hardcoded worker_session and sc RVAs and private struct prefix, tied to original T434 map",
+      "xp_contract": "Retain historical observation as evidence; do not bind a modern binary to stale private offsets",
+      "evidence": "No current consumer. Active palette trace independently observes actual cache and GDI provider route without the old struct layout. Its x86 and x64 fixture passed; no live Win1.01 assertion claimed here."
+    },
+    {
+      "order": 1369,
+      "path": "test/observation/win101_text_palette_trace.c",
+      "status": "retired",
+      "entry_or_consumer": "Superseded by selected win101_palette_trace.c observers",
+      "direct_inputs": "Existing observer-palette fixture and win101-palette diagnostic startup selection",
+      "xp_contract": "Observe text-cache and GDI fallback result and preserve LastError",
+      "evidence": "Both existing current trace targets passed exact cache/fallback and original behavior checks. Removed detached alternate wrappers."
+    },
+    {
+      "order": 1370,
+      "path": "test/observation/win16_caret_probe.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current win16-shell-probes CARETPRB.EXE and explicit caret verifier case",
+      "direct_inputs": "Original XP USER in P45 and test-only native CARHOST observer",
+      "xp_contract": "Validate owner, solid and gray caret state, visibility, exact GetCaretPos and explicit cleanup",
+      "evidence": "Live P45 isolated run confirmed all six native observations, guest (7,9), both cleanup calls and natural exit 0. Source and existing graph unchanged."
+    },
+    {
+      "order": 1558,
+      "path": "test/session/t261_s7_session_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current session-lifecycle and guest-memory lease targets",
+      "direct_inputs": "Actual session, compat host context, and guest memory leases; removed singleton mapping registry has no caller",
+      "xp_contract": "Keep teardown deduplication, foreign-session refusal, completion 37, invalidating ownership, and resource cleanup",
+      "evidence": "Maintained tests prove these contracts except the removed singleton-registration API. Exact session and lease executables exited zero, boundary test 44 assertions."
+    },
+    {
+      "order": 1728,
+      "path": "tools/build/worker/profiles.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing worker profiles 41, 42 and 45",
+      "direct_inputs": "Configured NTVDM_REPO, unchanged transport and checked build targets",
+      "xp_contract": "Resolve the same includes from the selected checkout, including a root containing spaces",
+      "evidence": "CMake substitution check and targeted real build passed. Runtime protocol fields and envelopes, idle timing and unsealed EXE/DLL identity rejection passed. Existing profile 67 evidence remains unchanged."
+    },
+    {
+      "order": 1734,
+      "path": "tools/build/worker/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing worker diagnostic fixtures",
+      "direct_inputs": "Selected native colour probe and its actual frame packer, with the CRT stdio definitions used by this compile profile",
+      "xp_contract": "Link the existing test-specific image and retain previous observer targets unchanged",
+      "evidence": "Exact target initially failed with LNK2019 swprintf_s. The same target then linked with the needed CRT library and passed its two native sample cases."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p56/dir1356-paced.log": {
+      "sha256": "e493bd4d8349422720c195a6ac23331a9790d6f7e389ea187df3b8e984c183c5",
+      "assertions": "Test-only receiver verified graphics then actual text."
+    },
+    "build/t485-s25/p56/dir1356-immediate.log": {
+      "sha256": "50cee79f4bf6ff0591426ae87c3d3f1e1f83cac711efd29b461494fb76855957",
+      "assertions": "Sealed product package observed normal graphics-to-text exit."
+    },
+    "build/t485-s25/p56/dir1365-1369.log": {
+      "sha256": "50874a800430fb9c62f18d3ede71c51ca0de0c7268a470552a1dd06ba43f8745",
+      "assertions": "Current x86 and x64 palette observer fixture contracts."
+    },
+    "build/t485-s25/p56/dir1370/result.txt": {
+      "sha256": "c1f3c0c3d609a661932f8352f786da14bb5a62bd6d16e9d3016f3deb9b82a878",
+      "assertions": "Actual XP guest caret results and exact native owner state."
+    },
+    "build/t485-s25/p56/dir1558-1728-native.log": {
+      "sha256": "946ffb289ff4ad53a7fa321048a07be325bf9d3e65a5dfa5acd417c93bba74f3",
+      "assertions": "Exact maintained session, lease, broker and identity checks."
+    },
+    "build/t485-s25/p56/dir1728-relocation.log": {
+      "sha256": "c6ac9ef21ceac257ca4f7bcc72b7408c907edc7865b88e0f6a1bf02eacdb0932",
+      "assertions": "Profiles evaluate against a root containing whitespace."
+    },
+    "build/t485-s25/p56/dir1136-report-final.txt": {
+      "sha256": "43a4b8673eafb4b6c703678a5bb0249c984cb9a3f8f69c1b4563534843a9a620",
+      "assertions": "Both native editor palettes and all 16 foreground counts match the serialized frame."
+    },
+    "build/t485-s25/p56/dir1136-observer-final.txt": {
+      "sha256": "4cf40cf2d6960289fb0758120ed42f9745cbced0dae1e0eb4433bda022a1db60",
+      "assertions": "Observed clean diagnostic exit 0."
+    }
+  },
+  "fullEvidence": "P56 ran affected targeted fixture builds and checks. The shared include-root change resolves to the same checkout. No Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

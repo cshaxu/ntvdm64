@@ -69,6 +69,8 @@ and DIR1048/1049 failed live behavior. Targeted checks only.
 cases and the current acquisition/diagnostic contracts. 22/1902 remain open.
 [P55](../etc/evidence/t485-s25/p55-result.json) reconciles six WOW static,
 compiled ABI and XP media checks. 16/1902 remain open. Targeted checks only.
+[P56](../etc/evidence/t485-s25/p56-result.json) verifies native colour,
+video, caret and worker fixture changes. 9/1902 remain open.
 The production-file Full counter is1 since P25. P45 changed int31.c.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

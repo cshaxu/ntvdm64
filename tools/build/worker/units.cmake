@@ -569,7 +569,7 @@ worker_unit("obj/tests/ntvwm_text_frame.obj" "${NTVDM_REPO}/test/observation/ntv
 worker_link("ntvwm-text-frame-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_text_frame.obj" "obj/compat/native_console_text_frame.obj" "frontend-base.lib")
 worker_unit("obj/tests/ntvwm_native_colour_probe.obj" "${NTVDM_REPO}/test/observation/ntvwm_native_colour_probe.c" "${profile_1}")
-worker_link("ntvwm-native-colour-probe.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
+worker_link("ntvwm-native-colour-probe.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib legacy_stdio_definitions.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_native_colour_probe.obj" "obj/compat/native_console_text_frame.obj")
 worker_unit("obj/ntvwm/presentation.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${profile_49}")
 worker_unit("obj/tests/ntvwm_presentation.obj" "${NTVDM_REPO}/test/observation/ntvwm_presentation_test.c" "${profile_49}")
