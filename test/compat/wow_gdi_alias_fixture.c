@@ -18,12 +18,92 @@ static int fail(const char *what)
     return 1;
 }
 
+static int native_lifetime(void)
+{
+    unsigned round, i;
+    WORD slots[7];
+    HGDIOBJ objects[7];
+    struct { WORD version, count; PALETTEENTRY entries[2]; } palette = {0x300, 2, {{0}}};
+    BITMAPINFO dib = {0};
+    PVOID bits;
+    HDC dc;
+    HGDIOBJ old;
+    HPEN selected;
+    BOOL accepted;
+    WORD alias;
+    HMETAFILE metafile;
+    dib.bmiHeader.biSize = sizeof(dib.bmiHeader);
+    dib.bmiHeader.biWidth = 2; dib.bmiHeader.biHeight = 2;
+    dib.bmiHeader.biPlanes = 1; dib.bmiHeader.biBitCount = 32;
+    for (round = 0; round != 32; ++round) {
+        objects[0] = CreateSolidBrush(RGB(1,2,3));
+        objects[1] = CreatePen(PS_SOLID, 1, RGB(2,3,4));
+        objects[2] = CreateFontW(12,0,0,0,0,0,0,0,0,0,0,0,0,L"Arial");
+        objects[3] = CreateBitmap(2,2,1,1,NULL);
+        objects[4] = CreateRectRgn(0,0,2,2);
+        objects[5] = CreatePalette((LOGPALETTE *)&palette);
+        objects[6] = CreateDIBSection(NULL, &dib, DIB_RGB_COLORS, &bits, NULL, 0);
+        for (i = 0; i != 7; ++i) {
+            if (!objects[i]) return fail("native-create");
+            slots[i] = mvdm_wow_gdi_handle_from_native(objects[i]);
+            if (!slots[i]) return fail("native-map");
+        }
+        for (i = 0; i != 7; ++i) {
+            BOOL deleted = mvdm_wow_gdi_delete_object(objects[i]);
+            DWORD type = GetObjectType(objects[i]);
+            HANDLE mapped = mvdm_wow_gdi_handle_to_native(slots[i]);
+            if (!deleted || mapped != INVALID_HANDLE_VALUE) {
+                printf("round=%u kind=%u native=%p deleted=%d type=%lu mapped=%p\n",
+                    round, i, objects[i], deleted, type, mapped);
+                return fail("native-delete-retirement");
+            }
+        }
+    }
+    dc = CreateCompatibleDC(NULL);
+    selected = CreatePen(PS_SOLID, 1, RGB(3,4,5));
+    if (!dc || !selected) return fail("selected-create");
+    old = SelectObject(dc, selected);
+    alias = mvdm_wow_gdi_handle_from_native(selected);
+    if (mvdm_wow_gdi_delete_dc((HDC)selected) ||
+        mvdm_wow_gdi_handle_to_native(alias) != selected)
+        return fail("failed-delete-retains-alias");
+    /* Native success relinquishes this alias even if GDI retains a selected
+     * object internally. Native failure must not retire it when WOW later
+     * normalizes the guest result to TRUE. */
+    accepted = mvdm_wow_gdi_delete_object(selected);
+    if (accepted) {
+        if (mvdm_wow_gdi_handle_to_native(alias) != INVALID_HANDLE_VALUE)
+            return fail("selected-accepted-delete");
+    } else if (mvdm_wow_gdi_handle_to_native(alias) != selected) {
+        return fail("selected-rejected-delete");
+    }
+    SelectObject(dc, old);
+    if (!accepted && (!mvdm_wow_gdi_delete_object(selected) ||
+        mvdm_wow_gdi_handle_to_native(alias) != INVALID_HANDLE_VALUE))
+        return fail("deselected-delete");
+    alias = mvdm_wow_gdi_handle_from_native(dc);
+    if (!mvdm_wow_gdi_delete_dc(dc) ||
+        mvdm_wow_gdi_handle_to_native(alias) != INVALID_HANDLE_VALUE)
+        return fail("dc-retirement");
+    dc = CreateMetaFileW(NULL);
+    if (!dc) return fail("metafile-create");
+    alias = mvdm_wow_gdi_handle_from_native(dc);
+    metafile = mvdm_wow_gdi_close_metafile(dc);
+    if (!metafile || mvdm_wow_gdi_handle_to_native(alias) != INVALID_HANDLE_VALUE)
+        return fail("metafile-dc-retirement");
+    DeleteMetaFile(metafile);
+    puts("WOW_GDI_NATIVE_LIFETIME_OK objects=224 selected-result failure dc metafile");
+    return 0;
+}
+
 int main(void)
 {
     HANDLE first = (HANDLE)(ULONG_PTR)0x11111111;
     HANDLE replacement = (HANDLE)(ULONG_PTR)0x22222222;
     WORD alias;
     WORD i;
+
+    if (native_lifetime()) return 1;
 
     if (mvdm_wow_gdi_handle_from_native(NULL) != 0 ||
         mvdm_wow_gdi_handle_to_native(0) != NULL) {
@@ -35,6 +115,11 @@ int main(void)
         mvdm_wow_gdi_handle_from_native(first) != alias ||
         mvdm_wow_gdi_handle_to_native(alias) != first) {
         return fail("stable-alias");
+    }
+
+    if (mvdm_wow_gdi_delete_object(first) ||
+        mvdm_wow_gdi_handle_to_native(alias) != first) {
+        return fail("native-object-failure-retains-alias");
     }
 
     mvdm_wow_gdi_handle_retire(alias);

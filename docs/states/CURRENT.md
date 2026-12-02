@@ -48,8 +48,8 @@ records backups, source census and limitations; P40 Full is not reused.
 ## S24 Progress
 
 P1 Q002 delivered at a26fde97c: frontend208/0, Product8/8, dual13 images.
-9/36 active items delivered; 4/7 machinery reductions delivered; Q030 withdrawn, not completed. P9 at 0c7ac3015.
-P10 Q018 verified: font5/5 and dual13; commit/push pending.
+10/36 active items delivered; 4/7 machinery reductions delivered; Q030 withdrawn, not completed. P10 at 690981873.
+P11 Q019 verified: native GDI/DIB, Product8/8 and dual13 passed; commit/push pending.
 [Execution plan](../etc/evidence/t485-s24/plan.md). Original S24 mirror work
 has no source changes and resumes as S25 (99files/881points).
 

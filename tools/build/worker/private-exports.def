@@ -59,6 +59,9 @@ c_setSS
 mvdm_wow_gdi_handle_from_native
 mvdm_wow_gdi_handle_to_native
 mvdm_wow_gdi_handle_retire
+mvdm_wow_gdi_delete_object
+mvdm_wow_gdi_delete_dc
+mvdm_wow_gdi_close_metafile
 mvdm_softpc_system_find_file
 mvdm_softpc_profile_shadow_system_ini
 mvdm_softpc_system_copy_root

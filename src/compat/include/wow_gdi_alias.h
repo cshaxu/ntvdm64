@@ -20,5 +20,8 @@
 WORD __cdecl mvdm_wow_gdi_handle_from_native(HANDLE);
 HANDLE __cdecl mvdm_wow_gdi_handle_to_native(WORD);
 void __cdecl mvdm_wow_gdi_handle_retire(WORD);
+BOOL __cdecl mvdm_wow_gdi_delete_object(HGDIOBJ);
+BOOL __cdecl mvdm_wow_gdi_delete_dc(HDC);
+HMETAFILE __cdecl mvdm_wow_gdi_close_metafile(HDC);
 
 #endif

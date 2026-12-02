@@ -62,3 +62,50 @@ void __cdecl mvdm_wow_gdi_handle_retire(WORD guest)
     table.native[index] = NULL;
     ReleaseSRWLockExclusive(&table.lock);
 }
+
+/* Retire the caller's alias on native deletion success, before WOW can turn a
+ * native failure into compatibility success. GDI can retain selected objects
+ * or cached handle metadata after accepting deletion; queries of that metadata
+ * are not an ownership test. Keep native batching and return/error semantics. */
+static void complete_native_delete(HANDLE native, BOOL accepted)
+{
+    DWORD error = GetLastError();
+    DWORD index;
+    if (accepted && native) {
+        for (index = MVDM_WOW_GDI_FIRST_SLOT; index < MVDM_WOW_GDI_SLOT_COUNT; ++index) {
+            if (table.native[index] == native) {
+                table.native[index] = NULL;
+                break;
+            }
+        }
+    }
+    ReleaseSRWLockExclusive(&table.lock);
+    SetLastError(error);
+}
+
+BOOL __cdecl mvdm_wow_gdi_delete_object(HGDIOBJ object)
+{
+    BOOL result;
+    AcquireSRWLockExclusive(&table.lock);
+    result = DeleteObject(object);
+    complete_native_delete(object, result);
+    return result;
+}
+
+BOOL __cdecl mvdm_wow_gdi_delete_dc(HDC dc)
+{
+    BOOL result;
+    AcquireSRWLockExclusive(&table.lock);
+    result = DeleteDC(dc);
+    complete_native_delete(dc, result);
+    return result;
+}
+
+HMETAFILE __cdecl mvdm_wow_gdi_close_metafile(HDC dc)
+{
+    HMETAFILE result;
+    AcquireSRWLockExclusive(&table.lock);
+    result = CloseMetaFile(dc);
+    complete_native_delete(dc, result != NULL);
+    return result;
+}

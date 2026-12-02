@@ -68,3 +68,4 @@ After the independently delivered P9, actual machinery progress is four of
 seven delivered, three pending (Q026, Q043, Q058). No pending item is counted
 as complete because Q030 was withdrawn. Historical P receipts keep their
 then-current counts; Current and this register carry the revised scope.
+- [P11 GDI alias retirement](p11.md): cached build, dual publication, native GDI/DIB and final Product8/8 passed; containing P11 commit.
