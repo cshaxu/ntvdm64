@@ -2,6 +2,8 @@
 
 [S26 main integration](evidence/t485-s26/p22-main-integration.md) records the owner-directed merge, final-package verification and independent-worktree preservation.
 
+[S26 dialog creation review](evidence/t485-s26/dlgbegin-review.md) records file55 point dispositions, original line restoration and P23 targeted delivery.
+
 [S26 independent non-mvdm audit](evidence/t485-s26/README.md) records the separate worktree baseline, ordered review and integration boundary.
 
 [S26 movemem review](evidence/t485-s26/movemem.md) records the assembler keyword control.

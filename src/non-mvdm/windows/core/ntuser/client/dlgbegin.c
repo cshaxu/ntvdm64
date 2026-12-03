@@ -146,11 +146,15 @@ UINT GetACPCharSet()
 }
 
 #if 0
-#line 149
 #error T485: original disabled or debug dialog branch is not selected
-#line 157
+
+
+
+
+
+
+
 #endif
-#line 158
 
 /***************************************************************************\
 *
@@ -657,11 +661,10 @@ HWND InternalCreateDialog(
         }
     } else {
 #if DBG
-#line 664
 #error T485: original disabled or debug dialog branch is not selected
-#line 667
+
+
 #endif // DBG
-#line 668
 
 
         /*
@@ -998,7 +1001,8 @@ DeleteFontAndMenuAndFail:
      * Before anything happens with this window, we need to mark it as a
      * dialog window!!!! So do that.
      */
-    if (pwnd == NULL || !ValidateDialogPwnd(pwnd)) {
+    if (pwnd == NULL || !ValidateDialogPwnd(pwnd))
+    {
         if (pwnd != NULL) {
             NtUserDestroyWindow(hwnd);
             hMenu = NULL;
@@ -1218,11 +1222,11 @@ DeleteFontAndMenuAndFail:
         }
 
 #if DBG
-#line 1199
 #error T485: original disabled or debug dialog branch is not selected
-#line 1203
+
+
+
 #endif // DBG
-#line 1204
 
         /*
          * Get pointer to additional data.

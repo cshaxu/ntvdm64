@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S26** (Ordinary Mode, main worktree).
 S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
-S26 progress remains54/99; S27 follows its closure.
+S26 progress is55/99; S27 follows its closure.
 
 ## Active Packet
 
@@ -32,13 +32,13 @@ S26 progress remains54/99; S27 follows its closure.
 ## S26 Progress
 
 S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
-Source review54/99files,360/881historical rows plus13replacement points;
-521initial rows unreviewed.176whole restorations verified,0local whole
-restorations;194residual decision rows;3excluded-arm measurement corrections.
-Files53/54 combo/comboini delivered by P20. P22 integration is complete; file55 dlgbegin.c is under review.
-Current non-mvdm713points/28790lines across72differing files of282.
-Delivered source reduction165points/4118lines; separate measurement correction3/12.
-Latest verified package: P22,9F7DE1EB-FED7-4F23-8A01-78AC205BEDE2. Cached build0,dual26,Full33/33 and native controls42/42 passed; [receipt](../etc/evidence/t485-s26/p22-result.json).
+Source review55/99files,376/881historical rows plus13replacement points;
+505initial rows unreviewed.182whole restorations verified,0local whole
+restorations;204residual decision rows;3excluded-arm measurement corrections.
+Files53/54 combo/comboini delivered by P20. P22 integration is complete; P23 file55 dlgbegin.c verified16/52 ->10/42. Next file56 dlgend.c.
+Current non-mvdm707points/28780lines across72differing files of282.
+Verified source reduction171points/4128lines; separate measurement correction3/12.
+Latest verified package: P23,E4C82E78-934E-4A31-8F37-3DAC74DDEA35. Cached build0,dual26,controls42/42 and real SOL Options passed; [receipt](../etc/evidence/t485-s26/p23-result.json). P22 Full33/33 remains its package checkpoint; one line-only production file since.
 P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -236,10 +236,10 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Current non-guest census:1355files,816byte-identical,1108nonerror-identical,
-247different,2087points/35236lines (28453removed/6783added). All3101 registered mirror source hashes
-match after S26 integration; original guest1746 files remain exact.
+247different,2081points/35226lines (28452removed/6774added). All3101 registered mirror source hashes
+match after S26 P23; original guest1746 files remain exact.
 Relative to main S25 P63: +15files,+18byte-identical,+42nonerror-identical,
--27different,-168points/-4130lines. S26 actual source reduction165/4118 and
+-27different,-174points/-4140lines. S26 actual source reduction171/4128 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 

@@ -1,0 +1,108 @@
+{
+  "source": {
+    "order": 1290,
+    "path": "src/non-mvdm/windows/core/ntuser/client/dlgbegin.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dlgbegin.c",
+    "original_blob": "d30c3f8be4bbffbd3f8d3e34a57f4476dbac3cac",
+    "original_sha256": "5d022a98decae44b40e4c80feba6957dec214b2e34facc1153dc0d93f635137a",
+    "current_sha256": "15b8b24dbce5d8e8955027676afaf9dd233aa42e84ddf3fed5a3f059461a860e",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 14,
+    "raw_lines": 70,
+    "nonerror_points": 10,
+    "nonerror_lines": 42,
+    "exclusions": 3,
+    "unresolved_exclusions": 0
+  },
+  "status": "Final verification complete; P23 commit/push recorded by main history",
+  "priorAttempt": "build/t485-s26/p23/first-pass retains the superseded format-only first build/publication, not final acceptance",
+  "batch": "T485 S26 P23",
+  "delta": {
+    "points": -6,
+    "lines": -10
+  },
+  "lineMap": {
+    "checked": 1201,
+    "mismatches": [],
+    "originalCR": 0,
+    "currentCR": 0,
+    "originalEOF": true,
+    "currentEOF": true
+  },
+  "full": "No Full rerun; P22 integration Full33/33 remains its own package evidence",
+  "publication": {
+    "exit": 0,
+    "packageId": "E4C82E78-934E-4A31-8F37-3DAC74DDEA35",
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ],
+    "hashes": 26
+  },
+  "after": {
+    "rawPoints": 14,
+    "points": 10,
+    "rawLines": 70,
+    "lines": 42
+  },
+  "census": {
+    "files": 1355,
+    "different": 247,
+    "byteIdentical": 816,
+    "unresolved": 0,
+    "added": 6774.0,
+    "nonerrorIdentical": 1108,
+    "deleted": 28452.0,
+    "points": 2081,
+    "lines": 35226
+  },
+  "scope": "Complete file55 dlgbegin.c; line-only restoration and source condition preservation",
+  "before": {
+    "rawPoints": 16,
+    "points": 16,
+    "rawLines": 70,
+    "lines": 52
+  },
+  "originalGuest": "1746 files byte-exact; unchanged",
+  "progress": {
+    "actualReducedLines": 4128,
+    "actualReducedPoints": 171,
+    "pendingDecisions": 204,
+    "localRestored": 0,
+    "initialRows": 881,
+    "wholeRestored": 182,
+    "reviewed": 55,
+    "measurementCorrections": 3,
+    "auditedInitialRows": 376,
+    "replacementRows": 13,
+    "unreviewedRows": 505,
+    "total": 99
+  },
+  "buildExit": 0,
+  "tests": {
+    "nativeControls": {
+      "exit": 0,
+      "path": "build/t485-s26/p23/native-controls/result.json",
+      "failed": 0,
+      "cases": 42
+    },
+    "solOptions": {
+      "exit": 0,
+      "result": "PASS SOL Options modal route and launcher completion",
+      "path": "build/t485-s26/p23/sol-options/result.txt"
+    }
+  },
+  "evidenceHashes": {
+    "build/t485-s26/p23/build.log": "AAF48094876E16777C98059BFA2CD59DB7E1CEE9E05DF3F5B5067D3724E586FD",
+    "build/t485-s26/p23/publication.json": "80642F856055D2F935017A288AC1790C00AA4D37522B0D3F03E3271A235577E9",
+    "build/t485-s26/p23/native-controls/result.json": "01831DCCA8FE0A70BD2E84D081112F0F71E32ED4C049DBB77499EBE9006F5AE2",
+    "build/t485-s26/p23/sol-options/result.txt": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC",
+    "build/t485-s26/p23/line-map.json": "18C0194D4A2B060639FF2D412407FFEB2E9B132774D501C6155371AEA74BCA0D"
+  },
+  "governance": {
+    "passed": true,
+    "relativeLinksPassed": true,
+    "correctedInitialFailure": "New file review needed direct docs/etc/README index; added before final pass"
+  }
+}

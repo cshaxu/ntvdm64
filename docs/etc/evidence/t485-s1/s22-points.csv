@@ -2446,22 +2446,22 @@ X07678,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,711,697,0,0,restor
 X07679,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,1462,1449,0,0,restored-verified-independent,"Redundant #line after one-line excluded body restored to original; logical line already matches. combo-review.md. P20 delivery pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
 X07680,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,2011,1983,0,1,pending-decision,Required logical-line reset after compressed excluded branch; exact upstream next-line mapping checked. combo-review.md.
 X07681,src/non-mvdm/windows/core/ntuser/client/comboini.c,insert,642,642,0,0,restored-verified-independent,"Move autonomous borrowed control-info provider unchanged into existing F wow_control_extent_bindings.c; comboini.c now byte-exact XP. See comboini-review.md; P20 pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
-X07682,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,157,149,0,2,unreviewed,
-X07683,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,158,153,0,1,unreviewed,
-X07684,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,667,660,0,2,unreviewed,
-X07685,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,668,664,0,1,unreviewed,
-X07686,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,853,850,0,2,unreviewed,
-X07687,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1002,1001,1,6,unreviewed,
-X07688,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1004,1008,0,2,unreviewed,
-X07689,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1041,1047,1,9,unreviewed,
-X07690,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1081,1095,0,2,unreviewed,
-X07691,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1186,1202,1,7,unreviewed,
-X07692,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1203,1221,0,2,unreviewed,
-X07693,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1204,1225,0,1,unreviewed,
-X07694,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1265,1287,0,3,unreviewed,
-X07695,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1287,1312,0,2,unreviewed,
-X07696,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1292,1319,1,4,unreviewed,
-X07697,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1372,1402,0,2,unreviewed,
+X07682,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,157,149,0,2,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07683,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,158,153,0,1,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07684,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,667,660,0,2,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07685,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,668,664,0,1,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07686,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,853,853,0,2,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07687,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1003,1005,0,6,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07688,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1004,1012,0,2,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07689,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1041,1051,1,9,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07690,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1081,1099,0,2,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07691,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1186,1206,1,7,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07692,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1203,1221,0,2,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07693,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1204,1225,0,1,restored-verified,Original guard/endif bytes restored; original-height error body removes redundant line directives. P23 final cached build/dual26/controls42 and real SOL Options passed; docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07694,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1265,1291,0,3,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07695,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1287,1316,0,2,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07696,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,replace,1292,1323,1,4,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
+X07697,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,1372,1406,0,2,pending-decision,Concrete native dialog/state or synchronous retirement boundary; see per-ID evidence and minimality in docs/etc/evidence/t485-s26/dlgbegin-review.md
 X07698,src/non-mvdm/windows/core/ntuser/client/dlgend.c,insert,36,35,0,1,unreviewed,
 X07699,src/non-mvdm/windows/core/ntuser/client/dlgend.c,insert,37,38,0,1,unreviewed,
 X07700,src/non-mvdm/windows/core/ntuser/client/dlgend.c,insert,76,78,0,3,unreviewed,
