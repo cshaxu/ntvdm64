@@ -51,25 +51,19 @@ DIR419 still reproduces the known native-output loss. The owner canceled the
 test-only Full attempt.
 P47–P57 delivery and verification receipts are indexed in the
 [non-production audit](../etc/evidence/t485-s25/nonproduction-audit.md).
-[P58](../etc/evidence/t485-s25/p58-result.json) retires the NT4-only USER
-fixture. Five rows remain open: DIR481/1431 Win95 enumeration, DIR648 VM
-reuse, and DIR1048/1049 TSR. The latest Win95 repeat reports invalid handle 6.
-The production-file Full counter is3 since P25: int31.c, stack.c, dpmi32.h.
-P59 investigation distinguishes those five file rows from proven migration
-defects: none is established as an NT4 leftover. Direct TSR retention passes,
-but a following 32-bit DPMI client causes a native worker access violation;
-the 16-bit control passes. No row is closed by this diagnostic evidence.
-[P59](../etc/evidence/t485-s25/p59-result.json) pairs INT31 return width with
-the installed handler, preserving the native x86 producer contract. Owner
-approved4points/20lines. Cached build,dual26,CCPU62,selected DPMI, four guest
-controls and DOS4GW pass. Both diagnostic TSR parents finish two32-bit clients
-and verify retained resources. No new Full and no pending row closed.
-P60 closes DIR1048/1049: the old batch confused native AX0300 with COMMAND's
-AL0 and attempted to exit only one of two prompt scopes. Four TSR cases now
-pass exact status,residency,two following clients and natural exit0 under
-DOSONLY0/1. Product remains P59; dual26 rechecked; no Full.
-[Receipt](../etc/evidence/t485-s25/p60-result.json). Current pending rows:
-DIR481/1431 Win95 enumeration and DIR648 VM reuse (3rows/2groups).
+[P58](../etc/evidence/t485-s25/p58-result.json) preserves the former five open rows.
+[P59](../etc/evidence/t485-s25/p59-result.json) delivers the approved INT31
+return-width repair (+4points/20lines), cached build,dual26 and targeted gates.
+Production-file Full counter remains3 since P25: int31.c,stack.c,dpmi32.h.
+[P60](../etc/evidence/t485-s25/p60-result.json) closes DIR1048/1049: all four TSR
+cases pass exact status,residency,following clients and natural exit under
+DOSONLY0/1. Product remains P59.
+[P61](../etc/evidence/t485-s25/p61-result.json) adds call-local Win95 search
+diagnostics. Two P59 runs and one P45 control pass30links/0missing/0errors,
+including live program controls. Owner approves closing DIR481/1431; the
+historical intermittent error6 stays recorded without claiming a root-cause fix.
+Inventory:1902/1902 source reviewed; only DIR648 VM reuse remains pending.
+No product change or Full in P60/P61.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

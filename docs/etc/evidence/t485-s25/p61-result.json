@@ -1,0 +1,158 @@
+{
+  "task": "T485 S25 P61",
+  "scope": "DIR481/1431 diagnostic precision and owner-approved closure; no product repair claimed",
+  "sourceReviewed": 1902,
+  "pendingRows": [
+    648
+  ],
+  "productionChanged": false,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "build": "tools/build-fixtures.cmd x86 win95-probes exit0; initial unsupported win95-menu target rejected before build",
+  "fullRun": false,
+  "results": [
+    {
+      "run": "menu-search",
+      "canaries": {
+        "NOTEPAD": {
+          "window": true,
+          "closed": true,
+          "target": true,
+          "launched": true
+        },
+        "PAINT": {
+          "window": true,
+          "closed": true,
+          "target": true,
+          "launched": true
+        },
+        "WORDPAD": {
+          "window": true,
+          "closed": true,
+          "target": true,
+          "launched": true
+        }
+      },
+      "workerSha256": "927DD6D37ACB8F4FD46FE9FB602D39EC24D6C40455778599E9787189D6F68C45",
+      "diagnosticComplete": true,
+      "guestExited": true,
+      "missingTargets": 0,
+      "case": "Menu",
+      "passed": true,
+      "originalChanged": [],
+      "enumerationErrors": 0,
+      "install": "O:\\tmp\\qja",
+      "paging": "On",
+      "launchPassed": true,
+      "pathsPassed": true,
+      "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+      "chinese": true,
+      "observerExit": 0,
+      "stage": "O:\\tmp\\n603",
+      "menuLinks": 30
+    },
+    {
+      "run": "menu-search-repeat",
+      "pathsPassed": true,
+      "guestExited": true,
+      "observerExit": 0,
+      "chinese": true,
+      "canaries": {
+        "NOTEPAD": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        },
+        "PAINT": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        },
+        "WORDPAD": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        }
+      },
+      "stage": "O:\\tmp\\nC3A",
+      "enumerationErrors": 0,
+      "originalChanged": [],
+      "case": "Menu",
+      "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+      "diagnosticComplete": true,
+      "install": "O:\\tmp\\qq5",
+      "paging": "On",
+      "launchPassed": true,
+      "missingTargets": 0,
+      "menuLinks": 30,
+      "passed": true,
+      "workerSha256": "927DD6D37ACB8F4FD46FE9FB602D39EC24D6C40455778599E9787189D6F68C45"
+    },
+    {
+      "run": "menu-p45-control",
+      "enumerationErrors": 0,
+      "originalChanged": [],
+      "diagnosticComplete": true,
+      "missingTargets": 0,
+      "case": "Menu",
+      "chinese": true,
+      "install": "O:\\tmp\\qgm",
+      "passed": true,
+      "workerSha256": "CD3DB5F6AA763828ABE7F25140A97522E51B1AFFA4754585D8045D741EA698F7",
+      "canaries": {
+        "NOTEPAD": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        },
+        "PAINT": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        },
+        "WORDPAD": {
+          "closed": true,
+          "target": true,
+          "launched": true,
+          "window": true
+        }
+      },
+      "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+      "observerExit": 0,
+      "stage": "O:\\tmp\\n4A0",
+      "paging": "On",
+      "pathsPassed": true,
+      "menuLinks": 30,
+      "launchPassed": true,
+      "guestExited": true
+    }
+  ],
+  "evidenceHashes": {
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search\\result.json": "86377908daaa14f4e820ab8be06f4e41167d007ec349a259aa0768da8557d7d2",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search\\MENU95.LOG": "abace3f2f1d61d09afb22b27d90e604d901664c9500d103abbe4cd027a79f0fe",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search\\observer.txt": "5e1df70a4962a1a49615890575e7dab958312e582f8f9cd287fcfc1ef7e9846a",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search\\environment.txt": "d2a71c34d45174ee5afa6e5d0886f554f976091a21bc86abef913905b1fa1bdb",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search-repeat\\result.json": "73d493bc950f8921683ffb9d11da49905caa490b5ea29d3b725afe40f5d3bdf9",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search-repeat\\MENU95.LOG": "737ab1986aeb3f37ed6037b547e5bcd0e4877c207bd435a0e4255ab584e0f6fc",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search-repeat\\observer.txt": "de20853926dafc7a980bfad5944001a4e86bfe8cfe0a0593de786653753c8ac2",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-search-repeat\\environment.txt": "d2a71c34d45174ee5afa6e5d0886f554f976091a21bc86abef913905b1fa1bdb",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-p45-control\\result.json": "1c465aa60c9312c6f00623b0afb6c8462e7cc886a4c5704c82fb2bee78596cf1",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-p45-control\\MENU95.LOG": "b17b869c7f7c66026ae3886addd88b41b1f35b4f499c154da68615374d79cf21",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-p45-control\\observer.txt": "8126344a5101f94677f7bf0a823e7122ddfc932108096b7f22cc0175fb4ffa1f",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p61\\menu-p45-control\\environment.txt": "d2a71c34d45174ee5afa6e5d0886f554f976091a21bc86abef913905b1fa1bdb",
+    "O:\\repos.hobby\\ntvdm64\\test\\observation\\win95_menu_probe.c": "7a7e4a1f2880c51db0cb84410607da67f8da38b8e5f2878e1cbd214e9cb06fc7"
+  },
+  "conclusion": "Two P59 runs and one P45 control pass. Owner approved closing DIR481/1431; historical invalid-handle failure remains recorded. DIR648 is the only pending inventory row.",
+  "closedRows": [
+    481,
+    1431
+  ],
+  "ownerDecision": "Close current entries after three passing runs; retain historical error 6 and diagnostics as regression evidence, not a proven root-cause fix."
+}

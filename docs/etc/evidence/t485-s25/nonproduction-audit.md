@@ -908,6 +908,31 @@ Inventory remains1902 source-reviewed;3 pending rows (481,648,1431), two
 behavior groups. There are170 verified-repaired rows; that is a disposition
 count, not a claim of170 changed production files. S25 stays active.
 
+### P61 Win95 search evidence
+
+Continue DIR481/1431 without treating intermittent success as a repair.
+The existing witness now records each search path, returned handle, entry
+count and FindFirst/FindNext failure status, captured before logging can
+alter LastError. Failed FindClose is also reported and fails enumeration.
+No extra search, retry, swallowed error or product special case is added.
+The same fixture build target produces this independent guest test image;
+original Win95 and XP guest images remain unchanged.
+
+Two final P59 package runs each enumerate30 links with0 missing targets and0
+errors. All six searches end with ERROR_NO_MORE_FILES, all closes succeed,
+and Chinese path plus three real program launch/window/close checks pass.
+The identical probe on the retained P45 package also passes. All three runs
+exit through the existing Win95 boundary, preserve original install hashes
+and remove their owned stages. [P61 receipt](p61-result.json) preserves exact
+package/probe and output identities. The first attempted build used an invalid
+target name and was rejected before compilation; the existing win95-probes
+target then built successfully. Only the changed test was built and run.
+
+These results do not explain P58's error6 after five entries in SYSTEM; that
+failed record remains authoritative evidence of an intermittent problem.
+Neither P59's INT31 repair nor the added logging is asserted as its fix.
+Owner approves closing DIR481/1431 after three passing runs. Historical error6 and diagnostics remain regression evidence; no root-cause fix is claimed. No production or mirror delta, no product build/publication or Full. Inventory:1902 reviewed; only DIR648 remains pending.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

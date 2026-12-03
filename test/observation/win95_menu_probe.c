@@ -62,15 +62,19 @@ static void enumerate(const char *root){
  for(dir=0;dir<directory_count;dir++){
   const char *parent=directories[dir].path;
   char pattern[MAX_PATH],path[MAX_PATH];WIN32_FIND_DATAA data;HANDLE search;
-  DWORD result;unsigned parent_len=(unsigned)lstrlenA(parent),n;
+  DWORD result;unsigned parent_len=(unsigned)lstrlenA(parent),n,entries=0;
   if(parent_len+5>MAX_PATH){enum_error(ERROR_FILENAME_EXCED_RANGE);continue;}
   lstrcpyA(pattern,parent);lstrcatA(pattern,"\\*.*");
+  text("SEARCH_BEGIN",pattern);
   search=FindFirstFileA(pattern,&data);
   if(search==INVALID_HANDLE_VALUE){
-   result=GetLastError();if(result!=ERROR_FILE_NOT_FOUND || dir==0)enum_error(result);
+   result=GetLastError();value("SEARCH_FIRST_ERROR",result);
+   if(result!=ERROR_FILE_NOT_FOUND || dir==0)enum_error(result);
    continue;
   }
+  value("SEARCH_HANDLE",(DWORD)search);
   do {
+   entries++;
    if(!lstrcmpA(data.cFileName,".") || !lstrcmpA(data.cFileName,".."))continue;
    n=parent_len+1+(unsigned)lstrlenA(data.cFileName);
    if(n>=MAX_PATH){enum_error(ERROR_FILENAME_EXCED_RANGE);continue;}
@@ -87,8 +91,9 @@ static void enumerate(const char *root){
    }
   }while(FindNextFileA(search,&data));
   result=GetLastError();
+  value("SEARCH_ENTRIES",entries);value("SEARCH_NEXT_ERROR",result);
   if(result!=ERROR_NO_MORE_FILES)enum_error(result);
-  FindClose(search);
+  if(!FindClose(search)){result=GetLastError();value("SEARCH_CLOSE_ERROR",result);enum_error(result);}
  }
  for(index=0;index<links;index++)if(!inspect(files[index]))missing++;
 }
