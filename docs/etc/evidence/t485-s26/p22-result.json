@@ -18,7 +18,34 @@
   "buildExit": 0,
   "remoteBranchRetained": "codex/t485-s26-non-mvdm",
   "batch": "T485 S26 P22",
-  "worktreeRemoval": "pending after merged commit/push",
+  "worktreeRemoval": {
+    "removed": true,
+    "main": "fd6871d658236c46fce136fe4b05bfe2892a81d9",
+    "evidenceFiles": 9167,
+    "completed": "2026-12-02T19:52:22.9806648-08:00",
+    "remoteBranch": [
+      "f57030b94bb1c7262443d1e4626d5d6927d7c614\trefs/heads/codex/t485-s26-non-mvdm"
+    ],
+    "worktree": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64",
+    "worktrees": [
+      "worktree O:/repos.hobby/ntvdm64",
+      "HEAD fd6871d658236c46fce136fe4b05bfe2892a81d9",
+      "branch refs/heads/main",
+      "",
+      "worktree O:/.codex/worktrees/ntvdm64-private-drives/ntvdm64",
+      "HEAD 411150e5a679e5ff835c5650f59ab61cc45764ff",
+      "branch refs/heads/codex/private-drive-mapping",
+      "",
+      "worktree O:/.codex/worktrees/wow-multiwindow-performance/ntvdm64",
+      "HEAD 4a71661c70955f278d462aef3ceb570be8f57528",
+      "branch refs/heads/codex/wow-multiwindow-performance",
+      "",
+      "worktree O:/tmp/w203-worktree",
+      "HEAD 08e3026658dc288ff7f99b1dfc42478b01f2c3df",
+      "branch refs/heads/codex/win203-setup",
+      ""
+    ]
+  },
   "progress": {
     "next": "src/non-mvdm/windows/core/ntuser/client/dlgbegin.c",
     "actualReducedPoints": 165,
@@ -81,11 +108,12 @@
     "evidence": "build/t485-s26/p22/native-controls/result.json",
     "cases": 42
   },
-  "status": "Verified; merge commit and worktree retirement pending",
+  "status": "Delivered and pushed; independent worktree safely retired",
   "evidenceHashes": {
     "build/t485-s26-handoff/preserved-files.csv": "75BF52AE1089BBB7341F5632C3EE48FD4EF4E5AA619AB36E74C00B7D1CF3EC7C",
     "build/t485-s26/p22/publication.json": "0A3E8C9EA60D48A3C99F8667342B6E090568399FEB087EBA448158C250DB9A16",
     "build/t485-s26/p22/full.log": "AD065747733D0198F62767ECE906B2D4B103EA60D5DB963E64AE7EFAC9ACF93F",
     "build/t485-s26/p22/build.log": "45B2E0B565C191C464913C647FC5A9D06CDA97A26CDB94ECA9B26782F7D66656"
-  }
+  },
+  "mergeCommit": "fd6871d658236c46fce136fe4b05bfe2892a81d9"
 }

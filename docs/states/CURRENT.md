@@ -31,15 +31,15 @@ S26 progress remains54/99; S27 follows its closure.
 
 ## S26 Progress
 
-S26 branch f57030b94 is being integrated with main S25 closure4a71661c7.
+S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
 Source review54/99files,360/881historical rows plus13replacement points;
 521initial rows unreviewed.176whole restorations verified,0local whole
 restorations;194residual decision rows;3excluded-arm measurement corrections.
-Files53/54 combo/comboini delivered by P20. P22 integration checkpoint is active; file55 not started.
+Files53/54 combo/comboini delivered by P20. P22 integration is complete; file55 dlgbegin.c is under review.
 Current non-mvdm713points/28790lines across72differing files of282.
 Delivered source reduction165points/4118lines; separate measurement correction3/12.
 Latest verified package: P22,9F7DE1EB-FED7-4F23-8A01-78AC205BEDE2. Cached build0,dual26,Full33/33 and native controls42/42 passed; [receipt](../etc/evidence/t485-s26/p22-result.json).
-P22 verification complete; merge commit/push and evidence-safe worktree removal pending. Later ordinary batches retain targeted cadence; S26 is not closed.
+P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## S25 Closure Record

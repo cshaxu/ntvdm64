@@ -28,7 +28,10 @@ relative main-tree path. Persistent .ninja/.ccache and reproducible .tools cache
 are not migration inputs. Copy forbids overwriting existing files; all9167 source evidence files match SHA256 (648396711 bytes).
 Detailed manifests and process records live in build/t485-s26-handoff.
 The initial restricted copy stopped after61 files; the resumed no-overwrite
-copy completed the rest. Nothing has yet been deleted.
+copy completed the rest. After merge fd6871d65 was pushed, both copies were
+rehashed and the reviewed old build directory was removed. Non-force
+git worktree remove completed; other worktrees and the remote S26 branch
+remain. See removal-result.json in the handoff evidence directory.
 
 [Integration receipt](p22-result.json).
 
@@ -39,7 +42,7 @@ Cached full build and dual publication passed. Published package is
 The42 native WOW control cases also passed, exit0. The isolated Full images
 differ only by their single package identity; all13 equivalences were checked.
 Win95 exit1 remains its approved boundary, not a claimed normal exit0.
-Commit/push and worktree removal remain pending.
+Merge fd6871d65 is pushed. Independent-worktree retirement is complete.
 P21 targeted successes and S25 Full33/33 are historical evidence only; neither
 is acceptance of the new integrated package.
 S26 progress remains54/99files, actual reduction165points/4118lines. File55
