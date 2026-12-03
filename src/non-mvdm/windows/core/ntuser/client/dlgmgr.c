@@ -1500,11 +1500,11 @@ HANDLE h)
 }
 
 /* Copyright (c) 1985-95, Microsoft Corporation.
- * OpenNT windows/core/ntuser/kernel/miscutil.c:24-37.
- * Revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
- * Original extracted operation, now beside its retained dialog owner.
+ * XP SP1 windows/core/ntuser/kernel/miscutil.c:24-49.
+ * Revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+ * Mutation body; the scoped caller and adapter below enforce XP admission.
  */
-VOID SetDialogPointer(PWND pwnd, LONG lPtr) {
+VOID SetDialogPointer(PWND pwnd, LONG_PTR lPtr) {
 
     ((PDIALOG)pwnd)->pdlg = (PDLG)lPtr;
 
@@ -1520,8 +1520,8 @@ VOID SetDialogPointer(PWND pwnd, LONG lPtr) {
 }
 
 /* Copyright (c) 1985-92, Microsoft Corporation.
- * OpenNT windows/core/ntuser/client/wow.c:251-265.
- * Revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+ * XP SP1 windows/core/ntuser/client/wow.c:141-155.
+ * Revision a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
  */
 PWND _GetDlgItem(
     PWND pwnd,
@@ -1530,7 +1530,7 @@ PWND _GetDlgItem(
     if (pwnd != NULL) {
         pwnd = REBASEPWND(pwnd, spwndChild);
         while (pwnd != NULL) {
-            if ((int)pwnd->spmenu == id)
+            if (PtrToLong(pwnd->spmenu) == id)
                 break;
             pwnd = REBASEPWND(pwnd, spwndNext);
         }
@@ -1545,11 +1545,11 @@ BOOL WINAPI wow_original_dialog_set_pointer(PWND state, PDLG dialog)
     C_ASSERT(offsetof(DIALOG, resultWP) == sizeof(WND));
     C_ASSERT(offsetof(DIALOG, pdlg) == sizeof(WND) + sizeof(LONG));
     C_ASSERT(offsetof(DIALOG, unused) == sizeof(WND) + 2 * sizeof(LONG));
-    if (state->cbwndExtra < DLGWINDOWEXTRA) {
+    if (state->cbwndExtra < DLGWINDOWEXTRA || TestWF(state, WFSERVERSIDEPROC)) {
         SetLastError(ERROR_INVALID_INDEX);
         return FALSE;
     }
-    SetDialogPointer(state, (LONG)dialog);
+    SetDialogPointer(state, (LONG_PTR)dialog);
     return TRUE;
 }
 

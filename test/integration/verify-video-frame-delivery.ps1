@@ -1,106 +1,99 @@
 param(
-    [Parameter(Mandatory)][string]$FormalBuild,
-    [Parameter(Mandatory)][string]$WowBuild,
-    [Parameter(Mandatory)][string]$Backup,
     [Parameter(Mandatory)][string]$GuestProbe,
     [Parameter(Mandatory)][string]$Observer,
-    [Parameter(Mandatory)][string]$Prefix,
-    [string]$DiagnosticWorker,
-    [switch]$StandardFrontend,
     [Parameter(Mandatory)][string]$PackageRoot,
-    [string]$LogRoot='O:\winnt\logs'
+    [Parameter(Mandatory)][string]$LogRoot,
+    [string]$Receiver
 )
 $ErrorActionPreference='Stop'
-$buildRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../build')).TrimEnd('\')+'\'
-$physicalPackage=(Resolve-Path -LiteralPath $PackageRoot).Path.TrimEnd('\')
-# A short test drive may be needed for the original COMMAND path limit.
-# Resolve only an actual SUBST mapping, never trust a caller's claimed target.
-foreach($mapping in @(& subst.exe)){
-    if($mapping -match '^([A-Za-z]):\\: => (.+)$' -and
-       $physicalPackage.StartsWith($Matches[1]+':',[StringComparison]::OrdinalIgnoreCase)){
-        $physicalPackage=$Matches[2].TrimEnd('\')+$physicalPackage.Substring(2)
-        break
-    }
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+$build=(Join-Path $repo 'build')+'\'
+$source=(Resolve-Path -LiteralPath $PackageRoot).Path
+$Observer=(Resolve-Path -LiteralPath $Observer).Path
+$GuestProbe=(Resolve-Path -LiteralPath $GuestProbe).Path
+$log=[IO.Path]::GetFullPath($LogRoot)
+if(!$source.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
+   !$GuestProbe.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
+   !$log.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
+   (Test-Path -LiteralPath $log)){throw 'Require build-owned package, probe and fresh evidence'}
+$null=New-Item -ItemType Directory -Path $log
+Assert-TestEnvironment $Observer @('private-desktop') "$log/environment.txt"
+$sourceId=Get-IsolatedManifestIdentity $source
+Save-IsolatedPackageManifest $source "$log/source-manifest.json"
+$inputs=@($Observer,$GuestProbe)
+if($Receiver){
+    $Receiver=(Resolve-Path -LiteralPath $Receiver).Path
+    if(!$Receiver.StartsWith($build,[StringComparison]::OrdinalIgnoreCase)){throw 'Require a build-owned receiver fixture'}
+    $inputs+=$Receiver
+    # Derive only a test copy. Bind the observed NTCON image to the same
+    # fresh package identity as the unmodified sibling components at staging.
+    $candidate=Join-Path $log 'receiver-package'
+    Copy-Item -LiteralPath $source -Destination $candidate -Recurse
+    $target=Join-Path (Get-PackageBinaryRoot $candidate) 'ntcon.exe'
+    Copy-Item -LiteralPath $Receiver -Destination $target -Force
+    $manifest=Join-Path $candidate 'product-system32-manifest.json'
+    $rows=Get-Content -LiteralPath $manifest -Raw|ConvertFrom-Json
+    $receiverRow=$rows|Where-Object Name -eq 'ntcon.exe'
+    $receiverRow.Sha256=Get-IsolatedFileSha256 $target
+    $receiverRow.InputSha256=$receiverRow.Sha256
+    $image=[IO.File]::ReadAllBytes($target)
+    $receiverRow.Machine=[BitConverter]::ToUInt16($image,[BitConverter]::ToInt32($image,60)+4)
+    $rows|ConvertTo-Json|Set-Content -LiteralPath $manifest
+    $source=$candidate
 }
-if(!$physicalPackage.StartsWith($buildRoot,[StringComparison]::OrdinalIgnoreCase)){
-    throw 'Observed candidates may only run in a repository build test package; never publish them'
-}
-$names=@('run16.exe','ntsrv.exe','ntvdm.exe','ntmon.exe','WOW32.DLL','VDMREDIR.DLL','ntcon.exe')
-$paths=@($names | ForEach-Object {Join-Path $PackageRoot $_})
-$paths+=@($names | ForEach-Object {Join-Path $physicalPackage $_})
-function Copy-PackageFile([string]$Source,[string]$Destination) {
-    # Process signalling can precede release of its image section. Retry only
-    # sharing/lock violations, bounded to five seconds; other errors stay fatal.
-    for($attempt=0; ; ++$attempt){
-        try {
-            Copy-Item -LiteralPath $Source -Destination $Destination -Force -ErrorAction Stop
-            return
-        } catch {
-            $cause=$_.Exception
-            while($cause.InnerException){$cause=$cause.InnerException}
-            $code=$cause.HResult -band 0xffff
-            if($code -notin @(32,33) -or $attempt -ge 25){throw}
-            Start-Sleep -Milliseconds 200
-        }
-    }
-}
-function Stop-Package {
-    Get-CimInstance Win32_Process -Filter "Name='run16.exe' OR Name='ntvdm.exe' OR Name='ntsrv.exe' OR Name='ntmon.exe' OR Name='ntcon.exe'" |
-        Where-Object {$_.ExecutablePath -in $paths} | ForEach-Object {
-            $p=Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue
-            if($p){$p.Kill();if(!$p.WaitForExit(10000)){throw 'Package cleanup timeout'}}
-        }
-}
-$report=Join-Path $LogRoot ($Prefix+'-frames.txt')
-$observation=Join-Path $LogRoot ($Prefix+'-observer.txt')
-if(Test-Path $report){throw 'Use a fresh evidence prefix'}
-foreach($name in $names){
-    if((Get-FileHash (Join-Path $Backup $name)).Hash -ne (Get-FileHash (Join-Path $PackageRoot $name)).Hash){throw "Backup differs: $name"}
-}
-Stop-Package
-$oldReport=$env:MVDM_TEST_FRAME_REPORT
-$oldRoot=$env:MVDM_TEST_PACKAGE_ROOT
-$oldDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
+Get-FileHash -LiteralPath $inputs|Select-Object Path,Hash|ConvertTo-Json|Set-Content "$log/inputs.json"
+
+$stage=$null;$scope=$null;$process=$null
 try {
-    foreach($name in $names){
-        $source=Join-Path $(if($name -eq 'WOW32.DLL'){$WowBuild}else{$FormalBuild}) $name
-        if($name -eq 'ntvdm.exe' -and $DiagnosticWorker){$source=$DiagnosticWorker}
-        if($name -eq 'ntcon.exe' -and !$StandardFrontend){$source=Join-Path $FormalBuild 'frontend-video-observer.exe'}
-        Copy-PackageFile $source (Join-Path $PackageRoot $name)
+    $stage=New-PhysicalRuntimeStage $source -FreshPackageIdentity -TestFiles @($GuestProbe) -TestSubdirectory FRAME
+    $scope=New-IsolatedPackageScope $stage
+    $binary=Get-PackageBinaryRoot $stage
+    Save-IsolatedPackageManifest $stage "$log/stage-manifest.json"
+    $probe=Join-Path $stage ('tests\FRAME\'+(Split-Path -Leaf $GuestProbe))
+    $report=Join-Path $log 'observer.txt'
+    $frames=Join-Path $log 'frames.txt'
+    $start=[Diagnostics.ProcessStartInfo]::new($Observer)
+    $start.UseShellExecute=$false;$start.CreateNoWindow=$true
+    $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+    $start.Environment['PATH']=$binary+';'+(Join-Path $env:SystemRoot 'System32')
+    $null=$start.Environment.Remove('MVDM_TEST_FRAME_REPORT')
+    if($Receiver){$start.Environment['MVDM_TEST_FRAME_REPORT']=$frames}
+    foreach($argument in @((Join-Path $binary 'run16.exe'),$stage,$report,$probe,'--observation-timeout-ms','20000')){
+        $start.ArgumentList.Add($argument)
     }
-    $probe=Join-Path $PackageRoot 'tests\VFRAME.COM'
-    Copy-Item -LiteralPath $GuestProbe -Destination $probe -Force
-    $env:MVDM_TEST_FRAME_REPORT=$report
-    $env:MVDM_TEST_PACKAGE_ROOT=$PackageRoot
-    $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
-    $launcher=Join-Path $PackageRoot 'run16.exe'
-    & $Observer $launcher $PackageRoot $observation --observation-timeout-ms 20000 $probe
-    if($LASTEXITCODE -or !(Select-String -LiteralPath $observation -Pattern '^exit=0x00000000$' -Quiet)){throw 'Guest did not complete'}
-    if(!(Select-String -LiteralPath ($observation+'.console.txt') -SimpleMatch 'GRAPHICS_FRAME_RETURN_OK' -Quiet)){throw 'Guest return marker missing'}
-    if($StandardFrontend){
-        'PASS uninstrumented production launcher/worker: guest graphics-to-text exit and final Console marker; copied-pixel proof is the separate observed-frontend case.'
-        return
+    $process=[Diagnostics.Process]::Start($start)
+    if(!$process.WaitForExit(30000)){throw 'Owned observer did not exit'}
+    $record=Get-Content -LiteralPath $report -Raw
+    $screen=Get-Content -LiteralPath "$report.console.txt" -Raw
+    if($process.ExitCode -or $record -notmatch '(?m)^result=exited\r?$' -or
+        $record -notmatch '(?m)^exit=0x00000000\r?$' -or !$screen.Contains('GRAPHICS_FRAME_RETURN_OK')){
+        throw 'Guest did not complete graphics-to-text and return 0'
     }
-    $lines=Get-Content -LiteralPath $report
-    $frame=$false;$text=$false
-    $launcherId=[regex]::Match((Get-Content -LiteralPath $observation -Raw),'(?m)^pid=(\d+)').Groups[1].Value
-    if(!$launcherId){throw 'Missing observed launcher identity'}
-    foreach($line in $lines){
-        if($line -match '^FRAME serial=\d+ width=(\d+) height=(\d+) depth=8 a=(\d+) b=(\d+) other=0 paletteA=([0-9a-f]+) paletteB=([0-9a-f]+) pid=(\d+)$'){
-            if($Matches[7] -eq $launcherId){throw 'Launcher still owns frame reception'}
-            $half=([long]$Matches[1]*[long]$Matches[2])/2
-            if([long]$Matches[3] -eq $half -and [long]$Matches[4] -eq $half -and $Matches[5] -ne $Matches[6]){$frame=$true}
+    if($Receiver){
+        $launcherId=[regex]::Match($record,'(?m)^pid=(\d+)').Groups[1].Value
+        $frameSerial=$null;$receiverPid=$null;$text=$false
+        foreach($line in (Get-Content -LiteralPath $frames)){
+            if($line -match '^RECEIVER pid=(\d+)$'){$receiverPid=$Matches[1]}
+            if($line -match '^FRAME serial=(\d+) width=(\d+) height=(\d+) depth=8 a=(\d+) b=(\d+) other=0 paletteA=([0-9a-f]+) paletteB=([0-9a-f]+) pid=(\d+)$'){
+                $half=([long]$Matches[2]*[long]$Matches[3])/2
+                if($receiverPid -and $launcherId -and $Matches[8] -eq $receiverPid -and $receiverPid -ne $launcherId -and
+                   [long]$Matches[4] -eq $half -and [long]$Matches[5] -eq $half -and $Matches[6] -ne $Matches[7]){
+                    $frameSerial=[long]$Matches[1]
+                }
+            }
+            if($null -ne $frameSerial -and $line -match '^TEXT serial=(\d+) result=0$' -and [long]$Matches[1] -gt $frameSerial){
+                $text=$true;break
+            }
         }
-        if($frame -and $line -match '^TEXT serial=\d+ result=0$'){$text=$true}
+        if(!$text){throw 'Independent receiver did not report the known pixels, distinct palette and later TEXT'}
+        'PASS test-only receiver copied guest pixels and palette, then retired graphics on TEXT; guest exited 0'
+    }else{
+        'PASS product package guest graphics-to-text return marker and exit 0'
     }
-    if(!$frame -or !$text){throw 'Known guest pixels/palette or subsequent TEXT not received'}
-    'PASS real guest pixels/palette through original painter and independent frontend receiver; later text retirement. Test-only frontend logging, no Window rendering claim.'
+    [ordered]@{SourcePackageId=$sourceId;Stage=$stage;InstrumentedReceiver=[bool]$Receiver;GuestExit=0}|
+        ConvertTo-Json|Set-Content "$log/result.json"
 } finally {
-    Stop-Package
-    foreach($name in $names){Copy-PackageFile (Join-Path $Backup $name) (Join-Path $PackageRoot $name)}
-    foreach($name in $names){if((Get-FileHash (Join-Path $Backup $name)).Hash -ne (Get-FileHash (Join-Path $PackageRoot $name)).Hash){throw "Restore differs: $name"}}
-    $env:MVDM_TEST_FRAME_REPORT=$oldReport
-    $env:MVDM_TEST_PACKAGE_ROOT=$oldRoot
-    $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldDesktop
-    'RESTORED coherent package'
+    if($process){if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
+    try{if($scope){Stop-IsolatedPackageScope $scope}}finally{if($stage){Remove-PhysicalRuntimeStage $stage}}
 }

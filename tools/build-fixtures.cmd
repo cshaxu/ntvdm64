@@ -272,6 +272,8 @@ for %%I in (host-cpu-endian host-cpu-endian-default host-cpu-endian-reject) do i
 if "%TARGET%"=="console-api-probes" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="dos-observation-probes" set "SELECTED=1"
 if "%TARGET%"=="dos-observation-probes" if not "%~1"=="x64" exit /b 2
+if "%TARGET%"=="frontend-lifetime" set "SELECTED=1"
+if "%TARGET%"=="frontend-lifetime" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="frame-codepage" set "SELECTED=1"
 if "%TARGET%"=="private-mouse-tools" set "SELECTED=1"
 if "%TARGET%"=="private-mouse-tools" if not "%~1"=="x64" exit /b 2

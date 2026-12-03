@@ -34,3 +34,4 @@ I032,src/compat/wow_user_task_lifecycle.c,Journal recording and playback explici
 I033,src/common/base_srv/base_command.c,XP scalar and variable-field projection across command payload startup and value providers,unchanged-tested,base-wire-review.md
 I034,src/compat/base_process.c,XP held lookup lifetime with local registry ownership and nested request binding,unchanged-tested,base-wire-review.md
 I035,src/compat/base_process.c,XP request impersonation count with authenticated native process-token provider,unchanged-tested,base-wire-review.md
+I036,src/mvdm-host/dpmi32/int31.c,Successful INT 31h 0B00h writes the selected watchpoint handle to BX,delivered,p45-result.json

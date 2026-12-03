@@ -137,7 +137,7 @@ fault_resume:
     jc failed
     mov byte [stage], '3'
     mov ax, 0202h
-    mov bl, 11h                 ; Original DOSX rejects exception > 10h.
+    mov bl, 20h                 ; Outside the x86 exception-vector range (00h-1Fh).
     int 31h
     jnc failed
     mov edx, fault_ok

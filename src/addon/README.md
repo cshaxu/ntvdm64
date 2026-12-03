@@ -9,7 +9,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
-| compat95 | compat95.asm plus bootlogo.inc/root.inc → compat95.sys | tools/build-addon.cmd compat95 |
+| compat95 | compat95.asm plus bootlogo.inc, root.inc and rmm.inc → compat95.sys | tools/build-addon.cmd compat95 |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
@@ -23,10 +23,11 @@ Microsoft guest sources, installed systems and media are not build targets.
 | pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
 | szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
 
-The native tools are AMD64 standalone programs. The two mouse drivers
-are independent Windows NE add-ons; compat95 is an independent real-mode DOS
-driver. They are not linked into the eleven host components. Driver source and
-output identity alone does not establish guest runtime acceptance.
+The native tools are AMD64 standalone programs. All supported Windows setup
+packages use one independent NE mouse driver. Compat95, KRNLEXEC and SFTCON
+are real-mode DOS drivers. The host components do not link these add-ons.
+Driver source and output identity alone does not establish guest runtime
+acceptance.
 
 common/file-helpers.h is a shared source header for patch95 and path95, not
 another executable or runtime library. Neither component depends on the

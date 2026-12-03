@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+extern PFNSVC apfnSVC[];
+
 /* This directory-only fixture has no worker/VM frontend. Fail if unrelated
  * lifecycle code is unexpectedly entered, rather than simulating success. */
 DWORD mvdm_standalone_worker_close_frontends(void)
@@ -22,6 +24,24 @@ static void check(const char *name, int condition)
     ++assertions;
     fprintf(stdout, "%s %s\n", condition ? "PASS" : "FAIL", name);
     if (!condition) ++failures;
+}
+
+static void check_dispatch_routes(void)
+{
+    unsigned slot;
+    int complete = 1;
+
+    for (slot = 0; slot < SVC_DEMLASTSVC; ++slot)
+        complete &= apfnSVC[slot] != NULL;
+    check("XP DEM dispatch slots are populated", complete);
+    check("DEM kernel address registration route",
+        apfnSVC[SVC_DEMSETV86KERNELADDR] == demSetV86KernelAddr);
+    check("DEM kernel fast I/O keeps its fallback route",
+        apfnSVC[SVC_DEMFASTREAD] == demNotYetImplemented &&
+        apfnSVC[SVC_DEMFASTWRITE] == demNotYetImplemented);
+    check("XP DEM LFN and DOS variable routes",
+        apfnSVC[SVC_DEMLFNENTRY] == demLFNEntry &&
+        apfnSVC[SVC_SETDOSVARLOCATION] == demSetDosVarLocation);
 }
 
 static void path(WCHAR *out, const WCHAR *name)
@@ -163,6 +183,7 @@ int main(int argc, char **argv)
     if (argc != 2 || !MultiByteToWideChar(CP_ACP, 0, argv[1], -1, directory, MAX_PATH)) return 2;
     /* Runner supplies a new owned directory; never use a global TEMP wildcard. */
     if (!CreateDirectoryW(directory, NULL)) return 3;
+    check_dispatch_routes();
     check("unbound real monitor fast path unavailable",
         NtVdmControl(VdmQueryDir, &entry) == STATUS_NOT_IMPLEMENTED);
     scenario(0); scenario(1); scenario(2); scenario(3); scenario(4); scenario(5);

@@ -9,6 +9,7 @@
 #include "wow_user_borrow_scope.h"
 #include "wow_user_private_access.h"
 #include <stdio.h>
+#include <string.h>
 #include "wow_window_access_provider.h"
 BOOL WINAPI wow_original_dialog_owned(struct tagWND *);
 BOOL WINAPI wow_original_dialog_finalize(struct tagWND *, LONG (WINAPI *)(struct tagWND *, UINT, WPARAM, LPARAM, DWORD));
@@ -37,7 +38,7 @@ static int end_result;
 static BOOL fail_borrow, fail_worker, fail_ready;
 static BOOL native_success, native_raise;
 static BOOL fail_context;
-static BOOL validation_sets_error;
+static BOOL validation_sets_error, validation_rejects_owner;
 static BOOL fail_graph;
 static unsigned graph_calls;
 static unsigned callback_publications;
@@ -169,6 +170,7 @@ VOID WINAPI wow_user_borrow_leave_required(wow_user_borrow_scope *scope)
 { (void)scope; CHECK(borrows); --borrows; }
 PWND WINAPI wow_window_client_validate_hwnd(HWND window)
 { CHECK(window == WINDOW && references && tasks && borrows);
+  if (validation_rejects_owner) { SetLastError(ERROR_INVALID_STATE); return NULL; }
   if (validation_sets_error) SetLastError(0x44750012);
   return &dialog.wnd; }
 LONG WINAPI fixture_DefDlgProcWorker(PWND state, UINT message, WPARAM wp, LPARAM lp, DWORD ansi)
@@ -206,7 +208,7 @@ static void reset(void)
     fail_borrow = fail_worker = fail_ready = FALSE;
     native_success = native_raise = FALSE;
     api_raise = FALSE;
-    fail_context = validation_sets_error = FALSE; captures = 0;
+    fail_context = validation_sets_error = validation_rejects_owner = FALSE; captures = 0;
     calls = cleanup_entries = ensures = end_calls = native_begins = 0;
 }
 /* Pointer publication borrows the scope held by its original C caller. */
@@ -242,6 +244,25 @@ int main(void)
     reset(); dialog.wnd.cbwndExtra = 0;
     CHECK(!scoped_set_pointer(NULL));
     CHECK(GetLastError() == ERROR_INVALID_INDEX && dialog.pdlg == &data);
+    /* XP SetDialogPointer rejects server-side procedure storage before mutation. */
+    reset(); SetWF(&dialog.wnd, WFSERVERSIDEPROC); SetLastError(0x4473);
+    {
+        DIALOG before = dialog;
+        CHECK(!scoped_set_pointer(NULL));
+        CHECK(GetLastError() == ERROR_INVALID_INDEX);
+        CHECK(memcmp(&before, &dialog, sizeof(dialog)) == 0);
+        CHECK(!references && !tasks && !borrows);
+    }
+    /* The existing enrollment validator owns process admission; no second lookup. */
+    reset(); validation_rejects_owner = TRUE;
+    {
+        DIALOG before = dialog;
+        CHECK(!scoped_set_pointer(NULL));
+        CHECK(GetLastError() == ERROR_INVALID_STATE);
+        CHECK(memcmp(&before, &dialog, sizeof(dialog)) == 0);
+        CHECK(!references && !tasks && !borrows);
+    }
+
 
     reset(); fail_ready = TRUE;
     CHECK(!wow_dialog_window_procA(WINDOW, WM_USER, 17, 29));

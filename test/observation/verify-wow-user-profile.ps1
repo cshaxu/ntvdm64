@@ -1,5 +1,5 @@
 param(
-    [string]$GuestUser = 'O:/winnt/system32/USER.EXE',
+    [Parameter(Mandatory)][string]$GuestUser,
     [string]$RepositoryRoot = (Resolve-Path "$PSScriptRoot/../..").Path
 )
 $ErrorActionPreference = 'Stop'

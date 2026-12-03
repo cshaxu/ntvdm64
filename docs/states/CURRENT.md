@@ -3,7 +3,7 @@
 ## Current Work
 
 **Active: M0 T485 S26** (Ordinary Mode, owner-authorized independent worktree).
-Main-worktree S25 continues separately. Do not merge this branch or overwrite
+Main-worktree S25 continues separately. Main baseline80586402 is admitted here. Do not merge this branch back or overwrite
 its runtime publication until the owner requests integration.
 
 ## Active Packet
@@ -15,7 +15,7 @@ its runtime publication until the owner requests integration.
 | Identifier Mode | M0 T485 S26, Ordinary Mode, independent worktree. |
 | Admission And Approval | Owner explicitly admits S26 in parallel with S25 on 2026-12-02, with a separate worktree and later owner-directed integration. |
 | Objective | Minimize every non-excluded non-mvdm mirror difference against pinned XP SP1; retain only differences supported by concrete evidence. |
-| Reference Baseline | Branch fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
+| Reference Baseline | Main baseline 80586402bc015ab3812fb0701f6aad8fa8a8eac9; original fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
 | Files And ABI Surface | src/non-mvdm in DIR order; coupled compat/build/test changes only when necessary and architecture-compliant. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
 | Verification | Cached full build and relevant tests per substantive batch; Full only after all99 initial audit files are complete, per owner override. Publish only worktree-owned assets and isolated runtime, never shared O:/WINNT during parallel work. |
@@ -38,8 +38,8 @@ restorations;194residual decision rows;3excluded-arm measurement corrections.
 Files53/54 combo/comboini delivered by P20. Owner pauses here; file55 not started.
 Current non-mvdm713points/28790lines across72differing files of282.
 Delivered source reduction165points/4118lines; separate measurement correction3/12.
-Latest verified package: P20; branch history records the independent delivery.
-Full only after all99files per owner revision. No main integration.
+Latest verified package: P21,15B15018-CAFB-489A-B542-E07AEC642777. Cached build,dual26 and targeted checks passed; [receipt](../etc/evidence/t485-s26/p21-result.json).
+Full only after all99files per owner revision. Main-to-S26 baseline merge admitted; no S26-to-main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## Side audio follow-up

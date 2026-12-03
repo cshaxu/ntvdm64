@@ -21,6 +21,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "ntvwm-exe/next_command.h"
 #include "run16-exe/native_request_client.h"
 #include "compat/include/console_io.h"
+#include "compat/include/vdm_receipt.h"
 #include "common/protocol/frontend_protocol.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "common/rpc/management.h"
@@ -28,6 +29,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/base_srv/base_rpc_client_internal.h"
 #include "common/base_srv/base_rpc_client_launch.h"
 #include "lib-win32/rpc/async_call.h"
+#include "../broker/rpc_async_test.h"
 #include <stddef.h>
 
 /* BaseCheckForVDM shares its original client translation unit with
@@ -490,6 +492,42 @@ static int ntvwm_public_startup(void)
     return 0;
 }
 
+static int prove_stream_receipt_rundown(void)
+{
+    common_rpc_connection client=OpenNtBaseClientExecutionConnection(NULL);
+    HANDLE reader=NULL,writer=NULL;
+    DWORD available=0;
+    ULONG receipt=0;
+    REQUIRE(client.binding && client.connection && client.process && client.generation);
+    REQUIRE(CreatePipe(&reader,&writer,NULL,0));
+    REQUIRE(test_rpc_attach_pipe(client.binding,client.connection,client.process,0,
+        BROKER_VDM_STDOUT,writer,&receipt)==ERROR_ACCESS_DENIED && !receipt);
+    REQUIRE(test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
+        BROKER_VDM_PARENT_WAIT,writer,&receipt)==ERROR_INVALID_PARAMETER && !receipt);
+    REQUIRE(!test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
+        BROKER_VDM_STDOUT,writer,&receipt) && receipt);
+    REQUIRE(CloseHandle(writer));
+    REQUIRE(test_rpc_revoke_stream(client.binding,client.connection,client.process,0,receipt)==ERROR_ACCESS_DENIED);
+    REQUIRE(PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && !available);
+    REQUIRE(!test_rpc_revoke_stream(client.binding,client.connection,client.process,client.generation,receipt));
+    REQUIRE(!test_rpc_revoke_stream(client.binding,client.connection,client.process,client.generation,receipt));
+    REQUIRE(!PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+    REQUIRE(CloseHandle(reader));
+
+    REQUIRE(CreatePipe(&reader,&writer,NULL,0));
+    REQUIRE(!test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
+        BROKER_VDM_STDOUT,writer,&receipt) && receipt);
+    REQUIRE(CloseHandle(writer));
+    REQUIRE(PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && !available);
+    REQUIRE(test_rpc_disconnect(client.binding,client.process,0,&client.connection)==ERROR_ACCESS_DENIED &&
+        client.connection);
+    OpenNtBaseClientDisconnectCurrent();
+    REQUIRE(!PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+    REQUIRE(CloseHandle(reader));
+    puts("PASS real broker stream receipts: invalid generation/role, repeated revoke, EOF on revoke/disconnect");
+    return 0;
+}
+
 static int ntvwm_execution_rpc(void)
 {
     WCHAR image[MAX_PATH],command[MAX_PATH+64],directory[MAX_PATH],native[MAX_PATH];
@@ -577,7 +615,7 @@ static int ntvwm_execution_rpc(void)
         CloseHandle(terminate);
     }
     CloseHandle(worker);CloseHandle(capability);
-    OpenNtBaseClientDisconnectCurrent();
+    REQUIRE(!prove_stream_receipt_rundown());
     puts("PASS actual NTVWM: independent entry, authenticated requests, exact 37/19 results, alias/EOF, failed launch/reuse; Win32 second launcher returns 73 and Win64 public run16 returns 61 through existing worker; forged context rejected; worker survives launcher");
     return 0;
 }

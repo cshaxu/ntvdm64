@@ -1,0 +1,232 @@
+{
+  "task": "T485 S25 P42",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    381,
+    382,
+    383,
+    385,
+    386,
+    387,
+    388
+  ],
+  "nextPendingRepair": 384,
+  "pendingAttempts": [
+    {
+      "order": 384,
+      "result": "Guest stage 1 begins then CHAIN-FAIL-1; exit 95. No completion claim."
+    },
+    {
+      "order": 390,
+      "result": "Managed close and expected echo observed for COMMAND, but observer target exited 1067. CMD variant still unverified."
+    }
+  ],
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 72,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "disposition-pending": 25,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 11,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 23,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 92,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-console-caf-self-delete.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Fresh isolated CAF stages; actual SelfDelete for all three targets and NaturalExit/ExternalClose controls.",
+      "evidence": "All four runner invocations report actual CAF return and echo before Enter.",
+      "entry_or_consumer": "Existing opt-in verify-console-caf-self-delete.ps1 runner",
+      "direct_inputs": "Fresh isolated CAF stages; actual SelfDelete for all three targets and NaturalExit/ExternalClose controls."
+    },
+    {
+      "path": "test/integration/verify-console-close-contract.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Private Console close callback, hung and broken-pipe controls and current broker service modes.",
+      "evidence": "All 33 cases passed including three close controls and 30 service modes.",
+      "entry_or_consumer": "Existing opt-in verify-console-close-contract.ps1 runner",
+      "direct_inputs": "Private Console close callback, hung and broken-pipe controls and current broker service modes."
+    },
+    {
+      "path": "test/integration/verify-console-source-handoff.ps1",
+      "status": "targeted-verified",
+      "xp_contract": "Current terminal-observer, authored DOS/CMD entry and separate private scopes.",
+      "evidence": "Both terminal-observer modes passed for COMMAND.COM and cmd.exe; both scopes removed.",
+      "entry_or_consumer": "Existing opt-in verify-console-source-handoff.ps1 runner",
+      "direct_inputs": "Current terminal-observer, authored DOS/CMD entry and separate private scopes."
+    },
+    {
+      "path": "test/integration/verify-dem-fcb-guest.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Current XP media and fresh owned DOS scope; real FCB enumeration and result.",
+      "evidence": "Exact three unique names, EOF, missing FF and receipt 37 passed.",
+      "entry_or_consumer": "Existing opt-in verify-dem-fcb-guest.ps1 runner",
+      "direct_inputs": "Current XP media and fresh owned DOS scope; real FCB enumeration and result."
+    },
+    {
+      "path": "test/integration/verify-dem-pressure.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Current authored profile inputs in standalone fresh owned DOS scopes.",
+      "evidence": "NoDelete, NoPressure and Deleted all passed.",
+      "entry_or_consumer": "Existing opt-in verify-dem-pressure.ps1 runner",
+      "direct_inputs": "Current authored profile inputs in standalone fresh owned DOS scopes."
+    },
+    {
+      "path": "test/integration/verify-direct-task-trace.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Fresh scoped runtime with current monitor peer; exact Direct stack and result.",
+      "evidence": "DOS, NestedDOS, Native and Native32 passed.",
+      "entry_or_consumer": "Existing opt-in verify-direct-task-trace.ps1 runner",
+      "direct_inputs": "Fresh scoped runtime with current monitor peer; exact Direct stack and result."
+    },
+    {
+      "path": "test/integration/verify-dlc-provider-boundary.ps1",
+      "status": "verified-repaired",
+      "xp_contract": "Fresh staged current XP media and real authored DOS DLC probe.",
+      "evidence": "Returned expected unavailable-provider status 07.",
+      "entry_or_consumer": "Existing opt-in verify-dlc-provider-boundary.ps1 runner",
+      "direct_inputs": "Fresh staged current XP media and real authored DOS DLC probe."
+    },
+    {
+      "path": "tools/build/fixtures/native-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x64 native-payload-probes build",
+      "direct_inputs": "Existing authored console_handoff_pty_probe.c",
+      "xp_contract": "Build the current owned ConPTY observer used by CAF cases.",
+      "evidence": "P42 cached fixture build and actual CAF cases pass."
+    }
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p42/dir381-self.log": {
+      "sha256": "61b718e4420eb627c0e561a2d2f7d0c05351eb5976443c66d102625b432a4fde",
+      "assertions": "PASS CAF SelfDelete"
+    },
+    "build/t485-s25/p42/dir381-natural-cmd.log": {
+      "sha256": "686b7ff50bf94be6df7ed9bf08085b11c08cd4e0a10967cef19f2ff80d348d39",
+      "assertions": "PASS CAF NaturalExit"
+    },
+    "build/t485-s25/p42/dir381-natural-command.log": {
+      "sha256": "686b7ff50bf94be6df7ed9bf08085b11c08cd4e0a10967cef19f2ff80d348d39",
+      "assertions": "PASS CAF NaturalExit"
+    },
+    "build/t485-s25/p42/dir381-external.log": {
+      "sha256": "4868d1464a035cff2e1e42a4aa850871f7d93681298d51a20bbb46e3ed8811f5",
+      "assertions": "PASS CAF ExternalClose"
+    },
+    "build/t485-s25/p42/dir382-close.log": {
+      "sha256": "631365f6799bdd0b9213aede0bfad2adc34559afddc653c18a726cdedeb1cd50",
+      "assertions": "PASS pipe-error"
+    },
+    "build/t485-s25/p42/dir383-three-caf-r2.log": {
+      "sha256": "c2b208a9d88c70cc9285ab30a32312024db1bd20366b720e54a552bad8bb7f5f",
+      "assertions": "PASS real DOS and native"
+    },
+    "build/t485-s25/p42/dir383-window-close-r2.log": {
+      "sha256": "c2b208a9d88c70cc9285ab30a32312024db1bd20366b720e54a552bad8bb7f5f",
+      "assertions": "PASS real DOS and native"
+    },
+    "build/t485-s25/p42/dir385-dem-fcb.launcher.log": {
+      "sha256": "6b59989ee9a27dee770d0bd1f4d8366fa59dc5fb5e5ea3c97fe624dccfb77b3f",
+      "assertions": "DEM-FCB-GUEST-PASS"
+    },
+    "build/t485-s25/p42/dir386-dem-deleted.launcher.log": {
+      "sha256": "11f3acbeed0301785792fd9b74b163eca0bca6948fc764522945e60866df09bd",
+      "assertions": "PASS DOS directory continuation"
+    },
+    "build/t485-s25/p42/dir386-dem-no-delete.launcher.log": {
+      "sha256": "c0ec43351be470f8d3b0f03905251a38282649ebfcaab19025016c61746150a5",
+      "assertions": "PASS DOS directory continuation"
+    },
+    "build/t485-s25/p42/dir386-dem-no-pressure.launcher.log": {
+      "sha256": "17378f1af4795e8f397c1e4d485a831e10e6337fe5582fda291840c2810db11b",
+      "assertions": "PASS DOS directory continuation"
+    },
+    "build/t485-s25/p42/dir387-dos.log": {
+      "sha256": "f86060705ac891236f5d7f8edb5eae120e3c11d4016f98a695e89fb4ac9edbb0",
+      "assertions": "PASS actual"
+    },
+    "build/t485-s25/p42/dir387-nesteddos.log": {
+      "sha256": "5f1ebbe538547d92fb5dfc96f46ddc14263aa528b6a88436c7c93933d1fe06a4",
+      "assertions": "PASS actual"
+    },
+    "build/t485-s25/p42/dir387-native.log": {
+      "sha256": "ffc8528eac490acefc52745b157790bc8394f1f0fd5ce954440f063db35fd131",
+      "assertions": "PASS actual"
+    },
+    "build/t485-s25/p42/dir387-native32.log": {
+      "sha256": "d3ff87b75ca7acedaed6ffea8b45367444109defa78f30a2e16d665ba97051e2",
+      "assertions": "PASS actual"
+    },
+    "build/t485-s25/p42/dir388-dlc.launcher.log": {
+      "sha256": "eff86d62bd4a71ac0587a02c21d5a67ecea595adf180a151b934474af1f83110",
+      "assertions": "status 07"
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P42 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

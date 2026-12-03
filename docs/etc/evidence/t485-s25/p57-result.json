@@ -1,0 +1,147 @@
+{
+  "task": "T485 S25 P57",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR907/1109/1130/1135/1441/1547",
+  "nextPendingRepair": "DIR481/1431 Win95 menu; DIR648 VM reuse; DIR1048/1049 TSR; DIR1329 XP USER validator.",
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 15,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 277,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static-and-live-root-write": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "linked-archive-input": 2,
+    "manual": 120,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 148,
+    "retired-producer-candidate": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 71,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 62,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 165
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 907,
+      "path": "test/mvdm-host/vdmredir/redirector_netapi_provider_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current redirector-providers worker fixture",
+      "direct_inputs": "Original vrputil.c and vrnmpipe.c, actual local named-pipe handles",
+      "xp_contract": "Keep original error mapping, DOS network-name conversion, pipe classification, two-way synchronous I/O and registration lifetime",
+      "evidence": "29 assertions passed. The fixture initializes the existing cancellation lock because it does not execute the guest loader. Shut down both real handles and removed the registration."
+    },
+    {
+      "order": 1109,
+      "path": "test/observation/native_console_observer.c",
+      "status": "retired",
+      "entry_or_consumer": "No independent caller; former inclusion by worker_thread_snapshot.c",
+      "direct_inputs": "Fixed flat O:/WINNT launch removed; stack and module sampling moved into its sole current consumer",
+      "xp_contract": "Native Console workload testing stays in the current startup observer test family; stack and wait-chain evidence retained",
+      "evidence": "Built the retained snapshot x86 and verified modules, thread registers and wait chain of a test-owned target. No historical root access."
+    },
+    {
+      "order": 1130,
+      "path": "test/observation/ntvwm_console_state_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current x64 hidden native Console-state test",
+      "direct_inputs": "Genuine Console input queue, existing NTVWM record write/capture provider",
+      "xp_contract": "Verify the complete movement, press and release order including coordinates and event flags",
+      "evidence": "Exact x64 hidden-console test exited 0. Separate presentational geometry target checked 80x50 and 133 total assertions."
+    },
+    {
+      "order": 1135,
+      "path": "test/observation/ntvwm_mouse_probe.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached client; assertions retained in the existing native input and geometry fixtures",
+      "direct_inputs": "Native Console-state input queue and independent x86 NTVWM text-frame fixture",
+      "xp_contract": "Movement-before-click, exact native record and release semantics, 80x50 grid bounds",
+      "evidence": "Both current component boundaries passed independently. No new end-to-end HWND-to-native-process test claimed."
+    },
+    {
+      "order": 1441,
+      "path": "test/observation/worker_thread_snapshot.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing standalone x86 thread snapshot diagnostic",
+      "direct_inputs": "DbgHelp, ToolHelp and Wait Chain Traversal on a test-owned process",
+      "xp_contract": "Keep bounded module and stack reports and wait-chain diagnostics without starting a fixed product path",
+      "evidence": "Compiled warning-clean for project source. The test witnessed live module, x86 thread and real wait-chain records, rejected PID zero, and cleaned up the test child."
+    },
+    {
+      "order": 1547,
+      "path": "test/opennt-host/t263_s8_host_mirror_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Assertions migrated to current redirector-providers target",
+      "direct_inputs": "Original utility and synchronous named-pipe paths still selected. Obsolete initialization test provider no longer exists.",
+      "xp_contract": "Preserve route classification, error/status conversion, send/receive and association cleanup",
+      "evidence": "Current fixture passed all preserved cases. The removed runtime_vr_initialized_provider contract is not reintroduced."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "Original isolated pipe fixture crashed outside the guest loader until the existing synchronous lock was initialized. Final test-only correction passed."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p57/dir1109-test.log": {
+      "sha256": "da5d30cbd028d08556ce668f84d7b32e9cbaddaa52c562cd9072191830bd0c53",
+      "assertions": "Exact x86 module, register and wait-chain assertions on test-owned child."
+    },
+    "build/t485-s25/p57/dir1109-snapshot.log": {
+      "sha256": "72cdeb36f8ce98c70748402a7a4766fb692e64f11602b452aa83d3d148cd8389",
+      "assertions": "Actual observation, not a mocked process or verifier output only."
+    },
+    "build/t485-s25/p57/dir1135-test.log": {
+      "sha256": "fa5213d8bc4ab1538faf0b151e626ff19405cc5c7d34282d9f83c34763e7212c",
+      "assertions": "Hidden Win32 Console input buffer, record order and modes."
+    },
+    "build/t485-s25/p57/dir1135-frame.log": {
+      "sha256": "0bb3a7ea22b088ecc31841b3f4ba84200b95b2a0b6fb3a8555086bdcd68e394a",
+      "assertions": "Actual NTVWM frame generation and 80x50 mouse geometry."
+    },
+    "build/t485-s25/p57/dir1547-test-final.log": {
+      "sha256": "584cb1ac81213fc7635ae826cd5965b67c0844972cfd0741f8aca3d25ed2cca5",
+      "assertions": "Real compiled redirector paths, both directions of pipe transfer, error and path normalization."
+    }
+  },
+  "fullEvidence": "P57 ran affected targeted fixture builds and checks. The shared include-root change resolves to the same checkout. No Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

@@ -2841,6 +2841,11 @@ Archived proposal records (historical rationale, not executable plans):
 
 - [S24 closure and S25 handoff](evidence/t485-s24/closure.md).
 - [S25 P1 XP control colour contract](evidence/t485-s25/p1.md).
+- [S25 non-production audit and P26 results](evidence/t485-s25/nonproduction-audit.md).
+- [S25 old DEM and COMMAND fixtures](evidence/t485-s25/nonprod-dem-command-fixtures.md).
+- [S25 add-on and workflow audit](evidence/t485-s25/nonprod-addon-workflow.md).
+- [S25 broker package contract and retired seams](evidence/t485-s25/nonprod-broker-package.md).
+- [S25 retired executor and ledger fixtures](evidence/t485-s25/nonprod-retired-executor-fixtures.md).
 - [S25 P2 XP Console handle classification](evidence/t485-s25/p2.md).
 - [S25 P3 XP completion-record contract](evidence/t485-s25/p3.md).
 - [S25 P4 USER32 registration identity](evidence/t485-s25/p4.md).
@@ -2947,3 +2952,4 @@ Archived proposal records (historical rationale, not executable plans):
 [Combo initialization owner audit](evidence/t485-s26/comboini-review.md).
 
 [S26 P20 receipt](evidence/t485-s26/p20-result.json).
+- [S26 P21 main baseline integration](evidence/t485-s26/p21-main-baseline.md).

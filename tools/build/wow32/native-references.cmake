@@ -15,7 +15,7 @@ foreach(pair IN ITEMS "query|wow_native_query_contract.c" "queue|wow_native_queu
   add_custom_target(wow-native-${kind} DEPENDS "${output}")
 endforeach()
 # Selected product objects are inspected, never linked into the native control.
-add_dependencies(wow-native-query original_wusercli original_wuwind original_walias original_wuser)
+add_dependencies(wow-native-query original_wusercli original_wuwind original_walias original_wuser original_wowit)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/native-query-objects.txt"
-  CONTENT "$<TARGET_OBJECTS:original_wusercli>\n$<TARGET_OBJECTS:original_wuwind>\n$<TARGET_OBJECTS:original_walias>\n$<TARGET_OBJECTS:original_wuser>\n")
+  CONTENT "$<TARGET_OBJECTS:original_wusercli>\n$<TARGET_OBJECTS:original_wuwind>\n$<TARGET_OBJECTS:original_walias>\n$<TARGET_OBJECTS:original_wuser>\n$<TARGET_OBJECTS:original_wowit>\n")
 add_custom_target(wow-native-references DEPENDS wow-native-query wow-native-queue)

@@ -19,12 +19,15 @@ claim that instrumentation has zero timing or translation-cache effect.
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.
 - Run `test/integration/verify-dos-identity-pair.ps1` with `-BaselineRoot`
-  pointing to the approved guest-media package and `-Observer` pointing to
-  the current console startup observer. It builds and stages a fresh
+  pointing to the approved guest-media package, `-Observer` pointing to
+  the current console startup observer and `-InstallSource` pointing to
+  the Win31 installation to copy. It builds and stages a fresh
   manifest-bound diagnostic package and prepares the guest copy through CMD.
 - Run `-DosOnly 1 -Run <label>` and `-DosOnly 0 -Run <label>` serially. Each uses
-  its own O:/tmp/i311 or i310 copy, disables both addon device entries,
-  and reuse the existing private-desktop Win31 matrix runner. The independent
+  its own short O:/tmp copy, disables both addon device entries,
+  retains the copied startup devices, and reuses the existing private-desktop
+  Win31 matrix runner. The Win16 controller reads the final `ALL.DON` marker
+  by its DOS 8.3 name. The independent
   Win16 controller opens two interactive COMMAND prompts and types A.COM then
   B.COM. The independent DOS fixtures report role, PSP and INT2F/1683 VM ID.
   A is released first; B remains live until its separate release file appears.

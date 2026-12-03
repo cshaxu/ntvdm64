@@ -1475,12 +1475,13 @@ static VOID window_trace(HWND window, UINT message, LONG result,
     const char *stage, DWORD error)
 {
     char path[MAX_PATH], line[176];
-    DWORD bytes, written;
+    DWORD bytes, written, path_length;
     HANDLE file;
     LONG native_procedure;
 
-    if (!GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path,
-            sizeof(path))) return;
+    path_length = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path)) return;
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return;

@@ -35,28 +35,22 @@ Microsoft binary content are embedded in it. ABI research uses the repository's
 `doswow.h`/`demfile.c`, and the owner's existing retail Windows probe evidence.
 No new external source or redistribution rights are introduced.
 
-`test/integration/prepare-sftcon.ps1` assembles the driver/probe under
-`build/.ninja/addon/sftcon` and prepares a fresh installation under
-`O:\winnt\tests\SFT31` from `O:\W31`. Run it in an owned background process.
-It checks exact input hashes, restores the two SFT probes and verifies retail
-identity (KRNL386 retains the separately required classification byte).
-It rebases installation paths and creates independent PIFs, with DOSONLY=0.
-The original installation remains unchanged. The copied WIN.CMD launches:
+Use [run-sftcon.ps1](../../../test/integration/run-sftcon.ps1) in an owned
+background `pwsh` process with an available private desktop. Supply
+`-PackageRoot`, `-Observer` and a fresh `-OutputRoot` under repository `build`.
 
-- no argument: enhanced mode;
-- `/S`: standard mode;
-- `/TEST`: DOS driver probe.
+- `-Case SFTTEST` and `-Case NODRIVER` run the same authored DOS probe in
+  separate package stages. They require `SFT.OK` phase 6 and `SFT.BAD` phase 1
+  respectively, plus a normal launcher exit. The release manifest identifies
+  the drivers and the probe build uses the `guest-api` CMD target.
+- `-Case WINSTD` and `-Case WIN386` also take `-InstallSource` and optional
+  `-ProbeInstallRoot`. They run the common Win31 startup gate with the current
+  profile, which loads KRNLEXEC before SFTCON and preserves the source Windows
+  kernel bytes.
 
-The bounded private-desktop runner is `test/integration/run-sftcon.ps1`.
-Cases are SFTTEST, NODRIVER, WINSTD and WIN386. It must run in a desktop-capable
-background pwsh process; it uses the existing console observer and only
-dismisses recognized unavailable-serial-port dialogs for the selected worker.
-Win16 witnesses temporarily start through WIN.INI and restore that file and
-AUTOEXEC.NT in `finally`. Existing result markers are rejected, not reused.
-
-See [test evidence](../../../docs/etc/evidence/sftcon-win31-test.md) for exact
-identities, actual passes and retained failed attempts. Owner requested publication on 2026-12-02. The normal addon build now includes
-SFTCON; manual acceptance of the updated Setup packages remains pending.
+[Historical test evidence](../../../docs/etc/evidence/sftcon-win31-test.md)
+describes the earlier patched-input experiment. The current runner uses the
+published drivers and unmodified guest Windows files.
 
 Build with `build.cmd [output-sys]` in this directory, or
 `tools/build-addon.cmd sftcon`. The optional argument copies the result; the

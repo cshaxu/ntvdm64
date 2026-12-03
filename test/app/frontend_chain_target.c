@@ -12,6 +12,7 @@
 #include "../broker/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "common/protocol/version.h"
+#include "common/protocol/management.h"
 #include "common/base_srv/base_rpc_client.h"
 
 PVOID CsrPortHeap;
@@ -44,7 +45,9 @@ static BOOL dos_records(PCWSTR report, unsigned stage, PCWSTR phase)
     if (error || (!count && stage != 1)) goto done;
     swprintf_s(path, ARRAYSIZE(path), L"%ls.records-%u-%ls", report, stage, phase);
     if (_wfopen_s(&file, path, L"w")) goto done;
+    if (count) fprintf(file, "EPOCH %llu\n", (unsigned long long)rows[0].key.instance);
     for (i = 0; i < count; ++i) {
+        if (rows[i].key.category != MANAGEMENT_WORKER) continue;
         fprintf(file, "RECORD %lu %lu %lu %lu %lu %ls\n", rows[i].process_id,
             rows[i].task, rows[i].kind, rows[i].state, rows[i].stack_depth, rows[i].image);
     }
@@ -112,7 +115,8 @@ static BOOL topology(PCWSTR report, unsigned stage, BOOL continuous)
     DWORD count = 0, first_pid = 0; FILE *events = NULL, *log = NULL;
     char phase[32], kind; unsigned index; unsigned long pid, owner, gen, child, result;
     if (!GetModuleFileNameW(NULL, image, ARRAYSIZE(image))) return FALSE;
-    slash = wcsrchr(image, L'\\'); if (!slash) return FALSE; *slash = 0;
+    slash = wcsrchr(image, L'\\'); if (!slash) return FALSE;
+    if (!continuous) *slash = 0;
     slash = wcsrchr(image, L'\\'); if (!slash) return FALSE;
     wcscpy_s(slash+1, ARRAYSIZE(image)-(size_t)(slash+1-image), L"ntcon.exe");
     file = CreateFileW(image, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,

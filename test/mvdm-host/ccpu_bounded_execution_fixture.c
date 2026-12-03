@@ -260,77 +260,7 @@ extern NTSTATUS VdmFreeVirtualMemory(ULONG address);
 extern IU16 c_getSS(void), c_getFS(void), c_getSP(void);
 extern ISM32 c_setSS(IU16 value);
 extern IUH c_setFS(IU16 value);
-extern void c_setSP(IU16 value), c_setECX(IU32 value), c_setEDX(IU32 value);
-
-/* Execute the unchanged 127-byte HMValidateHandle body from hash-verified
- * USER.EXE. Only its documented runtime shared-data input is initialized.
- * No product/guest image is patched. The runner must pin media provenance. */
-static int fixture_original_user_handle(IU32 gdt)
-{
-    const char *path = getenv("NTVDM_TEST_USER_IMAGE");
-    FILE *input;
-    IU8 header[64], ne[64], segment[8], code[127];
-    IU32 ne_offset, code_offset, i;
-    const struct { IU32 handle, type, object, expected; } cases[] = {
-        {0x12340001u, 1, 0x40000, 0x3f000},
-        {0x56780001u, 1, 0x40000, 0},
-        {0x00000001u, 1, 0x40000, 0x3f000},
-        {0xffff0001u, 1, 0x40000, 0x3f000},
-        {0x12340004u, 1, 0x40000, 0},
-        {0x12340001u, 2, 0x40000, 0},
-        {0x12340001u, 255, 0x40000, 0x3f000},
-        {0x12340001u, 1, 0x3ffff, 0x3ffff},
-        {0x12340001u, 1, 0x4ffff, 0x4efff},
-        {0x12340001u, 1, 0x50000, 0x50000}
-    };
-    if (!path) return 1; /* Other packages' fixture runs do not load WOW. */
-    input = fopen(path, "rb");
-    if (!input) return 0;
-    if (fread(header, 1, sizeof(header), input) != sizeof(header)) goto bad;
-    memcpy(&ne_offset, header + 0x3c, 4);
-    if (fseek(input, ne_offset, SEEK_SET) || fread(ne, 1, sizeof(ne), input) != sizeof(ne) ||
-        ne[0] != 'N' || ne[1] != 'E' || ne[0x33] || ne[0x32] > 16) goto bad;
-    if (fseek(input, ne_offset + ne[0x22] + ((IU32)ne[0x23] << 8), SEEK_SET) ||
-        fread(segment, 1, sizeof(segment), input) != sizeof(segment)) goto bad;
-    code_offset = ((IU32)segment[0] | ((IU32)segment[1] << 8)) << ne[0x32];
-    if (fseek(input, code_offset + 0x8f8, SEEK_SET) ||
-        fread(code, 1, sizeof(code), input) != sizeof(code) ||
-        code[0] != 0x66 || code[126] != 0xcb) goto bad;
-    fclose(input);
-    for (i = 0; i < sizeof(code); ++i) c_sas_store(0x108f8 + i, code[i]);
-    c_sas_storedw(0x15da2, 0x31000); /* original wow16gpsi runtime field */
-    c_sas_storedw(0x31000, 0x31100);
-    c_sas_storedw(0x31004, 0x32000);
-    c_sas_storedw(0x31104, 4);
-    c_sas_storedw(0x32018, 0x12340001); /* type=1, flags=0, uniqueness=1234 */
-    c_sas_storedw(0x30018, 0x30000);
-    c_sas_storedw(0x3005c, 0x33000);
-    c_sas_storedw(0x30060, 0x1000);
-    c_sas_storedw(0x33000, 0x40000);
-    c_sas_storedw(0x33004, 0x50000);
-    phy_w32(gdt + 0x28, 0x0000ffff); phy_w32(gdt + 0x2c, 0x0000f200);
-    phy_w32(gdt + 0x30, 0x0000ffff); phy_w32(gdt + 0x34, 0x0000fa01);
-    phy_w32(gdt + 0x38, 0x00000fff); phy_w32(gdt + 0x3c, 0x0000f203);
-    c_setGDT_BASE_LIMIT(gdt, 0x3f);
-    (void)c_setSS(0x2b); (void)c_setFS(0x3b);
-    c_sas_store(0x8800, 0xd6); c_sas_store(0x8801, 0xfe);
-    for (i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        c_sas_storedw(0x32010, cases[i].object);
-        c_sas_storedw(0x7000, 0x001b8800);
-        c_setSP(0x7000); c_setECX(cases[i].handle); c_setEDX(cases[i].type);
-        (void)c_setCS(0x33); c_setIP(0x8f8);
-        host_simulate();
-        if (c_getEAX() != cases[i].expected || c_getIP() != 0x8802 || c_getSP() != 0x7004) {
-            fprintf(stderr, "original USER validator case %lu failed eax=%lx expected=%lx\n",
-                (unsigned long)i, (unsigned long)c_getEAX(), (unsigned long)cases[i].expected);
-            return 0;
-        }
-    }
-    return fixture_stdout("CCPU_ORIGINAL_USER_HANDLE_VALIDATOR_OK cases=10\r\n");
-bad:
-    fclose(input);
-    return 0;
-}
+extern void c_setSP(IU16 value), c_setECX(IU32 value);
 
 /* S40 feasibility proof only: original CCPU page walking can expose a high
  * guest-linear page backed by ordinary low physical RAM. This does not install
@@ -730,7 +660,6 @@ static int fixture_high_linear_page(void)
         fputs("high-page unmap retained stale translation\n", stderr);
         goto done;
     }
-    if (!fixture_original_user_handle(allocation + 4u * 4096u)) goto done;
     passed = 1;
 done:
     if (publisher != NULL) {

@@ -1,0 +1,103 @@
+{
+  "task": "T485 S25 P27",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "retestedFullGates": [
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 46956,
+      "CleanupMs": 522,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 40497,
+      "CleanupMs": 475,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "inventoryStatus": {
+    "active-carried": 3,
+    "active-source-reviewed": 152,
+    "active-static": 74,
+    "confirmed-stale": 5,
+    "declared-host-fixture": 3,
+    "detached-disposition-pending": 13,
+    "detached-manual": 7,
+    "disposition-pending": 81,
+    "full-evidence-reused": 6,
+    "implicit-input-port": 1,
+    "isolation-port": 5,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 4,
+    "linked-archive-input": 1,
+    "linked-historical-input": 1,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 2,
+    "pending": 1271,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retire-candidate": 1,
+    "retired": 44,
+    "runtime-evidence-reused": 22,
+    "source-reviewed": 138,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 6,
+    "verified-repaired": 27,
+    "verified-static-defect": 6
+  },
+  "retiredThisBatch": [
+    "test/adapter-mvdm-host-out/softpc/t359_s2_sas_store_fixture_stubs.c",
+    "test/adapter-mvdm-host-out/win32/ntioapi-storage-unavailable-fixture.c",
+    "test/adapter-mvdm-host-out/win32/serial-endpoint-unavailable-fixture.c",
+    "test/adapter-mvdm-host-out/wow/native_window_thread_exit_probe.c",
+    "test/adapter-mvdm-host-out/wow/t291_s3_wow_callback_transaction_fixture.c",
+    "test/adapter-mvdm-host-out/wow/wow_dialog_edit_memory_fixture.c",
+    "test/app/byob_identity_test.c",
+    "test/app/byob_launch_declaration_test.c",
+    "test/app/byob_launch_plan_test.c",
+    "test/app/byob_target_selection_test.c",
+    "test/integration/fixtures/t232-s1-host-handle-manager-fixture.c",
+    "test/integration/fixtures/t245_s14_command_bootstrap_observation_fixture.c",
+    "test/integration/fixtures/t245_s17_command_current_dir_observation_fixture.c",
+    "test/integration/fixtures/t245_s18_dem_open_observation_fixture.c",
+    "test/integration/fixtures/t258-s1-guest-pointer-manager-fixture.c",
+    "test/integration/verify-win101-deployed-smoke.ps1",
+    "test/observation/publish-win101-repair.ps1"
+  ],
+  "verifiedThisBatch": [
+    "test/integration/verify-win16-directory-probe.ps1",
+    "test/observation/prepare-win101-image-test.ps1",
+    "test/compat/ntioapi_facade_test.c",
+    "test/mvdm-host/vdm_control_test.c",
+    "tools/audit/Invoke-ProductVerification.ps1",
+    "tools/audit/Verify-CommandExitStatus.ps1",
+    "test/adapter-mvdm-host-out/wow/wow_edit_drawing_resources_fixture.c",
+    "tools/build/wow-controls/units.cmake",
+    "test/observation/isolated_package_cleanup.ps1",
+    "test/broker/verify-package-fresh-stage.ps1",
+    "test/broker/verify-package-identity.ps1",
+    "test/broker/verify-package-isolation.ps1",
+    "test/broker/verify-package-session-isolation.ps1",
+    "test/integration/prepare-sftcon.ps1",
+    "test/integration/run-sftcon.ps1",
+    "tools/build/fixtures/guest-probes.cmake",
+    "src/addon/sftcon-sys/README.md"
+  ],
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

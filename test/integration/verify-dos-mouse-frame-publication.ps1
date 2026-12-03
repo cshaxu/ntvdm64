@@ -1,40 +1,55 @@
 param(
     [Parameter(Mandatory=$true)][string]$RuntimeRoot,
     [Parameter(Mandatory=$true)][string]$Observer,
+    [Parameter(Mandatory=$true)][string]$DiagnosticWorker,
     [Parameter(Mandatory=$true)][string]$ReportRoot,
-    [ValidateSet('Mouse','Registers','Route')][string]$Case='Mouse',
-    [string]$GuestPath='O:\winnt\tests\MCTEXT.COM'
+    [ValidateSet('Mouse','Registers','Route')][string]$Case='Mouse'
 )
 $ErrorActionPreference='Stop'
-$runtime=(Resolve-Path $RuntimeRoot).Path
-$observerPath=(Resolve-Path $Observer).Path
-$reports=(Resolve-Path $ReportRoot).Path
-$build=(Resolve-Path (Join-Path $PSScriptRoot '../../build')).Path+'\'
-if(!$reports.StartsWith($build,[StringComparison]::OrdinalIgnoreCase)){throw 'Reports must remain below build/'}
-if(Test-Path Z:\){throw 'Z already in use'}
-if(@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'").Count){throw 'Existing broker; no test takeover'}
-function Stop-TestPackage {
-    Get-CimInstance Win32_Process | Where-Object {
-        $_.ExecutablePath -and [IO.Path]::GetDirectoryName($_.ExecutablePath) -in @($runtime,'Z:\') -and
-        $_.Name -in @('run16.exe','ntsrv.exe','ntvdm.exe','ntcon.exe','ntvwm.exe')
-    } | ForEach-Object {Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue}
+$source=(Resolve-Path -LiteralPath $RuntimeRoot).Path
+$observerPath=(Resolve-Path -LiteralPath $Observer).Path
+$worker=(Resolve-Path -LiteralPath $DiagnosticWorker).Path
+$reports=[IO.Path]::GetFullPath($ReportRoot)
+$build=(Resolve-Path "$PSScriptRoot/../../build").Path+'\'
+if(!$reports.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $reports)){
+    throw 'Require a fresh repository-build evidence directory'
 }
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+. "$PSScriptRoot/../observation/console_wire_diagnostic.ps1"
+$guestName=switch($Case){Mouse {'MCTEXT.COM'} Registers {'CURSOR.COM'} Route {'MCROUTE.COM'}}
+$guest=(Resolve-Path -LiteralPath (Join-Path $build ".ninja/fixtures-x86/guest-probes/api/$guestName")).Path
+$hookName='mouse-hook.dll'
+$testFiles=@($guest)
+if($Case -eq 'Route'){$testFiles+=(Resolve-Path -LiteralPath (Join-Path $build ".ninja/fixtures-x64/mouse-tools/$hookName")).Path}
+$null=New-Item -ItemType Directory $reports
+Assert-TestEnvironment $observerPath @('private-desktop') (Join-Path $reports 'environment.txt')
+$diagnostic=New-ConsoleWireDiagnosticPackage $source $worker $observerPath $reports
 $prefix=Join-Path $reports 'mouse'
-if(Test-Path "$prefix.txt"){throw 'Fresh reports required'}
-& subst.exe Z: $runtime
-if($LASTEXITCODE){throw 'SUBST failed'}
+$runtime=$null;$scope=$null
 try {
+    $runtime=New-PhysicalRuntimeStage $diagnostic -FreshPackageIdentity -TestFiles $testFiles
+    $scope=New-IsolatedPackageScope $runtime
+    Save-IsolatedPackageManifest $runtime (Join-Path $reports 'staged-manifest.json')
+    $binary=Get-PackageBinaryRoot $runtime
     $start=[Diagnostics.ProcessStartInfo]::new($observerPath)
     $start.UseShellExecute=$false;$start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+    $start.WorkingDirectory=$runtime
+    foreach($key in @($start.Environment.Keys)){
+        if($key.StartsWith('MVDM_OBSERVER_',[StringComparison]::OrdinalIgnoreCase)){$null=$start.Environment.Remove($key)}
+    }
+    $start.Environment['PATH']=$binary+';'+(Join-Path $env:SystemRoot 'System32')
     $start.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+    $start.Environment['MVDM_OBSERVER_OWN_JOB']='1'
+    $start.Environment['MVDM_OBSERVER_INITIAL_GEOMETRY']='80,30'
     $start.Environment['MVDM_OBSERVER_WINDOW_INPUT']='1'
     $start.Environment['MVDM_OBSERVER_TEXT_CURSOR']='1'
     $start.Environment['MVDM_TEST_CONSOLE_WIRE_PATH']=$prefix
     if($Case -eq 'Route'){
-        $start.Environment['MVDM_OBSERVER_MOUSE_HOOK']='O:\winnt\tests\S7MOUSE.dll'
+        $start.Environment['MVDM_OBSERVER_MOUSE_HOOK']=Join-Path $runtime "tests/$hookName"
         $start.Environment['MVDM_OBSERVER_MOUSE_RETIRE']='1'
     }
-    foreach($arg in @('Z:\run16.exe','Z:\',"$prefix.txt",'--observation-timeout-ms','60000',$GuestPath)){$start.ArgumentList.Add($arg)}
+    foreach($arg in @((Join-Path $binary 'run16.exe'),$runtime,"$prefix.txt",'--observation-timeout-ms','60000',
+        (Join-Path $runtime "tests/$guestName"))){$start.ArgumentList.Add($arg)}
     $process=[Diagnostics.Process]::Start($start)
     try {
         if(!$process.WaitForExit(65000)){throw 'Observer timeout'}
@@ -42,8 +57,9 @@ try {
         $screen=Get-Content "$prefix.txt.console.txt" -Raw
         $caf=Get-Content "$prefix.txt.caf.txt" -Raw
         $marker=switch($Case){Mouse {'CURSOR-TEXT-PASS'} Registers {'CURSOR-REGISTERS-PASS'} Route {'CURSOR-ROUTE-PASS'}}
-        if($process.ExitCode -or $report -notmatch 'result=exited' -or $report -notmatch 'exit=0x00000000' -or
-            $screen -notmatch $marker -or $caf -notmatch 'caf-visible-window=1' -or $caf -notmatch 'result=pass error=0'){
+        if($process.ExitCode -or $report -notmatch '(?m)^result=exited\r?$' -or $report -notmatch '(?m)^exit=0x00000000\r?$' -or
+            $screen -notmatch $marker -or $caf -notmatch '(?m)^caf-visible-window=1\b' -or
+            $caf -notmatch '(?m)^result=pass stage=verify-owner error=0\r?$'){
             throw 'Actual Window/guest cursor probe failed'
         }
         # MCTEXT's unchanged blank cells at (20,10)/(21,10) are 0720.
@@ -86,5 +102,11 @@ try {
         "PASS actual Window text frames $Case ordered states, without intervening guest text output; frames=$count" |
             Set-Content "$prefix-assertions.txt"
         Get-Content "$prefix-assertions.txt"
-    }finally{$process.Dispose()}
-}finally{Stop-TestPackage; & subst.exe Z: /d}
+    }finally{
+        if(!$process.HasExited){$process.Kill();$null=$process.WaitForExit(5000)}
+        $process.Dispose()
+    }
+}finally{
+    if($scope){Stop-IsolatedPackageScope $scope}
+    if($runtime){Remove-PhysicalRuntimeStage $runtime}
+}

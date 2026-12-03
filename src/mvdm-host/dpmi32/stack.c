@@ -390,8 +390,15 @@ SimulateCallWithIretFrame(
 }
 
 VOID
-SimulateIret(
-    IRET_BEHAVIOR fdsp
+SimulateIret(IRET_BEHAVIOR fdsp)
+{
+    SimulateIretWithWidth(fdsp, Frame32);
+}
+
+#line 377
+VOID
+SimulateIretWithWidth(
+    IRET_BEHAVIOR fdsp, BOOL WideFrame
     )
 /*++
 
@@ -437,7 +444,7 @@ Arguments:
         Flags = *(PWORD16)(VdmStackPointer - 2);
 
     } else {
-        if (Frame32 && (fdsp!=PASS_CARRY_FLAG_16)) {
+        if (WideFrame && (fdsp!=PASS_CARRY_FLAG_16)) {
             if (SEGMENT_IS_BIG(SegSs)) {
                 VdmSp = getESP();
             } else {

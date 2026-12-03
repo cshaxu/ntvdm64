@@ -11,7 +11,7 @@
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 #include <stdio.h>
 #include <string.h>
-static unsigned errors, callbacks, nested, rejected, destroyed, vetoed;
+static unsigned errors, callbacks, nested, rejected, destroyed, vetoed, name_messages;
 static wow_class_lookup_context context;
 static ATOM atom;
 static HINSTANCE instance;
@@ -19,7 +19,7 @@ static const char name[] = "S40_NATIVE_CREATE_BINDING";
 static DWORD class_words[2] = {0x12340056, 0x11223344};
 static HHOOK veto_hook;
 static BOOL veto;
-static unsigned mdi_created;
+static unsigned mdi_created, early_minmax;
 static wow_window_words_binding *rejected_borrow, *vetoed_borrow;
 static DWORD WINAPI raising_callback(HWND window, UINT message, UINT wp,
     LONG lp, DWORD procedure, PVOID words)
@@ -102,6 +102,7 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     DWORD *wc = wow_window_class_words_value(borrow);
     LONG result;
     ++callbacks;
+    if (message == WM_GETTEXT || message == WM_GETTEXTLENGTH) ++name_messages;
     CHECK(procedure == (WOW_WINDOW_PROC_TAG | 0x01234567u) && borrow);
     CHECK(wc && wc[0] == class_words[0] && wc[1] == class_words[1]);
     CHECK(words == wow_window_words_value(borrow));
@@ -109,6 +110,8 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     CHECK(fixture_creation_objects.entries[LOWORD(window)].phead==wow_window_words_cleanup_value(borrow));
     CHECK(fixture_creation_objects.entries[LOWORD(window)].wUniq==HIWORD(window));
     CHECK(words->hModule == instance);
+    if (message == WM_GETMINMAXINFO && !GetWindowLongPtrA(window, GWLP_USERDATA))
+        ++early_minmax;
     if (message == WM_NCCREATE) {
         CREATESTRUCTA *cs = (CREATESTRUCTA *)lp;
         ULONG_PTR identity = (ULONG_PTR)cs->lpCreateParams;
@@ -219,6 +222,8 @@ static void verify_creation_encoding(HWND window, BOOL expected)
     wow_window_words_release(borrow);
 }
 
+static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borrow);
+
 static void verify_mdi_creation(void)
 {
     HWND frame, client, child;
@@ -244,7 +249,15 @@ static void verify_mdi_creation(void)
     words.hMod16 = 6;
     child = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &request, &words, &target);
     CHECK(child != NULL);
-    if (child) verify_creation_encoding(child, TRUE);
+    if (child) {
+        wow_window_words_binding *borrow = wow_window_words_acquire(child);
+        verify_creation_encoding(child, TRUE);
+        CHECK(borrow != NULL);
+        if (borrow) {
+            verify_refreshed_child_id(child, borrow);
+            wow_window_words_release(borrow);
+        }
+    }
     if (child) { CHECK(GetParent(child) == client); CHECK(DestroyWindow(child)); }
     CopyMemory(&wide, &request, sizeof(wide));
     wide.lpszClass = L"S40_NATIVE_CREATE_BINDING"; wide.lpszName = L"";
@@ -275,6 +288,142 @@ static void verify_mdi_creation(void)
     CHECK(mdi_created == 3);
     CHECK(DestroyWindow(frame));
 }
+typedef struct name_reader_case {
+    wow_window_words_binding *binding;
+    HANDLE short_seen, long_seen;
+    volatile LONG stop, reads, errors;
+} name_reader_case;
+
+static DWORD WINAPI name_reader_thread(void *parameter)
+{
+    name_reader_case *test = parameter;
+    for (;;) {
+        PWND state = wow_window_words_lock_client_name(test->binding);
+        BOOL valid = state != NULL;
+        ULONG chars = 0;
+        if (state) {
+            ULONG i;
+            WCHAR expected;
+            chars = state->strName.Length / sizeof(WCHAR);
+            expected = chars == 300 ? L'X' : L'Y';
+            valid = (chars == 300 || chars == 600) && !state->strName.bAnsi &&
+                state->strName.Buffer &&
+                state->strName.MaximumLength >= (chars + 1) * sizeof(WCHAR);
+            if (valid) {
+                for (i = 0; i < chars; ++i)
+                    if (state->strName.Buffer[i] != expected) valid = FALSE;
+                if (state->strName.Buffer[chars] != 0) valid = FALSE;
+            }
+            wow_window_words_unlock_client_name(test->binding);
+        }
+        if (!valid) InterlockedIncrement(&test->errors);
+        InterlockedIncrement(&test->reads);
+        if (valid) SetEvent(chars == 300 ? test->short_seen : test->long_seen);
+        if (InterlockedCompareExchange(&test->stop, 0, 0)) return 0;
+        SwitchToThread();
+    }
+}
+
+static void name_concurrency_case(HWND window, wow_window_words_binding *binding)
+{
+    name_reader_case test = {0};
+    WCHAR short_name[301], long_name[601];
+    HANDLE thread;
+    PWND name_state;
+    unsigned i, before = name_messages;
+    WCHAR *unchanged = NULL;
+    ULONG length = 17, capacity = 23;
+    wow_user_borrow_scope scope;
+    if (!wow_user_borrow_enter(&scope)) {
+        CHECK(FALSE);
+        return;
+    }
+    for (i = 0; i < 300; ++i) short_name[i] = L'X';
+    short_name[300] = 0;
+    for (i = 0; i < 600; ++i) long_name[i] = L'Y';
+    long_name[600] = 0;
+    CHECK(SetWindowTextW(window, short_name));
+    SetLastError(0x7654);
+    CHECK(wow_window_client_refresh(window));
+    CHECK(GetLastError() == 0x7654);
+    CHECK(!wow_window_client_capture_name(NULL, &unchanged, &length, &capacity));
+    CHECK(!unchanged && length == 17 && capacity == 23);
+    test.binding = binding; /* Caller's reference outlives the joined reader. */
+    test.short_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
+    test.long_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
+    CHECK(test.short_seen && test.long_seen);
+    if (!test.short_seen || !test.long_seen) goto close_events;
+    thread = CreateThread(NULL, 0, name_reader_thread, &test, 0, NULL);
+    CHECK(thread != NULL);
+    if (!thread) goto close_events;
+    CHECK(WaitForSingleObject(test.short_seen, 10000) == WAIT_OBJECT_0);
+    CHECK(SetWindowTextW(window, long_name));
+    CHECK(wow_window_client_refresh(window));
+    CHECK(WaitForSingleObject(test.long_seen, 10000) == WAIT_OBJECT_0);
+    for (i = 0; i < 100; ++i) {
+        CHECK(SetWindowTextW(window, i & 1 ? short_name : long_name));
+        CHECK(wow_window_client_refresh(window));
+    }
+    InterlockedExchange(&test.stop, 1);
+    /* Never return stack storage or release its binding with a live reader. */
+    if (WaitForSingleObject(thread, 10000) != WAIT_OBJECT_0) ExitProcess(3);
+    CHECK(test.reads >= 2 && test.errors == 0);
+    CloseHandle(thread);
+    CHECK(SetWindowTextW(window, L""));
+    CHECK(wow_window_client_refresh(window));
+    name_state = wow_window_words_lock_client_name(binding);
+    CHECK(name_state && !name_state->strName.Length && name_state->strName.Buffer &&
+        !name_state->strName.Buffer[0]);
+    if (name_state) wow_window_words_unlock_client_name(binding);
+    CHECK(SetWindowTextW(window, long_name));
+    CHECK(wow_window_client_refresh(window));
+    CHECK(name_messages == before);
+close_events:
+    if (test.short_seen) CloseHandle(test.short_seen);
+    if (test.long_seen) CloseHandle(test.long_seen);
+    wow_user_borrow_leave_required(&scope);
+}
+static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borrow)
+{
+    static const DWORD ids[] = { 0xfe01, 0, 0xfffffe02 };
+    PWND state, parent_state;
+    HWND parent = GetParent(child);
+    LONG saved_id = GetWindowLongA(child, GWL_ID);
+    unsigned i;
+    wow_user_borrow_scope scope;
+    if (!parent || !wow_user_borrow_enter(&scope)) {
+        CHECK(FALSE);
+        return;
+    }
+    CHECK(wow_window_client_create_state(child, 0x030a, 0,
+        (int)GetClassLongA(child, GCL_CBWNDEXTRA)));
+    state = wow_window_words_client_state_value(borrow);
+    if (!state) {
+        CHECK(FALSE);
+        wow_user_borrow_leave_required(&scope);
+        return;
+    }
+    parent_state = state->spwndParent;
+    for (i = 0; i < ARRAYSIZE(ids); ++i) {
+        WINDOWINFO info = {sizeof(info)};
+        DWORD sampled = 0;
+        SetLastError(ERROR_SUCCESS);
+        (void)SetWindowLongA(child, GWL_ID, (LONG)ids[i]);
+        CHECK(GetLastError() == ERROR_SUCCESS);
+        CHECK(wow_window_client_ensure_state(child));
+        CHECK(wow_window_words_refresh_info(child, borrow, &info, &sampled));
+        CHECK((DWORD)(ULONG_PTR)state->spmenu == ids[i] && sampled == ids[i]);
+        CHECK(GetParent(child) == parent && state->head.h == child &&
+            state->spwndParent == parent_state);
+        CHECK(wow_window_words_client_state_value(borrow) == state);
+    }
+    SetLastError(ERROR_SUCCESS);
+    (void)SetWindowLongA(child, GWL_ID, saved_id);
+    CHECK(GetLastError() == ERROR_SUCCESS);
+    CHECK(wow_window_client_ensure_state(child));
+    wow_user_borrow_leave_required(&scope);
+}
+
 static void verify_counted_dialog_creation(void)
 {
     WCHAR class_text[] = L"S40_NATIVE_CREATE_BINDING";
@@ -333,10 +482,18 @@ static void verify_counted_dialog_creation(void)
             if (state) {
                 CHECK(state->head.h == window && TestWF(state, WFWIN31COMPAT) && !TestWF(state, WFWIN40COMPAT));
                 CHECK(!!TestWF(state, WFANSICREATOR) == ((i & 1) != 0));
+                if (!i) name_concurrency_case(window, borrow);
             }
             CHECK(DestroyWindow(window));
             CHECK(wow_window_words_cleanup_value(borrow)->thread == NULL);
             CHECK(wow_window_words_acquire(window) == NULL);
+            if (!i) {
+                PWND held_name = wow_window_words_lock_client_name(borrow);
+                CHECK(held_name && held_name->strName.Buffer && held_name->strName.Length == 1200 &&
+                    held_name->strName.Buffer[0] == L'Y' && held_name->strName.Buffer[599] == L'Y' &&
+                    held_name->strName.Buffer[600] == 0);
+                if (held_name) wow_window_words_unlock_client_name(borrow);
+            }
             if (backing) {
                 /* Retirement removes identity, not storage still borrowed by
                  * an original control's retained relationship generation. */
@@ -810,6 +967,8 @@ int __cdecl main(void)
     CHECK(veto_hook != NULL); if (!veto_hook) goto done;
     fixture_creation_thread.TIF_flags |= WOW_TASK_TIF_16BIT;
     window = create(1); CHECK(window != NULL);
+    CHECK(early_minmax != 0);
+    fprintf(stderr, "WOW_NATIVE_CREATION_ORDER early_minmax=%u errors=%u\n", early_minmax, errors);
     if (window) CHECK(DestroyWindow(window));
     window = create(3); CHECK(window == NULL);
     if (window) DestroyWindow(window);

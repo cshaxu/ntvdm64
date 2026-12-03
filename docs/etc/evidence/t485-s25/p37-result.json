@@ -1,0 +1,206 @@
+{
+  "task": "T485 S25 P37",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    197,
+    198,
+    199,
+    226,
+    230,
+    231,
+    232
+  ],
+  "nextPendingRepair": 246,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 5,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 5,
+    "detached-review": 9,
+    "disposition-pending": 54,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 114,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 26,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 9,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 74,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_window_words_fixture_heap.h",
+      "status": "retired",
+      "entry_or_consumer": "Current window-borrow and reclaim cases",
+      "direct_inputs": "Actual retained native WOW binding and guest backing",
+      "xp_contract": "Keep current last-release evidence; remove detached private poison controls.",
+      "evidence": "P37 ordinary and exceptional retained backing cases pass and no current consumer references this header."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_window_words_lifetime_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current window-borrow, reclaim and procedure cases",
+      "direct_inputs": "Actual selected WOW binding, valid HWND and exact current backing lease",
+      "xp_contract": "Check nested retention on the live generation and acquired reference through native retirement, including unwind.",
+      "evidence": "P37 three affected native cases exit 0; WOW_NESTED_FINAL_BORROW modes 0 and 1 report errors=0."
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing window-borrow lifecycle test",
+      "direct_inputs": "Actual current WOW native window and CCPU backing owner",
+      "xp_contract": "Check nested ordinary and exceptional borrow, no newly acquired reference after destroy, and backing lifetime through final release.",
+      "evidence": "P37 both nested modes, ordinary/exception and other current window lifecycle cases pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 wow-callback-frame fixture group",
+      "direct_inputs": "Current lease implementation and explicit cdecl worker declaration",
+      "xp_contract": "Assert precise stack balance and provider calls across the stdcall/cdecl boundary.",
+      "evidence": "P37 exit 0 with stack_delta=0 address=3 acquire=2 release=1 errors=0."
+    },
+    {
+      "path": "tools/build/fixtures/CMakeLists.txt",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 wow-callback-frame",
+      "direct_inputs": "Existing x86 fixture graph, exact projected functions and prototype from current lease source",
+      "xp_contract": "Build and retain both portable and mixed-call assertion executables.",
+      "evidence": "P37 x86 current group build and both executables pass."
+    },
+    {
+      "path": "test/app/console_prepend_native_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing x86 native-payload-probes build and Console observer runner",
+      "direct_inputs": "Native historical kernel32 Console input export and a fresh owned Console",
+      "xp_contract": "Verify A prepends to existing B,C and explicitly distinguish unavailable host functionality.",
+      "evidence": "P37 native child exit 0, actual written=1 ready=3 order=0041 0042 0043."
+    },
+    {
+      "path": "test/app/engine_probe.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical subprocess-engine adapter",
+      "direct_inputs": "Obsolete environment, launch plan and unreferenced capability contract",
+      "xp_contract": "Continue actual product startup validation through present guest-media, desktop and COMMAND paths.",
+      "evidence": "No current build or maintained invocation. Exact unchanged detached file retired in P37."
+    },
+    {
+      "path": "test/app/engine_worker_test.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical engine-worker request/cancellation test",
+      "direct_inputs": "Removed private headers and superseded ownership model",
+      "xp_contract": "Use present frontend transport and worker retirement for current request and cleanup semantics.",
+      "evidence": "No current build or maintained invocation. Exact unchanged detached file retired in P37."
+    },
+    {
+      "path": "test/app/frontend_capability_inheritance_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing x86 native-payload-probes build and Console observer runner",
+      "direct_inputs": "Native handle inheritance, private desktop, owned Console and bounded descendants",
+      "xp_contract": "Check direct, CMD and nested rights; hidden helper rebind and child I/O after owner death.",
+      "evidence": "P37 native verifier exits 0 with all five witnesses including helper death 99 and child completion 37."
+    },
+    {
+      "path": "tools/build/fixtures/native-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 native-payload-probes",
+      "direct_inputs": "Existing authored Console prepend and inheritance sources",
+      "xp_contract": "Expose both opt-in host reference executables in the current fixture build.",
+      "evidence": "P37 native-payload-probes builds 0 and both actual reference cases pass."
+    }
+  ],
+  "newTestSupport": [
+    {
+      "path": "test/integration/verify-native-console-reference.ps1",
+      "entry": "Existing native-payload-probes and Console startup observer",
+      "evidence": "P37 Prepend and Inheritance each passed in isolated private desktops.",
+      "sha256": "0676971830da0b1f52c15258120576f554406bb4df4d1c05302209838bcb4939"
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p37/dir198-window-borrow.log": {
+      "sha256": "8a8220df32484fe34a0f90fda5caa2c8022514409daebfffa2355424c8de50fd",
+      "assertions": "Ordinary and exceptional retained backing."
+    },
+    "build/t485-s25/p37/dir198-window-reclaim.log": {
+      "sha256": "87b0a604d09ed7445cd3ba90f44668864e44274b3801ea5c17b00cbc828e0521",
+      "assertions": "Current window reclamation."
+    },
+    "build/t485-s25/p37/dir198-window-procedure.log": {
+      "sha256": "3c329e559623f8afef295f8a0df52d7481815e9a110cf7695240d4ffe4cfb4b0",
+      "assertions": "Current original typed window procedure."
+    },
+    "build/t485-s25/p37/dir199-abi-run.log": {
+      "sha256": "de54ee043df171bcb48ee8daac0b24e838aa196854dc686deb74ae1eb44c7978",
+      "assertions": "Actual x86 stack delta and exact provider counts."
+    },
+    "build/t485-s25/p37/dir226-native-reference-r2/Prepend.txt.console.txt": {
+      "sha256": "7d8cb33bf7a10299f30a572c7c725be8365713298a438fcc2f89c148b83b134e",
+      "assertions": "Actual host prepend order and success in owned Console."
+    },
+    "build/t485-s25/p37/dir232-native-reference/Inheritance.txt.console.txt": {
+      "sha256": "f27a3387fd7963c4b199bb50701171fdac7669c502fb563a188df574eba844dc",
+      "assertions": "All five native capability cases, including child surviving hidden Console I/O."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P37 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

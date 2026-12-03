@@ -1,12 +1,24 @@
-#include "dialog-template/precomp.h"
+#include <windows.h>
+#include "wow_control_resource_abi.h"
+#include "wow_dialog_flags.h"
+#include "wow_user_registered_callbacks.h"
 #include <stdio.h>
 
-/* Supplemental original-source fixture, unrun until the complete S3 group.
- * The records below are authored test inputs. The actual original clres.c
- * walker and modal entry are linked with WOW_ORIGINAL_DIALOG_TEMPLATE.
- * InternalDialogBox is a boundary double, not guest/modal acceptance. */
+typedef VOID (APIENTRY *PFNW32ET)(VOID);
+#include "non-mvdm/public/internal/windows/inc/wowuserp.h"
+
+/* The selected clres.c template walker forwards to this fixture's manager. */
+C_ASSERT(sizeof(DLGTEMPLATE) == 18);
+C_ASSERT(sizeof(DLGITEMTEMPLATE) == 18);
+C_ASSERT(sizeof(DLGTEMPLATE2) == 26);
+C_ASSERT(sizeof(DLGITEMTEMPLATE2) == 24);
+DWORD WINAPI GetSizeDialogTemplate(HINSTANCE, LPCDLGTEMPLATE);
+int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW,
+    HWND, DLGPROC, LPARAM, UINT);
+
 static __declspec(align(4)) BYTE bytes[128];
 static DWORD version;
+static PFNWOWHANDLERSIN callbacks;
 static unsigned version_calls, manager_calls, failures;
 static DWORD manager_bytes;
 static UINT manager_flags;
@@ -17,14 +29,19 @@ static LPARAM manager_parameter;
 #define CHECK(x) do { if (!(x)) { ++failures; \
     printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
 
-DWORD dialog_fixture_version(HINSTANCE module)
+static DWORD WINAPI dialog_fixture_version(HANDLE module)
 {
     CHECK(module == MODULE);
     ++version_calls;
     return version;
 }
 
-INT_PTR InternalDialogBox(HANDLE module, LPDLGTEMPLATE resource,
+const struct tagAPFNWOWHANDLERSIN *WINAPI wow_user_registered_callbacks(void)
+{
+    return &callbacks;
+}
+
+INT_PTR WINAPI InternalDialogBox(HANDLE module, LPDLGTEMPLATE resource,
     HWND owner, DLGPROC procedure, LPARAM parameter, UINT flags)
 {
     CHECK(module == MODULE && (BYTE *)resource == bytes && procedure == NULL);
@@ -49,9 +66,10 @@ static void extended(void)
     ((LPDLGTEMPLATE2)bytes)->wSignature = 0xffff;
 }
 
-int main(void)
+int __cdecl main(void)
 {
     unsigned calls;
+    callbacks.pfnGetExpWinVer = dialog_fixture_version;
     standard();
     CHECK(GetSizeDialogTemplate(MODULE, (LPCDLGTEMPLATE)bytes) == 24);
     CHECK(version_calls == 0);
@@ -61,7 +79,7 @@ int main(void)
     version = 0x0400;
     CHECK(GetSizeDialogTemplate(MODULE, (LPCDLGTEMPLATE)bytes) == 0);
     calls = manager_calls;
-    CHECK(DialogBoxIndirectParamAorW(MODULE, (LPCDLGTEMPLATEW)bytes,
+    CHECK(wow_original_DialogBoxIndirectParamAorW(MODULE, (LPCDLGTEMPLATEW)bytes,
         OWNER, NULL, 81, 0xffff) == -1 && manager_calls == calls);
 
     standard();
@@ -74,8 +92,9 @@ int main(void)
     word_at(46, 'x');
     word_at(50, 6); /* Original walker advances payload plus this WORD. */
     CHECK(GetSizeDialogTemplate(MODULE, (LPCDLGTEMPLATE)bytes) == 60);
-    CHECK(DialogBoxIndirectParamAorW(MODULE, (LPCDLGTEMPLATEW)bytes,
+    CHECK(wow_original_DialogBoxIndirectParamAorW(MODULE, (LPCDLGTEMPLATEW)bytes,
         OWNER, NULL, 81, 0xffff) == -29);
+    CHECK(manager_calls == calls + 1);
     CHECK(manager_bytes == 60 && manager_flags ==
         (SCDLG_CLIENT | SCDLG_ANSI | SCDLG_16BIT));
     CHECK(manager_owner == OWNER && manager_parameter == 81);

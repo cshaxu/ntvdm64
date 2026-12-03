@@ -1,0 +1,197 @@
+{
+  "batch": "T485 S26 P21",
+  "purpose": "Merge committed main baseline into independent S26 branch",
+  "parents": [
+    "5f127ec8cb3db6d46b0ca49dab4776a9bab9a4c9",
+    "80586402bc015ab3812fb0701f6aad8fa8a8eac9"
+  ],
+  "buildExit": 0,
+  "publication": {
+    "PackageId": "15B15018-CAFB-489A-B542-E07AEC642777",
+    "HashChecks": 26,
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Count": 13,
+    "Runtime": "O:\\tmp\\n821"
+  },
+  "publishedChecks": [
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "3c2184f0a076cd80ae21fde366f8a2fb2b5fcb6d8dd766f6d64599706cffea27"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\NTVDMD.DLL",
+      "sha256": "3c2184f0a076cd80ae21fde366f8a2fb2b5fcb6d8dd766f6d64599706cffea27"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "b6dd14aa15bcae6731a7541d448f8ed0bce1713c91ac6ed2e91cbba4d5479c98"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\VJOY.DLL",
+      "sha256": "b6dd14aa15bcae6731a7541d448f8ed0bce1713c91ac6ed2e91cbba4d5479c98"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "0e3fdc1b1c8e4a0de566fbbf89aabbb6445ba265593cb31fc3e55cbcf7f17ccb"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\VCDEX.DLL",
+      "sha256": "0e3fdc1b1c8e4a0de566fbbf89aabbb6445ba265593cb31fc3e55cbcf7f17ccb"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "672cd861044843df849f2c51e5f217b9d1f21b26c782e4b7d58676cc5bb7d20b"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\run16.exe",
+      "sha256": "672cd861044843df849f2c51e5f217b9d1f21b26c782e4b7d58676cc5bb7d20b"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "2bbded7412c48f621a2a1ccb0db0e9907040b15343234ee649710ed7701a86bf"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\ntsrv.exe",
+      "sha256": "2bbded7412c48f621a2a1ccb0db0e9907040b15343234ee649710ed7701a86bf"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "b2a32443fc11a6227604076e8636c69fb0fd336852c1d6a4b3d44b02770e1314"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\ntcon.exe",
+      "sha256": "b2a32443fc11a6227604076e8636c69fb0fd336852c1d6a4b3d44b02770e1314"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "4ae561d37b2f7d78b0f108e4e5dee9ff5bdd0eb839ddfb77d71af7429948767b"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\ntvdm.exe",
+      "sha256": "4ae561d37b2f7d78b0f108e4e5dee9ff5bdd0eb839ddfb77d71af7429948767b"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "207107afa74887eafa28dc11d16434ce23a4940cdf09835b79ea333798284bee"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\ntvwm.exe",
+      "sha256": "207107afa74887eafa28dc11d16434ce23a4940cdf09835b79ea333798284bee"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "b34689e749558c23b4a5934c215a962ab6952de0f7f07c746b7d812031349bf0"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\ntmon.exe",
+      "sha256": "b34689e749558c23b4a5934c215a962ab6952de0f7f07c746b7d812031349bf0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "e6da565774bddb107124577278535594578dba0140484ebc7559d87cf210b49f"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\WOW32.DLL",
+      "sha256": "e6da565774bddb107124577278535594578dba0140484ebc7559d87cf210b49f"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "857c0c02f1f7f808531be72333d0334ff18932e30b055f4a831efe6752e61d2c"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\VDMREDIR.DLL",
+      "sha256": "857c0c02f1f7f808531be72333d0334ff18932e30b055f4a831efe6752e61d2c"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "d0c2f4392f9b828b213e678ea852bba02b65ed0c6d256ad53ae791b25ddbb7e7"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\nthook32.dll",
+      "sha256": "d0c2f4392f9b828b213e678ea852bba02b65ed0c6d256ad53ae791b25ddbb7e7"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "3f6941bc617bfad5e2898f01c4df52bfbfa383240acdbb0cf300c69556237b4e"
+    },
+    {
+      "path": "O:\\tmp\\n821\\system32\\nthook64.dll",
+      "sha256": "3f6941bc617bfad5e2898f01c4df52bfbfa383240acdbb0cf300c69556237b4e"
+    }
+  ],
+  "targeted": {
+    "nativeControls": 42,
+    "dialogTemplate": 0,
+    "nativeDefault": 0,
+    "realWin16Controls": true,
+    "bitmapSuite": 0,
+    "windowBorrow": 0,
+    "nativeCreation": 0
+  },
+  "fullRun": false,
+  "mirrorCensus": {
+    "hash_mismatch": [],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "points": 1374,
+        "lines": 6446,
+        "byte_identical": 641,
+        "nonerror_identical": 898
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "points": 713,
+        "lines": 28790,
+        "byte_identical": 175,
+        "nonerror_identical": 210
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "points": 0,
+        "lines": 0,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746
+      },
+      "non_guest": {
+        "files": 1355,
+        "points": 2087,
+        "lines": 35236,
+        "byte_identical": 816,
+        "nonerror_identical": 1108
+      }
+    }
+  },
+  "ledgerMerge": {
+    "main_id_remap": {
+      "X08290": "X08303",
+      "X08291": "X08304",
+      "X08292": "X08305",
+      "X08293": "X08306",
+      "X08294": "X08307"
+    },
+    "conflicts": []
+  },
+  "S26Progress": {
+    "files": 54,
+    "total": 99,
+    "historicalSourceReductionPoints": 165,
+    "historicalSourceReductionLines": 4118
+  },
+  "productConflictEdits": 0,
+  "testConflictCorrections": [
+    "Combine original resource projection with WU32LoadBitmap thunk fixture",
+    "Keep strong native dialog imports and new creation fixture",
+    "Project current template walker and modal entry for new template fixture",
+    "Replace main worktree absolute fixture include with NTVDM_REPO"
+  ],
+  "scope": "No main worktree file writes; no shared runtime publication; no next audit file",
+  "evidenceHashes": {
+    "build\\t485-s26\\p21\\build.log": "46a15b13ef0d92701366121362eef4e6ea2cdf7ca9709b6bb58fe852c9829634",
+    "build\\t485-s26\\p21\\native-controls-final\\result.json": "649842341d495dc4a20392af2682c15acb8dbc4aa818f9f6328f309279116872",
+    "build\\t485-s26\\p21\\guest-controls\\result.json": "203362104c1f16f03a83472ee8631762753c98477486ee2cb3097800d380c849",
+    "build\\t485-s26\\p21\\bitmap\\binding-run.stdout.log": "d3076d8e46931ed456d9ffff33fe51c6340e3e0b538ed47005209e27a3f07bf6",
+    "build\\t485-s26\\p21\\window-borrow\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build\\t485-s26\\p21\\native-creation\\stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

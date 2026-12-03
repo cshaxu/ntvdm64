@@ -1,0 +1,232 @@
+{
+  "task": "T485 S25 P59",
+  "packageId": "AFBB7C80-8A5B-457F-B27C-CD0AA1953E29",
+  "cachedBuildExit": 0,
+  "publicationChecks": [
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "DA56D5AD5262925CA7A37C75CFDD3A1CFB5C47A60AFA99EEFB7CA26C64F34E5F"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "5477A5BC6FBACA60BECDB248DFB616AFFECCE667F58837455098950762E57D82"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "247DE923536E706D0537F920C9D3BE56625067642CBF9E855DA563B77899C72A"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "1EABB549B098A3FE0B77F07A81F6A164C704A998B40EEF65C90D15A49AFB866D"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "AD40DC9944CD871E16DEECFC4B5C1513F51A38669526F58B39FA81DDE052FE0F"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "FD71100806C3C72F1079EBFC2E86E8E52E99A8DF9D957EDB79F08327D75A6423"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "927DD6D37ACB8F4FD46FE9FB602D39EC24D6C40455778599E9787189D6F68C45"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "45509C899E9FF600C07C1C7610ADFE20F6E4B7FD45DBCAD0BEBF1D80F3FF8424"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "281AAC3C24C8CFCA72B2A82C1D79B88F879C78547B7181E796C1F694B94F659E"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "74C7A42DD8024E8C5A06D3DC0E080578B9AD5808019B7CCF4B9C90AE39C7EDE0"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "E294CF9293263545B32E6F207C381AAA6641EA71056A8BEE167A0E7FB03C20D5"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "D4205C08CF84C802FB62AAD8310A8214BCB90D5B82162494635F21BDE70161BB"
+    },
+    {
+      "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "9EA02AF1531114992D7FA3CB18A16A0834B368CD2F2BD4DE490625498B466AE9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "DA56D5AD5262925CA7A37C75CFDD3A1CFB5C47A60AFA99EEFB7CA26C64F34E5F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "5477A5BC6FBACA60BECDB248DFB616AFFECCE667F58837455098950762E57D82"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "247DE923536E706D0537F920C9D3BE56625067642CBF9E855DA563B77899C72A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "1EABB549B098A3FE0B77F07A81F6A164C704A998B40EEF65C90D15A49AFB866D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "AD40DC9944CD871E16DEECFC4B5C1513F51A38669526F58B39FA81DDE052FE0F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "FD71100806C3C72F1079EBFC2E86E8E52E99A8DF9D957EDB79F08327D75A6423"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "927DD6D37ACB8F4FD46FE9FB602D39EC24D6C40455778599E9787189D6F68C45"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "45509C899E9FF600C07C1C7610ADFE20F6E4B7FD45DBCAD0BEBF1D80F3FF8424"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "281AAC3C24C8CFCA72B2A82C1D79B88F879C78547B7181E796C1F694B94F659E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "74C7A42DD8024E8C5A06D3DC0E080578B9AD5808019B7CCF4B9C90AE39C7EDE0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "E294CF9293263545B32E6F207C381AAA6641EA71056A8BEE167A0E7FB03C20D5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "D4205C08CF84C802FB62AAD8310A8214BCB90D5B82162494635F21BDE70161BB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "9EA02AF1531114992D7FA3CB18A16A0834B368CD2F2BD4DE490625498B466AE9"
+    }
+  ],
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 798,
+    "nonerrorIdentical": 1066,
+    "points": 2255,
+    "lines": 39366,
+    "nonerrorDifferent": 274,
+    "deleted": 32350,
+    "added": 7016
+  },
+  "mirrorCensusDelta": {
+    "files": 0,
+    "byteIdentical": 0,
+    "nonerrorIdentical": 0,
+    "points": 4,
+    "lines": 20,
+    "nonerrorDifferent": 0,
+    "deleted": 4,
+    "added": 16
+  },
+  "mirrorFiles": [
+    {
+      "file": "dpmi32.h",
+      "before": {
+        "points": 8,
+        "lines": 18
+      },
+      "after": {
+        "points": 9,
+        "lines": 21
+      },
+      "delta": {
+        "points": 1,
+        "lines": 3
+      },
+      "lineAnchor": 672
+    },
+    {
+      "file": "stack.c",
+      "before": {
+        "points": 3,
+        "lines": 17
+      },
+      "after": {
+        "points": 5,
+        "lines": 30
+      },
+      "delta": {
+        "points": 2,
+        "lines": 13
+      },
+      "lineAnchor": 377
+    },
+    {
+      "file": "int31.c",
+      "before": {
+        "points": 1,
+        "lines": 1
+      },
+      "after": {
+        "points": 2,
+        "lines": 5
+      },
+      "delta": {
+        "points": 1,
+        "lines": 4
+      },
+      "lineAnchor": 101
+    }
+  ],
+  "guestMirrorExact": 1746,
+  "targeted": {
+    "ccpuMonitorCases": 62,
+    "int31WidthCombinations": 8,
+    "selectedDpmi": "PASS after stale marker correction",
+    "guest": [
+      "interrupt16",
+      "interrupt32",
+      "code32",
+      "descriptor-lifetime"
+    ],
+    "dos4gw": "PASS rendered menu and Escape hide/restore",
+    "tsrDiagnostic": [
+      {
+        "case": "tsr-resident",
+        "residentAndFollowingClients": "PASS",
+        "dos4d": "38d00003000000000000",
+        "naturalCommandExit": "NOT PASSED: diagnostic remained at prompt until timeout"
+      },
+      {
+        "case": "tsr-pm-resident",
+        "residentAndFollowingClients": "PASS",
+        "dos4d": "38d00003000000000000",
+        "naturalCommandExit": "NOT PASSED: diagnostic remained at prompt until timeout"
+      }
+    ]
+  },
+  "fullRun": false,
+  "productionFilesSinceP25": 3,
+  "sourceReviewed": 1902,
+  "pendingRows": [
+    481,
+    648,
+    1048,
+    1049,
+    1431
+  ],
+  "tsrOfficialGate": "FAIL: batch takes failure branch after TSR and COMMAND does not exit; not closed by frame repair",
+  "evidenceHashes": {
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\monitor-final.log": "e8ea0c9a689662bc2860f30a2b75de5db1ee113b3237550422c130952e7805ca",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\selected-r2.log": "2e8f4e8a9d1c904d15d9a7dbdba749fb9be5a915b53eb044ed8ca16b9f0e7abd",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\dos4gw.log": "82d6cf4dfb4e95b3598f998a0c4447ecefa80ddf71abf2da83d2e31394dcdc6e",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-interrupt16\\result.json": "14afcdc2ac39f5151744431250974788d8303e1352c958f9acd6bbaa2f209a1f",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-interrupt32\\result.json": "d791febb67d805c9c1b74daf9fc5fd072757cc1f464a4f6be8540ec3c70a70f0",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-code32\\result.json": "c94d7432b7d62d777e8d2e90bd0ee4a77e90d421e5c3422b6896c7834d69da92",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-descriptor-lifetime\\result.json": "08f563a6739c623880a8d05cc92c2fad402f2770b0a50bfa33997e5cce9a3c73",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-parent-tsr-resident\\guest.txt.console.txt": "cac3bac623a5b3709ff768c8e5409969c5c9aa288b301380e28f6f3da72931de",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-parent-tsr-resident\\D38P.DAT": "d44dd7c7f55c217d7ae781dfdc292867d943328094e17cd2e399ac32ed1c9de4",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-parent-tsr-pm-resident\\guest.txt.console.txt": "c3bb74930d0a4e162dd19261f470e429e98769d031d5b97f931918c887aac998",
+    "O:\\repos.hobby\\ntvdm64\\build\\t485-s25\\p59\\final-parent-tsr-pm-resident\\D38P.DAT": "d44dd7c7f55c217d7ae781dfdc292867d943328094e17cd2e399ac32ed1c9de4"
+  }
+}

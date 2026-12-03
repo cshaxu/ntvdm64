@@ -20,11 +20,19 @@ if ($beforeTagOffset -lt $before.Length) {
     $beforeTag = $before[$beforeTagOffset..($before.Length - 1)]
 }
 $beforeTagText = [Text.Encoding]::ASCII.GetString($beforeTag)
+$beforeItems = @(& $grp show $main)
+if ($LASTEXITCODE -ne 0) { throw 'Could not read source Program Manager items' }
+$winfileItems = @($beforeItems | Where-Object {
+    $_ -match '^ITEM[1-9][0-9]*=' -and
+        [IO.Path]::GetFileName(($_ -split '=', 2)[1]) -ieq 'WINFILE.EXE'
+})
+if ($winfileItems.Count -ne 1) { throw 'Fixture must contain a unique WINFILE.EXE item' }
+$winfileItem = ($winfileItems[0] -split '=', 2)[0]
 
 & $grp replace-root $main --root $build
 if ($LASTEXITCODE -ne 0) { throw "GRP replace-root failed: $LASTEXITCODE" }
 $shown = & $grp show $main
-if ($LASTEXITCODE -ne 0 -or $shown -notcontains "ITEM1=$(Join-Path $build 'WINFILE.EXE')") {
+if ($LASTEXITCODE -ne 0 -or $shown -notcontains "$winfileItem=$(Join-Path $build 'WINFILE.EXE')") {
     throw 'GRP show does not expose the relocated Program Manager item'
 }
 $bytes = [IO.File]::ReadAllBytes($main)

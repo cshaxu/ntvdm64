@@ -24,7 +24,8 @@ try {
     Assert-TestEnvironment $Observer $requirements "$output/environment.txt"
     & "$repo/tools/build-fixtures.cmd" x64 audio-output-observer *> "$output/audio-build.txt"
     if($LASTEXITCODE){throw 'Audio endpoint observer build failed'}
-    $copy=& "$PSScriptRoot/ntvdm64-386/New-Win${Version}ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -InstallSource $InstallSource -InstallRoot O:/tmp/q95 -OutputRoot "$output/copy"
+    $probeInstallRoot=Get-FreshGuestProbePath $InstallSource -MatchSourceLength:($Version -eq '95')
+    $copy=& "$PSScriptRoot/ntvdm64-386/New-Win${Version}ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -InstallSource $InstallSource -InstallRoot $probeInstallRoot -OutputRoot "$output/copy"
     $dest=$copy.Destination
     if($MidiPort -ge 0){[IO.File]::WriteAllText("$dest/MIDIPORT.CMD","set probe port $MidiPort",[Text.Encoding]::ASCII)}
     @{midiPort=$MidiPort;defaultMapper=($MidiPort -eq -1)}|ConvertTo-Json|Set-Content "$output/routing.json"

@@ -128,12 +128,13 @@ HHOOK WINAPI wow_user_idle_hook_for_current(void)
 static void lifecycle_failure(const char *stage, DWORD code)
 {
     char path[MAX_PATH], line[192];
-    DWORD error = GetLastError(), size, written;
+    DWORD error = GetLastError(), size, written, path_length;
     wow_user_runtime_thread *binding = wow_user_runtime_current();
     PVOID frames[12];
     USHORT count, index;
     HANDLE file;
-    if (GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path, sizeof(path))) {
+    path_length = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path, sizeof(path));
+    if (path_length && path_length < sizeof(path)) {
         file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
             NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (file != INVALID_HANDLE_VALUE) {

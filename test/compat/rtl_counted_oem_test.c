@@ -9,6 +9,7 @@
 BOOL OpenNtRtlRefreshEnvironmentSnapshot(VOID);
 NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
 NTSTATUS NTAPI RtlUnicodeStringToOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
+BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING, PCUNICODE_STRING, BOOLEAN);
 #define REQUIRE(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)
 
 typedef struct environment_case {
@@ -74,12 +75,52 @@ static int environment_lifetime(void)
     return 0;
 }
 
+/* XP x86 stringsp.asm distinguishes NULL from a non-NULL empty string. */
+static int string_initialization(void)
+{
+    ANSI_STRING ansi;
+    UNICODE_STRING unicode, empty, text;
+    unsigned mode;
+    char narrow_empty[] = "", narrow_text[] = "ab";
+    WCHAR wide_empty[] = L"", wide_text[] = L"ab";
+    RtlInitAnsiString(&ansi, NULL);
+    REQUIRE(!ansi.Buffer && !ansi.Length && !ansi.MaximumLength);
+    RtlInitAnsiString(&ansi, narrow_empty);
+    REQUIRE(ansi.Buffer == narrow_empty && !ansi.Length && ansi.MaximumLength == 1);
+    RtlInitAnsiString(&ansi, narrow_text);
+    REQUIRE(ansi.Buffer == narrow_text && ansi.Length == 2 && ansi.MaximumLength == 3);
+    RtlInitString(&ansi, NULL);
+    REQUIRE(!ansi.Buffer && !ansi.Length && !ansi.MaximumLength);
+    RtlInitString(&ansi, narrow_empty);
+    REQUIRE(ansi.Buffer == narrow_empty && !ansi.Length && ansi.MaximumLength == 1);
+    RtlInitString(&ansi, narrow_text);
+    REQUIRE(ansi.Buffer == narrow_text && ansi.Length == 2 && ansi.MaximumLength == 3);
+    RtlInitUnicodeString(&unicode, NULL);
+    REQUIRE(!unicode.Buffer && !unicode.Length && !unicode.MaximumLength);
+    RtlInitUnicodeString(&empty, wide_empty);
+    REQUIRE(empty.Buffer == wide_empty && !empty.Length && empty.MaximumLength == sizeof(WCHAR));
+    RtlInitUnicodeString(&text, wide_text);
+    REQUIRE(text.Buffer == wide_text && text.Length == 2 * sizeof(WCHAR) &&
+        text.MaximumLength == 3 * sizeof(WCHAR));
+    for (mode = 0; mode != 2; ++mode) {
+        REQUIRE(RtlEqualUnicodeString(&unicode, &unicode, (BOOLEAN)mode));
+        REQUIRE(RtlEqualUnicodeString(&unicode, &empty, (BOOLEAN)mode));
+        REQUIRE(RtlEqualUnicodeString(&empty, &unicode, (BOOLEAN)mode));
+        REQUIRE(RtlEqualUnicodeString(&empty, &empty, (BOOLEAN)mode));
+        REQUIRE(!RtlEqualUnicodeString(&unicode, &text, (BOOLEAN)mode));
+        REQUIRE(RtlEqualUnicodeString(&text, &text, (BOOLEAN)mode));
+    }
+    puts("PASS XP NULL/empty/nonempty counted-string initialization and equality");
+    return 0;
+}
+
 int main(void)
 {
     WCHAR text[] = { 0xe9, 0 }, bad[] = { 0xd800, 0 };
     UNICODE_STRING source = { 2, sizeof(text), text };
     char buffer[8], expected[8];
     ANSI_STRING output = { 0, sizeof(buffer), buffer };
+    REQUIRE(string_initialization() == 0);
     REQUIRE(environment_lifetime() == 0);
     int length = WideCharToMultiByte(CP_OEMCP, 0, text, 1, expected, sizeof(expected), NULL, NULL);
     REQUIRE(length > 0);

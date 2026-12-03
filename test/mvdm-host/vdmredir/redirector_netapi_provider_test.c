@@ -5,6 +5,8 @@
 #include "mvdm_redirector_guest_copy.h"
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/guest_location.h"
+#include "mvdm-host/inc/vrnmpipe.h"
+#include "mvdm-host/vdmredir/vrputil.h"
 #include <stdio.h>
 #include <string.h>
 #undef WideCharToMultiByte
@@ -128,6 +130,56 @@ static void put32(unsigned address, uint32_t value)
     memory[address+2] = (uint8_t)(value >> 16);
     memory[address+3] = (uint8_t)(value >> 24);
 }
+static int synchronous_pipe_round_trip(void)
+{
+    extern CRITICAL_SECTION VrNamedPipeCancelCritSec;
+    HANDLE server=INVALID_HANDLE_VALUE,client=INVALID_HANDLE_VALUE;
+    char host_name[96],dos_name[96],received[2];
+    DWORD count=0,error=ERROR_SUCCESS,pid=GetCurrentProcessId();
+    BOOL registered=FALSE,passed=FALSE;
+
+    if(sprintf_s(host_name,sizeof(host_name),"\\\\.\\pipe\\ntvdm64-redir-%lu",pid)<0 ||
+       sprintf_s(dos_name,sizeof(dos_name),"\\\\localhost\\PIPE\\ntvdm64-redir-%lu",pid)<0)
+        return 0;
+    /* This fixture bypasses VrInitialize's guest load path. Supply only the
+     * synchronous I/O lock it normally initializes. */
+    InitializeCriticalSection(&VrNamedPipeCancelCritSec);
+    server=CreateNamedPipeA(host_name,PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,
+        PIPE_TYPE_BYTE|PIPE_READMODE_BYTE|PIPE_WAIT,1,64,64,0,NULL);
+    if(server==INVALID_HANDLE_VALUE)goto done;
+    client=CreateFileA(host_name,GENERIC_READ|GENERIC_WRITE,0,NULL,OPEN_EXISTING,
+        FILE_FLAG_OVERLAPPED,NULL);
+    if(client==INVALID_HANDLE_VALUE ||
+       (!ConnectNamedPipe(server,NULL) && GetLastError()!=ERROR_PIPE_CONNECTED))goto done;
+    registered=VrAddOpenNamedPipeInfo(client,dos_name);
+    if(!registered || !VrIsNamedPipeHandle(client))goto done;
+    passed=VrWriteNamedPipe(client,(LPBYTE)"ok",2,&count) && count==2 &&
+        ReadFile(server,received,2,&count,NULL) && count==2 && !memcmp(received,"ok",2) &&
+        WriteFile(server,"go",2,&count,NULL) && count==2 &&
+        VrReadNamedPipe(client,(LPBYTE)received,2,&count,&error) && count==2 &&
+        error==ERROR_SUCCESS && !memcmp(received,"go",2);
+done:
+    if(registered)passed=VrRemoveOpenNamedPipeInfo(client) && passed && !VrIsNamedPipeHandle(client);
+    if(client!=INVALID_HANDLE_VALUE)CloseHandle(client);
+    if(server!=INVALID_HANDLE_VALUE)CloseHandle(server);
+    DeleteCriticalSection(&VrNamedPipeCancelCritSec);
+    return passed;
+}
+
+static void check_sync_redirector(void)
+{
+    char dos_path[]="//server/share",native_path[64]={0};
+    char *input=dos_path,*output=native_path;
+    check(VrpMapDosError(NERR_UseNotFound)==ERROR_PATH_NOT_FOUND,"redirector maps missing use to DOS path not found");
+    SetLastError(NERR_UseNotFound);
+    check(VrpMapLastError()==ERROR_PATH_NOT_FOUND,"redirector maps current host last error");
+    check(VrpTranslateDosNetPath(&input,&output)==0 && !strcmp(native_path,"\\\\SERVER\\SHARE"),
+        "redirector translates DOS network path");
+    check(VrIsNamedPipeName("\\\\remote\\PIPE\\name") && !VrIsNamedPipeName("\\MAILSLOT\\name"),
+        "redirector distinguishes pipe from mailslot");
+    check(synchronous_pipe_round_trip(),"actual redirector synchronous two-way pipe and registration lifetime");
+}
+
 int main(void)
 {
     session s;
@@ -231,6 +283,7 @@ int main(void)
         check(ax == 0x2468 && carry == 1, "original set assign mode preserves registers");
     }
     session_guest_memory_end(&s);
+    check_sync_redirector();
     check(session_thread_unbind(&s) && session_dispose(&s), "session cleanup");
     printf("assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;

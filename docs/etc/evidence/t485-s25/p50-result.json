@@ -1,0 +1,167 @@
+{
+  "task": "T485 S25 P50",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    480,
+    481,
+    523,
+    529
+  ],
+  "nextPendingRepair": 481,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 25,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 5,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 125,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 73,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 35,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 2,
+    "verified-repaired": 145
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-win95-loader.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Unified isolated Win95 loader and shell diagnostic",
+      "direct_inputs": "Owned copy of installed Win95, P45 scoped package and authored test EXEs",
+      "xp_contract": "Verify actual paging controls and original shell links without modifying the installed source; preserve separate complete menu gate.",
+      "evidence": "Strict Paging On/Off pair and AppsOnly pass. Full menu enumeration remains a separate failure."
+    },
+    {
+      "path": "test/integration/verify-win95-menu.ps1",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Merged into verify-win95-loader.ps1 Menu, MenuPaths and AppsOnly",
+      "direct_inputs": "Copied Win95 shell Programs folder, authored probe and exact canaries",
+      "xp_contract": "Preserve full-link count and target resolution as well as the three program-window controls.",
+      "evidence": "Removed duplicate wrapper. The replacement gets real app windows and the ACP936 link, while full enumeration sees 0 links and fails the retained threshold."
+    },
+    {
+      "path": "test/integration/win95_paging_result_test.py",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Strict paging comparison for isolated loader output",
+      "direct_inputs": "Matched owned Paging On/Off receipts and relocated Notepad guest path",
+      "xp_contract": "Keep the six commit-size controls plus OLE32, Notepad and self-child.",
+      "evidence": "Final pair passes; first Off failure at 512 KiB and the self-child is retained."
+    },
+    {
+      "path": "test/observation/win95_loader_probe.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Owned Win95 paging verifier",
+      "direct_inputs": "Actual Windows directory and real desktop",
+      "xp_contract": "Run the same controls and request guest shutdown after recording completion.",
+      "evidence": "Final matched On/Off pair passes and both guests retire naturally."
+    },
+    {
+      "path": "test/integration/win31_derived_media_test.ps1",
+      "status": "retired",
+      "entry_or_consumer": "Historical derived Win31 media comparison; no maintained caller",
+      "direct_inputs": "Retired SZDDPACK and PATCHSET candidates removed in 6f7ca8722",
+      "xp_contract": "Keep the active Win31 installer on its original inputs and preserve historical comparison hashes.",
+      "evidence": "Old comparator removed; current installer test forbids the derived EXE payload and historical evidence remains."
+    },
+    {
+      "path": "test/integration/win31_runtime_matrix_test.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current prepared Win31 and Win95 runtime verifier",
+      "direct_inputs": "Current WIN.PIF prepared profile with exact mode and DOSONLY",
+      "xp_contract": "Keep actual original-guest desktop and shutdown witnesses. Remove the obsolete fixed launchers unused by every maintained caller.",
+      "evidence": "Actual P45 Win31 standard and enhanced desktops exit normally. Win95 desktop passes with known exit 1 and natural retirement."
+    },
+    {
+      "path": "test/observation/win95_menu_probe.c",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Unified Win95 menu and application diagnostic",
+      "direct_inputs": "Original Win95 shell and current isolated source installation",
+      "xp_contract": "Identify the visible canary by its actual child PID and preserve strict Programs enumeration.",
+      "evidence": "Three canaries close normally and the ACP936 link resolves. Full Programs enumeration remains unverified and failed on the final copy."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR481 remains pending under its merged verifier. Win95 Programs enumerated only MS-DOS~1.PIF and STARTUP for the identified copy. No cause or Full result is claimed."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p48/dir480-paired.json": {
+      "sha256": "f8022360e3b1e6387d523f5389b7743c168694041113d2d033a54f7744e35fbb",
+      "assertions": "Final strict Paging On/Off pair."
+    },
+    "build/t485-s25/p48/dir480-481-results.json": {
+      "sha256": "3e410ca83c0fb7ebdffc730af4c4ba30a28fb235b524e85b2b4d48fb805a7ca9",
+      "assertions": "Exact final pass/failure, P45 release identity and cleaned scopes."
+    },
+    "build/t485-s25/p50/dir529-win31-standard/runtime/matrix-results.json": {
+      "sha256": "bd631f23b8bd2ccb4ac54a9a134deb271b8238ffac0cad8ad91541ecd6e15b49",
+      "assertions": "Real Win31 standard desktop and normal exit."
+    },
+    "build/t485-s25/p50/dir529-win31-enhanced/runtime/matrix-results.json": {
+      "sha256": "c4d9d133956b7cacd6f2c4b6978e183eb9d86e2607081b6b9321691fc305223c",
+      "assertions": "Real Win31 enhanced desktop and normal exit."
+    },
+    "build/t485-s25/p50/dir529-win95/runtime/matrix-results.json": {
+      "sha256": "78c30521f6dc2e399157e4010fc327dc1f9e3c0733a48483295f7770ab8fa7de",
+      "assertions": "Actual Win95 desktop and the accepted documented exit boundary."
+    }
+  },
+  "fullEvidence": "Test-only P50 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

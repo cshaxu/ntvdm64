@@ -15,7 +15,6 @@ param(
     [switch]$OrdinaryFrontend
 )
 $ErrorActionPreference = 'Stop'
-$commandBanner = if ($XpGuestMedia) { 'Microsoft(R) Windows DOS' } else { 'Microsoft(R) Windows NT DOS' }
 if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1' -and
     $env:MVDM_OBSERVER_CAF_OWNED_CONSOLE -ne '1') {
     throw 'Window input tests require a private desktop or an explicitly owned Console; no product process was started.'
@@ -27,10 +26,13 @@ if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne 
 . (Join-Path $PSScriptRoot 'Merge-ConsoleTextSnapshots.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/typeahead_witness.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/isolated_package_cleanup.ps1')
+. (Join-Path $PSScriptRoot '../../test/observation/guest_archive.ps1')
 $Observer = (Resolve-Path -LiteralPath $Observer).Path
 $PackageRoot = (Resolve-Path -LiteralPath $PackageRoot).Path
 $LogRoot = (Resolve-Path -LiteralPath $LogRoot).Path
 if ($LogPrefix -notmatch '^[a-z0-9-]+$') { throw 'Invalid log prefix' }
+$binaryRoot=Get-PackageBinaryRoot $PackageRoot
+$commandBanner=Get-VerifiedGuestCommandBanner -CommandPath (Join-Path $binaryRoot 'COMMAND.COM') -RequireXp:$XpGuestMedia
 $runtimeFixtureRoot = Join-Path $PackageRoot 'tests'
 if (!(Test-Path -LiteralPath $runtimeFixtureRoot)) {
     New-Item -ItemType Directory -Path $runtimeFixtureRoot -Force | Out-Null
@@ -63,7 +65,6 @@ $generatedFixtures = @(
     (Join-Path $runtimeFixtureRoot 'D7.CMD')
 )
 $productNames = @('run16.exe','ntvdm.exe','ntsrv.exe','ntcon.exe')
-$binaryRoot=Get-PackageBinaryRoot $PackageRoot
 if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1' -and
     $env:MVDM_OBSERVER_CAF_OUTER_COMMAND -ne ('"'+(Join-Path $binaryRoot 'run16.exe')+'"')) {
     throw 'Owned-Console launcher identity does not match the selected package.'
@@ -105,26 +106,21 @@ if ((Get-PackageProcesses).Count) { throw 'Package already in use; no existing p
 if ((!$Cases -or 'guest-seven' -in $Cases) -and !$GuestFixturePath) {
     throw 'Guest cases require -GuestFixturePath with a verified build-root fixture.'
 }
-# Runtime observers belong under PackageRoot/tests; generated guest input
-# remains in its separately supplied build root, not beside the observer.
-$fixtureRoot=if ($GuestFixturePath) {
-    Split-Path -Parent ([IO.Path]::GetFullPath($GuestFixturePath))
-} else { Split-Path -Parent $Observer }
 if ($GuestFixturePath) {
     # Test-only DOS program: write a guest-owned textual witness, then
     # MOV AX,4C07h; INT 21h.  The outer launcher exit alone is not proof that
     # DOS opened and executed this COM image.  Never replaces package media.
-    $guest=Join-Path $fixtureRoot 'G7.COM'
+    $guest=(Resolve-Path -LiteralPath $GuestFixturePath).Path
     $ownedBuild=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../build'))+'\'
     if (!$guest.StartsWith($ownedBuild,[StringComparison]::OrdinalIgnoreCase)) { throw 'Guest fixture must stay below repository build' }
-    [IO.File]::WriteAllBytes($guest,[byte[]](
+    $expected=[byte[]](
         0xba,0x0c,0x01,             # MOV DX,010Ch (COM message)
         0xb4,0x09,0xcd,0x21,         # MOV AH,09h; INT 21h
         0xb8,0x07,0x4c,0xcd,0x21,    # MOV AX,4C07h; INT 21h
         0x53,0x31,0x30,0x5f,0x47,0x55,0x45,0x53,0x54,0x5f,0x53,0x45,0x56,0x45,0x4e,0x24
-    ))
-    if (!(Test-ExactFileBytes -Left $GuestFixturePath -Right $guest)) {
-        throw 'Short-path fixture does not match the build artifact'
+    )
+    if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($guest)) -cne [Convert]::ToBase64String($expected)) {
+        throw 'Guest fixture bytes do not match the expected exit-seven witness'
     }
     # Guest fixture provenance remains the admitted build-root input.  A
     # short, package-local test path is required by DOS COMMAND, but mapping a
@@ -315,11 +311,24 @@ try {
                     $path=$_.Groups[2].Value.Trim()
                     if ($path -in $productPaths) { [int]$_.Groups[1].Value }
                 })
-            $actual=[Convert]::ToUInt32([regex]::Match($record,'(?m)^exit=0x([0-9a-f]+)').Groups[1].Value,16)
-            if ($record -notmatch '(?m)^result=exited' -or $actual -ne $case.Code) {
+            $result=[regex]::Match($record,'(?m)^result=([^\r\n]+)\r?$').Groups[1].Value
+            $inputStatus=[regex]::Match($record,'(?m)^scripted-console-input=([^\r\n]+)\r?$').Groups[1].Value
+            if (!$inputStatus) { $inputStatus='unreported' }
+            if ($result -eq 'timeout') {
+                $timeout=[regex]::Match($record,'(?m)^timeout-ms=(\d+)\r?$').Groups[1].Value
+                if (!$timeout) { $timeout=$caseTimeout }
+                throw "Observation timed out for $($case.Name) after $timeout ms (scripted input: $inputStatus). Report: $report"
+            }
+            if ($result -ne 'exited') {
+                throw "Expected launcher exit for $($case.Name); observer result='$result', scripted input='$inputStatus'. Report: $report"
+            }
+            $exitCode=[regex]::Match($record,'(?im)^exit=0x([0-9a-f]{1,8})\r?$')
+            if (!$exitCode.Success) { throw "Missing or invalid launcher exit code for $($case.Name). Report: $report" }
+            $actual=[Convert]::ToUInt32($exitCode.Groups[1].Value,16)
+            if ($actual -ne $case.Code) {
                 throw "Unexpected $($case.Name) result: $actual; expected $($case.Code)"
             }
-            if (($case.Text -or $case.Edit) -and $record -notmatch '(?m)^scripted-console-input=delivered') {
+            if (($case.Text -or $case.Edit) -and $inputStatus -ne 'delivered') {
                 throw "Input not delivered: $($case.Name)"
             }
             if($env:MVDM_OBSERVER_GRAPHICS_RETURN -eq '1' -and

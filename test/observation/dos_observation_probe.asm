@@ -197,12 +197,12 @@ loaded_psp dw 0
 loaded_environment dw 0
 overlay dw 0,0
 tail db 0,13
-journal_path db 'Z:\tests\OBS\J.BIN',0
-child db 'Z:\tests\OBS\C.COM',0
-second db 'Z:\tests\OBS\F.COM',0
-missing db 'Z:\tests\OBS\NOFILE.COM',0
-child_gate db 'Z:\tests\OBS\GO0',0
-root_gate db 'Z:\tests\OBS\GO1',0
+journal_path db 'J.BIN',0
+child db 'C.COM',0
+second db 'F.COM',0
+missing db 'NOFILE.COM',0
+child_gate db 'GO0',0
+root_gate db 'GO1',0
 failure db 'DOS-OBS-FAIL',13,10,'$'
 times 256 db 0
 stack_top:

@@ -10,9 +10,6 @@ param(
     [string]$RegistrySnapshotMonitor,
     [string]$RegistrySnapshotMarker,
     [switch]$ConsoleClose,
-    [switch]$DirectRun16,
-    [switch]$DirectShortPath,
-    [switch]$DirectPif,
     [switch]$PreparedProfile,
     [switch]$Windows95,
     [switch]$Win95ExitBoundary,
@@ -27,7 +24,7 @@ param(
     [string]$SurfaceObserver,
     [ValidateRange(10000,600000)][int]$TimeoutMs = 60000,
     [ValidateSet('std-dosonly0','std-dosonly1','386-dosonly0','386-dosonly1')]
-    [string[]]$Cases = @('std-dosonly0','std-dosonly1','386-dosonly0','386-dosonly1'),
+    [string[]]$Cases,
     [switch]$AllowUserInstallation
 )
 $ErrorActionPreference = 'Stop'
@@ -36,9 +33,8 @@ if($Win95ExitBoundary -and $env:MVDM_OBSERVER_OWN_JOB){throw 'Natural retirement
 if([bool]$RegistrySnapshotMonitor -ne [bool]$RegistrySnapshotMarker){throw 'Registry snapshot requires both monitor and marker'}
 if($ConsoleClose -and !$WorkerCloseMonitor){throw 'Console close requires management monitor'}
 if($WorkerCloseMonitor -and !$ServiceLossMarkers){throw 'Worker close requires native readiness markers'}
-if($DirectShortPath -and !$DirectRun16){throw 'Short PATH comparison requires direct Run16'}
-if($DirectPif -and !$DirectRun16){throw 'PIF comparison requires direct Run16'}
-if (@($Cases | Select-Object -Unique).Count -ne $Cases.Count) { throw 'Duplicate matrix cases' }
+if(!$PreparedProfile -or $Cases.Count -ne 1){throw 'Select one case and supply its prepared profile with -PreparedProfile'}
+if($Windows95 -and !$Cases[0].StartsWith('386-')){throw 'Win95 requires a prepared enhanced profile'}
 $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $install = (Resolve-Path -LiteralPath $InstallRoot).Path.TrimEnd('\')
 $package = (Resolve-Path -LiteralPath $PackageRoot).Path
@@ -59,6 +55,7 @@ $patch = Join-Path $install 'PATCH'
 $winIni = Join-Path $install 'WIN.INI'
 $config = Join-Path $patch 'CONFIG.NT'
 $autoexec = Join-Path $patch 'AUTOEXEC.NT'
+$pif = Join-Path $patch 'WIN.PIF'
 $systemIni = Join-Path $install 'SYSTEM.INI'
 $probe = Join-Path $patch 'W31CHECK.EXE'
 $dosProbe = Join-Path $patch 'W31DOS.COM'
@@ -68,9 +65,7 @@ $ready = Join-Path $patch 'W31READY.BIN'
 foreach ($path in @($probe,$dosProbe,$dosResult,$boot,$ready)) {
     if (Test-Path -LiteralPath $path) { throw "Test input/output already exists: $path" }
 }
-foreach ($name in $(if($PreparedProfile){@('WIN.PIF')}else{@('WINSTD.PIF','WIN386.PIF','WINSTD.CMD','WIN386.CMD')})) {
-    if (!(Test-Path -LiteralPath (Join-Path $patch $name) -PathType Leaf)) { throw "Missing $name" }
-}
+if(!(Test-Path -LiteralPath $pif -PathType Leaf)){throw 'Missing WIN.PIF'}
 if ($Cases -contains '386-dosonly0' -or $Cases -contains '386-dosonly1') {
     $systemText = Get-Content -LiteralPath $systemIni -Raw
     if ($systemText -match '(?im)^\s*PermSwapDOSDrive\s*=' -or
@@ -78,19 +73,12 @@ if ($Cases -contains '386-dosonly0' -or $Cases -contains '386-dosonly1') {
         throw 'Enhanced-mode test copy must not access a physical disk or permanent swap file'
     }
 }
-if($Windows95 -and (!$PreparedProfile -or @($Cases | Where-Object { !$_.StartsWith('386-') }).Count)){throw 'Win95 requires a prepared enhanced profile'}
-if($PreparedProfile -and $Cases.Count -ne 1){throw 'Prepared profile requires one exact case'}
-$pifCases=@()
-if($PreparedProfile){ $pifCases+= ,@('WIN.PIF',$(if($Windows95){''}elseif($Cases[0].StartsWith('std-')){'/S'}else{'/3'})) }else{ $pifCases=@(@('WINSTD.PIF','/S'),@('WIN386.PIF','/3')) }
-foreach ($case in $pifCases) {
-    $pif = Join-Path $patch $case[0]
-    $shown = & (Join-Path $repo 'assets/release/PIF.EXE') show $pif
-    if ($LASTEXITCODE) { throw "Invalid test PIF: $pif" }
-    $lines = @($shown)
-    foreach ($required in @("PROGRAM=$install\WIN.COM", "DIRECTORY=$install",
-            "ARGUMENTS=$($case[1])", "CONFIG=$patch\CONFIG.NT", "AUTOEXEC=$patch\AUTOEXEC.NT")) {
-        if (-not ($lines | Where-Object { $_ -ieq $required })) { throw "PIF does not target isolated copy: $pif ($required)" }
-    }
+$modeArgument=if($Windows95){''}elseif($Cases[0].StartsWith('std-')){'/S'}else{'/3'}
+$shown = & (Join-Path $repo 'assets/release/PIF.EXE') show $pif
+if($LASTEXITCODE){throw "Invalid test PIF: $pif"}
+foreach($required in @("PROGRAM=$install\WIN.COM", "DIRECTORY=$install", "ARGUMENTS=$modeArgument",
+        "CONFIG=$patch\CONFIG.NT", "AUTOEXEC=$patch\AUTOEXEC.NT")){
+    if($shown -inotcontains $required){throw "PIF does not target isolated copy: $pif ($required)"}
 }
 New-Item -ItemType Directory -Path $output | Out-Null
 # The private-desktop inspector only dismisses the identified, test-owned
@@ -121,19 +109,10 @@ try {
         if($LASTEXITCODE){throw 'Matrix monitor input preparation failed'}
         $attachment=@{TestFiles=@("$output/matrix-monitor.exe");BindTestIdentity=$true}
     }
-    foreach ($case in @(
-        @{Name='std-dosonly0'; Command='WINSTD.CMD'; Enhanced=$false; DosOnly=$false},
-        @{Name='std-dosonly1'; Command='WINSTD.CMD'; Enhanced=$false; DosOnly=$true},
-        @{Name='386-dosonly0'; Command='WIN386.CMD'; Enhanced=$true; DosOnly=$false},
-        @{Name='386-dosonly1'; Command='WIN386.CMD'; Enhanced=$true; DosOnly=$true}
-    ) | Where-Object {$_.Name -in $Cases}) {
+    foreach($name in $Cases){
+        $case=@{Name=$name;Enhanced=$name.StartsWith('386-');DosOnly=$name.EndsWith('1')}
         foreach ($path in @($boot,$ready,$dosResult)) { if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path} }
-        if($PreparedProfile) {
-            if((($encoding.GetString($configBytes) -match '(?im)^dosonly\s*$')) -ne $case.DosOnly){throw 'Prepared launcher selected the wrong DOSONLY'}
-        } else {
-            & "$repo/tools/prepare-win31-matrix.cmd" case $install $output ([int][bool]$case.DosOnly) ([int][bool]$AllowUserInstallation)
-            if($LASTEXITCODE){throw 'Matrix DOSONLY selection failed'}
-        }
+        if(($encoding.GetString($configBytes) -match '(?im)^dosonly\s*$') -ne $case.DosOnly){throw 'Prepared launcher selected the wrong DOSONLY'}
         $stage=$null; $scope=$null; $process=$null; $errorText=$null; $serviceLossPassed=$false; $registryCaptured=$false
         $report=Join-Path $output "$($case.Name).observer.txt"
         $mouseStage=0
@@ -144,26 +123,18 @@ try {
             $stage=New-PhysicalRuntimeStage $package -FreshPackageIdentity @attachment
             if($attachment.Count){$monitor=Join-Path (Get-PackageBinaryRoot $stage) 'matrix-monitor.exe'}
             $scope=New-IsolatedPackageScope $stage
-            $pifName=if($PreparedProfile){'WIN.PIF'}elseif($case.Enhanced){'WIN386.PIF'}else{'WINSTD.PIF'}
             [ordered]@{case=$case.Name; package=$package; stage=$stage; packageId=(Get-IsolatedPackageIdentity "$stage\system32\ntvdm.exe");
                 ntvdmSha256=(Get-FileHash "$stage\system32\ntvdm.exe").Hash;
-                pifSha256=(Get-FileHash (Join-Path $patch $pifName)).Hash;
+                pifSha256=(Get-FileHash $pif).Hash;
                 configSha256=(Get-FileHash $config).Hash; autoexecSha256=(Get-FileHash $autoexec).Hash;
                 systemIniSha256=(Get-FileHash $systemIni).Hash; winIniSha256=(Get-FileHash $winIni).Hash;
                 dosProbeSha256=(Get-FileHash $dosProbe).Hash; windowsProbeSha256=(Get-FileHash $probe).Hash} |
                 ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output "$($case.Name).inputs.json") -Encoding UTF8
-            $env:PATH=if($DirectRun16 -and !$DirectShortPath){"$stage\system32;$($savedEnv.PATH)"}else{"$stage\system32;C:\Windows\System32;C:\Windows"}
+            $env:PATH="$stage\system32;C:\Windows\System32;C:\Windows"
             $env:TEMP='O:\tmp'; $env:TMP='O:\tmp'
             $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'; $env:MVDM_OBSERVER_SHORT_HISTORY='1'
-            $observerArgs=if($PreparedProfile){
-                @('C:\Windows\System32\cmd.exe',$install,$report,'/d','/c','call',"$stage\system32\run16.exe",(Join-Path $patch 'WIN.PIF'),'--observation-timeout-ms',"$TimeoutMs")
-            }elseif($DirectRun16){
-                @("$stage\system32\run16.exe",$install,$report,
-                  (Join-Path $patch $(if($DirectPif){$pifName}else{$case.Command})),'--observation-timeout-ms',"$TimeoutMs")
-            }else{
-                @('C:\Windows\System32\cmd.exe',$install,$report,
-                  '/d','/c',(Join-Path $patch $case.Command),'--observation-timeout-ms',"$TimeoutMs")
-            }
+            $observerArgs=@('C:\Windows\System32\cmd.exe',$install,$report,'/d','/c','call',
+                "$stage\system32\run16.exe",$pif,'--observation-timeout-ms',"$TimeoutMs")
             # Console-close legitimately interrupts the outer test batch too.
             # Answer only its observed CMD confirmation, never inject into a VM.
             if($ConsoleClose){$observerArgs+=@('--observe-console-input-marker','(Y/N)?','--observe-console-input-escaped','y\r')}

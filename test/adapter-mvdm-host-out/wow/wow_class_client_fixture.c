@@ -201,6 +201,133 @@ static void xp_class_limits(void)
     version=0x030a;
 }
 
+typedef struct class_server_capture {
+    wow_class_lookup_entry entry;
+    WNDPROC procedure;
+    DWORD flags;
+    BOOL reject;
+    unsigned resolutions;
+} class_server_capture;
+
+static wow_class_lookup_entry *WINAPI capture_server_class(
+    wow_class_register_context *context, WNDCLASSEXA *request, WORD fnid, DWORD flags)
+{
+    class_server_capture *capture = context->binding;
+    CHECK(fnid == FNID_DIALOG);
+    capture->procedure = request->lpfnWndProc;
+    capture->flags = flags;
+    return capture->reject ? NULL : &capture->entry;
+}
+
+static wow_class_callproc *WINAPI reject_server_callproc(
+    wow_class_register_context *context, HANDLE handle)
+{
+    class_server_capture *capture = context->binding;
+    CHECK(handle == (HANDLE)0xffff1234);
+    ++capture->resolutions;
+    return NULL;
+}
+
+static void verify_server_class_registration(void)
+{
+    static const struct {
+        BOOL guest, has_task, has_words;
+    } cases[] = {
+        {FALSE,FALSE,TRUE}, {FALSE,TRUE,TRUE},
+        {TRUE,FALSE,TRUE}, {TRUE,TRUE,TRUE}, {TRUE,FALSE,FALSE}
+    };
+    class_server_capture capture = {0};
+    wow_task_order_thread thread = {0};
+    wow_task_order_entry task = {0};
+    wow_class_register_context context = {
+        &thread, capture_server_class, reject_server_callproc, &capture
+    };
+    WNDCLASSEXA request = {sizeof(request)};
+    CLSMENUNAME menu = {"client-menu", L"client-menu", NULL};
+    DWORD words[2] = {0x12345678, 0x87654321};
+    unsigned i;
+
+    task.hTaskWow = 0x4321;
+    request.lpfnWndProc = DefWindowProcA;
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        BOOL copies_words = cases[i].guest && cases[i].has_words;
+        ZeroMemory(&capture.entry, sizeof(capture.entry));
+        capture.entry.atomClassName = 0x4322;
+        capture.entry.hTaskWow = 0xffff;
+        capture.entry.adwWOW[0] = capture.entry.adwWOW[1] = 0x10203040;
+        thread.TIF_flags = cases[i].guest ? WOW_TASK_TIF_16BIT : 0;
+        thread.ptdb = cases[i].has_task ? &task : NULL;
+        CHECK(xxxRegisterClassEx(&request, &menu, FNID_DIALOG, CSF_ANSIPROC,
+            cases[i].has_words ? words : NULL, &context) == 0x4322);
+        CHECK(capture.flags == (CSF_ANSIPROC | (cases[i].guest ? CSF_WOWCLASS : 0)));
+        CHECK(capture.entry.hTaskWow == (cases[i].guest && cases[i].has_task ? 0x4321u : 0u));
+        CHECK(capture.entry.adwWOW[0] == (copies_words ? words[0] : 0x10203040u));
+        CHECK(capture.entry.adwWOW[1] == (copies_words ? words[1] : 0x10203040u));
+        CHECK(capture.entry.lpszClientAnsiMenuName == menu.pszClientAnsiMenuName);
+        CHECK(capture.entry.lpszClientUnicodeMenuName == menu.pwszClientUnicodeMenuName);
+    }
+    capture.reject = TRUE;
+    request.lpfnWndProc = (WNDPROC)0xffff1234;
+    CHECK(!xxxRegisterClassEx(&request, &menu, FNID_DIALOG, CSF_ANSIPROC, words, &context));
+    CHECK(capture.resolutions == 1 && capture.procedure == (WNDPROC)0xffff1234 &&
+        request.lpfnWndProc == capture.procedure);
+    fprintf(stderr, "WOW_CLASS_SERVER_PROJECTION cases=%u invalid_cpd=%u errors=%u\n",
+        (unsigned)ARRAYSIZE(cases), capture.resolutions, errors);
+}
+
+static void verify_class_module_selection(void)
+{
+    wow_class_lookup_context classes = {0};
+    wow_class_lookup_entry private_class = {0}, public_class = {0};
+    wow_class_lookup_entry system_class = {0}, client_class = {0}, other = {0};
+    wow_class_lookup_entry **owning_link;
+    HANDLE module = (HANDLE)0x23451234, same_module = (HANDLE)0x23455678;
+    HANDLE outside = (HANDLE)0x45671234;
+    ATOM atom = 0x4322;
+
+    private_class.atomClassName = public_class.atomClassName = system_class.atomClassName = atom;
+    private_class.hModule = module;
+    public_class.hModule = (HANDLE)0x12345678;
+    classes.client_module = (HANDLE)0x56781234;
+    classes.pclsPrivateList = &private_class;
+    CHECK(GetClassPtr(atom, &classes, same_module) == &classes.pclsPrivateList);
+    CHECK(!GetClassPtr(atom, &classes, outside));
+    classes.pclsPublicList = &public_class;
+    classes.system_classes = &system_class;
+    CHECK(GetClassPtr(atom, &classes, outside) == &classes.pclsPublicList);
+    CHECK(GetClassPtr(atom, &classes, same_module) == &classes.pclsPrivateList);
+    CHECK(!GetClassPtr(0, &classes, same_module));
+    CHECK(!GetClassPtr((ATOM)(atom + 1), &classes, module));
+
+    private_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.pclsPublicList);
+    public_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.system_classes);
+    system_class.flags = CSF_WOWDEFERDESTROY;
+    CHECK(!GetClassPtr(atom, &classes, module));
+    system_class.flags = 0;
+
+    client_class.atomClassName = atom;
+    client_class.hModule = classes.client_module;
+    private_class.next = &client_class;
+    owning_link = GetClassPtr(atom, &classes, outside);
+    CHECK(owning_link == &private_class.next);
+    if (owning_link == &private_class.next) *owning_link = NULL;
+    CHECK(!private_class.next);
+    public_class.next = &client_class;
+    CHECK(GetClassPtr(atom, &classes, outside) == &public_class.next);
+
+    other.atomClassName = atom;
+    other.hModule = outside;
+    private_class.next = &other;
+    private_class.flags = 0;
+    CHECK(GetClassPtr(atom, &classes, outside) == &private_class.next);
+    CHECK(GetClassPtr(atom, &classes, module) == &classes.pclsPrivateList);
+    CHECK(_InnerGetClassPtr(atom, &classes.pclsPrivateList, NULL) == &classes.pclsPrivateList);
+    CHECK(FIELD_OFFSET(wow_class_lookup_entry, next) == 0);
+    fprintf(stderr, "WOW_CLASS_MODULE_SELECTION private=1 public=1 errors=%u\n", errors);
+}
+
 int __cdecl main(void)
 {
     if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
@@ -279,6 +406,8 @@ int __cdecl main(void)
     procedure_encoding();
     class_version_resolution();
     xp_class_limits();
+    verify_server_class_registration();
+    verify_class_module_selection();
     fprintf(stderr,"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 cpd=%u\n",errors,version_calls,cpd_calls);
     return errors != 0;
 }

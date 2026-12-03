@@ -1,0 +1,234 @@
+{
+  "task": "T485 S25 P40",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    352,
+    353,
+    354,
+    355,
+    356,
+    359,
+    360,
+    361,
+    367,
+    369,
+    370
+  ],
+  "nextPendingRepair": 371,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 72,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "disposition-pending": 39,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 11,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 121,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 20,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 82,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/krnlexec_fixture.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current build-fixtures.cmd x86 guest-api",
+      "direct_inputs": "Unchanged authored synthetic KERNEL-shaped EXE and current real driver",
+      "xp_contract": "Retain existing format recognition and child return with authored test input.",
+      "evidence": "P40 builds KRNTEST.EXE; actual driver-on probe verifies all three EXEC results are 0x2A."
+    },
+    {
+      "path": "test/integration/krnlexec_machine_test.py",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing opt-in Unicorn machine verification",
+      "direct_inputs": "Explicit actual driver, matching NASM listing, manifest-bound NTDOS, owned kernel and ordinary fixtures",
+      "xp_contract": "Preserve selected driver behavior, classifier and locator controls with digest-bound inputs.",
+      "evidence": "P40 candidate and worktree bytes match; 26 actual-driver instruction/emulated DOS result rows pass."
+    },
+    {
+      "path": "test/integration/krnlexec_probe.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current build-fixtures.cmd x86 guest-api and run-krnlexec",
+      "direct_inputs": "Unchanged authored COM and sealed current XP instance",
+      "xp_contract": "Prove repeated real EXEC, one-shot flag consumption, DOSONLY and missing file; absent-driver control fails statistics before EXEC.",
+      "evidence": "P40 independent positive KRN.OK exit 0 and negative KRN.BAD exit 1."
+    },
+    {
+      "path": "test/integration/krnlexec_windows_probe.asm",
+      "status": "historical-read-only",
+      "entry_or_consumer": "Historical WINSTD/WIN386 KRNLEXEC diagnostic records",
+      "direct_inputs": "Authored retained blob and exact historical KXW1 records",
+      "xp_contract": "Retain earlier hook-count diagnostic as historical evidence. Actual desktop acceptance belongs to maintained startup gates.",
+      "evidence": "Historical receipts admit observed 0 to 1; P40 makes no new Windows hook count claim."
+    },
+    {
+      "path": "test/integration/run-krnlexec.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing direct opt-in real KRNLEXEC runner",
+      "direct_inputs": "Sealed current product package, published manifest-bound addon and generated authored probes",
+      "xp_contract": "Test driver present and absent in independently stamped owned stages, record observed controls and clean stages.",
+      "evidence": "P40 both exact expected results, source 98 hashes stable and stage removal verified."
+    },
+    {
+      "path": "tools/build/fixtures/guest-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing build-fixtures.cmd x86 guest-api",
+      "direct_inputs": "Unchanged authored KRNLEXEC test sources",
+      "xp_contract": "Produce both test inputs in the maintained graph without changing any existing selected probe.",
+      "evidence": "P40 current guest-api build exits 0; real probe controls pass."
+    },
+    {
+      "path": "test/integration/lnk_tool_test.py",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing opt-in LNK integration",
+      "direct_inputs": "Current released LNK.EXE, new authored CP936 shortcut, isolated output",
+      "xp_contract": "Check writable target/directories, metadata preservation and malformed/no-write refusals.",
+      "evidence": "P36 synthetic CP936 run passes six grouped checks; original links were not supplied."
+    },
+    {
+      "path": "test/integration/patch95_identity_test.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing opt-in VMM/SETVER identity test",
+      "direct_inputs": "Current released patch95.exe, build-owned VMM32.VXD and published SETVER.EXE",
+      "xp_contract": "Verify admitted identities, replay idempotence, unknown input rejection and immutable input hashes.",
+      "evidence": "P36 PATCH95_IDENTITY_IDEMPOTENCE_OK using the exact recorded inputs."
+    },
+    {
+      "path": "test/integration/pif_hash_tool_test.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing PIF/HASH structural fixture",
+      "direct_inputs": "Current released PIF.EXE and HASH.EXE, authored PIF files",
+      "xp_contract": "Verify current field and conventional memory edits, original checksum/error behavior and no-write on invalid inputs.",
+      "evidence": "P36 current exact fixture script passes both PASS witnesses."
+    },
+    {
+      "path": "test/integration/pif_root_update_test.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing PIF structured root fixture",
+      "direct_inputs": "Current PIF.EXE and authored input records",
+      "xp_contract": "Verify structured program, CWD, config and autoexec updates without unrelated field edits.",
+      "evidence": "P36 PASS PIF structured root update."
+    },
+    {
+      "path": "test/integration/sftcon_probe.asm",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing prepare-sftcon and run-sftcon tools",
+      "direct_inputs": "Unchanged authored probe, exact released SFTCON driver and sealed isolated XP media",
+      "xp_contract": "Retain actual SFT open/close error contracts and absent driver control.",
+      "evidence": "P27 matching driver-on phase 6 and absent-driver phase 1 both pass, source/helper/driver unchanged."
+    },
+    {
+      "path": "test/integration/szdd_roundtrip_test.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing SZDD round-trip verifier",
+      "direct_inputs": "Current released SZDD.EXE, built-in expand.exe and authored payload sizes",
+      "xp_contract": "Verify six round-trip sizes, literal-block boundaries, empty input and malformed preservation.",
+      "evidence": "P36 PASS SZDD exact expansion and failure preservation."
+    }
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p40/dir353/result.md": {
+      "sha256": "4da3dd770008f7ade8062387e1bc90e2b034b17ab668a420142134f74b952990",
+      "assertions": "Exact verified machine candidate and input identity receipts."
+    },
+    "build/t485-s25/p40/krnlexec-on/result.json": {
+      "sha256": "c735473913addd3b4d3199d683cf7d0e9a5fe788ac1dd2e3d53c9fbf06491cd4",
+      "assertions": "Real current driver-on guest control."
+    },
+    "build/t485-s25/p40/krnlexec-off/result.json": {
+      "sha256": "05c48ee60e7b6c909ddcc056338bf0cf3485eae0d36eff42cdd4141d5fe165c5",
+      "assertions": "Actual no-driver query failure before any EXEC."
+    },
+    "build/t485-s25/p36/tool-evidence/dir356.log": {
+      "sha256": "4647256241af2261c896acf2799d3d13f78a2e4ff6a852560e31fceb66807955",
+      "assertions": "Current released LNK authored fixture."
+    },
+    "build/t485-s25/p36/tool-evidence/dir359.log": {
+      "sha256": "01595900e1178693c823192fb061173b857412c33fb053f2da2f0a619beee9e8",
+      "assertions": "Current release and read-only case inputs."
+    },
+    "build/t485-s25/p36/tool-evidence/dir360.log": {
+      "sha256": "32ca0004d3da7385cff12e425a64baced9d179b78738e0479f14e8308a685a17",
+      "assertions": "Current PIF/HASH structural fixture."
+    },
+    "build/t485-s25/p36/tool-evidence/dir361.log": {
+      "sha256": "4ddd12f8d4fcaf67cf187321dac27fd040a566cfc20ba3310dc1b978b021735b",
+      "assertions": "Current PIF structured root fixture."
+    },
+    "build/t485-s25/p27/sftcon/retry1/SFTTEST.log": {
+      "sha256": "3d8df9bd9c42fefef2f1d851b38e03d814c46b81e1243695406c6dad348b3bc1",
+      "assertions": "Identical source, driver and positive SFTCON contract."
+    },
+    "build/t485-s25/p27/sftcon/retry1/NODRIVER.log": {
+      "sha256": "922f8d0f306b81a4922cef85143c18935f83c1b3d6e2d4a487538181ae7e56b6",
+      "assertions": "Identical authored absent-driver SFTCON control."
+    },
+    "build/t485-s25/p36/tool-evidence/dir370.log": {
+      "sha256": "8735e87020f5d07bc6276fd349083e6a2a2d17e9a359ad67026336fac6b47c0d",
+      "assertions": "Current released tool round-trip witness."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P40 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

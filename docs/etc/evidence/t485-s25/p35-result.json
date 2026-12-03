@@ -1,0 +1,229 @@
+{
+  "task": "T485 S25 P35",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    160,
+    161,
+    162,
+    165,
+    172,
+    181,
+    182,
+    183,
+    184
+  ],
+  "nextPendingRepair": 187,
+  "inventoryStatus": {
+    "active": 370,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 60,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 107,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 26,
+    "source-reviewed": 253,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 7,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 71,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_subclass_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Current class/window procedure lifecycle tests",
+      "direct_inputs": "Selected original XP WU32 and current native thunk owners",
+      "xp_contract": "Preserve typed native A/W, actual predecessor restoration and rejected/stale routes; old private NT4 layout is obsolete.",
+      "evidence": "P34 class/window procedure exact provider results pass; detached extractor-only source removed."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_window_dispatch_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing native-dispatch-gate lifecycle fixture",
+      "direct_inputs": "Actual selected DispatchClientMessage and owned native HWND",
+      "xp_contract": "Preserve raw native and two tagged guest branches with nested native return and outer retained state.",
+      "evidence": "P35 WOW_RAW_DISPATCH errors=0 guest=2 native=3; existing native and guest control cases pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_dispatch_gate_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-dispatch-gate lifecycle fixture",
+      "direct_inputs": "Actual DispatchClientMessage, owned native HWND, controlled guest callback boundary",
+      "xp_contract": "Exercise distinct typed guest selectors, exact native parameters and nested native reentry through the same leaf.",
+      "evidence": "P35 required raw/native/guest and native callproc markers pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_original_wndproc_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing original dispatch-exception fixture",
+      "direct_inputs": "Actual selected XP W32Win16WndProcEx and controlled callback provider",
+      "xp_contract": "Keep ordinary successful, callback-false, ignored-input and USER selector cases in the same target as original unwind negatives.",
+      "evidence": "P35 existing dispatch fixture passes four ordinary modes and existing exception gates."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dispatch_exception_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86 original dispatch exception verifier",
+      "direct_inputs": "Actual selected XP W32Win16WndProcEx, owned message window and controlled CallBack16",
+      "xp_contract": "Check four actual ordinary branches, argument/result and scope cleanup with existing exception assertions.",
+      "evidence": "P35 WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1."
+    },
+    {
+      "path": "test/observation/verify-wow-dispatch-exception.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing WOW dispatch-exception verifier",
+      "direct_inputs": "Existing current fixture executable and original build/link evidence",
+      "xp_contract": "Require the four exact ordinary dispatch markers in addition to the existing exception and error cases.",
+      "evidence": "P35 official existing verifier exits 0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_protected_resource_lease_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Existing x86/x64 WOW callback frame lease fixture",
+      "direct_inputs": "Actual current callback lease and test-owned memory backing",
+      "xp_contract": "Preserve relevant range, selector, access, clearing and retry assertions. Mixed legacy stack observation remains tracked separately.",
+      "evidence": "P35 both x86 and x64 callback-frame cases exit 0 with exact refusal/retry counters."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/t335_s3_wow_callback_frame_lease_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing x86/x64 WOW callback frame test",
+      "direct_inputs": "Current compat resource lease provider and bounded test memory",
+      "xp_contract": "Verify five relevant refusals, full cleared view, usable retry and no writes on refusal.",
+      "evidence": "P35 both architectures report WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0."
+    },
+    {
+      "path": "test/observation/verify-wow-task-lifecycle.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-dispatch-gate lifecycle runner",
+      "direct_inputs": "Existing WOW lifecycle executable and exact nested dispatch result",
+      "xp_contract": "Require the new raw current native/guest boundary marker while retaining prior verified lifecycle assertions.",
+      "evidence": "P35 official native-dispatch-gate run exit0."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_task_environment_fixture_provider.h",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing process-retirement lifecycle test",
+      "direct_inputs": "Current environment provider included and invoked by the maintained native runtime fixture",
+      "xp_contract": "Keep current process task/object/class cleanup, refusals, retry and startup rollback.",
+      "evidence": "P35 actual private-desktop process-retirement exits 0 with errors=0. Header is active and unchanged."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_lock_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical extractor-only lock witness",
+      "direct_inputs": "Old synthetic kernel callback and critical section doubles",
+      "xp_contract": "The live scope model is tested by maintained nested dispatch and process cleanup; the detached fixture characterized a former synthetic lock contract.",
+      "evidence": "Frozen blob and no maintained inbound refs verified in P35. Historical evidence remains."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_message_bridge_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical standalone unbound thread fixture",
+      "direct_inputs": "Current message bridge requires the actual native runtime scope",
+      "xp_contract": "Keep native sent/posted/quit handling in existing native-indirect and nested cases.",
+      "evidence": "Frozen blob and no maintained inbound refs verified in P35."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_private_words_probe.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical stock USER probe",
+      "direct_inputs": "Native private words and raw HWND sampling",
+      "xp_contract": "Retain host observations historically; existing owned class and native creation cases verify the distinct product-side contract.",
+      "evidence": "Frozen blob and no maintained inbound refs verified in P35."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_user_registration_surface_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Historical zero-callback host registrar probe",
+      "direct_inputs": "Stock private USER export rather than current bound registration provider",
+      "xp_contract": "Maintain current WOW registration layout and startup coverage in existing selected tests.",
+      "evidence": "Frozen blob and no maintained inbound refs verified in P35."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p35/dir161-runner-r2.log": {
+      "sha256": "5c9f3c086682be734f1e3f019cac347749a66ddf81ff8ae255a881986f5468d3",
+      "assertions": "Linked real native-leaf reentry for both tagged guest classes and existing native cases."
+    },
+    "build/t485-s25/p35/dir162-dispatch-exception/fixture.out": {
+      "sha256": "516a75154a470e2ec80516cce023ec652d9febe0f67c8421026896c7764fffa1",
+      "assertions": "Selected XP original dispatch and existing exception paths."
+    },
+    "build/t485-s25/p35/dir165-x86-run.log": {
+      "sha256": "2d1e7e71a341197a51b8f1bf29beb8fda7df189a707bcb40a5ebcda98e9c3653",
+      "assertions": "Current x86 resource lease scope."
+    },
+    "build/t485-s25/p35/dir165-x64-run.log": {
+      "sha256": "2d1e7e71a341197a51b8f1bf29beb8fda7df189a707bcb40a5ebcda98e9c3653",
+      "assertions": "Current x64 resource lease scope."
+    },
+    "build/t485-s25/p35/dir172-runner.log": {
+      "sha256": "7796d0c4b97e12d1cf718b779154755495ad758b2af612975fcf5f3443d58174",
+      "assertions": "Actual maintained process retirement uses the preserved provider."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P35 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

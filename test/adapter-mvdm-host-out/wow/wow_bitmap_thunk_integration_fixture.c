@@ -1,102 +1,83 @@
-#include "../../common/guest_memory_fixture.h"
 #include "wow_bitmap_bindings.h"
-HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
-#include "wow_callback_frame_lease.h"
 #include <stdio.h>
 #include <string.h>
 
-/* Actual WU32LoadBitmap, actual lease, original USER bitmap algorithms and
- * public GDI. Guest descriptor resolution/handle aliasing alone are mocked. */
+/* Exercise the current WU32LoadBitmap resource path with real GDI and the XP
+ * resource provider. Only the extra-VM fixture pointer and handle are mapped. */
 typedef struct { DWORD f4, f3, f2; WORD f1; } LOADBITMAP16, *PLOADBITMAP16;
 typedef LOADBITMAP16 *PVDMFRAME;
 typedef char *PSZ;
-static BYTE backing[98304];
-static guest_memory_lease_context memory;
-static unsigned current_calls, protected_calls, writes;
-static int read_bytes(void *context, uint32_t address, uint8_t *bytes, uint32_t count)
-{
-    (void)context;
-    if (address != 0x1000 || count > sizeof(backing)) return 0;
-    memcpy(bytes, backing, count);
-    return 1;
-}
-static int write_bytes(void *context, uint32_t address, const uint8_t *bytes, uint32_t count)
-{
-    (void)context; (void)address; (void)bytes; (void)count;
-    ++writes;
-    return 0;
-}
-int __cdecl mvdm_softpc_effective_address(uint16_t selector, uint32_t offset, uint32_t *out)
-{
-    (void)selector; (void)offset; (void)out;
-    ++current_calls;
-    return 0;
-}
-int __cdecl mvdm_softpc_protected_address(uint16_t selector, uint32_t offset, uint32_t *out)
-{
-    ++protected_calls;
-    if (selector != 0x1234 || offset) return 0;
-    *out = 0x1000;
-    return 1;
-}
-int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
-    uint32_t access, guest_memory_lease **lease, uint8_t **bytes)
-{
-    return ccpu_guest_memory_acquire(&memory, address, count, access, lease, bytes);
-}
-int __cdecl mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
-{
-    return ccpu_guest_memory_release(&memory, lease, commit);
-}
+enum { width = 128, height = 255, resource_capacity = 96 * 1024,
+       resource_alias = 0x12340000 };
+static union {
+    BITMAPINFOHEADER header;
+    BYTE bytes[resource_capacity];
+} resource;
+static DWORD forwarded_size;
+
 #define FASTCALL
-#define GETARGPTR(frame,size,arg) ((arg)=(frame))
-#define GETPSZIDPTR(vp,p) ((p)=NULL)
-#define GETMISCPTR(vp,p) ((p)=backing)
-#define FETCHDWORD(value) (value)
+#define GETARGPTR(frame,size,arg) do { (void)(size); (arg) = (frame); } while (0)
+#define GETPSZIDPTR(vp,p) ((p) = (PSZ)(ULONG_PTR)(vp))
+#define GETMISCPTR(vp,p) ((p) = ((vp) == resource_alias ? resource.bytes : NULL))
 #define HINSTRES32(value) ((HINSTANCE)(ULONG_PTR)(value))
 #define GETHBITMAP16(value) ((ULONG)(ULONG_PTR)(value))
-#define FREEMISCPTR(p) ((void)0)
-#define FREEPSZIDPTR(p) ((void)0)
-#define FREEARGPTR(p) ((void)0)
-#define RETURN(value) return value
-static struct { HBITMAP (WINAPI *pfnWOWLoadBitmapA)(HINSTANCE,LPCSTR,LPBYTE,DWORD); }
-    pfnOut = { wow_bitmap_load };
-#include "bitmap-call.inc"
-#define CHECK(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 3; } } while (0)
-int __cdecl main(void)
+#define FREEMISCPTR(p) ((void)(p))
+#define FREEPSZIDPTR(p) ((void)(p))
+#define FREEARGPTR(p) ((void)(p))
+#define RETURN(value) return (value)
+
+static HBITMAP WINAPI capture_size(HINSTANCE module, LPCSTR name, LPBYTE data, DWORD size)
 {
-    LOADBITMAP16 frame = {sizeof(backing), 0x12340000, 0, 0};
-    BITMAPINFOHEADER *header = (BITMAPINFOHEADER *)backing;
+    forwarded_size = size;
+    return wow_bitmap_load(module, name, data, size);
+}
+
+static const struct {
+    HBITMAP (WINAPI *pfnWOWLoadBitmapA)(HINSTANCE, LPCSTR, LPBYTE, DWORD);
+} pfnOut = {capture_size};
+#include "bitmap-call.inc"
+
+#define CHECK(x) do { if (!(x)) { printf("FAIL thunk line %d\n", __LINE__); return 1; } } while (0)
+int wow_bitmap_thunk_integration(void)
+{
+    LOADBITMAP16 frame = {sizeof(resource.bytes), resource_alias, 0, 0};
+    BITMAPINFOHEADER *header = &resource.header;
     BITMAP object;
     HBITMAP bitmap, old;
     HDC dc;
-    unsigned i;
-    DWORD before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
-    CHECK(!wow_bitmap_bind_provider(NULL));
-    CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
-    CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
+    DWORD before;
+    int pixels_match;
+
+    GdiFlush();
+    before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    CHECK(!wow_bitmap_current);
     header->biSize = sizeof(*header);
-    header->biWidth = 128; header->biHeight = 255;
-    header->biPlanes = 1; header->biBitCount = 24;
-    memset(backing + sizeof(*header), 255, 128 * 3 * 255);
-    CHECK(fixture_lease_memory_begin(&memory, NULL, read_bytes, write_bytes));
+    header->biWidth = width;
+    header->biHeight = height;
+    header->biPlanes = 1;
+    header->biBitCount = 24;
+    memset(resource.bytes + sizeof(*header), 255, width * 3 * height);
+    /* The source is bottom-up: the first row contains the lower right pixel. */
+    memset(resource.bytes + sizeof(*header) + (width - 1) * 3, 0, 3);
+
     bitmap = (HBITMAP)(ULONG_PTR)WU32LoadBitmap(&frame);
-    CHECK(bitmap && !wow_bitmap_current);
+    CHECK(bitmap && !wow_bitmap_current && forwarded_size == sizeof(resource.bytes));
     CHECK(GetObject(bitmap, sizeof(object), &object) == sizeof(object));
-    CHECK(object.bmWidth == 128 && object.bmHeight == 255);
-    dc = CreateCompatibleDC(NULL); CHECK(dc);
-    old = (HBITMAP)SelectObject(dc, bitmap); CHECK(old);
-    CHECK(GetPixel(dc, 0, 0) == RGB(255,255,255));
-    CHECK(GetPixel(dc, 127, 254) == RGB(255,255,255));
+    CHECK(object.bmWidth == width && object.bmHeight == height);
+    dc = CreateCompatibleDC(NULL);
+    CHECK(dc);
+    old = (HBITMAP)SelectObject(dc, bitmap);
+    CHECK(old);
+    pixels_match = GetPixel(dc, 0, 0) == RGB(255,255,255) &&
+        GetPixel(dc, width - 1, height - 1) == RGB(0,0,0);
     SelectObject(dc, old);
     CHECK(DeleteDC(dc) && DeleteObject(bitmap));
-    frame.f4 = sizeof(backing) + 1;
+    CHECK(pixels_match);
+
+    /* XP rejects an unsupported DIB format. The XP size parameter is
+     * reserved, so an oversized count alone is not a rejection contract. */
+    header->biSize = 0;
     CHECK(WU32LoadBitmap(&frame) == 0 && !wow_bitmap_current);
-    for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        CHECK(!memory.leases[i].active && !memory.leases[i].bounce);
-    CHECK(!writes && !current_calls && protected_calls == 2);
-    guest_memory_lease_end(&memory);
-    wow_bitmap_bindings_shutdown();
     GdiFlush();
     CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == before);
     puts("WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0");

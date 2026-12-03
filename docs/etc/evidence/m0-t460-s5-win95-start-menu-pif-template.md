@@ -48,3 +48,7 @@ utility cannot turn a passing release manifest into a false failure.
 
 S5 is a source/tooling-only delivery. It publishes no new runtime package and
 does not expand T460's Clipboard, device, guest or Win95-runtime claims.
+
+T485 S25 retired this fixture after Win95 Launch stopped rewriting the Start
+Menu. The current launcher profile test checks that the installed DOS Prompt
+PIF and Start Menu PIF are preserved during profile changes.

@@ -543,15 +543,16 @@ static NTSTATUS section_from_nt_name(PUNICODE_STRING name, char *section,
     DWORD prefix_length=(DWORD)(sizeof(nt_prefix)/sizeof(nt_prefix[0])-1u);
     int converted;
 
-    if (!name || !name->Buffer || name->Length/sizeof(WCHAR)<prefix_length ||
+    if (!name || !name->Buffer || name->Length%sizeof(WCHAR) ||
+        name->Length/sizeof(WCHAR)<prefix_length ||
         _wcsnicmp(name->Buffer,nt_prefix,prefix_length)!=0)
         return STATUS_OBJECT_NAME_NOT_FOUND;
     if (name->Length/sizeof(WCHAR)==prefix_length) return STATUS_OBJECT_NAME_NOT_FOUND;
-    if (capacity<20u) return STATUS_BUFFER_TOO_SMALL;
+    if (capacity<=20u) return STATUS_BUFFER_TOO_SMALL;
     lstrcpyA(section,"HKEY_LOCAL_MACHINE\\");
     converted=WideCharToMultiByte(CP_ACP,0,name->Buffer+prefix_length,
         (int)(name->Length/sizeof(WCHAR)-prefix_length),section+19,
-        (int)(capacity-19u),NULL,NULL);
+        (int)(capacity-20u),NULL,NULL);
     if (!converted) return STATUS_OBJECT_NAME_NOT_FOUND;
     section[19+converted]='\0';
     return STATUS_SUCCESS;
@@ -561,26 +562,40 @@ static NTSTATUS native_host_value(const MVDM_SHADOW_VALUE *value, PVOID informat
     ULONG information_length, PULONG result_length)
 {
     shadow_key_value_full_information * full=(shadow_key_value_full_information *)information;
-    int name_chars;
-    ULONG required,data_offset;
+    int name_bytes,name_chars,data_chars=0;
+    ULONG required,data_offset,data_bytes;
+    BOOL text;
 
     if (!value || !information || !result_length) return STATUS_INVALID_HANDLE;
-    name_chars=MultiByteToWideChar(CP_ACP,0,value->name,-1,NULL,0)-1;
-    if (name_chars<0) return STATUS_UNSUCCESSFUL;
+    name_bytes=lstrlenA(value->name);
+    name_chars=name_bytes ? MultiByteToWideChar(CP_ACP,0,value->name,name_bytes,NULL,0) : 0;
+    if (name_bytes && !name_chars) return STATUS_UNSUCCESSFUL;
+    text=value->type==REG_SZ || value->type==REG_EXPAND_SZ || value->type==REG_MULTI_SZ;
+    data_bytes=value->data_size;
+    if (text && data_bytes) {
+        if (data_bytes>MAXLONG) return STATUS_INVALID_PARAMETER;
+        data_chars=MultiByteToWideChar(CP_ACP,0,(LPCSTR)value->data,(int)data_bytes,NULL,0);
+        if (!data_chars) return STATUS_UNSUCCESSFUL;
+        data_bytes=(ULONG)data_chars*sizeof(WCHAR);
+    }
     required=(ULONG)offsetof(shadow_key_value_full_information,Name)+
         (ULONG)name_chars*sizeof(WCHAR);
     required=(required+sizeof(ULONG)-1u)&~(sizeof(ULONG)-1u);
     data_offset=required;
-    required+=value->data_size;
+    if (data_bytes>MAXDWORD-required) return STATUS_INVALID_PARAMETER;
+    required+=data_bytes;
     *result_length=required;
     if (information_length<required) return STATUS_BUFFER_TOO_SMALL;
     full->TitleIndex=0;
     full->Type=value->type;
     full->NameLength=(ULONG)name_chars*sizeof(WCHAR);
     full->DataOffset=data_offset;
-    full->DataLength=value->data_size;
-    MultiByteToWideChar(CP_ACP,0,value->name,-1,full->Name,name_chars+1);
-    memcpy((PBYTE)full+data_offset,value->data,value->data_size);
+    full->DataLength=data_bytes;
+    if (name_chars) MultiByteToWideChar(CP_ACP,0,value->name,name_bytes,full->Name,name_chars);
+    if (text && data_chars)
+        MultiByteToWideChar(CP_ACP,0,(LPCSTR)value->data,(int)value->data_size,
+            (PWSTR)((PBYTE)full+data_offset),data_chars);
+    else if (data_bytes) memcpy((PBYTE)full+data_offset,value->data,data_bytes);
     shadow_trace("NT_ENUM_HOST_OK");
     return STATUS_SUCCESS;
 }
@@ -1211,7 +1226,7 @@ static BOOL shadow_build_persisted(char **output, DWORD *size)
     static const char default_header[]="Windows Registry Editor Version 5.00\r\n\r\n";
 
     if (shadow_base_size && shadow_contents &&
-        shadow_contents[shadow_base_size-1u]!='\n') ++total;
+        shadow_contents[shadow_base_size-1u]!='\n') total+=2u;
     total+=sizeof(shadow_overlay_header)-1u;
     for (key=shadow_overlay_keys; key; key=key->next) {
         MVDM_SHADOW_OVERLAY_VALUE *value;

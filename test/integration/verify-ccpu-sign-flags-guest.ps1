@@ -34,7 +34,7 @@ try{
  Copy-Item "$native/guest-probes/cpu-integration/$variant.COM" "$root/EMSPROBE.COM"
  $pifPreparation=Join-Path $repo 'tools/prepare-memory-pif.cmd'
  Get-FileHash $PSCommandPath,$probe,"$root/EMSPROBE.COM",$Observer,$pifPreparation|Export-Csv -NoTypeInformation "$root/inputs.csv"
- $stage=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path;$scope=New-IsolatedPackageScope $stage
+ $stage=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -FreshPackageIdentity;$scope=New-IsolatedPackageScope $stage
  $tests=Join-Path $stage tests;$null=New-Item -ItemType Directory $tests -Force
  # Reuse the existing test PIF producer: original no-PIF defaults deliberately
  # allocate zero EMS. This unchanged isolated test profile requests 1MiB EMS; CPU assertions do not depend on EMS. Installation

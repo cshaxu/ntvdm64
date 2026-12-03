@@ -214,6 +214,24 @@ target_include_directories(wow_callback_frame_test_objects PRIVATE
   "${NTVDM_REPO}/src/wow32-dll/include" "${NTVDM_REPO}/src/compat/include"
   "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
 add_custom_target(wow-callback-frame DEPENDS wow_callback_frame_test)
+if(NTVDM_ARCH STREQUAL "x86")
+  ntvdm_source_projection(wow-callback-frame-address.h
+    "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c"
+    "extern int __cdecl mvdm_softpc_protected_address(" "extern unsigned short __cdecl getCS(void);"
+    "#include <stdint.h>\n" TRUE)
+  ntvdm_source_projection(wow-callback-frame-abi.c
+    "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c"
+    "int wow_callback_frame_acquire_linear(" ""
+    "#include \"compat/include/wow_callback_frame_lease.h\"\n#include \"wow-callback-frame-address.h\"\n#include <string.h>\n" TRUE)
+  fixture(wow_callback_frame_abi_test CL
+    test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c
+    src/wow32-dll/source/wow_task_parent.c
+    "${CMAKE_BINARY_DIR}/wow-callback-frame-abi.c")
+  target_compile_options(wow_callback_frame_abi_test_objects PRIVATE /Gz /std:c11 /WX)
+  target_include_directories(wow_callback_frame_abi_test_objects PRIVATE
+    "${NTVDM_REPO}/src/compat/include" "${CMAKE_BINARY_DIR}")
+  add_dependencies(wow-callback-frame wow_callback_frame_abi_test)
+endif()
 
 fixture(redirector_async_contract_test LINKDEFAULT
   test/mvdm-host/vdmredir/redirector_async_contract_fixture.c ${memory_sources}

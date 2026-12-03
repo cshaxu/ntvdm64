@@ -1,0 +1,276 @@
+{
+  "task": "T485 S25 P45",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationChecks": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "3BC865AEF72FB719F26D36D02484BE93FBB8C59CAABB93D52588F6AF3EDBBACB",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "0CDBEEDD5B4AED3F0D7F85E1E731A8A3953AC9BE943686AA02D58CD9CC2D0EF4",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "61693E0332D30CDB508107B51C686E0D8E68808CEFB406DB37A99E54D987CDA9",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "99B37ECAFB3E7FA4C235226D11079AB07F91DD846BC79AD178E2628C4736B792",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "393738222CA6C39AB8F0ACCDB84D741C8A41BA8F9F33378628E0AF508A420C35",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "DBD4EF956BE29709ECD38A2E276B75915E1FEA0A60EEF57AC083DEA1EE2C4C67",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "CD3DB5F6AA763828ABE7F25140A97522E51B1AFFA4754585D8045D741EA698F7",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "93550C6DA1DB7FEEC8F85CA010D7B287396EF142D40F33DA3F9D6F316CFD4D40",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "BD56FEC0A35D55680D52B282C9177A6462EDCF42948924F225E74A9DC5C8D1C6",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "73D48E927FD428D6B0958F842E8F38246D2D3ED3E5AA4DBB41C77A50FAFF962E",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "4FD77608E84B4806C22D554DC7117204E017D79C0E411708437829472ABF528A",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "AAEBB5FEEF9D46C3F29E8776A6625724AA7DB6E3BEE2FAFE90CC9578067F0D69",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "4E39B2DE79AB2BC8E99C9C46209E85334F704F2C89A5587F78781305295389EF",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "3BC865AEF72FB719F26D36D02484BE93FBB8C59CAABB93D52588F6AF3EDBBACB",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "0CDBEEDD5B4AED3F0D7F85E1E731A8A3953AC9BE943686AA02D58CD9CC2D0EF4",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "61693E0332D30CDB508107B51C686E0D8E68808CEFB406DB37A99E54D987CDA9",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "99B37ECAFB3E7FA4C235226D11079AB07F91DD846BC79AD178E2628C4736B792",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "393738222CA6C39AB8F0ACCDB84D741C8A41BA8F9F33378628E0AF508A420C35",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "DBD4EF956BE29709ECD38A2E276B75915E1FEA0A60EEF57AC083DEA1EE2C4C67",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "CD3DB5F6AA763828ABE7F25140A97522E51B1AFFA4754585D8045D741EA698F7",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "93550C6DA1DB7FEEC8F85CA010D7B287396EF142D40F33DA3F9D6F316CFD4D40",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "BD56FEC0A35D55680D52B282C9177A6462EDCF42948924F225E74A9DC5C8D1C6",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "73D48E927FD428D6B0958F842E8F38246D2D3ED3E5AA4DBB41C77A50FAFF962E",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "4FD77608E84B4806C22D554DC7117204E017D79C0E411708437829472ABF528A",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "AAEBB5FEEF9D46C3F29E8776A6625724AA7DB6E3BEE2FAFE90CC9578067F0D69",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "4E39B2DE79AB2BC8E99C9C46209E85334F704F2C89A5587F78781305295389EF",
+      "match": true
+    }
+  ],
+  "cachedFullBuild": 0,
+  "targetedStatus": {
+    "debug-context": "0",
+    "int21-state": "0",
+    "prebuilt-cleanup": "0",
+    "dos4gw": "0"
+  },
+  "orderedDispositions": [
+    400,
+    401,
+    402,
+    403,
+    404,
+    405
+  ],
+  "nextPendingRepair": 409,
+  "sourceReviewed": 1902,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 282,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 26,
+    "detached-review": 9,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 9,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 9,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 30,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 115,
+    "verified-static-defect": 1
+  },
+  "retainedP25RuntimeEvidence": [
+    403,
+    404,
+    405
+  ],
+  "testedP45Package": [
+    400,
+    401,
+    402,
+    "dos4gw-nesticle"
+  ],
+  "fullRerun": false,
+  "targetedLogs": {
+    "build/t485-s25/p45/final-debug-context.log": "dcc2cb5e2362cd2f94d174397f32693e43515e8f7021fc22e1df6bef767dba23",
+    "build/t485-s25/p45/final-int21-state.log": "24f89fcc73ad15f0e700feb1d4445e45520d0c019e1c8dd78915b76bbcdcc5d8",
+    "build/t485-s25/p45/final-prebuilt-cleanup/result.txt": "6e42c7371d367acc12a424ae9f939703217fdf8427644988038b368a8cd10afc",
+    "build/t485-s25/p45/final-dos4gw/nesticle.txt.graphics-witness.txt": "b4c4bea4854ed5ad8ed06471849131fa731cb18eaddbc11dce446d23e8332073",
+    "build/t485-s25/p45/dir403-verified-results.json": "b16126f974bc1f40dedc7ea11434795147fe092804fec02d927d97d093cb9ed9",
+    "build/t485-s25/p45/dir404-cold/results.json": "d90ebcb0e638120078e0bcf527a4d3ceba96dfdfa91e6880887a816920e6a4da",
+    "build/t485-s25/p45/dir405-results.json": "f029ce3f5e1955227e754efdaa6c42377037ded3ccc6229abcc55e0a381e1b70"
+  },
+  "mirrorFile": {
+    "path": "src/mvdm-host/dpmi32/int31.c",
+    "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "beforeSha256": "13d69fb9932c212af05fa01cb61b581b4f08eb9f7196880f8ad76bcccf9a4c2b",
+    "afterSha256": "f7b438000dd00633602035d3d4fcbb4485a9d40a83f7c34349cd7a9ba5f3d6d1",
+    "before": {
+      "points": 0,
+      "lines": 0
+    },
+    "after": {
+      "points": 1,
+      "lines": 1
+    }
+  },
+  "mirrorCensus": {
+    "files": 1340,
+    "byteIdentical": 798,
+    "nonerrorIdentical": 1066,
+    "nonerrorDifferent": 274,
+    "points": 2251,
+    "lines": 39346,
+    "deleted": 32346,
+    "added": 7000
+  },
+  "mirrorCensusDelta": {
+    "files": 0,
+    "byteIdentical": -1,
+    "nonerrorIdentical": -1,
+    "nonerrorDifferent": 1,
+    "points": 1,
+    "lines": 1,
+    "deleted": 0,
+    "added": 1
+  },
+  "guestMirrorExact": 1746
+}

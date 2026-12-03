@@ -1,0 +1,237 @@
+{
+  "task": "T485 S25 P51",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    556,
+    557,
+    558,
+    589,
+    616,
+    620,
+    621,
+    622,
+    632,
+    633,
+    642
+  ],
+  "nextPendingRepair": 481,
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 19,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 4,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 133,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 73,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 37,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 2,
+    "verified-repaired": 147
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/fixtures/bios_selector_map.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached copied selector model",
+      "direct_inputs": "No remaining source or build edge outside the removed three-file group",
+      "xp_contract": "Keep XP BIOS[50h] and BIOS[54h] connected to the existing DEM and COMMAND entry points.",
+      "evidence": "Current bios.c and nt_bop.c directly bind and dispatch both selectors. The old map tested its own invented owner labels only."
+    },
+    {
+      "path": "test/integration/fixtures/bios_selector_map.h",
+      "status": "retired",
+      "entry_or_consumer": "Detached copied selector model",
+      "direct_inputs": "No remaining source or build edge outside the removed three-file group",
+      "xp_contract": "Keep XP BIOS[50h] and BIOS[54h] connected to the existing DEM and COMMAND entry points.",
+      "evidence": "Current bios.c and nt_bop.c directly bind and dispatch both selectors. The old map tested its own invented owner labels only."
+    },
+    {
+      "path": "test/integration/fixtures/bios_selector_map_test.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached copied selector model",
+      "direct_inputs": "No remaining source or build edge outside the removed three-file group",
+      "xp_contract": "Keep XP BIOS[50h] and BIOS[54h] connected to the existing DEM and COMMAND entry points.",
+      "evidence": "Current bios.c and nt_bop.c directly bind and dispatch both selectors. The old map tested its own invented owner labels only."
+    },
+    {
+      "path": "test/integration/fixtures/t200_s3_cmdinfo_observation.h",
+      "status": "retired",
+      "entry_or_consumer": "Removed private command-info observer",
+      "direct_inputs": "No executable provider or caller",
+      "xp_contract": "Retain current bounded command capture and working-directory contracts.",
+      "evidence": "The current x86 command-capture test passes 167 assertions, and the command-directory test exits 0."
+    },
+    {
+      "path": "test/integration/fixtures/t245_s11_config_complete_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached synthetic configuration notification",
+      "direct_inputs": "Current XP NTIO, CCPU decode, BIOS 5Eh and original UMB and DEM initialization",
+      "xp_contract": "Boot through the real configuration notification and continue into a real DOS application.",
+      "evidence": "P45 boots and runs a real application. The removed fixture modeled generic invalid opcode state and a zero-floppy count; no current dynamic floppy-count claim."
+    },
+    {
+      "path": "test/integration/fixtures/t245_s2_ntdos_exec_observation_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached former EXEC tracing parser",
+      "direct_inputs": "Real XP DOS callbacks and current DIR397 observer",
+      "xp_contract": "Observe actual PSP/parent, exit statuses, reuse and exclusions.",
+      "evidence": "Eight real DIR397 cases preserve public evidence. The old vector/parser fields and artificial read errors belonged to a removed helper."
+    },
+    {
+      "path": "test/integration/fixtures/t247_s2_ntdos_exec_entry_observation_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Detached former EXEC tracing parser",
+      "direct_inputs": "Real XP DOS callbacks and current DIR397 observer",
+      "xp_contract": "Observe actual PSP/parent, exit statuses, reuse and exclusions.",
+      "evidence": "Eight real DIR397 cases preserve public evidence. The old vector/parser fields and artificial read errors belonged to a removed helper."
+    },
+    {
+      "path": "test/integration/fixtures/t245_s21_oem_create_file_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "Removed OEM create facade; exact behavior moved to OEM family fixture",
+      "direct_inputs": "Current selected native OEM provider",
+      "xp_contract": "Preserve native non-ASCII create and share/disposition behavior and open existing for read.",
+      "evidence": "Rebuilt current fixture writes the file, reopens it through the maintained OEM provider and reads exact bytes."
+    },
+    {
+      "path": "test/mvdm/oemuni/oemuni_family_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing XP OEM native family test",
+      "direct_inputs": "OEMCP437 and selected file and directory provider",
+      "xp_contract": "Read back bytes through a non-ASCII path using open-existing, while keeping prior sharing controls.",
+      "evidence": "Narrow x86 build and test exit 0 with S37_OEM_OPEN_EXISTING_READ_OK."
+    },
+    {
+      "path": "test/integration/lib-nxvm/integration/kvm_window_modal_smoke.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Registered nxvm-integration-kvm_window_modal target",
+      "direct_inputs": "Current root CMake, native x64 and actual private desktop",
+      "xp_contract": "Keep original imported KVM ownership assertions intact.",
+      "evidence": "Exact selected target builds and naturally exits 0 on its private desktop."
+    },
+    {
+      "path": "test/integration/lib-nxvm/integration/kvm_window_retirement_smoke.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Registered nxvm-integration-kvm_window_retirement target",
+      "direct_inputs": "Current root CMake, native x64 and actual private desktop",
+      "xp_contract": "Keep original imported KVM ownership assertions intact.",
+      "evidence": "Exact selected target builds and naturally exits 0 on its private desktop."
+    },
+    {
+      "path": "test/integration/multitask/win95-launch-modes.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual Win95 profile APPLY and UNAPPLY matrix",
+      "direct_inputs": "Released helpers and verified original VMM/RMM preimages from the supplied installation",
+      "xp_contract": "Keep all four profile combinations, RMM identity/restore and existing-user-file refusal.",
+      "evidence": "First long-path fixture failed PIF creation. Final five owned short scopes pass and are removed."
+    },
+    {
+      "path": "test/integration/verify-win95-menu.ps1",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Merged Menu case of verify-win95-loader.ps1",
+      "direct_inputs": "P45 stock host, actual copied Win95 and current genuine shell",
+      "xp_contract": "Require complete original start-menu paths and three real canaries.",
+      "evidence": "Host directory is stable with 30 links; uninstrumented runs found 0 then 22, instrumented run found 30. Strict full-menu gate remains open."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR481 remains pending; no product cause inferred from variable results."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p51/command-capture.log": {
+      "sha256": "e9779d1513427c26a338c457b0eea6513ee116de903f63b2abac6f78c327f79d",
+      "assertions": "Current command capture."
+    },
+    "build/t485-s25/p51/command-directory.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions": "Current command directory returned 0."
+    },
+    "build/t485-s25/p43/dir397/results.json": {
+      "sha256": "6c6062e814fb395edf66b0bf4e4b6163c2eafe1c14662679c720a13d99ca1b2f",
+      "assertions": "Eight direct real DOS execution observation cases."
+    },
+    "build/t485-s25/p51/dir621/oem.log": {
+      "sha256": "86577b46f3ac32d30f4222200c37ca35b4c755949afb0707aea635cae778d863",
+      "assertions": "Real selected OEM open-existing and read."
+    },
+    "build/t485-s25/p51/dir632-633-modal.txt": {
+      "sha256": "8ea99725d75d85a7d2b19af943622e738cd391d7c744e26a0ed00267f0571199",
+      "assertions": "Native modal test: move, size and menu."
+    },
+    "build/t485-s25/p51/dir632-633-retirement.txt": {
+      "sha256": "a45f15389490a491147d70c2c3e496ee2bd80012ac36da25772412200f3142c8",
+      "assertions": "Native retirement test: 24 cases and delayed destroy."
+    },
+    "build/t485-s25/p51/launch-modes-final.log": {
+      "sha256": "34468aeb4587ef421b940a55120a931423998881f18260d32c3c6fcc32bbc4e4",
+      "assertions": "Four modes, rollback and existing-file guard."
+    },
+    "build/t485-s25/p50/dir481-menu-uninstrumented/result.json": {
+      "sha256": "d7499e6ef88998949408361b246797e83a08358c00ba88181d51bf96aeebb00d",
+      "assertions": "Second strict uninstrumented menu result remains below threshold."
+    },
+    "build/t485-s25/p48/dir481-menu-observed/result.json": {
+      "sha256": "cd091018ca32c0bc639cfde7e6835a425ac8aeee7a358ce58ba4aabe84965ff0",
+      "assertions": "Extra observation run finds all 30 links on unchanged host copy."
+    }
+  },
+  "fullEvidence": "Test-only P51 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

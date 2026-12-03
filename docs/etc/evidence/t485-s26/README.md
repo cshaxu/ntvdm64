@@ -936,3 +936,12 @@ Current non-mvdm713/28790:175byte-exact,35only-error,72differing of282.
 Non-guest1355:817byte-exact,1109nonerror-identical,246differing,2082/35215.
 Owner requests pause immediately after this small five-step delivery. No next
 file started, no Full, no main/S25 integration or shared publication.
+
+## P21 baseline overlay
+
+[Main baseline integration](p21-main-baseline.md) preserves both histories,
+S26 audit progress, and main's committed S25 repairs. Main uncommitted changes
+remain excluded. The audit stays paused at54/99 pending further instruction.
+
+P21 [delivery receipt](p21-result.json) records cached build, independent dual
+publication and targeted acceptance on the merged baseline.

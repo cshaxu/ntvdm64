@@ -1,0 +1,167 @@
+{
+  "task": "T485 S25 P58",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": "DIR480/481/787/1325/1329/1431/1764",
+  "nextPendingRepair": "DIR481/1431 intermittent directory handle; DIR648 VM reuse; DIR1048/1049 TSR.",
+  "inventoryStatus": {
+    "active": 365,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 15,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 276,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 63,
+    "dependency-reviewed": 23,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "linked-archive-input": 2,
+    "manual": 120,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 149,
+    "retired-producer-candidate": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 251,
+    "source-reviewed-active": 71,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 63,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 5,
+    "verified-repaired": 167
+  },
+  "latestVerifiedDispositions": [
+    {
+      "order": 480,
+      "path": "test/integration/verify-win95-loader.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current shared isolated Win95 verifier",
+      "direct_inputs": "Menu, MenuPaths, AppsOnly and unchanged paging variants",
+      "xp_contract": "Keep exact target visibility, native app open/close and normal guest retirement; treat any reported enumeration error as failure.",
+      "evidence": "The runner now checks enumeration status in full menu modes. The real menu case passed once and failed the controlled repeat."
+    },
+    {
+      "order": 481,
+      "path": "test/integration/verify-win95-menu.ps1",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Merged Menu mode of the current Win95 loader verifier",
+      "direct_inputs": "Original Win95 copied installation, sealed P45 worker, identical revised diagnostic on two fresh copies",
+      "xp_contract": "Keep complete menu enumeration and three live program controls, with zero directory errors or missing targets.",
+      "evidence": "Serialized searches and isolated link parsing returned 30/0/0 once, then 28/0/1 on the same probe and worker hashes. ERROR_INVALID_HANDLE is preserved as a real failure."
+    },
+    {
+      "order": 787,
+      "path": "test/mvdm-host/ccpu_bounded_execution_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current bounded CCPU fixture graph",
+      "direct_inputs": "Selected original CCPU and existing test-only high-linear page case",
+      "xp_contract": "Retain actual high-linear page map, remap and invalidation checks without calling a private NT4 USER body absent from XP.",
+      "evidence": "Removed only the optional NT4 validator block and its environment selector. Current high-linear fixture rebuilt and exited 0, including 2304 conditional-transfer cases."
+    },
+    {
+      "order": 1325,
+      "path": "test/observation/verify-wow-native-query-contract.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current WOW native query reference and linked symbol check",
+      "direct_inputs": "Current generated original WOWIT plus existing window/user/alias object set",
+      "xp_contract": "Verify native results for live and stale HWND representations and verify actual selected native import calls.",
+      "evidence": "All 231 native assertions and exact x86 object checks passed. Existing static check now receives the generated original WOWIT object."
+    },
+    {
+      "order": 1329,
+      "path": "test/observation/verify-wow-original-handle-validator.ps1",
+      "status": "retired",
+      "entry_or_consumer": "XP live discovery plus maintained native query and CCPU tests",
+      "direct_inputs": "Hash-verified original NT4 and XP USER.EXE compared to the exact legacy code span; actual shipped XP USER exercised separately",
+      "xp_contract": "Keep the XP guest-window query and return behavior, Windows native handle validation and independent page mapping tests.",
+      "evidence": "The complete NT4 code span and defining FS access pattern are absent from the XP image. The XP class/handle query fixture and native live/stale matrix passed. Removed NT4-only runner and its optional CCPU branch."
+    },
+    {
+      "order": 1431,
+      "path": "test/observation/win95_menu_probe.c",
+      "status": "verified-port-behavior-pending",
+      "entry_or_consumer": "Current original Win95 menu and link target probe",
+      "direct_inputs": "Current original shell enumeration and IShellLink, P45 worker",
+      "xp_contract": "Report path/target outcomes and distinguish clean end-of-directory from Win32 failure.",
+      "evidence": "Collect paths with only one directory search open, then resolve links. Repeat still reported error 6 and missed two links. No assumption about the guest or host root cause."
+    },
+    {
+      "order": 1764,
+      "path": "tools/build/wow32/native-references.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current wow-native-references fixture graph",
+      "direct_inputs": "Exact original_wowit target generated from XP wow.it and existing query object providers",
+      "xp_contract": "Include the actual XP GetProp/SetProp/RemoveProp and ExcludeUpdateRgn consumers in the original host API ownership check.",
+      "evidence": "Native runtime checks and original import symbol verification both pass with the added object. Shipping targets and guest binaries unchanged."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "Win95 serial menu probe is still intermittent. The previous strict minimum and application outcomes remain required."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p58/dir1329-user-comparison.json": {
+      "sha256": "135fea7010246318c3739cd8e7a2cd2598a78dc903fa0fb7ab60d6c75ebb53cd",
+      "assertions": "Exact same offsets, hashes and instruction signature comparison."
+    },
+    "build/t485-s25/p58/dir1329-live/result.txt": {
+      "sha256": "516a0e80d7c9328cf6a654f21e0d62e309dcbb2f702374ef5182ef380c322e03",
+      "assertions": "Actual XP USER calls reached the existing discovery and identity assertions."
+    },
+    "build/t485-s25/p58/dir1329-native-final/result.txt": {
+      "sha256": "22058af0990646fa0275436e0ecc177c0a7c134c48aec43694e7744cfd1f3656",
+      "assertions": "Native reference covers the real live and stale HWND forms; complete verifier also checked original API ownership."
+    },
+    "build/t485-s25/p58/dir1329-ccpu-test.log": {
+      "sha256": "80d4575c6ddfa9982a19a4953f7b48ba985a5edf4cd6c5638d1535df93ffe0d5",
+      "assertions": "Independent CCPU page mapping retained and executed successfully."
+    },
+    "build/t485-s25/p58/dir481-serial-menu/MENU95.LOG": {
+      "sha256": "0d16c26044830e66f734e3746ca9b6192ff197c22e2fabf7d5c573cc2cd6bc9c",
+      "assertions": "First serial menu run with 30 present targets and no enumeration errors."
+    },
+    "build/t485-s25/p58/dir481-serial-repeat/MENU95.LOG": {
+      "sha256": "7401266222ca288fcdb8705981ea10d88dd6362ced4f8d64ae2354b67c216ebb",
+      "assertions": "Exact repeat failed with an invalid directory search handle."
+    },
+    "build/t485-s25/p58/dir481-AppsOnly/result.json": {
+      "sha256": "1b09c25c49d24b74f2b59ada6c63fb59c947f01c3a74344044592cba8887a494",
+      "assertions": "Actual control AppsOnly, passed=True, menuLinks=0, enumerationErrors=0."
+    },
+    "build/t485-s25/p58/dir481-MenuPaths/result.json": {
+      "sha256": "d8e4d9602aa2aeee474af719aaddc05b01cb0ea812fe2fe5fd2cb919e91252cf",
+      "assertions": "Actual control MenuPaths, passed=True, menuLinks=30, enumerationErrors=0."
+    }
+  },
+  "fullEvidence": "P58 ran affected targeted fixture builds and checks. The shared include-root change resolves to the same checkout. No Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "task": "T485 S25 P49",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    458
+  ],
+  "nextPendingRepair": 480,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 25,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 1,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 5,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 124,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 73,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 35,
+    "unsafe-retarget-before-run": 2,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 141
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-video-frame-delivery.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Scoped guest graphics-to-text transition verifier",
+      "direct_inputs": "Stock P45 and a distinct P45-derived package with only the test receiver substituted",
+      "xp_contract": "Verify actual guest graphics return in stock P45. Require exact copied pixels, palette and subsequent TEXT commit in the isolated receiver.",
+      "evidence": "Stock P45 reaches GRAPHICS_FRAME_RETURN_OK and exit 0. The diagnostic records 640x400x8, 128000 pixels per expected color, no other pixels and a subsequent text frame."
+    },
+    {
+      "path": "test/app/console_video_observed.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current frontend-video-observer.exe",
+      "direct_inputs": "Existing batch and standalone frontend commit paths",
+      "xp_contract": "Observe the actual committed framebuffer and keep the old batch witness.",
+      "evidence": "Previously the standalone commit bypassed the logger. The final diagnostic receives the exact frame, palette and text transition."
+    },
+    {
+      "path": "tools/build/worker/profiles.cmake",
+      "status": "confirmed-stale",
+      "entry_or_consumer": "X86 worker profiles, including isolated receiver profile 67",
+      "direct_inputs": "Configured NTVDM_REPO, worker units and current headers",
+      "xp_contract": "Profile 67 resolves lib-nxvm for the test receiver. Profiles 41, 42 and 45 still require independent relocated-checkout correction.",
+      "evidence": "Narrow x86 receiver build passes after restoring its test-only include. Existing absolute paths in other profiles remain open."
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing X86 frontend video observer target",
+      "direct_inputs": "Current session argument parser object shared with the related Console observer",
+      "xp_contract": "Build the test receiver without modifying the shipping path.",
+      "evidence": "Narrow target links and isolated production-frame observation passes."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p47/dir458-product.log": {
+      "sha256": "50cee79f4bf6ff0591426ae87c3d3f1e1f83cac711efd29b461494fb76855957",
+      "assertions": "Stock P45 guest completion."
+    },
+    "build/t485-s25/p47/dir458-receiver-r2.log": {
+      "sha256": "e493bd4d8349422720c195a6ac23331a9790d6f7e389ea187df3b8e984c183c5",
+      "assertions": "Isolated diagnostic pixel, palette and subsequent text."
+    }
+  },
+  "fullEvidence": "Test-only P49 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

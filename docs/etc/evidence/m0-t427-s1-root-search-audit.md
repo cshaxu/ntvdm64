@@ -11,7 +11,7 @@ is modified. The probe uses the unchanged eight-file package copied below build.
 ## Actual application-shadowing reproduction
 
 Test sources: [identity target](../../../test/observation/application_search_identity_probe.c)
-and [baseline runner](../../../test/integration/verify-application-search-baseline.ps1).
+and the historical baseline runner `test/integration/verify-application-search-baseline.ps1` (Git blob `6cd7c4c28900fc14dbd3683304c32d18a4982df7`).
 The target is windowless GUI code compiled x86 /MT /W4 /WX; it writes its
 actual GetModuleFileNameW path and exits 37. Real run16 --wait submits it
 through the production native route. This is not a model of SearchPath.

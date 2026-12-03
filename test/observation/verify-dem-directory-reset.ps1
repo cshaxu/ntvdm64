@@ -18,6 +18,9 @@ foreach($symbol in @('FileFindOpen','FileFindReset','FileFindNext','FillFCBSrchB
         throw "Actual original function ownership missing: $symbol"
     }
 }
+if($map -notmatch '(?m)^.*_apfnSVC\s+.*\bdemdisp\.obj\s*$'){
+    throw 'Actual DEM dispatch table ownership missing'
+}
 $start=[Diagnostics.ProcessStartInfo]::new()
 $start.FileName=$exe; $start.UseShellExecute=$false; $start.CreateNoWindow=$true
 $start.RedirectStandardOutput=$true; $start.RedirectStandardError=$true
@@ -32,9 +35,10 @@ try{
     $result | Set-Content (Join-Path $out 'result.txt')
     [pscustomobject]@{exit_code=$p.ExitCode;elapsed_ms=$clock.ElapsedMilliseconds;
         original_sha256=(Get-FileHash (Join-Path $repo 'src/mvdm-host/dos/dem/demsrch.c')).Hash;
+        dispatch_sha256=(Get-FileHash (Join-Path $repo 'src/mvdm-host/dos/dem/demdisp.c')).Hash;
         executable_sha256=(Get-FileHash $exe).Hash;
-        scope='Actual original DEM functions and real NT directory calls; provider fixture, not guest INT21 proof'
+        scope='Actual XP DEM dispatch routes, original directory functions and real NT directory calls'
     } | ConvertTo-Json | Set-Content (Join-Path $out 'result.json')
     Write-Output $result
-    if($p.ExitCode -or $result -notmatch 'assertions=115 failures=0'){throw 'DEM assertions failed'}
+    if($p.ExitCode -or $result -notmatch 'assertions=119 failures=0'){throw 'DEM assertions failed'}
 }finally{$p.Dispose()}

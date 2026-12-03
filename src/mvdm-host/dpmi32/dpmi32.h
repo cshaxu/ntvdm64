@@ -677,6 +677,9 @@ typedef enum {
 } IRET_BEHAVIOR;
 
 VOID
+SimulateIretWithWidth(IRET_BEHAVIOR fdsp, BOOL WideFrame);
+#line 672
+VOID
 SimulateIret(
     IRET_BEHAVIOR fdsp
     );

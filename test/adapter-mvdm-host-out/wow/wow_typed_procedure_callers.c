@@ -1,6 +1,6 @@
 /* Link actual WU32 bodies and actual alias/page-domain services, not extracted
- * function copies. The low offsets deliberately take original IsThunkWindowProc's
- * non-thunk path without mapping or executing an invented guest selector. */
+ * function copies. The low offsets exercise guest procedure values, while a
+ * fixture-owned TWPLIST record exercises the original native thunk. */
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
 #include "wow_user_private_access.h"
@@ -15,26 +15,80 @@ C_ASSERT(FIELD_OFFSET(SETWINDOWLONG16,f1)==FIELD_OFFSET(SETCLASSLONG16,f1));
 C_ASSERT(FIELD_OFFSET(SETWINDOWLONG16,f2)==FIELD_OFFSET(SETCLASSLONG16,f2));
 C_ASSERT(FIELD_OFFSET(SETWINDOWLONG16,f3)==FIELD_OFFSET(SETCLASSLONG16,f3));
 
-static ULONG query(HWND window, BOOL is_class)
+static ULONG query_index(HWND window, BOOL is_class, SHORT index)
 {
     BYTE storage[sizeof(VDMFRAME)+sizeof(GETWINDOWLONG16)]={0};
     PVDMFRAME frame=(PVDMFRAME)storage;
     PGETWINDOWLONG16 args=(PGETWINDOWLONG16)&frame->bArgs;
     args->f1=GETHWND16(window);
-    args->f2=(SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC);
+    args->f2=index;
     return wow_user_invoke_thunk(is_class ? WU32GetClassLong : WU32GetWindowLong,frame);
 }
-static ULONG update(HWND window, BOOL is_class, DWORD value)
+static ULONG query(HWND window, BOOL is_class)
+{
+    return query_index(window, is_class, (SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC));
+}
+static ULONG update_index(HWND window, BOOL is_class, SHORT index, DWORD value)
 {
     BYTE storage[sizeof(VDMFRAME)+sizeof(SETWINDOWLONG16)]={0};
     PVDMFRAME frame=(PVDMFRAME)storage;
     PSETWINDOWLONG16 args=(PSETWINDOWLONG16)&frame->bArgs;
     args->f1=GETHWND16(window);
-    args->f2=(SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC);
+    args->f2=index;
     args->f3=value;
     return wow_user_invoke_thunk(is_class ? WU32SetClassLong : WU32SetWindowLong,frame);
 }
-int __cdecl wow_typed_procedure_callers(HWND window)
+static ULONG update(HWND window, BOOL is_class, DWORD value)
+{
+    return update_index(window, is_class, (SHORT)(is_class ? GCL_WNDPROC : GWL_WNDPROC), value);
+}
+extern DECLSPEC_IMPORT ULONG *ExpLdt;
+extern VPVOID vptwpFirst;
+
+static unsigned check_native_predecessor(HWND window, BOOL is_class, DWORD guest_value)
+{
+    /* The linked worker fixture may expose only FlatAddress[0]. A nonzero
+     * selector with index zero is sufficient for the original WOW lookup. */
+    const VPVOID record_address = 0x00070000u;
+    ULONG descriptor[2] = {0, 0x8000u}; /* LDT present bit in its high DWORD. */
+    TWPLIST record = {0};
+    ULONG *old_ldt = ExpLdt;
+    DWORD old_flat = FlatAddress[0];
+    VPVOID old_list = vptwpFirst;
+    unsigned errors = 0;
+    BOOL is_guest;
+    DWORD original = wow_user_get_procedure(window, is_class, &is_guest);
+
+    CHECK(original && is_guest);
+    if (errors) return errors;
+    record.vpfn16 = record_address + FIELD_OFFSET(TWPLIST, Code);
+    record.dwMagic = SUBCLASS_MAGIC;
+    record.iClass = WOWCLASS_WIN16;
+    record.lpfn32 = (DWORD)DefWindowProcA;
+    ExpLdt = descriptor;
+    FlatAddress[0] = (DWORD)&record;
+    vptwpFirst = record_address;
+    __try {
+        DWORD current;
+        CHECK(update(window, is_class, record.vpfn16) == guest_value);
+        current = wow_user_get_procedure(window, is_class, &is_guest);
+        CHECK(current == record.lpfn32 && !is_guest);
+        if (current == record.lpfn32 && !is_guest) {
+            CHECK(query(window, is_class) == record.vpfn16);
+            CHECK(update(window, is_class, guest_value) == record.vpfn16);
+            CHECK(wow_user_get_procedure(window, is_class, &is_guest) == original && is_guest);
+        }
+    } __finally {
+        vptwpFirst = old_list;
+        FlatAddress[0] = old_flat;
+        ExpLdt = old_ldt;
+        if (wow_user_get_procedure(window, is_class, &is_guest) != original || !is_guest)
+            wow_user_set_procedure(window, is_class, original, TRUE, &is_guest);
+    }
+    return errors;
+}
+
+int __cdecl wow_typed_procedure_callers(HWND window, HWND sibling)
 {
     unsigned errors=0,kind;
     BOOL previous_guest;
@@ -47,6 +101,7 @@ int __cdecl wow_typed_procedure_callers(HWND window)
         CHECK(update(window,(BOOL)kind,0x7fff0008)==0x7fff0004);
         CHECK(query(window,(BOOL)kind)==0x7fff0008);
         CHECK(update(window,(BOOL)kind,0x7fff0004)==0x7fff0008);
+        errors+=check_native_predecessor(window,(BOOL)kind,0x7fff0004u);
         encoded=wow_user_set_procedure(window,(BOOL)kind,original,TRUE,&previous_guest);
         CHECK(encoded==encoded_test && previous_guest);
     }
@@ -54,17 +109,44 @@ int __cdecl wow_typed_procedure_callers(HWND window)
      * FindPWW/GetThunkWindowProc return path. An unowned native class cannot
      * accept a guest procedure; neither failure may change the native slot. */
     CHECK(update(NULL, TRUE, 0x7fff0004)==0);
+    /* The original thunk supplies the low WORD and delegates ownership of
+     * the class metadata to native USER, including a host refusal. */
+    {
+        const SHORT index = GCL_CBCLSEXTRA;
+        DWORD expected, observed, native_error, thunk_error, extra;
+        CHECK(query_index(window, TRUE, index) == 16);
+        CHECK(query_index(sibling, TRUE, index) == 16);
+        SetLastError(ERROR_SUCCESS);
+        expected = SetClassLongA(window, index, 5);
+        native_error = GetLastError();
+        extra = GetClassLongA(sibling, index);
+        if (expected) CHECK(SetClassLongA(window, index, 16) == extra);
+        CHECK(query_index(sibling, TRUE, index) == 16);
+        SetLastError(ERROR_SUCCESS);
+        observed = update_index(window, TRUE, index, 0xabcd0005u);
+        thunk_error = GetLastError();
+        CHECK(observed == expected && thunk_error == native_error);
+        CHECK(query_index(sibling, TRUE, index) == extra);
+        if (observed) CHECK(update_index(window, TRUE, index, 16) == extra);
+        CHECK(query_index(sibling, TRUE, index) == 16);
+        fprintf(stderr, "WOW_TYPED_CLASS_EXTRA_NATIVE previous=%lu error=%lu size=%lu\n",
+            expected, native_error, extra);
+    }
     {
         HWND native=CreateWindowExA(0,"STATIC","",0,0,0,0,0,HWND_MESSAGE,
             NULL,GetModuleHandleA(NULL),NULL);
         CHECK(native!=NULL);
         if(native) {
             DWORD before=GetClassLongA(native,GCL_WNDPROC);
+            DWORD extra=GetClassLongA(native,GCL_CBCLSEXTRA);
             CHECK(update(native,TRUE,0x7fff0004)==0);
             CHECK(GetClassLongA(native,GCL_WNDPROC)==before);
+            CHECK(update_index(native,TRUE,GCL_CBCLSEXTRA,extra+1)==0);
+            CHECK(GetClassLongA(native,GCL_CBCLSEXTRA)==extra);
             CHECK(DestroyWindow(native));
         }
     }
+    fprintf(stderr,"WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=%u\n",errors);
     fprintf(stderr,"WOW_TYPED_PROCEDURE_CALLERS errors=%u actual_wu32=4 guest_ffff=1 setters=4 getters=4\n",errors);
     return errors!=0;
 }

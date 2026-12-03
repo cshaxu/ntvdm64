@@ -65,6 +65,7 @@ static void report(const char *text)
 }
 
 extern void c_setCPL(int), c_setIOPL(int), c_setIF(int);
+extern void c_setESP(ULONG);
 extern uint32_t c_getEIP(void);
 extern void ica_outb(uint32_t, unsigned char), ica_hw_interrupt(uint32_t,uint32_t,int);
 extern long VdmInstallFaultHandler(void *), VdmInstallHardwareIntHandler(void *);
@@ -885,7 +886,11 @@ static int monitor_tib_contract(void)
             VdmTib.PrinterInfo.prt_HostState != host ||
             VdmTib.PrinterInfo.prt_PortAddr[1] != ports[1] ||
             VdmTib.PrinterInfo.prt_Mode[0] != PRT_MODE_SIMULATE_STATUS_PORT ||
-            MonitorEnablePrinterDirectAccess(2, handle, TRUE)) return 0;
+            VdmTib.PrinterInfo.prt_Mode[1] != PRT_MODE_SIMULATE_STATUS_PORT ||
+            VdmTib.PrinterInfo.prt_Mode[2] != PRT_MODE_SIMULATE_STATUS_PORT) return 0;
+    /* XP initializes all ports first; a subsequent VDD claim owns the port. */
+    VdmTib.PrinterInfo.prt_Mode[2] = PRT_MODE_VDD_CONNECTED;
+    if (MonitorEnablePrinterDirectAccess(2, handle, TRUE)) return 0;
     if (!MonitorEnablePrinterDirectAccess(0, handle, TRUE) ||
             !MonitorPrinterWriteData(0, 0x5a) ||
             VdmTib.PrinterInfo.prt_Buffer[0][0] != 0x5a ||
@@ -948,6 +953,48 @@ static int dpmi_shared_stack_frame(void)
     return 1;
 }
 
+/* Pair the actual software-INT producer with DOSX's INT31 host return.
+ * Client width, handler width and stack address width are independent. */
+static int dpmi_int31_return_frame(void)
+{
+    extern VOID DpmiInitRegisterSize(void), DpmiInt31Entry(void);
+    extern USHORT LdtMaxSel;
+    extern ULONG c_getESP(void);
+    extern USHORT c_getDS(void);
+    unsigned big, wide, app, failed=0;
+    for (big=0; big<2; ++big) for (wide=0; wide<2; ++wide)
+        for (app=0; app<2; ++app) {
+            ULONG flags, sp; BOOL ok; char line[200];
+            dpmi_scalar_setup(FALSE, 0xffff);
+            LdtMaxSel=0x28;
+            Ldt[4].HighWord.Bits.Default_Big=big;
+            c_setSS(0x27); c_setDS(0x27); c_setESP(0x800);
+            CurrentAppFlags=(USHORT)app;
+            DpmiInitRegisterSize();
+            DpmiInterruptHandlers[0x31].cs=0x1f;
+            DpmiInterruptHandlers[0x31].flags=wide ? VDM_INT_32 : 0;
+            DpmiInterruptHandlers[0x31].eip=0x1200;
+            c_setEIP(0x145); c_setEAX(0xff00);
+            flags=c_getEFLAGS();
+            if (!DpmiSwIntHandler(0x31)) {
+                report("FAIL DPMI_INT31_RETURN software interrupt was not dispatched\n");
+                return 0;
+            }
+            sp=c_getESP()-sizeof(USHORT);
+            *(USHORT *)c_GetPhyAdd(sp)=0x27; /* PMIntr31 pushes DS. */
+            c_setESP(sp);
+            DpmiInt31Entry();
+            ok=c_getCS()==0x1f && c_getEIP()==0x145 &&
+                c_getESP()==0x800 && c_getDS()==0x27 &&
+                (c_getEFLAGS()&0xed7)==((flags|1)&0xed7) &&
+                CurrentAppFlags==app;
+            wsprintfA(line,"DPMI_INT31_RETURN app=%u handler=%u stack=%u pass=%d cs=%x ip=%lx sp=%lx flags=%lx\n",
+                app,wide,big,ok,c_getCS(),c_getEIP(),c_getESP(),c_getEFLAGS());
+            report(line); if (!ok) ++failed;
+        }
+    return failed==0;
+}
+
 static int dosx_bios_selector(void)
 {
     extern void DpmiCpu40BindDescriptorTables(void);
@@ -1007,7 +1054,8 @@ int main(int argc, char **argv) {
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
-    if(test_case==187) ok=dpmi_shared_stack_frame();
+    if(test_case==188) ok=dpmi_int31_return_frame();
+    else if(test_case==187) ok=dpmi_shared_stack_frame();
     else if(test_case==186) ok=dosx_bios_selector();
     else if(test_case==185) ok=dpmi_ownership_rejection();
     else if(test_case==183) ok=dpmi_irq_boundary();

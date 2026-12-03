@@ -8,13 +8,17 @@ $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 Set-Location $repo
 $out=[IO.Path]::GetFullPath($LogRoot)
-if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase)){throw 'Use repository build evidence'}
-$null=New-Item -ItemType Directory $out -Force
+if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Use fresh repository build evidence'}
+$null=New-Item -ItemType Directory $out
 $Observer=(Resolve-Path $Observer).Path
 . "$repo/test/observation/isolated_package_cleanup.ps1"
-$stage=New-PhysicalRuntimeStage $PackageRoot
-$scope=New-IsolatedPackageScope $stage
+Assert-TestEnvironment $Observer @('private-desktop') "$out/environment.txt"
+$stage=$null
+$scope=$null
 try {
+    $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+    $scope=New-IsolatedPackageScope $stage
+    Save-IsolatedPackageManifest $stage "$out/manifest.json"
     $bin=Get-PackageBinaryRoot $stage
     $launcher='"'+(Join-Path $bin 'run16.exe')+'"'
     $file=Join-Path $out 'redirect.txt'
@@ -45,4 +49,7 @@ try {
         if((Get-Content $ver -Raw) -notmatch 'Microsoft Windows \[Version'){throw 'cmd /c ver output missing'}
     }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose()}
     'PASS >, >>, pipeline and cmd /c ver; outer CMD returned 23' | Set-Content "$out/redirection.pass.txt"
-}finally{Stop-IsolatedPackageScope $scope}
+}finally{
+    try {if($scope){Stop-IsolatedPackageScope $scope}}
+    finally {if($stage){Remove-PhysicalRuntimeStage $stage}}
+}

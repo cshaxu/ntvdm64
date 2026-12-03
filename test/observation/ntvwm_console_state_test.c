@@ -46,6 +46,23 @@ static int input_contract(void)
         readback[2].Event.MouseEvent.dwButtonState==FROM_LEFT_1ST_BUTTON_PRESSED &&
         !readback[3].Event.MouseEvent.dwButtonState);
     {
+        INPUT_RECORD mouse_path[3]={records[3],records[2],records[3]};
+        mouse_path[0].Event.MouseEvent.dwEventFlags=MOUSE_MOVED;
+        VERIFY_INPUT(!ntvwm_input_write(input,mouse_path,ARRAYSIZE(mouse_path),&count) &&
+            count==ARRAYSIZE(mouse_path));
+        VERIFY_INPUT(ReadConsoleInputW(input,readback,ARRAYSIZE(mouse_path),&count) &&
+            count==ARRAYSIZE(mouse_path));
+        for(unsigned index=0;index<ARRAYSIZE(mouse_path);++index) {
+            const MOUSE_EVENT_RECORD *mouse=&readback[index].Event.MouseEvent;
+            const MOUSE_EVENT_RECORD *expected=&mouse_path[index].Event.MouseEvent;
+            VERIFY_INPUT(readback[index].EventType==MOUSE_EVENT &&
+                mouse->dwMousePosition.X==expected->dwMousePosition.X &&
+                mouse->dwMousePosition.Y==expected->dwMousePosition.Y &&
+                mouse->dwEventFlags==expected->dwEventFlags &&
+                mouse->dwButtonState==expected->dwButtonState);
+        }
+    }
+    {
         CONSOLE_SCREEN_BUFFER_INFO screen;char expected[48];int length;unsigned index;
         VERIFY_INPUT(GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE),&screen));
         VERIFY_INPUT(SetConsoleMode(input,ENABLE_VIRTUAL_TERMINAL_INPUT|ENABLE_EXTENDED_FLAGS));

@@ -10,12 +10,7 @@ if(!$root.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Pat
     throw 'Use a fresh build-owned evidence root'
 }
 $packages=@((Resolve-Path -LiteralPath $PackageA).Path,(Resolve-Path -LiteralPath $PackageB).Path)
-$ids=@($packages | ForEach-Object {
-    $rows=@((Get-Content -LiteralPath (Join-Path $_ 'product-system32-manifest.json') -Raw | ConvertFrom-Json))
-    $values=@($rows | Select-Object -ExpandProperty PackageId -Unique)
-    if($rows.Count -ne 11 -or $values.Count -ne 1){throw "Invalid package identity manifest: $_"}
-    $values[0]
-})
+$ids=@($packages | ForEach-Object { Get-IsolatedManifestIdentity $_ })
 if($ids[0] -eq $ids[1]){throw 'The two packages must have different IDs'}
 New-Item -ItemType Directory -Path $root | Out-Null
 $owned=@()

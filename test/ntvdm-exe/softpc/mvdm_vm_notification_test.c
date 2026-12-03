@@ -4,6 +4,8 @@
 #include "compat/include/mvdm_vm_notification.h"
 #include "compat/include/mvdm_vm_bridge.h"
 #include "compat/include/mvdm_cpu_access.h"
+#include "compat/include/console_endpoint.h"
+#include "compat/include/host_context.h"
 #include "compat/include/mvdm_vm_wake.h"
 #include "compat/include/mvdm_vm_application.h"
 #include <stdio.h>
@@ -22,6 +24,20 @@ int compat_host_escape_terminate_current(uint32_t code)
     if (!stop_calls) abort(); /* Original close must precede escape, even unbound. */
     stop_code = code;
     return 0;
+}
+
+/* This executor fixture has no bound host console endpoint. */
+compat_host_context *__cdecl compat_host_context_current(void)
+{
+    return NULL;
+}
+
+DWORD compat_console_window_modal(compat_console_endpoint *endpoint, BOOL acquire, DWORD count)
+{
+    (void)acquire;
+    (void)count;
+    if (endpoint) abort();
+    return ERROR_SUCCESS;
 }
 
 static unsigned original_bop_calls;

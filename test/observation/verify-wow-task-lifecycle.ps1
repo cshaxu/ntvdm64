@@ -209,6 +209,10 @@ if ($Case -eq 'native-creation' -and
     !($fixtureOutput -match '^WOW_NATIVE_CREATION_BINDING errors=0 .* table_empty=1$')) {
     throw 'Native creation failed explicit/implicit enrollment or final ownership cleanup'
 }
+if ($Case -eq 'native-creation' -and !$CreationUnwind -and
+    !($fixtureOutput -match '^native_dialog_creation_failures=0$')) {
+    throw 'Native dialog creation did not verify the guarded ANSI descriptor and focus reset'
+}
 if ($CreationUnwind -and
     !($fixtureOutput -match '^WOW_CREATION_UNWIND errors=0 tls=1 hooks=0 scope_release=1 restored=1 retry=1$')) {
     throw 'Creation exception did not prove scope, hook, reference and execution restoration'
@@ -273,6 +277,7 @@ if ($Case -eq 'process-retirement' -and
 }
 if ($Case -eq 'native-dispatch-gate' -and
     (!($fixtureOutput -match '^WOW_NATIVE_DISPATCH_GATE errors=0 native=3 guest-entry=1$') -or
+     !($fixtureOutput -match '^WOW_RAW_DISPATCH errors=0 guest=2 native=3$') -or
      !($fixtureOutput -match '^WOW_NATIVE_CALLPROC token=FFFF[0-9A-F]{4} calls=2 restored=1$'))) {
     throw 'Native dispatch fixture exited without its successful completion marker'
 }

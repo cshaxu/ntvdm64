@@ -18,14 +18,15 @@ checkpoints in S26. The in-progress P6 Full was stopped at owner direction;
 retain completed gates as evidence, not as a completed Full acceptance.
 This scoped override supersedes the checkpoint below for S26.
 
-## Ten-file Full checkpoint
+## Production-file Full checkpoint
 
-Owner update 2026-11-26: every ten completed audit files also require the
-full five-step delivery: cached full build, dual-location publication, Full
-regression against that published package, commit, and push. Finish every
-point in the current file before starting the checkpoint; do not split a
-file to trigger verification. Record the completed-file count and the last
-Full checkpoint. This is additional to mandatory Full at every S closure.
+Run Full after changes to ten distinct production code files have accumulated
+since the last Full, and at S closure. Complete the current file before
+starting the checkpoint. A production file counts once per checkpoint.
+Tests, test fixtures, tools, documentation and generated publication assets
+do not increment that count. Ordinary batches that change only tests or
+tools run only the targeted checks for the affected code. Record the
+production-file count, last Full checkpoint and exact published package.
 
 ## XP guest migration delivery and test inputs
 

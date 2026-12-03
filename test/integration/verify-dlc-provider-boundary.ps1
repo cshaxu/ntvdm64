@@ -1,7 +1,9 @@
-param([string]$PackageRoot='build/t478-s27/package-final2',[string]$Output='build/t478-s27/guest-dlc',[string]$Observer='build/t478-s27/observer.exe')
+param([Parameter(Mandatory)][string]$PackageRoot,
+    [Parameter(Mandatory)][string]$Output,
+    [Parameter(Mandatory)][string]$Observer)
 $ErrorActionPreference='Stop'
-$repo=(Resolve-Path "$PSScriptRoot/../..").Path;Set-Location $repo
-$out=[IO.Path]::GetFullPath((Join-Path $repo $Output))
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$out=[IO.Path]::GetFullPath($Output)
 if(!$out.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Require fresh build-owned output'}
 $null=New-Item -ItemType Directory -Force $out
 . "$repo/test/observation/isolated_package_cleanup.ps1"
@@ -11,7 +13,7 @@ try{
  & "$repo/tools/build-fixtures.cmd" x86 guest-redir > "$out/assemble.txt" 2>&1
  if($LASTEXITCODE){throw 'Existing independent probe build failed'}
  $probe="$repo/build/.ninja/fixtures-x86/guest-probes/redir/VDMDLC.COM"
- $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -TestFiles @($probe)
+ $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -FreshPackageIdentity -TestFiles @($probe)
  $scope=New-IsolatedPackageScope $runtime;$binary=Get-PackageBinaryRoot $runtime
  # Do not use this no-provider witness on a configured DLC host.
  foreach($p in @("$binary/DLCAPI.DLL","$env:WINDIR/SysWOW64/DLCAPI.DLL")){if(Test-Path $p){throw 'DLC provider present; no-provider assumption invalid'}}

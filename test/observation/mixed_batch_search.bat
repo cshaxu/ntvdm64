@@ -1,6 +1,6 @@
 @echo off
 echo SEARCHBEGIN:@CASE@>@TRACE@
-set PATH=Z:\tests\S7;Z:\system32;%PATH%
+set PATH=@FIXTURE@;@BINARY@;%PATH%
 cd @DIR@
 DUAL
 if errorlevel 8 goto fail
@@ -14,9 +14,9 @@ echo BAREBAT:@CASE@>>@TRACE@
 if errorlevel 8 goto fail
 if not errorlevel 7 goto fail
 echo PIF7:@CASE@>>@TRACE@
-cd Z:\system32
+cd @BINARY@
 PICK @TRACE@ PATH32:@CASE@ 0
-@RUN16@ Z:\tests\S7\NOMISS.EXE
+@RUN16@ @MISSING@
 if errorlevel 2 goto fail
 if not errorlevel 1 goto fail
 echo SEARCHMISSING:@CASE@>>@TRACE@

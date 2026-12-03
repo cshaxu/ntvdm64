@@ -25,6 +25,7 @@ org 100h
     xor ax, ax
     call far [entry]
     jc failed
+    mov byte [stage], 'V'
     mov ax, 0400h
     int 31h
     jc failed
@@ -39,14 +40,21 @@ org 100h
     int 31h
     jnc failed
 %endif
+    mov byte [stage], 'A'
     mov ax, 0B00h
     mov bx, 7FF0h
     xor cx, cx
     mov dx, 0101h
     int 31h
     jc failed
+    mov byte [stage], 'H'
     cmp bx, 3
-    ja failed
+    jbe .handle_ok
+    cmp bx, 7FF0h             ; Original address high word was returned unchanged.
+    jne failed
+    mov byte [stage], 'B'
+    jmp failed
+.handle_ok:
     mov [saved_handle], bx
     add bl, '0'
     mov [handle], bl
@@ -76,7 +84,8 @@ entry dd 0
 saved_handle dw 0
 message db 'S38_DEBUG_EXIT_HANDLE='
 handle db '?',13,10,'$'
-failure db 'S38_DEBUG_EXIT_ALLOCATION_FAILED',13,10,'$'
+failure db 'S38_DEBUG_EXIT_ALLOCATION_FAILED stage='
+stage db '0',13,10,'$'
 times 4096 db 0
 stack_top:
 image_end:

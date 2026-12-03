@@ -1,0 +1,209 @@
+{
+  "task": "T485 S25 P30",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    77,
+    80,
+    97,
+    100,
+    104
+  ],
+  "nextPendingRepair": 112,
+  "inventoryStatus": {
+    "active": 371,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 291,
+    "active-static": 74,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 6,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 32,
+    "detached-manual": 7,
+    "detached-review": 9,
+    "disposition-pending": 81,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 18,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retire-candidate": 1,
+    "retired": 85,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 27,
+    "source-reviewed": 260,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 6,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 54,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_default_borders_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "current dialog-navigation fixture",
+      "direct_inputs": "selected original winmgr.c and existing WOW Controls test graph",
+      "xp_contract": "Retain all 11 original GetWindowBorders geometry assertions in the linked maintained fixture.",
+      "evidence": "P30 DIR77 passes WOW_DIALOG_NAVIGATION_OK; map resolves _GetWindowBorders@16 from winmgr.c.obj."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_default_native_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing x86 WOW Controls suite",
+      "direct_inputs": "selected wow_default_native_bindings and native HWND/DefWindowProcW",
+      "xp_contract": "ANSI/Unicode forwarding, native nonclient hit, refusal, paired scopes and native return/error preservation.",
+      "evidence": "P30 DIR80 reports default_native_failures=0; three existing original and state controls also pass."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_lifecycle_fixture.c",
+      "status": "retired",
+      "entry_or_consumer": "maintained real dialog-lifecycle case",
+      "direct_inputs": "selected XP dialog creation and lifetime providers on an owned private desktop",
+      "xp_contract": "Keep actual initialization, nesting, callback refusal and terminal cleanup; retire the withdrawn NT4 W32InitDlg and stock-only timing probe.",
+      "evidence": "P30 real dialog-lifecycle exit0: 3 initializations, 2 terminal cases, nested and exception cases, retired dialog and denied dying callback."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_native_creation_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing WOW native-creation lifecycle test",
+      "direct_inputs": "selected XP RtlInitLargeAnsiString and text capture, native create/focus services, guarded test-owned descriptor",
+      "xp_contract": "A counted ANSI title from the selected producer works with either creator encoding; native focus reset is silent and cleanup completes.",
+      "evidence": "Official private-desktop native-creation run exits 0 with native_dialog_creation_failures=0 and the existing lifecycle markers."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_navigation_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "WOW Controls geometry fixture",
+      "direct_inputs": "real original winmgr.c plus present dialog geometry profile",
+      "xp_contract": "Combine 11 direct border checks with the existing navigation and geometry assertions.",
+      "evidence": "P30 DIR77 passes WOW_DIALOG_NAVIGATION_OK after both fixture builds."
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_template_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing supplemental WOW Controls verifier",
+      "direct_inputs": "selected original XP clres.c template profile, version callback and isolated dialog-manager boundary",
+      "xp_contract": "Test standard/extended template spans, alignment, invalid cases, window version and exact flags.",
+      "evidence": "P30 exits 0, dialog_template_failures=0; map resolves both original routines from clres.c.obj."
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing native-creation lifecycle harness",
+      "direct_inputs": "maintained page-domain test, original modal private-desktop subprocess pattern, actual native creation fixture",
+      "xp_contract": "Run native window assertions on an owned desktop; process exit drains auxiliary USER threads before the owner closes it.",
+      "evidence": "P30 native-creation exit0 after selected lifecycle checks, new marker and owned desktop cleanup."
+    },
+    {
+      "path": "test/observation/verify-wow-control-boundaries.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing supplemental WOW Controls verifier",
+      "direct_inputs": "existing default-window fixtures, linked native case and original template case",
+      "xp_contract": "Run maintained native and template fixtures along with original and state boundaries.",
+      "evidence": "P30 built the selected WOW Controls graph and ran the affected executables directly; the complete supplemental suite was not run."
+    },
+    {
+      "path": "test/observation/verify-wow-task-lifecycle.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "existing native-creation lifecycle runner",
+      "direct_inputs": "x86 lifecycle executable and actual native-creation assertions",
+      "xp_contract": "Require the positive guarded title/focus checks and successful fixture exit.",
+      "evidence": "The existing checked-in runner exited 0 in its normal desktop-capable context."
+    },
+    {
+      "path": "tools/build/wow-controls/units.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 wow-controls",
+      "direct_inputs": "selected original winmgr.c and clres.c profiles and current wow_default_native_bindings object",
+      "xp_contract": "Build border, native and template fixtures using actual selected providers.",
+      "evidence": "P30 WOW Controls build and all three focused fixture cases return 0."
+    },
+    {
+      "path": "tools/build/wow32/lifecycle-tests.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "build-fixtures.cmd x86 wow-lifecycle-native-creation",
+      "direct_inputs": "existing native creation, XP text and owned lifecycle providers",
+      "xp_contract": "Link the guarded counted-title and silent-focus checks into the selected creation case.",
+      "evidence": "P30 native-creation lifecycle case compiled, linked and exited 0."
+    }
+  ],
+  "targetedLogs": {
+    "build/t485-s25/p29/dir-0077-test-final.log": {
+      "sha256": "1d4b5828599f49010c6e852813319b737c01ae1c450727543215cc187a05dc52",
+      "assertions": "Current XP border tests and existing navigation/geometry."
+    },
+    "build/t485-s25/p29/dir-0080-test.log": {
+      "sha256": "b89af97450614fa31f99b514e863a22838d81f1b6f76faf0bd494261af1b062f",
+      "assertions": "Native hit, ANSI/Unicode dispatch, rejection, matched scope and last error."
+    },
+    "build/t485-s25/p30/dir97-dialog-lifecycle/stderr.txt": {
+      "sha256": "8449343c6c38b488b2611a9aee074ffe94ab3d841de10ac7902a41d761039c76",
+      "assertions": "Actual initialization, destruction, nested and exception callback lifecycle, including retired dialog and dying callback denial."
+    },
+    "build/t485-s25/p30/dir100-lifecycle-child/stderr.txt": {
+      "sha256": "537530a1ccedd26ce309f22c0fe53f576afc4296ae4ea301c2e3770cea8c81e8",
+      "assertions": "Guarded counted ANSI descriptor via the original producer, both creator encodings, silent focus reset and native cleanup."
+    },
+    "build/t485-s25/p30/dir100-native-creation/child.log": {
+      "sha256": "3720e2985e9a805837da11371895c2485df7cd608807c9c65d439bcbc1873866",
+      "assertions": "Existing runner successful with the new assertion and private-desktop child cleanup."
+    },
+    "build/t485-s25/p30/dir100-original-modal/stderr.txt": {
+      "sha256": "d5a78a8c5f31273a44bc1c70a2ac34c3a8e4d7977143aff7c139c23ec78f8b11",
+      "assertions": "Relinked original-modal lifecycle case under the existing shared private-desktop process owner."
+    },
+    "build/t485-s25/p30/dir104-test.log": {
+      "sha256": "9188ee2aab9591a20fa8b4f9686d9f3c82a89e9a5ed09adb68d14c184652f5ff",
+      "assertions": "Selected XP clres template reader and client dispatch."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P30 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

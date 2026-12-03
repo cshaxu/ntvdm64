@@ -339,6 +339,9 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         return 0;
     }
     if (message == WM_APP + 71 || message == WM_APP + 72) {
+        wow_window_words_binding *nested = wow_window_words_acquire(window);
+        wow_window_words_binding *after_destroy;
+        BORROW_CHECK(nested && wow_window_words_value(nested) == words);
         callback_backing = c_sas_dw_at(callback_teb + 0x70u);
         BORROW_CHECK(c_sas_dw_at(callback_teb + 0x6cu) == (ULONG)(ULONG_PTR)window);
         BORROW_CHECK(callback_backing != 0u);
@@ -355,6 +358,11 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         BORROW_CHECK(!IsWindow(window));
         BORROW_CHECK(c_sas_dw_at(callback_teb + 0x70u) == callback_backing);
         BORROW_CHECK(c_sas_dw_at(callback_backing) == (ULONG)(ULONG_PTR)window);
+        after_destroy = wow_window_words_acquire(window);
+        BORROW_CHECK(!after_destroy);
+        wow_window_words_release(after_destroy);
+        BORROW_CHECK(nested && wow_window_words_value(nested) == words);
+        wow_window_words_release(nested);
         BORROW_CHECK(((WW *)words)->hMod16 == 0x5678u);
         if (message == WM_APP + 72) RaiseException(0xe0420057u, 0, 0, NULL);
         return 0x55aau;
@@ -1204,6 +1212,9 @@ static int verify_callback_scope(ULONG teb)
         HWND window = CreateWindowExA(0, "STATIC", "S2 callback borrow",
             0, 20, 30, 180, 120, NULL, NULL, GetModuleHandle(NULL), NULL);
         wow_window_words_binding *borrow;
+        const WW *held_words;
+        ULONG held_backing;
+        mvdm_softpc_wow_window_words_view held_view;
         WW words = {0};
         LONG result = 0x123456;
         ULONG free_before, free_after, largest;
@@ -1279,7 +1290,6 @@ static int verify_callback_scope(ULONG teb)
             BORROW_CHECK(objects.entries[LOWORD(window)].bType == TYPE_WINDOW);
             BORROW_CHECK(mvdm_softpc_wow_page_domain_reenter_protected());
         }
-        wow_window_words_release(borrow);
         BORROW_CHECK(SetWindowLongA(window, GWL_WNDPROC, (LONG)entry) != 0);
         if (mode == 0) {
             /* Force only the graph owner lookup to fail. A zero native result
@@ -1302,6 +1312,9 @@ static int verify_callback_scope(ULONG teb)
             fprintf(stderr,"WOW_IMMUTABLE_CARRIERS callbacks=%u full=1 zero16=1 signed16=1 live=%d\n",
                 callback_zero_count,IsWindow(window));
         }
+        held_words = wow_window_words_value(borrow);
+        held_backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)window);
+        BORROW_CHECK(held_words && held_backing);
         callback_backing = 0u;
         __try {
             BORROW_CHECK(wow_window_dispatch_bound(window, WM_APP + 71 + mode,
@@ -1323,6 +1336,18 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(wow_user_window_public_guest_handle(window) == NULL);
         BORROW_CHECK(c_sas_dw_at(teb + 0x6cu) == 0u &&
             c_sas_dw_at(teb + 0x70u) == 0u);
+        /* The caller's WW and explicit guest pins survive both callback exits. */
+        BORROW_CHECK(held_words && wow_window_words_value(borrow) == held_words &&
+            held_words->hMod16 == 0x5678u && callback_backing == held_backing);
+        wow_window_words_release(borrow);
+        BORROW_CHECK(held_backing &&
+            mvdm_softpc_wow_page_domain_read_window_words_view(held_backing, &held_view) &&
+            held_view.module16 == 0x5678u);
+        if (held_backing) {
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held_backing));
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(held_backing, &held_view));
+        }
+        fprintf(stderr, "WOW_NESTED_FINAL_BORROW mode=%u errors=%u\n", mode, borrow_errors);
         /* Query the original allocator instead of attempting a double free.
          * Callback execution can also collect an older, deferred retired
          * backing: a larger free count is therefore valid.  A smaller count
@@ -2262,11 +2287,32 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                 BORROW_CHECK(SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)"item") == 0);
                 BORROW_CHECK(SendMessageA(combo, CB_GETCOUNT, 0, 0) == 1);
                 veto_native_atom = (ATOM)GetClassLongA(children[1], GCW_ATOM);
-                BORROW_CHECK(DestroyWindow(combo));
-                BORROW_CHECK(objects.entries[LOWORD(combo)].bType == TYPE_FREE);
-                for (i = 0; i < ARRAYSIZE(children); ++i)
-                    BORROW_CHECK(children[i] && !IsWindow(children[i]) &&
-                        objects.entries[LOWORD(children[i])].bType == TYPE_FREE);
+                {
+                    const HWND controls[] = {combo, children[0], children[1]};
+                    const WORD fnids[] = {FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX};
+                    wow_window_words_binding *retained[ARRAYSIZE(controls)] = {0};
+                    PWND states[ARRAYSIZE(controls)] = {0};
+                    unsigned end_before = borrow_errors;
+                    for (i = 0; i < ARRAYSIZE(controls); ++i) {
+                        retained[i] = wow_window_words_acquire(controls[i]);
+                        if (retained[i])
+                            states[i] = wow_window_words_client_state_value(retained[i]);
+                        BORROW_CHECK(states[i] && GETFNID(states[i]) == fnids[i] &&
+                            !(states[i]->fnid & FNID_CLEANEDUP_BIT));
+                    }
+                    BORROW_CHECK(DestroyWindow(combo));
+                    for (i = 0; i < ARRAYSIZE(controls); ++i) {
+                        BORROW_CHECK(!IsWindow(controls[i]) &&
+                            objects.entries[LOWORD(controls[i])].bType == TYPE_FREE);
+                        BORROW_CHECK(states[i] && states[i] ==
+                            wow_window_words_client_state_value(retained[i]) &&
+                            GETFNID(states[i]) == fnids[i] &&
+                            (states[i]->fnid & FNID_CLEANEDUP_BIT));
+                        wow_window_words_release(retained[i]);
+                    }
+                    fprintf(stderr, "WOW_NATIVE_CONTROL_TERMINAL errors=%u controls=3\n",
+                        borrow_errors - end_before);
+                }
                 vetoed_native = NULL;
                 veto = SetWindowsHookExA(WH_CBT, veto_native_creation, NULL,
                     GetCurrentThreadId());
@@ -3409,6 +3455,8 @@ cleanup:
 }
 
 #ifdef WOW_GRAPH_SNAPSHOT_FIXTURE
+#include "compat/include/wow_edit_native_bindings.h"
+
 static void verify_terminal_failure(const char *option, const char *marker)
 {
     char exe[MAX_PATH], command[4 * MAX_PATH], name[96], error_log[2 * MAX_PATH];
@@ -3471,11 +3519,15 @@ static void verify_class_retirement_failure(void)
         borrow_errors - before);
 }
 
+static const WCHAR foreign_window_property[] = L"NTVDM.WOW.WindowWords";
+static const HANDLE foreign_window_marker = (HANDLE)(ULONG_PTR)1;
+
 static int external_window_churn(const char *stop_name, const char *ready_name, BOOL hold)
 {
     HANDLE stop = OpenEventA(SYNCHRONIZE, FALSE, stop_name);
     HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, ready_name);
     ULONGLONG deadline = GetTickCount64() + 120000u;
+    int result = 0;
     if (!stop || !ready) return 2;
     do {
         HWND window = CreateWindowExA(0, "STATIC", "External observation churn",
@@ -3484,14 +3536,51 @@ static int external_window_churn(const char *stop_name, const char *ready_name, 
         if (!window) return 3;
         child = CreateWindowExA(0, "STATIC", "External child", WS_CHILD,
             0, 0, 8, 8, window, (HMENU)19, GetModuleHandle(NULL), NULL);
-        SetEvent(ready);
-        if (hold) WaitForSingleObject(stop, 120000);
+        if (hold) {
+            if (!SetPropW(window, foreign_window_property, foreign_window_marker)) result = 4;
+            else {
+                SetEvent(ready);
+                if (WaitForSingleObject(stop, 120000) != WAIT_OBJECT_0) result = 4;
+                /* The child owns this process-private property. Its final
+                 * removal must return the exact value installed before the parent ran. */
+                if (RemovePropW(window, foreign_window_property) != foreign_window_marker) result = 4;
+            }
+        } else SetEvent(ready);
         SetWindowPos(window, HWND_TOP, 4, 6, 32, 32, SWP_NOACTIVATE);
         if (child) DestroyWindow(child);
         DestroyWindow(window);
+        if (hold) break;
     } while (WaitForSingleObject(stop, 1) == WAIT_TIMEOUT && GetTickCount64() < deadline);
     CloseHandle(ready); CloseHandle(stop);
-    return 0;
+    return result;
+}
+
+static void verify_foreign_window_ownership(HWND foreign, HWND local)
+{
+    const HWND aliases[] = {foreign, (HWND)(ULONG_PTR)LOWORD(foreign),
+        (HWND)(LONG_PTR)(SHORT)LOWORD(foreign)};
+    unsigned before = borrow_errors, index;
+    HDC dc = GetDC(local);
+    WW words = {0};
+
+    BORROW_CHECK(dc != NULL);
+    for (index = 0; index < ARRAYSIZE(aliases); ++index) {
+        HWND window = aliases[index];
+        wow_window_words_binding *binding;
+        SetLastError(ERROR_SUCCESS);
+        BORROW_CHECK(!GetWindowLongA(window, GWL_WNDPROC));
+        BORROW_CHECK(GetLastError() == ERROR_ACCESS_DENIED);
+        binding = wow_window_words_acquire(window);
+        BORROW_CHECK(!binding && GetLastError() == ERROR_ACCESS_DENIED);
+        wow_window_words_release(binding);
+        BORROW_CHECK(!wow_window_words_attach(window, &words));
+        BORROW_CHECK(GetLastError() == ERROR_ACCESS_DENIED);
+        if (dc) BORROW_CHECK(wow_edit_native_NtUserFillWindow(window, local, dc,
+            (HBRUSH)(ULONG_PTR)CTLCOLOR_STATIC));
+    }
+    if (dc) BORROW_CHECK(ReleaseDC(local, dc));
+    fprintf(stderr, "WOW_FOREIGN_WINDOW_OWNERSHIP errors=%u identities=3 painting=1\n",
+        borrow_errors - before);
 }
 
 static void verify_external_observation_churn(BOOL hold)
@@ -3561,6 +3650,7 @@ static void verify_external_observation_churn(BOOL hold)
                 if (view[at].process_id != process.dwProcessId ||
                         (view[at].style & WS_CHILD)) continue;
                 foreign = (HWND)(ULONG_PTR)view[at].links.window;
+                verify_foreign_window_ownership(foreign, local);
                 previous = view[at].context_help_id;
                 /* Original route-E contract: native resource authority may
                  * change without becoming a global freshness gate. Local
@@ -3654,8 +3744,11 @@ cleanup:
     BORROW_CHECK(wow_user_window_project_graph(&root, 1));
     if (stop) CloseHandle(stop);
     if (ready) CloseHandle(ready);
-    if (hold) fprintf(stderr, "WOW_EXTERNAL_CAPTURE_CCPU errors=%u dead_native=1 committed_observation=1\n",
-        borrow_errors - before);
+    if (hold) {
+        fprintf(stderr, "WOW_FOREIGN_CHILD_PROPERTY exit=%lu\n", exit_code);
+        fprintf(stderr, "WOW_EXTERNAL_CAPTURE_CCPU errors=%u dead_native=1 committed_observation=1\n",
+            borrow_errors - before);
+    }
     else fprintf(stderr, "WOW_EXTERNAL_OBSERVATION_CCPU errors=%u separate_process=1 local_updates=32\n",
         borrow_errors - before);
 }
@@ -3671,8 +3764,9 @@ static void verify_local_observation_commit(void)
     WW words = {0};
     unsigned before = borrow_errors;
     for (i = 0; i < 2; ++i) {
-        windows[i] = CreateWindowExA(0, "STATIC", "Local commit", WS_POPUP,
-            0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
+        windows[i] = CreateWindowExA(0, "STATIC", "Local commit",
+            i ? WS_CHILD : WS_POPUP, 0, 0, 24, 24, i ? windows[0] : NULL,
+            i ? (HMENU)71 : NULL, GetModuleHandleA(NULL), NULL);
         BORROW_CHECK(windows[i] != NULL);
         if (!windows[i]) goto done;
         BORROW_CHECK(wow_window_words_attach(windows[i], &words));
@@ -3699,8 +3793,10 @@ static void verify_local_observation_commit(void)
         if (!backings[i]) goto done;
         /* Synthetic observations test the commit, not native style policy. */
         view[indices[i]].style ^= WS_DISABLED;
-        view[indices[i]].module = 0x12340000u + i;
+        view[indices[i]].module = i ? 0 : 0x12340000u;
     }
+    BORROW_CHECK(view[indices[1]].control_id == 71);
+    view[indices[1]].control_id = 0x4321u;
     {
         WORD atom = view[indices[1]].descriptor.atom;
         view[indices[1]].descriptor.atom = 0;
@@ -3768,9 +3864,16 @@ static void verify_local_observation_commit(void)
         BORROW_CHECK((DWORD)(ULONG_PTR)wow_window_words_value(bindings[i])->hModule == view[indices[i]].module);
         BORROW_CHECK(c_sas_dw_at(backings[i] + 32u) == view[indices[i]].style);
     }
+    {
+        mvdm_softpc_wow_window_observation observed = {0};
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_view(backings[1], &observed));
+        BORROW_CHECK(observed.control_id == 0x4321u && observed.module == 0);
+        BORROW_CHECK(GetWindowLongA(windows[1], GWL_ID) == 71 && GetParent(windows[1]) == windows[0]);
+        BORROW_CHECK(c_sas_dw_at(backings[1] + 120u) == 0x4321u);
+    }
 done:
     if (view) HeapFree(GetProcessHeap(), 0, view);
-    for (i = 0; i < 2; ++i) {
+    for (i = 2; i-- > 0;) {
         if (windows[i]) wow_window_words_detach(windows[i]);
         wow_window_words_release(bindings[i]);
         if (backings[i]) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
@@ -6257,6 +6360,13 @@ guest_window_failure:
         extern int __cdecl wow_native_creation_fixture(void);
         stage = "native-creation-owner";
         if (wow_native_creation_fixture()) goto done;
+#ifdef WOW_DIRECT_DIALOG_NATIVE_FIXTURE
+        {
+            extern int __cdecl wow_dialog_native_creation_fixture(void);
+            stage = "native-dialog-creation";
+            if (wow_dialog_native_creation_fixture()) goto done;
+        }
+#endif
     }
 #endif
 #ifdef WOW_STANDARD_CLASS_FIXTURE
@@ -6467,7 +6577,8 @@ done:
     return 0;
 }
 
-#ifdef WOW_WINDOW_BORROW_FIXTURE
+#if defined(WOW_WINDOW_BORROW_FIXTURE) && !defined(WOW_ORIGINAL_MODAL_FIXTURE) && \
+    !defined(WOW_DIRECT_DIALOG_NATIVE_FIXTURE)
 static DWORD WINAPI run_graph_desktop(void *desktop)
 {
     if (!SetThreadDesktop((HDESK)desktop)) return 2;
@@ -6558,20 +6669,23 @@ int main(int argc, char **argv)
         SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
     }
 #endif
-#ifdef WOW_ORIGINAL_MODAL_FIXTURE
+#if defined(WOW_ORIGINAL_MODAL_FIXTURE) || defined(WOW_DIRECT_DIALOG_NATIVE_FIXTURE)
     {
         WCHAR name[80];PROCESS_INFORMATION child={0};
         HDESK desktop;DWORD result=3;
-        if(argc==2 && !strcmp(argv[1],"--modal-worker"))return run_fixture();
-        wsprintfW(name,L"T447Modal-%lu",GetCurrentProcessId());
+        if(argc==2 && !strcmp(argv[1],"--private-desktop-worker"))return run_fixture();
+        wsprintfW(name,L"T447Gui-%lu",GetCurrentProcessId());
         desktop=CreateDesktopW(name,NULL,NULL,0,GENERIC_ALL,NULL);
-        if(!desktop)return 2;
+        if(!desktop){
+            fprintf(stderr,"WOW_PAGE_DOMAIN_DESKTOP_UNAVAILABLE error=%lu\n",GetLastError());
+            return 2;
+        }
         /* The parent never joins the test desktop. A complete child-process
          * lifetime also bounds USER/UxTheme's auxiliary GUI threads. */
         {
             STARTUPINFOW wide={sizeof(wide)};WCHAR executable[MAX_PATH],command[MAX_PATH+40];
             if(!GetModuleFileNameW(NULL,executable,MAX_PATH)){CloseDesktop(desktop);return 3;}
-            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --modal-worker",executable);
+            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --private-desktop-worker",executable);
             wide.lpDesktop=name;wide.dwFlags=STARTF_USESTDHANDLES|STARTF_USESHOWWINDOW;
             wide.wShowWindow=SW_HIDE;wide.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
             wide.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);wide.hStdError=GetStdHandle(STD_ERROR_HANDLE);
@@ -6582,7 +6696,10 @@ int main(int argc, char **argv)
                 GetExitCodeProcess(child.hProcess,&result);CloseHandle(child.hThread);CloseHandle(child.hProcess);
             }
         }
-        if(!CloseDesktop(desktop))result=4;
+        if(!CloseDesktop(desktop)){
+            fprintf(stderr,"WOW_PAGE_DOMAIN_DESKTOP_CLOSE_FAILED error=%lu\n",GetLastError());
+            result=4;
+        }
         return (int)result;
     }
 #elif defined(WOW_WINDOW_BORROW_FIXTURE) && !defined(WOW_INITIAL_PUBLICATION_FIXTURE)

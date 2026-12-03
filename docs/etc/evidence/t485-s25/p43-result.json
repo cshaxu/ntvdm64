@@ -1,0 +1,142 @@
+{
+  "task": "T485 S25 P43",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    384,
+    390,
+    391
+  ],
+  "nextPendingRepair": 392,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "disposition-pending": 22,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 11,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 23,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 96,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/app/frontend_chain_target.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current CUI and GUI chain fixtures",
+      "direct_inputs": "Current staged frontend sibling and original broker snapshot",
+      "xp_contract": "Locate the owning frontend from the selected stage layout and emit the actual broker epoch and worker records.",
+      "evidence": "P43 actual chain exited 0; sixteen checkpoints and worker identity passed."
+    },
+    {
+      "path": "test/integration/verify-continuous-worker-chain.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing continuous worker chain test",
+      "direct_inputs": "Separately stamped XP runtime, current native peers and authored DOS batches",
+      "xp_contract": "Verify sixteen checkpoints, stable frontend and workers, DOS parent restore, and authenticated final empty state.",
+      "evidence": "P43 all eight DDWWDDWW stages passed; final zero-row snapshot verified on the same live broker."
+    },
+    {
+      "path": "test/integration/verify-dos-console-handoff.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing managed CAF handoff test",
+      "direct_inputs": "Current scoped monitor and owned Console observer",
+      "xp_contract": "Require authenticated close, visible Window and parent echo before Enter for CMD and COMMAND.",
+      "evidence": "Both current runner cases pass. CRLF is parsed; outer CMD status is recorded separately."
+    },
+    {
+      "path": "test/integration/verify-dos-device-media.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing SHARE and ANSI device media test",
+      "direct_inputs": "Verified XP archive, private observer and fresh identities per case",
+      "xp_contract": "Keep original SHARE success and ANSI absent/loaded controls, including actual cursor placement.",
+      "evidence": "All three cases passed and all owned stages were removed."
+    }
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p42/dir384-chain-r4.log": {
+      "sha256": "5e5be21021e85798ce0f3a60eb3793bacba81dbccc51e504ba3b8c6933a90803",
+      "assertions": "All sixteen input/output checkpoints and final empty broker state."
+    },
+    "build/t485-s25/p42/dir390-exact-cmd.log": {
+      "sha256": "202f67f4954b36e14179f6c202049df696db1cf7548d97baee9ad9e0cc133c4a",
+      "assertions": "Actual managed CMD close and echo."
+    },
+    "build/t485-s25/p42/dir390-exact-command-retry.log": {
+      "sha256": "34e183adbf8463e836f21f02428d035ada0bf6fb1434cca0b2847006a66e6bec",
+      "assertions": "Actual managed COMMAND close and echo."
+    },
+    "build/t485-s25/p43/dir391.log": {
+      "sha256": "602db8e98a70a0ca4e545a83700afac36ba61c2a6ca3a68dcfdb9dea897e7dd6",
+      "assertions": "XP SHARE and both ANSI outcomes."
+    },
+    "build/t485-s25/p43/dir391/ansi-loaded.txt.console.txt": {
+      "sha256": "72c0f5f85b13e47bcca96999b2aba7413c43d1285f98aaf929a68fce88713a19",
+      "assertions": "Rendered at the expected cursor position."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P43 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

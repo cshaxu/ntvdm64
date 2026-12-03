@@ -53,5 +53,24 @@ int main(void)
     }
     result = NtQueryVolumeInformationFile(INVALID_HANDLE_VALUE, &status,
         &device, sizeof(device), FileFsDeviceInformation);
-    return result == STATUS_NOT_IMPLEMENTED;
+    if (result == STATUS_NOT_IMPLEMENTED) return 5;
+    {
+        static WCHAR absent[] = L"\\DosDevices\\mvdm-no-such-storage-endpoint";
+        UNICODE_STRING name = {sizeof(absent) - sizeof(WCHAR), sizeof(absent), absent};
+        OBJECT_ATTRIBUTES attributes = {sizeof(attributes), NULL, &name, 0, NULL, NULL};
+        typedef NTSTATUS (NTAPI *native_open)(PHANDLE, ACCESS_MASK,
+            POBJECT_ATTRIBUTES, PVOID, ULONG, ULONG);
+        native_open open = (native_open)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtOpenFile");
+        ULONG_PTR native_status[2];
+        HANDLE facade_file, native_file;
+        NTSTATUS expected;
+
+        if (!open) return 6;
+        expected = open(&native_file, FILE_READ_ATTRIBUTES, &attributes, native_status, 0, 0);
+        if (NT_SUCCESS(expected)) { CloseHandle(native_file); return 7; }
+        result = NtOpenFile(&facade_file, FILE_READ_ATTRIBUTES, &attributes, &status, 0, 0);
+        if (NT_SUCCESS(result)) { CloseHandle(facade_file); return 8; }
+        if (result != expected) return 9;
+    }
+    return 0;
 }

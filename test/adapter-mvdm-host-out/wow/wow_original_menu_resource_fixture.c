@@ -214,6 +214,53 @@ int __cdecl main(int argc, char **argv)
 #undef main
 BOOL WINAPI ValidateMENUITEMINFO(LPMENUITEMINFOW, LPMENUITEMINFOW, DWORD);
 BOOL WINAPI ValidateMENUINFO(LPCMENUINFO, DWORD);
+
+/* These menus are native USER objects with no WOW owner. */
+#pragma push_macro("DestroyMenu")
+#undef DestroyMenu
+static void menu_index_cases(void)
+{
+    HMENU root = CreateMenu(), child = CreatePopupMenu();
+    HMENU grandchild = CreatePopupMenu(), unrelated = CreatePopupMenu();
+    BOOL child_owned = FALSE, grandchild_owned = FALSE;
+
+    CHECK(root && child && grandchild && unrelated);
+    if (root && child && grandchild && unrelated) {
+        CHECK(AppendMenuA(root, MF_STRING, 1, "item"));
+        child_owned = AppendMenuA(root, MF_POPUP, (UINT_PTR)child, "child");
+        grandchild_owned = AppendMenuA(child, MF_POPUP, (UINT_PTR)grandchild, "nested");
+        CHECK(child_owned && grandchild_owned);
+        CHECK(wow_private_user_get_menu_index(root, child) == 1);
+        CHECK(wow_private_user_get_menu_index(root, grandchild) == MAXDWORD);
+        CHECK(wow_private_user_get_menu_index(root, unrelated) == MAXDWORD);
+        CHECK(wow_private_user_get_menu_index(root, root) == MAXDWORD);
+        CHECK(wow_private_user_get_menu_index(root, (HMENU)(INT_PTR)(SHORT)LOWORD(child)) == 1);
+        CHECK(wow_private_user_get_menu_index((HMENU)(INT_PTR)(SHORT)LOWORD(root), child) == 1);
+        SetLastError(ERROR_SUCCESS);
+        CHECK(wow_private_user_get_menu_index(NULL, child) == 0 && GetLastError() == ERROR_INVALID_MENU_HANDLE);
+        SetLastError(ERROR_SUCCESS);
+        CHECK(wow_private_user_get_menu_index(root, NULL) == 0 && GetLastError() == ERROR_INVALID_MENU_HANDLE);
+        if (child_owned && RemoveMenu(root, 1, MF_BYPOSITION)) {
+            child_owned = FALSE;
+            CHECK(wow_private_user_get_menu_index(root, child) == MAXDWORD);
+            if (DestroyMenu(child)) {
+                HMENU retired = child;
+                child = NULL;
+                if (grandchild_owned) grandchild = NULL;
+                SetLastError(ERROR_SUCCESS);
+                CHECK(wow_private_user_get_menu_index(root, retired) == 0 &&
+                    GetLastError() == ERROR_INVALID_MENU_HANDLE);
+            } else CHECK(FALSE);
+        } else CHECK(FALSE);
+    }
+    if (grandchild && !grandchild_owned) CHECK(DestroyMenu(grandchild));
+    if (child && !child_owned) CHECK(DestroyMenu(child));
+    if (root) CHECK(DestroyMenu(root));
+    if (unrelated) CHECK(DestroyMenu(unrelated));
+    fprintf(stderr, "WOW_MENU_INDEX_BOUNDARY errors=%u\n", errors);
+}
+#pragma pop_macro("DestroyMenu")
+
 static void xp_menu_validation_cases(void)
 {
     MENUITEMINFOW input = {0}, output = {0};
@@ -260,6 +307,7 @@ int __cdecl wow_original_menu_resource_fixture(void)
     owner_probe = string_name = FALSE;
     callbacks_active = TRUE;
     xp_menu_validation_cases();
+    menu_index_cases();
     __try {
         result = wow_original_menu_resource_main(1, ordinary);
         step = fail_at = 0;

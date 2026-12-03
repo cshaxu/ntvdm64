@@ -16,6 +16,21 @@ function Assert-TestEnvironment([string]$Observer,[string[]]$Requirements,[strin
     }
     if($result){throw "Environment observer failed ($result); rebuild observation-tools. Inspect $ReportPath"}
 }
+function Get-FreshGuestProbePath([string]$InstallSource,[switch]$MatchSourceLength) {
+    $parent='O:\tmp\'
+    $length=3
+    if($MatchSourceLength){
+        $length=(Resolve-Path -LiteralPath $InstallSource).Path.TrimEnd('\').Length-$parent.Length
+    }
+    if($length -lt 2 -or $length -gt 8){throw 'Cannot allocate an equal-length DOS guest probe path'}
+    for($attempt=0;$attempt -lt 64;$attempt++){
+        $name='q'+[IO.Path]::GetRandomFileName().Substring(0,$length-1)
+        $candidate=Join-Path $parent $name
+        if(!(Test-Path -LiteralPath $candidate)){return $candidate}
+    }
+    throw 'No fresh short guest probe path available'
+}
+
 function Get-GuestAudioRequirements([string]$InstallRoot,[switch]$Windows95) {
     if($Windows95 -or (Get-Content -LiteralPath (Join-Path $InstallRoot 'SYSTEM.INI') -Raw) -match '(?im)^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]') {
         return @('wave-output')
@@ -50,14 +65,34 @@ function Save-IsolatedPackageManifest([string]$Runtime, [string]$Destination) {
     }
     Copy-Item -LiteralPath $manifest -Destination $Destination
 }
-function Get-IsolatedPackageIdentity([string]$Image) {
+function Get-IsolatedPackageTool {
     $reader = Join-Path $script:IsolatedPackageCleanupRoot '../../build/.ninja/build-tools/ntvdm-package-id.exe'
     if (!(Test-Path -LiteralPath $reader -PathType Leaf)) {
         throw 'Build native tools with tools/build/bootstrap.cmd first'
     }
-    $identity = & $reader --read $Image
+    return $reader
+}
+function Get-IsolatedPackageIdentity([string]$Image) {
+    $identity = & (Get-IsolatedPackageTool) --read $Image
     if ($LASTEXITCODE -ne 0) { return $null }
     if ($identity -cnotmatch '^[0-9A-F]{32}$') { throw 'Invalid package identity reader output' }
+    return $identity
+}
+function Get-IsolatedManifestIdentity([string]$Runtime) {
+    $manifest = Join-Path $Runtime 'product-system32-manifest.json'
+    $rows = @(& (Get-IsolatedPackageTool) --manifest $manifest)
+    if ($LASTEXITCODE -ne 0 -or !$rows.Count) { throw "Invalid package manifest: $Runtime" }
+    foreach ($row in $rows) {
+        $name, $machine, $packageId, $sha256, $inputSha256 = $row -split ' ', 5
+        if ((Get-IsolatedFileSha256 (Join-Path $Runtime "system32/$name")) -ne $sha256) {
+            throw "Package component hash mismatch: $name"
+        }
+    }
+    $identity = [guid]$packageId
+    $expected = [BitConverter]::ToString($identity.ToByteArray()).Replace('-', '')
+    if ((Get-IsolatedPackageIdentity (Join-Path $Runtime 'system32/ntsrv.exe')) -cne $expected) {
+        throw "Package manifest identity differs from broker image: $Runtime"
+    }
     return $identity
 }
 function Get-PhysicalRuntimeStageRoot {

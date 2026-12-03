@@ -229,10 +229,12 @@ delivery_groups:
     rep movsb
     cmp word [hits], 3
     jne failed
+    mov byte [stage], 'N'
     mov ax, 0B01h
     mov bx, [watch_handle]
     int 31h
     jc failed
+    mov byte [stage], 'O'
     mov byte [watched], 9
     cmp word [hits], 3
     jne failed

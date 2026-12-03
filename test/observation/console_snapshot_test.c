@@ -22,18 +22,8 @@ static BOOL fake_read(HANDLE output,LPSTR text,DWORD count,COORD start,LPDWORD r
     if(scenario==4){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
     memset(text,content(),count);*read=scenario==3 ? count-1 : count;return TRUE;
 }
-static BOOL fake_rectangle(HANDLE output,PCHAR_INFO text,COORD size,COORD start,PSMALL_RECT area)
-{
-    unsigned i;
-    (void)output;(void)start;++reads;
-    if(scenario==4){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
-    for(i=0;i<(unsigned)size.X*size.Y;++i)text[i].Char.AsciiChar=content();
-    if(scenario==3)--area->Right;
-    return TRUE;
-}
 #define GetConsoleScreenBufferInfo fake_info
 #define ReadConsoleOutputCharacterA fake_read
-#define ReadConsoleOutputA fake_rectangle
 #include "console_snapshot.h"
 #define CHECK(x) do{if(!(x)){printf("FAIL line %d\n",__LINE__);return 1;}}while(0)
 int main(void)
@@ -44,6 +34,7 @@ int main(void)
         error=observer_console_snapshot(NULL,&info,&text,&count);
         if(scenario<2 || scenario==5){
             CHECK(!error && text && count==240 && info.dwSize.X==120);
+            CHECK(text[0]==(scenario==5 ? 'B' : 'A') && text[count-1]==text[0]);
             CHECK(reads==(scenario==0 ? 2u : 4u));free(text);
         }else{
             CHECK(!text && !count);

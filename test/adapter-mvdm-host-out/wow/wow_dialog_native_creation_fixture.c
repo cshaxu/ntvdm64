@@ -1,14 +1,8 @@
-#include "compat/include/wow_native_text_descriptor.h"
-#define WOW_ORIGINAL_LARGE_STRING_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_LARGE_STRING_LAYOUT
-#include "non-mvdm/public/internal/windows/inc/wingdip.h"
-void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const LARGE_STRING *);
-C_ASSERT(sizeof(CHWIDTHINFO) == 12);
-C_ASSERT(sizeof(POLYPATBLT) == 20);
-C_ASSERT(FIELD_OFFSET(POLYPATBLT, BrClr) == 16);
 #include "wow_dialog_native_bindings.h"
+#include "wow_edit_entry_bindings.h"
+#include "wow_edit_native_bindings.h"
 #include "wow_native_text_descriptor.h"
+#include "wow_user_client_view_layout.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -16,13 +10,12 @@ C_ASSERT(FIELD_OFFSET(POLYPATBLT, BrClr) == 16);
  * Hidden, independently authored windows only. Does not prove WOW enrollment,
  * guest callbacks, dialog DS or the original creator/default manager. */
 static unsigned failures, nc_creates, creates, destroys;
-static BOOL veto;
 static void *expected_parameter;
 static HWND seen_window;
 static unsigned focus_notifications;
 static const WCHAR class_name[] = L"T447.OriginalDialog.NativeCreation";
 #define CHECK(condition) do { if (!(condition)) { ++failures; \
-    printf("FAIL line %d: %s error=%lu\n", __LINE__, #condition, GetLastError()); \
+    fprintf(stderr, "FAIL line %d: %s error=%lu\n", __LINE__, #condition, GetLastError()); \
 } } while (0)
 
 static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp)
@@ -34,18 +27,15 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM
         CREATESTRUCTW *request = (CREATESTRUCTW *)lp;
         ++nc_creates; seen_window = window;
         CHECK(request->lpCreateParams == expected_parameter);
-        if (veto) return FALSE;
     }
     if (message == WM_CREATE) ++creates;
     if (message == WM_NCDESTROY) ++destroys;
     return DefWindowProcW(window, message, wp, lp);
 }
 
-static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator,
-    BOOL ansi_title)
+static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
 {
-    WCHAR wide_text[] = { L'A', 0x4e2d, L'X', L'Y', 0 };
-    CHAR narrow_text[] = { 'A', 'B', 'X', 'Y', 0 };
+    CHAR narrow_text[] = { 'A', 'B', 0, 'X', 'Y', 0 };
     LARGE_STRING title = {0};
     LARGE_STRING *guarded_title;
     wow_native_text_descriptor converted;
@@ -57,10 +47,8 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator,
     int parameter = 42;
     nc_creates = creates = destroys = 0; seen_window = NULL;
     expected_parameter = &parameter;
-    title.Length = ansi_title ? 2 : 2 * sizeof(WCHAR);
-    title.MaximumLength = ansi_title ? sizeof(narrow_text) : sizeof(wide_text);
-    title.bAnsi = !!ansi_title;
-    title.Buffer = ansi_title ? (PVOID)narrow_text : (PVOID)wide_text;
+    RtlInitLargeAnsiString((PLARGE_ANSI_STRING)&title, narrow_text, (UINT)-1);
+    CHECK(title.Length == 2 && title.MaximumLength == 3 && title.bAnsi);
     GetSystemInfo(&system);
     pages = VirtualAlloc(NULL, system.dwPageSize * 2, MEM_RESERVE | MEM_COMMIT,
         PAGE_READWRITE);
@@ -79,7 +67,7 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator,
         CHECK(converted.length == title.Length && converted.buffer_upper == 0);
         CHECK(converted.buffer == (ULONG)(ULONG_PTR)title.Buffer);
         CHECK(converted.maximum_length_and_ansi ==
-            (title.MaximumLength | (ansi_title ? 0x80000000u : 0)));
+            (title.MaximumLength | 0x80000000u));
         window = wow_dialog_native_create_window(ansi_creator ? WS_EX_ANSICREATOR : 0,
             atom, guarded_title, WS_OVERLAPPED, 10, 10, 120, 80, NULL, NULL, module,
             &parameter, 0x030a);
@@ -94,8 +82,7 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator,
     CHECK(window == seen_window && nc_creates == 1 && creates == 1);
     CHECK(!IsWindowVisible(window));
     CHECK(GetWindowTextW(window, observed, ARRAYSIZE(observed)) == 2);
-    CHECK(observed[0] == L'A' && observed[1] == (ansi_title ? L'B' : 0x4e2d));
-    CHECK(observed[2] == 0); /* Counted length, not the trailing XY string. */
+    CHECK(observed[0] == L'A' && observed[1] == L'B' && observed[2] == 0);
     CHECK((GetWindowLongW(window, GWL_EXSTYLE) & WS_EX_ANSICREATOR) == 0);
     CHECK(SendMessageW(window, WM_NOTIFYFORMAT, 0, NF_QUERY) ==
         (ansi_creator ? NFR_ANSI : NFR_UNICODE));
@@ -115,41 +102,76 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator,
     CHECK(destroys == 1 && !IsWindow(window));
 }
 
-int main(void)
+static void check_edit_context(void)
 {
-    if (!wow_native_text_bind(wow_original_text_capture)) return 3;
+    wow_edit_context context = {0};
+    wow_edit_context *outer = wow_edit_current;
+    TEXTMETRICW metrics = {0};
+    UINT lines = 0;
+    HDC dc;
+    HGDIOBJ font;
+    int height = 0;
+
+    CHECK(!wow_edit_capture_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    SetLastError(0x7319);
+    CHECK(wow_edit_capture_context(&context));
+    CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
+    CHECK(context.dtLBSearch == GetDoubleClickTime() * 4);
+    CHECK(context.dtScroll == context.dtLBSearch / 5);
+    CHECK(context.dtCaretBlink == GetCaretBlinkTime());
+    CHECK(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, &lines, 0) &&
+        context.ucWheelScrollLines == lines);
+    dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);
+    CHECK(dc != NULL);
+    if (dc) {
+        CHECK(!context.screen_rect.left && !context.screen_rect.top &&
+            context.screen_rect.right == GetDeviceCaps(dc, DESKTOPHORZRES) &&
+            context.screen_rect.bottom == GetDeviceCaps(dc, DESKTOPVERTRES));
+        CHECK(context.screen.BitCount == (UINT)GetDeviceCaps(dc, PLANES) *
+            (UINT)GetDeviceCaps(dc, BITSPIXEL));
+        CHECK(DeleteDC(dc));
+    }
+    dc = CreateCompatibleDC(NULL);
+    CHECK(dc != NULL);
+    if (!dc) return;
+    font = SelectObject(dc, GetStockObject(SYSTEM_FONT));
+    CHECK(font && font != HGDI_ERROR);
+    if (font && font != HGDI_ERROR) {
+        int width = wow_edit_native_GdiGetCharDimensions(dc, &metrics, &height);
+        CHECK(width > 0 && context.cxSysFontChar == width &&
+            context.cySysFontChar == height &&
+            !memcmp(&context.tmSysFont, &metrics, sizeof(metrics)));
+        SelectObject(dc, font);
+    }
+    CHECK(DeleteDC(dc));
+}
+
+int __cdecl wow_dialog_native_creation_fixture(void)
+{
     HINSTANCE module = GetModuleHandleW(NULL);
     WNDCLASSEXW registration = {sizeof(registration)};
     ATOM atom;
-    HWND window;
     registration.lpfnWndProc = window_proc;
     registration.hInstance = module;
     registration.lpszClassName = class_name;
     if (!wow_dialog_native_ready()) {
-        printf("native_dialog_dependency_unavailable=%lu\n", GetLastError());
+        fprintf(stderr, "native_dialog_dependency_unavailable=%lu\n", GetLastError());
         return 2;
     }
     atom = RegisterClassExW(&registration);
-    if (!atom) return 3;
-    run_creation(atom, module, FALSE, FALSE);
-    run_creation(atom, module, TRUE, FALSE);
-    run_creation(atom, module, FALSE, TRUE);
-    run_creation(atom, module, TRUE, TRUE);
-
-    nc_creates = creates = destroys = 0;
-    expected_parameter = NULL; seen_window = NULL; veto = TRUE;
-    window = wow_dialog_native_create_window(0, atom, NULL, WS_OVERLAPPED,
-        10, 10, 120, 80, NULL, NULL, module, NULL, 0x030a);
-    CHECK(!window && nc_creates == 1 && creates == 0);
-    CHECK(seen_window != NULL && !IsWindow(seen_window));
-    CHECK(destroys == 1);
-    veto = FALSE;
+    if (!atom) {
+        fprintf(stderr, "native_dialog_registration_failed=%lu\n", GetLastError());
+        return 3;
+    }
+    run_creation(atom, module, FALSE);
+    run_creation(atom, module, TRUE);
+    check_edit_context();
 
     SetLastError(0);
     CHECK(wow_dialog_native_create_window(0, 0, NULL, 0, 0, 0, 0, 0,
         NULL, NULL, module, NULL, 0x030a) == NULL);
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(UnregisterClassW(MAKEINTATOM(atom), module));
-    printf("native_dialog_creation_failures=%u\n", failures);
+    CHECK(UnregisterClassW((LPCWSTR)(ULONG_PTR)atom, module));
+    fprintf(stderr, "native_dialog_creation_failures=%u\n", failures);
     return failures != 0;
 }

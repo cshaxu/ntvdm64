@@ -95,3 +95,13 @@ set(class_binding "${NTVDM_REPO}/src/compat/wow_standard_class_bindings.c")
 control_slice(class_atoms "${class_binding}" "BOOL WINAPI wow_standard_classes_copy_client_atoms(" "static BOOL process_control(" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/class-atoms.c"
   CONTENT "#include <windows.h>\n#include \"wow_standard_class_bindings.h\"\n#line ${class_atoms_line} \"${class_binding}\"\n${class_atoms}" @ONLY)
+
+# S26 restored the full resource owner; this focused fixture uses its exact
+# template walker and modal entry, without reintroducing product partitions.
+set(template_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c")
+control_slice(template_walk "${template_source}" "PBYTE SkipIDorString("
+  "/***************************************************************************\\\n* DialogBoxIndirectParamA (API)" FALSE)
+control_slice(template_entry "${template_source}" "INT_PTR WINAPI DialogBoxIndirectParamAorW("
+  "/***************************************************************************\\\n* CreateDialogIndirectParamA (API)" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-template-original.c"
+  CONTENT "#include \"control-client/precomp.h\"\n#line ${template_walk_line} \"${template_source}\"\n${template_walk}\n#line ${template_entry_line} \"${template_source}\"\n${template_entry}" @ONLY)

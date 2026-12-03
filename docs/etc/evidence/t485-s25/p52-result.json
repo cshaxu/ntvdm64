@@ -1,0 +1,295 @@
+{
+  "task": "T485 S25 P52",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    881,
+    882,
+    883,
+    884,
+    885,
+    886,
+    889,
+    890,
+    891,
+    928,
+    932,
+    935,
+    937,
+    938,
+    939,
+    940,
+    941
+  ],
+  "nextPendingRepair": 648,
+  "inventoryStatus": {
+    "active": 366,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 70,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-disposition-pending": 19,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-input-port": 4,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 5,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 133,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 73,
+    "source-reviewed-standalone": 18,
+    "targeted-verified": 52,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-port-behavior-pending": 2,
+    "verified-repaired": 149
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/mvdm-host/fixtures/S44-MEMORY-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current S44 owned VDD test",
+      "direct_inputs": "Original sample and current release-native fixture DLL",
+      "xp_contract": "Real local VDD memory, IRQ and DMA callbacks.",
+      "evidence": "Exact sample selected; only its encoded root is rebound in the case copy. Live P45 gate passes."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S44-TERMINATE-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current S44 owned VDD test",
+      "direct_inputs": "Original sample and current release-native fixture DLL",
+      "xp_contract": "VDD ends its worker cleanly while retaining broker ownership.",
+      "evidence": "Exact sample selected; only its encoded root is rebound in the case copy. Live P45 gate passes."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-VDD-MULTILINE-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current S44 owned VDD test",
+      "direct_inputs": "Original sample and current release-native fixture DLL",
+      "xp_contract": "Preserve actual multiline VDD-list interpretation.",
+      "evidence": "Exact sample selected; only its encoded root is rebound in the case copy. Live P45 gate passes."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-ABSENT-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Distinguish host fallback from present and malformed shadow values.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-MALFORMED-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Reject a malformed BootDir in the original Setup reader.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Read the valid BootDir through the original Setup reader.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-CPUENV-MALFORMED-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Reject a non-string CPUEnv enumeration value.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-MALFORMED-NTVDM.REG",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Reject the malformed size and continue actual MEM with original defaults.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-NTVDM.REG",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing isolated S45 named cases",
+      "direct_inputs": "Actual XP reader with independently owned NTVDM.REG and package",
+      "xp_contract": "Provide XP's size in MiB and continue to actual MEM.",
+      "evidence": "Current trace and genuine MEM output/exit0 pass. Boot cases prove read behavior, not final DOS drive value."
+    },
+    {
+      "path": "test/integration/verify-s44-vdd-shadow.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "One maintained isolated VDD runner",
+      "direct_inputs": "Real P45, existing fixture DLL build targets and released startup path",
+      "xp_contract": "Preserve Memory, Terminate, Multiline, Startup and WorkerLoss cases.",
+      "evidence": "All five exact isolated cases pass; source hashes unchanged."
+    },
+    {
+      "path": "test/integration/verify-s45-cpuenv-shadow.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "One maintained isolated registry runner",
+      "direct_inputs": "Named stored samples, exact original read trace and real MEM",
+      "xp_contract": "Check BootDir, CPUEnv and WOW size without conflating parser and guest-drive verdicts.",
+      "evidence": "Six new named branch checks pass along with existing default and absent-file controls."
+    },
+    {
+      "path": "test/ntvdm-exe/command/CMakeLists.txt",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "Registered command capture target with current guest-memory owner.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/frontend/CMakeLists.txt",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "Registered VM text target with original production text providers.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/frontend/vm_text_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "VM text ownership, sizing and rollback.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/softpc/CMakeLists.txt",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "Registered VM execute, ingress and notification targets.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/softpc/mvdm_vm_execute_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "Real child wait and cleanup with controlled launch inputs.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/softpc/mvdm_vm_ingress_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "VM command ingress and request ownership.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/softpc/mvdm_vm_io_test.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "VM notification fixture exercises controlled guest I/O.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    },
+    {
+      "path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual opt-in root CMake subdirectories",
+      "direct_inputs": "Registered CTest targets and current linked production functions",
+      "xp_contract": "Notification and executor lifecycle on the unbound test endpoint.",
+      "evidence": "Exact five CTest targets build and pass. The notification fixture now supplies both required unbound Console dependencies."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p52/dir881-889-result.json": {
+      "sha256": "240caef12015f76121d448fe4bdb51a9d524fdd4064aa2c5018bd38943a02437",
+      "assertions": "Five existing VDD tests."
+    },
+    "build/t485-s25/p52-dir883-shadow.log": {
+      "sha256": "77ce96ec35e662bf156ef3aa34bb8d05516efb4de41af761b55078501a99859c",
+      "assertions": "Real XP Setup fallback."
+    },
+    "build/t485-s25/p52-dir884-shadow.log": {
+      "sha256": "2abb3d1a126a554eab8cc388b0c4907d1a229dc83963875b904ca8d4b2d454b7",
+      "assertions": "Malformed BootDir."
+    },
+    "build/t485-s25/p52-dir885-shadow.log": {
+      "sha256": "13b9d42558dbd910df0b55308156b4c2516005abcaa90031577afe7e7312f6aa",
+      "assertions": "Valid BootDir."
+    },
+    "build/t485-s25/p52-dir886-shadow.log": {
+      "sha256": "5a2ab0792c5eef9e306c47221622912ce44bd5bbb7b6d1d7e18d0a61e64a8bed",
+      "assertions": "Malformed CPUEnv."
+    },
+    "build/t485-s25/p52/dir886-valid-cpuenv.log": {
+      "sha256": "6e3195c14163aca7c2c686a91e02b5fe29dd04c385476a43430806457cfddd89",
+      "assertions": "Existing positive CPUEnv."
+    },
+    "build/t485-s25/p52/dir886-no-shadow.log": {
+      "sha256": "6e3195c14163aca7c2c686a91e02b5fe29dd04c385476a43430806457cfddd89",
+      "assertions": "Existing absent-file control."
+    },
+    "build/t485-s25/p52/dir891-wow-control/observer.txt": {
+      "sha256": "c2178da9c99ba3f3ae0f71bf324846a7c528066d986ab602890f4c4b080bb636",
+      "assertions": "Old size 16384 read successfully but startup failed."
+    },
+    "build/t485-s25/p52/dir890-final.log": {
+      "sha256": "75f55e0d1e85e39397ed301b9ce40c313657895f624a7874031bb1dc88a6a488",
+      "assertions": "Malformed size falls back; real MEM exits0."
+    },
+    "build/t485-s25/p52/dir891-final.log": {
+      "sha256": "ce75fabede6ea040b5ea2c882884b4b113c98807b1b79cf2bf0129edca20bd0c",
+      "assertions": "Correct XP size 16; real MEM exits0."
+    },
+    "build/t485-s25/p52/vm-targeted-ctest.log": {
+      "sha256": "91ce26dab7a1e9da72ba92b621adef3e23c534a936a3a5b242ec4e113c546084",
+      "assertions": "Five actual opt-in CTest tests."
+    }
+  },
+  "fullEvidence": "Test-only P52 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

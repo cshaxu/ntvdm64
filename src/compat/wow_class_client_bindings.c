@@ -210,20 +210,22 @@ static void trace_publication(LPCSTR name, DWORD procedure, DWORD tagged,
 {
     char path[MAX_PATH], line[256];
     HANDLE file;
-    DWORD written, bytes;
+    DWORD written, path_length;
+    int bytes;
 
-    if (!GetEnvironmentVariableA("MVDM_WOW_CLASS_PUBLICATION_TRACE_PATH", path,
-            sizeof(path))) return;
+    path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_PUBLICATION_TRACE_PATH",
+        path, sizeof(path));
+    if (path_length == 0 || path_length >= sizeof(path)) return;
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return;
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
-        "%lu ClassPublication name=%s procedure=%08lX tagged=%08lX instance=%p cpu=%04X:%04X\\r\\n",
+    bytes = sprintf_s(line, sizeof(line),
+        "%lu ClassPublication name=%.128s procedure=%08lX tagged=%08lX instance=%p cpu=%04X:%04X\\r\\n",
         (unsigned long)GetCurrentProcessId(), name ? name : "<null>",
         (unsigned long)procedure, (unsigned long)tagged,
         instance,
         (unsigned)getCS(), (unsigned)getIP());
-    if (bytes) (void)WriteFile(file, line, bytes, &written, NULL);
+    if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
 }
 

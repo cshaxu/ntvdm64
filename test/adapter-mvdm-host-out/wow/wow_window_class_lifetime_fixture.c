@@ -63,6 +63,58 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     wow_window_words_release(borrow);
     return 0x2468;
 }
+static void verify_class_capture_ownership(void)
+{
+    wow_class_lookup_context classes = {0};
+    WNDCLASSEXA request = {sizeof(request)};
+    WCHAR registration_name[] = L"S25_CLASS_CAPTURE";
+    UNICODE_STRING capture, lookup;
+    DWORD words[2] = {0x12345678, 0x87654321};
+    CLSMENUNAME menu = {MAKEINTRESOURCEA(12), MAKEINTRESOURCEW(12), &capture};
+    CLSMENUNAME returned = {(LPSTR)1, (LPWSTR)2, (PUNICODE_STRING)3};
+    wow_class_words_binding *binding, *alias;
+    HINSTANCE other_module;
+    ATOM atom;
+
+    RtlInitUnicodeString(&capture, registration_name);
+    request.lpfnWndProc = DefWindowProcA;
+    request.hInstance = GetModuleHandleA(NULL);
+    request.lpszClassName = "S25_CLASS_CAPTURE";
+    other_module = (HINSTANCE)((ULONG_PTR)request.hInstance ^ 0x10000u);
+    classes.client_module = other_module;
+    CHECK(!wow_class_words_register(&classes, &request, &capture, NULL, NULL));
+    CHECK(GetLastError() == ERROR_INVALID_PARAMETER && !classes.pclsPrivateList);
+    atom = wow_class_words_register(&classes, &request, &capture, words, &menu);
+    CHECK(atom != 0);
+    if (!atom) return;
+
+    registration_name[0] = L'X';
+    RtlInitUnicodeString(&lookup, L"s25_class_capture");
+    CHECK(wow_class_words_find_atom(&classes, &lookup) == atom);
+    lookup.Buffer = MAKEINTRESOURCEW(atom);
+    lookup.Length = lookup.MaximumLength = 0;
+    CHECK(wow_class_words_find_atom(&classes, &lookup) == atom);
+    CHECK(!wow_class_words_find_atom(&classes, &capture));
+    CHECK(!wow_class_words_unregister(&classes, atom, other_module, &returned));
+    CHECK(GetLastError() == ERROR_CLASS_DOES_NOT_EXIST && classes.pclsPrivateList);
+    CHECK(returned.pszClientAnsiMenuName == (LPSTR)1 &&
+        returned.pwszClientUnicodeMenuName == (LPWSTR)2 && returned.pusMenuName == (PUNICODE_STRING)3);
+
+    binding = wow_class_words_acquire(&classes, atom, request.hInstance);
+    alias = wow_class_words_acquire(&classes, atom, (HANDLE)((ULONG_PTR)request.hInstance ^ 1u));
+    CHECK(binding && binding == alias);
+    CHECK(wow_class_words_unregister(&classes, atom, request.hInstance, &returned));
+    CHECK(returned.pszClientAnsiMenuName == menu.pszClientAnsiMenuName &&
+        returned.pwszClientUnicodeMenuName == menu.pwszClientUnicodeMenuName && !returned.pusMenuName);
+    CHECK(!classes.pclsPrivateList);
+    if (binding)
+        CHECK(wow_class_words_value(binding)[0] == words[0] &&
+            wow_class_words_value(binding)[1] == words[1]);
+    wow_class_words_release(alias);
+    wow_class_words_release(binding);
+    fprintf(stderr, "WOW_CLASS_CAPTURE_OWNERSHIP name=1 resource_menu=1 retained=1 errors=%u\n", errors);
+}
+
 int __cdecl main(void)
 {
     static const char name[] = "S40_WINDOW_CLASS_LIFETIME";
@@ -84,6 +136,7 @@ int __cdecl main(void)
     if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
             !wow_window_access_bind(&wow_fixture_window_access_provider) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;
+    verify_class_capture_ownership();
     old_edit = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(WND));
     rejected_edit = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(WND));
     edit_payload = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(WND));

@@ -5,6 +5,8 @@
 static unsigned failures;
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 
+int wow_fill_window_fixture(void);
+
 int main(void)
 {
     typedef UINT (WINAPI *font_assoc_fn)(void);
@@ -65,6 +67,7 @@ int main(void)
         CHECK(GetWindowTextLengthW(window) == 0);
         CHECK(DestroyWindow(window));
     }
+    CHECK(wow_fill_window_fixture() == 0);
     printf("native-controls failures=%u\n", failures);
     return failures ? 1 : 0;
 }

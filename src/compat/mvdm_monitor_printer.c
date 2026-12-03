@@ -2,8 +2,8 @@
  * Source-proven kernel-VDM semantic carrier.
  *
  * Original owner: base/mvdm/v86/monitor/i386/monitor.c,
- * MonitorInitializePrinterInfo (OpenNT SHA-256
- * 80E97A535AE7760089B2EE9FAD8F6AE8202936240F7BC47C17227611AA0268B6).
+ * XP SP1 MonitorInitializePrinterInfo (lines 1530-1590),
+ * MonitorEnablePrinterDirectAccess and MonitorPrinterWriteData.
  *
  * This selected function operates only on the bound worker's original-layout
  * VDM_TIB.  It neither installs a monitor nor owns CPU execution.
@@ -20,7 +20,6 @@ BOOLEAN MonitorInitializePrinterInfo(
      PUCHAR Status,
      PUCHAR HostState)
 {
-    int     i;
     mvdm_monitor_printer_view view;
     if (!mvdm_monitor_get_printer(&view)) return FALSE;
 
@@ -39,6 +38,10 @@ BOOLEAN MonitorInitializePrinterInfo(
 	view.handles[1] =
 	view.handles[2] = NULL;
 
+	// XP initializes the modes before later VDD or dongle transitions.
+	view.modes[0] =
+	view.modes[1] =
+	view.modes[2] = view.simulate;
 
 	// primarily for dongle
 	view.counts[0] =
@@ -51,15 +54,6 @@ BOOLEAN MonitorInitializePrinterInfo(
 	(*view.status) = Status;
 	(*view.host_state) = HostState;
 
-
-	// deal with mode carefully. VDD may have hooked printer ports
-	// before we get here. If the mode is undefined, we can
-	// safely initialize it to our default, otherwise, just leave
-	// it alone.
-	for (i = 0; i < 3; i++) {
-	    if (view.no_simulation == view.modes[i])
-		view.modes[i] = view.simulate;
-	}
 
 	return TRUE;
     }

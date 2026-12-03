@@ -1,0 +1,178 @@
+{
+  "task": "T485 S25 P41",
+  "packageId": "3EB061B7-4CA4-4963-B556-8DAB13941155",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    371,
+    372,
+    375,
+    376,
+    377,
+    378,
+    379
+  ],
+  "nextPendingRepair": 381,
+  "inventoryStatus": {
+    "active": 369,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 286,
+    "active-static": 72,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "blocked-unique-contract": 1,
+    "broken-static": 9,
+    "broken-static-and-live-root-write": 3,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 65,
+    "dependency-reviewed": 24,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 28,
+    "detached-review": 9,
+    "disposition-pending": 32,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 11,
+    "historical-standalone-defect": 2,
+    "isolation-port": 5,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 11,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 25,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 22,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 86,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-application-search.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing application-search runner",
+      "direct_inputs": "Sealed XP source package, authored image identity probe and fresh isolated package identifier",
+      "xp_contract": "Keep current Run16 search order, Unicode PATH and explicit no-fallback cases.",
+      "evidence": "P41 all 17 cases pass, with 13 selected image exits 37 and four no-fallback exits 87."
+    },
+    {
+      "path": "test/integration/verify-application-search-baseline.ps1",
+      "status": "retired",
+      "entry_or_consumer": "Historical T427 package-shadowing result and old Git object",
+      "direct_inputs": "Historical opposite-policy comparator only",
+      "xp_contract": "Preserve the defect record; the active verifier asserts the current XP package lookup behavior.",
+      "evidence": "Current verification passed first; old comparator evidence remains indexed."
+    },
+    {
+      "path": "test/integration/verify-ccpu-alu-guest.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing ALU guest positive and negative runner",
+      "direct_inputs": "Current authored COM, independent x86 oracle and isolated XP stages",
+      "xp_contract": "Preserve real arithmetic checks and controlled bad-reference rejection, and give each run its own package identity.",
+      "evidence": "P41 positive checks 3,260,544 instructions; ADD8 altered reference is rejected at phase 01."
+    },
+    {
+      "path": "test/integration/verify-ccpu-sign-flags-guest.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing SignFlags workload and negative runner",
+      "direct_inputs": "Current authored COM and separate owned package identities",
+      "xp_contract": "Preserve actual sign extension, flag and reverse-copy oracle. Other selectors retain their original input and oracle.",
+      "evidence": "P41 SignFlags positive and changed-CWDE negative pass. Ten unrelated selectors were not rerun."
+    },
+    {
+      "path": "test/integration/verify-ccpu-transfer-guest.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing Transfer workload and negative runner",
+      "direct_inputs": "Current authored COM and separately stamped XP scopes",
+      "xp_contract": "Verify actual NOT, XCHG and LEA results, and reject changed NOT expectation.",
+      "evidence": "P41 positive verifies 3,276,800 checks and deliberate NOT control exits 1."
+    },
+    {
+      "path": "test/integration/verify-chain-input-driver.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing opt-in private desktop driver verifier",
+      "direct_inputs": "Actual native Console driver and current startup observer",
+      "xp_contract": "Feed input only when visible ready prompt is present and prove missing prompt refusal.",
+      "evidence": "P41 both actual child cases exit 0 and exact positive/refusal witnesses appear."
+    },
+    {
+      "path": "test/integration/verify-client-rpc-wait.ps1",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Existing five-case real broker RPC wait verifier",
+      "direct_inputs": "Current x86 worker fixture and independently stamped isolated XP instances",
+      "xp_contract": "Retain five checkpoint, wait/cancel and drain outcomes.",
+      "evidence": "P41 reply, connect, disconnect, loss and bootstrap all exit 0; all stages removed."
+    },
+    {
+      "path": "tools/build/fixtures/native-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Existing native-payload-probes target",
+      "direct_inputs": "Authored x64 application-search image identity source",
+      "xp_contract": "Build the actual probe in the maintained graph rather than using old build artifacts.",
+      "evidence": "P41 cached x64 target succeeds and produced image passes all 17 search cases."
+    }
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p41/dir371-run.log": {
+      "sha256": "328d411180413904ff897281469c7bd07adac56909898b337b24082e394342a7",
+      "assertions": "All 17 native app search cases verified against expected images or error 87."
+    },
+    "build/t485-s25/p41/dir378-run.log": {
+      "sha256": "1069dc2750b74ef13f7f956adf5e9dd37f0072a7b7a6a56f2622f1449658ea0b",
+      "assertions": "Exact input driver positive and missing-prompt refusal."
+    },
+    "build/t485-s25/p41/ccpu-verified-results.json": {
+      "sha256": "b93d18ea5c03191baf2901615370b8d99d0c5b573d3e03d40aca9ef15c8d39b3",
+      "assertions": "Six actual positive/negative guest outcomes, medium token and independently cleaned scopes."
+    },
+    "build/t485-s25/p41/dir379/results.json": {
+      "sha256": "5c25fce3fbdebcb5161dbc885335bb5379ed307da8a886ec3fe502bc05216300",
+      "assertions": "All five exact real broker outcomes and cleanup."
+    },
+    "build/t485-s25/p41/p25-source-seal.txt": {
+      "sha256": "5971e5f484e141afa45d96317d7c3c1d7cc6da001e8dc96307b7f495b4e063b8",
+      "assertions": "Staged source and both publication locations match the 13-image manifest."
+    }
+  },
+  "fullEvidence": "P25 passes for the unchanged published product; P41 reruns the affected fixture targets.",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

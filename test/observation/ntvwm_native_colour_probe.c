@@ -9,7 +9,8 @@
 #include <wchar.h>
 #include "compat/include/native_console_text_frame.h"
 
-static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL terminal_profile)
+static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL terminal_profile,
+                const WCHAR *editor)
 {
     HANDLE ready=OpenEventW(EVENT_MODIFY_STATE,FALSE,ready_name);
     HANDLE finish=OpenEventW(SYNCHRONIZE,FALSE,finish_name);
@@ -17,6 +18,7 @@ static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL term
     HANDLE output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION child={0};
+    WCHAR editor_command[]=L"edit.exe";
     DWORD mode;
     if(!ready || !finish || !reply || output==INVALID_HANDLE_VALUE)return 90;
     if(!GetConsoleMode(output,&mode) ||
@@ -42,7 +44,7 @@ static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL term
                 SetEvent(reply);
         }
     }
-    if(!CreateProcessW(L"C:\\Windows\\System32\\edit.exe",L"edit.exe",NULL,NULL,FALSE,
+    if(!CreateProcessW(editor,editor_command,NULL,NULL,FALSE,
         CREATE_NEW_PROCESS_GROUP,NULL,NULL,&startup,&child))return 92;
     SetEvent(ready);
     WaitForSingleObject(finish,INFINITE);
@@ -52,7 +54,7 @@ static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL term
     CloseHandle(reply);CloseHandle(finish);CloseHandle(ready);return 0;
 }
 
-static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report)
+static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report,const WCHAR *editor)
 {
     WCHAR ready_name[96],finish_name[96],reply_name[96],command[1024];
     HANDLE ready=NULL,finish=NULL,reply=NULL,output=INVALID_HANDLE_VALUE;
@@ -67,7 +69,11 @@ static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report)
     ready=CreateEventW(NULL,TRUE,FALSE,ready_name);finish=CreateEventW(NULL,TRUE,FALSE,finish_name);
     reply=CreateEventW(NULL,TRUE,FALSE,reply_name);
     if(!ready || !finish || !reply){error=GetLastError();goto done;}
-    swprintf_s(command,1024,L"\"%ls\" --host \"%ls\" \"%ls\" \"%ls\" %u",self,ready_name,finish_name,reply_name,terminal_profile);
+    if(swprintf_s(command,1024,L"\"%ls\" --host \"%ls\" \"%ls\" \"%ls\" %u \"%ls\"",
+            self,ready_name,finish_name,reply_name,terminal_profile,editor)<0) {
+        error=ERROR_FILENAME_EXCED_RANGE;
+        goto done;
+    }
     startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
     if(!CreateProcessW(self,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,NULL,&startup,&host_process))
         {error=GetLastError();goto done;}
@@ -96,8 +102,9 @@ static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report)
     font.font_height=16;
     {
         CONSOLE_CURSOR_INFO cursor={25,TRUE};
-        if(!GetConsoleCursorInfo(output,&cursor) ||
-            (error=ntvwm_text_frame_pack(&info,&cursor,cells,count,&font,&frame,&payload)))goto done;
+        if(!GetConsoleCursorInfo(output,&cursor)){error=GetLastError();goto done;}
+        error=ntvwm_text_frame_pack(&info,&cursor,cells,count,&font,&frame,&payload);
+        if(error)goto done;
     }
     for(index=0;index<frame.width*frame.height;++index)
         ++frame_attributes[payload[sizeof(console_text_style)+index*2+1]&15];
@@ -112,8 +119,10 @@ done:
         for(index=0;index<16;++index)fprintf(file," %06lx",(unsigned long)(info.ColorTable[index]&0xffffff));
         fprintf(file," frame_palette");
         for(index=0;index<16;++index)fprintf(file," %06lx",(unsigned long)frame.palette[index]);
-        fputc('\n',file);fclose(file);
-    }
+        fputc('\n',file);
+        if(ferror(file))error=ERROR_WRITE_FAULT;
+        if(fclose(file)!=0)error=ERROR_WRITE_FAULT;
+    }else if(!error){error=ERROR_WRITE_FAULT;}
     if(output!=INVALID_HANDLE_VALUE)CloseHandle(output);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
     if(cells)HeapFree(GetProcessHeap(),0,cells);
@@ -129,11 +138,22 @@ done:
 
 int wmain(int argc,WCHAR **argv)
 {
-    WCHAR self[MAX_PATH],report[MAX_PATH];
-    if(argc==6 && !wcscmp(argv[1],L"--host"))return host(argv[2],argv[3],argv[4],wcstoul(argv[5],NULL,10)!=0);
-    if(argc!=2)return 2;
-    if(!GetModuleFileNameW(NULL,self,MAX_PATH))return 3;
-    if(!GetFullPathNameW(argv[1],MAX_PATH,report,NULL))return 4;
-    DeleteFileW(report);
-    return sample(FALSE,self,report) || sample(TRUE,self,report);
+    WCHAR self[MAX_PATH],report[MAX_PATH],editor[MAX_PATH];
+    DWORD length,attributes;
+    if(argc==7 && !wcscmp(argv[1],L"--host"))
+        return host(argv[2],argv[3],argv[4],wcstoul(argv[5],NULL,10)!=0,argv[6]);
+    if(argc!=3) {
+        fputws(L"Usage: ntvwm-native-colour-probe <host-edit.exe> <new-report>\n",stderr);
+        return 2;
+    }
+    length=GetModuleFileNameW(NULL,self,MAX_PATH);
+    if(!length || length>=MAX_PATH)return 3;
+    length=GetFullPathNameW(argv[1],MAX_PATH,editor,NULL);
+    if(!length || length>=MAX_PATH)return 4;
+    attributes=GetFileAttributesW(editor);
+    if(attributes==INVALID_FILE_ATTRIBUTES || (attributes&FILE_ATTRIBUTE_DIRECTORY))return 5;
+    length=GetFullPathNameW(argv[2],MAX_PATH,report,NULL);
+    if(!length || length>=MAX_PATH)return 6;
+    if(GetFileAttributesW(report)!=INVALID_FILE_ATTRIBUTES || GetLastError()!=ERROR_FILE_NOT_FOUND)return 7;
+    return sample(FALSE,self,report,editor) || sample(TRUE,self,report,editor);
 }

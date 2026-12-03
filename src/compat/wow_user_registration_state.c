@@ -18,21 +18,22 @@ void wow_user_registration_trace(const char *stage, DWORD result)
     char path[MAX_PATH];
     char line[96];
     HANDLE file;
-    DWORD bytes;
-    DWORD written;
+    int bytes;
+    DWORD written, path_length;
 
-    if (!GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
-            sizeof(path)))
+    path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path))
         return;
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE)
         return;
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
+    bytes = sprintf_s(line, sizeof(line),
         "%lu %s result=%08lX\r\n", (unsigned long)GetCurrentProcessId(),
         stage, (unsigned long)result);
-    if (bytes)
-        (void)WriteFile(file, line, bytes, &written, NULL);
+    if (bytes > 0)
+        (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
 }
 
@@ -42,19 +43,20 @@ static void registration_trace_class(LPCSTR name, ATOM result)
     char path[MAX_PATH];
     char line[192];
     HANDLE file;
-    DWORD bytes;
-    DWORD written;
+    int bytes;
+    DWORD written, path_length;
 
-    if (!GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
-            sizeof(path))) return;
+    path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path)) return;
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return;
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
-        "%lu RegisterClassName name=%s atom=%04X\r\n",
+    bytes = sprintf_s(line, sizeof(line),
+        "%lu RegisterClassName name=%.128s atom=%04X\r\n",
         (unsigned long)GetCurrentProcessId(), name ? name : "<null>",
         (unsigned)result);
-    if (bytes) (void)WriteFile(file, line, bytes, &written, NULL);
+    if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
 }
 
@@ -63,19 +65,20 @@ static void registration_trace_context(const wow_class_lookup_context *classes)
     char path[MAX_PATH];
     char line[96];
     HANDLE file;
-    DWORD bytes;
-    DWORD written;
-    if (!GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
-            sizeof(path))) return;
+    int bytes;
+    DWORD written, path_length;
+    path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path)) return;
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return;
-    bytes = (DWORD)sprintf_s(line, sizeof(line),
+    bytes = sprintf_s(line, sizeof(line),
         "%lu RegisterClassContext value=%08lX private=%08lX public=%08lX\r\n",
         (unsigned long)GetCurrentProcessId(), (unsigned long)(ULONG_PTR)classes,
         (unsigned long)(ULONG_PTR)(classes ? classes->pclsPrivateList : NULL),
         (unsigned long)(ULONG_PTR)(classes ? classes->pclsPublicList : NULL));
-    if (bytes) (void)WriteFile(file, line, bytes, &written, NULL);
+    if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
 }
 

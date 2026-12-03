@@ -10,7 +10,13 @@ function Invoke-WowGuestProbe {
  $out=[IO.Path]::GetFullPath((Join-Path $repo $OutputRoot))
  if(!$out.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Require fresh build evidence directory'}
  $null=New-Item -ItemType Directory $out
- & "$repo/tools/build-fixtures.cmd" x86 guest-api
+ if(!$Observer){
+  & "$repo/tools/build-fixtures.cmd" x64 observation-tools *> "$out/observer-build.log"
+  if($LASTEXITCODE){throw 'Current WOW observer build failed'}
+  $Observer="$repo/build/.ninja/fixtures-x64/console-startup-observer.exe"
+ }
+ $Observer=(Resolve-Path -LiteralPath $Observer).Path
+ & "$repo/tools/build-fixtures.cmd" x86 guest-api *> "$out/guest-build.log"
  if($LASTEXITCODE){throw 'NE fixture build failed'}
  $probe="$repo/build/.ninja/fixtures-x86/guest-probes/api/$Name.EXE"
  $runtime=$null;$scope=$null;$proc=$null;$saved=@{}
@@ -22,7 +28,7 @@ function Invoke-WowGuestProbe {
   if($RequireNoRegistry -and (Test-Path "$binary/NTVDM.REG")){throw 'Require absent shadow file: no classes, hence no native profile writes'}
   $tests=Join-Path $runtime 'tests'
   $env:TEMP=$runtime;$env:TMP=$runtime;$env:PATH="$binary;$env:SystemRoot\System32";$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
-  $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path);$start.UseShellExecute=$false;$start.CreateNoWindow=$true
+  $start=[Diagnostics.ProcessStartInfo]::new($Observer);$start.UseShellExecute=$false;$start.CreateNoWindow=$true
   $log="$out/observer.txt"
   foreach($arg in @("$binary/run16.exe",$tests,$log,'--wait',"$tests/$Name.EXE",'--observation-timeout-ms','30000')){$start.ArgumentList.Add($arg)}
   $proc=[Diagnostics.Process]::Start($start);$null=$proc.Handle

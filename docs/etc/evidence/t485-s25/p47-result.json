@@ -1,0 +1,214 @@
+{
+  "task": "T485 S25 P47",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    423,
+    425,
+    427,
+    428,
+    429,
+    436,
+    444,
+    446,
+    447,
+    448
+  ],
+  "nextPendingRepair": 455,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 25,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 1,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 7,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 124,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 35,
+    "unsafe-retarget-before-run": 2,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 137
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-native-machine-projection.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Scoped native width and carrier projection",
+      "direct_inputs": "Real x86/x64 CMD and P45 monitor, independent GUI peer",
+      "xp_contract": "Select the authoritative carrier row, verify cross-width nesting and detached GUI policy.",
+      "evidence": "Both direct widths and both reentries pass with actual exits; GUI close refuses 50 and the GUI returns 37."
+    },
+    {
+      "path": "test/integration/verify-native-monitor.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual Console and CAF monitor input",
+      "direct_inputs": "P45 WIN64 NTMON and bound private observation",
+      "xp_contract": "Correct active frontend and exact Escape input, with normal target exit.",
+      "evidence": "Both routes pass; Window receives exactly two Esc messages, Console receives none."
+    },
+    {
+      "path": "test/integration/verify-native-redirection.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual host command redirection",
+      "direct_inputs": "P45 scoped launcher and built observer",
+      "xp_contract": "Check >, >>, pipe, VER and native outer exit 23.",
+      "evidence": "All outputs and exit pass; fresh observed root is removed."
+    },
+    {
+      "path": "test/integration/verify-native-root-console.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Real native root frontend and GUI boundaries",
+      "direct_inputs": "P45 pinned package, native boundary peer and authenticated GUI identity probe",
+      "xp_contract": "Verify real output, interactive input, nesting, history, normal exit, and separate GUI frontends.",
+      "evidence": "All eight pass; outer identity resumes after separate inner GUI frontend and its independent exit."
+    },
+    {
+      "path": "test/integration/verify-native-rpc-startup.ps1",
+      "status": "retired",
+      "entry_or_consumer": "Replaced by verified native-root-console output",
+      "direct_inputs": "No executable caller; kept historical references",
+      "xp_contract": "Require the same visible output, native exit 37, and natural session retirement.",
+      "evidence": "Removed after DIR428 independently established all three on P45."
+    },
+    {
+      "path": "test/integration/verify-owned-window-input-state.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Owned CAF Window input proof",
+      "direct_inputs": "P26 typed observer contract and P45 isolated package; independent Caps cases",
+      "xp_contract": "Reject wrong Caps prior to Enter, with zero Enter events; accept both normal commands and exact exit.",
+      "evidence": "Real uppercase VER rejects at the expected boundary; normal ver/exit and two Enter events pass."
+    },
+    {
+      "path": "test/integration/verify-run16-dos-control.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Real XP DOS Ctrl+C and Ctrl+Break",
+      "direct_inputs": "Fresh scope, real observed events, XP guest banner and actual MEM output",
+      "xp_contract": "Send both exact control events and prove COMMAND continues, drains input and naturally exits.",
+      "evidence": "Both cases preserve Windows VER, DOS MEM/XMS and original COMMAND exit 1."
+    },
+    {
+      "path": "test/integration/verify-s44-vdd-shadow.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Unified test-only shadow enrollment and recovery",
+      "direct_inputs": "Existing authored VDD fixtures, current P45 and maintained separate BOP entry",
+      "xp_contract": "Prove callbacks on normal MEM and after real worker loss with the same broker and a replacement worker.",
+      "evidence": "Direct MEM exits 0. Loss returns 1067, replacement worker returns real MEM and fresh callbacks. Separate BOP passes."
+    },
+    {
+      "path": "test/integration/verify-s44-vdd-worker-loss.ps1",
+      "status": "retired",
+      "entry_or_consumer": "Merged into verify-s44-vdd-shadow.ps1 -WorkerLoss",
+      "direct_inputs": "Former runner had no executable caller; existing facility now owns both modes",
+      "xp_contract": "Require exact worker loss, surviving broker, new worker, callbacks, real MEM and XP COMMAND exit.",
+      "evidence": "Removed after all real recovery witnesses pass under the merged runner."
+    },
+    {
+      "path": "test/integration/verify-s45-cpuenv-shadow.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Original CPUEnv config reader plus DOS MEM",
+      "direct_inputs": "P45, explicit test-owned NTVDM.REG or NoShadow control",
+      "xp_contract": "Require real startup output and exact original reader trace.",
+      "evidence": "Both presence and absence cases pass. LOAD_OK/NT_OPEN/NT_ENUM/NT_CLOSE and LOAD_ABSENT recorded independently."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p47/dir423-final-direct-x64.log": {
+      "sha256": "5f4cc04eec6f6aef327e91a8fcd019ad3e7ca87434379d2f72673a95ce6ea05b",
+      "assertions": "Five direct/reentry/GUI cases."
+    },
+    "build/t485-s25/p46/dir425-monitor-r2.log": {
+      "sha256": "522cd34401b0bee0b2c18039c60534db06f158fe6468951ca6321c1aef809d14",
+      "assertions": "Both monitor display and input routes."
+    },
+    "build/t485-s25/p47/dir427-redirection/redirection.pass.txt": {
+      "sha256": "22aeccc3af2c8942e7d6db09dd1c870db53b06e94664d24e1602596b8b7a8848",
+      "assertions": "Redirect, append, pipe and VER."
+    },
+    "build/t485-s25/p46/dir428-verified-results.json": {
+      "sha256": "9e555c40e3a4763a1a06769942e874bc5527251e94cff06ee1cf171fb1a03143",
+      "assertions": "Eight actual scoped frontend and GUI boundaries."
+    },
+    "build/t485-s25/p47/dir436-window-state-r3.log": {
+      "sha256": "1d67796049c38d5ac60a01122c89a13c95f6b9cc0f6cef787e91e1ee680ec8ab",
+      "assertions": "Wrong Caps reject and two Enter normal case."
+    },
+    "build/t485-s25/p48/dir444-control-final.log": {
+      "sha256": "e90e994d3111a08a212577a1617da5cb1c748aa171fc86e2d79d562e5859ba9c",
+      "assertions": "Both actual DOS control events."
+    },
+    "build/t485-s25/p47/dir446-447-verified-results.json": {
+      "sha256": "ed373c4d1841aa3e342d05ce4f51ce0e5bad426a7bda37a9ea89818fe2297ab4",
+      "assertions": "Normal shadow and worker recovery, separate BOP."
+    },
+    "build/t485-s25/p48/dir448-shadow.log": {
+      "sha256": "6e3195c14163aca7c2c686a91e02b5fe29dd04c385476a43430806457cfddd89",
+      "assertions": "Original reader trace and actual MEM."
+    },
+    "build/t485-s25/p48/dir448-no-shadow.log": {
+      "sha256": "6e3195c14163aca7c2c686a91e02b5fe29dd04c385476a43430806457cfddd89",
+      "assertions": "Absent-trace and actual MEM control."
+    }
+  },
+  "fullEvidence": "Test-only P47 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

@@ -29,7 +29,7 @@ $after=$before.Substring(0,$start)+$body+$before.Substring($start+$length)
 [IO.File]::WriteAllText("$root/SYSTEM.INI",$after,[Text.Encoding]::ASCII)
 # S3 keeps profile generation confined to an installation-local PATCH. This
 # non-mutating S2 preparation fixture stages only driver selection; its launch
-# profile assertion has moved to win31_launch_profile_test.ps1.
+# profile assertion uses win31_setup_profile_generation_test.ps1.
 [ordered]@{role='recoverable-installation-driver-selection-not-runtime-pass';
     installation=$install;originalIniSha256=(Get-FileHash $ini).Hash;
     driverSha256=(Get-FileHash $driverPath).Hash;

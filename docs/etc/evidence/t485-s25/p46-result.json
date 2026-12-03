@@ -1,0 +1,350 @@
+{
+  "task": "T485 S25 P46",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    409,
+    410,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    421,
+    422
+  ],
+  "nextPendingRepair": 423,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 280,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 25,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 1,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "isolation-port": 3,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 9,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 122,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 74,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 35,
+    "unsafe-retarget-before-run": 5,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 129,
+    "verified-static-defect": 1
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-frontend-restoration.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Native frontend restore test",
+      "direct_inputs": "Correct maintained fault-enabled Console frame fixture",
+      "xp_contract": "Continue remaining restoration, preserve first error and release resources.",
+      "evidence": "Four individual faults and the combined fault pass."
+    },
+    {
+      "path": "test/integration/verify-frontend-transport-contracts.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Native and worker frontend transport controls",
+      "direct_inputs": "Existing x64 frontend and x86 worker fixture graphs, recorded input hashes",
+      "xp_contract": "Exercise base and expanded frame, presentation, handle lifetime, handoff and timeout contracts.",
+      "evidence": "Fourteen exact cases pass; unchanged 423 Console handles."
+    },
+    {
+      "path": "test/integration/verify-memory-transition-guest.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "P45 real DPMI/EMS/XMS transition runner",
+      "direct_inputs": "Current guest-memory-transition COM and isolated P45 scopes",
+      "xp_contract": "Keep original real interrupt and cleanup assertions using 20h for the invalid exception vector.",
+      "evidence": "6/6 genuine P45 cases pass; old 11h negative is accepted by shipped XP SP3 DOSX."
+    },
+    {
+      "path": "test/observation/dpmi_interrupt_return.asm",
+      "status": "verified-repaired",
+      "entry_or_consumer": "DIR414 three protected-mode interrupt probes",
+      "direct_inputs": "Authored NASM test, existing runtime DOSX",
+      "xp_contract": "Use an out-of-range exception vector for the negative control and retain valid execution checks.",
+      "evidence": "All three rebuilt cases pass with valid and invalid vector witnesses."
+    },
+    {
+      "path": "test/integration/verify-missing-hook-dll.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Native startup without optional hooks",
+      "direct_inputs": "Current x86 and x64 native harnesses, scoped detached DLLs",
+      "xp_contract": "Observe actual launch with each caller and payload width pair.",
+      "evidence": "All four width pairs pass when both hook DLLs are absent."
+    },
+    {
+      "path": "test/integration/verify-mixed-batch.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Authentic four-family BAT matrix",
+      "direct_inputs": "Current authored BAT inputs, root WINMINE, maintained PIF and existing native probes",
+      "xp_contract": "Assert real shell route, width, output and selective WOW evidence across Console and Window.",
+      "evidence": "22/22 pass on P45; no shared drive mapping and all stages removed."
+    },
+    {
+      "path": "test/observation/mixed_batch.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/observation/mixed_batch_child.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/observation/mixed_batch_native.bat",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/observation/mixed_batch_probe.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/observation/mixed_batch_search.bat",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/observation/mixed_batch_wow.bat",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current DIR416 mixed BAT matrix",
+      "direct_inputs": "Authored stage-local template or reporter",
+      "xp_contract": "Keep exact DOS/native shell routing, payload output and actual WOW window as applicable.",
+      "evidence": "Reached under the P45 four-family matrix."
+    },
+    {
+      "path": "test/integration/verify-monitor-tree-integration.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual native/DOS/WOW monitor tree",
+      "direct_inputs": "Fresh P45 package and bound observed monitor/native GUI identities",
+      "xp_contract": "Close only the selected DOS frontend; independently verify detached GUI refusal and unrelated survivors.",
+      "evidence": "Actual DOS close1067, detached GUI refusal50 then exit37, CMD23 and WOW survival passed."
+    },
+    {
+      "path": "test/integration/verify-mouse-state-checksum.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Actual guest INT33 mouse state",
+      "direct_inputs": "Maintained guest-api MSTATE.COM and private P45 runtime",
+      "xp_contract": "Verify valid save/restore, invalid checksum and valid checksum with invalid cookie.",
+      "evidence": "The current guest passes; SUM and SAVED are both 26."
+    },
+    {
+      "path": "test/integration/verify-native-guest-output.ps1",
+      "status": "diagnostic-verified-product-open",
+      "entry_or_consumer": "Opt-in strict native output reproducer",
+      "direct_inputs": "Current authored CG.EXE and CG.BAT, private P45 Console and exact native snapshots",
+      "xp_contract": "Require concurrent native output to survive the subsequent DOS handoff.",
+      "evidence": "Strict failure reproduced. The native write was visible in its intermediate snapshot and absent at final capture. Existing product TODO remains open."
+    },
+    {
+      "path": "test/integration/verify-native-hook-chain.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Native hook-enabled AMD64 and I386 chains",
+      "direct_inputs": "Pinned P45 runtime, actual host CMDs, XP COMMAND/MEM and original Minesweeper",
+      "xp_contract": "Exercise absolute, bare and interactive DOS routes, parent return, explicit launcher and real WOW startup.",
+      "evidence": "22/22 pass, including real Minesweeper windows and no shared drive alias."
+    },
+    {
+      "path": "test/integration/verify-native-host-root.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current native child root verifier",
+      "direct_inputs": "P45 owned stage and current HROOT.EXE fixture",
+      "xp_contract": "Observe host system root and directory APIs despite a poisoned inherited NTVDM root.",
+      "evidence": "All three routes pass, including original WINDIR presence and absence by route."
+    },
+    {
+      "path": "test/observation/native_host_root_probe.c",
+      "status": "targeted-verified",
+      "entry_or_consumer": "Current DIR422 authored native witness",
+      "direct_inputs": "Maintained native-payload-probes fixture graph",
+      "xp_contract": "Record native environment and system directories in each stage.",
+      "evidence": "Rebuilt unchanged and exercised through all three routes."
+    },
+    {
+      "path": "tools/build/fixtures/native-probes.cmake",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current native-payload-probes selector",
+      "direct_inputs": "Existing authored HROOT.EXE source and native CMake build",
+      "xp_contract": "Produce the maintained direct/native and DOS child host-root witness.",
+      "evidence": "Fixture group builds and all three real cases pass."
+    },
+    {
+      "path": "test/integration/verify-guest-desktop-startup.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current dedicated Windows desktop verifier",
+      "direct_inputs": "P45 real source installation copied to a fresh short DOS path",
+      "xp_contract": "Keep the required equal-length Win95 hive relocation and real fullscreen roundtrip.",
+      "evidence": "P46 targeted Win95 passes with original q95 still owned by the other worktree."
+    },
+    {
+      "path": "test/integration/verify-guest-windows-audio.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current dedicated Windows guest audio verifier",
+      "direct_inputs": "P45 native audio endpoint, original Win31 installed source and independent copy",
+      "xp_contract": "Use the independent root for WAV/MIDI variants and preserve the playback oracle.",
+      "evidence": "P46 targeted actual Win31 WAV passes, eight MCI operations, two opens and two frequencies."
+    },
+    {
+      "path": "test/observation/isolated_package_cleanup.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Shared desktop/audio test-copy preparation and cleanup",
+      "direct_inputs": "Existing owned guest copy, same-length Win95 relocation and exact evidence owner",
+      "xp_contract": "Choose a short available path; the copy owner claims it before any copy or cleanup.",
+      "evidence": "Two real targeted runs pass and clean their owned copies without altering foreign q95."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [
+    "DIR419 is an exact reproduction of the already triaged display loss. The strict oracle remains active and fails after actual native exit 37 and COMMAND exit 0."
+  ],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p46/dir409-restoration-r2.log": {
+      "sha256": "e64e39701a7ea3e48a87e337e5a94c76da225fee21b33837b17211f185987d78",
+      "assertions": "Four individual and one combined restore failure."
+    },
+    "build/t485-s25/p46/dir410-transport-r2.log": {
+      "sha256": "c37a7cb57e2621912cc1ab7ad37cca79ee691e07cfa7ae513b3bb109417f113e",
+      "assertions": "Fourteen selected frontend transport fixtures."
+    },
+    "build/t485-s25/p46/dir414-415-verified-results.json": {
+      "sha256": "05f3d2e96491fce68d749fd814e52e001c266aec910c99c92550efa6c8b51645",
+      "assertions": "Six P45 guest cases and four missing-hook combinations."
+    },
+    "build/t485-s25/p46/dir416-mixed-matrix-mixed.log": {
+      "sha256": "a12180ce8bfd1f268d829388f951137be386c5274fe58e5fed49ab74e139e403",
+      "assertions": "Six mixed BAT cases."
+    },
+    "build/t485-s25/p46/dir416-search-matrix-search.log": {
+      "sha256": "f8b406e044e46b210e911a471579340aa85904d5c1915526220d4fd80acd3e01",
+      "assertions": "Six search BAT cases."
+    },
+    "build/t485-s25/p46/dir416-native-matrix-native.log": {
+      "sha256": "40b307b851ded4c5deea27c1dfb848807ef25d22031b70aa574b732734655237",
+      "assertions": "Four native-only BAT cases."
+    },
+    "build/t485-s25/p46/dir416-wow-matrix-wow.log": {
+      "sha256": "64a644a5a79b92ee5ee26ebeae0f13c3e334a60f7d476a4104bf7bb8a8eb75f0",
+      "assertions": "Six WOW BAT cases with real windows."
+    },
+    "build/t485-s25/p46/dir417-tree.log": {
+      "sha256": "46c6bbe851b1b67e6cfd92e82053d5a2a1df56daa1c32051f08a3ceb2b34e357",
+      "assertions": "Selective close and real independent survivor proofs."
+    },
+    "build/t485-s25/p46/dir418-mouse-state/report.txt.console.txt": {
+      "sha256": "7fddbd5116e5f27b9919108a55ec67bcb658ab1d784e2288883e6145a649d333",
+      "assertions": "Actual INT33 state acceptance and rejection."
+    },
+    "build/t485-s25/p46/dir419-native-output-final/native.txt": {
+      "sha256": "d0910e4242b67bdde0c465a7db6e63d1437360583094e555e4bf80eeca398398",
+      "assertions": "Marker was present after the native write; verify it is absent after return."
+    },
+    "build/t485-s25/p46/dir419-native-output-final/observer.txt.console.txt": {
+      "sha256": "e31fdf4b7eb8ab4035098165ce2829c2e06dcc663232f6d7c5c4444f87b11a13",
+      "assertions": "Final visible output loses the intermediate native marker."
+    },
+    "build/t485-s25/p46/dir421-i386.log": {
+      "sha256": "dce76d385032e1d4b57a58e5b29333e77feed341e617c2bfda9215f1d12806af",
+      "assertions": "Eleven real I386 routes."
+    },
+    "build/t485-s25/p46/dir421-amd64.log": {
+      "sha256": "8f40e6cc17b12f63813600f700f5b9f3b7e2018b0fbeaa3e38856a4e47b9e728",
+      "assertions": "Eleven real AMD64 routes."
+    },
+    "build/t485-s25/p46/dir422-root.log": {
+      "sha256": "96e036603fa884760161eab67b6fb1e80c140f68181b8fbb60de00cecdd9e82d",
+      "assertions": "Three direct and nested PROD root-provider observations."
+    },
+    "build/t485-s25/p46/win95-isolation-targeted/runtime/matrix-results.json": {
+      "sha256": "fc11bf68025261cc48063f945964e33fe5e1a524857a282f3d847e912c9b3215",
+      "assertions": "Observed desktop and actual window/fullscreen roundtrip; known Win95 exit 1."
+    },
+    "build/t485-s25/p46/win31-audio-isolation-targeted/audio-output.txt": {
+      "sha256": "0e0bd5afba3e96348aabce02bbad440f04a1838f476d2bda9e48b524606629e2",
+      "assertions": "Two actual WAV output tones and normal Windows exit."
+    },
+    "build/t485-s25/p46/full/completed-gates.json": {
+      "sha256": "ac7ee18b39c30e7861bb194a98de13ce25091fa9cee97957963d35e601c1f50e",
+      "assertions": "First Full stopped before Win95 due to a conflicting fixture path; not acceptance."
+    },
+    "build/t485-s25/p46/full-cancel-cleanup.log": {
+      "sha256": "39bb7b7719b058f672decdcacf19c54683c5e7622a0fc6bf00210ae51902ea1e",
+      "assertions": "Canceled resumed Full with exact owned runtime and guest copy cleanup."
+    }
+  },
+  "fullEvidence": "P46 acceptance is targeted only. An attempted Full was stopped on owner instruction; early gate results are retained separately without a Full verdict.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

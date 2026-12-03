@@ -9,6 +9,7 @@ $observer=(Resolve-Path $Observer).Path
 if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Fresh build-owned output required'}
 New-Item -ItemType Directory $out|Out-Null
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+Assert-TestEnvironment $observer @('private-desktop') "$out/environment.txt"
 & "$repo/tools/build-fixtures.cmd" x86 guest-profiles
 if($LASTEXITCODE){throw 'DPMI probe build failed'}
 $results=@()
@@ -30,6 +31,7 @@ foreach($mode in @('low','high')) {
    $start.WorkingDirectory=$runtime
    $start.EnvironmentVariables['PATH']="$runtime\system32;"+$env:SystemRoot+'\System32'
    $start.EnvironmentVariables['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
+   $start.EnvironmentVariables['MVDM_OBSERVER_OWN_JOB']='1'
    $start.EnvironmentVariables['MVDM_OBSERVER_MILESTONE_INPUT']='1'
    $start.EnvironmentVariables['MVDM_OBSERVER_SHORT_HISTORY']='1'
    $guestArgs=@('tests\D38F.COM')
@@ -39,7 +41,8 @@ foreach($mode in @('low','high')) {
    $p=[Diagnostics.Process]::Start($start)
    if(!$p.WaitForExit(35000)){throw 'Observer timeout'}
    $watch.Stop()
-   if($p.ExitCode -or (Get-Content "$case/guest.txt" -Raw) -notmatch 'result=exited[\s\S]*exit=0x00000000'){throw "Guest did not exit zero: $mode/$route"}
+   $status=Get-Content "$case/guest.txt" -Raw
+   if($p.ExitCode -or $status -notmatch '(?m)^result=exited\r?$' -or $status -notmatch '(?m)^exit=0x00000000\r?$'){throw "Guest did not exit zero: $mode/$route"}
    $screen=Get-Content "$case/guest.txt.console.txt" -Raw
    if($screen -notmatch 'S38_INT21_IO_STATE_FAILURE_CLEANUP_OK' -or $screen -match 'S38_INT21_FAIL'){throw "State/data check failed: $mode/$route"}
    if($mode -eq 'high' -and $screen -notmatch 'S38_INT21_HIGH_BUFFER_CHUNKS_EOF_CLEANUP_OK'){throw 'High buffer marker missing'}
@@ -48,7 +51,7 @@ foreach($mode in @('low','high')) {
    $results|ConvertTo-Json -Depth 4|Set-Content "$out/results.json"
    Write-Output "PASS INT21 state/data/cleanup: $mode/$route"
   } finally {
-   if($p){if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose()}
+   if($p){if(!$p.HasExited){$p.Kill();$null=$p.WaitForExit(5000)};$p.Dispose()}
    if($scope){Stop-IsolatedPackageScope $scope}
    if($runtime){Remove-PhysicalRuntimeStage $runtime}
   }

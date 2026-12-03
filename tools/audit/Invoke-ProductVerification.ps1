@@ -44,6 +44,11 @@ if(!$log.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path
     throw 'Require a fresh repository-build evidence directory'
 }
 . "$repo/test/observation/isolated_package_cleanup.ps1"
+if($Suite -ne 'Control' -and !$GuestFixture){
+    & "$repo/tools/build-fixtures.cmd" x86 guest-command
+    if($LASTEXITCODE){throw 'COMMAND guest fixture build failed'}
+    $GuestFixture="$repo/build/.ninja/fixtures-x86/guest-probes/command/G7.COM"
+}
 $attachment=@{}
 if($Suite -ne 'Product'){
     & "$repo/tools/build-fixtures.cmd" x64 version-negatives

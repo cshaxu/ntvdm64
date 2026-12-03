@@ -265,6 +265,227 @@ static void mnemonic_extent_contract(void)
     CHECK(actual.cx == native.cx && actual.cy == native.cy);
     CHECK(DeleteDC(dc));
 }
+#ifndef WM_SYSTIMER
+#define WM_SYSTIMER 0x0118
+#endif
+static UINT ansi_calls, wide_calls, replacement_calls, set_text_messages;
+static UINT style_notifications, ordinary_ticks, system_ticks;
+static LRESULT CALLBACK ansi_target(HWND window, UINT message, WPARAM wp, LPARAM lp)
+{
+    (void)window; (void)wp;
+    if (message == WM_APP + 17)
+        return wp == 73 && lp == 91 ? 202 : 0;
+    if (message == WM_SETTEXT) {
+        ++ansi_calls;
+        return lp && !strcmp((LPCSTR)lp, "edit conversion") ? 102 : 0;
+    }
+    return 0;
+}
+
+static LRESULT CALLBACK wide_target(HWND window, UINT message, WPARAM wp, LPARAM lp)
+{
+    (void)window; (void)wp;
+    if (message == WM_APP + 17)
+        return wp == 73 && lp == 91 ? 201 : 0;
+    if (message == WM_SETTEXT) {
+        ++wide_calls;
+        return lp && !wcscmp((LPCWSTR)lp, L"edit conversion") ? 101 : 0;
+    }
+    return 0;
+}
+
+static LRESULT CALLBACK replacement_target(HWND window, UINT message,
+    WPARAM wp, LPARAM lp)
+{
+    ++replacement_calls;
+    return DefWindowProcA(window, message, wp, lp);
+}
+
+static void check_stored_text(HWND window)
+{
+    LARGE_STRING text = {0};
+    WCHAR wide[] = {L'A', 0x4e2d, 0, L'X', 0};
+    CHAR narrow[] = { 'A', 'B', 0, 'X', 0 };
+    WCHAR result[8];
+    UINT before = set_text_messages;
+    text.Length = 4;
+    text.MaximumLength = 3 * sizeof(WCHAR);
+    text.Buffer = wide;
+    CHECK(wow_edit_native_NtUserDefSetText(window, &text));
+    CHECK(GetWindowTextW(window, result, 8) == 2 &&
+        result[0] == L'A' && result[1] == 0x4e2d && !result[2]);
+    text.Length = 2;
+    text.MaximumLength = 3;
+    text.bAnsi = TRUE;
+    text.Buffer = narrow;
+    CHECK(wow_edit_native_NtUserDefSetText(window, &text));
+    CHECK(GetWindowTextW(window, result, 8) == 2 &&
+        !wcscmp(result, L"AB"));
+    CHECK(wow_edit_native_NtUserDefSetText(window, NULL));
+    CHECK(GetWindowTextW(window, result, 8) == 0 && !result[0]);
+    CHECK(set_text_messages == before);
+    CHECK(!wow_edit_native_NtUserDefSetText(NULL, &text));
+}
+
+static void check_saved_cpd(HWND peer, HINSTANCE instance, LPCWSTR class_name)
+{
+    HWND source = CreateWindowExW(0, class_name, L"", 0,
+        0, 0, 8, 8, NULL, NULL, instance, NULL);
+    DWORD to_wide, to_ansi;
+    LONG previous;
+    UINT before;
+    CHECK(source != NULL);
+    if (!source) return;
+    to_wide = wow_edit_native_NtUserGetCPD(source, CPD_WND | CPD_ANSI_TO_UNICODE, (DWORD)wide_target);
+    to_ansi = wow_edit_native_NtUserGetCPD(source, CPD_WND | CPD_UNICODE_TO_ANSI, (DWORD)ansi_target);
+    CHECK(to_wide && to_ansi);
+    /* Original class-owned CPDs keep their destination, not the current
+     * HWND procedure. Both public entry points describe INPUT encoding;
+     * the token describes TARGET encoding (clmsg.c / kernel/server.c). */
+    SetLastError(0);
+    previous = SetWindowLongA(source, GWL_WNDPROC, (LONG)replacement_target);
+    CHECK(previous != 0);
+    if (previous && to_wide && to_ansi) {
+        before = replacement_calls;
+        CHECK(CallWindowProcA((WNDPROC)to_wide,
+            source, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 101);
+        CHECK(CallWindowProcW((WNDPROC)to_wide,
+            source, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 101);
+        CHECK(CallWindowProcA((WNDPROC)to_ansi,
+            source, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 102);
+        CHECK(CallWindowProcW((WNDPROC)to_ansi,
+            source, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 102);
+        CHECK(replacement_calls == before);
+        CHECK(SetWindowLongA(source, GWL_WNDPROC,
+            previous) == (LONG)replacement_target);
+    }
+    CHECK(DestroyWindow(source));
+    /* Keep peer and its class alive. Never invoke a stale HWND or test a
+     * token after class destruction. Non-string messages pass unchanged. */
+    if (to_wide && to_ansi) {
+        CHECK(CallWindowProcA((WNDPROC)to_wide,
+            peer, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 101);
+        CHECK(CallWindowProcW((WNDPROC)to_ansi,
+            peer, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 102);
+        CHECK(CallWindowProcW((WNDPROC)to_wide,
+            peer, WM_APP + 17, 73, 91) == 201);
+        CHECK(CallWindowProcA((WNDPROC)to_ansi,
+            peer, WM_APP + 17, 73, 91) == 202);
+    }
+}
+
+static void check_window_state(HWND window)
+{
+    /* Original user.h flag encoding, independently traced through the
+     * installed native EDIT callers; no native WND address is used. */
+    static const struct { UINT flag; DWORD style; int index; } flags[] = {
+        {0x0e80, WS_BORDER, GWL_STYLE}, {0x0e10, WS_HSCROLL, GWL_STYLE},
+        {0x0d08, ES_READONLY, GWL_STYLE}, {0x0c20, ES_PASSWORD, GWL_STYLE},
+        {0x0d02, CBS_HASSTRINGS, GWL_STYLE},
+        {0x0eb0, WS_BORDER | WS_VSCROLL | WS_HSCROLL, GWL_STYLE},
+        {0x0903, WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE, GWL_EXSTYLE}
+    };
+    UINT index, notifications = style_notifications;
+    for (index = 0; index < ARRAYSIZE(flags); ++index) {
+        DWORD before = (DWORD)GetWindowLongA(window, flags[index].index);
+        wow_edit_native_NtUserSetWindowState(window, flags[index].flag);
+        CHECK((DWORD)GetWindowLongA(window, flags[index].index) ==
+            (before | flags[index].style));
+        wow_edit_native_NtUserClearWindowState(window, flags[index].flag);
+        CHECK((DWORD)GetWindowLongA(window, flags[index].index) ==
+            (before & ~flags[index].style));
+        if (before & flags[index].style) {
+            UINT byte_index = HIBYTE(flags[index].flag) -
+                (flags[index].index == GWL_STYLE ? 12 : 8);
+            UINT restore = (flags[index].flag & 0xff00) |
+                ((before >> (8 * byte_index)) & LOBYTE(flags[index].flag));
+            wow_edit_native_NtUserSetWindowState(window, restore);
+        }
+        CHECK((DWORD)GetWindowLongA(window,
+            flags[index].index) == before);
+    }
+    {
+        DWORD before = (DWORD)GetWindowLongA(window, GWL_STYLE);
+        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
+            WS_VSCROLL);
+        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
+            ((before & ~(WS_VSCROLL | WS_HSCROLL)) | WS_VSCROLL));
+        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL, 0);
+        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
+            (before & ~(WS_VSCROLL | WS_HSCROLL)));
+        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
+            WS_HSCROLL);
+        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
+            ((before & ~(WS_VSCROLL | WS_HSCROLL)) | WS_HSCROLL));
+        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
+            before);
+        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) == before);
+    }
+    CHECK(style_notifications == notifications);
+}
+
+static void pump(DWORD duration)
+{
+    ULONGLONG end = GetTickCount64() + duration;
+    MSG message;
+    do {
+        while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
+            DispatchMessageA(&message);
+        if (GetTickCount64() >= end) break;
+        MsgWaitForMultipleObjectsEx(0, NULL, 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+    } while (TRUE);
+}
+
+static LRESULT CALLBACK direct_edit_proc(HWND window, UINT message,
+    WPARAM wp, LPARAM lp)
+{
+    if (message == WM_SETTEXT) ++set_text_messages;
+    if (message == WM_STYLECHANGING || message == WM_STYLECHANGED)
+        ++style_notifications;
+    if (message == WM_TIMER && wp == 73) { ++ordinary_ticks; return 0; }
+    if (message == WM_SYSTIMER && wp == 73) { ++system_ticks; return 0; }
+    return DefWindowProcW(window, message, wp, lp);
+}
+
+static void direct_edit_timers(HWND window)
+{
+    UINT before;
+    CHECK(!wow_edit_native_NtUserSetSystemTimer(window, 73, 10, direct_edit_proc));
+    CHECK(GetLastError() == ERROR_NOT_SUPPORTED);
+    CHECK(SetTimer(window, 73, 10, NULL) == 73);
+    CHECK(wow_edit_native_NtUserSetSystemTimer(window, 73, 10, NULL) == 73);
+    pump(300);
+    CHECK(ordinary_ticks > 0 && system_ticks > 0);
+    CHECK(wow_edit_native_NtUserKillSystemTimer(window, 73));
+    pump(50); /* Drain any notification already queued at cancellation. */
+    system_ticks = 0;
+    before = ordinary_ticks;
+    pump(150);
+    CHECK(!system_ticks && ordinary_ticks > before);
+    CHECK(KillTimer(window, 73));
+}
+
+static void direct_edit_text_and_cpd(void)
+{
+    WNDCLASSW registration = {0};
+    HWND window;
+    registration.hInstance = GetModuleHandleW(NULL);
+    registration.lpfnWndProc = direct_edit_proc;
+    registration.lpszClassName = L"Ntvdm.Edit.TextAndCpd";
+    CHECK(RegisterClassW(&registration));
+    window = CreateWindowExW(0, registration.lpszClassName, L"", 0,
+        0, 0, 8, 8, NULL, NULL, registration.hInstance, NULL);
+    CHECK(window != NULL);
+    if (window) {
+        check_stored_text(window);
+        check_saved_cpd(window, registration.hInstance, registration.lpszClassName);
+        check_window_state(window);
+        direct_edit_timers(window);
+        CHECK(DestroyWindow(window));
+    }
+    CHECK(UnregisterClassW(registration.lpszClassName, registration.hInstance));
+}
+
 int main(void)
 {
     WCHAR source[] = L"ab*cd";
@@ -287,6 +508,7 @@ int main(void)
     expected_version_contract();
     password_transform_boundary();
     descriptor_contract();
+    direct_edit_text_and_cpd();
     counted_conversion_contract();
     layout_codepage_contract();
     message_character_contract();

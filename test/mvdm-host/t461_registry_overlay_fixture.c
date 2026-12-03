@@ -100,13 +100,102 @@ static int clone_failures(void)
     puts("PASS clone 22 allocation failures and deep-copy success: original unchanged, zero live allocations");
     return 0;
 }
+
+/* Native output is UTF-16; Reg*A snapshots remain ANSI. No host registry write. */
+static int native_boundaries(void)
+{
+    static const BYTE text[]="abc", multi[]={'a',0,'b',0,0}, raw[]={0x21,0x43,0x65,0x87};
+    static const WCHAR wide[]=L"abc", wide_multi[]={L'a',0,L'b',0,0};
+    struct value_case { DWORD type; const BYTE *input; DWORD bytes; const void *output; DWORD output_bytes; };
+    static const struct value_case cases[]={
+        {REG_SZ,text,sizeof(text),wide,sizeof(wide)},
+        {REG_EXPAND_SZ,text,sizeof(text),wide,sizeof(wide)},
+        {REG_MULTI_SZ,multi,sizeof(multi),wide_multi,sizeof(wide_multi)},
+        {REG_SZ,text,0,NULL,0},
+        {REG_SZ,text+3,1,wide+3,sizeof(WCHAR)},
+        {REG_SZ,text,3,wide,3*sizeof(WCHAR)},
+        {REG_BINARY,raw,sizeof(raw),raw,sizeof(raw)},
+        {REG_DWORD,raw,sizeof(raw),raw,sizeof(raw)},
+        {REG_BINARY,NULL,0,NULL,0}
+    };
+    static const WCHAR prefix[]=L"\\REGISTRY\\MACHINE\\";
+    union { ULONG align; BYTE bytes[128]; } result;
+    MVDM_SHADOW_KEY key={0}; MVDM_SHADOW_VALUE value={0};
+    ULONG required; unsigned i,j; NTSTATUS status;
+    WCHAR path[64]; UNICODE_STRING name; char section[33];
+    value.name="AB";key.host_values=&value;register_key(&key);
+    for(i=0;i<ARRAYSIZE(cases);++i) {
+        const struct value_case *c=&cases[i];
+        value.type=c->type;value.data=(BYTE *)c->input;value.data_size=c->bytes;
+        memset(result.bytes,0xcc,sizeof(result.bytes));required=0;
+        status=ntvdm_shadow_nt_enumerate_value_key((HANDLE)&key,0,1,result.bytes,
+            24+c->output_bytes,&required);
+        if(status || required!=24+c->output_bytes ||
+            ((ULONG *)result.bytes)[1]!=c->type || ((ULONG *)result.bytes)[2]!=24 ||
+            ((ULONG *)result.bytes)[3]!=c->output_bytes || ((ULONG *)result.bytes)[4]!=4 ||
+            memcmp(result.bytes+20,L"AB",4) ||
+            (c->output_bytes && memcmp(result.bytes+24,c->output,c->output_bytes)))return 100;
+        for(j=required;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 101;
+        memset(result.bytes,0xcc,sizeof(result.bytes));
+        status=ntvdm_shadow_nt_enumerate_value_key((HANDLE)&key,0,1,result.bytes,
+            required-1,&required);
+        if(status!=STATUS_BUFFER_TOO_SMALL)return 102;
+        for(j=0;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 103;
+        /* The same snapshot must still publish the original ANSI bytes. */
+        { BYTE data[16];DWORD bytes=sizeof(data),type;
+          if(ntvdm_shadow_reg_query_value_ex_readonly((HKEY)&key,"AB",NULL,&type,data,&bytes) ||
+              type!=c->type || bytes!=c->bytes || (bytes && memcmp(data,c->input,bytes)))return 104; }
+    }
+    /* Empty and odd-length counted names, no terminator in native output. */
+    for(i=0;i<2;++i) {
+        value.name=i ? "A" : "";value.type=REG_BINARY;value.data_size=0;
+        memset(result.bytes,0xcc,sizeof(result.bytes));
+        if(native_host_value(&value,result.bytes,i ? 24 : 20,&required) ||
+            required!=(i ? 24u : 20u) || ((ULONG *)result.bytes)[4]!=i*2)return 105;
+        for(j=20+i*2;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 106;
+    }
+    unregister_key(&key);
+    memcpy(path,prefix,sizeof(prefix)-sizeof(WCHAR));
+    for(i=ARRAYSIZE(prefix)-1;i<ARRAYSIZE(path);++i)path[i]=L'A';
+    name.Buffer=path;name.MaximumLength=sizeof(path);
+    name.Length=(USHORT)((ARRAYSIZE(prefix)-1+12)*sizeof(WCHAR));
+    memset(section,0xcc,sizeof(section));
+    if(section_from_nt_name(&name,section,32) || section[31] || (BYTE)section[32]!=0xcc)return 107;
+    name.Length+=sizeof(WCHAR);memset(section,0xcc,sizeof(section));
+    if(NT_SUCCESS(section_from_nt_name(&name,section,32)) || (BYTE)section[32]!=0xcc)return 108;
+    --name.Length;
+    if(NT_SUCCESS(section_from_nt_name(&name,section,32)))return 109;
+    name.Length=(USHORT)((ARRAYSIZE(prefix)-1+1)*sizeof(WCHAR));
+    memset(section,0xcc,sizeof(section));
+    if(NT_SUCCESS(section_from_nt_name(&name,section,20)))return 113;
+    for(i=20;i<sizeof(section);++i)if((BYTE)section[i]!=0xcc)return 114;
+    puts("PASS native registry ANSI/Unicode, counted-name and path boundaries");
+    return 0;
+}
+
+static int persistence_boundary(void)
+{
+    char *base,*output=NULL;DWORD length;
+    size_t bytes=65535u-(sizeof(shadow_overlay_header)-1u)-2u;
+    base=malloc(bytes+1);if(!base)return 110;
+    memset(base,';',bytes+1);shadow_contents=base;shadow_base_size=(DWORD)bytes;
+    if(!shadow_build_persisted(&output,&length) || length!=65535u || output[length] ||
+        output[bytes]!='\r' || output[bytes+1]!='\n')return 111;
+    free(output);output=NULL;
+    ++shadow_base_size;
+    if(shadow_build_persisted(&output,&length) || GetLastError()!=ERROR_FILE_TOO_LARGE)return 112;
+    free(base);shadow_contents=NULL;shadow_base_size=0;
+    puts("PASS persisted no-newline separator and 65535-byte boundary");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,written,type,data_size,values;
     HANDLE file; char path[MAX_PATH], executable[MAX_PATH], command_line[MAX_PATH+32];
     PROCESS_INFORMATION first,second; STARTUPINFOA startup;
     static const char baseline[]="Windows Registry Editor Version 5.00\r\n\r\n"
-        "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"\r\n";
+        "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"";
 
     if (argc==3 && !strcmp(argv[1],"writer")) {
         if (!ntvdm_shadow_registry_initialize()) {
@@ -118,7 +207,9 @@ int main(int argc, char **argv)
             (DWORD)strlen(argv[2])+1u)!=ERROR_SUCCESS) return 42;
         ntvdm_shadow_reg_close_key(root); ntvdm_shadow_registry_shutdown(); return 0;
     }
-    { int error=clone_failures();if(error)return error; }
+    { int error=native_boundaries();if(error)return error;
+      error=persistence_boundary();if(error)return error;
+      error=clone_failures();if(error)return error; }
     if (compat_product_path_a(L"",path,sizeof(path))) return 2;
     /* CREATE_NEW is intentional: never replace an existing product overlay. */
     file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);

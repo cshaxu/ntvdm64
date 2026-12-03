@@ -1252,6 +1252,151 @@ static void verify_cross_callout(session *owner, wow_user_runtime_thread *bindin
 }
 #endif
 
+#ifdef WOW_MENU_CLEANUP_FIXTURE
+typedef struct cleanup_resource_fixture {
+    wow_cleanup_process_object owner;
+    HANDLE native;
+} cleanup_resource_fixture;
+
+static void WINAPI destroy_cleanup_fixture_resource(
+    wow_cleanup_context *context, wow_cleanup_handle *entry)
+{
+    cleanup_resource_fixture *resource = entry->phead;
+    BOOL destroyed = FALSE;
+    (void)context;
+    if (entry->bType == TYPE_MENU)
+        destroyed = DestroyMenu((HMENU)resource->native);
+    else if (entry->bType == TYPE_CURSOR)
+        destroyed = DestroyCursor((HCURSOR)resource->native);
+    else if (entry->bType == TYPE_ACCELTABLE)
+        destroyed = DestroyAcceleratorTable((HACCEL)resource->native);
+    CHECK(destroyed);
+    if (destroyed) {
+        resource->native = NULL;
+        entry->bType = TYPE_FREE;
+    }
+}
+
+static BOOL WINAPI destroy_cleanup_fixture_class(
+    wow_cleanup_context *context, wow_class_lookup_entry **link)
+{
+    (void)context;
+    return wow_class_words_destroy_native(link, (HINSTANCE)(*link)->hModule, TRUE);
+}
+
+static LRESULT CALLBACK cleanup_fixture_window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp)
+{
+    if (message == WM_APP + 17) return 0x187;
+    return DefWindowProcA(window, message, wp, lp);
+}
+
+static void verify_original_cleanup_ownership(void)
+{
+    static const BYTE types[] = {
+        TYPE_MENU, TYPE_CURSOR, TYPE_ACCELTABLE, TYPE_MENU, TYPE_MENU,
+        TYPE_MENU, TYPE_CALLPROC
+    };
+    wow_class_lookup_context classes = {0};
+    wow_task_order_process process = {0}, foreign_process = {0};
+    wow_task_order_thread thread = {0}, foreign_thread = {0};
+    wow_task_order_entry task = {0};
+    wow_cleanup_shared shared = {0};
+    wow_cleanup_context context = {0};
+    wow_cleanup_window window_view = {0}, foreign_view = {0};
+    wow_cleanup_handle windows[2] = {0}, handles[ARRAYSIZE(types)] = {0};
+    cleanup_resource_fixture resources[ARRAYSIZE(types)] = {0};
+    WNDCLASSEXA wc = {sizeof(wc)};
+    UNICODE_STRING name;
+    DWORD words[2] = {0};
+    BYTE and_mask[128], xor_mask[128] = {0};
+    ACCEL accelerator = {FVIRTKEY, 'A', 100};
+    HWND window;
+    ATOM atom;
+    unsigned i;
+
+    task.hTaskWow = 0x4321;
+    process.classes = &classes;
+    thread.ppi = &process;
+    thread.ptdb = &task;
+    thread.TIF_flags = WOW_TASK_TIF_16BIT;
+    foreign_thread = thread;
+    foreign_thread.ppi = &foreign_process;
+    context.thread = &thread;
+    context.shared = &shared;
+    context.destroy_class = destroy_cleanup_fixture_class;
+    context.destroy_object = destroy_cleanup_fixture_resource;
+    shared.apfnClientA.pfnDefWindowProc = (PROC)DefWindowProcA;
+    wc.lpfnWndProc = cleanup_fixture_window_proc;
+    wc.hInstance = GetModuleHandleA(NULL);
+    wc.lpszClassName = "S25_CLEANUP_OWNER";
+    RtlInitUnicodeString(&name, L"S25_CLEANUP_OWNER");
+    atom = wow_class_words_register(&classes, &wc, &name, words, NULL);
+    CHECK(atom != 0);
+    if (!atom) return;
+    classes.pclsPrivateList->hTaskWow = task.hTaskWow;
+    window = CreateWindowExA(0, wc.lpszClassName, "", 0, 0, 0, 32, 32,
+        NULL, NULL, wc.hInstance, NULL);
+    CHECK(window != NULL);
+    if (!window) {
+        CHECK(wow_class_words_unregister(&classes, atom, wc.hInstance, NULL));
+        return;
+    }
+    classes.pclsPrivateList->flags |= CSF_WOWDEFERDESTROY;
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
+
+    windows[0].bType = windows[1].bType = TYPE_WINDOW;
+    windows[0].phead = &window_view;
+    windows[1].phead = &foreign_view;
+    windows[0].pOwner = &thread;
+    windows[1].pOwner = &foreign_thread;
+    window_view.native_window = window;
+    window_view.lpfnWndProc = cleanup_fixture_window_proc;
+    window_view.serverSideProc = TRUE;
+    context.handles.aheList = windows;
+    context.last_handle = ARRAYSIZE(windows) - 1;
+    wow_cleanup_provider_current()->cleanup((HANDLE)1, task.hTaskWow, &context);
+    CHECK(!context.object_release_failed && window_view.lpfnWndProc == cleanup_fixture_window_proc);
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
+    window_view.serverSideProc = FALSE;
+    wow_cleanup_provider_current()->cleanup((HANDLE)1, task.hTaskWow, &context);
+    CHECK(!context.object_release_failed && window_view.lpfnWndProc == DefWindowProcA);
+    CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == DefWindowProcA);
+    CHECK(IsWindow(window) && classes.pclsPrivateList);
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0);
+    fprintf(stderr, "WOW_TASK_WINDOW_MODULE_DETACH errors=%u\n", errors);
+
+    FillMemory(and_mask, sizeof(and_mask), 0xff);
+    for (i = 0; i < ARRAYSIZE(types); ++i) {
+        resources[i].owner.hTaskWow = i == 4 ? 1 : task.hTaskWow;
+        handles[i].bType = types[i];
+        handles[i].phead = &resources[i];
+        handles[i].pOwner = i == 3 ? &foreign_process : &process;
+        if (types[i] == TYPE_MENU) resources[i].native = CreateMenu();
+        else if (types[i] == TYPE_CURSOR)
+            resources[i].native = CreateCursor(wc.hInstance, 0, 0, 32, 32, and_mask, xor_mask);
+        else if (types[i] == TYPE_ACCELTABLE)
+            resources[i].native = CreateAcceleratorTableA(&accelerator, 1);
+        CHECK(types[i] == TYPE_CALLPROC || resources[i].native);
+    }
+    handles[5].bFlags = HANDLEF_DESTROY;
+    context.handles.aheList = handles;
+    context.last_handle = ARRAYSIZE(handles) - 1;
+    wow_cleanup_provider_current()->cleanup(NULL, task.hTaskWow, &context);
+    CHECK(context.object_release_failed && GetLastError() == ERROR_CLASS_HAS_WINDOWS &&
+        classes.pclsPrivateList);
+    for (i = 0; i < ARRAYSIZE(types); ++i) CHECK(handles[i].bType == types[i]);
+    CHECK(DestroyWindow(window));
+    context.object_release_failed = FALSE;
+    wow_cleanup_provider_current()->cleanup(NULL, task.hTaskWow, &context);
+    CHECK(!context.object_release_failed && !classes.pclsPrivateList);
+    for (i = 0; i < ARRAYSIZE(types); ++i) {
+        CHECK(handles[i].bType == (i < 3 ? TYPE_FREE : types[i]));
+        if (resources[i].native) destroy_cleanup_fixture_resource(&context, &handles[i]);
+    }
+    fprintf(stderr, "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=%u\n", errors);
+}
+#endif
+
 int __cdecl main(int argc,char **argv)
 {
     if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
@@ -1295,6 +1440,9 @@ int __cdecl main(int argc,char **argv)
     CHECK(wow_cleanup_provider_current()->window_type == TYPE_WINDOW);
     CHECK(wow_cleanup_provider_current()->menu_type == TYPE_MENU);
     CHECK(wow_cleanup_provider_current()->free_type == TYPE_FREE);
+#ifdef WOW_MENU_CLEANUP_FIXTURE
+    verify_original_cleanup_ownership();
+#endif
     CHECK(wow_task_state_bind(&task_callbacks));
     CHECK(wow_task_cleanup_bind(&task_cleanup_provider));
     session_initialize(&owner, 42040u);

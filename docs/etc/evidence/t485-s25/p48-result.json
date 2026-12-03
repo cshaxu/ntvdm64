@@ -1,0 +1,113 @@
+{
+  "task": "T485 S25 P48",
+  "packageId": "DFD73719-48C7-4A41-88A9-86F939C222DB",
+  "publicationRecheck": 26,
+  "reviewedBaseline": 1902,
+  "unreviewedBaseline": 0,
+  "orderedDispositions": [
+    455
+  ],
+  "nextPendingRepair": 458,
+  "inventoryStatus": {
+    "active": 367,
+    "active-archive-input": 1,
+    "active-carried": 3,
+    "active-diagnostic": 13,
+    "active-historical-output-only": 1,
+    "active-output-guard-review": 1,
+    "active-source-reviewed": 279,
+    "active-static": 71,
+    "allows-live-log-path": 1,
+    "archive": 61,
+    "broken-static": 4,
+    "broken-static-and-live-root-write": 1,
+    "confirmed-stale": 1,
+    "current-manual": 15,
+    "current-manual-reference": 3,
+    "declared-fixture-portability": 1,
+    "declared-host-fixture": 3,
+    "declared-manual-input": 3,
+    "dependency": 64,
+    "dependency-reviewed": 23,
+    "detached-build-declaration": 8,
+    "detached-disposition-pending": 25,
+    "detached-review": 9,
+    "diagnostic-verified-product-open": 1,
+    "diagnostic-verified-shutdown-open": 3,
+    "disposition-pending": 1,
+    "documentation": 19,
+    "fixture-negative-only-reference": 1,
+    "full-evidence-reused": 6,
+    "historical-read-only": 10,
+    "historical-standalone-defect": 2,
+    "known-boundary": 1,
+    "legacy-branch-review": 1,
+    "legacy-input-port": 6,
+    "legacy-live-root-reader": 2,
+    "legacy-live-root-writer": 2,
+    "legacy-toolchain-input": 2,
+    "linked-archive-input": 2,
+    "linked-historical-input": 1,
+    "manual": 121,
+    "manual-review": 21,
+    "metadata-reviewed": 17,
+    "narrow-owned-alias": 7,
+    "optional-active-p28": 1,
+    "prior-evidence-reused": 5,
+    "repair": 7,
+    "repair-review": 1,
+    "retained-comparison": 3,
+    "retained-diagnostic": 2,
+    "retained-historical-standalone": 16,
+    "retired": 124,
+    "retired-producer-and-legacy-input": 1,
+    "retired-producer-candidate": 2,
+    "retirement-review": 2,
+    "runtime-evidence-reused": 23,
+    "source-reviewed": 252,
+    "source-reviewed-active": 73,
+    "source-reviewed-standalone": 18,
+    "stale-detached-coverage-review": 4,
+    "targeted-verified": 35,
+    "unsafe-retarget-before-run": 2,
+    "unwired-contract-needs-comparison": 3,
+    "upstream-linux": 5,
+    "verified-repaired": 139
+  },
+  "latestVerifiedDispositions": [
+    {
+      "path": "test/integration/verify-typeahead.ps1",
+      "status": "verified-repaired",
+      "entry_or_consumer": "Current XP COMMAND typeahead verifier",
+      "direct_inputs": "Independent P45 package scope in Console and Window, and current test observer",
+      "xp_contract": "Consume nested DOS commands and DOS/native transitions without per-line waits. Retain exact echo and successful MEM assertions.",
+      "evidence": "Four real cases pass with COMMAND exit 1 and zero milestone waits."
+    },
+    {
+      "path": "test/observation/console_startup_observer.c",
+      "status": "verified-repaired",
+      "entry_or_consumer": "DIR455 typeahead test observer",
+      "direct_inputs": "Existing short Console history geometry and new opt-in blank seed",
+      "xp_contract": "Preserve geometry and existing defaults while keeping exact command echo free of seeded text.",
+      "evidence": "Cached observation-tools build and all four live cases pass with the blank seed."
+    }
+  ],
+  "retainedDiagnosticBoundaries": [],
+  "supplementalTestSupport": [],
+  "targetedLogs": {
+    "build/t485-s25/p49/dir455-final-Console.log": {
+      "sha256": "e7a86c2ada17414ba4c4ceb378eb7900be0b99589f0402afedf1083717f998fd",
+      "assertions": "Both Console cases pass."
+    },
+    "build/t485-s25/p49/dir455-final-Window.log": {
+      "sha256": "e7a86c2ada17414ba4c4ceb378eb7900be0b99589f0402afedf1083717f998fd",
+      "assertions": "Both CAF Window cases pass."
+    }
+  },
+  "fullEvidence": "Test-only P48 ran its directly affected targeted gates; no Full or product publication.",
+  "modifiedProductionFilesSinceFull": 1,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  }
+}

@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
-$domain = Join-Path $root 'src\ntvdm-exe\softpc\mvdm_softpc_wow_page_domain.c'
+$domain = Join-Path $root 'src\compat\mvdm_softpc_wow_page_domain.c'
 if (-not (Test-Path -LiteralPath $domain -PathType Leaf)) {
     throw "Missing selected page-domain source: $domain"
 }

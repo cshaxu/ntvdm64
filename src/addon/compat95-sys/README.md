@@ -57,9 +57,9 @@ The NTDOS DPB list only populates drive/unit/link fields; its per-drive query
 uses placeholder driver addresses. These cannot be exposed as callable DOS7
 block drivers. Ordinary file access and original DOS data remain unchanged.
 
-Provenance is recorded in [provenance.json](provenance.json).  It identifies
-the owner-supplied independent source snapshot and its exact source hashes;
-it is not an external runtime, build or acceptance dependency.
+Historical source and extractor provenance is recorded in
+[provenance.json](provenance.json). The current four assembly input hashes
+are in `assets/release/addon-manifest.json`.
 The original COM-provider composition has been flattened into this single
 portable NASM source. Its private ABI comments and implementation remain;
 the source includes no original Microsoft machine code.
@@ -134,20 +134,16 @@ Errors: 1 capability, 2 file/header, 3 pixel-read/mode failure.
 
 ## Obtain the image locally
 
-After the four-case runtime gate passes, publish with
-`tools/build/Stage-Compat95Release.ps1 -BuildRoot <producer-output>
--VerificationRoot <case-parent> -Acceptance verified`. The shared add-on
-manifest retains both mouse drivers and utilities; the ten-host-image
-manifest is separate. Both assembly inputs are hash-checked before staging.
+Publish through `tools/publish-addons.cmd`. The publisher checks the driver
+build receipt and all four assembly input hashes before staging. A changed
+image publishes as a candidate until runtime evidence qualifies it. The
+add-on manifest is separate from the host release manifest.
 
-Install into an existing prepared Win95 tree with
-`tools/win95-launch/Apply-Compat95.ps1 -WindowsRoot O:\WINDOWS
--BackupRoot <fresh-backup-outside-PATCH> -Logo <local-LOGO.SYS>`.
-It consumes the released `compat95.sys`, preserves the previous files and
-configuration, updates the existing CONFIG.NT entry, and removes the obsolete
-W95COMP.SYS/COMPAT.SYS filenames only after the new installation is verified.
-`-NoLogo` installs the same driver without the artwork option. Existing
-WIN.COM/PIF/autoexec and mouse-driver output names are retained.
+Follow the [Win95 launch instructions](../../../tools/win95-launch/README.md)
+to apply the released driver to a recoverable Win95 copy with
+`tools/win95-launch/APPLY.CMD`. The installed `PATCH\WIN.CMD` uses the artwork
+when `PATCH\LOGO.SYS` exists and launches without artwork when that file is
+absent. The apply and unapply tools own installation and restoration.
 
 `LOGO.SYS` contains Microsoft artwork and is deliberately absent from this
 repository and independent add-on release. Use the owner's existing extracted
@@ -169,12 +165,19 @@ The offline DS decoder's MIT attribution/license is in the Python header and
 ## Verification
 
 [verify-win95-bootlogo.ps1](../../../test/integration/verify-win95-bootlogo.ps1)
-uses the existing physical-package-stage/private-desktop observer ownership
-helpers. Supply the runtime package, built add-on, local BMP, existing native
-observer, guest desktop observer, Python, exact worker MAP and native-layout
-JSON, plus a fresh build-owned output. It keeps the normal WIN.COM PIF target,
-changes only the copied profile and temporarily installs a guest observation
-autorun, restoring installed hives/INIs/logs afterward.
+uses the existing owned Win95 copy, physical package stage and private desktop.
+Provide the source installation and a fresh short path of equal length under
+`O:\tmp`, plus a build-owned directory for evidence. The current launcher
+generates the copied profile and retains its `/ROOT` option. The source
+installation is read-only throughout the test.
+
+Supply the sealed runtime, matching worker build directory (EXE and MAP),
+matching native-layout JSON, released add-on build (SYS and NASM listing),
+local BMP, native observer and Python. Build the authored guest shell witness
+with `tools\build-fixtures.cmd x86 win95-probes` and use
+`build\.ninja\fixtures-x86\win95-bootlogo\DSP95.EXE` as `GuestObserver`.
+The witness logs actual taskbar and Program Manager windows inside the guest
+and requests a normal Windows shutdown after the observation interval.
 
 The gate requires an actual host DIB exactly equal to the extracted image
 after horizontal expansion, then a 640x480 populated desktop and guest

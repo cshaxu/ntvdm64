@@ -84,7 +84,8 @@ static int bind_identity(image *value, int argc, char **argv)
         if (slots[i].capacity == 1) {
             if (length != 1 || (text[0] != 'A' && text[0] != 'B')) return 0;
         } else if (length >= slots[i].capacity ||
-                   !ascii_text(text, !strcmp(name, "@VM_ORDER_COMMAND@"))) return 0;
+                   !ascii_text(text, !strcmp(name, "@VM_ORDER_COMMAND@") ||
+                       !strcmp(name, "@VM_NATIVE_COMMAND@"))) return 0;
         if (!bind_bytes(value, name, text, length, slots[i].capacity)) return 0;
     }
     return !used || bind_bytes(value, "@VM_ENVIRONMENT@", environment,

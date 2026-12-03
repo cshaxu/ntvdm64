@@ -4,12 +4,13 @@ $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build fixture required'}
 $bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
-New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM')|Out-Null
+New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM'),(Join-Path $install 'Start Menu')|Out-Null
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
 foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','KRNLEXEC.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}
-foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE.DRV'){
+foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE.DRV',
+    'DOSPRMPT.PIF','Start Menu/MS-DOS Prompt.PIF'){
  $f=Join-Path $install $name;[IO.File]::WriteAllText($f,"fixture $name");$before[$f]=(Get-FileHash $f).Hash
 }
 $ini="[boot]`r`nmouse.drv=mouse.drv`r`n`r`n[386Enh]`r`ndevice=*vmd`r`n; unrelated comment`r`ndevice=other.386`r`n[other]`r`nkeep=value`r`n"

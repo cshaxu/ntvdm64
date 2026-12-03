@@ -9,17 +9,24 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 . "$PSScriptRoot/../observation/guest_archive.ps1"
 . "$PSScriptRoot/../observation/logon-environment.ps1"
-New-Item -ItemType Directory -Force $LogRoot|Out-Null
-$logs=(Resolve-Path $LogRoot).Path
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$logs=[IO.Path]::GetFullPath($LogRoot)
+if(!$logs.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
+    (Test-Path -LiteralPath $logs)){throw 'Require a fresh repository-build evidence directory'}
+$null=New-Item -ItemType Directory -Path $logs
 $observerPath=(Resolve-Path $Observer).Path
+Assert-TestEnvironment $observerPath @('private-desktop') "$logs/environment.txt"
 $entries=Read-TestLogonEnvironment (Resolve-Path $EnvironmentProbe).Path "$logs/environment-process.json"
 foreach($case in @('share','ansi-absent','ansi-loaded')){
     $report=Join-Path $logs ($case+'.txt')
     if(Test-Path $report){throw 'Use fresh evidence'}
-    $stage=New-PhysicalRuntimeStage $PackageRoot
-    $scope=New-IsolatedPackageScope $stage
+    $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+    $scope=$null
     $child=$null
     try {
+        $scope=New-IsolatedPackageScope $stage
+        Get-Content -LiteralPath "$stage/.ntvdm64-test-stage.json" -Raw |
+            Set-Content -LiteralPath "$logs/$case-stage.json"
         Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members @{
             'WINNT/SYSTEM32/SHARE.EXE'='SHARE.EXE'
             'WINNT/SYSTEM32/ANSI.SYS'='ANSI.SYS'
@@ -75,6 +82,6 @@ foreach($case in @('share','ansi-absent','ansi-loaded')){
             if(!$child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)}
             $child.Dispose()
         }
-        try {Stop-IsolatedPackageScope $scope} finally {Remove-PhysicalRuntimeStage $stage}
+        try {if($scope){Stop-IsolatedPackageScope $scope}} finally {Remove-PhysicalRuntimeStage $stage}
     }
 }

@@ -83,6 +83,8 @@ static void large_capture_cases(void)
     if (value.fAllocated) CHECK(HeapFree(GetProcessHeap(), 0, value.pstr->Buffer));
 }
 
+int __cdecl wow_verify_original_probe(void);
+
 int __cdecl main(void)
 {
     char boundary[131];
@@ -90,6 +92,7 @@ int __cdecl main(void)
     IN_STRING main_value, rejected;
     HANDLE thread;
     DWORD result = 1;
+    CHECK(wow_verify_original_probe() == 0);
     large_capture_cases();
     capture_case(NULL, FALSE, FALSE);
     capture_case(NULL, TRUE, FALSE);

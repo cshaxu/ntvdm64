@@ -4,50 +4,71 @@ param(
     [Parameter(Mandatory)][string]$BuildRoot,
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$LogPrefix,
-    [string]$LogRoot='O:\winnt\Logs2'
+    [Parameter(Mandatory)][string]$LogRoot
 )
 $ErrorActionPreference='Stop'
 if($LogPrefix -notmatch '^[a-z0-9-]+$'){throw 'Invalid log prefix'}
 $Observer=(Resolve-Path $Observer).Path
 $BuildRoot=(Resolve-Path $BuildRoot).Path
-$PackageRoot=(Resolve-Path $PackageRoot).Path.TrimEnd('\')+'\'
-$LogRoot=(Resolve-Path $LogRoot).Path
-if($PackageRoot -notmatch '^[A-Za-z]:\\$'){throw 'Use the existing short-drive candidate mapping'}
-if(@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'").Count){throw 'Broker already active'}
+$repo=(Resolve-Path "$PSScriptRoot/../..").Path
+$LogRoot=[IO.Path]::GetFullPath($LogRoot)
+if(!$LogRoot.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $LogRoot)){
+    throw 'Require a fresh build-owned evidence directory'
+}
+$null=New-Item -ItemType Directory -Path $LogRoot
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+Assert-TestEnvironment $Observer @('private-desktop') (Join-Path $LogRoot 'environment.txt')
 $events=Join-Path $LogRoot "$LogPrefix.events.txt"
 $report=Join-Path $LogRoot "$LogPrefix.observer.txt"
-if((Test-Path $events) -or (Test-Path $report)){throw 'Use fresh evidence names'}
-$plan=Join-Path $PackageRoot 'tests\CHAIN.INI'
-$launcher=Join-Path $PackageRoot 'run16.exe'
-$probe=Join-Path $PackageRoot 'tests\CTEST.EXE'
-Copy-Item (Join-Path $BuildRoot 'frontend-chain-cui.exe') $probe
-Copy-Item (Join-Path $BuildRoot 'frontend-chain-input.exe') (Join-Path $PackageRoot 'tests\CINPUT.EXE')
-$kinds='DDWWDDWW'; $commands=@{}; $expected=@{}
-for($stage=8;$stage -ge 1;$stage--){
-    $expected[$stage]=if($kinds[$stage-1] -eq 'D'){0}elseif($stage -eq 8){37}else{$expected[$stage+1]}
-    $commands[$stage]=if($kinds[$stage-1] -eq 'D'){
-        "$launcher $($PackageRoot)COMMAND.COM /c $($PackageRoot)tests\C$('{0:00}' -f $stage).BAT"
-    }else{"$launcher $probe $plan $stage"}
-}
-$ini=@('[chain]',"kinds=$kinds","report=$events")
-for($stage=1;$stage -le 8;$stage++){
-    $ini+=@("[$stage]","command=$($commands[$stage])")
-    if($kinds[$stage-1] -ne 'D'){continue}
-    $batch=@('@echo off',"echo GUEST-STAGE-$stage-ENTER","$launcher $probe $plan $stage ENTER",
-        'if errorlevel 1 goto fail',"echo READY-$stage-ENTER",'pause',"echo ACK-$stage-ENTER",'pause',
-        $commands[$stage+1],"if errorlevel $($expected[$stage+1]+1) goto fail",
-        "if not errorlevel $($expected[$stage+1]) goto fail",
-        "$launcher $probe $plan $stage RETURN",'if errorlevel 1 goto fail',
-        "echo READY-$stage-RETURN",'pause',"echo ACK-$stage-RETURN",'pause',
-        "echo GUEST-STAGE-$stage-RETURN",'goto end',':fail',"echo CHAIN-FAIL-$stage",':end')
-    [IO.File]::WriteAllText((Join-Path $PackageRoot ('tests\C{0:00}.BAT' -f $stage)),
-        ($batch -join "`r`n")+"`r`n",[Text.Encoding]::ASCII)
-}
-[IO.File]::WriteAllText($plan,($ini -join "`r`n")+"`r`n",[Text.Encoding]::ASCII)
 $oldPrivate=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
+$oldJob=$env:MVDM_OBSERVER_OWN_JOB
+$runtime=$null;$scope=$null
 try {
+    $targetSource=Join-Path $BuildRoot 'frontend-chain-cui.exe'
+    $driverSource=Join-Path $BuildRoot 'frontend-chain-input.exe'
+    $target=Join-Path $LogRoot 'CTEST.EXE'
+    $driver=Join-Path $LogRoot 'CINPUT.EXE'
+    Copy-Item -LiteralPath $targetSource -Destination $target
+    Copy-Item -LiteralPath $driverSource -Destination $driver
+    $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles @($target,$driver) -BindTestIdentity
+    $scope=New-IsolatedPackageScope $runtime
+    $binary=Get-PackageBinaryRoot $runtime
+    $launcher=Join-Path $binary 'run16.exe'
+    $command=Join-Path $binary 'COMMAND.COM'
+    $probe=Join-Path $binary 'CTEST.EXE'
+    $scope.Paths+=@($probe,(Join-Path $binary 'CINPUT.EXE'))
+    $tests=Join-Path $runtime 'tests'
+    $null=New-Item -ItemType Directory -Path $tests -Force
+    $plan=Join-Path $tests 'CHAIN.INI'
+    @($targetSource,$driverSource,$probe,$launcher,(Join-Path $binary 'ntsrv.exe'))|Get-FileHash|
+        Select-Object Path,Hash|ConvertTo-Json|Set-Content (Join-Path $LogRoot 'inputs.json')
+    $kinds='DDWWDDWW'; $commands=@{}; $expected=@{}
+    for($stage=8;$stage -ge 1;$stage--){
+        $expected[$stage]=if($kinds[$stage-1] -eq 'D'){0}elseif($stage -eq 8){37}else{$expected[$stage+1]}
+        $commands[$stage]=if($kinds[$stage-1] -eq 'D'){
+            "$launcher $command /c $tests\C$('{0:00}' -f $stage).BAT"
+        }else{"$launcher $probe $plan $stage"}
+    }
+    $ini=@('[chain]',"kinds=$kinds","report=$events")
+    for($stage=1;$stage -le 8;$stage++){
+        $ini+=@("[$stage]","command=$($commands[$stage])")
+        if($kinds[$stage-1] -ne 'D'){continue}
+        $batch=@('@echo off',"echo GUEST-STAGE-$stage-ENTER","$launcher $probe $plan $stage ENTER",
+            'if errorlevel 1 goto fail',"echo READY-$stage-ENTER",'pause',"echo ACK-$stage-ENTER",'pause',
+            $commands[$stage+1],"if errorlevel $($expected[$stage+1]+1) goto fail",
+            "if not errorlevel $($expected[$stage+1]) goto fail",
+            "$launcher $probe $plan $stage RETURN",'if errorlevel 1 goto fail',
+            "echo READY-$stage-RETURN",'pause',"echo ACK-$stage-RETURN",'pause',
+            "echo GUEST-STAGE-$stage-RETURN",'goto end',':fail',"echo CHAIN-FAIL-$stage",':end')
+        [IO.File]::WriteAllText((Join-Path $tests ('C{0:00}.BAT' -f $stage)),
+            ($batch -join "`r`n")+"`r`n",[Text.Encoding]::ASCII)
+    }
+    [IO.File]::WriteAllText($plan,($ini -join "`r`n")+"`r`n",[Text.Encoding]::Unicode)
+    Copy-Item -LiteralPath $plan -Destination (Join-Path $LogRoot 'CHAIN.INI')
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
-    & $Observer $launcher $PackageRoot $report --observation-timeout-ms 60000 COMMAND.COM /c ($PackageRoot+'tests\C01.BAT')
+    # The final snapshot requires the same broker after the root launcher exits.
+    $env:MVDM_OBSERVER_OWN_JOB=$null
+    & $Observer $launcher $tests $report --observation-timeout-ms 60000 $command /c (Join-Path $tests 'C01.BAT')
     if($LASTEXITCODE){throw 'Observer failed'}
     $result=Get-Content $report -Raw
     if($result -notmatch '(?m)^result=exited\r?$' -or $result -notmatch '(?m)^exit=0x00000000\r?$'){
@@ -83,8 +104,8 @@ try {
                 if($line -notmatch '^RECORD (\d+) (\d+) (\d+) (\d+) (\d+) (.*)$'){throw 'Invalid record'}
                 [pscustomobject]@{Id=$Matches[1];Task=$Matches[2];Kind=[int]$Matches[3];State=[int]$Matches[4];Depth=[int]$Matches[5];Image=$Matches[6]}
             })
-            $dos=@($records | Where-Object Kind -eq 1)
-            $native=@($records | Where-Object Kind -eq 4)
+            $dos=@($records | Where-Object Kind -eq 0)
+            $native=@($records | Where-Object Kind -eq 2)
             if($dos.Count -ne 1 -or $native.Count -ne 1 -or $dos[0].Depth -ne $depth -or
                 $dos[0].State -ne 2 -or $dos[0].Image -notmatch '(?i)\\COMMAND\.COM$'){throw 'Worker count or original DOS stack mismatch'}
             if(!$dosSequence){$dosSequence=$dos[0].Id;$nativeSequence=$native[0].Id}
@@ -96,36 +117,32 @@ try {
     # Root DOS RETURN is recorded before its final PAUSE/exit. Verify empty
     # records separately after the observed root launcher has actually exited.
     $final=$events+'.completed'
-    & $probe --snapshot $final
-    if($LASTEXITCODE){throw 'Final service snapshot failed'}
-    $lines=Get-Content "$final.records-1-RETURN"
-    if($lines[0] -ne "EPOCH $epoch"){throw 'Final broker identity changed'}
+    $brokerImage=Join-Path $binary 'ntsrv.exe'
+    $brokerLine=[regex]::Match($result,'(?im)^direct-child pid=(\d+) name=ntsrv\.exe .* path=([^\r\n]+)')
+    if(!$brokerLine.Success -or $brokerLine.Groups[2].Value -ne $brokerImage){throw 'Missing owned broker identity'}
+    $broker=Get-Process -Id ([int]$brokerLine.Groups[1].Value)
+    try {
+        # Pin the same process around the RPC. An empty result has no row
+        # that could carry its service epoch.
+        $null=$broker.Handle
+        if($broker.HasExited -or $broker.Path -ne $brokerImage){throw 'Observed broker is no longer active'}
+        & $probe --snapshot $final
+        if($LASTEXITCODE -or $broker.HasExited){throw 'Final service snapshot failed'}
+    } finally {$broker.Dispose()}
+    $lines=@(Get-Content "$final.records-1-RETURN")
+    if($lines.Count -and $lines[0] -ne "EPOCH $epoch"){throw 'Final broker identity changed'}
     foreach($line in $lines | Select-Object -Skip 1){
         if($line -notmatch '^RECORD (\d+) (\d+) (\d+) (\d+) (\d+) (.*)$'){throw 'Invalid final record'}
-        if([int]$Matches[3] -in @(1,4) -and ([int]$Matches[5] -ne 0 -or [int]$Matches[4] -ne 8 -or $Matches[6] -ne '<EMPTY>')){
+        if([int]$Matches[3] -in @(0,2) -and ([int]$Matches[5] -ne 0 -or [int]$Matches[4] -ne 8 -or $Matches[6] -ne '<EMPTY>')){
             throw 'Unfinished final worker record'
         }
     }
     $frontend=Get-Process -Id $rows[0].Owner -ErrorAction SilentlyContinue
     if($frontend){try {if(!$frontend.WaitForExit(15000)){throw 'Empty frontend did not retire'}}finally{$frontend.Dispose()}}
     'PASS DDWWDDWW: sixteen input/output checkpoints, one frontend, same DOS/native workers, original DOS depth/task restore, direct results and empty completion'
-    # Empty independent workers may remain resident. This is test housekeeping,
-    # never evidence that frontend exit should terminate a worker.
-    $image=Join-Path $PackageRoot 'ntvwm.exe'
-    foreach($entry in @(Get-CimInstance Win32_Process -Filter "Name='ntvwm.exe'")){
-        $process=Get-Process -Id $entry.ProcessId -ErrorAction Stop
-        try {
-            $null=$process.Handle
-            if($process.Path -ne $image -or (Get-FileHash $process.Path).Hash -ne (Get-FileHash $image).Hash){throw 'Unrelated worker; do not clean'}
-            $process.Kill()
-            if(!$process.WaitForExit(10000)){throw 'Test worker cleanup timed out'}
-        } finally {$process.Dispose()}
-    }
-    $deadline=[DateTime]::UtcNow.AddSeconds(20)
-    do {
-        $broker=@(Get-CimInstance Win32_Process -Filter "Name='ntsrv.exe'")
-        if(!$broker.Count){break}
-        Start-Sleep -Milliseconds 100
-    } while([DateTime]::UtcNow -lt $deadline)
-    if($broker.Count){throw 'Broker remained after fixture worker cleanup'}
-} finally {$env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate}
+} finally {
+    $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldPrivate
+    $env:MVDM_OBSERVER_OWN_JOB=$oldJob
+    if($scope){Stop-IsolatedPackageScope $scope}
+    if($runtime){Remove-PhysicalRuntimeStage $runtime}
+}

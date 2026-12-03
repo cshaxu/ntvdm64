@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 /* XP vdmtib.inc: offsets consumed by the original x86 WOW assembly. */
+#if defined(_M_IX86)
 typedef char tib_interrupt_table_offset[(FIELD_OFFSET(VDM_TIB, VdmInterruptTable) == 0x004) ? 1 : -1];
 typedef char tib_fault_table_offset[(FIELD_OFFSET(VDM_TIB, VdmFaultTable) == 0x008) ? 1 : -1];
 typedef char tib_monitor_offset[(FIELD_OFFSET(VDM_TIB, MonitorContext) == 0x00c) ? 1 : -1];
@@ -12,10 +13,10 @@ typedef char tib_event_offset[(FIELD_OFFSET(VDM_TIB, EventInfo) == 0x5a4) ? 1 : 
 typedef char tib_dpmi_offset[(FIELD_OFFSET(VDM_TIB, DpmiInfo) == 0x634) ? 1 : -1];
 
 typedef char tib_full_size[(sizeof(VDM_TIB) == 0x674) ? 1 : -1];
+typedef char cli_request_abi_width[(sizeof(VDM_PM_CLI_DATA) == sizeof(ULONG)) ? 1 : -1];
+#endif
 
 typedef char service_abi_width[(sizeof(VDMSERVICECLASS) == 4) ? 1 : -1];
-
-typedef char cli_request_abi_width[(sizeof(VDM_PM_CLI_DATA) == sizeof(ULONG)) ? 1 : -1];
 
 int main(void)
 {
@@ -28,6 +29,7 @@ int main(void)
     }
     if (NtVdmControl(VdmQueryDir, NULL) != STATUS_NOT_IMPLEMENTED ||
         NtVdmControl(VdmQueryDir, (PVOID)1) != STATUS_NOT_IMPLEMENTED) return 2;
+#if defined(_M_IX86)
     {
         VDM_PM_CLI_DATA cli;
         for (cli.Control = PM_CLI_CONTROL_DISABLE;
@@ -38,6 +40,7 @@ int main(void)
                 cli.Control != before || GetLastError() != ERROR_ACCESS_DENIED) return 3;
         }
     }
+#endif
     puts("PASS original NtVdmControl ABI, unavailable services and untouched data");
     return 0;
 }

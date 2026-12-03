@@ -1,4 +1,19 @@
 # Shared immutable guest input supply for fixtures; no loose-source fallback.
+function Get-VerifiedGuestCommandBanner {
+    param([Parameter(Mandatory)][string]$CommandPath,
+          [switch]$RequireXp)
+    $commandHash=(Get-FileHash -LiteralPath $CommandPath -Algorithm SHA256).Hash
+    $manifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../assets/winnt-guest-manifest.json') -Raw | ConvertFrom-Json
+    $xpCommand=@($manifest.files | Where-Object path -eq 'WINNT/SYSTEM32/COMMAND.COM')
+    if($xpCommand.Count -ne 1){throw 'Guest manifest must declare exactly one COMMAND.COM'}
+    if($commandHash -eq $xpCommand[0].sha256){return 'Microsoft(R) Windows DOS'}
+    # OpenNT COMMAND.COM in the sealed execution-performance baselines.
+    if(!$RequireXp -and $commandHash -eq '908A77AC617C2D741F0AA1B73F73973DCF29ADC91F092E5BCB02173C8C732C43'){
+        return 'Microsoft(R) Windows NT DOS'
+    }
+    throw "Unexpected package COMMAND.COM identity: $CommandPath (SHA256 $commandHash)"
+}
+
 function Copy-VerifiedGuestArchiveMembers {
     param([Parameter(Mandatory)][string]$Destination,
           [Parameter(Mandatory)][Collections.IDictionary]$Members)

@@ -107,6 +107,10 @@ if($LocalDirectoryControl -and !$Continuation){throw 'Local directory control re
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 $PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
+$hostSystem32=Join-Path $env:SystemRoot 'System32'
+$hostCmd=Join-Path $hostSystem32 'cmd.exe'
+$nativeCommand=if($hostCmd -match '\s'){('"'+$hostCmd+'"')}else{$hostCmd}
+$hostPath="$hostSystem32;$env:SystemRoot"
 $copy=& "$PSScriptRoot/New-Win31ProbeCopy.ps1" -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -RetirementDriver $RetirementDriver -InstanceDriver $InstanceDriver -MouseDriver $MouseDriver
 $task=$copy.Task; $source=$copy.Source; $dest=$copy.Destination; $original=$copy.Original
 $localOwnedDirectory=$null
@@ -193,13 +197,13 @@ foreach($id in 'A','B'){
  if($NestedCommand){$binding+=@('@VM_NESTED_OUTPUT@',"$dest\PATCH\$id.TXT")}
  if($RetireCommand){
   $binding+=@('@VM_NATIVE_READY@',"$dest\PATCH\NATIVE.OK",'@VM_NATIVE_COMMAND@',
-   "C:\Windows\System32\cmd.exe /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`"")
+   ("$nativeCommand /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`""+[char]13))
  }
  if($RealCommand -or $RetireCommand){
   # The matrix later creates its own short physical runtime. Its path is not
   # known here; the repository package path is not necessarily DOS-addressable.
   # Give the nested DOS witness an immutable MEM copy in the short guest fixture.
-  $commandPath="$PackageRoot\system32;C:\Windows\System32;C:\Windows"
+  $commandPath="$PackageRoot\system32;$hostPath"
   if($NestedCommand){
    $commandPath="$dest\PATCH;$commandPath"
   }
@@ -230,7 +234,11 @@ if($Reuse){
  $reuseDefines=@()
  if($RetireCommand){$reuseDefines+='-DRETIRE_COMMAND=1'}
  Invoke-VmIdentityBuild "$task/reuse.com" reuse $reuseDefines
- Install-IdentityInput "$task/reuse.com" 'REUSE.COM'
+ if($RetireCommand){
+  & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" --identity "$task/reuse.com" "$dest/PATCH/REUSE.COM" `
+     '@VM_NATIVE_COMMAND@' ("$nativeCommand /c exit 37"+[char]13) --env "PATH=$hostPath"
+  if($LASTEXITCODE){throw 'Reuse native command binding failed'}
+ } else {Install-IdentityInput "$task/reuse.com" 'REUSE.COM'}
  & "$repo/assets/release/PIF.EXE" create "$dest/PATCH/REUSE.PIF" --title 'VM reuse' --program "$dest\PATCH\REUSE.COM" --directory "$dest\PATCH" --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002
  if($LASTEXITCODE){throw 'Reuse PIF build failed'}
  $defines=@('-DREUSE=1')
@@ -249,7 +257,7 @@ if($LASTEXITCODE){throw 'Controller path binding failed'}
 $keep=@('SystemRoot','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSExecutionPolicyPreference')
 $nasm=(Get-Command nasm.exe -CommandType Application | Select-Object -First 1).Source
 Get-ChildItem Env:|Where-Object {$_.Name -notin $keep}|ForEach-Object{Remove-Item -LiteralPath ('Env:'+ $_.Name)}
-$env:PATH=(Split-Path $nasm)+';C:\Windows\System32;C:\Windows';$env:TEMP='O:\tmp';$env:TMP='O:\tmp'
+$env:PATH=(Split-Path $nasm)+';'+$hostPath;$env:TEMP='O:\tmp';$env:TMP='O:\tmp'
 if($ProductionComspecImage){$env:COMSPEC=$ProductionComspecImage}
 if($InitializationFailure){$env:MVDM_INIT_FAILURE_REPORT="$task/initialization-rollback.bin"}
 if($RealCommand){$env:MVDM_REAL_COMMAND='1'}

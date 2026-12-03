@@ -2,6 +2,9 @@
 #define WOW_BITMAP_NATIVE_FIXTURE_H
 #include "control-client/precomp.h"
 #include "wow_bitmap_bindings.h"
+HLOCAL WINAPI wow_fixture_bitmap_header_allocate(UINT flags, SIZE_T bytes);
+#undef UserLocalAlloc
+#define UserLocalAlloc(flags, bytes) wow_fixture_bitmap_header_allocate(flags, bytes)
 /* This native bitmap fixture has no registered guest resource module.
  * Bind the unused resource-cover entry to actual native providers, not stubs. */
 #define FINDRESOURCEEXA(module, name, type, language) \

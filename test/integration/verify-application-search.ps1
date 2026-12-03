@@ -9,24 +9,16 @@ $build=(Resolve-Path "$PSScriptRoot/../../build").Path+'\'
 if(!$RunRoot.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
    (Test-Path $RunRoot)){throw 'Require a fresh repository-build run root'}
 $null=New-Item -ItemType Directory -Path $RunRoot
-$runtime=Join-Path $RunRoot 'runtime'
 $cwd=Join-Path $RunRoot 'cwd space'
 $first=Join-Path $RunRoot 'path-first'
 $second=Join-Path $RunRoot 'path-二'
-foreach($directory in @($runtime,$cwd,$first,$second)){
+foreach($directory in @($cwd,$first,$second)){
     $null=New-Item -ItemType Directory -Path $directory
 }
-Copy-Item -Path (Join-Path $PackageRoot '*') -Destination $runtime -Recurse
 $leaf='search-identity.exe'
-foreach($directory in @($runtime,$cwd,$first,$second)){
-    Copy-Item -LiteralPath $Probe -Destination (Join-Path $directory $leaf)
-}
-Copy-Item -LiteralPath $Probe -Destination (Join-Path $first 'directory-first.exe')
-Copy-Item -LiteralPath $Probe -Destination (Join-Path $second 'directory-first.com')
-Copy-Item -LiteralPath $Probe -Destination (Join-Path $cwd 'suffix.com')
-Copy-Item -LiteralPath $Probe -Destination (Join-Path $cwd 'suffix.exe')
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-$scope=New-IsolatedPackageScope $runtime
+$runtime=$null
+$scope=$null
 $results=@()
 function Run-Case([string]$Name,[string]$Argument,[string]$Expected,
     [string]$PathValue=($first+';'+$second),[string]$WorkingDirectory=$cwd,[switch]$UnsetPath){
@@ -57,6 +49,21 @@ function Run-Case([string]$Name,[string]$Argument,[string]$Expected,
     }finally{$process.Dispose()}
 }
 try {
+    $runtime=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
+    $scope=New-IsolatedPackageScope $runtime
+    foreach($directory in @($runtime,$cwd,$first,$second)){
+        $image=Join-Path $directory $leaf
+        Copy-Item -LiteralPath $Probe -Destination $image
+        $scope.Paths+=$image
+    }
+    foreach($item in @(@($first,'directory-first.exe'),@($second,'directory-first.com'),
+                        @($cwd,'suffix.com'),@($cwd,'suffix.exe'))){
+        $image=Join-Path $item[0] $item[1]
+        Copy-Item -LiteralPath $Probe -Destination $image
+        $scope.Paths+=$image
+    }
+    @($Probe,(Join-Path $runtime 'product-system32-manifest.json'))|Get-FileHash|
+        Select-Object Path,Hash|ConvertTo-Json|Set-Content (Join-Path $RunRoot 'inputs.json')
     Run-Case 'cwd-before-package-and-path' $leaf (Join-Path $cwd $leaf)
     Run-Case 'explicit-second' (Join-Path $second $leaf) (Join-Path $second $leaf)
     Run-Case 'suffix-com-before-exe' 'suffix' (Join-Path $cwd 'suffix.com')
@@ -76,4 +83,7 @@ try {
     Run-Case 'package-explicit-PATH' $leaf (Join-Path $runtime $leaf) ($runtime+';'+$first)
     Run-Case 'package-ordinary-CWD' $leaf (Join-Path $runtime $leaf) '' $runtime
     $results | ConvertTo-Json | Set-Content (Join-Path $RunRoot 'results.json')
-}finally{Stop-IsolatedPackageScope $scope}
+}finally{
+    if($scope){Stop-IsolatedPackageScope $scope}
+    if($runtime){Remove-PhysicalRuntimeStage $runtime}
+}

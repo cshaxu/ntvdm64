@@ -1,6 +1,7 @@
 #include "../../common/guest_memory_fixture.h"
 #include "wow_callback_frame_lease.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "compat/include/opennt_support_types.h"
@@ -33,8 +34,10 @@ void WINAPI wow_user_native_call_failed(const char *where, DWORD error)
 int mvdm_softpc_protected_address(uint16_t selector, uint32_t offset,
     uint32_t *address_out)
 {
-    if (address_out == NULL || selector != 0x1234u) return 0;
-    *address_out = offset;
+    if (address_out == NULL) return 0;
+    if (selector == 0x5678u) *address_out = UINT32_MAX - 15u;
+    else if (selector == 0x1234u) *address_out = offset;
+    else return 0;
     return 1;
 }
 
@@ -58,6 +61,31 @@ static int write_memory(void *context, uint32_t address, const uint8_t *bytes,
     memcpy(memory->bytes + address, bytes, byte_count);
     memory->writes++;
     return 1;
+}
+
+static int protected_rejection_cases(fixture_memory *memory)
+{
+    static const struct { uint32_t vp, bytes, access; } rejected[] = {
+        {0x43210020u, 8u, GUEST_MEMORY_ACCESS_READ},
+        {0x56780000u, 32u, GUEST_MEMORY_ACCESS_READ},
+        {0x1234007cu, 8u, GUEST_MEMORY_ACCESS_READ},
+        {0x12340000u, 0u, GUEST_MEMORY_ACCESS_READ},
+        {0x12340000u, 8u, 0u}
+    };
+    wow_callback_frame_lease view;
+    uint32_t reads = memory->reads, writes = memory->writes;
+    unsigned i;
+    for (i = 0; i < sizeof(rejected) / sizeof(rejected[0]); ++i) {
+        memset(&view, 0xcc, sizeof(view));
+        if (wow_callback_frame_acquire_protected_vp(rejected[i].vp, rejected[i].bytes,
+                rejected[i].access, &view) || view.lease || view.bytes ||
+                view.guest_address || view.byte_count || view.access) return 0;
+    }
+    if (memory->reads != reads || memory->writes != writes ||
+        !wow_callback_frame_acquire_protected_vp(0x12340008u, 4u,
+            GUEST_MEMORY_ACCESS_READ, &view)) return 0;
+    return view.bytes[0] == 0x42u && view.guest_address == 8u && view.byte_count == 4u &&
+        wow_callback_frame_release(&view, 0) && memory->writes == writes;
 }
 
 int main(void)
@@ -98,7 +126,10 @@ int main(void)
     callback_frame.bytes[0] = 0x11u;
     if (!wow_callback_frame_release(&callback_frame, 0) ||
         memory.bytes[20] != 0u || memory.writes != 1u) return 4;
+    if (!protected_rejection_cases(&memory)) return 9;
     if (!session_thread_unbind(&owner)) return 5;
     session_guest_memory_end(&owner);
-    return session_dispose(&owner) ? 0 : 6;
+    if (!session_dispose(&owner)) return 6;
+    puts("WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0");
+    return 0;
 }
