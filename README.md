@@ -13,9 +13,10 @@ desktop is a milestone, not a promise that every application or device works.
 
 ## See it running
 
-These are actual runtime captures, not mockups. The gallery uses the same
-published runtime package throughout; [capture details](assets/screenshots/runtime-gallery/manifest.json)
-record its identity, the launch profiles and the verification boundaries.
+These are actual runtime captures, not mockups. The original gallery
+[capture details](assets/screenshots/runtime-gallery/manifest.json) record its
+published package identity, launch profiles and verification boundaries.
+The additional 64-bit Edit example below was supplied by the project owner.
 
 ### One frontend, two kinds of text program
 
@@ -43,6 +44,14 @@ execution. This scene shows two DOS VM windows running native Win32 Edit and DOS
 Editor side by side inside one guest Windows desktop.
 
 ![Programs in multiple Windows 3.1 DOS windows](assets/screenshots/runtime-gallery/windows-31-multitasking.png)
+
+### 64-bit Microsoft Edit inside Windows 3.1
+
+Microsoft Edit 1.2.1 (`edit.exe`, x64), displayed in a Windows 3.1 MS-DOS
+Prompt window. The native 64-bit program runs on the host; NTVDM64 presents
+its text interface inside the guest DOS window.
+
+![64-bit Microsoft Edit in a Windows 3.1 DOS window](assets/screenshots/runtime-gallery/windows-31-runs-x64.png)
 
 ### Windows 95
 
