@@ -14,7 +14,133 @@
 #include "precomp.h"
 #pragma hdrstop
 
-#line 248
+#line 122
+/***************************************************************************\
+* _SetWindowWord (supports SetWindowWordA/W API)
+*
+* Set a window word.  Positive index values set application window words
+* while negative index values set system window words.  The negative
+* indices are published in WINDOWS.H.
+*
+* History:
+* 26-Nov-1990 DarrinM   Wrote.
+\***************************************************************************/
+
+WORD _SetWindowWord(
+    PWND pwnd,
+    int  index,
+    WORD value)
+{
+    WORD wOld;
+
+    /*
+     * Don't allow setting of words belonging to a system thread if the caller
+     * is not a system thread. Same goes for winlogon.
+     */
+    if (!FCallerOk(pwnd)) {
+        RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
+        return 0;
+    }
+
+    /*
+     * Applications can not set a WORD into a dialog Proc or any of the
+     * non-public reserved bytes in DLGWINDOWEXTRA (usersrv stores pointers
+     * theres)
+     */
+    if (TestWF(pwnd, WFDIALOGWINDOW)) {
+        if  (((index >= DWLP_DLGPROC) && (index < DWLP_MSGRESULT)) ||
+                ((index > DWLP_USER+sizeof(LONG_PTR)-sizeof(WORD)) && (index < DLGWINDOWEXTRA))) {
+            RIPERR3(ERROR_INVALID_INDEX, RIP_WARNING,
+                  "SetWindowWord: Trying to set WORD of a windowproc pwnd=(%#p) index=(%ld) fnid (%lX)",
+                pwnd, index, (DWORD)pwnd->fnid);
+            return 0;
+        } else {
+
+            /*
+             * If this is really a dialog and not some other server class
+             * where usersrv has stored some data (Windows Compuserve -
+             * wincim - does this) then store the data now that we have
+             * verified the index limits.
+             */
+            if (GETFNID(pwnd) == FNID_DIALOG)
+                goto DoSetWord;
+        }
+    }
+
+    if (index == GWLP_USERDATA) {
+        wOld = (WORD)pwnd->dwUserData;
+        pwnd->dwUserData = MAKELONG(value, HIWORD(pwnd->dwUserData));
+        return wOld;
+    }
+
+    // fix for RedShift, they call SetWindowWord
+    // tn play with the low word of the style dword
+    if (index == GWL_STYLE) {
+        wOld = (WORD)pwnd->style;
+        pwnd->style = MAKELONG(value, HIWORD(pwnd->style));
+        return wOld;
+    }
+
+    if (GETFNID(pwnd) != 0) {
+        if (index >= 0 &&
+                (index < (int)(CBFNID(pwnd->fnid)-sizeof(WND)))) {
+            switch (GETFNID(pwnd)) {
+            case FNID_MDICLIENT:
+                if (index == 0)
+                    break;
+                goto DoDefault;
+
+            case FNID_BUTTON:
+                /*
+                 * CorelDraw, Direct Access 1.0 and WordPerfect 6.0 do a
+                 * get/set on the first button window word.  Allow this
+                 * for compatibility.
+                 */
+                if (index == 0) {
+                    /*
+                     *  Since we now use a lookaside buffer for the control's
+                     *  private data, we need to indirect into this structure.
+                     */
+                    PBUTN pbutn = ((PBUTNWND)pwnd)->pbutn;
+                    if (!pbutn || (LONG_PTR)pbutn == (LONG_PTR)-1) {
+                        return 0;
+                    } else {
+                        try {
+                            wOld = (WORD)ProbeAndReadUlong(&pbutn->buttonState);
+                            pbutn->buttonState = value;
+                        } except (W32ExceptionHandler(FALSE, RIP_WARNING)) {
+                            wOld = 0;
+                        }
+                        return wOld;
+                    }
+                }
+                goto DoDefault;
+
+            default:
+DoDefault:
+                RIPERR3(ERROR_INVALID_INDEX,
+                        RIP_WARNING,
+                        "SetWindowWord: Trying to set private server data pwnd=(%#p) index=(%ld) fnid (%lX)",
+                        pwnd, index, (DWORD)pwnd->fnid);
+                return 0;
+                break;
+            }
+        }
+    }
+
+DoSetWord:
+    if ((index < 0) || ((UINT)index + sizeof(WORD) > (UINT)pwnd->cbwndExtra)) {
+        RIPERR0(ERROR_INVALID_INDEX, RIP_WARNING,"SetWindowWord Fails because of invalid index");
+        return 0;
+    } else {
+        WORD UNALIGNED *pw;
+
+        pw = (WORD UNALIGNED *)((BYTE *)(pwnd + 1) + index);
+        wOld = *pw;
+        *pw = value;
+        return (WORD)wOld;
+    }
+}
 
 /***************************************************************************\
 * xxxSetWindowLong (API)
@@ -41,9 +167,9 @@ ULONG_PTR xxxSetWindowLongPtr(
      */
 #if DBG
 #error
-#line 276
+
+
 #endif
-#line 277
 
     /*
      * CheckLock(pwnd);  The only case that leaves the critical section is
@@ -99,9 +225,7 @@ ULONG_PTR xxxSetWindowLongPtr(
                 case FNID_EDIT:
 #ifdef FE_IME
 #error
-#line 326
 #endif
-#line 327
                     /*
                      * Allow the 0 index for controls to be set if it's
                      * still NULL or the window is being destroyed. This
@@ -166,13 +290,9 @@ SetData:
     }
 }
 
-#line 391
 #ifdef _WIN64
 #error
-#line 503
 #endif
-#line 504
-
 #line 851
 
 /***************************************************************************\
@@ -204,31 +324,19 @@ PCALLPROCDATA FindPCPD(
 #line 895
 #if DBG
 #error
-#line 897
 #endif
-#line 898
-
 #line 905
 #if DBG
 #error
-#line 915
 #endif
-#line 916
-
 #line 922
 #if DBG
 #error
-#line 924
 #endif
-#line 925
-
 #line 927
 #if DBG
 #error
-#line 939
 #endif // DBG
-#line 940
-
 #line 1011
 
 ULONG DBGGetWindowLong(PWND pwnd, int index)
@@ -237,8 +345,6 @@ ULONG DBGGetWindowLong(PWND pwnd, int index)
     UserAssert((UINT)index + sizeof(DWORD) <= (UINT)pwnd->cbwndExtra);
     return __GetWindowLong(pwnd, index);
 }
-
-#line 1018
 
 ULONG_PTR DBGGetWindowLongPtr(PWND pwnd, int index)
 {
@@ -412,46 +518,36 @@ BOOL WINAPI wow_original_creation_class_name(const struct _LARGE_STRING *source,
 VOID WINAPI wow_original_initialize_window_state(struct tagWND *state,
     const wow_window_state_initialization *input)
 {
-    const struct _WW *words = input->words;
-    HWND window = input->window;
-    const WINDOWINFO info = input->info;
-    int class_extra_bytes = input->class_extra_bytes;
-    DWORD module_version = input->module_version;
-    DWORD compatibility_flags = input->compatibility_flags;
-    DWORD control_id = input->control_id;
-    BOOL ansi_creator = input->ansi_creator;
-    WCHAR *name = input->name;
-    ULONG name_length = input->name_length, name_capacity = input->name_capacity;
-    state->strName.Buffer = name;
-    state->strName.Length = name_length;
-    state->strName.MaximumLength = name_capacity;
+    state->strName.Buffer = input->name;
+    state->strName.Length = input->name_length;
+    state->strName.MaximumLength = input->name_capacity;
     state->strName.bAnsi = FALSE;
-    state->head.h = window;
+    state->head.h = input->window;
     state->head.pSelf = (PBYTE)state;
-    state->cbwndExtra = class_extra_bytes;
-    state->rcWindow = info.rcWindow;
-    state->rcClient = info.rcClient;
-    state->state = words->state;
-    state->state2 = words->state2;
-    state->style = words->style;
-    state->ExStyle = words->ExStyle;
-    state->hModule = words->hModule;
-    state->hMod16 = words->hMod16;
-    state->fnid = words->fnid;
-    state->spmenu = (PMENU)(ULONG_PTR)(DWORD)control_id;
+    state->cbwndExtra = input->class_extra_bytes;
+    state->rcWindow = input->info.rcWindow;
+    state->rcClient = input->info.rcClient;
+    state->state = input->words->state;
+    state->state2 = input->words->state2;
+    state->style = input->words->style;
+    state->ExStyle = input->words->ExStyle;
+    state->hModule = input->words->hModule;
+    state->hMod16 = input->words->hMod16;
+    state->fnid = input->words->fnid;
+    state->spmenu = (PMENU)(ULONG_PTR)(DWORD)input->control_id;
     /* ADAPTER-WOW-063: shared creation-state projection from original createw.c
      * (ANSI transfer and lines 354--371 compatibility branches). The full
      * server creator cannot be composed; its caller provides these exact
      * source inputs. Native creation/style policy is not implemented here. */
-    if (ansi_creator) SetWF(state, WFANSICREATOR);
-    if (compatibility_flags & GACF_RANDOM3XUI) SetWF(state, WFOLDUI);
-    if (Is310Compat(module_version)) {
+    if (input->ansi_creator) SetWF(state, WFANSICREATOR);
+    if (input->compatibility_flags & GACF_RANDOM3XUI) SetWF(state, WFOLDUI);
+    if (Is310Compat(input->module_version)) {
         SetWF(state, WFWIN31COMPAT);
-        if (Is400Compat(module_version)) {
+        if (Is400Compat(input->module_version)) {
             SetWF(state, WFWIN40COMPAT);
-            if (Is500Compat(module_version))
+            if (Is500Compat(input->module_version))
                 SetWF(state, WFWIN50COMPAT);
         }
-    } else if (compatibility_flags & GACF_ALWAYSSENDNCPAINT)
+    } else if (input->compatibility_flags & GACF_ALWAYSSENDNCPAINT)
         SetWF(state, WFALWAYSSENDNCPAINT);
 }

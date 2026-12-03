@@ -3002,3 +3002,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 kernel class review](evidence/t485-s26/class-kernel-review.md) records original unit ownership and parameter restoration.
 
 [S26 kernel cleanup review](evidence/t485-s26/cleanup-kernel-review.md) records native cleanup boundaries and original declaration restoration.
+
+[S26 kernel exitwin review](evidence/t485-s26/exitwin-review.md) records original shutdown and native registration boundaries.
+
+[S26 kernel getset review](evidence/t485-s26/getset-kernel-review.md) records original function restoration and native window ownership boundaries.

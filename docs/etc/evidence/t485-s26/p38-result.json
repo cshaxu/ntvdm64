@@ -1,0 +1,112 @@
+{
+  "batch": "T485 S26 P38",
+  "status": "Cached build, dual publication, targeted verification and documentation gates passed; commit/push tracked by main history",
+  "packageId": "FE792C68-079A-4184-9919-BF613D148355",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/getset.c",
+      "original_blob": "7f721d604212d819d13255fc59bd402ed98370e6",
+      "original_sha256": "5887d54fec0c1f400a4bbd10bc79ed48b39b3443ce8e8ae27178c71740416400",
+      "current_sha256": "66cf0518f2bcbc9cc1423827ee5986e298fc7884da1e503e1f2c75b3131997d7",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 17,
+      "raw_lines": 913,
+      "nonerror_points": 10,
+      "nonerror_lines": 767,
+      "exclusions": 7,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -10,
+    "lines": -160,
+    "removed": -127,
+    "added": -33
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1925,
+    "lines": 34288,
+    "removed": 27789,
+    "added": 6499,
+    "delta": {
+      "points": -10,
+      "lines": -160,
+      "removed": -127,
+      "added": -33
+    }
+  },
+  "progress": {
+    "reviewed": 85,
+    "delivered": 85,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 647,
+    "replacementRows": 21,
+    "unreviewedRows": 234,
+    "wholeRestored": 344,
+    "localRestored": 0,
+    "pendingDecisions": 319,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 327,
+    "actualReducedLines": 5079
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": "42/42",
+    "solOptions": "PASS",
+    "governance": "PASS"
+  },
+  "full": "Not repeated; S26 Full follows all99 completed files.",
+  "scope": "File84 exitwin review unchanged; file85 getset restoration, line minimization and initializer alias removal. Original guest unchanged.",
+  "sourceHashes": {
+    "src/non-mvdm/windows/core/ntuser/kernel/getset.c": "66cf0518f2bcbc9cc1423827ee5986e298fc7884da1e503e1f2c75b3131997d7",
+    "src/compat/include/control-client/precomp.h": "fe5309b48500685c605d8e77c17b5474f591ac61c3aaa624b00aaa4aaf873129",
+    "src/compat/include/wow_user_probe_bindings.h": "59736b4402e7a38f3097383e69d55a487a3f62fe37da2e9d43172dee7464195f",
+    "test/adapter-mvdm-host-out/wow/wow_original_probe_fixture.c": "d7c9ffbdc7b0af113f7162b25479aff7caef8d6f9158451e5b2690b8bd1f9420",
+    "test/adapter-mvdm-host-out/wow/dialog-getset/precomp.h": "419acf87b18de65e387033c4eaf8dd02ae82f3e7b83704ad6aed439c9c76beef"
+  },
+  "evidenceHashes": {
+    "build.log": "bf0812ad9420caaacf7c34e5052e14973d5bef387d206118bfb91c63bb6ac042",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "f4681091e9aa93dd662db8c8ad3c6b085a1c7935fd0033c41639a5b07667b700",
+    "native-controls-retry1/result.json": "3acafd785fb8f4940648466dfbcbb6bbd698498c19f8b9b6f29204a7a98a560d",
+    "native-controls-retry1.log": "bbda1ad9ce0f28155d30482f0ca3ab8c59ea01dea3845a901b313736eb6abb57",
+    "probe-retry-result.json": "5ba7263b043cf838b1b31431d5fcffe99e4c4c46e4eca6f5a82bc374a097d89b",
+    "probe-retry.stdout.log": "32d18a8f2e428d4ed1a0680c350b53a605a228a664bdd7517299d4b2217424c0",
+    "probe-retry.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-retry-build.log": "f7945089a5e8afdb9f95fb72cce762b118ef582203777b4faf3653bbd8d61428",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-census-summary.json": "33b08c520d32ea3e07360a3aa4d697b949bf35ba8a18f32af8fb2df961027fe9",
+    "source-identity.json": "1fcb49efc6191fac32fa0a38112fc2020a96782b25557ab33be45021738745df",
+    "getset-final-line-mapping.json": "37d721a803ef3385e6b6fbf081f9c116e410e662ba3a3ae9f6e2e2128015eabf",
+    "getset-dispositions.json": "57f6232772ebb5bdbbff129e2cefd71f0b933dc69357600e6a2caf58b2098869",
+    "getset-original.log": "6cc8e84bd761f2b00fb4135802e930618e1ae1010db8ae330995b95ed5571167",
+    "getset-map.log": "61cf4fe5a6ab3aef43390c2a6c6eb61df55210d86db5f0e52846bdcd7abfd8e6",
+    "getset-word.log": "9e4fb1372adcae2069c5167d9055460fddbe59fcf43b9e371f4be0a772adf427",
+    "getset-word-valid.log": "fea491e36ab7b777ccd432c0360d9f61d69932f79947c87e4ffbb4523374dc05",
+    "getset-restored.log": "ce06b30117efeee934c56e249464e11346a7f7dae8c3e166de43410c2bf31dd1",
+    "targeted-first.failure": "66a2cc5e9b41b7f592022479cbaea92962cd1a96703da897deb6d95191d2067f",
+    "native-controls/build.log": "872b877317d727f8a6b151ce23159d9bad20f21856241bbe69bad7849a5d6e49",
+    "governance.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7"
+  },
+  "attempts": [
+    "Initial test-only precomp lacked the shared probe interface: linker failed before cases ran. Included the production interface in the fixture.",
+    "Retry1 ran42 cases:41 passed, new protected-page test failed because its unused destination permitted optimizing away the read.",
+    "Made the test destination volatile; reran only the failing capture/probe fixture and previously unexecuted SOL. Product source and publication unchanged."
+  ]
+}

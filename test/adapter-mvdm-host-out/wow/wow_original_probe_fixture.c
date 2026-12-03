@@ -16,6 +16,7 @@ int __cdecl wow_verify_original_probe(void)
     BYTE *page;
     DWORD fault=0;
     ULONG alignment;
+    volatile ULONG word = 0x1234abcd;
     volatile BYTE value=0;
     GetSystemInfo(&info);
     limit = (ULONG_PTR)info.lpMaximumApplicationAddress + 1;
@@ -33,6 +34,11 @@ int __cdecl wow_verify_original_probe(void)
     __try { value=*page; }
     __except(EXCEPTION_EXECUTE_HANDLER) { fault=GetExceptionCode(); }
     (void)value;
+    CHECK(fault==0xc0000005u);
+    CHECK(ProbeAndReadUlong(&word)==word);
+    fault=0;
+    __try { word=ProbeAndReadUlong((ULONG *)page); }
+    __except(EXCEPTION_EXECUTE_HANDLER) { fault=GetExceptionCode(); }
     CHECK(fault==0xc0000005u);
     CHECK(VirtualFree(page,0,MEM_RELEASE));
     printf("WOW_ORIGINAL_PROBE errors=%u alignment=5 range=3 no_page_touch=1 access_fault_caught=1\n",errors);

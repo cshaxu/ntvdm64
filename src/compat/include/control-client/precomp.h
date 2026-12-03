@@ -83,6 +83,7 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #define TestWindowProcess wow_window_client_owns_state
 #endif
 #ifdef WOW_ORIGINAL_PRIVATE_WORD_SETTER
+#include "wow_user_probe_bindings.h"
 /* The selected original server body can access only our retained local
  * behavior state. Resource snapshots and foreign/system windows are not
  * an alternate path into native USER private storage. */

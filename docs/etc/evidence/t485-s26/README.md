@@ -961,3 +961,9 @@ publication and targeted acceptance on the merged baseline.
 - P36/file82: [kernel class review](class-kernel-review.md);13/1488 ->12/1487; [P36 receipt](p36-result.json), delivered82/99; cumulative316points/4910lines reduction.
 
 P37 file83 [kernel cleanup review](cleanup-kernel-review.md):14/107 ->13/98; [P37 receipt](p37-result.json), delivered83/99; cumulative317points/4919lines reduction.
+
+P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shutdown units individually reviewed; documentation delivered in P38.
+
+[File85 kernel getset review](getset-kernel-review.md):20/927 ->10/767; source reviewed85/99, delivered in P38.
+
+[P38 receipt](p38-result.json): files84/85 delivered,85/99 total; cumulative327points/5079lines actual reduction.

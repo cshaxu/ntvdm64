@@ -3,6 +3,9 @@
 #include <windows.h>
 #include <winternl.h>
 VOID NTAPI ProbeForRead(CONST VOID *, SIZE_T, ULONG);
+/* XP windows/core/ntgdi/gre/gdiplus/usermode.h:31. User-mode reads are
+ * protected by the caller's existing SEH, not a kernel address-space probe. */
+#define ProbeAndReadUlong(a) (*(ULONG *)(a))
 #ifdef WOW_ORIGINAL_USER_PROBE
 /* ADAPTER-WOW-046: original range/alignment policy; current process address
  * ceiling and native RtlRaiseStatus replace kernel environment only. */

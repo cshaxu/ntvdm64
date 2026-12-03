@@ -2709,31 +2709,31 @@ X07940,src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,replace,218,286,0,0,res
 X07941,src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,replace,220,282,1,2,pending-decision,"P37: Task cleanup takes the existing explicit context; original parameters alone do not supply the borrowed modern-host object domain. See cleanup-kernel-review.md. Cached build0,dual26,five lifecycle gates and real SOL Options passed."
 X07942,src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,replace,250,313,1,2,pending-decision,"P37: Task cleanup must update native window procedure through the existing setter, not only the copied field. See cleanup-kernel-review.md. Cached build0,dual26,five lifecycle gates and real SOL Options passed."
 X07943,src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,replace,273,337,1,5,pending-decision,"P37: Same UnregisterClassA failure contract as module cleanup; failed native release cannot advance the list or report success. See cleanup-kernel-review.md. Cached build0,dual26,five lifecycle gates and real SOL Options passed."
-X07944,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,10,10,1,3,unreviewed,
-X07945,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,28,30,9,5,unreviewed,
-X07946,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,38,36,1,6,unreviewed,
-X07947,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,40,44,518,1,unreviewed,
-X07948,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,576,58,1,1,unreviewed,
-X07949,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,17,17,231,1,unreviewed,
-X07950,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,276,44,0,1,unreviewed,
-X07951,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,277,46,0,1,unreviewed,
-X07952,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,298,68,0,4,unreviewed,
-X07953,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,301,75,0,2,unreviewed,
-X07954,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,326,102,0,1,unreviewed,
-X07955,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,327,104,0,1,unreviewed,
-X07956,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,391,169,0,1,unreviewed,
-X07957,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,503,172,0,1,unreviewed,
-X07958,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,504,174,0,1,unreviewed,
-X07959,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,505,176,346,1,unreviewed,
-X07960,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,878,204,9,5,unreviewed,
-X07961,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,888,211,7,1,unreviewed,
-X07962,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,897,214,0,1,unreviewed,
-X07963,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,898,216,0,1,unreviewed,
-X07964,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,899,218,1,5,unreviewed,
-X07965,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,901,225,3,5,unreviewed,
-X07966,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,905,232,85,1,unreviewed,
-X07967,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1019,241,0,2,unreviewed,
-X07968,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1025,249,0,209,unreviewed,
+X07944,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,10,10,1,3,pending-decision,"P38: Typed task-order owner replaces private kernel PROCESSINFO/WOWPROCESSINFO/event access; current compiles, full original kernel-declaration comparison fails at actual kernel fields/state. Production unchanged; current bounded compile0 and line-map74/0. Batch documentation delivery pending."
+X07945,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,28,30,9,5,pending-decision,P38: Whole PrepareForLogoff omission and heap/event/context bindings: kernel job/ETHREAD/Winlogon preference service unavailable; retained registration uses real heap and referenced native event with rollback. Production unchanged; current bounded compile0 and line-map74/0. Batch documentation delivery pending.
+X07946,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,38,36,1,6,pending-decision,P38: Existing LATER condition preserved inside omitted shutdown range; no new #error masking. Six complete omitted functions are individually classified in exitwin-review.md. Production unchanged; current bounded compile0 and line-map74/0. Batch documentation delivery pending.
+X07947,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,40,44,518,1,pending-decision,"P38: PrepareForLogoff, NotifyLogon, InitiateShutdown, EndShutdown, xxxClientShutdown2 and xxxClientShutdown require original kernel USER/Winlogon/windowstation/desktop-heap ownership; unit-by-unit evidence in exitwin-review.md, not no-caller reasoning. Production unchanged; current bounded compile0 and line-map74/0. Batch documentation delivery pending."
+X07948,src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,replace,576,58,1,1,pending-decision,P38: Explicit caller-owned process is passed under USER runtime lock; original kernel current-process accessor cannot identify this borrowed lifecycle domain without introducing ambient ownership. Production unchanged; current bounded compile0 and line-map74/0. Batch documentation delivery pending.
+X07949,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,17,17,105,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07950,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,276,44,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07951,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,277,46,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07952,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,298,194,0,4,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07953,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,301,201,0,2,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07954,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,326,102,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07955,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,327,104,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07956,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,391,169,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07957,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,503,172,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07958,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,504,174,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07959,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,504,296,347,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07960,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,878,324,17,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07961,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,888,211,0,0,merged,"S26 file85: alignment merged into X07960. Historical association, not restored source or an additional current point."
+X07962,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,897,214,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07963,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,898,216,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07964,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,898,328,7,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07965,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,901,225,0,0,merged,"S26 file85: alignment merged into X07964. Historical association, not restored source or an additional current point."
+X07966,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,916,332,6,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07967,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1019,241,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X07968,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1025,355,0,199,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X07969,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,11,11,1,4,unreviewed,
 X07970,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,108,111,421,1,unreviewed,
 X07971,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,656,239,0,1,unreviewed,
@@ -3060,3 +3060,5 @@ X08310,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1135,440,162,1,
 X08311,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,20,20,0,2,pending-decision,"P33 usercli-review.md: compiler/ABI-proved modern IMM and shared WOW include ownership; scratch PEB cannot supply LoaderLock; original ALWAYSZERO owns its layout. Remaining exact boundary, not diagnostic-line rationale."
 X08312,src/non-mvdm/windows/core/ntuser/client/winmgrc.c,replace,421,42,124,1,pending-decision,"P34 winmgrc-review.md enumerates complete units and native USER/private ABI ownership; real compile/link counterchecks. Original units restored wherever independently supported; cached build0,dual26 and targeted gates passed."
 X08313,src/non-mvdm/windows/core/ntuser/client/winmgrc.c,replace,1806,326,301,1,pending-decision,"P34 winmgrc-review.md enumerates complete units and native USER/private ABI ownership; real compile/link counterchecks. Original units restored wherever independently supported; cached build0,dual26 and targeted gates passed."
+X08314,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,925,336,2,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X08315,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,940,340,71,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
