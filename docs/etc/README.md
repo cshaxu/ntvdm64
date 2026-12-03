@@ -1,5 +1,7 @@
 # Supporting Material
 
+[S27 P18 ordered review](evidence/t485-s27/p18-review.md): [DIR093-097](evidence/t485-s27/p18-dir093-097.md), [DIR098-102](evidence/t485-s27/p18-dir098-102.md), [DIR103-107](evidence/t485-s27/p18-dir103-107.md), [DIR108-112](evidence/t485-s27/p18-dir108-112.md).
+
 [S27 P17 video/input review](evidence/t485-s27/p17-review.md) records original restorations, CHAIN2 register semantics and final-package targeted verification.
 
 [p17-cvidc-review](evidence/t485-s27/p17-cvidc-review.md), [p17-cvidc-recheck](evidence/t485-s27/p17-cvidc-recheck.md), [p17-mode1-review](evidence/t485-s27/p17-mode1-review.md), [p17-memory-review](evidence/t485-s27/p17-memory-review.md), [p17-input-review](evidence/t485-s27/p17-input-review.md), [p17-input-lifecycle-review](evidence/t485-s27/p17-input-lifecycle-review.md), [p17-video-review](evidence/t485-s27/p17-video-review.md), [p17-video-recheck](evidence/t485-s27/p17-video-recheck.md), [p17-display-review](evidence/t485-s27/p17-display-review.md).

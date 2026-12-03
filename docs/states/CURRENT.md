@@ -31,16 +31,17 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P17 DIR63-92 completes92/237files,666/1809initial points;145files remain.
-Six production files restore dormant readers/declarations and correct CHAIN2
-GC compare/care state. Batch276/774 ->213/636, net-63points/-138lines.
-Cached build0,dual26,real C-VID/SAS fixture0,Win30/Win31 enhanced fullscreen
-roundtrips and normal exit pass. Commit pending. Six production files since
-P15 Full33/33; no Full repeat. [Review](../etc/evidence/t485-s27/p17-review.md),
-[receipt](../etc/evidence/t485-s27/p17-result.json).
-Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
-1735points/32922lines. Cumulative net-74points/-174lines. Guest1746 exact.
-Next ordered file93 vga_mode.c; DIR93-97 read-only evidence awaits integration.
+P18 DIR93-112 completes112/237files,812/1809initial points;125remain.
+Twenty files147points/593lines unchanged; original contracts/provider chains
+reviewed, no new retention approval. P17 source hashes all match; no runtime
+repeat. [Review](../etc/evidence/t485-s27/p18-review.md),
+[receipt](../etc/evidence/t485-s27/p18-result.json). Commit pending.
+P17 pushedcd8068fed: six production files, net-63points/-138lines; cached
+build0,dual26,C-VID/SAS0,Win30/Win31 enhanced fullscreen roundtrips/exit pass.
+Six production files since P15 Full33/33. Global1407nonguest:871byte-identical,
+1178nonerror-identical,229different,1735points/32922lines. Cumulative-74/-174.
+Guest1746 exact. Next DIR113 nt_mouse.c; three agents continue113-127.
+[P17 receipt](../etc/evidence/t485-s27/p17-result.json).
 
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,

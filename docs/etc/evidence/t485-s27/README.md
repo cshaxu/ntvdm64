@@ -1,5 +1,8 @@
 # T485 S27 final reconciliation
 
+[P18 ordered unchanged-source review](p18-review.md): DIR93-112,112/237files
+reviewed; no new mirror changes. [Receipt](p18-result.json).
+
 [P17 ordered review](p17-review.md) and [receipt](p17-result.json): DIR63-92,
 net -63points/-138lines; cached build, dual publication and targeted tests pass.
 
