@@ -1,0 +1,117 @@
+{
+  "batch": "T485 S27 P14",
+  "type": "unchanged-source first-principles review",
+  "files": [
+    {
+      "order": 182,
+      "path": "src/mvdm-host/softpc.new/base/bios/virtual.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/bios/virtual.c",
+      "original_blob": "19cd34034b25adc8cdd8cc36105e650159619781",
+      "original_sha256": "2d0b75612fbd900b67033897b044dc953d8075bd9f6cdc0f70ace5a2f9f9efef",
+      "current_sha256": "de13df314c11892996f3103cf70c75ad4edb6564a4ad345a3aa413a698d0a2aa",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 5,
+      "raw_lines": 13,
+      "nonerror_points": 3,
+      "nonerror_lines": 9,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 218,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/c_bsic.c",
+      "original_blob": "ca248fee81399bf4493ea728e46492fed98df126",
+      "original_sha256": "536f8544dab1ab81b5a14ea89d537f8a58df6291f19a4661338538a45abfd828",
+      "current_sha256": "1bd17ed11bc57427da03aa43cdbee5c8d84265ff7b0bd0bb39b4e1816ff9d0a2",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 4,
+      "raw_lines": 16,
+      "nonerror_points": 1,
+      "nonerror_lines": 10,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 219,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/c_bsic.h",
+      "original_blob": "ba656c371b4926052a49fbdfb315d82c5a660d71",
+      "original_sha256": "9f3983089b439203af745523a3db7cb6649b5b731c1dbf1b86465ea441a09355",
+      "current_sha256": "c5ad4c2635548c1ec3440618f53f9827fdce257a901ed216dbeda3f7bfffce15",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 220,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_debug.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/c_debug.c",
+      "original_blob": "e3fc7f26d59e139e326f3696897948200c0ea2a4",
+      "original_sha256": "2b62cd29d4a0b9549e264ead72a4b3681b8d7975ee278fee39649d04676166f7",
+      "current_sha256": "cf9871f6164616c27edf882ace815673b944633a5d8b4b4e857efe3918a211dd",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 6,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 221,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_debug.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/c_debug.h",
+      "original_blob": "82790e62224d871c8960b4438a3612f1679b88aa",
+      "original_sha256": "afdd67a2e02d8cdbd704ec82dbdc1af4ef0685a930e83feca9bba85b0ab748ce",
+      "current_sha256": "4403cf357ff796b913158b5c0cad4b531e5df9e067102a924ebc5b382cfda52e",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "ledger_rows": {
+    "s22-points.csv": 9,
+    "s22-pending-decisions.csv": 0
+  },
+  "source_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "reviewed_files": 47,
+  "total_files": 237,
+  "remaining_files": 190,
+  "reviewed_initial_points": 288,
+  "cumulative_net_reduction": {
+    "points": 8,
+    "lines": 35
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1171,
+    "different": 236,
+    "points": 1801,
+    "lines": 33061,
+    "removed": 26720,
+    "added": 6341
+  },
+  "build_repeated": false,
+  "publication_repeated": false,
+  "runtime_tests_repeated": false,
+  "reused_product_receipt": "p10-result.json",
+  "next_file": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c"
+}

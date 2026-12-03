@@ -31,17 +31,17 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P13 unchanged-source review completes42/237files,279/1809initial points;
-195 remain. OEM file/process and BIOS reset/slave/tape retain48points/169lines
-after byte-unit,ownership,CCPU continuation,PIC and descriptor ABI review.
-Source delta0/0; P10 product evidence reused; no new build/publication/runtime.
-Next DIR bios/virtual.c. [P13 receipt](../etc/evidence/t485-s27/p13-result.json).
-P12 pushed c7de77865.
-
-P11/P12 reviewed ten unchanged files through vrnmpipe.h,46points/202lines.
-P11 corrects the historical claim that all stack callers check failure.
-Details and identities: [P11](../etc/evidence/t485-s27/p11-result.json),
-[P12](../etc/evidence/t485-s27/p12-result.json); both reuse P10 product evidence.
+P14 unchanged-source review completes47/237files,288/1809initial points;
+190 remain. virtual.c,c_bsic.c/.h,c_debug.c/.h retain9points/29lines after
+ownership,guest-to-host boundary,descriptor ABI and debug-event review.
+Invalid-ID fixtures are controlled inputs, not normal-guest failure evidence.
+Source delta0/0; P10 product evidence reused. Next DIR c_main.c (47/195).
+[P14 receipt](../etc/evidence/t485-s27/p14-result.json).
+P13 pushed79329e6fa; P12 pushedc7de77865.
+P11-P13 unchanged-source reviews and corrected historical evidence:
+[P11](../etc/evidence/t485-s27/p11-result.json),
+[P12](../etc/evidence/t485-s27/p12-result.json),
+[P13](../etc/evidence/t485-s27/p13-result.json).
 
 P10 reviews file27 modesw.c: restore original RF/NT clearing order after
 checking actual CCPU providers; remove mock-only ordering assumption.

@@ -1029,3 +1029,90 @@ gross restoration9points/38lines. Global1407nonguest,870byte-identical,
 1171nonerror-identical,236different,1801points/33061lines
 (26720removed/6341added). Existing residual dispositions unchanged.
 Next DIR bios/virtual.c. [P13 record](p13-result.json).
+
+## P14: instance ownership and CPU support contracts
+
+All five files retain P10 hashes. Compare original bodies, actual providers,
+current addon lifecycle and controlled fixtures separately. No source changed.
+
+### bios/virtual.c:3points/9lines, unchanged
+
+X00807 closes a concrete allocation leak: allocate_NIDDB owns instance_ptr
+after calloc; failed allocation of a child frees preceding children but the
+original omitted the pointer table. It has not yet been published in vrecs.
+The added free is at that original rollback, with no new owner or cleanup path.
+
+X00806/X00808 form one guest-byte to host-pointer-table boundary. The byte at
+BIOS_VIRTUALISING_BYTE can represent256 values; vrecs has80 entries and deletion
+clears vr_pinst_tbl. Original swap directly indexes and dereferences that host
+table; its equal-last-byte early return also cannot establish that the table
+still exists. The check prevents invalid guest state selecting host data and
+uses the existing noncontinuable invalid-owner termination. It does not create
+a fallback instance, retry allocation or infer a different VM identity.
+
+The actual addon INSIGNIA lifecycle allocates at Create_VM, writes only a
+successful ID below80 to the instance byte, and retires only registered VMs.
+Normal lifecycle inputs therefore should remain valid. The stale/out-of-range/
+active-stale fixtures deliberately violate that contract. They prove the
+specified input boundary response, NOT that a normal Win3.x run produces those
+IDs. Retention rests on the guest-memory/host-pointer boundary and concrete
+out-of-range/null/dangling access, not a claimed normal-launch regression.
+No wider hardening or new state is inferred from this review. The original
+valid creation/switch/deletion/snapshot algorithm remains intact.
+
+### ccpu386/c_bsic.c:1point/10lines, unchanged
+
+X00814 projects the original read_descriptor_linear result to base/limit/access.
+F mvdm_dpmi_binding registers it in the existing B CPU interface; actual
+consumers include dbg_registers, mvdm_softpc_effective_address and the BIOS
+descriptor bridge. Original decoder and memory/fault behavior remain in C.
+The required boundary does not expose private CPU_DESCR layout to B. Direct
+registration would have the wrong ABI; copying that layout/decoder to B or
+moving the same wrapper merely to hide mirror difference is not a reduction.
+No new provider or conversion algorithm is introduced.
+
+### ccpu386/c_bsic.h:1point/2lines, unchanged
+
+X00815 declares the actual IU32 c_getEFLAGS return type for original PUSHF,
+interrupt and task-switch consumers. Their private-header graph includes
+c_bsic.h, not external cpu4gen.h. Prior actual-context compilation established
+that restoring the original produces C4013 implicit int; it does not establish
+a link failure or observed wrong execution. The type contract is nevertheless
+not the function's actual declaration. One shared prototype is smaller than
+per-caller declarations or importing the external macro-heavy CPU interface.
+The adjacent line anchor is bookkeeping, not the justification.
+
+### ccpu386/c_debug.c:3points/6lines, unchanged
+
+X00816-X00818 add one pending-event value and set it at actual instruction/data
+matches. The original c_main predicate schedules from retained DR6 bits;
+recorded status does not imply a new event, and a second hit of the same bit
+must still produce an event. Clearing DR6 to suppress repeated delivery would
+destroy architectural status. The current single pending value carries only
+that new-event distinction; existing continue/reset consumes or clears it.
+Original breakpoint matching and DR6 updates remain unchanged.
+
+[Prior investigation](../m0-t420-s38-dpmi32-capability-review.md) records the
+watched write's real exception and subsequent repeat with unchanged DR6=1.
+That historical runtime complements the original predicate and current
+producer/consumer source proof. It is not a claim that old DOSX status-query
+defects characterize the current XP guest. Current actual-object match tests
+separate stale DR6, repeated same-bit hits and disabled/overlapping matches;
+real CPU tests cover RF and fault cancellation. No such test was rerun here.
+
+### ccpu386/c_debug.h:1point/2lines, unchanged
+
+X00819 is the shared declaration of that same event value, consumed by current
+CPU dispatch and task-switch code. It neither creates another state machine
+nor admits an additional event producer. Removing only the declaration cannot
+restore the original event semantics; restoring the whole status-only scheme
+has the concrete repeated-delivery defect above.
+
+Existing #error arms and #line contents are unchanged across the five files.
+Batch9points/29lines before/after, delta0/0. Review47/237files,
+288/1809initial points,190files remain. Cumulative net reduction8points/35lines,
+gross restoration9points/38lines. Global1407nonguest:870byte-identical,
+1171nonerror-identical,236different,1801points/33061lines
+(26720removed/6341added). Retention approval states are unchanged, not newly
+granted by this review. P10 final-package evidence is reused without a repeated
+build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
