@@ -1,0 +1,105 @@
+{
+  "batch": "T485 S26 P26",
+  "status": "Final verification passed; commit/push recorded by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/edecrare.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/edecrare.c",
+      "original_blob": "597a00b2c5edf618a3d00c0f20575ca3757acc9b",
+      "original_sha256": "a4d4b0459b961d102ccc4f08f263628f54d5a1e3e3a33d4734465fcbff702779",
+      "current_sha256": "03e31b8803c3b8ca53f69c3d2a44ce6a25534644afcc3002a12c2406de7bfb6c",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 30,
+      "raw_lines": 334,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/editec.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/editec.c",
+      "original_blob": "315c6d8b28544566cca0dd7599b51ef1b1fa80db",
+      "original_sha256": "92cdecee5ba38dc2100c2f33d337f5a819a993040317ad920b83a32cae0b7c23",
+      "current_sha256": "1146e6dde542787b72d3f35fb16716356e3b4059a36e5be099db7f379532bbb2",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 22,
+      "raw_lines": 132,
+      "nonerror_points": 4,
+      "nonerror_lines": 58,
+      "exclusions": 7,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -19,
+    "lines": -33
+  },
+  "census": {
+    "byteIdentical": 816,
+    "added": 6720,
+    "lines": 35164,
+    "points": 2039,
+    "nonerrorIdentical": 1110,
+    "files": 1355,
+    "deleted": 28444,
+    "different": 245
+  },
+  "progress": {
+    "total": 99,
+    "replacementRows": 14,
+    "actualReducedLines": 4190,
+    "reviewed": 62,
+    "delivered": 62,
+    "actualReducedPoints": 213,
+    "localRestored": 0,
+    "pendingDecisions": 225,
+    "wholeRestored": 225,
+    "initialRows": 881,
+    "unreviewedRows": 442,
+    "auditedInitialRows": 439,
+    "measurementCorrections": 3
+  },
+  "buildExit": 0,
+  "publication": {
+    "packageId": "404B8E99-1502-4D61-BD4F-2B3520F1DBC3",
+    "exit": 0,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ],
+    "hashes": 26
+  },
+  "unitCompile": {
+    "expectedDiagnostic": "C2039 fdw31Compat absent from SDK tagINPUTCONTEXT",
+    "restoredDeclarations": 0,
+    "privateFieldProbe": 2
+  },
+  "full": "Not repeated; P22 Full33/33 remains its integration-package checkpoint",
+  "tests": {
+    "solOptions": "PASS SOL Options modal route and launcher completion",
+    "nativeControls": {
+      "cases": 42,
+      "exit": 0
+    }
+  },
+  "governance": {
+    "passed": true,
+    "relativeLinksPassed": true
+  },
+  "evidenceHashes": {
+    "build/t485-s26/p26/publication.json": "2A66D64E2762C99383B3890AB59E67C0C20E0F95FACEC1E9BD162391AFFA7EC6",
+    "build/t485-s26/p26/sol-options/result.txt": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC",
+    "build/t485-s26/p26/build.log": "EE8C3EEC43D94EFBCD950931BBDE77A904044E0D9F5055D8343DFB0290B52BC4",
+    "build/t485-s26/p26/native-controls/result.json": "2A4D30FCCA5E5358450B523C7B5033DCB83F1D10C888749E700A1FD3DCBCA158",
+    "build/t485-s26/p26/editec-line-map.json": "A519F2B4C463BE9271F88E8302F3925DF59EDE524A40D51592C104234C12E175",
+    "build/t485-s26/p26/imm-private-field.log": "82F02F72B089FF9A205F98848294CCD8A72DE3FE1C9FAE030A43CD14063FE918",
+    "build/t485-s26/p26/editec-compile.log": "C0317680FD9EF03FFC589B8AB4F3528E029296B0FAEB0195EAB569284AD6A114",
+    "build/t485-s26/p26/edecrare-line-map.json": "B81743351ACB1F8ACF750A926F3DC8EA64F9FE3C25EB290C2E62C843907CA052",
+    "build/t485-s26/p26/source-identity.json": "1F181B0766D71D92C7A415B047C78E3FB1292E85DA0B4B1179A20C74AE5B7472"
+  }
+}

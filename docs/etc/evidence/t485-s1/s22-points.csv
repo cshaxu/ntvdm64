@@ -2503,29 +2503,29 @@ X07734,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,322,308,0,1,resto
 X07735,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,348,348,0,2,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
 X07736,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,350,352,0,3,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
 X07737,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,replace,358,363,3,10,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
-X07738,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,797,795,0,1,unreviewed,
-X07739,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1407,1403,0,1,unreviewed,
-X07740,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1674,1604,0,1,unreviewed,
-X07741,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1776,1669,0,1,unreviewed,
-X07742,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1839,1684,0,1,unreviewed,
-X07743,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1872,1702,0,1,unreviewed,
-X07744,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1877,1708,0,1,unreviewed,
-X07745,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1895,1727,0,1,unreviewed,
-X07746,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1930,1759,0,1,unreviewed,
-X07747,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1940,1768,0,1,unreviewed,
-X07748,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,868,861,0,1,unreviewed,
-X07749,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,2591,2582,0,1,unreviewed,
-X07750,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,2665,2650,0,1,unreviewed,
-X07751,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,3406,3391,0,1,unreviewed,
-X07752,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3478,3464,1,1,unreviewed,
-X07753,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3482,3468,4,1,unreviewed,
-X07754,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3591,3574,2,1,unreviewed,
-X07755,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3600,3582,10,1,unreviewed,
-X07756,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3825,3798,1,1,unreviewed,
-X07757,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4039,4011,0,1,unreviewed,
-X07758,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4061,4029,0,1,unreviewed,
-X07759,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4102,4054,0,1,unreviewed,
-X07760,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4267,4220,0,51,unreviewed,
+X07738,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,797,795,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07739,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1407,1403,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07740,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1674,1604,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07741,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1776,1669,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07742,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1839,1684,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07743,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1872,1702,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07744,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1877,1708,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07745,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1895,1727,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07746,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1930,1759,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07747,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1940,1768,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/edecrare-review.md.
+X07748,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,868,861,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07749,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,2591,2582,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07750,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,2665,2650,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07751,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,3406,3391,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07752,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3478,3464,1,1,restored-verified-main,Original INPUTCONTEXT pointer declarations restored through actual SDK immdev.h; real WOW32 Release unit compile passed. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07753,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3482,3482,4,1,pending-decision,"Native IMM private-layout omission, original PWND to native HWND default-color boundary, or C-layout finalization provider; see t485-s26/editec-review.md."
+X07754,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3591,3574,2,1,restored-verified-main,Original INPUTCONTEXT pointer declarations restored through actual SDK immdev.h; real WOW32 Release unit compile passed. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07755,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3600,3597,10,1,pending-decision,"Native IMM private-layout omission, original PWND to native HWND default-color boundary, or C-layout finalization provider; see t485-s26/editec-review.md."
+X07756,src/non-mvdm/windows/core/ntuser/client/editec.c,replace,3825,3813,1,1,pending-decision,"Native IMM private-layout omission, original PWND to native HWND default-color boundary, or C-layout finalization provider; see t485-s26/editec-review.md."
+X07757,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4039,4011,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07758,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4061,4029,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07759,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4102,4054,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
+X07760,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4267,4255,0,40,pending-decision,"Native IMM private-layout omission, original PWND to native HWND default-color boundary, or C-layout finalization provider; see t485-s26/editec-review.md."
 X07761,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1166,1158,0,1,unreviewed,
 X07762,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1833,1821,0,1,unreviewed,
 X07763,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,2102,2091,0,1,unreviewed,

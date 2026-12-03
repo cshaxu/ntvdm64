@@ -791,8 +791,9 @@ void   ECSetFont(
         ped->fTrueType = GetCharWidthInfo(hdc, &cwi);
 #if DBG
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
 #endif
-#line 797
     } else {
         ped->fTrueType = FALSE;
     }
@@ -1399,8 +1400,10 @@ ResultAtOnce:
 //
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
 #endif
-#line 1407
 
     if (lParam & GCS_RESULTSTR) {
 
@@ -1600,8 +1603,74 @@ ResultAtOnce:
 
 #ifdef LATER    // fyi: window 98 equiv.
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1674
 
 
 /***************************************************************************\
@@ -1665,8 +1734,45 @@ BOOL HanjaKeyHandler( PED ped )
 
 #ifdef CUAS_ENABLE
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // CUAS_ENABLE
-#line 1776
 
 LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
 {
@@ -1680,8 +1786,56 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
         break;
 #else
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // CUAS_ENABLE
-#line 1839
 
     case IMR_RECONVERTSTRING:
         //
@@ -1698,14 +1852,28 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
             UINT cchLen = ped->ichMaxSel - ped->ichMinSel;    // holds character count.
 #else
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 1872
 
             if (cchLen == 0) {
 #if defined(CUAS_ENABLE)
 #error DIVERGENCE: unselected retail EDIT profile.
 #endif
-#line 1877
                 // if we have no selection,
                 // just return 0.
                 break;
@@ -1724,7 +1892,6 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
 #if defined(CUAS_ENABLE)
 #error DIVERGENCE: unselected retail EDIT profile.
 #endif
-#line 1895
 
             } else {
                 LPRECONVERTSTRING lpRCS = (LPRECONVERTSTRING)lParam;
@@ -1755,8 +1922,11 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 } else
 #else
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
 #endif
-#line 1930
                 {
 #if !defined(CUAS_ENABLE)
                     RtlCopyMemory(lpDest,
@@ -1764,8 +1934,9 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                                   cchLen * ped->cbChar);
 #else
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
 #endif
-#line 1940
                     // Null-Terminate the string
                     if (ped->fAnsi) {
                         LPBYTE psz = (LPBYTE)lpDest;

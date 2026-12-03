@@ -857,8 +857,14 @@ UINT ECTabTheTextOut(
     }
 #if DBG
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
 #endif
-#line 868
 
     // Let us define the Clip rectangle.
     rc.left   = xClipStPos;
@@ -2578,8 +2584,10 @@ void   ECResetTextInfo(PED ped)
     } else {
 #ifdef BOGUS
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
 #endif
-#line 2591
         MLBuildchLines(ped, 0, 0, FALSE, NULL, NULL);
     }
 
@@ -2646,8 +2654,14 @@ BOOL ECSetText(
 
 #ifdef NEVER
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
 #endif
-#line 2665
 
         /*
          * Add the text
@@ -3387,8 +3401,8 @@ LRESULT EditWndProc(
             return ped->wImeStatus;
 #if 0   // memphis
 #error DIVERGENCE: unselected retail EDIT profile.
+
 #endif
-#line 3406
         }
         break;
 
@@ -3461,7 +3475,7 @@ LRESULT EditWndProc(
 
         if ( wParam ) {
 
-#line 3479
+            PINPUTCONTEXT pInputContext;
             HIMC hImc;
 
             hImc = fpImmGetContext( hwnd );
@@ -3571,7 +3585,8 @@ LRESULT EditWndProc(
 
                 hImc = fpImmGetContext(hwnd);
                 if (hImc) {
-#line 3593
+                    LPINPUTCONTEXT lpImc;
+
                     if (ped->wImeStatus & EIMES_CANCELCOMPSTRINFOCUS) {
                         // cancel when in-focus
                         fpImmNotifyIME(hImc, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
@@ -4007,8 +4022,8 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
 
 #ifdef SURROGATE
 #error DIVERGENCE: unselected retail EDIT profile.
+
 #endif
-#line 4039
         if (!ped->fDBCS || !ped->fAnsi)
             if ( ichCurrent )
                 return (ichCurrent - 1);
@@ -4025,8 +4040,12 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
 
 #ifdef SURROGATE
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
 #endif
-#line 4061
 
         lpStr = lpBase + ichCurrent;
         lpCurrent = lpStr - 1;
@@ -4050,8 +4069,24 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
 
 #ifdef SURROGATE
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 4102
 }
 
 /***************************************************************************\
@@ -4218,7 +4253,6 @@ void ECUpdateFormat(
     }
 }
 
-#include "wow_button_lifetime.h"
 BOOL WINAPI wow_original_finalize_control(HWND window)
 {
     DWORD error = GetLastError();
@@ -4226,9 +4260,6 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     WORD fnid;
     const wow_control_entry_provider *provider;
     if (!state) return FALSE;
-    /* ADAPTER-WOW-059: original xxxFreeWindow's canonical control fallback,
-     * for the recovered EDIT/ComboBox/ListBox collaboration group. Do not
-     * allocate private control data solely to free an uninitialized control. */
     if (!state->fnid && !((PEDITWND)state)->ped) {
         SetLastError(error);
         return TRUE;
@@ -4239,7 +4270,6 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
-    /* Failed creation/normal cleanup may leave a freed, nonzero PED slot. */
     if (state->fnid & FNID_CLEANEDUP_BIT) {
         SetLastError(error);
         return TRUE;
@@ -4250,16 +4280,11 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     }
     if (!wow_window_client_prepare_graph(window)) return FALSE;
     SetLastError(error);
-    /* Original winuserp.h WM_FINALDESTROY. The enclosing finalize_bound
-     * already established task/borrow and early-resource permission. Enter
-     * the canonical body directly, not another application/dispatch scope. */
     provider = wow_control_original_provider();
     if (fnid == FNID_EDIT) (void)provider->edit_w(window, 0x0070, 0, 0);
     else if (fnid == FNID_COMBOBOX) (void)provider->combo_w(window, 0x0070, 0, 0);
     else if (fnid == FNID_LISTBOX) (void)provider->list_w(window, 0x0070, 0, 0);
     else (void)wow_button_invoke(window, 0x0070, 0, 0, provider->button_w);
-    /* Original handler returns zero for success and rejection alike. The
-     * caller's borrow keeps state alive across nested combo notification. */
     if (!(state->fnid & FNID_CLEANEDUP_BIT)) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
@@ -4267,4 +4292,3 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     SetLastError(error);
     return TRUE;
 }
-

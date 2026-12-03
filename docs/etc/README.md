@@ -2966,3 +2966,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 dialog navigation audit](evidence/t485-s26/dialog-navigation-review.md) records files58-60 and the complete P25 batch evidence.
 
 [Original RMM external driver evidence](evidence/rmm-original-driver.md).
+
+[S26 EDIT rare-path audit](evidence/t485-s26/edecrare-review.md) records file61 and completed P26 verification.
+
+[S26 EDIT integration audit](evidence/t485-s26/editec-review.md) records file62 public declarations, native IMM boundary and P26 delivery.
