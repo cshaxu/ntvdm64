@@ -1,0 +1,109 @@
+{
+  "batch": "T485 S26 P40",
+  "status": "Build, dual publication and targeted tests passed; governance and Git delivery recorded separately",
+  "packageId": "98F95D0C-A601-4D57-AFCB-80F784C0EDE5",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/queue.c",
+      "original_blob": "acb3619e95949290c2ad8b9174f86a6ed58aa3b1",
+      "original_sha256": "6c95b8fedb8888712da300f722818d17582c402a749d65dba62c7c01297af918",
+      "current_sha256": "5568698819d0f994ac6f427d84465b486418eab58c84e945d6d1d97a30ac0d50",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 19,
+      "raw_lines": 6174,
+      "nonerror_points": 18,
+      "nonerror_lines": 6168,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1918,
+    "lines": 34106,
+    "removed": 27620,
+    "added": 6486,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -5,
+      "lines": -176,
+      "removed": -165,
+      "added": -11
+    },
+    "method": "All registered source hashes checked; only queue.c raw census replaced; historical associations excluded from current point totals."
+  },
+  "progress": {
+    "reviewed": 87,
+    "delivered": 87,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 681,
+    "replacementRows": 25,
+    "unreviewedRows": 200,
+    "wholeRestored": 355,
+    "localRestored": 0,
+    "pendingDecisions": 346,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 334,
+    "actualReducedLines": 5261
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "lifecycle": [
+      {
+        "status": "passed",
+        "case": "task-order",
+        "evidence": "build/t485-s26/p40/task-order"
+      },
+      {
+        "status": "passed",
+        "case": "init-notification",
+        "evidence": "build/t485-s26/p40/init-notification"
+      },
+      {
+        "status": "passed",
+        "case": "start-notification",
+        "evidence": "build/t485-s26/p40/start-notification"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "full": "Not rerun; S26 Full follows all99 completed files.",
+  "scope": "File87 original foreground, wake-mask and input-state functions plus DBG validation block restored; current-process/native USER bindings minimized. Original guest unchanged.",
+  "evidenceHashes": {
+    "build.log": "d57c4b9cd3f252d12c2c8a839795cf2a0cb40a49f3e7380d8d8e4553eeed7f48",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "1215c0432ef1d211c2cf13e1e3287dedf8a834cd9063dc8b9c1e6995768adb46",
+    "lifecycle-results.json": "34c47533ac4572c7e6a77c5e9fe3f746f7dba01e076acf11d922cbd2bde4b9e6",
+    "task-order.log": "0da1a00b1105e6f5ce512f8aeec7be428c032d0873c7302da5a691071f0dbf13",
+    "init-notification.log": "a885b523ecd8b7ef4c5bdcfd77a60a15792fbf7c621fc8981dcfd40ce56066ac",
+    "start-notification.log": "55781cd1f0fc6af3602510dc179446a9116f96d3867a08276d5a423ba321c2ba",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-census-summary.json": "5c11a15bd28304ba8762494961645b64ecdf24277b6cc6c1c37c116d1b00eb36",
+    "source-identity.json": "5dcba51d12367620681ec2a6bc2aabca52ac9b88bfb2dcf64a0252f3a5521639",
+    "queue-dispositions.json": "29f8016d795f3003e8fce7a77c85728072dc5fef8bb40879b11e0282fc8b03e1",
+    "queue-original-view-retry.log": "f39510e968197644e071141d3a75a641424cbf060d0e1b57f086cd68709a3c3c",
+    "queue-current.log": "719a9abdfb6511b9ec25e9d3bbf91970279f8edb038e768b38f8752504969b3d",
+    "queue-restored.log": "719a9abdfb6511b9ec25e9d3bbf91970279f8edb038e768b38f8752504969b3d",
+    "queue-input-state.log": "131dc02e7ce7cd1536e53e74d50dbd6d08713a904c23b9a63a69a758eacf6c80",
+    "first-build.log": "dc16759fb91a02c1f7adad935c59bbb0be59fed3aa6c7182a08f746abbbcd161",
+    "line-mapping-check.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+  }
+}

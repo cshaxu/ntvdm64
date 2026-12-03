@@ -15,12 +15,11 @@
 #include "wow_user_exception_filter.h"
 #define GetAppCompatFlags wow_kernel_GetAppCompatFlags
 #define GetAppCompatFlags2 wow_kernel_GetAppCompatFlags2
-#define GetAppImeCompatFlags wow_kernel_GetAppImeCompatFlags
 #undef InitiateShutdown
 #include "userk.h"
 #line 14
 #pragma hdrstop
-#line 16
+
 VOID DestroyProcessesObjects(PPROCESSINFO ppi);
 VOID DestroyThreadsMessages(PQ pq, PTHREADINFO pti);
 VOID CheckProcessForeground(PTHREADINFO pti);
@@ -33,7 +32,6 @@ VOID SetVDMCursorBounds(LPRECT lprc);
 NTSTATUS InitQEntryLookaside(VOID);
 VOID SetAppStarting(PPROCESSINFO ppi);
 
-#line 28
 #if defined(_WIN64) 
 /* 
  * For Win64 ask winlogon to play sounds for accessibility events
@@ -51,14 +49,108 @@ PW32PROCESS gpwpCalcFirst;
 PPAGED_LOOKASIDE_LIST QLookaside;
 PPAGED_LOOKASIDE_LIST QEntryLookaside;
 
+#if DBG
+VOID DebugValidateMLIST(
+    PMLIST pml)
+{
+    int     c;
+    PQMSG   pqmsg;
+
+    /*
+     * Check that the message list is properly terminated.
+     */
+    UserAssert(!pml->pqmsgRead || !pml->pqmsgRead->pqmsgPrev);
+    UserAssert(!pml->pqmsgWriteLast || !pml->pqmsgWriteLast->pqmsgNext);
+
+    /*
+     * Check that there aren't loops in the Next list.
+     */
+    c = pml->cMsgs;
+    UserAssert(c >= 0);
+    pqmsg = pml->pqmsgRead;
+    while (--c >= 0) {
+        UserAssert(pqmsg);
+        if (c == 0) {
+            UserAssert(pqmsg == pml->pqmsgWriteLast);
+        }
+
+        pqmsg = pqmsg->pqmsgNext;
+    }
+
+    UserAssert(!pqmsg);
+
+    /*
+     * Check that there aren't loops in the Prev list.
+     */
+    c = pml->cMsgs;
+    pqmsg = pml->pqmsgWriteLast;
+    while (--c >= 0) {
+        UserAssert(pqmsg);
+        if (c == 0) {
+            UserAssert(pqmsg == pml->pqmsgRead);
+        }
+
+        pqmsg = pqmsg->pqmsgPrev;
+    }
+
+    UserAssert(!pqmsg);
+}
+
+VOID DebugValidateMLISTandQMSG(
+    PMLIST pml,
+    PQMSG pqmsg)
+{
+    PQMSG pqmsgT;
+
+    DebugValidateMLIST(pml);
+    for (pqmsgT = pml->pqmsgRead; pqmsgT; pqmsgT = pqmsgT->pqmsgNext) {
+        if (pqmsgT == pqmsg) {
+            return;
+        }
+    }
+
+    UserAssert(pqmsgT == pqmsg);
+}
+
+#else
+#define DebugValidateMLIST(pml)
+#define DebugValidateMLISTandQMSG(pml, pqmsg)
+#endif
+
+VOID
+_AllowForegroundActivation(
+    VOID)
+{
+    SET_PUDF(PUDF_ALLOWFOREGROUNDACTIVATE);
+    TAGMSG0(DBGTAG_FOREGROUND, "AllowSetForegroundWindows set PUDF.");
+}
+
+
 #line 685
 #define QUERY_VALUE_BUFFER 80
-#line 695
+
+/*
+ * Install hack.
+ *
+ * We have a hack inherited from Chicago that allows the shell to
+ * clean up registry information after a setup program runs. A
+ * setup program is defined as an app with one of a list of names. -- FritzS
+ */
+
 PUNICODE_STRING gpastrSetupExe;    // These are initialized in the routine
 int giSetupExe;                    // CreateSetupNameArray in setup.c
 
 
-#line 709
+/***************************************************************************\
+* SetAppImeCompatFlags - NOTE pstrModName->Buffer must be zero terminated.
+*
+*
+* History:
+* 07-17-97 DaveHart Split from SetAppCompatFlags -- misleadingly it also
+*                   returns a BOOL indicating whether the filename is
+*                   recognized as a setup program. Used by SetAppCompatFlags
+*                   for 32-bit apps and zzzInitTask for 16-bit ones.
+\***************************************************************************/
 BOOL SetAppImeCompatFlags(
     PTHREADINFO pti,
     PUNICODE_STRING pstrModName,
@@ -158,7 +250,17 @@ BOOL SetAppImeCompatFlags(
     return fSetup;
 }
 
-#line 974
+#line 964
+
+/***************************************************************************\
+* GetAppCompatFlags
+*
+* Compatibility flags for < Win 3.1 apps running on 3.1
+*
+* History:
+* 04-??-92 ScottLu      Created.
+* 05-04-92 DarrinM      Moved to USERRTL.DLL.
+\***************************************************************************/
 DWORD GetAppCompatFlags(
     PTHREADINFO pti)
 {
@@ -220,22 +322,34 @@ VOID SetAppStarting(
      * Some system processes are initialized before the RIT has setup the master
      * timer, so check for it.
      */
-#line 1086
-
+#line 1087
 }
-
 #define PROCESSINFO wow_task_order_process
-#line 1098
+/***************************************************************************\
+* ClearAppStarting
+*
+* Remove a process from the app starting list and clear the W32PF_APPSTARTING
+* flag. No major action here, just a centralized place to take care of this.
+*
+* History:
+* 08/26/97 GerardoB     Created
+\***************************************************************************/
 VOID ClearAppStarting(
     PPROCESSINFO ppi)
 {
     REMOVE_FROM_LIST(PROCESSINFO, gppiStarting, ppi, ppiNext);
     ppi->W32PF_Flags &= ~W32PF_APPSTARTING;
 }
-
 #undef PROCESSINFO
-
-#line 1114
+/***************************************************************************\
+* zzzInitTask -- called by WOW startup for each app
+*
+*
+* History:
+* 02-21-91 MikeHar  Created.
+* 02-23-92 MattFe   Altered for WOW
+* 09-03-97 DaveHart WOW supplies compat flags, we tell it about setup apps.
+\***************************************************************************/
 NTSTATUS zzzInitTask(
     UINT dwExpWinVer,
     DWORD dwAppCompatFlags,
@@ -428,9 +542,9 @@ NTSTATUS zzzInitTask(
                 }
 #if DBG
 #error
-#line 1308
+
+
 #endif
-#line 1309
             }
         }
         ptiCurrent->pClientInfo->dwTIFlags |= ptiCurrent->TIF_flags;
@@ -491,7 +605,14 @@ NTSTATUS zzzInitTask(
     return STATUS_SUCCESS;
 }
 
-#line 1377
+/***************************************************************************\
+* zzzShowStartGlass
+*
+* This routine is called by WOW when first starting or when starting an
+* additional WOW app.
+*
+* 12-07-92 ScottLu      Created.
+\***************************************************************************/
 VOID zzzShowStartGlass(
     DWORD dwTimeout)
 {
@@ -532,7 +653,6 @@ VOID ClearQueueServerEvent(
     KeClearEvent(ptiCurrent->pEventQueueServer);
 }
 
-#line 1462
 ULONG ParseReserved(
     WCHAR *cczpReserved,
     WCHAR *pchFind)
@@ -564,3 +684,39 @@ ULONG ParseReserved(
     return dw;
 }
 
+
+#line 4391
+#define QS_TEST_AND_CLEAR (QS_INPUT | QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_SENDMESSAGE)
+#define QS_TEST           (QS_MOUSEBUTTON | QS_KEY)
+
+/***************************************************************************\
+* _GetInputState (API)
+*
+* Returns the current input state for mouse buttons or keys.
+*
+* History:
+* 11-06-90 DavidPe      Created.
+\***************************************************************************/
+BOOL _GetInputState(
+    VOID)
+{
+    if (LOWORD(_GetQueueStatus(QS_TEST_AND_CLEAR)) & QS_TEST) {
+        return TRUE;
+    } else {
+        return FALSE;
+    }
+}
+
+#undef QS_TEST_AND_CLEAR
+#undef QS_TEST
+
+#line 5453
+/***************************************************************************\
+* ClearWakeMask
+*
+\***************************************************************************/
+VOID ClearWakeMask(
+    VOID)
+{
+    PtiCurrent()->pcti->fsWakeMask = 0;
+}

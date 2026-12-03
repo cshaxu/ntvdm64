@@ -969,3 +969,5 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [P38 receipt](p38-result.json): files84/85 delivered,85/99 total; cumulative327points/5079lines actual reduction.
 
 [P39 profile review](profile-review.md): file86 delivered;11/781 to9/775; [P39 receipt](p39-result.json), cumulative329points/5085lines actual reduction.
+
+[P40 queue review](queue-review.md): file87 delivered;23/6344 to18/6168; [P40 receipt](p40-result.json), cumulative334points/5261lines actual reduction.

@@ -66,7 +66,9 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #define ZwQueryDefaultLocale NtQueryDefaultLocale
 #define TAGMSG0(tag,text) ((void)0)
 #define TAGMSG1(tag,text,arg) ((void)0)
-#define SET_PUDF(flag) (ppi->shared->allowForegroundActivate = TRUE)
+#define SET_PUDF(flag) (PpiCurrent()->shared->allowForegroundActivate = TRUE)
+/* Native USER owns the queue queried by the original input-state wrapper. */
+#define _GetQueueStatus GetQueueStatus
 /* This original USER kernel slice is Unicode even in the ANSI WOW client
  * build. Retain its TEXT literals without changing the original bodies. */
 #undef TEXT

@@ -3008,3 +3008,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 kernel getset review](evidence/t485-s26/getset-kernel-review.md) records original function restoration and native window ownership boundaries.
 
 [S26 profile review](evidence/t485-s26/profile-review.md) records original declarations and registry/resource ownership boundaries.
+
+[S26 queue review](evidence/t485-s26/queue-review.md) records original unit restoration and native/kernel ownership boundaries.

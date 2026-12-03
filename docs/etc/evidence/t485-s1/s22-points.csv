@@ -2745,29 +2745,29 @@ X07976,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1060,599,1,1,pe
 X07977,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1063,602,17,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
 X07978,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1081,604,13,3,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
 X07979,src/non-mvdm/windows/core/ntuser/kernel/profile.c,delete,1095,608,248,0,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
-X07980,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,13,13,1,9,unreviewed,
-X07981,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,15,23,1,1,unreviewed,
-X07982,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,28,36,0,1,unreviewed,
-X07983,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,39,48,3,1,unreviewed,
-X07984,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,47,54,638,1,unreviewed,
-X07985,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,686,56,9,1,unreviewed,
-X07986,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,699,61,10,1,unreviewed,
-X07987,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,808,161,166,1,unreviewed,
-X07988,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1008,196,17,0,unreviewed,
-X07989,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1026,197,31,1,unreviewed,
-X07990,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1082,223,5,2,unreviewed,
-X07991,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1089,227,9,2,unreviewed,
-X07992,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1105,236,9,3,unreviewed,
-X07993,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1308,431,0,1,unreviewed,
-X07994,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1309,433,0,1,unreviewed,
-X07995,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1321,446,1,1,unreviewed,
-X07996,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1347,472,1,1,unreviewed,
-X07997,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1369,494,8,1,unreviewed,
-X07998,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1406,524,13,0,unreviewed,
-X07999,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1420,525,33,1,unreviewed,
-X08000,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1462,535,0,1,unreviewed,
-X08001,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1492,566,17,0,unreviewed,
-X08002,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1510,567,5341,0,unreviewed,
+X07980,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,13,13,1,8,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07981,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,15,23,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07982,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,28,36,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07983,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,39,46,3,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07984,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,138,129,547,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07985,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,686,56,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07986,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,699,61,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07987,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,808,253,156,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07988,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1008,298,17,0,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07989,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1026,299,31,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07990,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1082,325,5,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07991,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1088,327,1,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07992,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1104,343,1,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07993,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1308,431,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07994,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1309,433,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07995,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1321,560,1,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07996,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1347,586,1,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07997,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1369,494,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07998,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1406,645,13,0,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X07999,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1420,646,33,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X08000,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,1462,535,0,0,restored-verified,"S26 file87: redundant diagnostic reset removed; original selected code mapping retained. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X08001,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,1492,686,197,0,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X08002,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,1691,688,2700,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
 X08003,src/non-mvdm/windows/core/ntuser/kernel/server.c,replace,11,11,1,4,unreviewed,
 X08004,src/non-mvdm/windows/core/ntuser/kernel/server.c,replace,13,16,3,16,unreviewed,
 X08005,src/non-mvdm/windows/core/ntuser/kernel/server.c,replace,36,52,13,1,unreviewed,
@@ -3063,3 +3063,6 @@ X08313,src/non-mvdm/windows/core/ntuser/client/winmgrc.c,replace,1806,326,301,1,
 X08314,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,925,336,2,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X08315,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,940,340,71,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X08316,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,155,116,374,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X08317,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,123,128,14,0,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X08318,src/non-mvdm/windows/core/ntuser/kernel/queue.c,delete,5462,723,1389,0,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
+X08319,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,4415,713,1038,1,pending-decision,"S26 file87 queue-review.md: original kernel object/queue ownership boundary; whole-file source review complete. P40 cached build0,dual26,lifecycle3/3 and real SOL passed."
