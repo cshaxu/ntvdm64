@@ -1,0 +1,85 @@
+[
+  {
+    "path": "WINNT/SYSTEM32/autoexec.nt",
+    "status": "different",
+    "archive_sha": "c2a23a5fb96682c33d99c13a57e6f3c1e10dfd3d263d972775a8c42bfb6a9a9b",
+    "deployed_sha": "02fe323bf5af799e3117ebdc6138b7eafe14d0453ecb06855d18b2c2e21b9d28",
+    "release_matches": [],
+    "text_diff": "--- archive\n+++ deployed\n@@ -12,3 +12,6 @@\n \r\n REM Install DPMI support\r\n lh %SystemRoot%\\system32\\dosx\r\n+\r\n+REM Keep the Windows 1.01 SETVER table configured for the next VDM start.\r\n+O:\\winnt\\system32\\setver.exe O:\\winnt\\system32 WIN100.BIN 3.30 >NUL\r\n"
+  },
+  {
+    "path": "WINNT/SYSTEM32/config.nt",
+    "status": "different",
+    "archive_sha": "6ae1e74e78de00c0fa03124e6f947d977c71f253855ad2af979554074aea189a",
+    "deployed_sha": "b321e1d6fdc48d7c3f9f04109f8cfb9b83e0389d222cbbbd69168b6c3a35d8bb",
+    "release_matches": [],
+    "text_diff": "--- archive\n+++ deployed\n@@ -54,3 +54,6 @@\n dos=high, umb\r\n device=%SystemRoot%\\system32\\himem.sys\r\n files=20\r\n+\r\n+REM Windows 1.01 DOS version compatibility.\r\n+device=O:\\winnt\\system32\\setver.exe\r\n"
+  },
+  {
+    "path": "WINNT/SYSTEM32/CTL3DV2.DLL",
+    "status": "missing",
+    "archive_sha": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
+    "deployed_sha": null,
+    "release_matches": []
+  },
+  {
+    "path": "WINNT/SYSTEM32/LANMAN.DRV",
+    "status": "missing",
+    "archive_sha": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02",
+    "deployed_sha": null,
+    "release_matches": []
+  },
+  {
+    "path": "WINNT/SYSTEM32/MOUSE.DRV",
+    "status": "different",
+    "archive_sha": "2fa5611bb18edd9c0f35e0a6b479b9d9db17549aed811ab692bd79c3e899f890",
+    "deployed_sha": "4d073378df0ca58e9b494081018dfd94f3b300cac8b26bd149019da031a1a6b0",
+    "release_matches": [
+      {
+        "path": "assets\\release\\MOUSE.DRV",
+        "sha": "4d073378df0ca58e9b494081018dfd94f3b300cac8b26bd149019da031a1a6b0",
+        "equals_deployed": true
+      }
+    ]
+  },
+  {
+    "path": "WINNT/SYSTEM32/NETAPI.DLL",
+    "status": "missing",
+    "archive_sha": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a",
+    "deployed_sha": null,
+    "release_matches": []
+  },
+  {
+    "path": "WINNT/SYSTEM32/SETVER.EXE",
+    "status": "different",
+    "archive_sha": "3f31a33a1d3c77906e6fc509d7a1152f122892c02bbf060e541f34dd85258eab",
+    "deployed_sha": "3f0fbb2446b2242013a2dc4472478d08db7be62d8516e95378762c0d7e6dcd94",
+    "release_matches": [
+      {
+        "path": "assets\\release\\SETVER.EXE",
+        "sha": "3f31a33a1d3c77906e6fc509d7a1152f122892c02bbf060e541f34dd85258eab",
+        "equals_deployed": false
+      }
+    ]
+  },
+  {
+    "path": "WINNT/SYSTEM32/VCDEX.DLL",
+    "status": "different",
+    "archive_sha": "3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde",
+    "deployed_sha": "97a1964e2b4c7ad82adf0939a9b27e6d750325a984e5fc13cc1bd23e213339fd",
+    "release_matches": [
+      {
+        "path": "assets\\release\\VCDEX.DLL",
+        "sha": "97a1964e2b4c7ad82adf0939a9b27e6d750325a984e5fc13cc1bd23e213339fd",
+        "equals_deployed": true
+      }
+    ]
+  },
+  {
+    "path": "WINNT/SYSTEM32/VDMEXTS.DLL",
+    "status": "missing",
+    "archive_sha": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+    "deployed_sha": null,
+    "release_matches": []
+  }
+]

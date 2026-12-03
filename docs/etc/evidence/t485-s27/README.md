@@ -1,5 +1,18 @@
 # T485 S27 final reconciliation
 
+Parallel read-only package checks: [provenance](package-provenance-review.md)
+and [deployment/tool consumers](package-consumers-review.md). Three archive
+inputs remain NT4 originals and require disposition; six previously uncertain
+files now independently match approved XP media. Local installation identity
+differences are classified, not blindly overwritten. These are findings, not
+completed archive migration or an expanded product verification claim.
+
+P15 source review and delivery in progress:
+[ordered results](p15-review.md), [receipt](p15-result.json),
+[operand contracts](p15-operands-review.md),
+[memory/continuation](p15-memory-review.md), [video](p15-video-review.md).
+These records distinguish reviewed, locally restored, published and Full-verified.
+
 Owner admission on 2026-12-03 expands the final check to every remaining mirror
 difference, guest source/binary correspondence, assets/tools content and
 references, and ledger consistency. S26 closure is preserved; prior approval
@@ -29,6 +42,15 @@ is disposition evidence, not proof that an adaptation remains necessary.
    historical corrections from source reductions and baseline/scope changes.
 
 ## Delivery and completion
+
+Owner-directed parallel execution after P14: four executors share disjoint
+DIR ranges. Root reviews48(c_main.c); three agents review49-52,53-58,59-62.
+Each can restore its owned files and records independent source/contract
+evidence. Root reviews and integrates results in original DIR order, owns
+the sole active packet/registers, and serializes builds/publication/tests/
+commits. Allocated or independently reviewed files are not counted as delivered
+before integration. Cross-range edits require coordination; no duplicate
+build caches or competing lifecycle records are introduced.
 
 Whole-file/coupled changes precede build. Substantive product batches use cached
 full build, dual publication, targeted tests, commit and push. Test/tool-only

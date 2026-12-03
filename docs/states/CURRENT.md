@@ -31,50 +31,28 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P14 unchanged-source review completes47/237files,288/1809initial points;
-190 remain. virtual.c,c_bsic.c/.h,c_debug.c/.h retain9points/29lines after
-ownership,guest-to-host boundary,descriptor ABI and debug-event review.
-Invalid-ID fixtures are controlled inputs, not normal-guest failure evidence.
-Source delta0/0; P10 product evidence reused. Next DIR c_main.c (47/195).
-[P14 receipt](../etc/evidence/t485-s27/p14-result.json).
-P13 pushed79329e6fa; P12 pushedc7de77865.
-P11-P13 unchanged-source reviews and corrected historical evidence:
-[P11](../etc/evidence/t485-s27/p11-result.json),
-[P12](../etc/evidence/t485-s27/p12-result.json),
-[P13](../etc/evidence/t485-s27/p13-result.json).
+P15 parallel DIR48-62 source review completes62/237files,390/1809initial points;
+175remain; all62 reviewed files now verified for delivery.
+Restore IRET/RETF and printer line-only difference; correct CALL TSS ESP loading.
+Batch102/687 ->99/686, net-3points/-1line. Cached build0,dual26,
+stack48/0 and DPMI62/0. Final-package Full33/33 passed.
+Eleven distinct production files covered; Full counter resets to zero.
+Global1407nonguest:870byte-identical,1174nonerror-identical,233different,
+1798points/33060lines. Cumulative net-11points/-36lines; gross12/43.
+Guest1746 exact. Next DIR63-77 review is read-only across three agents.
+[P15 review](../etc/evidence/t485-s27/p15-review.md),
+[receipt](../etc/evidence/t485-s27/p15-result.json).
+P14 pushedc744b5f3a; prior P13/P12 unchanged-source evidence remains indexed.
 
-P10 reviews file27 modesw.c: restore original RF/NT clearing order after
-checking actual CCPU providers; remove mock-only ordering assumption.
-Nonerror18/59 ->16/54; batch-2points/-5lines. Review27/237,185/1809initial
-points,210files remain. Cumulative net-8points/-35lines; gross9/38.
-Current nonguest1407:870byte-identical,1171nonerror-identical,236different,
-1801points/33061lines (26720removed/6341added). Guest1746 exact.
-Final cached build0,dual26,PM-entry131074/0,CCPU62/0,real NESticle menu/Escape0.
-Initial staging failure is retained; same final-package retry passes.
-Eight production files since last Full; no new Full. Next DIR precomp.h.
-[P10 receipt](../etc/evidence/t485-s27/p10-result.json). P9 pushed b1d5b2237.
-
-P9 completes26/237 residual-file reviews, covering167/1809 initial points;
-211 remain. Five unchanged files reviewed through int31.c;34points/237lines
-retain current scale and dispositions. No repeated build/publication/runtime
-tests for this documentation batch. P8 pushed9799385a6.
-P8 dpmimemr.c restored to XP bytes,4/25 ->0/0: original configuration
-reserves extra DPMI space beyond XMS. Old pool-exhaustion rationale withdrawn.
-Related nt_mem original resize accounting had reversed free-space subtraction;
-real preimage assertion fails, one-expression correction passes. Its increment
-is1point/2lines (3/9 ->4/11), registered X08334 pending residual review.
-Cached full build0, dual26; packageB2039431-E647-4A09-82CB-3FB5336742BF.
-Real memory/DPMI lifecycle, CCPU62 and final-package DOS4GW menu/Escape pass.
-This batch net-3points/-23lines; cumulative net reduction6points/30lines;
-gross restoration7points/33lines. Global nonguest1407files:870byte-identical,
-1171nonerror-identical,236different,1803points/33066lines (26722removed/6344added).
-Seven distinct production files changed since S26 P47 Full33/33; no Full rerun.
-P8 verification and documentation gate passed. Next DIR file modesw.c.
-Side-session work preserved separately from this delivery.
-Guest1746 files exact; archive75 registered hashes match, provenance work remains.
-O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
-require classification before action. [P8 receipt](../etc/evidence/t485-s27/p8-result.json); [P9 review](../etc/evidence/t485-s27/p9-result.json).
-
+Prior S27 P1-P14 evidence remains indexed in the S27 README and receipts.
+P10 fb3fde7c4 was the prior product delivery; P11-P14 were unchanged-source
+reviews. Their original measurements and tests remain historical evidence.
+Parallel package audit identified six original XP files, three NT4 archive
+inputs (AUTOEXEC/CONFIG/EGA.CPI), customized SYSTEM.INI and VS dumpbin.
+Source identification does not complete archive migration. Shared O:/WINNT
+66/75 identity is classified as local overrides and optional materials, not
+nine proven product defects. Five tools declare37 available release materials.
+See package provenance/consumer reports in the S27 evidence index.
 ## S26 Closure Record
 
 [Closure](../etc/evidence/t485-s26/closure.md),

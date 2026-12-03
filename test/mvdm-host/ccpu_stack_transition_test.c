@@ -102,18 +102,32 @@ static void check(int ok, const char *name, int operand, int big)
     }
 }
 
-static void call_case(int operand, int big, int bad)
+static void call_case(int operand, int big, int tss32, int bad)
 {
     IU32 destination[2] = {0, 43};
-    IU32 new_sp = big ? 0x18000 : 0x8000;
+    IU32 new_sp = tss32 ? 0x18000 : 0x8000;
+    IU32 stack_offset = big ? new_sp : (new_sp & 0xffffu);
     IU32 step = operand ? 4 : 2;
     prepare(operand, big, 0);
+    /* TSS determines the loaded ESP; SS.B controls subsequent addressing.
+     * A large byte-granular limit admits the full TSS pointer preflight,
+     * while a 16-bit stack still writes through its low SP. */
+    descriptor(24, 0x40000, 0x1ffff, 0x93, big);
+    SET_TR_AR_SUPER(tss32 ? XTND_BUSY_TSS : BUSY_TSS);
+    if (tss32) {
+        phy_w32(0x1804, new_sp); c_sas_storew(0x1808, 24);
+    } else {
+        c_sas_storew(0x1802, (IU16)new_sp); c_sas_storew(0x1804, 24);
+    }
     /* DPL3 gate to ring0 code, two parameters, 16/32 gate width. */
     phy_w32(0x1028, (8u << 16) | 0x2345);
     phy_w32(0x102c, ((operand ? 0xecu : 0xe4u) << 8) | 2);
     item(operand, 0, 0x4567); item(operand, 1, 0x5678);
     if (bad == 1) descriptor(24, 0x40000, 0xffff, 0x13, big);
-    if (bad == 2) phy_w32(0x1804, 4); /* frame exceeds target stack */
+    if (bad == 2) { /* frame exceeds target stack */
+        if (tss32) phy_w32(0x1804, 4);
+        else c_sas_storew(0x1802, 4);
+    }
     expect_fault = bad;
     if (!setjmp(fault_boundary)) CALLF(destination);
     if (bad) {
@@ -124,21 +138,24 @@ static void call_case(int operand, int big, int bad)
     }
     check(!fault_vector && GET_CPL() == 0 && GET_SS_SELECTOR() == 24 &&
         GET_EIP() == 0x2345 && GET_ESP() ==
-        (big ? new_sp - 6 * step : 0xa5a50000 | (new_sp - 6 * step)) &&
-        read_item(operand, 0x40000 + new_sp - 6 * step) == 0x1234 &&
-        c_sas_w_at(0x40000 + new_sp - 5 * step) == 19 &&
-        read_item(operand, 0x40000 + new_sp - 4 * step) == 0x4567 &&
-        read_item(operand, 0x40000 + new_sp - 3 * step) == 0x5678 &&
-        read_item(operand, 0x40000 + new_sp - 2 * step) ==
+        (big ? new_sp - 6 * step :
+            (new_sp & 0xffff0000u) | ((new_sp - 6 * step) & 0xffffu)) &&
+        read_item(operand, 0x40000 + stack_offset - 6 * step) == 0x1234 &&
+        c_sas_w_at(0x40000 + stack_offset - 5 * step) == 19 &&
+        read_item(operand, 0x40000 + stack_offset - 4 * step) == 0x4567 &&
+        read_item(operand, 0x40000 + stack_offset - 3 * step) == 0x5678 &&
+        read_item(operand, 0x40000 + stack_offset - 2 * step) ==
             (operand ? 0xa5a58000 : 0x8000) &&
-        c_sas_w_at(0x40000 + new_sp - step) == 35,
-        "CALL frame", operand, big);
+        c_sas_w_at(0x40000 + stack_offset - step) == 35,
+        tss32 ? "CALL frame TSS32" : "CALL frame TSS16", operand, big);
 }
 
 static void return_case(int operand, int big, int interrupt, int bad)
 {
     IU32 new_sp = operand ? 0x12348000 : 0x8000;
-    IU32 wanted = big ? new_sp : 0xa5a58000;
+    /* XP IRET/RETF restore SP or ESP by the return frame operand width.
+     * RETF parameter disposal below still uses the destination stack width. */
+    IU32 wanted = operand ? new_sp : 0xa5a58000;
     unsigned stack_index;
     prepare(operand, big, 1);
     if (big) descriptor(24, 0x40000, 0x1ffff, 0xf3, 1);
@@ -164,7 +181,11 @@ static void return_case(int operand, int big, int interrupt, int bad)
             operand, big);
         return;
     }
-    if (!interrupt) wanted += 2 * (operand ? 4 : 2);
+    if (!interrupt) {
+        IU32 adjustment = 2 * (operand ? 4 : 2);
+        wanted = big ? wanted + adjustment :
+            (wanted & 0xffff0000u) | ((wanted + adjustment) & 0xffffu);
+    }
     check(!fault_vector && GET_CPL() == 3 && GET_SS_SELECTOR() == 27 &&
         GET_EIP() == 0x2345 && GET_ESP() == wanted &&
         (!interrupt || (!GET_IF() && !GET_NT() && !GET_VM())),
@@ -181,7 +202,8 @@ int main(void)
     for (operand = 0; operand < 2; ++operand)
         for (big = 0; big < 2; ++big)
             for (bad = 0; bad < 3; ++bad) {
-                call_case(operand, big, bad);
+                call_case(operand, big, 0, bad);
+                call_case(operand, big, 1, bad);
                 return_case(operand, big, 0, bad);
                 return_case(operand, big, 1, bad);
             }

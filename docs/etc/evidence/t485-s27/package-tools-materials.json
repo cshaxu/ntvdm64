@@ -1,0 +1,217 @@
+[
+  {
+    "tool": "tools\\win101-setup\\APPLY.CMD",
+    "materials": [
+      {
+        "name": "PIF.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "HASH.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "SETVER.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "MOUSE.DRV",
+        "exists": true,
+        "line": 25
+      }
+    ],
+    "release_is_assets": true
+  },
+  {
+    "tool": "tools\\win203-setup\\APPLY.CMD",
+    "materials": [
+      {
+        "name": "PIF.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "HASH.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "SETVER.EXE",
+        "exists": true,
+        "line": 25
+      },
+      {
+        "name": "MOUSE.DRV",
+        "exists": true,
+        "line": 25
+      }
+    ],
+    "release_is_assets": true
+  },
+  {
+    "tool": "tools\\win30-setup\\APPLY.CMD",
+    "materials": [
+      {
+        "name": "PIF.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "INI.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "MOUSE.DRV",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "INSIGNIA.386",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "NTVDM64.386",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "SFTCON.SYS",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "SZDD.EXE",
+        "exists": true,
+        "line": 11
+      }
+    ],
+    "release_is_assets": true
+  },
+  {
+    "tool": "tools\\win31-setup\\APPLY.CMD",
+    "materials": [
+      {
+        "name": "HASH.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "MOUSE.DRV",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "PIF.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "INI.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "SZDD.EXE",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "INSIGNIA.386",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "NTVDM64.386",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "exists": true,
+        "line": 11
+      },
+      {
+        "name": "SFTCON.SYS",
+        "exists": true,
+        "line": 11
+      }
+    ],
+    "release_is_assets": true
+  },
+  {
+    "tool": "tools\\win95-launch\\APPLY.CMD",
+    "materials": [
+      {
+        "name": "rmmcmp95.386",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "ioscmp95.sys",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "ioscmp95.386",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "pdbcmp95.386",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "compat95.sys",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "PIF.EXE",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "INI.EXE",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "MOUSE.DRV",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "SETVER.EXE",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "INSIGNIA.386",
+        "exists": true,
+        "line": 13
+      },
+      {
+        "name": "NTVDM64.386",
+        "exists": true,
+        "line": 13
+      }
+    ],
+    "release_is_assets": true
+  }
+]

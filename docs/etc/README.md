@@ -1,5 +1,13 @@
 # Supporting Material
 
+[S27 package provenance](evidence/t485-s27/package-provenance-review.md) identifies original media and remaining NT4 archive inputs.
+[S27 package consumers](evidence/t485-s27/package-consumers-review.md) distinguishes local overrides, optional materials and actual tool inputs.
+
+[S27 P15 ordered CPU/video review](evidence/t485-s27/p15-review.md) records parallel review and the final-package checkpoint.
+[Operand review](evidence/t485-s27/p15-operands-review.md),
+[memory/continuation review](evidence/t485-s27/p15-memory-review.md) and
+[return/video review](evidence/t485-s27/p15-video-review.md) retain individual source contracts and corrected prior assumptions.
+
 [S26 main integration](evidence/t485-s26/p22-main-integration.md) records the owner-directed merge, final-package verification and independent-worktree preservation.
 
 [S26 dialog creation review](evidence/t485-s26/dlgbegin-review.md) records file55 point dispositions, original line restoration and P23 targeted delivery.

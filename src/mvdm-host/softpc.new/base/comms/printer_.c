@@ -1,7 +1,6 @@
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #else  // !NEC_98
-#line 3
 
 #include "insignia.h"
 #include "host_def.h"

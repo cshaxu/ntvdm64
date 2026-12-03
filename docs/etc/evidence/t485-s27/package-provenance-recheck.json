@@ -1,0 +1,83 @@
+{
+  "bin86": [
+    {
+      "archive": "WINNT/SYSTEM32/CTL3DV2.DLL",
+      "current_source": "src/mvdm-guest/bin86/ctl3dv2.dll",
+      "bytes": 27200,
+      "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
+      "archive_equal": true,
+      "git_blob": "81af05a6f9d8b234c2a44333dae6c50aef42fea1"
+    },
+    {
+      "archive": "WINNT/SYSTEM32/LANMAN.DRV",
+      "current_source": "src/mvdm-guest/bin86/lanman.drv",
+      "bytes": 221600,
+      "sha256": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02",
+      "archive_equal": true,
+      "git_blob": "0896be7c61181ce5b85dc09cea2cc94a6fc78a57"
+    },
+    {
+      "archive": "WINNT/SYSTEM32/NETAPI.DLL",
+      "current_source": "src/mvdm-guest/bin86/netapi.dll",
+      "bytes": 108464,
+      "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a",
+      "archive_equal": true,
+      "git_blob": "1699851218ae28f61cb2d4d3dd0865f35e4cfb19"
+    }
+  ],
+  "vdmexts": {
+    "archive_sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+    "history_commit": "c42616917^",
+    "history_path": "src/mvdm-host/vdmexts/obj/i386/vdmexts.dll",
+    "history_equal": true,
+    "history_sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+    "upstream_revision": "5e4619ab61c2aa76151e03973cce340be2933e61",
+    "upstream_path": "nt/private/mvdm/vdmexts/obj/i386/vdmexts.dll",
+    "upstream_equal": true,
+    "upstream_sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+    "local_candidates": [
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\others\\windbg6.6\\nt4chk\\vdmexts.dll",
+        "bytes": 100380,
+        "sha256": "657161a6515f0870ad69426906af83212c683d0a8bc78faf6eb8f9701ee01457",
+        "equal": false
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\others\\windbg6.6\\nt4fre\\vdmexts.dll",
+        "bytes": 100380,
+        "sha256": "acd9c04557eea8421992b9e759dd89c9c533169b3748794d8e96e941eff0a368",
+        "equal": false
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\others\\windbg6.6\\w2kchk\\vdmexts.dll",
+        "bytes": 107036,
+        "sha256": "a3490c6ff5b8387603b7aece0d6a6014a6b520ab2fafa0e34d3f7a7d2231fa6b",
+        "equal": false
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\others\\windbg6.6\\w2kfre\\vdmexts.dll",
+        "bytes": 106524,
+        "sha256": "7622c9cb914c7db64e5131730309556ec7026fce5557915d9523c6f5a141c2be",
+        "equal": false
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\others\\windbg6.6\\winxp\\vdmexts.dll",
+        "bytes": 116224,
+        "sha256": "f1f4b2c88a396fd707a1f50c31667227127bc86f731ec4f907fc06bf413fd7b5",
+        "equal": false
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\nt\\private\\mvdm\\vdmexts\\obj\\i386\\vdmexts.dll",
+        "bytes": 230912,
+        "sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+        "equal": true
+      },
+      {
+        "path": "O:\\repos.external\\opennt-src-2\\binaries\\nt\\system32\\vdmexts.dll",
+        "bytes": 127248,
+        "sha256": "38f7093b7d49df43f09f7e4181e6cd2c653586e677cc77ea75d7d3a503136297",
+        "equal": false
+      }
+    ]
+  }
+}
