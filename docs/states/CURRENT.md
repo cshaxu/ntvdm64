@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S26** (Ordinary Mode, main worktree).
 S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
-S26 source review77/99; delivery77/99; S27 follows its closure.
+S26 source review78/99; delivery78/99; S27 follows its closure.
 
 ## Active Packet
 
@@ -32,9 +32,9 @@ S26 source review77/99; delivery77/99; S27 follows its closure.
 ## S26 Progress
 
 S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
-Source review77/99files,535/881historical rows plus16replacement points;
-346initial rows unreviewed.282whole restorations verified,0local restorations;
-266S26 residual decision rows;3excluded-arm measurement corrections.
+Source review78/99files,541/881historical rows plus16replacement points;
+340initial rows unreviewed.286whole restorations verified,0local restorations;
+268S26 residual decision rows;3excluded-arm measurement corrections.
 P25 files58-60 source review complete: dlgmgr2 10/25 ->4/19, dlgmgrc6/6 ->0/0,
 dmmnem7/22 ->3/18. Cached build0,dual26,controls42/42 and real SOL Options passed.
 P26 files61/62 delivered: edecrare.c10/10 ->0/0; editec.c13/81 ->4/58. SDK pointer declarations restored; only proved native integration residuals remain.
@@ -43,9 +43,10 @@ P28 files68-74 source reviewed: hdata/lb1 boundaries documented; sixteen whole p
 P29 file75 source review complete: ntcftxt.h14/1338 ->10/1305; cached build0, dual26, three class gates and real SOL passed.
 P30 file76 source review complete: ntstubs.c30/2236 ->17/2221; cached build0, dual26, native controls and real SOL passed.
 P31 file77 source reviewed: res.rc4/89 ->3/13;41 exact XP resource dependencies restored; cached build0, dual26 and targeted verification passed.
-Current non-mvdm610points/28387lines across63differing files of323.
-Verified source reduction268/4521; local0/0; separate measurement correction3/12.
-Latest verified package: P31,8EB61FE4-8183-42D6-9CE8-7B2A415D6299. Cached build0,dual26,controls42/42,real SOL and41 original resource loads passed; [receipt](../etc/evidence/t485-s26/p31-result.json). P22 Full33/33 remains its package checkpoint. File78 rtlinit.c is next; no Full until all99 files complete.
+P32 file78 source reviewed: rtlinit.c6/11 ->2/6; cached build0,dual26,controls42/42 and real SOL passed.
+Current non-mvdm606points/28382lines across63differing files of323.
+Verified source reduction272/4526; local0/0; separate measurement correction3/12.
+Latest verified package: P32,35147A3E-D86B-4B5C-9D26-FEB6A4C17DF7. Cached build0,dual26,controls42/42 and real SOL passed; [receipt](../etc/evidence/t485-s26/p32-result.json). P22 Full33/33 remains its package checkpoint. File79 usercli.h is next; no Full until all99 files complete.
 P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -254,10 +255,10 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Current non-guest census:1396files,857byte-identical,1158nonerror-identical,
-238different,1984points/34846lines (28184removed/6662added), including delivered P31 and separate PCM repair67ff9c46f (+0points/+13lines). P31 restores41 exact XP image dependencies.
-Registered source hashes synchronized through file77; original guest1746 files unchanged.
+238different,1980points/34841lines (28184removed/6657added), including delivered P32 and separate PCM repair67ff9c46f (+0points/+13lines).
+Registered source hashes synchronized through file78; original guest1746 files unchanged.
 Relative to main S25 P63: +56files,+59byte-identical,+92nonerror-identical,
--36different,-271points/-4520lines. S26 verified source reduction268/4521, PCM +0/13 and
+-36different,-275points/-4525lines. S26 verified source reduction272/4526, PCM +0/13 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 

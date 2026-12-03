@@ -2622,12 +2622,12 @@ X07853,src/non-mvdm/windows/core/ntuser/client/res.rc,insert,14,14,0,2,pending-d
 X07854,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,29,31,1,2,pending-decision,P31 res-review.md: original includes restored; RC IDs use existing ABI. Direct CVT1100 duplicate STRING:1/VERSION:1 proves two remaining resource-owner omissions.
 X07855,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,72,75,7,1,pending-decision,P31 res-review.md: original includes restored; RC IDs use existing ABI. Direct CVT1100 duplicate STRING:1/VERSION:1 proves two remaining resource-owner omissions.
 X07856,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,140,136,72,1,restored-verified,"P31: restore complete original41 image resources and raw-byte XP materials; resource compiler/link trial passed; cached build0, dual26, native controls and real SOL Options passed."
-X07857,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,16,16,1,4,unreviewed,
-X07858,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,18,21,1,1,unreviewed,
-X07859,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,322,325,0,1,unreviewed,
-X07860,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,333,333,0,1,unreviewed,
-X07861,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,352,353,0,1,unreviewed,
-X07862,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,364,366,0,1,unreviewed,
+X07857,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,16,16,1,3,pending-decision,P32 rtlinit-review.md: modern heap/TEB/lock binding preserves original full algorithms; original ntimage declarations duplicate SDK IMAGE types in both actual profiles. Redundant forced nt.h include removed.
+X07858,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,18,20,1,1,pending-decision,P32 rtlinit-review.md: modern heap/TEB/lock binding preserves original full algorithms; original ntimage declarations duplicate SDK IMAGE types in both actual profiles. Redundant forced nt.h include removed.
+X07859,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,322,325,0,1,restored-verified,"P32: original DBG arm heights restored with existing #error; redundant line marker removed. Original conditions and 308 matched diagnostic lines verified; cached full build0,dual26,native controls and real SOL Options passed."
+X07860,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,333,333,0,1,restored-verified,"P32: original DBG arm heights restored with existing #error; redundant line marker removed. Original conditions and 308 matched diagnostic lines verified; cached full build0,dual26,native controls and real SOL Options passed."
+X07861,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,352,353,0,1,restored-verified,"P32: original DBG arm heights restored with existing #error; redundant line marker removed. Original conditions and 308 matched diagnostic lines verified; cached full build0,dual26,native controls and real SOL Options passed."
+X07862,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,364,366,0,1,restored-verified,"P32: original DBG arm heights restored with existing #error; redundant line marker removed. Original conditions and 308 matched diagnostic lines verified; cached full build0,dual26,native controls and real SOL Options passed."
 X07863,src/non-mvdm/windows/core/ntuser/client/usercli.h,insert,18,18,0,11,unreviewed,
 X07864,src/non-mvdm/windows/core/ntuser/client/usercli.h,replace,21,32,4,2,unreviewed,
 X07865,src/non-mvdm/windows/core/ntuser/client/usercli.h,delete,26,35,5,0,unreviewed,

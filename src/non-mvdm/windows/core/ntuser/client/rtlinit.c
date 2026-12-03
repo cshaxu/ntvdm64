@@ -13,7 +13,6 @@
 
 #define MOVE_TO_RTL
 
-#include "nt.h"
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_user_capture_bindings.h"
 #line 17
@@ -322,15 +321,17 @@ PVOID AllocLookasideEntry(
 #if DBG
 #error DIVERGENCE: original configuration not selected.
 #endif // DBG
-#line 322
         if ((pEntry = UserLocalAlloc(0, pla->EntrySize)) == NULL)
             return NULL;
         }
     RtlZeroMemory(pEntry, pla->EntrySize);
 #if DBG
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
 #endif // DBG
-#line 333
 
     return pEntry;
 }
@@ -350,7 +351,6 @@ void FreeLookasideEntry(
 #if DBG
 #error DIVERGENCE: original configuration not selected.
 #endif // DBG
-#line 352
 
     //
     // If the pEntry was from zone, then free to zone
@@ -363,7 +363,6 @@ void FreeLookasideEntry(
 #if DBG
 #error DIVERGENCE: original configuration not selected.
 #endif // DBG
-#line 364
         UserLocalFree(pEntry);
     }
 }
