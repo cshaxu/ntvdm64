@@ -9,8 +9,8 @@ directory to compile it.
 The owner requested this location and the optional boot-logo feature on
 2026-10-25. This is separate from the active WOW32 packet. Do not modify the
 host components or original NTIO/NTDOS to build/use it.
-The already adapted installation's VMM32 consumer bindings remain necessary;
-this driver is not a complete DOS 7 implementation.
+Original VMM32 runs with the separate IOSCMP95, PDBCMP95 and RMMCMP95
+external adapters. This driver is not a complete DOS 7 implementation.
 
 ## Build
 
@@ -47,24 +47,9 @@ patching its instructions or reserved data. Existing private diagnostic
 queries E795/E797/E798/E799/E79A/E79B are preserved. Hardware disk boot,
 arbitrary DOS 7 callers and full reboot/TSR history are not supplied.
 
-Historical RMM-bound installations used private E79C in `rmm.inc`.
-patch95 no longer prepares or restores those bindings; current win95-launch
-uses rmmcmp95.386 with original RMM.PDR. The retained E79C provider remains
-for that historical ABI. The returned immutable-layout view describes 26 drive-letter
-slots with no eligible raw block devices, plus a terminal private DDT node.
-It does not describe whether those letters exist as DOS file-level drives;
-it is not a global AH=52 hook, shadow working directory, or sector-I/O success.
-Original RMM initialization and per-drive rejection use their existing paths.
-The NTDOS DPB list only populates drive/unit/link fields; its per-drive query
-uses placeholder driver addresses. These cannot be exposed as callable DOS7
-block drivers. Ordinary file access and original DOS data remain unchanged.
-
-Historical source and extractor provenance is recorded in
-[provenance.json](provenance.json). The current four assembly input hashes
-are in `assets/release/addon-manifest.json`.
-The original COM-provider composition has been flattened into this single
-portable NASM source. Its private ABI comments and implementation remain;
-the source includes no original Microsoft machine code.
+The obsolete private RMM E79C provider has been removed with the offline
+patching workflow. Original RMM uses the separate rmmcmp95.386 provider.
+The existing E79C/95AB boot-logo diagnostic remains owned by bootlogo.inc.
 
 ## Optional startup artwork
 

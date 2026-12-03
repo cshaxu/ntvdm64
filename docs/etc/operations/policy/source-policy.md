@@ -564,3 +564,35 @@ The archive and Microsoft source mirrors remain unchanged. Private test
 copies may receive version-table data through the original utility's CLI;
 no SETVER instructions are patched. See the bounded
 [verification](../../evidence/setver-xp-launch-profiles.md).
+
+### Owner-directed CurrentPDB external-adapter prototype (2026-12-03)
+
+Following the seven-site VMM32 research, the owner requests implementing and
+trying the independent PDBCMP95 VxD. This admits read-only original-code
+analysis, independently authored cache-data and registered-callback adapters,
+and isolated CCPU40 guest tests. It does not modify original instructions,
+NTDOS/NTIO, O:/WINDOWS, or published launch packages. No backups are created.
+The diagnostic prototype is not a release replacement; the main S27 packet
+is unchanged. See the [research and experiment evidence](../../evidence/win95-currentpdb-external-study.md).
+
+### Owner-directed CurrentPDB delivery (2026-12-03)
+
+The owner extends the prototype authorization to complete, build and publish
+PDBCMP95, remove all remaining forward VMM32 patches, update win95-launch,
+and update O:/WINDOWS to the tested package for manual acceptance. This
+supersedes the prototype-only deployment restriction above. Restore only
+identity-verified original contents; original instructions remain unchanged
+both on disk and at runtime. No backups are created. Preserve unrelated
+main-session work and user-owned installation files. The main S27 packet
+remains unchanged.
+
+### Owner-directed offline patcher retirement (2026-12-03)
+
+The owner explicitly retires the offline Win95 patch utility, its dedicated
+sources, tests, build/publication entries and launcher references. The earlier
+offline patching exceptions above are historical, not current admission.
+win95-launch must not inspect, hash or validate any original Windows kernel
+file. It must not rewrite VMM32, KRNL386 or RMM. Runtime external adapters
+remain separately owned; their existing qualified service hooks are unchanged.
+The obsolete private RMM provider with no current consumer is removed too.
+See [retirement and PROMPT diagnosis](../../evidence/win95-patcher-retirement.md).

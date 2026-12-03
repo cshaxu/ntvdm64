@@ -1,0 +1,29 @@
+# PDBCMP95
+
+Independent external CurrentPDB adapter for the registered Windows 95 VMM32
+and original XP NTDOS layout. No original instructions are rewritten, and
+CurrentPDB is never mirrored over the DTA segment word.
+
+`build.cmd` builds and publishes through the shared addon producer into
+`assets/release/pdbcmp95.386`. An optional output filename builds and copies
+only this driver. The stable build cache is `build/.ninja/addon/pdbcmp95`.
+
+Three identity-qualified initialization hooks correct VMM, DOSMGR and VWIN32
+cached data pointers from NTDOS+330h to NTDOS+332h. Registered INT 2F and V86
+callbacks handle termination, DOSKey and application ownership using the
+real CurrentPDB. DOSKey retains the original repeated `exit` command.
+The qualified DOSMGR debug-menu selection displays the PSP parent chain and
+full PSP contents through VMM debug output services. Other callers chain to
+the original services. Unknown or incomplete initialization stops Windows
+through Fatal_Error_Handler; it never silently continues partially adapted.
+
+Diagnostic device ID 7FE3h returns EAX=PDBP, EBX=readiness, ECX=faults,
+EDX=PSP-service calls, ESI=initialization stage. Readiness bits 1/2/4 identify
+VMM/DOSMGR/VWIN32 caches, 8/16 the callback registrations, and 32 the debug
+input hook. Expected final readiness is 63 with zero faults. The release
+contains no test-only mutation API; PDB_TEST_API is confined to isolated
+fixture builds.
+
+The driver is bound to the registered original, not arbitrary Win95 builds.
+Static provenance and experiment history are in the
+[research](../../../docs/etc/evidence/win95-currentpdb-external-study.md).

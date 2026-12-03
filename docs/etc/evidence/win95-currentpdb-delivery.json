@@ -1,0 +1,346 @@
+{
+  "status": "delivered; owner manual acceptance pending",
+  "originalInstructionsPatched": false,
+  "driver": {
+    "acceptance": "candidate",
+    "file": "pdbcmp95.386",
+    "id": "pdbcmp95",
+    "source": "src/addon/pdbcmp95-386/pdbcmp95.asm",
+    "sourceSha256": "878EDC88F7728B6335CD54774A784035F1CC88B659BEEE3BA38EB0C56EABDFAA",
+    "validation": "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending",
+    "sha256": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"
+  },
+  "matrix": [
+    {
+      "readiness": [
+        1346520144,
+        63,
+        0,
+        4015,
+        6
+      ],
+      "case": "dos0-multi0",
+      "result": "pass",
+      "dos": {
+        "A.END": [
+          1,
+          3,
+          5682,
+          670,
+          5683,
+          5402,
+          18448
+        ],
+        "B.END": [
+          1,
+          2,
+          5682,
+          670,
+          5683,
+          5682,
+          18448
+        ]
+      },
+      "yieldChecks": 1000,
+      "productionDriver": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"
+    },
+    {
+      "readiness": [
+        1346520144,
+        63,
+        0,
+        4319,
+        6
+      ],
+      "case": "dos0-multi1",
+      "result": "pass",
+      "dos": {
+        "A.END": [
+          1,
+          3,
+          5682,
+          670,
+          5683,
+          5402,
+          18448
+        ],
+        "B.END": [
+          1,
+          2,
+          5682,
+          670,
+          5683,
+          5682,
+          18448
+        ]
+      },
+      "yieldChecks": 1000,
+      "productionDriver": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"
+    },
+    {
+      "readiness": [
+        1346520144,
+        63,
+        0,
+        4130,
+        6
+      ],
+      "case": "dos1-multi0",
+      "result": "pass",
+      "dos": {
+        "A.END": [
+          1,
+          3,
+          5682,
+          670,
+          5683,
+          5402,
+          18448
+        ],
+        "B.END": [
+          1,
+          2,
+          5682,
+          670,
+          5683,
+          5682,
+          18448
+        ]
+      },
+      "yieldChecks": 1000,
+      "productionDriver": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"
+    },
+    {
+      "readiness": [
+        1346520144,
+        63,
+        0,
+        4075,
+        6
+      ],
+      "case": "dos1-multi1",
+      "result": "pass",
+      "dos": {
+        "A.END": [
+          1,
+          3,
+          5682,
+          670,
+          5683,
+          5402,
+          18448
+        ],
+        "B.END": [
+          1,
+          2,
+          5682,
+          670,
+          5683,
+          5682,
+          18448
+        ]
+      },
+      "yieldChecks": 1000,
+      "productionDriver": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"
+    }
+  ],
+  "currentPublishedHostCase": {
+    "case": "dos0-multi1",
+    "yieldChecks": 1000,
+    "productionDriver": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+    "readiness": [
+      1346520144,
+      63,
+      0,
+      4268,
+      6
+    ],
+    "result": "pass",
+    "dos": {
+      "B.END": [
+        1,
+        2,
+        5682,
+        670,
+        5683,
+        5682,
+        18448
+      ],
+      "A.END": [
+        1,
+        3,
+        5682,
+        670,
+        5683,
+        5402,
+        18448
+      ]
+    }
+  },
+  "currentHostPublication": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "C23B57772E42E67A3216C1BFEC640B240675831DE03FE5A7AD19C2AA06570B6C",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "86E7756991DA76EFF2698EEA6F427309DCD1E22E7BA6ABD84C1CD2A66753E83F"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "9FF6574AF04D9C1DD14D23820D82482FCCAF76DCD3C4A9FA1104CE632FC32ACB",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "71B19AED568B1B5236AAE4B584CEDDFE97FAA4139B8E1292E59CBCF8F6D01853"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "D19A9E3156E4597ED9EAD8E6904E765D530BB942D6F0AD9DD2AE9F9D8DAE371F",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "2836B68798BEA4CA3B57D1676BDD096CE2233BD5BB7287394F48F3BABBC454FB"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "03031DF6AD2F700D0D0A566E80FD6FFFAB54261BE2B8DF6CAB499CA52D62A703",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "3BB6945BE46A287851AC4BE0E56389C848281F4075E516D2E548E067D6B81809"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "05BB7101FFC1A7E1A5D8B8208CD84BA650D1EE6010ED653A92E32B8568017B3B",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "50642D36EC1822DEEF32C31A95B6A8F9BFDB34ABB8C8AADDDBC90AB2E81B4470"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "9B14350595DD6EC883EBF17D2A52FABD509BB2B6E457C33712B935A58B9E0549",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "A67E76297572AA742194703C40E535884127977840ABA24774A81E985C2C2319"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "7A20BB8DAB360BE50B9FD6DE38853EA8977002162DC74E6202013ADB6EB94B79",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "B86EA82F608144A4EE7BB3C409EE8F44AA77B8865F79F8E22DE69C7317D02CCC"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "649560D3CF4A38025EFE8E43A055ABE606402113033BD9A257F18D15B40793AA",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "82B30780A1A0EB4079837AAEBD5B0E4ADD258BC65DA39EDAA0F1FB0A6FE8691A"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "5D894B33F2C68FFFE478887CFD2636F1CC244F87A32B6E5AABF61DC3D45B6ADE",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "EA1D251A70ADFC71899897B31DFA48C14D9820D11A70152ABC1CACF1212AE094",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "E5ADA98473385CE8556456E6DFFFBAFF0C5FEB9670943D378616D5F35E00D0C6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "EA1C461F6774199B0AD922349258A159FDA1F9CFA1D383ED18AFCFE9B5CCA8D2",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "D5963899BF10B0D55393720A870F7C5EE6A1E6919557F3831BC4C1DFABC287A4"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "CB8FA3F90D256DBC4E070FE051EEAF99A3E9885836125DFECD10562662F653A9",
+      "Machine": 332,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "8CE7FB57185E933EC0E0CF2E558F5D30DCD34E5496FC7CA5BF41509616576A4A"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "ECC35F49749896C27F9BC3932DE64131CD405EB9511379F200DE77444E40CC62",
+      "Machine": 34404,
+      "PackageId": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+      "InputSha256": "AC48C2134E043D7A09A20C7E0DCCE183EEC8D44EB944C8309A41257288567684"
+    }
+  ],
+  "restoration": {
+    "result": "pass",
+    "packedSha256": "920e45ca83eb42d91b79155a371bdefba903c0159a5306c449e980b4051edc2b",
+    "expandedSha256": "bae0a8c385da1e1e5f0df920e54ed0fcb72ef1255234763b7aa8a0a643af1c0c",
+    "forwardPatches": 0,
+    "originalOperands": 7
+  },
+  "releasedPackageRoundtrip": {
+    "vmm32": "920E45CA83EB42D91B79155A371BDEFBA903C0159A5306C449E980B4051EDC2B",
+    "result": "pass",
+    "backupFiles": 0,
+    "steps": [
+      "APPLY",
+      "REAPPLY",
+      "UNAPPLY",
+      "FINALAPPLY"
+    ],
+    "preserved": {
+      "SYSTEM/MOUSE.DRV": "554F558F3C729BF9607D4B3D95C6550BBA9AB0629D888C729AB398BC3234EA9D",
+      "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+      "SYSTEM/IOSUBSYS/RMM.PDR": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "SYSTEM/KRNL386.EXE": "716E9F4E5A2C33F7221F550750FCF46190C8D6C6A6766C3D791EBC897D569C77"
+    }
+  },
+  "userInstallation": {
+    "preexistingBackupsPreserved": {
+      "O:\\WINDOWS\\STRTMENU\\PROGRAMS\\MS-DOS~1.PIF.W95PROMPT.BAK": "8819C9E193A042E4C7EC5994EB5C395FAAB0C4442C1C904DC13AD214C039B2C5",
+      "O:\\WINDOWS\\WININIT.BAK": "E4B40E67C4F7C732C5B88C709D80469FAF6509C905F4C1C92D1AB6A5CC990DD8"
+    },
+    "dosonly": 0,
+    "files": {
+      "PATCH/MOUSE.DRV": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+      "PATCH/pdbcmp95.386": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+      "SYSTEM/VMM32.VXD": "920E45CA83EB42D91B79155A371BDEFBA903C0159A5306C449E980B4051EDC2B",
+      "PATCH/NTVDM64.386": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+      "PATCH/compat95.sys": "84671AC703C342495A89FC37F355C656B570DC7B377F78DEB44229711C451701",
+      "PATCH/ioscmp95.sys": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+      "PATCH/rmmcmp95.386": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "PATCH/KRNLEXEC.SYS": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9",
+      "PATCH/PIF.EXE": "67F71EC40E191C7D2C6F545646F52DF060AC194954C00F7A457A903B84D5610A",
+      "PATCH/INI.EXE": "8AC4DC82F7ABF8ADA0DB31A09961027BE5E03CDE4FD547797064642A1AD57784",
+      "PATCH/INSIGNIA.386": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+      "PATCH/ioscmp95.386": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D",
+      "SYSTEM/IOSUBSYS/RMM.PDR": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "SYSTEM/MOUSE.DRV": "554F558F3C729BF9607D4B3D95C6550BBA9AB0629D888C729AB398BC3234EA9D",
+      "SYSTEM/KRNL386.EXE": "716E9F4E5A2C33F7221F550750FCF46190C8D6C6A6766C3D791EBC897D569C77"
+    },
+    "multitask": true,
+    "root": "O:\\WINDOWS",
+    "userLogoPreserved": true,
+    "backupFilesCreated": 0,
+    "result": "pass"
+  },
+  "configuredSetverSha256": "ED91353350FA6160E82C4CE591CD2A481C79E7BE57BA275F2E3CC681161178C4",
+  "knownLimits": [
+    "Win95 exit code 1 retained; normal shutdown not claimed",
+    "Debug menu callback/output tested in instruction fixture, not interactive debugger UI",
+    "W4 expanded bytes match original; compressed representation is reconstructed"
+  ],
+  "evidenceRoot": "build/pdb-external-study"
+}

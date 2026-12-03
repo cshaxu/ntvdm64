@@ -39,6 +39,23 @@ interrupt_return:
  popf
  retf
 multiplex:
+ cmp ax,0e7a4h
+ jne .not_vector_provider
+ cmp byte [cs:initialized],1
+ jne .provider_unavailable
+ cmp byte [cs:rmd_ready],0
+ jne .provider_unavailable
+ push cs
+ pop es
+ mov bx,d_readvec
+ mov di,d_restorevec
+ mov cx,1
+ mov ax,4956h
+ iret
+.provider_unavailable:
+ mov ax,0ffffh
+ iret
+.not_vector_provider:
  cmp ax,0e79ah
  jne .not_disk_query
  push cs
@@ -560,7 +577,6 @@ k_int16_entry:
  push cs
  push word k_return_hook
  jmp far [cs:k_old16]
-%include "rmm.inc"
 resident_end:
 ; Discardable initialization. Do not use process-only AH31/AH49 services.
 init:
@@ -624,7 +640,7 @@ init:
  mov [k_old16],eax
  mov word [es:16h*4],k_int16
  mov [es:16h*4+2],cs
- mov word [es:2fh*4],rmm_dispatch
+ mov word [es:2fh*4],root_dispatch
  mov [es:2fh*4+2],cs
  popf
  mov [r_rrs_rmd+2],cs

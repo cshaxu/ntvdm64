@@ -1,81 +1,48 @@
 # Win95 launch tools
 
-`APPLY.CMD` prompts for the installed Windows 95 directory and prepares it.
-It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS`, `rmmcmp95.386` and one `WIN.CMD`
-into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled. rmmcmp95.386 is always enabled.
+Run `APPLY.CMD`, enter the installed Windows 95 directory, then launch
+`PATCH\WIN.CMD`. The two prompts select DOSONLY (0 host commands, 1 guest
+DOS) and NTVDM64 multitask payloads (0 enabled, 1 disabled). Defaults are 0.
+Do not reconfigure a running installation.
 
-Run the installed `PATCH\WIN.CMD` to choose DOSONLY (`0` host commands,
-`1` guest DOS), then whether to enable NTVDM64.386 multitask payloads (`0` yes, `1` no).
-These choices are independent. Each launch generates `CONFIG.NT`,
-`AUTOEXEC.NT` and one `WIN.PIF`, using the same staging and comment-toggle
-approach as win31-setup. Windows 95 has no Standard/Enhanced choice.
-Unrelated SYSTEM.INI entries are preserved. Invalid choices or configuration
-errors stop before launch. Do not reconfigure a running installation.
+APPLY does not inspect, hash, validate, rewrite or replace Windows kernel
+files. VMM32.VXD, KRNL386.EXE and RMM.PDR remain entirely caller-owned.
+Use the original installed Windows files with the external adapters.
+External KRNLEXEC.SYS, rmmcmp95.386, ioscmp95.sys/386 and pdbcmp95.386 supply
+the corresponding compatibility. INSIGNIA.386 is always enabled;
+NTVDM64.386 is independently selectable. The other compatibility VxDs are
+always enabled. No external IOS.VXD is needed.
 
-Package runtime uses only CMD and released addon tools. Materials come from
-`assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE.DRV`,
-`SETVER.EXE`, `HASH.EXE` and the three VxD drivers. The existing identity-checked preparation of
-`SYSTEM\VMM32.VXD`, its adjacent
-`.BAK` recovery copies are retained. The released SETVER is the byte-identical
-XP SP3 original from `assets/winnt.zip`. APPLY copies it to PATCH and invokes
-that copy through run16 twice, with its PATCH directory followed by
-`WIN.COM 7.0` and `VMM32.VXD 7.0`. SETVER updates its own version table;
-patch95 no longer edits SETVER. CONFIG.NT loads the configured private copy
-at the next DOS session startup. Both commands must succeed before APPLY
-replaces the installed VMM and mouse files.
-KRNLEXEC.SYS replaces the former KRNL386 NE-pointer patch. The kernel stays
-original; the driver loads after HIMEM and before other compatibility drivers.
-Use an original kernel input. This package does not restore earlier kernel
-patches automatically or consume an unrelated KRNL386.EXE.BAK.
-Unapply older packages with their matching tools before adopting this version.
-rmmcmp95.386 replaces the former RMM file patch. The original
-`SYSTEM\IOSUBSYS\RMM.PDR` remains byte-identical; APPLY and UNAPPLY do not
-create, consume or remove its backup. Supported original SHA256:
-`209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
-Other identities, including an already patched RMM, stop APPLY before changes.
-The VxD uses VMM's documented Exec_Int service hook to answer only the
-recognized RMM DOS7 metadata query pair with a private empty block-device
-view. It does not rewrite RMM instructions in memory. Ordinary DOS metadata
-and other callers are unchanged. This file-level NTDOS profile does not
-supply raw DOS7 block devices. See the component README for precise limits.
+The released SETVER.EXE is the original XP SP3 file. APPLY copies it into a
+short-lived preparation directory and runs its own CLI through run16 to add
+WIN.COM 7.0 and VMM32.VXD 7.0, then installs the configured copy into PATCH.
+No SETVER binary patching is performed. CONFIG.NT loads that private copy.
 
-Mouse setup itself does not edit `SYSTEM.INI`. The tool reads only the
-`[boot]` `mouse.drv` value, resolves its active driver, and replaces that file
-in place with the released driver. The original is retained beside it as
-`<active-driver>.BAK`. Missing, ambiguous, or non-existent active
-driver settings are refusals rather than a fallback to an unused `MOUSE.DRV`.
+Mouse support is loaded from PATCH\MOUSE.DRV through the SYSTEM.INI boot
+entry. The existing system mouse file is not overwritten. PATCH\MOUSE.REF
+stores only the prior INI value so UNAPPLY can restore the reference.
 
-If `PATCH\LOGO.SYS` exists, WIN.CMD enables it as startup artwork. The image
-is supplied by the user and is not part of the release. The tool does not
-modify the system DOS Prompt PIF or the Start menu PIF.
+No backups are created or consumed. Repeated APPLY updates the owned payloads
+and retains the original mouse reference. Preparation failure is reported;
+completed changes remain available for inspection. UNAPPLY removes the owned
+configuration and named payloads, restores the mouse reference when still
+selected, and retains original core files and unrelated PATCH files. It does
+not restore old backups or recursively delete PATCH. A user LOGO.SYS is
+preserved and used by WIN.CMD when present.
 
-UNAPPLY removes the dynamic launcher's three device entries, or restores the
-original SYSTEM.INI backup from the retired standalone multitask installer when present,
-then reads the active mouse path from `SYSTEM.INI` and restores each backup
-that exists, without hash checks. It deletes the entire `PATCH` directory, including user files
-and LOGO.SYS; missing backups are skipped. No journal is created or required.
+WIN.CMD generates CONFIG.NT, AUTOEXEC.NT and WIN.PIF for each selection.
+It preserves unrelated SYSTEM.INI entries and DOS Prompt/Start menu PIFs.
+KRNLEXEC loads after HIMEM; IOSCMP95.SYS loads after COMPAT95.SYS.
+The package uses CMD and released native tools only. Build/publish PDBCMP95
+with `src/addon/pdbcmp95-386/build.cmd`.
 
-Acceptance is the four DOSONLY/multitask combinations, not merely generation
-of four files. DOSONLY=0 with both drivers must support independent host
-payloads in two DOS VMs. With NTVDM64.386 disabled and DOSONLY=0, native CUI
-shell-out suspends guest Windows and uses fullscreen text. DOS programs instead
-reenter the existing worker and retain windowed guest VM multitasking.
-INSIGNIA.386 remains loaded in both cases. Verify scheduling by child type,
-not by treating the entire profile as blocking.
-DOSONLY=1 keeps guest execution regardless of multitask selection; an unsupported
-native executable must not silently become a host payload. Each applicable
-path is checked for mouse movement/clicks, DOS-window/fullscreen transitions,
-editor interaction/save/exit and return. Script fixtures use a run16 shim and
-cannot establish these runtime results. Current evidence is in the active S.
-
-The standalone win-multitask package is retired. Driver deployment is owned by
-APPLY.CMD and configuration by the installed WIN.CMD --install/--remove,
-matching win31-setup's dynamic launcher model. No new MULTITASK.INI backup,
-hash or staging records are generated. UNAPPLY accepts existing original INI
-backups only for removal of old installations; it does not call another tool.
+Verification distinguishes launcher generation, actual APPLY/UNAPPLY, and
+real CCPU guest execution. Win95 retains the known exit-code-1 boundary;
+normal shutdown is not claimed. Diagnostic test APIs are absent from the
+released PDBCMP95 image.
 
 The launch profile uses a compact DOS environment by default for original
-Win95 sound-driver compatibility. It retains COMSPEC, SYSTEMROOT, WINDIR,
+Win95 sound-driver compatibility. It retains COMSPEC, PROMPT, SYSTEMROOT, WINDIR,
 WINBOOTDIR, PATH, TEMP, TMP, BLASTER and SOUND; AUTOEXEC then applies the
 installation paths. Other inherited variables are cleared in the guest only.
 The host launcher's environment is unchanged. Native commands invoked later
@@ -90,5 +57,5 @@ This is a launch configuration change, not a patch to guest driver binaries.
 
 All interactive choices default to 0: host commands and enabled multitask payloads.
 
-Build and publish the RMM adapter with `src/addon/rmmcmp95-386/build.cmd`.
-Its default release output is `assets/release/rmmcmp95.386`.
+PROMPT is retained during environment compaction. If absent, AUTOEXEC.NT
+sets the conventional `$P$G` default. Custom inherited prompts are preserved.

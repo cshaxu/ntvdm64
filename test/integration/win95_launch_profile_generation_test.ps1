@@ -1,12 +1,13 @@
-param([Parameter(Mandatory)][string]$BuildRoot)
+param([Parameter(Mandatory)][string]$BuildRoot,[string]$AddonRoot)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+if(!$AddonRoot){$AddonRoot=Join-Path $repo 'assets/release'}
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build fixture required'}
 $bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM'),(Join-Path $install 'Start Menu')|Out-Null
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
-foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','KRNLEXEC.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
+foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.sys','ioscmp95.386','pdbcmp95.386','KRNLEXEC.SYS'){Copy-Item "$AddonRoot/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}
 foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE.DRV',
@@ -15,6 +16,7 @@ foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE
 }
 $ini="[boot]`r`nmouse.drv=mouse.drv`r`n`r`n[386Enh]`r`ndevice=*vmd`r`n; unrelated comment`r`ndevice=other.386`r`n[other]`r`nkeep=value`r`n"
 [IO.File]::WriteAllText("$install/SYSTEM.INI",$ini)
+$oldPrompt=$env:PROMPT;$env:PROMPT='$P$G custom'
 $oldPath=$env:PATH;$oldPause=$env:NTVDM_SETUP_TEST_NO_PAUSE
 function Invoke-CmdFile($script,$inputText){
  [IO.File]::WriteAllText("$root/input.txt",$inputText)
@@ -26,7 +28,7 @@ try {
  & cmd.exe /d /c "`"$patch/WIN.CMD`" --install"
  if($LASTEXITCODE){throw 'Initial driver configuration failed'}
  $dest="$install/PATCH"
- foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
+ foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386'){
   if((Get-FileHash "$dest/$n").Hash -ne (Get-FileHash "$patch/$n").Hash){throw 'Driver copy differs'}
  }
  if(Test-Path "$dest/WIN.PIF"){throw 'Install should not generate a selected PIF'}
@@ -38,15 +40,20 @@ try {
   if($LASTEXITCODE){throw 'Invalid PIF'}
   foreach($v in @("PROGRAM=$install\WIN.COM","DIRECTORY=$install","ARGUMENTS=","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
   if(((Get-Content "$dest/CONFIG.NT" -Raw) -match '(?im)^dosonly\s*$') -ne ($dos -eq 1)){throw 'DOSONLY mismatch'}
+  $auto=Get-Content "$dest/AUTOEXEC.NT" -Raw
+  if($auto -match '(?im)^SET PROMPT='){throw 'Custom PROMPT cleared or replaced'}
   $config=Get-Content "$dest/CONFIG.NT" -Raw
   $krnl=$config.IndexOf("device=$install\PATCH\KRNLEXEC.SYS")
   if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\SETVER.EXE")){throw 'Missing or misordered KRNLEXEC driver'}
+  $provider=$config.IndexOf("device=$install\PATCH\compat95.sys")
+  $ios=$config.IndexOf("device=$install\PATCH\ioscmp95.sys")
+  if($provider -lt 0 -or $ios -le $provider){throw 'Missing or misordered IOS vector view'}
   $actual=[IO.File]::ReadAllText("$install/SYSTEM.INI")
-  foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
+  foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386'){
    $prefix=if($n -ne 'NTVDM64.386' -or $drivers){''}else{';'}
    if(@([regex]::Matches($actual,[regex]::Escape($n))).Count -ne 1 -or ![regex]::IsMatch($actual,'(?m)^'+[regex]::Escape("${prefix}device=$install\PATCH\$n")+'\r?$')){throw "Duplicate/wrong driver state $n"}
   }
-  $unrelated=[regex]::Replace($actual,'(?im)^;?device=.*(?:INSIGNIA|NTVDM64|rmmcmp95)\.386\r?\n','')
+  $unrelated=[regex]::Replace($actual,'(?im)^;?device=.*(?:INSIGNIA|NTVDM64|rmmcmp95|ioscmp95|pdbcmp95)\.386\r?\n','')
   if($unrelated.Replace("`r`n","`n") -cne $ini.Replace("`r`n","`n")){throw 'Unrelated INI changed'}
   if(Test-Path "$dest/WINCFG"){throw 'Staging retained'}
  }
@@ -71,4 +78,5 @@ try {
  foreach($f in $before.Keys){if((Get-FileHash $f).Hash -ne $before[$f]){throw "Guest changed: $f"}}
  foreach($n in 'WINSTD.CMD','WIN386.CMD','WINSTD.PIF','WIN386.PIF','MULTITASK.CMD','MULTITASK.HASH','MULTITASK.INI.NEW','MULTITASK.INI.BAK','WINCFG'){if(Test-Path "$dest/$n"){throw "Unexpected output $n"}}
  'PASS dynamic four-profile selection, repeated driver toggle, generated PIF/NT files, preserved INI/guest and failure without launch; run16 is a shim'
-} finally {$env:PATH=$oldPath;$env:NTVDM_SETUP_TEST_NO_PAUSE=$oldPause}
+} finally {$env:PROMPT=$oldPrompt;$env:PATH=$oldPath;$env:NTVDM_SETUP_TEST_NO_PAUSE=$oldPause}
+exit 0

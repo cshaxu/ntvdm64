@@ -7,30 +7,27 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%I in ("%TARGET%") do set "TARGET=%%~sI"
 set "SYSTEM=%TARGET%\SYSTEM"
 set "PATCH=%TARGET%\PATCH"
-if not exist "%TARGET%\SYSTEM.INI" (echo Missing SYSTEM.INI.& exit /b 2)
-rem Restore the original INI only for installations made by the retired package.
-if exist "%PATCH%\MULTITASK.INI.BAK" (
-  copy /b /y "%PATCH%\MULTITASK.INI.BAK" "%TARGET%\SYSTEM.INI" >nul || exit /b 5
-) else if exist "%PATCH%\WIN.CMD" (
-  findstr /l /c:"--remove" "%PATCH%\WIN.CMD" >nul && (call "%PATCH%\WIN.CMD" --remove || exit /b 5)
+if not exist "%TARGET%\SYSTEM.INI" exit /b 2
+for %%F in (INI.EXE WIN.CMD MOUSE.REF) do if not exist "%PATCH%\%%F" (echo Missing package metadata: %%F.& exit /b 5)
+call :find_active_mouse || exit /b 5
+if /i "%MOUSE_PATH%"=="%PATCH%\MOUSE.DRV" (
+  set "ORIGINAL_MOUSE="
+  set /p "ORIGINAL_MOUSE="<"%PATCH%\MOUSE.REF"
+  call :restore_mouse || exit /b 5
 )
-call :find_active_mouse
-if errorlevel 1 goto restore_cores
-set "TARGET_PREFIX=%TARGET%\"
-call set "MOUSE_SUFFIX=%%MOUSE_PATH:%TARGET_PREFIX%=%%"
-if /i "%MOUSE_SUFFIX%"=="%MOUSE_PATH%" (echo Mouse path is outside selected Windows directory.& exit /b 5)
-if exist "%MOUSE_PATH%.BAK" (
-  move /y "%MOUSE_PATH%.BAK" "%MOUSE_PATH%" >nul || exit /b 5
-)
-:restore_cores
-rem RMM and any pre-existing RMM backup are not owned by this package.
-for %%F in (VMM32.VXD) do (
-  if exist "%SYSTEM%\%%F.BAK" (
-    move /y "%SYSTEM%\%%F.BAK" "%SYSTEM%\%%F" >nul || exit /b 5
-  )
-)
-if exist "%PATCH%\" rmdir /s /q "%PATCH%" || exit /b 5
-echo Windows 95 restoration finished.
+call "%PATCH%\WIN.CMD" --remove || exit /b 5
+rem This package owns no original-file backups. Never restore older backups.
+rem Delete only its named payloads; keep user logo, logs and other PATCH files.
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386 KRNLEXEC.SYS SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys MOUSE.DRV MOUSE.REF) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
+if exist "%PATCH%\TEMP\" rmdir "%PATCH%\TEMP" 2>nul
+rmdir "%PATCH%" 2>nul
+echo External Win95 adapters removed; original core files retained.
+exit /b 0
+:restore_mouse
+if not defined ORIGINAL_MOUSE exit /b 5
+if exist "%PATCH%\MOUSE.INI.NEW" exit /b 5
+"%PATCH%\INI.EXE" "%TARGET%\SYSTEM.INI" "%PATCH%\MOUSE.INI.NEW" set boot mouse.drv "%ORIGINAL_MOUSE%" || exit /b 5
+move /y "%PATCH%\MOUSE.INI.NEW" "%TARGET%\SYSTEM.INI" >nul || exit /b 5
 exit /b 0
 
 :find_active_mouse

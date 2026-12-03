@@ -9,7 +9,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
-| compat95 | compat95.asm plus bootlogo.inc, root.inc and rmm.inc → compat95.sys | tools/build-addon.cmd compat95 |
+| compat95 | compat95.asm plus bootlogo.inc and root.inc → compat95.sys | tools/build-addon.cmd compat95 |
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | rmmcmp95-386/build.cmd [output-386] |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
@@ -18,7 +18,6 @@ Microsoft guest sources, installed systems and media are not build targets.
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
-| patch95 | patch95.c → patch95.exe | patches/patch95/BUILD.CMD |
 | path95 | path95.c → path95.exe | patches/path95/BUILD.CMD |
 | path31 | path31.c → path31.exe | patches/path31/BUILD.CMD |
 | pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
@@ -30,9 +29,8 @@ are real-mode DOS drivers. The host components do not link these add-ons.
 Driver source and output identity alone does not establish guest runtime
 acceptance.
 
-common/file-helpers.h is a shared source header for patch95 and path95, not
-another executable or runtime library. Neither component depends on the
-other's private directory or binary.
+common/file-helpers.h supplies file helpers for path95; it is not another
+executable or runtime library.
 
 The canonical producer is `tools/build-addon.cmd [component]`; omit the
 component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom
@@ -60,6 +58,6 @@ claim or a default runtime dependency.
 
 The former win101-setup script directory is consolidated into
 tools/win101-setup. PIF and HASH usage documentation lives with each component.
-The patch95 and compat95 third-party notices remain with their source.
+The compat95 third-party notices remain with its source.
 Apply the [source policy](../../docs/etc/operations/policy/source-policy.md)
 before importing or deriving any additional source or guest material.

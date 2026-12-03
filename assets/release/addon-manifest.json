@@ -15,12 +15,12 @@
   "id" : "win95-compat",
   "kind" : "dos-character-driver",
   "source" : "src/addon/compat95-sys/compat95.asm",
-  "sourceSha256" : "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E",
+  "sourceSha256" : "EEDE1A64C8EFCA075A9EC6EA1676B8472A3B0182435CE79C2784382AB20B7F9A",
   "sources" :
   [
     {
       "name" : "compat95.asm",
-      "sha256" : "3B55793513C58DB526C1FA5A511F73BAB162B1D0CD08F4F6FACD20C3E316D74E"
+      "sha256" : "EEDE1A64C8EFCA075A9EC6EA1676B8472A3B0182435CE79C2784382AB20B7F9A"
     },
     {
       "name" : "bootlogo.inc",
@@ -29,14 +29,11 @@
     {
       "name" : "root.inc",
       "sha256" : "CB80038540E4363650921A85FCBBCF19F44D2BB26A82A50544995B3E144F639D"
-    },
-    {
-      "name" : "rmm.inc",
-      "sha256" : "671C6D5C56941DEFB47A3CBBC876A5EF3095E53810F0C67560C07C50BFFA294C"
     }
-  ]
+  ],
+  "validation" : "Unused offline RMM provider removed; real Win95 default-profile startup and DOS prompt inheritance passed; no original guest instructions changed; known exit 1 retained"
 ,
-"sha256":"C75064CD5E245474C126EEFFE43DE3D585046141AA918CCD1E698E1E52E55734"}
+"sha256":"9BB96D666245F9AA50101CD1B9FB01AA62A63E762DDC2588F1F4346A94415A38"}
 ,
 {
   "acceptance" : "candidate",
@@ -90,18 +87,47 @@
   "file" : "rmmcmp95.386",
   "id" : "rmmcmp95",
   "source" : "src/addon/rmmcmp95-386/rmmcmp95.asm",
-  "sourceSha256" : "CD3CD96ACB842D18F08937D6CFD5C52B853252BC234D4B3DFC904738F7F1E6CA",
+  "sourceSha256" : "2D0A0C6E355C356C4D04D5C6EB135FCCA1CB2E9D6BAE2E5C124769B738AE06AA",
   "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending"
 ,
 "sha256":"CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"}
+,
+{
+  "acceptance" : "candidate",
+  "file" : "ioscmp95.sys",
+  "id" : "ioscmp95-sys",
+  "source" : "src/addon/ioscmp95-sys/ioscmp95.asm",
+  "sourceSha256" : "06162DD5C32F336A4FA7D976635E480C08DCAD6F76D87B40B9A2A0A2D23C59EB",
+  "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
+,
+"sha256":"46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF"}
+,
+{
+  "acceptance" : "candidate",
+  "file" : "ioscmp95.386",
+  "id" : "ioscmp95",
+  "source" : "src/addon/ioscmp95-386/ioscmp95.asm",
+  "sourceSha256" : "324A077FD86C4507C8EBDEF6C822FD7847057153024B8A14B3D8B9D073BA50F6",
+  "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
+,
+"sha256":"F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"}
+,
+{
+  "acceptance" : "candidate",
+  "file" : "pdbcmp95.386",
+  "id" : "pdbcmp95",
+  "source" : "src/addon/pdbcmp95-386/pdbcmp95.asm",
+  "sourceSha256" : "19CF9C5E1F188C6277205AF82D9A0340E608044783906B4120154CD0FAE3D2DF",
+  "validation" : "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
+,
+"sha256":"A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
 ,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}
-,{"id":"ini","file":"INI.EXE","architecture":"amd64","sha256":"2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5","source":"src/addon/tools-exe/ini/ini.c","sourceSha256":"314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"}
+,{"id":"ini","file":"INI.EXE","architecture":"amd64","sha256":"8AC4DC82F7ABF8ADA0DB31A09961027BE5E03CDE4FD547797064642A1AD57784","source":"src/addon/tools-exe/ini/ini.c","sourceSha256":"314367716DBE2D9ADCA84D3F342423FDDA18EC4B9FC62D1C5A3991D3D7EB0AF0"}
 ,{"id":"lnk","file":"LNK.EXE","architecture":"amd64","sha256":"D90E386DA1E5830030373CABAB98108076D38D628EAA79011BDA53A2E9BB8E46","source":"src/addon/tools-exe/lnk/lnk.c","sourceSha256":"5E7F5B6554D4A20D5E65C49AD266A17B08DEDAA3CD93690C4D83D822DCCF92B9"}
 ,{"id":"szdd","file":"SZDD.EXE","architecture":"amd64","sha256":"EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027","source":"src/addon/tools-exe/szdd/szdd.c","sourceSha256":"2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0"}
 ,{"id":"path31","file":"path31.exe","architecture":"amd64","sha256":"55776412EA3D06E136C3B738C7B622CDA0C7DCDF48C22EF6D6F7EAC36E47B3E8","source":"src/addon/patches/path31/path31.c","sourceSha256":"04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"}
-,{"id":"patch95","file":"patch95.exe","architecture":"amd64","sha256":"C6FAD64A211FF2A50C7984FF6D07483ED7EAB2E6550AD72B6A3DBF4E9FEBE9B6","source":"src/addon/patches/patch95/patch95.c","sourceSha256":"E1373F68DB50BFFFA27C726908CA71541CA54F162566EDA77A26D6FE8AA9EA59"}
 ,{"id":"path95","file":"path95.exe","architecture":"amd64","sha256":"A8BAE60971A401C268565356D1A3D05336023126FD541AB9DA2C6143B00E27D3","source":"src/addon/patches/path95/path95.c","sourceSha256":"065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A"}
 ,{"id":"pif","file":"PIF.EXE","architecture":"amd64","sha256":"67F71EC40E191C7D2C6F545646F52DF060AC194954C00F7A457A903B84D5610A","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"}
 ]}

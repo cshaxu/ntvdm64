@@ -1,0 +1,48 @@
+{
+  "status": "current product delivered; historical build copies preserved",
+  "installerKernelValidation": false,
+  "installerKernelRewriting": false,
+  "retired": [
+    "src/addon/patches/patch95",
+    "test/integration/patch95_identity_test.ps1",
+    "assets/release/patch95.exe",
+    "O:/WINNT/system32/patch95.exe",
+    "src/addon/compat95-sys/rmm.inc"
+  ],
+  "drivers": 10,
+  "utilities": 8,
+  "noKernelValidationRoundtrip": {
+    "steps": [
+      "APPLY",
+      "REAPPLY",
+      "UNAPPLY",
+      "FINALAPPLY"
+    ],
+    "preserved": {
+      "SYSTEM/IOSUBSYS/RMM.PDR": "D2036F50B13A5359E340B22C923734BBCEB995610C8F47A9D920E90CCE3B1FF4",
+      "SYSTEM/VMM32.VXD": "88606001C2C3516C3E27EBA17BA1F66DAF57C2D7B33183BD53E6EC4D7611675F",
+      "WIN.COM": "3FE4BCE3FB6C3800329B8EAC10F2ACAC2E7BCEA962D0B6162238A3ACA488F6AF",
+      "SYSTEM/KRNL386.EXE": "70104B161BC1CC3163EFD1FA69F4B210E83C1F6E66AAE0EED7DA8D9273983476",
+      "SYSTEM/MOUSE.DRV": "65AF57ED2764AC2261781F6E685E282910367054B4C22DA7929E7320467B118C"
+    },
+    "result": "pass",
+    "backupFiles": 0,
+    "vmm32": "88606001C2C3516C3E27EBA17BA1F66DAF57C2D7B33183BD53E6EC4D7611675F"
+  },
+  "runtime": {
+    "result": "pass",
+    "guestPrompt": "$P$G",
+    "scope": "Win95 starts and new DOS VM inherits prompt with retired RMM provider removed",
+    "compat95": "9BB96D666245F9AA50101CD1B9FB01AA62A63E762DDC2588F1F4346A94415A38"
+  },
+  "installed": {
+    "launcher": "72DE26F7DF92CE76F4B528FF50B7022413ED33514B15270FE982E6D2581E9FBE",
+    "kernelFilesOpened": false,
+    "backupFilesCreated": 0,
+    "result": "pass",
+    "compat95": "9BB96D666245F9AA50101CD1B9FB01AA62A63E762DDC2588F1F4346A94415A38",
+    "existingAutoexecPromptClearRemoved": true
+  },
+  "knownRuntimeBoundary": "Win95 exit code 1 retained",
+  "historicalCleanup": "Automatic review rejected bulk text-matched deletion of build history because it could affect other sessions or preserved material. No retry or indirect deletion; historical copies remain outside current product dependencies."
+}

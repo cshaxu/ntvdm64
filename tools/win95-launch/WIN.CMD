@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS INSIGNIA.386 NTVDM64.386 rmmcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
 set "MULTITASK=0"
 if /i "%~1"=="--install" goto configure
@@ -25,7 +25,7 @@ set "MULTITASK_DRIVER=off"
 if "%MULTITASK%"=="0" set "MULTITASK_DRIVER=on"
 if /i "%~1"=="--install" set "INI_ACTION=install-files"
 if /i "%~1"=="--remove" set "INI_ACTION=remove-files"
-"%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" on "%ROOT%\PATCH\rmmcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
+"%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" on "%ROOT%\PATCH\rmmcmp95.386" on "%ROOT%\PATCH\ioscmp95.386" on "%ROOT%\PATCH\pdbcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 if /i "%~1"=="--install" goto install_ini
 if /i "%~1"=="--remove" goto install_ini
 set "LOGO_OPTION="
@@ -38,6 +38,7 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%PATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo files=128
 >>"%WORK%\CONFIG.NT" echo device=%ROOT%\IFSHLP.SYS
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%compat95.sys /ROOT=%ROOT%%LOGO_OPTION%
+>>"%WORK%\CONFIG.NT" echo device=%PATCH%ioscmp95.sys
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
 rem Keep Win95's DOS environment within the observed sound-compatible range.
@@ -47,9 +48,10 @@ if /i not "%~1"=="--inherit-env" (
   if errorlevel 2 (echo Cannot validate DOS environment names.& goto cleanup)
   if not errorlevel 1 (echo Cannot represent the environment in DOS SET commands.& goto cleanup)
   for /f "tokens=1 delims==" %%E in ('set') do (
-    if /i not "%%E"=="COMSPEC" if /i not "%%E"=="SYSTEMROOT" if /i not "%%E"=="WINDIR" if /i not "%%E"=="WINBOOTDIR" if /i not "%%E"=="PATH" if /i not "%%E"=="TEMP" if /i not "%%E"=="TMP" if /i not "%%E"=="BLASTER" if /i not "%%E"=="SOUND" >>"%WORK%\AUTOEXEC.NT" echo SET %%E=
+    if /i not "%%E"=="COMSPEC" if /i not "%%E"=="SYSTEMROOT" if /i not "%%E"=="WINDIR" if /i not "%%E"=="WINBOOTDIR" if /i not "%%E"=="PATH" if /i not "%%E"=="TEMP" if /i not "%%E"=="TMP" if /i not "%%E"=="BLASTER" if /i not "%%E"=="SOUND" if /i not "%%E"=="PROMPT" >>"%WORK%\AUTOEXEC.NT" echo SET %%E=
   )
 )
+if not defined PROMPT >>"%WORK%\AUTOEXEC.NT" echo SET PROMPT=$P$G
 >>"%WORK%\AUTOEXEC.NT" echo SET windir=%ROOT%
 >>"%WORK%\AUTOEXEC.NT" echo SET winbootdir=%ROOT%
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%PATCH%TEMP

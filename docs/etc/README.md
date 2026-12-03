@@ -3045,3 +3045,11 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [S27 cmdexec investigation](evidence/t485-s27/cmdexec-first-principles.md) records ongoing command-boundary analysis, not a completed disposition.
 
 [S27 P5 ordered review](evidence/t485-s27/p5-review.md) records unchanged keyboard, directory and DEM boundaries for files8-10.
+
+[Win95 IOS external-adapter delivery](evidence/win95-ios-tsr-external-study.md) records original-instruction research, released DOS/VxD companions, IOS patch removal, four-profile file-I/O acceptance and retained shutdown boundaries.
+
+[Win95 CurrentPDB external-adapter research](evidence/win95-currentpdb-external-study.md) classifies the seven remaining VMM32 operands, records initialization and callback seams, and separates static feasibility from outstanding runtime validation.
+
+- [Win95 original VMM32 external-driver delivery](evidence/win95-currentpdb-delivery.md).
+
+- [Win95 offline patcher retirement and PROMPT diagnosis](evidence/win95-patcher-retirement.md).

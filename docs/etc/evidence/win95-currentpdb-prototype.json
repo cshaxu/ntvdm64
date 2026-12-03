@@ -1,0 +1,306 @@
+{
+  "scope": "diagnostic prototype; not release acceptance",
+  "source": "DDA668087DF0BF12CCABB5D8A190E0C0509873C2C62317B365CE813E0928E97A",
+  "driver": "71ACE7DD4AD55D2547D5B9B8446CB33173DA087F560EEF0565C134B4F34AC6E3",
+  "originalExpandedVmm": "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C",
+  "dos0": {
+    "case": "DOSONLY=0",
+    "scope": "original VMM32, two DOS VMs and explicit V86 callback",
+    "time": "2026-12-03T08:05:37.0905304-08:00",
+    "vmm32": "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C",
+    "driver": "71ACE7DD4AD55D2547D5B9B8446CB33173DA087F560EEF0565C134B4F34AC6E3",
+    "source": "DDA668087DF0BF12CCABB5D8A190E0C0509873C2C62317B365CE813E0928E97A",
+    "results": {
+      "PDBEXEC.BIN": [
+        8726,
+        9398
+      ],
+      "B.END": [
+        1,
+        3,
+        5681,
+        705,
+        5682,
+        5403,
+        18448
+      ],
+      "PDBCACHE.BIN": [
+        1346520144,
+        31,
+        0,
+        3655,
+        6
+      ],
+      "PDBOPS.BIN": [
+        1346520144,
+        3,
+        2,
+        2,
+        3488
+      ],
+      "A.END": [
+        1,
+        2,
+        5681,
+        705,
+        5682,
+        5403,
+        18448
+      ]
+    }
+  },
+  "dos1Natural": {
+    "case": "DOSONLY=1 natural lifecycle",
+    "runtime": "passed with known Win95 exit=1 boundary",
+    "vmm32": "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C",
+    "driver": "71ACE7DD4AD55D2547D5B9B8446CB33173DA087F560EEF0565C134B4F34AC6E3",
+    "source": "DDA668087DF0BF12CCABB5D8A190E0C0509873C2C62317B365CE813E0928E97A",
+    "yieldsPerVm": 500,
+    "results": {
+      "PDBEXEC.BIN": [
+        10110,
+        9438
+      ],
+      "A.END": [
+        1,
+        3,
+        5681,
+        670,
+        5682,
+        5403,
+        18448
+      ],
+      "PDBOPS.BIN": [
+        1346520144,
+        3,
+        2,
+        0,
+        3488
+      ],
+      "B.END": [
+        1,
+        2,
+        5681,
+        670,
+        5682,
+        5681,
+        18448
+      ],
+      "PDBCACHE.BIN": [
+        1346520144,
+        31,
+        0,
+        4338,
+        6
+      ]
+    }
+  },
+  "dos1InjectedCallback": {
+    "case": "DOSONLY=1",
+    "runtime": "started and probes completed; shutdown timeout, not passing",
+    "vmm32": "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C",
+    "driver": "71ACE7DD4AD55D2547D5B9B8446CB33173DA087F560EEF0565C134B4F34AC6E3",
+    "results": {
+      "PDBCACHE.BIN": [
+        1346520144,
+        31,
+        0,
+        3428,
+        6
+      ],
+      "A.END": [
+        1,
+        3,
+        5681,
+        705,
+        5682,
+        5403,
+        18448
+      ],
+      "B.END": [
+        1,
+        2,
+        5681,
+        705,
+        5682,
+        5403,
+        18448
+      ],
+      "PDBOPS.BIN": [
+        1346520144,
+        3,
+        2,
+        2,
+        3488
+      ]
+    }
+  },
+  "patchedBaseline": {
+    "case": "386-dosonly1",
+    "dosonly": true,
+    "enhanced": true,
+    "probeStarted": true,
+    "progmanAndMode": true,
+    "flags": 6181,
+    "hwnd": 168,
+    "observedDosOnly": 1,
+    "normalExit": false,
+    "serviceLoss": false,
+    "workerClose": false,
+    "consoleClose": false,
+    "exitAccepted": true,
+    "knownExitOne": true,
+    "passed": true,
+    "error": null,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\pdb-external-study\\runtime-baseline\\386-dosonly1.observer.txt"
+  },
+  "limits": [
+    "debug Display PDBs not adapted",
+    "real DOSKey success branch not covered",
+    "forced callback in DOSONLY=1 timed out at shutdown",
+    "diagnostic residency on hook failure is not production fail-closed behavior",
+    "registered original content tested in W3 expanded representation; not packed media identity"
+  ],
+  "runtimeEvidence": {
+    "dos1Natural": {
+      "inputs": {
+        "case": "386-dosonly1",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+        "stage": "O:\\tmp\\n59E",
+        "packageId": "29D5D019BB9D344FB1BDAC1D8BECD220",
+        "ntvdmSha256": "23B24593EE947F5BB89BECEA54A4096E81A70CEF177FD15113BE05F9E03FAB45",
+        "pifSha256": "8F93892ADCFBC7EA207EEF5BC3140D4D86B9E407FD18F1C55B59087B606AC3DA",
+        "configSha256": "C4375BFF2B1FCD7067EB3C13123CA2D82960B8327AC69A789363529A4DBC50C6",
+        "autoexecSha256": "C1959DD9F8C97787252A91A8A4F52A2CECB1252EA9D9C40D082DA45DC97FA5E4",
+        "systemIniSha256": "F9C41544E673AFAFFE835F110B38B0BCF8DEBA212E45BE587AFFE4865FC58855",
+        "winIniSha256": "36F5C0D119357621EF05536CB5F037B760D814263320719A1153E5B7AF704682",
+        "dosProbeSha256": "527801C259DBB3735A89CB86B5BCBDDEA5913C131758C350C15C7E63C1ED02D3",
+        "windowsProbeSha256": "E8FF83F4DD0BBF17C43EB3229059CB8750DECBB185C3D03C3602DFD6B115E191"
+      },
+      "matrix": {
+        "case": "386-dosonly1",
+        "dosonly": true,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 1,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\pdb-external-study\\runtime-switch1\\386-dosonly1.observer.txt"
+      }
+    },
+    "dos0": {
+      "inputs": {
+        "case": "386-dosonly0",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+        "stage": "O:\\tmp\\n9B5",
+        "packageId": "57D0585C1D83CB4AA6F0AEFEDD93B771",
+        "ntvdmSha256": "44CFA1E56A90CA38B43737217C4AA70428803EE5A8347BB133667F72F6270C2C",
+        "pifSha256": "8F93892ADCFBC7EA207EEF5BC3140D4D86B9E407FD18F1C55B59087B606AC3DA",
+        "configSha256": "003708E7AB73331361DC0698CC4369A6AA15EAF21A9E807058CCDD70C2DFBF55",
+        "autoexecSha256": "C1959DD9F8C97787252A91A8A4F52A2CECB1252EA9D9C40D082DA45DC97FA5E4",
+        "systemIniSha256": "F9C41544E673AFAFFE835F110B38B0BCF8DEBA212E45BE587AFFE4865FC58855",
+        "winIniSha256": "36F5C0D119357621EF05536CB5F037B760D814263320719A1153E5B7AF704682",
+        "dosProbeSha256": "527801C259DBB3735A89CB86B5BCBDDEA5913C131758C350C15C7E63C1ED02D3",
+        "windowsProbeSha256": "E8FF83F4DD0BBF17C43EB3229059CB8750DECBB185C3D03C3602DFD6B115E191"
+      },
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 0,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\pdb-external-study\\runtime-callback\\386-dosonly0.observer.txt"
+      }
+    },
+    "dos1InjectedCallback": {
+      "inputs": {
+        "case": "386-dosonly1",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+        "stage": "O:\\tmp\\nEA1",
+        "packageId": "20EDF3AD8ACD3D4B8E1F62E014BB3920",
+        "ntvdmSha256": "6C4F6D14A1FDE326FE851F41ED3F1D706091FA706F5D63255509B4567262D8F5",
+        "pifSha256": "8F93892ADCFBC7EA207EEF5BC3140D4D86B9E407FD18F1C55B59087B606AC3DA",
+        "configSha256": "00BBC135EFD37D1794E076579ED7DB0188433B876B960507384125D3182818E3",
+        "autoexecSha256": "C1959DD9F8C97787252A91A8A4F52A2CECB1252EA9D9C40D082DA45DC97FA5E4",
+        "systemIniSha256": "F9C41544E673AFAFFE835F110B38B0BCF8DEBA212E45BE587AFFE4865FC58855",
+        "winIniSha256": "36F5C0D119357621EF05536CB5F037B760D814263320719A1153E5B7AF704682",
+        "dosProbeSha256": "527801C259DBB3735A89CB86B5BCBDDEA5913C131758C350C15C7E63C1ED02D3",
+        "windowsProbeSha256": "E8FF83F4DD0BBF17C43EB3229059CB8750DECBB185C3D03C3602DFD6B115E191"
+      },
+      "matrix": {
+        "case": "386-dosonly1",
+        "dosonly": true,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 1,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": false,
+        "knownExitOne": false,
+        "passed": false,
+        "error": "Runtime observer timed out",
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\pdb-external-study\\runtime-dos1\\386-dosonly1.observer.txt"
+      }
+    },
+    "patchedBaseline": {
+      "inputs": {
+        "case": "386-dosonly1",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+        "stage": "O:\\tmp\\nFF1",
+        "packageId": "472889703C6E974480B1650A3AA86929",
+        "ntvdmSha256": "8E8DEA1ABD045AA2E4359DEAE2A7B6A096A4AA212AF36283ABF24C00745EBFE1",
+        "pifSha256": "8F93892ADCFBC7EA207EEF5BC3140D4D86B9E407FD18F1C55B59087B606AC3DA",
+        "configSha256": "00BBC135EFD37D1794E076579ED7DB0188433B876B960507384125D3182818E3",
+        "autoexecSha256": "C1959DD9F8C97787252A91A8A4F52A2CECB1252EA9D9C40D082DA45DC97FA5E4",
+        "systemIniSha256": "4DB1A9C0B806A61A5206C3A463C58774132A31C1C985A9C56ACCD2114946D208",
+        "winIniSha256": "36F5C0D119357621EF05536CB5F037B760D814263320719A1153E5B7AF704682",
+        "dosProbeSha256": "527801C259DBB3735A89CB86B5BCBDDEA5913C131758C350C15C7E63C1ED02D3",
+        "windowsProbeSha256": "E8FF83F4DD0BBF17C43EB3229059CB8750DECBB185C3D03C3602DFD6B115E191"
+      },
+      "matrix": {
+        "case": "386-dosonly1",
+        "dosonly": true,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 1,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\pdb-external-study\\runtime-baseline\\386-dosonly1.observer.txt"
+      }
+    }
+  }
+}

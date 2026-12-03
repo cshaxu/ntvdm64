@@ -1,0 +1,1306 @@
+{
+  "date": "2026-12-03",
+  "scope": "Production IOS patch removal plus retained research chronology; original IOS bytes and runtime instructions unchanged",
+  "sourceUnchanged": true,
+  "machine": {
+    "result": "pass",
+    "scope": "original IOS query + actual Device_Init postquery call sequence with one provider-shaped character RMD + actual first table consumer; VMM mocked; authored assembled service hook",
+    "original_hash": "bae0a8c385da1e1e5f0df920e54ed0fcb72ef1255234763b7aa8a0a643af1c0c",
+    "hook_hash": "ad01674226fc093fa73a9b1d153532505b828406dcb73ee9000eb7d0a7661081",
+    "services": [
+      "0x10001",
+      "0x1008d",
+      "0x10082",
+      "0x10084",
+      "0x10086",
+      "0x1008e",
+      "0x10001",
+      "0x10041"
+    ],
+    "cache_values_observed": [
+      "0x30000"
+    ],
+    "tsr_before": "0xea9bf",
+    "tsr_after": "0x52000",
+    "writes": "one IOS initialization data pointer; original DOS and executed code unchanged",
+    "negative": [
+      "wrong-return",
+      "wrong-int",
+      "wrong-handler",
+      "already-consumed"
+    ],
+    "windows_boot_verified": false
+  },
+  "observation": {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "probeStarted": true,
+    "progmanAndMode": true,
+    "flags": 6181,
+    "hwnd": 168,
+    "observedDosOnly": 0,
+    "normalExit": false,
+    "serviceLoss": false,
+    "workerClose": false,
+    "consoleClose": false,
+    "exitAccepted": true,
+    "knownExitOne": true,
+    "passed": true,
+    "error": null,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\vmm-external-study\\runtime-observer\\386-dosonly0.observer.txt"
+  },
+  "qualified": {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "probeStarted": true,
+    "progmanAndMode": true,
+    "flags": 6181,
+    "hwnd": 168,
+    "observedDosOnly": 0,
+    "normalExit": false,
+    "serviceLoss": false,
+    "workerClose": false,
+    "consoleClose": false,
+    "exitAccepted": true,
+    "knownExitOne": true,
+    "passed": true,
+    "error": null,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\vmm-external-study\\runtime-qualified\\386-dosonly0.observer.txt"
+  },
+  "qualifiedInputs": {
+    "case": "386-dosonly0",
+    "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+    "stage": "O:\\tmp\\n409",
+    "packageId": "0D3B0BC5FEF61F439AB1B386528D94C7",
+    "ntvdmSha256": "8EEC98208BEE49204C5B519919F4DE165519AADF7219CECB497425E2BDBFCA5B",
+    "pifSha256": "86E653F74D46E10A389381E58DA594817FB69FAAF8B0A4929F70D9F66A95D07A",
+    "configSha256": "B18580D7C1D14853B056CD32788CBD568DA9EA18FEED38283B299090C5E2A2CD",
+    "autoexecSha256": "E8A3FA82FCAB1A16A7C1F8C13A8769B121A107D1522013297D7DC4DB4952D2E4",
+    "systemIniSha256": "BECF0CA8F7485D92B4C8AD3E3B8FAA67B2CF00CBD2F1A3B9BEEE0B7340EA8BB9",
+    "winIniSha256": "A1EC2842714E1435CD45A6E7351BC27AF606E070DD7A447659D214954430BEA8",
+    "dosProbeSha256": "9D54B5CDEF36EDEAEC6118A60D7A89DA8604769AF4638563DB368EC2616D8FC9",
+    "windowsProbeSha256": "979239F55E4A4B39934BDD7DFE12B91B0F93FA29E60B78AF41E19AD4957F0B2B"
+  },
+  "qualifiedRegisters": [
+    "4F525354",
+    "00000001",
+    "C0374C98",
+    "C0376139",
+    "00000002",
+    "C14050FC"
+  ],
+  "runtimeVmmSha256": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+  "sourceVmmSha256": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+  "artifacts": [
+    {
+      "sha256": "B3D63ADFE54D391EC97CC4D1D3BAFA83D031DD1C1F4EC1C1438E986CC37BC470",
+      "path": "build/vmm-external-study/tsr-boundary.asm"
+    },
+    {
+      "sha256": "AD01674226FC093FA73A9B1D153532505B828406DCB73EE9000EB7D0A7661081",
+      "path": "build/vmm-external-study/tsr-boundary.bin"
+    },
+    {
+      "sha256": "A285C15F830D0CFE88E8C5163CBFFC110E579E601980B076042312D1BD0B7481",
+      "path": "build/vmm-external-study/tsr-boundary-test.py"
+    },
+    {
+      "sha256": "421B655CD86164BA397F5434B6FFF3F5430E02E383D4761FF00098F737F6BF1A",
+      "path": "build/vmm-external-study/tsr-machine.py"
+    },
+    {
+      "sha256": "4C1B475F35A6EE063BAC7142D0DB5EF70DFCAC988F4E8E8FAF6CBD4002EFB370",
+      "path": "build/vmm-external-study/fixups.py"
+    },
+    {
+      "sha256": "FFA2BB64D48C16DD9276BFEE1F5AF376AC52AF125D877317437169A3C9D27B74",
+      "path": "build/vmm-external-study/ios-fixups.json"
+    },
+    {
+      "sha256": "7983E59716CB4DBA230104AF26E119A7756350906CB36AC351F19F58D01D3A19",
+      "path": "build/vmm-external-study/tsrobs.asm"
+    },
+    {
+      "sha256": "E7169A6FAE16AF5C5F149420B21256C455B77FEF683B7147E4DF3DE1889B13F8",
+      "path": "build/vmm-external-study/tsrobs.386"
+    },
+    {
+      "sha256": "D0EBC10CD10ABBE1037AF8C620D3EDD9DBFF4E9B84E78F92BF33ECDDFA82788D",
+      "path": "build/vmm-external-study/tsrobs-qualified.asm"
+    },
+    {
+      "sha256": "15C621A89D34A8988E7C95F70BE586B729514CAC0A3921207C93C20B1E6CF131",
+      "path": "build/vmm-external-study/tsrobs-qualified.386"
+    },
+    {
+      "sha256": "99DBB9A3768F25C62297EB5341C72DF0BE7AB6D891783DF6ACE092D314A00CED",
+      "path": "build/vmm-external-study/tsrobs-qualified-witness.inc"
+    },
+    {
+      "sha256": "8B57418F206269B40B0745928CEAF7A76950027EF5FBF717F2B3545AB62B8E95",
+      "path": "build/vmm-external-study/runtime-qualified.ps1"
+    }
+  ],
+  "combinedAdapter": {
+    "machine": {
+      "result": "pass",
+      "scope": "original IOS query + actual Device_Init postquery call sequence with one provider-shaped character RMD + actual first table consumer; VMM mocked; authored assembled service hook",
+      "original_hash": "bae0a8c385da1e1e5f0df920e54ed0fcb72ef1255234763b7aa8a0a643af1c0c",
+      "hook_hash": "7c91cca03ab8755b058b85b4ae059d1b1baa78b2c0baba66cece92bf61359a28",
+      "services": [
+        "0x10001",
+        "0x1008d",
+        "0x10082",
+        "0x10084",
+        "0x10086",
+        "0x1008e",
+        "0x10001",
+        "0x10041"
+      ],
+      "cache_values_observed": [
+        "0x30000"
+      ],
+      "tsr_before": "0xea9bf",
+      "tsr_after": "0x200198",
+      "writes": "one IOS initialization data pointer; original DOS and executed code unchanged",
+      "negative": [
+        "wrong-return",
+        "wrong-int",
+        "wrong-handler",
+        "already-consumed"
+      ],
+      "windows_boot_verified": false
+    },
+    "lifecycle": {
+      "result": "pass",
+      "scope": "authored machine instructions with synthetic nested entries; not proof of Windows interrupt scheduling",
+      "nested_entry_instruction_points": [
+        "0x20004e",
+        "0x20004f",
+        "0x200050",
+        "0x200057",
+        "0x20005d",
+        "0x200060",
+        "0x200066",
+        "0x20006a",
+        "0x20006c",
+        "0x20006e",
+        "0x200074",
+        "0x200076",
+        "0x200078",
+        "0x20007e",
+        "0x200084",
+        "0x200086",
+        "0x20008c",
+        "0x20008e",
+        "0x200095",
+        "0x200097",
+        "0x20009e",
+        "0x2000a0",
+        "0x2000a6",
+        "0x2000a8",
+        "0x2000ad",
+        "0x2000af",
+        "0x2000ec"
+      ],
+      "interrupt_disabled_instruction_points": [
+        "0x2000b0",
+        "0x2000b7",
+        "0x2000b9",
+        "0x2000bf",
+        "0x2000c4",
+        "0x2000ca",
+        "0x2000d0",
+        "0x2000d6",
+        "0x2000e0",
+        "0x2000e5",
+        "0x2000ea",
+        "0x2000eb"
+      ],
+      "discarded_icode_after_one_shot": "pass",
+      "hook_install": [
+        {
+          "failed": false,
+          "carry": false
+        },
+        {
+          "failed": true,
+          "carry": true
+        }
+      ]
+    },
+    "runtime": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\vmm-external-study\\runtime-adapter\\386-dosonly0.observer.txt"
+    },
+    "inputs": {
+      "case": "386-dosonly0",
+      "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+      "stage": "O:\\tmp\\n5C0",
+      "packageId": "8DB5C89B1826774A93589CB6EE7BF824",
+      "ntvdmSha256": "C07C7C33EAB4479895AC4E4DCB3E08C77590B2FB7CA7D5573B6B791ED4BECFE8",
+      "pifSha256": "86E653F74D46E10A389381E58DA594817FB69FAAF8B0A4929F70D9F66A95D07A",
+      "configSha256": "B18580D7C1D14853B056CD32788CBD568DA9EA18FEED38283B299090C5E2A2CD",
+      "autoexecSha256": "E8A3FA82FCAB1A16A7C1F8C13A8769B121A107D1522013297D7DC4DB4952D2E4",
+      "systemIniSha256": "BECF0CA8F7485D92B4C8AD3E3B8FAA67B2CF00CBD2F1A3B9BEEE0B7340EA8BB9",
+      "winIniSha256": "A1EC2842714E1435CD45A6E7351BC27AF606E070DD7A447659D214954430BEA8",
+      "dosProbeSha256": "9D54B5CDEF36EDEAEC6118A60D7A89DA8604769AF4638563DB368EC2616D8FC9",
+      "windowsProbeSha256": "DCD118BA99025784B63AA7BBD1ECE14A21959A768325EA0EBF6348850E452E52"
+    },
+    "registers": [
+      "41525354",
+      "00000001",
+      "C0374C98",
+      "C14050FC",
+      "C0201968",
+      "00000001"
+    ],
+    "vmmUnchanged": true,
+    "artifacts": [
+      {
+        "sha256": "6967710755217E550636858684A9919A1EFAED3AB2C9AAC4D5B223C9ABF8E3A7",
+        "path": "build/vmm-external-study/tsradapt.asm"
+      },
+      {
+        "sha256": "6E3A37949BD094DEFE9DE03403F5BC35DC997334A23A46415052887242CEEE3E",
+        "path": "build/vmm-external-study/tsradapt.386"
+      },
+      {
+        "sha256": "7C91CCA03AB8755B058B85B4AE059D1B1BAA78B2C0BABA66CECE92BF61359A28",
+        "path": "build/vmm-external-study/tsradapt-machine.bin"
+      },
+      {
+        "sha256": "FB274B2A76C9A8A350C5E7A719724CD5F3505DF48154903E496F805D94340E6A",
+        "path": "build/vmm-external-study/tsradapt-machine.py"
+      },
+      {
+        "sha256": "F72812FCA4502A66B5FB5A2C55F55230413F2F119ED7488F64B4F0CEA9B2100F",
+        "path": "build/vmm-external-study/tsradapt-lifecycle.py"
+      },
+      {
+        "sha256": "C2BBEEC77B102BC7059252DF9A8A7E0B4A21940EAB4BB66152E5D3B3843D7934",
+        "path": "build/vmm-external-study/tsradapt-witness.inc"
+      },
+      {
+        "sha256": "59622B0F51EF883884001B60699BEBC053E23AD9E7CFB5F47E25CE942579DEE4",
+        "path": "build/vmm-external-study/runtime-adapter.ps1"
+      }
+    ]
+  },
+  "originalMedia": {
+    "candidates": [
+      {
+        "path": "O:\\WINDOWS\\SYSTEM\\VMM32.VXD.BAK",
+        "sha256": "ea3b7a98d5962422929d7906a62d5d4d3140e5ef974baa33eea18c6af05f727e",
+        "expanded_sha256": "dd800ef43421051bee8cc29277b777180a4ba9170b79ce7ebb69558fb85ec6f2"
+      },
+      {
+        "path": "O:\\tmp\\r95\\SYSTEM\\VMM32.VXD.BAK",
+        "sha256": "ea3b7a98d5962422929d7906a62d5d4d3140e5ef974baa33eea18c6af05f727e",
+        "expanded_sha256": "dd800ef43421051bee8cc29277b777180a4ba9170b79ce7ebb69558fb85ec6f2"
+      },
+      {
+        "cab": "O:\\assets\\mswindos\\pwin95\\WIN95_04.CAB",
+        "member": "ios.vxd",
+        "size": 68289
+      },
+      {
+        "cab": "O:\\assets\\mswindos\\pwin95\\WIN95_04.CAB",
+        "member": "vmm32.vxd",
+        "size": 411132
+      }
+    ],
+    "fixups": {
+      "fixup_page_table_identical": true,
+      "fixup_records_identical": true,
+      "record_bytes": 5475,
+      "media_sha256": "0aec8880c4c0a984452460321775468ca22e2a2163eb3617b5bab6b191dc4548"
+    },
+    "machine": {
+      "result": "pass",
+      "scope": "original IOS query + actual Device_Init postquery call sequence with one provider-shaped character RMD + actual first table consumer; VMM mocked; authored assembled service hook",
+      "original_hash": "0aec8880c4c0a984452460321775468ca22e2a2163eb3617b5bab6b191dc4548",
+      "hook_hash": "7c91cca03ab8755b058b85b4ae059d1b1baa78b2c0baba66cece92bf61359a28",
+      "services": [
+        "0x10001",
+        "0x1008d",
+        "0x10082",
+        "0x10084",
+        "0x10086",
+        "0x1008e",
+        "0x10001",
+        "0x10041"
+      ],
+      "cache_values_observed": [
+        "0x30000"
+      ],
+      "tsr_before": "0xea9bf",
+      "tsr_after": "0x200198",
+      "writes": "one IOS initialization data pointer; original DOS and executed code unchanged",
+      "negative": [
+        "wrong-return",
+        "wrong-int",
+        "wrong-handler",
+        "already-consumed"
+      ],
+      "windows_boot_verified": false
+    },
+    "runtime": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": false,
+      "progmanAndMode": false,
+      "flags": null,
+      "hwnd": null,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": false,
+      "knownExitOne": false,
+      "passed": false,
+      "error": "Runtime observer timed out",
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\vmm-external-study\\runtime-original-ios\\386-dosonly0.observer.txt"
+    },
+    "inputs": {
+      "case": "386-dosonly0",
+      "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+      "stage": "O:\\tmp\\nAA5",
+      "packageId": "5E7923A85749AD4EA1F0843095ED0894",
+      "ntvdmSha256": "AA2E58A9E4FCB42100FA5733F41D1214A077746DD2D649024DB4C736C4336D2B",
+      "pifSha256": "86E653F74D46E10A389381E58DA594817FB69FAAF8B0A4929F70D9F66A95D07A",
+      "configSha256": "B18580D7C1D14853B056CD32788CBD568DA9EA18FEED38283B299090C5E2A2CD",
+      "autoexecSha256": "E8A3FA82FCAB1A16A7C1F8C13A8769B121A107D1522013297D7DC4DB4952D2E4",
+      "systemIniSha256": "BECF0CA8F7485D92B4C8AD3E3B8FAA67B2CF00CBD2F1A3B9BEEE0B7340EA8BB9",
+      "winIniSha256": "A1EC2842714E1435CD45A6E7351BC27AF606E070DD7A447659D214954430BEA8",
+      "dosProbeSha256": "9D54B5CDEF36EDEAEC6118A60D7A89DA8604769AF4638563DB368EC2616D8FC9",
+      "windowsProbeSha256": "E08BB28458C850257DDC036AB2A45C9B22685E948FAA2D096E8CA9E0F3DE5FD9"
+    },
+    "identities": {
+      "unchanged": true,
+      "vmmAfter": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+      "vmmBefore": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+      "ios": "0AEC8880C4C0A984452460321775468CA22E2A2163EB3617B5BAB6B191DC4548"
+    },
+    "console": "# buffer=80,300 viewport=0,36,79,60\r\n[0] prior shell output\r\n[1] prior shell output\r\n[2] prior shell output\r\n[3] prior shell output\r\n[4] prior shell output\r\n[5] prior shell output\r\n[6] prior shell output\r\n[7] prior shell output\r\n[8] prior shell output\r\n[9] prior shell output\r\n[10] prior shell output\r\n[11] prior shell output\r\n[12] prior shell output\r\n[13] prior shell output\r\n[14] prior shell output\r\n[15] prior shell output\r\n[16] prior shell output\r\n[17] prior shell output\r\n[18] prior shell output\r\n[19] prior shell output\r\n[20] prior shell output\r\n[21] prior shell output\r\n[22] prior shell output\r\n[23] prior shell output\r\n[24] prior shell output\r\n[25] prior shell output\r\n[26] prior shell output\r\n[27] prior shell output\r\n[28] prior shell output\r\n[29] prior shell output\r\n[30] prior shell output\r\n[31] prior shell output\r\n[32] prior shell output\r\n[33] prior shell output\r\n[34] prior shell output\r\n[35] prior shell output\r\n[36] Cannot load a device file that is specified in SYSTEM.INI.\r\n[38] The performance of Windows should not be affected without this file.\r\n[39] O:\\TMP\\I95\\system\\VMM32\\IOS.VXD\r\n[40] Press a key to continue\r\n",
+    "artifacts": [
+      {
+        "sha256": "41DE8E5CDE3A7FE1B3A84BB0F51483C0EE59C17E90B5D67DFF111624C4AF6DE1",
+        "path": "build/vmm-external-study/original-inputs.py"
+      },
+      {
+        "sha256": "5D40EC8570A6505E6BD3D6C97D1C7A904065059D775761D66AE339067FE0710A",
+        "path": "build/vmm-external-study/compare-media-ios.py"
+      },
+      {
+        "sha256": "F965791E34DBBB56ED0245EFF01AB9D1732E010C4CF5BCE52D298CFC8B5B4608",
+        "path": "build/vmm-external-study/compare-media-fixups.py"
+      },
+      {
+        "sha256": "D29A40DCF49B9B526D54F1C5F3F409EA1AE19BD2052EE1D5E814F9CA83A6FF99",
+        "path": "build/vmm-external-study/tsr-media-loader.py"
+      },
+      {
+        "sha256": "5DF2D6D1CA4F20F897309C88CDF7CE44841259209A6721705049A11DF0DA9DD4",
+        "path": "build/vmm-external-study/tsradapt-media-machine.py"
+      },
+      {
+        "sha256": "385BCDB99243A67BAA5A0BE1CA5C3084B61D95C8AE024577670A46357CC22500",
+        "path": "build/vmm-external-study/runtime-original-ios.ps1"
+      }
+    ]
+  },
+  "loadingBarrier": {
+    "lowMemory": {
+      "magic": "IOP1",
+      "cs": 5257,
+      "stub": 417,
+      "providerSegment": 1188,
+      "lowBefore": [
+        "20202020",
+        "007000C6",
+        "80001110"
+      ],
+      "lowDuring": [
+        "20202020",
+        "007000C6",
+        "80001110"
+      ],
+      "providerBefore": [
+        "04A407E1",
+        "04A407E1"
+      ],
+      "providerDuring": [
+        "148901A1",
+        "148901A1"
+      ],
+      "providerRestored": [
+        "04A407E1",
+        "04A407E1"
+      ]
+    },
+    "originalCode": {
+      "originalRealInitReturnAX": 1,
+      "scope": "Original RCODE 006A..00FA under real NTDOS; optional earlier initialization not executed; no original instruction writes",
+      "magic": "IOR1"
+    },
+    "sourceInstallationUnchanged": true,
+    "originalIosUnchanged": true,
+    "vmmUnchanged": true,
+    "scope": "explicit pre-TSR fixed-DOS7-vector barrier; original IOS/VMM32 boot NOT accepted",
+    "artifacts": [
+      {
+        "sha256": "DDF46614E8AEBAF5187033E00D0D383CEDFB8403F957D5647F445FBAED8A3669",
+        "path": "build/vmm-external-study/ios-low-probe.asm"
+      },
+      {
+        "sha256": "011426F1E29FB43A7E07054E92780601BC25BB568FD096B5A99CE69746D6F80D",
+        "path": "build/vmm-external-study/ios-low-probe.ps1"
+      },
+      {
+        "sha256": "0AC5739A57505B3A70854C6BD4B68E3566CCF556B417D7C38094085242BBA56E",
+        "path": "build/vmm-external-study/ios-low-diagnostic.bin"
+      },
+      {
+        "sha256": "CFADC2AEE25624C1871F21291BC4EFD2745EE902ECCF21E94D90D3F27BEFA0B8",
+        "path": "build/vmm-external-study/ios-rcode-probe.asm"
+      },
+      {
+        "sha256": "4CC3C03CE4BFC399335B1BDAFFD3CA61EE2960787B5322A327C48543A204DAF1",
+        "path": "build/vmm-external-study/ios-rcode-probe.ps1"
+      },
+      {
+        "sha256": "BFADCE5347FFC6297BD1C5EA35D58431CB114FB72E6938C133241A6B3AB17F6F",
+        "path": "build/vmm-external-study/ios-rcode-diagnostic.bin"
+      },
+      {
+        "sha256": "3DBBBABB6E2680DDEC39D58987C88C808CC220E48B9A787434260C67ACD2A748",
+        "path": "build/vmm-external-study/ios-bios-probe.asm"
+      },
+      {
+        "sha256": "3C3DB51AFF4A66E90E9FF2F6616EAB89740CFDA42BE5E4F68055E94CEADA4882",
+        "path": "build/vmm-external-study/ios-bios-probe.ps1"
+      },
+      {
+        "sha256": "E7814615A24F0CA9FB07082D03A9174C63D4FCDD9742EEC6E349778C849DAD65",
+        "path": "build/vmm-external-study/ios-bios-diagnostic.bin"
+      }
+    ]
+  },
+  "originalIosBootPrototype": {
+    "status": "prototype passed; goal active; IOS patcher removal and production acceptance pending",
+    "headerMachine": {
+      "result": "pass",
+      "scope": "actual relocation instructions, real BIOS snapshot, mocked DOS lookup services",
+      "cases": [
+        {
+          "case": "good",
+          "status": "0x100",
+          "bios_changed_offsets": [
+            "0x90",
+            "0x92",
+            "0x93"
+          ]
+        },
+        {
+          "case": "open-lpt3",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "open-com2",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "wrong-name",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "cycle",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "duplicate",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        }
+      ]
+    },
+    "vectorMachine": {
+      "result": "pass",
+      "scope": "actual relocation instructions, real BIOS snapshot, mocked DOS lookup services",
+      "cases": [
+        {
+          "case": "good",
+          "status": "0x100",
+          "bios_changed_offsets": [
+            "0x90",
+            "0x92",
+            "0x93",
+            "0xb0",
+            "0xb1",
+            "0xb2",
+            "0xb3",
+            "0xb4",
+            "0xb5",
+            "0xb6",
+            "0xb7"
+          ]
+        },
+        {
+          "case": "open-lpt3",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "open-com2",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "wrong-name",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "cycle",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "duplicate",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "bad-provider",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        }
+      ]
+    },
+    "originalOnlyMachine": {
+      "result": "pass",
+      "scope": "original IOS query + actual Device_Init postquery call sequence with one provider-shaped character RMD + actual first table consumer; VMM mocked; authored assembled service hook",
+      "original_hash": "0aec8880c4c0a984452460321775468ca22e2a2163eb3617b5bab6b191dc4548",
+      "hook_hash": "92c0273d1605c9927d57b9cefe6e625ff8a21f24dc38b5365a0f6aeee5defe9b",
+      "services": [
+        "0x10001",
+        "0x1008d",
+        "0x10082",
+        "0x10084",
+        "0x10086",
+        "0x1008e",
+        "0x10001",
+        "0x10041"
+      ],
+      "cache_values_observed": [
+        "0x30000"
+      ],
+      "tsr_before": "0xea9bf",
+      "tsr_after": "0x2001c8",
+      "writes": "one IOS initialization data pointer; original DOS and executed code unchanged",
+      "negative": [
+        "wrong-return",
+        "wrong-int",
+        "wrong-handler",
+        "already-consumed"
+      ],
+      "windows_boot_verified": false
+    },
+    "originalOnlyLifecycle": {
+      "result": "pass",
+      "scope": "authored machine instructions with synthetic nested entries; not proof of Windows interrupt scheduling",
+      "nested_entry_instruction_points": [
+        "0x20004e",
+        "0x20004f",
+        "0x200050",
+        "0x200057",
+        "0x20005d",
+        "0x200060",
+        "0x200066",
+        "0x20006a",
+        "0x20006c",
+        "0x20006e",
+        "0x200074",
+        "0x20007a",
+        "0x20007c",
+        "0x200082",
+        "0x200088",
+        "0x20008e",
+        "0x200094",
+        "0x200096",
+        "0x20009d",
+        "0x20009f",
+        "0x2000a6",
+        "0x2000a8",
+        "0x2000ae",
+        "0x2000b0",
+        "0x2000ba",
+        "0x2000bc",
+        "0x2000c6",
+        "0x2000c8",
+        "0x2000cf",
+        "0x2000d1",
+        "0x2000d6",
+        "0x2000d8",
+        "0x200115"
+      ],
+      "interrupt_disabled_instruction_points": [
+        "0x2000d9",
+        "0x2000e0",
+        "0x2000e2",
+        "0x2000e8",
+        "0x2000ed",
+        "0x2000f3",
+        "0x2000f9",
+        "0x2000ff",
+        "0x200109",
+        "0x20010e",
+        "0x200113",
+        "0x200114"
+      ],
+      "discarded_icode_after_one_shot": "pass",
+      "hook_install": [
+        {
+          "failed": false,
+          "carry": false
+        },
+        {
+          "failed": true,
+          "carry": true
+        }
+      ],
+      "patched_query_rejected": true
+    },
+    "runtime": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\vmm-external-study\\runtime-original-verified\\386-dosonly0.observer.txt"
+    },
+    "inputs": {
+      "case": "386-dosonly0",
+      "package": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\package",
+      "stage": "O:\\tmp\\nC91",
+      "packageId": "4513B465A8BB0142A8B98C9C00D69940",
+      "ntvdmSha256": "E77993027E10A368A983DDB338CE115A4814A9B88F46E7890101C3511F91EC33",
+      "pifSha256": "86E653F74D46E10A389381E58DA594817FB69FAAF8B0A4929F70D9F66A95D07A",
+      "configSha256": "840DA81AB1289CBA8E8EF191BC0CC65EDF9759A896526139073C3C6169147C20",
+      "autoexecSha256": "E8A3FA82FCAB1A16A7C1F8C13A8769B121A107D1522013297D7DC4DB4952D2E4",
+      "systemIniSha256": "BECF0CA8F7485D92B4C8AD3E3B8FAA67B2CF00CBD2F1A3B9BEEE0B7340EA8BB9",
+      "winIniSha256": "A1EC2842714E1435CD45A6E7351BC27AF606E070DD7A447659D214954430BEA8",
+      "dosProbeSha256": "9D54B5CDEF36EDEAEC6118A60D7A89DA8604769AF4638563DB368EC2616D8FC9",
+      "windowsProbeSha256": "F6CCFD6497A84AE75988D72E2452B2049613CE1C2E6E9902C793C61074A735BC"
+    },
+    "witness": [
+      "41525354",
+      "00000001",
+      "C0374C98",
+      "C1400000",
+      "C0201968",
+      "00000001"
+    ],
+    "artifacts": [
+      {
+        "sha256": "8881BF4D6A69FF64B73B440A559914B59768466E23A6FA10FE5A203B62FEE6BF",
+        "path": "build/vmm-external-study/iosview.asm"
+      },
+      {
+        "sha256": "CE8B76424D2734CFA599CF22F5A8C7FA3A618372F7081D858781E94DFA10663F",
+        "path": "build/vmm-external-study/iosview.sys"
+      },
+      {
+        "sha256": "C865055BE8F5A701B7B81FE7B13EDF5945DACF683692C006D0779254CF3E79D6",
+        "path": "build/vmm-external-study/iosview-machine.py"
+      },
+      {
+        "sha256": "2A9E6A8DE2D6BBA5AC980632BF54FD00D1C3E5844F683FD6232ABD94D326C172",
+        "path": "build/vmm-external-study/iosview-base.bin"
+      },
+      {
+        "sha256": "C2DDB0A6B6CF86324B89AE61F933552AE7CFE48BAA5E5AF27939258B5083B1D4",
+        "path": "build/vmm-external-study/iosview-view.bin"
+      },
+      {
+        "sha256": "3E55A44B540EFB711B1EE9BEBAFB5545E742A6A61C6E95A4978DDD5B3AB809A2",
+        "path": "build/vmm-external-study/iosview-vectors.asm"
+      },
+      {
+        "sha256": "BBDF37F4F41196AF2035185AC621BCE76B8099ACF8786A234FB8B7B516F69E40",
+        "path": "build/vmm-external-study/iosview-vectors.sys"
+      },
+      {
+        "sha256": "E0794531A8BDA735D0EF1084322E616252D16985759895E43B112BBE4BC19402",
+        "path": "build/vmm-external-study/iosview-vectors-machine.py"
+      },
+      {
+        "sha256": "5AAD95D07FC2F41E680280C82F14BA33C54C6D9744B35F738805CEDCB533C63A",
+        "path": "build/vmm-external-study/iosview-vectors.bin"
+      },
+      {
+        "sha256": "0794AEE1874DD46680C45BAC2980D0F1A13E512CD78AC0F65FF55B149AEEAB9F",
+        "path": "build/vmm-external-study/runtime-original-vectors.ps1"
+      },
+      {
+        "sha256": "391937D2D90BA0DFFE2790EF87C98F975E6E9D21E5623A2570384740C3BBA1AE",
+        "path": "build/vmm-external-study/tsradapt-original.asm"
+      },
+      {
+        "sha256": "790AF1C6B854A7144F4D953562000747C608971BCCFAFA95F80668D03213DF72",
+        "path": "build/vmm-external-study/tsradapt-original.386"
+      },
+      {
+        "sha256": "8CD8A96CCC609BF149021B9C3FE33849F03401ABB4689F860E4EC78A7C4465EA",
+        "path": "build/vmm-external-study/runtime-original-verified.ps1"
+      }
+    ],
+    "iosUnchanged": true,
+    "vmmUnchanged": true
+  },
+  "production": {
+    "date": "2026-12-03",
+    "goalAchieved": true,
+    "note": "Final requirement audit passed: published companions, versioned provider API, no IOS output deltas or instruction writes, four generated-profile startup/file-IO cases, native device forwarding, exact package roundtrip, source preservation and documentation gates. No S26 closure or normal-exit claim.",
+    "identity": {
+      "result": "pass",
+      "expandedSha256": "a0bcf1f8cb8af72dc3f329f86829311b6277652fb5806571754947ef604499ba",
+      "fileSha256": "9cbfddde8e943deebe0b9f13c4e1731f64565379b1e00b5d1b355d7bfa327ee3",
+      "changedBytes": [
+        "0x3ad0c",
+        "0x8b974",
+        "0x199181",
+        "0x19c01b",
+        "0x19f129",
+        "0x19f16d",
+        "0x1af265"
+      ],
+      "ios": "exact original expanded bytes, including original instructions and object sizes"
+    },
+    "fourProfiles": [
+      {
+        "case": "dos0-multi0",
+        "passed": true,
+        "fileIoStatus": 63,
+        "tsr": [
+          "41525354",
+          "00000001",
+          "C0374C98",
+          "C1400000",
+          "C0201960",
+          "00000001"
+        ],
+        "knownExitOne": true,
+        "normalExit": false,
+        "vmm": "9CBFDDDE8E943DEEBE0B9F13C4E1731F64565379B1E00B5D1B355D7BFA327EE3",
+        "sys": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+        "vxd": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"
+      },
+      {
+        "case": "dos0-multi1",
+        "passed": true,
+        "fileIoStatus": 63,
+        "tsr": [
+          "41525354",
+          "00000001",
+          "C0374C98",
+          "C1400000",
+          "C0201960",
+          "00000001"
+        ],
+        "knownExitOne": true,
+        "normalExit": false,
+        "vmm": "9CBFDDDE8E943DEEBE0B9F13C4E1731F64565379B1E00B5D1B355D7BFA327EE3",
+        "sys": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+        "vxd": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"
+      },
+      {
+        "case": "dos1-multi0",
+        "passed": true,
+        "fileIoStatus": 63,
+        "tsr": [
+          "41525354",
+          "00000001",
+          "C0374C98",
+          "C1400000",
+          "C0201960",
+          "00000001"
+        ],
+        "knownExitOne": true,
+        "normalExit": false,
+        "vmm": "9CBFDDDE8E943DEEBE0B9F13C4E1731F64565379B1E00B5D1B355D7BFA327EE3",
+        "sys": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+        "vxd": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"
+      },
+      {
+        "case": "dos1-multi1",
+        "passed": true,
+        "fileIoStatus": 63,
+        "tsr": [
+          "41525354",
+          "00000001",
+          "C0374C98",
+          "C1400000",
+          "C0201960",
+          "00000001"
+        ],
+        "knownExitOne": true,
+        "normalExit": false,
+        "vmm": "9CBFDDDE8E943DEEBE0B9F13C4E1731F64565379B1E00B5D1B355D7BFA327EE3",
+        "sys": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+        "vxd": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"
+      }
+    ],
+    "deviceForwarding": "PASS relocated LPT3/COM2 native unsupported-command status 8103, names retained",
+    "roundtrip": "PASS released APPLY/UNAPPLY, PSP-only output, original kernel/RMM, exact restored files",
+    "dosMachine": {
+      "result": "pass",
+      "scope": "actual relocation instructions, synthetic device headers and mocked DOS lookup services",
+      "cases": [
+        {
+          "case": "good",
+          "status": "0x100",
+          "bios_changed_offsets": [
+            "0x90",
+            "0x92",
+            "0x93",
+            "0xb0",
+            "0xb1",
+            "0xb2",
+            "0xb3",
+            "0xb4",
+            "0xb5",
+            "0xb6",
+            "0xb7"
+          ]
+        },
+        {
+          "case": "open-lpt3",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "open-com2",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "wrong-name",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "cycle",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "duplicate",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        },
+        {
+          "case": "bad-provider",
+          "status": "0x810c",
+          "bios_changed_offsets": []
+        }
+      ]
+    },
+    "vxdMachine": {
+      "result": "pass",
+      "scope": "authored machine instructions with synthetic nested entries; not proof of Windows interrupt scheduling",
+      "nested_entry_instruction_points": [
+        "0x200026",
+        "0x200027",
+        "0x200028",
+        "0x20002f",
+        "0x200035",
+        "0x200038",
+        "0x20003e",
+        "0x200042",
+        "0x200044",
+        "0x200046",
+        "0x20004c",
+        "0x200052",
+        "0x200054",
+        "0x20005a",
+        "0x200060",
+        "0x200062",
+        "0x200068",
+        "0x20006a",
+        "0x200071",
+        "0x200073",
+        "0x20007a",
+        "0x20007c",
+        "0x200082",
+        "0x200084",
+        "0x20008e",
+        "0x200090",
+        "0x20009a",
+        "0x20009c",
+        "0x2000a3",
+        "0x2000a5",
+        "0x2000aa",
+        "0x2000ac",
+        "0x2000df"
+      ],
+      "interrupt_disabled_instruction_points": [
+        "0x2000ad",
+        "0x2000b4",
+        "0x2000b6",
+        "0x2000bc",
+        "0x2000c1",
+        "0x2000c7",
+        "0x2000cd",
+        "0x2000d3",
+        "0x2000dd",
+        "0x2000de"
+      ],
+      "discarded_icode_after_one_shot": "pass",
+      "hook_install": [
+        {
+          "failed": false,
+          "carry": false
+        },
+        {
+          "failed": true,
+          "carry": true
+        }
+      ],
+      "patched_query_rejected": true
+    },
+    "originalMediaMachine": {
+      "result": "pass",
+      "scope": "original IOS query + actual Device_Init postquery call sequence with one provider-shaped character RMD + actual first table consumer; VMM mocked; authored assembled service hook",
+      "original_hash": "0aec8880c4c0a984452460321775468ca22e2a2163eb3617b5bab6b191dc4548",
+      "hook_hash": "5876a62abca9e637714be014a81d8d45c4aea0d7a717e71f03b7fb5748037662",
+      "services": [
+        "0x10001",
+        "0x1008d",
+        "0x10082",
+        "0x10084",
+        "0x10086",
+        "0x1008e",
+        "0x10001",
+        "0x10041"
+      ],
+      "cache_values_observed": [
+        "0x30000"
+      ],
+      "tsr_before": "0xea9bf",
+      "tsr_after": "0x200180",
+      "writes": "one IOS initialization data pointer; original DOS and executed code unchanged",
+      "negative": [
+        "wrong-return",
+        "wrong-int",
+        "wrong-handler",
+        "already-consumed"
+      ],
+      "windows_boot_verified": false
+    },
+    "fixtures": [
+      {
+        "test": "win95_launch_unapply_test.cmd",
+        "root": "build/i95un1",
+        "exit": 0
+      },
+      {
+        "test": "win95_launch_unapply_test.cmd",
+        "root": "build/i95un2",
+        "exit": 0
+      },
+      {
+        "test": "win95_launch_command_safety_test.cmd",
+        "root": "build/i95safe",
+        "exit": 0
+      },
+      {
+        "test": "win95_launch_failed_prepare_test.cmd",
+        "root": "build/i95fail1",
+        "exit": 0
+      },
+      {
+        "test": "win95_launch_failed_prepare_test.cmd",
+        "root": "build/i95fail2",
+        "exit": 0
+      }
+    ],
+    "finalGates": {
+      "releaseHashes": true,
+      "sourceHashes": true,
+      "researchSourceUnchanged": true,
+      "hostSnapshotCurrent": true,
+      "governance": true,
+      "links": true,
+      "diffCheck": true
+    },
+    "incidentalIniRebuild": {
+      "result": "pass",
+      "onlyPeAndDebugTimestampsChanged": true,
+      "changedOffsets": [
+        248,
+        249,
+        250,
+        143812,
+        143813,
+        143814
+      ],
+      "size": 164352
+    },
+    "receipts": [
+      {
+        "path": "assets/release/ioscmp95.sys",
+        "sha256": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF"
+      },
+      {
+        "path": "assets/release/ioscmp95.386",
+        "sha256": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"
+      },
+      {
+        "path": "assets/release/compat95.sys",
+        "sha256": "84671AC703C342495A89FC37F355C656B570DC7B377F78DEB44229711C451701"
+      },
+      {
+        "path": "assets/release/patch95.exe",
+        "sha256": "C17A4CE142BB9000C95DF646BB05C8A956CFE8381DF2D76D43E7FA702FF5A62A"
+      },
+      {
+        "path": "assets/release/addon-manifest.json",
+        "sha256": "791C7B3E8C2A9B5BC3D6EF441273654A020466D03BE5F8B7D3E6C7295B9D4E72"
+      },
+      {
+        "path": "src/addon/ioscmp95-sys/ioscmp95.asm",
+        "sha256": "1E3FA6576138FE26E0B8F9683C22ABA563AF453F9D69CE73DCF9DC1157597C1D"
+      },
+      {
+        "path": "src/addon/ioscmp95-386/ioscmp95.asm",
+        "sha256": "3C995FD5A7C6FC10488D1C8F3153361F2805944AA80DDFAFB29FFE379797D4ED"
+      },
+      {
+        "path": "src/addon/compat95-sys/compat95.asm",
+        "sha256": "C517AE51522DF0EE8BA25554BAE7ACBBBCB39A1B97AFDFDFA9DBF3A6E765B288"
+      },
+      {
+        "path": "src/addon/patches/patch95/patch95.c",
+        "sha256": "03670A785B816247BD7A07355A98616BC2E8A53E754B339DD79C06A88C89C9A2"
+      },
+      {
+        "path": "src/addon/patches/patch95/deltas.h",
+        "sha256": "D8BC8C491AB9834217A90B06D6BF71A60E058DF1448A296D6F5AE810082E6765"
+      },
+      {
+        "path": "src/addon/patches/patch95/legacy-restore.h",
+        "sha256": "F793CA67F958A8604500D7ED2AFEDBA7D06D1AC363B2D5FBF67329B949EE72EF"
+      },
+      {
+        "path": "tools/win95-launch/APPLY.CMD",
+        "sha256": "4C128DF301A0C92180DB294D5CB3FBEC5044B8665FB973868DFB3E82E794B03B"
+      },
+      {
+        "path": "tools/win95-launch/WIN.CMD",
+        "sha256": "AC5D74E7D9797E0954DF7553A8B71758792AF081130DD12175C80EEE1EB2ED5D"
+      },
+      {
+        "path": "test/integration/ioscmp95_dos_machine_test.py",
+        "sha256": "C5A330D516EB6479920E0C6EDE5139017C6D2ACC4CA8ACEFCA900EA99C21B4D4"
+      },
+      {
+        "path": "test/integration/ioscmp95_vxd_machine_test.py",
+        "sha256": "3C5DD7FFDEF5C8D7FABDD2574CCBBADD52E59837364C5119F399884E3E241DEC"
+      },
+      {
+        "path": "test/observation/win95_ios_file_io.inc",
+        "sha256": "E416BC797368EC70B86BD948D2177B5D388A1B8F115934B0C7A1B81F2FD565E9"
+      },
+      {
+        "path": "test/observation/win95_ios_device_probe.asm",
+        "sha256": "41E41EFAAAE4F64D79C2BF41997E8928B9E52A1B4A3AEC5D0C3F5B7ACC473C1C"
+      },
+      {
+        "path": "build/vmm-external-study/production-four-cases.ps1",
+        "sha256": "4CA227985E9FB1082DCE4103C8BE2309A44794B2092A073550665DC101287B58"
+      },
+      {
+        "path": "build/vmm-external-study/production-roundtrip.ps1",
+        "sha256": "9AEBBDF97C0B2FDE78B785D437F3D3CB99D526327B70D5440157F0D10FB63BED"
+      },
+      {
+        "path": "build/vmm-external-study/production-devices.ps1",
+        "sha256": "9D24CE06BAF7E214372C0D2895355D7CF9DA9FBFD617960BC3C69CBDF93A3770"
+      },
+      {
+        "path": "build/vmm-external-study/production-final-gates.ps1",
+        "sha256": "0ADCA027C0AFB77EBD9F3A4F09581F344713958E33F22909A16855DB86FC4200"
+      },
+      {
+        "path": "build/vmm-external-study/production-identity.py",
+        "sha256": "22C7824270CC2C192ACB4EBE9CE3E5357CFE8938A45DED32B335D277E3952F32"
+      },
+      {
+        "path": "build/vmm-external-study/production-tsr-machine.py",
+        "sha256": "7A118498B290EDFF6E73FF26F0E005DFA06B14890657CB9E85B364E34C8EED67"
+      },
+      {
+        "path": "build/vmm-external-study/tracked-machine.ps1",
+        "sha256": "CA72C548471D328ED0BF0604D7822A3F2DAB7BB4372891A943BC0A6B717C1FBF"
+      },
+      {
+        "path": "build/vmm-external-study/production-actions.inc",
+        "sha256": "ED5D328A1057E349A35194918AD9C9C7A6208F200E61B5213F0906D4F06F63D0"
+      },
+      {
+        "path": "build/vmm-external-study/tsr-verified-witness.inc",
+        "sha256": "5D5D0BA96A16F76A1145EC73F48BD97368459ABE943C142F46EDF58B42D7E285"
+      },
+      {
+        "path": "build/vmm-external-study/W31IOS.EXE",
+        "sha256": "64F53887F5D84766AF34D6F688C0A16B3D533FFB8FA38DE7C7A0E87A5170E2C8"
+      },
+      {
+        "path": "build/vmm-external-study/production-psp-only.vxd",
+        "sha256": "9CBFDDDE8E943DEEBE0B9F13C4E1731F64565379B1E00B5D1B355D7BFA327EE3"
+      },
+      {
+        "path": "build/vmm-external-study/production-devices.bin",
+        "sha256": "4782C3665C9B9F64D5E4B4F4812D5D555F2E3FDAC022778365BC16CAAE76D13A"
+      },
+      {
+        "path": "build/vmm-external-study/runtimecopy/original.json",
+        "sha256": "B5D6A40DB6828E96DD8D7EA41A8E76F454DAC070479FCD83EDB86D669FF5FAD3"
+      },
+      {
+        "path": "build/vmm-external-study/package/product-system32-manifest.json",
+        "sha256": "90A3266CE8BA7885AE44618EE6A2CAE34158AA255BD8D98A243B0B73FDF07CBF"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi0/386-dosonly0.inputs.json",
+        "sha256": "8A6457052EA42B781EC813775823691139025553FD497CD643E5E797C87EF206"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi0/matrix-results.json",
+        "sha256": "1631C5C8DFAAF10F8305CF74788DB10EF2B0006EB5EF8ABA854A28F02A52BDE2"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi0/ios-io.bin",
+        "sha256": "B813D21BDB2AE744A65AD78D0695CBF15A7750CA8A4828B4518913A26849BD05"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi0/ios-io.dat",
+        "sha256": "EFA60AB53B1395820120014833AE6D6E93632C14FE84ECCC1DDBF1B39A8440BA"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi0/ios-tsr.bin",
+        "sha256": "26E75B472A55A6AA54E3D1D5C848396FE47977C2D02A9760AD3B9887DE59354E"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi1/386-dosonly0.inputs.json",
+        "sha256": "86CB9E97A099CC53A29984D58B228FFA98AC5735BC580489CB3C405EA014070C"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi1/matrix-results.json",
+        "sha256": "5E5EAA57F6DB33B83700CC8CECDE7BACB3D62350311F38F06F7098BE0E25D18F"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi1/ios-io.bin",
+        "sha256": "B813D21BDB2AE744A65AD78D0695CBF15A7750CA8A4828B4518913A26849BD05"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi1/ios-io.dat",
+        "sha256": "EFA60AB53B1395820120014833AE6D6E93632C14FE84ECCC1DDBF1B39A8440BA"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos0-multi1/ios-tsr.bin",
+        "sha256": "26E75B472A55A6AA54E3D1D5C848396FE47977C2D02A9760AD3B9887DE59354E"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi0/386-dosonly1.inputs.json",
+        "sha256": "A7E38DE36EF23B2FA0C67128D7FEDA85EF2C7390ACDA410506C408AFF6020ABA"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi0/matrix-results.json",
+        "sha256": "094D45684CAEA3AC90F22061295A639C38E815BFD30B504E9E0D2E660D7C53F0"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi0/ios-io.bin",
+        "sha256": "B813D21BDB2AE744A65AD78D0695CBF15A7750CA8A4828B4518913A26849BD05"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi0/ios-io.dat",
+        "sha256": "EFA60AB53B1395820120014833AE6D6E93632C14FE84ECCC1DDBF1B39A8440BA"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi0/ios-tsr.bin",
+        "sha256": "26E75B472A55A6AA54E3D1D5C848396FE47977C2D02A9760AD3B9887DE59354E"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi1/386-dosonly1.inputs.json",
+        "sha256": "E0B4E08B6F7B86F9D5AFEE62099CB90E878DB33F32E6B1212737B1FE9919BBB4"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi1/matrix-results.json",
+        "sha256": "DB3ACF01778FC27917129D5A140495A6A91529EA1498C565333DD722A6ACF49F"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi1/ios-io.bin",
+        "sha256": "B813D21BDB2AE744A65AD78D0695CBF15A7750CA8A4828B4518913A26849BD05"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi1/ios-io.dat",
+        "sha256": "EFA60AB53B1395820120014833AE6D6E93632C14FE84ECCC1DDBF1B39A8440BA"
+      },
+      {
+        "path": "build/vmm-external-study/accept-dos1-multi1/ios-tsr.bin",
+        "sha256": "26E75B472A55A6AA54E3D1D5C848396FE47977C2D02A9760AD3B9887DE59354E"
+      }
+    ],
+    "boundaries": [
+      "Original IOS exact registered revision only",
+      "No raw DOS7 block devices or arbitrary recorded TSR history",
+      "Existing Win95 exit code 1 retained; normal shutdown unverified",
+      "User installation untouched; only owned isolated guest copies used",
+      "No S26 closure, commit or push claimed"
+    ],
+    "finalEvidenceAudit": {
+      "exit": 0,
+      "log": "build/vmm-external-study/final-evidence-audit2.log",
+      "sha256": "1D6EA62AB003A0DB0DB3EFA42B60C8D626690C6E922AA289FB5A82AD9E8C3579",
+      "governance": "passed",
+      "relativeLinks": "passed"
+    }
+  }
+}
