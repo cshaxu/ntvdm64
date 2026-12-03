@@ -1,0 +1,117 @@
+{
+  "batch": "T485 S27 P12",
+  "type": "unchanged-source first-principles review",
+  "files": [
+    {
+      "order": 110,
+      "path": "src/mvdm-host/inc/memapi.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/memapi.h",
+      "original_blob": "62b01cac902766108c7f42058c6fcc964f2c36f6",
+      "original_sha256": "6ceb5f0379a05cf002d05cf9ca0fb79999e18d5e7425e01c635afe4fcf06e3a7",
+      "current_sha256": "26515fc97789f77e6e1632d3d3c19e810ade63539650de1b7dcbf6056688d546",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 5,
+      "raw_lines": 10,
+      "nonerror_points": 5,
+      "nonerror_lines": 10,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 119,
+      "path": "src/mvdm-host/inc/softpc.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/softpc.h",
+      "original_blob": "daa838641bdfcc26b65d249ce1b602cf11732348",
+      "original_sha256": "0e371b3f7e600aeb4ae76cdd371432daa6904ba50237e709cb35255982418f25",
+      "current_sha256": "af4376b5b1c59a3a71b446731a69e3abdede1dfe4d7a51d07ad77e506c3e8530",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 26,
+      "raw_lines": 122,
+      "nonerror_points": 26,
+      "nonerror_lines": 122,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 121,
+      "path": "src/mvdm-host/inc/suballoc.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/suballoc.h",
+      "original_blob": "92db161af6d38171e5383df58ac3a8c6b869929a",
+      "original_sha256": "99ccf32e781cb2b958654443f865118ca706c0512d07634ea06ab0e6869cda99",
+      "current_sha256": "4ec14f3877b649a94386ec8887e14413f579b5007ea11fd0c5613a63b59972ff",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 4,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 127,
+      "path": "src/mvdm-host/inc/vdmredir.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/vdmredir.h",
+      "original_blob": "14823521c63ff766087a0cd13c40f77b208ac77a",
+      "original_sha256": "6ee70af82a38fe0632e98d66d5e773de63288280ef09cb0b8e66e4893e2afd0f",
+      "current_sha256": "3f3b422372567084bb077e1d9b092a295045f13f4342fd42d3fc6a4fd6f82e74",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 19,
+      "raw_lines": 46,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 12,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 135,
+      "path": "src/mvdm-host/inc/vrnmpipe.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/inc/vrnmpipe.h",
+      "original_blob": "bc8854ce90b99b91cf48da7dbb5d0b5c5601861a",
+      "original_sha256": "ba212b2cffe96dd76393a6d5251c01ce8c965b3da685b0688d91a084fbb5f25c",
+      "current_sha256": "29c7d39dd5ada63c85beb5bb5cc04183beeb4da611faea90ea78de8e9bb0e3e1",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 4,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "ledger_rows": {
+    "s22-points.csv": 35,
+    "s22-pending-decisions.csv": 0
+  },
+  "source_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "reviewed_files": 37,
+  "total_files": 237,
+  "remaining_files": 200,
+  "reviewed_initial_points": 231,
+  "cumulative_net_reduction": {
+    "points": 8,
+    "lines": 35
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1171,
+    "different": 236,
+    "points": 1801,
+    "lines": 33061,
+    "removed": 26720,
+    "added": 6341
+  },
+  "build_repeated": false,
+  "publication_repeated": false,
+  "runtime_tests_repeated": false,
+  "reused_product_receipt": "p10-result.json",
+  "next_file": "src/mvdm-host/oemuni/file.c"
+}

@@ -31,6 +31,12 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
+P12 unchanged-source review completes37/237files,231/1809initial points;
+200 remain. memapi.h,softpc.h,suballoc.h,vdmredir.h,vrnmpipe.h retain35points/
+140lines after actual ABI,commit-range,guest interrupt and async-lifetime review.
+Source delta0/0; P10 product evidence reused, no repeated runtime tests.
+Next DIR oemuni/file.c. [P12 receipt](../etc/evidence/t485-s27/p12-result.json).
+
 P11 unchanged-source review completes32/237files,196/1809initial points;
 205 remain. precomp.h,stack.c,dbgexp.h,demexp.h,doswow.h retain11points/62lines
 after actual mode/context,XP PushInt,NTIO and ABI review. Corrected old claim that all stack

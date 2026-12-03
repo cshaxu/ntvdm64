@@ -805,3 +805,108 @@ cumulative net reduction8points/35lines. Global1407nonguest:870byte-identical,
 1171nonerror-identical,236different,1801points/33061lines. Existing residual
 dispositions are unchanged; review is not new owner retention approval.
 Next DIR file inc/memapi.h. [P11 record](p11-result.json).
+
+## P12: memory and worker interface headers
+
+Five complete files, unchanged source. The current hashes are checked against
+the P10 census before reusing its measurements and product evidence.
+This review distinguishes the actual ABI/storage contract from a test that
+merely expects current source spelling. Original unused declarations remain.
+
+### memapi.h:5points/10lines, unchanged
+
+X00303-X00307 describe cdecl VdmAllocateVirtualMemory, VdmFreeVirtualMemory,
+VdmAddVirtualMemory, VdmRemoveVirtualMemory and VdmAddDescriptorMapping.
+The current worker map resolves the first four to nt_mem.obj and the last to
+dpmiselr.obj. Actual WOW consumers wkmem.c and wdib.c compile with /Gz.
+Allocation, mapping and removal must call the provider's real stack ABI;
+changing symbol aliases cannot substitute for caller/callee cleanup agreement.
+Changing all of nt_mem/dpmiselr or WOW to another default affects unrelated
+original interfaces. The shared annotations avoid extra wrappers and duplicate
+provider declarations. No body or unused declaration is omitted.
+
+### softpc.h:26points/122lines, unchanged
+
+X00309-X00334 were examined as declaration groups, including the selected
+original branches. Explicit cdecl declarations cover WOWSysErrorBox,
+SetWOWforceIncrAlloc, host_simulate, cpu_createthread, serial/timer operations,
+pointer translation/flush and register getters. Actual callers include wkman.c
+context capture/restore, wcall16.c and walias.c; actual provider names and the
+worker export definition agree with these conventions.
+
+The dialog scope wrapper is not the sole reason for WOWSysErrorBox's ABI:
+tools/build/wow32/CMakeLists.txt remaps only wow32.c,wudlg.c,wuser.c to the
+cdecl wow_user_sys_error_box wrapper. walias.c's GDI handle conversion still
+directly calls the cdecl worker export. Changing that wrapper to WINAPI would
+not restore the shared declaration for this direct production consumer.
+
+The opaque PVDM_TIB declaration names the original object without importing
+the native i386 kernel TIB layout into the software CPU profile. cpu_createthread
+still has its original pointer-shaped signature, including its NULL caller.
+The i386/non-LINKED_INTO_MONITOR setter declarations serve NTVDMD even though
+WOW rejects the native i386 profile. They must not be deleted as unused by WOW.
+
+NTVDM_EXPORTED_SETTER distinguishes the internal cdecl accessor from the public
+WINAPI entry adapter. The wkman build explicitly selects __stdcall; generated
+ntvdm-wow32-provider.def binds setEAX/setEFLAGS/setES and peers to the existing
+decorated ntvdm_debug_* adapters in debugger/register_exports.c. Other original
+CCPU callers use the cdecl implementation. This is an actual DLL calling
+boundary, not a second register algorithm. A global convention switch does not
+describe both consumers. No additional adapter is introduced by this review.
+The remaining #line anchor accompanies the necessary opaque declaration;
+diagnostic position alone is not evidence that a source adaptation is needed.
+
+### suballoc.h:2points/4lines, unchanged
+
+X00335-X00336 select original 4096-byte commit granularity for _M_IX86 while
+preserving the excluded native i386 arm and original 65536-byte alternative.
+The semantic requirement is a valid commit range, not a preferred allocation
+count. xms.486/xms.c computes XmsSize=xmsMemorySize*1024-65536, reserves that
+range, and passes it to SAInitialize. suballoc.c rounds each commit to
+COMMIT_GRANULARITY without clipping the final block. A legal 1028KB setting
+therefore produces a 964KB pool: divisible by4KB but not64KB. A final64KB block
+extends60KB beyond that reservation. Enabling historical i386 globally also
+selects native memory/CPU paths and is not an equivalent restoration.
+The existing #line anchors cover both conditional paths. No excluded body or
+unselected original declaration is newly removed; no new allocator is added.
+
+### vdmredir.h:1point/2lines, unchanged
+
+X00338 pairs the unchanged SP3 REDIR.EXE with its installed INT73h rather than
+the SP1 header's INT72h. Directly reading assets/winnt.zip again gives SHA256
+8ecf05026ec3b12b93a0809040e45a43902b16f4a392305be21b2a8417850126 for
+WINNT/SYSTEM32/REDIR.EXE, matching [H032](../t485-s1/h032.md). That evidence
+identifies original vector registration instructions and a real read/write
+completion control: PONG reached the buffer with the old IRQ but the callback
+did not; selecting slave line3 restored both callbacks. vrinit.c uses this
+constant for its existing interrupt delivery. The NEC alternative is unchanged.
+This is source/binary interface pairing, not a version-name special case or a
+new interrupt mechanism. No guest modification is proposed.
+
+### vrnmpipe.h:1point/2lines, unchanged
+
+X00341 adds PrivateAsyncState to the host-only DOS_ASYNC_NAMED_PIPE_INFO,
+allocated by sizeof on the host. Original guest far-pointer fields retain
+their meanings; this field does not alter a guest structure. The asynchronous
+OS request requires storage valid until completion. A temporary software-CPU
+guest mapping cannot be assumed to meet that lifetime or contiguity contract.
+
+The actual mvdm_redirector_async.c provider captures the request locations and
+owner epoch, releases input leases, supplies stable staging, and on completion
+checks owner validity before publishing read payload, then error and count.
+This preserves original payload-before-status order without claiming atomic
+multi-destination writes. vrnmpipe.c releases state on submission failure,
+completion failure/no notification, or the normal notification path. The
+original event/list cleanup remains its lifecycle owner. Repurposing the
+original guest pointer/status fields would discard their contracts; a global
+lookup would duplicate ownership. This pointer uses the existing request,
+without another queue or completion state machine.
+
+Review37/237files,231/1809initial points,200files remain. Batch35points/140lines
+before and after; source delta0/0. Cumulative net reduction8points/35lines,
+gross restoration9points/38lines. Global1407nonguest:870byte-identical,
+1171nonerror-identical,236different,1801points/33061lines
+(26720removed/6341added). Exclusion and #line contents are unchanged.
+P10 final product evidence is reused; no new runtime result is claimed.
+Existing residual approval states remain unchanged. Next DIR oemuni/file.c.
+[P12 record](p12-result.json).
