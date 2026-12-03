@@ -12,12 +12,12 @@
 \**************************************************************************/
 
 #ifdef UNICODE
-#line 15
 #error DIVERGENCE: original Unicode client profile is not selected.
+
+
+
 #else
-#line 20
 #define IS_ANSI TRUE
-#line 21
 #undef _UNICODE
 #endif
 #include <tchar.h>
@@ -114,6 +114,19 @@ BOOL GetClassInfoEx(
     CLEANUPLPTSTR(strClassName);
     ENDCALL(BOOL);
 }
+#line 416
+
+/**************************************************************************\
+* MapVirtualKeyEx
+*
+* 21-Feb-1995 GregoryW    Created
+\**************************************************************************/
+
+#ifndef UNICODE
+static HKL  hMVKCachedHKL = 0;
+static UINT uMVKCachedCP  = 0;
+#endif
+
 #line 582
 /**************************************************************************\
 * StringDuplicate
@@ -145,10 +158,14 @@ BOOL InitClsMenuName (PCLSMENUNAME pcmn, LPCTSTR lpszMenuName, PIN_STRING pstrMe
      */
     if (IS_PTR(lpszMenuName)) {
 #ifdef UNICODE
-#line 612
 #error DIVERGENCE: original Unicode client profile is not selected.
+
+
+
+
+
+
 #else
-#line 620
         if ((pcmn->pszClientAnsiMenuName = StringDuplicate(lpszMenuName)) == NULL) {
             return FALSE;
         }
@@ -157,7 +174,6 @@ BOOL InitClsMenuName (PCLSMENUNAME pcmn, LPCTSTR lpszMenuName, PIN_STRING pstrMe
             pcmn->pwszClientUnicodeMenuName = NULL;
         }
 #endif // UNICODE
-#line 628
     } else {
         /* Copy the ID */
         pcmn->pszClientAnsiMenuName = (LPSTR)lpszMenuName;
@@ -176,7 +192,19 @@ errorexit: /* Used by COPYLPTSTRID */
 #line 641
    return FALSE;
 }
-#line 722
+#line 710
+
+#ifdef _WIN64
+#error Excluded original 64-bit USER client profile.
+
+
+
+
+
+
+
+
+#endif
 /**************************************************************************\
 * RegisterClassExWOW
 *
@@ -403,6 +431,12 @@ BOOL UnregisterClass(
     CLEANUPLPTSTR(strClassName);
     ENDCALL(BOOL);
 }
+#line 1130
+
+#ifndef UNICODE
+static HKL  hVKSCachedHKL = 0;
+static UINT uVKSCachedCP  = 0;
+#endif
 #line 1297
 #ifdef UNICODE
 FUNCLOG3(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, EnumDisplaySettingsW , LPCTSTR, lpszDeviceName, DWORD, iModeNum, LPDEVMODE, lpDevMode)

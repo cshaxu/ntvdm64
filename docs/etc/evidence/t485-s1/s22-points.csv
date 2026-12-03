@@ -2574,20 +2574,20 @@ X07805,src/non-mvdm/windows/core/ntuser/client/mngrayc.c,insert,523,525,0,2,rest
 X07806,src/non-mvdm/windows/core/ntuser/client/mngrayc.c,insert,524,528,0,2,restored-verified,"Original excluded-body heights remove redundant markers; logical lines verified. P28 cached build0, dual26 and relevant42-case/real SOL acceptance passed; t485-s26/list-lines-review.md."
 X07807,src/non-mvdm/windows/core/ntuser/client/mngrayc.c,insert,557,563,0,3,restored-verified,"Original excluded-body heights remove redundant markers; logical lines verified. P28 cached build0, dual26 and relevant42-case/real SOL acceptance passed; t485-s26/list-lines-review.md."
 X07808,src/non-mvdm/windows/core/ntuser/client/mngrayc.c,insert,617,624,0,2,pending-decision,Per-unit native ownership and private-layout evidence in t485-s26/mngrayc-review.md. P28; no unproved omission is treated as restored.
-X07809,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,19,15,0,1,unreviewed,
-X07810,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,20,18,0,1,unreviewed,
-X07811,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,21,20,0,1,unreviewed,
-X07812,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,25,25,63,1,unreviewed,
-X07813,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,179,117,403,1,unreviewed,
-X07814,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,619,148,0,1,unreviewed,
-X07815,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,620,151,0,1,unreviewed,
-X07816,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,628,160,0,1,unreviewed,
-X07817,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,641,174,0,3,unreviewed,
-X07818,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,643,179,79,1,unreviewed,
-X07819,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,899,357,146,1,unreviewed,
-X07820,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1093,406,204,1,unreviewed,
-X07821,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1318,428,167,1,unreviewed,
-X07822,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,delete,1503,447,261,0,unreviewed,
+X07809,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,19,15,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07810,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,20,18,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07811,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,21,20,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07812,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,25,25,63,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07813,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,179,117,237,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07814,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,619,148,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07815,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,620,151,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07816,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,628,160,0,1,restored-verified,"P29: original excluded-body heights eliminate marker; correct line mappings verified. ntcftxt-review.md; cached build0, dual26, class client/query/lifetime and real SOL passed."
+X07817,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,insert,641,190,0,3,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07818,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,643,195,67,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07819,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,899,385,146,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07820,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1093,434,37,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07821,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1318,462,167,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X07822,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,delete,1503,481,261,0,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
 X07823,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,12,12,0,2,unreviewed,
 X07824,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,13,15,0,8,unreviewed,
 X07825,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,21,31,1,1,unreviewed,
@@ -3055,3 +3055,5 @@ X08304,src/mvdm-host/dpmi32/dpmi32.h,insert,671,679,0,3,verified-retain-pending,
 X08305,src/mvdm-host/dpmi32/int31.c,replace,100,100,1,3,verified-retain-pending,P59: explicit INT31 return width matches installed handler and native XP x86 PushInt; one shared IRET implementation. Owner approved +4 points/+20 lines; see ../t485-s25/p59-result.json. Residual remains registered for review.
 X08306,src/mvdm-host/dpmi32/stack.c,replace,378,393,2,9,verified-retain-pending,P59: explicit INT31 return width matches installed handler and native XP x86 PushInt; one shared IRET implementation. Owner approved +4 points/+20 lines; see ../t485-s25/p59-result.json. Residual remains registered for review.
 X08307,src/mvdm-host/dpmi32/stack.c,replace,425,447,1,1,verified-retain-pending,P59: explicit INT31 return width matches installed handler and native XP x86 PushInt; one shared IRET implementation. Owner approved +4 points/+20 lines; see ../t485-s25/p59-result.json. Residual remains registered for review.
+X08309,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,428,130,154,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
+X08310,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1135,440,162,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.

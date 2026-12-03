@@ -2984,3 +2984,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 DDE ownership audit](evidence/t485-s26/hdata-review.md), [ListBox providers](evidence/t485-s26/lb1-review.md) and [list line audit](evidence/t485-s26/list-lines-review.md) record files68-73.
 
 [S26 DrawState audit](evidence/t485-s26/mngrayc-review.md) records file74 original-flow restoration and remaining resource boundaries.
+
+[S26 text-client review](evidence/t485-s26/ntcftxt-review.md) records file75 per-function modern USER boundaries and restored original declarations.
