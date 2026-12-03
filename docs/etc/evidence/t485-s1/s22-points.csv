@@ -2480,29 +2480,29 @@ X07711,src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,insert,1091,1098,0,2,pen
 X07712,src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,insert,1123,1119,0,1,restored-verified-main,Original guard and diagnostics preserved with original-height error arm; P24 cached build0 dual26 controls42/42 and real SOL Options passed. t485-s26/dlgmgr-review.md.
 X07713,src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,insert,1124,1122,0,1,restored-verified-main,Original guard and diagnostics preserved with original-height error arm; P24 cached build0 dual26 controls42/42 and real SOL Options passed. t485-s26/dlgmgr-review.md.
 X07714,src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,insert,1451,1460,0,144,pending-decision,Actual native USER or C-layout/lifetime provider; see per-ID evidence in t485-s26/dlgmgr-review.md. F relocation rejected to preserve inward implementation ownership.
-X07715,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,73,70,0,1,unreviewed,
-X07716,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,74,73,0,1,unreviewed,
-X07717,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,293,241,0,1,unreviewed,
-X07718,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,294,244,0,1,unreviewed,
-X07719,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,305,254,0,1,unreviewed,
-X07720,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,306,257,0,1,unreviewed,
-X07721,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,638,590,0,5,unreviewed,
-X07722,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,647,604,0,4,unreviewed,
-X07723,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,replace,652,613,2,6,unreviewed,
-X07724,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,724,689,0,2,unreviewed,
-X07725,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,156,155,0,1,unreviewed,
-X07726,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,157,158,0,1,unreviewed,
-X07727,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,177,178,0,1,unreviewed,
-X07728,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,178,181,0,1,unreviewed,
-X07729,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,191,187,0,1,unreviewed,
-X07730,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,192,190,0,1,unreviewed,
-X07731,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,106,91,0,1,unreviewed,
-X07732,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,107,94,0,1,unreviewed,
-X07733,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,321,305,0,1,unreviewed,
-X07734,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,322,308,0,1,unreviewed,
-X07735,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,348,335,0,2,unreviewed,
-X07736,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,350,339,0,3,unreviewed,
-X07737,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,replace,358,350,3,10,unreviewed,
+X07715,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,73,70,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07716,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,74,73,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07717,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,293,241,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07718,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,294,244,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07719,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,305,254,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07720,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,306,257,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07721,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,638,638,0,5,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07722,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,647,652,0,4,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07723,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,replace,652,661,2,6,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07724,src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,insert,724,737,0,2,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07725,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,156,155,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07726,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,157,158,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07727,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,177,178,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07728,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,178,181,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07729,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,191,187,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07730,src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c,insert,192,190,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07731,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,106,91,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07732,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,107,94,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07733,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,321,305,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07734,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,322,308,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P25 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/dialog-navigation-review.md.
+X07735,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,348,348,0,2,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07736,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,insert,350,352,0,3,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
+X07737,src/non-mvdm/windows/core/ntuser/client/dmmnem.c,replace,358,363,3,10,pending-decision,Actual synchronous target destruction and outer held-PBUTN scope across native focus; per-ID providers and tests in t485-s26/dialog-navigation-review.md. Original algorithm retained.
 X07738,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,797,795,0,1,unreviewed,
 X07739,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1407,1403,0,1,unreviewed,
 X07740,src/non-mvdm/windows/core/ntuser/client/edecrare.c,insert,1674,1604,0,1,unreviewed,

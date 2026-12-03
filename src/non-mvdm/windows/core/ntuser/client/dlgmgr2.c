@@ -67,10 +67,10 @@ void xxxRemoveDefaultButton(
     } while (pwnd && (pwnd != pwndStart) && (pwnd != pwndDup));
     
 #if DBG
-#line 70
 #error Unsupported original DBG branch
+
+
 #endif
-#line 74
     
 }
 
@@ -238,10 +238,59 @@ BOOL IsDialogMessageA(
 
     switch (lpmsg->message) {
 #ifdef FE_SB // IsDialogMessageA()
-#line 241
 #error Unsupported original FE_SB branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 294
     case WM_CHAR:
     case EM_SETPASSWORDCHAR:
 #endif // FE_SB
@@ -251,10 +300,9 @@ BOOL IsDialogMessageA(
     case WM_SYSDEADCHAR:
     case WM_MENUCHAR:
 #ifdef FE_IME // IsDialogMessageA()
-#line 303
 #error Unsupported original FE_IME branch
+
 #endif // FE_IME
-#line 306
 
         RtlMBMessageWParamCharToWCS(lpmsg->message, &lpmsg->wParam);
     }

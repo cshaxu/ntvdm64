@@ -1,0 +1,114 @@
+{
+  "batch": "T485 S26 P25",
+  "status": "Final verification passed; commit/push recorded by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dlgmgr2.c",
+      "original_blob": "4da9947dcfba77bf869f8cde8b9c35d69b125b91",
+      "original_sha256": "70bd718c7ab917482089c814614f808ec2104e1364bf2d9a1e29e14bad65d4c4",
+      "current_sha256": "9dec02babef85ba39ec825e29a026b0cd83e4f79fd06b98d80b45f8ddec1087e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 13,
+      "raw_lines": 121,
+      "nonerror_points": 4,
+      "nonerror_lines": 19,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dlgmgrc.c",
+      "original_blob": "e3d10f0f07f5533857524819aed3326c4d6e9c46",
+      "original_sha256": "23acf570da573ab423353335979908e7eebd180b4d62db8f7e379d7728f29c7f",
+      "current_sha256": "ea7f4e162f372e340361f6cd38fe882fb245fdcab283b95a7f0b5a6b7e6c3dd3",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 3,
+      "raw_lines": 20,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 3,
+      "path": "src/non-mvdm/windows/core/ntuser/client/dmmnem.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dmmnem.c",
+      "original_blob": "96342c274a7edbce5d9c391b3c8719c61be7c3d9",
+      "original_sha256": "6356f55a03679ae84dee014927fbd7d6ad2db3b05322084422e8e2dfc156ffd6",
+      "current_sha256": "1d762934b0d10d3e8918bbd4ee05e873ee3616475b9fdf4f0997e2411db74c33",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 6,
+      "raw_lines": 54,
+      "nonerror_points": 3,
+      "nonerror_lines": 18,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "lines": -16,
+    "points": -16
+  },
+  "census": {
+    "files": 1355,
+    "nonerrorIdentical": 1109,
+    "added": 6750,
+    "deleted": 28447,
+    "points": 2058,
+    "different": 246,
+    "lines": 35197,
+    "byteIdentical": 816
+  },
+  "progress": {
+    "initialRows": 881,
+    "wholeRestored": 206,
+    "actualReducedPoints": 194,
+    "localRestored": 0,
+    "delivered": 60,
+    "auditedInitialRows": 416,
+    "replacementRows": 14,
+    "unreviewedRows": 465,
+    "total": 99,
+    "measurementCorrections": 3,
+    "reviewed": 60,
+    "pendingDecisions": 221,
+    "actualReducedLines": 4157
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "packageId": "73322EEF-981F-4D90-886D-3908DD0C911C",
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "solOptions": "PASS SOL Options modal route and launcher completion",
+    "nativeControls": {
+      "exit": 0,
+      "cases": 42
+    }
+  },
+  "full": "Not repeated; P22 Full33/33 remains the integration checkpoint for its package",
+  "governance": {
+    "passed": true,
+    "relativeLinksPassed": true
+  },
+  "evidenceHashes": {
+    "build/t485-s26/p25/dlgmgr2-line-map.json": "20E492D5A79646D02EB6D85146018F8490B1CA72AB194F4193292426FC568EDD",
+    "build/t485-s26/p25/dmmnem-line-map.json": "9DCF600F45FA33D2A0548AE5BEA798D441176F1C390B856C161221F9CB8D9947",
+    "build/t485-s26/p25/build.log": "15CC7E2C113079C22C0869AFD7848EC7B8638323146DE110C9CA81380A63143C",
+    "build/t485-s26/p25/dlgmgrc-line-map.json": "ABCC4038771216A70386916106FB4B994F43C01C3F1D4202AE9FB15E4DA85D74",
+    "build/t485-s26/p25/native-controls/result.json": "348EB7C66617E699AA377709B593A46DFA49148047584FEA9991646DA9B0DBE2",
+    "build/t485-s26/p25/publication.json": "9C9ACDFCAA3F77D809E7B2B73BC1F7F02EFD00FA6E29A9DB835D0BC6AC0FE678",
+    "build/t485-s26/p25/sol-options/result.txt": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC"
+  }
+}

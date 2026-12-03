@@ -152,10 +152,8 @@ PWND _NextSibblingOrAncestor (PWND pwndRoot, PWND pwndStart)
 {
     PWND pwndParent;
 #if DBG
-#line 155
 #error Unsupported original DBG branch
 #endif
-#line 157
 
     // If there is a sibbling, go for it
     if (pwndStart->spwndNext != NULL) {
@@ -175,19 +173,22 @@ PWND _NextSibblingOrAncestor (PWND pwndRoot, PWND pwndStart)
     // a WS_EX_CONTROLPARENT parent.
 
 #if DBG
-#line 176
 #error Unsupported original DBG branch
 #else
-#line 178
     return
 #endif
         _GetChildControl(pwndRoot, pwndParent);
 
 #if DBG
-#line 183
 #error Unsupported original DBG branch
+
+
+
+
+
+
+
 #endif
-#line 192
 }
 /***************************************************************************\
 *

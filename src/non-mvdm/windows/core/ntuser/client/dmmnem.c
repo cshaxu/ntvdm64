@@ -88,10 +88,22 @@ int FindMnemChar(
         }
     }
 #if 0   // the original US code on NT4
-#line 91
 #error Unsupported original disabled NT4 branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // FE_SB
-#line 107
 
     if (fFirst && (ch == chFirst))
         return 0x80;
@@ -302,10 +314,11 @@ PWND xxxGotoNextMnem(
                      * Delay
                      */
 #ifdef LATER
-#line 317
 #error Unsupported original LATER branch
+
+
+
 #else
-#line 322
                     Sleep(1);
 #endif
 
