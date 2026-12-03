@@ -5,6 +5,45 @@
 #ifndef OPENNT_CONTROL_RESOURCE_ABI_H
 #define OPENNT_CONTROL_RESOURCE_ABI_H
 #ifdef RC_INVOKED
+/* XP winuserp.h original OEM resource IDs; res.rc original assets. */
+#define OIC_WINLOGO_DEFAULT         105
+#define OIC_WARNING_DEFAULT         101
+#define OIC_QUESTION_DEFAULT        102
+#define OIC_ERROR_DEFAULT           103
+#define OIC_INFORMATION_DEFAULT     104
+#define OIC_APPLICATION_DEFAULT     100
+#define OBM_HELP            32731
+#define OCR_ARROW_DEFAULT           100
+#define OCR_IBEAM_DEFAULT           101
+#define OCR_WAIT_DEFAULT            102
+#define OCR_CROSS_DEFAULT           103
+#define OCR_UPARROW_DEFAULT         104
+#define OCR_SIZENWSE_DEFAULT        105
+#define OCR_SIZENESW_DEFAULT        106
+#define OCR_SIZEWE_DEFAULT          107
+#define OCR_SIZENS_DEFAULT          108
+#define OCR_SIZEALL_DEFAULT         109
+#define OCR_NO_DEFAULT              110
+#define OCR_APPSTARTING_DEFAULT     111
+#define OCR_HELP_DEFAULT            112
+#define OCR_NWPEN_DEFAULT           113
+#define OCR_HAND_DEFAULT            114
+#define OCR_ICON_DEFAULT            115
+#define OCR_AUTORUN_DEFAULT         116
+#define OCR_RDRVERT         32652
+#define OCR_RDRHORZ         32653
+#define OCR_RDR2DIM         32654
+#define OCR_RDRNORTH        32655
+#define OCR_RDRSOUTH        32656
+#define OCR_RDRWEST         32657
+#define OCR_RDREAST         32658
+#define OCR_RDRNORTHWEST    32659
+#define OCR_RDRNORTHEAST    32660
+#define OCR_RDRSOUTHWEST    32661
+#define OCR_RDRSOUTHEAST    32662
+#define OBM_RDRVERT         32559
+#define OBM_RDRHORZ         32660
+#define OBM_RDR2DIM         32661
 /* XP SP1 a2f6d7c9: resource IDs from windows/core/ntuser/client/usercli.h,
  * windows/core/ntuser/inc/user.h and public/internal/windows/inc/winuserp.h.
  * Exact per-symbol original paths/lines: t485-s1/n022-res-identities.json.

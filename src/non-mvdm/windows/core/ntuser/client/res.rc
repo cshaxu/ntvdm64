@@ -9,7 +9,8 @@
 * 09-18-90 DarrinM      Created.
 \***************************************************************************/
 
-#include <windows.h>
+#include "usercli.h"
+#include "winuserp.h"
 #include "compat/include/wow_control_resource_abi.h"
 #line 14
 #undef NOSCROLL
@@ -133,7 +134,78 @@ BEGIN
 END
 
 
-#line 212
+/*
+ * Scalable resources
+ *
+ * The are number starting at offset OFFSET_SCALE_DPI ( = 000)
+ */
+
+036    bitmap           "rcscale\\truetype.bmp" // OBM_TRUETYPE     32732
+
+/*
+ * 96 DPI resources
+ *
+ * The are number starting at offset OFFSET_96_DPI ( = 100)
+ */
+
+136    bitmap           "rc96dpi\\truetype.bmp" // OBM_TRUETYPE     32732
+
+/*
+ * 120 DPI resources
+ *
+ * The are number starting at offset OFFSET_120_DPI ( = 200)
+ */
+
+236    bitmap  PRELOAD  "rc120dpi\\truetype.bmp" // OBM_TRUETYPE     32732
+
+
+/*
+ * default icons and cursors
+ */
+
+OIC_WINLOGO_DEFAULT     ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\windows.ico"
+OIC_WARNING_DEFAULT     ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\warning.ico"
+OIC_QUESTION_DEFAULT    ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\question.ico"
+OIC_ERROR_DEFAULT       ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\error.ico"
+OIC_INFORMATION_DEFAULT ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\info.ico"
+OIC_APPLICATION_DEFAULT ICON    PRELOAD MOVEABLE DISCARDABLE "cursicon\\app.ico"
+
+OBM_HELP                BITMAP  PRELOAD MOVEABLE DISCARDABLE "cursicon\\help.bmp"
+
+OCR_ARROW_DEFAULT       CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\arrow.cur"
+OCR_IBEAM_DEFAULT       CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\ibeam.cur"
+OCR_WAIT_DEFAULT        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\wait.cur"
+OCR_CROSS_DEFAULT       CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\cross.cur"
+OCR_UPARROW_DEFAULT     CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\uparrow.cur"
+OCR_SIZENWSE_DEFAULT    CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\sizenwse.cur"
+OCR_SIZENESW_DEFAULT    CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\sizenesw.cur"
+OCR_SIZEWE_DEFAULT      CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\sizewe.cur"
+OCR_SIZENS_DEFAULT      CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\sizens.cur"
+OCR_SIZEALL_DEFAULT     CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\sizeall.cur"
+OCR_NO_DEFAULT          CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\nodrop.cur"
+OCR_APPSTARTING_DEFAULT CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\appstart.cur"
+OCR_HELP_DEFAULT        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\help.cur"
+OCR_NWPEN_DEFAULT       CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\nwpen.cur"
+OCR_HAND_DEFAULT        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\hand.cur"
+OCR_ICON_DEFAULT        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\icon.cur"
+OCR_AUTORUN_DEFAULT     CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\autorun.cur"
+
+OCR_RDRVERT             CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrvert.cur"
+OCR_RDRHORZ             CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrhorz.cur"
+OCR_RDR2DIM             CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdr2dim.cur"
+OCR_RDRNORTH            CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrnorth.cur"
+OCR_RDRSOUTH            CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrsouth.cur"
+OCR_RDRWEST             CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrwest.cur"
+OCR_RDREAST             CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdreast.cur"
+OCR_RDRNORTHWEST        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrnw.cur"
+OCR_RDRNORTHEAST        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrne.cur"
+OCR_RDRSOUTHWEST        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrsw.cur"
+OCR_RDRSOUTHEAST        CURSOR  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrse.cur"
+
+OBM_RDRVERT             BITMAP  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrvert.bmp"
+OBM_RDRHORZ             BITMAP  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdrhorz.bmp"
+OBM_RDR2DIM             BITMAP  PRELOAD MOVEABLE DISCARDABLE "cursicon\\rdr2dim.bmp"
+
 /* Default System Menu */
 ID_SYSMENU MENU PRELOAD MOVEABLE DISCARDABLE
 BEGIN

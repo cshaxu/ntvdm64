@@ -2618,10 +2618,10 @@ X07849,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2421,356,0,1,res
 X07850,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,2423,890,404,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
 X07851,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2832,362,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
 X07852,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,delete,2834,898,217,0,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
-X07853,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,12,12,2,3,unreviewed,
-X07854,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,29,30,1,2,unreviewed,
-X07855,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,72,74,7,1,unreviewed,
-X07856,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,140,136,72,1,unreviewed,
+X07853,src/non-mvdm/windows/core/ntuser/client/res.rc,insert,14,14,0,2,pending-decision,P31 res-review.md: original includes restored; RC IDs use existing ABI. Direct CVT1100 duplicate STRING:1/VERSION:1 proves two remaining resource-owner omissions.
+X07854,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,29,31,1,2,pending-decision,P31 res-review.md: original includes restored; RC IDs use existing ABI. Direct CVT1100 duplicate STRING:1/VERSION:1 proves two remaining resource-owner omissions.
+X07855,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,72,75,7,1,pending-decision,P31 res-review.md: original includes restored; RC IDs use existing ABI. Direct CVT1100 duplicate STRING:1/VERSION:1 proves two remaining resource-owner omissions.
+X07856,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,140,136,72,1,restored-verified,"P31: restore complete original41 image resources and raw-byte XP materials; resource compiler/link trial passed; cached build0, dual26, native controls and real SOL Options passed."
 X07857,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,16,16,1,4,unreviewed,
 X07858,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,replace,18,21,1,1,unreviewed,
 X07859,src/non-mvdm/windows/core/ntuser/client/rtlinit.c,insert,322,325,0,1,unreviewed,
