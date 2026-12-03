@@ -13,7 +13,7 @@ Restore non-original connections instead of inventing new decoupling tables.
 
 | Layer | Components |
 | --- | --- |
-| A | `lib-nxvm`, `lib-win32` |
+| A | `lib-nxvm`, `lib-win32`, pinned `lib-softpc` PCM import |
 | B | `compat` |
 | C1 | `non-mvdm` |
 | C2 | `mvdm-host` |

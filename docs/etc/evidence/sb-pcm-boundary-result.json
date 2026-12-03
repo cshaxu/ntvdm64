@@ -1,0 +1,311 @@
+{
+  "base": "dc9c164ac32d354c2246e70e028050ff8bc6b3af",
+  "scope": "Owner-approved main-worktree PCM B/C2 dependency repair; not drive mapping",
+  "buildExit": 0,
+  "package": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+  "mirror": {
+    "baseline": {
+      "points": 2018,
+      "nonerrorIdentical": 1114,
+      "byteIdentical": 816,
+      "deleted": 28296,
+      "different": 241,
+      "lines": 34990,
+      "added": 6694,
+      "files": 1355
+    },
+    "workingTree": {
+      "files": 1355,
+      "byteIdentical": 816,
+      "nonerrorIdentical": 1115,
+      "points": 2016,
+      "lines": 35001,
+      "different": 240
+    },
+    "commitDelta": {
+      "points": 0,
+      "lines": 13
+    },
+    "prospectiveCommit": {
+      "points": 2018,
+      "nonerrorIdentical": 1114,
+      "byteIdentical": 816,
+      "different": 241,
+      "lines": 35003,
+      "files": 1355
+    },
+    "changedFileBefore": {
+      "order": 1,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "3547c7183b153b19e27ccc9f53145c06c2389b289c4eb76cbd7bde4dbe464b96",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 41,
+      "raw_lines": 643,
+      "nonerror_points": 37,
+      "nonerror_lines": 529,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    "changedFileAfter": {
+      "order": 780,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "a22efe642d64db900aff600666d100bda7644601ea8533e32329c9b0fd9c1602",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 41,
+      "raw_lines": 656,
+      "nonerror_points": 37,
+      "nonerror_lines": 542,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    "unrelatedExcluded": "globals.h restoration: -2points/-2lines, +1 nonerror-identical; not this commit"
+  },
+  "dma": {
+    "cases": 12,
+    "exit": 0,
+    "marker": "dma-verified.log",
+    "firstAttempts": "exit0 without marker because fprt.c supplies PROD no-op printf; test now uses fprintf(stderr)"
+  },
+  "libraryBoundary": [
+    {
+      "graph": "x86/worker",
+      "passed": true
+    },
+    {
+      "graph": "x86/wow32",
+      "passed": false,
+      "error": "x86/wow32/CMakeFiles/obj_compat_wow_window_capture_obj.dir/O_/repos.hobby/ntvdm64/src/compat/wow_window_capture.c.obj: unexpected include root  -IO:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/wow32"
+    },
+    {
+      "graph": "x64/frontend",
+      "passed": true
+    },
+    {
+      "graph": "x64/service",
+      "passed": true
+    },
+    {
+      "graph": "x64/launcher",
+      "passed": true
+    },
+    {
+      "graph": "x64/monitor",
+      "passed": true
+    },
+    {
+      "graph": "x64/worker",
+      "passed": true
+    },
+    {
+      "graph": "x64/hook",
+      "passed": true
+    }
+  ],
+  "audio": [
+    {
+      "result": "pass",
+      "version": "31",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "17F99E1B515B65425CEA82F25378F11ACCC8D40ADA42024A9C7243582DF2AD79",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    },
+    {
+      "result": "pass",
+      "version": "31",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "9B4EC4B537FE82CDA9CFD3D9BB62D6BA6996BD61D8901E5D004F9C7DBD3F7E33",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    },
+    {
+      "result": "pass",
+      "version": "95",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "B8675889C076A3D9F4673962C605EB15FEFF8AA4B4CC412A776B14A2A6E18511",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    },
+    {
+      "result": "pass",
+      "version": "95",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "88304C96C13657EB4948E4AFFC72384D8329A6F9BA84C7630C5B19DFAEA9DFFD",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    }
+  ],
+  "publication": "No shared publication claimed; source repair commit with isolated runtime validation, not S26 closure.",
+  "commit": "Source repair and evidence only; commit identity recorded by Git history",
+  "sources": [
+    {
+      "path": "src/compat/sb_pcm.c",
+      "sha256": "cde864184e67787cc6c8d0d43d538c25402e6b479594a82b68c1dbd566260138"
+    },
+    {
+      "path": "src/compat/sb_pcm.h",
+      "sha256": "3da2de56b9966c7c56410648aa8313382352eb1d08a1826bcdb51550b5dcb0dc"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "sha256": "a22efe642d64db900aff600666d100bda7644601ea8533e32329c9b0fd9c1602"
+    },
+    {
+      "path": "tools/build/worker/softpc-pcm.cmake",
+      "sha256": "c4012b09d7370bf6ad5b96729ac415a5dbbe24fc61bbaf4f38de5a5f7218d6c3"
+    },
+    {
+      "path": "tools/audit/verify-library-build-boundary.py",
+      "sha256": "803a61a287f65331f009adeb8da4b1a81c9319cc4450a3ccfa40d0293e144e19"
+    },
+    {
+      "path": "test/mvdm-host/sound_dma_physical_fixture.c",
+      "sha256": "2e160209b83fcb9489608de53073d34c3b64a515206abe42841601228affa747"
+    }
+  ],
+  "runtimeManifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "1B6E8683E6BE4C2E5016BBE2D1E1244DFB6A0A28DBD16A66ED390127AF3F026E",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "86E7756991DA76EFF2698EEA6F427309DCD1E22E7BA6ABD84C1CD2A66753E83F"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "1DA1AB3C7E25163A8C1BCF0806CE18A4647CE7663820E6E6D239F007E4190832",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "71B19AED568B1B5236AAE4B584CEDDFE97FAA4139B8E1292E59CBCF8F6D01853"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "AB24F4AE73C11AF9DACBA68C558E3A3951A8E73EFB4F03ADD0D302F8BF6645FF",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "2836B68798BEA4CA3B57D1676BDD096CE2233BD5BB7287394F48F3BABBC454FB"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "4D62C78AF72CFE540F209FDEC2F9D2C603C54D2F95987A1774E2756A4C12149C",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "3BB6945BE46A287851AC4BE0E56389C848281F4075E516D2E548E067D6B81809"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "5D1B3895299EE5379570462F58B76F3B1E6222BA22C64AAA1BFD19080063041F",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "3888F19F828E036D1A9B7D791A41A628648D65F783B175BBBE968AD01262F8FC"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "9740941FA32A28FA02FA7ACBD61F995E7F75C29749ED03E3E81B7E64A2488495",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "A67E76297572AA742194703C40E535884127977840ABA24774A81E985C2C2319"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "A0D9A307B09C6B207E0B01FE1310D7D0562383740F3C834A7C273E58E127BFED",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "1895A0EE3531C6B979461F6142E7C04F55E0C3BC000C1713F4CEC9C1C36DC639"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "2AF63B7201BD1832D95BFBEA7D26EA313B84D7E09C769C8720FA978BAB704AB7",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "82B30780A1A0EB4079837AAEBD5B0E4ADD258BC65DA39EDAA0F1FB0A6FE8691A"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "9060972831422DAF58E61AFF7608BFF52A95C984078E80FF0239AF15AEA194D2",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "6663402D7091610BF0205FA2E42DDADBE0F206D495083F92B085FCA01234DD16",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "87B8EFFC6887DE3511216B3286CA4CDCD7F0E381C6715C5BF00E72B2E70D72CC"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "AE4BD31085C93DF3DE066FC4F46F91D04BE102CDF0A4DF2C87E6674796F1C8FA",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "D5963899BF10B0D55393720A870F7C5EE6A1E6919557F3831BC4C1DFABC287A4"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "F09BE4BD9D858EA3B01A31354D01D61F02C0B85C8AD011A3ABFB7E3F40C4CC6A",
+      "Machine": 332,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "8CE7FB57185E933EC0E0CF2E558F5D30DCD34E5496FC7CA5BF41509616576A4A"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "6C9DB4C0CB8A7B369890EBAEDDB1A937FF428EAA17D62AB2D5FF97F2C6B9FC26",
+      "Machine": 34404,
+      "PackageId": "8DC24D85-0BE8-449F-A296-35B2500F761B",
+      "InputSha256": "AC48C2134E043D7A09A20C7E0DCCE183EEC8D44EB944C8309A41257288567684"
+    }
+  ],
+  "independentBoundaryFailure": "WOW32 compat/wow_window_capture generated include root; production source/build selection unchanged by this repair. Other seven graphs pass. Not an all-library pass.",
+  "status": "Scoped repair validated; independent WOW32 full-library failure retained",
+  "governance": {
+    "prospectiveCommit": "passed",
+    "log": "build/sb-pcm-boundary/commit-governance.log",
+    "workingTreeAttempt": "failed on concurrent uncommitted source-policy link to missing setver-xp-launch-profiles.md; not part of this commit"
+  }
+}

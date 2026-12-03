@@ -33,8 +33,8 @@ static Q_CALLBACK_FN scheduled;
 static EOIHOOKPROC eoi;
 static int overflow, opened;
 
-lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain)
-{ (void)gain; if (!rate || opened) return LIB_STATUS_INVALID_STATE;
+lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
+{ (void)gain; if (!rate || opened || notify == LIB_NULL) return LIB_STATUS_INVALID_STATE;
   opened=1; opens++; written=0; epoch++; return LIB_STATUS_OK; }
 lib_status SoundPcmClose(void)
 { if(opened) closes++; opened=0; return LIB_STATUS_OK; }
@@ -130,6 +130,6 @@ int main(void)
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || scheduled || eoi || overflow || opens!=closes)return 12;
     mvdm_softpc_guest_memory_end(&owner);
-    printf("PASS %u real DSP/CCPU transfers; physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
+    fprintf(stderr,"PASS %u real DSP/CCPU transfers; physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
     return 0;
 }

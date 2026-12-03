@@ -3632,3 +3632,10 @@ conversion for environment blocks exceeding the USHORT string capacity.
 Native ABI, allocator-failure and long-environment evidence establishes these
 boundaries. No original algorithm is copied into a second implementation.
 See [per-point review](../../docs/etc/evidence/t485-s1/s23-wow-shell-shim-review.md).
+
+## PCM notification ownership
+
+Owner-approved nt_sbdsp.c owns the existing CPU_SIGIO_EVENT notification and
+DSP-service wrapper previously placed in compat/sb_pcm.c. It supplies the
+existing typed PCM callback; compat no longer consumes C2 headers or symbols.
+See [repair evidence](../../docs/etc/evidence/sb-pcm-boundary-repair.md).

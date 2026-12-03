@@ -2976,3 +2976,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 window data audit](evidence/t485-s26/getsetc-review.md) records file67 original-function restoration and the remaining native dialog ownership boundaries.
 
 [S26 P27 delivery](evidence/t485-s26/p27-result.json) records cached build, dual publication and targeted acceptance for files63-67.
+
+- [PCM device callback ownership repair](evidence/sb-pcm-boundary-repair.md).

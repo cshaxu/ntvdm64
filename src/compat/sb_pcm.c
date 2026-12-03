@@ -1,27 +1,7 @@
 #include "sb_pcm.h"
-#include <nt.h>
-#include <ntrtl.h>
-#include <nturtl.h>
-#include <windows.h>
-#include "insignia.h"
-#include "host_def.h"
-#include CpuH
-extern lib_status DspServiceTransfer(void);
-void mvdm_sb_pcm_service(void)
-{
-    (void)DspServiceTransfer();
-}
-
 static lib_audio_pcm_stream *softpc_sb_pcm_stream;
 
-static lib_status softpc_sb_pcm_wake(void *context)
-{
-    (void)context;
-    cpu_interrupt(CPU_SIGIO_EVENT, 0);
-    return LIB_STATUS_OK;
-}
-
-lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
+lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
 {
     lib_audio_pcm_stream_options options = { rate, 1u };
     lib_status status;
@@ -31,7 +11,7 @@ lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
     status = lib_audio_pcm_stream_set_gain(softpc_sb_pcm_stream, &gain, 1u);
     if (status == LIB_STATUS_OK)
         status = lib_audio_pcm_stream_set_notify(softpc_sb_pcm_stream,
-            softpc_sb_pcm_wake, LIB_NULL);
+            notify, LIB_NULL);
     if (status != LIB_STATUS_OK) {
         lib_status cleanup = softpc_sb_pcm_close();
         if (cleanup != LIB_STATUS_OK) return cleanup;

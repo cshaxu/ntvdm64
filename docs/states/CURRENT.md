@@ -63,6 +63,17 @@ package GUID in each of13 images. Production-file Full counter resets to0.
 P63 mirror source delta0. Original guest remains unchanged.
 Unrelated concurrent performance-proposal/evidence edits are preserved separately.
 
+## Owner-directed PCM dependency repair
+
+Owner-authorized main-worktree source repair on2026-12-03 moves existing CPU/DSP
+operations from B compat/sb_pcm into C2 nt_sbdsp, using the existing typed PCM
+notification callback. Cached build, worker117 A/B objects,12 DMA cases and
+actual Win31/Win95 WAV/MIDI all pass on isolated package8DC24D85-0BE8-449F-A296-35B2500F761B.
+Win95 retains known exit1. Six native library graphs also pass; the unrelated
+WOW32 include-root failure remains explicit. Mirror delta0points/+13lines.
+Source-only side commit; no shared publication, S26 progress or closure claim.
+[Repair evidence](../etc/evidence/sb-pcm-boundary-repair.md).
+
 ## Side audio follow-up
 
 Runtime4 paused-DMA IRQ repair delivered; owner accepted repeat play and quality.

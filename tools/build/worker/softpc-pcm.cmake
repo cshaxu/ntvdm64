@@ -21,5 +21,5 @@ endforeach()
 worker_archive("softpc-pcm.lib" ${softpc_pcm_objects})
 add_custom_target(softpc-pcm-import DEPENDS "${CMAKE_BINARY_DIR}/softpc-pcm.lib")
 
-worker_unit("obj/compat/sb_pcm.obj" "${NTVDM_REPO}/src/compat/sb_pcm.c" "${profile_1}")
+worker_unit("obj/compat/sb_pcm.obj" "${NTVDM_REPO}/src/compat/sb_pcm.c" "/nologo /TC /c /MT /W4 /O2 /I \"${NTVDM_REPO}/src\"")
 worker_archive("softpc-sb-pcm.lib" "obj/compat/sb_pcm.obj")

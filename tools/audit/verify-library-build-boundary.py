@@ -30,7 +30,7 @@ def allowed_roots(owner, source=""):
     roots = {ROOT / "src" / owner}
     if owner == "compat":
         roots.add(ROOT / "src/compat/include")
-        roots.update(ROOT / "src" / library for library in ("lib-nxvm", "lib-win32"))
+        roots.update(ROOT / "src" / library for library in ("lib-nxvm", "lib-win32", "lib-softpc"))
     return roots
 
 
@@ -45,7 +45,7 @@ def verify(graph, products):
     commands = ninja(directory, "commands", *products)
     units = {}
     for line in commands.splitlines():
-        match = re.search(r'\s+"?[^" ]*/src/(lib-(?:nxvm|win32)|compat)/([^" ]+\.c)"?$', line, re.I)
+        match = re.search(r'\s+"?[^" ]*/src/(lib-(?:nxvm|win32|softpc)|compat)/([^" ]+\.c)"?$', line, re.I)
         if not match:
             continue
         output = re.search(r'(?:^|\s)[/-]Fo(?:"([^"]+)"|(\S+))', line, re.I)

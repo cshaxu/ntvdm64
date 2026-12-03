@@ -27,6 +27,7 @@
 #include "nt_sb.h"
 #include "sas.h"
 #include "quick_ev.h"
+#include CpuH
 #line 26
 
 /*****************************************************************************
@@ -614,6 +615,18 @@ lib_status DspCloseOutput(void)
     return status;
 }
 
+void mvdm_sb_pcm_service(void)
+{
+    (void)DspServiceTransfer();
+}
+
+static lib_status DspWakeOutput(void *context)
+{
+    (void)context;
+    cpu_interrupt(CPU_SIGIO_EVENT, 0);
+    return LIB_STATUS_OK;
+}
+
 static lib_status DspPrepareOutput(void)
 {
     IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
@@ -623,7 +636,7 @@ static lib_status DspPrepareOutput(void)
     if (rate != DspOutputRate) {
         status = DspCloseOutput();
         if (status != LIB_STATUS_OK) return status;
-        status = softpc_sb_pcm_open(rate, MixerGetVoiceGain());
+        status = softpc_sb_pcm_open(rate, MixerGetVoiceGain(), DspWakeOutput);
         if (status != LIB_STATUS_OK) return status;
         DspOutputRate = rate;
     }
