@@ -2941,3 +2941,9 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 clres audit](evidence/t485-s26/clres-progress.md).
 
 [S26 P19 receipt](evidence/t485-s26/p19-result.json).
+
+[Combo logical-line audit](evidence/t485-s26/combo-review.md).
+
+[Combo initialization owner audit](evidence/t485-s26/comboini-review.md).
+
+[S26 P20 receipt](evidence/t485-s26/p20-result.json).

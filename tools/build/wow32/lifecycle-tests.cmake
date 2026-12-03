@@ -22,6 +22,8 @@ string(APPEND lifecycle_flags " ${layout_includes} /I \"${NTVDM_REPO}/src/wow32-
 # Mixed /Gd fixtures must retain that existing stdcall ABI explicitly.
 string(APPEND lifecycle_flags " /DFASTCALL=__stdcall")
 set(lifecycle_original_flags "${lifecycle_flags}")
+wow_unit(lifecycle_native_imports "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm" "")
+set_property(TARGET lifecycle_native_imports PROPERTY EXCLUDE_FROM_ALL TRUE)
 wow_unit(lifecycle_register_exports "${NTVDM_REPO}/src/ntvdm-exe/debugger/register_exports.c" "${lifecycle_flags}")
 set_property(TARGET lifecycle_register_exports PROPERTY EXCLUDE_FROM_ALL TRUE)
 string(REPLACE "/Gz" "/Gd" lifecycle_flags "${lifecycle_flags}")
@@ -387,6 +389,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
     list(APPEND lifecycle_direct "$<TARGET_OBJECTS:${parent}>")
   endif()
   list(APPEND lifecycle_direct
+    "$<TARGET_OBJECTS:lifecycle_native_imports>"
     "$<TARGET_OBJECTS:lifecycle_imports>" "$<TARGET_OBJECTS:lifecycle_seams>" "$<TARGET_OBJECTS:lifecycle_register_exports>"
     "$<TARGET_OBJECTS:obj_wow32-system-import-abi-aliases_obj>"
     "$<TARGET_OBJECTS:obj_wow32-parent-import-abi-aliases_obj>")
@@ -398,7 +401,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
   file(GENERATE OUTPUT "${output}.rsp" CONTENT "\"$<JOIN:${lifecycle_link_inputs},\"\n\">\"\n")
   add_custom_command(OUTPUT "${output}"
     COMMAND "${CMAKE_LINKER}" /nologo /NODEFAULTLIB:ntvdm.lib "/alternatename:_setAX@4=_ntvdm_debug_setAX@4" "/alternatename:_setES@4=_ntvdm_debug_setES@4" "/out:${output}" "/map:${output}.map" "@${output}.rsp"
-    DEPENDS "${output}.rsp" ${provider} ${fixture} ${parent} lifecycle_imports lifecycle_seams wow-imports
+    DEPENDS "${output}.rsp" ${provider} ${fixture} ${parent} lifecycle_imports lifecycle_native_imports lifecycle_seams wow-imports
       ${lifecycle_direct} "$<TARGET_FILE:${provider}>" ${worker_inputs}
     COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(wow-lifecycle-${kind} DEPENDS "${output}")

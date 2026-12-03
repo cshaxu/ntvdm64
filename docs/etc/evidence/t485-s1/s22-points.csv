@@ -2498,13 +2498,13 @@ X07671,src/non-mvdm/windows/core/ntuser/client/clres.c,replace,4462,2595,51,0,pe
 X07672,src/non-mvdm/windows/core/ntuser/client/clres.c,insert,4674,2744,0,1,pending-decision,"Ordered source/provider proof and compile/link controls in clres-progress.md; selected-path #line correction, CopyDibHdr pointer-lifetime fix or native USER object ownership. Final batch verification pending."
 X07673,src/non-mvdm/windows/core/ntuser/client/clres.c,replace,4687,2758,334,1,pending-decision,"Ordered source/provider proof and compile/link controls in clres-progress.md; selected-path #line correction, CopyDibHdr pointer-lifetime fix or native USER object ownership. Final batch verification pending."
 X07674,src/non-mvdm/windows/core/ntuser/client/clres.c,insert,5076,2054,0,0,restored-verified-independent,"Original prefix192lines and unified resource/dialog composition restored; clres-progress.md. Whole-file delivery pending. Final P19 cached build, independent dual publication and targeted native/real Win16 controls passed; t485-s26/p19-result.json."
-X07675,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,93,81,0,1,unreviewed,
-X07676,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,516,505,0,1,unreviewed,
-X07677,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,658,643,0,1,unreviewed,
-X07678,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,711,697,0,1,unreviewed,
-X07679,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,1462,1449,0,1,unreviewed,
-X07680,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,2011,1986,0,1,unreviewed,
-X07681,src/non-mvdm/windows/core/ntuser/client/comboini.c,insert,642,642,0,29,unreviewed,
+X07675,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,93,81,0,1,pending-decision,Required logical-line reset after compressed excluded branch; exact upstream next-line mapping checked. combo-review.md.
+X07676,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,516,505,0,0,restored-verified-independent,"Redundant #line after one-line excluded body restored to original; logical line already matches. combo-review.md. P20 delivery pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
+X07677,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,658,642,0,1,pending-decision,Required logical-line reset after compressed excluded branch; exact upstream next-line mapping checked. combo-review.md.
+X07678,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,711,697,0,0,restored-verified-independent,"Redundant #line after one-line excluded body restored to original; logical line already matches. combo-review.md. P20 delivery pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
+X07679,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,1462,1449,0,0,restored-verified-independent,"Redundant #line after one-line excluded body restored to original; logical line already matches. combo-review.md. P20 delivery pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
+X07680,src/non-mvdm/windows/core/ntuser/client/combo.c,insert,2011,1983,0,1,pending-decision,Required logical-line reset after compressed excluded branch; exact upstream next-line mapping checked. combo-review.md.
+X07681,src/non-mvdm/windows/core/ntuser/client/comboini.c,insert,642,642,0,0,restored-verified-independent,"Move autonomous borrowed control-info provider unchanged into existing F wow_control_extent_bindings.c; comboini.c now byte-exact XP. See comboini-review.md; P20 pending. P20 final cached build, independent dual publication, native controls/window-borrow and real Win16 controls passed; t485-s26/p20-result.json."
 X07682,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,157,149,0,2,unreviewed,
 X07683,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,158,153,0,1,unreviewed,
 X07684,src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,insert,667,660,0,2,unreviewed,

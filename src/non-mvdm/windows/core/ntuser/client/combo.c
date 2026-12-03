@@ -502,7 +502,6 @@ DropCombo:
 #ifdef COLOR_HOTTRACKING
 #error Unselected original combo configuration
 #endif // COLOR_HOTTRACKING
-#line 516
 
         /*
          * Set the focus to the combo box if we get a mouse click on it.
@@ -694,7 +693,6 @@ DropCombo:
 #ifdef COLOR_HOTTRACKING
 #error Unselected original combo configuration
 #endif // COLOR_HOTTRACKING
-#line 711
         break;
 
     case WM_NCDESTROY:
@@ -1446,7 +1444,6 @@ void xxxCBPaint(
 #ifdef COLOR_HOTTRACKING
 #error Unselected original combo configuration
 #endif // COLOR_HOTTRACKING
-#line 1462
         if (pcbox->fRightAlign )
             rc.left = pcbox->buttonrc.right;
         else

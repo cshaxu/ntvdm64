@@ -917,3 +917,22 @@ replacement points;172whole restored verified,0local,0approved,191pending,
 3measurement corrections,528unreviewed. Non-mvdm717/28822; cumulative actual
 reduction161points/4086lines. All3101source identities checked. No Full or main
 integration. Commit/push recorded by branch history.
+
+[Combo logical-line audit](combo-review.md).
+
+[Combo initialization owner audit](comboini-review.md).
+
+## P20 delivery and pause
+
+[Receipt](p20-result.json): cached full build, independent dual13images/26hash
+publication,40native controls, actual window-borrow combo-info lifecycle and
+real Win16 control phases0-8/exit0 passed. Source hashes checked for all3101
+mirror inputs. combo6/6 ->3/3; comboini1/29 ->0/0 byte-exact XP. Batch minus
+4points/32lines, cumulative actual minus165points/4118lines. No original
+algorithm changed; autonomous provider moved intact to its existing F owner.
+54/99files;360/881original rows plus13replacement points;176whole restorations
+verified,0local,0approved,194pending,3measurement corrections,521unreviewed.
+Current non-mvdm713/28790:175byte-exact,35only-error,72differing of282.
+Non-guest1355:817byte-exact,1109nonerror-identical,246differing,2082/35215.
+Owner requests pause immediately after this small five-step delivery. No next
+file started, no Full, no main/S25 integration or shared publication.
