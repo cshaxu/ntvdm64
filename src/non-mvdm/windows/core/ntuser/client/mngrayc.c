@@ -73,7 +73,7 @@ BOOL FAR BitBltSysBmp(HDC hdc, int x, int y, UINT i)
 *
 \***************************************************************************/
 
-#ifdef WOW_ORIGINAL_STATE_DRAWING
+#ifndef WOW_ORIGINAL_BUTTON_BLIT_ONLY
 #line 76
 FUNCLOG10(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, DrawStateW, HDC, hdcDraw, HBRUSH, hbrFore, DRAWSTATEPROC, qfnCallBack, LPARAM, lData, WPARAM, wData, int, x, int, y, int, cx, int, cy, UINT, uFlags)
 BOOL DrawStateW(
@@ -102,8 +102,6 @@ BOOL DrawStateW(
         return FALSE;
 
     RtlEnterCriticalSection(&gcsHdc);
-    __try {
-#line 103
 
     /*
      * These require monochrome conversion
@@ -222,8 +220,13 @@ BOOL DrawStateW(
              */
 #if 0 // This will get turned on if/when we change GrayString to tie
 #error DIVERGENCE: original disabled GrayString branch.
+
+
+
+
+
+
 #endif
-#line 228
             break;
 
         case DST_PREFIXTEXT:
@@ -258,8 +261,10 @@ BOOL DrawStateW(
         case DST_COMPLEX:
 #if 0
 #error DIVERGENCE: original disabled GrayString branch.
+
+
+
 #endif
-#line 266
             break;
 
         default:
@@ -522,11 +527,7 @@ CDS_Leave:
             SetLayoutWidth(hdcT, -1, 0);
         }
     }
-    } __finally {
-#line 523
     RtlLeaveCriticalSection(&gcsHdc);
-    }
-#line 524
 
     return fResult;
 }
@@ -560,9 +561,6 @@ BOOL DrawStateA(HDC hDC, HBRUSH hBrush, DRAWSTATEPROC func,
     return bRet;
 }
 
-#endif
-#ifndef WOW_ORIGINAL_BUTTON_BLIT_ONLY
-#line 557
 /***************************************************************************\
 * BltColor
 *

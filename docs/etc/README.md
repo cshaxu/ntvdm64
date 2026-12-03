@@ -2980,3 +2980,7 @@ Archived proposal records (historical rationale, not executable plans):
 - [PCM device callback ownership repair](evidence/sb-pcm-boundary-repair.md).
 
 [XP SETVER launch profiles](evidence/setver-xp-launch-profiles.md) records original publication, private CLI configuration and Win1.01/2.03/95 runtime checks.
+
+[S26 DDE ownership audit](evidence/t485-s26/hdata-review.md), [ListBox providers](evidence/t485-s26/lb1-review.md) and [list line audit](evidence/t485-s26/list-lines-review.md) record files68-73.
+
+[S26 DrawState audit](evidence/t485-s26/mngrayc-review.md) records file74 original-flow restoration and remaining resource boundaries.

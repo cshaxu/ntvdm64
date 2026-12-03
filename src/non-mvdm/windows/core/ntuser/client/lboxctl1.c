@@ -256,11 +256,14 @@ INT LBGetText(
             if (fAnsi) {
 #ifdef FE_SB // LBGetText()
 #error DIVERGENCE: original FE_SB control-client branch is not selected.
+
+
+
+
+
 #else
-#line 265
                 WCSToMB(lpItemText, cchText+1, &((LPSTR)lpbuffer), cchText+1, FALSE);
 #endif // FE_SB
-#line 267
             } else {
                 RtlCopyMemory(lpbuffer, lpItemText, (cchText+1)*sizeof(WCHAR));
             }

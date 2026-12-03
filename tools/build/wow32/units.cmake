@@ -58,7 +58,7 @@ wow_unit(obj_opennt-user_control-text-client_obj "${NTVDM_REPO}/src/non-mvdm/win
 wow_unit(obj_opennt-user_control-text-rtl_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/drawtext.c" "/I \"${NTVDM_REPO}/src/compat/include/control-drawing\" ${cflags} ${control_user_flags}")
 wow_unit(obj_opennt-user_control-text-extent_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/text.c" "/I \"${NTVDM_REPO}/src/compat/include/text-measure\" ${cflags} ${control_user_flags}")
 wow_unit(obj_opennt-user_control-client-draw_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/draw.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT")
-wow_unit(obj_opennt-user_control-client-mngrayc_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/I \"${NTVDM_REPO}/src/compat/include/control-draw-state\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_STATE_DRAWING")
+wow_unit(obj_opennt-user_control-client-mngrayc_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/I \"${NTVDM_REPO}/src/compat/include/control-draw-state\" ${cflags} ${control_user_flags}")
 wow_unit(obj_opennt-user_button-client_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/btnctl.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_BUTTON_CLIENT")
 wow_unit(obj_opennt-user_button-blit_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/I \"${NTVDM_REPO}/src/compat/include/button-drawing\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_BUTTON_BLIT_ONLY")
 wow_unit(obj_opennt-user_cleanup_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/cleanup.c" "${cflags}")

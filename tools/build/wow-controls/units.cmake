@@ -103,7 +103,7 @@ control_unit(button_resources_body "${NTVDM_REPO}/src/compat/wow_button_resource
 control_unit(button_resources_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_button_resources_fixture.c" "")
 control_unit(button_resource_provider "${CMAKE_BINARY_DIR}/button-resource-provider.c" "")
 control_unit(button_resource_provider_faults "${CMAKE_BINARY_DIR}/button-resource-provider.c" "/DWOW_BUTTON_RESOURCE_TEST_LEAVES /FI \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/button-resources/leaves.h\"")
-control_unit(state_drawing_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/DWOW_ORIGINAL_STATE_DRAWING /I \"${NTVDM_REPO}/src/compat/include/control-draw-state\"")
+control_unit(state_drawing_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/I \"${NTVDM_REPO}/src/compat/include/control-draw-state\"")
 control_unit(state_icon_size "${NTVDM_REPO}/src/compat/wow_icon_size.c" "")
 control_unit(dialog_slots "${NTVDM_REPO}/src/compat/wow_dialog_slots.c" "")
 control_unit(state_drawing_adapter "${NTVDM_REPO}/src/compat/wow_control_draw_state.c" "/FI \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/draw-state-failure.h\"")

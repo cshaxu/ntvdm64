@@ -1324,10 +1324,16 @@ void xxxTrackMouse(
         if (!plb->fCaptured) {
             return;
         }
-        /* Host boundary: native USER owns the session RIT input-source state.
-         * Do not guess it from this dispatched message; keep normal tracking. */
-#line 1340
-
+        /*
+         * If we are processing a WM_MOUSEMOVE but the mouse has not moved from
+         * the previous point, then we may be dealing with a mouse "jiggle" sent
+         * from the kernel (see zzzInvalidateDCCache).  If we process this, we will
+         * snap the listbox selection back to where the mouse cursor is pointing,
+         * even if the user has not touched the mouse.  FritzS: NT5 bug 220722.
+         *  Some apps (like MSMoney98) rely on this, so added the bLastRITWasKeyboard
+         * check.  MCostea #244450
+         */
+#line 1341
     }
 
     mousetemp = ISelFromPt(plb, pt, &iSelFromPt);

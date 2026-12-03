@@ -1,0 +1,194 @@
+{
+  "batch": "T485 S26 P28",
+  "status": "Final scoped verification passed; commit/push recorded by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/globals.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/globals.h",
+      "original_blob": "3cbda520a6dea4986a07735e74361a64f33676c1",
+      "original_sha256": "21a5cbfabb5508a84c8bb79cf5a6c20b089e2f1d9cf458f02b12fa3b27d2bb84",
+      "current_sha256": "00b1156c7770aecfec647d1e12af367d15664f3609c89ee24f9abb60770b84e0",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 26,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/hdata.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/hdata.c",
+      "original_blob": "8db5b7465fb5279dd420d5fd4995b7a5da645ac5",
+      "original_sha256": "25d65de8129173495973f970ea55fac75bc37f06032f635fe01a250f6cf2820e",
+      "current_sha256": "4417b5ec13f74ebad4d412645d009cea645512a535c57af9c0b06889af06336a",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 465,
+      "nonerror_points": 2,
+      "nonerror_lines": 465,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 3,
+      "path": "src/non-mvdm/windows/core/ntuser/client/lb1.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/lb1.c",
+      "original_blob": "5ac3a42bb60acb57b8f65e97c41b9dc197291d7f",
+      "original_sha256": "5fe54e0363646c9ea10f4d4577ab9cc1c14303caae51d7271f75fae40d4705ae",
+      "current_sha256": "6d118264e2691055bd0e39d6d25b5f7cb0b93ca14410a7e033f205bcd44c1e73",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 15,
+      "nonerror_points": 1,
+      "nonerror_lines": 15,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 4,
+      "path": "src/non-mvdm/windows/core/ntuser/client/lboxctl1.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/lboxctl1.c",
+      "original_blob": "cd7f7d807ddc07e2c04751c774b8f6f1aa9ad1f7",
+      "original_sha256": "f704befccdf98eb2bf771a599b6b3c4f16a7678ebcb3518101582ba2127869bc",
+      "current_sha256": "38808e66fab850d1fe4059bdd42854627fec7c40db71a063f21fbc4318b4a4af",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 12,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 5,
+      "path": "src/non-mvdm/windows/core/ntuser/client/lboxctl2.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/lboxctl2.c",
+      "original_blob": "a89e42eceed8263fac946ed2b818c42e8c388bd8",
+      "original_sha256": "fa9ec9f8bdb7ff713e98972b217fd72d26b9c57fb3bfb8cc6f8c4ff614b1f9b7",
+      "current_sha256": "08952e71770c90be9b21ee5074b34421689e020319dca6f992a4e4bc234900a2",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 6,
+      "path": "src/non-mvdm/windows/core/ntuser/client/lboxctl3.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/lboxctl3.c",
+      "original_blob": "43c237959cf835b1ae6e4c1cd98f133daf05e25d",
+      "original_sha256": "67e1b7e524643e536bc694b06fc41348f2ab6353c3ed94b99af7c551134b6f15",
+      "current_sha256": "15a286d9c14c697b5ef22f70dd290cbfad9d2cc75d0333bdd3a82e6666850e70",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 18,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 7,
+      "path": "src/non-mvdm/windows/core/ntuser/client/mngrayc.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/mngrayc.c",
+      "original_blob": "a0107f672ad707b0c02448c26e71ce8af3d7405a",
+      "original_sha256": "4a47e8036193a0d9405942cc1a8c917993848e09e6cdc49adadf3b97b46d1345",
+      "current_sha256": "8da503a0c13db92e4416f2331efbab405d044eea72b94b103033460b2fc5d487",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 31,
+      "nonerror_points": 3,
+      "nonerror_lines": 9,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -16,
+    "lines": -33
+  },
+  "concurrentCommit": {
+    "commit": "67ff9c46f",
+    "points": 0,
+    "lines": 13,
+    "scope": "PCM owner repair; separately validated and included in final publication, not an S26 reduction"
+  },
+  "census": {
+    "files": 1355,
+    "byteIdentical": 816,
+    "nonerrorIdentical": 1117,
+    "different": 238,
+    "points": 2002,
+    "lines": 34970,
+    "deleted": 28287,
+    "added": 6683
+  },
+  "progress": {
+    "reviewed": 74,
+    "delivered": 74,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 487,
+    "replacementRows": 14,
+    "unreviewedRows": 394,
+    "wholeRestored": 262,
+    "localRestored": 0,
+    "pendingDecisions": 236,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 250,
+    "actualReducedLines": 4397
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "packageId": "FCCB8D18-EE71-47A5-8BDB-2BE655963969",
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": {
+      "cases": 42,
+      "passed": 42,
+      "method": "41 original passing cases retained; sole failed DrawState case rebuilt/retried after correcting entity-liveness assertion",
+      "retry": "draw-retry.log"
+    },
+    "solOptions": "PASS SOL Options modal route and launcher completion"
+  },
+  "failedAttempts": {
+    "drawState": "GetObjectType retained deleted-handle type even after GdiFlush; GetObjectW correctly reports no bitmap entity. Resource count unchanged in all runs. Product unchanged; fixture assertion corrected."
+  },
+  "full": "Not repeated; ordinary S26 batch. P22 Full33/33 remains that package checkpoint.",
+  "evidenceHashes": {
+    "build/t485-s26/p28/globals-line-map.json": "95e41213414903d15c065595fd6d2f6fd6b33dea13e6aa7fd50578611df096f4",
+    "build/t485-s26/p28/lboxctl1-line-map.json": "8656481aeb1c4496fb69d85ed57d285214499c1605d613194cab69613d696628",
+    "build/t485-s26/p28/lboxctl2-line-map.json": "5fb87bdb829d3541d5b064698336b1e73fab7bc1f452fcb339eb784a0c2dd7c8",
+    "build/t485-s26/p28/lboxctl3-line-map.json": "f1a2e3988d8ee7d2e76965f45c2486e564de60732e75b0f4c7fb1b1c50ac3590",
+    "build/t485-s26/p28/mngrayc-line-map.json": "b94d7ea6eeb5e4131e52720289404f53658dc47a4cbdb899b34ea30425a7f6f3",
+    "build/t485-s26/p28/build.log": "583f076d2cb7c0071fb6823fd7d57d9d81bf1ffa9583167bdf7676155d011141",
+    "build/t485-s26/p28/publication.json": "467cbc5230155cf1d58778edac799a84c609802124d8c5f2f45a4342f313f802",
+    "build/t485-s26/p28/source-identity.json": "afa76e9dec078f86288ff70568462bdc3898aa2f5bfb3bf5c6efa28f88be6cac",
+    "build/t485-s26/p28/native-controls/result.json": "2572e5f0b6f1fad3098fe2aa6fb5676e86fcec02d8e048be8606083a52f66a28",
+    "build/t485-s26/p28/draw-retry.log": "03fc5b2dd93f160e9afdbc81c5339c980bfabdcc24b7c8aac06d310a0272340a",
+    "build/t485-s26/p28/draw-retry-type.log": "ddb99b7d7205b3a4b5336123a3f118cde3f46653fce82366c20f42ba71785762",
+    "build/t485-s26/p28/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc"
+  },
+  "governance": {
+    "passed": true,
+    "relativeLinksPassed": true
+  }
+}

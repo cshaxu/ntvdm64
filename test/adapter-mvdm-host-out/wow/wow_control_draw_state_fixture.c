@@ -35,6 +35,19 @@ DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
 }
 static unsigned failures, unions;
 static __declspec(thread) unsigned dc_failure, dc_calls;
+static __declspec(thread) unsigned select_failure, select_calls;
+static __declspec(thread) HGDIOBJ failed_bitmap;
+HGDIOBJ WINAPI draw_state_select_object(HDC dc, HGDIOBJ object)
+{
+    if (select_failure && !select_calls && wow_control_draw_current &&
+            dc == wow_control_draw_current->gray_dc && GetObjectType(object) == OBJ_BITMAP) {
+        ++select_calls;
+        failed_bitmap = object;
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        return select_failure == 1 ? NULL : HGDI_ERROR;
+    }
+    return SelectObject(dc, object);
+}
 HDC WINAPI draw_state_create_dc(HDC dc)
 {
     if (dc_failure && ++dc_calls == dc_failure) {
@@ -268,6 +281,17 @@ int __cdecl main(void)
         CHECK(!wow_control_draw_state(dc, NULL, paint, 0, 0, 1, 2, 7, 3, DST_COMPLEX));
         CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && !wow_control_draw_current);
         dc_failure = 0;
+        GdiFlush();
+        CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == after);
+    }
+    for (i = 1; i <= 2; ++i) {
+        select_calls = 0; select_failure = i; failed_bitmap = NULL;
+        CHECK(!wow_control_draw_state(dc, NULL, paint, 0, 0, 1, 2, 31, 13,
+            DST_COMPLEX | DSS_DISABLED));
+        CHECK(select_calls == 1 && failed_bitmap && !wow_control_draw_current);
+        GdiFlush(); /* Complete the batched DeleteObject before querying its handle. */
+        CHECK(GetObjectW(failed_bitmap, sizeof(info), &info) == 0);
+        select_failure = 0;
         GdiFlush();
         CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == after);
     }

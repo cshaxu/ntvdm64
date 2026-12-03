@@ -62,8 +62,10 @@ extern CRITICAL_SECTION gcsAccelCache;
 
 #ifdef _JANUS_
 #error DIVERGENCE: unselected retail USER profile.
+
+
+
 #endif
-#line 69
 
 extern HDC    ghdcBits2;
 extern HDC    ghdcGray;
@@ -159,8 +161,16 @@ extern INITUSERAPIHOOK      gpfnInitUserApi;    // UserApiHook callback
 
 #ifdef MESSAGE_PUMP_HOOK
 #error DIVERGENCE: unselected retail USER profile.
+
+
+
+
+
+
+
+
+
 #endif
-#line 174
 
 
 /*
