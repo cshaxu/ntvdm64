@@ -973,3 +973,5 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [P40 queue review](queue-review.md): file87 delivered;23/6344 to18/6168; [P40 receipt](p40-result.json), cumulative334points/5261lines actual reduction.
 
 [P41 server review](server-review.md): file88 delivered;17/2556 to14/2298; [P41 receipt](p41-result.json), cumulative337points/5519lines actual reduction.
+
+[P42 taskman review](taskman-review.md): file89 delivered,17/63 to14/43; [P42 receipt](p42-result.json). Cumulative340points/5539lines actual reduction.

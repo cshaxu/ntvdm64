@@ -157,7 +157,6 @@ VOID DestroyTask(
             HWND shell = GetShellWindow();
             if (shell) {
                 PostMessageW(shell, DTM_SETUPAPPRAN, 0, 0);
-#line 151
             }
         }
         /*
@@ -165,7 +164,6 @@ VOID DestroyTask(
          */
         if (ptdbToRemove->pwti) {
             PWOWTHREADINFO *ppwti = &(ppi->shared->pwtiFirst);
-#line 158
             while (*ppwti != ptdbToRemove->pwti && (*ppwti)->pwtiNext != NULL) {
                 ppwti = &((*ppwti)->pwtiNext);
             }
@@ -177,7 +175,6 @@ VOID DestroyTask(
         }
 
         (ppi->shared)->nEvents -= ptdbToRemove->nEvents;
-#line 169
 
         /*
          * remove it from any lists
@@ -271,7 +268,7 @@ BOOL xxxSleepTask(
     NTSTATUS Status;
     int    nHandles;
     BOOLEAN bWaitedAtLeastOnce;
-
+    wow_task_order_shared *gpsi = currentThread->ppi->shared;
     /*
      * !!!
      * ClearSendMessages assumes that this function does NOT leave the
@@ -282,7 +279,6 @@ BOOL xxxSleepTask(
     CheckCritIn();
 
     pti  = currentThread;
-#line 271
     ppi  = pti->ppi;
     pwpi = ppi->pwpi;
 
@@ -335,8 +331,7 @@ BOOL xxxSleepTask(
         pti->pcti->fsWakeMask = QS_ALLINPUT | QS_EVENT;
         if (pti->pcti->fsChangeBits & pti->pcti->fsWakeMask) {
             pti->ptdb->nEvents++;
-            (ppi->shared)->nEvents++;
-#line 324
+            gpsi->nEvents++;
         }
     }
 
@@ -527,9 +522,8 @@ rescan:
      * so that next time we sleep someone else will run.
      */
     pti->ptdb->nEvents--;
-    (ppi->shared)->nEvents--;
-    UserAssert((ppi->shared)->nEvents >= 0);
-#line 514
+    gpsi->nEvents--;
+    UserAssert(gpsi->nEvents >= 0);
 
     InsertTask(ppi, pti->ptdb);
 
@@ -584,7 +578,6 @@ BOOL xxxUserYield(
        if (pti->ptdb->nEvents == 0) {
             pti->ptdb->nEvents++;
             (ppi->shared)->nEvents++;
-#line 568
         }
         InsertTask(ppi, pti->ptdb);
 
@@ -593,7 +586,6 @@ BOOL xxxUserYield(
          * in need of running.
          */
         xxxSleepTask(TRUE, NULL, pti);
-#line 576
 
         /*
          * Deal with any that arrived since we weren't executing.
@@ -620,7 +612,7 @@ VOID DirectedScheduleTask(
 {
     PWOWPROCESSINFO pwpiOld;
     PWOWPROCESSINFO pwpiNew;
-
+    wow_task_order_shared *gpsi = ptiOld->ppi->shared;
     CheckCritIn();
 
     pwpiOld  = ptiOld->ppi->pwpi;
@@ -636,8 +628,7 @@ VOID DirectedScheduleTask(
 
         if (pwpiOld->ptiScheduled == ptiOld) {
             ptiOld->ptdb->nEvents++;
-            (ptiOld->ppi->shared)->nEvents++;
-#line 619
+            gpsi->nEvents++;
             InsertTask(ptiOld->ppi, ptiOld->ptdb);
             }
 
@@ -668,8 +659,7 @@ VOID DirectedScheduleTask(
         BOOL bRaisePriority;
 
         ptiNew->ptdb->nEvents++;
-        (ptiOld->ppi->shared)->nEvents++;
-#line 650
+        gpsi->nEvents++;
         bRaisePriority = bSendMsg || psms == ptiNew->psmsSent;
 
         if (bRaisePriority) {
@@ -729,7 +719,6 @@ VOID xxxDirectedYield(
      */
     ptiOld->ptdb->nEvents++;
     (ptiOld->ppi->shared)->nEvents++;
-#line 709
     InsertTask(ptiOld->ppi, ptiOld->ptdb);
 
     /*
@@ -744,7 +733,6 @@ VOID xxxDirectedYield(
         if (ptiNew->TIF_flags & TIF_16BIT) {
             ptiNew->ptdb->nEvents++;
             (ptiOld->ppi->shared)->nEvents++;
-#line 723
             ptiNew->ptdb->nPriority--;
             InsertTask(ptiNew->ppi, ptiNew->ptdb);
             ptiNew->ptdb->nPriority++;
@@ -752,7 +740,6 @@ VOID xxxDirectedYield(
     }
 
     xxxSleepTask(TRUE, NULL, ptiOld);
-#line 730
 }
 
 
@@ -770,5 +757,20 @@ VOID xxxDirectedYield(
 \***************************************************************************/
 #if 0 /* WOW is not using this but they might some day */
 #error
-#line 763
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif

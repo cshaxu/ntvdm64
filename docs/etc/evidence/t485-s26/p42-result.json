@@ -1,0 +1,106 @@
+{
+  "batch": "T485 S26 P42",
+  "status": "Build, dual publication and targeted tests passed; governance and Git delivery recorded separately",
+  "packageId": "0C0D2F9A-DC5B-45F0-B588-656764C37813",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/taskman.c",
+      "original_blob": "45a98a808bbbd24bb14810bb9a023fc7caedadc2",
+      "original_sha256": "f5807356ec6d9c02be7c9f3223b23855562e60e643abc6ba864c1d9c84a650fa",
+      "current_sha256": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 18,
+      "raw_lines": 71,
+      "nonerror_points": 14,
+      "nonerror_lines": 43,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1912,
+    "lines": 33828,
+    "removed": 27360,
+    "added": 6468,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -3,
+      "lines": -20,
+      "removed": -3,
+      "added": -17
+    },
+    "method": "All3153 registered hashes checked; taskman.c final raw census replaces P41 entry; historical association rows not counted."
+  },
+  "progress": {
+    "reviewed": 89,
+    "delivered": 89,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 715,
+    "replacementRows": 34,
+    "unreviewedRows": 166,
+    "wholeRestored": 370,
+    "localRestored": 0,
+    "pendingDecisions": 374,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 340,
+    "actualReducedLines": 5539
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "native": [
+      {
+        "evidence": "build/t485-s26/p42/task-order",
+        "status": "passed",
+        "case": "task-order"
+      },
+      {
+        "evidence": "build/t485-s26/p42/native-send",
+        "status": "passed",
+        "case": "native-send"
+      },
+      {
+        "evidence": "build/t485-s26/p42/native-reply",
+        "status": "passed",
+        "case": "native-reply"
+      },
+      {
+        "evidence": "build/t485-s26/p42/native-nested",
+        "status": "passed",
+        "case": "native-nested"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "full": "Not rerun; S26 Full follows all99 completed files.",
+  "scope": "File89 original event-counter statements restored through local borrowed shared-domain views; redundant line mappings removed; explicit native scheduling owner retained. Original guest unchanged.",
+  "evidenceHashes": {
+    "build.log": "5fc2a2630660d6f73dba0551946436e412ade56993e9982051cef5379af25153",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "a8518a17fc2625f604085495be9afe4501124074f801917bd4f789eeb7b8b89c",
+    "lifecycle-results.json": "79e92c2ff97e83c9542bc246b8e06ab04fc8ac222d3d4d2e9f77b640589a2325",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-census-summary.json": "3870a125fd9fb9d19b5826c39e42a4db14e05ef175172ee4d367c7c2449f9fa7",
+    "source-identity.json": "2f13d10faf24fbdaf135215356619d2db6a3ffc2b1538671f2a9399103644d4a",
+    "taskman-dispositions.json": "e1ec02c2cae56040c86f0f5cc68b94b221010655d41c1695eaf023458f1fcbe8",
+    "line-mapping-check.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+  }
+}
