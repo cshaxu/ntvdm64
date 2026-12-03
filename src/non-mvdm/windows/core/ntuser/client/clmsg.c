@@ -9,10 +9,6 @@
 \***************************************************************************/
 
 #include "precomp.h"
-#undef FindNCHit
-#include "non-mvdm/windows/core/ntuser/rtl/userrtl.h"
-#define FindNCHit wow_default_find_nc_hit
-#line 12
 #pragma hdrstop
 
 
@@ -25,11 +21,7 @@
 #define MSGFN(func) fn ## func
 #define FNSCSENDMESSAGE CFNSCSENDMESSAGE
 
-#line 23
-#define PROTOS_ONLY
 #include "messages.h"
-#undef PROTOS_ONLY
-#line 25
 
 #if DBG
 #error Unsupported original DBG branch
@@ -68,7 +60,6 @@
     }
 
 
-#if defined(WOW_ORIGINAL_DEFAULT_WINDOW)
 #line 252
 WORD
 GetMouseKeyState(void)
@@ -97,6 +88,81 @@ GetMouseKeyState(void)
 
     return keystate;
 }
+
+#line 780
+#ifdef LAME_BUTTON
+
+PLAMEBTNPROC gpfnCommentReport;
+
+VOID LoadCommentReportIfNeeded(
+    VOID)
+{
+    if (gpfnCommentReport == NULL) {
+        HMODULE hmod = LoadLibrary(L"LAMEBTN.DLL");
+
+        if (hmod != NULL) {
+            gpfnCommentReport = (PLAMEBTNPROC)GetProcAddress(hmod, "CommentReport");
+            if (gpfnCommentReport == NULL) {
+                FreeLibrary(hmod);
+            }
+        }
+    }
+}
+
+void CallLameButtonHandler(PWND pwnd, HWND hwnd)
+{
+    UserAssert(TestWF(pwnd, WEFLAMEBUTTON));
+
+    LoadCommentReportIfNeeded();
+
+    if (gpfnCommentReport != NULL) {
+        (*gpfnCommentReport)(hwnd, pwnd->pStackTrace);
+    }
+}
+#endif // LAME_BUTTON
+
+
+void CopyMsgMask(
+    MSGMASK * pDest,
+    MSGMASK * pSrc,
+    BYTE * rgbLocal,
+    DWORD cbMax
+    )
+{
+    if ((pSrc->rgb != NULL) && (pSrc->cb > 0)) {
+        pDest->rgb = rgbLocal;
+        pDest->cb  = min(cbMax, pSrc->cb);
+        CopyMemory(pDest->rgb, pSrc->rgb, pDest->cb);
+    } else {
+        pDest->rgb = NULL;
+        pDest->cb  = 0;
+    }
+}
+
+
+#line 1072
+/***************************************************************************\
+* DefaultOWP
+*
+* This function provides an empty OWP implementation that can be safely
+* called while the UserApiHook DLL is being unloaded and we are resetting
+* the states.
+*
+* History:
+* 27-Apr-2000 JStall   Created.
+\***************************************************************************/
+BOOL CALLBACK DefaultOWP(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT * pr, void ** pvCookie)
+{
+    UNREFERENCED_PARAMETER(hwnd);
+    UNREFERENCED_PARAMETER(message);
+    UNREFERENCED_PARAMETER(wParam);
+    UNREFERENCED_PARAMETER(lParam);
+    UNREFERENCED_PARAMETER(pr);
+    UNREFERENCED_PARAMETER(pvCookie);
+
+    return FALSE;
+}
+
 
 #line 1271
 LRESULT DefWindowProcWorker(
@@ -127,7 +193,9 @@ LRESULT RealDefWindowProcWorker(
     int icolBack;
     int icolFore;
     PWND pwndParent;
-#line 1302
+    HWND hwndDefIme;
+    PWND pwndDefIme;
+    PIMEUI pimeui;
 
 #if DBG
 #error Unsupported original DBG branch
@@ -465,7 +533,7 @@ LRESULT RealDefWindowProcWorker(
          * For old apps, like the VB3 ones, try to load the icon from resources
          * This is how Win95 does.
          */
-        return CsSendMessage(hwnd, message, wParam, lParam, 0L, FNID_DEFWINDOWPROC, fAnsi);
+        return (LRESULT)LoadIconW(KHANDLE_TO_HANDLE(pwnd->hModule), MAKEINTRESOURCE(1));
 
     case WM_QUERYOPEN:
     case WM_QUERYENDSESSION:
@@ -570,7 +638,57 @@ LRESULT RealDefWindowProcWorker(
             PostMessageW(hwnd, WM_KEYUP, wParam, lParam);
         break;
 
-#line 2133
+    case WM_IME_CHAR:
+        //if (TestCF(pwnd, CFIME))
+        //    break;
+
+        if ( fAnsi ) {
+            if( IsDBCSLeadByteEx(THREAD_CODEPAGE(),(BYTE)(wParam >> 8)) ) {
+                PostMessageA(hwnd,
+                             WM_CHAR,
+                             (WPARAM)((BYTE)(wParam >> 8)),   // leading byte
+                             1L);
+                PostMessageA(hwnd,
+                             WM_CHAR,
+                             (WPARAM)((BYTE)wParam),         // trailing byte
+                             1L);
+            }
+            else
+                PostMessageA(hwnd,
+                             WM_CHAR,
+                             (WPARAM)(wParam),
+                             1L);
+        } else {
+            PostMessageW(hwnd, WM_CHAR, wParam, 1L);
+        }
+        break;
+
+#line 2044
+    case WM_IME_SELECT:
+        RIPMSG0(RIP_WARNING, "DefWindowProc should not receive WM_IME_SELECT");
+        break;
+
+    case WM_IME_COMPOSITIONFULL:
+        //if (TestCF(pwnd, CFIME))
+        //    break;
+
+        if (GETAPPVER() < VER40) {
+            /*
+             * This is a temporary solution for win31app.
+             * FEREVIEW: For M5 this will call WINNLS message mapping logic
+             *           -yutakan
+             */
+            return SendMessageWorker(pwnd, WM_IME_REPORT,
+                             IR_FULLCONVERT, (LPARAM)0L, fAnsi);
+        }
+        break;
+
+#line 2128
+    case WM_QUERYUISTATE:
+        return (TestWF(pwnd, WEFPUIFOCUSHIDDEN) ? UISF_HIDEFOCUS : 0) |
+               (TestWF(pwnd, WEFPUIACCELHIDDEN) ? UISF_HIDEACCEL : 0) |
+               (TestWF(pwnd, WEFPUIACTIVE) ? UISF_ACTIVE : 0);
+        break;
     }
 
     return 0;
@@ -581,8 +699,40 @@ LRESULT RealDefWindowProcWorker(
 }
 
 
-#endif
-#line 2260
+#line 2227
+/***************************************************************************\
+* MenuWindowProc
+*
+* Calls the sever-side function xxxMenuWindowProc
+*
+* 07-27-92 Mikehar Created.
+\***************************************************************************/
+
+
+FUNCLOG5(LOG_GENERAL, LRESULT, WINAPI, MenuWindowProcW, HWND, hwnd, HWND, hwndMDIClient, UINT, message, WPARAM, wParam, LPARAM, lParam)
+LRESULT WINAPI MenuWindowProcW(
+    HWND hwnd,
+    HWND hwndMDIClient,
+    UINT message,
+    WPARAM wParam,
+    LPARAM lParam)
+{
+    return CsSendMessage(hwnd, message, wParam, lParam,
+        (ULONG_PTR)hwndMDIClient, FNID_MENU, FALSE);
+}
+
+
+FUNCLOG5(LOG_GENERAL, LRESULT, WINAPI, MenuWindowProcA, HWND, hwnd, HWND, hwndMDIClient, UINT, message, WPARAM, wParam, LPARAM, lParam)
+LRESULT WINAPI MenuWindowProcA(
+    HWND hwnd,
+    HWND hwndMDIClient,
+    UINT message,
+    WPARAM wParam,
+    LPARAM lParam)
+{
+    return CsSendMessage(hwnd, message, wParam, lParam,
+        (ULONG_PTR)hwndMDIClient, FNID_MENU, TRUE);
+}
 
 /***************************************************************************\
 * _ClientGetListboxString
@@ -611,8 +761,16 @@ DWORD WINAPI _ClientGetListboxString(
     return ((DWORD)((GENERICPROC)xpfn)(pwnd, msg, wParam, (LPARAM)lParam, xParam));
 }
 
-#if defined(WOW_ORIGINAL_CLIENT_CPD)
-#line 2588
+#line 2579
+/***********************************************************************\
+* GetCPD
+*
+* This function calls the server to allocate a CPD structure.
+*
+* History:
+* 11-15-94 JimA         Created.
+\***********************************************************************/
+
 ULONG_PTR GetCPD(
     KERNEL_PVOID pWndOrCls,
     DWORD options,
@@ -621,8 +779,6 @@ ULONG_PTR GetCPD(
     return NtUserGetCPD(HW(pWndOrCls), options, dwData);
 }
 
-#endif
-#line 2596
 #ifdef BUILD_WOW6432
 #error Unsupported original BUILD_WOW6432 branch
 #endif

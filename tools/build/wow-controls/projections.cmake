@@ -28,6 +28,10 @@ function(control_slice out source start end reverse_end)
   set(${out} "${body}" PARENT_SCOPE)
   set(${out}_line ${line} PARENT_SCOPE)
 endfunction()
+set(message_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmsg.c")
+control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "#ifdef BUILD_WOW6432" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
+  CONTENT "#include \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
 set(button "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/btnctl.c")
 control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
   "CRITICAL_SECTION gcsLookaside;" "#ifdef _JANUS_" FALSE)
@@ -70,7 +74,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-finalization-layout.c"
 
 # XP moved PSMTextOut and its default implementation to the client owner.
 control_slice(text_lpk_defaults "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut" "#line 112" FALSE)
+  "FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut" "/*\n * These are the resource call procedure addresses." FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/text-lpk-defaults.c"
   CONTENT "#include \"control-drawing/precomp.h\"\n#line ${text_lpk_defaults_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${text_lpk_defaults}" @ONLY)
 control_slice(mnemonic_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c"

@@ -32,13 +32,13 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review50/99files,313/881historical rows plus4replacement points;
-568initial rows unreviewed.156whole restorations verified,0local whole
-restorations;158residual decisions;3excluded-arm measurement corrections.
-File50 two restorations verified by P17; one residual decision remains.
-Current non-mvdm726points/29789lines across73differing files of282.
-Actual source reduction152points/3119lines; separate measurement correction3/12.
-Latest verified package: P17; branch history records the independent delivery.
+Source review51/99files,328/881historical rows plus7replacement points;
+553initial rows unreviewed.162whole restorations verified,0local whole
+restorations;170residual decisions;3excluded-arm measurement corrections.
+File51 clmsg.c delivered by P18:15/15 points reviewed;12residual decisions.
+Current non-mvdm723points/29609lines across73differing files of282.
+Delivered source reduction155points/3299lines; separate measurement correction3/12.
+Latest verified package: P18; branch history records the independent delivery.
 Full only after all99files per owner revision. No main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -218,8 +218,9 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Independent S26 non-guest census:1355files,816byte-identical,1108nonerror-identical,
-247different,2095points/36214lines. All use pinned XP raw objects.
-[P17 receipt](../etc/evidence/t485-s26/p17-result.json) records current scope;
+247different,2093points/36131lines. All use pinned XP raw objects.
+[P17 receipt](../etc/evidence/t485-s26/p17-result.json) records delivered scope;
+current totals additionally include local clmsg2points/83lines.
 main-worktree S25 is separate. Historical S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.

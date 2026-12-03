@@ -2933,3 +2933,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 clmenu evidence](evidence/t485-s26/clmenu.md).
 
 [S26 P17 receipt](evidence/t485-s26/p17-result.json).
+
+[S26 clmsg progress](evidence/t485-s26/clmsg-progress.md).
+
+[S26 P18 receipt](evidence/t485-s26/p18-result.json).

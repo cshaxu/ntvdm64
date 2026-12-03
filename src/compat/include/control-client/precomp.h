@@ -75,11 +75,6 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #define DrawState wow_control_draw_state
 #include "wow_edit_native_bindings.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
-#ifdef WOW_ORIGINAL_CLIENT_CPD
-/* OPENNT-HOST-120: outgoing native token allocation only. The original
- * client retains its HW conversion; never reinterpret a native CPD. */
-#define NtUserGetCPD wow_edit_native_NtUserGetCPD
-#endif
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_procedure_bindings.h"
 #define WOW_NATIVE_DIALOG_PROCEDURE_OWNER
