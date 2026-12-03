@@ -240,3 +240,13 @@ Owner approved the P47 residual ledger on 2026-12-03. All99 files are delivered,
 Full33/33 passed and435points/26637lines are accepted at the fixed snapshot.
 See [closure](../evidence/t485-s26/closure.md). S27 remains planned; this
 closure does not admit a new active packet or close T485.
+
+
+## S27 owner admission, 2026-12-03
+
+Owner now admits final checks of every remaining mirror difference, guest
+source/binary correspondence, assets/tools content and references, and ledger
+consistency. Earlier planned/not-admitted statements are historical. CURRENT
+holds the sole S27 packet; [execution record](../evidence/t485-s27/README.md)
+uses the existing S22 difference registers and DIR order. Prior residual
+approval is retained but is not an exemption from necessity verification.

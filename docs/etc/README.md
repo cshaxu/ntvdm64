@@ -3037,3 +3037,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [S26 P47 final acceptance](evidence/t485-s26/p47-result.json) records cached build, dual publication and final Full.
 
 [S26 owner-approved closure](evidence/t485-s26/closure.md) records final residual approval, delivery and preserved evidence.
+
+[S27 final reconciliation](evidence/t485-s27/README.md) tracks remaining mirror, guest, assets/tools and ledger checks.

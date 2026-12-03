@@ -2,11 +2,43 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T485 S26 is owner-closed on 2026-12-03;
-T485 remains open between stages. S27 guest/final XP reconciliation is planned,
-not yet admitted. See the [existing plan](../etc/operations/m0-t485-h-repair-plan.md).
+**Active: M0 T485 S27** (Ordinary Mode, main worktree).
+S26 is owner-closed. Owner admits final reconciliation of every residual mirror
+difference, guest source/binary correspondence, assets/tools and registers.
 
-## S26 closed
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
+| Prior Stage | S26 closure98b969526; final product P47 bfd82cade, Full33/33. |
+| Identifier Mode | M0 T485 S27, Ordinary Mode, main worktree. |
+| Admission And Approval | Owner requested a self-directed goal and execution on2026-12-03, prioritizing all remaining mirror differences, guest originals, assets/tools and ledgers. |
+| Objective | Establish necessity of every residual mirror adaptation and consistency of original sources, shipped inputs, tools, manifests and T485 outcomes; fix actual gaps. |
+| Reference Baseline | XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; approved XP SP3 Professional original binaries and individually approved media. |
+| Files And ABI Surface | All remaining mirror differences; mvdm-guest originals; assets/tools and directly coupled providers/consumers, in DIR order. |
+| Applicable Rules | Existing execution, architecture, coding, document and source-policy rules; [execution record](../etc/evidence/t485-s27/README.md). |
+| Verification | Reuse valid evidence; whole-file product changes get cached build,dual publication,targeted tests,commit,push. Full under production-file/S-closure rules; no unchanged full rerun. |
+| Expected Markers | Complete per-file decisions and actual provenance/consumer evidence; no stale or unregistered differences, no missing package/tool references. |
+| Asset Needs | Pinned local XP objects, approved original media, current manifests and owned test runtime. |
+| Constraints | Preserve side-session changes. No guest binary modification/rebuild, no fabricated exclusions, no complexity transfer, no architecture violations. |
+| Non-goals | Unrelated performance work or new capabilities; do not restart valid completed investigations without a relevant change. |
+| Reporting Requirements | Per-file points/lines before/after, evidence and disposition; reviewed/remaining totals, cumulative/global metrics, verification and delivery status. |
+| Stop Conditions | Unapproved architectural or significant mirror growth; source/input uncertainty requires investigation, not guessed identity. |
+| Exit Criteria | All remaining diffs justified/minimized, guest/package/tools/register consistency proven, required final-package verification and owner decisions complete; T485 closure audit delivered. |
+| Original Owner Request | Check necessity of all residual mirror diffs, guest source/binary consistency, assets/tools contents and references, and ledger consistency. |
+| Similar-Issue Sweep | Omitted code units, ABI/integration adapters, format/line differences, duplicate or missing package materials and stale ledger records. |
+
+## S27 Progress
+
+Fresh census confirms3153registered identities/scales:237differing non-guest
+files/1809points/33096lines;1746guest files exact. Archive75/75registered hashes
+match; provenance review continues. Semantic residual review2/237files,23/1809points;
+235files remain. dbgdll.c3/6and excptn.c20/66unchanged; provider/ABI evidence revalidated.
+No source change; cumulative mirror reduction0/0. Next dbgdll/module.c.
+[Ordered scope and procedure](../etc/evidence/t485-s27/README.md).
+
+## S26 Closure Record
 
 [Closure](../etc/evidence/t485-s26/closure.md),
 [receipt](../etc/evidence/t485-s26/closure-result.json),
