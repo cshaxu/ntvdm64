@@ -3110,3 +3110,6 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [Win16 performance stage handoff](evidence/wow-performance-stage-handoff.md): single-commit repair boundary, rechecked acceptance identities and ranked next-stage research opportunities.
 
 - [T485 S27 P21 integration review](evidence/t485-s27/p21-review.md), [receipt](evidence/t485-s27/p21-result.json).
+
+- [T485 S27 P22 ordered review](evidence/t485-s27/p22-review.md), [receipt](evidence/t485-s27/p22-result.json).
+- P22 file reports: [DIR163-167](evidence/t485-s27/p22-dir163-167.md), [DIR168-172](evidence/t485-s27/p22-dir168-172.md), [DIR173-177](evidence/t485-s27/p22-dir173-177.md), [DIR178-182](evidence/t485-s27/p22-dir178-182.md).

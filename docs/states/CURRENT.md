@@ -49,8 +49,14 @@ or threshold change during retry. First retry failed preparation before guest.
 Published package190A35ED-218C-404C-B580-3AF70447E949; no mirror change.
 [Review](../etc/evidence/t485-s27/p21-review.md),
 [receipt](../etc/evidence/t485-s27/p21-result.json).
-Next resume DIR163 and remaining S27 candidates/tool cleanup. Other-session
-three sound-test edits and runtime-gallery screenshot remain untouched.
+P21 pushedeb5cfc6e8. Subsequent gallery commit54e2fef8a is preserved.
+P22 source review complete:182/237 files,1404/1809initial points;55remain.
+DIR163-182 retains127points/887lines with per-unit provider evidence; source
+delta0/0, no new retention approval. All3153mirror hashes and P21 publication
+identities rechecked; existing final-package evidence reused without reruns.
+[Review](../etc/evidence/t485-s27/p22-review.md),
+[receipt](../etc/evidence/t485-s27/p22-result.json).
+P22 documentation gate passed; source unchanged. Next DIR183 and tool cleanup.
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
 DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.

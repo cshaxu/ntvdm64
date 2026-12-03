@@ -1,0 +1,631 @@
+{
+  "batch": "T485 S27 P22",
+  "type": "unchanged-source first-principles review",
+  "base": "eb5cfc6e80096f0c67fb589cab41ea508cc621ee",
+  "files": [
+    {
+      "order": 1001,
+      "path": "src/mvdm-host/wow32/wshell.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wshell.c",
+      "original_blob": "b4b322ec0b29f65fc9a1610aaa93bc470723cd39",
+      "original_sha256": "59f03fdd777ca36f5606114b96fdde52c5e484a5243cee21952214908b9d6844",
+      "current_sha256": "b9cea5c6df29f9d599818673781cc0f6b689ef6b7ca1a2819230f07f0e61718a",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 4,
+      "nonerror_points": 1,
+      "nonerror_lines": 4,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1003,
+      "path": "src/mvdm-host/wow32/wshimdb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wshimdb.c",
+      "original_blob": "504b8627248efc55352253c71ad8f99d35ef5a48",
+      "original_sha256": "c0bf3e71506e9d0b29281269c7fa65869acfb711e00c5c187c608c75b8f7c3bb",
+      "current_sha256": "65f105339c799a83bf03e046a23499dc208b8f73575955699707d7938256314e",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 4,
+      "raw_lines": 16,
+      "nonerror_points": 4,
+      "nonerror_lines": 16,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1010,
+      "path": "src/mvdm-host/wow32/wspool.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wspool.c",
+      "original_blob": "b1fe86fffaa8c60a42b547c48a8b2a8fe4b51c1e",
+      "original_sha256": "1eadd7324763bec4411e4633def7e3347160439608adbfc94f70e7612ba1198a",
+      "current_sha256": "3b2e2d476eca1c729b19696930dbad547238f8956fb2d3e417ca16346d9ed222",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 6,
+      "nonerror_points": 2,
+      "nonerror_lines": 6,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1015,
+      "path": "src/mvdm-host/wow32/wstruc.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wstruc.c",
+      "original_blob": "50ef7f8ae8602aa1144ae837be9e0b24e6186db2",
+      "original_sha256": "be774a512b70edfcbe8b7b00b3c58af3025a760ff0154077f6394e82f6250c13",
+      "current_sha256": "fa45888b87be750fcb09a4b92d7087829e49b09a5be539801d2352f398c97080",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 25,
+      "raw_lines": 136,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1025,
+      "path": "src/mvdm-host/wow32/wuclass.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuclass.c",
+      "original_blob": "c88df15036340e81c74717c44d8a0f17d001a4ab",
+      "original_sha256": "86e0ece004092be1e06f759453826c95beceba788a852427ae9ffa3249c78e8b",
+      "current_sha256": "3122206fe941729cbbf4f6809684fb0bc71ffc317fd0a4ea5a0197ee92c5ebdc",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 9,
+      "raw_lines": 32,
+      "nonerror_points": 7,
+      "nonerror_lines": 22,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1027,
+      "path": "src/mvdm-host/wow32/wuclip.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuclip.c",
+      "original_blob": "2659506ee7be917625f0c5fd42a1441757f1b671",
+      "original_sha256": "e1b5e40bf73784e8a2b13e93fea65710e7cc910ea26c2043fd467e44110e6124",
+      "current_sha256": "6395415f9d8a4856e8d6a854047bceabd340afb3da2ed9b6b690fdeec133bf76",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 20,
+      "raw_lines": 89,
+      "nonerror_points": 17,
+      "nonerror_lines": 75,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1033,
+      "path": "src/mvdm-host/wow32/wudlg.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wudlg.c",
+      "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+      "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+      "current_sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 5,
+      "raw_lines": 23,
+      "nonerror_points": 5,
+      "nonerror_lines": 23,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1039,
+      "path": "src/mvdm-host/wow32/wuman.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuman.c",
+      "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+      "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+      "current_sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 11,
+      "raw_lines": 66,
+      "nonerror_points": 5,
+      "nonerror_lines": 22,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1043,
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wumsg.c",
+      "original_blob": "b679a693bfec2f34675901e82b7dec7c5e7d8082",
+      "original_sha256": "cd32a3f6c20573373367599880a33423e16898915447246d2f6a170e6fd2173c",
+      "current_sha256": "8cd3603ab355463ded12196a95adfca807fa40c093846538589a5b4233d4452f",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 34,
+      "raw_lines": 150,
+      "nonerror_points": 32,
+      "nonerror_lines": 138,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1044,
+      "path": "src/mvdm-host/wow32/wumsg.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wumsg.h",
+      "original_blob": "28f6a6e01133a9de6923c5b849642bab7e3ee92f",
+      "original_sha256": "8b242774c4c65eff5d9cf83a17eb32b69369bb4d8d121cbd8fd9fb83f3ff9155",
+      "current_sha256": "782c2f32cf45e7ce97d00672337633b5afa894c55de246681221d0cb6f607d07",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1045,
+      "path": "src/mvdm-host/wow32/wuser.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuser.c",
+      "original_blob": "c016f1ad0d790357df269b5b240d3c67530c8851",
+      "original_sha256": "c71f2ab06460a5ccb3ecc476c91c59e28c920bf543d8d260d148cf73fd5d9552",
+      "current_sha256": "568ebb8689a33b0c858156c016c99b5c642a7800b4ed89e4e0bdd1a102348349",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 4,
+      "raw_lines": 27,
+      "nonerror_points": 2,
+      "nonerror_lines": 11,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1057,
+      "path": "src/mvdm-host/wow32/wuwind.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wuwind.c",
+      "original_blob": "5eeb3ca29ccd771a0a4ce0ef43791d03fad226b1",
+      "original_sha256": "bf4bb05193d389503e5dcc05e1f4a9b427df397c31e7996f1297455208c51619",
+      "current_sha256": "9cc2905cbcb3414da623f85796bc6312ee610b881ebea7f9e3bd09e13c403a2c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 14,
+      "raw_lines": 84,
+      "nonerror_points": 12,
+      "nonerror_lines": 70,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1070,
+      "path": "src/mvdm-host/xms.486/xmsblock.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/xms.486/xmsblock.c",
+      "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+      "original_sha256": "c1101fa67e8a426867b80eb7c7354aedd04e826f413ce832fc904f3e20968dc1",
+      "current_sha256": "ccdad7b5731950d0f7792cb729b62bb3fc04f7c28adf0bfbf90bf7da1fb0d57a",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 7,
+      "raw_lines": 40,
+      "nonerror_points": 6,
+      "nonerror_lines": 38,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1075,
+      "path": "src/non-mvdm/base/ntdll/csrutil.c",
+      "original_path": "Source/XPSP1/NT/base/ntdll/csrutil.c",
+      "original_blob": "67eb0460c076964707662b5483d2df4980747c1b",
+      "original_sha256": "358995e66dcc9dc0986fb729b982431a79c3a31815448e3533fb1b5202f32364",
+      "current_sha256": "3ab98028695e2fb322c167857d953dcfa477b534a1128ddfaf73a20471265c83",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 237,
+      "nonerror_points": 5,
+      "nonerror_lines": 237,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1076,
+      "path": "src/non-mvdm/base/ntos/ex/probe.c",
+      "original_path": "Source/XPSP1/NT/base/ntos/ex/probe.c",
+      "original_blob": "7e945f1167eb589f1d451d54b9a561877feceea9",
+      "original_sha256": "df1dbb11f3e282b8a96b64c1c50fdf945f7e53882da5fdb54bbf052cf8a7af40",
+      "current_sha256": "1990265817a8c4662e55e0afcf2276ea25939f818afc4dd57c6aeacebd8af289",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 8,
+      "nonerror_points": 1,
+      "nonerror_lines": 4,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1079,
+      "path": "src/non-mvdm/base/ntos/rtl/generr.c",
+      "original_path": "Source/XPSP1/NT/base/ntos/rtl/generr.c",
+      "original_blob": "f50890804c0ea66b3eb68f44dab4f7b9b9255275",
+      "original_sha256": "31744d4144077e5bcda0668757b495a5dea43818655b11adfa595b7701d11d4b",
+      "current_sha256": "8bf3e701178d237dfa433c3d212414fa681a3d05540747c198369df77f4764c0",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 5,
+      "nonerror_points": 1,
+      "nonerror_lines": 5,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1081,
+      "path": "src/non-mvdm/base/ntos/rtl/i386/movemem.asm",
+      "original_path": "Source/XPSP1/NT/base/ntos/rtl/i386/movemem.asm",
+      "original_blob": "801c6486eee1e250330720684088e9c0c75926e4",
+      "original_sha256": "80d06ee44f3133082747379eb8a83e82e665018536e4823960598482c052563a",
+      "current_sha256": "2285b072e0e3e141c759e6a39b94a5edbb0a9bfd842052d4449f6e8eaa5faa94",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 1,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1084,
+      "path": "src/non-mvdm/base/win32/client/vdm.c",
+      "original_path": "Source/XPSP1/NT/base/win32/client/vdm.c",
+      "original_blob": "3286f88c2d8079d5e789bde9e866e4f6773dc243",
+      "original_sha256": "766d04bbb96c51f2f11a9b70afdca94bd74d543ccc7ab1a51f574815e841cdb0",
+      "current_sha256": "04d1c7e5c9a8c277b296c9015b738a28f0a87bccc38cda7321c516f2ccd15202",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 24,
+      "raw_lines": 252,
+      "nonerror_points": 14,
+      "nonerror_lines": 126,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1089,
+      "path": "src/non-mvdm/base/win32/server/basesrv.h",
+      "original_path": "Source/XPSP1/NT/base/win32/server/basesrv.h",
+      "original_blob": "3026b6f8ea3b1ff542bae79250fd21c6402d9d52",
+      "original_sha256": "079ae79ac56e3e94f81b452233b6e4253b9a126bd658b7b2d4d7bc5c294c03e3",
+      "current_sha256": "8bb9f690a9606f6a7e121b84c062d19f3b371e6ae74b8f6b5ce2c0db6257b935",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 3,
+      "nonerror_points": 2,
+      "nonerror_lines": 3,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1090,
+      "path": "src/non-mvdm/base/win32/server/srvvdm.c",
+      "original_path": "Source/XPSP1/NT/base/win32/server/srvvdm.c",
+      "original_blob": "c9ade98c7d96bee55bf094ee4fd116844e918893",
+      "original_sha256": "80bb050227541b1e6a99355e0b3ef608e6d3ab8aa5f8c6b053a2f8c542d53bd7",
+      "current_sha256": "67a91c83c41a293e1dc3189f151f6d80dcea727dc4091a1c25f71c1b0107f0df",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 14,
+      "raw_lines": 118,
+      "nonerror_points": 6,
+      "nonerror_lines": 78,
+      "exclusions": 7,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "reviewed_files": 182,
+  "total_files": 237,
+  "remaining_files": 55,
+  "reviewed_initial_points": 1404,
+  "total_initial_points": 1809,
+  "batch_metrics": {
+    "files": 20,
+    "points": 127,
+    "lines": 887,
+    "restored_points": 0,
+    "restored_files": 0,
+    "delta_points": 0,
+    "delta_lines": 0
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 871,
+    "nonerror_identical": 1178,
+    "different": 229,
+    "points": 1731,
+    "lines": 32914
+  },
+  "cumulative_net_reduction": {
+    "points": 78,
+    "lines": 182
+  },
+  "validation": "P21 final-package Full33/33 and focused tests reused; all3153 mirror hashes and26 publication hashes rechecked, no product change or new runtime pass claimed",
+  "pending_decisions": "Existing retained approval/pending dispositions unchanged",
+  "revalidations": {
+    "168-172": {
+      "head": "eb5cfc6e80096f0c67fb589cab41ea508cc621ee",
+      "status": "read-only source/provider revalidation; no execution",
+      "files": [
+        {
+          "path": "src/mvdm-host/wow32/wuclip.c",
+          "version": "current",
+          "sha256": "6395415f9d8a4856e8d6a854047bceabd340afb3da2ed9b6b690fdeec133bf76",
+          "original_sha256": "e1b5e40bf73784e8a2b13e93fea65710e7cc910ea26c2043fd467e44110e6124",
+          "points": 17,
+          "lines": 75,
+          "exclusions": 1,
+          "revalidated_current_sha256": "6395415f9d8a4856e8d6a854047bceabd340afb3da2ed9b6b690fdeec133bf76"
+        },
+        {
+          "path": "src/mvdm-host/wow32/wudlg.c",
+          "version": "current",
+          "sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3",
+          "original_sha256": "20b27f90bfcf2efcf267fc96bbe13c44441a063d2827ef8c13ec2defd4b2f3bd",
+          "points": 5,
+          "lines": 23,
+          "exclusions": 0,
+          "revalidated_current_sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3"
+        },
+        {
+          "path": "src/mvdm-host/wow32/wuman.c",
+          "version": "current",
+          "sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5",
+          "original_sha256": "29de71aa5e5b6b8bb2e6ca33ef6cac6400dbdf6fc6eac074a2041e3f87d03da0",
+          "points": 5,
+          "lines": 22,
+          "exclusions": 2,
+          "revalidated_current_sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5"
+        },
+        {
+          "path": "src/mvdm-host/wow32/wumsg.c",
+          "version": "current",
+          "sha256": "8cd3603ab355463ded12196a95adfca807fa40c093846538589a5b4233d4452f",
+          "original_sha256": "cd32a3f6c20573373367599880a33423e16898915447246d2f6a170e6fd2173c",
+          "points": 32,
+          "lines": 138,
+          "exclusions": 2,
+          "revalidated_current_sha256": "8cd3603ab355463ded12196a95adfca807fa40c093846538589a5b4233d4452f"
+        },
+        {
+          "path": "src/mvdm-host/wow32/wumsg.h",
+          "version": "current",
+          "sha256": "782c2f32cf45e7ce97d00672337633b5afa894c55de246681221d0cb6f607d07",
+          "original_sha256": "8b242774c4c65eff5d9cf83a17eb32b69369bb4d8d121cbd8fd9fb83f3ff9155",
+          "points": 1,
+          "lines": 2,
+          "exclusions": 0,
+          "revalidated_current_sha256": "782c2f32cf45e7ce97d00672337633b5afa894c55de246681221d0cb6f607d07"
+        }
+      ],
+      "providers": {
+        "src/compat/wow_user_object_bindings.c": "5700b133c3a0ef9f28b85efe4452f4cdea5ddd916ca3add88601c00b7c0048eb",
+        "src/compat/wow_clipboard_epoch.c": "19ff55dd7fdc40dd86a9e498a3bba823707b11dfa11c7547233da2a9b80f2142",
+        "src/compat/wow_ole_descriptor_binding.c": "1a769c97dd5286ac78bbdba61acb9365f3f83fb79b22ce025254b14a3b52dbd1",
+        "src/compat/wow_window_procedure_entry.c": "5e805bb24609dd934597ef0c955a52607f8095aad66b8e12af780a0485e925c8",
+        "src/compat/wow_window_client_state_bindings.c": "354fd6bf3d94287b439cb8fb3656f4b7e4ed31cf20ccc7172ee07d8c0598384d",
+        "src/compat/wow_window_creation_binding.c": "b11c16d1caec674ebfa55773731ee27c6ae2baaa51ed86537b6e0e213ec9d496",
+        "src/compat/wow_user_thunk_scope.c": "ed4b79a66e8feb69e0c92055c5df94e7dab219d88b6a5170f844e704688b3935",
+        "src/mvdm-host/wow32/wmdisp32.c": "4a90b892bde24dfb811a93526e647151f89b26ab7c699a27abbe700ffebd0899",
+        "src/mvdm-host/wow32/wow32.c": "e53dde2ee39d94f9bfee518ad55cb3b52c57e7958f15cd6a10a603cd985af07e"
+      },
+      "points": 60,
+      "lines": 260,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "conclusion": "No newly harmless restoration identified in DIR168-172",
+      "evidence": [
+        "P21 object-binding changes optimize graph capture/reuse; wow_user_window_public_handle still validates original 16bit carrier and resolves worker published full identity. Modern clipboard API still cannot consume a Win16 alias. No removal of this boundary follows graph optimization.",
+        "P21 creation binding records failed affected HWND before native-call end, correcting retirement. This does not make MarkWOWProc encoded guest value executable by modern USER. wow_window_entry_for_guest retains actual typed callback and native entry ownership.",
+        "P21 validate_window gains identity_only revalidation for modal continuation. Full data consumers still use graph-backed validation. It does not provide original kernel global shared memory or turn native gpsi into a guest address.",
+        "Clipboard sequence/owner retirement and OLE ACP-provider initialization sources retain their contracts; no P21 changes in these two provider files. Conversion failure versus delayed rendering and successful ownership transfer remain distinct.",
+        "wow_message_unwind16 only releases WM_COPYDATA or flagged captured text through existing UnThunk functions, preserving LastError. It is not a general replay of output conversion. The existing finally scopes still cover real callback unwinds.",
+        "wow_user_invoke_thunk captures/restores provider mode around each nested invocation; wow32.c capture/restore includes fWhoCalled and fThunkDDEmsg. TLS declaration is consistent with real multi-native-thread caller state, not merely a fixture mode.",
+        "wuman public GetSystemInfo substitution remains a modern host ABI boundary; retained original NtQuery layout lacks MaximumUserModeAddress in selected public declaration. Native/guest address distinction independently supports other two substitutions."
+      ],
+      "limits": [
+        "Original report retained; revalidation records no new runtime result.",
+        "Current source hashes all match original review. Changed P21 provider code was reread, not assumed unchanged.",
+        "P21 source contains Research-prefixed graph optimization counters/functions; naming alone is not a correctness proof or a reason to remove these five mirror adaptations."
+      ]
+    },
+    "173-177": {
+      "head": "eb5cfc6e8",
+      "scope": "P22 readonly revalidation DIR173-177",
+      "files": [
+        {
+          "dir": 173,
+          "path": "src/mvdm-host/wow32/wuser.c",
+          "sha256": "568ebb8689a33b0c858156c016c99b5c642a7800b4ed89e4e0bdd1a102348349",
+          "prior_hash_matches": true,
+          "raw_points": 4,
+          "raw_lines": 27,
+          "nonerror_points": 2,
+          "nonerror_lines": 11,
+          "conclusion": "retain existing boundary; no safe original restoration established",
+          "evidence": "Native SetSysColors cannot update separately mapped guest SERVERINFO; current page-domain publisher still checks owner, paging, CR3 and bounds. P21 graph changes do not replace this color publication.",
+          "delta_points": 0,
+          "delta_lines": 0
+        },
+        {
+          "dir": 174,
+          "path": "src/mvdm-host/wow32/wuwind.c",
+          "sha256": "9cc2905cbcb3414da623f85796bc6312ee610b881ebea7f9e3bd09e13c403a2c",
+          "prior_hash_matches": true,
+          "raw_points": 14,
+          "raw_lines": 84,
+          "nonerror_points": 12,
+          "nonerror_lines": 70,
+          "conclusion": "retain existing boundary; no safe original restoration established",
+          "evidence": "Native executable callback entries remain distinct from guest16:16 procedures. Current immutable target decoder and original wparam key lifetime remain required; P21 name-reader cache does not own AddParamMap acquisition or failure rollback.",
+          "delta_points": 0,
+          "delta_lines": 0
+        },
+        {
+          "dir": 175,
+          "path": "src/mvdm-host/xms.486/xmsblock.c",
+          "sha256": "ccdad7b5731950d0f7792cb729b62bb3fc04f7c28adf0bfbf90bf7da1fb0d57a",
+          "prior_hash_matches": true,
+          "raw_points": 7,
+          "raw_lines": 40,
+          "nonerror_points": 6,
+          "nonerror_lines": 38,
+          "conclusion": "retain existing boundary; no safe original restoration established",
+          "evidence": "Descriptor/page span belongs to CCPU SAS mapping, not contiguous host-pointer arithmetic. Current preflight checks every translated page before copy. Zero-length allocation anchor follows original HIMEM AX-success contract.",
+          "delta_points": 0,
+          "delta_lines": 0
+        },
+        {
+          "dir": 176,
+          "path": "src/non-mvdm/base/ntdll/csrutil.c",
+          "sha256": "3ab98028695e2fb322c167857d953dcfa477b534a1128ddfaf73a20471265c83",
+          "prior_hash_matches": true,
+          "raw_points": 5,
+          "raw_lines": 237,
+          "nonerror_points": 5,
+          "nonerror_lines": 237,
+          "conclusion": "retain existing boundary; no safe original restoration established",
+          "evidence": "Actual BASE caller macro still resolves NtvdmBaseClientCallServer, not native CSR LPC. Capture metadata and payload alignment both use host pointer width; original remote-port and ServerProcessId providers remain absent.",
+          "delta_points": 0,
+          "delta_lines": 0
+        },
+        {
+          "dir": 177,
+          "path": "src/non-mvdm/base/ntos/ex/probe.c",
+          "sha256": "1990265817a8c4662e55e0afcf2276ea25939f818afc4dd57c6aeacebd8af289",
+          "prior_hash_matches": true,
+          "raw_points": 2,
+          "raw_lines": 8,
+          "nonerror_points": 1,
+          "nonerror_lines": 4,
+          "conclusion": "retain existing boundary; no safe original restoration established",
+          "evidence": "Entire original read/write algorithms remain. Current provider uses actual user-mode address ceiling and native exception raisers, not inaccessible kernel exp.h/IRQL state. P21 did not replace this provider.",
+          "delta_points": 0,
+          "delta_lines": 0
+        }
+      ],
+      "total_nonerror_points": 26,
+      "total_nonerror_lines": 360,
+      "tests_run": false,
+      "production_edits": false,
+      "limitations": "Existing exclusion and original-object counts reused only after exact current hash equality. No new compile/runtime claim; diagnostic line mapping is not functional necessity evidence."
+    },
+    "178-182": {
+      "head": "eb5cfc6e80096f0c67fb589cab41ea508cc621ee",
+      "source": [
+        {
+          "path": "src/non-mvdm/base/ntos/rtl/generr.c",
+          "sha256": "8bf3e701178d237dfa433c3d212414fa681a3d05540747c198369df77f4764c0",
+          "matches_prior": true,
+          "points": 1,
+          "lines": 5
+        },
+        {
+          "path": "src/non-mvdm/base/ntos/rtl/i386/movemem.asm",
+          "sha256": "2285b072e0e3e141c759e6a39b94a5edbb0a9bfd842052d4449f6e8eaa5faa94",
+          "matches_prior": true,
+          "points": 1,
+          "lines": 1
+        },
+        {
+          "path": "src/non-mvdm/base/win32/client/vdm.c",
+          "sha256": "04d1c7e5c9a8c277b296c9015b738a28f0a87bccc38cda7321c516f2ccd15202",
+          "matches_prior": true,
+          "points": 14,
+          "lines": 126
+        },
+        {
+          "path": "src/non-mvdm/base/win32/server/basesrv.h",
+          "sha256": "8bb9f690a9606f6a7e121b84c062d19f3b371e6ae74b8f6b5ce2c0db6257b935",
+          "matches_prior": true,
+          "points": 2,
+          "lines": 3
+        },
+        {
+          "path": "src/non-mvdm/base/win32/server/srvvdm.c",
+          "sha256": "67a91c83c41a293e1dc3189f151f6d80dcea727dc4091a1c25f71c1b0107f0df",
+          "matches_prior": true,
+          "points": 6,
+          "lines": 78
+        }
+      ],
+      "providers": [
+        {
+          "path": "tools/build/native/rtl-error-bindings.h",
+          "sha256": "0c27ea57e4096e554c6f9a41338e04f95170c2294117999b0fba83536ce0bd10",
+          "p21_changed": false
+        },
+        {
+          "path": "tools/build/native/CMakeLists.txt",
+          "sha256": "8557687b970bb2c9f9354841dea50c82758e54dc06152c1e04ec54f816ee76a5",
+          "p21_changed": false
+        },
+        {
+          "path": "src/compat/base_vdm_config.c",
+          "sha256": "a1068e4bf58a9a23a90a749c7caee6c9848e2c879ee97e25c5b68471d0b51d3c",
+          "p21_changed": false
+        },
+        {
+          "path": "src/compat/base_dispatch.c",
+          "sha256": "63279ded1ddc041afc8dee753d2fc6c8d6969fda48020799eb21b244d714c1ec",
+          "p21_changed": false
+        },
+        {
+          "path": "src/compat/base_process.c",
+          "sha256": "5036773516f949766aa547ca3e4b9af16c9f18cd22033f4df44126ccd0c68515",
+          "p21_changed": false
+        },
+        {
+          "path": "src/compat/base_request.c",
+          "sha256": "6d8c6d816691fc6d2af6a568109f417a37ea5c4ab536c0bfaf1d722c4b566ac8",
+          "p21_changed": false
+        },
+        {
+          "path": "src/compat/include/base_server_native.h",
+          "sha256": "53010637a6ee1fffa8673c972c9a68955e73f5fce91fc9cb079f90bb53027145",
+          "p21_changed": false
+        },
+        {
+          "path": "src/common/base_srv/base_rpc_client_launch.c",
+          "sha256": "19597637d850ff6581d143ee8f8af08c9b8f6215961d0b72ff13abce765e8da4",
+          "p21_changed": false
+        },
+        {
+          "path": "src/ntsrv-exe/opennt/source/base_service.c",
+          "sha256": "0de1bb29b21e353cc5a2800c4ee23534c86caae36b338f70579703ff30de6fa6",
+          "p21_changed": false
+        },
+        {
+          "path": "src/ntsrv-exe/opennt/source/base_dispatch.c",
+          "sha256": "e51091d650f3cf071c10dc97bb6ed79c19a1927721d24d40a551b2ac8f682fb3",
+          "p21_changed": false
+        },
+        {
+          "path": "src/ntsrv-exe/opennt/source/service_core.c",
+          "sha256": "905579c1a80ce6beeef3d0dcc85331ce4a37fc0920cf243506743cbaf3bf489a",
+          "p21_changed": false
+        },
+        {
+          "path": "src/ntsrv-exe/opennt/source/management.c",
+          "sha256": "ac4da626f2e8db03ca1dc3a28cdd9ea76fd88b001c9c47c7385985d471ca8960",
+          "p21_changed": false
+        }
+      ],
+      "total_points": 24,
+      "total_lines": 213,
+      "candidate_delta_points": 0,
+      "candidate_delta_lines": 0,
+      "verification": "read-only source and provider revalidation; no build or runtime test"
+    }
+  }
+}
