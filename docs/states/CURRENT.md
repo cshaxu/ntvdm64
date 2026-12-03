@@ -33,9 +33,11 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 Fresh census confirms3153registered identities/scales:237differing non-guest
 files/1809points/33096lines;1746guest files exact. Archive75/75registered hashes
-match; provenance review continues. Semantic residual review2/237files,23/1809points;
-235files remain. dbgdll.c3/6and excptn.c20/66unchanged; provider/ABI evidence revalidated.
-No source change; cumulative mirror reduction0/0. Next dbgdll/module.c.
+match; provenance review continues. Semantic residual review6/237files,30/1809points;
+231files remain. Current ABI/package-root boundaries revalidated, no source change.
+Cumulative mirror reduction0/0. Next dos/command/cmdexec.c.
+O:/WINNT preliminary archive-path check66/75exact;9overrides/missing need
+classification before action. [P2](../etc/evidence/t485-s27/p2-review.md).
 [Ordered scope and procedure](../etc/evidence/t485-s27/README.md).
 
 ## S26 Closure Record

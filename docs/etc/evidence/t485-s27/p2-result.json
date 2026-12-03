@@ -1,0 +1,457 @@
+{
+  "batch": "T485 S27 P2",
+  "files": [
+    {
+      "path": "src/mvdm-host/dbgdll/module.c",
+      "ids": [
+        "X00024"
+      ],
+      "points_before": 1,
+      "points_after": 1,
+      "lines_before": 2,
+      "lines_after": 2,
+      "sha256": "10ce44567f8532b4f246ffdea2751855e4fb0fcc3ff849700ae04014d6e6996f",
+      "conclusion": "Current WINAPI caller and _xxxDbgNotifyNewTask@8 map binding still require stdcall. Existing /Gz counterexample remains applicable."
+    },
+    {
+      "path": "src/mvdm-host/dbgdll/segment.c",
+      "ids": [
+        "X00026"
+      ],
+      "points_before": 1,
+      "points_after": 1,
+      "lines_before": 2,
+      "lines_after": 2,
+      "sha256": "90dbb013d4a4465770db248ec6e7b35dd4e8c556b90e49fba45e4442aed45db1",
+      "conclusion": "Seven-argument WINAPI caller and _xxxDbgSegmentNotice@28 map binding require stdcall. No alternate forwarding layer."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "ids": [
+        "X00035",
+        "X00037"
+      ],
+      "points_before": 2,
+      "points_after": 2,
+      "lines_before": 4,
+      "lines_after": 4,
+      "sha256": "20df50994c912dc69bf50e4cf76d2e04cd5e1140090f64dbef3f2838551b03cc",
+      "conclusion": "Package root feeds real SHELL/COUNTRY/COMMAND paths; modern system Windows directory is not the standalone guest installation. Typed B include provides the required declaration."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "ids": [
+        "X00042",
+        "X08217",
+        "X08218"
+      ],
+      "points_before": 3,
+      "points_after": 3,
+      "lines_before": 16,
+      "lines_after": 16,
+      "sha256": "adaa00db401c4542bd83e937a0cb967283b763132202ef1752431cbce43a8ead",
+      "conclusion": "Actual unchanged x86 USERENV ordinal125 is not the directory API. Original guest ldboot consumes initial SYSTEMROOT; one existing projection before original capacity negotiation preserves package relocation without a second environment lifecycle."
+    }
+  ],
+  "source_changes": false,
+  "reviewed_files": 6,
+  "total_files": 237,
+  "reviewed_points": 30,
+  "total_points": 1809,
+  "remaining_files": 231,
+  "delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "global_points": 1809,
+  "global_lines": 33096,
+  "evidence_hashes": {
+    "src/mvdm-host/dbg/dbg.c": "9c292cbe7392f18a4243f5020235ae5eb8f2f04b7fd2ac08482052895ef87c69",
+    "src/ntvdmd-dll/target.cmake": "ca948afb2b2dc8735ecd355fc4290b59568e8590e2c722174e8d92bc4c5a7be0",
+    "src/compat/include/system_root.h": "8c2fd2203048417050206bb2e4295d3499df70875c343618cb4a8d5e27ca4b1b",
+    "src/compat/system_root.c": "56967b05cc4d5d89cd525d6672e7847ca6ead3f49d50b8a1d981deaf4377ce8b",
+    "src/compat/guest_environment.c": "850560bdd6093811c804723b88f1f4ed9c5174ed0d3d7ba7c26ce0d32381328f",
+    "src/mvdm-guest/wow16/kernel31/ldboot.asm": "1c703573d3b0b5271094d514ef39cb21ecbbfb9acaa95fffd0fa3a74da1c4647",
+    "C:/Windows/SysWOW64/userenv.dll": "23f8e1856359177a27c25dbd89461cd9f7603cbfdf39ed356d367bbcdd51623d",
+    "build/.ninja/msvc-x86-release/worker/NTVDMD.DLL.map": "0c975735caaed3e514e49aae18f5d12a211da5ce1ccb8e4b686e86882234987c"
+  },
+  "verification": "Raw original-byte comparison and current provider/consumer evidence; reuse valid S23 compiler/export/guest-root evidence. No new runtime test claimed.",
+  "guest_install_preliminary": [
+    {
+      "entry": "WINNT/SYSTEM.INI",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/autoexec.nt",
+      "exists": true,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/COMM.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/COMMAND.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/COMMDLG.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/config.nt",
+      "exists": true,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/COUNTRY.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/DOSX.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/dumpbin.exe",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/EGA.CPI",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/FASTOPEN.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/GDI.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/GRAPHICS.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/GRAPHICS.PRO",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/HIMEM.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/KB16.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/KEYBOARD.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/KEYBOARD.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/KRNL386.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/LOADFIX.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/MEM.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/MOUSE.DRV",
+      "exists": true,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/mscdexnt.exe",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/NTDOS.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/NTIO.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/OLECLI.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/REDIR.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/SHELL.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/SOUND.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/SYSTEM.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/USER.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/VGA.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/WFWNET.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WINSPOOL.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WOWEXEC.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WINSOCK.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/MMSYSTEM.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/TIMER.DRV",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/TOOLHELP.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/OLESVR.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/MCIOLE16.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/CTL3DV2.DLL",
+      "exists": false,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/LANMAN.DRV",
+      "exists": false,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM/LZEXPAND.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/NETAPI.DLL",
+      "exists": false,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/PMSPL.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM/VER.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WINHELP.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WIN87EM.DLL",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/WINMINE.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SOL.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/WRITE.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/TASKMAN.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/WINVER.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/EDIT.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/QBASIC.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/WINMINE.HLP",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SOL.HLP",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/WRITE.HLP",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/EDIT.HLP",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/QBASIC.HLP",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/FORCEDOS.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WIN.COM",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/VDMEXTS.DLL",
+      "exists": false,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/VCDEX.DLL",
+      "exists": true,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/BACKUP.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/DEBUG.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/EDLIN.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/EXE2BIN.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/NLSFUNC.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/SETVER.EXE",
+      "exists": true,
+      "match": false
+    },
+    {
+      "entry": "WINNT/SYSTEM32/SHARE.EXE",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/ANSI.SYS",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/WINOLDAP.MOD",
+      "exists": true,
+      "match": true
+    },
+    {
+      "entry": "WINNT/SYSTEM32/GRAFTABL.COM",
+      "exists": true,
+      "match": true
+    }
+  ],
+  "guest_install_interpretation": "66/75 exact at archive paths; nine differ/missing. Configuration and product/addon overlays may explain some entries; classification is not finished. Do not overwrite a live installation based solely on archive mismatch."
+}

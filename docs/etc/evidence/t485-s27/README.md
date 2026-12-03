@@ -46,8 +46,8 @@ Prior non-guest census: 1407 files,869 byte-identical,1170 identical after
 evidenced original #error exclusions,237 differing,1809points/33096lines.
 Guest scope:1746 files. Fresh whole-tree census under build/t485-s27/admission-census confirms these
 totals and all3153 registered identities/scales, with no unmatched exclusions.
-Guest1746/1746 byte-identical. Semantic residual review:2/237 files,23/1809points
-complete;235files remain. No product change at admission.
+Guest1746/1746 byte-identical. Semantic residual review:6/237 files,30/1809points
+complete;231files remain. No product change at admission.
 
 Initial archive scan finds75 files and no missing static NE modules. The
 manifest has74 ordinary entries and one archive_only GRAFTABL.COM entry;
@@ -95,3 +95,5 @@ against current source rather than merely inheriting approval. No original
 coverage is claimed for second-chance fault paths; static provider/ABI evidence
 establishes necessity. Next file: dbgdll/module.c. Total2/237files and23/1809
 points checked; cumulative recovery0points/0lines, global1809/33096 unchanged.
+
+[P2 review](p2-review.md) and [receipt](p2-result.json) continue files3-6 and record preliminary deployment mismatches for classification.
