@@ -144,6 +144,7 @@ Return Value:
 
 
 
+
 #endif
 
     setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
@@ -173,8 +174,6 @@ Return Value:
 {
     DECLARE_LocalVdmContext;
 
-    setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
-#line 163
     setMSW(getMSW() | MSW_PE);
 
 #if !defined(_X86_) || defined(CCPU)
@@ -210,7 +209,8 @@ Return Value:
 
 #endif
 
-#line 200
+    setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
+
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_IN_PM, 0, 0);
 }
 

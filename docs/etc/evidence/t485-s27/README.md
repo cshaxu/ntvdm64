@@ -635,3 +635,73 @@ cumulative net reduction6points/30lines. Global1407nonguest files:870byte-
 identical,1171nonerror-identical,236different,1803points/33066lines. No product
 build/publication/test is repeated for this unchanged-code documentation batch.
 Next DIR file: modesw.c. [P9 record](p9-result.json).
+
+## P10: file27 modesw.c, first-principles mode-switch review
+
+Fixed XP blob ffcdfdb86acae2f1daee0686a70b5b190e099fea. Nonerror18/59 becomes
+16/54, net-2points/-5lines. Both original
+kernel-monitor arms remain excluded, with zero unresolved exclusions. Guest
+source/binaries unchanged. This is restoration of original ordering, not a
+new mode-switch implementation.
+
+X00271/X00276 previously moved RF/NT clearing ahead of PE/CPL updates. That
+necessity claim is withdrawn. The old pm_entry_contract_fixture setMSW mock
+reported bad_order solely because NT was set: it asserted the local design
+instead of establishing a CPU requirement. Actual selected binding in generated
+cvidc_cpu_binding.inc maps SetMSW/SetEFLAGS/SetCPL to their CCPU providers;
+accessfn.c only delegates to those slots. c_reg.c::c_setMSW and mov.c::MOV_CR
+update CR0 without inspecting NT/RF or executing guest instructions. c_setCPL
+only updates CPL. c_bsic.c::c_setEFLAGS/setFLAGS always write NT/RF; their
+privilege checks may suppress IF/IOPL/VM writes, but this operation rereads
+the same flags and changes only NT/RF, so suppressed writes preserve the
+same values. Restoring the XP position after the selected software branch
+therefore retains the original final register state and mode contract.
+
+The entire original setEFLAGS statement and following blank line are restored.
+X00271/X00276 are removed from the live register and archived in the receipt.
+The earlier excluded native arm was one blank line shorter than its original
+span. Restoring that blank line preserves subsequent diagnostic positions
+without a separate #line163 anchor. No functional omission is justified by
+diagnostic-line preservation. The incorrect mock
+ordering assertion is removed; final-state, descriptor and failed-entry
+assertions remain. The131074 cases are explicitly mock-boundary coverage,
+not CPU execution proof.
+
+Remaining code units were reviewed against actual providers and callers:
+
+- X00264/265/278: declarations and WOW page-domain leave/reentry. B's existing
+  page-domain owner restores DOSX GDT and clears PG before real-mode accesses,
+  then restores selected CR3/PG/GDT for WOW. A native identity-address context
+  cannot replace those distinct CCPU address spaces. No new state or forwarding
+  callback is added; no original algorithm is omitted by these calls.
+- X00266/267/268/269/272/285: select original software branches for CCPU and
+  restore real-mode segment-cache semantics. c_setMSW does not reset CPL or
+  cached attributes. Original load_pseudo_descr resets access, width and limit;
+  the original SS-limit-only workaround leaves protected-mode attributes in
+  the data/stack caches. This helper establishes DOS real-mode execution, not
+  arbitrary guest MOV-CR0/unreal-mode execution. The native monitor arms remain
+  rejected. Associated line anchors do not independently justify functional
+  changes. Original emulator callback IOPL handling remains selected.
+- X00277: DOSX GDT/IDT selection and protected-mode entry before selector loads.
+  c_seg.c::load_stack_seg branches on PE/VM and validates descriptors only in
+  protected mode; native VDM context assignment is not equivalent to CCPU
+  active segment loading. Existing separate DOSX/WOW descriptor ownership is
+  required by the actual consumer, not by the presence of a local callback.
+- X00279/280/281/282/283/284: preserve that same ordering in both entry paths,
+  selecting mode before segment loads and SS before ESP. Restoring native
+  ordering would interpret protected selectors as real paragraphs, or use the
+  old stack width for ESP. The original callback/interrupt bodies below these
+  boundaries remain present, including currently unused original locals/code.
+
+Final cached build0; final package dual26 hashes; PM-entry131074/0 and actual
+CCPU62/0 pass. Published-package DOS4GW renders NESticle and passes Escape
+hide/restore. First DOS4GW attempt failed before product execution in physical
+staging; retry uses the same final package and an authorized isolated runtime.
+The initial metadata candidate and census remain in build evidence; final
+source hash/manifest/results supersede them. No Full:8distinct production
+files changed since S26 P47, below10 and not S closure.
+
+Review27/237files,185/1809initial points,210files remain. Cumulative net
+reduction8points/35lines; gross restoration9points/38lines. Nonguest1407files:
+870byte-identical,1171nonerror-identical,236different,1801points/33061lines
+(26720removed/6341added). Next DIR file precomp.h. [P10 receipt](p10-result.json).

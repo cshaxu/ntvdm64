@@ -31,6 +31,17 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
+P10 reviews file27 modesw.c: restore original RF/NT clearing order after
+checking actual CCPU providers; remove mock-only ordering assumption.
+Nonerror18/59 ->16/54; batch-2points/-5lines. Review27/237,185/1809initial
+points,210files remain. Cumulative net-8points/-35lines; gross9/38.
+Current nonguest1407:870byte-identical,1171nonerror-identical,236different,
+1801points/33061lines (26720removed/6341added). Guest1746 exact.
+Final cached build0,dual26,PM-entry131074/0,CCPU62/0,real NESticle menu/Escape0.
+Initial staging failure is retained; same final-package retry passes.
+Eight production files since last Full; no new Full. Next DIR precomp.h.
+[P10 receipt](../etc/evidence/t485-s27/p10-result.json). P9 pushed b1d5b2237.
+
 P9 completes26/237 residual-file reviews, covering167/1809 initial points;
 211 remain. Five unchanged files reviewed through int31.c;34points/237lines
 retain current scale and dispositions. No repeated build/publication/runtime
@@ -271,7 +282,7 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest census:1407files,869byte-identical,1170nonerror-identical,
+S26 closure non-guest census:1407files,869byte-identical,1170nonerror-identical,
 237different,1806points/33089lines (26738removed/6351added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
 Registered source hashes synchronized through file99; original guest1746 files unchanged.
 Relative to main S25 P63: +67files,+71byte-identical,+104nonerror-identical,

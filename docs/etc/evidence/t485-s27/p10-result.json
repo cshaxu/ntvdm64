@@ -1,0 +1,200 @@
+{
+  "batch": "T485 S27 P10",
+  "package": "0F56F357-D1A7-4A6B-8E05-70E1D9C0A8DF",
+  "mirror": {
+    "order": 83,
+    "path": "src/mvdm-host/dpmi32/modesw.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/modesw.c",
+    "original_blob": "ffcdfdb86acae2f1daee0686a70b5b190e099fea",
+    "original_sha256": "a04211a1e21bcc8e2a8d18fde1b8760e1991e13ce8d28f6cdea448c533efada7",
+    "current_sha256": "feecaf3e6538bc1c22f4056181eed0931832692469ee82e5e0e34397ff8f8f20",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 21,
+    "raw_lines": 138,
+    "nonerror_points": 16,
+    "nonerror_lines": 54,
+    "exclusions": 2,
+    "unresolved_exclusions": 0
+  },
+  "before": {
+    "points": 18,
+    "lines": 59
+  },
+  "delta": {
+    "points": -2,
+    "lines": -5
+  },
+  "removed_records": [
+    {
+      "id": "X00276",
+      "path": "src/mvdm-host/dpmi32/modesw.c",
+      "kind": "replace",
+      "original_line": "198",
+      "current_line": "213",
+      "removed": "2",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "Concrete original API/CPU boundary and minimum residual; s23-dpmi-dispatch-review.md P15 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00271",
+      "path": "src/mvdm-host/dpmi32/modesw.c",
+      "kind": "insert",
+      "original_line": "163",
+      "current_line": "176",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "Concrete original API/CPU boundary and minimum residual; s23-dpmi-dispatch-review.md P15 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1171,
+    "different": 236,
+    "points": 1801,
+    "lines": 33061,
+    "removed": 26720,
+    "added": 6341
+  },
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "9A3390DC4E63DA50A5C17294D01170A482FBC1754A635CDB1EF0CF4E932A5153"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "9A3390DC4E63DA50A5C17294D01170A482FBC1754A635CDB1EF0CF4E932A5153"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "25A3312ACECB76A346272050166F2DF2E3A73959629442A9C2FA82D6116B24E0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "25A3312ACECB76A346272050166F2DF2E3A73959629442A9C2FA82D6116B24E0"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "6B035CBA9400F8F2A18E8D63CED1C80E2572B537B94316660666EABABF40DCCB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "6B035CBA9400F8F2A18E8D63CED1C80E2572B537B94316660666EABABF40DCCB"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "F6741919B6A3A24EB750D8B4CB28A27D56EC8A4B9568368F0FD8880FD5032C1C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "F6741919B6A3A24EB750D8B4CB28A27D56EC8A4B9568368F0FD8880FD5032C1C"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "533F906D495FABA4659360C6D841CD2578B4843C834189736BB6D724F8330B60"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "533F906D495FABA4659360C6D841CD2578B4843C834189736BB6D724F8330B60"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "CEC5E190D5AFFAE2B7B8A64BD2DF4D099939778634C06896492AA83840E1BD7A"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "CEC5E190D5AFFAE2B7B8A64BD2DF4D099939778634C06896492AA83840E1BD7A"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "E2939C51353A17D3418AB9F8A15057FA23A4C0C637CD9CCED4C76C1F3AF2D3D1"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "E2939C51353A17D3418AB9F8A15057FA23A4C0C637CD9CCED4C76C1F3AF2D3D1"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "25F89BADE825DEE293359688347FE760968A0E004898E31A89091F4CAA225EA7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "25F89BADE825DEE293359688347FE760968A0E004898E31A89091F4CAA225EA7"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "A329E990E548F46A147E701105F26F4764207624D146F1D5A7D380B36CDE47BE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "A329E990E548F46A147E701105F26F4764207624D146F1D5A7D380B36CDE47BE"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "345AECBFF80116F045826A1C0A028383A69A0153A8BC5B8BA7991BA378324579"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "345AECBFF80116F045826A1C0A028383A69A0153A8BC5B8BA7991BA378324579"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "4BD65E294AABF87D4FB7D7DDC99EEF9B7C435FB2F6ACD71D7541D042A6666537"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "4BD65E294AABF87D4FB7D7DDC99EEF9B7C435FB2F6ACD71D7541D042A6666537"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "245658494F1B0A7A6AAEBFDE630C72B07E8580B583A043F1F2476AFC7D87185C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "245658494F1B0A7A6AAEBFDE630C72B07E8580B583A043F1F2476AFC7D87185C"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "5D70F92A7D5B91670570A38131E30AC9CFFBBC028C7991324EC2883AF76FC2A6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "5D70F92A7D5B91670570A38131E30AC9CFFBBC028C7991324EC2883AF76FC2A6"
+    }
+  ],
+  "reviewed_files": 27,
+  "total_files": 237,
+  "remaining_files": 210,
+  "reviewed_initial_points": 185,
+  "cumulative_net_reduction": {
+    "points": 8,
+    "lines": 35
+  },
+  "gross_restoration": {
+    "points": 9,
+    "lines": 38
+  },
+  "production_files_since_full": 8,
+  "full_run": false,
+  "guest_changed": false,
+  "build_exit": 0,
+  "publication_hashes": 26,
+  "tests": {
+    "pm_entry_cases": 131074,
+    "pm_entry_exit": 0,
+    "ccpu_cases": 62,
+    "ccpu_exit": 0,
+    "dos4gw_first_attempt": "physical staging failed before product execution",
+    "dos4gw_retry_exit": 0
+  },
+  "evidence": [
+    "build/t485-s27/p10-delivery-build.log",
+    "build/t485-s27/p10/publish-delivery.log",
+    "build/t485-s27/p10/pm-entry-delivery.log",
+    "build/t485-s27/p10/ccpu-monitor.log",
+    "build/t485-s27/p10/dos4gw-delivery.log"
+  ]
+}

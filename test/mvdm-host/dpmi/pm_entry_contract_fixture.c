@@ -26,7 +26,6 @@ static unsigned writes, reentries, bad_order;
 #define getCR0() msw
 #define setEFLAGS(v) (writes++, flags=(v))
 static void setMSW(ULONG value) {
-    if (flags & EFLAGS_NT_MASK) ++bad_order;
     ++writes; msw=value;
 }
 #define setCPL(v) (writes++, cpl=(v))
