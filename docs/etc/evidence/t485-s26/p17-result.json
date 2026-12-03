@@ -1,0 +1,445 @@
+{
+  "batch": "T485 S26 P17",
+  "publication": {
+    "Count": 13,
+    "Runtime": "O:\\tmp\\n561",
+    "PackageId": "5333642D-4CBD-4406-86CA-2011809652BB",
+    "Scope": "Independent worktree release and isolated runtime only",
+    "HashChecks": 26
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "ae61efc75a19b126d7eaf53b8a9a34e0792be0b743ce0679512812d8d1971ff1"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\NTVDMD.DLL",
+      "sha256": "ae61efc75a19b126d7eaf53b8a9a34e0792be0b743ce0679512812d8d1971ff1"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "b62c1cce17158156a05b36e27cfb1c3460632b84132b6ab1e66118bce27bf4f0"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\VJOY.DLL",
+      "sha256": "b62c1cce17158156a05b36e27cfb1c3460632b84132b6ab1e66118bce27bf4f0"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "593eed1df44e3978724c827b8c0a91624e43eb42c1a4aa90cf29341ad52f3221"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\VCDEX.DLL",
+      "sha256": "593eed1df44e3978724c827b8c0a91624e43eb42c1a4aa90cf29341ad52f3221"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "ecabf7d930fa0baf46e86dac1aec77c42ca53a8a5095a3b4f7a60f3fff396bff"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\run16.exe",
+      "sha256": "ecabf7d930fa0baf46e86dac1aec77c42ca53a8a5095a3b4f7a60f3fff396bff"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "5305816f39bf7a0d175c6e16f1c833d07654d366e522e737f3bfe0696cafe9e8"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\ntsrv.exe",
+      "sha256": "5305816f39bf7a0d175c6e16f1c833d07654d366e522e737f3bfe0696cafe9e8"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "062dff3cf5b49903844e59194060b7b958aafb1713d7515ade97c5ebf3cca67a"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\ntcon.exe",
+      "sha256": "062dff3cf5b49903844e59194060b7b958aafb1713d7515ade97c5ebf3cca67a"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "3c3b277472f42151c61b6dbf20f4defe3df5e56798bb778433bd8f8fa0b8952c"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\ntvdm.exe",
+      "sha256": "3c3b277472f42151c61b6dbf20f4defe3df5e56798bb778433bd8f8fa0b8952c"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "5c3ad86d94bb3ff84d056086587b95c047013c0dfa4c9b551799adec07da2d9b"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\ntvwm.exe",
+      "sha256": "5c3ad86d94bb3ff84d056086587b95c047013c0dfa4c9b551799adec07da2d9b"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "0001e873abca6d9f6199f9265f2afcb19df4f216483d71785591dc12ff492ad9"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\ntmon.exe",
+      "sha256": "0001e873abca6d9f6199f9265f2afcb19df4f216483d71785591dc12ff492ad9"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "a80dc9773d4f55795778f6d85371e14f195631f1e1f167ff136c3c53845579fd"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\WOW32.DLL",
+      "sha256": "a80dc9773d4f55795778f6d85371e14f195631f1e1f167ff136c3c53845579fd"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "1426b89b652792d8d27da498ba91e84e05d46a05ac06c848f4ab48a63fae3d44"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\VDMREDIR.DLL",
+      "sha256": "1426b89b652792d8d27da498ba91e84e05d46a05ac06c848f4ab48a63fae3d44"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "08b8ded6ffc9e2027603b0af917b47a28b2b693cdb38b4bddf120badd2668893"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\nthook32.dll",
+      "sha256": "08b8ded6ffc9e2027603b0af917b47a28b2b693cdb38b4bddf120badd2668893"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "54b97efdc5d5faddeb9fb1d60b3e16bf0da439abb68cfe16b7343905d307cdb7"
+    },
+    {
+      "path": "O:\\tmp\\n561\\system32\\nthook64.dll",
+      "sha256": "54b97efdc5d5faddeb9fb1d60b3e16bf0da439abb68cfe16b7343905d307cdb7"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 174,
+        "nonerror_identical": 209,
+        "different": 73,
+        "points": 726,
+        "lines": 29789
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 816,
+        "nonerror_identical": 1108,
+        "different": 247,
+        "points": 2095,
+        "lines": 36214
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "1cc109e362a6ae6d048ebd7acc898a5339df9290"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 174,
+      "nonerror_identical": 209,
+      "different": 73,
+      "points": 728,
+      "lines": 29802
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 816,
+      "nonerror_identical": 1108,
+      "different": 247,
+      "points": 2097,
+      "lines": 36227
+    }
+  },
+  "actualCodeReduction": {
+    "points": 2,
+    "lines": 13
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 152,
+    "lines": 3119
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "nativeFixtures": [
+    {
+      "case": "menu-resource",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_DESKTOP_FNID_CCPU value=029d adjacent=0 root=1\nWOW_CLASS_NAME_CCPU copied=1 rebase=1 bytes=14\nWOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\nWOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\nWOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\nWOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\nWOW_REMOVED_MESSAGE_CCPU consumed_once=1 restored=1 no_replay=1\nWOW_RESOURCE_EXECUTION_SCOPE ready=1 restored=1 no_scheduler=1\nWOW_ORIGINAL_MENU_RESOURCE errors=0 resource_cases=16 parser_cases=8 invalid_repeats=64\nOWNER_DRAW expected=12345678 actual=12345678 type=00000100 id=23\nWOW_OWNER_DRAW_RESOURCE errors=0\nWOW_ORIGINAL_MENU_THUNKS errors=0 cases=6 allocations=0\nWOW_ORIGINAL_MENU_ENTRY_CCPU create=1 popup=1 registered=1\nWOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1\nWOW_MENU_MESSAGE_CCPU borrowed=1 detached=1 terminal=1 invalid_passthrough=1\nWOW_SYSTEM_MENU_CCPU borrowed=1 observer_preserved=1 revert_retired=1\nWOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_published=1 detached_published=1\nWOW_MENU_NATIVE_RETURN_CCPU default_close=1 dispatch_close=1 retired=1 lock_restored=1\nWOW_MENU_CREATION_ROLLBACK_CCPU result=1 modes=2\nWOW_NATIVE_MENU_ENTRY_CCPU result=1\nWOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1\nWOW_CLIENT_CONTEXT_CCPU versions=2 suspended=1 retired=1 alias=1 rejected=2 shared=unchanged errors=0\nWOW_CLASS_COMMIT_CCPU errors=0 cases=2 original_words=1 original_task=1 released=1\nWOW_DESKTOP_QUERY_CCPU errors=0 single_root=1 class_name=1 retained=1 idempotent=1\nWOW_CLASS_LIFETIME_VIEW phase=before-native-classes hwnd=01580a8c live=1 class=#32769 next=00000000 parent=00000000 child=00000000 owner=00000000\nWOW_MANAGED_REUSE_CASE mode=0 attempts=1 old=01930892 new=01940892\nWOW_MANAGED_REUSE_CASE mode=1 attempts=1 old=01950892 new=01960892\nWOW_MANAGED_SLOT_REUSE_CCPU errors=0 creation=1 null_class=1 retained=1 released=1\nWOW_TERMINAL_NATIVE_TARGET hwnd=019B0892 target=007b6420 classA=774C9720 classW=774C9730 fnid=0000 cleanup=00000000\nWOW_TERMINAL_NATIVE_PROVIDER module=O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\t485-s26\\p17\\menu-resource\\fixture.exe rva=00056420\nWOW_TERMINAL_PREPARE_CCPU errors=0 dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1\nWOW_DIALOG_CACHE_CCPU errors=0 nested_destroy=1 released=1\nWOW_NATIVE_CREATE_CCPU errors=0 forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1\nWOW_CLASS_ALLOCATION before=6172672 after=6172672\nWOW_UNOWNED_VIEW_CCPU errors=0 foreign_root=1 local_unowned=1 class_guard=1 native_untouched=1 released=1\nWOW_CLASS_MEMBERSHIP_COPY_CCPU errors=0 phases=4 owned=2 nonowned=2 page_crossing=1 invalid_name=1\nWOW_VIEW_PROMOTION_CCPU errors=0 same_backing=1 words=1 stale_rejected=1 ownership=1 released=1\nWOW_NATIVE_CLASS_WND_OWNER_CCPU errors=0 same_class=1 same_generation=1 managed_retirement=1 modes=2\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=0 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=1 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_CLASS_RELEASE_CCPU errors=0 live_rejected=1 borrowed_safe=1 no_resurrection=1 reclaimed=1\nWOW_CLASS_REFERENCE_SET_CCPU errors=0 classes=32 live=16 retired_borrowed=16 retained=1 reclaimed=1\nWOW_VIEW_RETIREMENT_CCPU errors=0 nested_borrow=1 class_guard=1 consumed_once=1 released=1\nWOW_DEAD_GRAPH_CCPU errors=0 atomic=1 live_guard=1 retained=1 released=1\nWOW_GRAPH_DUPLICATE_SLOT_CCPU errors=0 no_publication=1 released=1\nWOW_GRAPH_PREPARATION_CCPU errors=0 descriptor_failure=1 missing_desktop=1 unpublished=1 released=1\nWOW_VIEW_WORDS_CCPU errors=0 same_alias=1 creator_words=1 duplicate_safe=1 nested_retirement=1\nWOW_SAME_SCOPE_GRAPH_MUTATION errors=0 create_destroy=1 alias_stable=1 nested_publication=1 existing_state_validation=1\nWOW_NATIVE_CLASS_CCPU errors=0 projected=9 owned_handle=1 native_pointers=0 released=1\nWOW_CONTROL_NATIVE_RETURN_CCPU errors=0 paint=1 scroll=1 caret=1 lock=1\nWOW_GRAPH_MUTATION_GROUP_CCPU errors=0 class=1 scroll=1 bars=1 iconic=1 popups=1 invalid=1\nWOW_RETURNED_WINDOWS_CCPU errors=0 parent=1 owner=1 numeric=1 previous=1 capture=1 dead=1\nWOW_MESSAGE_OPERANDS_CCPU errors=0 typed=1 numeric=1 menu=1 position=1 nested=1\nWOW_GRAPH_NATIVE_MUTATION_CCPU errors=0 child_id=1 reparent=1 deferred_geometry=1\nWOW_IMMUTABLE_CARRIERS callbacks=3 full=1 zero16=1 signed16=1 live=1\nWOW_TERMINAL_RETRY_CCPU errors=0 property_removed=1 table_retained=1 native_gone=1 released=1\nWOW_TERMINAL_MULTI_ERROR errors=0 low=1168 high=5023 later_reclaimed=1\nWOW_WINDOW_BORROW_CCPU errors=0 normal=1 exception=1\nWOW_DOMAIN_EXIT_WITNESS hwnd=005d0c78 prior=00000000\nWOW_DOMAIN_EXIT_STORAGE backing=0021f000 existing=00000000\nWOW_PAGE_DOMAIN_LIFECYCLE_OK\n"
+    },
+    {
+      "case": "menu-cleanup",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_STANDARD_CLASS_ADMISSION projected=9 calls=10 retry=1 errors=0\nWOW_CONTROL_CALLOUT paints=2 texts=3 errors=0\nWOW_NATIVE_EXECUTION_SCOPES errors=0 inline=1 nested=1 wait=1 unbind_rejected=1\nWOW_NATIVE_QUEUE_PRECONDITION errors=0 drained=0 own_preserved=1\nWOW_NATIVE_QUIT_ORDER errors=0 wide=0 sentinel=1 exit=41 bound=64\nWOW_NATIVE_QUIT_ORDER errors=0 wide=1 sentinel=1 exit=42 bound=64\nWOW_MENU_CLEANUP errors=0\nWOW_USER_TASK_LIFECYCLE errors=0 native_direct=5\n"
+    }
+  ],
+  "guestControls": {
+    "worker": "8DC6F28AE0D472F48B602A564ACFAA31C114E7B7007791C36BC0EEFE89DF661A",
+    "pass": true,
+    "wow": "607CF474E9D4DD331FD208C51931F5CF708F345E27554BE279B19386C3A6EEB9",
+    "records": [
+      {
+        "phase": 0,
+        "errors": 0,
+        "created": 0,
+        "button": 0,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 1,
+        "errors": 0,
+        "created": 2,
+        "button": 1,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 2,
+        "errors": 0,
+        "created": 3,
+        "button": 1,
+        "single": 1,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 3,
+        "errors": 0,
+        "created": 4,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 4,
+        "errors": 0,
+        "created": 8,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 0
+      },
+      {
+        "phase": 5,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 6,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 7,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 8,
+        "errors": 0,
+        "created": 13,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 2,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      }
+    ],
+    "package": "8000450FEBF0BA672AC6BF594C00A751C5315C18BF3108C7922BE497B5684D7F"
+  },
+  "mirrorFile": {
+    "order": 1,
+    "path": "src/non-mvdm/windows/core/ntuser/client/clmenu.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/clmenu.c",
+    "original_blob": "c55123fd3f0a97de7ebeece02234b44cda614c5a",
+    "original_sha256": "172d6d89d3307bd9ad6621f2d36c6ce3c84c1338faf51af3823bebc5b6cc4587",
+    "current_sha256": "76bdf92017a523e9fa41a8762673ddb10a1d1db9f16f0c385b0473154a5087e4",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 1,
+    "raw_lines": 36,
+    "nonerror_points": 1,
+    "nonerror_lines": 36,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "reviewedFiles": 50,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 313,
+  "initialRows": 881,
+  "replacementPoints": 4,
+  "restoredVerified": 156,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 158,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 568,
+  "limits": [
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files.",
+    "One residual decision remain pending; negative restoration experiments are evidence, not product passes."
+  ],
+  "retainedOriginalPrefixLines": 658,
+  "attempts": [
+    {
+      "result": "failed before runtime",
+      "evidence": "build/t485-s26/p17/menu-resource-attempt1/build.log",
+      "cause": "Lifecycle fixture reused clglobal unit-specific include overlay; repaired shared product include cohort, no product change."
+    }
+  ]
+}

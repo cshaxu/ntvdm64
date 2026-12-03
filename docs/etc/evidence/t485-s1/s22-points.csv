@@ -2452,9 +2452,9 @@ X07628,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,125,123,6,1,pe
 X07629,src/non-mvdm/windows/core/ntuser/client/clglobal.c,replace,157,150,34,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
 X07630,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,220,160,0,1,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
 X07631,src/non-mvdm/windows/core/ntuser/client/clglobal.c,insert,251,192,0,117,pending-decision,S26 P16 source/ABI/compile/link evidence and final targeted verification: t485-s26/clglobal.md and p16-result.json. Residual pending owner decision.
-X07632,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,14,14,1,3,unreviewed,
-X07633,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,359,361,8,1,unreviewed,
-X07634,src/non-mvdm/windows/core/ntuser/client/clmenu.c,delete,659,654,36,0,unreviewed,
+X07632,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,14,14,0,0,restored-verified-independent,"S26 P17 original include and SetMenu wrapper restored; final cached build, dual26, native menu resource/cleanup and real Win16 controls pass. See t485-s26/p17-result.json."
+X07633,src/non-mvdm/windows/core/ntuser/client/clmenu.c,replace,359,361,0,0,restored-verified-independent,"S26 P17 original include and SetMenu wrapper restored; final cached build, dual26, native menu resource/cleanup and real Win16 controls pass. See t485-s26/p17-result.json."
+X07634,src/non-mvdm/windows/core/ntuser/client/clmenu.c,delete,659,659,36,0,pending-decision,S26 P17 source/ABI/compile/link evidence and final targeted verification: t485-s26/clmenu.md and p17-result.json. Residual pending owner decision.
 X07635,src/non-mvdm/windows/core/ntuser/client/clmsg.c,insert,12,12,0,4,unreviewed,
 X07636,src/non-mvdm/windows/core/ntuser/client/clmsg.c,insert,24,28,0,2,unreviewed,
 X07637,src/non-mvdm/windows/core/ntuser/client/clmsg.c,insert,25,31,0,2,unreviewed,

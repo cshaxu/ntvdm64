@@ -624,3 +624,18 @@ lifecycle/class and real Win16 controls pass.49/99files;310/881original rows
 plus4replacements;154restored verified,0local,157pending,3measurement
 corrections,571unreviewed. Batch reduction3/9; cumulative actual150/3106.
 Non-mvdm728/29802. No Full or main integration.
+
+## File50: clmenu.c
+
+[Per-point evidence](clmenu.md): nonerror3/49 ->1/36; reduction2/13.
+50/99files;313/881original rows plus4replacements;154restored delivered,
+2local,158pending,3measurement corrections,568unreviewed.
+Cumulative actual152/3119; non-mvdm726/29789. P17 pending.
+
+## P17 final verification
+
+[P17 receipt](p17-result.json): cached full build, independent dual26, native
+menu resource/cleanup and real Win16 controls pass.50/99files;313/881original
+rows plus4replacements;156restored verified,0local,158pending,3measurement
+corrections,568unreviewed. Batch reduction2/13; cumulative actual152/3119.
+Non-mvdm726/29789. No Full or main integration.

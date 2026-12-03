@@ -14,7 +14,7 @@ endfunction()
 function(wow_lifecycle_tests)
 # Reuse product object identities; no Ninja command parser or duplicate compiler driver.
 get_target_property(lifecycle_flags obj_compat_wow_user_task_lifecycle_obj COMPILE_FLAGS)
-get_target_property(layout_flags obj_opennt-user_clglobal_obj COMPILE_FLAGS)
+set(layout_flags "${cflags} ${control_user_flags}")
 string(REGEX MATCHALL "/I[ ]*\"[^\"]+\"" layout_includes "${layout_flags}")
 string(JOIN " " layout_includes ${layout_includes})
 string(APPEND lifecycle_flags " ${layout_includes} /I \"${NTVDM_REPO}/src/wow32-dll/include\"")
