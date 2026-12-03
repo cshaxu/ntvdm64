@@ -933,6 +933,31 @@ failed record remains authoritative evidence of an intermittent problem.
 Neither P59's INT31 repair nor the added logging is asserted as its fix.
 Owner approves closing DIR481/1431 after three passing runs. Historical error6 and diagnostics remain regression evidence; no root-cause fix is claimed. No production or mirror delta, no product build/publication or Full. Inventory:1902 reviewed; only DIR648 remains pending.
 
+### P62 final VM reuse contract
+
+DIR648 and its direct callers DIR299/681/1419 are resolved. On the current P59
+package, ordinary VM reuse passes generation2-to4, two rejected stale wakes,
+counted completion and normal Windows exit. The combined native command case
+still failed before NATIVE.OK: its authored command slot had a NUL terminator
+but no CR. The actual command capture in mvdm_command_native_child.c requires
+CR, matching the original COMMAND contract. Its A report recorded failure.
+The test path binder also rejected CR only for this native-command slot while
+allowing it for the ordinary command slot.
+
+Both native commands now carry trailing CR. The existing binder applies its
+same trailing-CR validation to both command slots; paths and environments are
+unchanged. Byte-equivalence tests cover the CR and reject embedded CR/LF.
+The final combined run proves native READY before retirement, blocked VM
+retirement and late-wake rejection, new generation reuse, native exit37, and
+normal Windows exit. Original install hashes remain unchanged; owned copies
+are cleaned. The earlier ordinary-exit timeout is retained without attributing
+its disappearance to a particular product fix. Failed and passing runs are
+preserved in [P62 evidence](p62-result.json).
+
+Only three test/tool files changed; no product, original guest or mirror delta.
+Inventory1902/1902 source reviewed, zero pending rows. S25 closure Full and
+final delivery reconciliation remain required; this is not S closure.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

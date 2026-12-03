@@ -197,7 +197,7 @@ foreach($id in 'A','B'){
  if($NestedCommand){$binding+=@('@VM_NESTED_OUTPUT@',"$dest\PATCH\$id.TXT")}
  if($RetireCommand){
   $binding+=@('@VM_NATIVE_READY@',"$dest\PATCH\NATIVE.OK",'@VM_NATIVE_COMMAND@',
-   "$nativeCommand /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`"")
+   ("$nativeCommand /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`""+[char]13))
  }
  if($RealCommand -or $RetireCommand){
   # The matrix later creates its own short physical runtime. Its path is not
@@ -236,7 +236,7 @@ if($Reuse){
  Invoke-VmIdentityBuild "$task/reuse.com" reuse $reuseDefines
  if($RetireCommand){
   & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" --identity "$task/reuse.com" "$dest/PATCH/REUSE.COM" `
-     '@VM_NATIVE_COMMAND@' "$nativeCommand /c exit 37" --env "PATH=$hostPath"
+     '@VM_NATIVE_COMMAND@' ("$nativeCommand /c exit 37"+[char]13) --env "PATH=$hostPath"
   if($LASTEXITCODE){throw 'Reuse native command binding failed'}
  } else {Install-IdentityInput "$task/reuse.com" 'REUSE.COM'}
  & "$repo/assets/release/PIF.EXE" create "$dest/PATCH/REUSE.PIF" --title 'VM reuse' --program "$dest\PATCH\REUSE.COM" --directory "$dest\PATCH" --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002

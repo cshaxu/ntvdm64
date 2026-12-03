@@ -62,7 +62,10 @@ DOSONLY0/1. Product remains P59.
 diagnostics. Two P59 runs and one P45 control pass30links/0missing/0errors,
 including live program controls. Owner approves closing DIR481/1431; the
 historical intermittent error6 stays recorded without claiming a root-cause fix.
-Inventory:1902/1902 source reviewed; only DIR648 VM reuse remains pending.
+P62 resolves DIR648 and its test bindings: trailing CR for native commands,
+plain and combined reuse, exit37 and normal Windows exit all pass.
+[Receipt](../etc/evidence/t485-s25/p62-result.json). Inventory1902/1902 reviewed,
+zero pending rows; S25 closure Full and final delivery remain required.
 No product change or Full in P60/P61.
 
 Owner correction: the four initial production defects were delivered in P1-P4.

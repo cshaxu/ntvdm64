@@ -124,7 +124,7 @@ foreach($variant in $variants){
    $capacity=128;$value="$directory\FIELD.BIN"
    switch($match.Value){
     '@VM_ROLE@' {$capacity=1;$value=$role}
-    '@VM_NATIVE_COMMAND@' {$capacity=256;$value='C:\Windows\System32\cmd.exe /c "echo READY>O:\tmp\W31TEST\PATCH\NATIVE.OK & pause"'}
+    '@VM_NATIVE_COMMAND@' {$capacity=256;$value='C:\Windows\System32\cmd.exe /c "echo READY>O:\tmp\W31TEST\PATCH\NATIVE.OK & pause"'+[char]13}
     '@VM_ORDER_COMMAND@' {$capacity=256;$value="$directory\ORDER.EXE T479-test A"+[char]13}
     '@VM_ENVIRONMENT@' {
      $capacity=512
@@ -143,7 +143,7 @@ foreach($variant in $variants){
  }
  $index++
 }
-foreach($case in @('role','unknown','duplicate','path-size','command-size','environment-size','environment-entry','control-character','odd')){
+foreach($case in @('role','unknown','duplicate','path-size','command-size','command-embedded-cr','command-lf','environment-size','environment-entry','control-character','odd')){
  $output="$root/rejected.com";[IO.File]::WriteAllBytes($output,[byte[]](1,2,3))
  $binding=@('--identity',"$root/identity-6.com",$output,'@VM_IDENTITY_RESULT@',"$directory\A.BIN")
  switch($case){
@@ -152,6 +152,8 @@ foreach($case in @('role','unknown','duplicate','path-size','command-size','envi
   duplicate {$binding+=@('@VM_IDENTITY_RESULT@','X')}
   path-size {$binding+=@('@VM_PAIR_READY@',('X'*128))}
   command-size {$binding+=@('@VM_NATIVE_COMMAND@',('X'*256))}
+  command-embedded-cr {$binding+=@('@VM_NATIVE_COMMAND@',('cmd'+[char]13+' /c exit'))}
+  command-lf {$binding+=@('@VM_NATIVE_COMMAND@',('cmd /c exit'+[char]10))}
   environment-size {$binding+=@('--env',('PATH='+('X'*512)))}
   environment-entry {$binding+=@('--env','NO_EQUALS')}
   control-character {$binding+=@('@VM_PAIR_READY@',([string][char]10))}
@@ -161,7 +163,7 @@ foreach($case in @('role','unknown','duplicate','path-size','command-size','envi
  & $Binder @binding 2> "$root/identity-$case.stderr"
  if(!$LASTEXITCODE -or (Get-FileHash $output).Hash -ne $beforeHash){throw "COM rejection failed: $case"}
 }
-'PASS seven real COM variants, both roles byte-equivalent; nine COM rejection cases preserve output'
+'PASS seven real COM variants, both roles byte-equivalent; eleven COM rejection cases preserve output'
 # Win95 guest-only fixtures use the same bounded path slots.
 & "$repo/tools/build-fixtures.cmd" x86 win95-guest-only *> "$root/win95-build.log"
 if($LASTEXITCODE){throw 'Win95 guest fixture build failed'}
