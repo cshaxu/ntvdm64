@@ -33,7 +33,7 @@ try {
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
   & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode$drivers.log"
   if($LASTEXITCODE){throw "Profile $mode/$drivers apply failed; see apply$mode$drivers.log"}
-  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne 'B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B' -or (Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR.BAK").Hash -ne $rmmBefore){throw 'RMM preparation/recovery identity mismatch'}
+  if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne $rmmBefore -or (Test-Path "$target/SYSTEM/IOSUBSYS/RMM.PDR.BAK")){throw 'Original RMM modified'}
   $shim=Join-Path $root "shim$mode$drivers";New-Item -ItemType Directory $shim|Out-Null
   [IO.File]::WriteAllText("$shim/run16.cmd","@echo off`r`nexit /b 0`r`n")
   $driverChoice=1-$drivers
@@ -44,11 +44,11 @@ try {
   if($LASTEXITCODE){throw "Profile $mode/$drivers selection failed"}
   $config=Get-Content "$target/PATCH/CONFIG.NT" -Raw
   if(($config -match '(?im)^dosonly\s*$') -ne ($mode -eq 1)){throw "Incorrect mode $mode profile"}
-  foreach($name in 'INSIGNIA.386','NTVDM64.386'){
+  foreach($name in 'INSIGNIA.386','NTVDM64.386','RMMCOMP.386'){
    $present=Test-Path "$target/PATCH/$name"
    if(!$present){throw "Incorrect mode $mode driver $name"}
    $iniText=Get-Content "$target/SYSTEM.INI" -Raw
-   $prefix=if($name -eq 'INSIGNIA.386' -or $drivers){''}else{';'}
+   $prefix=if($name -ne 'NTVDM64.386' -or $drivers){''}else{';'}
    if(![regex]::IsMatch($iniText,'(?m)^'+[regex]::Escape("${prefix}device=$target\PATCH\$name")+'\r?$')){throw "Wrong enabled state $mode/$drivers $name"}
    if($present -and (Get-FileHash "$target/PATCH/$name").Hash -ne (Get-FileHash "$repo/assets/release/$name").Hash){throw "Driver mismatch $name"}
   }

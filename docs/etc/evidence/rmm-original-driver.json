@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "original RMM external query adapter; not full Win95 acceptance",
+  "sourceSha256": "3AEA5BF12C656E05AD2328C6F2FEF75809928969559DC09BE8D3C6374F5ABE32",
+  "adapterSha256": "3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7",
+  "hostPackage": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "174FDA9B359FAE239A967D9CA52D4CFC9028752C1862EE601725B4EA6B57E9BE",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "86E7756991DA76EFF2698EEA6F427309DCD1E22E7BA6ABD84C1CD2A66753E83F"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "256092CC82F9EF680B79EDBB94952F361CB31053FFADEE38494876837D612ED0",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "71B19AED568B1B5236AAE4B584CEDDFE97FAA4139B8E1292E59CBCF8F6D01853"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "52553539A5A4F752631D8D0D5BCAE115AC8921A2494F14ED5A6E35A3799BA5EF",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "2836B68798BEA4CA3B57D1676BDD096CE2233BD5BB7287394F48F3BABBC454FB"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "5D5752C53FBA733E3D4E6B448EE554B2649F039775B859C3C9440468E5BF2849",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "3BB6945BE46A287851AC4BE0E56389C848281F4075E516D2E548E067D6B81809"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "370BBC512159D83F92FC1B06D1926421242A286772387AA96D0AA5F812D24E70",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "3888F19F828E036D1A9B7D791A41A628648D65F783B175BBBE968AD01262F8FC"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "315DCD1968FE3CC50144807FC0A5DFEB465C54974F36DFA9CCFDD1D0D6063F40",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "A67E76297572AA742194703C40E535884127977840ABA24774A81E985C2C2319"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "2D602467632E42FFCE58E0C67ECD79534021AFE754A3C3DDD99899193615BDC1",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "07B4153FBB2B7E01053165A3CDAADE97313EF66E4967D2877687174F181CBA61"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "E2734D1346FA5BC66A6DB07102DB99D78A0E41BE098771199C0C7905D6AC954F",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "82B30780A1A0EB4079837AAEBD5B0E4ADD258BC65DA39EDAA0F1FB0A6FE8691A"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "985AA128C2E5EE0E14F7ECD2FA057C5D91B925211AB34A291EA04376A70DC815",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "C02CA7470000D03D691D9DDFCD29A45DBD1E6C60137587F793ADD5F3FB67D2C3",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "D8F269E42B7B558E40B7D1C587EDA06EB7DFFA77F54DCA63AF723261459E35CF"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "663ED374FADDFDA6E1BA66C9E56149561299991C253BB59ED61F7E444ECEE4CC",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "D5963899BF10B0D55393720A870F7C5EE6A1E6919557F3831BC4C1DFABC287A4"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "0745C2FD1940A0DC1C69894E27E8023F9B2F10522BFD82B2230D050E1B43378F",
+      "Machine": 332,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "8CE7FB57185E933EC0E0CF2E558F5D30DCD34E5496FC7CA5BF41509616576A4A"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "E7253404038A157009D63311BD605D84EEF3197E90D09580FE5B4B05A60A7665",
+      "Machine": 34404,
+      "PackageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+      "InputSha256": "AC48C2134E043D7A09A20C7E0DCCE183EEC8D44EB944C8309A41257288567684"
+    }
+  ],
+  "runs": [
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 0,
+      "multitask": 0,
+      "result": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 0,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcompat\\final-d0-m0\\386-dosonly0.observer.txt"
+      },
+      "diagnosticHex": "524d0100010013ea",
+      "systemIniSha256": "4119677ADBFA8DB2A154303CE006C7BBEDB1BB17326BF1FF75D9BF53D59DF51C"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 0,
+      "multitask": 1,
+      "result": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 0,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcompat\\final-d0-m1\\386-dosonly0.observer.txt"
+      },
+      "diagnosticHex": "524d0100010013ea",
+      "systemIniSha256": "84B7BF6FEC73AEE8A15AC58B3417F11BED5E62074FBD3BE1BF9491A80F821497"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 1,
+      "multitask": 0,
+      "result": {
+        "case": "386-dosonly1",
+        "dosonly": true,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 1,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcompat\\final-d1-m0\\386-dosonly1.observer.txt"
+      },
+      "diagnosticHex": "524d0100010013ea",
+      "systemIniSha256": "4119677ADBFA8DB2A154303CE006C7BBEDB1BB17326BF1FF75D9BF53D59DF51C"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 1,
+      "multitask": 1,
+      "result": {
+        "case": "386-dosonly1",
+        "dosonly": true,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 1,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcompat\\final-d1-m1\\386-dosonly1.observer.txt"
+      },
+      "diagnosticHex": "524d0100010013ea",
+      "systemIniSha256": "84B7BF6FEC73AEE8A15AC58B3417F11BED5E62074FBD3BE1BF9491A80F821497"
+    }
+  ],
+  "noAdapterControl": {
+    "result": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcompat\\control\\386-dosonly0.observer.txt"
+    },
+    "diagnosticHex": "0000000000000000"
+  },
+  "environment": "session=3 remote-session=0 required=9\nprivate-desktop=1 error=0\nwave-devices=2 compatible-wave-devices=2\nmidi-devices=1\nmissing=0 result=ready\n",
+  "backgroundRuns": [
+    {
+      "name": "publish",
+      "pid": 13708,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:40:13.639494+00:00"
+    },
+    {
+      "name": "checks",
+      "pid": 35236,
+      "exit": 1,
+      "startedUtc": "2026-12-03T04:42:08.568038+00:00"
+    },
+    {
+      "name": "checks2",
+      "pid": 10512,
+      "exit": 1,
+      "startedUtc": "2026-12-03T04:42:52.574719+00:00"
+    },
+    {
+      "name": "checks3",
+      "pid": 30864,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:44:04.565005+00:00"
+    },
+    {
+      "name": "checks4",
+      "pid": 28748,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:46:40.436362+00:00"
+    },
+    {
+      "name": "rollback",
+      "pid": 12560,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:47:45.218102+00:00"
+    },
+    {
+      "name": "control",
+      "pid": 11648,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:41:13.836259+00:00"
+    },
+    {
+      "name": "runtime-final",
+      "pid": 32180,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:43:33.692127+00:00"
+    },
+    {
+      "name": "environment",
+      "pid": 7424,
+      "exit": 0,
+      "startedUtc": "2026-12-03T04:48:26.839733+00:00"
+    },
+    {
+      "name": "final-checks2",
+      "pid": 36128,
+      "exit": 0,
+      "checks": [
+        "documentation governance",
+        "publication with final metadata"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+# RMMCOMP
+
+Independent static VxD for the registered original Win95 RMM.PDR on NTDOS.
+Build with `BUILD.CMD [output-386]`; publish with `tools/publish-addons.cmd`.
+The Win95 launch package installs `device=<root>\PATCH\RMMCOMP.386` under
+`[386Enh]`, independent of the NTVDM64 multitask selection.
+
+## Contract
+
+At Sys_Critical_Init the driver allocates 2560 bytes of paragraph-aligned
+global V86 memory and hooks VMM Exec_Int through Hook_Device_Service. It
+recognizes the original RMM's INT 2F/AX=0803 caller sequence by read-only
+instruction comparisons, excluding relocated operands and the VMM-managed
+service call bytes. The following INT 21/AH=52 is accepted only at its paired
+return address in the same VM. All other calls chain to the previous service.
+The pairing is consumed after AH=52. No original executable instructions or
+NTDOS metadata are written by this driver.
+
+The view has an empty DDT, a terminating DPB and 26 zeroed 88-byte CDS entries.
+Both ES:BX-relative and segment-only list accesses have valid DPB pointers.
+RMM therefore sees no DOS7 block drives to register. This is an adapter for
+NTDOS's file-backed environment, not an implementation of DOS7 raw disks.
+VMM's ordinary service-call resolution and hook dispatch remain in use.
+
+The validated original RMM is 13221 bytes, SHA256
+`209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
+APPLY rejects other files before mutation. A direct manual VxD installation
+does not perform that file hash check; it only has the caller signature guard.
+Other Win95 revisions, hot reload and raw block devices are outside the contract.
+Allocation or service-hook failure rejects driver initialization.
+
+## Diagnostics and validation
+
+The standard INT 2F/1684 VxD API, device ID 7FE1h, returns EAX=`RMMC`,
+EBX=0803 count, ECX=AH52 count, EDX=recognized first return address.
+This private diagnostic ID is not a general registered device assignment.
+The driver is static and its view lasts for the VMM session.
+
+`test/integration/rmmcompat_machine_test.py` executes the actual assembled
+instructions with mocked VMM services (Unicorn required). Build its input
+with NASM `-w-other -f bin -DRMM_TEST=1`. The test checks valid queries,
+wrong function/caller/VM, page boundaries, one-shot pairing, bounded data
+and unchanged original instruction bytes.
+
+The Win16 witness `test/integration/rmmcompat-witness.inc` is included by
+`win31_startup_contract.asm` through `W31_EDITOR_ACTIONS`. Define
+`RMM_WITNESS_PATH` to an owned output file. Its eight bytes are four words:
+signature 4D52h, DDT count, list count and caller low word. Missing API gives
+zeroes. Desktop success alone does not establish that the adapter ran.
+
+See `docs/etc/evidence/rmm-original-driver.md` for runtime receipts and limits.

@@ -13,7 +13,7 @@ foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 9 -or $current.drivers.Count -ne 6){throw 'Incomplete addon manifest'}
+if($current.schema -ne 1 -or $current.utilities.Count -ne 9 -or $current.drivers.Count -ne 7){throw 'Incomplete addon manifest'}
 foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
  if(Test-Path "$root/$alias"){throw 'Superseded mouse image remains'}
 }

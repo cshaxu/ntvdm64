@@ -91,22 +91,26 @@ addon_binary(sftcon SFTCON.SYS "${NTVDM_REPO}/src/addon/sftcon-sys/sftcon.asm")
 addon_binary(mouse MOUSE.DRV "${NTVDM_REPO}/src/addon/mouse-drv/mouse.asm")
 set(addon_dependencies)
 
-foreach(id IN ITEMS insignia ntvdm64)
+foreach(id IN ITEMS insignia ntvdm64 rmmcompat)
   set(source "${NTVDM_REPO}/src/addon/${id}-386/${id}.asm")
   set(directory "${CMAKE_BINARY_DIR}/${id}")
   file(MAKE_DIRECTORY "${directory}")
   addon_source("${source}")
+  set(filename "${id}.386")
+  if(id STREQUAL "rmmcompat")
+    set(filename "RMMCOMP.386")
+  endif()
   file(CONFIGURE OUTPUT "${directory}/${id}.lnk" CONTENT
-    "format windows vxd static\noption quiet\noption map=${id}.map\nname ${id}.386\nfile ${id}.obj\nsegment _LTEXT shared resident\nsegment _LDATA shared resident\nexport ${id}_ddb.1\n" @ONLY)
+    "format windows vxd static\noption quiet\noption map=${id}.map\nname ${filename}\nfile ${id}.obj\nsegment _LTEXT shared resident\nsegment _LDATA shared resident\nexport ${id}_ddb.1\n" @ONLY)
   add_custom_command(OUTPUT "${directory}/${id}.obj"
     COMMAND "${NTVDM_NASM}" -f obj "${source}" -o "${id}.obj" -l "${id}.lst"
     DEPENDS "${source}" "${NTVDM_NASM}" BYPRODUCTS "${directory}/${id}.lst"
     WORKING_DIRECTORY "${directory}" VERBATIM)
-  add_custom_command(OUTPUT "${directory}/${id}.386"
+  add_custom_command(OUTPUT "${directory}/${filename}"
     COMMAND "${NTVDM_WLINK}" "@${id}.lnk"
     DEPENDS "${directory}/${id}.obj" "${directory}/${id}.lnk" ${wlink_dependencies}
     BYPRODUCTS "${directory}/${id}.map" WORKING_DIRECTORY "${directory}" VERBATIM)
-  add_custom_target(${id} ALL DEPENDS "${directory}/${id}.386")
+  add_custom_target(${id} ALL DEPENDS "${directory}/${filename}")
 endforeach()
 
 # Bind driver publication to the sources and tools actually built. HASH is
@@ -120,7 +124,7 @@ function(driver_receipt id filename)
   list(JOIN rows "," rows)
   set(tool_rows)
   set(driver_tools "${NTVDM_NASM}")
-  if(id MATCHES "^(insignia|ntvdm64)$")
+  if(id MATCHES "^(insignia|ntvdm64|rmmcompat)$")
     list(APPEND driver_tools ${wlink_dependencies})
   endif()
   foreach(tool IN LISTS driver_tools)
@@ -152,6 +156,7 @@ driver_receipt(krnlexec KRNLEXEC.SYS src/addon/krnlexec-sys/krnlexec.asm)
 
 driver_receipt(sftcon SFTCON.SYS src/addon/sftcon-sys/sftcon.asm)
 driver_receipt(mouse MOUSE.DRV src/addon/mouse-drv/mouse.asm)
+driver_receipt(rmmcompat RMMCOMP.386 src/addon/rmmcompat-386/rmmcompat.asm)
 driver_receipt(insignia insignia.386 src/addon/insignia-386/insignia.asm)
 driver_receipt(ntvdm64 ntvdm64.386 src/addon/ntvdm64-386/ntvdm64.asm)
 
@@ -202,18 +207,18 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/source-manifest.json" CONTENT
 file(READ "${NTVDM_REPO}/assets/release/addon-manifest.json" release_manifest)
 string(JSON release_schema GET "${release_manifest}" schema)
 string(JSON driver_count LENGTH "${release_manifest}" drivers)
-if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 6)
-  message(FATAL_ERROR "Expected schema1 six-driver addon manifest")
+if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 7)
+  message(FATAL_ERROR "Expected schema1 seven-driver addon manifest")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${NTVDM_REPO}/assets/release/addon-manifest.json")
 file(TO_NATIVE_PATH "${NTVDM_REPO}" publish_repo)
 set(driver_calls "")
 set(publish_files "")
-set(driver_targets mouse compat95 ntvdm64 insignia sftcon krnlexec)
-set(driver_ids mouse win95-compat ntvdm64 insignia-niddb sftcon krnlexec)
-set(driver_files MOUSE.DRV compat95.sys ntvdm64.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS)
-foreach(index RANGE 5)
+set(driver_targets mouse compat95 ntvdm64 insignia sftcon krnlexec rmmcompat)
+set(driver_ids mouse win95-compat ntvdm64 insignia-niddb sftcon krnlexec rmmcompat)
+set(driver_files MOUSE.DRV compat95.sys ntvdm64.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS RMMCOMP.386)
+foreach(index RANGE 6)
   list(GET driver_targets ${index} target)
   list(GET driver_ids ${index} expected_id)
   list(GET driver_files ${index} filename)

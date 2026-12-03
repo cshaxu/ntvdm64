@@ -1,8 +1,8 @@
 # Win95 launch tools
 
 `APPLY.CMD` prompts for the installed Windows 95 directory and prepares it.
-It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS` and one `WIN.CMD`
-into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled.
+It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS`, `RMMCOMP.386` and one `WIN.CMD`
+into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled. RMMCOMP.386 is always enabled.
 
 Run the installed `PATCH\WIN.CMD` to choose DOSONLY (`0` host commands,
 `1` guest DOS), then whether to enable NTVDM64.386 multitask payloads (`0` yes, `1` no).
@@ -14,7 +14,7 @@ errors stop before launch. Do not reconfigure a running installation.
 
 Package runtime uses only CMD and released addon tools. Materials come from
 `assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE.DRV`,
-`SETVER.EXE` and the two drivers. The existing identity-checked preparation of
+`SETVER.EXE`, `HASH.EXE` and the three VxD drivers. The existing identity-checked preparation of
 `SYSTEM\VMM32.VXD`, its adjacent
 `.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
 KRNLEXEC.SYS replaces the former KRNL386 NE-pointer patch. The kernel stays
@@ -22,12 +22,16 @@ original; the driver loads after HIMEM and before other compatibility drivers.
 Use an original kernel input. This package does not restore earlier kernel
 patches automatically or consume an unrelated KRNL386.EXE.BAK.
 Unapply older packages with their matching tools before adopting this version.
-The owner-approved RMM binding also prepares `SYSTEM\IOSUBSYS\RMM.PDR`,
-retaining its adjacent `.BAK`. It binds the registered original's
-DOS7 metadata queries to compat95's private block-mapping capability view.
-RMM remains installed; SB/MIDI and the ordinary DOS CDS are unchanged. Unknown
-RMM identities stop preparation. Failed preparation and UNAPPLY restore the
-original. This file-level NTDOS profile does not supply raw DOS7 block devices.
+RMMCOMP.386 replaces the former RMM file patch. The original
+`SYSTEM\IOSUBSYS\RMM.PDR` remains byte-identical; APPLY and UNAPPLY do not
+create, consume or remove its backup. Supported original SHA256:
+`209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
+Other identities, including an already patched RMM, stop APPLY before changes.
+The VxD uses VMM's documented Exec_Int service hook to answer only the
+recognized RMM DOS7 metadata query pair with a private empty block-device
+view. It does not rewrite RMM instructions in memory. Ordinary DOS metadata
+and other callers are unchanged. This file-level NTDOS profile does not
+supply raw DOS7 block devices. See the component README for precise limits.
 
 Mouse setup itself does not edit `SYSTEM.INI`. The tool reads only the
 `[boot]` `mouse.drv` value, resolves its active driver, and replaces that file
@@ -39,7 +43,7 @@ If `PATCH\LOGO.SYS` exists, WIN.CMD enables it as startup artwork. The image
 is supplied by the user and is not part of the release. The tool does not
 modify the system DOS Prompt PIF or the Start menu PIF.
 
-UNAPPLY removes the dynamic launcher's two device entries, or restores the
+UNAPPLY removes the dynamic launcher's three device entries, or restores the
 original SYSTEM.INI backup from the retired standalone multitask installer when present,
 then reads the active mouse path from `SYSTEM.INI` and restores each backup
 that exists, without hash checks. It deletes the entire `PATCH` directory, including user files

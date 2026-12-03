@@ -27,8 +27,8 @@ if /i "%~2"=="legacy" (
 echo %WINDOWS%| call "%~dp0..\..\tools\win95-launch\UNAPPLY.CMD" || exit /b 4
 findstr /x /c:"original-vmm" "%SYSTEM%\VMM32.VXD" >nul || exit /b 5
 findstr /x /c:"original-mouse" "%SYSTEM%\MOUSE.DRV" >nul || exit /b 6
-findstr /x /c:"original-rmm" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 11
-if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" exit /b 12
+findstr /x /c:"installed-rmm" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || exit /b 11
+findstr /x /c:"original-rmm" "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" >nul || exit /b 12
 if exist "%SYSTEM%\VMM32.VXD.BAK" exit /b 7
 if exist "%SYSTEM%\MOUSE.DRV.BAK" exit /b 8
 if exist "%PATCH%\" exit /b 9

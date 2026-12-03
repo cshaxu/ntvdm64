@@ -17,15 +17,15 @@ for %%F in ("%TARGET%\WIN.COM" "%SYSTEM%\VMM32.VXD" "%SYSTEM%\KRNL386.EXE" "%SYS
   echo Missing Win95 installation file: %%~F
   exit /b 2
 )
-for %%F in (patch95.exe compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE MOUSE.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
+for %%F in (HASH.EXE RMMCOMP.386 patch95.exe compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE MOUSE.DRV SETVER.EXE INSIGNIA.386 NTVDM64.386) do if not exist "%RELEASE%\%%F" (
   echo Missing released component: %RELEASE%\%%F
   exit /b 3
 )
-for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys SETVER.EXE VMM32.W95NEW RMM.W95NEW MULTITASK.LAUNCH MULTITASK.INI.BAK MULTITASK.INI.NEW MULTITASK.HASH INSIGNIA.386 NTVDM64.386 TEMP) do if exist "%PATCH%\%%F" (
+for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys SETVER.EXE VMM32.W95NEW MULTITASK.LAUNCH MULTITASK.INI.BAK MULTITASK.INI.NEW MULTITASK.HASH INSIGNIA.386 NTVDM64.386 RMMCOMP.386 TEMP) do if exist "%PATCH%\%%F" (
   echo Refusing to overwrite pre-existing PATCH content: %%F
   exit /b 5
 )
-findstr /i /l /c:"INSIGNIA.386" /c:"NTVDM64.386" /c:"NTVDM64.VXD" "%TARGET%\SYSTEM.INI" >nul && (echo Existing multitask entries require inspection.& exit /b 5)
+findstr /i /l /c:"INSIGNIA.386" /c:"NTVDM64.386" /c:"NTVDM64.VXD" /c:"RMMCOMP.386" "%TARGET%\SYSTEM.INI" >nul && (echo Existing multitask entries require inspection.& exit /b 5)
 if not exist "%~dp0WIN.CMD" (echo Missing dynamic launcher.& exit /b 3)
 
 set "RUN16="
@@ -54,8 +54,11 @@ if exist "%SYSTEM%\VMM32.VXD.BAK" (
   echo Existing VMM32 recovery copy; refusing to take over a prior preparation.
   exit /b 5
 )
-if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
-  echo Existing RMM recovery copy; refusing to overwrite it.
+rem Only this original RMM revision has a verified query ABI. Never rewrite it.
+set "RMM_HASH="
+for /f "delims=" %%H in ('""%RELEASE%\HASH.EXE" "%SYSTEM%\IOSUBSYS\RMM.PDR""') do set "RMM_HASH=%%H"
+if /i not "%RMM_HASH%"=="209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0" (
+  echo Unsupported or modified RMM.PDR; this package requires the verified original.
   exit /b 5
 )
 
@@ -70,12 +73,6 @@ if not exist "%PATCH%\TEMP\" (
 "%RELEASE%\patch95.exe" prepare "%SYSTEM%\VMM32.VXD" "%PATCH%\VMM32.W95NEW" || goto fail
 if not exist "%PATCH%\VMM32.W95NEW" goto fail
 "%RELEASE%\patch95.exe" prepare-setver "%RELEASE%\SETVER.EXE" "%PATCH%\SETVER.EXE" || goto fail
-"%RELEASE%\patch95.exe" prepare-rmm "%SYSTEM%\IOSUBSYS\RMM.PDR" "%PATCH%\RMM.W95NEW" || goto fail
-
-move /y "%SYSTEM%\IOSUBSYS\RMM.PDR" "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" >nul || goto fail
-set "NEW_RMM_BACKUP=1"
-move /y "%PATCH%\RMM.W95NEW" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul || goto fail
-
 move /y "%SYSTEM%\VMM32.VXD" "%SYSTEM%\VMM32.VXD.BAK" >nul || goto fail
 set "NEW_VMM_BACKUP=1"
 move /y "%PATCH%\VMM32.W95NEW" "%SYSTEM%\VMM32.VXD" >nul || goto fail
@@ -85,7 +82,7 @@ move /y "%MOUSE_PATH%" "%MOUSE_PATH%.BAK" >nul || goto fail
 set "NEW_MOUSE_BACKUP=1"
 copy /y "%RELEASE%\MOUSE.DRV" "%MOUSE_PATH%" >nul || goto fail
 
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 RMMCOMP.386 KRNLEXEC.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 copy /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 call "%PATCH%\WIN.CMD" --install || goto fail
 echo Win95 launcher prepared: %PATCH%\WIN.CMD
@@ -129,10 +126,6 @@ exit /b 0
 
 :fail
 echo Launch preparation failed; restoring only this run's replacements.
-if defined NEW_RMM_BACKUP if exist "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" (
-  del /q "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul 2>nul
-  move /y "%SYSTEM%\IOSUBSYS\RMM.PDR.BAK" "%SYSTEM%\IOSUBSYS\RMM.PDR" >nul
-)
 if defined NEW_MOUSE_BACKUP if exist "%MOUSE_PATH%.BAK" (
   del /q "%MOUSE_PATH%" >nul 2>nul
   move /y "%MOUSE_PATH%.BAK" "%MOUSE_PATH%" >nul
@@ -141,7 +134,7 @@ if defined NEW_VMM_BACKUP if exist "%SYSTEM%\VMM32.VXD.BAK" (
   del /q "%SYSTEM%\VMM32.VXD" >nul 2>nul
   move /y "%SYSTEM%\VMM32.VXD.BAK" "%SYSTEM%\VMM32.VXD" >nul
 )
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS VMM32.W95NEW RMM.W95NEW SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" >nul 2>nul
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 RMMCOMP.386 KRNLEXEC.SYS VMM32.W95NEW SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD compat95.sys) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" >nul 2>nul
 if defined NEW_TEMP rmdir "%PATCH%\TEMP" 2>nul
 if defined NEW_PATCH rmdir "%PATCH%" 2>nul
 exit /b 5

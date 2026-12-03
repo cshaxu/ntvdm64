@@ -2964,3 +2964,5 @@ Archived proposal records (historical rationale, not executable plans):
 - [S26 P21 main baseline integration](evidence/t485-s26/p21-main-baseline.md).
 
 [S26 dialog navigation audit](evidence/t485-s26/dialog-navigation-review.md) records files58-60 and the complete P25 batch evidence.
+
+[Original RMM external driver evidence](evidence/rmm-original-driver.md).

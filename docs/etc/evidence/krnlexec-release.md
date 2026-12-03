@@ -84,3 +84,5 @@ kernel input. No production binary changed in this follow-up.
 patch95 identity/idempotence and Win95 reapply checks for both a profile
 without KRNLEXEC and one containing an obsolete driver. Both reapply cases
 preserve kernel bytes and install/configure the current release driver.
+
+The later [RMMCOMP delivery](rmm-original-driver.md) supersedes the RMM file-patch portion described above.

@@ -542,3 +542,13 @@ machinery is not imported. Original-relative XP differences remain measured
 against the XP baseline; this attribution does not turn deleted original code
 into byte-identical or automatically excluded content. Original Windows guest
 binaries and installation media are not changed by this source import.
+
+### Owner-directed original RMM support (2026-12-02)
+
+The owner explicitly requested an external driver that permits original RMM
+without offline or runtime instruction patches. This side scope admits
+read-only inspection of the local original RMM and NTDOS ABI, independent
+RMMCOMP VxD assembly, isolated guest tests and addon/launcher publication.
+It does not modify Microsoft source mirrors or the user's O:\WINDOWS tree.
+Original RMM identity and bounded results are recorded in
+[evidence](../../evidence/rmm-original-driver.md). The main packet is unchanged.

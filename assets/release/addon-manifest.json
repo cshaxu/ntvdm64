@@ -84,6 +84,16 @@
   "validation" : "Passed instruction tests, real NTDOS EXEC and Win3.1 standard/enhanced startup; full Setup and Win95 manual acceptance pending"
 ,
 "sha256":"1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"}
+,
+{
+  "acceptance" : "candidate",
+  "file" : "RMMCOMP.386",
+  "id" : "rmmcompat",
+  "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending",
+  "source" : "src/addon/rmmcompat-386/rmmcompat.asm",
+  "sourceSha256" : "3AEA5BF12C656E05AD2328C6F2FEF75809928969559DC09BE8D3C6374F5ABE32"
+,
+"sha256":"3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
 ,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}
@@ -93,5 +103,5 @@
 ,{"id":"path31","file":"path31.exe","architecture":"amd64","sha256":"55776412EA3D06E136C3B738C7B622CDA0C7DCDF48C22EF6D6F7EAC36E47B3E8","source":"src/addon/patches/path31/path31.c","sourceSha256":"04658CD2D57FB3A4CECA2E46E96E1453F087F3420DCEE6E82E08A63A108E117C"}
 ,{"id":"patch95","file":"patch95.exe","architecture":"amd64","sha256":"DEC85986B1B4D12C0F6D7485BA14A0AB1940232F7D29CE0B3F9A782A5CB6CC5E","source":"src/addon/patches/patch95/patch95.c","sourceSha256":"016DE2A35B7EB7FB02CE9C70CB4F50A0012763B95C14C3203EE27DE3D4630C52"}
 ,{"id":"path95","file":"path95.exe","architecture":"amd64","sha256":"A8BAE60971A401C268565356D1A3D05336023126FD541AB9DA2C6143B00E27D3","source":"src/addon/patches/path95/path95.c","sourceSha256":"065F4A9FC5C1ED142EE4BC7E7A17D1A99449548BE1C2516766CE5FB20999C91A"}
-,{"id":"pif","file":"PIF.EXE","architecture":"amd64","sha256":"8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"}
+,{"id":"pif","file":"PIF.EXE","architecture":"amd64","sha256":"67F71EC40E191C7D2C6F545646F52DF060AC194954C00F7A457A903B84D5610A","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"F5F0551127DCAD9B22E5A94F1BF53648BCFCC3A67F8A4C8C00F4F10885747BFC"}
 ]}
