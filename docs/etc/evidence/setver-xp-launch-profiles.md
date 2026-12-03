@@ -76,3 +76,25 @@ used the observed menu/dialog sequence and completed naturally.
 These checks establish the changed SETVER configuration and launch paths for
 the recorded installations and DOSONLY=0. They do not repeat original GUI
 Setup installation or claim exhaustive Windows/DOSONLY compatibility.
+
+## Follow-up: VMM-only patch95 (2026-12-03)
+
+The owner subsequently requested removal of all SETVER, KRNL NE-header and
+RMM processing from patch95. SETVER and KRNL processing were already absent.
+The remaining RMM prepare/restore handlers, identities and patch ranges have
+now been deleted. The only accepted operation is VMM32 `prepare`.
+The compat95 historical ABI provider is unchanged; this cleanup concerns
+patch95, not the compatibility driver's implementation.
+
+The rebuilt assets/release/patch95.exe and addon manifest are published.
+[Follow-up receipt](patch95-vmm-only.json) records the new executable/source
+hashes and VMM output comparison. Original VMM preparation, idempotence and
+unknown-input rejection pass. All four retired commands return 64 without
+creating output. RMM prepare/restore also reject in-place output and preserve
+the original file. The formerly positive RMM-binding regression now verifies
+that retired commands cannot mutate the original. Current component docs
+no longer advertise that binding operation.
+
+VMM output is byte-identical to the previous release's tested output, so
+Windows runtime acceptance above is not repeated or presented as a new run.
+No guest file, launcher behavior, VMM patch range or host component changes.

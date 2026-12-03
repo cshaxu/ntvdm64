@@ -12,8 +12,10 @@ foreach($c in $cases){
  $bad=Join-Path $OutputRoot ($c[2]+'.bad');$ErrorActionPreference='Continue';& $Patcher $c[0] $Patcher $bad 2>$null;$ErrorActionPreference='Stop'
  if($LASTEXITCODE -eq 0 -or (Test-Path $bad)){throw "unknown input accepted: $($c[2])"}
 }
+foreach($command in 'prepare-setver','prepare-kernel','prepare-rmm','restore-rmm'){
+ $retired=Join-Path $OutputRoot ($command+'.out')
+ & $Patcher $command $Setver $retired 2>$null
+ if($LASTEXITCODE -ne 64 -or (Test-Path $retired)){throw "Retired command still accepted: $command"}
+}
 foreach($p in $inputs){if((Get-FileHash -LiteralPath $p).Hash -ne $hashes[$p]){throw "input modified: $p"}}
-$retired=Join-Path $OutputRoot 'retired-setver.out'
-& $Patcher prepare-setver $Setver $retired 2>$null
-if($LASTEXITCODE -ne 64 -or (Test-Path $retired)){throw 'Retired SETVER patch command still accepted'}
 Write-Output 'PATCH95_IDENTITY_IDEMPOTENCE_OK'

@@ -14,8 +14,6 @@
 #define RAW_ORIGINAL "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C"
 #define RAW_PATCHED "A1A483BA0E01A11D981801C4D370F676085281ACC49FA8C5706E7FCEE9D165A5"
 #define RAW_IOS_RUNTIME "DD800EF43421051BEE8CC29277B777180A4BA9170B79CE7EBB69558FB85EC6F2"
-#define RMM_ORIGINAL "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0"
-#define RMM_PATCHED "B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B"
 static WORD word(const BYTE *p){return (WORD)(p[0]|p[1]<<8);}
 static DWORD dword(const BYTE *p){return (DWORD)p[0]|(DWORD)p[1]<<8|(DWORD)p[2]<<16|(DWORD)p[3]<<24;}
 static void put32(BYTE *p,DWORD n){unsigned i;for(i=0;i<4;i++){p[i]=(BYTE)n;n>>=8;}}
@@ -38,27 +36,7 @@ static BYTE *unpack(BYTE *input,DWORD size,DWORD *total,DWORD *start,DWORD *coun
 bad:HeapFree(GetProcessHeap(),0,raw);return 0;
 }
 static BOOL changes(BYTE *raw,DWORD size,const struct Delta *set,unsigned count){unsigned i,j,n,a,b;for(i=0;i<count;i++){n=(unsigned)strlen(set[i].before)/2;if(strlen(set[i].after)!=n*2||set[i].offset>size||n>size-set[i].offset)return FALSE;for(j=0;j<n;j++){if(sscanf_s(set[i].before+j*2,"%2x",&a)!=1||sscanf_s(set[i].after+j*2,"%2x",&b)!=1||raw[set[i].offset+j]!=a)return FALSE;raw[set[i].offset+j]=(BYTE)b;}}return TRUE;}
-/* RMM's two DOS7 metadata queries become one compat95-private query. The
- * remaining code, LE fixups and object sizes are unchanged. Reverse uses the
- * same ranges, and verifies the entire original identity before writing. */
-static int prepare_rmm(const wchar_t *source,const wchar_t *destination,BOOL restore){
- BYTE *data=0;DWORD size,written;HANDLE f=INVALID_HANDLE_VALUE;char hash[65];int result=1;
- struct Delta set[]={
-  {0x2686,"0308","9CE7"},
-  {0x26a9,"C6451D52B821000000CD2084000100","909090909090909090909090909090"}};
- const char *from=restore?RMM_PATCHED:RMM_ORIGINAL,*to=restore?RMM_ORIGINAL:RMM_PATCHED;
- unsigned i;
- if(!read_all(source,&data,&size)||!digest(data,size,hash))goto done;
- if(!_stricmp(hash,from)){
-  if(restore)for(i=0;i<ARRAYSIZE(set);i++){const char *p=set[i].before;set[i].before=set[i].after;set[i].after=p;}
-  if(!changes(data,size,set,ARRAYSIZE(set))||!digest(data,size,hash)||_stricmp(hash,to))goto done;
- }else if(_stricmp(hash,to))goto done;
- f=CreateFileW(destination,GENERIC_WRITE,0,0,CREATE_NEW,0,0);if(f==INVALID_HANDLE_VALUE)goto done;
- if(!WriteFile(f,data,size,&written,0)||written!=size||!FlushFileBuffers(f)){CloseHandle(f);f=INVALID_HANDLE_VALUE;DeleteFileW(destination);goto done;}result=0;
-done:if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"patch95: unsupported RMM identity or destination exists\n");return result;}
 int wmain(int argc,wchar_t **argv){BYTE *input=0,*raw=0,*output=0;DWORD size,total,at,count,head,i,written,cursor,first,last,n;BYTE old[8192];char hash[65];HANDLE file=INVALID_HANDLE_VALUE;int result=1;
- if(argc==4&&!wcscmp(argv[1],L"prepare-rmm"))return prepare_rmm(argv[2],argv[3],FALSE);
- if(argc==4&&!wcscmp(argv[1],L"restore-rmm"))return prepare_rmm(argv[2],argv[3],TRUE);
  if(argc!=4||wcscmp(argv[1],L"prepare")){fwprintf(stderr,L"patch95.EXE prepare INPUT-VMM32 OUTPUT-VMM32\n");return 64;}
  if(!read_all(argv[2],&input,&size)||(raw=unpack(input,size,&total,&at,&count))==0||!digest(raw,total,hash))goto done;
  if(!_stricmp(hash,RAW_ORIGINAL)){if(!changes(raw,total,deltas,ARRAYSIZE(deltas))||!digest(raw,total,hash)||_stricmp(hash,RAW_PATCHED))goto done;}

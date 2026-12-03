@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-03",
+  "result": "pass",
+  "patch95_sha256": "C6FAD64A211FF2A50C7984FF6D07483ED7EAB2E6550AD72B6A3DBF4E9FEBE9B6",
+  "source_sha256": "E1373F68DB50BFFFA27C726908CA71541CA54F162566EDA77A26D6FE8AA9EA59",
+  "vmm_output_sha256": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+  "previous_vmm_output_sha256": "EA3B7A98D5962422929D7906A62D5D4D3140E5EF974BAA33EEA18C6AF05F727E",
+  "supported_command": "prepare INPUT-VMM32 OUTPUT-VMM32",
+  "retired_commands": [
+    "prepare-setver",
+    "prepare-kernel",
+    "prepare-rmm",
+    "restore-rmm"
+  ],
+  "retired_exit": 64,
+  "rmm_retirement": {
+    "result": "pass",
+    "patcher": "C6FAD64A211FF2A50C7984FF6D07483ED7EAB2E6550AD72B6A3DBF4E9FEBE9B6",
+    "original": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+    "checks": "retired prepare/restore return 64, no output, in-place rejection, source preservation",
+    "runtimeCoverage": false
+  },
+  "runtime_repeated": false,
+  "logs": "build\\patch95-vmm-only"
+}

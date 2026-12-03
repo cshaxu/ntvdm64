@@ -47,8 +47,10 @@ patching its instructions or reserved data. Existing private diagnostic
 queries E795/E797/E798/E799/E79A/E79B are preserved. Hardware disk boot,
 arbitrary DOS 7 callers and full reboot/TSR history are not supplied.
 
-Owner-approved `patch95 prepare-rmm` pairs the registered RMM.PDR with private
-E79C in `rmm.inc`. The returned immutable-layout view describes 26 drive-letter
+Historical RMM-bound installations used private E79C in `rmm.inc`.
+patch95 no longer prepares or restores those bindings; current win95-launch
+uses rmmcmp95.386 with original RMM.PDR. The retained E79C provider remains
+for that historical ABI. The returned immutable-layout view describes 26 drive-letter
 slots with no eligible raw block devices, plus a terminal private DDT node.
 It does not describe whether those letters exist as DOS file-level drives;
 it is not a global AH=52 hook, shadow working directory, or sector-I/O success.
