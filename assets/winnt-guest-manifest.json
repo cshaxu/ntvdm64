@@ -478,7 +478,7 @@
       "path": "WINNT/SYSTEM32/CTL3DV2.DLL",
       "bytes": 27200,
       "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
-      "source": "src\\mvdm\\bin86\\ctl3dv2.dll",
+      "source": "src/mvdm-guest/bin86/ctl3dv2.dll",
       "format": "NE",
       "module": "CTL3DV2",
       "imports": [
@@ -491,7 +491,7 @@
       "path": "WINNT/SYSTEM32/LANMAN.DRV",
       "bytes": 221600,
       "sha256": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02",
-      "source": "src\\mvdm\\bin86\\lanman.drv",
+      "source": "src/mvdm-guest/bin86/lanman.drv",
       "format": "NE",
       "module": "LANMAN21",
       "imports": [
@@ -507,7 +507,7 @@
       "path": "WINNT/SYSTEM/LZEXPAND.DLL",
       "bytes": 9936,
       "sha256": "faf467ce496dd59655ccd91c26c8ea694551f54fa6bbf5f480f398fc54d12fdd",
-      "source": "src\\mvdm\\bin86\\lzexpand.dll",
+      "source": "src/mvdm-guest/bin86/lzexpand.dll",
       "format": "NE",
       "module": "LZEXPAND",
       "imports": [
@@ -519,7 +519,7 @@
       "path": "WINNT/SYSTEM32/NETAPI.DLL",
       "bytes": 108464,
       "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a",
-      "source": "src\\mvdm\\bin86\\netapi.dll",
+      "source": "src/mvdm-guest/bin86/netapi.dll",
       "format": "NE",
       "module": "NETAPI",
       "imports": [
@@ -542,7 +542,7 @@
       "path": "WINNT/SYSTEM/VER.DLL",
       "bytes": 9008,
       "sha256": "6d03cf1e31748149b6d34725e293c5ee4f3bd7ddebe526285fe7ba41a1d1f5b4",
-      "source": "src\\mvdm\\bin86\\ver.dll",
+      "source": "src/mvdm-guest/bin86/ver.dll",
       "format": "NE",
       "module": "VER",
       "imports": [

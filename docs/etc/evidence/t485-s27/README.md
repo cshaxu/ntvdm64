@@ -1,5 +1,8 @@
 # T485 S27 final reconciliation
 
+[P19 repair and ordered review](p19-review.md), [receipt](p19-result.json):
+DIR113-132,sim32 restored and zero-level mixer arithmetic corrected.
+
 [P18 ordered unchanged-source review](p18-review.md): DIR93-112,112/237files
 reviewed; no new mirror changes. [Receipt](p18-result.json).
 

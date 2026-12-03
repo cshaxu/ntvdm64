@@ -25,6 +25,9 @@ extern USHORT SbDmaChannel;
 extern CRITICAL_SECTION DspLock;
 extern BOOL SbAnswerDMAPosition, bWriteBurstStarted;
 extern void StopDspTransfer(IBOOL);
+extern void MixerAddrWrite(BYTE), MixerDataWrite(BYTE);
+extern IU16 MixerGetVoiceGain(void);
+static lib_u16 observed_gain;
 static DMA_ADAPT dma;
 static BYTE output[65536];
 static unsigned written, interrupts, midi_bytes, opens, closes;
@@ -41,7 +44,7 @@ lib_status SoundPcmClose(void)
 lib_status SoundPcmClear(void)
 { written=0; epoch++; return LIB_STATUS_OK; }
 lib_status SoundPcmGain(lib_u16 gain)
-{ (void)gain; return LIB_STATUS_OK; }
+{ observed_gain= gain; return LIB_STATUS_OK; }
 lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
 {
     unsigned n=count>7?7:count; /* Exercise partial acceptance. */
@@ -122,6 +125,29 @@ int main(void)
         if(interrupts!=prior || scheduled)return 13;
         DspWrite(0xd4);start(0x4000,0);complete();
         if(interrupts!=prior+1)return 14;
+    }
+    {
+        unsigned master, voice;
+        IU16 gains[8][4];
+        const unsigned master_gain[]={0,8191,16383,24575,32767,40959,49151,57343};
+        const unsigned voice_gain[]={0,16383,32767,49151};
+        for(master=0;master<8;master++)for(voice=0;voice<4;voice++) {
+            MixerAddrWrite(0x02);MixerDataWrite((BYTE)(master<<1));
+            MixerAddrWrite(0x0a);MixerDataWrite((BYTE)(voice<<1));
+            gains[master][voice]=MixerGetVoiceGain();
+            if(observed_gain!=gains[master][voice])return 15;
+            if(observed_gain!=(master_gain[master]*voice_gain[voice])/65535u)return 24;
+            if((!master || !voice) && observed_gain!=0)return 16;
+            if(master && voice && observed_gain==0)return 17;
+            if(master && gains[master][voice]<gains[master-1][voice])return 18;
+            if(voice && gains[master][voice]<gains[master][voice-1])return 19;
+            MixerDataWrite((BYTE)((voice<<1)|0xf9));
+            if(MixerGetVoiceGain()!=gains[master][voice])return 20;
+            MixerAddrWrite(0x02);MixerDataWrite((BYTE)((master<<1)|0xf1));
+            if(MixerGetVoiceGain()!=gains[master][voice])return 21;
+        }
+        DspWrite(0xd3);if(observed_gain!=0)return 22;
+        DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
     }
     DspWrite(0x38);DspWrite(0x90);
     if(midi_bytes!=1)return 10;

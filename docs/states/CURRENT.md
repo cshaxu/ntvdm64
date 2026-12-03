@@ -31,17 +31,18 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P18 DIR93-112 completes112/237files,812/1809initial points;125remain.
-Twenty files147points/593lines unchanged; original contracts/provider chains
-reviewed, no new retention approval. P17 source hashes all match; no runtime
-repeat. [Review](../etc/evidence/t485-s27/p18-review.md),
-[receipt](../etc/evidence/t485-s27/p18-result.json). Commit pending.
-P17 pushedcd8068fed: six production files, net-63points/-138lines; cached
-build0,dual26,C-VID/SAS0,Win30/Win31 enhanced fullscreen roundtrips/exit pass.
-Six production files since P15 Full33/33. Global1407nonguest:871byte-identical,
-1178nonerror-identical,229different,1735points/32922lines. Cumulative-74/-174.
-Guest1746 exact. Next DIR113 nt_mouse.c; three agents continue113-127.
-[P17 receipt](../etc/evidence/t485-s27/p17-result.json).
+P19 DIR113-132 completes132/237files,930/1809initial points;105remain.
+Restore sim32 overwrite precondition and fix mixer zero underflow with unchanged
+nonzero gain. Net-1point/-2lines. Cached build0,dual26,native4/4,
+DOS/WOW audio and guest-media71 pass. Eight production files since P15 Full33/33.
+[Review](../etc/evidence/t485-s27/p19-review.md),
+[receipt](../etc/evidence/t485-s27/p19-result.json). Commit pending.
+Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
+1734points/32920lines. Cumulative-75points/-176lines;guest1746exact.
+Five archive source labels corrected, no binary/archive changes.
+Next DIR133 precomp.h; parallel agents continue133-162 with build-only candidates.
+P18 pushed2a9dc0973 unchanged-source review;P17 pushedcd8068fed with complete
+small delivery,Win30/Win31 fullscreen/exit and C-VID/SAS tests.
 
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,

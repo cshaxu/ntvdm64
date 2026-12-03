@@ -1,5 +1,7 @@
 # Supporting Material
 
+[S27 P19 repair/review](evidence/t485-s27/p19-review.md): [DIR113-117](evidence/t485-s27/p19-dir113-117.md), [DIR118-122](evidence/t485-s27/p19-dir118-122.md), [DIR123-127](evidence/t485-s27/p19-dir123-127.md), [DIR128-132](evidence/t485-s27/p19-dir128-132.md).
+
 [S27 P18 ordered review](evidence/t485-s27/p18-review.md): [DIR093-097](evidence/t485-s27/p18-dir093-097.md), [DIR098-102](evidence/t485-s27/p18-dir098-102.md), [DIR103-107](evidence/t485-s27/p18-dir103-107.md), [DIR108-112](evidence/t485-s27/p18-dir108-112.md).
 
 [S27 P17 video/input review](evidence/t485-s27/p17-review.md) records original restorations, CHAIN2 register semantics and final-package targeted verification.

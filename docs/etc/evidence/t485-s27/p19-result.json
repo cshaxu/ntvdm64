@@ -1,0 +1,521 @@
+{
+  "batch": "T485 S27 P19",
+  "status": "build, publication and targeted tests passed; commit pending",
+  "files": [
+    {
+      "order": 769,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mouse.c",
+      "original_blob": "745764812667cc615c45e226439b8b35b30ffc2f",
+      "original_sha256": "bced46897b9cbbb2923ed0a25e8e65af9543eb546679c81ef014875b00e5301c",
+      "current_sha256": "fcc52639cfdba97916d9e3d32e29a6536856b8d859f889f197a76fbef563339a",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 103,
+      "raw_lines": 1323,
+      "nonerror_points": 7,
+      "nonerror_lines": 61,
+      "exclusions": 18,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 770,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_msscs.c",
+      "original_blob": "e8cc6d20ec4a77ed21e7f9f1f4870b92bda872c8",
+      "original_sha256": "959ea3b362088e857c24449128e53176cb840719ca7799702bf82d11b6b9e06b",
+      "current_sha256": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 21,
+      "raw_lines": 165,
+      "nonerror_points": 5,
+      "nonerror_lines": 83,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 774,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_pif.c",
+      "original_blob": "897aae9b84f5a2fbbd8ab6519e286587a8bea04c",
+      "original_sha256": "89fbba27e602e58639dd7abac83e773faf6ad696deab53711236bbf248a85b7d",
+      "current_sha256": "2e0ee78b85472051f5075931caffa295ab9a708547dc4d275fdf8307806a8546",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 63,
+      "nonerror_points": 5,
+      "nonerror_lines": 17,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 775,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_reset.c",
+      "original_blob": "37c7bf61b539942bf9eb87d8e5d12940ed06930b",
+      "original_sha256": "fe941483e548f86f2972d42c20c1d13efc7d54a0d689505043b1e5cb18e9d08e",
+      "current_sha256": "1d7e67513b2f92b0d96ca38d696feab07b55ebd53768452ab6976ace7bf73a52",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 22,
+      "raw_lines": 250,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 12,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 776,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rez.c",
+      "original_blob": "3dce61e0e95e7b6a73b21046da92f8de4ecbca7c",
+      "original_sha256": "860bf49ddeb91cacd3125be2abc37b0b15116bad00a9155306c66549373dfba8",
+      "current_sha256": "f8c0bb29502cee780b3e22973c8dc3ede2f4b879fa1db6755421414854f2d8c9",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 4,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 777,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_rflop.c",
+      "original_blob": "983117bd8e8d42b08695d4af40333f589ac0f398",
+      "original_sha256": "2265ed10b87f8203ebf73620fbac12501271d3a369732ad603db52470baae0bd",
+      "current_sha256": "84aa75a0d8ca397532e74553b92e3d7a3c3d26bb29f80ed62100980096c11af6",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 60,
+      "raw_lines": 550,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 34,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 780,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbdsp.c",
+      "original_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "original_sha256": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "current_sha256": "a22efe642d64db900aff600666d100bda7644601ea8533e32329c9b0fd9c1602",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 41,
+      "raw_lines": 656,
+      "nonerror_points": 37,
+      "nonerror_lines": 542,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 781,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbfm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbfm.c",
+      "original_blob": "9b312c2e9a06def7d5de4b5142c1a57137a1f3a0",
+      "original_sha256": "d2ee18de413c7b2b0c12314bc1316afb040d9339d12087853bbc4361fe845607",
+      "current_sha256": "995bc2f2567dc9d3b37695f8d204a36b8d581aed32694ace02eeb136de9f727c",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 12,
+      "raw_lines": 82,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 782,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmid.c",
+      "original_blob": "4e47c9ead86e9c0fd5728eb7ed455f4c47cbda6c",
+      "original_sha256": "75b271b759c1da2b940dbc54c5c227b10546167b49c0f1394b385392b41b603d",
+      "current_sha256": "123e99a2e3f12ebe60c3a0e4231787ddb3a8f21276cc50ef8272be72242c8e90",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 1,
+      "raw_lines": 4,
+      "nonerror_points": 1,
+      "nonerror_lines": 4,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 783,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_sbmxr.c",
+      "original_blob": "2ae09eb5a801dc5044bee178f1be426f9f5f1510",
+      "original_sha256": "12d2a9c58306ab4ba7686e80afeeabd429c61a926ad2d816e38ba98978b0a890",
+      "current_sha256": "39133105852ac46b1907565c8f673592655493ea1ac1bd44d2b5cae0a4e41efa",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 4,
+      "raw_lines": 14,
+      "nonerror_points": 4,
+      "nonerror_lines": 14,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 789,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_unix.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_unix.c",
+      "original_blob": "e89b10b8173aaf0db138553a8ea10569c76044be",
+      "original_sha256": "477ed9d9d272834c56afab291323d31750208c4a10b88a1c849288b87bb19dd6",
+      "current_sha256": "8a5456d98810a9fe78ef96a61162795fd6a254872cc8f1bc3bc6b3d1d8745233",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 6,
+      "raw_lines": 48,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 792,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_vga.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_vga.c",
+      "original_blob": "285042ac9cdbd9b1849abd5d0e6e4647264c8534",
+      "original_sha256": "75fe56ba5e12147d8ba08cb6bfaf02e8aae1d819f3a16ad335d3354ab1521e68",
+      "current_sha256": "04e3acf69db051898b17ce60ea016a86c4d9ee7a40cbae34b15f915728a5d92c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 54,
+      "raw_lines": 1005,
+      "nonerror_points": 2,
+      "nonerror_lines": 11,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 795,
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/sim32.c",
+      "original_blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "original_sha256": "3a444d99e3b75dadd7d7f9a6a1e2445747b82c84a6588f39fd872f8d209acefa",
+      "current_sha256": "b36a8d0405c8a52d9f236973c0bf3713bfe934f31c06bf12319d7cbb05a7c504",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 25,
+      "raw_lines": 218,
+      "nonerror_points": 12,
+      "nonerror_lines": 36,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 797,
+      "path": "src/mvdm-host/softpc.new/host/src/stubs.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/stubs.c",
+      "original_blob": "568c16a3f40649c3df57b04bedb38a786114241d",
+      "original_sha256": "4fbdb473938bd4ee6a449257bea5ba160cacbf1c9d3d137f5763fbd627f36b2d",
+      "current_sha256": "7796351b7b390d6d9e88df46ce5c741c64e7d4d06bf115a13479e14f4b395834",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 47,
+      "raw_lines": 480,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 804,
+      "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/obj.vdm/ntvdm.c",
+      "original_blob": "c31ff248800686e36a844a8b2e7c65e26158c9fa",
+      "original_sha256": "6efa2e5085ba3559fcfc0d2d2fe787dce79cbad6da44841d042e9bd66d310064",
+      "current_sha256": "98b9eb3cd72c95484e21b94fe7c3805e98fc66585849a0a6deb5b845256dd85c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 8,
+      "raw_lines": 28,
+      "nonerror_points": 4,
+      "nonerror_lines": 8,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 820,
+      "path": "src/mvdm-host/vdd/mscdex/vdd/vcdex.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdd/mscdex/vdd/vcdex.c",
+      "original_blob": "744f142132e3137239a8f0b1dca617c3ece5642e",
+      "original_sha256": "ff6863e1cc7188fed74dc0ed7d687e95acc6e21a623c12a5a979a313c718e347",
+      "current_sha256": "4517c915b541d28b2f380f074cd9bfb9181a3556ae5284120df0fa57ce4d57bc",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 852,
+      "path": "src/mvdm-host/vdmredir/vrica.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrica.h",
+      "original_blob": "7282e3d4d764c169a364901b842d161575d6059e",
+      "original_sha256": "63e745bd9a0ff069c62b429bcf3c622d66915a938d4a76d5970c1bf8b89e4d01",
+      "current_sha256": "60bd0afff609a12a71b7b3d185f308bc13df4496fc436f183957285112461369",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 2,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 856,
+      "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnetapi.c",
+      "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+      "original_sha256": "8a77b96e7ee1bbb1ec4ed16756d79f9be8ae9ca1a4015e05d995a37240e57017",
+      "current_sha256": "01f8b6e352b9314b555894983bb887c906166510495e030ee785a8156ef05800",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 119,
+      "raw_lines": 1266,
+      "nonerror_points": 14,
+      "nonerror_lines": 60,
+      "exclusions": 74,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 858,
+      "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrnmpipe.c",
+      "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+      "original_sha256": "8c56ded64f0dbf53d4561e25cff24ebe2423e9997f0a64245ac711bef0618857",
+      "current_sha256": "23183dc7c99f46d7fb5a0dcb77d41671ae4e713930b12aee1d36920ecda9ce9b",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 105,
+      "raw_lines": 1036,
+      "nonerror_points": 9,
+      "nonerror_lines": 50,
+      "exclusions": 80,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 861,
+      "path": "src/mvdm-host/vdmredir/vrremote.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/vdmredir/vrremote.c",
+      "original_blob": "3b50d7fec734d4174cc452ce6381c617399f1f61",
+      "original_sha256": "737d316fafb19d4aeb27222d23849affef67f527ba59c13eac88ec37675c5184",
+      "current_sha256": "b41a6fce8f0f2701034e9994540453fe1d9978a9edc3317aa4fe5440bce7a23c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 10,
+      "raw_lines": 42,
+      "nonerror_points": 2,
+      "nonerror_lines": 14,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "restored_records": [
+    {
+      "id": "X06131",
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "kind": "insert",
+      "original_line": "200",
+      "current_line": "214",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-host-sim32-review.md: SAS overwrite slot initially NULL; real pre-video flush exercised in high-linear fixture; retain optional-slot test. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    }
+  ],
+  "source_delta": {
+    "points": -1,
+    "lines": -2
+  },
+  "reviewed_files": 132,
+  "total_files": 237,
+  "remaining_files": 105,
+  "reviewed_initial_points": 930,
+  "total_initial_points": 1809,
+  "census": {
+    "files": 1407,
+    "byte_identical": 871,
+    "nonerror_identical": 1178,
+    "different": 229,
+    "points": 1734,
+    "lines": 32920,
+    "removed": 26655,
+    "added": 6265
+  },
+  "cumulative_net_reduction": {
+    "points": 75,
+    "lines": 176
+  },
+  "production_files_since_full": 8,
+  "last_full": "P15 Full33/33",
+  "package": "EEFEBB71-E3F7-44A3-87BD-C462BCD489AF",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "57fb95d06986929471baa0a2749d9174c85def2599abd60e3d3752ab3385ab10"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "57fb95d06986929471baa0a2749d9174c85def2599abd60e3d3752ab3385ab10"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "3367e9052b6ea97a62cc0a073c9c96cfd95bbceb57133c4978931b37d4415478"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "3367e9052b6ea97a62cc0a073c9c96cfd95bbceb57133c4978931b37d4415478"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "ebc67745e649a62c8e921f01580bff09485f5e3b6390475816d3d5516235ef5c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "ebc67745e649a62c8e921f01580bff09485f5e3b6390475816d3d5516235ef5c"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "0a7975b0dfc5b10186d76f88cfa1a8f7c96b9620852291df8c9c4056195e1300"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "0a7975b0dfc5b10186d76f88cfa1a8f7c96b9620852291df8c9c4056195e1300"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "6c6af1e0a4216cccbeebeca17a0d268007710285df2ebe89000865e995fdcd99"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "6c6af1e0a4216cccbeebeca17a0d268007710285df2ebe89000865e995fdcd99"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "1845b763c40c37abf9ec16d32e9d8ceacdd0553adfb3d7dedcba1e0f3b266100"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "1845b763c40c37abf9ec16d32e9d8ceacdd0553adfb3d7dedcba1e0f3b266100"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "e1e19643aaa72a106e15f2784faf7938748aae419798eeb253ebb5fab266f88f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "e1e19643aaa72a106e15f2784faf7938748aae419798eeb253ebb5fab266f88f"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "0cb9a076d5dff74b96c51b63bb55e8c99623a482b68e2a9c0107bda70fb7a20e"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "0cb9a076d5dff74b96c51b63bb55e8c99623a482b68e2a9c0107bda70fb7a20e"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "fcbb2b4ee83451c37620f3f4d1f59e5d56f28ed0916c1769067ae0f42a536e93"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "fcbb2b4ee83451c37620f3f4d1f59e5d56f28ed0916c1769067ae0f42a536e93"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "0ae58d103af2c4e23ec883bb6cae162d0127c9427e4b0509e5d944a55cb14e62"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "0ae58d103af2c4e23ec883bb6cae162d0127c9427e4b0509e5d944a55cb14e62"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "3f11cdaa32d22db740d38829484c173551128147217528d535393aa8ab47705f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "3f11cdaa32d22db740d38829484c173551128147217528d535393aa8ab47705f"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "e1ba55156d01fbf42ea6dc571c1d48894c8097d2afb00891982de65d05d56352"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "e1ba55156d01fbf42ea6dc571c1d48894c8097d2afb00891982de65d05d56352"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "b6feaf9f51c1c45f04374ab62e3465e4e7c7b6f1f809b16509e1ce4bfd8b21be"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "b6feaf9f51c1c45f04374ab62e3465e4e7c7b6f1f809b16509e1ce4bfd8b21be"
+    }
+  ],
+  "build_exit": 0,
+  "native": [
+    "sound-dma-physical",
+    "sound-midi",
+    "ccpu-high-linear-page-test",
+    "cvidc-vector-binding-fixture"
+  ],
+  "native_exit": 0,
+  "gain_register_cases": 32,
+  "nonzero_unchanged_cases": 21,
+  "runtime_tests_exit": 0,
+  "runtime_cases": [
+    "dosaudio",
+    "media"
+  ],
+  "guest_media_verified": 71,
+  "manifest_source_paths": [
+    {
+      "archive": "WINNT/SYSTEM32/CTL3DV2.DLL",
+      "source": "src/mvdm-guest/bin86/ctl3dv2.dll",
+      "old_source": "src\\mvdm\\bin86\\ctl3dv2.dll",
+      "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db"
+    },
+    {
+      "archive": "WINNT/SYSTEM32/LANMAN.DRV",
+      "source": "src/mvdm-guest/bin86/lanman.drv",
+      "old_source": "src\\mvdm\\bin86\\lanman.drv",
+      "sha256": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02"
+    },
+    {
+      "archive": "WINNT/SYSTEM/LZEXPAND.DLL",
+      "source": "src/mvdm-guest/bin86/lzexpand.dll",
+      "old_source": "src\\mvdm\\bin86\\lzexpand.dll",
+      "sha256": "faf467ce496dd59655ccd91c26c8ea694551f54fa6bbf5f480f398fc54d12fdd"
+    },
+    {
+      "archive": "WINNT/SYSTEM32/NETAPI.DLL",
+      "source": "src/mvdm-guest/bin86/netapi.dll",
+      "old_source": "src\\mvdm\\bin86\\netapi.dll",
+      "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a"
+    },
+    {
+      "archive": "WINNT/SYSTEM/VER.DLL",
+      "source": "src/mvdm-guest/bin86/ver.dll",
+      "old_source": "src\\mvdm\\bin86\\ver.dll",
+      "sha256": "6d03cf1e31748149b6d34725e293c5ee4f3bd7ddebe526285fe7ba41a1d1f5b4"
+    }
+  ],
+  "guest_binary_changes": false,
+  "ledger_corrections": "Historical restored rows remain historical, not current points. X06271 anchor197/2+2 becomes actual198/1+1; X06175 anchor243/7+4 becomes actual249/1+1. These are ledger corrections, not source reductions."
+}

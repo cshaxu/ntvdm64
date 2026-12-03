@@ -202,8 +202,6 @@ GLOBAL BOOL Sim32FlushVDMPointer IFN4(double_word, addr, word, size, UTINY *, bu
 #endif   //MONITOR
 
 
-    if (Sas.Sas_overwrite_memory)
-#line 200
         sas_overwrite_memory(iaddr, (ULONG)size);
         return (TRUE);
 }
