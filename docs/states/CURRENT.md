@@ -31,6 +31,13 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
+P11 unchanged-source review completes32/237files,196/1809initial points;
+205 remain. precomp.h,stack.c,dbgexp.h,demexp.h,doswow.h retain11points/62lines
+after actual mode/context,XP PushInt,NTIO and ABI review. Corrected old claim that all stack
+callers check failure; no new callback failure claimed. Source delta0/0;
+P10 build/publication/runtime evidence reused, no repeated tests.
+Next DIR inc/memapi.h. [P11 receipt](../etc/evidence/t485-s27/p11-result.json).
+
 P10 reviews file27 modesw.c: restore original RF/NT clearing order after
 checking actual CCPU providers; remove mock-only ordering assumption.
 Nonerror18/59 ->16/54; batch-2points/-5lines. Review27/237,185/1809initial

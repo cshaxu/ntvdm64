@@ -705,3 +705,103 @@ Review27/237files,185/1809initial points,210files remain. Cumulative net
 reduction8points/35lines; gross restoration9points/38lines. Nonguest1407files:
 870byte-identical,1171nonerror-identical,236different,1801points/33061lines
 (26720removed/6341added). Next DIR file precomp.h. [P10 receipt](p10-result.json).
+
+## P11: files28-32, DPMI declarations/stack and shared export ABI
+
+Five unchanged files,11points/62lines, reviewed in DIR order. No repeated
+product build, publication or runtime tests for unchanged source. P10's package
+and actual CCPU62/0 evidence remain valid for these unchanged inputs.
+
+### precomp.h:1point/7lines, unchanged
+
+X00286: original public nt_vdd.h:258 tests PE alone. For actual VM86 CPU state,
+PE=1 and VM=1, but a segment denotes a real paragraph rather than a protected
+selector. DPMI dispatch/map and stack consumers pass this mode to VdmMapFlat;
+using PE alone changes addressing, not just a diagnostic label. The local
+override reads both CPU bits. The empty DECLARE_LocalVdmContext is the bridge
+for original function bodies whose native i386 softpc.h branch otherwise
+declares a kernel VDM TIB from NtCurrentTeb()->Vdm. The selected CCPU/non-i386
+register path has no such object and delegates registers to the CPU provider.
+Defining i386 globally would select the wrong register/context implementation.
+
+The remaining declarations name data.c's two descriptor domains and DOSX IDT
+reader, plus dpmiselr.c's existing table binding. Actual callers are dpmi32.c,
+dpmiint.c, modesw.c and dpmiselr.c. These preserve the distinct hardware GDT/LDT
+and guest working table roles established in P9, not a new parallel VM state.
+Moving the declarations elsewhere does not remove that requirement or reduce
+total mirror adaptation. No declaration or original code unit is omitted.
+
+### stack.c:5points/30lines, unchanged
+
+X00288/289 and X08306/307 share the original stack algorithm with an explicit
+frame width. Fixed XP Source/XPSP1/NT/base/ntos/ke/i386/instemul.asm::PushInt
+first determines stack-address width from RiSsFlags/SEL_TYPE_BIG, then tests
+the installed handler's ViFlags/VDM_INT_32 to reserve6 or12bytes and store the
+frame. These are independent of current application width. Current
+DpmiSwIntHandler selects that same handler flag; INT31 return consumes that
+width, while old wrapper callers retain CurrentAppFlags/Frame32 behavior.
+P10 real CCPU cases187/188 exercise producer/consumer combinations, stack upper
+bits and rejection. No duplicate algorithm or state machine is added.
+
+X00290: VdmMapFlat's actual software-memory provider can return NULL for an
+unmapped or out-of-range address. Returning TRUE with that pointer would permit
+the checking DPMI dispatcher to store its frame through NULL. Preserve FALSE
+on mapping failure and the original output assignment/limit computation order.
+The original native kernel's direct-address assumptions do not make an absent
+emulated physical page usable. Case187's out-of-range descriptor supplies an
+actual-provider counterexample; this is not justified merely by a mock.
+
+Correction to S23's broad statement: not every caller checks BuildStackFrame's
+return. Original modesw.c callback/reflection paths also call it without a
+check. The retained check is justified at the checked dispatcher boundary;
+it does not establish that all original callback failure paths are covered.
+No new runtime failure of those unchanged callback paths is claimed here.
+Original disabled #if0 helper bodies and remaining functions remain present.
+
+### dbgexp.h:1point/6lines, unchanged
+
+X00298 explicitly marks DBGNotifyNewTask, DBGNotifyRemoteThreadAddress and
+DBGNotifyDebugged cdecl. Actual providers are dbg/dbg.c; WOW wkman.c/wow32.c
+consume the worker DLL exports. Current WOW compile graph uses /Gz, whereas
+the worker debugger provider uses cdecl. The declaration must describe the
+callee's stack cleanup and decorated symbol, independently of caller defaults.
+Aliasing a stdcall name does not repair cleanup. Changing all debugger or WOW
+defaults changes other original interfaces; moving three annotations into
+provider definitions creates another mirror difference rather than removing
+the ABI boundary. Retain the narrow shared declarations, without wrappers.
+
+### demexp.h:3points/13lines, unchanged
+
+X00299: fixed XP demLoadDos references sizeof(NTIO_409)/sizeof(NTIO_411)
+outside FE_SB, while the original header defines them only inside that arm.
+The selected non-FE_SB provider still compiles that expression. Enabling FE_SB
+would change actual language-specific NTIO/NTDOS media selection; it is not
+an equivalent declaration fix. Two original literal definitions plus the
+original-line anchor avoid suppressing original code. Moving the original
+guard around those definitions would introduce two movement points/4lines
+instead of the current one point/3lines. No second filename-selection logic
+is added. Existing FE_SB definitions and all other originals remain present.
+
+X00300/301: actual ntvdm.exe.map resolves all five cdecl exports to original
+DEM provider objects (demsrch/demerror/demfile/demlfn). WOW consumers compile
+with /Gz. As with dbgexp.h, explicit shared cdecl declarations describe the
+real function ABI; whole-unit default changes or wrappers are not a smaller
+equivalent restoration.
+
+### doswow.h:1point/6lines, unchanged
+
+X00302 is the reverse direction. wkman registers original /Gz WOW functions
+through demWOWLFNInit. DEM copies their pointer values into the existing
+PDOSWOW typed storage; it does not retain the temporary registration object.
+Directory conversion calls the stored GET/UPDATE functions. WINAPI on the
+three pointer types describes their original stdcall provider despite DEM's
+cdecl default, preserving the original provider declarations/implementations.
+No new callback, ownership state or lifetime is introduced. The retained
+popup callback and other unused original declaration are not removed merely
+for lacking a current invocation.
+
+Review32/237files,196/1809initial points,205files remain. Batch source delta0/0;
+cumulative net reduction8points/35lines. Global1407nonguest:870byte-identical,
+1171nonerror-identical,236different,1801points/33061lines. Existing residual
+dispositions are unchanged; review is not new owner retention approval.
+Next DIR file inc/memapi.h. [P11 record](p11-result.json).
