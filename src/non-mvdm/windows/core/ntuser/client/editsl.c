@@ -776,8 +776,8 @@ void SLDrawText(
     if (ichStart < ped->ichScreenStart) {
 #if DBG
 #error DIVERGENCE: unselected retail EDIT profile.
+
 #endif
-#line 781
         ichStart = ped->ichScreenStart;
     }
     else if (ped->fDBCS && ped->fAnsi) {
@@ -2416,7 +2416,6 @@ void SLKillFocus(
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
 #endif
-#line 2419
         }
     }
 
@@ -2876,8 +2875,29 @@ foo:
 
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 2901
 
     default:
 PassToDefaultWindowProc:

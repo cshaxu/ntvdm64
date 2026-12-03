@@ -7,13 +7,14 @@
  * CPD resolution, process authority and native style writes are explicit
  * doubles, not evidence of product service closure or guest acceptance. */
 static DIALOG window;
+ULONG_PTR gHighestUserAddress = ~(ULONG_PTR)0;
 static PWND selected = &window.wnd;
 static DLG data;
 static BOOL same_process;
 static BOOL caller_ok = TRUE;
 static CALLPROCDATA cpd;
 static DWORD token, conversion, original_proc;
-static unsigned failures, conversions, negatives;
+static unsigned failures, conversions;
 static unsigned style_writes;
 static DWORD written_style;
 #define FIXTURE_WINDOW ((HWND)(ULONG_PTR)0x101)
@@ -95,11 +96,12 @@ static void verify_registered_extents(void)
     CHECK(!wow_control_registered_extent(FNID_EDIT, NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
 }
-DWORD WINAPI GetWindowData(PWND value, int index, BOOL ansi)
-{
-    CHECK(value == &window.wnd && index == GWL_STYLE && ansi);
-    ++negatives; return 0x12345678;
-}
+/* Procedure-table ownership is outside this local-view fixture. Unexpected
+ * dispatch fails instead of substituting a GetWindowData algorithm. */
+ULONG_PTR MapServerToClientPfn(KERNEL_ULONG_PTR value, BOOL ansi)
+{ (void)value; (void)ansi; CHECK(FALSE); return 0; }
+ULONG_PTR MapClientNeuterToClientPfn(PCLS cls, KERNEL_ULONG_PTR value, BOOL ansi)
+{ (void)cls; (void)value; (void)ansi; CHECK(FALSE); return 0; }
 static DWORD get(int index, BOOL ansi)
 { return _GetWindowLong(&window.wnd, index, ansi); }
 static void verify_original_edit_publication(void)
@@ -237,7 +239,13 @@ int main(void)
     CHECK(GetLastError() == ERROR_PRIVATE_DIALOG_INDEX);
     SetLastError(0);
     CHECK(!get(DLGWINDOWEXTRA, TRUE) && GetLastError() == ERROR_INVALID_INDEX);
-    CHECK(get(GWL_STYLE, TRUE) == 0x12345678 && negatives == 1);
+    window.wnd.style = 0x12345678;
+    CHECK(get(GWL_STYLE, TRUE) == 0x12345678);
+    window.wnd.dwUserData = 0x24681357;
+    CHECK(get(GWLP_USERDATA, FALSE) == 0x24681357);
+    window.wnd.ExStyle = ~0u;
+    CHECK(get(GWL_EXSTYLE, TRUE) == WS_EX_ALLVALID);
+    CHECK(get(GWLP_WOWWORDS, TRUE) == (ULONG_PTR)&window.wnd.state);
     /* Link the real ownership selector too. A handled zero/error must never
      * be reinterpreted as permission to read the native dialog instead. */
     result = 99;
@@ -255,7 +263,7 @@ int main(void)
     CHECK(!wow_window_client_try_get_long(NULL, DWL_USER, TRUE, &result));
     CHECK(result == 99 && GetLastError() == 0x1234);
     CHECK(!wow_window_client_try_get_long(FIXTURE_WINDOW, GWL_STYLE, TRUE, &result));
-    CHECK(result == 99 && GetLastError() == 0x1234 && negatives == 1);
+    CHECK(result == 99 && GetLastError() == 0x1234);
     ClrWF(&window.wnd, WFDIALOGWINDOW);
     window.wnd.fnid = 0; /* Ordinary recovered class-extra storage. */
     CHECK(wow_window_client_try_get_long(FIXTURE_WINDOW, DWL_USER, TRUE, &result));

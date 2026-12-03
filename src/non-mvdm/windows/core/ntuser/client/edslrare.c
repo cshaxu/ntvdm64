@@ -117,8 +117,12 @@ BOOL SLUndo(
 
 #ifdef NEVER
 #error DIVERGENCE: original NEVER branch is not selected.
+
+
+
+
+
 #else
-#line 126
 
         /*
          * Delete the selected text and save it in undo buff.
@@ -136,7 +140,6 @@ BOOL SLUndo(
             SLSetSelection(ped, ichDeleted, ichDeleted);
         }
 #endif
-#line 143
     }
 
     if (fDelete) {

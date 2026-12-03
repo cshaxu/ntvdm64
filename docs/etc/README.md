@@ -2970,3 +2970,9 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 EDIT rare-path audit](evidence/t485-s26/edecrare-review.md) records file61 and completed P26 verification.
 
 [S26 EDIT integration audit](evidence/t485-s26/editec-review.md) records file62 public declarations, native IMM boundary and P26 delivery.
+
+[S26 EDIT line audit](evidence/t485-s26/edit-lines-review.md) records files63-66 and verified P27 source restoration.
+
+[S26 window data audit](evidence/t485-s26/getsetc-review.md) records file67 original-function restoration and the remaining native dialog ownership boundaries.
+
+[S26 P27 delivery](evidence/t485-s26/p27-result.json) records cached build, dual publication and targeted acceptance for files63-67.

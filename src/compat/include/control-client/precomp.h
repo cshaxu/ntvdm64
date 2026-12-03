@@ -470,3 +470,9 @@ BOOL WINAPI SyncSoftKbdState(HIMC, LPARAM);
 #define RTL_UI() (GetUserDefaultUILanguage() == MAKELANGID(LANG_ARABIC, SUBLANG_DEFAULT) || \
     GetUserDefaultUILanguage() == MAKELANGID(LANG_HEBREW, SUBLANG_DEFAULT))
 #endif
+
+/* The original procedure mapper consumes the original SERVERINFO tables,
+ * not the EDIT/control drawing context selected above. */
+#ifdef WOW_ORIGINAL_WINDOW_PROC_MAPPING
+#undef gpsi
+#endif

@@ -1154,8 +1154,15 @@ ICH MLInsertText(
 
 #if DBG
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
 #endif
-#line 1166
 
     /*
      * Note that ped->ichCaret is updated by ECInsertText
@@ -1817,8 +1824,12 @@ void MLBuildchLines(
         }
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
 #endif
-#line 1833
         if (AWCOMPARECHAR(ped,ptext + ichLineEnd * ped->cbChar, ' ') ||
                 AWCOMPARECHAR(ped,ptext + ichLineEnd * ped->cbChar, VK_TAB)) {
             /*
@@ -2088,7 +2099,6 @@ void MLKeyDown(
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
 #endif
-#line 2102
 
                 /*
                  * User hit ESC...Send a close message (which in turn sends a
@@ -2729,8 +2739,15 @@ ICH PASCAL NEAR MLPasteText(
 
 #ifdef UNDO_CLEANUP           // #ifdef Added in Chicago  - johnl
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
+
+
+
+
+
+
 #endif
-#line 2751
 
     hCursorOld = NtUserSetCursor(LoadCursor(NULL, IDC_WAIT));
 
@@ -3305,7 +3322,6 @@ void MLSetFocus(
 #if 0
 #error DIVERGENCE: unselected retail EDIT profile.
 #endif
-#line 3325
 
     /*
      * Notify parent we have the focus
@@ -3957,8 +3973,9 @@ LRESULT MLEditWndProc(
 
 #if LATER
 #error DIVERGENCE: unselected retail EDIT profile.
+
+
 #endif
-#line 3979
 
     default:
 PassToDefaultWindowProc:

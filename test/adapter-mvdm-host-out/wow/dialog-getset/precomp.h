@@ -44,6 +44,7 @@ void fixture_check(BOOL, int);
 #define RIPERR1(error, level, text, a) SetLastError(error)
 #define RIPERR3(error, level, text, a, b, c) SetLastError(error)
 #define RIPMSG0(level, text) ((void)0)
+#define RIPMSG1(level, text, value) ((void)0)
 DWORD WINAPI _GetWindowLong(PWND, int, BOOL);
 DWORD WINAPI GetWindowData(PWND, int, BOOL);
 LONG WINAPI _SetWindowLong(HWND, int, LONG, BOOL);

@@ -166,3 +166,5 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/strid.rc" "${CMAKE_CURREN
   VERBATIM)
 add_custom_target(user-log-messages DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/strid.rc")
 add_dependencies(obj_opennt-user_edit-menu_res user-log-messages)
+
+wow_unit(obj_opennt-user_window-procedure-map_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/getset.c" "${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_WINDOW_PROC_MAPPING /FI \"${NTVDM_REPO}/src/compat/include/control-client/precomp.h\"")

@@ -2526,31 +2526,31 @@ X07757,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4039,4011,0,1,res
 X07758,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4061,4029,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
 X07759,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4102,4054,0,1,restored-verified-main,Original excluded-body heights eliminate redundant markers; original logical lines checked. P26 cached build0 dual26 controls42/42 and real SOL Options passed; t485-s26/editec-review.md.
 X07760,src/non-mvdm/windows/core/ntuser/client/editec.c,insert,4267,4255,0,40,pending-decision,"Native IMM private-layout omission, original PWND to native HWND default-color boundary, or C-layout finalization provider; see t485-s26/editec-review.md."
-X07761,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1166,1158,0,1,unreviewed,
-X07762,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1833,1821,0,1,unreviewed,
-X07763,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,2102,2091,0,1,unreviewed,
-X07764,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,2751,2733,0,1,unreviewed,
-X07765,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,3325,3308,0,1,unreviewed,
-X07766,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,3979,3961,0,1,unreviewed,
-X07767,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,781,780,0,1,unreviewed,
-X07768,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,2419,2419,0,1,unreviewed,
-X07769,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,2901,2880,0,1,unreviewed,
-X07770,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,407,393,0,1,unreviewed,
-X07771,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,427,410,0,1,unreviewed,
-X07772,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,433,414,0,1,unreviewed,
-X07773,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,436,418,0,1,unreviewed,
-X07774,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,437,420,0,1,unreviewed,
-X07775,src/non-mvdm/windows/core/ntuser/client/edslrare.c,insert,126,121,0,1,unreviewed,
-X07776,src/non-mvdm/windows/core/ntuser/client/edslrare.c,insert,143,139,0,1,unreviewed,
-X07777,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,131,131,0,4,unreviewed,
-X07778,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,163,167,0,2,unreviewed,
-X07779,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,165,171,0,4,unreviewed,
-X07780,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,166,176,0,2,unreviewed,
-X07781,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,223,235,0,5,unreviewed,
-X07782,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,224,241,0,2,unreviewed,
-X07783,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,334,260,0,1,unreviewed,
-X07784,src/non-mvdm/windows/core/ntuser/client/getsetc.c,replace,343,270,148,1,unreviewed,
-X07785,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,515,274,0,1,unreviewed,
+X07761,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1166,1158,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07762,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,1833,1821,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07763,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,2102,2091,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07764,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,2751,2733,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07765,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,3325,3308,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07766,src/non-mvdm/windows/core/ntuser/client/editml.c,insert,3979,3961,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07767,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,781,780,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07768,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,2419,2419,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07769,src/non-mvdm/windows/core/ntuser/client/editsl.c,insert,2901,2880,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07770,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,407,393,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07771,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,427,410,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07772,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,433,414,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07773,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,436,418,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07774,src/non-mvdm/windows/core/ntuser/client/edmlrare.c,insert,437,420,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07775,src/non-mvdm/windows/core/ntuser/client/edslrare.c,insert,126,121,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07776,src/non-mvdm/windows/core/ntuser/client/edslrare.c,insert,143,139,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07777,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,131,131,0,4,pending-decision,Modern HWND owns dialog procedure tokens and result slots; original private DIALOG cannot substitute. See t485-s26/getsetc-review.md and native owner probe.
+X07778,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,163,167,0,2,pending-decision,Modern HWND owns dialog procedure tokens and result slots; original private DIALOG cannot substitute. See t485-s26/getsetc-review.md and native owner probe.
+X07779,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,165,171,0,4,pending-decision,Modern HWND owns dialog procedure tokens and result slots; original private DIALOG cannot substitute. See t485-s26/getsetc-review.md and native owner probe.
+X07780,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,166,176,0,2,pending-decision,Modern HWND owns dialog procedure tokens and result slots; original private DIALOG cannot substitute. See t485-s26/getsetc-review.md and native owner probe.
+X07781,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,223,235,0,5,restored-verified,Original negative-index call restored; B selector already routes native indices without entering the private owner. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/getsetc-review.md.
+X07782,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,224,241,0,2,restored-verified,Original negative-index call restored; B selector already routes native indices without entering the private owner. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/getsetc-review.md.
+X07783,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,334,260,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
+X07784,src/non-mvdm/windows/core/ntuser/client/getsetc.c,replace,343,270,148,1,restored-verified,Complete original GetWindowData restored with original C mapping providers; no copied algorithm. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/getsetc-review.md.
+X07785,src/non-mvdm/windows/core/ntuser/client/getsetc.c,insert,515,274,0,1,restored-verified,Original excluded-body heights eliminate redundant markers; original logical lines checked. P27 cached build0 dual26 controls42 and real SOL Options passed; t485-s26/edit-lines-review.md and getsetc-review.md.
 X07786,src/non-mvdm/windows/core/ntuser/client/globals.h,insert,69,66,0,1,unreviewed,
 X07787,src/non-mvdm/windows/core/ntuser/client/globals.h,insert,174,163,0,1,unreviewed,
 X07788,src/non-mvdm/windows/core/ntuser/client/hdata.c,replace,13,13,1,2,unreviewed,

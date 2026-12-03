@@ -1,0 +1,153 @@
+{
+  "batch": "T485 S26 P27",
+  "status": "Final verification passed; commit/push recorded by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/editml.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/editml.c",
+      "original_blob": "283d14308cd14c1a7896761b6f011b6894ab7ee0",
+      "original_sha256": "a3bc71aa3785b744e98313686e29d9b945d68ede4f0456b9aaa6c019851d2ef5",
+      "current_sha256": "5fcd979de98a29071fab7e558c8cdd797e6a90d170d7f66a81570cf4c331314d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 8,
+      "raw_lines": 54,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 6,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/editsl.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/editsl.c",
+      "original_blob": "2cbfe5583d5c8630cf4217239e53495b130bc24b",
+      "original_sha256": "831a35488777acb51336ea84993430dd326d1253798111c55eb7935cb095758c",
+      "current_sha256": "a293f884462d5e2ea13d8e2f6d6de81e591cc53e32f60cdab16fcc54791baabd",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 6,
+      "raw_lines": 46,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 3,
+      "path": "src/non-mvdm/windows/core/ntuser/client/edmlrare.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/edmlrare.c",
+      "original_blob": "bb891ff0a83c083b66da2c3b8814ba52790a65d7",
+      "original_sha256": "2ef63892c87833ea589f9c99db625cd182a1bb4d6704051829570e1fc8d775f9",
+      "current_sha256": "686910ca3393ddde99ab5d179729e850ec7b1c661fe00ff410ab665a0d9dba4b",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 5,
+      "raw_lines": 44,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 4,
+      "path": "src/non-mvdm/windows/core/ntuser/client/edslrare.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/edslrare.c",
+      "original_blob": "46fb00a8ca54a7f43bacc8b43080275e53892116",
+      "original_sha256": "8d58b2e11ccc67f3594f1a242b1395b6e0e7014e4a368e6cd391bfb17500b7c0",
+      "current_sha256": "82062ecc75840c6624f6e02dc9022f15ec0b7639643999a7ac5586154a34d5ad",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 10,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 5,
+      "path": "src/non-mvdm/windows/core/ntuser/client/getsetc.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/getsetc.c",
+      "original_blob": "80f807d508f07cd92db35c3995e4cb5055dcd080",
+      "original_sha256": "8a75f6a124ba30d9efccbeb94cf702cf4f261b910ce60c8a1e99524ee17048e2",
+      "current_sha256": "3f82ba4446725a902c75f3eb156848e945bcd0b60b25477e58189cffb8b43310",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 15,
+      "raw_lines": 224,
+      "nonerror_points": 4,
+      "nonerror_lines": 12,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "lines": -174,
+    "points": -21
+  },
+  "census": {
+    "points": 2018,
+    "nonerrorIdentical": 1114,
+    "byteIdentical": 816,
+    "deleted": 28296,
+    "different": 241,
+    "lines": 34990,
+    "added": 6694,
+    "files": 1355
+  },
+  "progress": {
+    "wholeRestored": 246,
+    "delivered": 67,
+    "actualReducedLines": 4364,
+    "replacementRows": 14,
+    "pendingDecisions": 229,
+    "localRestored": 0,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 464,
+    "unreviewedRows": 417,
+    "actualReducedPoints": 234,
+    "reviewed": 67,
+    "measurementCorrections": 3
+  },
+  "buildExit": 0,
+  "publication": {
+    "hashes": 26,
+    "exit": 0,
+    "packageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": {
+      "cases": 42,
+      "exit": 0
+    },
+    "solOptions": "PASS SOL Options modal route and launcher completion"
+  },
+  "full": "Not repeated; ordinary S26 batch. P22 Full33/33 remains its integration-package checkpoint",
+  "governance": {
+    "relativeLinksPassed": true,
+    "passed": true
+  },
+  "evidenceHashes": {
+    "build/t485-s26/p27/getsetc-line-map.json": "0F6F391D7715B9ED3DA3FB03F786D2956DB26B268A71AF00F35D9030FDC14767",
+    "build/t485-s26/p27/editsl-line-map.json": "D1A82A1E6E2D82DF019663322E0A7DE099D88223B71C1695FC711248CE34B1C5",
+    "build/t485-s26/p27/sol-options/result.txt": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC",
+    "build/t485-s26/p27/edmlrare-line-map.json": "A6422F133D5CA8D8201F6A5DFE98C514F72AE3DEF1163542D2A3856777601FF6",
+    "build/t485-s26/p27/editml-line-map.json": "812AB6FD7CDF45A7E799F505EEC3FEC2768C852CAF2C184884FB7B1A7880D0FA",
+    "build/t485-s26/p27/native-controls/result.json": "B84F932FF070F28E351C280BDBCBC1CA256EA77696C9009872723B4854661799",
+    "build/t485-s26/p27/source-identity.json": "AFA76E9DEC078F86288FF70568462BDC3898AA2F5BFB3BF5C6EFA28F88BE6CAC",
+    "build/t485-s26/p27/edslrare-line-map.json": "9642BE96600AE75A1FDB3E0B1016BEAC927352F279A88D9A2A969E290F89FDFE",
+    "build/t485-s26/p27/build.log": "92FDC2108A1B076132187465EAB8204A4855034302BCEA8D3E94F1D202E2E7E8",
+    "build/t485-s26/p27/publication.json": "863A285BE4BDDE37B6E1418CBEC3793B56719533B356AEBC9FD6D5D1CA87BA61"
+  },
+  "failedAttempts": {
+    "initialProductLink": "Original mapping object missing from explicit link order; corrected and final build passed.",
+    "windowsPowerShellPreflight": "Get-FileHash unavailable in inherited Windows PowerShell runtime; no tests ran. Retried with workspace PowerShell7."
+  }
+}

@@ -232,14 +232,7 @@ ULONG_PTR _GetWindowLongPtr(
     }
 
     if (index < 0) {
-#ifdef WOW_ORIGINAL_PRIVATE_WORD_GETTER
-        RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
-        return 0;
-#else
-#line 223
         return GetWindowData(pwnd, index, bAnsi);
-#endif
-#line 224
     } else {
         if ((UINT)index + sizeof(ULONG_PTR) > (UINT)pwnd->cbwndExtra) {
             RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
@@ -256,8 +249,100 @@ GetData:
 
 #ifdef _WIN64
 #error Excluded unsupported original _WIN64 or GENERIC_INPUT branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 334
 
 
 /***************************************************************************\
@@ -267,9 +352,176 @@ GetData:
 * 11-26-90 darrinm      Wrote.
 \***************************************************************************/
 
-#line 491
+ULONG_PTR GetWindowData(
+    PWND pwnd,
+    int index,
+    BOOL bAnsi)
+{
+    KERNEL_ULONG_PTR dwProc;
+    DWORD dwCPDType = 0;
+    PWND pwndParent;
+
+    switch (index) {
+    case GWLP_USERDATA:
+        return KERNEL_ULONG_PTR_TO_ULONG_PTR(pwnd->dwUserData);
+
+    case GWL_EXSTYLE:
+        /*
+         * Apps should not mess with unused bits.  We use them privately
+         */
+        return pwnd->ExStyle & WS_EX_ALLVALID;
+
+    case GWL_STYLE:
+        return pwnd->style;
+
+    case GWLP_ID:
+        if (TestwndChild(pwnd)) {
+            return (ULONG_PTR)pwnd->spmenu;
+        } else if (pwnd->spmenu != NULL) {
+            PMENU pmenu;
+
+            pmenu = REBASEALWAYS(pwnd, spmenu);
+            return (ULONG_PTR)PtoH(pmenu);
+        }
+        return 0;
+
+    case GWLP_HINSTANCE:
+        return (ULONG_PTR)pwnd->hModule;
+
+    case GWLP_WNDPROC: // See similar case DWLP_DLGPROC
+        /*
+         * Hide the window proc from other processes
+         */
+        if (!TestWindowProcess(pwnd)) {
+            RIPERR1(ERROR_ACCESS_DENIED, RIP_WARNING, "Can not subclass another process's window %#p", pwnd);
+            return 0;
+        }
+
+        /*
+         * If the client queries a server-side winproc we return the
+         * address of the client-side winproc (expecting ANSI or Unicode
+         * depending on bAnsi)
+         */
+        if (TestWF(pwnd, WFSERVERSIDEPROC)) {
+            dwProc = MapServerToClientPfn((KERNEL_ULONG_PTR)pwnd->lpfnWndProc, bAnsi);
+            if (dwProc == 0)
+                RIPMSG1(RIP_WARNING, "GetWindowLong: GWL_WNDPROC: Kernel-side wndproc can't be mapped for pwnd=%#p", pwnd);
+        } else {
+
+            /*
+             * Keep edit control behavior compatible with NT 3.51.
+             */
+            if (GETFNID(pwnd) == FNID_EDIT) {
+                dwProc = (ULONG_PTR)MapKernelClientFnToClientFn(pwnd->lpfnWndProc);
+                goto CheckAnsiUnicodeMismatch;
+            } else {
+                PCLS pcls = REBASEALWAYS(pwnd, pcls);
+                dwProc = MapClientNeuterToClientPfn(pcls, (KERNEL_ULONG_PTR)pwnd->lpfnWndProc, bAnsi);
+            }
+
+            /*
+             * If the client mapping didn't change the window proc then see if
+             * we need a callproc handle.
+             */
+            if (dwProc == (KERNEL_ULONG_PTR)pwnd->lpfnWndProc) {
+CheckAnsiUnicodeMismatch:
+                /*
+                 * Need to return a CallProc handle if there is an Ansi/Unicode mismatch
+                 */
+                if (bAnsi != (TestWF(pwnd, WFANSIPROC) ? TRUE : FALSE)) {
+                    dwCPDType |= bAnsi ? CPD_ANSI_TO_UNICODE : CPD_UNICODE_TO_ANSI;
+                }
+            }
+
+            if (dwCPDType) {
+                ULONG_PTR cpd;
+
+                cpd = GetCPD(pwnd, dwCPDType | CPD_WND, KERNEL_ULONG_PTR_TO_ULONG_PTR(dwProc));
+
+                if (cpd) {
+                    dwProc = cpd;
+                } else {
+                    RIPMSG0(RIP_WARNING, "GetWindowLong unable to alloc CPD returning handle\n");
+                }
+            }
+        }
+
+        /*
+         * return proc (or CPD handle)
+         */
+        return KERNEL_ULONG_PTR_TO_ULONG_PTR(dwProc);
+
+    case GWLP_HWNDPARENT:
+
+        /*
+         * If the window is the desktop window, return
+         * NULL to keep it compatible with Win31 and
+         * to prevent any access to the desktop owner
+         * window.
+         */
+        if (GETFNID(pwnd) == FNID_DESKTOP) {
+            return 0;
+        }
+
+        /*
+         * Special case for pre-1.1 versions of Windows
+         * Set/GetWindowWord(GWL_HWNDPARENT) needs to be mapped
+         * to the hwndOwner for top level windows.
+         *
+         * Note that we find the desktop window through the
+         * pti because the PWNDDESKTOP macro only works in
+         * the server.
+         */
+
+        /*
+         * Remove this test when we later add a test for WFDESTROYED
+         * in Client handle validation.
+         */
+        if (pwnd->spwndParent == NULL) {
+            return 0;
+        }
+        pwndParent = REBASEALWAYS(pwnd, spwndParent);
+        if (GETFNID(pwndParent) == FNID_DESKTOP) {
+            pwnd = REBASEPWND(pwnd, spwndOwner);
+            return (ULONG_PTR)HW(pwnd);
+        }
+
+        return (ULONG_PTR)HW(pwndParent);
+
+    /*
+     * WOW uses a pointer straight into the window structure.
+     */
+    case GWLP_WOWWORDS:
+        return (ULONG_PTR) &pwnd->state;
+
+    }
+
+    RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
+    return 0;
+}
+
 #ifdef GENERIC_INPUT
 #error Excluded unsupported original _WIN64 or GENERIC_INPUT branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // GENERIC_INPUT
-#line 515
 

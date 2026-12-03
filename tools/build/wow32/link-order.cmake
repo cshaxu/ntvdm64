@@ -45,6 +45,7 @@ set(wow_extra_order
   obj_compat_wow-control-rect_obj
   obj_opennt-user_default-client_obj
   obj_opennt-user_private-word-reader_obj
+  obj_opennt-user_window-procedure-map_obj
   obj_opennt-user_private-word-client_obj
   obj_opennt-user_private-word-setter_obj
   obj_wow32-dll_wow_default_window_bits_obj

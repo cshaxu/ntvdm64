@@ -13,6 +13,7 @@ static unsigned failures, callbacks, terminal_callbacks;
 static BOOL suppress_terminal;
 static unsigned native_depth;
 static DIALOG recovered;
+ULONG_PTR gHighestUserAddress = ~(ULONG_PTR)0;
 static DLG recovered_data;
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 /* This slot/encoding fixture invokes terminal NCDESTROY only. Real retained
@@ -22,8 +23,14 @@ BOOL WINAPI wow_window_words_consume_resource_destroy(HWND w,
 {(void)w;(void)expected;(void)invoke;CHECK(FALSE);return FALSE;}
 
 /* Original get/set bodies use a retained-view double; actual HWND slots,
- * opaque tokens and native A/W conversion are real. No GetWindowData or
- * original CPD decoder is linked into this selected nonnegative contract. */
+ * opaque tokens and native A/W conversion are real. Original GetWindowData
+ * reads the retained style; unexpected procedure-table/CPD calls fail below. */
+ULONG_PTR MapServerToClientPfn(KERNEL_ULONG_PTR value, BOOL ansi)
+{ (void)value; (void)ansi; CHECK(FALSE); return 0; }
+ULONG_PTR MapClientNeuterToClientPfn(PCLS cls, KERNEL_ULONG_PTR value, BOOL ansi)
+{ (void)cls; (void)value; (void)ansi; CHECK(FALSE); return 0; }
+DWORD WINAPI GetCPD(PVOID value, DWORD flags, DWORD data)
+{ (void)value; (void)flags; (void)data; CHECK(FALSE); return 0; }
 PWND WINAPI wow_window_client_validate_hwnd(HWND w)
 {
     if (w == recovered.wnd.head.h && IsWindow(w)) return &recovered.wnd;
@@ -153,7 +160,7 @@ int __cdecl main(void)
         if (!w) break;
         SetLastError(0);
         CHECK(_GetWindowLong(&recovered.wnd, GWL_STYLE, TRUE) == 0);
-        CHECK(GetLastError() == ERROR_INVALID_INDEX);
+        CHECK(GetLastError() == 0);
         before = callbacks;
         prior = wow_dialog_host_get(w, DWLP_DLGPROC, ansi);
         SetLastError(0);

@@ -37,6 +37,12 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
     WS_EX_CONTEXTHELP | WS_EX_TOOLWINDOW | WS_EX_RIGHT | WS_EX_LEFT | WS_EX_RTLREADING | \
     WS_EX_LEFTSCROLLBAR | WS_EX_CONTROLPARENT | WS_EX_STATICEDGE | WS_EX_APPWINDOW)
 #define DST_TYPEMASK    0x0007
+/* XP public/internal/windows/inc/winuserp.h:255,499-521; selected
+ * non-REDIRECTION source profile. These are constants, not host storage. */
+#define GWLP_WOWWORDS (-1)
+#define WS_EX_VALID50 (WS_EX_VALID40 | WS_EX_LAYERED | WS_EX_NOINHERITLAYOUT | WS_EX_LAYOUTRTL | WS_EX_NOACTIVATE)
+#define WS_EX_VALID51 (WS_EX_VALID50 | WS_EX_COMPOSITED)
+#define WS_EX_ALLVALID WS_EX_VALID51
 #define MFT_NONSTRING       0x00000904L
 /* XP public/internal/windows/inc/winuserp.h:985; user.h verifies the
  * private menu flags do not overlap the public MNS range. */
