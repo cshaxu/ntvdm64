@@ -6,12 +6,16 @@ The owner has admitted [P22 integration](p22-main-integration.md) into main.
 The independent-worktree statements and progress snapshots below describe
 their historical batches. P22 integration Full33/33 and safe worktree removal
 are complete. [File55 review](dlgbegin-review.md) and [P23 receipt](p23-result.json)
-continue on main. [P27 receipt](p27-result.json) delivers files63-67:67/99 files,234points/4364lines actual reduction. [P28 receipt](p28-result.json) delivers files68-74:74/99 files,250points/4397lines actual reduction. [P29 receipt](p29-result.json) delivers file75:75/99 files,254points/4430lines actual reduction. [P30 receipt](p30-result.json) delivers file76:76/99 files,267points/4445lines actual reduction. [P31 receipt](p31-result.json) delivers file77, including41 exact resource materials.77/99 files;268points/4521lines actual reduction. [P32 receipt](p32-result.json) delivers file78:78/99 files,272points/4526lines actual reduction. [File79 review](usercli-review.md) restores the original single-inclusion declarations:29/247 ->2/23, coupled clglobal+1/2; [P33 receipt](p33-result.json): delivered79/99, cumulative reduction298points/4748lines. File80 winmgrc.c is next. CURRENT holds the single active S26 packet.
+continue on main. [P27 receipt](p27-result.json) delivers files63-67:67/99 files,234points/4364lines actual reduction. [P28 receipt](p28-result.json) delivers files68-74:74/99 files,250points/4397lines actual reduction. [P29 receipt](p29-result.json) delivers file75:75/99 files,254points/4430lines actual reduction. [P30 receipt](p30-result.json) delivers file76:76/99 files,267points/4445lines actual reduction. [P31 receipt](p31-result.json) delivers file77, including41 exact resource materials.77/99 files;268points/4521lines actual reduction. [P32 receipt](p32-result.json) delivers file78:78/99 files,272points/4526lines actual reduction. [File79 review](usercli-review.md) restores the original single-inclusion declarations:29/247 ->2/23, coupled clglobal+1/2; [P33 receipt](p33-result.json): delivered79/99, cumulative reduction298points/4748lines. These are historical delivery snapshots. CURRENT holds the single active S26 packet.
 
 Owner admission: parallel worktree, 2026-12-02. Branch
 codex/t485-s26-non-mvdm forks21a1d4b889a8b68a3560f3047168598162b2e01d.
 Main S25 source, build and publication remain untouched. Merge only on owner
 instruction. Worktree publication/testing is independent, not integrated delivery.
+
+## Final audit scope
+
+All99 frozen differing files have source dispositions. The [final per-file table](closure-files.csv) preserves the DIR order, original/current scale, hashes and residual evidence links. All334 current non-mvdm original object identities match the fixed XP SP1 revision. Final P47 Full passed; owner residual disposition remains pending; this is not an S26 closure claim.
 
 ## Baseline and ordering
 
@@ -983,3 +987,9 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [P45 receipt](p45-result.json): files93-97 delivered;97/99. [drawtext-rtl-review.md](drawtext-rtl-review.md), [help-rtl-review.md](help-rtl-review.md), [text-rtl-review.md](text-rtl-review.md), [userrtl-review.md](userrtl-review.md), [winmgr-review.md](winmgr-review.md). Cumulative440points/6083lines reduced.
 
 [P46 receipt](p46-result.json): file98 delivered;98/99. [wow-rtl-review.md](wow-rtl-review.md). Cumulative443points/6258lines reduced.
+
+File99 [exports review](exports-review.md): source review complete; P47 final delivery complete.
+
+[Closure readiness](closure-readiness.md) separates completed source review from final verification and owner disposition.
+
+[P47 final receipt](p47-result.json): all99 files delivered; final Full passed,435live residual points await owner disposition.

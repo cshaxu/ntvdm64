@@ -10,7 +10,18 @@
 \***************************************************************************/
 
 #include <base_interactive.h>
-#line 32
+#pragma hdrstop
+
+/***************************************************************************\
+* _UserSoundSentry
+*
+* Private API for BASE to use for SoundSentry support.
+*
+* History:
+* 08-02-93 GregoryW         Created.
+\***************************************************************************/
+#line 31
+
 /***************************************************************************\
 * _UserTestTokenForInteractive
 *
@@ -79,9 +90,10 @@ _UserTestTokenForInteractive(
          */
         Status = NtUserTestForInteractiveUser(&pStats->AuthenticationId);
 #ifdef LATER
-#line 100
 #error DIVERGENCE OPENNT-HOST-131: LATER branch is not selected; see mirror register.
-#line 104
+
+
+
 #endif
     }
 

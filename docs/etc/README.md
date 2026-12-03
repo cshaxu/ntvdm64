@@ -3027,3 +3027,11 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 
 [WOW rtl review](evidence/t485-s26/wow-rtl-review.md).
 [S26 P46 WOW unit restoration](evidence/t485-s26/p46-result.json) records native handle ownership and recovered original units.
+
+[S26 final exports audit](evidence/t485-s26/exports-review.md) records the original helper and native service boundary.
+
+[S26 final file table](evidence/t485-s26/closure-files.csv) records the complete frozen audit scope.
+
+[S26 closure readiness](evidence/t485-s26/closure-readiness.md) tracks final verification and residual disposition.
+
+[S26 P47 final acceptance](evidence/t485-s26/p47-result.json) records cached build, dual publication and final Full.

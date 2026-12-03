@@ -313,3 +313,13 @@ replacement points;172whole restored verified,0local,0approved,191pending,
 3measurement corrections,528unreviewed. Non-mvdm717/28822; cumulative actual
 reduction161points/4086lines. All3101source identities checked. No Full or main
 integration. Commit/push recorded by branch history.
+
+## P47 final ledger reconciliation
+
+A fresh raw-byte census confirms19 points/2274 lines, source unchanged.
+X07660 and X07661 are one actual block (501 removed/1 added); X07670 and
+X07671 are one actual block (52 removed/1 added). Full block scales now reside
+in X07660/X07670. X07661/X07671 retain historical association only, with zero
+points/lines, and are not additional residual decisions. This changes no source
+or global census. Prior split records are preserved in
+build/t485-s26/p47/ledger-reconciliation-before.json.
