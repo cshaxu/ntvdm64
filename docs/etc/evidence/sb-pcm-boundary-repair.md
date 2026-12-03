@@ -57,3 +57,46 @@ not part of it. The tested build also consumed the already-present unrelated
 globals.h working change; the receipt identifies it and excludes it from the
 commit census. This result does not close the ongoing S26 audit or claim the
 independent WOW32 full-library issue is repaired.
+
+## Main-worktree architecture acceptance (S26 P28 follow-up)
+
+Owner requested independent review of67ff9c46f before accepting its B/C2 repair.
+Review passes for this bounded change; it does not assert all B units are clean.
+
+- B sb_pcm.c now includes only its own interface and the A PCM public interface.
+  Its object imports eight PCM operations plus compiler cookies, no C2 CPU/DSP
+  symbols. The production worker graph recheck covers117 A/B objects and passes.
+  Removing profile_1 prevents private CPU header roots from returning silently.
+- C2 nt_sbdsp.c owns DspWakeOutput and mvdm_sb_pcm_service next to the existing
+  DSP algorithm. stubs.c host_sigio_event calls the same service symbol as before.
+  PCM parameters/data conversion, output state, failure rollback and close
+  semantics remain in B. No algorithm or equivalent complexity moved into a shim.
+- The existing A-defined typed notification is a brief wake, not a forwarded DSP
+  implementation. It can run synchronously during registration on the executor,
+  or on the PCM worker during progress/error reporting, under the stream lock.
+  DspWakeOutput raises the existing CPU_SIGIO event and signals the existing CPU
+  wait; it does not reenter PCM, take DspLock, run guest code, or wait for executor
+  completion. Actual DSP work remains on the CPU event-consumer path in C2.
+- The callback has static code lifetime and NULL context, with no borrowed DSP
+  pointer. set_notify(NULL) acquires the same stream lock and quiesces the old
+  callback before clear/destroy. Task destruction joins the existing PCM worker;
+  failed destruction retains its pointer for teardown retry. No queue/thread or
+  competing lifecycle state machine was introduced by this change.
+- A/lib-softpc is the already imported PCM library; adding it to the architecture
+  table/checker documents its existing ownership, not an exemption for B-to-C.
+  Generic buffering in A remains the real producer/audio-worker handoff.
+
+P28 published the repair to both shared locations,26 image hashes verified.
+Package FCCB8D18-EE71-47A5-8BDB-2BE655963969 uses exactly the same pre-stamping
+ntvdm.exe input hash1895A0EE3531C6B979461F6142E7C04F55E0C3BC000C1713F4CEC9C1C36DC639
+as the side-session audio package. The main review reran the existing12-case
+real DSP/CCPU fixture successfully; logs are build/t485-s26/p28/pcm-review.log
+and pcm-dma-review.log. Four Win31/Win95 WAV/MIDI results above remain evidence
+for that audio source/worker; they are not relabeled as new P28 audio runs or a
+P28 Full pass. P28 independently passes the changed WOW/control and SOL gates.
+
+The repair's mirror cost remains0points/+13lines; P28's own audit reduction is
+separate at-16points/-33lines. Updated s22 file hash and two expanded point
+records preserve their IDs. The independent WOW32 generated-include-root gate
+failure remains recorded, not waived by this scoped acceptance. No further
+product edit or full-suite rerun is required for this documentation acceptance.

@@ -72,7 +72,7 @@ notification callback. Cached build, worker117 A/B objects,12 DMA cases and
 actual Win31/Win95 WAV/MIDI all pass on isolated package8DC24D85-0BE8-449F-A296-35B2500F761B.
 Win95 retains known exit1. Six native library graphs also pass; the unrelated
 WOW32 include-root failure remains explicit. Mirror delta0points/+13lines.
-Source-only side commit; no shared publication, S26 progress or closure claim.
+Side source commit67ff9c46f is included in P28 shared publication. Main architecture review and117-object/12-case rechecks pass; scoped acceptance recorded in the linked repair evidence. No all-B-clean or S26 closure claim.
 [Repair evidence](../etc/evidence/sb-pcm-boundary-repair.md).
 
 ## Side audio follow-up
