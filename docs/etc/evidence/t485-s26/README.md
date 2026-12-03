@@ -957,3 +957,5 @@ publication and targeted acceptance on the merged baseline.
 - P34/file80: [winmgrc complete-unit review](winmgrc-review.md); source8/1798; [P34 receipt](p34-result.json), delivered80/99; cumulative297points/4844lines reduction.
 
 - P35/file81: [user.h original single inclusion](user-header-review.md);18/65 ->0/0; [P35 receipt](p35-result.json), delivered81/99; cumulative315points/4909lines reduction.
+
+- P36/file82: [kernel class review](class-kernel-review.md);13/1488 ->12/1487; [P36 receipt](p36-result.json), delivered82/99; cumulative316points/4910lines reduction.

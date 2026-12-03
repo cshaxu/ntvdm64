@@ -22,7 +22,7 @@ ATOM WINAPI xxxRegisterClassEx(WNDCLASSEXA *, PCLSMENUNAME, WORD, DWORD,
  * maps the resolved version name to that same native registration. */
 #undef PWCFromPCLS
 #define PWCFromPCLS(pcls) ((PWC)(pcls)->adwWOW)
-typedef WNDCLASSEXA *LPWNDCLASSEX;
+typedef WNDCLASSEXA *LPWNDCLASSVEREX;
 typedef wow_task_order_thread *PTHREADINFO;
 #define PCALLPROCDATA wow_class_callproc *
 #define PtiCurrent() (context->thread)

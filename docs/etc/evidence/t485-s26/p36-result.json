@@ -1,0 +1,99 @@
+{
+  "batch": "T485 S26 P36",
+  "status": "Final package targeted verification passed; commit/push tracked by main history",
+  "packageId": "B988052C-CE82-4B0A-893B-992A1D6AD0A0",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/class.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/class.c",
+      "original_blob": "1eee60a947dfce9c76531988782d5cdd0dbc4082",
+      "original_sha256": "79598439d9630a9852a221cbe80a5ad3e1437e27ddcc8cae79d3ab2bcaa052f0",
+      "current_sha256": "6b22ac19da981b59d424cd0c3ce9cf574d8354a06328e7f77d2b37655fdd6ae7",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 12,
+      "raw_lines": 1541,
+      "nonerror_points": 12,
+      "nonerror_lines": 1487,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -1,
+    "lines": -1,
+    "removed": -1,
+    "added": 0
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1936,
+    "lines": 34457,
+    "removed": 27917,
+    "added": 6540,
+    "delta": {
+      "points": -1,
+      "lines": -1,
+      "removed": -1,
+      "added": 0
+    }
+  },
+  "progress": {
+    "reviewed": 82,
+    "delivered": 82,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 608,
+    "replacementRows": 19,
+    "unreviewedRows": 273,
+    "wholeRestored": 333,
+    "localRestored": 0,
+    "pendingDecisions": 291,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 316,
+    "actualReducedLines": 4910
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "classClient": "PASS",
+    "classQuery": "PASS",
+    "classLifetime": "PASS",
+    "solOptions": "PASS",
+    "governance": "PASS"
+  },
+  "full": "Not repeated under S26 cadence; final Full required after all99 files.",
+  "scope": "Whole kernel/class.c review; original parameter spelling via existing pointer binding; DBG diagnostic mapping correction. Remaining native USER boundaries retain pending decisions. No guest changes.",
+  "attempts": [
+    "Documentation update used default decoding and corrupted non-ASCII punctuation; exact UTF-8 restored before acceptance, unrelated index additions preserved.",
+    "Unchanged original fails in all three actual profiles; unrelated WOW32 precomp selection is not taken as per-unit proof.",
+    "Whole original bodies with restored original USER declarations still require kernel object/service contracts enumerated individually in class-kernel-review.md.",
+    "First line-map check found old DBG endif mapped to1209 instead of1211; corrected before final product build."
+  ],
+  "evidenceHashes": {
+    "build/t485-s26/p36/build.log": "1f032e6f3101c22743eac2ce4195c5d894ba779630225599c2164101281a9d41",
+    "build/t485-s26/p36/publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "build/t485-s26/p36/class-client.log": "76b3be6210384ef9c84aea421b95801fd3fe464ce450e4ef4ede8d674b99b5f6",
+    "build/t485-s26/p36/class-query.log": "fac19b39aa9fe1a17e9bfee4f1150995f000bbd63500f65738ec20f6c8800743",
+    "build/t485-s26/p36/class-lifetime.log": "06e95a8b974260f30009dabe8511aaa9617e144318c56386d7160904ca468f14",
+    "build/t485-s26/p36/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "build/t485-s26/p36/governance.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7",
+    "build/t485-s26/p36/source-identity.json": "1de83c69b36811eb6c90d285d79b53ff9203ba63e85885afb0d8fd1a902861bf",
+    "build/t485-s26/p36/line-mapping.json": "4e6f120491d484b47788cadca7cfc44f1ecea7d0b4d29d5fca7d005cc24d35f4",
+    "build/t485-s26/p36/original-view.log": "4e6a5ce398fbb4132fbbbda465b3f98f67a95c3d1f0b82f5df0f38f5ff4bd4dc",
+    "build/t485-s26/p36/original-registration.log": "cf4cbdc8251f42f6a83aecb38e2524d71958a1a55ded519c1fd8d46200221932",
+    "build/t485-s26/p36/original-removal.log": "cf4cbdc8251f42f6a83aecb38e2524d71958a1a55ded519c1fd8d46200221932",
+    "build/t485-s26/p36/original-lookup.log": "47b13e716cbf094af86bb50b1e6fc0016ee173003e5388afe68c3f05d8233253"
+  }
+}

@@ -133,7 +133,7 @@ BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR name, HANDLE module,
 \***************************************************************************/
 
 ATOM xxxRegisterClassEx(
-    WNDCLASSEXA *cczpwc,
+    LPWNDCLASSVEREX cczpwc,
     PCLSMENUNAME pcmn,
     WORD fnid,
     DWORD dwFlags,
@@ -386,4 +386,5 @@ PPCLS GetClassPtr(
 #if DBG
 #line 1208
 #error Excluded unsupported kernel USER debug diagnostics
+#line 1211
 #endif
