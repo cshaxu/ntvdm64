@@ -2837,6 +2837,7 @@ Archived proposal records (historical rationale, not executable plans):
 - [S24 closure and S25 handoff](evidence/t485-s24/closure.md).
 - [S25 P1 XP control colour contract](evidence/t485-s25/p1.md).
 - [S25 non-production audit and P26 results](evidence/t485-s25/nonproduction-audit.md).
+- [S25 closure and final Full verification](evidence/t485-s25/closure.md).
 - [S25 old DEM and COMMAND fixtures](evidence/t485-s25/nonprod-dem-command-fixtures.md).
 - [S25 add-on and workflow audit](evidence/t485-s25/nonprod-addon-workflow.md).
 - [S25 broker package contract and retired seams](evidence/t485-s25/nonprod-broker-package.md).

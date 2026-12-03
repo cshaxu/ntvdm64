@@ -43,4 +43,10 @@ try {
     $dir=$info['DIRECTORY'];$icon=$info['ICON'];Copy-Replace $p {param($o) Copy-Item $p $o; $args=@('update',$o,'--target',$target.Replace($old,$WindowsRoot),'--codepage','936');if($dir -and $dir.StartsWith($old,[StringComparison]::OrdinalIgnoreCase)){$args+=@('--directory',$dir.Replace($old,$WindowsRoot))};if($icon -and $icon.StartsWith($old,[StringComparison]::OrdinalIgnoreCase)){$args+=@('--icon',$icon.Replace($old,$WindowsRoot))}; & "$release\LNK.EXE" @args;if($LASTEXITCODE -ne 0){throw 'LNK rewrite failed'}}
   }
   Write-Host "Migrated Win95 path: $old -> $WindowsRoot"
-} catch { Write-Error $_; & "$PSScriptRoot\Undo-Win95Path.ps1" -WindowsRoot $WindowsRoot; exit 1 }
+} catch {
+  $failure=$_
+  if((Get-Item -LiteralPath $script:manifest).Length){
+    & "$PSScriptRoot\Undo-Win95Path.ps1" -WindowsRoot $WindowsRoot
+  } else { Remove-Item -LiteralPath $script:manifest }
+  throw $failure
+}

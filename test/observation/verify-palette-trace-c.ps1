@@ -1,6 +1,8 @@
 param([string]$BuildRoot='build/t475-s5/palette-trace')
 $ErrorActionPreference='Stop';$root=(Resolve-Path "$PSScriptRoot/../..").Path
-$build=[IO.Path]::GetFullPath($BuildRoot,$root);New-Item -ItemType Directory -Force $build | Out-Null
+$build=[IO.Path]::GetFullPath($BuildRoot,$root)
+if(!$build.StartsWith((Join-Path $root 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $build)){throw 'Fresh repository build output required'}
+New-Item -ItemType Directory $build | Out-Null
 foreach($arch in @('x86','x64')) {
  $dir=Join-Path $build $arch;New-Item -ItemType Directory -Force $dir | Out-Null
  & "$root/tools/build-fixtures.cmd" $arch observer-palette *> "$build/$arch-build.stdout"

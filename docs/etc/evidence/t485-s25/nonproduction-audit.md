@@ -958,9 +958,45 @@ Only three test/tool files changed; no product, original guest or mirror delta.
 Inventory1902/1902 source reviewed, zero pending rows. S25 closure Full and
 final delivery reconciliation remain required; this is not S closure.
 
-## Next audit decisions
+### P63 closure reconciliation
 
-Continue recording actual entry points and dependencies in DIR order. Historical
+Final status review found nine old repair/review/candidate tags missed by the
+runtime-pending filter. The prior zero-pending report was incomplete; this
+reconciliation preserves that correction rather than silently changing counts.
+
+- DIR689/697: historical sound research scripts, not Full consumers. The first
+  matches its recorded hash; the second has subsequent addon-path edits.
+  README now separates original ec0f49b70 provenance from the later copy and
+  points to current verify-guest-windows-audio.ps1 acceptance. No runnable
+  historical research entrypoint is presented as current package acceptance.
+- DIR1062/1104: delete two orphan measurement source files. Their producer was
+  already retired in T484 P71; current test/tools/source searches find no
+  consumers. Existing runtime performance evidence remains preserved.
+- DIR1168: the real matrix first passed host redirection but guest commands
+  failed because the whole tail was quoted as a filename. Escape host shell
+  metacharacters instead, allowing XP COMMAND to parse redirection. Final
+  isolated run passes host stdin/stdout, guest overwrite/append/input, plain
+  and twice-nested pipes, exit0. The initial temporary stage also had a doubled
+  tests subdirectory; that failed setup is not product evidence.
+- DIR1274: require a fresh repository build output before writing palette
+  results. Actual x86/x64 original trace tests pass; reused and external
+  roots are rejected before writes.
+- DIR1785: clarify historical OpenNT tools cannot authorize rebuilding the
+  immutable XP guest. This is documentation, not an imported source change.
+- DIR1850/1853: Apply used terminating Write-Error before calling Undo, so
+  rollback never ran. Catch now rolls back a populated journal (or removes
+  an empty one), then rethrows the original error. Actual copied CREG hive/INI
+  apply/undo is byte-exact; a later malformed PIF restores earlier replacements.
+  The original O:/WINDOWS installation is read-only throughout.
+
+[Receipt](p63-result.json) records build/publication and targeted evidence.
+Final published-product Full33/33 passed; see [S25 closure](closure.md).
+These additional edits affect only tests/tools/docs, with no product/mirror
+source delta; passing unaffected Full gates remain reusable.
+
+## Audit conclusion
+
+The frozen DIR inventory is reconciled; actual entry points and dependencies are recorded. Historical
 output names alone do not establish a stale input. In particular, keep the
 SFTCON and Win95 logo behaviors covered while replacing any tests that depend
 on outdated installation preparation. The production CMD build and the current

@@ -1,8 +1,10 @@
 # Win95 Sound Blaster runtime evidence inputs
 
-These are the exact test source and script snapshots used by the owner-directed
-SoftPC sound import. `inputs.json` binds them to the successful current-main
-package run. They are independent test programs, not modified Windows binaries.
+These retain the test sources and scripts from the owner-directed SoftPC sound
+import. `inputs.json` records the original successful run, not current hashes:
+later addon path updates changed `verify-audio-frequency.ps1`. Use commit
+`ec0f49b70` for the original script snapshot. They are independent test programs,
+not modified Windows binaries.
 `TADA.WAV` is the 8-bit mono synthetic two-tone fixture, not Microsoft artwork.
 
 Run `build-inputs.cmd <build-owned-output>` as an owned background CMD process.
@@ -13,6 +15,9 @@ The first archived-source build returned 0; MCI95T.EXE and ENVCOUNT.COM matched
 the actual successful run inputs byte-for-byte.
 
 The runtime script is a frozen evidence entrypoint, not a portable installer.
+It is historical research material, not a current Full gate. Current Win31/95
+WAV and MIDI gates use `../verify-guest-windows-audio.ps1`; do not run this
+historical entrypoint as an XP package acceptance substitute.
 It retains its original O: paths: q94 is the separately prepared sound-enabled
 Win95 source copy; q95 is its test-owned destination, which must not already
 exist. Read the script before reuse. Its helper scripts and native observers

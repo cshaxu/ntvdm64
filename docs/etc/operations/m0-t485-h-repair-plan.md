@@ -94,6 +94,8 @@ S21 owns audio. Neither split declares those capabilities complete.
 
 ## S25 XP production interface repairs
 
+Closed with the expanded production/non-production audit and P63 Full33/33; see [closure](../evidence/t485-s25/closure.md). S26 and S27 remain planned.
+
 Owner clarification: complete S24 successfully, then automatically admit S25.
 S24's special prohibition on mirror changes does not apply to S25 or S26.
 S25 must correctly upgrade the affected components to XP contracts; S26 must

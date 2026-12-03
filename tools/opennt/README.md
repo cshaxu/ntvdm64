@@ -11,8 +11,9 @@ It is not a production source component and must never be linked into the
 modern host runtime. A tool is added only with its original path, source
 identity, hash/provenance record and declared guest-build consumer.
 
-The historical tool closure may support reproducible OpenNT guest builds; it
-does not authorize a change to guest, BOP, host or Bochs runtime semantics.
+This historical closure is provenance material, not a current build input.
+Current XP guest binaries remain original: these tools do not authorize
+rebuilding or replacing guest media, or changing BOP or host semantics.
 
 T301 S1 P21 adds any byte-exact `opennt-src-2` products missing from the
 carry, retaining their original-relative names for provenance only.  These
