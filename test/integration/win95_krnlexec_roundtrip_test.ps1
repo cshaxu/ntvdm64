@@ -23,7 +23,7 @@ try {
  if($LASTEXITCODE){throw 'Win95 APPLY failed'}
  if((Get-FileHash "$root/SYSTEM/KRNL386.EXE").Hash -ne $before['SYSTEM/KRNL386.EXE']){throw 'Kernel modified'}
  if((Get-FileHash "$root/SYSTEM/IOSUBSYS/RMM.PDR").Hash -ne $before['SYSTEM/IOSUBSYS/RMM.PDR']){throw 'RMM modified'}
- if(!(Test-Path "$root/PATCH/RMMCOMP.386")){throw 'RMM adapter missing'}
+ if(!(Test-Path "$root/PATCH/rmmcmp95.386")){throw 'RMM adapter missing'}
  foreach($name in $promptPifs){if((Get-FileHash "$root/$name").Hash -ne $before[$name]){throw "Prompt PIF modified: $name"}}
  if((Get-FileHash "$root/PATCH/KRNLEXEC.SYS").Hash -ne (Get-FileHash "$repo/assets/release/KRNLEXEC.SYS").Hash){throw 'Driver not installed'}
  $root|& cmd.exe /d /c "$repo/tools/win95-launch/UNAPPLY.CMD"

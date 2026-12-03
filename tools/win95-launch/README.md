@@ -1,8 +1,8 @@
 # Win95 launch tools
 
 `APPLY.CMD` prompts for the installed Windows 95 directory and prepares it.
-It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS`, `RMMCOMP.386` and one `WIN.CMD`
-into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled. RMMCOMP.386 is always enabled.
+It always copies `INSIGNIA.386`, `NTVDM64.386`, `PIF.EXE`, `INI.EXE`, `KRNLEXEC.SYS`, `rmmcmp95.386` and one `WIN.CMD`
+into `PATCH`. INSIGNIA.386 is enabled as base VM/mouse support; NTVDM64.386 starts enabled. rmmcmp95.386 is always enabled.
 
 Run the installed `PATCH\WIN.CMD` to choose DOSONLY (`0` host commands,
 `1` guest DOS), then whether to enable NTVDM64.386 multitask payloads (`0` yes, `1` no).
@@ -22,7 +22,7 @@ original; the driver loads after HIMEM and before other compatibility drivers.
 Use an original kernel input. This package does not restore earlier kernel
 patches automatically or consume an unrelated KRNL386.EXE.BAK.
 Unapply older packages with their matching tools before adopting this version.
-RMMCOMP.386 replaces the former RMM file patch. The original
+rmmcmp95.386 replaces the former RMM file patch. The original
 `SYSTEM\IOSUBSYS\RMM.PDR` remains byte-identical; APPLY and UNAPPLY do not
 create, consume or remove its backup. Supported original SHA256:
 `209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
@@ -83,3 +83,6 @@ cannot safely represent as DOS batch commands before publishing configuration.
 This is a launch configuration change, not a patch to guest driver binaries.
 
 All interactive choices default to 0: host commands and enabled multitask payloads.
+
+Build and publish the RMM adapter with `src/addon/rmmcmp95-386/build.cmd`.
+Its default release output is `assets/release/rmmcmp95.386`.

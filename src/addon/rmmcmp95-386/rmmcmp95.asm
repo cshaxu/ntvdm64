@@ -154,13 +154,13 @@ diagnostic:
     ret
 
 segment _LDATA public align=16 class=DATA use32
-global rmmcompat_ddb
-rmmcompat_ddb:
+global rmmcmp95_ddb
+rmmcmp95_ddb:
     dd 0
     dw 300h,7fe1h
     db 0,1
     dw 0
-    db 'RMMCOMP '
+    db 'RMMCMP95'
     dd 010000000h
     dd control,diagnostic,diagnostic,0,0,0,0,0
 old_exec dd 0

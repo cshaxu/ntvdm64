@@ -10,7 +10,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm plus bootlogo.inc, root.inc and rmm.inc → compat95.sys | tools/build-addon.cmd compat95 |
-| rmmcompat-386 | rmmcompat.asm -> RMMCOMP.386 | rmmcompat-386/BUILD.CMD [output-386] |
+| rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | rmmcmp95-386/build.cmd [output-386] |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |

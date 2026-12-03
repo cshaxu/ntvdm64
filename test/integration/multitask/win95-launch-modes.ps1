@@ -44,7 +44,7 @@ try {
   if($LASTEXITCODE){throw "Profile $mode/$drivers selection failed"}
   $config=Get-Content "$target/PATCH/CONFIG.NT" -Raw
   if(($config -match '(?im)^dosonly\s*$') -ne ($mode -eq 1)){throw "Incorrect mode $mode profile"}
-  foreach($name in 'INSIGNIA.386','NTVDM64.386','RMMCOMP.386'){
+  foreach($name in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
    $present=Test-Path "$target/PATCH/$name"
    if(!$present){throw "Incorrect mode $mode driver $name"}
    $iniText=Get-Content "$target/SYSTEM.INI" -Raw

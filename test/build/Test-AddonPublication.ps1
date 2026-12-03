@@ -7,14 +7,14 @@ New-Item -ItemType Directory $root|Out-Null
 $prior=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
 Copy-Item "$repo/assets/release/addon-manifest.json" $root
 foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.file)" $root}
-foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386'){
  [IO.File]::WriteAllText("$root/$alias",'superseded test image')
 }
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
 if($current.schema -ne 1 -or $current.utilities.Count -ne 9 -or $current.drivers.Count -ne 7){throw 'Incomplete addon manifest'}
-foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV'){
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386'){
  if(Test-Path "$root/$alias"){throw 'Superseded mouse image remains'}
 }
 function Assert-Equivalent($expected,$actual){

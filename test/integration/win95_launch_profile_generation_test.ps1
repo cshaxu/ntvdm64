@@ -6,7 +6,7 @@ if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIg
 $bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM'),(Join-Path $install 'Start Menu')|Out-Null
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
-foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','RMMCOMP.386','RMMCOMP.386','KRNLEXEC.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
+foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','KRNLEXEC.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}
 foreach($name in 'WIN.COM','SYSTEM/VMM32.VXD','SYSTEM/KRNL386.EXE','SYSTEM/MOUSE.DRV',
@@ -26,7 +26,7 @@ try {
  & cmd.exe /d /c "`"$patch/WIN.CMD`" --install"
  if($LASTEXITCODE){throw 'Initial driver configuration failed'}
  $dest="$install/PATCH"
- foreach($n in 'INSIGNIA.386','NTVDM64.386','RMMCOMP.386'){
+ foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
   if((Get-FileHash "$dest/$n").Hash -ne (Get-FileHash "$patch/$n").Hash){throw 'Driver copy differs'}
  }
  if(Test-Path "$dest/WIN.PIF"){throw 'Install should not generate a selected PIF'}
@@ -42,11 +42,11 @@ try {
   $krnl=$config.IndexOf("device=$install\PATCH\KRNLEXEC.SYS")
   if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\SETVER.EXE")){throw 'Missing or misordered KRNLEXEC driver'}
   $actual=[IO.File]::ReadAllText("$install/SYSTEM.INI")
-  foreach($n in 'INSIGNIA.386','NTVDM64.386','RMMCOMP.386'){
+  foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
    $prefix=if($n -ne 'NTVDM64.386' -or $drivers){''}else{';'}
    if(@([regex]::Matches($actual,[regex]::Escape($n))).Count -ne 1 -or ![regex]::IsMatch($actual,'(?m)^'+[regex]::Escape("${prefix}device=$install\PATCH\$n")+'\r?$')){throw "Duplicate/wrong driver state $n"}
   }
-  $unrelated=[regex]::Replace($actual,'(?im)^;?device=.*(?:INSIGNIA|NTVDM64|RMMCOMP)\.386\r?\n','')
+  $unrelated=[regex]::Replace($actual,'(?im)^;?device=.*(?:INSIGNIA|NTVDM64|rmmcmp95)\.386\r?\n','')
   if($unrelated.Replace("`r`n","`n") -cne $ini.Replace("`r`n","`n")){throw 'Unrelated INI changed'}
   if(Test-Path "$dest/WINCFG"){throw 'Staging retained'}
  }

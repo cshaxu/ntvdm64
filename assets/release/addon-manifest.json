@@ -87,13 +87,13 @@
 ,
 {
   "acceptance" : "candidate",
-  "file" : "RMMCOMP.386",
-  "id" : "rmmcompat",
-  "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending",
-  "source" : "src/addon/rmmcompat-386/rmmcompat.asm",
-  "sourceSha256" : "3AEA5BF12C656E05AD2328C6F2FEF75809928969559DC09BE8D3C6374F5ABE32"
+  "file" : "rmmcmp95.386",
+  "id" : "rmmcmp95",
+  "source" : "src/addon/rmmcmp95-386/rmmcmp95.asm",
+  "sourceSha256" : "CD3CD96ACB842D18F08937D6CFD5C52B853252BC234D4B3DFC904738F7F1E6CA",
+  "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending"
 ,
-"sha256":"3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7"}
+"sha256":"CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B"}
 ,{"id":"grp","file":"GRP.EXE","architecture":"amd64","sha256":"2F99813BD2924D7E4EE7E92DF498B74385EF535C5BA98A80E61ACD5926CEA15D","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"8E13211F337374038B128CB8F940BED03834AFE7F10680A369864CFE1D993B3A"}

@@ -37,7 +37,7 @@ if "%~3"=="30" set "LAUNCHER=win30-setup"
 if "%~3"=="95" set "LAUNCHER=win95-launch"
 if "%~6"=="install" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0%LAUNCHER%\WIN.CMD" WIN.CMD "%~dp0..\assets\release\PIF.EXE" PIF.EXE "%~dp0..\assets\release\INI.EXE" INI.EXE "%~dp0..\assets\release\KRNLEXEC.SYS" KRNLEXEC.SYS
 if errorlevel 1 exit /b 1
-if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\assets\release\RMMCOMP.386" RMMCOMP.386
+if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\assets\release\rmmcmp95.386" rmmcmp95.386
 if errorlevel 1 exit /b 1
 if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\assets\release\SFTCON.SYS" SFTCON.SYS
 if errorlevel 1 exit /b 1

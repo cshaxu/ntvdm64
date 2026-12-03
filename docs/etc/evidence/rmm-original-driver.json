@@ -315,5 +315,60 @@
         "publication with final metadata"
       ]
     }
-  ]
+  ],
+  "namingUpdate": {
+    "date": "2026-12-03",
+    "component": "src/addon/rmmcmp95-386",
+    "file": "assets/release/rmmcmp95.386",
+    "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+    "defaultBuild": "src/addon/rmmcmp95-386/build.cmd; publishes through shared addon pipeline",
+    "sourceInstructionChange": "None: raw machine images differ only at four DDB-name bytes, offsets 544-547; LE export name/size also changes",
+    "buildPid": 35380,
+    "checksPid": 28952,
+    "runtimePid": 16008,
+    "buildExit": 0,
+    "checksExit": 0,
+    "runtimeExit": 0,
+    "runtime": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\rmmcmp95-rename\\runtime\\386-dosonly0.observer.txt"
+    },
+    "queryWitness": "524d0100010013ea",
+    "checks": [
+      "default and custom-output builds",
+      "four-profile generation",
+      "APPLY/UNAPPLY original preservation",
+      "publication and retired-name removal",
+      "actual instructions",
+      "documentation governance"
+    ],
+    "commitPush": "Local commit authorized after review on 2026-12-03; no push",
+    "precommitReview": {
+      "date": "2026-12-03",
+      "pid": 5736,
+      "exit": 0,
+      "log": "build/rmmcmp95-rename/precommit.log",
+      "checks": [
+        "source/release/runtime identity equality",
+        "four-profile generation after duplicate fixture entry removal",
+        "documentation governance"
+      ],
+      "scope": "Only naming/publication/launcher changes; unrelated work excluded; no push"
+    }
+  }
 }

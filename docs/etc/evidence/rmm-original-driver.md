@@ -20,7 +20,7 @@ Original RMM: 13221 bytes, SHA256
 Released RMMCOMP SHA256:
 `3151FE168015C6A25CFDC1475AB9646D3F90F88D312B64724B3E0D39B62BA3C7`.
 The source/build receipt is in the addon manifest. See the component README
-at `src/addon/rmmcompat-386/README.md` for offsets, lifetime and diagnostics.
+at `src/addon/rmmcmp95-386/README.md` for offsets, lifetime and diagnostics.
 
 Microsoft's [VxD service documentation](https://www.pcjs.org/documents/books/mspl13/win/w3ddkvxd/)
 describes Hook_Device_Service. Local original RMM instructions and the NTDOS
@@ -87,3 +87,16 @@ Manual acceptance remains pending. Raw DOS7 disks, other RMM revisions,
 audio playback, application stress, hot reload and normal Win95 shutdown
 are not established by these startup witnesses. The private view deliberately
 advertises no block devices; it does not emulate missing raw-disk services.
+
+## Owner-requested naming update (2026-12-03)
+
+The current component is `src/addon/rmmcmp95-386`, source `rmmcmp95.asm`,
+VxD name RMMCMP95 and released file `assets/release/rmmcmp95.386`.
+`build.cmd` without arguments uses the shared cached build/publication pipeline
+and updates the addon manifest; an explicit output filename only builds and
+copies that file. Win95 launcher and its tests use the new filename. The
+publisher removes the retired RMMCOMP.386 release alias after successful
+replacement. Historical receipts above retain their original names/hashes.
+The owner initially requested no commit or push, then authorized a local
+commit after review on 2026-12-03. Push remains excluded.
+Naming verification logs are retained under `build/rmmcmp95-rename`.

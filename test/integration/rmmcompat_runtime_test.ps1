@@ -13,8 +13,10 @@ New-Item -ItemType Directory $base|Out-Null
 # Native preflight checks the same private desktop and installed audio path.
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 Assert-TestEnvironment "$repo/build/.ninja/fixtures-x64/console-startup-observer.exe" @('private-desktop','wave-output') "$base/environment.txt"
-Copy-Item "$repo/assets/release/RMMCOMP.386" "$install/PATCH/RMMCOMP.386" -Force
+Copy-Item "$repo/assets/release/rmmcmp95.386" "$install/PATCH/rmmcmp95.386" -Force
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$install/PATCH/WIN.CMD" -Force
+& cmd.exe /d /c "`"$install\PATCH\WIN.CMD`" --install"
+if($LASTEXITCODE){throw 'Driver entry installation failed'}
 & nasm -f bin '-DW31_EDITOR_ACTIONS="test/integration/rmmcompat-witness.inc"' ('-DRMM_WITNESS_PATH="'+$install+'\PATCH\RMM.BIN"') test/observation/win31_startup_contract.asm -o "$base/W31RMM-final.EXE"
 if($LASTEXITCODE){throw 'witness build'}
 New-Item -ItemType Directory "$base/runtime-selector" | Out-Null
@@ -38,5 +40,5 @@ foreach($row in @(@(0,0),@(0,1),@(1,0),@(1,1))) {
  if((Get-FileHash "$install/SYSTEM/IOSUBSYS/RMM.PDR").Hash -ne $original){throw 'RMM changed'}
  Copy-Item "$install/PATCH/RMM.BIN" "$output/RMM.BIN"
  Copy-Item "$install/SYSTEM.INI" "$output/selected-system.ini"
- [ordered]@{rmmSha256=$original;adapterSha256=(Get-FileHash "$install/PATCH/RMMCOMP.386").Hash;ddt=1;list=1;dosonly=$dos;multitask=$multi}|ConvertTo-Json|Set-Content "$output/rmm-receipt.json"
+ [ordered]@{rmmSha256=$original;adapterSha256=(Get-FileHash "$install/PATCH/rmmcmp95.386").Hash;ddt=1;list=1;dosonly=$dos;multitask=$multi}|ConvertTo-Json|Set-Content "$output/rmm-receipt.json"
 }

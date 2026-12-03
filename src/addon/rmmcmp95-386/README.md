@@ -1,8 +1,10 @@
-# RMMCOMP
+# RMMCMP95
 
 Independent static VxD for the registered original Win95 RMM.PDR on NTDOS.
-Build with `BUILD.CMD [output-386]`; publish with `tools/publish-addons.cmd`.
-The Win95 launch package installs `device=<root>\PATCH\RMMCOMP.386` under
+Run `build.cmd` to build and publish to `assets/release` with its addon manifest.
+An explicit `build.cmd <output-386>` builds and copies to that file instead.
+Default publication uses the shared cached addon producer and publisher.
+The Win95 launch package installs `device=<root>\PATCH\rmmcmp95.386` under
 `[386Enh]`, independent of the NTVDM64 multitask selection.
 
 ## Contract
