@@ -3035,3 +3035,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [S26 closure readiness](evidence/t485-s26/closure-readiness.md) tracks final verification and residual disposition.
 
 [S26 P47 final acceptance](evidence/t485-s26/p47-result.json) records cached build, dual publication and final Full.
+
+[S26 owner-approved closure](evidence/t485-s26/closure.md) records final residual approval, delivery and preserved evidence.

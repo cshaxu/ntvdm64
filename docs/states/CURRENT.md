@@ -2,53 +2,24 @@
 
 ## Current Work
 
-**Active: M0 T485 S26** (Ordinary Mode, main worktree).
-S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
-S26 source review99/99; delivery99/99; S27 follows its closure.
+**No active M/T/S packet.** T485 S26 is owner-closed on 2026-12-03;
+T485 remains open between stages. S27 guest/final XP reconciliation is planned,
+not yet admitted. See the [existing plan](../etc/operations/m0-t485-h-repair-plan.md).
 
-## Active Packet
+## S26 closed
 
-| Field | Record |
-| --- | --- |
-| Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Prior Stage | S25 closed in4a71661c7; independent S26 history retained in codex/t485-s26-non-mvdm. |
-| Identifier Mode | M0 T485 S26, Ordinary Mode, integrated main worktree. |
-| Admission And Approval | Owner authorized main-worktree integration, full five-step delivery, evidence preservation, removal of the independent worktree, and continuation from file55. |
-| Objective | Minimize every non-excluded non-mvdm mirror difference against pinned XP SP1; retain only differences supported by concrete evidence. |
-| Reference Baseline | Main baseline 80586402bc015ab3812fb0701f6aad8fa8a8eac9; original fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
-| Files And ABI Surface | src/non-mvdm in DIR order; coupled compat/build/test changes only when necessary and architecture-compliant. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Cached full build and relevant tests per substantive batch; Owner now requires a complete Full integration checkpoint for P22. Subsequent batches use targeted tests until all99 files are complete. Publish to main assets/release and O:/WINNT/SYSTEM32. |
-| Expected Markers | Original-first dispositions, complete call-chain evidence for residuals, nonerror point/line reduction without shifted complexity or outward dependencies. |
-| Asset Needs | Pinned local XP objects, existing original guest archive, worktree-owned build cache and isolated runtime. |
-| Constraints | Preserve S25 and original guest; no lib-nxvm changes; no unauthorized mirror growth; preserve unrelated side-session work. |
-| Non-goals | S25 production-contract sweep, S27 guest reconciliation, unrelated product changes. |
-| Reporting Requirements | Each file entry/exit: points/lines and deltas, evidence, verification, cumulative progress and current total; distinguish local verification from integrated delivery. |
-| Stop Conditions | Material unapproved mirror growth or architectural change requires approval; missing evidence requires investigation, not automatic retention. |
-| Exit Criteria | All non-mvdm residuals adjudicated; required independent build/publication/tests and branch delivery complete. Main integration and publication must be verified against the merged package. |
-| Original Owner Request | Integrate all S26 commits into main without rewriting history, preserve evidence and unrelated work, run full delivery, remove the independent worktree safely, then continue ordered audit. |
-| Similar-Issue Sweep | Unconditional omitted functions/declarations/tables, unnecessary guards, formatting and ABI adaptations across every retained branch. |
-
-## S26 Progress
-
-S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
-Source review99/99files,881/881historical rows plus39replacement points;
-0initial rows unreviewed.478whole restorations verified,0local restorations;
-437S26 residual decision rows;3excluded-arm measurement corrections.
-P25 files58-60 source review complete: dlgmgr2 10/25 ->4/19, dlgmgrc6/6 ->0/0,
-dmmnem7/22 ->3/18. Cached build0,dual26,controls42/42 and real SOL Options passed.
-P26 files61/62 delivered: edecrare.c10/10 ->0/0; editec.c13/81 ->4/58. SDK pointer declarations restored; only proved native integration residuals remain.
-P27 files63-67 source review complete: EDIT16/16 ->0/0; getsetc9/170 ->4/12. Complete GetWindowData and original mapping providers restored; cached build0,dual26,controls42/42 and real SOL Options passed.
-P28 files68-74 source reviewed: hdata/lb1 boundaries documented; sixteen whole points restored and verified, lboxctl2 residual1/18 ->1/6. mngrayc9/20 ->3/9; cached build0, dual26 and relevant tests passed; initial fixture assertion corrected, no product rework.
-P29 file75 source review complete: ntcftxt.h14/1338 ->10/1305; cached build0, dual26, three class gates and real SOL passed.
-P30 file76 source review complete: ntstubs.c30/2236 ->17/2221; cached build0, dual26, native controls and real SOL passed.
-P31 file77 source reviewed: res.rc4/89 ->3/13;41 exact XP resource dependencies restored; cached build0, dual26 and targeted verification passed.
-P32 file78 source reviewed: rtlinit.c6/11 ->2/6; cached build0,dual26,controls42/42 and real SOL passed.
-Delivered non-mvdm435points/26637lines across62differing files of334.
-Verified source reduction443/6271; local0/0; separate measurement correction3/12.
-Latest verified package: P47,817FF76D-8A4E-471B-9432-57CF078A6EC0. Cached build0,dual26,original BaseSrv lifecycle and final Full33/33 passed; [receipt](../etc/evidence/t485-s26/p47-result.json). All99 files source-reviewed/delivered. File99 exports.c2/24 ->2/11; original harmless text restored; unsupported private wrapper omission proven by failed real link. [Closure readiness](../etc/evidence/t485-s26/closure-readiness.md) awaits owner disposition of435live residual points/26637lines, represented by437records including2zero-point historical associations. S26 remains active pending disposition.
-P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
-[Ordered evidence](../etc/evidence/t485-s26/README.md).
+[Closure](../etc/evidence/t485-s26/closure.md),
+[receipt](../etc/evidence/t485-s26/closure-result.json),
+[file table](../etc/evidence/t485-s26/closure-files.csv).
+All99 files reviewed/delivered. Owner approved435live residual points/26637lines
+in437rows including2historical aliases; active S26 pending rows are now0.
+Actual source reduction443points/6271lines; separate measurement correction3/12.
+Non-mvdm334files:228byte-identical,272nonerror-identical,62different.
+P47 bfd82cade: cached build0,dual26,BaseSrv lifecycle and Full33/33 passed.
+Package817FF76D-8A4E-471B-9432-57CF078A6EC0; closure rechecked3153source/26published hashes.
+No product or guest changes at closure; no repeat Full. Independent branch is
+integrated,9167evidence files preserved and its worktree removed under P22.
+Unrelated shared-worktree addon/tools and performance work remains separate.
 
 ## S25 Closure Record
 

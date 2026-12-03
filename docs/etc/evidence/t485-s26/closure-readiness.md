@@ -1,8 +1,8 @@
 # T485 S26 closure readiness
 
-Source audit and final P47 build/publication/Full are complete; owner residual
-disposition remains pending. This document is not approval to retain the residuals or a claim
-that S26 is closed.
+Owner approved this P47 residual snapshot on 2026-12-03; S26 is closed.
+See [closure](closure.md) and [receipt](closure-result.json). The measurements
+and review below remain the approved evidence.
 
 ## Scope and accounting
 
@@ -58,11 +58,7 @@ records preservation of9167 independent-worktree evidence files and its safe
 removal. Current git worktree list confirms that the S26 worktree is absent;
 unrelated worktrees and the remote S26 branch are retained.
 
-## Remaining closure actions
+## Closure disposition
 
-1. P47 Full complete; retain its final-package evidence.
-2. Commit/push the final batch and synchronized registers; Git history records delivery.
-3. Obtain owner disposition of the435 remaining points/26637 lines. Test success
-   and source review do not themselves approve residual differences.
-4. Close S26 under the single CURRENT packet; S27 admission follows the approved
-   queue and owner disposition. Unrelated sessions' work is preserved separately.
+All delivery and owner-disposition requirements are complete; see [closure](closure.md).
+S27 remains planned, not admitted by this closure.

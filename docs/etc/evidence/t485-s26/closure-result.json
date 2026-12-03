@@ -1,0 +1,59 @@
+{
+  "scope": "T485 S26 closure",
+  "approval": "Owner replied \u6279\u51c6 to retaining the 435-point/26637-line residual ledger and closing S26",
+  "approval_date": "2026-12-03",
+  "approved_commit": "bfd82cadefd192932f5d1cab3b6d792e10030fb6",
+  "approved_pending_sha256": "a0e516acb7f79b0bcbad8f49e031ae998c3fe430d378f34a976ab5dbab38ff6f",
+  "approved_rows": 437,
+  "approved_points": 435,
+  "approved_lines": 26637,
+  "historical_zero_point_aliases": [
+    "X07661",
+    "X07671"
+  ],
+  "approved_snapshot_sha256": "e11419cbf50157b2d84fb478538b85f1a8d153bbd32c84e5046cada7fe5edf65",
+  "pending_scope_rows_after": 0,
+  "unrelated_pending_rows_after": 5,
+  "source_change": false,
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "source_hashes_reverified": 3153,
+  "guest_unchanged": 1746,
+  "published_hashes_reverified": 26,
+  "full_passed": 33,
+  "package_id": "817FF76D-8A4E-471B-9432-57CF078A6EC0",
+  "acceptance_receipt": "p47-result.json",
+  "acceptance_receipt_sha256": "38669f5c6fc9e7f98aafba4fcf287ef9f845e9d70589f8577ac91e8347ade2de",
+  "reviewed_files": 99,
+  "delivered_files": 99,
+  "actual_reduction": {
+    "points": 443,
+    "lines": 6271
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1809,
+    "lines": 33096,
+    "removed": 26740,
+    "added": 6356,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": 0,
+      "lines": -13,
+      "removed": -11,
+      "added": -2
+    },
+    "method": "All3153 registered hashes checked; server/exports raw-byte census replaces P46 entries; exact CSV fields validated."
+  },
+  "evidence_preservation": "build/t485-s26; 9167 files preserved and independent worktree removed under P22",
+  "next_stage": "S27 planned; not admitted by this S26 closure",
+  "commit": "Git commit containing this closure"
+}

@@ -94,7 +94,7 @@ S21 owns audio. Neither split declares those capabilities complete.
 
 ## S25 XP production interface repairs
 
-Closed with the expanded production/non-production audit and P63 Full33/33; see [closure](../evidence/t485-s25/closure.md). S26 is now active on main after owner-directed integration; S27 remains planned.
+Closed with the expanded production/non-production audit and P63 Full33/33; see [closure](../evidence/t485-s25/closure.md). S26 is owner-closed after main integration and final P47 Full; S27 remains planned.
 
 Owner clarification: complete S24 successfully, then automatically admit S25.
 S24's special prohibition on mirror changes does not apply to S25 or S26.
@@ -233,3 +233,10 @@ After P22 delivery continue file55 dlgbegin.c in the frozen DIR order.
 Ordinary S26 batches use the scoped targeted-test cadence in EXECUTION; Full
 is required for this handoff and after all99 files, not every ten files.
 S25 remains closed and S27 is not admitted. See [integration](../evidence/t485-s26/p22-main-integration.md).
+
+## S26 closure disposition
+
+Owner approved the P47 residual ledger on 2026-12-03. All99 files are delivered,
+Full33/33 passed and435points/26637lines are accepted at the fixed snapshot.
+See [closure](../evidence/t485-s26/closure.md). S27 remains planned; this
+closure does not admit a new active packet or close T485.
