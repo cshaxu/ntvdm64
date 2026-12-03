@@ -97,7 +97,9 @@ Return Value:
     // way we have the stack pointer set up to the same place as we would
     // if this was a kernel mode dpmi host.
     //
-    SimulateIret(RESTORE_FLAGS);
+    SimulateIretWithWidth(RESTORE_FLAGS,
+        (DpmiInterruptHandlers[0x31].Flags & VDM_INT_32) != 0);
+#line 101
 
     setCF(0);       // assume success
 

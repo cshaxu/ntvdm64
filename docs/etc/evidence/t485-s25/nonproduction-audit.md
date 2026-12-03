@@ -666,6 +666,209 @@ ERROR_INVALID_HANDLE (6). The three application canaries and the localized
 link passed in both runs. The runner counts enumeration errors explicitly and
 keeps both directory-coverage rows open.
 
+## P59 investigation: remaining files are not five NT4 migration defects
+
+The five open inventory rows represent three behavioral investigations.
+None currently has evidence establishing an NT4-to-XP migration as its cause.
+Source review remains 1902/1902; these observations close no additional rows.
+
+| Rows | Established observation | Remaining question |
+| --- | --- | --- |
+| DIR481/1431 | Identical serialized Win95 enumeration probe passes once, then reports error 6 on a fresh copy. | Which provider invalidates the search, and whether the defect is in the test or product. |
+| DIR648 | Original and relocated combined probes both stop before native-ready/B; plain reuse observes generations 2 through 4. | Combined native/reuse failure and normal Windows retirement. |
+| DIR1048/1049 | A resident DOS child and its retention witness succeed; a following 32-bit DPMI client triggers a native worker access violation. | The incorrect state restoration and the separate COMMAND exit behavior. |
+
+TSR diagnostics use the P45 package and authored DOS parents under
+`build/t485-s25/p59`. They do not modify original guest media. The direct
+EXEC parent records INT 21h/4Dh AX=0300: resident termination type 3 and
+program status 0. The independent witness returns 0000 and checks the MCB;
+the protected variant also validates its retained selector, limit and data.
+This supersedes P53's lack of direct retention evidence, not its failed
+end-to-end acceptance. It does not establish what COMMAND's ERRORLEVEL
+should report at this boundary.
+
+Controls in `tsr-diagnostic-summary.json` distinguish the failing sequence:
+without a preceding TSR, two 32-bit clients return zero; with the same TSR
+and witness, two 16-bit clients return zero; the following 32-bit client
+instead causes first- and second-chance C0000005. Runs intentionally left at
+the command prompt are observer timeouts, not successful natural exits.
+Separate witness-only runs delivered EXIT but returned to another prompt.
+
+`tsr-debug-width-1/debug.txt` records the native fault at worker RVA 703B,
+the CCPU instruction fetch. Guest CS=00C7 has base 00110800, limit 38B0 and
+16-bit code; EIP=01F70145 exceeds that limit. CurrentAppFlags low WORD=1
+selects 32-bit client handling; LockedPMStackCount=0, CR0=11 and paging is
+off. The diagnostic map is supported by matching complete executable code
+sections, not an assertion that differently stamped runtime images have
+identical whole-file hashes. A 16-bit code segment in a 32-bit DPMI client
+is not itself an error.
+
+The subsequent `tsr-debug-frame-1/debug.txt` captures INT31 and INT21 records
+with Flags=0 (16-bit handlers), while CurrentAppFlags remains 1. The stack
+still contains the adjacent words IP=0145 and CS=01F7 as DWORD 01F70145,
+matching the invalid EIP. This directly supports a return-frame width
+mismatch; it is not evidence of a damaged resident allocation.
+
+The current producer and consumer disagree: `DpmiSwIntHandler` builds the
+registered handler's six-byte frame; `DpmiInt31Entry` calls
+`SimulateIret(RESTORE_FLAGS)`, which chooses twelve bytes from CurrentAppFlags.
+The original guest `dpmi/dxfunc.asm` initializes handler width only at the
+first active client (lines 536-544), but reports each client's flags through
+InitApp (lines 554-559). `dpmi/dxintr.asm` PMIntr31 delegates its implicit IRET
+to the host. The present software-interrupt width adaptation therefore needs
+a matching return contract. A complete producer/consumer repair and runtime
+verification remain outstanding; do not label this simply an NT4 declaration
+left behind or repair it by changing original guest code.
+
+The new case188 joins the actual DpmiSwIntHandler producer and DpmiInt31Entry
+consumer, including the original PMIntr31 two-byte DS save. It independently
+varies client, handler and stack address widths. The baseline run
+`build/t485-s25/p59/int31-baseline-3.err` records all eight combinations:
+four matching client/handler widths pass, and four mismatches fail. A narrow
+handler with a wide client returns EIP=001F0145 instead of0145 and ESP=0806
+instead of0800; the reverse mismatch leaves ESP=07FA. These are baseline
+failures, not a repaired or released test result. Earlier attempts did not
+reach these assertions: the fixture omitted LdtMaxSel, then a late c_setESP
+prototype conflicted with an earlier implicit declaration; both setup defects
+were corrected before the eight-case measurement.
+
+Pinned XP stack.c also reads Frame32, but pinned XP dpmiint.c builds using
+Frame32 too. Therefore this is not proof of the same defect in original XP:
+the current integration changed the producer without pairing this consumer.
+The selected original CCPU c_intr.c chooses interrupt-frame width from gate
+type (XTND_INTERRUPT_GATE/XTND_TRAP_GATE), supporting the handler-width
+contract independently of the current adapter. Existing build-frame tests
+did not cover this DOSX return. The explicit-width IRET candidate remains
+unapproved and unapplied; production and real-guest repair verification are
+still outstanding. CPU code-segment width and DPMI client width must not be
+conflated, nor must the first-client initialization be treated as evidence
+that every standalone32-bit client fails.
+
+Owner-directed original-producer control was then implemented temporarily in
+dpmiint.c: use original BuildStackFrame and Frame32, preserving ownership and
+failure rollback. The native case188 became8/8 passing. Measured mirror scale
+was34/224 to34/219 (zero points, minus5 lines); this was an experiment, not
+delivered reduction. The package is `build/t485-s25/p59/original-frame-runtime`.
+Actual guest controls in `original-r2-tsr-resident` and
+`original-r2-tsr-pm-resident` both timed out. The plain resident witness passed
+and the following32-bit client printed its first success marker, but stopped
+during the next output; the protected-retention run stopped before its witness
+completed. Neither returned both following clients. The timeout termination
+marker53504354 is not a guest exit code. The first attempt had failed physical
+staging before guest execution and is retained separately. Owned runtime
+cleanup completed. This simple restoration is therefore not an accepted fix;
+its exact source/patch remain in the evidence directory and the production
+source experiment was reverted. The original guest reflector consumes
+width-specific frames; native INT31 consistency alone does not prove the
+complete guest path. The compiled experimental cache is not a release and
+must be rebuilt before any subsequent delivery.
+
+Follow-up does not treat timeout as a root cause. Both original-producer
+controls preserved a real error dialog: exception0D at00C7:1307. A read-only
+repeat (`original-cpu-tsr-resident`) reuses that same experimental package and
+the existing timeout observer, extended only in build for register capture
+and a larger bounded memory copy. It records CR0=11 (paging off), CS base
+00110800 and the exception frame's saved SS=01A7, ESP=0A99. The cached SS/DS
+base for01A7 is0000C970. At physical0000D409 the saved return frame is
+`01AA 0000 00C7 0000 01C6 0000`: a twelve-byte EIP/CS/EFLAGS frame.
+The preserved code at00111B07 isCF, the16-bit IRET of original PMIntrIgnore
+(dxintr.asm lines544-560; dxboot.asm binds ignore vectors to this routine).
+It reads word0000 at frame+2 as CS, not the valid00C7 at frame+4. This is a
+concrete incompatible frame at the observed failing instruction, independent
+of a native fixture's chosen assertions. Why execution first reached this
+ignore handler is not yet fully traced; do not label all preceding transitions
+correct or assign a specific interrupt vector from this snapshot alone.
+The dump stopped at the first unreadable page after1335296 bytes and is not
+a complete guest-memory image. No guest bytes were modified. This establishes
+why the tested blanket Frame32 restoration fails here, not that every possible
+smaller original-code restoration has been ruled out.
+
+Original-source architecture comparison uses the pinned XP Git object, not a
+new XP runtime experiment. In dpmi32.c, installation of DpmiSwIntHandler is
+under #ifndef _X86_. The native x86 instemul.asm PushInt reads the installed
+handler's ViFlags/VDM_INT_32 both to reserve6/12 bytes and to write the frame.
+SetProtectedModeInterrupt also passes that width to NtVdmControl for INT21.
+Consequently restoring Frame32 in the software handler does not restore the
+native x86 algorithm. Owner directs CCPU to preserve native x86 execution
+contracts rather than treating the non-x86 C branch as automatically correct.
+The native host's DpmiInt31Entry and SimulateIret still use CurrentAppFlags;
+DpmiInitApp updates it on client entry. The original guest only calls
+DpmiSizeInit for the first active client. That leaves the mixed-resident
+client-width transition requiring a complete source-chain explanation; no
+unseen original conversion may be assumed, and this record does not establish
+either absence or presence of the defect in a complete original XP product.
+The earlier phrase "current integration mismatch" identifies the observed
+producer/consumer disagreement, not proof that every contributing line was
+introduced by this repository.
+
+The pinned source's TSR translator (int21map.c:978) only calls NoTranslation;
+dxmain.asm explicitly distinguishes termination4C from TSR31 and performs no
+special TSR preparation. ChildTerminationHandler decrements the active count
+and only reinitializes the tables when that count reaches zero. Searches of
+the pinned dpmi source find one call to DpmiSizeInit, guarded by first-client
+entry, and the pinned dpmi32 source has one CurrentAppFlags assignment in
+DpmiInitApp. There is no located mixed-width conversion between the Int31Entry
+BOP and SimulateIret. Thus the original source itself relies on the client
+width matching the incoming INT31 frame; it does not supply a demonstrated
+guarantee for the resident mixed-width state observed here. This corrects the
+earlier categorical attribution to newly added adaptation: the current
+handler-width producer follows the original native x86 PushInt contract,
+while the unconditional client-width consumer is also original. Preserve the
+native frame contract and investigate the narrow consumer boundary rather
+than declaring the non-x86 producer a faithful restoration of x86 behavior.
+This is source-contract analysis, not an assertion of observed XP runtime
+behavior, and it does not yet close the real-guest acceptance cases.
+
+At that investigation checkpoint the original strict TSR gate stayed failed.
+Those diagnostic results alone were not a production delivery or an NT4
+provenance conclusion. The subsequent approved repair is recorded below.
+
+### P59 approved INT31 frame repair and targeted delivery
+
+Owner approved the narrow explicit-width repair, then confirmed that a small
+mirror increase is allowed for correct semantics. The native XP x86 producer
+contract is retained: the installed handler determines the interrupt frame.
+`DpmiInt31Entry` uses that same handler width when consuming the frame.
+`SimulateIretWithWidth` contains the single existing return implementation;
+the original `SimulateIret` ABI delegates with its original `Frame32` argument.
+No guest or software-interrupt producer change, new state, or second decoder.
+The final `#line` anchors are672,377,101; existing exclusions are unchanged.
+
+Non-error mirror changes are dpmi32.h8/18 to9/21, stack.c3/17 to5/30,
+int31.c1/1 to2/5: +4points/+20lines, including line directives. New residuals
+X08291-X08294 are registered with implementation approval and retained for
+review. The three current hashes and all affected point locations are updated.
+[P59 receipt](p59-result.json) records the full raw-byte-sensitive census,
+package identity,26 publication hashes, tests and remaining failures.
+
+Cached x64/x86 product build and dual publication pass. Native CCPU62 cases
+include the actual software-INT-to-INT31 return chain in eight combinations
+of client width, handler width and stack address width. These use low stack
+offsets and do not claim complete high-ESP coverage. The selected DPMI suite
+also passes after correcting its two stale expected markers to the current
+fixture's null-flat-map rejection marker. The fixture actually asserts no
+change to CS,IP,SP,FLAGS when mapping fails; no assertion was deleted from it.
+The removed expected markers had no producer in the current source.
+
+Final-package interrupt16,interrupt32,code32 and five-client descriptor
+lifetime controls pass with natural exits. DOS4GW renders NESticle and reacts
+to Escape hide/restore. Both independent TSR-parent diagnostics record DOS
+4Dh values0300,0000,0000,0000, finish two32-bit clients, and validate retained
+MCB/data; the protected case also validates retained selector/memory.
+The original pre-repair consumer corrupted CS:EIP on this mixed-width chain.
+These final diagnostics remain at the COMMAND prompt until observer timeout;
+their natural-exit assertions remain failed, not relabeled as success.
+
+The unchanged official TSR batch still takes S38_FAIL_TSR_LIFETIME immediately
+after the resident child and does not run its subsequent clients. Its EXIT
+input returns to another prompt. Original COMMAND's tsr_loop explicitly has
+resident-specific prompt/control flow, but the exact failing batch status and
+final-exit behavior are not yet fully attributed. Do not claim they are fixed,
+that timeout is a guest exit code, or that native XP was run. DIR1048/1049 stay
+open along with DIR481/1431 and DIR648:1902 source-reviewed,5 open file rows.
+Only the reproduced return-frame defect is delivered by this P. Full is not
+run:3 distinct production files have changed since P25, below the threshold.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical

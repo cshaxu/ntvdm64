@@ -54,7 +54,18 @@ P47–P57 delivery and verification receipts are indexed in the
 [P58](../etc/evidence/t485-s25/p58-result.json) retires the NT4-only USER
 fixture. Five rows remain open: DIR481/1431 Win95 enumeration, DIR648 VM
 reuse, and DIR1048/1049 TSR. The latest Win95 repeat reports invalid handle 6.
-The production-file Full counter is1 since P25. P45 changed int31.c.
+The production-file Full counter is3 since P25: int31.c, stack.c, dpmi32.h.
+P59 investigation distinguishes those five file rows from proven migration
+defects: none is established as an NT4 leftover. Direct TSR retention passes,
+but a following 32-bit DPMI client causes a native worker access violation;
+the 16-bit control passes. No row is closed by this diagnostic evidence.
+[P59](../etc/evidence/t485-s25/p59-result.json) pairs INT31 return width with
+the installed handler, preserving the native x86 producer contract. Owner
+approved4points/20lines. Cached build,dual26,CCPU62,selected DPMI, four guest
+controls and DOS4GW pass. Both diagnostic TSR parents finish two32-bit clients
+and verify retained resources. No new Full and no pending row closed.
+The old TSR batch still fails before its following-client checks and remains
+separate from the reproduced frame-width defect.
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse
@@ -266,9 +277,10 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest census:1340files,799byte-identical,1067nonerror-identical,
-273different,2250points/39345lines; deleted32346/added6999. All use pinned XP
-raw objects. S25 P4 reduced2lines from the
+Current non-guest census:1340files,798byte-identical,1066nonerror-identical,
+274different,2255points/39366lines; deleted32350/added7016. All use pinned XP
+raw objects. P59 delta0files/0identical,+4points/+20lines (+4deleted/+16added)
+against P58/P45; S25 P4 reduced2lines from the
 [S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
 Original guest1746 exact; approved RMM runtime17bytes remains separate.
 
