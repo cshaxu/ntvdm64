@@ -108,8 +108,10 @@ typedef struct _VdmVirtualIca{
 // dos arena at following fixed address.
 #ifdef _VDMNTOS_
 #error Unsupported excluded original configuration
+
+
+
 #else  // _VDMNTOS_
-#line 115
 
 /* XLATON */
 #define  FIXED_NTVDMSTATE_SEGMENT   0x70
@@ -120,9 +122,8 @@ typedef struct _VdmVirtualIca{
 /* XLATOFF */
 
 #endif // _VDMNTOS_
-#line 125
 
-#if defined (_X86_)
+#if defined (i386)
   // defined on x86 only since on mips we must reference thru sas
 #define  pNtVDMState                ((PULONG)FIXED_NTVDMSTATE_LINEAR)
 #endif

@@ -706,9 +706,9 @@ int main(int argc, char **argv)
         {
             CHAR short_buffer[2]={'x',0};
             DWORD capacity=sizeof(short_buffer), size=0xfeed;
-            CHECK(!BaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,DOSSIZE,&size));
+            CHECK(!OpenNtBaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,DOSSIZE,&size));
             CHECK(short_buffer[0]=='x' && capacity==sizeof(short_buffer) && size==0xfeed);
-            CHECK(!BaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,WOWSIZE,&size));
+            CHECK(!OpenNtBaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,WOWSIZE,&size));
         }
         CHECK(BaseGetVdmConfigInfo(NULL,0,BINARY_TYPE_DOS,&commandLine,&reserve));
         CHECK(!wcscmp(commandLine.Buffer,L"\"O:\\package with spaces\\ntvdm.exe\" -f"));

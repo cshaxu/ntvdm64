@@ -19,14 +19,11 @@ Revision History:
 
 --*/
 
-/* DIVERGENCE(OPENNT-HOST-031): local capture heap; private CSR transport excluded. */
 #include <nt.h>
-#include <ntlpcapi.h>
 #include <ntcsrmsg.h>
 #include "compat/include/base_capture_heap.h"
 NTSYSAPI VOID NTAPI RtlRaiseStatus(NTSTATUS);
 #define MAKE_CSRPORT_TAG(tag) 0
-#define CAPTURE_TAG 0
 #line 244
 PCSR_CAPTURE_HEADER
 CsrAllocateCaptureBuffer(

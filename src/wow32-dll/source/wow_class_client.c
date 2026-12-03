@@ -7,7 +7,7 @@
  */
 #define WOW_ORIGINAL_CLASS_CLIENT
 #include "wow32-dll/include/wow_original_class_client_bindings.h"
-#include "non-mvdm/windows/core/ntuser/client/classc.c"
+LPWSTR ClassNameToVersion(LPCWSTR, LPWSTR, LPWSTR *, BOOL);
 #include "non-mvdm/windows/core/ntuser/client/ntcftxt.h"
 
 

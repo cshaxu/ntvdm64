@@ -218,7 +218,41 @@ RtlInterlockedPushListSList (
 
 #if DBG
 #error Unsupported excluded original configuration
-#line 254
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 #define ASSERT( exp )         ((void) 0)
 #define ASSERTMSG( msg, exp ) ((void) 0)
@@ -233,7 +267,6 @@ RtlInterlockedPushListSList (
 #define RTL_SOFT_VERIFYMSG(msg, _exp) ((_exp) ? TRUE : FALSE)
 
 #endif // DBG
-#line 268
 
 // end_ntddk end_wdm end_nthal end_ntifs end_ntndis
 
@@ -2400,14 +2433,15 @@ RtlUnicodeStringToInteger (
 
 #ifdef _NTSYSTEM_
 #error Unsupported excluded original configuration
-#line 2437
+
+
+
 #else
 
 #define NLS_MB_CODE_PAGE_TAG (*NlsMbCodePageTag)
 #define NLS_MB_OEM_CODE_PAGE_TAG (*NlsMbOemCodePageTag)
 
 #endif // _NTSYSTEM_
-#line 2443
 
 extern BOOLEAN NLS_MB_CODE_PAGE_TAG;     // TRUE -> Multibyte CP, FALSE -> Singlebyte
 extern BOOLEAN NLS_MB_OEM_CODE_PAGE_TAG; // TRUE -> Multibyte CP, FALSE -> Singlebyte
@@ -3946,7 +3980,14 @@ RtlCompareMemory (
 #define RtlEqualMemory(Source1, Source2, Length) \
     ((Length) == RtlCompareMemory(Source1, Source2, Length))
 
-#line 4023
+NTSYSAPI
+VOID
+(NTAPI
+RtlCopyMemory) (
+   VOID UNALIGNED *Destination,
+   CONST VOID UNALIGNED *Source,
+   SIZE_T Length
+   );
 
 #if !defined(_M_AMD64)
 
@@ -3961,11 +4002,31 @@ RtlCopyMemory32 (
 
 #endif
 
-#line 4045
+NTSYSAPI
+VOID
+(NTAPI
+RtlMoveMemory) (
+   VOID UNALIGNED *Destination,
+   CONST VOID UNALIGNED *Source,
+   SIZE_T Length
+   );
 
-#line 4054
+NTSYSAPI
+VOID
+(NTAPI
+RtlFillMemory) (
+   VOID UNALIGNED *Destination,
+   SIZE_T Length,
+   UCHAR Fill
+   );
 
-#line 4062
+NTSYSAPI
+VOID
+(NTAPI
+RtlZeroMemory) (
+   VOID UNALIGNED *Destination,
+   SIZE_T Length
+   );
 
 #else
 
@@ -4172,7 +4233,20 @@ DbgBreakPointWithStatus(
 
 #if DBG
 #error Unsupported excluded original configuration
-#line 4296
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
 
 #define KdPrint(_x_)
@@ -4190,7 +4264,6 @@ DbgBreakPointWithStatus(
 // begin_wdm
 
 #endif
-#line 4313
 
 #ifndef _DBGNT_
 
@@ -7365,9 +7438,9 @@ RtlCreateBootStatusDataFile(
 #pragma warning(pop)
 #else
 #error Unsupported excluded original configuration
-#line 7539
+
+
 #endif
-#line 7540
 #endif
 
 // begin_ntddk begin_wdm begin_nthal begin_ntifs begin_ntndis

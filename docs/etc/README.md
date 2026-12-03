@@ -1,5 +1,12 @@
 # Supporting Material
 
+[S26 main integration](evidence/t485-s26/p22-main-integration.md) records the owner-directed merge, final-package verification and independent-worktree preservation.
+
+[S26 independent non-mvdm audit](evidence/t485-s26/README.md) records the separate worktree baseline, ordered review and integration boundary.
+
+[S26 movemem review](evidence/t485-s26/movemem.md) records the assembler keyword control.
+[S26 vdm review](evidence/t485-s26/vdm.md) records original restoration, residual bindings and final verification.
+
 [SFTCON Setup-package release](evidence/sftcon-setup-release.md) records the main-worktree driver build/publication and NE-only Win30/Win31 Setup packages awaiting manual acceptance.
 
 [SFTCON Win3.1 test candidate](evidence/sftcon-win31-test.md) records the owner-requested independent DOS driver, restored original SFT probes, and standard/enhanced-mode test results.
@@ -2863,3 +2870,89 @@ Archived proposal records (historical rationale, not executable plans):
 - [S25 native environment contract review](evidence/t485-s25/native-environment-review.md).
 - [S25 journal input boundary investigation](evidence/t485-s25/journal-boundary-review.md).
 - [S25 BASE command projection review](evidence/t485-s25/base-wire-review.md), [receipt](evidence/t485-s25/base-wire-result.json).
+
+[S26 basesrv review](evidence/t485-s26/basesrv.md).
+
+[S26 srvvdm review](evidence/t485-s26/srvvdm.md).
+
+[S26 P3 final delivery receipt](evidence/t485-s26/p3-result.json).
+
+[S26 thoputil review](evidence/t485-s26/thoputil.md).
+
+[S26 P4 verification receipt](evidence/t485-s26/p4-result.json).
+
+[S26 Netlib line-extent audit](evidence/t485-s26/net-debug.md).
+
+[S26 XACTSRV restoration](evidence/t485-s26/xactsrv-server.md).
+
+[S26 P5 delivery receipt](evidence/t485-s26/p5-result.json).
+
+[S26 XACTSRV declaration closure](evidence/t485-s26/xactsrv-headers.md).
+
+[S26 P6 receipt](evidence/t485-s26/p6-result.json).
+
+[S26 VDM declarations](evidence/t485-s26/vdm-header.md).
+
+[S26 P7 receipt](evidence/t485-s26/p7-result.json).
+
+[S26 P8 receipt](evidence/t485-s26/p8-result.json).
+
+[S26 terminal-services header review](evidence/t485-s26/tsappcmp-header.md).
+[S26 APPHELP header review](evidence/t485-s26/shimdb-header.md).
+
+[S26 nt.h evidence](evidence/t485-s26/nt-header.md).
+
+[S26 P9 receipt](evidence/t485-s26/p9-result.json).
+
+[S26 VDD header](evidence/t485-s26/nt-vdd-header.md).
+
+[S26 executive header](evidence/t485-s26/ntexapi-header.md).
+
+[S26 P10 receipt](evidence/t485-s26/p10-result.json).
+
+[S26 process header](evidence/t485-s26/ntpsapi-header.md).
+
+[S26 P11 receipt](evidence/t485-s26/p11-result.json).
+
+[S26 registry header](evidence/t485-s26/ntregapi-header.md).
+
+[S26 RTL header](evidence/t485-s26/ntrtl-header.md).
+
+[S26 P12 receipt](evidence/t485-s26/p12-result.json).
+
+[S26 registry header](evidence/t485-s26/nturtl-header.md).
+
+[S26 VDD services header](evidence/t485-s26/vddsvc-header.md).
+
+[S26 button client](evidence/t485-s26/btnctl.md).
+
+[S26 P13 receipt](evidence/t485-s26/p13-result.json).
+
+[S26 original class client](evidence/t485-s26/classc.md).
+
+[S26 P14 receipt](evidence/t485-s26/p14-result.json).
+
+[S26 P15 receipt](evidence/t485-s26/p15-result.json).
+
+[S26 P16 receipt](evidence/t485-s26/p16-result.json).
+
+[S26 clglobal evidence](evidence/t485-s26/clglobal.md).
+
+[S26 clmenu evidence](evidence/t485-s26/clmenu.md).
+
+[S26 P17 receipt](evidence/t485-s26/p17-result.json).
+
+[S26 clmsg progress](evidence/t485-s26/clmsg-progress.md).
+
+[S26 P18 receipt](evidence/t485-s26/p18-result.json).
+
+[S26 clres audit](evidence/t485-s26/clres-progress.md).
+
+[S26 P19 receipt](evidence/t485-s26/p19-result.json).
+
+[Combo logical-line audit](evidence/t485-s26/combo-review.md).
+
+[Combo initialization owner audit](evidence/t485-s26/comboini-review.md).
+
+[S26 P20 receipt](evidence/t485-s26/p20-result.json).
+- [S26 P21 main baseline integration](evidence/t485-s26/p21-main-baseline.md).

@@ -25,8 +25,12 @@ Revision History:
 
 #if defined(ALLOC_PRAGMA) && defined(NTOS_KERNEL_RUNTIME)
 #error Unsupported excluded original configuration
+
+
+
+
+
 #endif
-#line 34
 
 //
 // Ensure that the Registry ERROR_SUCCESS error code and the

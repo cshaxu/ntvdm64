@@ -107,8 +107,10 @@ Return Value:
         }
 #else
 #error Unsupported excluded original configuration
+
+
+
 #endif // def UNICODE
-#line 115
 
         status = NetMessageBufferSend(
                      NULL,

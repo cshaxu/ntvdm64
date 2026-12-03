@@ -180,7 +180,11 @@ typedef CLIENT_ID64 *PCLIENT_ID64;
 #define TLS_MINIMUM_AVAILABLE 64    // winnt
 #define TLS_EXPANSION_SLOTS   1024
 
-#line 203
+typedef
+VOID
+(NTAPI *PPS_POST_PROCESS_INIT_ROUTINE) (
+    VOID
+    );
 
 // begin_nthal begin_ntddk begin_ntifs
 //
@@ -319,8 +323,18 @@ typedef struct _Wx86TIB {
 
 #if DBG
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
 #endif // DBG
-#line 389
 
 typedef struct _INITIAL_TEB {
     struct {
@@ -658,8 +672,8 @@ typedef struct _FIBER {
 
 #ifdef  _IA64_
 #error Unsupported excluded original configuration
+
 #endif
-#line 805
 
 } FIBER, *PFIBER;
 
@@ -742,7 +756,16 @@ NtTerminateProcess(
 #endif
 
 // begin_ntddk begin_ntifs
-#line 897
+#line 888
+NTSTATUS
+NTAPI
+NtQueryInformationProcess(
+    IN HANDLE ProcessHandle,
+    IN PROCESSINFOCLASS ProcessInformationClass,
+    OUT PVOID ProcessInformation,
+    IN ULONG ProcessInformationLength,
+    OUT PULONG ReturnLength OPTIONAL
+    );
 // end_ntddk end_ntifs
 
 NTSYSCALLAPI
@@ -847,10 +870,27 @@ NtSetContextThread(
     IN PCONTEXT ThreadContext
     );
 
-#line 1011
+#line 1002
+NTSTATUS
+NTAPI
+NtQueryInformationThread(
+    IN HANDLE ThreadHandle,
+    IN THREADINFOCLASS ThreadInformationClass,
+    OUT PVOID ThreadInformation,
+    IN ULONG ThreadInformationLength,
+    OUT PULONG ReturnLength OPTIONAL
+    );
 
 // begin_ntifs
-#line 1022
+#line 1014
+NTSTATUS
+NTAPI
+NtSetInformationThread(
+    IN HANDLE ThreadHandle,
+    IN THREADINFOCLASS ThreadInformationClass,
+    IN PVOID ThreadInformation,
+    IN ULONG ThreadInformationLength
+    );
 // end_ntifs
 
 NTSYSCALLAPI

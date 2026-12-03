@@ -64,8 +64,23 @@ XsCopyBufToTBuf(
 
 #else
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // def UNICODE
-#line 84
 
 //
 // VOID

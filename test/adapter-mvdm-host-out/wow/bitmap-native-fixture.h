@@ -1,5 +1,6 @@
 #ifndef WOW_BITMAP_NATIVE_FIXTURE_H
 #define WOW_BITMAP_NATIVE_FIXTURE_H
+#include "control-client/precomp.h"
 #include "wow_bitmap_bindings.h"
 HLOCAL WINAPI wow_fixture_bitmap_header_allocate(UINT flags, SIZE_T bytes);
 #undef UserLocalAlloc

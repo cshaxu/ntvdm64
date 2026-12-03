@@ -43,14 +43,15 @@ extern "C" {
 
 #if defined(USE_LPC6432)
 #error Unsupported excluded original configuration
+
+
+
 #else
-#line 50
 #define LPC_CLIENT_ID CLIENT_ID
 #define LPC_SIZE_T SIZE_T
 #define LPC_PVOID PVOID
 #define LPC_HANDLE HANDLE
 #endif
-#line 55
 
 
 typedef struct _PORT_MESSAGE {
@@ -133,8 +134,8 @@ typedef struct _PORT_DATA_INFORMATION {
 
 #if defined(USE_LPC6432)
 #error Unsupported excluded original configuration
+
 #endif
-#line 139
 
 typedef struct _LPC_CLIENT_DIED_MSG {
     PORT_MESSAGE PortMsg;

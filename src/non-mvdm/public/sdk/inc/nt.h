@@ -59,7 +59,7 @@ Revision History:
 #include <ntdef.h>
 
 #include <ntstatus.h>
-#line 60
+#include <ntkeapi.h>
 
 #if defined(_AMD64_)
 #line 63
@@ -73,7 +73,6 @@ Revision History:
 #else
 #error "no target defined"
 #endif // _AMD64_
-#line 73
 
 //
 //  Each NT Component that exports system call APIs to user programs
@@ -115,7 +114,6 @@ Revision History:
 #else
 #error "no target defined"
 #endif // _AMD64_
-#line 111
 
 #if defined (_MSC_VER)
 #if _MSC_VER >= 1200
@@ -127,4 +125,4 @@ Revision History:
 #endif
 #endif
 
-#endif // OPENNT_PRODUCT_NT_H
+#endif // NT_INCLUDED

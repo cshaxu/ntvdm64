@@ -46,8 +46,8 @@ Revision History:
 
 #if SMBDBG && SMBDBG1
 #error Unsupported SMB diagnostic or alignment profile
+
 #endif
-#line 51
 
 //
 // If __unaligned support is available, or if we're compiling for a
@@ -106,14 +106,15 @@ typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
 
 #if SMBDBG1
 #error Unsupported SMB diagnostic or alignment profile
+
+
+
 #else
-#line 113
 
 #define _USHORT( field ) USHORT field
 #define _ULONG( field ) ULONG field
 
 #endif
-#line 118
 
 //
 // Force misalignment of the following structures

@@ -25,7 +25,7 @@ Revision History:
 --*/
 
 #include "XactSrvP.h"
-#include "compat/include/remote_browser.h"       // Definition of I_BrowserServerEnum
+#include <lmbrowsr.h>       // Definition of I_BrowserServerEnum
 
 
 //
@@ -354,7 +354,191 @@ cleanup:
 
 } // XsNetServerEnum2
 
-#line 542
+
+NTSTATUS
+XsNetServerEnum3 (
+    API_HANDLER_PARAMETERS
+    )
+
+/*++
+
+Routine Description:
+
+    This routine handles a call to NetServerEnum.
+
+Arguments:
+
+    API_HANDLER_PARAMETERS - information about the API call. See
+        XsTypes.h for details.
+
+    Transport - The name of the transport provided to the API.
+
+Return Value:
+
+    NTSTATUS - STATUS_SUCCESS or reason for failure.
+
+--*/
+
+{
+    NET_API_STATUS status = NERR_Success;
+
+    PXS_NET_SERVER_ENUM_3 parameters = Parameters;
+    LPTSTR nativeDomain = NULL;             // Native parameters
+    LPTSTR nativeFirstNameToReturn = NULL;  // Native parameters
+    LPVOID outBuffer= NULL;
+    DWORD entriesRead;
+    DWORD totalEntries;
+    LPTSTR clientTransportName = NULL;
+    LPTSTR clientName = NULL;
+
+    DWORD entriesFilled = 0;                    // Conversion variables
+
+    API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
+
+    IF_DEBUG(SERVER) {
+        NetpKdPrint(( "XsNetServerEnum3: header at %lx, params at %lx, "
+                      "level %ld, buf size %ld\n",
+                      Header, parameters, SmbGetUshort( &parameters->Level ),
+                      SmbGetUshort( &parameters->BufLen )));
+    }
+
+    try {
+        //
+        // Translate parameters, check for errors.
+        //
+
+        if ( XsWordParamOutOfRange( parameters->Level, 0, 1 )) {
+
+            Header->Status = ERROR_INVALID_LEVEL;
+            goto cleanup;
+        }
+
+        XsConvertTextParameter(
+            nativeDomain,
+            (LPSTR)XsSmbGetPointer( &parameters->Domain )
+            );
+
+        XsConvertTextParameter(
+            nativeFirstNameToReturn,
+            (LPSTR)XsSmbGetPointer( &parameters->FirstNameToReturn )
+            );
+
+        clientTransportName = Header->ClientTransportName;
+
+        clientName = Header->ClientMachineName;
+
+        //
+        // Get the actual server information from the local 32-bit call. The
+        // native level is 100 or 101.
+        //
+
+        if (clientTransportName == NULL) {
+            status = NetServerEnumEx(
+                            NULL,
+                            100 + (DWORD)SmbGetUshort( &parameters->Level ),
+                            (LPBYTE *)&outBuffer,
+                            XsNativeBufferSize( SmbGetUshort( &parameters->BufLen )),
+                            &entriesRead,
+                            &totalEntries,
+                            SmbGetUlong( &parameters->ServerType ),
+                            nativeDomain,
+                            nativeFirstNameToReturn
+                            );
+
+            if ( !XsApiSuccess( status ) ) {
+                IF_DEBUG(API_ERRORS) {
+                    NetpKdPrint(( "XsNetServerEnum3: NetServerEnum failed: %X\n",
+                                  status ));
+                }
+                Header->Status = (WORD)status;
+                goto cleanup;
+            }
+
+            Header->Status = XsConvertServerEnumBuffer(
+                                  outBuffer,
+                                  entriesRead,
+                                  &totalEntries,
+                                  SmbGetUshort( &parameters->Level ),
+                                  (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
+                                  SmbGetUshort( &parameters->BufLen ),
+                                  &entriesFilled,
+                                  &Header->Converter);
+
+        } else {
+
+            Header->Status = I_BrowserServerEnumForXactsrv(
+                     clientTransportName,
+                     clientName,
+
+                     100 + SmbGetUshort( &parameters->Level ),
+                     SmbGetUshort( &parameters->Level ),
+
+                     (PVOID)XsSmbGetPointer( &parameters->Buffer ),
+                     SmbGetUshort( &parameters->BufLen ),
+                     XsNativeBufferSize( SmbGetUshort( &parameters->BufLen ) ),
+
+                     &entriesFilled,
+                     &totalEntries,
+
+                     SmbGetUlong( &parameters->ServerType ),
+                     nativeDomain,
+                     nativeFirstNameToReturn,
+
+                     &Header->Converter
+
+                     );
+
+
+            if (!XsApiSuccess( Header->Status )) {
+                IF_DEBUG(API_ERRORS) {
+                    NetpKdPrint(( "XsNetServerEnum3: I_BrowserServerEnum failed: %d\n", Header->Status));
+                }
+                goto cleanup;
+            }
+        }
+
+        if ( entriesFilled == 0 ) {
+            SmbPutUshort( &parameters->BufLen, 0 );
+        }
+
+        //
+        // Set up the response parameters.
+        //
+
+        SmbPutUshort( &parameters->EntriesRead, (WORD)entriesFilled );
+        SmbPutUshort( &parameters->TotalAvail, (WORD)totalEntries );
+
+cleanup:
+    ;
+    } except( EXCEPTION_EXECUTE_HANDLER ) {
+        Header->Status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
+    }
+
+    if ( outBuffer != NULL ) {
+        NetApiBufferFree( outBuffer );
+    }
+    NetpMemoryFree( nativeDomain );
+    NetpMemoryFree( nativeFirstNameToReturn );
+
+    //
+    // Determine return buffer size.
+    //
+
+    XsSetDataCount(
+        &parameters->BufLen,
+        SmbGetUshort( &parameters->Level ) == 0 ?
+                    Desc16_server_info_0 :
+                    Desc16_server_info_1,
+        Header->Converter,
+        entriesFilled,
+        Header->Status
+        );
+
+    return STATUS_SUCCESS;
+
+} // XsNetServerEnum3
+
+
 USHORT
 XsConvertServerEnumBuffer(
     IN LPVOID ServerEnumBuffer,
@@ -459,8 +643,11 @@ Return Value:
         (*TotalEntries) -= invalidEntries;
 #if DBG
 #error Unsupported excluded original configuration
+
+
+
+
 #endif
-#line 655
     }
 
     //

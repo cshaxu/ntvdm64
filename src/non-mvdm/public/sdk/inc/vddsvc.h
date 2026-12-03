@@ -56,9 +56,87 @@ Abstract:
 
 #ifndef i386
 #error Unsupported excluded original configuration
-#line 139
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 140
 
 
 /** Real function prototype declarations **/
@@ -92,9 +170,22 @@ MGetVdmPointer(
 
 #else
 #error Unsupported excluded original configuration
-#line 188
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 189
 
 
 /** Register manipulation functions **/
@@ -187,9 +278,76 @@ VOID    setMSW(USHORT);
 
 #else
 #error Unsupported excluded original configuration
-#line 350
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 351
 
 
 /* end of VDDSVC.H */

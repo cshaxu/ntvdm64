@@ -117,6 +117,8 @@ Revision History:
 
 #elif defined(_AMD64_)
 #error Unsupported excluded original configuration
+
+
 #elif defined(_ALPHA_)
 
 //
@@ -142,6 +144,5 @@ Revision History:
 #error "Unknown alignment requirements for align.h"
 
 #endif  // none of the above
-#line 147
 
 #endif  // _ALIGN_

@@ -309,8 +309,21 @@ if ($hasActivePacket) {
             ($reopenedTask -and $activeS -lt ($latestClosedS + 1)))) {
             throw "New numeric packet must allocate T$expectedTask S1, or reopen T$latestClosedTask at its next S."
         }
+        # Explicit owner admission can reserve the immediately preceding S
+        # in another worktree. This is not a closure or a general skip.
+        $parallelS = 0
+        $parallel = [regex]::Match($status, '(?m)^\| Parallel S Reservation \| M\d+ T(?<task>\d+) S(?<subtask>\d+); owner-authorized independent worktree; \[[^\]]+\]\(\.\./etc/evidence/[^)]+\.md\) \|$')
+        if ($parallel.Success) {
+            $parallelS = [int]$parallel.Groups['subtask'].Value
+            if ([int]$parallel.Groups['task'].Value -ne $activeTask -or
+                $parallelS -ne ($activeS - 1) -or
+                -not (Test-Path -LiteralPath (Join-Path $RepositoryRoot '.git') -PathType Leaf)) {
+                throw 'Parallel S reservation requires an independent linked worktree and its immediately preceding S.'
+            }
+        }
         if ($activeS -gt 1) {
             foreach ($priorS in 1..($activeS - 1)) {
+                if ($priorS -eq $parallelS) { continue }
                 $closureHeading = '(?ms)^## S' + $priorS + ' Closure Record\r?\n(?<body>.*?)(?=^## |\z)'
                 $closure = [regex]::Match($status, $closureHeading)
                 if (-not $closure.Success -or $closure.Groups['body'].Value -notmatch '\]\(\.\./etc/evidence/[^)]+\.md\)') {

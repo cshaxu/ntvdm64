@@ -114,8 +114,36 @@ Revision History:
 
 #else // DESC_CHAR_UNICODE is defined
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DESC_CHAR_UNICODE is defined
-#line 147
 
 //typedef DESC_CHAR * LPDESC;
 

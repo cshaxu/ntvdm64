@@ -8,3 +8,22 @@
 extern PVOID Ldt;
 PVOID *_imp__ExpLdt = &Ldt;
 #pragma comment(linker, "/alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12")
+
+/* In the product these callers import native USER32 from a separate module.
+ * The combined EXE also contains original USER implementations with the same
+ * public names. Preserve the native import cells rather than selecting those
+ * original implementations or suppressing duplicate-symbol diagnostics. */
+typedef INT_PTR (WINAPI *modal_a)(HINSTANCE, LPCSTR, HWND, DLGPROC, LPARAM);
+typedef INT_PTR (WINAPI *modal_w)(HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM);
+INT_PTR WINAPI wow_fixture_native_modal_a(HINSTANCE module, LPCSTR name, HWND parent,
+    DLGPROC procedure, LPARAM parameter)
+{
+    modal_a call = (modal_a)GetProcAddress(GetModuleHandleW(L"user32.dll"), "DialogBoxParamA");
+    return call ? call(module, name, parent, procedure, parameter) : -1;
+}
+INT_PTR WINAPI wow_fixture_native_modal_w(HINSTANCE module, LPCDLGTEMPLATEW resource,
+    HWND parent, DLGPROC procedure, LPARAM parameter)
+{
+    modal_w call = (modal_w)GetProcAddress(GetModuleHandleW(L"user32.dll"), "DialogBoxIndirectParamW");
+    return call ? call(module, resource, parent, procedure, parameter) : -1;
+}

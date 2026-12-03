@@ -571,8 +571,14 @@ BaseSrvFindSharedWowRecordByTaskId(
 
 #if 0  // deal with wow session id -- not needed
 #error Excluded unsupported original configuration
+
+
+
+
+
+
+
 #endif
-#line 580
 
       pWowRecord = pSharedWow->pWOWRecord;
 
@@ -817,7 +823,6 @@ BaseSrvGetNextVDMCommand(
 #if 0
 #error Excluded unsupported original configuration
 #endif
-#line 824
 
 
          pSharedWow->hConsole = b->ConsoleHandle;
@@ -825,7 +830,6 @@ BaseSrvGetNextVDMCommand(
 #if 0
 #error Excluded unsupported original configuration
 #endif
-#line 831
 
       }
       else { // this is not a pif -- find by a console handle then
@@ -2005,7 +2009,6 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
 #if 0
 #error Excluded unsupported original configuration
 #endif
-#line 2006
           // store the retrieved auth id
           pSharedWow->WowAuthId = ClientAuthId;
 
@@ -3425,8 +3428,14 @@ BaseSrvGetWOWTaskId(
 
 #if 0
 #error Excluded unsupported original configuration
+
+
+
+
+
+
+
 #endif
-#line 3433
 
           // examine all the records for this wow
 
@@ -3657,7 +3666,6 @@ BaseSrvUpdateVDMSequenceNumber (
 #if DEVL
 #error Excluded unsupported original configuration
 #endif
-#line 3661
        }
 
        LEAVE_WOW_CRITICAL();
@@ -3692,7 +3700,6 @@ BaseSrvUpdateVDMSequenceNumber (
 #if DEVL
 #error Excluded unsupported original configuration
 #endif
-#line 3695
        }
 
        RtlLeaveCriticalSection( &BaseSrvDOSCriticalSection );
@@ -4014,7 +4021,6 @@ IsClientSystem(
     return (fSystem);
 }
 
-/* DIVERGENCE(OPENNT-HOST-031): query the original command-wait event. */
 BOOL
 BaseSrvDOSWorkerWaitPending(
     IN HANDLE ConsoleHandle,
@@ -4039,7 +4045,6 @@ BaseSrvDOSWorkerWaitPending(
     return Pending;
 }
 
-/* DIVERGENCE(NON-MVDM-DIV-PROCESS-VIEW): original record layout provider. */
 #include "compat/include/base_process.h"
 static PCSR_PROCESS BaseProcessRecord(LIST_ENTRY *entry)
 {

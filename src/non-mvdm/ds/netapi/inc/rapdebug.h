@@ -51,8 +51,13 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
+
+
+
+
+
+
 #else
-#line 61
 
 #define DEBUG if (FALSE)
 

@@ -1,5 +1,13 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
 include(exports.cmake)
+# Native DLL export omitted from the current SDK import library.
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def"
+  CONTENT "LIBRARY NETAPI32.DLL\nEXPORTS\n    NetServerEnumEx\n" @ONLY)
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/netapi32-extra.lib"
+  COMMAND "${NTVDM_LIB}" /nologo /machine:x86
+    "/def:${CMAKE_BINARY_DIR}/generated/netapi32-extra.def"
+    "/out:${CMAKE_BINARY_DIR}/netapi32-extra.lib"
+  DEPENDS "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def" VERBATIM)
 set(base "${NTVDM_REPO}/src/mvdm-host/softpc.new/base")
 set(cvidc_tool "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-cvidc.exe")
 execute_process(COMMAND "${cvidc_tool}" "${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc"
@@ -55,4 +63,4 @@ ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc
 ntvdm_guest_memory_projection(guest-memory-coordination.c "#line 1960")
 ntvdm_guest_memory_projection(guest-memory-coordination-core.c "#define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK")
 ntvdm_source_projection(generated/base-request-owner.inc "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"
-  "/* DIVERGENCE(NON-MVDM-DIV-BASE-REQUEST)" "VOID\nAPIENTRY\nVDMOperationStarted" "" FALSE)
+  "void BaseDecodeVdmRequest(" "VOID\nAPIENTRY\nVDMOperationStarted" "#include \"compat/include/base_transport.h\"\n" FALSE)

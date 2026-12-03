@@ -9,6 +9,20 @@ tests alone cannot close an S. Ordinary P deliveries within an S retain their
 applicable targeted-test cadence. This supersedes plans that defer all Full
 verification to a later S; previously recorded closures remain historical facts.
 
+## S26 owner override: targeted batches
+
+Owner update 2026-12-02: S26 uses cached full build, independent dual-location
+publication, relevant targeted tests, commit and push for every remaining batch.
+Run Full only after all 99 initial audit files are complete; no ten-file Full
+checkpoints in S26. The in-progress P6 Full was stopped at owner direction;
+retain completed gates as evidence, not as a completed Full acceptance.
+This scoped override supersedes the checkpoint below for S26.
+
+Owner handoff update: S26 P22 integrates the independent branch into main and
+requires one cached full build, shared dual publication and Full checkpoint
+before commit/push. Subsequent ordinary S26 batches retain targeted tests.
+
+
 ## Production-file Full checkpoint
 
 Run Full after changes to ten distinct production code files have accumulated
@@ -153,6 +167,16 @@ preceding numeric T without declaring it closed. Record `Parallel Task
 Reservation` in Current and link the inspected worktree, revision and actual
 state in the admission evidence. Only the next number at S1 is admitted by
 this exception; it never creates a second local active packet.
+
+## Owner-authorized parallel S worktrees
+
+Owner direction2026-12-02 explicitly admits S26 in an independent linked
+worktree while S25 remains active in the main worktree. Each worktree retains
+one local active packet. The later packet records a `Parallel S Reservation`
+for the immediately preceding S and links admission evidence. This does not
+close that S, waive verification, or authorize merging/shared publication.
+All other preceding S closure records remain required. Integration waits for
+owner instruction after the preceding work completes.
 
 ## Active S Packet
 

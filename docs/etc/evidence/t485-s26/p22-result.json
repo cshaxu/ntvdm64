@@ -1,0 +1,91 @@
+{
+  "unrelatedChanges": "WOW performance proposal/evidence/index are preserved outside this delivery",
+  "full": {
+    "isolatedPackageId": "331C9842-2364-4DF5-9713-248EB6E023ED",
+    "script": "build/t485-s26/p22/full.ps1",
+    "status": "passed",
+    "equivalentImages": 13,
+    "exit": 0,
+    "gates": 33,
+    "passed": 33,
+    "results": "build/t485-s26/p22/full/completed-gates.json",
+    "resultsSha256": "9EA248169EADCBA0BCE144129F37898A6DD4084F71D2C8641ACA1ED13F27A437"
+  },
+  "parents": [
+    "4a71661c70955f278d462aef3ceb570be8f57528",
+    "f57030b94bb1c7262443d1e4626d5d6927d7c614"
+  ],
+  "buildExit": 0,
+  "remoteBranchRetained": "codex/t485-s26-non-mvdm",
+  "batch": "T485 S26 P22",
+  "worktreeRemoval": "pending after merged commit/push",
+  "progress": {
+    "next": "src/non-mvdm/windows/core/ntuser/client/dlgbegin.c",
+    "actualReducedPoints": 165,
+    "total": 99,
+    "reviewed": 54,
+    "actualReducedLines": 4118
+  },
+  "preservation": {
+    "destination": "O:/repos.hobby/ntvdm64/build/t485-s26",
+    "hashesMatch": true,
+    "source": "O:/.codex/worktrees/t485-s26-non-mvdm/ntvdm64/build/t485-s26",
+    "files": 9167,
+    "bytes": 648396711.0,
+    "checked": "2026-12-02T19:16:49.1234436-08:00"
+  },
+  "purpose": "Integrate independent S26 into main; full delivery and safe worktree retirement",
+  "census": {
+    "points": 2087,
+    "added": 6783.0,
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 641,
+        "nonerror_identical": 898,
+        "nonerror_points": 1374,
+        "nonerror_lines": 6446
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 175,
+        "nonerror_identical": 210,
+        "nonerror_points": 713,
+        "nonerror_lines": 28790
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "deleted": 28453.0,
+    "unresolved": 0
+  },
+  "publication": {
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ],
+    "images": 13,
+    "packageId": "9F7DE1EB-FED7-4F23-8A01-78AC205BEDE2",
+    "exit": 0,
+    "hashChecks": 26
+  },
+  "nativeControls": {
+    "exit": 0,
+    "sha256": "D9EDB839C9AFB5E5958859F6AFD646D90AA5486494B40B6499C2D928CCD2727C",
+    "failed": 0,
+    "evidence": "build/t485-s26/p22/native-controls/result.json",
+    "cases": 42
+  },
+  "status": "Verified; merge commit and worktree retirement pending",
+  "evidenceHashes": {
+    "build/t485-s26-handoff/preserved-files.csv": "75BF52AE1089BBB7341F5632C3EE48FD4EF4E5AA619AB36E74C00B7D1CF3EC7C",
+    "build/t485-s26/p22/publication.json": "0A3E8C9EA60D48A3C99F8667342B6E090568399FEB087EBA448158C250DB9A16",
+    "build/t485-s26/p22/full.log": "AD065747733D0198F62767ECE906B2D4B103EA60D5DB963E64AE7EFAC9ACF93F",
+    "build/t485-s26/p22/build.log": "45B2E0B565C191C464913C647FC5A9D06CDA97A26CDB94ECA9B26782F7D66656"
+  }
+}

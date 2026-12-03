@@ -3815,8 +3815,45 @@ BOOL APIENTRY EngEnumForms(
 
 #if defined(_X86_) && !defined(USERMODE_DRIVER)
 #error Unsupported excluded original configuration
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 3857
 
     // any platform that has support for floats in the kernel
 
@@ -3856,7 +3893,6 @@ BOOL APIENTRY EngEnumForms(
     #define   FLOATOBJ_LessThan(pf,pf1)         (*(pf) <  *(pf1))
 
 #endif // _FLOATOBJ_
-#line 3896
 
 #if defined(USERMODE_DRIVER)
 

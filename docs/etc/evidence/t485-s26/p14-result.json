@@ -1,0 +1,969 @@
+{
+  "batch": "T485 S26 P14",
+  "publication": {
+    "HashChecks": 26,
+    "PackageId": "CC2DB46A-37F2-4FB0-9733-467ACB1237C2",
+    "Count": 13,
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Runtime": "O:\\tmp\\n6B9"
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "ce13e8fe061c10e055e82bb5650a4dece7cf418a7a62c0f61d1c3ba61c122444"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\NTVDMD.DLL",
+      "sha256": "ce13e8fe061c10e055e82bb5650a4dece7cf418a7a62c0f61d1c3ba61c122444"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "94cb9125eccdf269cd1e90e8a64bb6e620878f7a1258b16f987d708785172997"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\VJOY.DLL",
+      "sha256": "94cb9125eccdf269cd1e90e8a64bb6e620878f7a1258b16f987d708785172997"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "bd108443b852fa3cd52f3edc412043bcaafc1e751dc43954f4abc8142b8bff90"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\VCDEX.DLL",
+      "sha256": "bd108443b852fa3cd52f3edc412043bcaafc1e751dc43954f4abc8142b8bff90"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "f9765f3113431343ea90de0e192050a79193084ae2bf5153281b472428976948"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\run16.exe",
+      "sha256": "f9765f3113431343ea90de0e192050a79193084ae2bf5153281b472428976948"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "e537b8b66fb7f2adb56844f786bb0234fb498fc720f80dfe30fd3241d4703a4b"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\ntsrv.exe",
+      "sha256": "e537b8b66fb7f2adb56844f786bb0234fb498fc720f80dfe30fd3241d4703a4b"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "577f208e26332e40b706e54029ec429904e497e9ac0bf5bdf10dcca68a820d16"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\ntcon.exe",
+      "sha256": "577f208e26332e40b706e54029ec429904e497e9ac0bf5bdf10dcca68a820d16"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "30bbcc11f57d95e0dcde65508e393fcbdca50cfe6923acbcb986ddb04291d167"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\ntvdm.exe",
+      "sha256": "30bbcc11f57d95e0dcde65508e393fcbdca50cfe6923acbcb986ddb04291d167"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "e8e00c3380ac663a8cd426177125aa0ac4a8b8d269a419bc47ad47efdbcbe941"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\ntvwm.exe",
+      "sha256": "e8e00c3380ac663a8cd426177125aa0ac4a8b8d269a419bc47ad47efdbcbe941"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "bda3a50d66d2da7bb0659496d96ba3d001d166d399568c6d37d7629fb919f982"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\ntmon.exe",
+      "sha256": "bda3a50d66d2da7bb0659496d96ba3d001d166d399568c6d37d7629fb919f982"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "ebc37aebbd2f02a844955e02f372f7511bcfec3cf4955e1e083aca9ac61df3cd"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\WOW32.DLL",
+      "sha256": "ebc37aebbd2f02a844955e02f372f7511bcfec3cf4955e1e083aca9ac61df3cd"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "5d29788d5d869e3070d15bb84beafa2c8c2e14642a3e992ab9ed30d0bc7bca17"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\VDMREDIR.DLL",
+      "sha256": "5d29788d5d869e3070d15bb84beafa2c8c2e14642a3e992ab9ed30d0bc7bca17"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "c46a421806a967d34836074ed2a77c349498650f90a6e55c401004dbe2916199"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\nthook32.dll",
+      "sha256": "c46a421806a967d34836074ed2a77c349498650f90a6e55c401004dbe2916199"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "c4503d793613b661e929e13c9bbd8cff209efe08ef87728258323479d02ff564"
+    },
+    {
+      "path": "O:\\tmp\\n6B9\\system32\\nthook64.dll",
+      "sha256": "c4503d793613b661e929e13c9bbd8cff209efe08ef87728258323479d02ff564"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 173,
+        "nonerror_identical": 208,
+        "different": 74,
+        "points": 732,
+        "lines": 29813
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 815,
+        "nonerror_identical": 1107,
+        "different": 248,
+        "points": 2101,
+        "lines": 36238
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "9d77763c97cb5563a2e49e93c7a2721fff5de10c"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 173,
+      "nonerror_identical": 208,
+      "different": 74,
+      "points": 732,
+      "lines": 29887
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 815,
+      "nonerror_identical": 1107,
+      "different": 248,
+      "points": 2101,
+      "lines": 36312
+    }
+  },
+  "actualCodeReduction": {
+    "points": 0,
+    "lines": 74
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 146,
+    "lines": 3095
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "abiExit": 0,
+  "classFixtures": [
+    {
+      "case": "class-client",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_XP_CLASS_LIMITS colors=6 shadow=1 invalid_color=1 errors=0\nWOW_CLASS_CLIENT errors=0 version_calls=41 version_domains=5 server_owner=1 cpd=2\n"
+    },
+    {
+      "case": "class-query",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_CLASS_QUERY errors=0 queries=6 logical=1 native=1\nWOW_CLASS_COMMIT errors=0 publications=3 rollback=1 original_task=1\n"
+    },
+    {
+      "case": "class-procedure",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_DESKTOP_FNID_CCPU value=029d adjacent=0 root=1\nWOW_CLASS_NAME_CCPU copied=1 rebase=1 bytes=14\nWOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\nWOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\nWOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\nWOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\nWOW_REMOVED_MESSAGE_CCPU consumed_once=1 restored=1 no_replay=1\nWOW_RESOURCE_EXECUTION_SCOPE ready=1 restored=1 no_scheduler=1\nWOW_ORIGINAL_MENU_ENTRY_CCPU create=1 popup=1 registered=1\nWOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1\nWOW_MENU_MESSAGE_CCPU borrowed=1 detached=1 terminal=1 invalid_passthrough=1\nWOW_SYSTEM_MENU_CCPU borrowed=1 observer_preserved=1 revert_retired=1\nWOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_published=1 detached_published=1\nWOW_MENU_NATIVE_RETURN_CCPU default_close=1 dispatch_close=1 retired=1 lock_restored=1\nWOW_MENU_CREATION_ROLLBACK_CCPU result=1 modes=2\nWOW_NATIVE_MENU_ENTRY_CCPU result=1\nWOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1\nWOW_CLIENT_CONTEXT_CCPU versions=2 suspended=1 retired=1 alias=1 rejected=2 shared=unchanged errors=0\nWOW_CLASS_COMMIT_CCPU errors=0 cases=2 original_words=1 original_task=1 released=1\nWOW_DESKTOP_QUERY_CCPU errors=0 single_root=1 class_name=1 retained=1 idempotent=1\nWOW_CLASS_LIFETIME_VIEW phase=before-native-classes hwnd=015b0c46 live=1 class=#32769 next=00000000 parent=00000000 child=00000000 owner=00000000\nWOW_MANAGED_REUSE_CASE mode=0 attempts=1 old=00960b0a new=00970b0a\nWOW_MANAGED_REUSE_CASE mode=1 attempts=1 old=00980b0a new=00990b0a\nWOW_MANAGED_SLOT_REUSE_CCPU errors=0 creation=1 null_class=1 retained=1 released=1\nWOW_TERMINAL_NATIVE_TARGET hwnd=046B07CE target=005d5cc0 classA=774C9720 classW=774C9730 fnid=0000 cleanup=00000000\nWOW_TERMINAL_NATIVE_PROVIDER module=O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\t485-s26\\p14\\class-procedure\\fixture.exe rva=00055cc0\nWOW_TERMINAL_PREPARE_CCPU errors=0 dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1\nWOW_DIALOG_CACHE_CCPU errors=0 nested_destroy=1 released=1\nWOW_NATIVE_CREATE_CCPU errors=0 forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1\nWOW_CLASS_ALLOCATION before=6172672 after=6172672\nWOW_UNOWNED_VIEW_CCPU errors=0 foreign_root=1 local_unowned=1 class_guard=1 native_untouched=1 released=1\nWOW_CLASS_MEMBERSHIP_COPY_CCPU errors=0 phases=4 owned=2 nonowned=2 page_crossing=1 invalid_name=1\nWOW_VIEW_PROMOTION_CCPU errors=0 same_backing=1 words=1 stale_rejected=1 ownership=1 released=1\nWOW_NATIVE_CLASS_WND_OWNER_CCPU errors=0 same_class=1 same_generation=1 managed_retirement=1 modes=2\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=0 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_NATIVE_FIRST_SUBCLASS_CCPU errors=0 existing_subclass=1 callback_double=1 rollback_retry=1 identity_retained=1\nWOW_CLASS_RELEASE_CCPU errors=0 live_rejected=1 borrowed_safe=1 no_resurrection=1 reclaimed=1\nWOW_CLASS_REFERENCE_SET_CCPU errors=0 classes=32 live=16 retired_borrowed=16 retained=1 reclaimed=1\nWOW_VIEW_RETIREMENT_CCPU errors=0 nested_borrow=1 class_guard=1 consumed_once=1 released=1\nWOW_DEAD_GRAPH_CCPU errors=0 atomic=1 live_guard=1 retained=1 released=1\nWOW_GRAPH_DUPLICATE_SLOT_CCPU errors=0 no_publication=1 released=1\nWOW_GRAPH_PREPARATION_CCPU errors=0 descriptor_failure=1 missing_desktop=1 unpublished=1 released=1\nWOW_VIEW_WORDS_CCPU errors=0 same_alias=1 creator_words=1 duplicate_safe=1 nested_retirement=1\nWOW_SAME_SCOPE_GRAPH_MUTATION errors=0 create_destroy=1 alias_stable=1 nested_publication=1 existing_state_validation=1\nWOW_NATIVE_CLASS_CCPU errors=0 projected=9 owned_handle=1 native_pointers=0 released=1\nWOW_CONTROL_NATIVE_RETURN_CCPU errors=0 paint=1 scroll=1 caret=1 lock=1\nWOW_GRAPH_MUTATION_GROUP_CCPU errors=0 class=1 scroll=1 bars=1 iconic=1 popups=1 invalid=1\nWOW_RETURNED_WINDOWS_CCPU errors=0 parent=1 owner=1 numeric=1 previous=1 capture=1 dead=1\nWOW_MESSAGE_OPERANDS_CCPU errors=0 typed=1 numeric=1 menu=1 position=1 nested=1\nWOW_GRAPH_NATIVE_MUTATION_CCPU errors=0 child_id=1 reparent=1 deferred_geometry=1\nWOW_IMMUTABLE_CARRIERS callbacks=3 full=1 zero16=1 signed16=1 live=1\nWOW_TERMINAL_RETRY_CCPU errors=0 property_removed=1 table_retained=1 native_gone=1 released=1\nWOW_TERMINAL_MULTI_ERROR errors=0 low=1168 high=5023 later_reclaimed=1\nWOW_WINDOW_BORROW_CCPU errors=0 normal=1 exception=1\nWOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4\nWOW_CLASS_PROCEDURE errors=0 callbacks=40\nWOW_DOMAIN_EXIT_WITNESS hwnd=011b09c6 prior=00000000\nWOW_DOMAIN_EXIT_STORAGE backing=00221000 existing=00000000\nWOW_PAGE_DOMAIN_LIFECYCLE_OK\n"
+    },
+    {
+      "case": "class-lifetime",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "WOW_WINDOW_CLASS_SHARED_LIFETIME errors=0 callbacks=1 native_failure_retains_node=32\n"
+    }
+  ],
+  "guestControls": {
+    "records": [
+      {
+        "phase": 0,
+        "errors": 0,
+        "created": 0,
+        "button": 0,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 1,
+        "errors": 0,
+        "created": 2,
+        "button": 1,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 2,
+        "errors": 0,
+        "created": 3,
+        "button": 1,
+        "single": 1,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 3,
+        "errors": 0,
+        "created": 4,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 4,
+        "errors": 0,
+        "created": 8,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 0
+      },
+      {
+        "phase": 5,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 6,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 7,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 8,
+        "errors": 0,
+        "created": 13,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 2,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      }
+    ],
+    "wow": "88DC1367A765A87AEE59F8C307D59C1850BF5707BE8E4EE0ADFBEA6BC493F30D",
+    "package": "2D10DE94CFEB9AD9D7B11503BE864AEE34ADA4B4AF40C00CE7443A95FD682DF4",
+    "pass": true,
+    "worker": "97FC143754B44282C6CEA7D3106D071E1F55C48F7393D6F6E1A346EE11A19610"
+  },
+  "reviewedFiles": 47,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 301,
+  "initialRows": 881,
+  "replacementPoints": 4,
+  "restoredVerified": 150,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 152,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 580,
+  "limits": [
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files."
+  ],
+  "attempts": [
+    "Full-file original restore compiled but failed final linking in four preserved attempts, including explicit OPT:REF and GL/LTCG. That0/0 candidate is withdrawn. Final source retains one evidence-backed private USER function-region omission and restores74lines."
+  ],
+  "lineProof": {
+    "checked": [
+      {
+        "physical": 12,
+        "logical": 12,
+        "original": 12,
+        "text": "#include \"precomp.h\""
+      },
+      {
+        "physical": 13,
+        "logical": 13,
+        "original": 13,
+        "text": "#pragma hdrstop"
+      },
+      {
+        "physical": 21,
+        "logical": 21,
+        "original": 21,
+        "text": "CONST BYTE afClassDWord[] = {"
+      },
+      {
+        "physical": 22,
+        "logical": 22,
+        "original": 22,
+        "text": "     FIELD_SIZE(CLS, spicnSm),          // GCL_HICONSM       (-34)"
+      },
+      {
+        "physical": 24,
+        "logical": 24,
+        "original": 24,
+        "text": "     FIELD_SIZE(CLS, atomNVClassName),    // GCW_ATOM          (-32)"
+      },
+      {
+        "physical": 30,
+        "logical": 30,
+        "original": 30,
+        "text": "     FIELD_SIZE(CLS, style),            // GCL_STYLE         (-26)"
+      },
+      {
+        "physical": 32,
+        "logical": 32,
+        "original": 32,
+        "text": "     FIELD_SIZE(CLS, lpfnWndProc),      // GCL_WNDPROC       (-24)"
+      },
+      {
+        "physical": 36,
+        "logical": 36,
+        "original": 36,
+        "text": "     FIELD_SIZE(CLS, cbclsExtra),       // GCL_CBCLSEXTRA    (-20)"
+      },
+      {
+        "physical": 38,
+        "logical": 38,
+        "original": 38,
+        "text": "     FIELD_SIZE(CLS, cbwndExtra),       // GCL_CBWNDEXTRA    (-18)"
+      },
+      {
+        "physical": 40,
+        "logical": 40,
+        "original": 40,
+        "text": "     FIELD_SIZE(CLS, hModule),          // GCL_HMODULE       (-16)"
+      },
+      {
+        "physical": 42,
+        "logical": 42,
+        "original": 42,
+        "text": "     FIELD_SIZE(CLS, spicn),            // GCL_HICON         (-14)"
+      },
+      {
+        "physical": 44,
+        "logical": 44,
+        "original": 44,
+        "text": "     FIELD_SIZE(CLS, spcur),            // GCL_HCURSOR       (-12)"
+      },
+      {
+        "physical": 46,
+        "logical": 46,
+        "original": 46,
+        "text": "     FIELD_SIZE(CLS, hbrBackground),    // GCL_HBRBACKGROUND (-10)"
+      },
+      {
+        "physical": 48,
+        "logical": 48,
+        "original": 48,
+        "text": "     FIELD_SIZE(CLS, lpszMenuName)      // GCL_HMENUNAME      (-8)"
+      },
+      {
+        "physical": 51,
+        "logical": 51,
+        "original": 51,
+        "text": "CONST BYTE aiClassOffset[] = {"
+      },
+      {
+        "physical": 52,
+        "logical": 52,
+        "original": 52,
+        "text": "    FIELD_OFFSET(CLS, spicnSm),         // GCL_HICONSM"
+      },
+      {
+        "physical": 54,
+        "logical": 54,
+        "original": 54,
+        "text": "    FIELD_OFFSET(CLS, atomNVClassName), // GCW_ATOM"
+      },
+      {
+        "physical": 60,
+        "logical": 60,
+        "original": 60,
+        "text": "    FIELD_OFFSET(CLS, style),           // GCL_STYLE"
+      },
+      {
+        "physical": 62,
+        "logical": 62,
+        "original": 62,
+        "text": "    FIELD_OFFSET(CLS, lpfnWndProc),     // GCL_WNDPROC"
+      },
+      {
+        "physical": 66,
+        "logical": 66,
+        "original": 66,
+        "text": "    FIELD_OFFSET(CLS, cbclsExtra),      // GCL_CBCLSEXTRA"
+      },
+      {
+        "physical": 68,
+        "logical": 68,
+        "original": 68,
+        "text": "    FIELD_OFFSET(CLS, cbwndExtra),      // GCL_CBWNDEXTRA"
+      },
+      {
+        "physical": 70,
+        "logical": 70,
+        "original": 70,
+        "text": "    FIELD_OFFSET(CLS, hModule),         // GCL_HMODULE"
+      },
+      {
+        "physical": 72,
+        "logical": 72,
+        "original": 72,
+        "text": "    FIELD_OFFSET(CLS, spicn),           // GCL_HICON"
+      },
+      {
+        "physical": 74,
+        "logical": 74,
+        "original": 74,
+        "text": "    FIELD_OFFSET(CLS, spcur),           // GCL_HCURSOR"
+      },
+      {
+        "physical": 76,
+        "logical": 76,
+        "original": 76,
+        "text": "    FIELD_OFFSET(CLS, hbrBackground),   // GCL_HBRBACKGROUND"
+      },
+      {
+        "physical": 78,
+        "logical": 78,
+        "original": 78,
+        "text": "    FIELD_OFFSET(CLS, lpszMenuName)     // GCL_MENUNAME"
+      },
+      {
+        "physical": 84,
+        "logical": 84,
+        "original": 84,
+        "text": "#define INDEX_OFFSET GCLP_HICONSM"
+      },
+      {
+        "physical": 94,
+        "logical": 351,
+        "original": 351,
+        "text": "                  name."
+      },
+      {
+        "physical": 103,
+        "logical": 360,
+        "original": 360,
+        "text": "LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR *lpDllName, BOOL bIsANSI)"
+      },
+      {
+        "physical": 105,
+        "logical": 362,
+        "original": 362,
+        "text": "    int cbSrc;"
+      },
+      {
+        "physical": 106,
+        "logical": 363,
+        "original": 363,
+        "text": "    int cbDst;"
+      },
+      {
+        "physical": 107,
+        "logical": 364,
+        "original": 364,
+        "text": "    UNICODE_STRING UnicodeClassName;"
+      },
+      {
+        "physical": 108,
+        "logical": 365,
+        "original": 365,
+        "text": "    ACTIVATION_CONTEXT_SECTION_KEYED_DATA acskd;"
+      },
+      {
+        "physical": 109,
+        "logical": 366,
+        "original": 366,
+        "text": "    ACTIVATION_CONTEXT_DATA_WINDOW_CLASS_REDIRECTION UNALIGNED * pRedirEntry;"
+      },
+      {
+        "physical": 110,
+        "logical": 367,
+        "original": 367,
+        "text": "    LPWSTR lpClassNameRet; "
+      },
+      {
+        "physical": 111,
+        "logical": 368,
+        "original": 368,
+        "text": "    LPWSTR pwstr;"
+      },
+      {
+        "physical": 112,
+        "logical": 369,
+        "original": 369,
+        "text": "    ULONG strLength;"
+      },
+      {
+        "physical": 113,
+        "logical": 370,
+        "original": 370,
+        "text": "    LPWSTR Buffer;"
+      },
+      {
+        "physical": 114,
+        "logical": 371,
+        "original": 371,
+        "text": "    NTSTATUS Status;"
+      },
+      {
+        "physical": 119,
+        "logical": 376,
+        "original": 376,
+        "text": "    Buffer = UserLocalAlloc(0, MAX_ATOM_LEN * sizeof(WCHAR));"
+      },
+      {
+        "physical": 120,
+        "logical": 377,
+        "original": 377,
+        "text": "    if (Buffer == NULL) {"
+      },
+      {
+        "physical": 121,
+        "logical": 378,
+        "original": 378,
+        "text": "        return NULL;"
+      },
+      {
+        "physical": 127,
+        "logical": 384,
+        "original": 384,
+        "text": "    if (IS_PTR(lpClassName)) {"
+      },
+      {
+        "physical": 131,
+        "logical": 388,
+        "original": 388,
+        "text": "        if (bIsANSI) {"
+      },
+      {
+        "physical": 135,
+        "logical": 392,
+        "original": 392,
+        "text": "            cbSrc = strlen((LPSTR)lpClassName) + 1;"
+      },
+      {
+        "physical": 136,
+        "logical": 393,
+        "original": 393,
+        "text": "            RtlMultiByteToUnicodeN(Buffer,"
+      },
+      {
+        "physical": 137,
+        "logical": 394,
+        "original": 394,
+        "text": "                    MAX_ATOM_LEN * sizeof(WCHAR), &cbDst,"
+      },
+      {
+        "physical": 138,
+        "logical": 395,
+        "original": 395,
+        "text": "                    (LPSTR)lpClassName, cbSrc);"
+      },
+      {
+        "physical": 143,
+        "logical": 400,
+        "original": 400,
+        "text": "            cbSrc = min (wcslen(lpClassName) + 1, MAX_ATOM_LEN);"
+      },
+      {
+        "physical": 144,
+        "logical": 401,
+        "original": 401,
+        "text": "            cbSrc *= sizeof(WCHAR);"
+      },
+      {
+        "physical": 145,
+        "logical": 402,
+        "original": 402,
+        "text": "            RtlCopyMemory(Buffer, lpClassName, cbSrc);"
+      },
+      {
+        "physical": 150,
+        "logical": 407,
+        "original": 407,
+        "text": "        RtlInitUnicodeString(&UnicodeClassName, Buffer);"
+      },
+      {
+        "physical": 155,
+        "logical": 412,
+        "original": 412,
+        "text": "        UnicodeClassName.MaximumLength = (USHORT)(MAX_ATOM_LEN * sizeof(WCHAR));"
+      },
+      {
+        "physical": 156,
+        "logical": 413,
+        "original": 413,
+        "text": "        UnicodeClassName.Buffer = Buffer;"
+      },
+      {
+        "physical": 157,
+        "logical": 414,
+        "original": 414,
+        "text": "        UnicodeClassName.Length = (USHORT)NtUserGetAtomName((ATOM)lpClassName, &UnicodeClassName) * sizeof(WCHAR);"
+      },
+      {
+        "physical": 159,
+        "logical": 416,
+        "original": 416,
+        "text": "        if (!UnicodeClassName.Length) {"
+      },
+      {
+        "physical": 160,
+        "logical": 417,
+        "original": 417,
+        "text": "            lpClassNameRet = NULL;"
+      },
+      {
+        "physical": 161,
+        "logical": 418,
+        "original": 418,
+        "text": "            goto Free_Buffer;"
+      },
+      {
+        "physical": 168,
+        "logical": 425,
+        "original": 425,
+        "text": "    RtlZeroMemory(&acskd, sizeof(acskd));"
+      },
+      {
+        "physical": 169,
+        "logical": 426,
+        "original": 426,
+        "text": "    acskd.Size = sizeof(acskd);"
+      },
+      {
+        "physical": 171,
+        "logical": 428,
+        "original": 428,
+        "text": "    Status = RtlFindActivationContextSectionString("
+      },
+      {
+        "physical": 172,
+        "logical": 429,
+        "original": 429,
+        "text": "        0,"
+      },
+      {
+        "physical": 173,
+        "logical": 430,
+        "original": 430,
+        "text": "        NULL,"
+      },
+      {
+        "physical": 174,
+        "logical": 431,
+        "original": 431,
+        "text": "        ACTIVATION_CONTEXT_SECTION_WINDOW_CLASS_REDIRECTION,"
+      },
+      {
+        "physical": 175,
+        "logical": 432,
+        "original": 432,
+        "text": "        &UnicodeClassName,"
+      },
+      {
+        "physical": 176,
+        "logical": 433,
+        "original": 433,
+        "text": "        &acskd);"
+      },
+      {
+        "physical": 180,
+        "logical": 437,
+        "original": 437,
+        "text": "    if ((Status == STATUS_SXS_SECTION_NOT_FOUND) ||"
+      },
+      {
+        "physical": 181,
+        "logical": 438,
+        "original": 438,
+        "text": "        (Status == STATUS_SXS_KEY_NOT_FOUND)) {"
+      },
+      {
+        "physical": 182,
+        "logical": 439,
+        "original": 439,
+        "text": "        lpClassNameRet = (LPWSTR)lpClassName;"
+      },
+      {
+        "physical": 189,
+        "logical": 446,
+        "original": 446,
+        "text": "    if (!NT_SUCCESS(Status) || "
+      },
+      {
+        "physical": 190,
+        "logical": 447,
+        "original": 447,
+        "text": "        acskd.DataFormatVersion != ACTIVATION_CONTEXT_DATA_WINDOW_CLASS_REDIRECTION_FORMAT_WHISTLER) {"
+      },
+      {
+        "physical": 192,
+        "logical": 449,
+        "original": 449,
+        "text": "        lpClassNameRet = NULL;"
+      },
+      {
+        "physical": 196,
+        "logical": 453,
+        "original": 453,
+        "text": "    pRedirEntry = (PACTIVATION_CONTEXT_DATA_WINDOW_CLASS_REDIRECTION) acskd.Data;"
+      },
+      {
+        "physical": 198,
+        "logical": 455,
+        "original": 455,
+        "text": "    UserAssert(pRedirEntry);"
+      },
+      {
+        "physical": 200,
+        "logical": 457,
+        "original": 457,
+        "text": "    pwstr = (LPWSTR)(((ULONG_PTR) pRedirEntry) + pRedirEntry->VersionSpecificClassNameOffset);"
+      },
+      {
+        "physical": 201,
+        "logical": 458,
+        "original": 458,
+        "text": "    strLength = pRedirEntry->VersionSpecificClassNameLength + sizeof(WCHAR);"
+      },
+      {
+        "physical": 202,
+        "logical": 459,
+        "original": 459,
+        "text": "    if (lpDllName) {"
+      },
+      {
+        "physical": 206,
+        "logical": 463,
+        "original": 463,
+        "text": "    UserAssert(pwstr);"
+      },
+      {
+        "physical": 207,
+        "logical": 464,
+        "original": 464,
+        "text": "    UserAssert(strLength <= MAX_ATOM_LEN * sizeof(WCHAR));"
+      },
+      {
+        "physical": 211,
+        "logical": 468,
+        "original": 468,
+        "text": "    if (bIsANSI) {"
+      },
+      {
+        "physical": 212,
+        "logical": 469,
+        "original": 469,
+        "text": "        RtlUnicodeToMultiByteN((LPSTR)pClassVerName,"
+      },
+      {
+        "physical": 213,
+        "logical": 470,
+        "original": 470,
+        "text": "                MAX_ATOM_LEN, &cbDst,"
+      },
+      {
+        "physical": 214,
+        "logical": 471,
+        "original": 471,
+        "text": "                pwstr, strLength);"
+      },
+      {
+        "physical": 219,
+        "logical": 476,
+        "original": 476,
+        "text": "        RtlCopyMemory(pClassVerName, pwstr, strLength);"
+      },
+      {
+        "physical": 224,
+        "logical": 481,
+        "original": 481,
+        "text": "    lpClassNameRet = pClassVerName;"
+      },
+      {
+        "physical": 226,
+        "logical": 483,
+        "original": 483,
+        "text": "Free_Buffer: "
+      },
+      {
+        "physical": 230,
+        "logical": 487,
+        "original": 487,
+        "text": "    UserLocalFree(Buffer);"
+      },
+      {
+        "physical": 231,
+        "logical": 488,
+        "original": 488,
+        "text": "    return lpClassNameRet;"
+      }
+    ],
+    "mismatches": []
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "batch": "T485 S26 P18",
+  "publication": {
+    "HashChecks": 26,
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Runtime": "O:\\tmp\\nF5F",
+    "Count": 13,
+    "PackageId": "65B4440F-B2A0-4690-86F7-6ECA09AD3062"
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "95e29d0f8adbf02c493cc5ef88039f1bc614b2f165bf8a49eb8dbdf45edcc4b4"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\NTVDMD.DLL",
+      "sha256": "95e29d0f8adbf02c493cc5ef88039f1bc614b2f165bf8a49eb8dbdf45edcc4b4"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "d195d78c9a214eb80a79f205977c719669e1e534e9fd459ef20d3ca371d60324"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\VJOY.DLL",
+      "sha256": "d195d78c9a214eb80a79f205977c719669e1e534e9fd459ef20d3ca371d60324"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "ead701ae2dce10647852888bf1594993343fbf8d6587bb104c1fc9e3dc546f63"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\VCDEX.DLL",
+      "sha256": "ead701ae2dce10647852888bf1594993343fbf8d6587bb104c1fc9e3dc546f63"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "5506b09472467874eee648909a9ff98677ea00208759706ad965bc72564e9aff"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\run16.exe",
+      "sha256": "5506b09472467874eee648909a9ff98677ea00208759706ad965bc72564e9aff"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "d0f489617fd835b318da4465b568c94b77ac903dd5eea2f0adb04a566aafaafc"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\ntsrv.exe",
+      "sha256": "d0f489617fd835b318da4465b568c94b77ac903dd5eea2f0adb04a566aafaafc"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "d84b3791d8e92fed62ecbc02bea6196773edd102f807ff9284c71109573a5895"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\ntcon.exe",
+      "sha256": "d84b3791d8e92fed62ecbc02bea6196773edd102f807ff9284c71109573a5895"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "e39267d13a93d248fe5bf9ba75a3076d3c4fd2a944c87c6aa60293cea3c289a0"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\ntvdm.exe",
+      "sha256": "e39267d13a93d248fe5bf9ba75a3076d3c4fd2a944c87c6aa60293cea3c289a0"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "d76d6414e93d1290bbcd35dfcba0c660fadbc375a4487cb4677309352746e1a7"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\ntvwm.exe",
+      "sha256": "d76d6414e93d1290bbcd35dfcba0c660fadbc375a4487cb4677309352746e1a7"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "af0137366b7c6e864773eee8490617e5af657fdebd864c0768727e5584412f71"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\ntmon.exe",
+      "sha256": "af0137366b7c6e864773eee8490617e5af657fdebd864c0768727e5584412f71"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "ca9189159a940fdd39c199d7a1cd95381159c7a28f6c21464e448d6f66b1645e"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\WOW32.DLL",
+      "sha256": "ca9189159a940fdd39c199d7a1cd95381159c7a28f6c21464e448d6f66b1645e"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "ddf45b4de32c591af420eb4bbc5bfa948307ad550e4df83b4a8de8e2eb8187c3"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\VDMREDIR.DLL",
+      "sha256": "ddf45b4de32c591af420eb4bbc5bfa948307ad550e4df83b4a8de8e2eb8187c3"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "bd74a4e7604a176f3f95dbdfec20f542cd67fa69cfa08ac4e96b88480cd1b98f"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\nthook32.dll",
+      "sha256": "bd74a4e7604a176f3f95dbdfec20f542cd67fa69cfa08ac4e96b88480cd1b98f"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "0faba3cec88fec7fabea2b7bdb051fd981a1d304c01839fa7afef2d1067e8aad"
+    },
+    {
+      "path": "O:\\tmp\\nF5F\\system32\\nthook64.dll",
+      "sha256": "0faba3cec88fec7fabea2b7bdb051fd981a1d304c01839fa7afef2d1067e8aad"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 174,
+        "nonerror_identical": 209,
+        "different": 73,
+        "points": 723,
+        "lines": 29609
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 816,
+        "nonerror_identical": 1108,
+        "different": 247,
+        "points": 2092,
+        "lines": 36034
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "ea8c91488e0fd260279609b3baa630da068f7127"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 174,
+      "nonerror_identical": 209,
+      "different": 73,
+      "points": 726,
+      "lines": 29789
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 816,
+      "nonerror_identical": 1108,
+      "different": 247,
+      "points": 2095,
+      "lines": 36214
+    }
+  },
+  "actualCodeReduction": {
+    "points": 3,
+    "lines": 180
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 155,
+    "lines": 3299
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "nativeFixtures": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 32220,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.0919189Z",
+        "sha256": "CFC6C0A2F8BDB4091A8F83EEB8798C905BABAAE89F815FAE6DE3FAB48EA218E5"
+      },
+      {
+        "name": "wow_window_client_message_fixture",
+        "pid": 36232,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.2433225Z",
+        "sha256": "3513524395B96113C4C2F56FCAB832FCCAC17EDE0F875557846489FD0F89FED4"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 36284,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.3819076Z",
+        "sha256": "EDACE12556A29660EF21FDE98FA844409A407656CFD284E7D529820477250EE8"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 36304,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.7315616Z",
+        "sha256": "90F96E93D3C39D465F8A27ADB9DD813DF8EBEA3232232924D83BD89E0F0C216C"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 36412,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.8631173Z",
+        "sha256": "373A69AE2A260148CC6F7335EA300AC7B3A430144070D21CC25523C5E7707049"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 16840,
+        "exit": 0,
+        "started": "2026-12-03T00:59:34.9955855Z",
+        "sha256": "A497FA03ACE268076970A614BE3383267025B4ABBA5AA210D190A31BF346663D"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 36772,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.1150056Z",
+        "sha256": "9EF67D896003B5D5134E1BCBB70D23941CE2D052E5DD2D77855B04E90ED1FBEA"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 2004,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.242859Z",
+        "sha256": "E3AE7A7A0479CAB051C35BD4398E6A2EEA472AE593E9EFCB2E3263C05CAB25A3"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 33240,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.3629922Z",
+        "sha256": "CBD1AA10AC3D13BD8E8F727286A7409764487563614ED1897B7A23344974F39F"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 16936,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.497199Z",
+        "sha256": "A12579CDF4B648AB5DED0E98CDE34B45B018EB3DDA8618239DDEBD5CA6DA9B68"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 28872,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.7208573Z",
+        "sha256": "C709E07059B87BD393F0027D5BE333ED3E15A77F622AD8FBF2987A04C31C5D33"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 3956,
+        "exit": 0,
+        "started": "2026-12-03T00:59:35.8352811Z",
+        "sha256": "372DF6B7989BD5BB43CA2708CDEA3D2CFD6BA3EF3AAACD32957115E444AB1D84"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 19512,
+        "exit": 0,
+        "started": "2026-12-03T00:59:36.0056701Z",
+        "sha256": "3D8F46182AB0D98DA6019896068A532FF993E1583E5103844EB41FFFD0B936A4"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 28524,
+        "exit": 0,
+        "started": "2026-12-03T00:59:36.1474033Z",
+        "sha256": "1B392C4DB2D8E743711C311A8CAAEB3CCC275565D1F39654B8B2F40E9155D93E"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 5860,
+        "exit": 0,
+        "started": "2026-12-03T00:59:36.2907997Z",
+        "sha256": "DF31DF392ABF316F7D4BFA84A0BDBCED7EB674628F0E3DF5249E969B588D04FD"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 34332,
+        "exit": 0,
+        "started": "2026-12-03T00:59:36.9731517Z",
+        "sha256": "C308B5C7FA6B25F6AD8FBC78577F93522744293A7047479035413B0E7B3953AD"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 35164,
+        "exit": 0,
+        "started": "2026-12-03T00:59:37.0869804Z",
+        "sha256": "CC92ABF69E3C3CC1B70BCB9DA7F0E82E32D7EE152721FF5B5B9A614F4E8D76C3"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 35844,
+        "exit": 0,
+        "started": "2026-12-03T00:59:37.3262704Z",
+        "sha256": "EA69A25D7F2492DE491BA32699C9463C8D1CF2F57978F37F3856B75F84330D5F"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 12592,
+        "exit": 0,
+        "started": "2026-12-03T00:59:37.6278123Z",
+        "sha256": "FB367B30DFFBA1039BC43A60E265C742F42B3EAE67CDCD3513E4677AF9BF6DAF"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 35280,
+        "exit": 0,
+        "started": "2026-12-03T00:59:37.7924251Z",
+        "sha256": "2F657471A46FC12C3925DED7222E5FFDFA7BA43BBE7BB628CB7C8F7F0C24C540"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 11084,
+        "exit": 0,
+        "started": "2026-12-03T00:59:37.9392545Z",
+        "sha256": "8321DEFDA1B5AD5A1DD37958E1805810A046403769DFAA78A2479A0BB194390B"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 34776,
+        "exit": 0,
+        "started": "2026-12-03T00:59:38.2043387Z",
+        "sha256": "04B7CC6E24B868807FCFA8E1DE3AEFB70AB921C2DD70720E615AF91239F1CD27"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 10420,
+        "exit": 0,
+        "started": "2026-12-03T00:59:38.3691546Z",
+        "sha256": "E17EB3303A2802364B35F809E0085D777E57D4FD35B9084F8299ECF505D744D9"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 31520,
+        "exit": 0,
+        "started": "2026-12-03T00:59:38.5034627Z",
+        "sha256": "D9F6ED09FE531D87E8D7C2F90B962C5CF25564AE73BAE69BA3A0DE3812407C80"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 25152,
+        "exit": 0,
+        "started": "2026-12-03T00:59:38.7499963Z",
+        "sha256": "A28A6BB9A4D46A62009A778BFA522C5A1512A6896659838E1B5D10C631F24516"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 24216,
+        "exit": 0,
+        "started": "2026-12-03T00:59:39.0670745Z",
+        "sha256": "DEAA69D5FAA4AE6D1295564E3869036B2704EADDCD4B29EDC7A9090DF90B5284"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 32600,
+        "exit": 0,
+        "started": "2026-12-03T00:59:39.3300897Z",
+        "sha256": "D7327A40AE75876EFB44B105F5AC3474EB894EDDDF612FC01261D0D81E419DEF"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 30336,
+        "exit": 0,
+        "started": "2026-12-03T00:59:39.6446639Z",
+        "sha256": "5137822519C294C0463DDAB5617358A94153DE6423E9DB3D827184ADE10D97D0"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 22696,
+        "exit": 0,
+        "started": "2026-12-03T00:59:39.9455614Z",
+        "sha256": "4D5DA6D7723557002AD512F77B43D41BFEE2B3713C8A74B91068E6558DF67741"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 19652,
+        "exit": 0,
+        "started": "2026-12-03T00:59:40.2517801Z",
+        "sha256": "D948294E363DA464E8832304D006E4597F76BE4BE7046C4EE5EE063FDDD035EC"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 11280,
+        "exit": 0,
+        "started": "2026-12-03T00:59:40.8248429Z",
+        "sha256": "BAA43D88BDF72393A21E6C20F1BE5E80325B07BC13CD4BC1CE665DF8C5251C22"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 35052,
+        "exit": 0,
+        "started": "2026-12-03T00:59:40.9576645Z",
+        "sha256": "645CE2544A5C06988584D5988DD25B102C14942AFAA51817528DBD1592F0C3BA"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 30704,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.1129752Z",
+        "sha256": "6F4415B922E346C2449C99D043DA250FD8A8CDADF99663DD323A7A95EBAD1623"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 36660,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.2796643Z",
+        "sha256": "0B007FE30FF2ABB154BF058257AE5C85CFBA39F3ACBC636B9130489EC2DB6030"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 6568,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.4024234Z",
+        "sha256": "52F2CD4305FA51ADBF1F0C9E8ECAD89C90AEFF9EE7B511A019B1F20E2C2D6D67"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 31224,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.534459Z",
+        "sha256": "8991DEA69864EA35EB148AE76DE3D99DE09C4881A74D8427FBB71F7E29FD187E"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 22032,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.7598956Z",
+        "sha256": "F8C2480FB83E24474FAC281BAD592969B8A5DDB72044361FA8D432EBA174E8DB"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 11164,
+        "exit": 0,
+        "started": "2026-12-03T00:59:41.900784Z",
+        "sha256": "901E26E17425676A9AA62890F09ECFC5F7670425B69805B0D2698B3F8DE5211E"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 34716,
+        "exit": 0,
+        "started": "2026-12-03T00:59:42.2726623Z",
+        "sha256": "CBF56871CF84AC86F528A5344EA40509E5324FD8FB704EAB1EFF071D76861AE9"
+      },
+      {
+        "name": "wow_user_capture_fixture",
+        "pid": 9320,
+        "exit": 0,
+        "started": "2026-12-03T00:59:42.3959433Z",
+        "sha256": "25D76C1EEEC7943065D01184D63E2607275347E97EFFCC3B959073C5476C1AB3"
+      }
+    ]
+  },
+  "guestControls": {
+    "worker": "3A4251E8F73E01B6D565AB52FEB0126BD9885FE7F54511F03741FB30448113D9",
+    "wow": "336CE2D9D8F08EA2B3587DE1BED9D0DC346730CA5FB05730C8AF281FDFE43CBF",
+    "records": [
+      {
+        "phase": 0,
+        "errors": 0,
+        "created": 0,
+        "button": 0,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 1,
+        "errors": 0,
+        "created": 2,
+        "button": 1,
+        "single": 0,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 0,
+        "wordNested": 0,
+        "wordActions": 0,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 2,
+        "errors": 0,
+        "created": 3,
+        "button": 1,
+        "single": 1,
+        "multi": 0,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 3,
+        "errors": 0,
+        "created": 4,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 0,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 0,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 0,
+        "drop": 0
+      },
+      {
+        "phase": 4,
+        "errors": 0,
+        "created": 8,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 0,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 0
+      },
+      {
+        "phase": 5,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 0,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 6,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 3,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 7,
+        "errors": 0,
+        "created": 11,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 0,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      },
+      {
+        "phase": 8,
+        "errors": 0,
+        "created": 13,
+        "button": 1,
+        "single": 1,
+        "multi": 1,
+        "list": 1,
+        "combos": 3,
+        "menus": 1,
+        "destroyed": 11,
+        "leaving": 2,
+        "task": 6063,
+        "wordCalls": 3,
+        "wordNested": 3,
+        "wordActions": 7,
+        "scroll": 1,
+        "drop": 2
+      }
+    ],
+    "pass": true,
+    "package": "E1A2ED38F12AD988A81A6EC549310E6F93D3FC0CF25320C6E8F5EE49FCE4C45E"
+  },
+  "mirrorFile": {
+    "order": 1,
+    "path": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/clmsg.c",
+    "original_blob": "a46279e99539cd7780f574cadfba70b4f0e05c1d",
+    "original_sha256": "e99d56000794beb1a530c1114a0f45e4d4a1e8a6a84106135b22cb8597d051a0",
+    "current_sha256": "fd13878e070bc5e313470a765d12f29b920262b11e8729731e30633db998c2d4",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 17,
+    "raw_lines": 1901,
+    "nonerror_points": 12,
+    "nonerror_lines": 1817,
+    "exclusions": 6,
+    "unresolved_exclusions": 0
+  },
+  "reviewedFiles": 51,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 328,
+  "initialRows": 881,
+  "replacementPoints": 7,
+  "restoredVerified": 162,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 170,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 553,
+  "limits": [
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files.",
+    "Twelve residual file points remain pending owner decision; partial restoration is not whole-point restoration.",
+    "Native icon boundary controls do not prove general NE resource1 loading; no new such capability claimed."
+  ],
+  "attempts": [
+    {
+      "result": "failed local test link",
+      "cause": "Whole-object reuse with /Gy did not provide missing test dependencies; withdrawn; existing source projection reused."
+    },
+    {
+      "result": "failed local configure",
+      "cause": "Old clglobal projection end depended on removed #line112; replaced by original next code-unit comment. Final2 targeted fixtures passed."
+    }
+  ],
+  "guestStaging": {
+    "reference": "test/integration/support/wow-guest-probe.ps1:19",
+    "mode": "Existing New-PhysicalRuntimeStage -FreshPackageIdentity; isolated copy from final published package, runtime identities restamped; not byte-identical runtime images",
+    "sourceManifestVerified": true,
+    "sourceManifestSha256": "E1A2ED38F12AD988A81A6EC549310E6F93D3FC0CF25320C6E8F5EE49FCE4C45E"
+  }
+}

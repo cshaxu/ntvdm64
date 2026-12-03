@@ -94,7 +94,7 @@ S21 owns audio. Neither split declares those capabilities complete.
 
 ## S25 XP production interface repairs
 
-Closed with the expanded production/non-production audit and P63 Full33/33; see [closure](../evidence/t485-s25/closure.md). S26 and S27 remain planned.
+Closed with the expanded production/non-production audit and P63 Full33/33; see [closure](../evidence/t485-s25/closure.md). S26 is now active on main after owner-directed integration; S27 remains planned.
 
 Owner clarification: complete S24 successfully, then automatically admit S25.
 S24's special prohibition on mirror changes does not apply to S25 or S26.
@@ -223,3 +223,13 @@ Win95. Record all four guest-system playback results separately; API success
 or DOS/WOW playback does not substitute for actual guest-system audio output.
 Keep SB and MIDI drivers installed. Preserve unaffected successful gates and
 retry failed or newly added gates under the existing package-identity rules.
+
+## S26 integrated continuation
+
+Owner handoff admits P22 integration of f57030b94 onto main4a71661c7 with a
+full five-step delivery, evidence preservation and safe independent-worktree
+removal. Keep54/99 completed files and165points/4118lines actual reduction.
+After P22 delivery continue file55 dlgbegin.c in the frozen DIR order.
+Ordinary S26 batches use the scoped targeted-test cadence in EXECUTION; Full
+is required for this handoff and after all99 files, not every ten files.
+S25 remains closed and S27 is not admitted. See [integration](../evidence/t485-s26/p22-main-integration.md).

@@ -25,6 +25,9 @@ static UINT last_message;
 static LPARAM last_parameter;
 static BOOL destroy_on_move;
 static BYTE ordinary[128], special[128];
+/* This finite fixture has no bound WOW task; never fabricate version state. */
+const struct wow_task_client_info *WINAPI wow_edit_client_info(void)
+{ fputs("Unexpected task-version boundary\n", stderr); abort(); }
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL %d\n", __LINE__); } } while (0)
 PWND WINAPI wow_window_client_desktop(void) { return &desktop; }
 LONG WINAPI wow_window_client_send_message(PWND w, UINT m, WPARAM p, LPARAM l, BOOL a)
@@ -79,7 +82,7 @@ int __cdecl main(void)
     CHECK(GetBkColor(dc)==RGB(11,22,33) && GetTextColor(dc)==RGB(44,55,66));
     CHECK(wow_original_default_window_proc(&child,WM_KEYDOWN,VK_F10,0,FALSE)==71 && native_calls==1);
     CHECK(wow_original_default_window_proc(&child,WM_USER+8,0,0,FALSE)==0);
-    /* XP client gates remain original; actual icon ownership is native USER. */
+    /* XP gates precede the resource-1 fallback. This fixture has no resource1. */
     CHECK(wow_original_default_window_proc(&child,WM_QUERYDRAGICON,0,0,FALSE)==0);
     CHECK(native_calls==1);
     ClrWF(&child,WFWIN40COMPAT);
@@ -87,8 +90,8 @@ int __cdecl main(void)
     CHECK(wow_original_default_window_proc(&child,WM_QUERYDRAGICON,0,0,FALSE)==0);
     CHECK(native_calls==1);
     ClrWF(&child,WFSERVERSIDEPROC);
-    CHECK(wow_original_default_window_proc(&child,WM_QUERYDRAGICON,0,0,FALSE)==71);
-    CHECK(native_calls==2);
+    CHECK(wow_original_default_window_proc(&child,WM_QUERYDRAGICON,0,0,FALSE)==0);
+    CHECK(native_calls==1);
     destroy_on_move=TRUE;
     (void)wow_original_default_window_proc(&child,WM_WINDOWPOSCHANGED,0,(LPARAM)&position,FALSE);
     CHECK(last_message==WM_MOVE && TestWF(&child,WFDESTROYED));

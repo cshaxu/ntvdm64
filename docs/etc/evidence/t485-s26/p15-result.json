@@ -1,0 +1,264 @@
+{
+  "batch": "T485 S26 P15",
+  "publication": {
+    "PackageId": "CF77454E-AD97-4BEA-BEF8-E95F0D538B42",
+    "Count": 13,
+    "HashChecks": 26,
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Runtime": "O:\\tmp\\n3F4"
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "8263cd4306d2cd7b9ad7bcffcfd6eae9263ed7a42fdf51652ab6f485057d0ea3"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\NTVDMD.DLL",
+      "sha256": "8263cd4306d2cd7b9ad7bcffcfd6eae9263ed7a42fdf51652ab6f485057d0ea3"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "506eb6b89b672e4b32b5b2167f299ee83e4f655f66106eb3145b2293c586b466"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\VJOY.DLL",
+      "sha256": "506eb6b89b672e4b32b5b2167f299ee83e4f655f66106eb3145b2293c586b466"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "126fd89b9205d43c6e729faec981920edd2744d536840d3a774e95801948352e"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\VCDEX.DLL",
+      "sha256": "126fd89b9205d43c6e729faec981920edd2744d536840d3a774e95801948352e"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "2e6768a13dd8e1b7336bdbc997f4944c07e3d7db23a8eb27e0ffddca8468cd46"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\run16.exe",
+      "sha256": "2e6768a13dd8e1b7336bdbc997f4944c07e3d7db23a8eb27e0ffddca8468cd46"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "5b13231ec7d472fabe27830fd55c6931fe129b74047100ac5bb04f62fea98f4c"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\ntsrv.exe",
+      "sha256": "5b13231ec7d472fabe27830fd55c6931fe129b74047100ac5bb04f62fea98f4c"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "34a8954ee50baedf47ed4658897055c0660c8b957dd02c75aa388ebd1283f9f0"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\ntcon.exe",
+      "sha256": "34a8954ee50baedf47ed4658897055c0660c8b957dd02c75aa388ebd1283f9f0"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "639a0bf0c603d8a51b49b9033b38a3baebc5b964e1380606dfd361d2794f7da0"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\ntvdm.exe",
+      "sha256": "639a0bf0c603d8a51b49b9033b38a3baebc5b964e1380606dfd361d2794f7da0"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "eff556d070ffa50765d753db2b9e4cc3750c57368def1aadb3760f50b4cc3332"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\ntvwm.exe",
+      "sha256": "eff556d070ffa50765d753db2b9e4cc3750c57368def1aadb3760f50b4cc3332"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "00c40245b708fe9a1ac1c2611199ef446741390c69824fda76c0f1cd013079bc"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\ntmon.exe",
+      "sha256": "00c40245b708fe9a1ac1c2611199ef446741390c69824fda76c0f1cd013079bc"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "4efaffa49e47688835f083ccaa4a2212bab2f0aac2bd2b4ed228379f08218ef8"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\WOW32.DLL",
+      "sha256": "4efaffa49e47688835f083ccaa4a2212bab2f0aac2bd2b4ed228379f08218ef8"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "32be5aff590e75c5599b4d1087bbae1bdc4fd09aeb4372c323fb9e84c7d40c46"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\VDMREDIR.DLL",
+      "sha256": "32be5aff590e75c5599b4d1087bbae1bdc4fd09aeb4372c323fb9e84c7d40c46"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "d1bf0207a353b43dcbd2305309b04b2e73dfa956f7bd962e68744521654edf27"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\nthook32.dll",
+      "sha256": "d1bf0207a353b43dcbd2305309b04b2e73dfa956f7bd962e68744521654edf27"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "e34deb3043e6a0164b84df38ce8c5b6197926cd83c481b68a76d76a2d02fd646"
+    },
+    {
+      "path": "O:\\tmp\\n3F4\\system32\\nthook64.dll",
+      "sha256": "e34deb3043e6a0164b84df38ce8c5b6197926cd83c481b68a76d76a2d02fd646"
+    }
+  ],
+  "census": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "different": 174,
+        "points": 1369,
+        "lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 282,
+        "byte_identical": 174,
+        "nonerror_identical": 209,
+        "different": 73,
+        "points": 731,
+        "lines": 29811
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "different": 0,
+        "points": 0,
+        "lines": 0
+      },
+      "non_guest": {
+        "files": 1355,
+        "byte_identical": 816,
+        "nonerror_identical": 1108,
+        "different": 247,
+        "points": 2100,
+        "lines": 36236
+      }
+    },
+    "sourceEvidence": {
+      "hashVerifiedFiles": 3101,
+      "previousHead": "7eb76dfc0fccd38f1745f2a32880da86cd5285ea"
+    },
+    "measurementCorrection": {
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "previousCounts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 899,
+      "different": 174,
+      "points": 1369,
+      "lines": 6425
+    },
+    "src/non-mvdm": {
+      "files": 282,
+      "byte_identical": 173,
+      "nonerror_identical": 208,
+      "different": 74,
+      "points": 732,
+      "lines": 29813
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "different": 0,
+      "points": 0,
+      "lines": 0
+    },
+    "non_guest": {
+      "files": 1355,
+      "byte_identical": 815,
+      "nonerror_identical": 1107,
+      "different": 248,
+      "points": 2101,
+      "lines": 36238
+    }
+  },
+  "actualCodeReduction": {
+    "points": 1,
+    "lines": 2
+  },
+  "measurementCorrection": {
+    "points": 0,
+    "lines": 0
+  },
+  "cumulativeCodeReduction": {
+    "points": 147,
+    "lines": 3097
+  },
+  "cumulativeMeasurementCorrection": {
+    "points": 3,
+    "lines": 12
+  },
+  "buildExit": 0,
+  "targetedExit": 0,
+  "bitmapFixtures": [
+    {
+      "name": "binding-run",
+      "exit": 0,
+      "stdout": "XP_DIB_SCALING_OK rounding=43 invalid-pixels=false last-error=preserved\nXP_RESOURCE_COLOR_ICON_OK rgb32=0 bitfields=3 mono=2 icon=20 invalid-bitmap=null\nWOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=0 gdi-after=0\n",
+      "stderr": ""
+    },
+    {
+      "name": "binding_failure-run",
+      "exit": 0,
+      "stdout": "WOW_BITMAP_BINDING_FAILURE_OK locks=2 screen=10/10\n",
+      "stderr": ""
+    },
+    {
+      "name": "registration",
+      "exit": 0,
+      "stdout": "{\n  \"result\": \"WOW32_REGISTRATION_SURFACE_OK\",\n  \"evidenceKind\": \"ABI slot assignment audit; not callback/runtime acceptance\",\n  \"inputSlots\": 25,\n  \"outputSlots\": 20,\n  \"unboundUnusedOutputSlots\": [],\n  \"pinnedBuildInfo\": \"05010000\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "mirrorFile": {
+    "order": 1,
+    "path": "src/non-mvdm/windows/core/ntuser/client/cldib.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/cldib.c",
+    "original_blob": "f28888fd055d42c70c4252e10ff93f501e78b1ac",
+    "original_sha256": "ee6411df48eacaf215757812a404b4f1de7f4390bbb7f370d225e1471b1c0695",
+    "current_sha256": "ee6411df48eacaf215757812a404b4f1de7f4390bbb7f370d225e1471b1c0695",
+    "byte_identical": true,
+    "prior_hash_matches": false,
+    "raw_points": 0,
+    "raw_lines": 0,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "reviewedFiles": 48,
+  "initialFiles": 99,
+  "reviewedOriginalRows": 302,
+  "initialRows": 881,
+  "replacementPoints": 4,
+  "restoredVerified": 151,
+  "localRestorationsPending": 0,
+  "pendingDecisions": 152,
+  "excludedMeasurementCorrections": 3,
+  "unreviewedRows": 579,
+  "limits": [
+    "Only cldib include resolution changes; the same native bitmap binding header remains the provider. No algorithm or ABI change.",
+    "Original guest, mvdm-host and lib-nxvm unchanged.",
+    "Independent branch only; no main integration or shared publication.",
+    "Full only after all99 files; no repeat class or unrelated ABI tests."
+  ]
+}

@@ -37,7 +37,6 @@ set(wow_extra_order
   obj_opennt-user_clmenu_obj
   obj_opennt-user_clglobal_obj
   obj_wow32-dll_wow_client_dispatch_obj
-  obj_opennt-user_dialog-template_obj
   obj_opennt-user_control-text_obj
   obj_wow32-dll_wow_control_brush_obj
   obj_wow32-dll_wow_control_state_obj
@@ -68,6 +67,7 @@ set(wow_extra_order
   obj_opennt-user_profile_obj
   obj_opennt-user_queue_obj
   obj_opennt-user_exitwin_obj
+  obj_opennt-user_class-client_obj
   obj_wow32-dll_wow_class_client_obj
   obj_opennt-user_class_obj
   obj_opennt-user_edit-menu_res

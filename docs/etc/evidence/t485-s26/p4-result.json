@@ -1,0 +1,265 @@
+{
+  "batch": "T485 S26 P4",
+  "status": "Independent P4 build, publication and targeted verification complete",
+  "buildExit": 0,
+  "priorBuildFailure": "1120: missing OLE32 library; corrected product link, rebuilt successfully",
+  "publication": {
+    "Runtime": "O:\\tmp\\n383",
+    "PackageId": "0EEEA16B-A21D-4D4B-B5EB-F2E4CA85290E",
+    "Scope": "Independent worktree release and isolated runtime only",
+    "Count": 13,
+    "HashChecks": 26
+  },
+  "publishedChecks": [
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\NTVDMD.DLL",
+      "sha256": "2f934b4dccc68b7e2dc64face098d6ef923f86e03947272097704f305f551235"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\NTVDMD.DLL",
+      "sha256": "2f934b4dccc68b7e2dc64face098d6ef923f86e03947272097704f305f551235"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VJOY.DLL",
+      "sha256": "4ca2e5222a73f617157fa5f546e237b952ec57e46dfa85de8a5a85437bacf95e"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\VJOY.DLL",
+      "sha256": "4ca2e5222a73f617157fa5f546e237b952ec57e46dfa85de8a5a85437bacf95e"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VCDEX.DLL",
+      "sha256": "bb315673d8a0306542aec2db5c099ff204ef690beccd87bcceec97b43fd5b710"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\VCDEX.DLL",
+      "sha256": "bb315673d8a0306542aec2db5c099ff204ef690beccd87bcceec97b43fd5b710"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\run16.exe",
+      "sha256": "8060bdd1b4ee1a86a40404351562b630f81f0ebafbbbb497200e5bb2081bb251"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\run16.exe",
+      "sha256": "8060bdd1b4ee1a86a40404351562b630f81f0ebafbbbb497200e5bb2081bb251"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntsrv.exe",
+      "sha256": "005dd6f939887624f0f1243b85c311dcbee908533ab0961fff4e8cf507c3ca61"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\ntsrv.exe",
+      "sha256": "005dd6f939887624f0f1243b85c311dcbee908533ab0961fff4e8cf507c3ca61"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntcon.exe",
+      "sha256": "a265ae748a8327324c43eb55b50891e83ab21d729e6e7461b3678e4c8d0b6d61"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\ntcon.exe",
+      "sha256": "a265ae748a8327324c43eb55b50891e83ab21d729e6e7461b3678e4c8d0b6d61"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvdm.exe",
+      "sha256": "b64dc5da7e74927c39550bf8cb6a04546f3b0500a20a0c0660df648dbd0f3aed"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\ntvdm.exe",
+      "sha256": "b64dc5da7e74927c39550bf8cb6a04546f3b0500a20a0c0660df648dbd0f3aed"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntvwm.exe",
+      "sha256": "e574ad314936acbbbb9af4e12fdccb65d041fb10a0d7bffc7ad4d9485c710af8"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\ntvwm.exe",
+      "sha256": "e574ad314936acbbbb9af4e12fdccb65d041fb10a0d7bffc7ad4d9485c710af8"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\ntmon.exe",
+      "sha256": "3a879d49b4d17fbdfb3326bf0daebeec657650239319fdd0406395dd895d1b87"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\ntmon.exe",
+      "sha256": "3a879d49b4d17fbdfb3326bf0daebeec657650239319fdd0406395dd895d1b87"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\WOW32.DLL",
+      "sha256": "b3d4feb30743965aafb6c13d695860f8948de780712e8f2875dfb208a4f2b600"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\WOW32.DLL",
+      "sha256": "b3d4feb30743965aafb6c13d695860f8948de780712e8f2875dfb208a4f2b600"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\VDMREDIR.DLL",
+      "sha256": "9079293a922df8cc0d4c2ac8ce5d651b32a5548709ef0c3fb3a92dbc0af13307"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\VDMREDIR.DLL",
+      "sha256": "9079293a922df8cc0d4c2ac8ce5d651b32a5548709ef0c3fb3a92dbc0af13307"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook32.dll",
+      "sha256": "a92f0c6390379262453000ffb6bb6902531a8e1439bff3f1c92592c5dad33469"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\nthook32.dll",
+      "sha256": "a92f0c6390379262453000ffb6bb6902531a8e1439bff3f1c92592c5dad33469"
+    },
+    {
+      "path": "C:\\Users\\neko\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\assets\\release\\nthook64.dll",
+      "sha256": "23fa448a9d2c7ad14e3a7b5d3a5c962554eb3db35682e1a18d233e7342396efd"
+    },
+    {
+      "path": "O:\\tmp\\n383\\system32\\nthook64.dll",
+      "sha256": "23fa448a9d2c7ad14e3a7b5d3a5c962554eb3db35682e1a18d233e7342396efd"
+    }
+  ],
+  "census": {
+    "head": "9c25bce65feacf9a32d93b6a487ea4bff680c90e",
+    "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "script_sha256": "7ae5f17e6f769460c01378730c41f71d74f440f95860e2eab7a46aaaeb320c1e",
+    "input_ledger_sha256": "d6391df642ab9bd2b5fd003575409310a82ec533ba60d41f8556006d1c1a6882",
+    "tracked": 3088,
+    "measured": 3086,
+    "metadata": 2,
+    "unresolved": 0,
+    "missing_from_old": [],
+    "absent_from_tree": [],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "nonerror_points": 1369,
+        "nonerror_lines": 6425
+      },
+      "src/non-mvdm": {
+        "files": 273,
+        "byte_identical": 163,
+        "nonerror_identical": 176,
+        "nonerror_points": 855,
+        "nonerror_lines": 30297
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "status": "lexical census complete; semantic review and decisions remain pending",
+    "verification": "Every existing source rehashed against P3 census. Changed file recalculated; six imported original headers byte-exact against recorded fixed XP Git objects.",
+    "changed_files": [
+      "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+      "src/non-mvdm/com/ole32/olethunk/h/wow32fn.h",
+      "src/non-mvdm/com/ole32/olethunk/olethk32/struct16.hxx",
+      "src/non-mvdm/public/sdk/inc/wownt32.h",
+      "src/non-mvdm/com/ole32/ih/valid.h",
+      "src/non-mvdm/com/ole32/ih/apcompat.hxx",
+      "src/non-mvdm/public/internal/base/inc/apcompat.h"
+    ]
+  },
+  "fileBefore": {
+    "points": 22,
+    "lines": 3936
+  },
+  "fileAfter": {
+    "points": 8,
+    "lines": 1441
+  },
+  "fileReduction": {
+    "points": 14,
+    "lines": 2495
+  },
+  "cumulativeReduction": {
+    "points": 26,
+    "lines": 2623
+  },
+  "lineValidation": {
+    "checkedUniqueOriginalCodeLines": 677,
+    "mismatches": []
+  },
+  "importedHeaders": [
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/h/wow32fn.h",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/h/wow32fn.h",
+      "sha256": "e2d516bfa8b73d120219bacc0e18f5a03903ec219adac681bebd3475751bc19c",
+      "original_blob": "287ca8f2f6bed6a612c8f1054c1bd92d10dc4c12",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/struct16.hxx",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/struct16.hxx",
+      "sha256": "7af1d46f131272215b9a9bb223b466ef93b3ed62791482fe557c4fb38f519077",
+      "original_blob": "5c267406132f627b28d96938248798766bd75cfb",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/wownt32.h",
+      "original_path": "Source/XPSP1/NT/public/sdk/inc/wownt32.h",
+      "sha256": "e5af341b485ac788895920a20f918da6ecbfe62ff65c2829e9f934be22dc36e1",
+      "original_blob": "190405716c5828f7fef23fa054ce63cb3c75ceba",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/ih/valid.h",
+      "original_path": "Source/XPSP1/NT/com/ole32/ih/valid.h",
+      "sha256": "81b159ca04d40605855bb65c9dc518a11add6e639d7c233127385645dba31bd0",
+      "original_blob": "2ac81b2b67ca6f91b5bc7af3c8b69270f1afcccc",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/ih/apcompat.hxx",
+      "original_path": "Source/XPSP1/NT/com/ole32/ih/apcompat.hxx",
+      "sha256": "a678ffda3eed8e15e4983ac9ced8466bcba28f8352e5345edb3525a2e01230ce",
+      "original_blob": "676dd6bb6b5f1ba7b44720bd80eaec773fa6cf2d",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    },
+    {
+      "path": "src/non-mvdm/public/internal/base/inc/apcompat.h",
+      "original_path": "Source/XPSP1/NT/public/internal/base/inc/apcompat.h",
+      "sha256": "1f516521e1114cd0c9e6c22226bea201d50d7adddeb72590476ed5315cbbccb2",
+      "original_blob": "66d170de85f24f9ffb6c0fd877f0f688fe315583",
+      "mirror_points": 0,
+      "mirror_lines": 0
+    }
+  ],
+  "targetedTest": {
+    "exit": 0,
+    "result": "PASS actual product OLE forward/reverse payload conversion, invalid input/direction, guest input and output ownership",
+    "providerBinding": {
+      "input_sha256": "626D4586BACBC49AEE4BCB8FC0051DFFEE22A5CA5DD73569CAA0BFDDD8111270",
+      "package_sha256": "B3D4FEB30743965AAFB6C13D695860F8948DE780712E8F2875DFB208A4F2B600",
+      "rva": 534480
+    },
+    "observer": {
+      "timeoutSeconds": 55,
+      "pid": 21964,
+      "start": "2026-12-02T18:55:25.3753825Z",
+      "arguments": [
+        "O:\\tmp\\nB90/system32/run16.exe",
+        "O:\\tmp\\nB90\\tests",
+        "O:\\.codex\\worktrees\\t485-s26-non-mvdm\\ntvdm64\\build\\t485-s26\\p4\\ole-roundtrip/observer.txt",
+        "--wait",
+        "O:\\tmp\\nB90\\tests/CLIPREJ1.EXE",
+        "--observation-timeout-ms",
+        "45000"
+      ]
+    }
+  },
+  "limits": [
+    "Targeted test verifies production descriptor conversion, failure and ownership paths; newly restored uncalled helpers have full compile/link evidence, not individual runtime coverage.",
+    "Test creates its own fresh package identity from the final release and checks provider input/hash binding.",
+    "No new Full: P3 was the tenth-file checkpoint.",
+    "No main worktree integration or shared runtime publication.",
+    "Eight residual points remain pending owner disposition."
+  ]
+}

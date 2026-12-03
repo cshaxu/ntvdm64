@@ -26,6 +26,10 @@
 #endif
 #include <windows.h>
 #include <winternl.h>
+/* XP public/sdk/inc/ntdef.h:632; native 64-bit time alias. */
+#define TIME LARGE_INTEGER
+/* Original NT status pointer; winternl.h supplies NTSTATUS itself. */
+typedef NTSTATUS *PNTSTATUS;
 #include "section_image_information.h"
 /* Native SSPI status declaration, shared/sspi.h. */
 typedef LONG SECURITY_STATUS;
@@ -41,35 +45,6 @@ typedef enum _TIMER_TYPE {
     NotificationTimer,
     SynchronizationTimer
     } TIMER_TYPE;
-
-/* XP ntkeapi.h:142; native declaration prerequisite. */
-typedef enum _KPROFILE_SOURCE {
-    ProfileTime,
-    ProfileAlignmentFixup,
-    ProfileTotalIssues,
-    ProfilePipelineDry,
-    ProfileLoadInstructions,
-    ProfilePipelineFrozen,
-    ProfileBranchInstructions,
-    ProfileTotalNonissues,
-    ProfileDcacheMisses,
-    ProfileIcacheMisses,
-    ProfileCacheMisses,
-    ProfileBranchMispredictions,
-    ProfileStoreInstructions,
-    ProfileFpInstructions,
-    ProfileIntegerInstructions,
-    Profile2Issue,
-    Profile3Issue,
-    Profile4Issue,
-    ProfileSpecialInstructions,
-    ProfileTotalCycles,
-    ProfileIcacheIssues,
-    ProfileDcacheAccesses,
-    ProfileMemoryBarrierCycles,
-    ProfileLoadLinkedIssues,
-    ProfileMaximum
-} KPROFILE_SOURCE;
 
 /* XP ntioapi.h:2979; native declaration prerequisite. */
 typedef enum _INTERFACE_TYPE {
@@ -114,12 +89,8 @@ typedef enum _BUS_DATA_TYPE {
 /* XP ntdef.h:761; native physical-address scalar ABI. */
 typedef LARGE_INTEGER PHYSICAL_ADDRESS, *PPHYSICAL_ADDRESS;
 
-/* XP public/sdk/inc/ntkeapi.h:53-57; public shared-time ABI only. */
-typedef struct _KSYSTEM_TIME {
-    ULONG LowPart;
-    LONG High1Time;
-    LONG High2Time;
-} KSYSTEM_TIME, *PKSYSTEM_TIME;
+/* XP public/sdk/inc/ntdef.h:1484; kernel interrupt-level scalar ABI. */
+typedef UCHAR KIRQL;
 
 /* XP ntpsapi.h and ntexapi.h process drive-map query. */
 #define ProcessDeviceMap ((PROCESSINFOCLASS)23)

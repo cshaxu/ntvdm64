@@ -52,9 +52,6 @@ typedef int     (WINAPI *PFNWOWILSTRCMP)(LPCWSTR lpString1, LPCWSTR lpString2);
 typedef VOID    (FASTCALL *PFNWOWTELLWOWTHEHDLG)(HWND hDlg);
 typedef DWORD	(FASTCALL *PFNWOWTASK16SCHEDNOTIFY)(DWORD NotifyParm ,DWORD dwParam);
 
-typedef DWORD   (WINAPI *PFNINITDLGCB)(HWND hwndDlg, LONG lParam);
-typedef VOID    (WINAPI *PFNWOWSETFAKEDIALOGCLASS)(HWND hwnd);
-#line 55
 // Shared USER32 prototypes called by WOW32
 typedef HWND    (WINAPI *PFNCSCREATEWINDOWEX)(DWORD dwExStyle, LPCTSTR lpClassName,
         LPCTSTR lpWindowName, DWORD dwStyle, int X, int Y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu, HANDLE hInstance, LPVOID lpParam, DWORD Flags);
@@ -281,10 +278,6 @@ typedef struct tagWOWCLS {
 
 typedef WC UNALIGNED *PWC;
 
-#define WNDPROC_WOW     0x80000000      // This bit for WOW Window Procs
-#define WNDPROC_MASK    0x7fffffff      // To mask off wow bit
-#define WND_CNT_WOWDWORDS   0x3
-#line 281
 typedef struct _WW { /* ww */
     /*
      *

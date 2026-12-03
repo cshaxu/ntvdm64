@@ -836,7 +836,7 @@ The final `#line` anchors are672,377,101; existing exclusions are unchanged.
 
 Non-error mirror changes are dpmi32.h8/18 to9/21, stack.c3/17 to5/30,
 int31.c1/1 to2/5: +4points/+20lines, including line directives. New residuals
-X08291-X08294 are registered with implementation approval and retained for
+X08304-X08307 (formerly X08291-X08294 before the S26 baseline merge) are registered with implementation approval and retained for
 review. The three current hashes and all affected point locations are updated.
 [P59 receipt](p59-result.json) records the full raw-byte-sensitive census,
 package identity,26 publication hashes, tests and remaining failures.

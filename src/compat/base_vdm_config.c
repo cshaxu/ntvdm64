@@ -33,7 +33,7 @@ const OPENNT_BASE_VDM_CONFIG *OpenNtBaseBindVdmConfig(const OPENNT_BASE_VDM_CONF
     return previous;
 }
 
-BOOL BaseGetVDMKeyword(LPWSTR keyword, LPSTR output, LPDWORD capacity,
+BOOL OpenNtBaseGetVDMKeyword(LPWSTR keyword, LPSTR output, LPDWORD capacity,
     LPWSTR sizeKeyword, LPDWORD vdmSize)
 {
     PCSTR value;

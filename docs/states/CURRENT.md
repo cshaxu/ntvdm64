@@ -2,10 +2,45 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T485 S25 is closed.
-T485 remains open. Next planned stage is S26 non-mvdm mirror-diff audit,
-then S27 final reconciliation under the [working plan](../etc/operations/m0-t485-h-repair-plan.md).
-All159 migration directories remain complete.
+**Active: M0 T485 S26** (Ordinary Mode, main worktree).
+S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
+S26 progress remains54/99; S27 follows its closure.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
+| Prior Stage | S25 closed in4a71661c7; independent S26 history retained in codex/t485-s26-non-mvdm. |
+| Identifier Mode | M0 T485 S26, Ordinary Mode, integrated main worktree. |
+| Admission And Approval | Owner authorized main-worktree integration, full five-step delivery, evidence preservation, removal of the independent worktree, and continuation from file55. |
+| Objective | Minimize every non-excluded non-mvdm mirror difference against pinned XP SP1; retain only differences supported by concrete evidence. |
+| Reference Baseline | Main baseline 80586402bc015ab3812fb0701f6aad8fa8a8eac9; original fork 21a1d4b889a8b68a3560f3047168598162b2e01d; XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; existing S22 registers. |
+| Files And ABI Surface | src/non-mvdm in DIR order; coupled compat/build/test changes only when necessary and architecture-compliant. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md), [source policy](../etc/operations/policy/source-policy.md). |
+| Verification | Cached full build and relevant tests per substantive batch; Owner now requires a complete Full integration checkpoint for P22. Subsequent batches use targeted tests until all99 files are complete. Publish to main assets/release and O:/WINNT/SYSTEM32. |
+| Expected Markers | Original-first dispositions, complete call-chain evidence for residuals, nonerror point/line reduction without shifted complexity or outward dependencies. |
+| Asset Needs | Pinned local XP objects, existing original guest archive, worktree-owned build cache and isolated runtime. |
+| Constraints | Preserve S25 and original guest; no lib-nxvm changes; no unauthorized mirror growth; preserve unrelated side-session work. |
+| Non-goals | S25 production-contract sweep, S27 guest reconciliation, unrelated product changes. |
+| Reporting Requirements | Each file entry/exit: points/lines and deltas, evidence, verification, cumulative progress and current total; distinguish local verification from integrated delivery. |
+| Stop Conditions | Material unapproved mirror growth or architectural change requires approval; missing evidence requires investigation, not automatic retention. |
+| Exit Criteria | All non-mvdm residuals adjudicated; required independent build/publication/tests and branch delivery complete. Main integration and publication must be verified against the merged package. |
+| Original Owner Request | Integrate all S26 commits into main without rewriting history, preserve evidence and unrelated work, run full delivery, remove the independent worktree safely, then continue ordered audit. |
+| Similar-Issue Sweep | Unconditional omitted functions/declarations/tables, unnecessary guards, formatting and ABI adaptations across every retained branch. |
+
+## S26 Progress
+
+S26 branch f57030b94 is being integrated with main S25 closure4a71661c7.
+Source review54/99files,360/881historical rows plus13replacement points;
+521initial rows unreviewed.176whole restorations verified,0local whole
+restorations;194residual decision rows;3excluded-arm measurement corrections.
+Files53/54 combo/comboini delivered by P20. P22 integration checkpoint is active; file55 not started.
+Current non-mvdm713points/28790lines across72differing files of282.
+Delivered source reduction165points/4118lines; separate measurement correction3/12.
+Latest verified package: P22,9F7DE1EB-FED7-4F23-8A01-78AC205BEDE2. Cached build0,dual26,Full33/33 and native controls42/42 passed; [receipt](../etc/evidence/t485-s26/p22-result.json).
+P22 verification complete; merge commit/push and evidence-safe worktree removal pending. Later ordinary batches retain targeted cadence; S26 is not closed.
+[Ordered evidence](../etc/evidence/t485-s26/README.md).
 
 ## S25 Closure Record
 
@@ -200,12 +235,13 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest census:1340files,798byte-identical,1066nonerror-identical,
-274different,2255points/39366lines; deleted32350/added7016. All use pinned XP
-raw objects. P59 delta0files/0identical,+4points/+20lines (+4deleted/+16added)
-against P58/P45; S25 P4 reduced2lines from the
-[S23 P102 census](../etc/evidence/t485-s1/s23-p102-result.json); S24 delta0.
-Original guest1746 exact; approved RMM runtime17bytes remains separate.
+Current non-guest census:1355files,816byte-identical,1108nonerror-identical,
+247different,2087points/35236lines (28453removed/6783added). All3101 registered mirror source hashes
+match after S26 integration; original guest1746 files remain exact.
+Relative to main S25 P63: +15files,+18byte-identical,+42nonerror-identical,
+-27different,-168points/-4130lines. S26 actual source reduction165/4118 and
+separate excluded-arm measurement correction3/12 explain the scale change.
+Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 
 ## Recent Governance
 

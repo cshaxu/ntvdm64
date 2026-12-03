@@ -11,9 +11,7 @@
 * 29-Nov-1994 JimA          Moved from server.
 \***************************************************************************/
 
-#define WOW_ORIGINAL_MENU_CLIENT
-#include "wow_menu_resource_bindings.h"
-#line 15
+#include "precomp.h"
 #pragma hdrstop
 
 
@@ -358,7 +356,14 @@ HMENU CreateMenuFromResource(
 \***************************************************************************/
 
 
-#line 367
+FUNCLOG2(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, SetMenu, HWND, hwnd, HMENU, hmenu)
+BOOL SetMenu(
+    HWND  hwnd,
+    HMENU hmenu)
+{
+    return NtUserSetMenu(hwnd, hmenu, TRUE);
+}
+
 /***************************************************************************\
 * LoadMenu (API)
 *

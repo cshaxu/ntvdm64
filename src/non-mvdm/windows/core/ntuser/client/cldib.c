@@ -7,7 +7,7 @@
 * 09-26-95 ChrisWil  Ported dib-scale code.
 \***************************************************************************/
 
-#include "compat/include/wow_bitmap_native.h"
+#include "precomp.h"
 #pragma hdrstop
 
 /*
