@@ -20,7 +20,7 @@ struct guest_memory_lease_context;
 typedef struct compat_command_services {
     int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t);
     int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t);
-    int (*std_handles)(ULONG [3]);
+    const ULONG *(*std_handles)(void);
     const char *(*command)(void);
     const char *(*environment)(void);
     int (*replace_command)(const char *);

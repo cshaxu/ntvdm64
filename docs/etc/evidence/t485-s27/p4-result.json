@@ -1,0 +1,421 @@
+{
+  "batch": "T485 S27 P4",
+  "status": "Build, dual publication and targeted tests passed; Git records commit/push",
+  "file": {
+    "order": 25,
+    "path": "src/mvdm-host/dos/command/cmdexec.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/dos/command/cmdexec.c",
+    "original_blob": "7a04bd1489d810e2ee4f034817e368a61c630244",
+    "original_sha256": "09c942c98918c0c240d1aab8f7babce27dac958fdf4a1cd938065cc13110a11f",
+    "current_sha256": "8963f043d63d7f81abb3ac8e040404b286ef5c616a82666a69ea5badde5457e0",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 12,
+    "raw_lines": 57,
+    "nonerror_points": 12,
+    "nonerror_lines": 57,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "before": {
+    "points": 15,
+    "lines": 65
+  },
+  "after": {
+    "points": 12,
+    "lines": 57
+  },
+  "delta": {
+    "points": -3,
+    "lines": -8
+  },
+  "previous_point_records": [
+    {
+      "id": "X00043",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "18",
+      "current_line": "18",
+      "removed": "0",
+      "added": "9",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Thread entry binds host context and cleanup; process binding supplies local standard handles and registered product launch; raw thread lacks TLS owner. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00045",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "322",
+      "current_line": "331",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Local 12-byte snapshot storage replaces an expired guest mapping across native thread entry. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 correction: GetVDMAddr returns backing-memory pointers, not expiring leases. A single translated byte does not establish contiguous access across guest pages; the exact need for snapshot lifetime remains under call-chain review. Earlier owner approval remains historical; this point is not counted S27-complete."
+    },
+    {
+      "id": "X00046",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "341",
+      "current_line": "352",
+      "removed": "0",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Reads the captured three guest standard handles into native-thread storage before original FETCHDWORD processing. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00050",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "393",
+      "current_line": "407",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Finishes captured request inputs after CreateProcess consumed them and before child resume permits reentry; adjacent line directive maps original line393. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00053",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "443",
+      "current_line": "459",
+      "removed": "2",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Original GetVDMAddr pointer cannot escape a bounded guest mapping into the detached thread. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 correction: crossing a native-thread boundary does not itself invalidate the original pointer. Review actual page mapping and original wait/reentry ordering; do not infer necessity from the current capture state. Not yet S27-complete."
+    },
+    {
+      "id": "X00054",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "448",
+      "current_line": "463",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Thread receives no guest pointer; standard handles are retrieved from owned snapshot. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00055",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "456",
+      "current_line": "471",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: CreateThread failure must release active capture so the next command can capture; original count and console rollback remain. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00056",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "510",
+      "current_line": "527",
+      "removed": "1",
+      "added": "9",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: COMSPEC launch captures environment and handles before thread/reentry; original synchronous guest address is not an asynchronous host pointer. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00057",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "514",
+      "current_line": "539",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Passes owned COMSPEC command storage to cmdExec32 instead of stack-local storage. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00058",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "541",
+      "current_line": "566",
+      "removed": "10",
+      "added": "4",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Captures guest tail/environment/handles through actual SAS leases before native-thread execution; retains original124-byte CR validation and write. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00059",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "552",
+      "current_line": "571",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Capture can fail on real guest memory access as well as malformed tail; propagate actual error rather than always BAD_FORMAT. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X08204",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "555",
+      "current_line": "574",
+      "removed": "0",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Getters select stable owned command/environment arrays; directive maps following original line555 after capture replaces original guest loop. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00060",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "insert",
+      "original_line": "565",
+      "current_line": "587",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Bad COMSPEC must release active capture or later capture is rejected as already active. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00061",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "570",
+      "current_line": "594",
+      "removed": "1",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: Original strict greater-than permits length MAX_PATH then strcat writes NUL out of bounds; >= rejects that exact case and releases capture. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00062",
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "kind": "replace",
+      "original_line": "578",
+      "current_line": "604",
+      "removed": "1",
+      "added": "4",
+      "status": "approved-retain",
+      "decision": "s23-command-lines-review.md: EXECUTE service preserves guest command semantics at product launch boundary; bounded replacement copies stack Buffer into owned state before thread entry. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    }
+  ],
+  "restored_point_ids": [
+    "X00045",
+    "X00046",
+    "X00054"
+  ],
+  "build_exit": 0,
+  "census": {
+    "files": 1407,
+    "byte_identical": 869,
+    "nonerror_identical": 1170,
+    "different": 237,
+    "points": 1806,
+    "lines": 33088
+  },
+  "reviewed_files": 7,
+  "delivered_files": 7,
+  "total_files": 237,
+  "reviewed_initial_points": 45,
+  "guest_modified": false,
+  "full_run": false,
+  "production_file_count": 4,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "2CADF152DE9630C9D44A075B9C43EC74766083738DDAB87F86CE844E443DDD36",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "2CADF152DE9630C9D44A075B9C43EC74766083738DDAB87F86CE844E443DDD36",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "7CD58009DD4F2EDEF504E3A89C58AF91A731D9E49246058C87175DCE79D500C9",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "7CD58009DD4F2EDEF504E3A89C58AF91A731D9E49246058C87175DCE79D500C9",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "D27D07E7D49341F1E18BC7ABC9C05CCCC0B2820B69314F91ED796792B4CCD817",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "D27D07E7D49341F1E18BC7ABC9C05CCCC0B2820B69314F91ED796792B4CCD817",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "D2314670E7E5DC48149FD9471A73D07B234572C28A6ED159B540F1A5C29A2A37",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "D2314670E7E5DC48149FD9471A73D07B234572C28A6ED159B540F1A5C29A2A37",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "131A5E61A5A9ECA60FEDCCD8B3586DA69F3D2DA013708B587377726F3AA8BA99",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "131A5E61A5A9ECA60FEDCCD8B3586DA69F3D2DA013708B587377726F3AA8BA99",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "6C06C723092FDD6A0E51CDE250D723155A9CE00A23F8B9520295F55EBB88C86D",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "6C06C723092FDD6A0E51CDE250D723155A9CE00A23F8B9520295F55EBB88C86D",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "E65705FA81122832EFC565F9096ED516477176D21EFF3565A3512E33F8BCB058",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "E65705FA81122832EFC565F9096ED516477176D21EFF3565A3512E33F8BCB058",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "6A1483B2101127A1BA6786B6A5E8C67CF8B59D5256A657C0191DDC5198605F09",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "6A1483B2101127A1BA6786B6A5E8C67CF8B59D5256A657C0191DDC5198605F09",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "F04433A64A8B12944874C04DB90892D1C1C2185BF89FF7DF4E3DC2BE3A107255",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "F04433A64A8B12944874C04DB90892D1C1C2185BF89FF7DF4E3DC2BE3A107255",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "87267EC1A5043C1F84A6DF30FA2B4B9708C7795B4ABA88F3A9CCB1C143E9DFCA",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "87267EC1A5043C1F84A6DF30FA2B4B9708C7795B4ABA88F3A9CCB1C143E9DFCA",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "C00609982211D07F00715FCA3B916CF31FFB2539C8CA765E791BEE2443A7115A",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "C00609982211D07F00715FCA3B916CF31FFB2539C8CA765E791BEE2443A7115A",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "7178937EFA66AD489AFD1553E56F5572F0F9B393B6E359309D8B2E4EA5FFA3CB",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "7178937EFA66AD489AFD1553E56F5572F0F9B393B6E359309D8B2E4EA5FFA3CB",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "32CCD07F4A435FABA03D5EFF72C9E4FF855E2C9819BDE0D289CF8B5D98153CBF",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "32CCD07F4A435FABA03D5EFF72C9E4FF855E2C9819BDE0D289CF8B5D98153CBF",
+      "match": true,
+      "package": "9C6DE7C9-4603-46E0-A582-05E244C3F593"
+    }
+  ],
+  "package_id": "9C6DE7C9-4603-46E0-A582-05E244C3F593",
+  "modern_edit_result": "PASS real modern EDIT screen, Ctrl+Q, CMD echo, DOS MEM and launcher completion",
+  "targeted_tests": [
+    {
+      "Case": "ntvdm-command-capture-test",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm-command-capture-test.exe",
+      "SHA256": "D2E992D166CF17A897EA27815D53BA6A587DEB81FB4AF6D141F7B4C6C6E74126",
+      "PID": 568,
+      "Started": "2026-12-03T16:22:22.2426351Z",
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    },
+    {
+      "Case": "ntvdm-command-launch-test",
+      "Image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm-command-launch-test.exe",
+      "SHA256": "44CC2AF0363E6BF76084A1C53C5A954A82839AE42258C2118878744A2DD8D420",
+      "PID": 8376,
+      "Started": "2026-12-03T16:22:22.6419132Z",
+      "Exit": 0,
+      "TimedOut": false,
+      "Passed": true
+    }
+  ],
+  "assertions": {
+    "capture": 169,
+    "launch": 74
+  },
+  "attempts": [
+    "Initial launch fixture missed current nthook_abort_child; fixed with current-body projection.",
+    "Initial EDIT invocation used PowerShell 5 without ArgumentList; retry with PowerShell 7 passed.",
+    "Projection declaration and include directory corrected before final fixture build passed."
+  ],
+  "source_hashes": {
+    "src/mvdm-host/dos/command/cmdexec.c": "8963f043d63d7f81abb3ac8e040404b286ef5c616a82666a69ea5badde5457e0",
+    "src/compat/include/command_services.h": "aadd2bcbb7d6885e6b574b1c9632084459ef7514377c45c039036ed928fd63cc",
+    "src/compat/include/mvdm_command_native_child.h": "0eedd302fce7e74fdacf8696572bde897a69f0ea8dc4987779c3f16ee083d3a2",
+    "src/compat/mvdm_command_native_child.c": "61d9de191abd0aa5d660abac08983bc6db151b2918fa7983866bee9ea25ba7c7",
+    "test/ntvdm-exe/command/command_capture.c": "e8c52aa0b774d49bdfa5338e6f4f1ab6378961e8316be6d6bcbf5d4a0d7b6de9",
+    "test/ntvdm-exe/command/command_launch.c": "5db2d54a3fb090f9535a2ed7556b9f1d43f8066c3bdc1a7f2cec5ceac255154b",
+    "tools/build/worker/generated.cmake": "ad8178c7d27728c44c823e4ff424e9eca9404b1abbc1658b50e79a53fa5fb078",
+    "tools/build/worker/units.cmake": "ca6bfdaf35dbc9306ced79b063fa4651e3338225d460c0424d8ac89277ed9651"
+  }
+}

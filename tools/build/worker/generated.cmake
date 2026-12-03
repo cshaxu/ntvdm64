@@ -56,6 +56,8 @@ endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/softpc-embedded-roms.rc" CONTENT "${content}" @ONLY)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_source_projection(obj/basesrv/command-child-abort.inc "${NTVDM_REPO}/src/common/native-hook/installer.c"
+  "DWORD nthook_abort_child(" "DWORD nthook_launcher_target(" "" TRUE)
 ntvdm_source_projection(command-directory-owner.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demgset.c"
   "int dem_command_directory_instance(" "" "" FALSE)
 ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c"

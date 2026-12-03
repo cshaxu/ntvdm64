@@ -7,6 +7,8 @@
 #include "common/native-hook/context.h"
 #include "compat/include/console_io.h"
 #include "compat/include/command_services.h"
+#include "common/native-hook/installer.h"
+#include "command-child-abort.inc"
 
 static unsigned checks;
 #define CHECK(x) do { ++checks; if(!(x)){fprintf(stderr,"line %u: %s error=%lu\n",__LINE__,#x,GetLastError());exit(1);} } while(0)

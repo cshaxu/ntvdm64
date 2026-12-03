@@ -270,14 +270,10 @@ int mvdm_command_native_child_capture_host_command(const char *command,
         capture_locations(state, command, NULL, &environment, &standard, 0);
 }
 
-int mvdm_command_native_child_std_handles(ULONG handles_out[3])
+const ULONG *mvdm_command_native_child_std_handles(void)
 {
     mvdm_command_native_child_state *state;
-    if (handles_out != NULL) SecureZeroMemory(handles_out, sizeof(ULONG) * 3u);
-    if (handles_out == NULL || !state_current(&state) || state->active != 1u)
-        return 0;
-    memcpy(handles_out, state->standard_handles, sizeof(state->standard_handles));
-    return 1;
+    return state_current(&state) && state->active == 1u ? state->standard_handles : NULL;
 }
 
 const char *mvdm_command_native_child_command(void)

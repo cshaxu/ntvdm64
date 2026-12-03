@@ -339,7 +339,7 @@ worker_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-wi
 worker_unit("obj/lib-win32/process-launch/command_line.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/command_line.c" "${profile_22}")
 worker_archive("lib-process-launch.lib"
   "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj" "obj/lib-win32/process-launch/command_line.obj")
-worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_launch.c" "${profile_49}")
+worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command_services.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "lib-process-launch.lib")
 worker_unit("obj/tests/ntvdm_command_capture.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_capture.c" "${profile_49}")

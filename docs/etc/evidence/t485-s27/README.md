@@ -131,3 +131,5 @@ actual command-delivery ownership and paging guarantees before deciding how
 much capture is necessary. Snapshot cleanup requirements are consequences of
 that design, not independent reasons to preserve it. The file remains under
 review; completion stays6/237, not7. No product/source change or runtime claim.
+
+[P4 cmdexec review](cmdexec-first-principles.md) and [receipt](p4-result.json): delivered7/237files,45initial points; cumulative reduction3points/8lines. Current global1806points/33088lines. Next cmdkeyb.c.

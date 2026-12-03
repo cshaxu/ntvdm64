@@ -3041,3 +3041,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [S27 final reconciliation](evidence/t485-s27/README.md) tracks remaining mirror, guest, assets/tools and ledger checks.
 
 [S27 P2 necessity review](evidence/t485-s27/p2-review.md) records DLL and COMMAND boundary rechecks plus preliminary deployment discrepancies.
+
+[S27 cmdexec investigation](evidence/t485-s27/cmdexec-first-principles.md) records ongoing command-boundary analysis, not a completed disposition.

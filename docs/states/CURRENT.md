@@ -31,16 +31,21 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-Fresh census confirms3153registered identities/scales:237differing non-guest
-files/1809points/33096lines;1746guest files exact. Archive75/75registered hashes
-match; provenance review continues. Semantic residual review6/237files,30/1809points;
-231files remain. Current ABI/package-root boundaries revalidated, no source change.
-Cumulative mirror reduction0/0. Current dos/command/cmdexec.c: reconstruct original
-reentry/data lifetime before judging capture necessity. Owner requires first-principles
-evidence; compilation/test failure alone does not prove a retained adaptation.
-O:/WINNT preliminary archive-path check66/75exact;9overrides/missing need
-classification before action. [P2](../etc/evidence/t485-s27/p2-review.md).
-[Ordered scope and procedure](../etc/evidence/t485-s27/README.md).
+P4 completes7/237 residual files, covering45/1809 initial points;230files remain.
+cmdexec restores the original standard-handle thread parameter, removing the
+redundant native-thread copy:15points/65lines ->12/57, delta-3/-8.
+Cumulative delivered reduction3points/8lines. Global non-guest1407files:
+869byte-identical,1170nonerror-identical,237different,1806points/33088lines.
+Guest1746 files exact; archive75/75 registered hashes match, provenance work remains.
+P4 cached full build0, dual26 and capture169/launch74 assertions passed; real
+COMMAND -> native EDIT -> CMD -> DOS return passed on the published package
+9C6DE7C9-4603-46E0-A582-05E244C3F593. No Full rerun;4 production files changed
+since S26 P47 Full33/33. Failed fixture/tool invocation attempts are preserved.
+Next DIR file: dos/command/cmdkeyb.c. Other sessions' addon/tools changes preserved.
+O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
+require classification before action.
+[P4 receipt](../etc/evidence/t485-s27/p4-result.json),
+[first-principles review](../etc/evidence/t485-s27/cmdexec-first-principles.md).
 
 ## S26 Closure Record
 
@@ -262,10 +267,10 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Current non-guest census:1407files,869byte-identical,1170nonerror-identical,
-237different,1809points/33096lines (26740removed/6356added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
+237different,1806points/33088lines (26738removed/6350added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
 Registered source hashes synchronized through file99; original guest1746 files unchanged.
 Relative to main S25 P63: +67files,+71byte-identical,+104nonerror-identical,
--37different,-446points/-6270lines. S26 verified source reduction443/6271, PCM +0/13 and
+-37different,-449points/-6278lines. S26 verified source reduction443/6271, PCM +0/13 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 

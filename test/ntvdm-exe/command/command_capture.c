@@ -141,10 +141,13 @@ int main(void)
     memcpy(memory+800,handles,sizeof(handles));
     CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800));
     {
-        ULONG captured_handles[3];
+        const ULONG *captured_handles=mvdm_command_native_child_std_handles();
         const char *tail=NULL;
-        CHECK(mvdm_command_native_child_std_handles(captured_handles));
+        CHECK(captured_handles != NULL);
         CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
+        memset(memory+800,0xcc,sizeof(handles));
+        CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
+        memcpy(memory+800,handles,sizeof(handles));
         CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
         CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
         CHECK(tail && !strcmp(tail,"ordinary"));
@@ -358,6 +361,7 @@ int main(void)
         CHECK(!b && !text && no_active_leases());
     }
     mvdm_command_capture_destroy(a);mvdm_command_native_child_abort();
+    CHECK(mvdm_command_native_child_std_handles() == NULL);
 
     {
         static const unsigned endings[] = {0, 123, 124, 126};

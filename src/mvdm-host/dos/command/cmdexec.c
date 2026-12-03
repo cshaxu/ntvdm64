@@ -328,8 +328,6 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
     UNICODE_STRING Unicode;
     OEM_STRING     OemString;
     LPVOID lpNewEnv=NULL;
-    ULONG SnapshotStdHandles[3];
-#line 322
     ANSI_STRING Env_A;
 
     // we have one more 32 executable active
@@ -349,9 +347,6 @@ VOID cmdCreateProcess ( PSTD_HANDLES pStdHandles )
     if (dwRet == 0 || dwRet == MAX_DIR)
         CurDir = NULL;
 
-    pStdHandles = (PSTD_HANDLES)SnapshotStdHandles;
-    mvdm_command_native_child_std_handles(SnapshotStdHandles);
-#line 341
     if ((hStd16In = (HANDLE) FETCHDWORD(pStdHandles->hStdIn)) != (HANDLE)-1)
         SetStdHandle (STD_INPUT_HANDLE, hStd16In);
 
@@ -456,11 +451,12 @@ VOID cmdExec32 (PCHAR pCmd32, PCHAR pEnv)
     fSoftpcRedirectionOnShellOut = fSoftpcRedirection;
     fBlock = TRUE;
 
-#line 445
+
+    pStdHandles = (PSTD_HANDLES)mvdm_command_native_child_std_handles();
     if((hThread = CreateThread (NULL,
                      0,
                      (LPTHREAD_START_ROUTINE)cmdCreateProcess,
-                     NULL,
+                     pStdHandles,
                      0,
                      &dwThreadId)) == FALSE) {
         setCF(0);
