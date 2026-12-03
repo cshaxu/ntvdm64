@@ -40,6 +40,8 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
 /* XP public/internal/windows/inc/winuserp.h:255,499-521; selected
  * non-REDIRECTION source profile. These are constants, not host storage. */
 #define GWLP_WOWWORDS (-1)
+/* XP public/internal/windows/inc/winuserp.h:765, save-bits request flag. */
+#define SWP_CREATESPB       0x4000
 #define WS_EX_VALID50 (WS_EX_VALID40 | WS_EX_LAYERED | WS_EX_NOINHERITLAYOUT | WS_EX_LAYOUTRTL | WS_EX_NOACTIVATE)
 #define WS_EX_VALID51 (WS_EX_VALID50 | WS_EX_COMPOSITED)
 #define WS_EX_ALLVALID WS_EX_VALID51

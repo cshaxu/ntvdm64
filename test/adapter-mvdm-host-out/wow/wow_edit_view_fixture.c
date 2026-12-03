@@ -14,6 +14,16 @@ static unsigned failures;
 __declspec(thread) wow_edit_context *wow_edit_current;
 PWND WINAPI wow_window_client_desktop(void) { return &desktop; }
 /* These restored sibling helpers are outside this relationship fixture. */
+PVOID WINAPI wow_edit_native_highest_user_address(void) { abort(); }
+BOOL WINAPI wow_native_SetWindowPos(HWND window, HWND after, int x, int y,
+    int width, int height, UINT flags)
+{
+    (void)window; (void)after; (void)x; (void)y;
+    (void)width; (void)height; (void)flags; abort();
+}
+int WINAPI wow_native_SetScrollInfo(HWND window, int bar,
+    LPCSCROLLINFO info, BOOL redraw)
+{ (void)window; (void)bar; (void)info; (void)redraw; abort(); }
 /* Monitor geometry is exercised by the navigation fixture, not this one. */
 MONITORINFO *WINAPI wow_control_monitor(HWND window, DWORD flags)
 { (void)window; (void)flags; abort(); }

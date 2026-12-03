@@ -953,3 +953,5 @@ remain excluded. The audit stays paused at54/99 pending further instruction.
 
 P21 [delivery receipt](p21-result.json) records cached build, independent dual
 publication and targeted acceptance on the merged baseline.
+
+- P34/file80: [winmgrc complete-unit review](winmgrc-review.md); source8/1798; [P34 receipt](p34-result.json), delivered80/99; cumulative297points/4844lines reduction.

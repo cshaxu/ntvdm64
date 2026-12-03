@@ -3,6 +3,7 @@
 #include "wow_default_window_bindings.h"
 #include "wow_task_init_bindings.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include "wow_edit_entry_bindings.h"
 PWND _GetNextDlgTabItem(PWND, PWND, BOOL);
 PWND _GetNextDlgGroupItem(PWND, PWND, BOOL);
@@ -25,6 +26,17 @@ static CLS help_class;
 __declspec(thread) wow_edit_context *wow_edit_current;
 PWND WINAPI wow_window_client_desktop(void) { return &desktop; }
 static int failures;
+/* Restored sibling APIs are not part of this synthetic navigation graph.
+ * Fail immediately if an asserted path starts depending on their services. */
+BOOL WINAPI wow_native_SetWindowPos(HWND window, HWND after, int x, int y,
+    int width, int height, UINT flags)
+{
+    (void)window; (void)after; (void)x; (void)y;
+    (void)width; (void)height; (void)flags; abort();
+}
+int WINAPI wow_native_SetScrollInfo(HWND window, int bar,
+    LPCSCROLLINFO info, BOOL redraw)
+{ (void)window; (void)bar; (void)info; (void)redraw; abort(); }
 static DWORD root_help, first_help, container_help, desktop_help;
 static UINT first_code, last_code, style_writes;
 static DWORD default_id;

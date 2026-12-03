@@ -27,6 +27,18 @@ BOOL FChildVisible(
     return (_FChildVisible(pwnd));
 }
 
+#line 410
+int RealSetScrollInfo(
+    HWND            hwnd,
+    int             fnBar,
+    LPCSCROLLINFO   lpsi,
+    BOOL            fRedraw)
+{
+    return NtUserSetScrollInfo(hwnd, fnBar, lpsi, fRedraw);
+}
+
+
+
 #line 545
 
 /***************************************************************************\
@@ -42,7 +54,7 @@ BOOL FChildVisible(
 
 FUNCLOG1(LOG_GENERAL, DWORD, DUMMYCALLINGTYPE, GetAppCompatFlags, PTHREADINFO, pti)
 DWORD GetAppCompatFlags(
-    PWOW_CLIENT_THREADINFO pti)
+    PTHREADINFO pti)
 {
     UNREFERENCED_PARAMETER(pti);
 
@@ -75,6 +87,25 @@ DWORD GetAppCompatFlags2(
     }
     return GetClientInfo()->dwCompatFlags2;
 }
+
+/**************************************************************************\
+* IsWindowUnicode
+*
+* 25-Feb-1992 IanJa     Created
+\**************************************************************************/
+
+BOOL IsWindowUnicode(
+    IN HWND hwnd)
+{
+    PWND pwnd;
+
+
+    if ((pwnd = ValidateHwnd(hwnd)) == NULL)
+        return FALSE;
+
+    return !TestWF(pwnd, WFANSIPROC);
+}
+
 #line 682
 /***************************************************************************\
 * _AdjustWindowRectEx (API)
@@ -148,6 +179,29 @@ BOOL RealAdjustWindowRectEx(
 
     return TRUE;
 }
+
+/***************************************************************************\
+* ShowWindowNoRepaint
+\***************************************************************************/
+
+void ShowWindowNoRepaint(PWND pwnd)
+{
+    HWND hwnd = HWq(pwnd);
+    PCLS pcls = REBASE(pwnd, pcls);
+    NtUserSetWindowPos(hwnd, NULL, 0, 0, 0, 0, SWP_NOMOVE |
+            SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER |
+            SWP_NOREDRAW | SWP_SHOWWINDOW | SWP_NOACTIVATE |
+            ((pcls->style & CS_SAVEBITS) ? SWP_CREATESPB : 0));
+}
+
+/***************************************************************************\
+* AnimateBlend
+*
+* 6-Mar-1997    vadimg      created
+\***************************************************************************/
+
+#define ALPHASTART 40
+#define ONEFRAME 10
 
 #line 898
 /***************************************************************************\
@@ -265,3 +319,49 @@ __inline int AnimDec(int x, int y, int z)
 }
 
 
+#line 1803
+#define MINSCROLL 10
+#define MAXSCROLLTIME 200
+
+#line 2107
+/***************************************************************************\
+* IsWindowInDestroy (API)
+*
+* Checks whether the current window is in the process of being destroyed.
+*
+* History:
+* 02-Jan-2001 Mohamed   Wrote.
+\***************************************************************************/
+
+FUNCLOG1(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, IsWindowInDestroy, HWND, hwnd)
+BOOL IsWindowInDestroy(IN HWND hwnd)
+{
+    PWND pwnd;
+    
+    pwnd = ValidateHwnd(hwnd);
+    if (pwnd == NULL) {
+        return FALSE;
+    }
+    return TestWF(pwnd, WFINDESTROY);
+}
+
+/***************************************************************************\
+* IsServerSideWindow (API)
+*
+* Checks whether the current window is marked as having a server side WndProc.
+*
+* History:
+* 13-Jun-2001 Mohamed   Created.
+\***************************************************************************/
+
+FUNCLOG1(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, IsServerSideWindow, HWND, hwnd)
+BOOL IsServerSideWindow(IN HWND hwnd)
+{
+    PWND pwnd;
+    
+    pwnd = ValidateHwnd(hwnd);
+    if (pwnd == NULL) {
+        return FALSE;
+    }
+    return TestWF(pwnd, WFSERVERSIDEPROC);
+}

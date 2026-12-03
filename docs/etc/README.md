@@ -2994,3 +2994,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 RTL initialization review](evidence/t485-s26/rtlinit-review.md) records complete original algorithms, native ABI boundaries and line restoration.
 
 [S26 USER client header review](evidence/t485-s26/usercli-review.md) records original declaration restoration, single inclusion and verified native ABI boundaries.
+
+[S26 window manager client review](evidence/t485-s26/winmgrc-review.md) records complete restored units and proven modern USER/private ABI boundaries.
