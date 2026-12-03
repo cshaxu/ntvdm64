@@ -1,0 +1,3892 @@
+{
+  "batch": "T485 S27 P20",
+  "status": "Owner-directed small delivery: cached build, dual publication, seven native suites and updated archive identity passed; commit pending",
+  "files": [
+    {
+      "order": 878,
+      "path": "src/mvdm-host/wow32/precomp.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/precomp.h",
+      "original_blob": "48928c788fa8d565405293dc4ca48ef2d0b628e0",
+      "original_sha256": "b7cef7433066b1713eb87926e11dd6261c355f5372fd54d48cfa41f74987fb14",
+      "current_sha256": "9f4df8c1a123a71bdd24c4d3cb683dfa7205620d654192804c458855d5ec9ef6",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 2,
+      "raw_lines": 12,
+      "nonerror_points": 2,
+      "nonerror_lines": 12,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 884,
+      "path": "src/mvdm-host/wow32/walias.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/walias.c",
+      "original_blob": "0918bb2c9085bdb974c7998927155a2cb13da540",
+      "original_sha256": "3e54799bd4df3ce25e3a60b985b2e4c1f857e23169ea5ff61c2a0c5d817c60cc",
+      "current_sha256": "88ab58190cb8e5c214cfcc96b8726e7070254565e9861decedd7012f14148c74",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 6,
+      "raw_lines": 268,
+      "nonerror_points": 1,
+      "nonerror_lines": 12,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 885,
+      "path": "src/mvdm-host/wow32/walias.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/walias.h",
+      "original_blob": "f434718cc4ed76144f9b088ca1d5cf9721bde7ba",
+      "original_sha256": "2967027ac4dbdaff870af33d525ced08a2e99c286d6113913d555be755ec697d",
+      "current_sha256": "6f374e197288d63f029dfc07afe77a0051a9749d41eaee7c4cce0fd122dc4a32",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 7,
+      "raw_lines": 39,
+      "nonerror_points": 4,
+      "nonerror_lines": 13,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 887,
+      "path": "src/mvdm-host/wow32/wcall16.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wcall16.c",
+      "original_blob": "a21a33595afbd7a75cd429286fb9aef071f85e36",
+      "original_sha256": "6a46161fe5fd9d02c0ac9143b41e35e2a7b49bf7591e3b46d7daabee230be8c7",
+      "current_sha256": "6a78916aac93cbe1d5da9d1f4d5474b0e3277f3a3a1fa6f11f65461f0c820bf7",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 30,
+      "raw_lines": 349,
+      "nonerror_points": 5,
+      "nonerror_lines": 66,
+      "exclusions": 9,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 892,
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wcntl32.c",
+      "original_blob": "d7c72bb1b5da147e3704e728acbb64fd9c73c6e5",
+      "original_sha256": "f320e1a0454fd2f204ad717599f5491072e1e471fd29c4079a5849c1b4864864",
+      "current_sha256": "1bec32bc9a08f08aa0ed58ead814b91fc694b417e7a065b2aeb28add7d58e2d6",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 33,
+      "raw_lines": 75,
+      "nonerror_points": 33,
+      "nonerror_lines": 75,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 894,
+      "path": "src/mvdm-host/wow32/wcommdlg.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wcommdlg.c",
+      "original_blob": "0ea8a8caca58cf5d38058eb1523e100d49f1f640",
+      "original_sha256": "7b7b93514052315ebcfc9d1fa94fd6f3d0ff46d7f50398e90fd89ffb11a3ebd4",
+      "current_sha256": "2f3df689382d6dd964422cb1e9509f75548b2d4d27ddac79873a100286409c61",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 23,
+      "raw_lines": 86,
+      "nonerror_points": 10,
+      "nonerror_lines": 24,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 898,
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdde.c",
+      "original_blob": "02166f930961ef50603e0dda676d190b4549b680",
+      "original_sha256": "41fbc37c8a98c9714def3700d8b268f7c8b1197b67e054f66ac270c5851d4800",
+      "current_sha256": "21d42f8a93887a9903d77cd6417d175f903f0a0a4cc8c9b871c2c48e7cd63787",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 24,
+      "raw_lines": 155,
+      "nonerror_points": 24,
+      "nonerror_lines": 155,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 899,
+      "path": "src/mvdm-host/wow32/wdde.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdde.h",
+      "original_blob": "6cbfe7f6cfdff12bccfc922547bd9d8172addf07",
+      "original_sha256": "162a6f7e8b2c04c139e96f4d84ce6d69ed02cebf91e7d28d38a5a6f56aee2366",
+      "current_sha256": "85114841b76f1bbac0776b80376ee06b8b3a70b04d5730db33ea0ee67193df9c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 4,
+      "raw_lines": 26,
+      "nonerror_points": 4,
+      "nonerror_lines": 26,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 900,
+      "path": "src/mvdm-host/wow32/wdib.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdib.c",
+      "original_blob": "272feb1cd56e1b1d41e1f1be205b603cd8d77c70",
+      "original_sha256": "c97729774bba9f97f3c7ab5c3530c91988efe7bd9c304fac5be40e4da68edc9f",
+      "current_sha256": "b0ec201e050c2c437c1f48487312d92f81232d60d2011a01c5ebf828f07c7381",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 6,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 902,
+      "path": "src/mvdm-host/wow32/wdos.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdos.c",
+      "original_blob": "b41d2dd22846a314e60d4126eb89d967a5eb7be3",
+      "original_sha256": "b6bfab2cba6e21cb4aa254a86e309dd6bcab0aec73f147b5f5e7f957014c2869",
+      "current_sha256": "cda779b0d128004849fe1595e89af8410a74e4e9227a338e643d4e79893f1e76",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 7,
+      "raw_lines": 54,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 906,
+      "path": "src/mvdm-host/wow32/wgdi31.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wgdi31.c",
+      "original_blob": "d16f66ffb1e430b36567e48eed5be4eb8e497dd9",
+      "original_sha256": "37a98798c49f2a5d6296b57aeb76da139fbad01d5a051a991aff68efb385a757",
+      "current_sha256": "5d6ad909b4843b540c3e561d632e5e6a243a23297a66fde2ba70d451e5dd2fb1",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 13,
+      "nonerror_points": 1,
+      "nonerror_lines": 5,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 927,
+      "path": "src/mvdm-host/wow32/winsockp.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/winsockp.h",
+      "original_blob": "187a7c78f458cfaa69481a523644de69153051e9",
+      "original_sha256": "57e840f97ea302c270d05d89e8fe45138b179460f591a20df31c957bd1000f3f",
+      "current_sha256": "4abfea1b9561f0700338f6000ac526d2e49c47bcf29ca8e0c297a19141943fe7",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 20,
+      "nonerror_points": 3,
+      "nonerror_lines": 20,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 933,
+      "path": "src/mvdm-host/wow32/wkernel.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkernel.c",
+      "original_blob": "b4d4ab3b84029490cdb9c57315f048c5bcf3c90d",
+      "original_sha256": "03fe417672f50efb6c6c1b5a5834af7f77321ce1784a405e9e0970dd1cde4581",
+      "current_sha256": "c38dda55bd04edefa30bddfafa66aac806b295f269e171b249dcf0ea67d53e90",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 15,
+      "raw_lines": 106,
+      "nonerror_points": 10,
+      "nonerror_lines": 34,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 935,
+      "path": "src/mvdm-host/wow32/wkfileio.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkfileio.c",
+      "original_blob": "181c39560c3b010a3d37327f01e677fcac68810f",
+      "original_sha256": "f5ce5511e45c5f3f37ed44c47784f1837f794263e56ef076f4c97e7dcce09075",
+      "current_sha256": "3d4fa436d65bbe2ed39cb6ee0b8c5741bd01490b4cd5e01c63d1068ca1691cde",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 8,
+      "raw_lines": 26,
+      "nonerror_points": 6,
+      "nonerror_lines": 18,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 937,
+      "path": "src/mvdm-host/wow32/wkgthunk.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkgthunk.c",
+      "original_blob": "214623420af4f31fdb0859b9e45668f1ef4fd193",
+      "original_sha256": "4b84fae68c24fa1d0789584672401c5e9db13b20001ee738c9f306327967a16e",
+      "current_sha256": "c299bccacde4bac0d5eaed5c37733614989fe5547c12c6175fea63500ea8f058",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 10,
+      "raw_lines": 96,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 940,
+      "path": "src/mvdm-host/wow32/wkman.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkman.c",
+      "original_blob": "25fed1d6614ac12094077bbae2d9d092fec389bf",
+      "original_sha256": "b5523a7616ecc69886f66b8ffdf148f6043b4b3d7618cf8bcb04eca7b8710b41",
+      "current_sha256": "ba1aaed2622a4acf80eb4e757ceffcac1007e65e17a706c1b411eb3ccf000b8f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 85,
+      "raw_lines": 514,
+      "nonerror_points": 20,
+      "nonerror_lines": 109,
+      "exclusions": 23,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 941,
+      "path": "src/mvdm-host/wow32/wkman.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wkman.h",
+      "original_blob": "0adcded7f2b330697889768e629ab38552234687",
+      "original_sha256": "cc0a45ced1aabacb1d7dfa116186666669e49f6111a3048dfee54f7752899fab",
+      "current_sha256": "9d09d40022a03fd2ae4f597ae010a36412e4414507e548b2d17c83a8792d98b3",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 1,
+      "raw_lines": 4,
+      "nonerror_points": 1,
+      "nonerror_lines": 4,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 946,
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmdisp32.c",
+      "original_blob": "891be69050fbce885848643750b111c56ee278a6",
+      "original_sha256": "917ddb032c6c2544940a79723770263dea70fd6e84342696647915469d795546",
+      "current_sha256": "4a90b892bde24dfb811a93526e647151f89b26ab7c699a27abbe700ffebd0899",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 97,
+      "raw_lines": 503,
+      "nonerror_points": 79,
+      "nonerror_lines": 407,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 947,
+      "path": "src/mvdm-host/wow32/wmdisp32.h",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmdisp32.h",
+      "original_blob": "1b0498438ffc34a15cde6d656819d15d7227adda",
+      "original_sha256": "594ca3282ab0b3bbe6d385bba58e8b84ea45d072fc43c04e50a7393b69928f81",
+      "current_sha256": "611a72c0606601ffc4bd7282a54d4fbe6c0707f86d40300aea29da40a77283cb",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 10,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 960,
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsg16.c",
+      "original_blob": "7457e666af0625dfe6e4fd09ed3e37a22e568228",
+      "original_sha256": "cca24fe1566becbbab7c1611396b76d1eced0d66a4ebf6f1a0ce444cf5725fd7",
+      "current_sha256": "c58507cab271d6c781fa92f92f02dbcb4a5712e47b63e233d6f76bb8c672de4e",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 50,
+      "raw_lines": 249,
+      "nonerror_points": 37,
+      "nonerror_lines": 177,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 964,
+      "path": "src/mvdm-host/wow32/wmsgcb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgcb.c",
+      "original_blob": "3f032c86c815fbf6039d40d733908ab5ae7e7b5e",
+      "original_sha256": "6cd36bf54841b716a3b9bb549e89a4f3fd6ed38fe80bf8dbd10a91251b97b699",
+      "current_sha256": "01b9662f6d91ef055cba4d14d2dae7fff9c5ded796e84c66ca9b95cb1d7f8359",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 8,
+      "raw_lines": 95,
+      "nonerror_points": 4,
+      "nonerror_lines": 23,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 966,
+      "path": "src/mvdm-host/wow32/wmsgem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsgem.c",
+      "original_blob": "384c1b87c9381898d7782389c7f67a42a902a6c3",
+      "original_sha256": "5d59e578694996163b417bc359544b87a999ddc7ea1b3b28d2b54d2ecdb2c404",
+      "current_sha256": "feba1f643f9e79b015611a92e2cc8e59c7b2585b414ed9038179b8363c2d8339",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 7,
+      "raw_lines": 94,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 968,
+      "path": "src/mvdm-host/wow32/wmsglb.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wmsglb.c",
+      "original_blob": "f1de367bbeaf8913f3a12141fa994e0bc9e972ef",
+      "original_sha256": "703955f629f7f51ef5801ae738a3ded686962f5534fcda95ff5c9624c06c26bc",
+      "current_sha256": "0b3474b06e53f3895e0419a08c5e70857553abe64b996debae8e5428dfd6c625",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 7,
+      "raw_lines": 100,
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 976,
+      "path": "src/mvdm-host/wow32/wole2.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wole2.c",
+      "original_blob": "584fae8bddee0b7803ddb6b3e13ff1c3c1a6b556",
+      "original_sha256": "019e0343b0d193d7013870228f35f2eef9121ae50fa0a14008345189a73952b5",
+      "current_sha256": "846274f6ef01a7bfcf6bcd6fc2862bb94dc760a3b9d3449164b9c43b6fdc7072",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 6,
+      "raw_lines": 37,
+      "nonerror_points": 4,
+      "nonerror_lines": 31,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 979,
+      "path": "src/mvdm-host/wow32/wow32.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wow32.c",
+      "original_blob": "b1246c391d22f03bb2bfbddf5e9f32b086f8d553",
+      "original_sha256": "4d7ccb897e3c40beae6c07f7e642c5ccb266c1887567f990d1ea4c3dd0265af2",
+      "current_sha256": "e53dde2ee39d94f9bfee518ad55cb3b52c57e7958f15cd6a10a603cd985af07e",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 128,
+      "raw_lines": 2079,
+      "nonerror_points": 14,
+      "nonerror_lines": 77,
+      "exclusions": 33,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 985,
+      "path": "src/mvdm-host/wow32/wow32fax.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wow32fax.c",
+      "original_blob": "9b6f7e6fc56b2145f7af889bbeefc9572bc7c27e",
+      "original_sha256": "8feb7026c6ec6cdbdabaf72b04c47bbb03637fe13b8d348c14614437ac27b9f0",
+      "current_sha256": "3351d4e637e218d87fbe7ba48686c845701f8d785158e83692f24caf995db8bb",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 8,
+      "raw_lines": 46,
+      "nonerror_points": 5,
+      "nonerror_lines": 32,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 986,
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wowhooks.c",
+      "original_blob": "4fa4a3f5c00e158cf835cb8209c47cfb7a32c72e",
+      "original_sha256": "1dbf3e08abe20fd4f74d6827bf1f9b0a5d0ee358c583519e2aef12b223f94175",
+      "current_sha256": "b3bd2d9e024c95e598bc58a97151589bb6d30e857a35fe802d580b3b76efe608",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 43,
+      "raw_lines": 183,
+      "nonerror_points": 39,
+      "nonerror_lines": 169,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 990,
+      "path": "src/mvdm-host/wow32/wparam.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wparam.c",
+      "original_blob": "19f17d2fa9517dbce84b69ea368e0aafbafc5112",
+      "original_sha256": "26a98e9370471560f4ac5a9b8106fddc8ffc6a59c1d6ed866488174c625a5ebd",
+      "current_sha256": "82d807748f0d8ba33cf8a5b6eb870d0dc9693b4f20842f9dc91e1a989dc5e019",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 19,
+      "raw_lines": 138,
+      "nonerror_points": 3,
+      "nonerror_lines": 16,
+      "exclusions": 8,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 998,
+      "path": "src/mvdm-host/wow32/wsdata.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wsdata.c",
+      "original_blob": "df261b04df40de43605eb2479ad45bb5a18cab44",
+      "original_sha256": "4c0e2bc4fe7a32270bf7f59f40ea60bb9aaebed1d830bf480324d8262cb766f4",
+      "current_sha256": "35bf3a9784b25ce6d9a8ca51f5a118931c745c67876ae69784ca52759f8dd061",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 19,
+      "raw_lines": 177,
+      "nonerror_points": 19,
+      "nonerror_lines": 177,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1000,
+      "path": "src/mvdm-host/wow32/wsext.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wsext.c",
+      "original_blob": "7d35fd95a3dad7c372362402a8fa11aa1ace0d80",
+      "original_sha256": "0fb900b952978a6c8c9ee908e9856c69df5ee5ec311c07a60f81ac4856699b00",
+      "current_sha256": "316df4f902fa9357f99470c93d802321caeb60de3d24de5b509a1cea47a4cc8e",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 9,
+      "nonerror_points": 3,
+      "nonerror_lines": 9,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "restored_records": [
+    {
+      "id": "X06548",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "insert",
+      "original_line": "677",
+      "current_line": "800",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-wdde-review.md: point-specific original failure, real consumers and minimal ownership contract; local format reduction only for X06536/X06544. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X06833",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": "232",
+      "current_line": "209",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "P87 s23-message16-review.md: Text map insertion may fail after guest pointer acquisition, and guest memory may move during callback. Record successful map ownership and delete by stable original16-bit key; preserve direct pointer fallback and release only acquired mapping. Construction fixture tests map failure/movement and transaction abort. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X06883",
+      "path": "src/mvdm-host/wow32/wmsgcb.c",
+      "kind": "insert",
+      "original_line": "138",
+      "current_line": "103",
+      "removed": "0",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "P88 s23-control-message-review.md: GETPSZPTR can succeed before AddParamMap refresh raises; record successful borrow before the next operation. Existing combo_dir_cases mode3 injects that exact exception and checks the outer mapping remains owned. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    }
+  ],
+  "source_delta": {
+    "points": -3,
+    "lines": -6
+  },
+  "reviewed_files": 162,
+  "delivered_files": 132,
+  "remaining_to_review": 75,
+  "total_files": 237,
+  "reviewed_initial_points": 1277,
+  "total_initial_points": 1809,
+  "census": {
+    "files": 1407,
+    "byte_identical": 871,
+    "nonerror_identical": 1178,
+    "different": 229,
+    "points": 1731,
+    "lines": 32914,
+    "removed": 26655,
+    "added": 6259
+  },
+  "cumulative_net_reduction": {
+    "points": 78,
+    "lines": 182
+  },
+  "production_files_since_full": 13,
+  "package": "6CC08F35-AED6-4318-838A-57D1E354943C",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "5e9c62dc6590ed3cfe324b8cbd17cb8225d648f7b631141de9fa2547f77dac5e"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "5e9c62dc6590ed3cfe324b8cbd17cb8225d648f7b631141de9fa2547f77dac5e"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "a199ac9a8f3a0e4f18e0eda37fe05754daa1bc102334a217b5279cd20f99b204"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "a199ac9a8f3a0e4f18e0eda37fe05754daa1bc102334a217b5279cd20f99b204"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "4171e9437d7815b51c1a24594a383bb3d3561fc5ad8e0c6392b37cb82b3ba859"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "4171e9437d7815b51c1a24594a383bb3d3561fc5ad8e0c6392b37cb82b3ba859"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "d35975f64dd85bf4ba06cb6fcb280b44e6756e543d3d17f19e46da5e8bf8c652"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "d35975f64dd85bf4ba06cb6fcb280b44e6756e543d3d17f19e46da5e8bf8c652"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "0cdab0058a02f1756f00555286140e2b6437a697d9885bf812b83d7973fd2572"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "0cdab0058a02f1756f00555286140e2b6437a697d9885bf812b83d7973fd2572"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "a0b5b45503dcd4ed19387346e5ed8d78598a98d7746f9f9e8a30bd8d68fef7a0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "a0b5b45503dcd4ed19387346e5ed8d78598a98d7746f9f9e8a30bd8d68fef7a0"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "b3f3da6ad834fdf9abaafb364acd44db1fc455f906e7ecb80644f2d2697ee9ba"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "b3f3da6ad834fdf9abaafb364acd44db1fc455f906e7ecb80644f2d2697ee9ba"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "46212c12f8a0d76ddd5384e328f6f20831da02ff9ae914620e97d1a1145ead57"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "46212c12f8a0d76ddd5384e328f6f20831da02ff9ae914620e97d1a1145ead57"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "e79d8789655e29afcfe75debe28ec3f5a324eee159da72ca0244a570ecaaa0c4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "e79d8789655e29afcfe75debe28ec3f5a324eee159da72ca0244a570ecaaa0c4"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "7e6d1af3b998d928bd3a5ec986cbfadd7688ce753e19b20150da344e2abceb99"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "7e6d1af3b998d928bd3a5ec986cbfadd7688ce753e19b20150da344e2abceb99"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "308684cb1ea272e6d53589f732e526f4b4a6bf594b05a73bd455603d4b695466"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "308684cb1ea272e6d53589f732e526f4b4a6bf594b05a73bd455603d4b695466"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "33f2dde9496b5c8bc0b587b2622e6ffafa40cfc08e09ff8a72fe8ccad8af587c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "33f2dde9496b5c8bc0b587b2622e6ffafa40cfc08e09ff8a72fe8ccad8af587c"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "53af0da551f8067074698c0ecb736675dd25a450a0fce640320099a49edbed91"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "53af0da551f8067074698c0ecb736675dd25a450a0fce640320099a49edbed91"
+    }
+  ],
+  "build_exit": 0,
+  "native_exit": 0,
+  "native_cases": [
+    "wow-dde-alias",
+    "wow-dde-execute",
+    "wow-dde-conversion16",
+    "wow-dde-conversion32",
+    "wow-parameter-map",
+    "wow-message-construction-contract",
+    "wow-message-transaction-contract"
+  ],
+  "full_complete": false,
+  "full_completed_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1721,
+      "CleanupMs": 556,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win30-enhanced",
+      "ElapsedMs": 112494,
+      "CleanupMs": 526,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 71744,
+      "CleanupMs": 492,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 97120,
+      "CleanupMs": 547,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 162340,
+      "CleanupMs": 514,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 58342,
+      "CleanupMs": 538,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 187228,
+      "CleanupMs": 449,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-wav",
+      "ElapsedMs": 98870,
+      "CleanupMs": 528,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-midi",
+      "ElapsedMs": 101632,
+      "CleanupMs": 416,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-wav",
+      "ElapsedMs": 162677,
+      "CleanupMs": 418,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "ledger_corrections": {
+    "restored_ids": [
+      "X06548",
+      "X06833",
+      "X06883"
+    ],
+    "historical_consolidations": {
+      "X06587": "X06586",
+      "X06594": "X06593",
+      "X06620": "X06619",
+      "X06687": "X06686"
+    },
+    "coordinate_corrections": [
+      {
+        "id": "X06463",
+        "changes": {
+          "current_line": {
+            "before": "612",
+            "after": 739
+          }
+        }
+      },
+      {
+        "id": "X06466",
+        "changes": {
+          "current_line": {
+            "before": "104",
+            "after": 117
+          }
+        }
+      },
+      {
+        "id": "X06467",
+        "changes": {
+          "current_line": {
+            "before": "242",
+            "after": 255
+          }
+        }
+      },
+      {
+        "id": "X06468",
+        "changes": {
+          "current_line": {
+            "before": "263",
+            "after": 276
+          }
+        }
+      },
+      {
+        "id": "X06470",
+        "changes": {
+          "current_line": {
+            "before": "532",
+            "after": 563
+          },
+          "added": {
+            "before": "2",
+            "after": 3
+          }
+        }
+      },
+      {
+        "id": "X06473",
+        "changes": {
+          "current_line": {
+            "before": "575",
+            "after": 625
+          }
+        }
+      },
+      {
+        "id": "X06474",
+        "changes": {
+          "current_line": {
+            "before": "580",
+            "after": 630
+          }
+        }
+      },
+      {
+        "id": "X06476",
+        "changes": {
+          "current_line": {
+            "before": "597",
+            "after": 708
+          }
+        }
+      },
+      {
+        "id": "X06480",
+        "changes": {
+          "current_line": {
+            "before": "796",
+            "after": 941
+          }
+        }
+      },
+      {
+        "id": "X06517",
+        "changes": {
+          "current_line": {
+            "before": "404",
+            "after": 433
+          }
+        }
+      },
+      {
+        "id": "X06518",
+        "changes": {
+          "current_line": {
+            "before": "411",
+            "after": 440
+          }
+        }
+      },
+      {
+        "id": "X06519",
+        "changes": {
+          "current_line": {
+            "before": "463",
+            "after": 492
+          }
+        }
+      },
+      {
+        "id": "X06520",
+        "changes": {
+          "current_line": {
+            "before": "497",
+            "after": 526
+          }
+        }
+      },
+      {
+        "id": "X06521",
+        "changes": {
+          "current_line": {
+            "before": "543",
+            "after": 572
+          }
+        }
+      },
+      {
+        "id": "X06522",
+        "changes": {
+          "current_line": {
+            "before": "649",
+            "after": 678
+          }
+        }
+      },
+      {
+        "id": "X06523",
+        "changes": {
+          "current_line": {
+            "before": "651",
+            "after": 680
+          }
+        }
+      },
+      {
+        "id": "X06526",
+        "changes": {
+          "current_line": {
+            "before": "799",
+            "after": 836
+          }
+        }
+      },
+      {
+        "id": "X06527",
+        "changes": {
+          "current_line": {
+            "before": "812",
+            "after": 849
+          }
+        }
+      },
+      {
+        "id": "X06536",
+        "changes": {
+          "added": {
+            "before": "6",
+            "after": 5
+          }
+        }
+      },
+      {
+        "id": "X06537",
+        "changes": {
+          "current_line": {
+            "before": "468",
+            "after": 467
+          }
+        }
+      },
+      {
+        "id": "X06538",
+        "changes": {
+          "current_line": {
+            "before": "486",
+            "after": 485
+          }
+        }
+      },
+      {
+        "id": "X06539",
+        "changes": {
+          "current_line": {
+            "before": "493",
+            "after": 492
+          }
+        }
+      },
+      {
+        "id": "X06540",
+        "changes": {
+          "current_line": {
+            "before": "574",
+            "after": 573
+          }
+        }
+      },
+      {
+        "id": "X06541",
+        "changes": {
+          "current_line": {
+            "before": "633",
+            "after": 632
+          }
+        }
+      },
+      {
+        "id": "X06542",
+        "changes": {
+          "current_line": {
+            "before": "642",
+            "after": 641
+          }
+        }
+      },
+      {
+        "id": "X06543",
+        "changes": {
+          "current_line": {
+            "before": "645",
+            "after": 644
+          }
+        }
+      },
+      {
+        "id": "X06544",
+        "changes": {
+          "current_line": {
+            "before": "653",
+            "after": 652
+          },
+          "added": {
+            "before": "5",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X06545",
+        "changes": {
+          "current_line": {
+            "before": "674",
+            "after": 672
+          }
+        }
+      },
+      {
+        "id": "X06546",
+        "changes": {
+          "current_line": {
+            "before": "717",
+            "after": 715
+          }
+        }
+      },
+      {
+        "id": "X06547",
+        "changes": {
+          "current_line": {
+            "before": "736",
+            "after": 734
+          }
+        }
+      },
+      {
+        "id": "X06549",
+        "changes": {
+          "current_line": {
+            "before": "943",
+            "after": 939
+          }
+        }
+      },
+      {
+        "id": "X06550",
+        "changes": {
+          "current_line": {
+            "before": "950",
+            "after": 946
+          }
+        }
+      },
+      {
+        "id": "X06551",
+        "changes": {
+          "current_line": {
+            "before": "1118",
+            "after": 1114
+          }
+        }
+      },
+      {
+        "id": "X06552",
+        "changes": {
+          "current_line": {
+            "before": "1140",
+            "after": 1136
+          }
+        }
+      },
+      {
+        "id": "X06559",
+        "changes": {
+          "current_line": {
+            "before": "378",
+            "after": 376
+          }
+        }
+      },
+      {
+        "id": "X06586",
+        "changes": {
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06591",
+        "changes": {
+          "current_line": {
+            "before": "621",
+            "after": 660
+          }
+        }
+      },
+      {
+        "id": "X06592",
+        "changes": {
+          "current_line": {
+            "before": "636",
+            "after": 675
+          }
+        }
+      },
+      {
+        "id": "X06593",
+        "changes": {
+          "current_line": {
+            "before": "671",
+            "after": 710
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06595",
+        "changes": {
+          "current_line": {
+            "before": "675",
+            "after": 714
+          }
+        }
+      },
+      {
+        "id": "X06596",
+        "changes": {
+          "current_line": {
+            "before": "699",
+            "after": 738
+          }
+        }
+      },
+      {
+        "id": "X06597",
+        "changes": {
+          "current_line": {
+            "before": "788",
+            "after": 827
+          }
+        }
+      },
+      {
+        "id": "X06602",
+        "changes": {
+          "current_line": {
+            "before": "754",
+            "after": 752
+          }
+        }
+      },
+      {
+        "id": "X06603",
+        "changes": {
+          "current_line": {
+            "before": "765",
+            "after": 763
+          }
+        }
+      },
+      {
+        "id": "X06604",
+        "changes": {
+          "current_line": {
+            "before": "771",
+            "after": 769
+          }
+        }
+      },
+      {
+        "id": "X06607",
+        "changes": {
+          "current_line": {
+            "before": "2160",
+            "after": 2158
+          }
+        }
+      },
+      {
+        "id": "X06608",
+        "changes": {
+          "current_line": {
+            "before": "2307",
+            "after": 2305
+          }
+        }
+      },
+      {
+        "id": "X06609",
+        "changes": {
+          "current_line": {
+            "before": "2451",
+            "after": 2449
+          }
+        }
+      },
+      {
+        "id": "X06615",
+        "changes": {
+          "current_line": {
+            "before": "409",
+            "after": 415
+          },
+          "added": {
+            "before": "2",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06619",
+        "changes": {
+          "added": {
+            "before": "8",
+            "after": 9
+          }
+        }
+      },
+      {
+        "id": "X06624",
+        "changes": {
+          "current_line": {
+            "before": "252",
+            "after": 288
+          }
+        }
+      },
+      {
+        "id": "X06625",
+        "changes": {
+          "current_line": {
+            "before": "338",
+            "after": 374
+          }
+        }
+      },
+      {
+        "id": "X06626",
+        "changes": {
+          "current_line": {
+            "before": "899",
+            "after": 935
+          }
+        }
+      },
+      {
+        "id": "X06627",
+        "changes": {
+          "current_line": {
+            "before": "1144",
+            "after": 1180
+          }
+        }
+      },
+      {
+        "id": "X06628",
+        "changes": {
+          "current_line": {
+            "before": "1193",
+            "after": 1229
+          }
+        }
+      },
+      {
+        "id": "X06629",
+        "changes": {
+          "original_line": {
+            "before": "1276",
+            "after": 1277
+          },
+          "current_line": {
+            "before": "1249",
+            "after": 1287
+          },
+          "added": {
+            "before": "2",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06670",
+        "changes": {
+          "current_line": {
+            "before": "1942",
+            "after": 1955
+          }
+        }
+      },
+      {
+        "id": "X06671",
+        "changes": {
+          "current_line": {
+            "before": "1958",
+            "after": 1971
+          }
+        }
+      },
+      {
+        "id": "X06672",
+        "changes": {
+          "current_line": {
+            "before": "2023",
+            "after": 2036
+          }
+        }
+      },
+      {
+        "id": "X06683",
+        "changes": {
+          "current_line": {
+            "before": "4094",
+            "after": 4127
+          }
+        }
+      },
+      {
+        "id": "X06684",
+        "changes": {
+          "current_line": {
+            "before": "4161",
+            "after": 4194
+          }
+        }
+      },
+      {
+        "id": "X06685",
+        "changes": {
+          "current_line": {
+            "before": "4166",
+            "after": 4199
+          }
+        }
+      },
+      {
+        "id": "X06686",
+        "changes": {
+          "current_line": {
+            "before": "4175",
+            "after": 4208
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06688",
+        "changes": {
+          "current_line": {
+            "before": "4430",
+            "after": 4463
+          }
+        }
+      },
+      {
+        "id": "X06689",
+        "changes": {
+          "current_line": {
+            "before": "5389",
+            "after": 5422
+          }
+        }
+      },
+      {
+        "id": "X06690",
+        "changes": {
+          "current_line": {
+            "before": "5423",
+            "after": 5456
+          }
+        }
+      },
+      {
+        "id": "X06693",
+        "changes": {
+          "current_line": {
+            "before": "6406",
+            "after": 6558
+          },
+          "added": {
+            "before": "50",
+            "after": 51
+          }
+        }
+      },
+      {
+        "id": "X06700",
+        "changes": {
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06701",
+        "changes": {
+          "kind": {
+            "before": "delete",
+            "after": "replace"
+          },
+          "current_line": {
+            "before": "28",
+            "after": 29
+          },
+          "added": {
+            "before": "0",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06702",
+        "changes": {
+          "current_line": {
+            "before": "31",
+            "after": 33
+          }
+        }
+      },
+      {
+        "id": "X06708",
+        "changes": {
+          "added": {
+            "before": "3",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X06711",
+        "changes": {
+          "current_line": {
+            "before": "201",
+            "after": 200
+          }
+        }
+      },
+      {
+        "id": "X06714",
+        "changes": {
+          "current_line": {
+            "before": "327",
+            "after": 324
+          }
+        }
+      },
+      {
+        "id": "X06727",
+        "changes": {
+          "current_line": {
+            "before": "446",
+            "after": 435
+          }
+        }
+      },
+      {
+        "id": "X06728",
+        "changes": {
+          "current_line": {
+            "before": "454",
+            "after": 443
+          }
+        }
+      },
+      {
+        "id": "X06733",
+        "changes": {
+          "current_line": {
+            "before": "609",
+            "after": 630
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06735",
+        "changes": {
+          "current_line": {
+            "before": "629",
+            "after": 650
+          }
+        }
+      },
+      {
+        "id": "X06736",
+        "changes": {
+          "current_line": {
+            "before": "639",
+            "after": 660
+          }
+        }
+      },
+      {
+        "id": "X06737",
+        "changes": {
+          "current_line": {
+            "before": "654",
+            "after": 675
+          }
+        }
+      },
+      {
+        "id": "X06738",
+        "changes": {
+          "current_line": {
+            "before": "663",
+            "after": 684
+          }
+        }
+      },
+      {
+        "id": "X06739",
+        "changes": {
+          "current_line": {
+            "before": "665",
+            "after": 686
+          }
+        }
+      },
+      {
+        "id": "X06740",
+        "changes": {
+          "current_line": {
+            "before": "668",
+            "after": 689
+          }
+        }
+      },
+      {
+        "id": "X06741",
+        "changes": {
+          "current_line": {
+            "before": "707",
+            "after": 728
+          }
+        }
+      },
+      {
+        "id": "X06742",
+        "changes": {
+          "current_line": {
+            "before": "726",
+            "after": 747
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06745",
+        "changes": {
+          "current_line": {
+            "before": "826",
+            "after": 846
+          }
+        }
+      },
+      {
+        "id": "X06746",
+        "changes": {
+          "current_line": {
+            "before": "845",
+            "after": 865
+          }
+        }
+      },
+      {
+        "id": "X06747",
+        "changes": {
+          "current_line": {
+            "before": "852",
+            "after": 872
+          }
+        }
+      },
+      {
+        "id": "X06748",
+        "changes": {
+          "current_line": {
+            "before": "904",
+            "after": 924
+          }
+        }
+      },
+      {
+        "id": "X06749",
+        "changes": {
+          "current_line": {
+            "before": "908",
+            "after": 928
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06751",
+        "changes": {
+          "current_line": {
+            "before": "997",
+            "after": 1017
+          }
+        }
+      },
+      {
+        "id": "X06752",
+        "changes": {
+          "current_line": {
+            "before": "1165",
+            "after": 1185
+          }
+        }
+      },
+      {
+        "id": "X06753",
+        "changes": {
+          "current_line": {
+            "before": "1177",
+            "after": 1197
+          }
+        }
+      },
+      {
+        "id": "X06754",
+        "changes": {
+          "current_line": {
+            "before": "1760",
+            "after": 1780
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06755",
+        "changes": {
+          "current_line": {
+            "before": "1762",
+            "after": 1783
+          }
+        }
+      },
+      {
+        "id": "X06756",
+        "changes": {
+          "current_line": {
+            "before": "1777",
+            "after": 1798
+          }
+        }
+      },
+      {
+        "id": "X06757",
+        "changes": {
+          "current_line": {
+            "before": "1796",
+            "after": 1817
+          }
+        }
+      },
+      {
+        "id": "X06758",
+        "changes": {
+          "current_line": {
+            "before": "1810",
+            "after": 1831
+          }
+        }
+      },
+      {
+        "id": "X06759",
+        "changes": {
+          "current_line": {
+            "before": "1827",
+            "after": 1848
+          }
+        }
+      },
+      {
+        "id": "X06760",
+        "changes": {
+          "current_line": {
+            "before": "1833",
+            "after": 1854
+          }
+        }
+      },
+      {
+        "id": "X06761",
+        "changes": {
+          "current_line": {
+            "before": "1840",
+            "after": 1861
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06763",
+        "changes": {
+          "current_line": {
+            "before": "1846",
+            "after": 1867
+          }
+        }
+      },
+      {
+        "id": "X06764",
+        "changes": {
+          "current_line": {
+            "before": "1851",
+            "after": 1872
+          }
+        }
+      },
+      {
+        "id": "X06765",
+        "changes": {
+          "current_line": {
+            "before": "1856",
+            "after": 1877
+          }
+        }
+      },
+      {
+        "id": "X06766",
+        "changes": {
+          "current_line": {
+            "before": "1998",
+            "after": 2019
+          }
+        }
+      },
+      {
+        "id": "X06767",
+        "changes": {
+          "current_line": {
+            "before": "2003",
+            "after": 2024
+          }
+        }
+      },
+      {
+        "id": "X06768",
+        "changes": {
+          "current_line": {
+            "before": "2011",
+            "after": 2032
+          }
+        }
+      },
+      {
+        "id": "X06769",
+        "changes": {
+          "current_line": {
+            "before": "2019",
+            "after": 2040
+          }
+        }
+      },
+      {
+        "id": "X06770",
+        "changes": {
+          "current_line": {
+            "before": "2032",
+            "after": 2053
+          }
+        }
+      },
+      {
+        "id": "X06771",
+        "changes": {
+          "current_line": {
+            "before": "2051",
+            "after": 2072
+          }
+        }
+      },
+      {
+        "id": "X06772",
+        "changes": {
+          "current_line": {
+            "before": "2061",
+            "after": 2082
+          }
+        }
+      },
+      {
+        "id": "X06773",
+        "changes": {
+          "current_line": {
+            "before": "2098",
+            "after": 2119
+          }
+        }
+      },
+      {
+        "id": "X06774",
+        "changes": {
+          "current_line": {
+            "before": "2101",
+            "after": 2122
+          }
+        }
+      },
+      {
+        "id": "X06775",
+        "changes": {
+          "current_line": {
+            "before": "2380",
+            "after": 2401
+          }
+        }
+      },
+      {
+        "id": "X06776",
+        "changes": {
+          "current_line": {
+            "before": "2384",
+            "after": 2405
+          }
+        }
+      },
+      {
+        "id": "X06777",
+        "changes": {
+          "current_line": {
+            "before": "2391",
+            "after": 2412
+          }
+        }
+      },
+      {
+        "id": "X06778",
+        "changes": {
+          "current_line": {
+            "before": "2446",
+            "after": 2467
+          }
+        }
+      },
+      {
+        "id": "X06779",
+        "changes": {
+          "current_line": {
+            "before": "2453",
+            "after": 2474
+          }
+        }
+      },
+      {
+        "id": "X06780",
+        "changes": {
+          "current_line": {
+            "before": "2461",
+            "after": 2482
+          }
+        }
+      },
+      {
+        "id": "X06781",
+        "changes": {
+          "current_line": {
+            "before": "2475",
+            "after": 2496
+          }
+        }
+      },
+      {
+        "id": "X06782",
+        "changes": {
+          "current_line": {
+            "before": "2479",
+            "after": 2500
+          },
+          "added": {
+            "before": "6",
+            "after": 7
+          }
+        }
+      },
+      {
+        "id": "X06784",
+        "changes": {
+          "current_line": {
+            "before": "2551",
+            "after": 2572
+          }
+        }
+      },
+      {
+        "id": "X06785",
+        "changes": {
+          "current_line": {
+            "before": "2558",
+            "after": 2579
+          }
+        }
+      },
+      {
+        "id": "X06786",
+        "changes": {
+          "current_line": {
+            "before": "2567",
+            "after": 2588
+          }
+        }
+      },
+      {
+        "id": "X06787",
+        "changes": {
+          "current_line": {
+            "before": "2579",
+            "after": 2600
+          }
+        }
+      },
+      {
+        "id": "X06788",
+        "changes": {
+          "current_line": {
+            "before": "2583",
+            "after": 2604
+          },
+          "added": {
+            "before": "6",
+            "after": 7
+          }
+        }
+      },
+      {
+        "id": "X06790",
+        "changes": {
+          "current_line": {
+            "before": "2652",
+            "after": 2673
+          }
+        }
+      },
+      {
+        "id": "X06791",
+        "changes": {
+          "current_line": {
+            "before": "2656",
+            "after": 2677
+          },
+          "added": {
+            "before": "4",
+            "after": 5
+          }
+        }
+      },
+      {
+        "id": "X06793",
+        "changes": {
+          "current_line": {
+            "before": "2836",
+            "after": 2857
+          }
+        }
+      },
+      {
+        "id": "X06794",
+        "changes": {
+          "current_line": {
+            "before": "2855",
+            "after": 2876
+          }
+        }
+      },
+      {
+        "id": "X06795",
+        "changes": {
+          "current_line": {
+            "before": "2918",
+            "after": 2939
+          },
+          "added": {
+            "before": "2",
+            "after": 3
+          }
+        }
+      },
+      {
+        "id": "X06797",
+        "changes": {
+          "current_line": {
+            "before": "2930",
+            "after": 2951
+          }
+        }
+      },
+      {
+        "id": "X06798",
+        "changes": {
+          "current_line": {
+            "before": "2935",
+            "after": 2956
+          }
+        }
+      },
+      {
+        "id": "X06799",
+        "changes": {
+          "current_line": {
+            "before": "2941",
+            "after": 2962
+          }
+        }
+      },
+      {
+        "id": "X06800",
+        "changes": {
+          "current_line": {
+            "before": "2948",
+            "after": 2969
+          }
+        }
+      },
+      {
+        "id": "X06801",
+        "changes": {
+          "current_line": {
+            "before": "2955",
+            "after": 2976
+          }
+        }
+      },
+      {
+        "id": "X06802",
+        "changes": {
+          "current_line": {
+            "before": "2971",
+            "after": 2992
+          }
+        }
+      },
+      {
+        "id": "X06803",
+        "changes": {
+          "current_line": {
+            "before": "2977",
+            "after": 2998
+          }
+        }
+      },
+      {
+        "id": "X06804",
+        "changes": {
+          "current_line": {
+            "before": "2989",
+            "after": 3010
+          }
+        }
+      },
+      {
+        "id": "X06805",
+        "changes": {
+          "current_line": {
+            "before": "3010",
+            "after": 3031
+          }
+        }
+      },
+      {
+        "id": "X06806",
+        "changes": {
+          "current_line": {
+            "before": "3016",
+            "after": 3037
+          }
+        }
+      },
+      {
+        "id": "X06807",
+        "changes": {
+          "current_line": {
+            "before": "3029",
+            "after": 3050
+          }
+        }
+      },
+      {
+        "id": "X06808",
+        "changes": {
+          "current_line": {
+            "before": "3588",
+            "after": 3609
+          }
+        }
+      },
+      {
+        "id": "X06827",
+        "changes": {
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06828",
+        "changes": {
+          "current_line": {
+            "before": "24",
+            "after": 25
+          }
+        }
+      },
+      {
+        "id": "X06831",
+        "changes": {
+          "current_line": {
+            "before": "138",
+            "after": 177
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06834",
+        "changes": {
+          "current_line": {
+            "before": "212",
+            "after": 249
+          }
+        }
+      },
+      {
+        "id": "X06841",
+        "changes": {
+          "current_line": {
+            "before": "728",
+            "after": 763
+          }
+        }
+      },
+      {
+        "id": "X06842",
+        "changes": {
+          "current_line": {
+            "before": "751",
+            "after": 786
+          }
+        }
+      },
+      {
+        "id": "X06843",
+        "changes": {
+          "current_line": {
+            "before": "777",
+            "after": 812
+          }
+        }
+      },
+      {
+        "id": "X06844",
+        "changes": {
+          "current_line": {
+            "before": "792",
+            "after": 827
+          }
+        }
+      },
+      {
+        "id": "X06845",
+        "changes": {
+          "current_line": {
+            "before": "796",
+            "after": 831
+          }
+        }
+      },
+      {
+        "id": "X06846",
+        "changes": {
+          "current_line": {
+            "before": "804",
+            "after": 839
+          }
+        }
+      },
+      {
+        "id": "X06847",
+        "changes": {
+          "current_line": {
+            "before": "827",
+            "after": 862
+          }
+        }
+      },
+      {
+        "id": "X06848",
+        "changes": {
+          "current_line": {
+            "before": "860",
+            "after": 895
+          }
+        }
+      },
+      {
+        "id": "X06849",
+        "changes": {
+          "current_line": {
+            "before": "867",
+            "after": 902
+          }
+        }
+      },
+      {
+        "id": "X06850",
+        "changes": {
+          "current_line": {
+            "before": "888",
+            "after": 923
+          }
+        }
+      },
+      {
+        "id": "X06851",
+        "changes": {
+          "current_line": {
+            "before": "908",
+            "after": 943
+          }
+        }
+      },
+      {
+        "id": "X06852",
+        "changes": {
+          "current_line": {
+            "before": "912",
+            "after": 947
+          }
+        }
+      },
+      {
+        "id": "X06853",
+        "changes": {
+          "current_line": {
+            "before": "922",
+            "after": 957
+          }
+        }
+      },
+      {
+        "id": "X06854",
+        "changes": {
+          "current_line": {
+            "before": "949",
+            "after": 984
+          }
+        }
+      },
+      {
+        "id": "X06855",
+        "changes": {
+          "current_line": {
+            "before": "999",
+            "after": 1034
+          }
+        }
+      },
+      {
+        "id": "X06856",
+        "changes": {
+          "current_line": {
+            "before": "1008",
+            "after": 1043
+          }
+        }
+      },
+      {
+        "id": "X06857",
+        "changes": {
+          "current_line": {
+            "before": "1018",
+            "after": 1053
+          }
+        }
+      },
+      {
+        "id": "X06858",
+        "changes": {
+          "current_line": {
+            "before": "1026",
+            "after": 1061
+          }
+        }
+      },
+      {
+        "id": "X06859",
+        "changes": {
+          "current_line": {
+            "before": "1029",
+            "after": 1064
+          }
+        }
+      },
+      {
+        "id": "X06860",
+        "changes": {
+          "current_line": {
+            "before": "1051",
+            "after": 1086
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06862",
+        "changes": {
+          "current_line": {
+            "before": "1056",
+            "after": 1091
+          }
+        }
+      },
+      {
+        "id": "X06863",
+        "changes": {
+          "current_line": {
+            "before": "1063",
+            "after": 1098
+          }
+        }
+      },
+      {
+        "id": "X06864",
+        "changes": {
+          "current_line": {
+            "before": "1067",
+            "after": 1102
+          }
+        }
+      },
+      {
+        "id": "X06865",
+        "changes": {
+          "current_line": {
+            "before": "1073",
+            "after": 1108
+          }
+        }
+      },
+      {
+        "id": "X06866",
+        "changes": {
+          "current_line": {
+            "before": "1080",
+            "after": 1115
+          }
+        }
+      },
+      {
+        "id": "X06867",
+        "changes": {
+          "current_line": {
+            "before": "1086",
+            "after": 1121
+          }
+        }
+      },
+      {
+        "id": "X06868",
+        "changes": {
+          "current_line": {
+            "before": "1094",
+            "after": 1129
+          }
+        }
+      },
+      {
+        "id": "X06869",
+        "changes": {
+          "current_line": {
+            "before": "1098",
+            "after": 1133
+          }
+        }
+      },
+      {
+        "id": "X06870",
+        "changes": {
+          "current_line": {
+            "before": "1104",
+            "after": 1139
+          }
+        }
+      },
+      {
+        "id": "X06871",
+        "changes": {
+          "current_line": {
+            "before": "1524",
+            "after": 1559
+          }
+        }
+      },
+      {
+        "id": "X06872",
+        "changes": {
+          "current_line": {
+            "before": "1665",
+            "after": 1700
+          },
+          "added": {
+            "before": "5",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X06873",
+        "changes": {
+          "current_line": {
+            "before": "1681",
+            "after": 1715
+          }
+        }
+      },
+      {
+        "id": "X06874",
+        "changes": {
+          "current_line": {
+            "before": "1686",
+            "after": 1720
+          }
+        }
+      },
+      {
+        "id": "X06879",
+        "changes": {
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06885",
+        "changes": {
+          "current_line": {
+            "before": "107",
+            "after": 142
+          }
+        }
+      },
+      {
+        "id": "X06886",
+        "changes": {
+          "current_line": {
+            "before": "124",
+            "after": 159
+          }
+        }
+      },
+      {
+        "id": "X06887",
+        "changes": {
+          "current_line": {
+            "before": "161",
+            "after": 196
+          }
+        }
+      },
+      {
+        "id": "X06890",
+        "changes": {
+          "current_line": {
+            "before": "98",
+            "after": 143
+          }
+        }
+      },
+      {
+        "id": "X06891",
+        "changes": {
+          "current_line": {
+            "before": "120",
+            "after": 165
+          }
+        }
+      },
+      {
+        "id": "X06892",
+        "changes": {
+          "current_line": {
+            "before": "196",
+            "after": 241
+          }
+        }
+      },
+      {
+        "id": "X06895",
+        "changes": {
+          "current_line": {
+            "before": "110",
+            "after": 158
+          }
+        }
+      },
+      {
+        "id": "X06896",
+        "changes": {
+          "current_line": {
+            "before": "132",
+            "after": 180
+          }
+        }
+      },
+      {
+        "id": "X06897",
+        "changes": {
+          "current_line": {
+            "before": "196",
+            "after": 244
+          }
+        }
+      },
+      {
+        "id": "X06907",
+        "changes": {
+          "current_line": {
+            "before": "315",
+            "after": 309
+          }
+        }
+      },
+      {
+        "id": "X06908",
+        "changes": {
+          "current_line": {
+            "before": "383",
+            "after": 377
+          }
+        }
+      },
+      {
+        "id": "X06909",
+        "changes": {
+          "current_line": {
+            "before": "396",
+            "after": 390
+          }
+        }
+      },
+      {
+        "id": "X06910",
+        "changes": {
+          "current_line": {
+            "before": "405",
+            "after": 399
+          }
+        }
+      },
+      {
+        "id": "X06913",
+        "changes": {
+          "current_line": {
+            "before": "41",
+            "after": 39
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X06928",
+        "changes": {
+          "kind": {
+            "before": "delete",
+            "after": "replace"
+          },
+          "current_line": {
+            "before": "283",
+            "after": 291
+          },
+          "added": {
+            "before": "0",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06932",
+        "changes": {
+          "current_line": {
+            "before": "587",
+            "after": 594
+          }
+        }
+      },
+      {
+        "id": "X06933",
+        "changes": {
+          "current_line": {
+            "before": "596",
+            "after": 603
+          }
+        }
+      },
+      {
+        "id": "X06934",
+        "changes": {
+          "current_line": {
+            "before": "675",
+            "after": 682
+          }
+        }
+      },
+      {
+        "id": "X06935",
+        "changes": {
+          "current_line": {
+            "before": "680",
+            "after": 687
+          },
+          "added": {
+            "before": "2",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06936",
+        "changes": {
+          "current_line": {
+            "before": "683",
+            "after": 689
+          },
+          "added": {
+            "before": "4",
+            "after": 3
+          }
+        }
+      },
+      {
+        "id": "X06956",
+        "changes": {
+          "current_line": {
+            "before": "1000",
+            "after": 1171
+          }
+        }
+      },
+      {
+        "id": "X06961",
+        "changes": {
+          "current_line": {
+            "before": "1040",
+            "after": 1207
+          }
+        }
+      },
+      {
+        "id": "X06966",
+        "changes": {
+          "current_line": {
+            "before": "1092",
+            "after": 1257
+          },
+          "added": {
+            "before": "2",
+            "after": 1
+          }
+        }
+      },
+      {
+        "id": "X06971",
+        "changes": {
+          "current_line": {
+            "before": "1128",
+            "after": 1301
+          }
+        }
+      },
+      {
+        "id": "X06999",
+        "changes": {
+          "current_line": {
+            "before": "1986",
+            "after": 2673
+          }
+        }
+      },
+      {
+        "id": "X07002",
+        "changes": {
+          "current_line": {
+            "before": "2231",
+            "after": 2965
+          },
+          "added": {
+            "before": "34",
+            "after": 33
+          }
+        }
+      },
+      {
+        "id": "X07059",
+        "changes": {
+          "current_line": {
+            "before": "1193",
+            "after": 1196
+          }
+        }
+      },
+      {
+        "id": "X07060",
+        "changes": {
+          "current_line": {
+            "before": "1203",
+            "after": 1206
+          }
+        }
+      },
+      {
+        "id": "X07061",
+        "changes": {
+          "current_line": {
+            "before": "1360",
+            "after": 1363
+          }
+        }
+      },
+      {
+        "id": "X07072",
+        "changes": {
+          "current_line": {
+            "before": "659",
+            "after": 662
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X07074",
+        "changes": {
+          "current_line": {
+            "before": "663",
+            "after": 666
+          }
+        }
+      },
+      {
+        "id": "X07075",
+        "changes": {
+          "current_line": {
+            "before": "690",
+            "after": 693
+          },
+          "added": {
+            "before": "5",
+            "after": 6
+          }
+        }
+      },
+      {
+        "id": "X07077",
+        "changes": {
+          "current_line": {
+            "before": "834",
+            "after": 837
+          }
+        }
+      },
+      {
+        "id": "X07078",
+        "changes": {
+          "current_line": {
+            "before": "886",
+            "after": 889
+          }
+        }
+      },
+      {
+        "id": "X07079",
+        "changes": {
+          "current_line": {
+            "before": "889",
+            "after": 892
+          }
+        }
+      },
+      {
+        "id": "X07080",
+        "changes": {
+          "current_line": {
+            "before": "939",
+            "after": 942
+          }
+        }
+      },
+      {
+        "id": "X07081",
+        "changes": {
+          "current_line": {
+            "before": "942",
+            "after": 945
+          },
+          "added": {
+            "before": "3",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X07083",
+        "changes": {
+          "current_line": {
+            "before": "949",
+            "after": 952
+          }
+        }
+      },
+      {
+        "id": "X07084",
+        "changes": {
+          "current_line": {
+            "before": "951",
+            "after": 954
+          }
+        }
+      },
+      {
+        "id": "X07085",
+        "changes": {
+          "current_line": {
+            "before": "991",
+            "after": 994
+          }
+        }
+      },
+      {
+        "id": "X07086",
+        "changes": {
+          "current_line": {
+            "before": "1076",
+            "after": 1079
+          }
+        }
+      },
+      {
+        "id": "X07087",
+        "changes": {
+          "current_line": {
+            "before": "1130",
+            "after": 1133
+          }
+        }
+      },
+      {
+        "id": "X07088",
+        "changes": {
+          "current_line": {
+            "before": "1166",
+            "after": 1169
+          }
+        }
+      },
+      {
+        "id": "X07089",
+        "changes": {
+          "current_line": {
+            "before": "1171",
+            "after": 1174
+          }
+        }
+      },
+      {
+        "id": "X07090",
+        "changes": {
+          "current_line": {
+            "before": "1174",
+            "after": 1177
+          }
+        }
+      },
+      {
+        "id": "X07091",
+        "changes": {
+          "current_line": {
+            "before": "1211",
+            "after": 1214
+          },
+          "added": {
+            "before": "3",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X07093",
+        "changes": {
+          "current_line": {
+            "before": "1244",
+            "after": 1247
+          }
+        }
+      },
+      {
+        "id": "X07096",
+        "changes": {
+          "current_line": {
+            "before": "1293",
+            "after": 1296
+          }
+        }
+      },
+      {
+        "id": "X07097",
+        "changes": {
+          "current_line": {
+            "before": "1344",
+            "after": 1347
+          }
+        }
+      },
+      {
+        "id": "X07098",
+        "changes": {
+          "current_line": {
+            "before": "1362",
+            "after": 1365
+          }
+        }
+      },
+      {
+        "id": "X07099",
+        "changes": {
+          "current_line": {
+            "before": "1370",
+            "after": 1373
+          }
+        }
+      },
+      {
+        "id": "X07100",
+        "changes": {
+          "current_line": {
+            "before": "1562",
+            "after": 1565
+          },
+          "added": {
+            "before": "2",
+            "after": 3
+          }
+        }
+      },
+      {
+        "id": "X07102",
+        "changes": {
+          "current_line": {
+            "before": "1577",
+            "after": 1580
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X07104",
+        "changes": {
+          "current_line": {
+            "before": "1595",
+            "after": 1598
+          }
+        }
+      },
+      {
+        "id": "X07105",
+        "changes": {
+          "current_line": {
+            "before": "1616",
+            "after": 1619
+          }
+        }
+      },
+      {
+        "id": "X07106",
+        "changes": {
+          "current_line": {
+            "before": "1711",
+            "after": 1714
+          }
+        }
+      },
+      {
+        "id": "X07107",
+        "changes": {
+          "current_line": {
+            "before": "1829",
+            "after": 1832
+          }
+        }
+      },
+      {
+        "id": "X07108",
+        "changes": {
+          "current_line": {
+            "before": "1875",
+            "after": 1878
+          },
+          "added": {
+            "before": "3",
+            "after": 4
+          }
+        }
+      },
+      {
+        "id": "X07110",
+        "changes": {
+          "current_line": {
+            "before": "1900",
+            "after": 1903
+          },
+          "added": {
+            "before": "1",
+            "after": 2
+          }
+        }
+      },
+      {
+        "id": "X07112",
+        "changes": {
+          "current_line": {
+            "before": "1937",
+            "after": 1940
+          }
+        }
+      },
+      {
+        "id": "X07113",
+        "changes": {
+          "current_line": {
+            "before": "2159",
+            "after": 2162
+          }
+        }
+      },
+      {
+        "id": "X07120",
+        "changes": {
+          "current_line": {
+            "before": "209",
+            "after": 207
+          }
+        }
+      },
+      {
+        "id": "X07121",
+        "changes": {
+          "current_line": {
+            "before": "218",
+            "after": 216
+          }
+        }
+      },
+      {
+        "id": "X07128",
+        "changes": {
+          "current_line": {
+            "before": "293",
+            "after": 317
+          }
+        }
+      }
+    ],
+    "files": 30,
+    "points": 344,
+    "lines": 1717
+  },
+  "guest_binary_changes": false,
+  "owner_small_delivery": true,
+  "full_disposition": "Owner stopped remaining Full and explicitly selected small delivery for P20; retained completed gates are old archive evidence, not merged performance acceptance.",
+  "archive_retirement": {
+    "status": "build-owned candidate only; no publication or runtime acceptance",
+    "approval": "Owner explicitly approved retiring VDMEXTS.DLL and dumpbin.exe; root delegated candidate production",
+    "before_archive_sha256": "4f3543aa121bf8fb8d5e18b1cabca167fb5abe818d7cdf6afb96119d81f903d3",
+    "after_archive_sha256": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d",
+    "before_member_count": 78,
+    "after_member_count": 76,
+    "before_manifest_sha256": "f0e5a4c29d22fd15bc6b8b3c12cc0c813840d426121b54c8415f828b1f9aa441",
+    "after_manifest_sha256": "3bdc6e6500698f1652896881ff15d3787ef8cbdbfff0914afa2539b4029683c4",
+    "removed": [
+      {
+        "path": "WINNT/SYSTEM32/dumpbin.exe",
+        "bytes": 21560,
+        "sha256": "d9217bb97badb3dfb217fd7ccfaff810b6a27c9a4af017e9cd50cd3ba6e0dd92",
+        "source": "preserved-approved-baseline-zip",
+        "format": "PE",
+        "module": null,
+        "imports": []
+      },
+      {
+        "path": "WINNT/SYSTEM32/VDMEXTS.DLL",
+        "bytes": 230912,
+        "sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
+        "source": "src/mvdm-host/vdmexts/obj/i386/vdmexts.dll",
+        "format": "PE",
+        "module": null,
+        "imports": []
+      }
+    ],
+    "retained_members": [
+      {
+        "path": "WINNT/",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "local_record_sha256": "4c8e64ce261b279dab9f22b8509f88ebc517593a9e981967beceff5ddab09735",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": true
+      },
+      {
+        "path": "WINNT/EDIT.COM",
+        "bytes": 413,
+        "sha256": "e0a0b24fee4037cb050670661c30ad7ecc0ea9483938152fca3d807c443e8a46",
+        "local_record_sha256": "84cdaa13ddeacd6e4f4d74038ccbe9abf35102870bd67b799d4a4c46ea71f31f",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/EDIT.HLP",
+        "bytes": 17898,
+        "sha256": "deb09a378b88f46a5ba3c755afe03b9b2b0e18c929d9cdb24003b6bf0caee631",
+        "local_record_sha256": "966ab756d39f560ba45bf4edc971d72a76d0fc95e7eeb32c9a70e583b910c459",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/QBASIC.EXE",
+        "bytes": 254799,
+        "sha256": "2ee9483838dd9d1e960afd30b6035d856fb2ca2b04e685220252f9ab447b05b1",
+        "local_record_sha256": "7c905ff328987df003a4040cf32cc6b9ee3b87f15d61157deb835d7ec0854ed1",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/QBASIC.HLP",
+        "bytes": 130810,
+        "sha256": "6740dba6966378c317a6273299157db1388d6b5820ecb7a05ab68cf2af96a8db",
+        "local_record_sha256": "27e8c40e4e11ccca210d0507fd10beab161d094692af1b1aca4f90fea81ff0f3",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SOL.EXE",
+        "bytes": 180688,
+        "sha256": "68b196c6fd496bac0e2f30f162ee0b4b4d6eb5bfec1af086c8ea759222211f31",
+        "local_record_sha256": "6f43c55fd0fa36db5904396f4adff6d578887dac7fae248a437c36620d965b11",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SOL.HLP",
+        "bytes": 13753,
+        "sha256": "b752c9bbc96cf71dfea0f8a51e3eb6563a55478c87c9125e610ccf9b062ec775",
+        "local_record_sha256": "ef98f7d0825e70c0d228da3788759d6aeae848bbe7b961a8a2d65dfe44bfa21c",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "local_record_sha256": "37dcb9f16113c5ba8a539f247da2b46ad1be7a6e8622a8586f0f95dab9a5f635",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": true
+      },
+      {
+        "path": "WINNT/SYSTEM/COMMDLG.DLL",
+        "bytes": 32816,
+        "sha256": "53fa15f8a75dbcba6c4fc51bdb8059d468df62b99622da1381cc0a4798c29e40",
+        "local_record_sha256": "921913436250672b6e372a74f3bda21093a939099fde52a2b7383ae8571ac8e6",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/LZEXPAND.DLL",
+        "bytes": 9936,
+        "sha256": "faf467ce496dd59655ccd91c26c8ea694551f54fa6bbf5f480f398fc54d12fdd",
+        "local_record_sha256": "e17068f6af97f283671bca6623c66f4bfef0a0375fd578980d2e1144e11d00de",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/MMSYSTEM.DLL",
+        "bytes": 68768,
+        "sha256": "4a7378585884e392496c0b62d8ff0c629864204f698ce03b868100a2096f7bdb",
+        "local_record_sha256": "ef459a9cfcabe4df9b6c9fe4daad7f3d89ba4116a2620f5a06b0711625eb43ac",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/OLECLI.DLL",
+        "bytes": 82944,
+        "sha256": "c4d49a1e05cf3e79a2937393aad24c4f50cd5473590542fe4bb9c6d82c913061",
+        "local_record_sha256": "3010e6bdce245d2547ac2632ee52a59c1f8bd14e83aa27666d08868e0febc66d",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/OLESVR.DLL",
+        "bytes": 24064,
+        "sha256": "e0cc3f3b516537f4d6a2f0cf70e129b7a39e87d1b53705d6d60a1cc69d0b1d4e",
+        "local_record_sha256": "8c2b794c0b08de36ca71eb49cd59f1a002b7b02225ef9b545eeaf98959c32e41",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/TIMER.DRV",
+        "bytes": 4048,
+        "sha256": "8219968dd335fed31f617ec146d65fbf9d5c10681076d3f762b7d1ec264ebdbf",
+        "local_record_sha256": "78ee1b12e0bac1c85e7f89f8bc17e5a11f56c50070103644a7ed7bdd5c2dc77c",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/VER.DLL",
+        "bytes": 9008,
+        "sha256": "6d03cf1e31748149b6d34725e293c5ee4f3bd7ddebe526285fe7ba41a1d1f5b4",
+        "local_record_sha256": "c6e370b06813fc2fb32e814fdb3b937d241ebe1e7f5e14cc09437f8450d79b82",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM/WFWNET.DRV",
+        "bytes": 13600,
+        "sha256": "1ba8df58077ba09b7e3087ccd0503a494d6a6270c046b1e25f2a39331797759e",
+        "local_record_sha256": "02c8215ad6c454db1ae1923897df2866f7706bedada3ca84c53d589211dda50c",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM.INI",
+        "bytes": 253,
+        "sha256": "f20a94235712c26b0499d61e7cc080b612bbfe230de0c65a6832494fdbb1acaa",
+        "local_record_sha256": "e8abb483fbafd09afb60e1bed8a95474c64dfab49add59dc1c485e0d795b7bc0",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "local_record_sha256": "245bf573a787190e1ec4e5e0b0ec2a4f16650f42225adc537d2f69a5caa3e0d4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": true
+      },
+      {
+        "path": "WINNT/SYSTEM32/ANSI.SYS",
+        "bytes": 9029,
+        "sha256": "c929c0893bba4c6454632d3408ee4f7661b51cf5c2ce20035dcd4283cd623c85",
+        "local_record_sha256": "b0262b3a66b7b9eb5400e2497733aa9c55fc19d359edc2337c8ab4c62ed371bc",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/autoexec.nt",
+        "bytes": 1688,
+        "sha256": "730f91694eeaa5043e6bf4e999f6cc4324cce87799fa35daa037d50827fa5193",
+        "local_record_sha256": "2e14a108d80d60469451a71a1c4953a53ed5c2fa02a9ab79df89f81734625b16",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/BACKUP.EXE",
+        "bytes": 36092,
+        "sha256": "e9f79ffe2e982259a4296e735485453fa86d5045861eef8078b63066d652dc3c",
+        "local_record_sha256": "579855ff9acafec78ca9d6920e647c002f3b55758735c0c4966f0cea88cf5200",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/COMM.DRV",
+        "bytes": 10544,
+        "sha256": "ee589c26791b66742f7b5e183a44c56a13053dc584b0dca3fcc20cd87bdca69e",
+        "local_record_sha256": "d1160afa45ca5466cc5416239cd2171fc56751878b08c78f5c0115453523e62d",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/COMMAND.COM",
+        "bytes": 50620,
+        "sha256": "1a06fd74cead8820da111c42312a517aa239931f6bdc8c5fe8f586bc7e1a4ace",
+        "local_record_sha256": "eb13b51d0d8b5b1607f1a5629f9162be3ff8085f59f64131fd862f284395a982",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/config.nt",
+        "bytes": 2577,
+        "sha256": "ebc37f53e865370b569fa2d6e7f864fbacb625b0033e91215d1ac8cbe30e715f",
+        "local_record_sha256": "bc91fb3bb5fc8e903fcc483460f25f65504ce99acf6a8ade7b86a588c62b3817",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/COUNTRY.SYS",
+        "bytes": 27097,
+        "sha256": "c20bf3630fb9deee8ae444209b1442652961922e78b4c00e64b9a538a06e2792",
+        "local_record_sha256": "f96b115b2a719e1f72f4c983da16455d2399cd2fc6566782810d09cba4c45332",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/CTL3DV2.DLL",
+        "bytes": 27200,
+        "sha256": "3387135a5075439b9238d6c486b047d4dba8d9a6d1dad6bb74050347c70616db",
+        "local_record_sha256": "3c351f4816f7429a953f7e64f41c75a70286af4a76aaf944a2c4639ead0948cc",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/DEBUG.EXE",
+        "bytes": 20634,
+        "sha256": "9c230aa1caff2ff9d845514017b3e4bbe7b308ad26ad88740967651f7955cd60",
+        "local_record_sha256": "86703fe736ff593493bdb71e23955ad7170d1b0b8a51b9aa723fa6d39b5f682b",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/DOSX.EXE",
+        "bytes": 53840,
+        "sha256": "c336b2011c8a4dcf46c6bc6b5a15adda536f48e92958d5ee078208d78b5645c8",
+        "local_record_sha256": "f4f17d30c91c390d1e4263ad79736a9c2d50a3e4c59c326f2d413a75cf814d57",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/EDLIN.EXE",
+        "bytes": 12642,
+        "sha256": "9d835a8a46406fcb01f4509550cc86ea2755c3084c95c744cbec79d8d94c0477",
+        "local_record_sha256": "28d892c12e380c03d24f92a8849353a25d3be9c2622a6b4580f105b23aa914cb",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/EGA.CPI",
+        "bytes": 127213,
+        "sha256": "4317c053623996dafc98666cb388f067c1c46264c293e42d107fd491c580a9c5",
+        "local_record_sha256": "fd3f0fc3454cf23fa749062a97fe7bee4133701fac0099e76ad4e683afdfc4c4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/EXE2BIN.EXE",
+        "bytes": 8424,
+        "sha256": "edf4009a2ab45a30ae3291b0f8c9585de9a15b6a1262288ae6694d4693cb737e",
+        "local_record_sha256": "ee33b66dba38765166390e72611b17ffda3ac0823b6491636d66e2b12a5349e8",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/FASTOPEN.EXE",
+        "bytes": 882,
+        "sha256": "69dabbdb754b358ac4fe4b22de04c0e4c93076816f14bb0730caa9fd223996fc",
+        "local_record_sha256": "f58b0bc2f56fa419865995a2a7e62de692fc3a2b8408c8712baf931174deb6cc",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/FORCEDOS.EXE",
+        "bytes": 7680,
+        "sha256": "5f664b38d90fc7ba9ff2b0d80b66d7241d85ba865918adbac4ed20db64db26f9",
+        "local_record_sha256": "96ce369661a1ec64690e51dcee9d50e39303ada09ea8a9f0c0f7d38e57cf2a4f",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/GDI.EXE",
+        "bytes": 24576,
+        "sha256": "4b9bfeadc6ef5daa48b4861d109355e6bc57e3754b3ec96a5690400cd97e6431",
+        "local_record_sha256": "9df329e274b45c6fb191f5b92fc4ffe741b86a58702c022488febd4dfe5f2b39",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/GRAFTABL.COM",
+        "bytes": 26112,
+        "sha256": "78c5d4d5f36216a4868c23ec6e8406166c3bedb21335e3f9adb2d31e379696c2",
+        "local_record_sha256": "77d5f4016e0dd4d040e5d71ffde14c543680d031dd7b95a25f90b46b1acedbd4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/GRAPHICS.COM",
+        "bytes": 19694,
+        "sha256": "989b38806ec1e1bdd30da3dc6b41cc85bdc81dda74f870fcc7df399876eb2756",
+        "local_record_sha256": "bece3973c5fbbe57c08f204ed874e09d51d2fa0f3cba463c2060eff59708a9fd",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/GRAPHICS.PRO",
+        "bytes": 21232,
+        "sha256": "b734f750a473f83d33aa773fe3d6c7bcdd209d97339f37b03b8c5f3f8eed890b",
+        "local_record_sha256": "f3c41e6a52a18b527f19a92132b4ab04e264c2055084388cd30ef9ed78dd4ff1",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/HIMEM.SYS",
+        "bytes": 4768,
+        "sha256": "08aa2c47d835460ed3067fa7d6f8a3b37edeca524ad102b0588fdd1bf389ce08",
+        "local_record_sha256": "772f3508fc3ab525749f747819398085cc63000d7dbe09e73fcf89084dbd5df6",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/KB16.COM",
+        "bytes": 14710,
+        "sha256": "0d14994dbb29bbd231f7f6887311bfcb55078a38b9ab0e7c14e1744ddb2751f4",
+        "local_record_sha256": "b197520aa1773a4aea9615fe70d0a2d317503a122dfdf8cf0628730bb7e74c17",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/KEYBOARD.DRV",
+        "bytes": 2000,
+        "sha256": "7a5740602ef47292583b3ef7f9cc39cb43d3e430cd7b472a84198c6fe3fdd3d4",
+        "local_record_sha256": "c8bdbcef7c6cd6006462b9bcb2657e546d76c57ac80edd9769e9a438440e30fb",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/KEYBOARD.SYS",
+        "bytes": 42537,
+        "sha256": "659e4e60a48ba8022740537c2918fcadd935b8b98dcd778bf7a6c1099fe71446",
+        "local_record_sha256": "c54529d5f9857cd1a2da3127d3e88812b74bfbc32d9859db0e0c18feb7769b44",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/KRNL386.EXE",
+        "bytes": 92224,
+        "sha256": "ed5f8afa0f1dbac7af8fbb4ea95f622bb0e85c95fa81d6533145e692d9c4aa38",
+        "local_record_sha256": "8b714410950e4d6b06ea3fdb038fe7af8b4a345c0db104d09f9b72c34966242b",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/LANMAN.DRV",
+        "bytes": 221600,
+        "sha256": "60204f58744d38e9201ba958d45c483ce7989b216b98a67ce5aa355af37dec02",
+        "local_record_sha256": "6499e4296ac15744cded72145ec19be1e54512ee6e546675f1fdffdb31ce19c0",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/LOADFIX.COM",
+        "bytes": 1131,
+        "sha256": "8e62654a49bd88c784c53f25e9fba13c641624d6a02214385115f66ccf1ecfdb",
+        "local_record_sha256": "fe93b41de3ba6e90603e57c62e5a61a46678d2bd25140edd7c53d0357ca27d3e",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/MCIOLE16.DLL",
+        "bytes": 8192,
+        "sha256": "d8b2bd99ef7ecba30ca5dd705c7a01ee4487bb7ca042ec8aa815be82f4b71ef0",
+        "local_record_sha256": "74c625fdad2ca924c6b161ae8252741bf9c7cc083cb96a711fb3cd78384b82ff",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/MEM.EXE",
+        "bytes": 39274,
+        "sha256": "a80dbaa332171e734b4c505c4d81f4d2fc9bed538991c20f69ccf308489a893a",
+        "local_record_sha256": "7951c59690f53572650469150b0652520432a366299fa480a9efbbfa519b88bc",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/MOUSE.DRV",
+        "bytes": 2032,
+        "sha256": "2fa5611bb18edd9c0f35e0a6b479b9d9db17549aed811ab692bd79c3e899f890",
+        "local_record_sha256": "82755e494b97eef39887f91a8e7b8a6ca74a1308d58ce29b13a5cc1c55d5c7ec",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/mscdexnt.exe",
+        "bytes": 817,
+        "sha256": "76d61639a4178896c62373109f1b1ae2ae28eab472adafba8246ff6254787b08",
+        "local_record_sha256": "7e670342ee613407a5ad95806161ce88a4b9cc53398b933e8c55a981f493e111",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/NETAPI.DLL",
+        "bytes": 108464,
+        "sha256": "30a8ed7453779195ad196d2e0a024e05619688c6a101e6b5ae8c6647608bbb1a",
+        "local_record_sha256": "430a6444597fa7efb8e46cf73823304f8a0c6f5c028d189c36f078aefd5b80e3",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/NLSFUNC.EXE",
+        "bytes": 7052,
+        "sha256": "a49e8c6c392f0fd323b52c1fa612420a9fc0258ba59413ccb3d2d19b1f229ee8",
+        "local_record_sha256": "3ab8b29186b01211d65308c8bc74e40bf85ac0a1a764436030789ab6facad3ed",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/NTDOS.SYS",
+        "bytes": 27866,
+        "sha256": "66cdd0ab42e21058926a946ded7f19e080404dd703f801b4003deafeac93be85",
+        "local_record_sha256": "55a2a8d5ea90e8ad25dc5d58915fa1751e8f0400b8749a86c599a2c0cd248868",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/NTIO.SYS",
+        "bytes": 33840,
+        "sha256": "560532c538bbcef4dda5fff0f9146e906f7adc3af5765d342a6df080edb58f02",
+        "local_record_sha256": "6b0438fedbd36cac977d980c18b01db7127471888d107268fd257e8319f22fcf",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/PMSPL.DLL",
+        "bytes": 46592,
+        "sha256": "6ccfe02dc29219851b11e64be907b8394f9cd0d5c26f319cb1cfb1f42601bf2c",
+        "local_record_sha256": "258b2b67aa198fc96cdb80983921143211b28b4040eb6ea5e9d0569da204e518",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/REDIR.EXE",
+        "bytes": 3338,
+        "sha256": "8ecf05026ec3b12b93a0809040e45a43902b16f4a392305be21b2a8417850126",
+        "local_record_sha256": "fcc80cf9d34f551693dafcf53a6518ced7aacba5d2b05f44fc67b0b9726bb820",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/SETVER.EXE",
+        "bytes": 11753,
+        "sha256": "3f31a33a1d3c77906e6fc509d7a1152f122892c02bbf060e541f34dd85258eab",
+        "local_record_sha256": "a007fb3bff14b1f292de9e729c5d40139026101f313b64167061e377bb15f065",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/SHARE.EXE",
+        "bytes": 882,
+        "sha256": "69dabbdb754b358ac4fe4b22de04c0e4c93076816f14bb0730caa9fd223996fc",
+        "local_record_sha256": "062e73b2be4f6598507a9b2cdf15923466c6ddb5a5d97a9b83bf850c1669c033",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/SHELL.DLL",
+        "bytes": 5120,
+        "sha256": "988e406ad8dfa8ebafae9ff86c9631cef97045892813fad570f85f9bbeb44f71",
+        "local_record_sha256": "8f13498902d005ab7ec779db6604a745a3f8bb58103f993e50ee1c4c6ba82d3b",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/SOUND.DRV",
+        "bytes": 1744,
+        "sha256": "4133e6095cdc2a17bd98dc8a845f3738670dfd1a1dc8fcb9ba900b77d9b18efb",
+        "local_record_sha256": "6edf83e4400a1846e3e527f315d356598bc5f47d6deef6578fd5e44c002a6230",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/SYSTEM.DRV",
+        "bytes": 3360,
+        "sha256": "104b6ba95431995bc808768819926246078c2353b2ef10baff99ab07ecdba1c9",
+        "local_record_sha256": "b0cfb280e1024a1525a2150cde2576964d4a1fe48242d5ab3db2b2a47e360628",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/TOOLHELP.DLL",
+        "bytes": 13888,
+        "sha256": "b673812fdd612b786e89c9a9c23bb4d9f5838444be6d6bb75bc38eecdd00f32d",
+        "local_record_sha256": "6f04c871756f2572dc2a243637733e2b3c21c9041a939eec435e5444f967cbf4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/USER.EXE",
+        "bytes": 47872,
+        "sha256": "f7323a28ea709ff05ea0f57268a4bc69400627a7912599fc4beb1ea3f67fcd06",
+        "local_record_sha256": "5e8fd2c08d5f2d9eef800e5777f31c067389373fe2e4b9afa1bb1c196ada97e1",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/VCDEX.DLL",
+        "bytes": 22016,
+        "sha256": "3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde",
+        "local_record_sha256": "f91240f35eea36bf152d38b0391dce5273eee476112f87c63942b61e86e24c7c",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/VGA.DRV",
+        "bytes": 2176,
+        "sha256": "4aa6b6f6598829ba9a02c0abf2de1b622d43b8944824407fc8b03c78b72522e8",
+        "local_record_sha256": "6fb2c2c4f845b1aa53ff4ed680f433decd76a1da4a0b0d27b47a07e8cdd66ade",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WIN.COM",
+        "bytes": 18432,
+        "sha256": "064ab9987f2781bd77a63c2fb27d046cceb21bfde3eee7c7703b5c79948aacd3",
+        "local_record_sha256": "9ccc143279fc5c7b5c78c8b737c9943f30f52f71230c2c7a97fe7f8a51ad55df",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WIN87EM.DLL",
+        "bytes": 13312,
+        "sha256": "d3a72576176ca90c8a45512ec68f2a19a715ff0b935886531a3954f90a85c43d",
+        "local_record_sha256": "916ef88142edf1ef09090ab188ce00b674e9d21457c05e21efa549bdc5f8a846",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WINHELP.EXE",
+        "bytes": 256192,
+        "sha256": "7ad523a8f7183ddd809f6f3251e0e2e6adfc969fab5484ed13c497d92c7abbc6",
+        "local_record_sha256": "fd9b010d1798de934aa35973ee6d3249c4e8fed71112f2c70db7937160999eea",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WINSOCK.DLL",
+        "bytes": 2864,
+        "sha256": "2b22a58572bb65f3fa3be137337613531d192759c48bdc4a8e37ba1911962212",
+        "local_record_sha256": "b676c2ca683f38e13b53b294a9558ba22f7803a669b7e7d69b28292765f0d4d4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WINSPOOL.EXE",
+        "bytes": 2112,
+        "sha256": "b54af935980e4fc146deabdc34cfe62aeb931d4571f35f9dcfcf4ea3d332973b",
+        "local_record_sha256": "99114acb43b1063af3b47f2b3a4697207e7ffaa66d05d2d4ac37b141ce273437",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WOWEXEC.EXE",
+        "bytes": 10368,
+        "sha256": "ab405391d6fc7fe8b1770f4ef95b3191642ce6885a5672e7ce6554ab7bacd562",
+        "local_record_sha256": "fed0f19a35c66ce7e50231138d2f726a09d0128ddd2f6a8719953329afd437f4",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/TASKMAN.EXE",
+        "bytes": 3744,
+        "sha256": "57979d822ca64138c8f8da38ce02916f814dd452491541e9f11c8021a1102b44",
+        "local_record_sha256": "93b8c7f616088e2ed2a6c2942f2b3ee80e524787020f089d003af5d12ed1d495",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/WINMINE.EXE",
+        "bytes": 27776,
+        "sha256": "633c1328922b4092351e0019b1ba1c6d56c0f0fea83824cc8b7e2e731b15e80b",
+        "local_record_sha256": "2cd8ceabf3df24afabb4e347d2b053738fd856404ea57f9d8812787fcbe24904",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/WINMINE.HLP",
+        "bytes": 12754,
+        "sha256": "fb1b770a9b7dd83c76294f1b38b9769e253a8a8fa334bce3a81ec7c882d6e089",
+        "local_record_sha256": "ffc2c6d782becf5d9dcfef5c3d3e3d62150678ea5699801faba40102b2831bec",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/WINVER.EXE",
+        "bytes": 3904,
+        "sha256": "4cddd144dda2526a446fac5956f9e604d0d7b101cf6dc37a674e90e63007a03b",
+        "local_record_sha256": "cef1253cb72876df997608c64b51805443e981147414a97cc7e2dce12756465a",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/WRITE.EXE",
+        "bytes": 244976,
+        "sha256": "eb44b5d5f5a405b6a8cd018b9f790bca2e7e895dad4f7e1f5462ec14ccdaa87a",
+        "local_record_sha256": "73a0df01a8355be1c120204b4375180259fd1eed073bba3162b13b6422ea0592",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/WRITE.HLP",
+        "bytes": 36971,
+        "sha256": "c9606bf99b6e5ce0a72f7336adb593e3a7080a191d9428d01955cdb0b5824f11",
+        "local_record_sha256": "14b1e344ddec6db8f90f9f2be08b09270813f64f4e0601b8682b10b0f2c29790",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      },
+      {
+        "path": "WINNT/SYSTEM32/WINOLDAP.MOD",
+        "bytes": 2080,
+        "sha256": "506718e946b08b485e637dccd62bd786b242618045dfd2f51e8fd6de830a29dd",
+        "local_record_sha256": "23002a2861b1e481fc4966879516aceb7701e8067e51c07b150a900c651a1fbf",
+        "metadata_equal": true,
+        "raw_compressed_record_equal": true,
+        "directory": false
+      }
+    ],
+    "preservation": "Every remaining uncompressed payload, raw local record including compressed bytes, directory record and metadata preserved; only central-directory local offsets and EOCD counts/offset/size adjusted. Archive comment unchanged.",
+    "manifest_changes": [
+      "archive_sha256",
+      "files removes exactly two entries",
+      "added removes VDMEXTS; dumpbin was not listed",
+      "archive_only checked and unchanged",
+      "acceptance records approved optional host-tool retirement"
+    ],
+    "unchanged_historical_fields": [
+      "baseline_sha256",
+      "layout.previous_archive_sha256",
+      "all other sources and member identities"
+    ],
+    "before_file_count": 75,
+    "after_file_count": 73,
+    "directory_count": 3
+  },
+  "guest_media_verified_after_retirement": 69
+}

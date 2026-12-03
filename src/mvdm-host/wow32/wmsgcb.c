@@ -137,8 +137,6 @@ BOOL FASTCALL ThunkCBMsg16(LPMSGPARAMEX lpmpex)
 	 
             case CB_DIR:
                 GETPSZPTR(lpmpex->Parm16.WndProc.lParam, (LPSZ)lpmpex->lParam);
-                if (lpmpex->lParam) lpmpex->MsgBuffer->ownershipFlags = WOW_TEXT_ACTIVE;
-#line 138
 
                 if (W32CheckThunkParamFlag()) {
                     if (AddParamMap(lpmpex->lParam, lpmpex->Parm16.WndProc.lParam))

@@ -1283,8 +1283,8 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
     PTDB     ptdb;
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-#line 1276
 #else
+#line 1277
     USHORT SaveIp;
 #endif
 

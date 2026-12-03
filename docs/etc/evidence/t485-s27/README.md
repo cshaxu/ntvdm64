@@ -1153,3 +1153,5 @@ gross restoration9points/38lines. Global1407nonguest:870byte-identical,
 (26720removed/6341added). Retention approval states are unchanged, not newly
 granted by this review. P10 final-package evidence is reused without a repeated
 build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
+
+[P20 review](p20-review.md), [receipt](p20-result.json): DIR133-162, original DDE/text ownership simplification; final-package validation status is in receipt.

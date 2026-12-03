@@ -795,8 +795,6 @@ BOOL DDEDeletehandle(HAND16 h16, HANDLE h32)
     PHDDE   phTemp1, phTemp2;
 
     phTemp1 = phDDEFirst;
-    if (!phTemp1) return (FALSE);
-#line 677
 
     if ((phTemp1->hMem16 == h16) && (phTemp1->hMem32 == h32)) {  // first node
         phDDEFirst = phTemp1->pDDENext;

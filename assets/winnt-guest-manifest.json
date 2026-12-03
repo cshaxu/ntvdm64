@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "4f3543aa121bf8fb8d5e18b1cabca167fb5abe818d7cdf6afb96119d81f903d3",
+  "archive_sha256": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -21,7 +21,6 @@
     "WINNT/SYSTEM/TIMER.DRV",
     "WINNT/SYSTEM32/TOOLHELP.DLL",
     "WINNT/SYSTEM32/VCDEX.DLL",
-    "WINNT/SYSTEM32/VDMEXTS.DLL",
     "WINNT/SYSTEM/VER.DLL",
     "WINNT/SYSTEM32/WIN.COM",
     "WINNT/SYSTEM32/WIN87EM.DLL",
@@ -121,15 +120,6 @@
       "sha256": "c336b2011c8a4dcf46c6bc6b5a15adda536f48e92958d5ee078208d78b5645c8",
       "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/DOSX.EX_",
       "format": "DOS/data",
-      "module": null,
-      "imports": []
-    },
-    {
-      "path": "WINNT/SYSTEM32/dumpbin.exe",
-      "bytes": 21560,
-      "sha256": "d9217bb97badb3dfb217fd7ccfaff810b6a27c9a4af017e9cd50cd3ba6e0dd92",
-      "source": "preserved-approved-baseline-zip",
-      "format": "PE",
       "module": null,
       "imports": []
     },
@@ -729,15 +719,6 @@
       "imports": []
     },
     {
-      "path": "WINNT/SYSTEM32/VDMEXTS.DLL",
-      "bytes": 230912,
-      "sha256": "5ad8d07da714e9d9c4391da5fbb75c6e5150c244d570fbbcd89171083b340170",
-      "source": "src/mvdm-host/vdmexts/obj/i386/vdmexts.dll",
-      "format": "PE",
-      "module": null,
-      "imports": []
-    },
-    {
       "path": "WINNT/SYSTEM32/VCDEX.DLL",
       "bytes": 22016,
       "sha256": "3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde",
@@ -831,7 +812,7 @@
       ]
     }
   ],
-  "acceptance": "Byte-identical preserved guest inputs and static NE closure; historical native tools retained without functional certification.",
+  "acceptance": "Byte-identical preserved guest inputs and static NE closure; owner-approved retirement of optional native VDMEXTS.DLL and dumpbin.exe.",
   "archive_only": [
     {
       "path": "WINNT/SYSTEM32/GRAFTABL.COM",

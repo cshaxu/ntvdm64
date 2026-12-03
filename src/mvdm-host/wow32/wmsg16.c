@@ -245,8 +245,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
             LONG lParamMap;
 
             GETPSZPTR(lParam, (LPSZ)lParamMap);
-            if (lParamMap) lpmpex->MsgBuffer->ownershipFlags = WOW_TEXT_ACTIVE;
-#line 232
             *plParamNew = (LONG)AddParamMap(lParamMap, lParam);
             if (*plParamNew)
                 lpmpex->MsgBuffer->ownershipFlags |= WOW_TEXT_MAPPED;

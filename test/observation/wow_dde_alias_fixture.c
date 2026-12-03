@@ -188,21 +188,9 @@ static BOOL add(HAND16 to, HAND16 from, HAND16 guest, unsigned native,
     return DDEAddhandle(to, from, guest, H(native), &info);
 }
 
-static BOOL delete_empty(void)
-{
-    BOOL result = TRUE;
-    __try { result = DDEDeletehandle(1, H(101)); }
-    __except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        return FALSE;
-    }
-    return !result;
-}
-
 int __cdecl main(void)
 {
     unsigned before;
-    CHECK("empty-delete-false", delete_empty());
     CHECK("empty-find16", !DDEFindPair16(1, 2, H(101)));
     CHECK("empty-find32", !DDEFindPair32(1, 2, 1));
     CHECK("empty-node16", !DDEFindNode16(1));

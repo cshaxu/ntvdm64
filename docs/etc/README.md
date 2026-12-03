@@ -1,5 +1,7 @@
 # Supporting Material
 
+[S27 P20 ordered review](evidence/t485-s27/p20-review.md): [DIR133-137](evidence/t485-s27/p20-dir133-137.md), [DIR138-142](evidence/t485-s27/p20-dir138-142.md), [DIR143-147](evidence/t485-s27/p20-dir143-147.md), [DIR148-152](evidence/t485-s27/p20-dir148-152.md), [DIR153-157](evidence/t485-s27/p20-dir153-157.md), [DIR158-162](evidence/t485-s27/p20-dir158-162.md).
+
 [S27 P19 repair/review](evidence/t485-s27/p19-review.md): [DIR113-117](evidence/t485-s27/p19-dir113-117.md), [DIR118-122](evidence/t485-s27/p19-dir118-122.md), [DIR123-127](evidence/t485-s27/p19-dir123-127.md), [DIR128-132](evidence/t485-s27/p19-dir128-132.md).
 
 [S27 P18 ordered review](evidence/t485-s27/p18-review.md): [DIR093-097](evidence/t485-s27/p18-dir093-097.md), [DIR098-102](evidence/t485-s27/p18-dir098-102.md), [DIR103-107](evidence/t485-s27/p18-dir103-107.md), [DIR108-112](evidence/t485-s27/p18-dir108-112.md).

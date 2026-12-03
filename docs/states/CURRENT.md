@@ -31,16 +31,22 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P19 DIR113-132 completes132/237files,930/1809initial points;105remain.
-Restore sim32 overwrite precondition and fix mixer zero underflow with unchanged
-nonzero gain. Net-1point/-2lines. Cached build0,dual26,native4/4,
-DOS/WOW audio and guest-media71 pass. Eight production files since P15 Full33/33.
-[Review](../etc/evidence/t485-s27/p19-review.md),
-[receipt](../etc/evidence/t485-s27/p19-result.json). Commit pending.
-Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
-1734points/32920lines. Cumulative-75points/-176lines;guest1746exact.
-Five archive source labels corrected, no binary/archive changes.
-Next DIR133 precomp.h; parallel agents continue133-162 with build-only candidates.
+P19 pushed476cda39e:132/237files,930/1809initial points delivered;105remain.
+P20 DIR133-162:162/237 reviewed,1277/1809initial points;132delivered pending commit.
+Cached build0,dual26,native7/7 pass. Owner explicitly changed this batch to small
+delivery and stopped remaining Full; completed gates retained without Full claim.
+Approved zip retirement removes only VDMEXTS.DLL/dumpbin.exe:73files+3directories,
+all remaining bytes/attributes unchanged; updated archive69identity checks pass.
+P20 census1407nonguest:871byte-identical,1178nonerror-identical,229different,
+1731points/32914lines; net-3/-6,cumulative-78/-182;guest1746exact.
+[Review](../etc/evidence/t485-s27/p20-review.md),
+[receipt](../etc/evidence/t485-s27/p20-result.json).
+Owner-directed performance handoff follows P20: apply only squash787d4c175,
+preserve side evidence and both build units, then cached build/dual publication/
+merged-package Full/lifecycle/SOL painting checks/commit/push before resuming
+S27 restorations. Existing P20 or side results do not validate that merged package.
+P19 receipt: [review](../etc/evidence/t485-s27/p19-review.md),
+[receipt](../etc/evidence/t485-s27/p19-result.json).
 P18 pushed2a9dc0973 unchanged-source review;P17 pushedcd8068fed with complete
 small delivery,Win30/Win31 fullscreen/exit and C-VID/SAS tests.
 
