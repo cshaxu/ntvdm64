@@ -4,6 +4,10 @@
 
 [S26 dialog creation review](evidence/t485-s26/dlgbegin-review.md) records file55 point dispositions, original line restoration and P23 targeted delivery.
 
+[S26 dialog termination review](evidence/t485-s26/dlgend-review.md) records file56 local line restoration and the evidenced owner-enable callback boundary, pending the P24 batch.
+
+[S26 dialog manager review](evidence/t485-s26/dlgmgr-review.md) records file57 native-provider evidence, comment restoration and rejection of an outward implementation move.
+
 [S26 independent non-mvdm audit](evidence/t485-s26/README.md) records the separate worktree baseline, ordered review and integration boundary.
 
 [S26 movemem review](evidence/t485-s26/movemem.md) records the assembler keyword control.

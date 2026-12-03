@@ -510,6 +510,11 @@ LRESULT DefDlgProcWorker(
     }
 
     if (wow_dialog_host_get(hwnd, DWL_DLGPROC, fAnsi) != 0) {
+        /* Bug 234292 - joejo
+         * Since the called window/dialog proc may have a different calling
+         * convention, we must wrap the call and, check esp and replace with
+         * a good esp when the call returns. This is what UserCallWinProc* does.
+        */
         result = wow_dialog_host_call(hwnd, message, wParam, lParam, fAnsi);
 #line 514
 
@@ -1116,10 +1121,15 @@ ShowIt:
                 fShown = TRUE;
 
 #ifdef SYSMODALWINDOWS
-#line 1115
 #error DIVERGENCE OPENNT-HOST-133: SYSMODALWINDOWS branch is not selected; see mirror register.
+
+
+
+
+
+
+
 #endif
-#line 1124
 
                 NtUserShowWindow(hwnd, SHOW_OPENWINDOW);
                 UpdateWindow(hwnd);

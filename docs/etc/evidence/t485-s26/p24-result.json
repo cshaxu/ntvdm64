@@ -1,0 +1,99 @@
+{
+  "batch": "T485 S26 P24",
+  "status": "Final package verification complete; commit/push recorded by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgend.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dlgend.c",
+      "original_blob": "76805728f6d9bc3e1fcba8f30e155bea12efcde9",
+      "original_sha256": "a4532026270dccbba5bbe4bcd2a7fdb5ac547ff37c5c22103d462b3b0e044011",
+      "current_sha256": "8166ccf721aa8e774a73c6d66629838c7015773d42703c0c7f22ee0edf4ee841",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 67,
+      "nonerror_points": 1,
+      "nonerror_lines": 3,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgr.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/dlgmgr.c",
+      "original_blob": "9dde726a0a75d848e89389629aaf760a7b472b89",
+      "original_sha256": "486fca0bb809d9822c8f2f488bfe8f172ede0cc8b22513a3b63e3925cb6e0c29",
+      "current_sha256": "558336828a25649b672d1c1be77df10ee3b7421bea3b17fbc20d04caf38e141d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 10,
+      "raw_lines": 189,
+      "nonerror_points": 9,
+      "nonerror_lines": 173,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -7,
+    "lines": -13
+  },
+  "census": {
+    "deleted": 28447,
+    "added": 6766,
+    "files": 1355,
+    "nonerrorIdentical": 1108,
+    "lines": 35213,
+    "different": 247,
+    "byteIdentical": 816,
+    "points": 2074
+  },
+  "progress": {
+    "total": 99,
+    "initialRows": 881,
+    "reviewed": 57,
+    "localRestored": 0,
+    "auditedInitialRows": 393,
+    "wholeRestored": 190,
+    "unreviewedRows": 488,
+    "actualReducedLines": 4141,
+    "replacementRows": 14,
+    "pendingDecisions": 214,
+    "actualReducedPoints": 178,
+    "measurementCorrections": 3
+  },
+  "buildExit": 0,
+  "publication": {
+    "packageId": "3EDF4825-4AB6-41B4-B025-E29F384E4CDA",
+    "hashes": 26,
+    "exit": 0,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "solOptions": "PASS SOL Options modal route and launcher completion",
+    "nativeControls": {
+      "exit": 0,
+      "cases": 42
+    }
+  },
+  "full": "Not rerun; P22 Full33/33 belongs to its verified integration package",
+  "scope": "Original comments and diagnostic-line restoration only; rejected F relocation fully withdrawn before build",
+  "originalGuest": "1746 unchanged original files",
+  "evidenceHashes": {
+    "build/t485-s26/p24/publication.json": "759B9A4A3D3D1BE3E209A4E1F60A110BE6CD5C21DFDA0E0A0EF759E496758683",
+    "build/t485-s26/p24/line-map.json": "353B0EADDC4DBF93A9ED70934538F908B25FEB8833130FB6001BC4EA0DE0BFE2",
+    "build/t485-s26/p24/build.log": "CDBA79C32F45267E6F822C9B98370CA1ADF1179BA8DDF7F74309217905DF4ABD",
+    "build/t485-s26/p24/dlgmgr-line-map.json": "6A89E57AB80F91646C2D4FFE5EF9EDC57D52D9A6567159D72B27952B8F1AAEDC",
+    "build/t485-s26/p24/native-controls/result.json": "E33AC96C0DFDA78C76733A6740AF550C15CFD0D7964F364D5268335828380847",
+    "build/t485-s26/p24/sol-options/result.txt": "9636773B3C0C2BD7B3931F03B121C0F201D7AD6E5153FC6ED7009C4BEFAD0ADC"
+  },
+  "governance": {
+    "relativeLinksPassed": true,
+    "passed": true,
+    "log": "build/t485-s26/p24/governance.out"
+  }
+}

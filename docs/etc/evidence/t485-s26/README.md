@@ -6,8 +6,7 @@ The owner has admitted [P22 integration](p22-main-integration.md) into main.
 The independent-worktree statements and progress snapshots below describe
 their historical batches. P22 integration Full33/33 and safe worktree removal
 are complete. [File55 review](dlgbegin-review.md) and [P23 receipt](p23-result.json)
-continue on main:55/99 files,171points/4128lines actual reduction. File56
-dlgend.c is next. CURRENT holds the single active S26 packet.
+continue on main. [P24 receipt](p24-result.json) delivers files56/57:57/99 files,178points/4141lines actual reduction. File58 is next. CURRENT holds the single active S26 packet.
 
 Owner admission: parallel worktree, 2026-12-02. Branch
 codex/t485-s26-non-mvdm forks21a1d4b889a8b68a3560f3047168598162b2e01d.
