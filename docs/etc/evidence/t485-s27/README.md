@@ -509,3 +509,129 @@ restoration7points/33lines. Global1407nonguest files:870byte-identical,
 6344added). Review21/237initial residual files,133initial points;216remain.
 Build/publication/targeted verification and documentation governance passed;
 these source, register, receipt and published-image changes form P8 delivery.
+
+## P9 files22-26: DPMI boundary review
+
+No production changes. Each source hash is checked against the P8 raw-byte
+census before reusing its measurement. Necessity is derived below from actual
+producer/consumer semantics, not solely earlier test outcomes. Existing owner
+retention dispositions and pending decisions are not silently changed.
+
+### File22 dpmimscr.c:1point/2lines unchanged
+
+X00221 selects the original software-emulator implementation of
+DpmiGetFastBopEntry. Fixed XP v86/monitor/i386/fastpm.asm:323 writes native
+CS and the native _FastLeavePm address into the VDM context. That function
+uses native process/TEB selectors. These are not addresses/selectors in the
+CCPU machine. Original guest wow16/kernel31/wow16cal.asm:1158 tests the
+returned BX:DX and follows NoFastWow when zero. Returning BX/DX/ES zero
+therefore uses the guest's existing contract, not a fabricated success or
+new fallback. Current dpmi32.c initialization and BOP3 both reach this entry.
+One predicate change reuses the complete original emulator body; globally
+changing host architecture macros would incorrectly affect other ABI choices.
+
+### File23 dpmiselr.c:8points/51lines unchanged
+
+- X00222: the actual provider types are BOOL VdmFlushCache in sim32.c and
+  the USHORT/ULONG accessors in original accessfn.c; retain explicit compatible
+  declarations. The accompanying predicate exposes the original mapping list.
+- X00223/X00227/X00228 select original descriptor mapping and cache behavior.
+  wdib.c calls VdmAddDescriptorMapping for DIB and CreateDIBSection aliases;
+  simulated memory does not have native address identity. SetDescriptorBase
+  invokes FLUSH_SELECTOR_CACHE, and real CPU segment loads cache attributes.
+  The original functions are reused rather than implementing a second map.
+- X00225 excludes the native kernel LDT publication path. The original
+  DpmiSetX86Descriptor calls NtVdmControl to publish into the kernel's LDT;
+  this cannot update the CCPU's descriptor tables.
+- X00224/X00229/X00230 publish descriptors to the CCPU and rebind after guest
+  relocation. Original dxboot.asm MoveDscrTables copies the tables and frees
+  the low-memory source; WOW_x86 omits native LLDT descriptor setup. Original
+  DpmiInitLDT also maintains allocation metadata in the writable guest table.
+  Native XP publishes from that working table to a separate kernel table;
+  treating the working table itself as the already-published CPU table is
+  not the same producer/consumer contract. CCPU's GDT BIOS selector0040 must
+  remain base0400/limitFFFF while an LDT entry with the same index may change.
+  Current code uses one allocation, separates GDT/LDT views, and updates
+  existing views at the original publication point. P8 actual CCPU selector
+  case186 checks this distinction and independent guest GDT preservation.
+
+The29-line binding body and existing update/rebind sites retain these boundary
+responsibilities; deleting them or moving equivalent code to a shim does not
+restore the native kernel contract. No new state, algorithm or exclusion was
+introduced by this review. #error/#line unchanged.
+
+### File24 i386/dpmi386.c:4points/131lines unchanged
+
+X00232 omits three complete native implementations: Sim32pGetVDMPointer,
+ExpSim32GetVDMPointer and VdmMapFlat. Original sim32.c supplies these symbols
+for the software CPU and handles video, simulated RAM and mapped memory.
+The native variants return identity real-mode addresses or native flat-table
+addresses; native low address0400 is not the simulator's BIOS-data pointer.
+The wrapper uses the same selected provider. Restoring both sets would
+duplicate public definitions; replacing the simulator set would break the
+actual address contract. No partial declaration-fragment deletion is used.
+
+X00231 supplies the existing compat ABI and actual CPU provider declaration.
+X08219 binds a diagnostic in the preserved original DpmiSetX86Descriptor body
+to DbgPrint: VDprint and its level global belong to the unselected native
+i386 logging subsystem. Restoring that subsystem or adding a new logging
+state solely for this unselected helper is not a smaller boundary. Original
+allocation, failure, freeing and return sequencing remains intact; the
+unselected function is retained rather than removed for lack of callers.
+
+X00233 captures DR0-DR3/DR6/DR7 from the actual CCPU through the installed
+provider (mvdm_dpmi_binding.c -> c_main.c:ccpu_capture_debug_context).
+ThreadGetDebugContext belongs to the native V86 monitor. The existing
+mvdm_debugger_read_debug_registers callback instead reads a guest memory
+packet and is not interchangeable with CPU capture. No duplicate wrapper
+is added to hide the three-line adaptation; the original setter body stays.
+
+### File25 int21map.c:19points/48lines unchanged
+
+- X00234/X00244-X00246: original DOS getset.asm:$GetExtendedError explicitly
+  writes ES:DI to the caller frame, while BX contains error action/class.
+  Reuse ReturnESBX's selector conversion but write DI for AH59; the selected
+  width setter avoids preserving unrelated high EDI in a32-bit client.
+- X00237/X00240/X00242: preserve the DOS direct-input ZF result for AH06 and
+  AX0C06/DLFF; PASS_CARRY_FLAG_16 alone restores the caller's old ZF. AX6300
+  returns DS:SI, so use existing ReturnDSSI rather than a no-pointer route.
+- X00238/X00239/X00241 reload only unchanged DS/ES after the real-mode
+  transition. Original CCPU real-mode loads change hidden segment attributes;
+  restoring CS/SS does not restore those data-segment caches. Deliberately
+  changed return-pointer selectors are not overwritten.
+- X00248-X00250 preserve the successful EXEC AL1 output before buffer release.
+  Original DOS returns SS:SP and CS:IP in eight bytes after the parameter
+  input. The existing client probe supplies that output storage in both
+  client-width variants and checks error-path sentinels independently.
+- X00257 adds the actual DX/EDX offset for the two-byte IOCTL buffer.
+  X00258/X00259/X00261 admit metadata46/66 and47/67 and use their25/2-byte
+  packets; X00262 initializes format42 length from packet flags (5/7 bytes).
+  These are explicit packet boundaries, not device-name exceptions.
+- X00263 reads a32-bit track packet's selector at offset13 from the original
+  parameter block, not from its13-byte temporary copy. The original read is
+  outside the copied extent. Existing controlled IOCTL witnesses exercise
+  the real translator without issuing disk writes.
+
+S38 witnesses remain supporting historical evidence, not new execution in P9.
+No assertion is accepted merely because it describes current adapter output.
+Existing #error arms and #line corrections unchanged; no new exclusions.
+
+### File26 int31.c:2points/5lines unchanged
+
+X08303 returns the allocated watchpoint slot only after successful register
+publication. The original subsequent operations take BX as a slot0..3;
+leaving the input address high word in BX violates that same API chain.
+S25 P45 WATCH/LIFE are prior real-consumer evidence, not fresh P9 passes.
+X08305 makes IRET consume the width used by the installed INT31 handler's
+producer, not the current application's width. Original native PushInt uses
+the installed handler width as well. Current DpmiSwIntHandler and shared
+BuildStackFrameWithWidth establish that frame; P8 real CCPU case188 covers
+the eight client/handler/stack-width combinations. This preserves one shared
+IRET implementation and no new state machine. Both residual pending entries
+remain pending; earlier implementation approval is not final retention.
+
+P9 review26/237files,167initial points,211files remain. Batch source delta0/0;
+cumulative net reduction6points/30lines. Global1407nonguest files:870byte-
+identical,1171nonerror-identical,236different,1803points/33066lines. No product
+build/publication/test is repeated for this unchanged-code documentation batch.
+Next DIR file: modesw.c. [P9 record](p9-result.json).

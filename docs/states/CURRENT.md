@@ -31,8 +31,11 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P8 completes21/237 residual-file reviews, covering133/1809 initial points;
-216 remain. dpmimemr.c restored to XP bytes,4/25 ->0/0: original configuration
+P9 completes26/237 residual-file reviews, covering167/1809 initial points;
+211 remain. Five unchanged files reviewed through int31.c;34points/237lines
+retain current scale and dispositions. No repeated build/publication/runtime
+tests for this documentation batch. P8 pushed9799385a6.
+P8 dpmimemr.c restored to XP bytes,4/25 ->0/0: original configuration
 reserves extra DPMI space beyond XMS. Old pool-exhaustion rationale withdrawn.
 Related nt_mem original resize accounting had reversed free-space subtraction;
 real preimage assertion fails, one-expression correction passes. Its increment
@@ -43,11 +46,11 @@ This batch net-3points/-23lines; cumulative net reduction6points/30lines;
 gross restoration7points/33lines. Global nonguest1407files:870byte-identical,
 1171nonerror-identical,236different,1803points/33066lines (26722removed/6344added).
 Seven distinct production files changed since S26 P47 Full33/33; no Full rerun.
-P8 verification and documentation gate passed. Next DIR file dpmimscr.c.
+P8 verification and documentation gate passed. Next DIR file modesw.c.
 Side-session work preserved separately from this delivery.
 Guest1746 files exact; archive75 registered hashes match, provenance work remains.
 O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
-require classification before action. [P8 receipt](../etc/evidence/t485-s27/p8-result.json).
+require classification before action. [P8 receipt](../etc/evidence/t485-s27/p8-result.json); [P9 review](../etc/evidence/t485-s27/p9-result.json).
 
 ## S26 Closure Record
 
