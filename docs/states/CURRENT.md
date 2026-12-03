@@ -64,8 +64,12 @@ the installed handler, preserving the native x86 producer contract. Owner
 approved4points/20lines. Cached build,dual26,CCPU62,selected DPMI, four guest
 controls and DOS4GW pass. Both diagnostic TSR parents finish two32-bit clients
 and verify retained resources. No new Full and no pending row closed.
-The old TSR batch still fails before its following-client checks and remains
-separate from the reproduced frame-width defect.
+P60 closes DIR1048/1049: the old batch confused native AX0300 with COMMAND's
+AL0 and attempted to exit only one of two prompt scopes. Four TSR cases now
+pass exact status,residency,two following clients and natural exit0 under
+DOSONLY0/1. Product remains P59; dual26 rechecked; no Full.
+[Receipt](../etc/evidence/t485-s25/p60-result.json). Current pending rows:
+DIR481/1431 Win95 enumeration and DIR648 VM reuse (3rows/2groups).
 
 Owner correction: the four initial production defects were delivered in P1-P4.
 Owner direction: audit all1873 frozen production inputs in DIR order. Reuse

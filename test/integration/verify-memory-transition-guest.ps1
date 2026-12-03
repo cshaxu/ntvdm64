@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string]$BuildRoot,
     [Parameter(Mandatory)][ValidateSet('interrupt16','interrupt32','code32','task-cleanup','ems-call','xms-failure',
         'descriptor16','descriptor32','descriptor-lifetime','memory-info','memory-info-high',
-        'tsr-resident','tsr-pm-resident')][string]$Case
+        'tsr-resident','tsr-pm-resident')][string]$Case,
+    [ValidateSet(0,1)][int]$DosOnly=0
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -18,6 +19,10 @@ if(!$out.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgn
 New-Item -ItemType Directory $out | Out-Null
 $definitions=@(); $target='COMMAND.COM'; $expected=@()
 $tsr=$Case -in @('tsr-resident','tsr-pm-resident')
+if($DosOnly -and !$tsr){throw 'DosOnly selection is scoped to the TSR lifetime cases'}
+# Internal COMMAND tests AL; the native Run16 result preserves DOS 4Dh's
+# complete AX (AH=3 for a resident child, AL=0 for this successful fixture).
+$tsrStatus=if($DosOnly){0}else{0x0300}
 switch($Case){
     'interrupt16' {$source='dpmi_interrupt_return.asm';$expected=@('S38_INT16_RETURN_OK','S38_FAULT16_RETURN_NEGATIVE_OK','S38_HARDWARE_IRQ_RETURN_OK')}
     'interrupt32' {$source='dpmi_interrupt_return.asm';$definitions=@('-DCLIENT32');$expected=@('S38_INT32_RETURN_OK','S38_FAULT32_RETURN_NEGATIVE_OK','S38_HARDWARE_IRQ_RETURN_OK')}
@@ -84,6 +89,7 @@ if($Case -eq 'task-cleanup'){
         $inputs+="$cache/guest-probes/memory-transition/$child"
     }
 }
+if($tsr){$expected+="S38_TSR_RETURN_STATUS_${tsrStatus}_OK"}
 $runtime=$null;$scope=$null
 $environmentNames='PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_SHORT_HISTORY'
 $saved=@{}; foreach($name in $environmentNames){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
@@ -93,6 +99,9 @@ $scope=New-IsolatedPackageScope $runtime
 Save-IsolatedPackageManifest $runtime (Join-Path $out 'stage-manifest.json')
 @{runtime=$runtime}|ConvertTo-Json|Set-Content (Join-Path $out 'stage.json')
 $binary=Get-PackageBinaryRoot $runtime
+if($tsr -and $DosOnly){
+    [IO.File]::AppendAllText((Join-Path $binary 'CONFIG.NT'), "`r`nDOSONLY`r`n", [Text.Encoding]::ASCII)
+}
 $probe=Join-Path "$runtime/tests" $probeName
 $names='run16.exe','ntsrv.exe','ntvdm.exe','ntvwm.exe','ntcon.exe','ntmon.exe','WOW32.DLL','VDMREDIR.DLL'
 $identity=@($names | ForEach-Object {
@@ -138,8 +147,9 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
     $start.EnvironmentVariables['TEMP']=$runtime;$start.EnvironmentVariables['TMP']=$runtime
     $probeArgs=@((Join-Path $binary 'run16.exe'),$runtime,$report,'--wait',$target)
     if($tsr){
-        # Keep the original interactive DOS parent alive across INT 21h/31h.
-        $probeArgs+=@('--observe-console-input-text',("tests\$probeName`rexit`r"))
+        # Original COMMAND enters a TSR-specific prompt. Leave that prompt,
+        # then the outer interactive COMMAND; each line waits for a prompt.
+        $probeArgs+=@('--observe-console-input-text',("tests\$probeName $tsrStatus $($tsrStatus+1)`rexit`rexit`r"))
     }elseif($Case -ne 'ems-call'){
         $probeArgs+=@('/c',$probe)
     }
@@ -154,7 +164,7 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
         ($stdout.Result+$stderr.Result) | Set-Content (Join-Path $out 'observer.txt')
         if($p.ExitCode -or !(Test-Path $report)){throw 'Missing/failed observer report'}
         $text=Get-Content $report -Raw
-        $exit=if($tsr){1}else{0}
+        $exit=0
         $exitPattern="(?m)^exit=0x$($exit.ToString('x8'))\r?$"
         if($text -notmatch '(?m)^result=exited\r?$' -or $text -notmatch $exitPattern){
             throw "Guest/outer COMMAND did not exit naturally with $exit"
@@ -174,7 +184,8 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
         if($Case -eq 'descriptor-lifetime' -and $screen -notmatch 'S38_PM_FIVE_CLIENTS_OK'){throw 'Five-client batch did not complete'}
         if($screen -match 'S38_FAIL|S36_DPMI_FAIL|S36_DPMI_TASK_EXIT_FAIL|T430_EMS_CALL_RETURN_FAIL|S35_XMS_FAIL'){throw 'Guest failure marker'}
         foreach($row in $identity){if((Get-FileHash (Join-Path $binary $row.name)).Hash -ne $row.sha256){throw 'Product changed during test'}}
-        [pscustomobject]@{case=$Case;result='PASS';markers=$expected;exit=$exit;definitions=$definitions} |
+        [pscustomobject]@{case=$Case;result='PASS';markers=$expected;exit=$exit;definitions=$definitions;
+            dosOnly=$DosOnly;tsrStatus=$(if($tsr){$tsrStatus}else{$null})} |
             ConvertTo-Json | Set-Content (Join-Path $out 'result.json')
         "PASS actual guest $Case"
     }finally{$p.Dispose()}

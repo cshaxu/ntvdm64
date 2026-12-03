@@ -869,6 +869,45 @@ open along with DIR481/1431 and DIR648:1902 source-reviewed,5 open file rows.
 Only the reproduced return-frame defect is delivered by this P. Full is not
 run:3 distinct production files have changed since P25, below the threshold.
 
+### P60 TSR contract correction and completed lifetime gates
+
+Continued investigation resolves both remaining TSR-test failures rather than
+accepting the P59 diagnostic timeouts. In the sealed P59 package, the default
+path runs the batch through native CMD and Run16. Process-tree evidence in
+`build/t485-s25/p60/status-tree/debug.txt` observes the resident child's Run16
+exit0300, followed by zero exits from the ordinary children, CMD and outer
+launcher. A first threshold diagnostic reported ERRORLEVEL >=255, not an
+exact value255; the process event and later exact bounds establish768.
+The same batch under DOSONLY1 sees ERRORLEVEL0. This is consistent with the
+original source: command1.asm Exec_Wait saves full DOS4Dh AX; tcode.asm
+retcode32/d16_return32 passes the word in DX; cmdReturnExitCode stores it in
+VDMInfo.ErrorCode; BaseSrvGetNextVDMCommand and BaseSrvGetVDMExitCode preserve
+that value. Internal COMMAND's tbatch2.asm GOTNUM compares only BYTE RetCode.
+AH3 denotes resident termination; AL0 is this fixture's successful result.
+No normalization or new production rule is added to hide the difference.
+
+Original tcode.asm tsr_loop/Do16BitPrompt also establishes a resident prompt
+inside the outer interactive COMMAND. One EXIT leaves that scope; the next
+exits COMMAND. Both tested paths actually exit0. The previous one-EXIT/code1
+expectation was a test defect, not evidence that guest exit needed rewriting.
+
+The existing runner now selects DOSONLY explicitly for TSR cases and supplies
+the expected status plus its exclusive upper bound to the same batch. It
+checks exactly768 in native mode or0 internally, then preserves all following
+client and resident-witness assertions. Two prompt-gated EXIT inputs must lead
+to natural exit0; timeout remains a failure. No original guest modification,
+new fixture family or product change. Ordinary non-TSR controls are unchanged.
+Final P59 package passes all four combinations of DOSONLY0/1 and ordinary/
+protected residency, including two subsequent32-bit clients, MCB content and
+protected selector/memory where applicable. All owned stages are removed.
+[P60 receipt](p60-result.json) records input/output identities and dual26
+publication recheck. No rebuild or Full is appropriate for these script-only
+changes. DIR1048 is repaired; unchanged DIR1049 witness is runtime verified.
+DIR414 and P59's associated verifier records1233/1250 are synchronized.
+Inventory remains1902 source-reviewed;3 pending rows (481,648,1431), two
+behavior groups. There are170 verified-repaired rows; that is a disposition
+count, not a claim of170 changed production files. S25 stays active.
+
 ## Next audit decisions
 
 Continue recording actual entry points and dependencies in DIR order. Historical
