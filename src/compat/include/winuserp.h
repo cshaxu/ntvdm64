@@ -162,14 +162,15 @@ typedef BOOL (APIENTRY *WNDENUMPROC_PWND)(PWND, LPARAM);
 /* The handle-table-only consumer has no scheduler or cleanup thread view.
  * Supply the original user.h:762 pointer there;the other consumers already
  * bind PTHREADINFO before including userk.h. */
-#if defined(WOW_USER_OBJECT_FLAGS_ONLY) && !defined(WOW_ORIGINAL_CLEANUP)
+#if defined(WOW_USER_OBJECT_FLAGS_ONLY) || defined(WOW_ORIGINAL_CLEANUP)
+/* Original kernel pointers; cleanup uses these only in retained declarations. */
+typedef struct tagSMS *PSMS;
+#ifndef WOW_ORIGINAL_CLEANUP
+typedef struct tagTDB *PTDB;
 typedef struct tagTHREADINFO *PTHREADINFO;
 /* Original user.h:763 process pointer;no process layout is supplied. */
 typedef struct tagPROCESSINFO *PPROCESSINFO;
-/* Original kernel pointers belong only to this handle-table view.
- * Ordinary WOW consumers retain their separate guest PTDB from tdb16.h. */
-typedef struct tagSMS *PSMS;
-typedef struct tagTDB *PTDB;
+#endif
 #endif
 
 /* Original user.h:761 queue pointer for consumers without the cleanup

@@ -1,0 +1,108 @@
+{
+  "batch": "T485 S26 P37",
+  "status": "Final package targeted verification passed; commit/push tracked by main history",
+  "packageId": "F76F24FD-45A7-414E-8647-1F89850214FC",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/cleanup.c",
+      "original_blob": "838700d18570bea632435b911711ba91fb7633fb",
+      "original_sha256": "b470b9b3c9241d86db626ead5b5767b470f75ee8a46fb80a19c7c749b53a9b23",
+      "current_sha256": "ba6e0e75c5f3b83b2996cba35e5e08f19463682386f03fd9c07e8b5842a2f7c5",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 13,
+      "raw_lines": 98,
+      "nonerror_points": 13,
+      "nonerror_lines": 98,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -1,
+    "lines": -9,
+    "removed": -1,
+    "added": -8
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1935,
+    "lines": 34448,
+    "removed": 27916,
+    "added": 6532,
+    "delta": {
+      "points": -1,
+      "lines": -9,
+      "removed": -1,
+      "added": -8
+    }
+  },
+  "progress": {
+    "reviewed": 83,
+    "delivered": 83,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 622,
+    "replacementRows": 19,
+    "unreviewedRows": 259,
+    "wholeRestored": 334,
+    "localRestored": 0,
+    "pendingDecisions": 304,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 317,
+    "actualReducedLines": 4919
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "taskLifecycle": "PASS",
+    "processRetirement": "PASS",
+    "menuCleanup": "PASS",
+    "classProcedure": "PASS",
+    "classLifetime": "PASS",
+    "solOptions": "PASS",
+    "governance": "PASS"
+  },
+  "full": "Not repeated under S26 cadence; final Full required after all99 files.",
+  "scope": "Whole kernel/cleanup.c review; original definition spelling and shared declarations restored. Remaining native USER storage/context boundaries retain pending decisions. No guest changes.",
+  "attempts": [
+    "candidate1-3 declaration removal failed: scoped original layout aliases require retained PTDB binding",
+    "candidate4 passed before duplicate macro removal",
+    "class-procedure fixture initially failed: /Gd binding macros followed first USER declaration inclusion; moved existing bindings to first inclusion, added matching FreeDDEData convention; three passing gates retained",
+    "candidate5 final bounded compile passed; all270 matched nonblank original lines have correct mapping; COFF stdcall widths unchanged"
+  ],
+  "evidenceHashes": {
+    "build/t485-s26/p37/build.log": "078921e0552a2b04ae530f578dc9af625430317fd0f039fa60a6c4be556fbbb2",
+    "build/t485-s26/p37/publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "build/t485-s26/p37/task-lifecycle.log": "3b10b057176d2e42598f979ca5cf64eddf10c187ab1039eb723324c561655a3f",
+    "build/t485-s26/p37/process-retirement.log": "7796d0c4b97e12d1cf718b779154755495ad758b2af612975fcf5f3443d58174",
+    "build/t485-s26/p37/menu-cleanup.log": "70e9a96536734b655370d7624f53b39426390aa9edbe0a8067ae2a94656db0a2",
+    "build/t485-s26/p37/class-procedure.log": "0506db65098333c56f46d0dd6681deb4faa0a94e9052ed51518bde51e615197e",
+    "build/t485-s26/p37/class-lifetime.log": "06e95a8b974260f30009dabe8511aaa9617e144318c56386d7160904ca468f14",
+    "build/t485-s26/p37/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "build/t485-s26/p37/governance.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7",
+    "build/t485-s26/p37/source-identity.json": "1de83c69b36811eb6c90d285d79b53ff9203ba63e85885afb0d8fd1a902861bf",
+    "build/t485-s26/p37/line-mapping.json": "0eecb8af2d56ebb42d6635f55025cc4cd597dfaaebb6d22c3363ce4e82037f0d",
+    "build/t485-s26/p37/candidate5.log": "88d6e35cb778d251afccc5a6a70ea766bd75fa4d27ff10ee20872459c3058f36",
+    "build/t485-s26/p37/symbols.txt": "9e781635b39be1878d3ebb7922035e2ac52c48fec6e79edf4aa38e8943480156",
+    "build/t485-s26/p37/class-procedure-first-build.log": "36ad374ddb7be5e52552cb2e787dc3d7271fc2ac8dc997f64e8f114b01cf62ac",
+    "build/t485-s26/p37/targeted-first.failure": "23678d52769fce145b0601d9d2fd215714f71f54ae4282af75eb8cd8b32830e6"
+  },
+  "sourceHashes": {
+    "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c": "ba6e0e75c5f3b83b2996cba35e5e08f19463682386f03fd9c07e8b5842a2f7c5",
+    "src/compat/include/winuserp.h": "cb23ca648513f06f5fd2994c0cdd01fe7cb56e7da2154c6ee70cc0bddaef80ff",
+    "test/mvdm-host/wow_page_domain_fixture.c": "3198842d23d1d752622811e4eef1f10b8db190852bc8ad54a2667cb76a186eec"
+  }
+}

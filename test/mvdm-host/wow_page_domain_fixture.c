@@ -148,7 +148,24 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #include "compat/include/wow_edit_entry_bindings.h"
 #include "compat/include/wow_dialog_state_bindings.h"
 #define FreeLookasideEntry WINAPI FreeLookasideEntry
+/* Original USER client declarations inherit /Gz in the product. */
+#define DispatchClientMessage WINAPI DispatchClientMessage
+#define CreateMenuFromResource WINAPI CreateMenuFromResource
+#define TabTextOut WINAPI TabTextOut
+/* The original USER declarations inherit /Gz in production. */
+#define UserLpkTabbedTextOut WINAPI UserLpkTabbedTextOut
+#define UserLpkPSMTextOut WINAPI UserLpkPSMTextOut
+#define FreeDDEData WINAPI FreeDDEData
 #include "compat/include/wow_edit_lookaside_bindings.h"
+#undef FreeDDEData
+#undef UserLpkPSMTextOut
+#undef UserLpkTabbedTextOut
+/* Native HWND observations below use the public host API. */
+#undef GetWindowPlacement
+#undef FreeLookasideEntry
+#undef TabTextOut
+#undef CreateMenuFromResource
+#undef DispatchClientMessage
 #include "compat/include/wow_user_client_view_layout.h"
 #include "compat/include/wow_default_message_bindings.h"
 /* Fixture is /Gd; bind the actual product /Gz symbols without changing their ABI. */
@@ -224,22 +241,6 @@ static const wow_control_state_providers fixture_control_state_provider = {
     wow_original_change_compat_state
 };
 #include "compat/include/wow_user_client_view_layout.h"
-/* Original USER client declarations inherit /Gz in the product. */
-#define DispatchClientMessage WINAPI DispatchClientMessage
-#define CreateMenuFromResource WINAPI CreateMenuFromResource
-#define TabTextOut WINAPI TabTextOut
-/* The original USER declarations inherit /Gz in production. */
-#define UserLpkTabbedTextOut WINAPI UserLpkTabbedTextOut
-#define UserLpkPSMTextOut WINAPI UserLpkPSMTextOut
-#include "non-mvdm/windows/core/ntuser/client/usercli.h"
-#undef UserLpkPSMTextOut
-#undef UserLpkTabbedTextOut
-/* Native HWND observations below use the public host API. */
-#undef GetWindowPlacement
-#undef FreeLookasideEntry
-#undef TabTextOut
-#undef CreateMenuFromResource
-#undef DispatchClientMessage
 #include "compat/include/wow_user_registered_callbacks.h"
 #undef GetWindowBorders
 extern HANDLE WINAPI W32LocalAlloc(UINT, UINT, HANDLE);

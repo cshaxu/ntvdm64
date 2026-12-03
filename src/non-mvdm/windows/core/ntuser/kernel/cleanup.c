@@ -14,7 +14,6 @@
 #include "wow_cleanup_bindings.h"
 #include "compat/include/wow_shared_user_abi.h"
 typedef wow_task_order_process *PPROCESSINFO;
-typedef wow_task_order_message *PSMS;
 typedef wow_task_order_entry *PTDB;
 #define WOW_USER_OBJECT_FLAGS_ONLY
 #include "non-mvdm/windows/core/ntuser/kernel/userk.h"
@@ -42,14 +41,9 @@ typedef wow_cleanup_process_object *wow_cleanup_pprocobjhead;
 #define gpfnwp (context->shared->restore_procs)
 #define CSF_flags flags
 #define PWCFromPCLS(pcls) ((PWC)(pcls)->adwWOW)
-#define ICLS_BUTTON 0
-#define ICLS_MAX 23
-#define UserAssert(value) ((void)0)
 #define TestWF(window, flag) ((window)->serverSideProc)
-#define HANDLEF_DESTROY 0x01
 #define DestroyClass(link) context->destroy_class(context,link)
 #define HMDestroyUnlockedObject(handle) context->destroy_object(context,handle)
-#define RIPMSG0(level, message) ((void)0)
 #define RIPMSG1(level, message, arg) ((void)0)
 VOID WINAPI _WOWCleanup(HANDLE, DWORD, wow_cleanup_context *);
 VOID WINAPI _WOWModuleUnload(HANDLE, wow_cleanup_context *);
@@ -155,7 +149,7 @@ VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *
 * This array is initialized in code in init.c.
 \***************************************************************************/
 
-VOID WINAPI _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
+VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
 #line 100
     PPROCESSINFO ppi = PpiCurrent();
     PHE     pheT, pheMax;
@@ -283,8 +277,7 @@ VOID WINAPI _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
 * 09-02-92 JimA         Created.
 \***************************************************************************/
 
-VOID WINAPI _WOWCleanup(
-#line 219
+VOID _WOWCleanup(
     HANDLE hInstance,
     DWORD hTaskWow, wow_cleanup_context *context)
 #line 221

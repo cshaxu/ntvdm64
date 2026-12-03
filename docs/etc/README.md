@@ -3000,3 +3000,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 USER header restoration](evidence/t485-s26/user-header-review.md) records exact XP user.h and removal of the multipass composition.
 
 [S26 kernel class review](evidence/t485-s26/class-kernel-review.md) records original unit ownership and parameter restoration.
+
+[S26 kernel cleanup review](evidence/t485-s26/cleanup-kernel-review.md) records native cleanup boundaries and original declaration restoration.
