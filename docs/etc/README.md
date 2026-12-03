@@ -3116,3 +3116,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T485 S27 P23 original OLE recovery](evidence/t485-s27/p23-review.md), [receipt](evidence/t485-s27/p23-result.json), [provenance](evidence/t485-s27/p23-provenance.json).
 
 - [T485 S27 P24 class recovery and addon relocation](evidence/t485-s27/p24-review.md), [receipt](evidence/t485-s27/p24-result.json), [move identities](evidence/t485-s27/p24-addon-moves.json).
+
+- [T485 S27 P25 original Local defaults](evidence/t485-s27/p25-review.md), [receipt](evidence/t485-s27/p25-result.json).

@@ -20,6 +20,69 @@ static DWORD version = 0x030a;
 static BOOL raise_version;
 static HINSTANCE module = (HINSTANCE)0x23451234;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
+#include "wow_shared_user_abi.h"
+#if defined(pfnLocalAlloc) || defined(pfnLocalReAlloc) || defined(pfnLocalLock) || \
+    defined(pfnLocalUnlock) || defined(pfnLocalSize) || defined(pfnLocalFree)
+#error This fixture must call the actual clglobal default pointers, not EDIT macros.
+#endif
+extern PFNLALLOC pfnLocalAlloc;
+extern PFNLREALLOC pfnLocalReAlloc;
+extern PFNLLOCK pfnLocalLock;
+extern PFNLUNLOCK pfnLocalUnlock;
+extern PFNLSIZE pfnLocalSize;
+extern PFNLFREE pfnLocalFree;
+
+static void verify_local_defaults(void)
+{
+    unsigned movable, i;
+    CHECK(pfnLocalAlloc && pfnLocalReAlloc && pfnLocalLock &&
+        pfnLocalUnlock && pfnLocalSize && pfnLocalFree);
+    if (!pfnLocalAlloc || !pfnLocalReAlloc || !pfnLocalLock ||
+        !pfnLocalUnlock || !pfnLocalSize || !pfnLocalFree) return;
+    for (movable = 0; movable != 2; ++movable) {
+        HANDLE owner = (HANDLE)(ULONG_PTR)(0x12340001u + movable);
+        PVOID sentinel = (PVOID)(ULONG_PTR)0x56780001u, untouched = sentinel;
+        HLOCAL memory = pfnLocalAlloc((movable ? LMEM_MOVEABLE : LMEM_FIXED) |
+            LMEM_ZEROINIT, 32, owner), resized;
+        BYTE *bytes;
+        CHECK(memory != NULL);
+        if (!memory) continue;
+        CHECK(pfnLocalSize(memory, NULL) >= 32);
+        bytes = pfnLocalLock(memory, (HANDLE)(ULONG_PTR)0x87650001u);
+        CHECK(bytes != NULL);
+        if (!bytes) { CHECK(pfnLocalFree(memory, owner) == NULL); continue; }
+        for (i = 0; i != 32; ++i) CHECK(bytes[i] == 0);
+        for (i = 0; i != 32; ++i) bytes[i] = (BYTE)(i + 1);
+        if (movable) {
+            CHECK(pfnLocalLock(memory, NULL) == bytes);
+            CHECK(pfnLocalUnlock(memory, owner)); /* Two locks -> one. */
+            SetLastError(ERROR_SUCCESS);
+            CHECK(!pfnLocalUnlock(memory, NULL)); /* One lock -> zero. */
+            CHECK(GetLastError() == ERROR_SUCCESS);
+        } else {
+            CHECK((HLOCAL)bytes == memory);
+            CHECK(!pfnLocalUnlock(memory, owner)); /* Fixed memory is not locked. */
+        }
+        /* MOVEABLE permits relocating the fixed allocation too. The result
+         * remains the native LocalReAlloc handle; ppv is deliberately ignored. */
+        resized = pfnLocalReAlloc(memory, 96, LMEM_MOVEABLE | LMEM_ZEROINIT,
+            NULL, &untouched);
+        CHECK(untouched == sentinel);
+        CHECK(resized != NULL);
+        if (!resized) { CHECK(pfnLocalFree(memory, owner) == NULL); continue; }
+        memory = resized;
+        CHECK(pfnLocalSize(memory, owner) >= 96);
+        bytes = pfnLocalLock(memory, owner);
+        CHECK(bytes != NULL);
+        if (bytes) {
+            for (i = 0; i != 32; ++i) CHECK(bytes[i] == (BYTE)(i + 1));
+            CHECK(!pfnLocalUnlock(memory, NULL));
+        }
+        CHECK(pfnLocalFree(memory, (HANDLE)(ULONG_PTR)0x87650001u) == NULL);
+    }
+    fprintf(stderr, "WOW_LOCAL_DEFAULTS fixed=1 movable=1 ppv_unchanged=1 errors=%u\n", errors);
+}
+
 static DWORD WINAPI get_version(HANDLE value)
 {
     CHECK(value == module);
@@ -330,6 +393,7 @@ static void verify_class_module_selection(void)
 
 int __cdecl main(void)
 {
+    verify_local_defaults();
     if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
             !wow_window_access_bind(&wow_fixture_window_access_provider) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;

@@ -29,4 +29,11 @@ BOOL APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
 LONG WINAPI UserLpkTabbedTextOut(HDC, int, int, LPCWSTR, int, int,
     CONST INT *, int, BOOL, int, int, int);
 VOID WINAPI UserLpkPSMTextOut(HDC, int, int, LPWSTR, int, DWORD);
+/* XP clinit.c native default callbacks; definitions retain original signatures. */
+HLOCAL WINAPI DispatchLocalAlloc(UINT, UINT, HANDLE);
+HLOCAL WINAPI DispatchLocalReAlloc(HLOCAL, UINT, UINT, HANDLE, PVOID *);
+LPVOID WINAPI DispatchLocalLock(HLOCAL, HANDLE);
+BOOL WINAPI DispatchLocalUnlock(HLOCAL, HANDLE);
+UINT WINAPI DispatchLocalSize(HLOCAL, HANDLE);
+HLOCAL WINAPI DispatchLocalFree(HLOCAL, HANDLE);
 #endif

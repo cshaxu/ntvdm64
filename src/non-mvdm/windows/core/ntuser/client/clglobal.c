@@ -17,8 +17,6 @@
 \***************************************************************************/
 
 #include "precomp.h"
-#include <w32err.h>
-#line 21
 #pragma hdrstop
 
 
@@ -122,7 +120,12 @@ PFNLOCK pfnLockResource             = (PFNLOCK)_LockResource;
 PFNUNLOCK pfnUnlockResource         = (PFNUNLOCK)_UnlockResource;
 PFNFREE pfnFreeResource             = (PFNFREE)_FreeResource;
 PFNSIZEOF pfnSizeofResource; // Assigned dynamically - _declspec (PFNSIZEOF)SizeofResource
-#line 131
+PFNLALLOC pfnLocalAlloc             = (PFNLALLOC)DispatchLocalAlloc;
+PFNLREALLOC pfnLocalReAlloc         = (PFNLREALLOC)DispatchLocalReAlloc;
+PFNLLOCK pfnLocalLock               = (PFNLLOCK)DispatchLocalLock;
+PFNLUNLOCK pfnLocalUnlock           = (PFNUNLOCK)DispatchLocalUnlock;
+PFNLSIZE pfnLocalSize               = (PFNLSIZE)DispatchLocalSize;
+PFNLFREE pfnLocalFree               = (PFNLFREE)DispatchLocalFree;
 PFNGETEXPWINVER pfnGetExpWinVer     = RtlGetExpWinVer;
 PFN16GALLOC pfn16GlobalAlloc;
 PFN16GFREE pfn16GlobalFree;

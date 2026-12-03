@@ -33,3 +33,65 @@ VOID WINAPI OpenNtUserRtlFreeMem(PVOID value)
 {
     if (value != NULL) (void)LocalFree((HLOCAL)value);
 }
+
+/* XP SP1 windows/core/ntuser/client/clinit.c:1166-1223, original six
+ * DispatchLocal* defaults; same symbols, signatures and Win32 Local* ownership. */
+/* Fixed source a2f6d7c93aa4f11efc51147566d5961c59a8ef89. */
+HLOCAL WINAPI DispatchLocalAlloc(
+    UINT   uFlags,
+    UINT   uBytes,
+    HANDLE hInstance)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+
+    return LocalAlloc(uFlags, uBytes);
+}
+
+HLOCAL WINAPI DispatchLocalReAlloc(
+    HLOCAL hMem,
+    UINT   uBytes,
+    UINT   uFlags,
+    HANDLE hInstance,
+    PVOID* ppv)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+    UNREFERENCED_PARAMETER(ppv);
+
+    return LocalReAlloc(hMem, uBytes, uFlags);
+}
+
+LPVOID WINAPI DispatchLocalLock(
+    HLOCAL hMem,
+    HANDLE hInstance)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+
+    return LocalLock(hMem);
+}
+
+BOOL WINAPI DispatchLocalUnlock(
+    HLOCAL hMem,
+    HANDLE hInstance)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+
+    return LocalUnlock(hMem);
+}
+
+UINT WINAPI DispatchLocalSize(
+    HLOCAL hMem,
+    HANDLE hInstance)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+
+    return (UINT)LocalSize(hMem);
+}
+
+HLOCAL WINAPI DispatchLocalFree(
+    HLOCAL hMem,
+    HANDLE hInstance)
+{
+    UNREFERENCED_PARAMETER(hInstance);
+
+    return LocalFree(hMem);
+}

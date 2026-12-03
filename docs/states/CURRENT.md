@@ -45,8 +45,15 @@ Global1417nonguest:879byte-identical,1186nonerror-identical,231different;
 1732points/32674lines; P24delta0/-222,cumulative reduction77points/422lines.
 Guest1746exact. Five content-modified production files since P23 Full.
 [P24 review](../etc/evidence/t485-s27/p24-review.md),
-[receipt](../etc/evidence/t485-s27/p24-result.json). Commit/push pending; next DIR198.
+[receipt](../etc/evidence/t485-s27/p24-result.json). P24 pushed55272dd97; next DIR198.
 Earlier P20-P23 receipts remain indexed in the S27 evidence README.
+P25 DIR198 clglobal:6/163 to4/154; six original Local defaults restored.
+Cached build0,dual26,5class fixtures/registration/3Win16 flows pass.
+198/237files,1532/1809initial points;39remain. Global1730points/32665lines,
+file census1417/879/1186/231 unchanged; cumulative reduction79points/431lines.
+Nine content-modified production files since P23 Full; no new Full.
+[Review](../etc/evidence/t485-s27/p25-review.md),
+[receipt](../etc/evidence/t485-s27/p25-result.json). Commit/push pending; next DIR199.
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
 DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.
