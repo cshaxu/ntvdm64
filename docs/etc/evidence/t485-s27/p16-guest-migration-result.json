@@ -1,0 +1,49 @@
+{
+  "archive": "O:\\repos.hobby\\ntvdm64\\assets\\winnt.zip",
+  "before_sha256": "85442cff142348cf20f4fef15ada4567d116c03713faa3828e239165a0c8d586",
+  "after_sha256": "4f3543aa121bf8fb8d5e18b1cabca167fb5abe818d7cdf6afb96119d81f903d3",
+  "member_count": 75,
+  "unchanged_member_count": 72,
+  "changed_members": [
+    {
+      "member": "WINNT/SYSTEM32/autoexec.nt",
+      "old_bytes": 438,
+      "old_sha256": "c2a23a5fb96682c33d99c13a57e6f3c1e10dfd3d263d972775a8c42bfb6a9a9b",
+      "bytes": 1688,
+      "sha256": "730f91694eeaa5043e6bf4e999f6cc4324cce87799fa35daa037d50827fa5193",
+      "media_member": "I386/AUTOEXEC.NT_",
+      "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\AUTOEXEC.NTT",
+      "compressed_sha256": "e48a4ae300e2d2add2a2833392e43de547f80a33c661f9fc6c03e6c0626c5e0d"
+    },
+    {
+      "member": "WINNT/SYSTEM32/config.nt",
+      "old_bytes": 2510,
+      "old_sha256": "6ae1e74e78de00c0fa03124e6f947d977c71f253855ad2af979554074aea189a",
+      "bytes": 2577,
+      "sha256": "ebc37f53e865370b569fa2d6e7f864fbacb625b0033e91215d1ac8cbe30e715f",
+      "media_member": "I386/CONFIG.NT_",
+      "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\CONFIG.NTT",
+      "compressed_sha256": "7e470691c17487b9c04e0c3914f37564f07fc00b3baf52363fc32aa76fcd6ce9"
+    },
+    {
+      "member": "WINNT/SYSTEM32/EGA.CPI",
+      "old_bytes": 117433,
+      "old_sha256": "30f809477737650b3005ea1efd3bbd44de439891036db000372f63a6c0b1fe7a",
+      "bytes": 127213,
+      "sha256": "4317c053623996dafc98666cb388f067c1c46264c293e42d107fd491c580a9c5",
+      "media_member": "I386/EGA.CP_",
+      "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\ega.cpi",
+      "compressed_sha256": "1da40019d6620bb81d36ae06406d9b9591e8b26787626278b2b9dee89f58ed5e"
+    }
+  ],
+  "media_path": "E:\\core\\collection\\systems\\x86_32_winnt\\NT5x\\mswinnt51_windowsxp\\mswinnt51_en_winxpsp3provol_en_windows_xp_professional_with_service_pack_3_x86_cd_vl_x14-73974.iso",
+  "media_sha256": "fd8c8d42c1581e8767217fe800bfc0d5649c0ad20d754c927d6c763e446d1927",
+  "media_identity_evidence": "build/t485-s27/parallel-guest-provenance/provenance-results.json",
+  "checks": {
+    "all_75_names_and_order_preserved": true,
+    "other_72_uncompressed_bytes_identical": true,
+    "three_exact_approved_media_bytes": true,
+    "unrelated_manifest_fields_preserved": true
+  },
+  "runtime_testing": "not performed; parent owns publication and final package tests"
+}

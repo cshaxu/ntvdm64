@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$EnvironmentProbe,
-    [Parameter(Mandatory)][string]$LogRoot
+    [Parameter(Mandatory)][string]$LogRoot,
+    [ValidateSet('share','ansi-absent','ansi-loaded','defaults')][string[]]$Cases=@('share','ansi-absent','ansi-loaded'),
+    [string]$DefaultsProbe
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
@@ -17,7 +19,11 @@ $null=New-Item -ItemType Directory -Path $logs
 $observerPath=(Resolve-Path $Observer).Path
 Assert-TestEnvironment $observerPath @('private-desktop') "$logs/environment.txt"
 $entries=Read-TestLogonEnvironment (Resolve-Path $EnvironmentProbe).Path "$logs/environment-process.json"
-foreach($case in @('share','ansi-absent','ansi-loaded')){
+if($Cases -contains 'defaults'){
+    if(!$DefaultsProbe){$DefaultsProbe="$repo/build/.ninja/fixtures-x86/guest-probes/api/DEFAULTS.COM"}
+    $DefaultsProbe=(Resolve-Path -LiteralPath $DefaultsProbe).Path
+}
+foreach($case in $Cases){
     $report=Join-Path $logs ($case+'.txt')
     if(Test-Path $report){throw 'Use fresh evidence'}
     $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
@@ -33,7 +39,7 @@ foreach($case in @('share','ansi-absent','ansi-loaded')){
         }|ConvertTo-Json|Set-Content "$logs/$case-media.json"
         $target="$stage\system32\SHARE.EXE"
         $expectedExit='00000000'
-        if($case -ne 'share'){
+        if($case -in @('ansi-absent','ansi-loaded')){
             # Authored 8086 COM probe, not a modified/rebuilt original guest:
             # INT2F AX=1A00 must return AL=FF (original ANSI install query).
             # Otherwise exit2. When installed, INT21 AH=40 writes the escape
@@ -52,6 +58,24 @@ foreach($case in @('share','ansi-absent','ansi-loaded')){
             }else{$expectedExit='00000002'}
             Copy-Item "$stage/system32/CONFIG.NT" "$logs/$case-config.nt"
         }
+        $targetArguments=@($target)
+        if($case -eq 'defaults'){
+            Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members @{
+                'WINNT/SYSTEM32/autoexec.nt'='AUTOEXEC.NT'
+                'WINNT/SYSTEM32/config.nt'='CONFIG.NT'
+            }|ConvertTo-Json|Set-Content "$logs/defaults-media.json"
+            Copy-Item -LiteralPath "$stage/system32/AUTOEXEC.NT","$stage/system32/CONFIG.NT" -Destination $logs
+            $autoexec=Get-Content -LiteralPath "$stage/system32/AUTOEXEC.NT" -Raw
+            $blaster=[regex]::Matches($autoexec,'(?im)^\s*set\s+BLASTER=([^\r\n]+)')
+            if($blaster.Count -ne 1){throw 'Require exactly one original BLASTER assignment'}
+            $expectedBlaster=$blaster[0].Groups[1].Value.TrimEnd()
+            Copy-Item -LiteralPath $DefaultsProbe -Destination "$stage/DEFAULTS.COM"
+            Get-FileHash -LiteralPath $DefaultsProbe | ConvertTo-Json | Set-Content "$logs/defaults-probe.json"
+            [IO.File]::WriteAllText("$stage/DEFAULTS.BAT",
+                "@echo off`r`necho [%BLASTER%]>BLASTER.TXT`r`n$stage\DEFAULTS.COM`r`n",[Text.Encoding]::ASCII)
+            Copy-Item -LiteralPath "$stage/DEFAULTS.BAT" -Destination $logs
+            $targetArguments=@("$stage\system32\COMMAND.COM",'/c',"$stage\DEFAULTS.BAT")
+        }
         $info=[Diagnostics.ProcessStartInfo]::new($observerPath)
         $info.UseShellExecute=$false
         $info.CreateNoWindow=$true
@@ -60,12 +84,20 @@ foreach($case in @('share','ansi-absent','ansi-loaded')){
             $split=$entry.IndexOf('=',1)
             $info.Environment[$entry.Substring(0,$split)]=$entry.Substring($split+1)
         }
+        if($case -eq 'defaults'){$null=$info.Environment.Remove('BLASTER')}
         $info.Environment['MVDM_OBSERVER_PRIVATE_DESKTOP']='1'
         foreach($argument in @("$stage\system32\run16.exe",$stage,$report,
-            '--wait',$target,'--observation-timeout-ms','20000')){$info.ArgumentList.Add($argument)}
+            '--wait')+$targetArguments+@('--observation-timeout-ms','20000')){$info.ArgumentList.Add($argument)}
         $child=[Diagnostics.Process]::Start($info)
         if(!$child.WaitForExit(30000)){throw "$case observer exceeded its deadline"}
         $result=Get-Content $report -Raw
+        if($case -eq 'defaults'){
+            foreach($receiptName in @('BLASTER.TXT','FILES.BIN')){
+                if(Test-Path -LiteralPath "$stage/$receiptName"){
+                    Copy-Item -LiteralPath "$stage/$receiptName" -Destination $logs
+                }
+            }
+        }
         if($result -notmatch '(?m)^result=exited\r?$' -or
            $result -notmatch ('(?m)^exit=0x'+$expectedExit+'\r?$')){
             throw "$case did not return the expected original result"
@@ -75,6 +107,14 @@ foreach($case in @('share','ansi-absent','ansi-loaded')){
             if($console -notmatch '(?m)^\[3\] {7}ANSI-ORIGINAL-OK\r?$'){
                 throw 'ANSI clear/cursor-position sequence did not render at row4,column7'
             }
+        }
+        if($case -eq 'defaults'){
+            if([IO.File]::ReadAllText("$stage/BLASTER.TXT").TrimEnd("`r","`n") -cne "[$expectedBlaster]"){
+                throw 'Original COMMAND did not receive the default AUTOEXEC BLASTER value'
+            }
+            $receipt=[IO.File]::ReadAllBytes("$stage/FILES.BIN")
+            if($receipt.Length -ne 6 -or [Text.Encoding]::ASCII.GetString($receipt,0,4) -cne 'SFT1' -or
+               [BitConverter]::ToUInt16($receipt,4) -ne 40){throw 'Actual DOS SFT capacity is not CONFIG files=40'}
         }
         Write-Output "PASS $case exit=$expectedExit"
     } finally {

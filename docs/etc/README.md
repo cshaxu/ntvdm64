@@ -1,5 +1,7 @@
 # Supporting Material
 
+[S27 P16 XP original media migration](evidence/t485-s27/p16-guest-migration.md) records three exact replacements and actual default DOS environment/SFT acceptance.
+
 [S27 package provenance](evidence/t485-s27/package-provenance-review.md) identifies original media and remaining NT4 archive inputs.
 [S27 package consumers](evidence/t485-s27/package-consumers-review.md) distinguishes local overrides, optional materials and actual tool inputs.
 

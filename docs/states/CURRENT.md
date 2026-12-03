@@ -31,6 +31,15 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
+P16 migrates archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI to approved XP SP3 originals.
+75files preserved, other72 byte-identical; original guest never rebuilt.
+Cached build0,dual26,final-package defaults confirm BLASTER=A220 I5 D1 P330 T3
+and actual DOS SFT40. DOS audio and all3 prior device-media cases pass.
+No host source/mirror delta; no Full repeat. Existing O:/WINNT user config stays.
+[P16 receipt](../etc/evidence/t485-s27/p16-result.json),
+[migration](../etc/evidence/t485-s27/p16-guest-migration.md).
+P15 pushed0f7f8f23c with Full33/33. Next source batch starts DIR63.
+
 P15 parallel DIR48-62 source review completes62/237files,390/1809initial points;
 175remain; all62 reviewed files now verified for delivery.
 Restore IRET/RETF and printer line-only difference; correct CALL TSS ESP loading.
@@ -48,8 +57,9 @@ Prior S27 P1-P14 evidence remains indexed in the S27 README and receipts.
 P10 fb3fde7c4 was the prior product delivery; P11-P14 were unchanged-source
 reviews. Their original measurements and tests remain historical evidence.
 Parallel package audit identified six original XP files, three NT4 archive
-inputs (AUTOEXEC/CONFIG/EGA.CPI), customized SYSTEM.INI and VS dumpbin.
-Source identification does not complete archive migration. Shared O:/WINNT
+inputs (AUTOEXEC/CONFIG/EGA.CPI), customized SYSTEM.INI and VS dumpbin (pre-P16 census).
+P16 replaces the three NT4 inputs; remaining source labels and optional host
+tools still require final disposition. Shared O:/WINNT
 66/75 identity is classified as local overrides and optional materials, not
 nine proven product defects. Five tools declare37 available release materials.
 See package provenance/consumer reports in the S27 evidence index.

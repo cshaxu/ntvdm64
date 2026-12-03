@@ -1,5 +1,11 @@
 # T485 S27 final reconciliation
 
+[P16 XP media migration](p16-guest-migration.md) replaces the three identified
+NT4 archive defaults/resources with approved original XP bytes. Its
+[receipt](p16-result.json) records actual default environment/SFT and audio
+checks. P15 was pushed as0f7f8f23c after Full33/33; no Full result is reused to
+claim these changed guest inputs were already tested.
+
 Parallel read-only package checks: [provenance](package-provenance-review.md)
 and [deployment/tool consumers](package-consumers-review.md). Three archive
 inputs remain NT4 originals and require disposition; six previously uncertain

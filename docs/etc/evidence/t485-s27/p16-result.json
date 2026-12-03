@@ -1,0 +1,201 @@
+{
+  "batch": "T485 S27 P16",
+  "status": "verified; ready to commit",
+  "media": {
+    "archive": "O:\\repos.hobby\\ntvdm64\\assets\\winnt.zip",
+    "before_sha256": "85442cff142348cf20f4fef15ada4567d116c03713faa3828e239165a0c8d586",
+    "after_sha256": "4f3543aa121bf8fb8d5e18b1cabca167fb5abe818d7cdf6afb96119d81f903d3",
+    "member_count": 75,
+    "unchanged_member_count": 72,
+    "changed_members": [
+      {
+        "member": "WINNT/SYSTEM32/autoexec.nt",
+        "old_bytes": 438,
+        "old_sha256": "c2a23a5fb96682c33d99c13a57e6f3c1e10dfd3d263d972775a8c42bfb6a9a9b",
+        "bytes": 1688,
+        "sha256": "730f91694eeaa5043e6bf4e999f6cc4324cce87799fa35daa037d50827fa5193",
+        "media_member": "I386/AUTOEXEC.NT_",
+        "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\AUTOEXEC.NTT",
+        "compressed_sha256": "e48a4ae300e2d2add2a2833392e43de547f80a33c661f9fc6c03e6c0626c5e0d"
+      },
+      {
+        "member": "WINNT/SYSTEM32/config.nt",
+        "old_bytes": 2510,
+        "old_sha256": "6ae1e74e78de00c0fa03124e6f947d977c71f253855ad2af979554074aea189a",
+        "bytes": 2577,
+        "sha256": "ebc37f53e865370b569fa2d6e7f864fbacb625b0033e91215d1ac8cbe30e715f",
+        "media_member": "I386/CONFIG.NT_",
+        "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\CONFIG.NTT",
+        "compressed_sha256": "7e470691c17487b9c04e0c3914f37564f07fc00b3baf52363fc32aa76fcd6ce9"
+      },
+      {
+        "member": "WINNT/SYSTEM32/EGA.CPI",
+        "old_bytes": 117433,
+        "old_sha256": "30f809477737650b3005ea1efd3bbd44de439891036db000372f63a6c0b1fe7a",
+        "bytes": 127213,
+        "sha256": "4317c053623996dafc98666cb388f067c1c46264c293e42d107fd491c580a9c5",
+        "media_member": "I386/EGA.CP_",
+        "expanded_evidence": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\parallel-guest-provenance\\ega.cpi",
+        "compressed_sha256": "1da40019d6620bb81d36ae06406d9b9591e8b26787626278b2b9dee89f58ed5e"
+      }
+    ],
+    "media_path": "E:\\core\\collection\\systems\\x86_32_winnt\\NT5x\\mswinnt51_windowsxp\\mswinnt51_en_winxpsp3provol_en_windows_xp_professional_with_service_pack_3_x86_cd_vl_x14-73974.iso",
+    "media_sha256": "fd8c8d42c1581e8767217fe800bfc0d5649c0ad20d754c927d6c763e446d1927",
+    "media_identity_evidence": "build/t485-s27/parallel-guest-provenance/provenance-results.json",
+    "checks": {
+      "all_75_names_and_order_preserved": true,
+      "other_72_uncompressed_bytes_identical": true,
+      "three_exact_approved_media_bytes": true,
+      "unrelated_manifest_fields_preserved": true
+    },
+    "runtime_testing": "not performed; parent owns publication and final package tests"
+  },
+  "package": "21710A89-88FB-4F52-880D-1F8C12B90EBD",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "4c41b000b3811a6cfdb09008aa8cea5afdefceb12741bbe8b891e0768226e7d5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "4c41b000b3811a6cfdb09008aa8cea5afdefceb12741bbe8b891e0768226e7d5"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "681fa2e56c1dd233819eeb34f2e851c997abb6b6eb1c9e1d7d3ddf05898d108e"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "681fa2e56c1dd233819eeb34f2e851c997abb6b6eb1c9e1d7d3ddf05898d108e"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "475de0358ec36c9aa26c30c8da5777a04daaa52f21a75a0cbb1993b70a27585f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "475de0358ec36c9aa26c30c8da5777a04daaa52f21a75a0cbb1993b70a27585f"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "6639f4e8f01780b9e79c5b8dd17522c4d8eb1d609ac148f0ffffcbd96221c865"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "6639f4e8f01780b9e79c5b8dd17522c4d8eb1d609ac148f0ffffcbd96221c865"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "f73ffa232a8ffafabbb99fbf42d95c1485b819e8c4391be87707e4d7989ec830"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "f73ffa232a8ffafabbb99fbf42d95c1485b819e8c4391be87707e4d7989ec830"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "7855191b6cb1439c9c18fe1c205f13d9ad08e0f117140857cce40bbda30ce257"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "7855191b6cb1439c9c18fe1c205f13d9ad08e0f117140857cce40bbda30ce257"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "993919cf9b18664eadb8c0d558dd7e349518ff24a5bc9e8e8673b433e31dba5c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "993919cf9b18664eadb8c0d558dd7e349518ff24a5bc9e8e8673b433e31dba5c"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "d0ebb3d3c18c00557e318bc59d002e2d855a43a3cd90bb9ce41dd975ad00170f"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "d0ebb3d3c18c00557e318bc59d002e2d855a43a3cd90bb9ce41dd975ad00170f"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "7b94fa2d0caac87977ba06ebc0169a05ccc0782b9b0ab38bc81103d501a2fd7c"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "7b94fa2d0caac87977ba06ebc0169a05ccc0782b9b0ab38bc81103d501a2fd7c"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "668c9eafe852cbb9e031d1337c2a86e3cbd8a955804da379f4852a1a85c6cf92"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "668c9eafe852cbb9e031d1337c2a86e3cbd8a955804da379f4852a1a85c6cf92"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "53ba00db1696d4f5e42ac61e1fed21382b9518de70907cf17ea899e3f5b8f402"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "53ba00db1696d4f5e42ac61e1fed21382b9518de70907cf17ea899e3f5b8f402"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "e111f72d5971d5a8b6f6dbb6663e6134e330e68c8d54ae385969fb1a10791f60"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "e111f72d5971d5a8b6f6dbb6663e6134e330e68c8d54ae385969fb1a10791f60"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "65511e9d1532dc657f31a65546d2dcb30e10f0e7803d2a9bcadf2b2a8cf50484"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "65511e9d1532dc657f31a65546d2dcb30e10f0e7803d2a9bcadf2b2a8cf50484"
+    }
+  ],
+  "unchanged_compiled_component_inputs": 13,
+  "build_exit": 0,
+  "defaults": {
+    "exit": 0,
+    "blaster": "[A220 I5 D1 P330 T3]",
+    "sft_capacity": 40,
+    "host_blaster_removed": true
+  },
+  "device_regression": {
+    "share": 0,
+    "ansi_absent": 2,
+    "ansi_loaded": 0,
+    "runner_exit": 0
+  },
+  "dosaudio": {
+    "exit": 0,
+    "result": "PASS original DOS SB2 F2 delayed IRQ, DMA output, rendered tones, completion IRQ and normal exit"
+  },
+  "guest_media_contract": "71 archive/declared host identities passed; all75 archive members verified; three final runtime original hashes checked separately",
+  "full_repeated": false,
+  "last_full": "P15 0f7f8f23c Full33/33; not claimed as acceptance of new guest inputs",
+  "original_guest_rebuilt": false,
+  "local_user_configuration_changed": false,
+  "mirror_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1174,
+    "different": 233,
+    "points": 1798,
+    "lines": 33060,
+    "removed": 26721,
+    "added": 6339
+  },
+  "reviewed_files": 62,
+  "total_files": 237,
+  "remaining_files": 175,
+  "production_files_since_full": 0
+}

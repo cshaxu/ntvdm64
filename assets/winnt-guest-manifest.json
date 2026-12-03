@@ -1,7 +1,7 @@
 {
   "schema": "ntvdm64.guest-archive.v1",
   "baseline_sha256": "539a910247c5478bde19fb2a431cd4c5ab26355cdc46f8160f49b23f060b495b",
-  "archive_sha256": "85442cff142348cf20f4fef15ada4567d116c03713faa3828e239165a0c8d586",
+  "archive_sha256": "4f3543aa121bf8fb8d5e18b1cabca167fb5abe818d7cdf6afb96119d81f903d3",
   "added": [
     "WINNT/EDIT.COM",
     "WINNT/EDIT.HLP",
@@ -56,9 +56,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/autoexec.nt",
-      "bytes": 438,
-      "sha256": "c2a23a5fb96682c33d99c13a57e6f3c1e10dfd3d263d972775a8c42bfb6a9a9b",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 1688,
+      "sha256": "730f91694eeaa5043e6bf4e999f6cc4324cce87799fa35daa037d50827fa5193",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/AUTOEXEC.NT_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -99,9 +99,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/config.nt",
-      "bytes": 2510,
-      "sha256": "6ae1e74e78de00c0fa03124e6f947d977c71f253855ad2af979554074aea189a",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 2577,
+      "sha256": "ebc37f53e865370b569fa2d6e7f864fbacb625b0033e91215d1ac8cbe30e715f",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/CONFIG.NT_",
       "format": "DOS/data",
       "module": null,
       "imports": []
@@ -135,9 +135,9 @@
     },
     {
       "path": "WINNT/SYSTEM32/EGA.CPI",
-      "bytes": 117433,
-      "sha256": "30f809477737650b3005ea1efd3bbd44de439891036db000372f63a6c0b1fe7a",
-      "source": "preserved-approved-baseline-zip",
+      "bytes": 127213,
+      "sha256": "4317c053623996dafc98666cb388f067c1c46264c293e42d107fd491c580a9c5",
+      "source": "approved XP SP3 Professional GRTMPVOL_EN:I386/EGA.CP_",
       "format": "DOS/data",
       "module": null,
       "imports": []
