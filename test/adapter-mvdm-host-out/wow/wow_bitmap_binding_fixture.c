@@ -1,5 +1,8 @@
 #include "wow_bitmap_bindings.h"
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
+/* Exercise both original USER initialization states in this isolated fixture. */
+BOOL gfSystemInitialized;
+HBITMAP CreateScreenBitmap(int, int, UINT, UINT, LPSTR, LPBOOL);
 #include <stdio.h>
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)
 static DWORD WINAPI parallel_convert(void *start)
@@ -81,6 +84,20 @@ static int xp_resources(void)
     CHECK(copy->biBitCount == 1 && copy->biPlanes == 1 && copy->biCompression == BI_RGB);
     CHECK(((DWORD *)(copy + 1))[0] == 0 && ((DWORD *)(copy + 1))[1] == 0xffffff);
     CHECK(LocalFree(copy) == NULL);
+    /* Old OLDCURSOR/OLDICON header: CopyDibHdr must retain the input bits
+     * before redirecting its header variable to the local conversion header. */
+    {
+        union { DWORD align; BYTE bytes[78]; } old = {0};
+        WORD dimension = 16, stride = 2;
+        old.bytes[0] = 1;
+        memcpy(old.bytes + 6, &dimension, sizeof(dimension));
+        memcpy(old.bytes + 8, &dimension, sizeof(dimension));
+        memcpy(old.bytes + 10, &stride, sizeof(stride));
+        copy = CopyDibHdr((UPBITMAPINFOHEADER)old.bytes, &bits, &mono);
+        CHECK(copy && mono && bits == (LPSTR)(old.bytes + 14));
+        CHECK(copy->biWidth == 16 && copy->biHeight == 32);
+        CHECK(copy->biBitCount == 1 && LocalFree(copy) == NULL);
+    }
     header->biCompression = BI_BITFIELDS;
     CHECK(HowManyColors(header, FALSE, &palette) == 3);
     header->biClrUsed = 7;
@@ -118,6 +135,18 @@ int __cdecl main(void)
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
     CHECK(!wow_bitmap_bindings_enter(NULL));
     before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    CHECK(wow_bitmap_bindings_enter(&outer));
+    for (i = 0; i < 2; ++i) {
+        BOOL monochrome = FALSE;
+        gfSystemInitialized = i != 0;
+        bitmap = CreateScreenBitmap(2, 2, 1, 1, NULL, &monochrome);
+        CHECK(bitmap && monochrome);
+        CHECK(GetObject(bitmap, sizeof(object), &object) == sizeof(object));
+        CHECK(object.bmWidth == 2 && object.bmHeight == 2);
+        CHECK(DeleteObject(bitmap));
+    }
+    gfSystemInitialized = FALSE;
+    wow_bitmap_bindings_leave(&outer);
     for (i = 0; i < 30; ++i) {
         CHECK(wow_bitmap_bindings_enter(&outer));
         CHECK(wow_bitmap_current == &outer);

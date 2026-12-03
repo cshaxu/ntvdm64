@@ -844,3 +844,76 @@ in their residual decisions. 51/99files;328/881original rows plus7replacements;
 162restored verified,0local,0approved,170pending,3measurement corrections,
 553unreviewed. Non-mvdm723/29609; cumulative actual reduction155/3299.
 All3101source identities checked. No Full or main integration.
+
+## File52 clres first three points
+
+[Evidence](clres-progress.md):25/3061 ->21/3048; three whole local restorations,
+one additional coalesced current block.331/881original rows plus7replacements;
+162verified,3local,170pending,3corrections,550unreviewed.51/99files complete.
+Non-mvdm719/29596; cumulative actual159/3312 including local. Unit controls
+pass in all three current contexts; whole-file completion/delivery pending.
+
+## DC, resource helpers and one-object composition
+
+X07653 restores the exact GETINITDC/RELEASEINITDC definitions. Original
+clglobal provides gfSystemInitialized (zero initialized; no selected setter).
+The original false arm creates/deletes its display DC; the true arm borrows
+and releases the screen DC. Existing NtUserGetDC public API binding supplies
+GetDC, not a new DC owner. Removed B replacement macros. The native bitmap
+fixture explicitly exercises both states; bitmap dimensions, nested/parallel
+loads, GDI counts0->0 and failure cleanup all pass. Product state is unchanged;
+fixture state is local test input. Three unit configurations compile.
+
+X07654-X07656 restore SplFindResource/SplFreeResource and their original
+comments. No selected host call site was found; retained original callback
+table/globals satisfy real product linking. No new runtime route is enabled;
+this is not proof that the legacy resource table now has newly wired callbacks.
+The first restore experiment omitted a closing brace; helpers2 corrects that
+range and compiles. Both split and merged actual product object links pass;
+an earlier link setup selected a Ninja dependency label, corrected to .obj.
+
+The single-unit composition compiles and links both retained resource and
+dialog algorithms together. Existing finite bitmap provider is composed after
+the dialog type environment; gpsi references in this file are confined to bitmap
+functions. Remove the duplicate object and all resource/dialog selection frames,
+including coupled EOF X07674. There is no second state or new runtime provider.
+The bitmap unit test cannot link unused dialog dependencies just with /Gy;
+that experiment was withdrawn. Existing ntvdm_source_projection now selects
+the exact current bitmap prefix/body, tracks source changes and hashes, and
+the unchanged production algorithms pass the fixture. This does not copy an
+independently maintained algorithm or reintroduce product selection guards.
+
+Final first192original lines are byte-exact. The extra join blank and redundant
+line80 anchor are gone. All four original error arms remain. The temporary
+scanner's ordinal-only DBG pairing became wrong after profile removal; exact
+logical anchors now take precedence and match original1904-1919,3160,
+4362-4364,4659-4672. The erroneous candidate measurement was never entered
+in the ledger; no new measurement correction or restoration credit is claimed.
+
+File25points/3061lines ->16points/3000lines: reduction9points/61lines.
+Eight original points restored locally (first7 and coupled X07674); the
+additional current-block reduction coalesces unreviewed X07660/X07661.
+51/99files complete; file52 reviewed8/25;336/881original rows plus7replacement
+points reviewed.162whole delivered,8local,0approved,170pending,3measurement
+corrections,545unreviewed. Non-mvdm714/29548; nonguest2083/35973.
+Delivered reduction155/3299; including local164/3360. No full batch build,
+publication or guest acceptance yet: seventeen historical points remain here.
+Evidence build/t485-s26/clres/dc-*, *helpers2*, *final2-link*,
+unified2-final-link*, unified-fixture2*, prefix-measure.
+
+## P19 final delivery evidence
+
+[Receipt](p19-result.json): cached full build, independent dual publication
+(13images,26hash checks), bitmap/resource callers,40native controls and real
+Win16 controls passed. Initial old-icon test expected height16; original
+conversion correctly doubles it to32 for mask/image. Corrected test only;
+input bits pointer assertion had already passed. Separately, restored public lookup
+wrappers caused WOWEXEC access violation; same-environment P18 passed. Withdrew
+those wrappers and rebuilt/republished the final package before all final tests.
+clres25/3061 ->19/2274: minus6points/787lines. Ten whole restorations verified;
+partial restorations remain in21decision rows for19current blocks. Four error
+arms retained; anchors checked. Source52/99files,353/881initial rows plus13
+replacement points;172whole restored verified,0local,0approved,191pending,
+3measurement corrections,528unreviewed. Non-mvdm717/28822; cumulative actual
+reduction161points/4086lines. All3101source identities checked. No Full or main
+integration. Commit/push recorded by branch history.

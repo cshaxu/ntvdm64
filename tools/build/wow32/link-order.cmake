@@ -37,7 +37,6 @@ set(wow_extra_order
   obj_opennt-user_clmenu_obj
   obj_opennt-user_clglobal_obj
   obj_wow32-dll_wow_client_dispatch_obj
-  obj_opennt-user_dialog-template_obj
   obj_opennt-user_control-text_obj
   obj_wow32-dll_wow_control_brush_obj
   obj_wow32-dll_wow_control_state_obj

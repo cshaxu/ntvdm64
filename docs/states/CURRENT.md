@@ -32,13 +32,13 @@ its runtime publication until the owner requests integration.
 ## S26 Progress
 
 Independent branch codex/t485-s26-non-mvdm; main S25 untouched.
-Source review51/99files,328/881historical rows plus7replacement points;
-553initial rows unreviewed.162whole restorations verified,0local whole
-restorations;170residual decisions;3excluded-arm measurement corrections.
-File51 clmsg.c delivered by P18:15/15 points reviewed;12residual decisions.
-Current non-mvdm723points/29609lines across73differing files of282.
-Delivered source reduction155points/3299lines; separate measurement correction3/12.
-Latest verified package: P18; branch history records the independent delivery.
+Source review52/99files,353/881historical rows plus13replacement points;
+528initial rows unreviewed.172whole restorations verified,0local whole
+restorations;191residual decision rows;3excluded-arm measurement corrections.
+File52 clres.c delivered by P19:25/25 reviewed;19residual blocks in21decision rows.
+Current non-mvdm717points/28822lines across73differing files of282.
+Delivered source reduction161points/4086lines; separate measurement correction3/12.
+Latest verified package: P19; branch history records the independent delivery.
 Full only after all99files per owner revision. No main integration.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 

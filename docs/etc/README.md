@@ -2937,3 +2937,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 clmsg progress](evidence/t485-s26/clmsg-progress.md).
 
 [S26 P18 receipt](evidence/t485-s26/p18-result.json).
+
+[S26 clres audit](evidence/t485-s26/clres-progress.md).
+
+[S26 P19 receipt](evidence/t485-s26/p19-result.json).

@@ -1,5 +1,6 @@
 #ifndef WOW_BITMAP_NATIVE_FIXTURE_H
 #define WOW_BITMAP_NATIVE_FIXTURE_H
+#include "control-client/precomp.h"
 #include "wow_bitmap_bindings.h"
 /* This native bitmap fixture has no registered guest resource module.
  * Bind the unused resource-cover entry to actual native providers, not stubs. */

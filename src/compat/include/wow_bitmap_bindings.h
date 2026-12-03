@@ -29,8 +29,6 @@ void WINAPI wow_bitmap_bindings_shutdown(void);
 #define TAGMSG1(...) ((void)0)
 #define TAGMSG2(...) ((void)0)
 #define TAGMSG4(...) ((void)0)
-#define GETINITDC() GetDC(NULL)
-#define RELEASEINITDC(hdc) ReleaseDC(NULL, hdc)
 #define RtlEnterCriticalSection EnterCriticalSection
 #define RtlLeaveCriticalSection LeaveCriticalSection
 #define SelectBitmap(hdc, bitmap) ((HBITMAP)SelectObject(hdc, bitmap))

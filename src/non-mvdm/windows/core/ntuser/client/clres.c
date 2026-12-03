@@ -10,22 +10,9 @@
 * 19-Sep-1995 ChrisWil  Win95/NT merge.
 \***************************************************************************/
 
-#if defined(WOW_ORIGINAL_DIALOG_TEMPLATE)
-#line 13
 #include "precomp.h"
 #pragma hdrstop
-#else
-#include "non-mvdm/windows/core/w32inc/newres.h"
-#ifndef WOW_BITMAP_FIXTURE_BINDINGS
-#include "wow_bitmap_bindings.h"
-#include "wow_menu_resource_bindings.h"
-#define WCSToMB(text, count, output, capacity, allocate) \
-    WCSToMBEx(0, text, count, output, capacity, allocate)
-#endif
-#endif
 
-#if !defined(WOW_ORIGINAL_DIALOG_TEMPLATE)
-#line 16
 /*
  * Constants.
  */
@@ -67,7 +54,12 @@ typedef OLDCURSOR UNALIGNED *UPOLDCURSOR;
 /*
  * Local Macros.
  */
-#line 63
+#define GETINITDC() \
+    (gfSystemInitialized ? NtUserGetDC(NULL) : CreateDCW(L"DISPLAY", L"", NULL, NULL))
+
+#define RELEASEINITDC(hdc) \
+    (gfSystemInitialized ? ReleaseDC(NULL, hdc) : DeleteDC(hdc))
+
 #define ISRIFFFORMAT(p) \
     (((UNALIGNED RTAG *)(p))->ckID == FOURCC_RIFF)
 
@@ -85,11 +77,45 @@ typedef struct tagMAPRES {
 
 HBITMAP CopyBmp(HBITMAP hbmpOrg, int cxNew, int cyNew, UINT LR_flags);
 
-#endif
+/***************************************************************************\
+* SplFindResource
+*
+* Check whether the hInstance passed is that of the present display driver;
+* if so, it will call the GetDriverResourceId() in the display to allow
+* it to map the given id/name to a new id/name.  Then it will call
+* FindResource9) in KERNEL.
+*
+* 13-Nov-1995 SanfordS  Added mapping for DEFAULT constants.
+\***************************************************************************/
 
-#if defined(WOW_ORIGINAL_DIALOG_TEMPLATE)
-#line 118
+HANDLE SplFindResource(
+    HINSTANCE hmod,
+    LPCWSTR   lpName,
+    LPCWSTR   lpType)
+{
+    return FINDRESOURCEW(hmod, lpName, lpType);
+}
 
+/***************************************************************************\
+* SplFreeResource
+*
+* Really frees a resource that is shared (won't be touched again unless
+* LR_COPYFROMRESOURCE is used) or system.
+*
+* 13-Nov-1995 SanfordS  Added mapping for DEFAULT constants.
+\***************************************************************************/
+
+VOID SplFreeResource(
+    HANDLE    hRes,
+    HINSTANCE hmod,
+    UINT      lrFlags)
+{
+    if (!FREERESOURCE(hRes, hmod) &&
+        ((hmod == hmodUser) || (lrFlags & LR_SHARED))) {
+
+        FREERESOURCE(hRes, hmod);
+    }
+}
 
 /***********************************************************************\
 * WowGetModuleFileName
@@ -164,6 +190,187 @@ HMODULE WowGetModuleHandle(
 
     return hMod;
 }
+#line 280
+/***************************************************************************\
+* FindAccResource
+*
+* Resource accelerator tables are to be loaded only once to be compatible
+*  with Win95. So we keep track of the addresses we've loaded tables from
+*  and the corresponding handle.
+*
+* This function finds an entry in the table. It returns the address
+*  of the pacNext pointer that contains the requested entry.
+*
+* 01/31/97 GerardoB     Created.
+\***************************************************************************/
+PACCELCACHE * FindAccResource (HACCEL hAccel, PVOID pRes)
+{
+     /************************************
+     * The caller must own gcsAccelCache *
+     *************************************/
+
+    PACCELCACHE * ppacNext = &gpac;
+    PACCELCACHE pac;
+
+    /*
+     * This is meant to search by handle or by pointer, not both
+     * So at least one of the parameters must be NULL.
+     */
+    UserAssert(!(hAccel && pRes));
+    /*
+     * Walk the table
+     */
+    while (*ppacNext != NULL) {
+        pac = *ppacNext;
+        if ((pac->pRes == pRes) || (pac->hAccel == hAccel)) {
+            /*
+            * Found it. Validate this entry before returning.
+            */
+            UserAssert(pac->dwLockCount != 0);
+            UserAssert(HMValidateHandleNoDesktop(pac->hAccel, TYPE_ACCELTABLE));
+            break;
+        }
+
+        ppacNext = &(pac->pacNext);
+    }
+
+    return ppacNext;
+}
+/***************************************************************************\
+* AddAccResource
+*
+* This is called everytime LoadAcc loads a new table. It adds an
+*  entry (handle and resource address) to the global list and
+*  sets the lock count to 1
+*
+* 01/31/97 GerardoB     Created.
+\***************************************************************************/
+void AddAccResource (HACCEL hAccel, PVOID pRes)
+{
+    PACCELCACHE pac;
+
+    UserAssert(HMValidateHandleNoDesktop(hAccel, TYPE_ACCELTABLE));
+    UserAssert(pRes != NULL);
+
+    /*
+     * Allocate and initialize a new entry.
+     */
+    pac = (PACCELCACHE)LocalAlloc(LPTR, sizeof(ACCELCACHE));
+    if (pac != NULL) {
+        pac->dwLockCount = 1;
+        pac->hAccel = hAccel;
+        pac->pRes = pRes;
+
+        /*
+         * Make it the new head of the list
+         */
+        RtlEnterCriticalSection(&gcsAccelCache);
+            pac->pacNext = gpac;
+            gpac = pac;
+        RtlLeaveCriticalSection(&gcsAccelCache);
+
+    }
+}
+#line 401
+/***************************************************************************\
+* LoadAcc (Worker)
+*
+* This is the worker-routine for loading accelerator tables.
+*
+\***************************************************************************/
+
+#define FACCEL_VALID (FALT | FCONTROL | FNOINVERT | FSHIFT | FVIRTKEY | FLASTKEY)
+
+HANDLE LoadAcc(
+    HINSTANCE hmod,
+    HANDLE    hrl)
+{
+    PACCELCACHE * ppacNext;
+    HANDLE handle = NULL;
+
+    if (hrl != NULL) {
+
+        if (hrl = LOADRESOURCE(hmod, hrl)) {
+
+            PRESOURCE_ACCEL paccel;
+
+            if ((paccel = (PRESOURCE_ACCEL)LOCKRESOURCE(hrl, hmod)) != NULL) {
+
+                int nAccel = 0;
+                int i;
+                LPACCEL paccelT;
+
+                /*
+                 * Check if we've already loaded accelerators from this
+                 *  same address
+                 */
+                RtlEnterCriticalSection(&gcsAccelCache);
+                    ppacNext = FindAccResource(NULL, paccel);
+                    if (*ppacNext != NULL) {
+                        (*ppacNext)->dwLockCount++;
+                        handle = (*ppacNext)->hAccel;
+                    }
+                RtlLeaveCriticalSection(&gcsAccelCache);
+                /*
+                 * If we found this table on the global list,
+                 *  return the same handle (Win95 compat)
+                 */
+                if (handle != NULL) {
+                    goto UnlockAndFree;
+                }
+
+                while (!((paccel[nAccel].accel.fVirt) & FLASTKEY)) {
+
+                    if (paccel[nAccel].accel.fVirt & ~FACCEL_VALID) {
+                        RIPMSG0(RIP_WARNING, "LoadAcc: Invalid Parameter");
+                        goto UnlockAndFree;
+                    }
+
+                    nAccel++;
+                }
+
+                if (paccel[nAccel].accel.fVirt & ~FACCEL_VALID) {
+                    RIPMSG0(RIP_WARNING, "LoadAcc: Invalid Parameter");
+                    goto UnlockAndFree;
+                }
+
+                /*
+                 * Since the accelerator table is coming from a resource, each
+                 * element has an extra WORD of padding which we strip here
+                 * to conform with the public (and internal) ACCEL structure.
+                 */
+                paccelT = UserLocalAlloc(0, sizeof(ACCEL) * (nAccel + 1));
+                if (paccelT == NULL) {
+                    goto UnlockAndFree;
+                }
+                for (i = 0; i < nAccel + 1; i++) {
+                    paccelT[i] = paccel[i].accel;
+                }
+
+                handle = NtUserCreateAcceleratorTable(paccelT,
+                                                      nAccel + 1);
+
+                UserLocalFree(paccelT);
+
+                /*
+                 * Add this handle/address to the global table so
+                 *  we won't load it twice.
+                 */
+                if (handle != NULL) {
+                    AddAccResource(handle, paccel);
+                }
+UnlockAndFree:
+
+                UNLOCKRESOURCE(hrl, hmod);
+            }
+
+            FREERESOURCE(hrl, hmod);
+        }
+    }
+
+    return handle;
+}
+
 #line 597
 /***************************************************************************\
 * SkipIDorString
@@ -301,8 +508,49 @@ DWORD GetSizeDialogTemplate(
      */
     return (DWORD)(pb - (LPBYTE)pdt);
 }
-#line 775
 
+/***************************************************************************\
+* DialogBoxIndirectParamA (API)
+* DialogBoxIndirectParamW (API)
+*
+* Creates the dialog and goes into a modal loop processing input for it.
+*
+* 05-Apr-1991 ScottLu   Created.
+\***************************************************************************/
+
+
+FUNCLOG5(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxIndirectParamA, HINSTANCE, hmod, LPCDLGTEMPLATEA, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+INT_PTR WINAPI DialogBoxIndirectParamA(
+    HINSTANCE       hmod,
+    LPCDLGTEMPLATEA lpDlgTemplate,
+    HWND            hwndOwner,
+    DLGPROC         lpDialogFunc,
+    LPARAM          dwInitParam)
+{
+    return DialogBoxIndirectParamAorW(hmod,
+                                      (LPCDLGTEMPLATEW)lpDlgTemplate,
+                                      hwndOwner,
+                                      lpDialogFunc,
+                                      dwInitParam,
+                                      SCDLG_ANSI);
+}
+
+
+FUNCLOG5(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxIndirectParamW, HINSTANCE, hmod, LPCDLGTEMPLATEW, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+INT_PTR WINAPI DialogBoxIndirectParamW(
+    HINSTANCE       hmod,
+    LPCDLGTEMPLATEW lpDlgTemplate,
+    HWND            hwndOwner,
+    DLGPROC         lpDialogFunc,
+    LPARAM          dwInitParam)
+{
+    return DialogBoxIndirectParamAorW(hmod,
+                                      lpDlgTemplate,
+                                      hwndOwner,
+                                      lpDialogFunc,
+                                      dwInitParam,
+                                      0);
+}
 
 
 FUNCLOG6(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxIndirectParamAorW, HINSTANCE, hmod, LPCDLGTEMPLATEW, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam, UINT, fAnsiFlags)
@@ -333,9 +581,242 @@ INT_PTR WINAPI DialogBoxIndirectParamAorW(
                             dwInitParam,
                             SCDLG_CLIENT | (fAnsiFlags & (SCDLG_ANSI | SCDLG_16BIT)));
 }
-#endif
 
-#if !defined(WOW_ORIGINAL_DIALOG_TEMPLATE)
+/***************************************************************************\
+* CreateDialogIndirectParamA (API)
+* CreateDialogIndirectParamW (API)
+*
+* Creates a dialog given a template and return s the window handle.
+* fAnsi determines if the dialog has an ANSI or UNICODE lpDialogFunc
+*
+* 05-Apr-1991 ScottLu   Created.
+\***************************************************************************/
+
+
+FUNCLOG5(LOG_GENERAL, HWND, WINAPI, CreateDialogIndirectParamA, HINSTANCE, hmod, LPCDLGTEMPLATEA, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+HWND WINAPI CreateDialogIndirectParamA(
+    HINSTANCE       hmod,
+    LPCDLGTEMPLATEA lpDlgTemplate,
+    HWND            hwndOwner,
+    DLGPROC         lpDialogFunc,
+    LPARAM          dwInitParam)
+{
+    return CreateDialogIndirectParamAorW(hmod,
+                                         (LPCDLGTEMPLATE)lpDlgTemplate,
+                                         hwndOwner,
+                                         lpDialogFunc,
+                                         dwInitParam,
+                                         SCDLG_ANSI);
+}
+
+
+FUNCLOG5(LOG_GENERAL, HWND, WINAPI, CreateDialogIndirectParamW, HINSTANCE, hmod, LPCDLGTEMPLATEW, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+HWND WINAPI CreateDialogIndirectParamW(
+    HINSTANCE       hmod,
+    LPCDLGTEMPLATEW lpDlgTemplate,
+    HWND            hwndOwner,
+    DLGPROC         lpDialogFunc,
+    LPARAM          dwInitParam)
+{
+    return CreateDialogIndirectParamAorW(hmod,
+                                         (LPCDLGTEMPLATE)lpDlgTemplate,
+                                         hwndOwner,
+                                         lpDialogFunc,
+                                         dwInitParam,
+                                         0);
+}
+
+
+FUNCLOG6(LOG_GENERAL, HWND, WINAPI, CreateDialogIndirectParamAorW, HANDLE, hmod, LPCDLGTEMPLATE, lpDlgTemplate, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam, UINT, fAnsi)
+HWND WINAPI CreateDialogIndirectParamAorW(
+    HANDLE         hmod,
+    LPCDLGTEMPLATE lpDlgTemplate,
+    HWND           hwndOwner,
+    DLGPROC        lpDialogFunc,
+    LPARAM         dwInitParam,
+    UINT           fAnsi)
+{
+    DWORD cb;
+    HWND  hwndRet;
+
+    /*
+     * The server routine destroys the menu if it fails.
+     */
+    cb = GetSizeDialogTemplate(hmod, lpDlgTemplate);
+
+    if (!cb) {
+        RIPMSG0(RIP_WARNING, "CreateDialogIndirect: Invalid Parameter");
+        return NULL;
+    }
+
+    hwndRet = InternalCreateDialog(hmod,
+                                   (LPDLGTEMPLATE)lpDlgTemplate,
+                                   cb,
+                                   hwndOwner,
+                                   lpDialogFunc,
+                                   dwInitParam,
+                                   SCDLG_CLIENT | (fAnsi & (SCDLG_ANSI|SCDLG_16BIT)));
+
+    return hwndRet;
+}
+
+/***************************************************************************\
+* DialogBoxParamA (API)
+* DialogBoxParamW (API)
+*
+* Loads the resource, creates the dialog and goes into a modal loop processing
+* input for it.
+*
+* 05-Apr-1991 ScottLu   Created.
+\***************************************************************************/
+
+
+FUNCLOG5(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxParamA, HINSTANCE, hmod, LPCSTR, lpName, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+INT_PTR WINAPI DialogBoxParamA(
+    HINSTANCE hmod,
+    LPCSTR    lpName,
+    HWND      hwndOwner,
+    DLGPROC   lpDialogFunc,
+    LPARAM    dwInitParam)
+{
+    HANDLE h;
+    PVOID  p;
+    INT_PTR i = -1;
+
+    if (h = FINDRESOURCEA(hmod, (LPSTR)lpName, (LPSTR)RT_DIALOG)) {
+
+        if (h = LOADRESOURCE(hmod, h)) {
+
+            if (p = LOCKRESOURCE(h, hmod)) {
+
+                i = DialogBoxIndirectParamAorW(hmod,
+                                               p,
+                                               hwndOwner,
+                                               lpDialogFunc,
+                                               dwInitParam,
+                                               SCDLG_ANSI);
+
+                UNLOCKRESOURCE(h, hmod);
+            }
+
+            FREERESOURCE(h, hmod);
+        }
+    }
+
+    return i;
+}
+
+
+FUNCLOG5(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxParamW, HINSTANCE, hmod, LPCWSTR, lpName, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+INT_PTR WINAPI DialogBoxParamW(
+    HINSTANCE hmod,
+    LPCWSTR   lpName,
+    HWND      hwndOwner,
+    DLGPROC   lpDialogFunc,
+    LPARAM    dwInitParam)
+{
+    HANDLE h;
+    PVOID  p;
+    INT_PTR i = -1;
+
+    if (h = FINDRESOURCEW(hmod, lpName, RT_DIALOG)) {
+
+        if (p = LoadResource(hmod, h)) {
+
+            i = DialogBoxIndirectParamAorW(hmod,
+                                           p,
+                                           hwndOwner,
+                                           lpDialogFunc,
+                                           dwInitParam,
+                                           0);
+        }
+    }
+
+    return i;
+}
+
+/***************************************************************************\
+* CreateDialogParamA (API)
+* CreateDialogParamW (API)
+*
+* Loads the resource, creates a dialog from that template, return s the
+* window handle.
+*
+* 05-Apr-1991 ScottLu   Created.
+\***************************************************************************/
+
+
+FUNCLOG5(LOG_GENERAL, HWND, WINAPI, CreateDialogParamA, HINSTANCE, hmod, LPCSTR, lpName, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+HWND WINAPI CreateDialogParamA(
+    HINSTANCE hmod,
+    LPCSTR    lpName,
+    HWND      hwndOwner,
+    DLGPROC   lpDialogFunc,
+    LPARAM    dwInitParam)
+{
+    HANDLE         h;
+    LPDLGTEMPLATEA p;
+    HWND           hwnd = NULL;
+
+    if (h = FINDRESOURCEA(hmod, lpName, (LPSTR)RT_DIALOG)) {
+
+        if (h = LOADRESOURCE(hmod, h)) {
+
+            if (p = (LPDLGTEMPLATEA)LOCKRESOURCE(h, hmod)) {
+
+                hwnd = CreateDialogIndirectParamAorW(hmod,
+                                                     (LPCDLGTEMPLATE)p,
+                                                     hwndOwner,
+                                                     lpDialogFunc,
+                                                     dwInitParam,
+                                                     SCDLG_ANSI);
+
+                UNLOCKRESOURCE(h, hmod);
+            }
+
+            FREERESOURCE(h, hmod);
+        }
+    }
+
+    return hwnd;
+}
+
+
+FUNCLOG5(LOG_GENERAL, HWND, WINAPI, CreateDialogParamW, HINSTANCE, hmod, LPCWSTR, lpName, HWND, hwndOwner, DLGPROC, lpDialogFunc, LPARAM, dwInitParam)
+HWND WINAPI CreateDialogParamW(
+    HINSTANCE hmod,
+    LPCWSTR   lpName,
+    HWND      hwndOwner,
+    DLGPROC   lpDialogFunc,
+    LPARAM    dwInitParam)
+{
+    HANDLE h;
+    PVOID  p;
+    HWND   hwnd = NULL;
+
+    if (h = FINDRESOURCEW(hmod, lpName, RT_DIALOG)) {
+
+        if (h = LOADRESOURCE(hmod, h)) {
+
+            if (p = LOCKRESOURCE(h, hmod)) {
+
+                hwnd = CreateDialogIndirectParamAorW(hmod,
+                                                     p,
+                                                     hwndOwner,
+                                                     lpDialogFunc,
+                                                     dwInitParam,
+                                                     0);
+
+                UNLOCKRESOURCE(h, hmod);
+            }
+
+            FREERESOURCE(h, hmod);
+        }
+    }
+
+    return hwnd;
+}
+
 #line 1543
 /***************************************************************************\
 * _FreeResource   (API)
@@ -375,6 +856,33 @@ BOOL WINAPI _UnlockResource(
 
     return TRUE;
 }
+
+#line 1654
+/***************************************************************************\
+* CreateIconFromResource (API)
+*
+* Takes resource bits and creates either an icon or cursor.
+*
+* 24-07-1991 ScottLu    Created.
+\***************************************************************************/
+
+
+FUNCLOG4(LOG_GENERAL, HICON, WINAPI, CreateIconFromResource, PBYTE, presbits, DWORD, dwResSize, BOOL, fIcon, DWORD, dwVer)
+HICON WINAPI CreateIconFromResource(
+    PBYTE presbits,
+    DWORD dwResSize,
+    BOOL  fIcon,
+    DWORD dwVer)
+{
+    return CreateIconFromResourceEx(presbits,
+                                    dwResSize,
+                                    fIcon,
+                                    dwVer,
+                                    0,
+                                    0,
+                                    LR_DEFAULTSIZE | LR_SHARED);
+}
+
 #line 1728
 /***************************************************************************\
 * Convert1BppToMonoBitmap
@@ -553,8 +1061,8 @@ HBITMAP CreateScreenBitmap(
 
 #if 0 // We use to do the dib-section create, but this breaks icons
 #error Unsupported original resource branch
-#line 1920
 #else
+#line 1921
                 dib4Vga.bi.biWidth  = cx;
                 dib4Vga.bi.biHeight = cy;
 
@@ -582,6 +1090,239 @@ HBITMAP CreateScreenBitmap(
 
     return hbm;
 }
+#line 2345
+/***************************************************************************\
+* LoadBitmapA (API)
+* LoadBitmapW (API)
+*
+* Loads a bitmap from client.  If hmod == NULL, loads a bitmap from the
+* system.
+*
+\***************************************************************************/
+
+
+FUNCLOG2(LOG_GENERAL, HBITMAP, WINAPI, LoadBitmapA, HINSTANCE, hmod, LPCSTR, lpName)
+HBITMAP WINAPI LoadBitmapA(
+    HINSTANCE hmod,
+    LPCSTR    lpName)
+{
+    LPWSTR  lpUniName;
+    HBITMAP hRet;
+
+    if (ID(lpName))
+        return LoadBmp(hmod, (LPCWSTR)lpName, 0, 0, 0);
+
+    if (!MBToWCS(lpName, -1, &lpUniName, -1, TRUE))
+        return NULL;
+
+    hRet = LoadBmp(hmod, lpUniName, 0, 0, 0);
+
+    UserLocalFree(lpUniName);
+
+    return hRet;
+}
+
+
+#line 2479
+/***************************************************************************\
+* LoadImageA (API)
+* LoadImageW (API)
+*
+* Loads a bitmap, icon or cursor resource from client.  If hmod == NULL,
+* then it will load from system-resources.
+*
+\***************************************************************************/
+
+
+FUNCLOG6(LOG_GENERAL, HANDLE, WINAPI, LoadImageA, HINSTANCE, hmod, LPCSTR, lpName, UINT, type, int, cxDesired, int, cyDesired, UINT, flags)
+HANDLE WINAPI LoadImageA(
+    HINSTANCE hmod,
+    LPCSTR    lpName,
+    UINT      type,
+    int       cxDesired,
+    int       cyDesired,
+    UINT      flags)
+{
+    LPWSTR lpUniName;
+    HANDLE hRet;
+
+    if (ID(lpName))
+        return LoadImageW(hmod,
+                          (LPCWSTR)lpName,
+                          type,
+                          cxDesired,
+                          cyDesired,
+                          flags);
+
+    if (!MBToWCS(lpName, -1, &lpUniName, -1, TRUE))
+        return NULL;
+
+    hRet = LoadImageW(hmod, lpUniName, type, cxDesired, cyDesired, flags);
+
+    UserLocalFree(lpUniName);
+
+    return hRet;
+}
+
+
+#line 2572
+/***************************************************************************\
+* GetIconIdEx
+*
+* This one accepts width, height, and other flags.  Just not exported right
+* now.
+*
+\***************************************************************************/
+
+UINT GetIconIdEx(
+    HINSTANCE hmod,
+    HANDLE    hrsd,
+    LPCWSTR   lpszType,
+    DWORD     cxDesired,
+    DWORD     cyDesired,
+    UINT      LR_flags)
+{
+    int         idIcon = 0;
+    LPNEWHEADER lpnh;
+
+    if (lpnh = (LPNEWHEADER)LOCKRESOURCE(hrsd, hmod)) {
+
+        /*
+         * Do a sanity check on this data structure.  Otherwise we'll GP FAULT
+         * when extracting an icon from a corrupted area.  Fix for B#9290.
+         * SANKAR, 08/13/91
+         */
+        if ((lpnh->Reserved == 0) &&
+            ((lpnh->ResType == IMAGE_ICON) || (lpnh->ResType == IMAGE_CURSOR))) {
+
+            idIcon = LookupIconIdFromDirectoryEx((PBYTE)lpnh,
+                                                 (lpszType == RT_ICON),
+                                                 cxDesired,
+                                                 cyDesired,
+                                                 LR_flags);
+        }
+
+        UNLOCKRESOURCE(hrsd, hmod);
+    }
+
+    return idIcon;
+}
+
+/***************************************************************************\
+* LoadDib (Worker)
+*
+* This is the worker-routine for loading a resource and returning a handle
+* to the object as a dib.
+*
+\***************************************************************************/
+
+HANDLE LoadDIB(
+    HINSTANCE hmod,
+    LPCWSTR   lpName,
+    LPWSTR    type,
+    DWORD     cxDesired,
+    DWORD     cyDesired,
+    UINT      LR_flags)
+{
+    HANDLE  hDir;
+    UINT    idIcon;
+    LPWSTR  lpszGroupType;
+    HANDLE  hRes = NULL;
+
+    switch (PTR_TO_ID(type)) {
+
+    case PTR_TO_ID(RT_ICON):
+    case PTR_TO_ID(RT_CURSOR):
+
+        lpszGroupType = RT_GROUP_CURSOR + (type - RT_CURSOR);
+
+        /*
+         * For WOW support, OIC_ICON and OIC_SIZE need to be supported.
+         * Since these resources match other existing resources, we map
+         * them here so we produce results that emulates
+         * behavor as if we had the actual resources in USER.
+         *
+         * Note that obsolete mapping of lpName in LoadIcoCur prevents
+         * win4.0 apps from getting here.
+         */
+        if (hmod == hmodUser) {
+
+            switch ((ULONG_PTR)lpName) {
+            case OCR_SIZE:
+                lpName = (LPCWSTR)OCR_SIZEALL_DEFAULT;
+                break;
+
+            case OCR_ICON:
+                lpName = (LPCWSTR)OCR_ICON_DEFAULT;
+                break;
+            }
+        }
+        /*
+         * The resource is actually a directory which contains multiple
+         * individual image resources we must choose from.
+         * Locate the directory
+         */
+        if (hDir = SplFindResource(hmod, lpName, (LPCWSTR)lpszGroupType)) {
+
+            /*
+             * Load the directory.
+             */
+            if (hDir = LOADRESOURCE(hmod, hDir)) {
+
+                /*
+                 * Get the name of the best individual image.
+                 */
+                if (idIcon = GetIconIdEx(hmod,
+                                         hDir,
+                                         type,
+                                         cxDesired,
+                                         cyDesired,
+                                         LR_flags)) {
+
+                    /*
+                     * NOTE: Don't free the directory resource!!! - ChipA.
+                     * We can't call SplFindResource here, because idIcon
+                     * is internal to us and GetDriverResourceId()
+                     * doesn't know how to map it.
+                     */
+                    hRes = FINDRESOURCEW(hmod, MAKEINTRESOURCE(idIcon), type);
+                }
+
+                /*
+                 * BOGUS:
+                 * It would be very cool if we could loop through all the
+                 * items in the directory and free 'em too.  Free the ones
+                 * except for the one we're about to load, that is.
+                 *
+                 * Free directory resources TWICE so they get really freed.
+                 */
+                SplFreeResource(hDir, hmod, LR_flags);
+            }
+        } else {
+            /*
+             * Failed to load a regular icon\cursor.
+             * Try to load an animated icon/cursor with the same name
+             */
+            hRes = SplFindResource(hmod, lpName,
+                    PTR_TO_ID(type) == PTR_TO_ID(RT_CURSOR) ? RT_ANICURSOR : RT_ANIICON);
+        }
+        break;
+
+    case PTR_TO_ID(RT_BITMAP):
+        hRes = SplFindResource(hmod, lpName, RT_BITMAP);
+        break;
+
+    default:
+        RIPMSG0(RIP_WARNING, "LoadDIB: Invalid resource type");
+        break;
+    }
+
+    if (hRes)
+        hRes = LOADRESOURCE(hmod, hRes);
+
+    return hRes;
+}
+
 #line 3019
 /***************************************************************************\
 * BitmapFromDIB
@@ -725,8 +1466,8 @@ HBITMAP BitmapFromDIB(
         if (hpal) {
 #if DBG
 #error Unsupported original resource branch
-#line 3161
 #endif // DBG
+#line 3162
 
             hpal = SelectPalette(ghdcBits2, hpal, FALSE);
             RealizePalette(ghdcBits2);
@@ -1754,8 +2495,8 @@ _inline DWORD GetIcoCurBpp(
 
 #if DBG
 #error Unsupported original resource branch
-#line 4365
 #endif
+#line 4366
         return 1;
 
     } else if (TEST_PUSIF(PUSIF_PALETTEDISPLAY) || (lrFlags & LR_VGACOLOR)) {
@@ -1851,8 +2592,27 @@ HBITMAP WOWLoadBitmapA(
 
     return hRet;
 }
-#line 4532
+#line 4513
+/***************************************************************************\
+* WOWServerLoadCreateMenu
+*
+*
+\***************************************************************************/
+HMENU WowServerLoadCreateMenu(
+    HANDLE hMod,
+    LPCSTR lpName,
+    CONST  LPMENUTEMPLATE pmt,
+    DWORD  cb,
+    BOOL   fCallClient)
+{
+    UNREFERENCED_PARAMETER(cb);
+    UNREFERENCED_PARAMETER(fCallClient);
 
+    if (pmt == NULL) {
+        return LoadMenuA(hMod, lpName);
+    } else
+        return CreateMenuFromResource(pmt);
+}
 
 /***********************************************************************\
 * DIBFromBitmap()
@@ -1980,8 +2740,8 @@ HBITMAP CopyBmp(
 
 #if 0  // Win-9x comments this code out
 #error Unsupported original resource branch
-#line 4673
 #endif
+#line 4674
 
         hbmNew = ConvertDIBBitmap(pdib, cxNew, cyNew, LR_flags, NULL, NULL);
 
@@ -2051,4 +2811,3 @@ int RtlGetIdFromDirectory(
 
     return ((LPRESDIR)(lprsd + iImage))->idIcon;
 }
-#endif
