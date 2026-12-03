@@ -59,6 +59,8 @@ for %%F in (WIN.COM WIN100.BIN WIN100.OVL) do if not exist "%ROOT%\%%F" (
 )
 if not exist "%ROOT%\PATCH\" mkdir "%ROOT%\PATCH" || exit /b 1
 copy /y "%PATCH%\SETVER.EXE" "%ROOT%\PATCH\SETVER.EXE" >nul || exit /b 1
+call "%RUN16%" "%ROOT%\PATCH\SETVER.EXE" "%ROOT%\PATCH" WIN100.BIN 3.30
+if errorlevel 1 exit /b 1
 >"%ROOT%\PATCH\CONFIG.NT" (
   echo REM Windows 1.01 dedicated DOS profile
   echo dos=high, umb

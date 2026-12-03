@@ -14,8 +14,6 @@
 #define RAW_ORIGINAL "BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C"
 #define RAW_PATCHED "A1A483BA0E01A11D981801C4D370F676085281ACC49FA8C5706E7FCEE9D165A5"
 #define RAW_IOS_RUNTIME "DD800EF43421051BEE8CC29277B777180A4BA9170B79CE7EBB69558FB85EC6F2"
-#define SETVER_ORIGINAL "7D8B0765C302358117186D93283AB70D2D0DC72852757AFB4CFEECA69FD74653"
-#define SETVER_PATCHED "84DD1839E2A08BC9958411560052DFFD10B99C8BA2580062A564D90EE3A9E145"
 #define RMM_ORIGINAL "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0"
 #define RMM_PATCHED "B5D9CA8174402F3E53177FDB714A0069C26400DCAEE7975C6B9952B17474517B"
 static WORD word(const BYTE *p){return (WORD)(p[0]|p[1]<<8);}
@@ -40,14 +38,6 @@ static BYTE *unpack(BYTE *input,DWORD size,DWORD *total,DWORD *start,DWORD *coun
 bad:HeapFree(GetProcessHeap(),0,raw);return 0;
 }
 static BOOL changes(BYTE *raw,DWORD size,const struct Delta *set,unsigned count){unsigned i,j,n,a,b;for(i=0;i<count;i++){n=(unsigned)strlen(set[i].before)/2;if(strlen(set[i].after)!=n*2||set[i].offset>size||n>size-set[i].offset)return FALSE;for(j=0;j<n;j++){if(sscanf_s(set[i].before+j*2,"%2x",&a)!=1||sscanf_s(set[i].after+j*2,"%2x",&b)!=1||raw[set[i].offset+j]!=a)return FALSE;raw[set[i].offset+j]=(BYTE)b;}}return TRUE;}
-static int prepare_setver(const wchar_t *source,const wchar_t *destination){BYTE *data=0;DWORD size,written;HANDLE f=INVALID_HANDLE_VALUE;char hash[65];int result=1;
- static const BYTE entries[]={7,'W','I','N','.','C','O','M',7,0,9,'V','M','M','3','2','.','V','X','D',7,0};
- if(!read_all(source,&data,&size)||size<0x29a+sizeof(entries)||!digest(data,size,hash))goto done;
- if(!_stricmp(hash,SETVER_ORIGINAL)){memcpy(data+0x29a,entries,sizeof(entries));if(!digest(data,size,hash)||_stricmp(hash,SETVER_PATCHED))goto done;}
- else if(_stricmp(hash,SETVER_PATCHED))goto done;
- f=CreateFileW(destination,GENERIC_WRITE,0,0,CREATE_NEW,0,0);if(f==INVALID_HANDLE_VALUE)goto done;
- if(!WriteFile(f,data,size,&written,0)||written!=size||!FlushFileBuffers(f)){CloseHandle(f);f=INVALID_HANDLE_VALUE;DeleteFileW(destination);goto done;}result=0;
-done:if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"patch95: unsupported SETVER identity or destination exists\n");return result;}
 /* RMM's two DOS7 metadata queries become one compat95-private query. The
  * remaining code, LE fixups and object sizes are unchanged. Reverse uses the
  * same ranges, and verifies the entire original identity before writing. */
@@ -69,7 +59,6 @@ done:if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);if(data)HeapFree(GetProcessHeap()
 int wmain(int argc,wchar_t **argv){BYTE *input=0,*raw=0,*output=0;DWORD size,total,at,count,head,i,written,cursor,first,last,n;BYTE old[8192];char hash[65];HANDLE file=INVALID_HANDLE_VALUE;int result=1;
  if(argc==4&&!wcscmp(argv[1],L"prepare-rmm"))return prepare_rmm(argv[2],argv[3],FALSE);
  if(argc==4&&!wcscmp(argv[1],L"restore-rmm"))return prepare_rmm(argv[2],argv[3],TRUE);
- if(argc==4&&!wcscmp(argv[1],L"prepare-setver"))return prepare_setver(argv[2],argv[3]);
  if(argc!=4||wcscmp(argv[1],L"prepare")){fwprintf(stderr,L"patch95.EXE prepare INPUT-VMM32 OUTPUT-VMM32\n");return 64;}
  if(!read_all(argv[2],&input,&size)||(raw=unpack(input,size,&total,&at,&count))==0||!digest(raw,total,hash))goto done;
  if(!_stricmp(hash,RAW_ORIGINAL)){if(!changes(raw,total,deltas,ARRAYSIZE(deltas))||!digest(raw,total,hash)||_stricmp(hash,RAW_PATCHED))goto done;}

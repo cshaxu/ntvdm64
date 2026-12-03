@@ -16,7 +16,13 @@ Package runtime uses only CMD and released addon tools. Materials come from
 `assets/release`: `patch95.exe`, `compat95.sys`, `PIF.EXE`, `INI.EXE`, `MOUSE.DRV`,
 `SETVER.EXE`, `HASH.EXE` and the three VxD drivers. The existing identity-checked preparation of
 `SYSTEM\VMM32.VXD`, its adjacent
-`.BAK` recovery copies, and patched `PATCH\SETVER.EXE` are retained.
+`.BAK` recovery copies are retained. The released SETVER is the byte-identical
+XP SP3 original from `assets/winnt.zip`. APPLY copies it to PATCH and invokes
+that copy through run16 twice, with its PATCH directory followed by
+`WIN.COM 7.0` and `VMM32.VXD 7.0`. SETVER updates its own version table;
+patch95 no longer edits SETVER. CONFIG.NT loads the configured private copy
+at the next DOS session startup. Both commands must succeed before APPLY
+replaces the installed VMM and mouse files.
 KRNLEXEC.SYS replaces the former KRNL386 NE-pointer patch. The kernel stays
 original; the driver loads after HIMEM and before other compatibility drivers.
 Use an original kernel input. This package does not restore earlier kernel

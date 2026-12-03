@@ -1,0 +1,211 @@
+{
+  "original_sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB",
+  "table_offset": 587,
+  "table_size": 2048,
+  "copies": [
+    {
+      "path": "O:\\tmp\\x101\\PATCH\\SETVER.EXE",
+      "sha256": "3F0FBB2446B2242013A2DC4472478D08DB7BE62D8516E95378762C0D7E6DCD94",
+      "overrides": {
+        "WIN100.BIN": [
+          3,
+          30
+        ]
+      },
+      "only_table_changed": true
+    },
+    {
+      "path": "O:\\tmp\\x203\\PATCH\\SETVER.EXE",
+      "sha256": "DE6F4E34ECF3E57E20D9714887D4DB482FB2FE142C08A3B895ABFE014FD11C9D",
+      "overrides": {
+        "WIN200.BIN": [
+          3,
+          20
+        ]
+      },
+      "only_table_changed": true
+    },
+    {
+      "path": "O:\\tmp\\s95\\PATCH\\SETVER.EXE",
+      "sha256": "ED91353350FA6160E82C4CE591CD2A481C79E7BE57BA275F2E3CC681161178C4",
+      "overrides": {
+        "WIN.COM": [
+          7,
+          0
+        ],
+        "VMM32.VXD": [
+          7,
+          0
+        ]
+      },
+      "only_table_changed": true
+    }
+  ],
+  "date": "2026-12-03",
+  "host_package_id": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+  "host_package": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "A187F31998CEA766A8C603F24FA2C87110179733E8B35B70CDA958DC8AF16F12",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "86E7756991DA76EFF2698EEA6F427309DCD1E22E7BA6ABD84C1CD2A66753E83F"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "266C7BB8163928B16460DDBD8053F24427C27AD7D63BF3E35E534F365177F096",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "71B19AED568B1B5236AAE4B584CEDDFE97FAA4139B8E1292E59CBCF8F6D01853"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "556E2C04BBD9FD5359A6727893F45B588CD44DBF91706C161EBBCCA174869F50",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "2836B68798BEA4CA3B57D1676BDD096CE2233BD5BB7287394F48F3BABBC454FB"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "2BFE8171E51B6F06CAF5E1C408E8FDCC5ED6B0621517405494F62EAD8C36D692",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "3BB6945BE46A287851AC4BE0E56389C848281F4075E516D2E548E067D6B81809"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "1179B6F765470B1749E3B8B130ADC3B5BCF2A5887BFBB83AE1665D8B04845175",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "3888F19F828E036D1A9B7D791A41A628648D65F783B175BBBE968AD01262F8FC"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "17746DD2FA923108BA880513DA2DF82DEE9DC59C621F32B301E0B05CD775D49E",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "A67E76297572AA742194703C40E535884127977840ABA24774A81E985C2C2319"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "439C3AF26BFD8EC7E345F3A4311EDF5DA9A8A53C35B5202E9BDA773ED2EECA5F",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "2558B6ABBA3F090B52569B8B1679AED75BA33D7546CBA868A88E78C76E0DF71E"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "75C31116F002E37ACD480BE9CE6CFCF0E86BC05448339C6B5E88944EC48C3BE2",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "82B30780A1A0EB4079837AAEBD5B0E4ADD258BC65DA39EDAA0F1FB0A6FE8691A"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "A691D4C51639DBBE3C83B96435EECF9989ED67EFB2C13D45AE31314B8BCCF598",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "8DD6E119B6507A93CDFBB5B5121439781D8B8A59DB81E2F1C6A3C5C6A4789AA3",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "AF491B364AA6154AC0A5BA9D2CA05A0CF8A29C03E28D9D265EAB19524C3F4DF6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "AB5EFF6AE5EBC279A6150536549F8EC8A168D7253DC7F7269B769AD7DB3F8F31",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "D5963899BF10B0D55393720A870F7C5EE6A1E6919557F3831BC4C1DFABC287A4"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "F0505C7E6A5AC325FCD05345E218DCADCE6300C529CD2567FFAB9CA5D1BC16A9",
+      "Machine": 332,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "8CE7FB57185E933EC0E0CF2E558F5D30DCD34E5496FC7CA5BF41509616576A4A"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "9DB0F67DB1A9AAF752BDD18E6868A001564767408988B6B0C632F244F28F6F77",
+      "Machine": 34404,
+      "PackageId": "EA8C8B20-78AC-40F8-9F8B-13919A8D513A",
+      "InputSha256": "AC48C2134E043D7A09A20C7E0DCCE183EEC8D44EB944C8309A41257288567684"
+    }
+  ],
+  "runtime": {
+    "101": {
+      "dosonly": 0,
+      "desktop": "MS-DOS Executive",
+      "frame": "graphics 640 350",
+      "end_session_exit": 0,
+      "launcher": "production PATCH/WIN.CMD",
+      "observer_report": "build\\setver-xp\\final101.txt"
+    },
+    "203": {
+      "dosonly": 0,
+      "desktop": "MS-DOS Executive",
+      "frame": "graphics 640 480",
+      "end_session_exit": 0,
+      "launcher": "production PATCH/WIN.CMD",
+      "observer_report": "build\\setver-xp\\final203.txt"
+    },
+    "95": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\setver-xp\\runtime95\\386-dosonly0.observer.txt",
+      "rmm_witness_hex": "524d0100010013ea",
+      "original_rmm_sha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "natural_retirement": {
+        "retired": [
+          {
+            "exit": null,
+            "pid": 34020
+          }
+        ],
+        "survivors": [],
+        "beforeScopeCleanup": true
+      }
+    }
+  },
+  "scope": "Existing isolated installations, real production postinstall SETVER commands and Windows launches. Original GUI Setup skipped; its CMD orchestration tested separately.",
+  "checks": {
+    "publish": 0,
+    "fixtures": 0,
+    "profiles2": 0,
+    "early-runtime5": 0,
+    "runtime95": 0,
+    "roundtrip95": 0,
+    "final-checks": 0
+  }
+}

@@ -37,6 +37,10 @@ are preserved. Re-run original Setup when changing the installed mouse driver.
 
 Setup receives a private minimal environment and short PATH, without changing
 the invoking shell's environment. The DOS AUTOEXEC also sets a short PATH.
+The byte-identical XP SP3 SETVER from assets/winnt.zip is the release mother.
+SETUP copies it into the installed PATCH directory and runs SETVER itself
+with that directory and `WIN200.BIN 3.20` as arguments. Only this private
+version table changes; the published original stays unchanged.
 The original SETVER utility configures only WIN200.BIN to report DOS 3.20;
 this selects Windows 2.03's existing DOS-version path. System-wide DOS settings,
 other setup packages, host images and winnt.zip are unchanged.

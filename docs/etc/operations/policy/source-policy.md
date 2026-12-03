@@ -552,3 +552,15 @@ RMMCOMP VxD assembly, isolated guest tests and addon/launcher publication.
 It does not modify Microsoft source mirrors or the user's O:\WINDOWS tree.
 Original RMM identity and bounded results are recorded in
 [evidence](../../evidence/rmm-original-driver.md). The main packet is unchanged.
+
+### Owner-directed XP SETVER publication (2026-12-03)
+
+The owner requests the unchanged XP original as assets/release/SETVER.EXE,
+with per-installation version tables configured by SETVER itself for Win1.01,
+Win2.03 and Win95. The input is the already admitted XP SP3
+WINNT/SYSTEM32/SETVER.EXE in assets/winnt.zip, SHA256
+3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB.
+The archive and Microsoft source mirrors remain unchanged. Private test
+copies may receive version-table data through the original utility's CLI;
+no SETVER instructions are patched. See the bounded
+[verification](../../evidence/setver-xp-launch-profiles.md).

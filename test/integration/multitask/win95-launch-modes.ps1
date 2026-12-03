@@ -5,7 +5,7 @@ $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned root required'}
 $source=(Resolve-Path $Win95Source).Path
 $release=(Resolve-Path "$repo/assets/release").Path
-if((Get-FileHash "$repo/assets/release/SETVER.EXE").Hash -ne '7D8B0765C302358117186D93283AB70D2D0DC72852757AFB4CFEECA69FD74653'){throw 'Released SETVER differs from the preserved original'}
+if((Get-FileHash "$repo/assets/release/SETVER.EXE").Hash -ne '3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB'){throw 'Released SETVER differs from the preserved original'}
 New-Item -ItemType Directory $root|Out-Null
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 $copies=[Collections.Generic.List[string]]::new()

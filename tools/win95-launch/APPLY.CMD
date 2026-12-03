@@ -72,7 +72,9 @@ if not exist "%PATCH%\TEMP\" (
 )
 "%RELEASE%\patch95.exe" prepare "%SYSTEM%\VMM32.VXD" "%PATCH%\VMM32.W95NEW" || goto fail
 if not exist "%PATCH%\VMM32.W95NEW" goto fail
-"%RELEASE%\patch95.exe" prepare-setver "%RELEASE%\SETVER.EXE" "%PATCH%\SETVER.EXE" || goto fail
+copy /b /y "%RELEASE%\SETVER.EXE" "%PATCH%\SETVER.EXE" >nul || goto fail
+call "%RUN16%" "%PATCH%\SETVER.EXE" "%PATCH%" WIN.COM 7.0 || goto fail
+call "%RUN16%" "%PATCH%\SETVER.EXE" "%PATCH%" VMM32.VXD 7.0 || goto fail
 move /y "%SYSTEM%\VMM32.VXD" "%SYSTEM%\VMM32.VXD.BAK" >nul || goto fail
 set "NEW_VMM_BACKUP=1"
 move /y "%PATCH%\VMM32.W95NEW" "%SYSTEM%\VMM32.VXD" >nul || goto fail

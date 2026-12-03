@@ -17,6 +17,10 @@ CloseOnExit, so each separate PIF session returns to its calling script when
 the target terminates.
 After Setup, enter its actual installed directory to generate the
 self-contained installed `PATCH\WIN.CMD` profile.
+The released SETVER is the byte-identical XP SP3 original from `assets/winnt.zip`.
+After copying it to the installed PATCH directory, SETUP runs
+`run16 PATCH\SETVER.EXE PATCH WIN100.BIN 3.30` (with absolute paths).
+SETVER updates its own private version table; the released original stays unchanged.
 Setup leaves DOSONLY disabled. The installed WIN.CMD prompts for DOSONLY:
 `0` host commands (default), `1` guest DOS. Both retain the dedicated SETVER device. The original interactive Setup and
 installed Windows must be tested on the selected runtime before deployment.

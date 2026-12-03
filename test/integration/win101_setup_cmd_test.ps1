@@ -57,7 +57,13 @@ function Invoke-Setup([string]$Media, [string]$Install, [int]$ExitCode) {
     $fake = Join-Path $bin 'run16.cmd'
     $body = @"
 @echo off
-if /i "%~x1"==".EXE" exit /b 0
+if /i "%~x1"==".EXE" (
+ if /i not "%~nx1"=="SETVER.EXE" exit /b 94
+ if /i not "%~3"=="$winBin.BIN" exit /b 95
+ if not "%~4"=="$(if($Version -eq '101'){'3.30'}else{'3.20'})" exit /b 96
+ echo SETVER-CONFIGURED>"$Install\setver-command.txt"
+ exit /b 0
+)
 if not exist "%~1" exit /b 91
 if not exist "%~dp1CONFIG.NT" exit /b 93
 findstr /r /i /c:"^[ ]*dosonly[ ]*$" "%~dp1CONFIG.NT" >nul && exit /b 92
@@ -134,6 +140,7 @@ foreach ($name in @('configure-launch.ps1','run-setup.ps1','win.cmd.template','W
     if (Test-Path -LiteralPath (Join-Path $patch $name)) { throw "PATCH retained forbidden $name" }
 }
 Invoke-Setup $media $install 0
+if(!(Test-Path "$install/setver-command.txt")){throw 'SETVER command was not executed'}
 if (Test-Path -LiteralPath (Join-Path $patch 'TEMP')) { throw 'successful SETUP.CMD retained TEMP' }
 if ((Get-ChildItem -LiteralPath $patch -Force -File | Select-Object -ExpandProperty Name | Sort-Object) -join ',' -ne 'HASH.EXE,PIF.EXE,SETUP.CMD,SETVER.EXE,WIN.CMD') {
     throw 'successful SETUP.CMD retained non-helper media PATCH state'
