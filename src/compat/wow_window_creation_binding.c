@@ -657,6 +657,10 @@ static HWND create_bound(wow_task_order_thread *thread,
                 /* Retire vetoed/failed enrollment before publishing the final
                  * native graph, but restore execution ownership even when
                  * a preceding finalizer or retained release raised. */
+                /* The failed operation still has an exact affected HWND.
+                 * Preserve it for post-native identity retirement. */
+                if (call_started && !result && scope.window)
+                    call.target_window = scope.window;
                 if (call_started && !wow_user_native_call_end(&call)) {
                     error = GetLastError();
                     if (result) (void)wow_native_DestroyWindow(result);

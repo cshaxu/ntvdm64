@@ -98,11 +98,11 @@ DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #define _SetWindowLongPtr _SetWindowLong
 #endif
 
-/* General resource identity is distinct from the private-state validator.
- * Original usercli.h makes RevalidateHwnd exactly the NoRip operation. */
+/* General validation and modal identity checks have different data needs.
+ * RevalidateHwnd preserves NoRip error behavior without preparing a graph. */
 #define ValidateHwnd wow_window_client_validate_window
 #define ValidateHwndNoRip wow_window_client_validate_window_no_rip
-#define RevalidateHwnd(hwnd) ValidateHwndNoRip(hwnd)
+#define RevalidateHwnd(hwnd) wow_window_client_revalidate_window(hwnd)
 #define ConnectIfNecessary(...) do { \
     if (!wow_edit_native_ensure_gui_thread()) return 0; \
 } while (0)

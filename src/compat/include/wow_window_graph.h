@@ -27,6 +27,16 @@ typedef struct mvdm_softpc_wow_window_observation {
     unsigned long context_help_id; /* Native scalar, retained with this generation. */
 } mvdm_softpc_wow_window_observation;
 
+/* Only fields consumed by host client-graph publication. Class text and
+ * other descriptor fields remain the responsibility of full observations.
+ * Numeric links and module identities keep the existing x86 ABI meaning. */
+typedef struct wow_client_graph_fields {
+    mvdm_softpc_wow_window_links links;
+    long window_rect[4], client_rect[4];
+    unsigned long style, exstyle, control_id, module;
+    unsigned short class_atom;
+} wow_client_graph_fields;
+
 /* Caller supplies 1..65535 copied rows and a zeroed 65536-slot index.
  * Success fills slot -> row+1 and preserves LastError. Failure sets LastError;
  * the partial index is discarded with the caller's uncommitted transaction.

@@ -156,8 +156,31 @@ BOOL WINAPI wow_edit_native_GetCharWidthInfo(HDC dc, struct _CHWIDTHINFO * width
 BOOL WINAPI wow_edit_native_PolyPatBlt(HDC dc, DWORD operation,
     struct _POLYPATBLT * rectangles, DWORD count, DWORD mode)
 {
+    /* The selected x86 producer's GDI record is four LONGs plus a
+     * 32-bit brush/color union (20 bytes). Installed WOW64 GDI consumes
+     * four LONGs plus a kernel-width union (24 bytes). Never pass the
+     * producer array directly across that stride boundary. */
+    typedef struct native_poly_record { LONG x,y,cx,cy; ULONGLONG brush_color; } native_poly_record;
+    native_poly_record local[8], *converted=local;
+    BOOL wow64=FALSE,result;DWORD error,saved=GetLastError();ULONG i;
+    C_ASSERT(sizeof(native_poly_record)==24);
     if (!wow_edit_native_ready()) return FALSE;
-    return exports.poly_pat_blt(dc, operation, rectangles, count, mode);
+    if(!IsWow64Process(GetCurrentProcess(),&wow64))return FALSE;
+    if(!wow64 || !count || !rectangles)return exports.poly_pat_blt(dc,operation,rectangles,count,mode);
+    if(count>MAXDWORD/sizeof(*converted)){SetLastError(ERROR_ARITHMETIC_OVERFLOW);return FALSE;}
+    if(count>ARRAYSIZE(local)) {
+        converted=HeapAlloc(GetProcessHeap(),0,count*sizeof(*converted));
+        if(!converted){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
+    }
+    for(i=0;i<count;i++) {
+        ULONG value;const BYTE *source=(const BYTE*)rectangles+i*20u;
+        CopyMemory(&converted[i],source,16u);CopyMemory(&value,source+16u,4u);
+        converted[i].brush_color=mode==0 ? (ULONGLONG)(LONGLONG)(LONG)value : (ULONGLONG)value;
+    }
+    SetLastError(saved);
+    result=exports.poly_pat_blt(dc,operation,(struct _POLYPATBLT*)converted,count,mode);
+    error=GetLastError();if(converted!=local)HeapFree(GetProcessHeap(),0,converted);
+    SetLastError(error);return result;
 }
 
 UINT WINAPI wow_edit_native_NtUserSetSystemTimer(HWND window, UINT id,

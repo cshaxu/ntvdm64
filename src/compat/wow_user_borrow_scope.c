@@ -31,6 +31,143 @@ typedef struct wow_sampled_words {
 } wow_sampled_words;
 #define WOW_BORROW_SAMPLED 2
 
+/* This retains traversal structure, never an unchecked state value. Every
+ * attempted reuse rereads the exact pinned fields consumed by graph publication.
+ * A changed/invalid value falls back to the original traversal. Scope changes
+ * and new borrow records discard scratch before any pin can be released. */
+ULONGLONG ResearchKeyedView[4]; /* fresh tries, store copies, fresh store reads, key mismatches */
+typedef struct research_checked_row {
+    ULONG backing;
+    ULONG relation_keys[4];
+    wow_client_graph_fields view;
+} research_checked_row;
+typedef struct research_checked_graph {
+    wow_user_borrow_scope *scope;
+    wow_window_words_binding *root;
+    ULONG count;
+    wow_window_client_graph_row *rows;
+    research_checked_row *views;
+    ULONG *root_index;
+} research_checked_graph;
+static __declspec(thread) research_checked_graph research_checked;
+ULONGLONG ResearchValidated[4]; /* attempts, accepted, fresh rows checked, stored */
+
+static void research_checked_clear(void)
+{
+    DWORD error=GetLastError();
+    if(research_checked.rows)HeapFree(GetProcessHeap(),0,research_checked.rows);
+    if(research_checked.views)HeapFree(GetProcessHeap(),0,research_checked.views);
+    if(research_checked.root_index)HeapFree(GetProcessHeap(),0,research_checked.root_index);
+    ZeroMemory(&research_checked,sizeof(research_checked));SetLastError(error);
+}
+
+
+/* Graph construction transfers every exact sampled row pin to this owner.
+ * An inner enter/leave does not release those pins. Scratch still receives
+ * full fresh validation on each use and is invalidated by every new borrow. */
+static wow_user_borrow_scope *research_graph_owner(void)
+{
+    wow_user_borrow_scope *owner=current_scope;
+    if(owner)while(owner->previous)owner=owner->previous;
+    return owner;
+}
+ULONGLONG ResearchScopeGraph[3]; /* preserved enter, preserved leave, nested accepted reuse */
+
+
+ULONGLONG ResearchScopeAll[3]; /* all-root attempts, missing owned root, accepted */
+static BOOL research_cached_contains(wow_window_words_binding *binding)
+{
+    ULONG h=(ULONG)((ULONG_PTR)binding>>4),n,i;
+    h^=h>>12;
+    for(n=0;n<4096;++n){
+        i=research_checked.root_index[(h+n)&4095];
+        if(!i)return FALSE;
+        if(research_checked.rows[i-1].binding==binding)return TRUE;
+    }
+    for(i=0;i<research_checked.count;++i)if(research_checked.rows[i].binding==binding)return TRUE;
+    return FALSE;
+}
+static BOOL research_cached_covers_owned_roots(void)
+{
+    wow_user_borrow_scope *scope;
+    wow_user_borrow *borrow;
+    wow_window_words_binding *binding;
+    for(scope=current_scope;scope;scope=scope->previous)
+        for(borrow=scope->borrows;borrow;borrow=borrow->next){
+            if(borrow->is_class==TRUE)continue;
+            binding=borrow->is_class==WOW_BORROW_SAMPLED?
+                ((wow_sampled_words*)borrow->binding)->binding:borrow->binding;
+            /* Same root predicate as the uncached all-root traversal. This
+             * also catches in-place promotion without a new borrow record. */
+            if(wow_window_words_owns_client_state(binding,wow_window_words_client_state_value(binding)) &&
+                    !research_cached_contains(binding))return FALSE;
+        }
+    return TRUE;
+}
+
+static BOOL research_checked_try(wow_window_words_binding *root)
+{
+    ULONG i,keys[4];DWORD saved=GetLastError();
+    wow_client_graph_fields fresh;
+    if(!research_checked.rows || research_checked.scope!=research_graph_owner() || research_checked.root!=root)return FALSE;
+    if(!root){
+        ++ResearchScopeAll[0];
+        if(!research_cached_covers_owned_roots()){
+            ++ResearchScopeAll[1];research_checked_clear();SetLastError(saved);return FALSE;
+        }
+    }
+    ++ResearchValidated[0];
+    for(i=0;i<research_checked.count;++i) {
+        ++ResearchValidated[2];++ResearchKeyedView[0];
+        if(!mvdm_softpc_wow_page_domain_read_graph_fields(research_checked.views[i].backing,&fresh,keys)){
+            research_checked_clear();SetLastError(saved);return FALSE;
+        }
+        if(memcmp(keys,research_checked.views[i].relation_keys,sizeof(keys))){
+            ++ResearchKeyedView[3];research_checked_clear();SetLastError(saved);return FALSE;
+        }
+        if(memcmp(&fresh,&research_checked.views[i].view,sizeof(fresh)) ||
+            wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {
+            research_checked_clear();SetLastError(saved);return FALSE;
+        }
+    }
+    /* Keep original scalar/link publication and its validation. Host client
+     * fields may have changed even when the CCPU observation did not. */
+    if(!wow_window_words_publish_client_graph(research_checked.count,research_checked.rows)) {
+        research_checked_clear();SetLastError(saved);return FALSE;
+    }
+    if(!root)++ResearchScopeAll[2];
+    ++ResearchValidated[1];if(current_scope!=research_checked.scope)++ResearchScopeGraph[2];SetLastError(saved);return TRUE;
+}
+
+static unsigned graph_borrow_slot(ULONG backing);
+ULONGLONG ResearchStore[2]; /* same-walk copies, collision fallback reads */
+static void research_checked_store(wow_window_client_graph_row **rows,
+    ULONG count,wow_window_words_binding *root, research_checked_row **captured)
+{
+    research_checked_row *views=*captured;ULONG i;
+    DWORD saved=GetLastError();BOOL ok=TRUE;
+    research_checked_clear();
+    if(!count || !views)return;
+    /* Every row was captured during this traversal under its exact scope pin.
+     * Publication has no guest execution; transfer, rather than reread, it. */
+    *captured=NULL;
+    if(ok && !root){
+        ULONG n,h,at;
+        research_checked.root_index=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,4096*sizeof(ULONG));
+        if(!research_checked.root_index){HeapFree(GetProcessHeap(),0,views);SetLastError(saved);return;}
+        for(i=0;i<count;++i){
+            h=(ULONG)((ULONG_PTR)(*rows)[i].binding>>4);h^=h>>12;
+            for(n=0;n<4096;++n){at=(h+n)&4095;if(!research_checked.root_index[at]){research_checked.root_index[at]=i+1;break;}}
+        }
+    }
+    if(ok) {
+        research_checked.scope=research_graph_owner();research_checked.root=root;
+        research_checked.count=count;research_checked.rows=*rows;research_checked.views=views;
+        *rows=NULL;++ResearchValidated[3];
+    } else HeapFree(GetProcessHeap(),0,views);
+    SetLastError(saved);
+}
+
 /* Opt-in evidence for the original GetClassWOWWords boundary.  This neither
  * selects a class nor changes its error: it only records the already-made
  * scoped lookup result while S2 establishes the real guest window path. */
@@ -75,6 +212,8 @@ BOOL WINAPI wow_user_borrow_enter(wow_user_borrow_scope *scope)
     for (p = current_scope; p; p = p->previous) {
         if (p == scope) { SetLastError(ERROR_ALREADY_EXISTS); return FALSE; }
     }
+    if(!current_scope)research_checked_clear();
+    else if(research_checked.rows)++ResearchScopeGraph[0];
     scope->previous = current_scope;
     scope->borrows = NULL;
     scope->callback_published = FALSE;
@@ -120,6 +259,8 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
     if (!scope || current_scope != scope) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
+    if(scope==research_checked.scope)research_checked_clear();
+    else if(research_checked.rows)++ResearchScopeGraph[1];
     if (scope->callback_published) {
         if (!mvdm_softpc_wow_page_domain_restore_callback(scope->saved_callback))
             wow_user_native_call_failed("restore-scoped-window-callback", ERROR_INVALID_STATE);
@@ -130,6 +271,9 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
         scope->borrows = p->next;
         if (p->generation && !mvdm_softpc_wow_page_domain_release_window(p->generation))
             wow_user_native_call_failed("release-scoped-window-generation", ERROR_INVALID_STATE);
+        if (p->is_class != TRUE)
+            wow_window_words_release_name_reader(p->is_class == WOW_BORROW_SAMPLED ?
+                ((wow_sampled_words *)p->binding)->binding : p->binding);
         release_binding(p->binding, p->is_class);
         HeapFree(GetProcessHeap(), 0, p);
     }
@@ -192,6 +336,10 @@ static BOOL retain(PVOID binding, BOOL is_class)
         HeapFree(GetProcessHeap(), 0, p);
         SetLastError(error); return FALSE;
     }
+    research_checked_clear();
+    if (is_class != TRUE)
+        wow_window_words_retain_name_reader(is_class == WOW_BORROW_SAMPLED ?
+            ((wow_sampled_words *)binding)->binding : binding);
     p->next = current_scope->borrows; current_scope->borrows = p;
     return TRUE;
 }
@@ -289,7 +437,11 @@ wow_window_words_binding *WINAPI wow_user_borrow_observed_binding(HWND window)
 typedef struct graph_borrow_index {
     wow_sampled_words *slot[GRAPH_BORROW_INDEX_SIZE];
     BOOL validated[GRAPH_BORROW_INDEX_SIZE];
+    ULONG rows[4096]; /* One traversal; exact binding keys, no deletions. */
+    wow_client_graph_fields *views;
+    ULONG (*keys)[4];
 } graph_borrow_index;
+extern ULONGLONG ResearchReuse[7];
 static unsigned graph_borrow_slot(ULONG backing)
 {
     return (backing >> 12u) % GRAPH_BORROW_INDEX_SIZE;
@@ -351,7 +503,7 @@ static wow_window_words_binding *retain_window_generation(HWND window, ULONG bac
     return sample->binding;
 }
 
-struct tagWND *WINAPI wow_user_borrow_window_state(HWND window)
+static struct tagWND *borrow_window_state(HWND window, BOOL prepare_graph)
 {
     DWORD saved = GetLastError();
     ULONG full = (ULONG)(ULONG_PTR)window, backing = 0;
@@ -374,9 +526,21 @@ struct tagWND *WINAPI wow_user_borrow_window_state(HWND window)
     }
     binding = retain_window_generation((HWND)(ULONG_PTR)full, backing, NULL);
     if (!binding) return NULL; /* Incoming pin consumed even on failure. */
-    if (!wow_user_borrow_client_graph(binding, GetDesktopWindow())) return NULL;
+    if (prepare_graph && !wow_user_borrow_client_graph(binding, GetDesktopWindow())) return NULL;
     SetLastError(saved);
     return wow_window_words_client_state_value(binding);
+}
+
+struct tagWND *WINAPI wow_user_borrow_window_state(HWND window)
+{
+    return borrow_window_state(window, TRUE);
+}
+
+struct tagWND *WINAPI wow_user_borrow_window_identity(HWND window)
+{
+    /* Revalidation retains the exact generation already admitted by the
+     * caller. It does not request fresh fields or relationship traversal. */
+    return borrow_window_state(window, FALSE);
 }
 
 struct _WW *WINAPI wow_user_borrow_window(HWND window)
@@ -406,23 +570,27 @@ struct _WW *WINAPI wow_user_borrow_window(HWND window)
     return words;
 }
 
+ULONGLONG ResearchSourcePin[2]; /* scope-pin reuse, ordinary source pin */
 static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
-    ULONG relation, wow_window_words_binding **target, graph_borrow_index *index)
+    ULONG relation, wow_window_words_binding **target, graph_borrow_index *index, ULONG retained_source)
 {
-    ULONG backing = 0, destination = 0;
+    ULONG backing = 0, destination = 0, relation_keys[4];
     DWORD saved = GetLastError(), error;
     BOOL result;
-    mvdm_softpc_wow_window_observation view;
+    wow_client_graph_fields view;
     wow_window_words_binding *binding;
     if (!current_scope || !source || !target || relation >= 4u) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
-    if (!wow_window_words_pin_generation(source, &backing)) return FALSE;
+    /* Only the graph loop supplies this exact generation after its scope
+     * retained it. No callbacks or scope release occur across these edges. */
+    if(retained_source){backing=retained_source;++ResearchSourcePin[0];}
+    else {++ResearchSourcePin[1];if (!wow_window_words_pin_generation(source, &backing)) return FALSE;}
     if (!backing) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     result = mvdm_softpc_wow_page_domain_borrow_window_relation(backing, relation,
         &destination);
     error = GetLastError();
-    if (!mvdm_softpc_wow_page_domain_release_window(backing))
+    if (!retained_source && !mvdm_softpc_wow_page_domain_release_window(backing))
         wow_user_native_call_failed("release-relation-source", ERROR_INVALID_STATE);
     SetLastError(error);
     if (!result) return FALSE;
@@ -441,7 +609,8 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
             return TRUE;
         }
     }
-    if (!mvdm_softpc_wow_page_domain_read_window_view(destination, &view)) {
+    ++ResearchReuse[4];
+    if (!mvdm_softpc_wow_page_domain_read_graph_fields(destination, &view,relation_keys)) {
         error = GetLastError();
         if (!mvdm_softpc_wow_page_domain_release_window(destination))
             wow_user_native_call_failed("release-invalid-relation-target", ERROR_INVALID_STATE);
@@ -449,6 +618,10 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
     }
     binding = retain_window_generation((HWND)(ULONG_PTR)view.links.window, destination, index);
     if (!binding) return FALSE; /* Pin consumed even on failure. */
+    if(index && index->views) {
+        unsigned slot=graph_borrow_slot(destination);
+        index->views[slot]=view;CopyMemory(index->keys[slot],relation_keys,sizeof(relation_keys));index->validated[slot]=TRUE;
+    }
     *target = binding;
     SetLastError(saved);
     return TRUE;
@@ -457,17 +630,33 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
 BOOL WINAPI wow_user_borrow_window_relation(wow_window_words_binding *source,
     ULONG relation, wow_window_words_binding **target)
 {
-    return borrow_window_relation_indexed(source, relation, target, NULL);
+    return borrow_window_relation_indexed(source, relation, target, NULL, 0);
+}
+
+/* An empty open-addressed slot proves absence because this transaction's
+ * index has no deletions. If the bounded table fills, retain linear fallback. */
+static BOOL research_row_find(wow_window_client_graph_row *rows, ULONG count,
+    wow_window_words_binding *binding, graph_borrow_index *cache,
+    ULONG *found, ULONG *empty)
+{
+    ULONG n, at, i, h=(ULONG)((ULONG_PTR)binding >> 4u);
+    h ^= h >> 12u; *empty=MAXDWORD;
+    for(n=0;n<ARRAYSIZE(cache->rows);++n) {
+        at=(h+n)&(ARRAYSIZE(cache->rows)-1u); i=cache->rows[at];
+        if(!i){*empty=at;return FALSE;}
+        if(i<=count && rows[i-1u].binding==binding){*found=i-1u;return TRUE;}
+    }
+    for(i=0;i<count;++i)if(rows[i].binding==binding){*found=i;return TRUE;}
+    return FALSE;
 }
 
 static BOOL graph_row_index(wow_window_client_graph_row **rows, ULONG *count,
-    ULONG *capacity, wow_window_words_binding *binding, ULONG *index)
+    ULONG *capacity, wow_window_words_binding *binding, ULONG *index, graph_borrow_index *borrow_index)
 {
-    ULONG i, next;
+    ULONG next, empty;
     wow_window_client_graph_row *grown;
     if (!binding) { *index = MAXDWORD; return TRUE; }
-    for (i = 0; i < *count; ++i)
-        if ((*rows)[i].binding == binding) { *index = i; return TRUE; }
+    if(research_row_find(*rows,*count,binding,borrow_index,index,&empty))return TRUE;
     if (*count == *capacity) {
         if (*capacity > (MAXDWORD / sizeof(**rows)) / 2) {
             SetLastError(ERROR_ARITHMETIC_OVERFLOW); return FALSE;
@@ -481,25 +670,35 @@ static BOOL graph_row_index(wow_window_client_graph_row **rows, ULONG *count,
     }
     *index = *count;
     (*rows)[(*count)++].binding = binding;
+    if(empty!=MAXDWORD)borrow_index->rows[empty]=*count;
     return TRUE;
 }
 
 BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND desktop)
 {
     wow_window_client_graph_row *rows = NULL;
-    ULONG count = 0, capacity = 0, i, edge, index, backing = 0;
+    ULONG count = 0, capacity = 0, i, edge, index, backing = 0, relation_keys[4];
     DWORD saved = GetLastError(), error;
     BOOL result = FALSE, read;
-    mvdm_softpc_wow_window_observation view;
+    wow_client_graph_fields view;
     wow_window_words_binding *binding, *target;
     wow_user_borrow_scope *scope, *outer;
     wow_user_borrow **link, *borrow;
     graph_borrow_index index_cache = {0};
+    typedef struct research_move { wow_user_borrow *borrow; BOOL move; } research_move;
+    research_move *moves=NULL;
+    research_checked_row *captured=NULL;ULONG captured_capacity=0;BOOL capture_ok=TRUE;
+    ULONG found, empty;
     if (!current_scope && !root) return TRUE; /* No suspended original graph. */
     if (!current_scope || !desktop) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
+    if(research_checked_try(root))return TRUE;
     __try {
+        ++ResearchReuse[6];
+        index_cache.views=HeapAlloc(GetProcessHeap(),0,GRAPH_BORROW_INDEX_SIZE*(sizeof(*index_cache.views)+sizeof(*index_cache.keys)));
+        if(!index_cache.views){SetLastError(ERROR_NOT_ENOUGH_MEMORY);__leave;}
+        index_cache.keys=(ULONG (*)[4])(index_cache.views+GRAPH_BORROW_INDEX_SIZE);
         for (scope = current_scope; scope; scope = scope->previous)
             for (borrow = scope->borrows; borrow; borrow = borrow->next)
                 if (borrow->is_class == WOW_BORROW_SAMPLED) {
@@ -507,7 +706,7 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
                     index_cache.slot[graph_borrow_slot(sample->backing)] = sample;
                 }
         if (root) {
-            if (!graph_row_index(&rows, &count, &capacity, root, &index)) __leave;
+            if (!graph_row_index(&rows, &count, &capacity, root, &index, &index_cache)) __leave;
         } else {
             /* Snapshot roots before traversal can add/move borrow records.
              * Include retired original roots, not only the live desktop tree.
@@ -519,7 +718,7 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
                         ((wow_sampled_words *)borrow->binding)->binding : borrow->binding;
                     if (!wow_window_words_owns_client_state(binding,
                             wow_window_words_client_state_value(binding))) continue;
-                    if (!graph_row_index(&rows, &count, &capacity, binding, &index)) __leave;
+                    if (!graph_row_index(&rows, &count, &capacity, binding, &index, &index_cache)) __leave;
                 }
         }
         if (!count) { result = TRUE; __leave; }
@@ -527,7 +726,13 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
             binding = rows[i].binding;
             if (!wow_window_words_pin_generation(binding, &backing)) __leave;
             if (!backing) { SetLastError(ERROR_INVALID_STATE); __leave; }
-            read = mvdm_softpc_wow_page_domain_read_window_view(backing, &view);
+            {
+                unsigned slot=graph_borrow_slot(backing);
+                wow_sampled_words *hit=index_cache.slot[slot];
+                if(hit && hit->backing==backing && hit->binding==binding && index_cache.validated[slot]) {
+                    view=index_cache.views[slot];CopyMemory(relation_keys,index_cache.keys[slot],sizeof(relation_keys));read=TRUE;++ResearchReuse[5];
+                } else {read=mvdm_softpc_wow_page_domain_read_graph_fields(backing,&view,relation_keys);++ResearchReuse[4];}
+            }
             if (!read) {
                 error = GetLastError();
                 if (!mvdm_softpc_wow_page_domain_release_window(backing))
@@ -540,8 +745,29 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
             if (index_cache.slot[graph_borrow_slot(backing)] &&
                     index_cache.slot[graph_borrow_slot(backing)]->backing == backing &&
                     index_cache.slot[graph_borrow_slot(backing)]->binding == binding)
+            {
+                index_cache.views[graph_borrow_slot(backing)] = view;
+                CopyMemory(index_cache.keys[graph_borrow_slot(backing)],relation_keys,sizeof(relation_keys));
                 index_cache.validated[graph_borrow_slot(backing)] = TRUE;
-            if (!wow_window_words_prepare_resource_state(binding, desktop)) __leave;
+            }
+            if (!wow_window_words_client_state_value(binding) &&
+                    !wow_window_words_prepare_resource_state(binding, desktop)) __leave;
+            if(capture_ok && i>=captured_capacity) {
+                research_checked_row *grown=NULL;
+                if(capacity<=MAXDWORD/sizeof(*captured)) {
+                    if(captured)grown=HeapReAlloc(GetProcessHeap(),0,captured,capacity*sizeof(*captured));
+                    else grown=HeapAlloc(GetProcessHeap(),0,capacity*sizeof(*captured));
+                }
+                if(!grown) {
+                    if(captured)HeapFree(GetProcessHeap(),0,captured);
+                    captured=NULL;capture_ok=FALSE;
+                } else {captured=grown;captured_capacity=capacity;}
+            }
+            if(capture_ok) {
+                captured[i].backing=backing;captured[i].view=view;
+                CopyMemory(captured[i].relation_keys,relation_keys,sizeof(relation_keys));
+                ++ResearchStore[0];++ResearchKeyedView[1];
+            }
             rows[i].state = wow_window_words_client_state_value(binding);
             rows[i].window = (HWND)(ULONG_PTR)view.links.window;
             rows[i].info.cbSize = sizeof(WINDOWINFO);
@@ -550,10 +776,10 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
             rows[i].info.dwStyle = view.style;
             rows[i].info.dwExStyle = view.exstyle;
             rows[i].control_id = view.control_id; rows[i].module = view.module;
-            rows[i].class_atom = view.descriptor.atom;
+            rows[i].class_atom = view.class_atom;
             for (edge = 0; edge < 4; ++edge) {
-                if (!borrow_window_relation_indexed(binding, edge, &target, &index_cache)) __leave;
-                if (!graph_row_index(&rows, &count, &capacity, target, &index)) __leave;
+                if (!borrow_window_relation_indexed(binding, edge, &target, &index_cache, backing)) __leave;
+                if (!graph_row_index(&rows, &count, &capacity, target, &index, &index_cache)) __leave;
                 rows[i].target[edge] = index;
             }
         }
@@ -562,26 +788,37 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
          * resumes with those same pointers. Transfer these exact graph pins
          * to the outermost active borrow, never restore stale links on unwind. */
         for (outer = current_scope; outer->previous; outer = outer->previous) {}
-        for (i = 0; i < count; ++i) {
-            BOOL found = FALSE;
-            for (scope = current_scope; scope && !found; scope = scope->previous) {
-                for (link = &scope->borrows; (borrow = *link) != NULL; link = &borrow->next) {
-                    if (borrow->is_class != WOW_BORROW_SAMPLED ||
-                            ((wow_sampled_words *)borrow->binding)->binding != rows[i].binding)
-                        continue;
-                    if (scope != outer) {
-                        *link = borrow->next;
-                        borrow->next = outer->borrows;
-                        outer->borrows = borrow;
-                    }
-                    found = TRUE; break;
+        /* Locate exact existing pins once, without changing any owner until
+         * every row is accounted for. Then unlink in one pass and insert in
+         * original row order: preserve the old final list/release order. */
+        moves=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(*moves));
+        if(!moves){SetLastError(ERROR_NOT_ENOUGH_MEMORY);__leave;}
+        for(scope=current_scope;scope;scope=scope->previous)
+            for(borrow=scope->borrows;borrow;borrow=borrow->next) {
+                if(borrow->is_class!=WOW_BORROW_SAMPLED)continue;
+                binding=((wow_sampled_words*)borrow->binding)->binding;
+                if(research_row_find(rows,count,binding,&index_cache,&found,&empty) && !moves[found].borrow) {
+                    moves[found].borrow=borrow;moves[found].move=scope!=outer;
                 }
             }
-            if (!found) { SetLastError(ERROR_INVALID_STATE); __leave; }
+        for(i=0;i<count;++i)if(!moves[i].borrow){SetLastError(ERROR_INVALID_STATE);__leave;}
+        for(scope=current_scope;scope!=outer;scope=scope->previous)
+            for(link=&scope->borrows;(borrow=*link)!=NULL;) {
+                if(borrow->is_class==WOW_BORROW_SAMPLED &&
+                    research_row_find(rows,count,((wow_sampled_words*)borrow->binding)->binding,&index_cache,&found,&empty) &&
+                    moves[found].move && moves[found].borrow==borrow) *link=borrow->next;
+                else link=&borrow->next;
+            }
+        for(i=0;i<count;++i)if(moves[i].move) {
+            moves[i].borrow->next=outer->borrows;outer->borrows=moves[i].borrow;
         }
         result = wow_window_words_publish_client_graph(count, rows);
+        if(result)research_checked_store(&rows,count,root,&captured);
     } __finally {
         error = result ? saved : GetLastError();
+        if (captured) HeapFree(GetProcessHeap(),0,captured);
+        if (moves) HeapFree(GetProcessHeap(),0,moves);
+        if (index_cache.views) HeapFree(GetProcessHeap(),0,index_cache.views);
         if (rows) HeapFree(GetProcessHeap(), 0, rows);
         /* Exact bindings/generations belong to the existing scope on every
          * path. No new permanent edge references or reciprocal cycles. */

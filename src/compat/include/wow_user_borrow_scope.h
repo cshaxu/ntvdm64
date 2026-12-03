@@ -41,6 +41,8 @@ struct _WW *WINAPI wow_user_borrow_window(HWND);
  * original short-handle uniqueness forms. Requires USER execution ownership.
  * Retains the complete reachable graph; never samples native HWND state. */
 struct tagWND *WINAPI wow_user_borrow_window_state(HWND);
+/* Exact retained identity only; does not prepare fields or a relationship graph. */
+struct tagWND *WINAPI wow_user_borrow_window_identity(HWND);
 /* Retain the exact committed relationship target in this scope, including
  * historical generations. Success with NULL means no edge. The returned
  * binding is borrowed, not caller-owned; no enrollment or native refresh.

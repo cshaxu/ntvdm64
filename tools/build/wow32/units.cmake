@@ -23,7 +23,7 @@ wow_unit(obj_opennt-user_control-body-lboxctl3_obj "${NTVDM_REPO}/src/non-mvdm/w
 wow_unit(obj_opennt-user_control-body-lboxmult_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/lboxmult.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT")
 wow_unit(obj_opennt-user_control-body-lboxrare_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/lboxrare.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT")
 wow_unit(obj_opennt-user_control-body-lboxvar_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/lboxvar.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT")
-wow_unit(obj_opennt-user_control-body-dlgbegin_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgbegin.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER")
+wow_unit(obj_opennt-user_control-body-dlgbegin_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgbegin.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client/native-frame\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER")
 wow_unit(obj_opennt-user_control-body-dlgend_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgend.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER /DWOW_ORIGINAL_DIALOG_END")
 wow_unit(obj_opennt-user_control-body-dlgmgr_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER /DWOW_ORIGINAL_DIALOG_DEFAULT")
 wow_unit(obj_opennt-user_control-body-dlgmgrc_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgrc.c" "/I \"${NTVDM_REPO}/src/compat/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_DIALOG_CLIENT /DWOW_ORIGINAL_DIALOG_MANAGER")
@@ -171,3 +171,5 @@ add_custom_target(user-log-messages DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/strid.r
 add_dependencies(obj_opennt-user_edit-menu_res user-log-messages)
 
 wow_unit(obj_opennt-user_window-procedure-map_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/getset.c" "${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_WINDOW_PROC_MAPPING /FI \"${NTVDM_REPO}/src/compat/include/control-client/precomp.h\"")
+
+wow_unit(obj_compat_wow_dialog_native_frame_obj "${NTVDM_REPO}/src/compat/wow_dialog_native_frame.c" "${compat_wow_cflags}")

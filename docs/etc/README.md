@@ -1,5 +1,7 @@
 # Supporting Material
 
+[Win16 dialog performance investigation](evidence/wow-dialog-performance-20261202.md) records complete-control painting measurements, synchronization cost attribution and isolated unaccepted candidate comparisons for SOL and WINMINE.
+
 [S27 P20 ordered review](evidence/t485-s27/p20-review.md): [DIR133-137](evidence/t485-s27/p20-dir133-137.md), [DIR138-142](evidence/t485-s27/p20-dir138-142.md), [DIR143-147](evidence/t485-s27/p20-dir143-147.md), [DIR148-152](evidence/t485-s27/p20-dir148-152.md), [DIR153-157](evidence/t485-s27/p20-dir153-157.md), [DIR158-162](evidence/t485-s27/p20-dir158-162.md).
 
 [S27 P19 repair/review](evidence/t485-s27/p19-review.md): [DIR113-117](evidence/t485-s27/p19-dir113-117.md), [DIR118-122](evidence/t485-s27/p19-dir118-122.md), [DIR123-127](evidence/t485-s27/p19-dir123-127.md), [DIR128-132](evidence/t485-s27/p19-dir128-132.md).
@@ -20,6 +22,10 @@
 [memory/continuation review](evidence/t485-s27/p15-memory-review.md) and
 [return/video review](evidence/t485-s27/p15-video-review.md) retain individual source contracts and corrected prior assumptions.
 
+[Win16 partial field publication](evidence/wow-performance-partial-fields.md) records repeated work counts, complete-control painting and closure follow-up for the isolated field-update repair.
+
+[Win16 verified-repair commit checkpoint](evidence/wow-performance-commit-checkpoint.md) records the selected changes, verification boundary and fixed-population counter investigation.
+
 [S26 main integration](evidence/t485-s26/p22-main-integration.md) records the owner-directed merge, final-package verification and independent-worktree preservation.
 
 [S26 dialog creation review](evidence/t485-s26/dlgbegin-review.md) records file55 point dispositions, original line restoration and P23 targeted delivery.
@@ -32,6 +38,10 @@
 
 [S26 movemem review](evidence/t485-s26/movemem.md) records the assembler keyword control.
 [S26 vdm review](evidence/t485-s26/vdm.md) records original restoration, residual bindings and final verification.
+
+[Win16 performance worktree migration](evidence/wow-performance-worktree-migration.md) records the independent checkout, copied evidence and active candidate selection.
+
+[Win16 dialog performance investigation](evidence/wow-dialog-performance-20261202.md) records complete-control painting measurements, synchronization cost attribution and isolated candidate comparisons for SOL and WINMINE.
 
 [SFTCON Setup-package release](evidence/sftcon-setup-release.md) records the main-worktree driver build/publication and NE-only Win30/Win31 Setup packages awaiting manual acceptance.
 
@@ -3082,3 +3092,21 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [task-identifier-governance](operations/task-identifier-governance.md).
 
 - [package-recovery-program-20260827](operations/package-recovery-program-20260827.md).
+
+- [Combined field/entry experiment](evidence/wow-performance-combined-entry.md): repeated gains, Custom opening counterexample and attribution requirements.
+
+- [Partial window observations](evidence/wow-performance-partial-relations.md): retained identity, linear relationship validation and repeated dialog evidence.
+
+- [Window graph algorithm audit](evidence/wow-performance-algorithm-audit.md): repeated close evidence, complexity inventory and delta/batch candidates.
+
+- [Compact relation-delta candidate](evidence/wow-performance-relation-delta-candidate.md): selected-row reduction, lifecycle/visible checks and private SOL opening counterexample.
+
+- [Compact relation delta integration](evidence/wow-performance-relation-delta-integration.md): matched component costs, retained local gain and formal-source verification.
+
+- [Client graph scale and invalidation audit](evidence/wow-performance-invalidation-audit.md): desktop-size experiment and a preserved-scratch counterexample separating graph walks from freshness work.
+
+- [Client graph field dependencies](evidence/wow-performance-field-dependencies.md): write/publication ownership, field mismatch measurements and scalar-refresh experiment.
+
+- [Win16 performance stage handoff](evidence/wow-performance-stage-handoff.md): single-commit repair boundary, rechecked acceptance identities and ranked next-stage research opportunities.
+
+- [T485 S27 P21 integration review](evidence/t485-s27/p21-review.md), [receipt](evidence/t485-s27/p21-result.json).

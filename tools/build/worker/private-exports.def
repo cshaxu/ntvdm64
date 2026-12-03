@@ -134,3 +134,8 @@ mvdm_softpc_protected_address
 ExpVdmTib=VdmTib DATA
 VdmFlushCache
 VdmUnmapFlat
+
+mvdm_softpc_wow_page_domain_copy_process_window_view
+mvdm_research_read_window_keys
+mvdm_research_read_keyed_window_view
+mvdm_softpc_wow_page_domain_update_window_fields

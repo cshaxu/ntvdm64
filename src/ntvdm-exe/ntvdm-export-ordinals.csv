@@ -302,3 +302,5 @@ demWOWLFNInit,307
 mvdm_wow_gdi_delete_object,308
 mvdm_wow_gdi_delete_dc,309
 mvdm_wow_gdi_close_metafile,310
+mvdm_softpc_wow_page_domain_read_graph_fields,311
+mvdm_softpc_wow_page_domain_update_window_observations,312

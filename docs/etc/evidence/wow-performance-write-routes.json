@@ -1,0 +1,579 @@
+{
+  "source": "src/compat/mvdm_softpc_wow_page_domain.c",
+  "sha256": "e5b22f042a1cd9c95749de3cd577504509b9ea60f5644f2a5f8e87762c1f5c45",
+  "sites": [
+    {
+      "line": 382,
+      "context": "\n    mvdm_cpu_access_current()->store_dword(gdt + offset, low);\n    mvdm_cpu_access_current()->store_dword(gdt + offset + 4u, high);\n}\n"
+    },
+    {
+      "line": 383,
+      "context": "    mvdm_cpu_access_current()->store_dword(gdt + offset, low);\n    mvdm_cpu_access_current()->store_dword(gdt + offset + 4u, high);\n}\n\nstatic int page_domain_create_client_view(void)"
+    },
+    {
+      "line": 414,
+      "context": "        MVDM_SOFTPC_CLIENT_OBJECT_BYTES;\n    mvdm_cpu_access_current()->fill_bytes(address, 0u, client_bytes);\n\n    /* SHAREDINFO and SERVERINFO use the source-pinned USER16 offsets.  The\n     * initial free-table sentinel follows original handtabl.c; no native"
+    },
+    {
+      "line": 419,
+      "context": "     * phead/pOwner pointer is ever copied into guest memory. */\n    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_SERVERINFO,\n        domain.guest_server_info);\n    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE,\n        domain.guest_handle_table);"
+    },
+    {
+      "line": 421,
+      "context": "        domain.guest_server_info);\n    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE,\n        domain.guest_handle_table);\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info + MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT,\n        MVDM_SOFTPC_HANDLE_ENTRY_COUNT);"
+    },
+    {
+      "line": 423,
+      "context": "        domain.guest_handle_table);\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info + MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT,\n        MVDM_SOFTPC_HANDLE_ENTRY_COUNT);\n    /* The original server owns this read-only shared snapshot.  In the\n     * standalone worker the public system queries are its finite host edge:"
+    },
+    {
+      "line": 430,
+      "context": "    for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_METRIC_COUNT; ++index) {\n        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n            MVDM_SOFTPC_SERVERINFO_METRICS + index * sizeof(ULONG),\n            (ULONG)GetSystemMetrics((int)index));\n    }"
+    },
+    {
+      "line": 435,
+      "context": "    for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_COLOR_COUNT; ++index) {\n        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n            MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG),\n            (ULONG)GetSysColor((int)index));\n    }"
+    },
+    {
+      "line": 447,
+      "context": "        if (GetCursorPos(&cursor)) {\n            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n                MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)cursor.x);\n            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n                MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)cursor.y);"
+    },
+    {
+      "line": 449,
+      "context": "                MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)cursor.x);\n            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n                MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)cursor.y);\n        }\n    }"
+    },
+    {
+      "line": 457,
+      "context": "\n        mvdm_cpu_access_current()->store_dword(entry, index + 1u);\n        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    }"
+    },
+    {
+      "line": 458,
+      "context": "        mvdm_cpu_access_current()->store_dword(entry, index + 1u);\n        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    }\n"
+    },
+    {
+      "line": 459,
+      "context": "        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    }\n\n    /* Native NT's context switch makes FS:18h a self pointer. This projection"
+    },
+    {
+      "line": 466,
+      "context": "     * until its original task/desktop owners publish it. */\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_SELF, domain.guest_teb);\n    return 1;\n}\n"
+    },
+    {
+      "line": 509,
+      "context": "     * manager.  All pointer-bearing fields use the original server form. */\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server_base);\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server_limit);\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,"
+    },
+    {
+      "line": 510,
+      "context": "    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server_base);\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server_limit);\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,\n        domain.desktop_handle);"
+    },
+    {
+      "line": 511,
+      "context": "    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server_limit);\n    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,\n        domain.desktop_handle);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);"
+    },
+    {
+      "line": 512,
+      "context": "    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,\n        domain.desktop_handle);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);\n    mvdm_cpu_access_current()->store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);"
+    },
+    {
+      "line": 514,
+      "context": "        domain.desktop_handle);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);\n    mvdm_cpu_access_current()->store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);"
+    },
+    {
+      "line": 515,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);\n    mvdm_cpu_access_current()->store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);"
+    },
+    {
+      "line": 516,
+      "context": "    mvdm_cpu_access_current()->store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);"
+    },
+    {
+      "line": 517,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);"
+    },
+    {
+      "line": 518,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);"
+    },
+    {
+      "line": 519,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n    mvdm_cpu_access_current()->store_dword(handle, server_root);"
+    },
+    {
+      "line": 520,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n    mvdm_cpu_access_current()->store_dword(handle, server_root);\n    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);"
+    },
+    {
+      "line": 521,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n    mvdm_cpu_access_current()->store_dword(handle, server_root);\n    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);"
+    },
+    {
+      "line": 522,
+      "context": "    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n    mvdm_cpu_access_current()->store_dword(handle, server_root);\n    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);\n    domain.guest_desktop_info = desktop;"
+    },
+    {
+      "line": 523,
+      "context": "    mvdm_cpu_access_current()->store_dword(handle, server_root);\n    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);\n    domain.guest_desktop_info = desktop;\n    domain.guest_desktop_window = root;"
+    },
+    {
+      "line": 524,
+      "context": "    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);\n    domain.guest_desktop_info = desktop;\n    domain.guest_desktop_window = root;\n    domain.client_delta = MVDM_SOFTPC_CLIENT_DELTA;"
+    },
+    {
+      "line": 557,
+      "context": "    mvdm_cpu_access_current()->load_bytes(source, image, bytes);\n    mvdm_cpu_access_current()->store_bytes(address, image, bytes);\n    HeapFree(GetProcessHeap(), 0u, image);\n    page_domain_store_descriptor(address, MVDM_SOFTPC_KGDT_R3_DATA, 0u,\n        0xffffffffu);"
+    },
+    {
+      "line": 593,
+      "context": "    domain.directory = allocation;\n    mvdm_cpu_access_current()->fill_bytes(allocation, 0u, domain.table_bytes);\n    for (index = 0u; index < identity_tables; ++index) {\n        ULONG table = allocation + MVDM_SOFTPC_PAGE_BYTES * (1u + index);\n        ULONG first = index << 22;"
+    },
+    {
+      "line": 601,
+      "context": "        if (count > 0x400000u) count = 0x400000u;\n        mvdm_cpu_access_current()->store_dword(allocation + index * 4u,\n            table | MVDM_SOFTPC_PAGE_PRESENT_USER);\n        for (page = 0u; page < (count >> 12); ++page)\n            mvdm_cpu_access_current()->store_dword(table + page * 4u,"
+    },
+    {
+      "line": 604,
+      "context": "        for (page = 0u; page < (count >> 12); ++page)\n            mvdm_cpu_access_current()->store_dword(table + page * 4u,\n                (first + page * MVDM_SOFTPC_PAGE_BYTES) |\n                MVDM_SOFTPC_PAGE_PRESENT_USER);\n    }"
+    },
+    {
+      "line": 618,
+      "context": "    clock_table = allocation + MVDM_SOFTPC_PAGE_BYTES * (1u + identity_tables);\n    mvdm_cpu_access_current()->store_dword(allocation + ((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 22) * 4u),\n        clock_table | MVDM_SOFTPC_PAGE_PRESENT_USER);\n    mvdm_cpu_access_current()->store_dword(clock_table +\n        (((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 12) & 1023u) * 4u),"
+    },
+    {
+      "line": 620,
+      "context": "        clock_table | MVDM_SOFTPC_PAGE_PRESENT_USER);\n    mvdm_cpu_access_current()->store_dword(clock_table +\n        (((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 12) & 1023u) * 4u),\n        domain.clock_intel_address | MVDM_SOFTPC_PAGE_PRESENT_USER_READ);\n    page_domain_report(\"wow-domain-clock-ready\");"
+    },
+    {
+      "line": 734,
+      "context": "        return 0;\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION,\n        (ULONG)version);\n    return 1;\n}"
+    },
+    {
+      "line": 750,
+      "context": "        return 0;\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n        MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)x);\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n        MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)y);"
+    },
+    {
+      "line": 752,
+      "context": "        MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)x);\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n        MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)y);\n    return 1;\n}"
+    },
+    {
+      "line": 768,
+      "context": "        return 0;\n    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n        MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG), (ULONG)rgb);\n    return 1;\n}"
+    },
+    {
+      "line": 794,
+      "context": "     * Invalidate ValidateHwnd's cached pair before changing that context. */\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, 0u);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, 0u);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);"
+    },
+    {
+      "line": 795,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, 0u);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, 0u);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);\n    return 1;"
+    },
+    {
+      "line": 796,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, 0u);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);\n    return 1;\n}"
+    },
+    {
+      "line": 797,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);\n    return 1;\n}\n"
+    },
+    {
+      "line": 834,
+      "context": " * retains the original scalar virtualisation path. */\nstatic void page_domain_store_owned_words(ULONG address, const ULONG *words,\n    ULONG count)\n{\n    ULONG physical;"
+    },
+    {
+      "line": 851,
+      "context": "    for (i = 0; i < count; ++i)\n        mvdm_cpu_access_current()->store_dword(address + i * sizeof(*words), words[i]);\n}\n\nstatic void page_domain_window_fields(ULONG guest_window, const WINDOWINFO *info,"
+    },
+    {
+      "line": 865,
+      "context": "    CopyMemory(rectangles + 4u, &info->rcClient, sizeof(RECT));\n    page_domain_store_owned_words(guest_window + MVDM_SOFTPC_WND_RECT,\n        rectangles, 8u);\n    page_domain_store_owned_words(guest_window + MVDM_SOFTPC_WND_EXSTYLE,\n        styles, 2u);"
+    },
+    {
+      "line": 867,
+      "context": "        rectangles, 8u);\n    page_domain_store_owned_words(guest_window + MVDM_SOFTPC_WND_EXSTYLE,\n        styles, 2u);\n    if (page_domain_child_style(info->dwStyle))\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID,"
+    },
+    {
+      "line": 870,
+      "context": "    if (page_domain_child_style(info->dwStyle))\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID,\n            (ULONG)control_id);\n}\n"
+    },
+    {
+      "line": 896,
+      "context": "        borrow->module = (DWORD)module;\n        mvdm_cpu_access_current()->store_dword(\n            guest_window + MVDM_SOFTPC_WND_MODULE, (DWORD)module);\n        borrow->context_help_id = context_help_id;\n    }"
+    },
+    {
+      "line": 933,
+      "context": "    saved[1] = mvdm_cpu_access_current()->read_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, backing);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, window);\n    return 1;\n}"
+    },
+    {
+      "line": 934,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, backing);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, window);\n    return 1;\n}\n"
+    },
+    {
+      "line": 944,
+      "context": "    /* ssend.c UNLOCKPWND restores the outer borrow before its own unlock. */\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, saved[1]);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, saved[0]);\n    return 1;\n}"
+    },
+    {
+      "line": 945,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, saved[1]);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, saved[0]);\n    return 1;\n}\n"
+    },
+    {
+      "line": 983,
+      "context": "     * this small commit; even aliased caller arrays were snapshotted first. */\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION, version);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, next[0]);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, next[1]);\n    if (previous_callback) CopyMemory(previous_callback, previous, sizeof(previous));"
+    },
+    {
+      "line": 984,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION, version);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, next[0]);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, next[1]);\n    if (previous_callback) CopyMemory(previous_callback, previous, sizeof(previous));\n    SetLastError(saved);"
+    },
+    {
+      "line": 985,
+      "context": "    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, next[0]);\n    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, next[1]);\n    if (previous_callback) CopyMemory(previous_callback, previous, sizeof(previous));\n    SetLastError(saved);\n    return 1;"
+    },
+    {
+      "line": 1003,
+      "context": "    if (server < base)\n        mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server);\n    if (server + size > limit)\n        mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server + size);\n}"
+    },
+    {
+      "line": 1005,
+      "context": "    if (server + size > limit)\n        mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server + size);\n}\n\nstatic mvdm_softpc_wow_class_allocation *page_domain_class_allocation(ULONG server)"
+    },
+    {
+      "line": 1025,
+      "context": "        (ULONG)words->module16 | ((ULONG)words->fnid << 16) };\n    page_domain_store_owned_words(backing + MVDM_SOFTPC_WND_WW,\n        fields, ARRAYSIZE(fields));\n}\n/* Prepare a WND without publishing its handle slot. The ordinary borrow list"
+    },
+    {
+      "line": 1047,
+      "context": "    }\n    mvdm_cpu_access_current()->fill_bytes(backing, 0u, MVDM_SOFTPC_WND_BYTES);\n    pending->backing = backing;\n    pending->references = 1;\n    if (!captured_id)"
+    },
+    {
+      "line": 1058,
+      "context": "    server = backing + domain.client_delta;\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_HANDLE, full);\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_SELF, server);\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_CLASS, class_server);\n    if (captured_id) page_domain_window_fields(backing, info, *captured_id);"
+    },
+    {
+      "line": 1059,
+      "context": "    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_HANDLE, full);\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_SELF, server);\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_CLASS, class_server);\n    if (captured_id) page_domain_window_fields(backing, info, *captured_id);\n    else if (!page_domain_window_info(backing, info, window)) goto fail;"
+    },
+    {
+      "line": 1060,
+      "context": "    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_SELF, server);\n    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_CLASS, class_server);\n    if (captured_id) page_domain_window_fields(backing, info, *captured_id);\n    else if (!page_domain_window_info(backing, info, window)) goto fail;\n    if (words) page_domain_store_window_words(backing, words);"
+    },
+    {
+      "line": 1080,
+      "context": "    page_domain_include_object(backing + domain.client_delta, MVDM_SOFTPC_WND_BYTES);\n    mvdm_cpu_access_current()->store_dword(entry, backing + domain.client_delta);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, (full & 0xffff0000u) | ((ULONG)flags << 8) | type);\n    domain.guest_windows[index] = backing;"
+    },
+    {
+      "line": 1081,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry, backing + domain.client_delta);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, (full & 0xffff0000u) | ((ULONG)flags << 8) | type);\n    domain.guest_windows[index] = backing;\n}"
+    },
+    {
+      "line": 1082,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, (full & 0xffff0000u) | ((ULONG)flags << 8) | type);\n    domain.guest_windows[index] = backing;\n}\n"
+    },
+    {
+      "line": 1149,
+      "context": "                (HWND)(ULONG_PTR)window)) return 0;\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CLASS, class_server);\n        if (words) page_domain_store_window_words(guest_window, words);\n        entry = domain.guest_handle_table + (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n        mvdm_cpu_access_current()->store_dword(entry + 8u, ((ULONG)uniqueness << 16) |"
+    },
+    {
+      "line": 1152,
+      "context": "        entry = domain.guest_handle_table + (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n        mvdm_cpu_access_current()->store_dword(entry + 8u, ((ULONG)uniqueness << 16) |\n            ((ULONG)flags << 8) | type);\n        (window_borrow_find(guest_window))->managed = 1;\n        /* The existing observed-class sweep reclaims the old query class."
+    },
+    {
+      "line": 1236,
+      "context": "    }\n    mvdm_cpu_access_current()->fill_bytes(record->address, 0u, bytes);\n    return TRUE;\n}\n"
+    },
+    {
+      "line": 1345,
+      "context": "                page_domain_menu_lookup(item->submenu)) + domain.client_delta : 0;\n            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);\n            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);\n        }\n    }"
+    },
+    {
+      "line": 1345,
+      "context": "                page_domain_menu_lookup(item->submenu)) + domain.client_delta : 0;\n            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);\n            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);\n        }\n    }"
+    },
+    {
+      "line": 1346,
+      "context": "            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);\n            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);\n        }\n    }\n    /* No allocation, USER call, guest entry or fallible release below here. */"
+    },
+    {
+      "line": 1346,
+      "context": "            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);\n            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);\n        }\n    }\n    /* No allocation, USER call, guest entry or fallible release below here. */"
+    },
+    {
+      "line": 1357,
+      "context": "        if (value->fresh_client) {\n            mvdm_cpu_access_current()->store_dword(value->client, row->menu);\n            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);\n            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);\n        }"
+    },
+    {
+      "line": 1358,
+      "context": "            mvdm_cpu_access_current()->store_dword(value->client, row->menu);\n            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);\n            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);\n        }\n        if (value->storage) page_domain_include_object(value->storage + domain.client_delta,"
+    },
+    {
+      "line": 1359,
+      "context": "            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);\n            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);\n        }\n        if (value->storage) page_domain_include_object(value->storage + domain.client_delta,\n            row->item_count * MVDM_SOFTPC_MENU_ITEM_BYTES);"
+    },
+    {
+      "line": 1364,
+      "context": "        page_domain_include_object(value->client + domain.client_delta, MVDM_SOFTPC_MENU_BYTES);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_ITEMS,\n            value->storage ? value->storage + domain.client_delta : 0u);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);"
+    },
+    {
+      "line": 1366,
+      "context": "            value->storage ? value->storage + domain.client_delta : 0u);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);\n        entry = domain.guest_handle_table + slot * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);"
+    },
+    {
+      "line": 1367,
+      "context": "        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);\n        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);\n        entry = domain.guest_handle_table + slot * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);"
+    },
+    {
+      "line": 1369,
+      "context": "        entry = domain.guest_handle_table + slot * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);\n        domain.guest_menus[slot] = value->client;"
+    },
+    {
+      "line": 1370,
+      "context": "        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);\n        domain.guest_menus[slot] = value->client;\n        domain.guest_menu_items[slot] = value->storage;"
+    },
+    {
+      "line": 1371,
+      "context": "        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n        mvdm_cpu_access_current()->store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);\n        domain.guest_menus[slot] = value->client;\n        domain.guest_menu_items[slot] = value->storage;\n    }"
+    },
+    {
+      "line": 1424,
+      "context": "                return 1;\n            if (clear_external) mvdm_cpu_access_current()->store_dword(window + MVDM_SOFTPC_WND_MENU_OR_ID, 0);\n        }\n        if (!menu || !items) continue;\n        for (j = 0u; j < mvdm_cpu_access_current()->read_dword(menu + MVDM_SOFTPC_MENU_COUNT); ++j)"
+    },
+    {
+      "line": 1430,
+      "context": "                if (domain.local_menu_state[i]) return 1;\n                if (clear_external) mvdm_cpu_access_current()->store_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u, 0);\n            }\n    }\n    return 0;"
+    },
+    {
+      "line": 1463,
+      "context": "    entry = domain.guest_handle_table + (ULONG)LOWORD(menu) * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n    mvdm_cpu_access_current()->store_dword(entry, (ULONG)LOWORD(menu) + 1u);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_menus[LOWORD(menu)] = 0u;"
+    },
+    {
+      "line": 1464,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry, (ULONG)LOWORD(menu) + 1u);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_menus[LOWORD(menu)] = 0u;\n    domain.guest_menu_items[LOWORD(menu)] = 0u;"
+    },
+    {
+      "line": 1465,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_menus[LOWORD(menu)] = 0u;\n    domain.guest_menu_items[LOWORD(menu)] = 0u;\n    domain.local_menu_state[LOWORD(menu)] = 0;"
+    },
+    {
+      "line": 1485,
+      "context": "    if (menu && !(menu_client = page_domain_menu_lookup(menu))) return 0;\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_WND_MENU_OR_ID,\n        menu_client ? menu_client + domain.client_delta : 0u);\n    return 1;\n}"
+    },
+    {
+      "line": 1865,
+      "context": "        for (j = 0; j < 4u; ++j)\n            page_domain_store_owned_words(client + window_relation_offsets[j],\n                &resolved[i * 5u + 1u + j], 1u);\n    }\n    /* Dead observed nodes can reference each other. Drop only their outgoing"
+    },
+    {
+      "line": 1874,
+      "context": "        for (j = 0; j < 4u; ++j)\n            page_domain_store_owned_words(client + window_relation_offsets[j], &empty, 1u);\n    }\n    for (i = 0; i < retired_count; ++i) {\n        ULONG client = page_domain_window_lookup(retired[i]);"
+    },
+    {
+      "line": 1885,
+      "context": "            page_domain_commit_window(LOWORD(links[i].window), update->backing, 1u, 0u);\n        mvdm_cpu_access_current()->store_dword(update->backing + MVDM_SOFTPC_WND_CLASS, update->class_server);\n        /* Original SetClassData updates the existing CLS, including its\n         * clones. Refresh only these numeric public fields in the same\n         * commit; preserve class identity, logical procedure and WOW words. */"
+    },
+    {
+      "line": 1889,
+      "context": "         * commit; preserve class identity, logical procedure and WOW words. */\n        mvdm_cpu_access_current()->store_dword(update->class_server - domain.client_delta +\n            MVDM_SOFTPC_CLS_STYLE, update->class_style);\n        mvdm_cpu_access_current()->store_dword(update->class_server - domain.client_delta +\n            MVDM_SOFTPC_CLS_WINDOW_EXTRA, update->window_extra);"
+    },
+    {
+      "line": 1891,
+      "context": "            MVDM_SOFTPC_CLS_STYLE, update->class_style);\n        mvdm_cpu_access_current()->store_dword(update->class_server - domain.client_delta +\n            MVDM_SOFTPC_CLS_WINDOW_EXTRA, update->window_extra);\n        page_domain_window_fields(update->backing, &update->info, update->control_id);\n        borrow = update->record;"
+    },
+    {
+      "line": 1899,
+      "context": "        borrow->module = update->module;\n        mvdm_cpu_access_current()->store_dword(\n            update->backing + MVDM_SOFTPC_WND_MODULE, update->module);\n        borrow->context_help_id = update->context_help_id;\n    }"
+    },
+    {
+      "line": 1950,
+      "context": "         * existing borrow owns this backing, not another object registry. */\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_NEXT, 0u);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_PARENT,\n            domain.guest_desktop_window + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);"
+    },
+    {
+      "line": 1951,
+      "context": "        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_NEXT, 0u);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_PARENT,\n            domain.guest_desktop_window + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);"
+    },
+    {
+      "line": 1953,
+      "context": "            domain.guest_desktop_window + domain.client_delta);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);\n        /* Original createw.c releases the non-child menu association before\n         * destroying that menu. A retained callback WND must not retain the"
+    },
+    {
+      "line": 1954,
+      "context": "        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);\n        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);\n        /* Original createw.c releases the non-child menu association before\n         * destroying that menu. A retained callback WND must not retain the\n         * copied edge after this terminal unlink either. Child IDs are data. */"
+    },
+    {
+      "line": 1959,
+      "context": "        if (!page_domain_child_style(mvdm_cpu_access_current()->read_dword(guest_window + MVDM_SOFTPC_WND_STYLE)))\n            mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID, 0u);\n    }\n    entry = domain.guest_handle_table +\n        (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;"
+    },
+    {
+      "line": 1963,
+      "context": "        (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n    mvdm_cpu_access_current()->store_dword(entry, (ULONG)index + 1u);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_windows[index] = 0u;"
+    },
+    {
+      "line": 1964,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry, (ULONG)index + 1u);\n    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_windows[index] = 0u;\n    if (borrow) {"
+    },
+    {
+      "line": 1965,
+      "context": "    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n    domain.guest_windows[index] = 0u;\n    if (borrow) {\n        borrow->retired = 1;"
+    },
+    {
+      "line": 2041,
+      "context": "    server = client + domain.client_delta;\n    mvdm_cpu_access_current()->fill_bytes(client, 0u, MVDM_SOFTPC_CLS_NAME_STORAGE);\n    /* This selected original server CLS shape carries numeric source fields.\n     * It deliberately omits native menu/cursor/object identities: none may\n     * cross into the guest client view. */"
+    },
+    {
+      "line": 2045,
+      "context": "     * cross into the guest client view. */\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM, atom);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM_NV, atom);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);"
+    },
+    {
+      "line": 2046,
+      "context": "    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM, atom);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM_NV, atom);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);"
+    },
+    {
+      "line": 2047,
+      "context": "    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM_NV, atom);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);"
+    },
+    {
+      "line": 2048,
+      "context": "    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);"
+    },
+    {
+      "line": 2049,
+      "context": "    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);"
+    },
+    {
+      "line": 2050,
+      "context": "    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);"
+    },
+    {
+      "line": 2051,
+      "context": "    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);"
+    },
+    {
+      "line": 2052,
+      "context": "    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);\n    /* hModule is a server-side native identity in the original CLS.  The"
+    },
+    {
+      "line": 2053,
+      "context": "    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);\n    /* hModule is a server-side native identity in the original CLS.  The\n     * standalone client view cannot expose a host HMODULE as a guest value;"
+    },
+    {
+      "line": 2054,
+      "context": "    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);\n    /* hModule is a server-side native identity in the original CLS.  The\n     * standalone client view cannot expose a host HMODULE as a guest value;\n     * this provider has no source-proven 16-bit module conversion yet. */"
+    },
+    {
+      "line": 2059,
+      "context": "    (void)module;\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_MODULE, 0u);\n    /* Original USER16 GetClassNameA rebases this pointer through WND.pSelf,\n     * just as it rebases WND.pcls. Keep the bytes with CLS so existing class\n     * retirement releases both; no native string pointer crosses the ABI. */"
+    },
+    {
+      "line": 2063,
+      "context": "     * retirement releases both; no native string pointer crosses the ABI. */\n    mvdm_cpu_access_current()->store_bytes(client + MVDM_SOFTPC_CLS_NAME_STORAGE,\n        (uint8_t *)class_name, name_bytes);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_ANSI_NAME,\n        server + MVDM_SOFTPC_CLS_NAME_STORAGE);"
+    },
+    {
+      "line": 2065,
+      "context": "        (uint8_t *)class_name, name_bytes);\n    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_ANSI_NAME,\n        server + MVDM_SOFTPC_CLS_NAME_STORAGE);\n    page_domain_include_object(server, size);\n    allocation->client = client;"
+    },
+    {
+      "line": 2231,
+      "context": "         * only the missing query class, never another handle/backing owner. */\n        mvdm_cpu_access_current()->store_dword(existing + MVDM_SOFTPC_WND_CLASS, server);\n        return 1;\n    }\n    if (!page_domain_publish_handle(index, HIWORD(window),"
+    },
+    {
+      "line": 2599,
+      "context": "        targets[i].record->module = rows[i].module;\n        mvdm_cpu_access_current()->store_dword(\n            targets[i].backing + MVDM_SOFTPC_WND_MODULE, rows[i].module);\n        targets[i].record->context_help_id = rows[i].context_help_id;\n    }"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "page_domain_window_fields",
+      "purpose": "geometry/style/child ID",
+      "occurrences": [
+        854,
+        893,
+        1061,
+        1893,
+        2597
+      ]
+    },
+    {
+      "name": "page_domain_window_info",
+      "purpose": "native scalar refresh plus module metadata",
+      "occurrences": [
+        874,
+        918,
+        1062,
+        1147
+      ]
+    },
+    {
+      "name": "page_domain_store_window_words",
+      "purpose": "creator WW overlaps exstyle/style/module bytes",
+      "occurrences": [
+        1019,
+        1063,
+        1150
+      ]
+    },
+    {
+      "name": "page_domain_prepare_window",
+      "purpose": "new exact backing identity/class/fields",
+      "occurrences": [
+        1032,
+        1118,
+        1159,
+        2772
+      ]
+    },
+    {
+      "name": "page_domain_publish_handle",
+      "purpose": "observed-to-managed adoption preserves backing but changes fields and class",
+      "occurrences": [
+        1086,
+        1172,
+        2234
+      ]
+    },
+    {
+      "name": "page_domain_replace_window_links",
+      "purpose": "relation/retirement transaction and combined observation fields",
+      "occurrences": [
+        1722,
+        1737,
+        1741,
+        2803
+      ]
+    },
+    {
+      "name": "page_domain_withdraw_window",
+      "purpose": "retained generation terminal edges and non-child menu reset",
+      "occurrences": [
+        296,
+        1878,
+        1942,
+        2002
+      ]
+    },
+    {
+      "name": "mvdm_softpc_wow_page_domain_publish_named_class",
+      "purpose": "class atom initialization",
+      "occurrences": [
+        2012,
+        2223,
+        2762
+      ]
+    },
+    {
+      "name": "mvdm_softpc_wow_page_domain_observe_window",
+      "purpose": "cold desktop class attachment and existing native refresh",
+      "occurrences": [
+        2203
+      ]
+    },
+    {
+      "name": "mvdm_softpc_wow_page_domain_update_window_fields",
+      "purpose": "sparse scalar transaction",
+      "occurrences": [
+        2555
+      ]
+    }
+  ],
+  "limitation": "Lexical primitive-call census in one source owner. Includes non-WND writes and helper definitions; excludes arbitrary pointer writes, other files and guest CPU writes. Not proof of complete mutation coverage.",
+  "new_findings": [
+    "WW creator batch starts at byte20 with six ULONGs: style at32 and exstyle at28 overlap consumed graph fields; normal field transaction hooks alone miss this path.",
+    "Withdrawal modifies outgoing links on retained exact generation even after removal from the current HWND index. Dirty state must follow the borrow record, not current-handle membership.",
+    "Observed-to-managed adoption changes class/fields without changing backing identity. Identity stability does not prove clean fields.",
+    "allocate_virtual_memory third parameter is commit, not a read-only flag. The caller does not establish shared-view write protection."
+  ]
+}

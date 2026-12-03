@@ -31,25 +31,26 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P19 pushed476cda39e:132/237files,930/1809initial points delivered;105remain.
-P20 DIR133-162:162/237 reviewed,1277/1809initial points;132delivered pending commit.
-Cached build0,dual26,native7/7 pass. Owner explicitly changed this batch to small
-delivery and stopped remaining Full; completed gates retained without Full claim.
-Approved zip retirement removes only VDMEXTS.DLL/dumpbin.exe:73files+3directories,
-all remaining bytes/attributes unchanged; updated archive69identity checks pass.
-P20 census1407nonguest:871byte-identical,1178nonerror-identical,229different,
-1731points/32914lines; net-3/-6,cumulative-78/-182;guest1746exact.
+P20 pushed277ca306a:162/237files,1277/1809initial points delivered;75remain.
+Owner selected small delivery:cached build0,dual26,native7/7; partial Full
+retained without completion claim. Approved zip retirement:73files+3directories,
+all retained member bytes/attributes unchanged;69media identities pass.
 [Review](../etc/evidence/t485-s27/p20-review.md),
 [receipt](../etc/evidence/t485-s27/p20-result.json).
-Owner-directed performance handoff follows P20: apply only squash787d4c175,
-preserve side evidence and both build units, then cached build/dual publication/
-merged-package Full/lifecycle/SOL painting checks/commit/push before resuming
-S27 restorations. Existing P20 or side results do not validate that merged package.
-P19 receipt: [review](../etc/evidence/t485-s27/p19-review.md),
-[receipt](../etc/evidence/t485-s27/p19-result.json).
-P18 pushed2a9dc0973 unchanged-source review;P17 pushedcd8068fed with complete
-small delivery,Win30/Win31 fullscreen/exit and C-VID/SAS tests.
+Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
+1731points/32914lines; P20delta-3/-6,cumulative-78/-182;guest1746exact.
 
+P21 owner-directed WOW performance handoff applies only squash787d4c175 onto
+P20, retaining both indexes and procedure-map/native-frame objects. Cached
+build0,dual26,13lifecycle fixtures,3actual dialog flows and archived replay pass.
+Full33/33 consolidated:10original passes,22remaining gates and Win95 MIDI retry.
+Original MIDI endpoint failure is preserved, not claimed repaired; no product
+or threshold change during retry. First retry failed preparation before guest.
+Published package190A35ED-218C-404C-B580-3AF70447E949; no mirror change.
+[Review](../etc/evidence/t485-s27/p21-review.md),
+[receipt](../etc/evidence/t485-s27/p21-result.json).
+Next resume DIR163 and remaining S27 candidates/tool cleanup. Other-session
+three sound-test edits and runtime-gallery screenshot remain untouched.
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
 DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.

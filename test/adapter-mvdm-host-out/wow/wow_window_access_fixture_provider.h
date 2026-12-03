@@ -25,9 +25,10 @@ WCHAR *WINAPI wow_original_window_name(struct tagWND *);
 WORD WINAPI wow_original_window_fnid(struct tagWND *);
 WORD WINAPI wow_original_mark_window_destroyed(struct tagWND *);
 BOOL WINAPI wow_original_creation_class_name(const struct _LARGE_STRING *, struct _UNICODE_STRING *);
+#include "wow32-dll/include/wow_window_name_view.h"
 static const wow_window_access_provider wow_fixture_window_access_provider = {
     xxxSetWindowLong, fixture_GetWindowLong, fixture_SetWindowLong, wow_user_load_menuW,
     wow_original_window_handle, FNID_DEFWINDOWPROC,
-    wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_window_state_extent, wow_original_promote_window_state, wow_original_initialize_resource_window, wow_original_refresh_window_state, wow_original_publish_window_links, wow_original_window_name, wow_original_window_fnid, wow_original_mark_window_destroyed, wow_original_creation_class_name
+    wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_window_state_extent, wow_original_promote_window_state, wow_original_initialize_resource_window, wow_original_refresh_window_state, wow_original_publish_window_links, wow_original_window_name, wow_window_name_equal, wow_original_window_fnid, wow_original_mark_window_destroyed, wow_original_creation_class_name
 };
 #endif

@@ -24,6 +24,7 @@ BOOL WINAPI wow_window_access_bind(const wow_window_access_provider *value)
             !value->refresh_state ||
             !value->publish_links ||
             !value->state_name ||
+            !value->name_equal ||
             !value->state_fnid ||
             !value->mark_destroyed ||
             !value->creation_class_name) {

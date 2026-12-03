@@ -38,18 +38,18 @@ foreach(name IN ITEMS refresh_graph project_graph)
 endforeach()
 # Capture/normalization moved to their shared providers. Time the same calls
 # from this graph transaction; do not instrument unrelated provider consumers.
-graph_mark("wow_native_window_capture(" "graph_cost_capture(" 4)
+graph_mark("wow_native_window_capture(" "graph_cost_capture(" 5)
 graph_mark("wow_native_window_normalize_chains(" "graph_cost_normalize(" 1)
-set(anchor "typedef mvdm_softpc_wow_window_observation window_observation;")
+set(anchor "static BOOL project_graph(const HWND *, ULONG, const HWND *, ULONG);")
 set(wrappers [=[
-static BOOL graph_cost_capture(HWND window, window_observation *row)
+static BOOL graph_cost_capture(HWND window, mvdm_softpc_wow_window_observation *row)
 {
     BOOL result=FALSE; LONGLONG started=graph_cost_begin();
     __try { result=wow_native_window_capture(window,row); }
     __finally { graph_cost_end(0,started,1); }
     return result;
 }
-static BOOL graph_cost_normalize(window_observation *rows, ULONG count,
+static BOOL graph_cost_normalize(mvdm_softpc_wow_window_observation *rows, ULONG count,
     const ULONG *index, BOOL *capture_raced)
 {
     BOOL result=FALSE; LONGLONG started=graph_cost_begin();
@@ -59,8 +59,19 @@ static BOOL graph_cost_normalize(window_observation *rows, ULONG count,
 }
 ]=])
 graph_mark("${anchor}" "${anchor}\n${wrappers}" 1)
-set(commit "    result = wow_window_words_project_observed(count, rows);")
-graph_mark("${commit}" "    { LONGLONG started=graph_cost_begin();\n      __try { result = wow_window_words_project_observed(count, rows); }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
+# Both the retained-view path and full graph path publish copied state.
+# Keep the measured expression exact, including its unchanged-view branch.
+set(commit "    result = unchanged ? research_project_current(count, rows) :\n        wow_window_words_project_observed(count, rows);")
+graph_mark("${commit}" "    { LONGLONG started=graph_cost_begin();\n      __try {\n${commit}\n      }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
+# A local publication can now commit changed fields without replacing links.
+# Both branches still prepare names for count local rows; changed worker-field
+# writes are counted separately by ResearchPartial.
+foreach(local_commit IN ITEMS
+    "result=wow_window_words_project_relation_changes(count,rows,field_count,fields);"
+    "result=research_project_current(count,rows);"
+    "result=wow_window_words_project_field_changes(count,rows,field_count,fields);")
+  graph_mark("${local_commit}" "{ LONGLONG started=graph_cost_begin();\n      __try { ${local_commit} }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
+endforeach()
 set(restored "${body}")
 list(REVERSE graph_marks)
 foreach(id IN LISTS graph_marks)
@@ -90,6 +101,14 @@ set_target_properties(wow_graph_cost PROPERTIES LINKER_LANGUAGE C PREFIX ""
 add_dependencies(wow_graph_cost wow-imports)
 get_target_property(libraries wow32 LINK_LIBRARIES)
 target_link_libraries(wow_graph_cost PRIVATE ${libraries})
+# The diagnostic substitutes one object but uses the same parent ABI aliases.
+get_target_property(product_link_options wow32 LINK_OPTIONS)
+foreach(option IN LISTS product_link_options)
+  if(option MATCHES "^/alternatename:")
+    target_link_options(wow_graph_cost PRIVATE "${option}")
+  endif()
+endforeach()
+
 target_link_options(wow_graph_cost PRIVATE "/map:${root}/WOW32.DLL.map" "/def:${CMAKE_BINARY_DIR}/wow32-x86.def")
 set_property(TARGET wow_graph_cost APPEND PROPERTY LINK_DEPENDS "${CMAKE_BINARY_DIR}/wow32-x86.def")
 file(GENERATE OUTPUT "${root}/objects.txt" CONTENT "$<JOIN:${diagnostic_objects},\n>\n")

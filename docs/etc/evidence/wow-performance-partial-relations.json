@@ -1,0 +1,6117 @@
+{
+  "base": "56f8dcb9c",
+  "status": "Formal integration verified; selected for local commit only. Broader performance investigation remains open.",
+  "source_selection": {
+    "base": "56f8dcb9c",
+    "files": [
+      {
+        "path": "src/compat/mvdm_softpc_wow_page_domain.c",
+        "before_sha256": "a9f7898af3b6ebda127c097b49f27ecfa45e750168b75a8f7754fcf8f751c7ef",
+        "after_sha256": "e5b22f042a1cd9c95749de3cd577504509b9ea60f5644f2a5f8e87762c1f5c45"
+      },
+      {
+        "path": "src/compat/wow_user_object_bindings.c",
+        "before_sha256": "633f88d25111b52acb89ab06001202e7405605f14100a2b7a691174526755c3d",
+        "after_sha256": "7064daaa754d1b535036b67cddac85794cd8bd401ef1c55e356bcec5f65a39ca"
+      },
+      {
+        "path": "src/compat/wow_window_words_binding.c",
+        "before_sha256": "86be657cadfe40a03350b55f1d28d630e2dc4c24f722e16dbb5ea00d89a37715",
+        "after_sha256": "2cb5a96913b98943cd80423d13e4bea72e7d051699baeb2a592bc837806ab3ac"
+      },
+      {
+        "path": "src/compat/include/wow_page_domain.h",
+        "before_sha256": "229ad5533000f80745738b5683554e84ee0800864211056cc22519d7ed5eba88",
+        "after_sha256": "9fbb36cf36b6371072992022ce408d7e510ed7e27a054f3bcaa67bba5c5ffc12"
+      },
+      {
+        "path": "src/compat/include/wow_window_words_binding.h",
+        "before_sha256": "7467010dee880128042d8c1ae29c8baa94920b938db1a5ce8d9f1c4bac3a9bdc",
+        "after_sha256": "1e1d45bf0c1cd45001a95fb15e6927e5c034b7cac4d8fecc0430ae0b30689d9a"
+      },
+      {
+        "path": "src/ntvdm-exe/ntvdm-export-ordinals.csv",
+        "before_sha256": "e84235d8e77ea595e198fcb0d6fba9f92c1773c02085c7da2c6c99a4b42e313b",
+        "after_sha256": "b83658c4f221fbe6d7a1fd22c220794df2cc50a05360c997ea2d2abcf0deb5f1"
+      },
+      {
+        "path": "tools/build/wow32/graph-cost.cmake",
+        "before_sha256": "c50869e33bd7e77ff048894d70b3f5af8d2ed448598e81b3ff649679e2b9d152",
+        "after_sha256": "ae4864a16eb6ea60113482b373d65f7ea13f8db42fea8f68f62ec27a5b6d31d9"
+      },
+      {
+        "path": "test/mvdm-host/wow_page_domain_fixture.c",
+        "before_sha256": "3dca983fbbf0d94f66bfd01be87f26bed17bd10e23d5461e0b8e1d2262d927eb",
+        "after_sha256": "655cebb910d3fc75e495b3159ac06f64d6a6bcb1c90218ddce6a242eddc08640"
+      }
+    ],
+    "selection": "Partial relations with linear overlapping-path validation; shared complete/partial worker preparation. Entry candidate excluded."
+  },
+  "prototype_checkpoint": {
+    "base": "56f8dcb9c",
+    "status": "13 lifecycle cases plus three real visible smoke cases passed. All changed smoke frames reviewed; paired performance not yet measured.",
+    "proven": [
+      "Single existing-window field commit retains all six identities including five omitted rows",
+      "Self-parent cycle rejected",
+      "Unknown child identity rejected",
+      "Failed partial commits leave prior context-help field intact",
+      "Existing graph-snapshot/lifecycle fixture completes with exit 0"
+    ],
+    "not_proven": [
+      "partial-path callback reentry and retirement",
+      "new identity discovery without global acquisition",
+      "real dialog performance and complete painting",
+      "removal of global scale factor in worst case"
+    ],
+    "complexity": "Current prototype has O(K*N) worst-case affected-chain validation and dense 65536-slot temporary index. Existing identity backing retained; no additional persistent cache.",
+    "artifacts": [
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\page.c",
+        "sha256": "48e896eabb16598c94319c115bb99ed157ac781c01e8164eacd6960b8e138412"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.c",
+        "sha256": "b6fbf40eaf6dd3f603d19973ce613aa6625f35ad92f542564e6c27e24c316d86"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\hypothesis.txt",
+        "sha256": "ece6cf86d3826895b10ca6a696885bb1fdcee580e001f46296c814e9f13379db"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.rsp",
+        "sha256": "edafdd057431097decc3e0c7f70a99df90487124df6bca96069072fd135a54f5"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.exe",
+        "sha256": "5f84f4f2b918f0623b49de3fa162df0d8ca38c6b625e999899d4335f65cb35f0"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.stderr.txt",
+        "sha256": "d318700e2a3d768b3be89103a78d80ad9111306747b55e5f5190bd9742bacb12"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\build.exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture-build.exit.txt",
+        "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture-build-retry.exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "boundary_fixture": {
+      "exit": 0,
+      "checks": [
+        "unstaged owner target accepted",
+        "two-node cycle crossing an unstaged identity rejected",
+        "old generation rejected",
+        "omitted low-word/full-handle mapping retained",
+        "borrowed alias readable and unchanged"
+      ],
+      "log_sha256": "3362b013d3c8685ff536570af12887ec1f3cde05029378faae32616747c44df1"
+    },
+    "latest_artifacts": [
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\page.c",
+        "sha256": "48e896eabb16598c94319c115bb99ed157ac781c01e8164eacd6960b8e138412"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.c",
+        "sha256": "d6ec9ed1d0675ce979814566467cb3c122385218a902c51841a350e0f9b4f61f"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\fixture.exe",
+        "sha256": "7572aa97d9a9abc6e57ce5bac7a171d2346e2ed77d2eee034806b229560c8853"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\object.c",
+        "sha256": "2ebb21fba1119e8bc5245ce4b7516534814fba3500fd711b72bdd56cda851da8"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\words.c",
+        "sha256": "72484ba4e499e8abcee499547e999102c974c49030ee5e059052bcd7a3a3236d"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\provider.def",
+        "sha256": "add8c2a772f70d4c558aa302b3abc5cc564243d24be239fd07db1ada019eabfa"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\worker-link.rsp",
+        "sha256": "410b5f879cd50e241b18ab2d5012a875c77e4f61f41ae9cf115ca9a596f6317c"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\partial-relations\\wow-link.rsp",
+        "sha256": "a484a87eb679403e111319f098a0e35f16a84cd430e700be5f17bcc1d6bc11ce"
+      }
+    ],
+    "integration_fixtures": {
+      "first": [
+        {
+          "variant": "registered",
+          "sha256": "87AA330D1AC10D7EC9A10D2E84BC659D239353B969A8B26C4DC2061BD86F3D0C",
+          "timeout": false,
+          "exit": 0,
+          "case": "window-borrow"
+        },
+        {
+          "variant": "registered",
+          "sha256": "6545EB6A8E2369EB7136D9F04653130531D742B3886BBE323756AA5732968F86",
+          "timeout": false,
+          "exit": 0,
+          "case": "graph-snapshot"
+        },
+        {
+          "variant": "registered",
+          "sha256": "FC9A3C9355E5BCAC97B50380E983439643DC33CAF83A211B498C0557A0F67F3D",
+          "timeout": false,
+          "exit": 0,
+          "case": "standard-class"
+        },
+        {
+          "variant": "registered",
+          "sha256": "84C402232895354DCF46D12E5CA11504E85BFD47A4B0D72B59EBCFB49EAF3C94",
+          "timeout": false,
+          "exit": 0,
+          "case": "class-procedure"
+        },
+        {
+          "variant": "registered",
+          "sha256": "912657A0138D1962B729D654795FA7D32032112753D049AE57B98609DB528A4C",
+          "timeout": false,
+          "exit": 0,
+          "case": "native-creation"
+        },
+        {
+          "variant": "registered",
+          "sha256": "2C5F76F685FF14C58EBCC98AAD693E1C1936184CB5EF7E1A346A888D4E33EC4C",
+          "timeout": false,
+          "exit": 0,
+          "case": "creation-unwind"
+        },
+        {
+          "variant": "registered",
+          "sha256": "1781CE9F724288944AED9274DE2A2A84374371F31576134DE1ACC1EAABD38B40",
+          "timeout": false,
+          "exit": 0,
+          "case": "window-reclaim"
+        },
+        {
+          "variant": "registered",
+          "sha256": "45749CBF4BB42DFE91AF4B05A3D9DCB7567F4FCD9116944DC5D9898548393D31",
+          "timeout": false,
+          "exit": 0,
+          "case": "original-modal"
+        },
+        {
+          "variant": "registered",
+          "sha256": "473EB07541134C978B7FF81FFED2F6656D3FB57A10BA5B2E7E283F55B7A05796",
+          "timeout": false,
+          "exit": 0,
+          "case": "initial-publication"
+        },
+        {
+          "variant": "registered",
+          "sha256": "F4D7E7CD1DBDFA12D4B7FE0B9D2312A77589FD616EE8926E503239BF2E05F0B0",
+          "timeout": false,
+          "exit": 0,
+          "case": "dialog-lifecycle"
+        },
+        {
+          "variant": "registered",
+          "sha256": "630A60210C646157A50443F04242315A0E9C73EC8C4CE9438E3AB2B955DEA23F",
+          "timeout": false,
+          "exit": 0,
+          "case": "terminal-schedule"
+        },
+        {
+          "variant": "registered",
+          "sha256": "ED37C01BF77F8D4FF846E6FE3FC14FA51F0A1872016D2381B7D45D2E934E9A95",
+          "timeout": false,
+          "exit": 3,
+          "case": "callback-graph"
+        }
+      ],
+      "corrected_overlap": [
+        {
+          "exit": 0,
+          "case": "callback-graph",
+          "sha256": "6B2DC5B8097B86743BCBE9B40DB6B8774121AC3DFB31B3E03C97D3A1EA820E7D",
+          "variant": "overlap",
+          "timeout": false
+        },
+        {
+          "exit": 0,
+          "case": "hook-graph",
+          "sha256": "10C74C85E8FE51CB08F7C4813AF96F87EDA73A76A6BC94D795966D45363BC0C7",
+          "variant": "overlap",
+          "timeout": false
+        }
+      ],
+      "result": "11 initial passes + 2 corrected witness passes",
+      "retained_failure": "Initial terminal link included callback-only symbols; later callback run omitted shared terminal witness and failed scheduling assertions. Final combinations retain required original witness hooks."
+    },
+    "smoke_review_progress": {
+      "sol": {
+        "complete_ms": 671,
+        "previous_incomplete_ms": 593,
+        "all_changed_frames_reviewed": true
+      },
+      "custom": {
+        "complete_ms": 266,
+        "previous_incomplete_ms": null,
+        "all_changed_frames_reviewed": true
+      },
+      "scores": {
+        "complete_ms": 313,
+        "previous_incomplete_ms": 234,
+        "all_changed_frames_reviewed": true
+      }
+    },
+    "smoke_runs": [
+      {
+        "variant": "partial-relations",
+        "case": "sol",
+        "exit": 0,
+        "index": 1,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-sol-partial-relations-smoke-1",
+        "seconds": 24.4114667
+      },
+      {
+        "variant": "partial-relations",
+        "case": "custom",
+        "exit": 0,
+        "index": 1,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-custom-partial-relations-smoke-1",
+        "seconds": 23.6902963
+      },
+      {
+        "variant": "partial-relations",
+        "case": "scores",
+        "exit": 0,
+        "index": 1,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-scores-partial-relations-smoke-1",
+        "seconds": 23.6520447
+      }
+    ],
+    "smoke_frames": [
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-partial-relations-smoke-1\\frames\\r1-f0000-t484.bmp",
+        "sha256": "f585fe46fef36b59017e8f52f01dea93d0fa68d9a4c17f37b14bf12c25bc8e28"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-partial-relations-smoke-1\\frames\\r1-f0001-t593.bmp",
+        "sha256": "35222f31746394948286a99f4dce4090d8e727027f804e3af9a28dd88769fbca"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-partial-relations-smoke-1\\frames\\r1-f0002-t671.bmp",
+        "sha256": "67dce24febaaf5e8335dafa96385c9e00483cc6133d406b88eefdfa1eb0b111f"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-partial-relations-smoke-1\\frames\\r1-f0003-t734.bmp",
+        "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-custom-partial-relations-smoke-1\\frames\\r1-f0000-t266.bmp",
+        "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-scores-partial-relations-smoke-1\\frames\\r1-f0000-t234.bmp",
+        "sha256": "fd8085e7a678059ff118cd0f8b011a1524e6dfdb8309acd0b6f8ecb8e0a3668e"
+      },
+      {
+        "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-scores-partial-relations-smoke-1\\frames\\r1-f0001-t313.bmp",
+        "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+      }
+    ]
+  },
+  "prototype_visible": {
+    "runs": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 497.8645,
+        "close_response_ms": 262.4517,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 14,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 11,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 8766,
+          "native_capture_attempts": 879
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 146,
+          "keyed_graph_reads": 105030,
+          "fresh_row_checks": 48293,
+          "captured_records": 22641,
+          "native_capture_attempts": 5366
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 14,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 14,
+          "graph_walks": 47,
+          "keyed_graph_reads": 30593,
+          "fresh_row_checks": 12178,
+          "captured_records": 10940,
+          "native_capture_attempts": 2734
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 357,
+          "keyed_graph_reads": 208905,
+          "fresh_row_checks": 70124,
+          "captured_records": 22641,
+          "native_capture_attempts": 30374
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 43,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 43,
+          "graph_walks": 404,
+          "keyed_graph_reads": 239498,
+          "fresh_row_checks": 82302,
+          "captured_records": 33581,
+          "native_capture_attempts": 33108
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-visible-abba-1"
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations",
+        "index": 2,
+        "open_visible_ms": 443.5624,
+        "close_response_ms": 180.456,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 8,
+          "relation_rows": 34,
+          "relation_failures": 2,
+          "full_transactions": 5,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 11,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 2659,
+          "native_capture_attempts": 901
+        },
+        "open_counters": {
+          "relation_commits": 27,
+          "relation_rows": 491,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 30,
+          "graph_walks": 149,
+          "keyed_graph_reads": 107044,
+          "fresh_row_checks": 49059,
+          "captured_records": 1555,
+          "native_capture_attempts": 5782
+        },
+        "close_counters": {
+          "relation_commits": 14,
+          "relation_rows": 258,
+          "relation_failures": 0,
+          "full_transactions": 0,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 27,
+          "graph_walks": 47,
+          "keyed_graph_reads": 30551,
+          "fresh_row_checks": 12178,
+          "captured_records": 0,
+          "native_capture_attempts": 2891
+        },
+        "observed_open_counters": {
+          "relation_commits": 27,
+          "relation_rows": 491,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 30,
+          "graph_walks": 360,
+          "keyed_graph_reads": 210505,
+          "fresh_row_checks": 70507,
+          "captured_records": 1555,
+          "native_capture_attempts": 30526
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 41,
+          "relation_rows": 749,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 57,
+          "graph_walks": 407,
+          "keyed_graph_reads": 241056,
+          "fresh_row_checks": 82685,
+          "captured_records": 1555,
+          "native_capture_attempts": 33417
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-sol-relations-visible-abba-2"
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations",
+        "index": 3,
+        "open_visible_ms": 399.6229,
+        "close_response_ms": 174.2584,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 8,
+          "relation_rows": 34,
+          "relation_failures": 3,
+          "full_transactions": 6,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 12,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3828,
+          "native_capture_attempts": 899
+        },
+        "open_counters": {
+          "relation_commits": 27,
+          "relation_rows": 491,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 30,
+          "graph_walks": 142,
+          "keyed_graph_reads": 103296,
+          "fresh_row_checks": 48293,
+          "captured_records": 1555,
+          "native_capture_attempts": 5206
+        },
+        "close_counters": {
+          "relation_commits": 14,
+          "relation_rows": 258,
+          "relation_failures": 0,
+          "full_transactions": 0,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 27,
+          "graph_walks": 47,
+          "keyed_graph_reads": 30551,
+          "fresh_row_checks": 12178,
+          "captured_records": 0,
+          "native_capture_attempts": 2872
+        },
+        "observed_open_counters": {
+          "relation_commits": 27,
+          "relation_rows": 491,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 30,
+          "graph_walks": 355,
+          "keyed_graph_reads": 206999,
+          "fresh_row_checks": 68975,
+          "captured_records": 1555,
+          "native_capture_attempts": 30550
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 41,
+          "relation_rows": 749,
+          "relation_failures": 0,
+          "full_transactions": 2,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 57,
+          "graph_walks": 402,
+          "keyed_graph_reads": 237550,
+          "fresh_row_checks": 81153,
+          "captured_records": 1555,
+          "native_capture_attempts": 33422
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-sol-relations-visible-abba-3"
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 469.3548,
+        "close_response_ms": 239.4182,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 13,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 5627,
+          "native_capture_attempts": 895
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 142,
+          "keyed_graph_reads": 103381,
+          "fresh_row_checks": 48293,
+          "captured_records": 22699,
+          "native_capture_attempts": 4958
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 14,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 14,
+          "graph_walks": 47,
+          "keyed_graph_reads": 30604,
+          "fresh_row_checks": 12178,
+          "captured_records": 10954,
+          "native_capture_attempts": 2692
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 355,
+          "keyed_graph_reads": 207408,
+          "fresh_row_checks": 68975,
+          "captured_records": 22699,
+          "native_capture_attempts": 30038
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 43,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 43,
+          "graph_walks": 402,
+          "keyed_graph_reads": 238012,
+          "fresh_row_checks": 81153,
+          "captured_records": 33653,
+          "native_capture_attempts": 32730
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-visible-abba-4"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 226.2905,
+        "close_response_ms": 109.9545,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 10,
+          "partial_commits": 6,
+          "partial_written": 6,
+          "partial_failures": 0,
+          "partial_link_rejects": 9,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3703,
+          "native_capture_attempts": 490
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 72,
+          "keyed_graph_reads": 45129,
+          "fresh_row_checks": 17655,
+          "captured_records": 5658,
+          "native_capture_attempts": 2285
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 16341,
+          "fresh_row_checks": 5640,
+          "captured_records": 1895,
+          "native_capture_attempts": 1431
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 126,
+          "keyed_graph_reads": 70579,
+          "fresh_row_checks": 22556,
+          "captured_records": 6040,
+          "native_capture_attempts": 7066
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 154,
+          "keyed_graph_reads": 86920,
+          "fresh_row_checks": 28196,
+          "captured_records": 7935,
+          "native_capture_attempts": 8497
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-visible-abba-1"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations",
+        "index": 2,
+        "open_visible_ms": 197.1068,
+        "close_response_ms": 120.8466,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 7,
+          "relation_rows": 26,
+          "relation_failures": 2,
+          "full_transactions": 3,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 1108,
+          "native_capture_attempts": 512
+        },
+        "open_counters": {
+          "relation_commits": 11,
+          "relation_rows": 122,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 19,
+          "graph_walks": 67,
+          "keyed_graph_reads": 42083,
+          "fresh_row_checks": 16524,
+          "captured_records": 1499,
+          "native_capture_attempts": 2116
+        },
+        "close_counters": {
+          "relation_commits": 5,
+          "relation_rows": 60,
+          "relation_failures": 2,
+          "full_transactions": 2,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 12,
+          "graph_walks": 29,
+          "keyed_graph_reads": 16747,
+          "fresh_row_checks": 5648,
+          "captured_records": 766,
+          "native_capture_attempts": 1528
+        },
+        "observed_open_counters": {
+          "relation_commits": 11,
+          "relation_rows": 122,
+          "relation_failures": 0,
+          "full_transactions": 5,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 19,
+          "graph_walks": 126,
+          "keyed_graph_reads": 70579,
+          "fresh_row_checks": 22556,
+          "captured_records": 1881,
+          "native_capture_attempts": 7149
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 16,
+          "relation_rows": 182,
+          "relation_failures": 2,
+          "full_transactions": 7,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 31,
+          "graph_walks": 155,
+          "keyed_graph_reads": 87326,
+          "fresh_row_checks": 28204,
+          "captured_records": 2647,
+          "native_capture_attempts": 8677
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-custom-relations-visible-abba-2"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations",
+        "index": 3,
+        "open_visible_ms": 193.0103,
+        "close_response_ms": 103.2377,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 7,
+          "relation_rows": 26,
+          "relation_failures": 2,
+          "full_transactions": 3,
+          "partial_commits": 6,
+          "partial_written": 6,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 1108,
+          "native_capture_attempts": 512
+        },
+        "open_counters": {
+          "relation_commits": 11,
+          "relation_rows": 122,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 66,
+          "keyed_graph_reads": 41700,
+          "fresh_row_checks": 16524,
+          "captured_records": 1499,
+          "native_capture_attempts": 2051
+        },
+        "close_counters": {
+          "relation_commits": 5,
+          "relation_rows": 60,
+          "relation_failures": 0,
+          "full_transactions": 0,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 9,
+          "graph_walks": 28,
+          "keyed_graph_reads": 16341,
+          "fresh_row_checks": 5640,
+          "captured_records": 0,
+          "native_capture_attempts": 1435
+        },
+        "observed_open_counters": {
+          "relation_commits": 11,
+          "relation_rows": 122,
+          "relation_failures": 0,
+          "full_transactions": 5,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 126,
+          "keyed_graph_reads": 70579,
+          "fresh_row_checks": 22556,
+          "captured_records": 1881,
+          "native_capture_attempts": 7140
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 16,
+          "relation_rows": 182,
+          "relation_failures": 0,
+          "full_transactions": 5,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 154,
+          "keyed_graph_reads": 86920,
+          "fresh_row_checks": 28196,
+          "captured_records": 1881,
+          "native_capture_attempts": 8575
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-custom-relations-visible-abba-3"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 235.4899,
+        "close_response_ms": 115.5496,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 10,
+          "partial_commits": 6,
+          "partial_written": 6,
+          "partial_failures": 0,
+          "partial_link_rejects": 9,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3703,
+          "native_capture_attempts": 492
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 67,
+          "keyed_graph_reads": 42083,
+          "fresh_row_checks": 16524,
+          "captured_records": 5658,
+          "native_capture_attempts": 2051
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 16341,
+          "fresh_row_checks": 5640,
+          "captured_records": 1895,
+          "native_capture_attempts": 1392
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 126,
+          "keyed_graph_reads": 70579,
+          "fresh_row_checks": 22556,
+          "captured_records": 6040,
+          "native_capture_attempts": 7070
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 154,
+          "keyed_graph_reads": 86920,
+          "fresh_row_checks": 28196,
+          "captured_records": 7935,
+          "native_capture_attempts": 8462
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-visible-abba-4"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 198.7801,
+        "close_response_ms": 98.1404,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 10,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 9,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3713,
+          "native_capture_attempts": 492
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 17,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 42,
+          "keyed_graph_reads": 25397,
+          "fresh_row_checks": 9409,
+          "captured_records": 6451,
+          "native_capture_attempts": 1633
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13476,
+          "fresh_row_checks": 4201,
+          "captured_records": 1535,
+          "native_capture_attempts": 1667
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 18,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 93,
+          "keyed_graph_reads": 47672,
+          "fresh_row_checks": 12083,
+          "captured_records": 6838,
+          "native_capture_attempts": 7602
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 22,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 117,
+          "keyed_graph_reads": 61148,
+          "fresh_row_checks": 16284,
+          "captured_records": 8373,
+          "native_capture_attempts": 9269
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-visible-abba-1"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations",
+        "index": 2,
+        "open_visible_ms": 168.2718,
+        "close_response_ms": 107.0338,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 7,
+          "relation_rows": 26,
+          "relation_failures": 2,
+          "full_transactions": 3,
+          "partial_commits": 6,
+          "partial_written": 6,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 1108,
+          "native_capture_attempts": 512
+        },
+        "open_counters": {
+          "relation_commits": 14,
+          "relation_rows": 173,
+          "relation_failures": 0,
+          "full_transactions": 3,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 28,
+          "graph_walks": 50,
+          "keyed_graph_reads": 30811,
+          "fresh_row_checks": 11670,
+          "captured_records": 1123,
+          "native_capture_attempts": 2154
+        },
+        "close_counters": {
+          "relation_commits": 4,
+          "relation_rows": 63,
+          "relation_failures": 0,
+          "full_transactions": 0,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 7,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13465,
+          "fresh_row_checks": 4190,
+          "captured_records": 0,
+          "native_capture_attempts": 1711
+        },
+        "observed_open_counters": {
+          "relation_commits": 14,
+          "relation_rows": 173,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 28,
+          "graph_walks": 93,
+          "keyed_graph_reads": 47640,
+          "fresh_row_checks": 12051,
+          "captured_records": 1509,
+          "native_capture_attempts": 7709
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 18,
+          "relation_rows": 236,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 35,
+          "graph_walks": 117,
+          "keyed_graph_reads": 61105,
+          "fresh_row_checks": 16241,
+          "captured_records": 1509,
+          "native_capture_attempts": 9420
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-scores-relations-visible-abba-2"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations",
+        "index": 3,
+        "open_visible_ms": 180.0333,
+        "close_response_ms": 112.1226,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 6,
+          "relation_rows": 21,
+          "relation_failures": 2,
+          "full_transactions": 3,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 9,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 1108,
+          "native_capture_attempts": 552
+        },
+        "open_counters": {
+          "relation_commits": 14,
+          "relation_rows": 173,
+          "relation_failures": 0,
+          "full_transactions": 3,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 28,
+          "graph_walks": 47,
+          "keyed_graph_reads": 28443,
+          "fresh_row_checks": 10527,
+          "captured_records": 1123,
+          "native_capture_attempts": 1985
+        },
+        "close_counters": {
+          "relation_commits": 4,
+          "relation_rows": 63,
+          "relation_failures": 0,
+          "full_transactions": 0,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 7,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13465,
+          "fresh_row_checks": 4190,
+          "captured_records": 0,
+          "native_capture_attempts": 1735
+        },
+        "observed_open_counters": {
+          "relation_commits": 14,
+          "relation_rows": 173,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 28,
+          "graph_walks": 93,
+          "keyed_graph_reads": 47640,
+          "fresh_row_checks": 12051,
+          "captured_records": 1509,
+          "native_capture_attempts": 7720
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 18,
+          "relation_rows": 236,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 35,
+          "graph_walks": 117,
+          "keyed_graph_reads": 61105,
+          "fresh_row_checks": 16241,
+          "captured_records": 1509,
+          "native_capture_attempts": 9455
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-scores-relations-visible-abba-3"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 200.2743,
+        "close_response_ms": 125.2981,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3331,
+          "native_capture_attempts": 546
+        },
+        "open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 17,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 42,
+          "keyed_graph_reads": 25656,
+          "fresh_row_checks": 9765,
+          "captured_records": 6434,
+          "native_capture_attempts": 1677
+        },
+        "close_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13465,
+          "fresh_row_checks": 4190,
+          "captured_records": 1531,
+          "native_capture_attempts": 1699
+        },
+        "observed_open_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 18,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 89,
+          "keyed_graph_reads": 45711,
+          "fresh_row_checks": 11670,
+          "captured_records": 6820,
+          "native_capture_attempts": 7448
+        },
+        "whole_dialog_counters": {
+          "relation_commits": 0,
+          "relation_rows": 0,
+          "relation_failures": 0,
+          "full_transactions": 22,
+          "partial_commits": 9,
+          "partial_written": 9,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 113,
+          "keyed_graph_reads": 59176,
+          "fresh_row_checks": 15860,
+          "captured_records": 8351,
+          "native_capture_attempts": 9147
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-visible-abba-4"
+      }
+    ],
+    "summary": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 483.60965,
+        "close_response_ms": 250.93495000000001,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          105030,
+          103381
+        ],
+        "open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            29,
+            29
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            29
+          ],
+          "graph_walks": [
+            146,
+            142
+          ],
+          "keyed_graph_reads": [
+            105030,
+            103381
+          ],
+          "fresh_row_checks": [
+            48293,
+            48293
+          ],
+          "captured_records": [
+            22641,
+            22699
+          ],
+          "native_capture_attempts": [
+            5366,
+            4958
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            14,
+            14
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            14,
+            14
+          ],
+          "graph_walks": [
+            47,
+            47
+          ],
+          "keyed_graph_reads": [
+            30593,
+            30604
+          ],
+          "fresh_row_checks": [
+            12178,
+            12178
+          ],
+          "captured_records": [
+            10940,
+            10954
+          ],
+          "native_capture_attempts": [
+            2734,
+            2692
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            29,
+            29
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            29
+          ],
+          "graph_walks": [
+            357,
+            355
+          ],
+          "keyed_graph_reads": [
+            208905,
+            207408
+          ],
+          "fresh_row_checks": [
+            70124,
+            68975
+          ],
+          "captured_records": [
+            22641,
+            22699
+          ],
+          "native_capture_attempts": [
+            30374,
+            30038
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            43,
+            43
+          ],
+          "partial_commits": [
+            46,
+            46
+          ],
+          "partial_written": [
+            46,
+            46
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            43,
+            43
+          ],
+          "graph_walks": [
+            404,
+            402
+          ],
+          "keyed_graph_reads": [
+            239498,
+            238012
+          ],
+          "fresh_row_checks": [
+            82302,
+            81153
+          ],
+          "captured_records": [
+            33581,
+            33653
+          ],
+          "native_capture_attempts": [
+            33108,
+            32730
+          ]
+        }
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations",
+        "n": 2,
+        "open_visible_ms": 421.59265000000005,
+        "close_response_ms": 177.35719999999998,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          107044,
+          103296
+        ],
+        "open_work": {
+          "relation_commits": [
+            27,
+            27
+          ],
+          "relation_rows": [
+            491,
+            491
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            2,
+            2
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            30,
+            30
+          ],
+          "graph_walks": [
+            149,
+            142
+          ],
+          "keyed_graph_reads": [
+            107044,
+            103296
+          ],
+          "fresh_row_checks": [
+            49059,
+            48293
+          ],
+          "captured_records": [
+            1555,
+            1555
+          ],
+          "native_capture_attempts": [
+            5782,
+            5206
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            14,
+            14
+          ],
+          "relation_rows": [
+            258,
+            258
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            0,
+            0
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            27,
+            27
+          ],
+          "graph_walks": [
+            47,
+            47
+          ],
+          "keyed_graph_reads": [
+            30551,
+            30551
+          ],
+          "fresh_row_checks": [
+            12178,
+            12178
+          ],
+          "captured_records": [
+            0,
+            0
+          ],
+          "native_capture_attempts": [
+            2891,
+            2872
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            27,
+            27
+          ],
+          "relation_rows": [
+            491,
+            491
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            2,
+            2
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            30,
+            30
+          ],
+          "graph_walks": [
+            360,
+            355
+          ],
+          "keyed_graph_reads": [
+            210505,
+            206999
+          ],
+          "fresh_row_checks": [
+            70507,
+            68975
+          ],
+          "captured_records": [
+            1555,
+            1555
+          ],
+          "native_capture_attempts": [
+            30526,
+            30550
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            41,
+            41
+          ],
+          "relation_rows": [
+            749,
+            749
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            2,
+            2
+          ],
+          "partial_commits": [
+            46,
+            46
+          ],
+          "partial_written": [
+            46,
+            46
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            57,
+            57
+          ],
+          "graph_walks": [
+            407,
+            402
+          ],
+          "keyed_graph_reads": [
+            241056,
+            237550
+          ],
+          "fresh_row_checks": [
+            82685,
+            81153
+          ],
+          "captured_records": [
+            1555,
+            1555
+          ],
+          "native_capture_attempts": [
+            33417,
+            33422
+          ]
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 230.8902,
+        "close_response_ms": 112.75205,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          45129,
+          42083
+        ],
+        "open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            15,
+            15
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            72,
+            67
+          ],
+          "keyed_graph_reads": [
+            45129,
+            42083
+          ],
+          "fresh_row_checks": [
+            17655,
+            16524
+          ],
+          "captured_records": [
+            5658,
+            5658
+          ],
+          "native_capture_attempts": [
+            2285,
+            2051
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            5,
+            5
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            5,
+            5
+          ],
+          "graph_walks": [
+            28,
+            28
+          ],
+          "keyed_graph_reads": [
+            16341,
+            16341
+          ],
+          "fresh_row_checks": [
+            5640,
+            5640
+          ],
+          "captured_records": [
+            1895,
+            1895
+          ],
+          "native_capture_attempts": [
+            1431,
+            1392
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            16,
+            16
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            126,
+            126
+          ],
+          "keyed_graph_reads": [
+            70579,
+            70579
+          ],
+          "fresh_row_checks": [
+            22556,
+            22556
+          ],
+          "captured_records": [
+            6040,
+            6040
+          ],
+          "native_capture_attempts": [
+            7066,
+            7070
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            21,
+            21
+          ],
+          "partial_commits": [
+            24,
+            24
+          ],
+          "partial_written": [
+            25,
+            25
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            20,
+            20
+          ],
+          "graph_walks": [
+            154,
+            154
+          ],
+          "keyed_graph_reads": [
+            86920,
+            86920
+          ],
+          "fresh_row_checks": [
+            28196,
+            28196
+          ],
+          "captured_records": [
+            7935,
+            7935
+          ],
+          "native_capture_attempts": [
+            8497,
+            8462
+          ]
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations",
+        "n": 2,
+        "open_visible_ms": 195.05855,
+        "close_response_ms": 112.04214999999999,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          42083,
+          41700
+        ],
+        "open_work": {
+          "relation_commits": [
+            11,
+            11
+          ],
+          "relation_rows": [
+            122,
+            122
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            19,
+            20
+          ],
+          "graph_walks": [
+            67,
+            66
+          ],
+          "keyed_graph_reads": [
+            42083,
+            41700
+          ],
+          "fresh_row_checks": [
+            16524,
+            16524
+          ],
+          "captured_records": [
+            1499,
+            1499
+          ],
+          "native_capture_attempts": [
+            2116,
+            2051
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            5,
+            5
+          ],
+          "relation_rows": [
+            60,
+            60
+          ],
+          "relation_failures": [
+            2,
+            0
+          ],
+          "full_transactions": [
+            2,
+            0
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            12,
+            9
+          ],
+          "graph_walks": [
+            29,
+            28
+          ],
+          "keyed_graph_reads": [
+            16747,
+            16341
+          ],
+          "fresh_row_checks": [
+            5648,
+            5640
+          ],
+          "captured_records": [
+            766,
+            0
+          ],
+          "native_capture_attempts": [
+            1528,
+            1435
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            11,
+            11
+          ],
+          "relation_rows": [
+            122,
+            122
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            5,
+            5
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            19,
+            20
+          ],
+          "graph_walks": [
+            126,
+            126
+          ],
+          "keyed_graph_reads": [
+            70579,
+            70579
+          ],
+          "fresh_row_checks": [
+            22556,
+            22556
+          ],
+          "captured_records": [
+            1881,
+            1881
+          ],
+          "native_capture_attempts": [
+            7149,
+            7140
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            16,
+            16
+          ],
+          "relation_rows": [
+            182,
+            182
+          ],
+          "relation_failures": [
+            2,
+            0
+          ],
+          "full_transactions": [
+            7,
+            5
+          ],
+          "partial_commits": [
+            24,
+            24
+          ],
+          "partial_written": [
+            25,
+            25
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            31,
+            29
+          ],
+          "graph_walks": [
+            155,
+            154
+          ],
+          "keyed_graph_reads": [
+            87326,
+            86920
+          ],
+          "fresh_row_checks": [
+            28204,
+            28196
+          ],
+          "captured_records": [
+            2647,
+            1881
+          ],
+          "native_capture_attempts": [
+            8677,
+            8575
+          ]
+        }
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 199.5272,
+        "close_response_ms": 111.71925,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          25397,
+          25656
+        ],
+        "open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            17,
+            17
+          ],
+          "partial_commits": [
+            11,
+            7
+          ],
+          "partial_written": [
+            20,
+            7
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            42,
+            42
+          ],
+          "keyed_graph_reads": [
+            25397,
+            25656
+          ],
+          "fresh_row_checks": [
+            9409,
+            9765
+          ],
+          "captured_records": [
+            6451,
+            6434
+          ],
+          "native_capture_attempts": [
+            1633,
+            1677
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            4,
+            4
+          ],
+          "graph_walks": [
+            24,
+            24
+          ],
+          "keyed_graph_reads": [
+            13476,
+            13465
+          ],
+          "fresh_row_checks": [
+            4201,
+            4190
+          ],
+          "captured_records": [
+            1535,
+            1531
+          ],
+          "native_capture_attempts": [
+            1667,
+            1699
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            18,
+            18
+          ],
+          "partial_commits": [
+            11,
+            7
+          ],
+          "partial_written": [
+            20,
+            7
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            93,
+            89
+          ],
+          "keyed_graph_reads": [
+            47672,
+            45711
+          ],
+          "fresh_row_checks": [
+            12083,
+            11670
+          ],
+          "captured_records": [
+            6838,
+            6820
+          ],
+          "native_capture_attempts": [
+            7602,
+            7448
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            0,
+            0
+          ],
+          "relation_rows": [
+            0,
+            0
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            22,
+            22
+          ],
+          "partial_commits": [
+            13,
+            9
+          ],
+          "partial_written": [
+            22,
+            9
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            21,
+            21
+          ],
+          "graph_walks": [
+            117,
+            113
+          ],
+          "keyed_graph_reads": [
+            61148,
+            59176
+          ],
+          "fresh_row_checks": [
+            16284,
+            15860
+          ],
+          "captured_records": [
+            8373,
+            8351
+          ],
+          "native_capture_attempts": [
+            9269,
+            9147
+          ]
+        }
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations",
+        "n": 2,
+        "open_visible_ms": 174.15255000000002,
+        "close_response_ms": 109.57820000000001,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          30811,
+          28443
+        ],
+        "open_work": {
+          "relation_commits": [
+            14,
+            14
+          ],
+          "relation_rows": [
+            173,
+            173
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            3,
+            3
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            28,
+            28
+          ],
+          "graph_walks": [
+            50,
+            47
+          ],
+          "keyed_graph_reads": [
+            30811,
+            28443
+          ],
+          "fresh_row_checks": [
+            11670,
+            10527
+          ],
+          "captured_records": [
+            1123,
+            1123
+          ],
+          "native_capture_attempts": [
+            2154,
+            1985
+          ]
+        },
+        "close_work": {
+          "relation_commits": [
+            4,
+            4
+          ],
+          "relation_rows": [
+            63,
+            63
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            0,
+            0
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            7,
+            7
+          ],
+          "graph_walks": [
+            24,
+            24
+          ],
+          "keyed_graph_reads": [
+            13465,
+            13465
+          ],
+          "fresh_row_checks": [
+            4190,
+            4190
+          ],
+          "captured_records": [
+            0,
+            0
+          ],
+          "native_capture_attempts": [
+            1711,
+            1735
+          ]
+        },
+        "observed_open_work": {
+          "relation_commits": [
+            14,
+            14
+          ],
+          "relation_rows": [
+            173,
+            173
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            28,
+            28
+          ],
+          "graph_walks": [
+            93,
+            93
+          ],
+          "keyed_graph_reads": [
+            47640,
+            47640
+          ],
+          "fresh_row_checks": [
+            12051,
+            12051
+          ],
+          "captured_records": [
+            1509,
+            1509
+          ],
+          "native_capture_attempts": [
+            7709,
+            7720
+          ]
+        },
+        "whole_dialog_work": {
+          "relation_commits": [
+            18,
+            18
+          ],
+          "relation_rows": [
+            236,
+            236
+          ],
+          "relation_failures": [
+            0,
+            0
+          ],
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            13,
+            13
+          ],
+          "partial_written": [
+            22,
+            22
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            35,
+            35
+          ],
+          "graph_walks": [
+            117,
+            117
+          ],
+          "keyed_graph_reads": [
+            61105,
+            61105
+          ],
+          "fresh_row_checks": [
+            16241,
+            16241
+          ],
+          "captured_records": [
+            1509,
+            1509
+          ],
+          "native_capture_attempts": [
+            9420,
+            9455
+          ]
+        }
+      }
+    ],
+    "qualification": "Visible desktop, occlusion-guarded capture. Complete controls require separate manual frame review; initial main response is not complete paint. Counts derived from the two source-instrumented keyed read sites plus validation loop."
+  },
+  "prototype_frames": {
+    "runs": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "complete_ms": 734,
+        "previous_incomplete_ms": 640,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-1\\frames\\r1-f0000-t562.bmp",
+            "sha256": "403cde2e37b39112a3a340d57bb3c6b30f3c99c474076cdc026b7e383f38a21e"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-1\\frames\\r1-f0001-t640.bmp",
+            "sha256": "1d8d16aa9383e8da27f323437d8b0d55a2fb678093682d2e6aea44c74ddcfca9"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-1\\frames\\r1-f0002-t734.bmp",
+            "sha256": "f01581af92b9474391e76b9a2b0ca2ca17bf3365164999d49f7bd9775720dd68"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-1\\frames\\r1-f0003-t797.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations",
+        "index": 2,
+        "complete_ms": 735,
+        "previous_incomplete_ms": 625,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-2\\frames\\r1-f0000-t516.bmp",
+            "sha256": "3c7b97e7220e8c7f8b1bc1ceda0f542427c7051f88a652bcb8e6d1449e76c3d9"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-2\\frames\\r1-f0001-t625.bmp",
+            "sha256": "b80138fb86a85988863d5c8f20d22484bf9d7facf8a5d022a0d8e93b09386f5b"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-2\\frames\\r1-f0002-t735.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations",
+        "index": 3,
+        "complete_ms": 688,
+        "previous_incomplete_ms": 641,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-3\\frames\\r1-f0000-t469.bmp",
+            "sha256": "3e8f7df6c35875ad828e1e85613ab743111070c0b4a218cf91248754df43d3dc"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-3\\frames\\r1-f0001-t547.bmp",
+            "sha256": "0bf28d33dab616fc8548f030d74650a087dad695e486101f514b457d90b30121"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-3\\frames\\r1-f0002-t641.bmp",
+            "sha256": "86dbb9b42a870406c826ecf522b6c0248503484dd8fe833891117369cb24315b"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-sol-relations-visible-abba-3\\frames\\r1-f0003-t688.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "complete_ms": 719,
+        "previous_incomplete_ms": 641,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-4\\frames\\r1-f0000-t547.bmp",
+            "sha256": "bbbd4c766947175b885ae3641dddd81100d7d18a5850e26bc499af21c03c3434"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-4\\frames\\r1-f0001-t641.bmp",
+            "sha256": "fb6005e6fd84109c57b8486bc20d2665012ce3a962fe9e9a5ef346cf2e56f0b6"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-4\\frames\\r1-f0002-t719.bmp",
+            "sha256": "a7b8cdf3399627f8d967ed7bfff972900830899844bad185dca9420d31cf6a46"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-relations-visible-abba-4\\frames\\r1-f0003-t782.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "complete_ms": 375,
+        "previous_incomplete_ms": 281,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-relations-visible-abba-1\\frames\\r1-f0000-t281.bmp",
+            "sha256": "8dab28e01603fc54cf50f4e3c1a589585d452ee02dc61987b044635cc4554223"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-relations-visible-abba-1\\frames\\r1-f0001-t375.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations",
+        "index": 2,
+        "complete_ms": 344,
+        "previous_incomplete_ms": 250,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-custom-relations-visible-abba-2\\frames\\r1-f0000-t250.bmp",
+            "sha256": "8dab28e01603fc54cf50f4e3c1a589585d452ee02dc61987b044635cc4554223"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-custom-relations-visible-abba-2\\frames\\r1-f0001-t344.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations",
+        "index": 3,
+        "complete_ms": 344,
+        "previous_incomplete_ms": 265,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-custom-relations-visible-abba-3\\frames\\r1-f0000-t265.bmp",
+            "sha256": "8dab28e01603fc54cf50f4e3c1a589585d452ee02dc61987b044635cc4554223"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-custom-relations-visible-abba-3\\frames\\r1-f0001-t344.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "complete_ms": 406,
+        "previous_incomplete_ms": 313,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-relations-visible-abba-4\\frames\\r1-f0000-t313.bmp",
+            "sha256": "8dab28e01603fc54cf50f4e3c1a589585d452ee02dc61987b044635cc4554223"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-relations-visible-abba-4\\frames\\r1-f0001-t406.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "complete_ms": 328,
+        "previous_incomplete_ms": 250,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-relations-visible-abba-1\\frames\\r1-f0000-t250.bmp",
+            "sha256": "8b8529469c5c73c4ad958fd539a426250462daf93fef7e43e5a01c3d1c86b4cb"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-relations-visible-abba-1\\frames\\r1-f0001-t328.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations",
+        "index": 2,
+        "complete_ms": 219,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-scores-relations-visible-abba-2\\frames\\r1-f0000-t219.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations",
+        "index": 3,
+        "complete_ms": 234,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-relations-scores-relations-visible-abba-3\\frames\\r1-f0000-t234.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "complete_ms": 281,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-relations-visible-abba-4\\frames\\r1-f0000-t281.bmp",
+            "sha256": "f4738220ff444dc76e32d1ca9e1bb2161ec109a81e5b366b07e051dc6c112a9c"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-relations-visible-abba-4\\frames\\r1-f0001-t375.bmp",
+            "sha256": "6b12d9afd365fbd187a9438a8cfff3f5e11458537c215d62f4ef866377d08a14"
+          }
+        ]
+      }
+    ],
+    "qualification": "Every changed frame reviewed. Complete-time is sampled upper bound; no prior incomplete bound where first capture already complete. Later focus changes do not delay completion."
+  },
+  "prototype_package": {
+    "components": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "D03054F95CF394EDEBBE491EDFD622EA5F3D831E148E9AABA713A987EAFEABB7",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "09856014940875D48ED7C8DF828BFB3E386FB25F8114D47FCFDEEEC14182C127"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "ED3CE801BB3885C7D33BD4A4500D6FAD5BBE44B18447F3B51CF980B0A3D93177",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "CE4AFD6E68892466D0B1878F258C09295A44F4E7DF50BBE3A8C6CE5EBB378780"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "FD819CD21EDE1CBD61CCD883068FBE6BBC6B714299CDADA7665CEF2FA6E2853A",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "1664D75479BC15C16888889D3AB39D018D43FE94B594024B8CB5E4F293D979CC"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "87064950B637F1F01DA3CBDB8637C5E83A102A59DA66C93E58E0EA3E44DCFEC7",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "2377D16728483510616D4B5BA960A04E33933B35695DC83F3950907F3088C950"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "D9839381AC27BFD754A413FCBDF598F41B3DA38AC30FDE8FC91C653AE1C7DE66",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "D0C1C93209FBD946345D65517F80A3A18AAE2C5FB6FEB8E10DBD7E466381E58A"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "9FC97C3BB45174EFF84A3FB681C2A34C5F432D19168A4FC914DF766CE37F12D0",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "D030C30E847B65FF62D6D9864BD6A386005F822A1845EEC0A7BCFDBEFBA30A22"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "263A1CC30F235EBD41C17461EEACB538520AF903D778D79430C6AD326D3DDF44",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "EBB2E5E669C73E2DF2F56FF5A676672879F1B16B6238A1DEBAFE55EDFB97BCBD"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "BC29EEE296FF8097AB8AE1DD5FE22B84D5E48755B2300852DC5794E3865113C5",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "8BE8A573D8E30D9691E8C9F126341D5B42CDBBAF411D76F0A5AA6DE4762C8EFC"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "B1FE9D48FB23A400E5B49D7EB7EC0D797B62EA288C4BEE656FCDF9C4D65BC0CC",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "7A5C90F5D873B06AEC0B32A796DB7991981F21A31E19412999F62B483951FCED"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "93B5AB37BCA331DA388E94AC6F6D4467AFADAB902875630A161A18B9C72FC694",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "6AF794C98847C341B63A9BF4AF75C857403622F5A2C1FF18ED9A422E487AD32A"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "5D1564D540A295AE51A3581CB73E9712FD227D80C8F2D2F4C00F9A094D0EB23E",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "FF910BA87B5246359E33806E03E77B49F42B10032FD52103B6EA45CE9D50A0BD"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "EC8028C7B80C1059D2AEFB11341C375963DD24323F8122B41B57BBA494F6E2EA",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "39F8B8E94DAC3DE580559B30FFEDC27B8F90D642D6B56C08535E480C9D09E6C6"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "D7BDFA0AE288EB6A4018111C2BF8DFE00EB7C83FBD8638EDC6D052BF18589DA6",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "2B9DA8A4D7E6A5E9C4AA452E744553AF7D27E3D4074EADDE4C639D5C260AA63A"
+      }
+    ],
+    "changed": [
+      "WOW32.DLL",
+      "ntvdm.exe"
+    ],
+    "baseline": "e97f02e73; entry candidate excluded"
+  },
+  "linear_validation": {
+    "additional_temporary_bytes": 65536,
+    "persistent_cache_added": false,
+    "row_work": "O(H + K + R) for relation validation, H=65536; existing identity lookup costs unchanged. Not whole-program complexity.",
+    "variants": [
+      {
+        "variant": "old",
+        "exit": 0,
+        "counts": [
+          {
+            "nodes": 32,
+            "edge_reads": 1184
+          },
+          {
+            "nodes": 128,
+            "edge_reads": 17024
+          }
+        ],
+        "log_sha256": "72323fe93d0f92c7e43b19e5f44a428b81a2cedba417a37ad5054a34364e6ca6",
+        "exe_sha256": "86eb67974abd026c4b02b6e09e3dffc5187212213fc74f6a1403def1f68a61f1"
+      },
+      {
+        "variant": "linear",
+        "exit": 0,
+        "counts": [
+          {
+            "nodes": 32,
+            "edge_reads": 291
+          },
+          {
+            "nodes": 128,
+            "edge_reads": 1155
+          }
+        ],
+        "log_sha256": "7379c5d872bde055b1aa3e3f99d51bbe7013d7ac3abe264d740031a3cf517ec5",
+        "exe_sha256": "8563322566eec12f46f83a40df99e8870ec16ad783eab3e65631c91c4f04b564"
+      }
+    ]
+  },
+  "formal": {
+    "build_exit": 0,
+    "fixture_build_exit": 0,
+    "lifecycle": [
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "window-borrow",
+        "sha256": "541B2E88460A411F257C7F0A2E1CF912FEC07ACBE489E072890F94C25BA80534"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "graph-snapshot",
+        "sha256": "068EF6F37DCD3538981C75AC8E64C6E600F2B838A76C910F8CC07D712F7E0BD9"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "standard-class",
+        "sha256": "93E76EDC162972C65B69A076DD1EA821D5CB609D42E7BB463C474E76D25ED028"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "class-procedure",
+        "sha256": "B83E82241A082928D50F6E111BDCF451FBFE4CD14772C1139310DB731341FCF0"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "native-creation",
+        "sha256": "235C38B62DC68A9DF32BFC288734FF194B3968DE00A48A62C402BCDFD8B732FB"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "creation-unwind",
+        "sha256": "37BBBBACFF39B431FCB5BA8CF6782D9B8D4FDAFEFB3CEF376A3C4B31422E8A0D"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "window-reclaim",
+        "sha256": "44DC4BA6D7C51DBA6C50FB20D74273156F7ECA7932966E7932EDB281B6A2BB09"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "original-modal",
+        "sha256": "54F51D106E80895504D15133DBCA0D135470CEEFD037340426B2C71A49AE5529"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "initial-publication",
+        "sha256": "E46C60C14B847C64D34CDC8CD7F2FD1317A272CDFC77D16E5ECF66FB17F3EC27"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "dialog-lifecycle",
+        "sha256": "F07DAEACE9BD20B52FD2E2A009791A858B39F8C6BFFD5166441FBFFFDC148ADB"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "terminal-schedule",
+        "sha256": "4044002B7B48CC5DFD23080AFC90905F2F9413FD56159AA94013404DEC0B2DD2"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "callback-graph",
+        "sha256": "32F12DBCF4AC53A0BB6CD74FA9CB3243412645D927261E9B6315C26F25E5B737"
+      },
+      {
+        "timeout": false,
+        "variant": "formal",
+        "exit": 0,
+        "case": "hook-graph",
+        "sha256": "67D6A102FE5671A8316E006F1AC1A1993C51C9721553A4D8019CB1FDC638A8BF"
+      }
+    ],
+    "package_manifest": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "40E8D75F8DEDBDC338B7CC08619679904D7D762BBE465A5F989545356A93DEB6",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "B480AD564D0D30DC3169DE7E8ABD48D540DB88ACF20E96599106A702415BDC7A"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "798BDB69BBA9A0EA9A2B4ED92841D095439ABBF89FF220A689ADDD908637B306",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "032826624E00D2C8854BCBC62A588CD247D61C28AF2A45310B7B95A43A94B5A2"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "AA39A5FC6EBF8E839183938C787D5BE3133EE1DFC8D0BDD00E7B5E8C6A357EFB",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "3CE78CFED0BB817E1028F0DC41B99F98E210E076CCEED1F9374DDAC303CB9306"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "EB502BC7025FF97B2F428F48697166C7D5EE7D00FA889BA3F50BD0F217A9F471",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "2377D16728483510616D4B5BA960A04E33933B35695DC83F3950907F3088C950"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "0136CC5F35D7B55BDF6AD8B31F3529C94DA2D8724B4406A58BF47DD8062D862E",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "D0C1C93209FBD946345D65517F80A3A18AAE2C5FB6FEB8E10DBD7E466381E58A"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "2785461AFB369B88A0FA11245A1E53ABF7395B6CB7E8B09511F48E6815FDB439",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "D030C30E847B65FF62D6D9864BD6A386005F822A1845EEC0A7BCFDBEFBA30A22"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "EC6F066E87D893EC980869E270C0DC5828B3C950915EB66B97F99800D69F2F84",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "3BA7D1287842D2297A1381E9D5416BF2B7637667F9D54563409F7958CCEF124B"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "5FD7652EEEDD956B6DACD3D1164A87A19496BCB3DC38C4CFE51C0ABA508FC955",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "8BE8A573D8E30D9691E8C9F126341D5B42CDBBAF411D76F0A5AA6DE4762C8EFC"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "5B6A177AFB1CEA7829BC3512514B4D5FBC74FE9BCE49DEF8635CB6A1E274FF42",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "7A5C90F5D873B06AEC0B32A796DB7991981F21A31E19412999F62B483951FCED"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "FE803D5B00176DE65DA31A4E652FD4AB5E5324D5C5C8B0BBC61584B97E73D4D0",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "CAEC86DB01ABF1AC17106D1324877B5AD89BC2D70ADAA9AE29AAB7178D89F2E6"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "7EEDE70F53E0607EBB3C5B61315612337BC81338973968E1F8D5C6EEE8CE3A7D",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "D927F37B0E0375699945EB6FEC518689C54EED8F53869CFFE3917CB8EE1F231F"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "96A74F75825C538FFA12BBAD62E0CE4FBCBC34C76AD773D839C04F4E174C1E2F",
+        "Machine": 332,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "39F8B8E94DAC3DE580559B30FFEDC27B8F90D642D6B56C08535E480C9D09E6C6"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "6839A1B19911AC8D92E2591A27D9B794AC949B3F59A95D36D38F35D8D15437B1",
+        "Machine": 34404,
+        "PackageId": "16261811-0CF5-4154-A603-43D842EBCC49",
+        "InputSha256": "2B9DA8A4D7E6A5E9C4AA452E744553AF7D27E3D4074EADDE4C639D5C260AA63A"
+      }
+    ],
+    "linear_counts": {
+      "32": 291,
+      "128": 1155
+    },
+    "sandbox_attempt": {
+      "case": "window-borrow",
+      "exit": 2,
+      "marker": "WOW_PAGE_DOMAIN_DESKTOP_UNAVAILABLE error=5",
+      "resolution": "Same fixtures passed outside sandbox; private test desktop access required."
+    },
+    "visible": {
+      "runs": [
+        {
+          "case": "sol",
+          "variant": "partial-fields-integrated",
+          "index": 1,
+          "open_visible_ms": 390.8829,
+          "close_response_ms": 215.2446,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 12,
+            "partial_commits": 8,
+            "partial_written": 8,
+            "partial_failures": 0,
+            "partial_link_rejects": 11,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 4502,
+            "native_capture_attempts": 886
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 29,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 29,
+            "graph_walks": 140,
+            "keyed_graph_reads": 103903,
+            "fresh_row_checks": 49116,
+            "captured_records": 11186,
+            "native_capture_attempts": 4186
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 14,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 14,
+            "graph_walks": 47,
+            "keyed_graph_reads": 30639,
+            "fresh_row_checks": 12306,
+            "captured_records": 5410,
+            "native_capture_attempts": 2411
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 29,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 29,
+            "graph_walks": 370,
+            "keyed_graph_reads": 220702,
+            "fresh_row_checks": 76593,
+            "captured_records": 11186,
+            "native_capture_attempts": 28966
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 43,
+            "partial_commits": 46,
+            "partial_written": 46,
+            "partial_failures": 0,
+            "partial_link_rejects": 43,
+            "graph_walks": 417,
+            "keyed_graph_reads": 251341,
+            "fresh_row_checks": 88899,
+            "captured_records": 16596,
+            "native_capture_attempts": 31377
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1"
+        },
+        {
+          "case": "sol",
+          "variant": "partial-relations-integrated",
+          "index": 2,
+          "open_visible_ms": 316.0041,
+          "close_response_ms": 167.0351,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 8,
+            "relation_rows": 37,
+            "relation_failures": 3,
+            "full_transactions": 4,
+            "partial_commits": 8,
+            "partial_written": 8,
+            "partial_failures": 0,
+            "partial_link_rejects": 13,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1509,
+            "native_capture_attempts": 884
+          },
+          "open_counters": {
+            "relation_commits": 27,
+            "relation_rows": 410,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 31,
+            "graph_walks": 143,
+            "keyed_graph_reads": 105736,
+            "fresh_row_checks": 49497,
+            "captured_records": 765,
+            "native_capture_attempts": 4552
+          },
+          "close_counters": {
+            "relation_commits": 14,
+            "relation_rows": 216,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 27,
+            "graph_walks": 47,
+            "keyed_graph_reads": 30876,
+            "fresh_row_checks": 12402,
+            "captured_records": 0,
+            "native_capture_attempts": 2495
+          },
+          "observed_open_counters": {
+            "relation_commits": 27,
+            "relation_rows": 410,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 31,
+            "graph_walks": 349,
+            "keyed_graph_reads": 206687,
+            "fresh_row_checks": 69777,
+            "captured_records": 765,
+            "native_capture_attempts": 27295
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 41,
+            "relation_rows": 626,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 46,
+            "partial_written": 46,
+            "partial_failures": 0,
+            "partial_link_rejects": 58,
+            "graph_walks": 396,
+            "keyed_graph_reads": 237563,
+            "fresh_row_checks": 82179,
+            "captured_records": 765,
+            "native_capture_attempts": 29790
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2"
+        },
+        {
+          "case": "sol",
+          "variant": "partial-relations-integrated",
+          "index": 3,
+          "open_visible_ms": 403.2794,
+          "close_response_ms": 209.362,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 8,
+            "relation_rows": 37,
+            "relation_failures": 3,
+            "full_transactions": 4,
+            "partial_commits": 8,
+            "partial_written": 8,
+            "partial_failures": 0,
+            "partial_link_rejects": 13,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1485,
+            "native_capture_attempts": 821
+          },
+          "open_counters": {
+            "relation_commits": 27,
+            "relation_rows": 410,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 31,
+            "graph_walks": 144,
+            "keyed_graph_reads": 104658,
+            "fresh_row_checks": 48735,
+            "captured_records": 753,
+            "native_capture_attempts": 4687
+          },
+          "close_counters": {
+            "relation_commits": 16,
+            "relation_rows": 258,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 30,
+            "graph_walks": 48,
+            "keyed_graph_reads": 30791,
+            "fresh_row_checks": 12210,
+            "captured_records": 0,
+            "native_capture_attempts": 2614
+          },
+          "observed_open_counters": {
+            "relation_commits": 28,
+            "relation_rows": 431,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 32,
+            "graph_walks": 347,
+            "keyed_graph_reads": 202755,
+            "fresh_row_checks": 68703,
+            "captured_records": 753,
+            "native_capture_attempts": 26668
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 44,
+            "relation_rows": 689,
+            "relation_failures": 0,
+            "full_transactions": 2,
+            "partial_commits": 46,
+            "partial_written": 46,
+            "partial_failures": 0,
+            "partial_link_rejects": 62,
+            "graph_walks": 395,
+            "keyed_graph_reads": 233546,
+            "fresh_row_checks": 80913,
+            "captured_records": 753,
+            "native_capture_attempts": 29282
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-3"
+        },
+        {
+          "case": "sol",
+          "variant": "partial-fields-integrated",
+          "index": 4,
+          "open_visible_ms": 528.103,
+          "close_response_ms": 285.1124,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 14,
+            "partial_commits": 8,
+            "partial_written": 8,
+            "partial_failures": 0,
+            "partial_link_rejects": 11,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 8805,
+            "native_capture_attempts": 773
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 29,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 29,
+            "graph_walks": 149,
+            "keyed_graph_reads": 106718,
+            "fresh_row_checks": 48804,
+            "captured_records": 22728,
+            "native_capture_attempts": 5505
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 14,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 14,
+            "graph_walks": 47,
+            "keyed_graph_reads": 30583,
+            "fresh_row_checks": 12210,
+            "captured_records": 10982,
+            "native_capture_attempts": 2769
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 29,
+            "partial_commits": 44,
+            "partial_written": 44,
+            "partial_failures": 0,
+            "partial_link_rejects": 29,
+            "graph_walks": 353,
+            "keyed_graph_reads": 206379,
+            "fresh_row_checks": 69156,
+            "captured_records": 22728,
+            "native_capture_attempts": 30177
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 43,
+            "partial_commits": 46,
+            "partial_written": 46,
+            "partial_failures": 0,
+            "partial_link_rejects": 43,
+            "graph_walks": 400,
+            "keyed_graph_reads": 236962,
+            "fresh_row_checks": 81366,
+            "captured_records": 33710,
+            "native_capture_attempts": 32946
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4"
+        },
+        {
+          "case": "custom",
+          "variant": "partial-fields-integrated",
+          "index": 1,
+          "open_visible_ms": 203.7773,
+          "close_response_ms": 110.8673,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 10,
+            "partial_commits": 6,
+            "partial_written": 6,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 3723,
+            "native_capture_attempts": 494
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 15,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 15,
+            "graph_walks": 71,
+            "keyed_graph_reads": 44603,
+            "fresh_row_checks": 17370,
+            "captured_records": 5688,
+            "native_capture_attempts": 2196
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 5,
+            "graph_walks": 28,
+            "keyed_graph_reads": 16157,
+            "fresh_row_checks": 5550,
+            "captured_records": 1895,
+            "native_capture_attempts": 1398
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 16,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 15,
+            "graph_walks": 126,
+            "keyed_graph_reads": 70951,
+            "fresh_row_checks": 22676,
+            "captured_records": 6072,
+            "native_capture_attempts": 7089
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 21,
+            "partial_commits": 24,
+            "partial_written": 25,
+            "partial_failures": 0,
+            "partial_link_rejects": 20,
+            "graph_walks": 154,
+            "keyed_graph_reads": 87108,
+            "fresh_row_checks": 28226,
+            "captured_records": 7967,
+            "native_capture_attempts": 8487
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-1"
+        },
+        {
+          "case": "custom",
+          "variant": "partial-relations-integrated",
+          "index": 2,
+          "open_visible_ms": 199.0357,
+          "close_response_ms": 109.1351,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 7,
+            "relation_rows": 26,
+            "relation_failures": 2,
+            "full_transactions": 3,
+            "partial_commits": 7,
+            "partial_written": 7,
+            "partial_failures": 0,
+            "partial_link_rejects": 10,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1108,
+            "native_capture_attempts": 552
+          },
+          "open_counters": {
+            "relation_commits": 11,
+            "relation_rows": 122,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 20,
+            "graph_walks": 66,
+            "keyed_graph_reads": 41700,
+            "fresh_row_checks": 16524,
+            "captured_records": 1499,
+            "native_capture_attempts": 2090
+          },
+          "close_counters": {
+            "relation_commits": 5,
+            "relation_rows": 60,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 28,
+            "keyed_graph_reads": 16341,
+            "fresh_row_checks": 5640,
+            "captured_records": 0,
+            "native_capture_attempts": 1453
+          },
+          "observed_open_counters": {
+            "relation_commits": 11,
+            "relation_rows": 122,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 20,
+            "graph_walks": 126,
+            "keyed_graph_reads": 70579,
+            "fresh_row_checks": 22556,
+            "captured_records": 1881,
+            "native_capture_attempts": 7151
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 16,
+            "relation_rows": 182,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 24,
+            "partial_written": 25,
+            "partial_failures": 0,
+            "partial_link_rejects": 29,
+            "graph_walks": 154,
+            "keyed_graph_reads": 86920,
+            "fresh_row_checks": 28196,
+            "captured_records": 1881,
+            "native_capture_attempts": 8604
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-2"
+        },
+        {
+          "case": "custom",
+          "variant": "partial-relations-integrated",
+          "index": 3,
+          "open_visible_ms": 185.8379,
+          "close_response_ms": 61.0725,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 7,
+            "relation_rows": 26,
+            "relation_failures": 2,
+            "full_transactions": 3,
+            "partial_commits": 6,
+            "partial_written": 6,
+            "partial_failures": 0,
+            "partial_link_rejects": 10,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1108,
+            "native_capture_attempts": 552
+          },
+          "open_counters": {
+            "relation_commits": 11,
+            "relation_rows": 122,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 19,
+            "graph_walks": 64,
+            "keyed_graph_reads": 40909,
+            "fresh_row_checks": 16524,
+            "captured_records": 1499,
+            "native_capture_attempts": 1944
+          },
+          "close_counters": {
+            "relation_commits": 5,
+            "relation_rows": 60,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 16,
+            "keyed_graph_reads": 10991,
+            "fresh_row_checks": 4886,
+            "captured_records": 0,
+            "native_capture_attempts": 625
+          },
+          "observed_open_counters": {
+            "relation_commits": 11,
+            "relation_rows": 122,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 23,
+            "partial_written": 24,
+            "partial_failures": 0,
+            "partial_link_rejects": 19,
+            "graph_walks": 145,
+            "keyed_graph_reads": 82005,
+            "fresh_row_checks": 26703,
+            "captured_records": 1881,
+            "native_capture_attempts": 8375
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 16,
+            "relation_rows": 182,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 25,
+            "partial_written": 26,
+            "partial_failures": 0,
+            "partial_link_rejects": 28,
+            "graph_walks": 161,
+            "keyed_graph_reads": 92996,
+            "fresh_row_checks": 31589,
+            "captured_records": 1881,
+            "native_capture_attempts": 9000
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-3"
+        },
+        {
+          "case": "custom",
+          "variant": "partial-fields-integrated",
+          "index": 4,
+          "open_visible_ms": 274.6099,
+          "close_response_ms": 77.7899,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 10,
+            "partial_commits": 6,
+            "partial_written": 6,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 3703,
+            "native_capture_attempts": 499
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 15,
+            "partial_commits": 22,
+            "partial_written": 23,
+            "partial_failures": 0,
+            "partial_link_rejects": 15,
+            "graph_walks": 70,
+            "keyed_graph_reads": 43298,
+            "fresh_row_checks": 16901,
+            "captured_records": 5658,
+            "native_capture_attempts": 2156
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 5,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 5,
+            "graph_walks": 16,
+            "keyed_graph_reads": 11002,
+            "fresh_row_checks": 4891,
+            "captured_records": 1895,
+            "native_capture_attempts": 608
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 17,
+            "partial_commits": 23,
+            "partial_written": 24,
+            "partial_failures": 0,
+            "partial_link_rejects": 16,
+            "graph_walks": 146,
+            "keyed_graph_reads": 82433,
+            "fresh_row_checks": 26714,
+            "captured_records": 6423,
+            "native_capture_attempts": 8430
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 22,
+            "partial_commits": 25,
+            "partial_written": 26,
+            "partial_failures": 0,
+            "partial_link_rejects": 21,
+            "graph_walks": 162,
+            "keyed_graph_reads": 93435,
+            "fresh_row_checks": 31605,
+            "captured_records": 8318,
+            "native_capture_attempts": 9038
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4"
+        },
+        {
+          "case": "scores",
+          "variant": "partial-fields-integrated",
+          "index": 1,
+          "open_visible_ms": 188.7307,
+          "close_response_ms": 104.4417,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 9,
+            "partial_commits": 7,
+            "partial_written": 7,
+            "partial_failures": 0,
+            "partial_link_rejects": 8,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 3340,
+            "native_capture_attempts": 494
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 17,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 17,
+            "graph_walks": 46,
+            "keyed_graph_reads": 28148,
+            "fresh_row_checks": 10555,
+            "captured_records": 6451,
+            "native_capture_attempts": 1892
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 4,
+            "graph_walks": 24,
+            "keyed_graph_reads": 13336,
+            "fresh_row_checks": 4145,
+            "captured_records": 1523,
+            "native_capture_attempts": 1698
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 18,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 17,
+            "graph_walks": 93,
+            "keyed_graph_reads": 47672,
+            "fresh_row_checks": 12083,
+            "captured_records": 6838,
+            "native_capture_attempts": 7627
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 22,
+            "partial_commits": 13,
+            "partial_written": 22,
+            "partial_failures": 0,
+            "partial_link_rejects": 21,
+            "graph_walks": 117,
+            "keyed_graph_reads": 61008,
+            "fresh_row_checks": 16228,
+            "captured_records": 8361,
+            "native_capture_attempts": 9325
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-1"
+        },
+        {
+          "case": "scores",
+          "variant": "partial-relations-integrated",
+          "index": 2,
+          "open_visible_ms": 159.9508,
+          "close_response_ms": 127.2616,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 6,
+            "relation_rows": 21,
+            "relation_failures": 2,
+            "full_transactions": 3,
+            "partial_commits": 7,
+            "partial_written": 7,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1108,
+            "native_capture_attempts": 532
+          },
+          "open_counters": {
+            "relation_commits": 14,
+            "relation_rows": 173,
+            "relation_failures": 0,
+            "full_transactions": 3,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 27,
+            "graph_walks": 47,
+            "keyed_graph_reads": 28507,
+            "fresh_row_checks": 10527,
+            "captured_records": 1123,
+            "native_capture_attempts": 1996
+          },
+          "close_counters": {
+            "relation_commits": 4,
+            "relation_rows": 63,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 7,
+            "graph_walks": 24,
+            "keyed_graph_reads": 13465,
+            "fresh_row_checks": 4190,
+            "captured_records": 0,
+            "native_capture_attempts": 1735
+          },
+          "observed_open_counters": {
+            "relation_commits": 14,
+            "relation_rows": 173,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 27,
+            "graph_walks": 93,
+            "keyed_graph_reads": 47640,
+            "fresh_row_checks": 12051,
+            "captured_records": 1509,
+            "native_capture_attempts": 7713
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 18,
+            "relation_rows": 236,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 13,
+            "partial_written": 22,
+            "partial_failures": 0,
+            "partial_link_rejects": 34,
+            "graph_walks": 117,
+            "keyed_graph_reads": 61105,
+            "fresh_row_checks": 16241,
+            "captured_records": 1509,
+            "native_capture_attempts": 9448
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-2"
+        },
+        {
+          "case": "scores",
+          "variant": "partial-relations-integrated",
+          "index": 3,
+          "open_visible_ms": 156.9998,
+          "close_response_ms": 113.1776,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 6,
+            "relation_rows": 21,
+            "relation_failures": 2,
+            "full_transactions": 3,
+            "partial_commits": 7,
+            "partial_written": 7,
+            "partial_failures": 0,
+            "partial_link_rejects": 9,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 1120,
+            "native_capture_attempts": 512
+          },
+          "open_counters": {
+            "relation_commits": 14,
+            "relation_rows": 173,
+            "relation_failures": 0,
+            "full_transactions": 3,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 27,
+            "graph_walks": 47,
+            "keyed_graph_reads": 28760,
+            "fresh_row_checks": 10639,
+            "captured_records": 1135,
+            "native_capture_attempts": 2001
+          },
+          "close_counters": {
+            "relation_commits": 4,
+            "relation_rows": 63,
+            "relation_failures": 0,
+            "full_transactions": 0,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 7,
+            "graph_walks": 24,
+            "keyed_graph_reads": 13581,
+            "fresh_row_checks": 4234,
+            "captured_records": 0,
+            "native_capture_attempts": 1735
+          },
+          "observed_open_counters": {
+            "relation_commits": 14,
+            "relation_rows": 173,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 27,
+            "graph_walks": 93,
+            "keyed_graph_reads": 48047,
+            "fresh_row_checks": 12179,
+            "captured_records": 1525,
+            "native_capture_attempts": 7705
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 18,
+            "relation_rows": 236,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 13,
+            "partial_written": 22,
+            "partial_failures": 0,
+            "partial_link_rejects": 34,
+            "graph_walks": 117,
+            "keyed_graph_reads": 61628,
+            "fresh_row_checks": 16413,
+            "captured_records": 1525,
+            "native_capture_attempts": 9440
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-3"
+        },
+        {
+          "case": "scores",
+          "variant": "partial-fields-integrated",
+          "index": 4,
+          "open_visible_ms": 185.2798,
+          "close_response_ms": 103.3347,
+          "main_responsive_ms": null,
+          "main_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 9,
+            "partial_commits": 8,
+            "partial_written": 8,
+            "partial_failures": 0,
+            "partial_link_rejects": 8,
+            "graph_walks": 0,
+            "keyed_graph_reads": 0,
+            "fresh_row_checks": 0,
+            "captured_records": 3395,
+            "native_capture_attempts": 534
+          },
+          "open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 17,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 17,
+            "graph_walks": 40,
+            "keyed_graph_reads": 23520,
+            "fresh_row_checks": 9009,
+            "captured_records": 6536,
+            "native_capture_attempts": 1510
+          },
+          "close_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 4,
+            "partial_commits": 2,
+            "partial_written": 2,
+            "partial_failures": 0,
+            "partial_link_rejects": 4,
+            "graph_walks": 24,
+            "keyed_graph_reads": 12844,
+            "fresh_row_checks": 4025,
+            "captured_records": 1547,
+            "native_capture_attempts": 1714
+          },
+          "observed_open_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 18,
+            "partial_commits": 11,
+            "partial_written": 20,
+            "partial_failures": 0,
+            "partial_link_rejects": 17,
+            "graph_walks": 93,
+            "keyed_graph_reads": 45393,
+            "fresh_row_checks": 11571,
+            "captured_records": 6928,
+            "native_capture_attempts": 7605
+          },
+          "whole_dialog_counters": {
+            "relation_commits": 0,
+            "relation_rows": 0,
+            "relation_failures": 0,
+            "full_transactions": 22,
+            "partial_commits": 13,
+            "partial_written": 22,
+            "partial_failures": 0,
+            "partial_link_rejects": 21,
+            "graph_walks": 117,
+            "keyed_graph_reads": 58237,
+            "fresh_row_checks": 15596,
+            "captured_records": 8475,
+            "native_capture_attempts": 9319
+          },
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-4"
+        }
+      ],
+      "summary": [
+        {
+          "case": "sol",
+          "variant": "partial-fields-integrated",
+          "n": 2,
+          "open_visible_ms": 459.49294999999995,
+          "close_response_ms": 250.17849999999999,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            103903,
+            106718
+          ],
+          "open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              29,
+              29
+            ],
+            "partial_commits": [
+              44,
+              44
+            ],
+            "partial_written": [
+              44,
+              44
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              29,
+              29
+            ],
+            "graph_walks": [
+              140,
+              149
+            ],
+            "keyed_graph_reads": [
+              103903,
+              106718
+            ],
+            "fresh_row_checks": [
+              49116,
+              48804
+            ],
+            "captured_records": [
+              11186,
+              22728
+            ],
+            "native_capture_attempts": [
+              4186,
+              5505
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              14,
+              14
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              14,
+              14
+            ],
+            "graph_walks": [
+              47,
+              47
+            ],
+            "keyed_graph_reads": [
+              30639,
+              30583
+            ],
+            "fresh_row_checks": [
+              12306,
+              12210
+            ],
+            "captured_records": [
+              5410,
+              10982
+            ],
+            "native_capture_attempts": [
+              2411,
+              2769
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              29,
+              29
+            ],
+            "partial_commits": [
+              44,
+              44
+            ],
+            "partial_written": [
+              44,
+              44
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              29,
+              29
+            ],
+            "graph_walks": [
+              370,
+              353
+            ],
+            "keyed_graph_reads": [
+              220702,
+              206379
+            ],
+            "fresh_row_checks": [
+              76593,
+              69156
+            ],
+            "captured_records": [
+              11186,
+              22728
+            ],
+            "native_capture_attempts": [
+              28966,
+              30177
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              43,
+              43
+            ],
+            "partial_commits": [
+              46,
+              46
+            ],
+            "partial_written": [
+              46,
+              46
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              43,
+              43
+            ],
+            "graph_walks": [
+              417,
+              400
+            ],
+            "keyed_graph_reads": [
+              251341,
+              236962
+            ],
+            "fresh_row_checks": [
+              88899,
+              81366
+            ],
+            "captured_records": [
+              16596,
+              33710
+            ],
+            "native_capture_attempts": [
+              31377,
+              32946
+            ]
+          },
+          "complete_controls_ms": 695.5
+        },
+        {
+          "case": "sol",
+          "variant": "partial-relations-integrated",
+          "n": 2,
+          "open_visible_ms": 359.64175,
+          "close_response_ms": 188.19855,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            105736,
+            104658
+          ],
+          "open_work": {
+            "relation_commits": [
+              27,
+              27
+            ],
+            "relation_rows": [
+              410,
+              410
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              2,
+              2
+            ],
+            "partial_commits": [
+              44,
+              44
+            ],
+            "partial_written": [
+              44,
+              44
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              31,
+              31
+            ],
+            "graph_walks": [
+              143,
+              144
+            ],
+            "keyed_graph_reads": [
+              105736,
+              104658
+            ],
+            "fresh_row_checks": [
+              49497,
+              48735
+            ],
+            "captured_records": [
+              765,
+              753
+            ],
+            "native_capture_attempts": [
+              4552,
+              4687
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              14,
+              16
+            ],
+            "relation_rows": [
+              216,
+              258
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              0,
+              0
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              27,
+              30
+            ],
+            "graph_walks": [
+              47,
+              48
+            ],
+            "keyed_graph_reads": [
+              30876,
+              30791
+            ],
+            "fresh_row_checks": [
+              12402,
+              12210
+            ],
+            "captured_records": [
+              0,
+              0
+            ],
+            "native_capture_attempts": [
+              2495,
+              2614
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              27,
+              28
+            ],
+            "relation_rows": [
+              410,
+              431
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              2,
+              2
+            ],
+            "partial_commits": [
+              44,
+              44
+            ],
+            "partial_written": [
+              44,
+              44
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              31,
+              32
+            ],
+            "graph_walks": [
+              349,
+              347
+            ],
+            "keyed_graph_reads": [
+              206687,
+              202755
+            ],
+            "fresh_row_checks": [
+              69777,
+              68703
+            ],
+            "captured_records": [
+              765,
+              753
+            ],
+            "native_capture_attempts": [
+              27295,
+              26668
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              41,
+              44
+            ],
+            "relation_rows": [
+              626,
+              689
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              2,
+              2
+            ],
+            "partial_commits": [
+              46,
+              46
+            ],
+            "partial_written": [
+              46,
+              46
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              58,
+              62
+            ],
+            "graph_walks": [
+              396,
+              395
+            ],
+            "keyed_graph_reads": [
+              237563,
+              233546
+            ],
+            "fresh_row_checks": [
+              82179,
+              80913
+            ],
+            "captured_records": [
+              765,
+              753
+            ],
+            "native_capture_attempts": [
+              29790,
+              29282
+            ]
+          },
+          "complete_controls_ms": 601.5
+        },
+        {
+          "case": "custom",
+          "variant": "partial-fields-integrated",
+          "n": 2,
+          "open_visible_ms": 239.1936,
+          "close_response_ms": 94.3286,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            44603,
+            43298
+          ],
+          "open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              15,
+              15
+            ],
+            "partial_commits": [
+              22,
+              22
+            ],
+            "partial_written": [
+              23,
+              23
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              15,
+              15
+            ],
+            "graph_walks": [
+              71,
+              70
+            ],
+            "keyed_graph_reads": [
+              44603,
+              43298
+            ],
+            "fresh_row_checks": [
+              17370,
+              16901
+            ],
+            "captured_records": [
+              5688,
+              5658
+            ],
+            "native_capture_attempts": [
+              2196,
+              2156
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              5,
+              5
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              5,
+              5
+            ],
+            "graph_walks": [
+              28,
+              16
+            ],
+            "keyed_graph_reads": [
+              16157,
+              11002
+            ],
+            "fresh_row_checks": [
+              5550,
+              4891
+            ],
+            "captured_records": [
+              1895,
+              1895
+            ],
+            "native_capture_attempts": [
+              1398,
+              608
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              16,
+              17
+            ],
+            "partial_commits": [
+              22,
+              23
+            ],
+            "partial_written": [
+              23,
+              24
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              15,
+              16
+            ],
+            "graph_walks": [
+              126,
+              146
+            ],
+            "keyed_graph_reads": [
+              70951,
+              82433
+            ],
+            "fresh_row_checks": [
+              22676,
+              26714
+            ],
+            "captured_records": [
+              6072,
+              6423
+            ],
+            "native_capture_attempts": [
+              7089,
+              8430
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              21,
+              22
+            ],
+            "partial_commits": [
+              24,
+              25
+            ],
+            "partial_written": [
+              25,
+              26
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              20,
+              21
+            ],
+            "graph_walks": [
+              154,
+              162
+            ],
+            "keyed_graph_reads": [
+              87108,
+              93435
+            ],
+            "fresh_row_checks": [
+              28226,
+              31605
+            ],
+            "captured_records": [
+              7967,
+              8318
+            ],
+            "native_capture_attempts": [
+              8487,
+              9038
+            ]
+          },
+          "complete_controls_ms": 406.0
+        },
+        {
+          "case": "custom",
+          "variant": "partial-relations-integrated",
+          "n": 2,
+          "open_visible_ms": 192.4368,
+          "close_response_ms": 85.10379999999999,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            41700,
+            40909
+          ],
+          "open_work": {
+            "relation_commits": [
+              11,
+              11
+            ],
+            "relation_rows": [
+              122,
+              122
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              4,
+              4
+            ],
+            "partial_commits": [
+              22,
+              22
+            ],
+            "partial_written": [
+              23,
+              23
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              20,
+              19
+            ],
+            "graph_walks": [
+              66,
+              64
+            ],
+            "keyed_graph_reads": [
+              41700,
+              40909
+            ],
+            "fresh_row_checks": [
+              16524,
+              16524
+            ],
+            "captured_records": [
+              1499,
+              1499
+            ],
+            "native_capture_attempts": [
+              2090,
+              1944
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              5,
+              5
+            ],
+            "relation_rows": [
+              60,
+              60
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              0,
+              0
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              9,
+              9
+            ],
+            "graph_walks": [
+              28,
+              16
+            ],
+            "keyed_graph_reads": [
+              16341,
+              10991
+            ],
+            "fresh_row_checks": [
+              5640,
+              4886
+            ],
+            "captured_records": [
+              0,
+              0
+            ],
+            "native_capture_attempts": [
+              1453,
+              625
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              11,
+              11
+            ],
+            "relation_rows": [
+              122,
+              122
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              5,
+              5
+            ],
+            "partial_commits": [
+              22,
+              23
+            ],
+            "partial_written": [
+              23,
+              24
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              20,
+              19
+            ],
+            "graph_walks": [
+              126,
+              145
+            ],
+            "keyed_graph_reads": [
+              70579,
+              82005
+            ],
+            "fresh_row_checks": [
+              22556,
+              26703
+            ],
+            "captured_records": [
+              1881,
+              1881
+            ],
+            "native_capture_attempts": [
+              7151,
+              8375
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              16,
+              16
+            ],
+            "relation_rows": [
+              182,
+              182
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              5,
+              5
+            ],
+            "partial_commits": [
+              24,
+              25
+            ],
+            "partial_written": [
+              25,
+              26
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              29,
+              28
+            ],
+            "graph_walks": [
+              154,
+              161
+            ],
+            "keyed_graph_reads": [
+              86920,
+              92996
+            ],
+            "fresh_row_checks": [
+              28196,
+              31589
+            ],
+            "captured_records": [
+              1881,
+              1881
+            ],
+            "native_capture_attempts": [
+              8604,
+              9000
+            ]
+          },
+          "complete_controls_ms": 336.0
+        },
+        {
+          "case": "scores",
+          "variant": "partial-fields-integrated",
+          "n": 2,
+          "open_visible_ms": 187.00525,
+          "close_response_ms": 103.8882,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            28148,
+            23520
+          ],
+          "open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              17,
+              17
+            ],
+            "partial_commits": [
+              11,
+              11
+            ],
+            "partial_written": [
+              20,
+              20
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              17,
+              17
+            ],
+            "graph_walks": [
+              46,
+              40
+            ],
+            "keyed_graph_reads": [
+              28148,
+              23520
+            ],
+            "fresh_row_checks": [
+              10555,
+              9009
+            ],
+            "captured_records": [
+              6451,
+              6536
+            ],
+            "native_capture_attempts": [
+              1892,
+              1510
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              4,
+              4
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              4,
+              4
+            ],
+            "graph_walks": [
+              24,
+              24
+            ],
+            "keyed_graph_reads": [
+              13336,
+              12844
+            ],
+            "fresh_row_checks": [
+              4145,
+              4025
+            ],
+            "captured_records": [
+              1523,
+              1547
+            ],
+            "native_capture_attempts": [
+              1698,
+              1714
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              18,
+              18
+            ],
+            "partial_commits": [
+              11,
+              11
+            ],
+            "partial_written": [
+              20,
+              20
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              17,
+              17
+            ],
+            "graph_walks": [
+              93,
+              93
+            ],
+            "keyed_graph_reads": [
+              47672,
+              45393
+            ],
+            "fresh_row_checks": [
+              12083,
+              11571
+            ],
+            "captured_records": [
+              6838,
+              6928
+            ],
+            "native_capture_attempts": [
+              7627,
+              7605
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              0,
+              0
+            ],
+            "relation_rows": [
+              0,
+              0
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              22,
+              22
+            ],
+            "partial_commits": [
+              13,
+              13
+            ],
+            "partial_written": [
+              22,
+              22
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              21,
+              21
+            ],
+            "graph_walks": [
+              117,
+              117
+            ],
+            "keyed_graph_reads": [
+              61008,
+              58237
+            ],
+            "fresh_row_checks": [
+              16228,
+              15596
+            ],
+            "captured_records": [
+              8361,
+              8475
+            ],
+            "native_capture_attempts": [
+              9325,
+              9319
+            ]
+          },
+          "complete_controls_ms": 289.0
+        },
+        {
+          "case": "scores",
+          "variant": "partial-relations-integrated",
+          "n": 2,
+          "open_visible_ms": 158.4753,
+          "close_response_ms": 120.2196,
+          "main_graph_walks": [
+            0,
+            0
+          ],
+          "open_keyed_reads": [
+            28507,
+            28760
+          ],
+          "open_work": {
+            "relation_commits": [
+              14,
+              14
+            ],
+            "relation_rows": [
+              173,
+              173
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              3,
+              3
+            ],
+            "partial_commits": [
+              11,
+              11
+            ],
+            "partial_written": [
+              20,
+              20
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              27,
+              27
+            ],
+            "graph_walks": [
+              47,
+              47
+            ],
+            "keyed_graph_reads": [
+              28507,
+              28760
+            ],
+            "fresh_row_checks": [
+              10527,
+              10639
+            ],
+            "captured_records": [
+              1123,
+              1135
+            ],
+            "native_capture_attempts": [
+              1996,
+              2001
+            ]
+          },
+          "close_work": {
+            "relation_commits": [
+              4,
+              4
+            ],
+            "relation_rows": [
+              63,
+              63
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              0,
+              0
+            ],
+            "partial_commits": [
+              2,
+              2
+            ],
+            "partial_written": [
+              2,
+              2
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              7,
+              7
+            ],
+            "graph_walks": [
+              24,
+              24
+            ],
+            "keyed_graph_reads": [
+              13465,
+              13581
+            ],
+            "fresh_row_checks": [
+              4190,
+              4234
+            ],
+            "captured_records": [
+              0,
+              0
+            ],
+            "native_capture_attempts": [
+              1735,
+              1735
+            ]
+          },
+          "observed_open_work": {
+            "relation_commits": [
+              14,
+              14
+            ],
+            "relation_rows": [
+              173,
+              173
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              4,
+              4
+            ],
+            "partial_commits": [
+              11,
+              11
+            ],
+            "partial_written": [
+              20,
+              20
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              27,
+              27
+            ],
+            "graph_walks": [
+              93,
+              93
+            ],
+            "keyed_graph_reads": [
+              47640,
+              48047
+            ],
+            "fresh_row_checks": [
+              12051,
+              12179
+            ],
+            "captured_records": [
+              1509,
+              1525
+            ],
+            "native_capture_attempts": [
+              7713,
+              7705
+            ]
+          },
+          "whole_dialog_work": {
+            "relation_commits": [
+              18,
+              18
+            ],
+            "relation_rows": [
+              236,
+              236
+            ],
+            "relation_failures": [
+              0,
+              0
+            ],
+            "full_transactions": [
+              4,
+              4
+            ],
+            "partial_commits": [
+              13,
+              13
+            ],
+            "partial_written": [
+              22,
+              22
+            ],
+            "partial_failures": [
+              0,
+              0
+            ],
+            "partial_link_rejects": [
+              34,
+              34
+            ],
+            "graph_walks": [
+              117,
+              117
+            ],
+            "keyed_graph_reads": [
+              61105,
+              61628
+            ],
+            "fresh_row_checks": [
+              16241,
+              16413
+            ],
+            "captured_records": [
+              1509,
+              1525
+            ],
+            "native_capture_attempts": [
+              9448,
+              9440
+            ]
+          },
+          "complete_controls_ms": 265.5
+        }
+      ],
+      "qualification": "Visible desktop, occlusion-guarded capture. Complete controls require separate manual frame review; initial main response is not complete paint. Counts derived from the two source-instrumented keyed read sites plus validation loop."
+    },
+    "frame_reviews": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 625,
+        "previous_incomplete_ms": 547,
+        "controls": 13,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1/frames/r1-f0000-t469.bmp",
+            "sha256": "7ea07d2acc9971a992cdd329a23a78f8e92abb60a963895e9756c17c4a50fafb"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1/frames/r1-f0001-t547.bmp",
+            "sha256": "98a2a4742d9558a1cd580b3e200258d6765f2d29a116cea077274010b3afd857"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1/frames/r1-f0002-t625.bmp",
+            "sha256": "a05ea96097b8f176cdd7be1680e9c3a7b4f06f15282aae7b7738586c16be4a76"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1/frames/r1-f0003-t688.bmp",
+            "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations-integrated",
+        "index": 2,
+        "first_complete_ms": 500,
+        "previous_incomplete_ms": 406,
+        "controls": 13,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2/frames/r1-f0000-t406.bmp",
+            "sha256": "9fe85e856a0b9359192ab80992069b9bbd2762666b836ef2c58da4e53c7b29dd"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2/frames/r1-f0001-t500.bmp",
+            "sha256": "a6049b63b2b7e198bec82b6d0123561993861ffa0b0422bd2c79fa703f0ebd74"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2/frames/r1-f0002-t578.bmp",
+            "sha256": "ca513e9eb9f7ed9fc8f26c01df4fcd1a80035d33430ed1eb14298bfaf3ea8ec7"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2/frames/r1-f0003-t640.bmp",
+            "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-relations-integrated",
+        "index": 3,
+        "first_complete_ms": 703,
+        "previous_incomplete_ms": 593,
+        "controls": 13,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-3/frames/r1-f0000-t484.bmp",
+            "sha256": "c2832dfd6099afb0eee925aff4fc31085c54c9d86a5b2c0689e4902346e66191"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-3/frames/r1-f0001-t593.bmp",
+            "sha256": "38819d4b712c922311b4e300dc387a8e68ee1abd17b3a9b8709c0f0057e8ee6a"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-3/frames/r1-f0002-t703.bmp",
+            "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+          }
+        ]
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 766,
+        "previous_incomplete_ms": 688,
+        "controls": 13,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4/frames/r1-f0000-t594.bmp",
+            "sha256": "e163e3897b3143e098ff65ddf8c11deaece2cb112a2d35605e5a3e440ab744f0"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4/frames/r1-f0001-t688.bmp",
+            "sha256": "3f0caea51c2feca3d2d1c2ff3273c1c71d4d72f5ce91f269cdc211b203d6c64f"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4/frames/r1-f0002-t766.bmp",
+            "sha256": "d07c7a1e45091c9d0d18de447631e14ef68cf1da963726e975e263a4b0918fad"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4/frames/r1-f0003-t844.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 375,
+        "previous_incomplete_ms": 266,
+        "controls": 8,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-1/frames/r1-f0000-t266.bmp",
+            "sha256": "02b2418162beec343f03b57e3686ba408dd2954b5d35a3c05b3127fe4d9c0e26"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-1/frames/r1-f0001-t375.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations-integrated",
+        "index": 2,
+        "first_complete_ms": 344,
+        "previous_incomplete_ms": 250,
+        "controls": 8,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-2/frames/r1-f0000-t250.bmp",
+            "sha256": "02b2418162beec343f03b57e3686ba408dd2954b5d35a3c05b3127fe4d9c0e26"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-2/frames/r1-f0001-t344.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-relations-integrated",
+        "index": 3,
+        "first_complete_ms": 328,
+        "previous_incomplete_ms": 250,
+        "controls": 8,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-3/frames/r1-f0000-t250.bmp",
+            "sha256": "02b2418162beec343f03b57e3686ba408dd2954b5d35a3c05b3127fe4d9c0e26"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-3/frames/r1-f0001-t328.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-3/frames/r1-f0172-t11719.bmp",
+            "sha256": "7801baf16e4559c9fd542021ec7854202499fc87c8c9639c5af80a968e13b8d8"
+          }
+        ]
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 437,
+        "previous_incomplete_ms": 328,
+        "controls": 8,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4/frames/r1-f0000-t328.bmp",
+            "sha256": "02b2418162beec343f03b57e3686ba408dd2954b5d35a3c05b3127fe4d9c0e26"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4/frames/r1-f0001-t437.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4/frames/r1-f0103-t7859.bmp",
+            "sha256": "f22a2776b2edeca126194878fa8523d45eff7d1987c4c549c769f1365bd0e2ee"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4/frames/r1-f0105-t8109.bmp",
+            "sha256": "79879f040e9fac2e930cc11a893279a6838fc1067581a8eb3d03e63e6d449401"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4/frames/r1-f0107-t8266.bmp",
+            "sha256": "7801baf16e4559c9fd542021ec7854202499fc87c8c9639c5af80a968e13b8d8"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 235,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-1/frames/r1-f0000-t235.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations-integrated",
+        "index": 2,
+        "first_complete_ms": 250,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-2/frames/r1-f0000-t250.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-relations-integrated",
+        "index": 3,
+        "first_complete_ms": 281,
+        "previous_incomplete_ms": 203,
+        "controls": 12,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-3/frames/r1-f0000-t203.bmp",
+            "sha256": "95d61bebfa097041cbee5c683419facbf6899e865fbd005171cc66bbde533536"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-3/frames/r1-f0001-t281.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 343,
+        "previous_incomplete_ms": 250,
+        "controls": 12,
+        "all_changed_frames_reviewed": true,
+        "frames": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-4/frames/r1-f0000-t250.bmp",
+            "sha256": "95d61bebfa097041cbee5c683419facbf6899e865fbd005171cc66bbde533536"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-4/frames/r1-f0001-t343.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ]
+      }
+    ],
+    "visible_runs": [
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-1",
+        "case": "sol",
+        "seconds": 24.0039509,
+        "exit": 0,
+        "index": 1,
+        "variant": "partial-fields-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-2",
+        "case": "sol",
+        "seconds": 24.2514255,
+        "exit": 0,
+        "index": 2,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-sol-relations-integrated-abba-3",
+        "case": "sol",
+        "seconds": 23.7627907,
+        "exit": 0,
+        "index": 3,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-relations-integrated-abba-4",
+        "case": "sol",
+        "seconds": 24.5633047,
+        "exit": 0,
+        "index": 4,
+        "variant": "partial-fields-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-1",
+        "case": "custom",
+        "seconds": 23.6044731,
+        "exit": 0,
+        "index": 1,
+        "variant": "partial-fields-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-2",
+        "case": "custom",
+        "seconds": 23.6234048,
+        "exit": 0,
+        "index": 2,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-custom-relations-integrated-abba-3",
+        "case": "custom",
+        "seconds": 23.4467668,
+        "exit": 0,
+        "index": 3,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-relations-integrated-abba-4",
+        "case": "custom",
+        "seconds": 24.0953412,
+        "exit": 0,
+        "index": 4,
+        "variant": "partial-fields-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-1",
+        "case": "scores",
+        "seconds": 24.0338802,
+        "exit": 0,
+        "index": 1,
+        "variant": "partial-fields-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-2",
+        "case": "scores",
+        "seconds": 23.3892711,
+        "exit": 0,
+        "index": 2,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-relations-integrated-scores-relations-integrated-abba-3",
+        "case": "scores",
+        "seconds": 23.6677122,
+        "exit": 0,
+        "index": 3,
+        "variant": "partial-relations-integrated"
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-relations-integrated-abba-4",
+        "case": "scores",
+        "seconds": 24.4685385,
+        "exit": 0,
+        "index": 4,
+        "variant": "partial-fields-integrated"
+      }
+    ],
+    "delivery_checks": {
+      "documentation_governance": 0,
+      "documentation_relative_links": 0,
+      "git_diff_check": 0
+    }
+  }
+}

@@ -1,0 +1,3575 @@
+{
+  "base": "e97f02e73",
+  "status": "Isolated candidate; no product source change. Custom opening counterexample remains unresolved.",
+  "hypothesis": {
+    "falsification": [
+      "Lifecycle/reentry/retirement fixture regression",
+      "Full original application flow or complete paint regression",
+      "Checks merely migrate to equivalent or greater traversals",
+      "Unsupported early graph consumer before original validation"
+    ],
+    "boundaries": [
+      "Only button_bodyA/W and original edit_a/w paths",
+      "All other control and dialog entry preparation unchanged",
+      "Original ValidateHwnd still prepares complete exact-generation graph",
+      "Native observation retained before original code",
+      "Callback refresh remains before materialization"
+    ],
+    "evidence": "../entry-demand-callers/summary.json",
+    "complexity": "Overall still O(N) per entry; one O(N) validation/publication pass expected to disappear. No additional retained cache or registry; O(N) graph storage remains.",
+    "hypothesis": "Native observation and host graph materialization are separate responsibilities. Button/Edit original entry validates before its first WND read, so materialize there once after callback publication.",
+    "state": "Prepared isolated combination; build and verification pending",
+    "expected_work": "Remove pre-entry host graph construction/publication and its following redundant whole-row check as a pair, retaining one required original-entry traversal. Native capture and callback refresh remain.",
+    "base": "e97f02e73",
+    "comparison": "Committed partial fields versus partial fields plus single entry materialization",
+    "acceptance": "Do not credit fewer row checks alone as end-to-end improvement. Investigate close CPU/wall and graph transactions separately. Native queries remain measured separately."
+  },
+  "fixtures": [
+    {
+      "exit": 0,
+      "sha256": "B636A434B57577AA7210572CBE8337EB5575E87A187E292BA8B3C8CE3F15698C",
+      "variant": "registered",
+      "timeout": false,
+      "case": "window-borrow"
+    },
+    {
+      "exit": 0,
+      "sha256": "4E51F8D8E151A4B30475518C3A04627C73BB6C6D66453FF44BE60702C16D69C4",
+      "variant": "registered",
+      "timeout": false,
+      "case": "graph-snapshot"
+    },
+    {
+      "exit": 0,
+      "sha256": "67D9865864CC418A328FEF7C647D72739D355E10321E075D3E08ABB1FB3FD0BF",
+      "variant": "registered",
+      "timeout": false,
+      "case": "standard-class"
+    },
+    {
+      "exit": 0,
+      "sha256": "B2FD838FF2C76A08C380F84E1348BB9E4194CC9DE35A3C003CB8DF4381226E00",
+      "variant": "registered",
+      "timeout": false,
+      "case": "class-procedure"
+    },
+    {
+      "exit": 0,
+      "sha256": "EDFD25730D3C5A3CF506D6BA8F9C4348D80354B7021D4DF2EDDE92E94E8DEAF3",
+      "variant": "registered",
+      "timeout": false,
+      "case": "native-creation"
+    },
+    {
+      "exit": 0,
+      "sha256": "254EA2CF2B89CE3AA8CF09057A179EA8B6CDCD85A6666197EE330DE742D0E446",
+      "variant": "registered",
+      "timeout": false,
+      "case": "creation-unwind"
+    },
+    {
+      "exit": 0,
+      "sha256": "5CD0EEAF7142A644C62E06207F3A71B47AA3722CA074A382F2037D9336881BEB",
+      "variant": "registered",
+      "timeout": false,
+      "case": "window-reclaim"
+    },
+    {
+      "exit": 0,
+      "sha256": "AC66A0127B3A2F0B093FB22369BB9E8354B89237B636C3387C20A52DCFEDB312",
+      "variant": "registered",
+      "timeout": false,
+      "case": "original-modal"
+    },
+    {
+      "exit": 0,
+      "sha256": "E5E78C863C6BE61E4078F4D90EAD8DFD1A984A7DDBD7E7DB09CAFC50F8C0E577",
+      "variant": "registered",
+      "timeout": false,
+      "case": "initial-publication"
+    },
+    {
+      "exit": 0,
+      "sha256": "9861541376DACB54A0BA200E096FA91AADDFD756A7951A8A65605096D623F1EF",
+      "variant": "registered",
+      "timeout": false,
+      "case": "dialog-lifecycle"
+    },
+    {
+      "exit": 0,
+      "sha256": "34352F4D08B6DA4DA61F91B24C86C0E2F39D76B2E4E422366E2295E1407FEE68",
+      "variant": "registered",
+      "timeout": false,
+      "case": "terminal-schedule"
+    },
+    {
+      "exit": 0,
+      "sha256": "DF28EADCBF4339771DB30E97B618BD81C102B4BB5F134CAECB5C9003BAFEABE5",
+      "variant": "registered",
+      "timeout": false,
+      "case": "callback-graph"
+    },
+    {
+      "exit": 0,
+      "sha256": "6F3A6C67456991E5F0DC27B304A9FD18E3F694B03F221317649878C900CCB6DF",
+      "variant": "registered",
+      "timeout": false,
+      "case": "hook-graph"
+    }
+  ],
+  "visible": {
+    "runs": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 470.0768,
+        "close_response_ms": 287.8121,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 13,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 12,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 7983,
+          "native_capture_attempts": 849
+        },
+        "open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 141,
+          "keyed_graph_reads": 103124,
+          "fresh_row_checks": 48354,
+          "captured_records": 22554,
+          "native_capture_attempts": 4252
+        },
+        "close_counters": {
+          "full_transactions": 14,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 14,
+          "graph_walks": 47,
+          "keyed_graph_reads": 30346,
+          "fresh_row_checks": 12114,
+          "captured_records": 10898,
+          "native_capture_attempts": 2337
+        },
+        "observed_open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 349,
+          "keyed_graph_reads": 203052,
+          "fresh_row_checks": 68166,
+          "captured_records": 22554,
+          "native_capture_attempts": 33421
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 43,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 43,
+          "graph_walks": 396,
+          "keyed_graph_reads": 233398,
+          "fresh_row_checks": 80280,
+          "captured_records": 33452,
+          "native_capture_attempts": 35758
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-combined-visible-abba-1"
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "open_visible_ms": 473.1669,
+        "close_response_ms": 180.1874,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 12,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 11,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 4430,
+          "native_capture_attempts": 1279
+        },
+        "open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 150,
+          "keyed_graph_reads": 60617,
+          "fresh_row_checks": 2660,
+          "captured_records": 11012,
+          "native_capture_attempts": 4786
+        },
+        "close_counters": {
+          "full_transactions": 14,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 14,
+          "graph_walks": 47,
+          "keyed_graph_reads": 19622,
+          "fresh_row_checks": 1524,
+          "captured_records": 5326,
+          "native_capture_attempts": 2330
+        },
+        "observed_open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 349,
+          "keyed_graph_reads": 141350,
+          "fresh_row_checks": 7232,
+          "captured_records": 11012,
+          "native_capture_attempts": 37461
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 43,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 43,
+          "graph_walks": 396,
+          "keyed_graph_reads": 160972,
+          "fresh_row_checks": 8756,
+          "captured_records": 16338,
+          "native_capture_attempts": 39791
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-sol-combined-visible-abba-2"
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "open_visible_ms": 500.0913,
+        "close_response_ms": 229.6979,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 13,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 5605,
+          "native_capture_attempts": 872
+        },
+        "open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 151,
+          "keyed_graph_reads": 60668,
+          "fresh_row_checks": 2276,
+          "captured_records": 22699,
+          "native_capture_attempts": 5695
+        },
+        "close_counters": {
+          "full_transactions": 14,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 14,
+          "graph_walks": 47,
+          "keyed_graph_reads": 19830,
+          "fresh_row_checks": 1524,
+          "captured_records": 10954,
+          "native_capture_attempts": 2754
+        },
+        "observed_open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 353,
+          "keyed_graph_reads": 144815,
+          "fresh_row_checks": 7991,
+          "captured_records": 22699,
+          "native_capture_attempts": 30271
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 43,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 43,
+          "graph_walks": 400,
+          "keyed_graph_reads": 164645,
+          "fresh_row_checks": 9515,
+          "captured_records": 33653,
+          "native_capture_attempts": 33025
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-sol-combined-visible-abba-3"
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 617.07,
+        "close_response_ms": 250.7119,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 12,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 10,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 4831,
+          "native_capture_attempts": 764
+        },
+        "open_counters": {
+          "full_transactions": 29,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 29,
+          "graph_walks": 143,
+          "keyed_graph_reads": 103251,
+          "fresh_row_checks": 48039,
+          "captured_records": 22728,
+          "native_capture_attempts": 5075
+        },
+        "close_counters": {
+          "full_transactions": 16,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 16,
+          "graph_walks": 48,
+          "keyed_graph_reads": 27763,
+          "fresh_row_checks": 11360,
+          "captured_records": 12370,
+          "native_capture_attempts": 2855
+        },
+        "observed_open_counters": {
+          "full_transactions": 30,
+          "partial_commits": 44,
+          "partial_written": 44,
+          "partial_failures": 0,
+          "partial_link_rejects": 30,
+          "graph_walks": 351,
+          "keyed_graph_reads": 203882,
+          "fresh_row_checks": 68613,
+          "captured_records": 23517,
+          "native_capture_attempts": 33136
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 46,
+          "partial_commits": 46,
+          "partial_written": 46,
+          "partial_failures": 0,
+          "partial_link_rejects": 46,
+          "graph_walks": 399,
+          "keyed_graph_reads": 231645,
+          "fresh_row_checks": 79973,
+          "captured_records": 35887,
+          "native_capture_attempts": 35991
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-sol-combined-visible-abba-4"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 191.5512,
+        "close_response_ms": 138.5867,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3349,
+          "native_capture_attempts": 509
+        },
+        "open_counters": {
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 79,
+          "keyed_graph_reads": 49244,
+          "fresh_row_checks": 19265,
+          "captured_records": 5688,
+          "native_capture_attempts": 2550
+        },
+        "close_counters": {
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 16427,
+          "fresh_row_checks": 5670,
+          "captured_records": 1905,
+          "native_capture_attempts": 1396
+        },
+        "observed_open_counters": {
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 399,
+          "keyed_graph_reads": 248066,
+          "fresh_row_checks": 94686,
+          "captured_records": 6072,
+          "native_capture_attempts": 35101
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 427,
+          "keyed_graph_reads": 264493,
+          "fresh_row_checks": 100356,
+          "captured_records": 7977,
+          "native_capture_attempts": 36497
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-combined-visible-abba-1"
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "open_visible_ms": 239.1528,
+        "close_response_ms": 114.137,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3349,
+          "native_capture_attempts": 536
+        },
+        "open_counters": {
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 72,
+          "keyed_graph_reads": 28411,
+          "fresh_row_checks": 1131,
+          "captured_records": 5688,
+          "native_capture_attempts": 2227
+        },
+        "close_counters": {
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 12652,
+          "fresh_row_checks": 1895,
+          "captured_records": 1905,
+          "native_capture_attempts": 1394
+        },
+        "observed_open_counters": {
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 126,
+          "keyed_graph_reads": 50922,
+          "fresh_row_checks": 2647,
+          "captured_records": 6072,
+          "native_capture_attempts": 7092
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 154,
+          "keyed_graph_reads": 63574,
+          "fresh_row_checks": 4542,
+          "captured_records": 7977,
+          "native_capture_attempts": 8486
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-custom-combined-visible-abba-2"
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "open_visible_ms": 249.8062,
+        "close_response_ms": 100.9587,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 8,
+          "partial_written": 8,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3331,
+          "native_capture_attempts": 496
+        },
+        "open_counters": {
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 73,
+          "keyed_graph_reads": 28982,
+          "fresh_row_checks": 1125,
+          "captured_records": 5658,
+          "native_capture_attempts": 2320
+        },
+        "close_counters": {
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 12586,
+          "fresh_row_checks": 1885,
+          "captured_records": 1895,
+          "native_capture_attempts": 1410
+        },
+        "observed_open_counters": {
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 126,
+          "keyed_graph_reads": 50656,
+          "fresh_row_checks": 2633,
+          "captured_records": 6040,
+          "native_capture_attempts": 7073
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 154,
+          "keyed_graph_reads": 63242,
+          "fresh_row_checks": 4518,
+          "captured_records": 7935,
+          "native_capture_attempts": 8483
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-custom-combined-visible-abba-3"
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 226.0975,
+        "close_response_ms": 107.0435,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3331,
+          "native_capture_attempts": 540
+        },
+        "open_counters": {
+          "full_transactions": 15,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 73,
+          "keyed_graph_reads": 45512,
+          "fresh_row_checks": 17655,
+          "captured_records": 5658,
+          "native_capture_attempts": 2359
+        },
+        "close_counters": {
+          "full_transactions": 5,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 5,
+          "graph_walks": 28,
+          "keyed_graph_reads": 16341,
+          "fresh_row_checks": 5640,
+          "captured_records": 1895,
+          "native_capture_attempts": 1416
+        },
+        "observed_open_counters": {
+          "full_transactions": 16,
+          "partial_commits": 22,
+          "partial_written": 23,
+          "partial_failures": 0,
+          "partial_link_rejects": 15,
+          "graph_walks": 126,
+          "keyed_graph_reads": 70579,
+          "fresh_row_checks": 22556,
+          "captured_records": 6040,
+          "native_capture_attempts": 7098
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 21,
+          "partial_commits": 24,
+          "partial_written": 25,
+          "partial_failures": 0,
+          "partial_link_rejects": 20,
+          "graph_walks": 154,
+          "keyed_graph_reads": 86920,
+          "fresh_row_checks": 28196,
+          "captured_records": 7935,
+          "native_capture_attempts": 8514
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-custom-combined-visible-abba-4"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "open_visible_ms": 266.1016,
+        "close_response_ms": 118.0762,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3349,
+          "native_capture_attempts": 542
+        },
+        "open_counters": {
+          "full_transactions": 17,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 46,
+          "keyed_graph_reads": 28268,
+          "fresh_row_checks": 10583,
+          "captured_records": 6468,
+          "native_capture_attempts": 1864
+        },
+        "close_counters": {
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13535,
+          "fresh_row_checks": 4212,
+          "captured_records": 1539,
+          "native_capture_attempts": 1711
+        },
+        "observed_open_counters": {
+          "full_transactions": 18,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 93,
+          "keyed_graph_reads": 47890,
+          "fresh_row_checks": 12115,
+          "captured_records": 6856,
+          "native_capture_attempts": 7617
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 22,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 117,
+          "keyed_graph_reads": 61425,
+          "fresh_row_checks": 16327,
+          "captured_records": 8395,
+          "native_capture_attempts": 9328
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-combined-visible-abba-1"
+      },
+      {
+        "case": "scores",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "open_visible_ms": 190.0428,
+        "close_response_ms": 107.7335,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3403,
+          "native_capture_attempts": 495
+        },
+        "open_counters": {
+          "full_transactions": 17,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 47,
+          "keyed_graph_reads": 19701,
+          "fresh_row_checks": 1157,
+          "captured_records": 6570,
+          "native_capture_attempts": 1915
+        },
+        "close_counters": {
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 11508,
+          "fresh_row_checks": 1945,
+          "captured_records": 1563,
+          "native_capture_attempts": 1697
+        },
+        "observed_open_counters": {
+          "full_transactions": 18,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 93,
+          "keyed_graph_reads": 38251,
+          "fresh_row_checks": 1546,
+          "captured_records": 6964,
+          "native_capture_attempts": 7614
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 22,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 117,
+          "keyed_graph_reads": 49759,
+          "fresh_row_checks": 3491,
+          "captured_records": 8527,
+          "native_capture_attempts": 9311
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-scores-combined-visible-abba-2"
+      },
+      {
+        "case": "scores",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "open_visible_ms": 189.5093,
+        "close_response_ms": 115.5352,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3367,
+          "native_capture_attempts": 510
+        },
+        "open_counters": {
+          "full_transactions": 17,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 46,
+          "keyed_graph_reads": 18613,
+          "fresh_row_checks": 1145,
+          "captured_records": 6502,
+          "native_capture_attempts": 1842
+        },
+        "close_counters": {
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 11248,
+          "fresh_row_checks": 1925,
+          "captured_records": 1547,
+          "native_capture_attempts": 1695
+        },
+        "observed_open_counters": {
+          "full_transactions": 18,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 93,
+          "keyed_graph_reads": 37305,
+          "fresh_row_checks": 1530,
+          "captured_records": 6892,
+          "native_capture_attempts": 7613
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 22,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 117,
+          "keyed_graph_reads": 48553,
+          "fresh_row_checks": 3455,
+          "captured_records": 8439,
+          "native_capture_attempts": 9308
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-combined-field-entry-scores-combined-visible-abba-3"
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "open_visible_ms": 188.6813,
+        "close_response_ms": 111.1594,
+        "main_responsive_ms": null,
+        "main_counters": {
+          "full_transactions": 9,
+          "partial_commits": 7,
+          "partial_written": 7,
+          "partial_failures": 0,
+          "partial_link_rejects": 8,
+          "graph_walks": 0,
+          "keyed_graph_reads": 0,
+          "fresh_row_checks": 0,
+          "captured_records": 3367,
+          "native_capture_attempts": 543
+        },
+        "open_counters": {
+          "full_transactions": 17,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 40,
+          "keyed_graph_reads": 24835,
+          "fresh_row_checks": 9484,
+          "captured_records": 6502,
+          "native_capture_attempts": 1521
+        },
+        "close_counters": {
+          "full_transactions": 4,
+          "partial_commits": 2,
+          "partial_written": 2,
+          "partial_failures": 0,
+          "partial_link_rejects": 4,
+          "graph_walks": 24,
+          "keyed_graph_reads": 13557,
+          "fresh_row_checks": 4234,
+          "captured_records": 1547,
+          "native_capture_attempts": 1681
+        },
+        "observed_open_counters": {
+          "full_transactions": 18,
+          "partial_commits": 11,
+          "partial_written": 20,
+          "partial_failures": 0,
+          "partial_link_rejects": 17,
+          "graph_walks": 93,
+          "keyed_graph_reads": 47954,
+          "fresh_row_checks": 12179,
+          "captured_records": 6892,
+          "native_capture_attempts": 7598
+        },
+        "whole_dialog_counters": {
+          "full_transactions": 22,
+          "partial_commits": 13,
+          "partial_written": 22,
+          "partial_failures": 0,
+          "partial_link_rejects": 21,
+          "graph_walks": 117,
+          "keyed_graph_reads": 61511,
+          "fresh_row_checks": 16413,
+          "captured_records": 8439,
+          "native_capture_attempts": 9279
+        },
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-partial-fields-integrated-scores-combined-visible-abba-4"
+      }
+    ],
+    "summary": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 543.5734,
+        "close_response_ms": 269.262,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          103124,
+          103251
+        ],
+        "open_work": {
+          "full_transactions": [
+            29,
+            29
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            29
+          ],
+          "graph_walks": [
+            141,
+            143
+          ],
+          "keyed_graph_reads": [
+            103124,
+            103251
+          ],
+          "fresh_row_checks": [
+            48354,
+            48039
+          ],
+          "captured_records": [
+            22554,
+            22728
+          ],
+          "native_capture_attempts": [
+            4252,
+            5075
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            14,
+            16
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            14,
+            16
+          ],
+          "graph_walks": [
+            47,
+            48
+          ],
+          "keyed_graph_reads": [
+            30346,
+            27763
+          ],
+          "fresh_row_checks": [
+            12114,
+            11360
+          ],
+          "captured_records": [
+            10898,
+            12370
+          ],
+          "native_capture_attempts": [
+            2337,
+            2855
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            29,
+            30
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            30
+          ],
+          "graph_walks": [
+            349,
+            351
+          ],
+          "keyed_graph_reads": [
+            203052,
+            203882
+          ],
+          "fresh_row_checks": [
+            68166,
+            68613
+          ],
+          "captured_records": [
+            22554,
+            23517
+          ],
+          "native_capture_attempts": [
+            33421,
+            33136
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            43,
+            46
+          ],
+          "partial_commits": [
+            46,
+            46
+          ],
+          "partial_written": [
+            46,
+            46
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            43,
+            46
+          ],
+          "graph_walks": [
+            396,
+            399
+          ],
+          "keyed_graph_reads": [
+            233398,
+            231645
+          ],
+          "fresh_row_checks": [
+            80280,
+            79973
+          ],
+          "captured_records": [
+            33452,
+            35887
+          ],
+          "native_capture_attempts": [
+            35758,
+            35991
+          ]
+        }
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "n": 2,
+        "open_visible_ms": 486.6291,
+        "close_response_ms": 204.94265000000001,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          60617,
+          60668
+        ],
+        "open_work": {
+          "full_transactions": [
+            29,
+            29
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            29
+          ],
+          "graph_walks": [
+            150,
+            151
+          ],
+          "keyed_graph_reads": [
+            60617,
+            60668
+          ],
+          "fresh_row_checks": [
+            2660,
+            2276
+          ],
+          "captured_records": [
+            11012,
+            22699
+          ],
+          "native_capture_attempts": [
+            4786,
+            5695
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            14,
+            14
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            14,
+            14
+          ],
+          "graph_walks": [
+            47,
+            47
+          ],
+          "keyed_graph_reads": [
+            19622,
+            19830
+          ],
+          "fresh_row_checks": [
+            1524,
+            1524
+          ],
+          "captured_records": [
+            5326,
+            10954
+          ],
+          "native_capture_attempts": [
+            2330,
+            2754
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            29,
+            29
+          ],
+          "partial_commits": [
+            44,
+            44
+          ],
+          "partial_written": [
+            44,
+            44
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            29,
+            29
+          ],
+          "graph_walks": [
+            349,
+            353
+          ],
+          "keyed_graph_reads": [
+            141350,
+            144815
+          ],
+          "fresh_row_checks": [
+            7232,
+            7991
+          ],
+          "captured_records": [
+            11012,
+            22699
+          ],
+          "native_capture_attempts": [
+            37461,
+            30271
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            43,
+            43
+          ],
+          "partial_commits": [
+            46,
+            46
+          ],
+          "partial_written": [
+            46,
+            46
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            43,
+            43
+          ],
+          "graph_walks": [
+            396,
+            400
+          ],
+          "keyed_graph_reads": [
+            160972,
+            164645
+          ],
+          "fresh_row_checks": [
+            8756,
+            9515
+          ],
+          "captured_records": [
+            16338,
+            33653
+          ],
+          "native_capture_attempts": [
+            39791,
+            33025
+          ]
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 208.82434999999998,
+        "close_response_ms": 122.8151,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          49244,
+          45512
+        ],
+        "open_work": {
+          "full_transactions": [
+            15,
+            15
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            79,
+            73
+          ],
+          "keyed_graph_reads": [
+            49244,
+            45512
+          ],
+          "fresh_row_checks": [
+            19265,
+            17655
+          ],
+          "captured_records": [
+            5688,
+            5658
+          ],
+          "native_capture_attempts": [
+            2550,
+            2359
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            5,
+            5
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            5,
+            5
+          ],
+          "graph_walks": [
+            28,
+            28
+          ],
+          "keyed_graph_reads": [
+            16427,
+            16341
+          ],
+          "fresh_row_checks": [
+            5670,
+            5640
+          ],
+          "captured_records": [
+            1905,
+            1895
+          ],
+          "native_capture_attempts": [
+            1396,
+            1416
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            16,
+            16
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            399,
+            126
+          ],
+          "keyed_graph_reads": [
+            248066,
+            70579
+          ],
+          "fresh_row_checks": [
+            94686,
+            22556
+          ],
+          "captured_records": [
+            6072,
+            6040
+          ],
+          "native_capture_attempts": [
+            35101,
+            7098
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            21,
+            21
+          ],
+          "partial_commits": [
+            24,
+            24
+          ],
+          "partial_written": [
+            25,
+            25
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            20,
+            20
+          ],
+          "graph_walks": [
+            427,
+            154
+          ],
+          "keyed_graph_reads": [
+            264493,
+            86920
+          ],
+          "fresh_row_checks": [
+            100356,
+            28196
+          ],
+          "captured_records": [
+            7977,
+            7935
+          ],
+          "native_capture_attempts": [
+            36497,
+            8514
+          ]
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "n": 2,
+        "open_visible_ms": 244.4795,
+        "close_response_ms": 107.54785,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          28411,
+          28982
+        ],
+        "open_work": {
+          "full_transactions": [
+            15,
+            15
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            72,
+            73
+          ],
+          "keyed_graph_reads": [
+            28411,
+            28982
+          ],
+          "fresh_row_checks": [
+            1131,
+            1125
+          ],
+          "captured_records": [
+            5688,
+            5658
+          ],
+          "native_capture_attempts": [
+            2227,
+            2320
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            5,
+            5
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            5,
+            5
+          ],
+          "graph_walks": [
+            28,
+            28
+          ],
+          "keyed_graph_reads": [
+            12652,
+            12586
+          ],
+          "fresh_row_checks": [
+            1895,
+            1885
+          ],
+          "captured_records": [
+            1905,
+            1895
+          ],
+          "native_capture_attempts": [
+            1394,
+            1410
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            16,
+            16
+          ],
+          "partial_commits": [
+            22,
+            22
+          ],
+          "partial_written": [
+            23,
+            23
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            15,
+            15
+          ],
+          "graph_walks": [
+            126,
+            126
+          ],
+          "keyed_graph_reads": [
+            50922,
+            50656
+          ],
+          "fresh_row_checks": [
+            2647,
+            2633
+          ],
+          "captured_records": [
+            6072,
+            6040
+          ],
+          "native_capture_attempts": [
+            7092,
+            7073
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            21,
+            21
+          ],
+          "partial_commits": [
+            24,
+            24
+          ],
+          "partial_written": [
+            25,
+            25
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            20,
+            20
+          ],
+          "graph_walks": [
+            154,
+            154
+          ],
+          "keyed_graph_reads": [
+            63574,
+            63242
+          ],
+          "fresh_row_checks": [
+            4542,
+            4518
+          ],
+          "captured_records": [
+            7977,
+            7935
+          ],
+          "native_capture_attempts": [
+            8486,
+            8483
+          ]
+        }
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "open_visible_ms": 227.39145000000002,
+        "close_response_ms": 114.6178,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          28268,
+          24835
+        ],
+        "open_work": {
+          "full_transactions": [
+            17,
+            17
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            46,
+            40
+          ],
+          "keyed_graph_reads": [
+            28268,
+            24835
+          ],
+          "fresh_row_checks": [
+            10583,
+            9484
+          ],
+          "captured_records": [
+            6468,
+            6502
+          ],
+          "native_capture_attempts": [
+            1864,
+            1521
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            4,
+            4
+          ],
+          "graph_walks": [
+            24,
+            24
+          ],
+          "keyed_graph_reads": [
+            13535,
+            13557
+          ],
+          "fresh_row_checks": [
+            4212,
+            4234
+          ],
+          "captured_records": [
+            1539,
+            1547
+          ],
+          "native_capture_attempts": [
+            1711,
+            1681
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            18,
+            18
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            93,
+            93
+          ],
+          "keyed_graph_reads": [
+            47890,
+            47954
+          ],
+          "fresh_row_checks": [
+            12115,
+            12179
+          ],
+          "captured_records": [
+            6856,
+            6892
+          ],
+          "native_capture_attempts": [
+            7617,
+            7598
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            22,
+            22
+          ],
+          "partial_commits": [
+            13,
+            13
+          ],
+          "partial_written": [
+            22,
+            22
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            21,
+            21
+          ],
+          "graph_walks": [
+            117,
+            117
+          ],
+          "keyed_graph_reads": [
+            61425,
+            61511
+          ],
+          "fresh_row_checks": [
+            16327,
+            16413
+          ],
+          "captured_records": [
+            8395,
+            8439
+          ],
+          "native_capture_attempts": [
+            9328,
+            9279
+          ]
+        }
+      },
+      {
+        "case": "scores",
+        "variant": "combined-field-entry",
+        "n": 2,
+        "open_visible_ms": 189.77605,
+        "close_response_ms": 111.63435000000001,
+        "main_graph_walks": [
+          0,
+          0
+        ],
+        "open_keyed_reads": [
+          19701,
+          18613
+        ],
+        "open_work": {
+          "full_transactions": [
+            17,
+            17
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            47,
+            46
+          ],
+          "keyed_graph_reads": [
+            19701,
+            18613
+          ],
+          "fresh_row_checks": [
+            1157,
+            1145
+          ],
+          "captured_records": [
+            6570,
+            6502
+          ],
+          "native_capture_attempts": [
+            1915,
+            1842
+          ]
+        },
+        "close_work": {
+          "full_transactions": [
+            4,
+            4
+          ],
+          "partial_commits": [
+            2,
+            2
+          ],
+          "partial_written": [
+            2,
+            2
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            4,
+            4
+          ],
+          "graph_walks": [
+            24,
+            24
+          ],
+          "keyed_graph_reads": [
+            11508,
+            11248
+          ],
+          "fresh_row_checks": [
+            1945,
+            1925
+          ],
+          "captured_records": [
+            1563,
+            1547
+          ],
+          "native_capture_attempts": [
+            1697,
+            1695
+          ]
+        },
+        "observed_open_work": {
+          "full_transactions": [
+            18,
+            18
+          ],
+          "partial_commits": [
+            11,
+            11
+          ],
+          "partial_written": [
+            20,
+            20
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            17,
+            17
+          ],
+          "graph_walks": [
+            93,
+            93
+          ],
+          "keyed_graph_reads": [
+            38251,
+            37305
+          ],
+          "fresh_row_checks": [
+            1546,
+            1530
+          ],
+          "captured_records": [
+            6964,
+            6892
+          ],
+          "native_capture_attempts": [
+            7614,
+            7613
+          ]
+        },
+        "whole_dialog_work": {
+          "full_transactions": [
+            22,
+            22
+          ],
+          "partial_commits": [
+            13,
+            13
+          ],
+          "partial_written": [
+            22,
+            22
+          ],
+          "partial_failures": [
+            0,
+            0
+          ],
+          "partial_link_rejects": [
+            21,
+            21
+          ],
+          "graph_walks": [
+            117,
+            117
+          ],
+          "keyed_graph_reads": [
+            49759,
+            48553
+          ],
+          "fresh_row_checks": [
+            3491,
+            3455
+          ],
+          "captured_records": [
+            8527,
+            8439
+          ],
+          "native_capture_attempts": [
+            9311,
+            9308
+          ]
+        }
+      }
+    ],
+    "qualification": "Visible desktop, occlusion-guarded capture. Complete controls require separate manual frame review; initial main response is not complete paint. Counts derived from the two source-instrumented keyed read sites plus validation loop."
+  },
+  "frames": {
+    "runs": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 750,
+        "previous_incomplete_ms": 672,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-1\\frames\\r1-f0000-t579.bmp",
+            "sha256": "61e23a3a5b3449eb0208095b3ca735300ebe54d4cf71337ad0f2b9356b854f55"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-1\\frames\\r1-f0001-t672.bmp",
+            "sha256": "0ca90d7cf1489ead82d9ab7b2384c21f8ab781a3a3297b1f396ba6e9d386a642"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-1\\frames\\r1-f0002-t750.bmp",
+            "sha256": "b3dc8f438d9566435300489e7fa3cfbaa6cde6dcfd6c9b4c30051772f560fd05"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-1\\frames\\r1-f0003-t797.bmp",
+            "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "first_complete_ms": 703,
+        "previous_incomplete_ms": 625,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-2\\frames\\r1-f0000-t515.bmp",
+            "sha256": "6afeccffae9b595671fee9a3618e23341a288c77d85e85593eba5bbd31544dc6"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-2\\frames\\r1-f0001-t625.bmp",
+            "sha256": "d4d0e3e917a59843aff5750e481b5a243dfa9232053306c64b1fc68ad638265e"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-2\\frames\\r1-f0002-t703.bmp",
+            "sha256": "b20e7ce93a89f094d7fd9975a06cbd77e235bf108e3871d2e7da65dec734477e"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-2\\frames\\r1-f0003-t765.bmp",
+            "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "first_complete_ms": 734,
+        "previous_incomplete_ms": 641,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-3\\frames\\r1-f0000-t563.bmp",
+            "sha256": "9e79e201b45f3cb5fd624e8d75ed91d60edb19620d11332d2c85a688fb730d8c"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-3\\frames\\r1-f0001-t641.bmp",
+            "sha256": "bde5e82db7b1e5b1ab1105517428e454b92d1e4cc4207cadafe932ef5f77cc4a"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-3\\frames\\r1-f0002-t734.bmp",
+            "sha256": "5996e08c451d5e71da019fd1564497635ecc29f718c188879ec96aff8d0bb522"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-sol-combined-visible-abba-3\\frames\\r1-f0003-t797.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 969,
+        "previous_incomplete_ms": 891,
+        "controls": 13,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-4\\frames\\r1-f0000-t719.bmp",
+            "sha256": "f85ec1adcff0250e4de370fafb6280d97d78da240bfc32ce1f0fb37fa7639ec8"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-4\\frames\\r1-f0001-t813.bmp",
+            "sha256": "8f28c6382dbc02c1c898d5511e383a50250af5e856aece9f1e08d1827b99114b"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-4\\frames\\r1-f0002-t891.bmp",
+            "sha256": "f2bd7663a1c4b2c04e71557575bfd2ec70bfda5449a01f41bf9ad0f4e5cc24cf"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-sol-combined-visible-abba-4\\frames\\r1-f0003-t969.bmp",
+            "sha256": "f68ef8adeecd694884fb42552b87200b6ba28777679548a727591169c35acec7"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 329,
+        "previous_incomplete_ms": 250,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-combined-visible-abba-1\\frames\\r1-f0000-t250.bmp",
+            "sha256": "79879f040e9fac2e930cc11a893279a6838fc1067581a8eb3d03e63e6d449401"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-combined-visible-abba-1\\frames\\r1-f0001-t329.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "first_complete_ms": 375,
+        "previous_incomplete_ms": 313,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-custom-combined-visible-abba-2\\frames\\r1-f0000-t313.bmp",
+            "sha256": "66ce232bd73914d4c8ee3a37bb2953944ee64e1e2c1b070cbcb7b5baaab7d535"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-custom-combined-visible-abba-2\\frames\\r1-f0001-t375.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "first_complete_ms": 312,
+        "previous_incomplete_ms": null,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-custom-combined-visible-abba-3\\frames\\r1-f0000-t312.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 297,
+        "previous_incomplete_ms": null,
+        "controls": 8,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-custom-combined-visible-abba-4\\frames\\r1-f0000-t297.bmp",
+            "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "first_complete_ms": 437,
+        "previous_incomplete_ms": 343,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-combined-visible-abba-1\\frames\\r1-f0000-t343.bmp",
+            "sha256": "88599d5ea15626451ea63f43b74d467b9ac0b11f1a46ae7de6629074690f71f7"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-combined-visible-abba-1\\frames\\r1-f0001-t437.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "scores",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "first_complete_ms": 328,
+        "previous_incomplete_ms": 250,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-scores-combined-visible-abba-2\\frames\\r1-f0000-t250.bmp",
+            "sha256": "95d61bebfa097041cbee5c683419facbf6899e865fbd005171cc66bbde533536"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-scores-combined-visible-abba-2\\frames\\r1-f0001-t328.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "scores",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "first_complete_ms": 266,
+        "previous_incomplete_ms": null,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-combined-field-entry-scores-combined-visible-abba-3\\frames\\r1-f0000-t266.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      },
+      {
+        "case": "scores",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "first_complete_ms": 328,
+        "previous_incomplete_ms": 250,
+        "controls": 12,
+        "frames": [
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-combined-visible-abba-4\\frames\\r1-f0000-t250.bmp",
+            "sha256": "95d61bebfa097041cbee5c683419facbf6899e865fbd005171cc66bbde533536"
+          },
+          {
+            "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-partial-fields-integrated-scores-combined-visible-abba-4\\frames\\r1-f0001-t328.bmp",
+            "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+          }
+        ],
+        "all_controls_clean_at_end": true
+      }
+    ],
+    "qualification": "All changed frames visually inspected including final frame. Complete-frame time is a sampled upper bound. First-capture completion has no prior incomplete bound. Custom OK and numeric edits present; all score records and buttons present."
+  },
+  "sol_600": {
+    "runs": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 1,
+        "population": 600,
+        "exit": 0,
+        "open": {
+          "wall_ms": 827.2553,
+          "thread_cpu_ms": 797,
+          "process_cpu_ms": 953
+        },
+        "close": {
+          "wall_ms": 334.5101,
+          "thread_cpu_ms": 328,
+          "process_cpu_ms": 328
+        },
+        "disappear": {
+          "wall_ms": 74.5944,
+          "thread_cpu_ms": 78,
+          "process_cpu_ms": 78
+        },
+        "ping": {
+          "wall_ms": 257.0995,
+          "thread_cpu_ms": 250,
+          "process_cpu_ms": 250
+        },
+        "open_work": {
+          "REUSE_acquisitions": 30,
+          "REUSE_rows": 18752,
+          "REUSE_graph_walks": 145,
+          "REUSE_lookups": 91756,
+          "VALIDATED_rows_checked": 79744,
+          "PARTIAL_commits": 48,
+          "PARTIAL_written": 51,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 6396,
+          "LOCAL_CHECK_fallbacks": 30
+        },
+        "close_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 9417,
+          "REUSE_graph_walks": 47,
+          "REUSE_lookups": 29942,
+          "VALIDATED_rows_checked": 20178,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3261,
+          "LOCAL_CHECK_fallbacks": 15
+        }
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 2,
+        "population": 600,
+        "exit": 0,
+        "open": {
+          "wall_ms": 860.1547,
+          "thread_cpu_ms": 781,
+          "process_cpu_ms": 969
+        },
+        "close": {
+          "wall_ms": 319.9609,
+          "thread_cpu_ms": 297,
+          "process_cpu_ms": 297
+        },
+        "disappear": {
+          "wall_ms": 76.0196,
+          "thread_cpu_ms": 63,
+          "process_cpu_ms": 63
+        },
+        "ping": {
+          "wall_ms": 242.0126,
+          "thread_cpu_ms": 234,
+          "process_cpu_ms": 234
+        },
+        "open_work": {
+          "REUSE_acquisitions": 29,
+          "REUSE_rows": 18118,
+          "REUSE_graph_walks": 150,
+          "REUSE_lookups": 94432,
+          "VALIDATED_rows_checked": 3778,
+          "PARTIAL_commits": 48,
+          "PARTIAL_written": 51,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 6825,
+          "LOCAL_CHECK_fallbacks": 29
+        },
+        "close_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 9417,
+          "REUSE_graph_walks": 46,
+          "REUSE_lookups": 29303,
+          "VALIDATED_rows_checked": 3165,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3367,
+          "LOCAL_CHECK_fallbacks": 15
+        }
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "index": 3,
+        "population": 600,
+        "exit": 0,
+        "open": {
+          "wall_ms": 767.2511,
+          "thread_cpu_ms": 593,
+          "process_cpu_ms": 797
+        },
+        "close": {
+          "wall_ms": 278.664,
+          "thread_cpu_ms": 250,
+          "process_cpu_ms": 250
+        },
+        "disappear": {
+          "wall_ms": 60.49,
+          "thread_cpu_ms": 46,
+          "process_cpu_ms": 47
+        },
+        "ping": {
+          "wall_ms": 216.4819,
+          "thread_cpu_ms": 204,
+          "process_cpu_ms": 203
+        },
+        "open_work": {
+          "REUSE_acquisitions": 29,
+          "REUSE_rows": 18135,
+          "REUSE_graph_walks": 145,
+          "REUSE_lookups": 91886,
+          "VALIDATED_rows_checked": 3778,
+          "PARTIAL_commits": 49,
+          "PARTIAL_written": 51,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 6461,
+          "LOCAL_CHECK_fallbacks": 29
+        },
+        "close_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 9417,
+          "REUSE_graph_walks": 46,
+          "REUSE_lookups": 29303,
+          "VALIDATED_rows_checked": 3165,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3346,
+          "LOCAL_CHECK_fallbacks": 15
+        }
+      },
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "index": 4,
+        "population": 600,
+        "exit": 0,
+        "open": {
+          "wall_ms": 866.0481,
+          "thread_cpu_ms": 766,
+          "process_cpu_ms": 1000
+        },
+        "close": {
+          "wall_ms": 333.2813,
+          "thread_cpu_ms": 313,
+          "process_cpu_ms": 313
+        },
+        "disappear": {
+          "wall_ms": 91.6727,
+          "thread_cpu_ms": 94,
+          "process_cpu_ms": 94
+        },
+        "ping": {
+          "wall_ms": 239.8583,
+          "thread_cpu_ms": 219,
+          "process_cpu_ms": 219
+        },
+        "open_work": {
+          "REUSE_acquisitions": 29,
+          "REUSE_rows": 18124,
+          "REUSE_graph_walks": 147,
+          "REUSE_lookups": 93123,
+          "VALIDATED_rows_checked": 79710,
+          "PARTIAL_commits": 48,
+          "PARTIAL_written": 52,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 6611,
+          "LOCAL_CHECK_fallbacks": 29
+        },
+        "close_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 9417,
+          "REUSE_graph_walks": 48,
+          "REUSE_lookups": 30581,
+          "VALIDATED_rows_checked": 20811,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3408,
+          "LOCAL_CHECK_fallbacks": 15
+        }
+      }
+    ],
+    "summary": [
+      {
+        "case": "sol",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "close_ms": 333.89570000000003,
+        "close_thread_cpu_ms": 320.5,
+        "disappear_ms": 83.13355,
+        "ping_ms": 248.4789
+      },
+      {
+        "case": "sol",
+        "variant": "combined-field-entry",
+        "n": 2,
+        "close_ms": 299.31245,
+        "close_thread_cpu_ms": 273.5,
+        "disappear_ms": 68.2548,
+        "ping_ms": 229.24725
+      }
+    ],
+    "qualification": "Private desktop, fixed 600 additional owned windows, NoCapture. Not complete paint evidence."
+  },
+  "custom_300": {
+    "runs": [
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 1,
+        "population": 300,
+        "exit": 0,
+        "open": {
+          "wall_ms": 286.7185,
+          "thread_cpu_ms": 218,
+          "process_cpu_ms": 390
+        },
+        "close": {
+          "wall_ms": 100.2591,
+          "thread_cpu_ms": 109,
+          "process_cpu_ms": 109
+        },
+        "disappear": {
+          "wall_ms": 39.9029,
+          "thread_cpu_ms": 46,
+          "process_cpu_ms": 47
+        },
+        "ping": {
+          "wall_ms": 58.2169,
+          "thread_cpu_ms": 63,
+          "process_cpu_ms": 62
+        },
+        "open_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 4756,
+          "REUSE_graph_walks": 67,
+          "REUSE_lookups": 21690,
+          "VALIDATED_rows_checked": 966,
+          "PARTIAL_commits": 22,
+          "PARTIAL_written": 25,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3001,
+          "LOCAL_CHECK_fallbacks": 15
+        },
+        "close_work": {
+          "REUSE_acquisitions": 6,
+          "REUSE_rows": 1947,
+          "REUSE_graph_walks": 28,
+          "REUSE_lookups": 9217,
+          "VALIDATED_rows_checked": 1635,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 2342,
+          "LOCAL_CHECK_fallbacks": 6
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 2,
+        "population": 300,
+        "exit": 0,
+        "open": {
+          "wall_ms": 226.0215,
+          "thread_cpu_ms": 187,
+          "process_cpu_ms": 375
+        },
+        "close": {
+          "wall_ms": 118.9061,
+          "thread_cpu_ms": 110,
+          "process_cpu_ms": 109
+        },
+        "disappear": {
+          "wall_ms": 61.9257,
+          "thread_cpu_ms": 63,
+          "process_cpu_ms": 63
+        },
+        "ping": {
+          "wall_ms": 55.2753,
+          "thread_cpu_ms": 47,
+          "process_cpu_ms": 46
+        },
+        "open_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 4760,
+          "REUSE_graph_walks": 72,
+          "REUSE_lookups": 23342,
+          "VALIDATED_rows_checked": 15080,
+          "PARTIAL_commits": 24,
+          "PARTIAL_written": 28,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3385,
+          "LOCAL_CHECK_fallbacks": 15
+        },
+        "close_work": {
+          "REUSE_acquisitions": 6,
+          "REUSE_rows": 1947,
+          "REUSE_graph_walks": 28,
+          "REUSE_lookups": 9217,
+          "VALIDATED_rows_checked": 4890,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 2360,
+          "LOCAL_CHECK_fallbacks": 6
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "index": 3,
+        "population": 300,
+        "exit": 0,
+        "open": {
+          "wall_ms": 236.5736,
+          "thread_cpu_ms": 188,
+          "process_cpu_ms": 390
+        },
+        "close": {
+          "wall_ms": 120.4432,
+          "thread_cpu_ms": 125,
+          "process_cpu_ms": 125
+        },
+        "disappear": {
+          "wall_ms": 41.241,
+          "thread_cpu_ms": 47,
+          "process_cpu_ms": 47
+        },
+        "ping": {
+          "wall_ms": 77.5029,
+          "thread_cpu_ms": 78,
+          "process_cpu_ms": 78
+        },
+        "open_work": {
+          "REUSE_acquisitions": 16,
+          "REUSE_rows": 5083,
+          "REUSE_graph_walks": 65,
+          "REUSE_lookups": 20945,
+          "VALIDATED_rows_checked": 13795,
+          "PARTIAL_commits": 24,
+          "PARTIAL_written": 26,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 2695,
+          "LOCAL_CHECK_fallbacks": 16
+        },
+        "close_work": {
+          "REUSE_acquisitions": 6,
+          "REUSE_rows": 1947,
+          "REUSE_graph_walks": 28,
+          "REUSE_lookups": 9217,
+          "VALIDATED_rows_checked": 4890,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 2324,
+          "LOCAL_CHECK_fallbacks": 6
+        }
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "index": 4,
+        "population": 300,
+        "exit": 0,
+        "open": {
+          "wall_ms": 228.3086,
+          "thread_cpu_ms": 219,
+          "process_cpu_ms": 375
+        },
+        "close": {
+          "wall_ms": 119.5478,
+          "thread_cpu_ms": 125,
+          "process_cpu_ms": 125
+        },
+        "disappear": {
+          "wall_ms": 43.2741,
+          "thread_cpu_ms": 47,
+          "process_cpu_ms": 47
+        },
+        "ping": {
+          "wall_ms": 74.8197,
+          "thread_cpu_ms": 78,
+          "process_cpu_ms": 78
+        },
+        "open_work": {
+          "REUSE_acquisitions": 15,
+          "REUSE_rows": 4760,
+          "REUSE_graph_walks": 74,
+          "REUSE_lookups": 23928,
+          "VALIDATED_rows_checked": 960,
+          "PARTIAL_commits": 25,
+          "PARTIAL_written": 28,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 3514,
+          "LOCAL_CHECK_fallbacks": 15
+        },
+        "close_work": {
+          "REUSE_acquisitions": 6,
+          "REUSE_rows": 1947,
+          "REUSE_graph_walks": 28,
+          "REUSE_lookups": 9189,
+          "VALIDATED_rows_checked": 1625,
+          "PARTIAL_commits": 2,
+          "PARTIAL_written": 2,
+          "PARTIAL_failures": 0,
+          "LOCAL_CHECK_captures": 2343,
+          "LOCAL_CHECK_fallbacks": 6
+        }
+      }
+    ],
+    "summary": [
+      {
+        "case": "custom",
+        "variant": "partial-fields-integrated",
+        "n": 2,
+        "close_ms": 119.67465,
+        "close_thread_cpu_ms": 117.5,
+        "disappear_ms": 51.583349999999996,
+        "ping_ms": 66.3891
+      },
+      {
+        "case": "custom",
+        "variant": "combined-field-entry",
+        "n": 2,
+        "close_ms": 109.90344999999999,
+        "close_thread_cpu_ms": 117.0,
+        "disappear_ms": 41.588499999999996,
+        "ping_ms": 66.5183
+      }
+    ],
+    "qualification": "Private desktop, fixed 300 additional owned windows, NoCapture. Not complete paint evidence."
+  },
+  "package": {
+    "components": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "D03054F95CF394EDEBBE491EDFD622EA5F3D831E148E9AABA713A987EAFEABB7",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "09856014940875D48ED7C8DF828BFB3E386FB25F8114D47FCFDEEEC14182C127"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "ED3CE801BB3885C7D33BD4A4500D6FAD5BBE44B18447F3B51CF980B0A3D93177",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "CE4AFD6E68892466D0B1878F258C09295A44F4E7DF50BBE3A8C6CE5EBB378780"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "FD819CD21EDE1CBD61CCD883068FBE6BBC6B714299CDADA7665CEF2FA6E2853A",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "1664D75479BC15C16888889D3AB39D018D43FE94B594024B8CB5E4F293D979CC"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "87064950B637F1F01DA3CBDB8637C5E83A102A59DA66C93E58E0EA3E44DCFEC7",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "2377D16728483510616D4B5BA960A04E33933B35695DC83F3950907F3088C950"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "D9839381AC27BFD754A413FCBDF598F41B3DA38AC30FDE8FC91C653AE1C7DE66",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "D0C1C93209FBD946345D65517F80A3A18AAE2C5FB6FEB8E10DBD7E466381E58A"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "9FC97C3BB45174EFF84A3FB681C2A34C5F432D19168A4FC914DF766CE37F12D0",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "D030C30E847B65FF62D6D9864BD6A386005F822A1845EEC0A7BCFDBEFBA30A22"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "0B57224E4C3854B78EFAECF930F710EC2612D734D99335A47546BAD00D0CD66C",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "6848E176A27E1F36F26882472C83B92E26EA5080EABB78669B70CECB08209816"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "BC29EEE296FF8097AB8AE1DD5FE22B84D5E48755B2300852DC5794E3865113C5",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "8BE8A573D8E30D9691E8C9F126341D5B42CDBBAF411D76F0A5AA6DE4762C8EFC"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "B1FE9D48FB23A400E5B49D7EB7EC0D797B62EA288C4BEE656FCDF9C4D65BC0CC",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "7A5C90F5D873B06AEC0B32A796DB7991981F21A31E19412999F62B483951FCED"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "F42C133290AF0AE6B2B75E060A6391F0ED93A21A4132875CDD405AB7EA63EE66",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "B95F540B8154C28DD48DAD0883A0BB11E1307FB7D305FF5332B61699963EDE43"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "5D1564D540A295AE51A3581CB73E9712FD227D80C8F2D2F4C00F9A094D0EB23E",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "FF910BA87B5246359E33806E03E77B49F42B10032FD52103B6EA45CE9D50A0BD"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "EC8028C7B80C1059D2AEFB11341C375963DD24323F8122B41B57BBA494F6E2EA",
+        "Machine": 332,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "39F8B8E94DAC3DE580559B30FFEDC27B8F90D642D6B56C08535E480C9D09E6C6"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "D7BDFA0AE288EB6A4018111C2BF8DFE00EB7C83FBD8638EDC6D052BF18589DA6",
+        "Machine": 34404,
+        "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+        "InputSha256": "2B9DA8A4D7E6A5E9C4AA452E744553AF7D27E3D4074EADDE4C639D5C260AA63A"
+      }
+    ],
+    "only_WOW32_changed": true
+  },
+  "artifacts": [
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\state.c",
+      "sha256": "4a683133ea4f59d92f3c85750b3e87afbf43989b22c26695136f84c02e5191bf"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\entry.c",
+      "sha256": "a0b27ede1b8008e110bffc843de8f8ef78c256135924addc20cc4491d1564b84"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\link.rsp",
+      "sha256": "921c2ae3cb591d3205cedb3deaa531626e409a9f059c1b6e366911a9e5956e2c"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\hypothesis.json",
+      "sha256": "8460546d0d28c80aeaec6bab459ed905299520e03ac950b4f3356850135bf09e"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\visible-runs.json",
+      "sha256": "a9f137fa45a4a88c30679feff390a8d13aa00162ed47d981c39024757c6d5e0c"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\visible-reviews.json",
+      "sha256": "379ed465be31a780cc2f8bfa3652a0438a8218cefd1569376ab4917c6a4bed5f"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\custom-population-runs.json",
+      "sha256": "3bce74747d761a0f8798d901d197b8db3729d4e433571a75b9ae252f679ec1de"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\custom-timings.json",
+      "sha256": "c3ff275e0e59aedea3e4c3d01467adb5244e1b55a0f083c667a4b24262ef2174"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\combined-field-entry\\registered-runs.json",
+      "sha256": "f460b0488d77e88272c35d43e4a40c0dce448db6884c468031a667f2b272bc3b"
+    }
+  ],
+  "matched_cost_diagnostic": {
+    "runs": [
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-field-cost-custom-cost-custom-pop-300-abba-1",
+        "seconds": 25.9730084,
+        "index": 1,
+        "variant": "field-cost",
+        "population": 300,
+        "case": "custom",
+        "exit": 0
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-combined-cost-custom-cost-custom-pop-300-abba-2",
+        "seconds": 26.4832439,
+        "index": 2,
+        "variant": "combined-cost",
+        "population": 300,
+        "case": "custom",
+        "exit": 0
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-combined-cost-custom-cost-custom-pop-300-abba-3",
+        "seconds": 27.1314314,
+        "index": 3,
+        "variant": "combined-cost",
+        "population": 300,
+        "case": "custom",
+        "exit": 0
+      },
+      {
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-field-cost-custom-cost-custom-pop-300-abba-4",
+        "seconds": 25.6830355,
+        "index": 4,
+        "variant": "field-cost",
+        "population": 300,
+        "case": "custom",
+        "exit": 0
+      }
+    ],
+    "timings": {
+      "runs": [
+        {
+          "variant": "field-cost",
+          "index": 1,
+          "open_ms": 236.5224,
+          "thread_cpu_ms": 156,
+          "process_cpu_ms": 313,
+          "costs": [
+            {
+              "kind": "native_capture",
+              "calls": 3278,
+              "items": 3278,
+              "inclusive_ms": 21.6249
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "items": 4760,
+              "inclusive_ms": 0.22
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "items": 138,
+              "inclusive_ms": 36.3948
+            },
+            {
+              "kind": "refresh",
+              "calls": 180,
+              "items": 198,
+              "inclusive_ms": 97.1518
+            },
+            {
+              "kind": "commit",
+              "calls": 180,
+              "items": 7669,
+              "inclusive_ms": 47.1624
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 111,
+              "items": 111,
+              "inclusive_ms": 60.2819
+            }
+          ],
+          "before_state": {
+            "sequence": 246,
+            "reserved": 0
+          },
+          "visible_state": {
+            "sequence": 829,
+            "reserved": 0
+          },
+          "painted_state": {
+            "sequence": 1660,
+            "reserved": 0
+          },
+          "observed_costs": [
+            {
+              "kind": "native_capture",
+              "calls": 11098,
+              "inclusive_ms": 52.4302
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "inclusive_ms": 0.22
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "inclusive_ms": 36.3948
+            },
+            {
+              "kind": "refresh",
+              "calls": 521,
+              "inclusive_ms": 208.4823
+            },
+            {
+              "kind": "commit",
+              "calls": 521,
+              "inclusive_ms": 102.7436
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 186,
+              "inclusive_ms": 111.48
+            }
+          ]
+        },
+        {
+          "variant": "combined-cost",
+          "index": 2,
+          "open_ms": 237.2692,
+          "thread_cpu_ms": 218,
+          "process_cpu_ms": 375,
+          "costs": [
+            {
+              "kind": "native_capture",
+              "calls": 3883,
+              "items": 3883,
+              "inclusive_ms": 25.9569
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "items": 4762,
+              "inclusive_ms": 0.2336
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "items": 138,
+              "inclusive_ms": 42.236
+            },
+            {
+              "kind": "refresh",
+              "calls": 207,
+              "items": 227,
+              "inclusive_ms": 103.5826
+            },
+            {
+              "kind": "commit",
+              "calls": 207,
+              "items": 8310,
+              "inclusive_ms": 47.5702
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 80,
+              "items": 80,
+              "inclusive_ms": 56.1916
+            }
+          ],
+          "before_state": {
+            "sequence": 246,
+            "reserved": 0
+          },
+          "visible_state": {
+            "sequence": 820,
+            "reserved": 0
+          },
+          "painted_state": {
+            "sequence": 1554,
+            "reserved": 0
+          },
+          "observed_costs": [
+            {
+              "kind": "native_capture",
+              "calls": 11105,
+              "inclusive_ms": 58.397
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "inclusive_ms": 0.2336
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "inclusive_ms": 42.236
+            },
+            {
+              "kind": "refresh",
+              "calls": 521,
+              "inclusive_ms": 216.3696
+            },
+            {
+              "kind": "commit",
+              "calls": 521,
+              "inclusive_ms": 102.3727
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 133,
+              "inclusive_ms": 97.9194
+            }
+          ]
+        },
+        {
+          "variant": "combined-cost",
+          "index": 3,
+          "open_ms": 226.6653,
+          "thread_cpu_ms": 219,
+          "process_cpu_ms": 375,
+          "costs": [
+            {
+              "kind": "native_capture",
+              "calls": 3121,
+              "items": 3121,
+              "inclusive_ms": 21.2788
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "items": 4762,
+              "inclusive_ms": 0.2287
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "items": 138,
+              "inclusive_ms": 38.7668
+            },
+            {
+              "kind": "refresh",
+              "calls": 173,
+              "items": 187,
+              "inclusive_ms": 97.4351
+            },
+            {
+              "kind": "commit",
+              "calls": 173,
+              "items": 7528,
+              "inclusive_ms": 46.9712
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 68,
+              "items": 68,
+              "inclusive_ms": 52.5209
+            }
+          ],
+          "before_state": {
+            "sequence": 246,
+            "reserved": 0
+          },
+          "visible_state": {
+            "sequence": 729,
+            "reserved": 0
+          },
+          "painted_state": {
+            "sequence": 1554,
+            "reserved": 0
+          },
+          "observed_costs": [
+            {
+              "kind": "native_capture",
+              "calls": 11125,
+              "inclusive_ms": 57.8413
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "inclusive_ms": 0.2287
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "inclusive_ms": 38.7668
+            },
+            {
+              "kind": "refresh",
+              "calls": 521,
+              "inclusive_ms": 224.857
+            },
+            {
+              "kind": "commit",
+              "calls": 521,
+              "inclusive_ms": 113.3625
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 133,
+              "inclusive_ms": 102.6268
+            }
+          ]
+        },
+        {
+          "variant": "field-cost",
+          "index": 4,
+          "open_ms": 301.3086,
+          "thread_cpu_ms": 156,
+          "process_cpu_ms": 375,
+          "costs": [
+            {
+              "kind": "native_capture",
+              "calls": 3369,
+              "items": 3369,
+              "inclusive_ms": 51.3211
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "items": 4788,
+              "inclusive_ms": 0.2514
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "items": 138,
+              "inclusive_ms": 55.8669
+            },
+            {
+              "kind": "refresh",
+              "calls": 173,
+              "items": 190,
+              "inclusive_ms": 155.8361
+            },
+            {
+              "kind": "commit",
+              "calls": 173,
+              "items": 7803,
+              "inclusive_ms": 73.4378
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 105,
+              "items": 105,
+              "inclusive_ms": 56.6402
+            }
+          ],
+          "before_state": {
+            "sequence": 246,
+            "reserved": 0
+          },
+          "visible_state": {
+            "sequence": 802,
+            "reserved": 0
+          },
+          "painted_state": {
+            "sequence": 1618,
+            "reserved": 0
+          },
+          "observed_costs": [
+            {
+              "kind": "native_capture",
+              "calls": 11097,
+              "inclusive_ms": 112.0491
+            },
+            {
+              "kind": "normalize",
+              "calls": 15,
+              "inclusive_ms": 0.2514
+            },
+            {
+              "kind": "full_project",
+              "calls": 15,
+              "inclusive_ms": 55.8669
+            },
+            {
+              "kind": "refresh",
+              "calls": 509,
+              "inclusive_ms": 321.176
+            },
+            {
+              "kind": "commit",
+              "calls": 509,
+              "inclusive_ms": 152.1986
+            },
+            {
+              "kind": "client_materialization",
+              "calls": 177,
+              "inclusive_ms": 107.3222
+            }
+          ]
+        }
+      ],
+      "limits": "Inclusive timings; do not sum nested kinds. Timers add overhead; compare only matched diagnostic variants. Counters cover completed calls at snapshot, sequence parity retained."
+    },
+    "packages": [
+      {
+        "variant": "field-cost",
+        "images": [
+          {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "D03054F95CF394EDEBBE491EDFD622EA5F3D831E148E9AABA713A987EAFEABB7",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "09856014940875D48ED7C8DF828BFB3E386FB25F8114D47FCFDEEEC14182C127"
+          },
+          {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "ED3CE801BB3885C7D33BD4A4500D6FAD5BBE44B18447F3B51CF980B0A3D93177",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "CE4AFD6E68892466D0B1878F258C09295A44F4E7DF50BBE3A8C6CE5EBB378780"
+          },
+          {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "FD819CD21EDE1CBD61CCD883068FBE6BBC6B714299CDADA7665CEF2FA6E2853A",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "1664D75479BC15C16888889D3AB39D018D43FE94B594024B8CB5E4F293D979CC"
+          },
+          {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "87064950B637F1F01DA3CBDB8637C5E83A102A59DA66C93E58E0EA3E44DCFEC7",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "2377D16728483510616D4B5BA960A04E33933B35695DC83F3950907F3088C950"
+          },
+          {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "D9839381AC27BFD754A413FCBDF598F41B3DA38AC30FDE8FC91C653AE1C7DE66",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "D0C1C93209FBD946345D65517F80A3A18AAE2C5FB6FEB8E10DBD7E466381E58A"
+          },
+          {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "9FC97C3BB45174EFF84A3FB681C2A34C5F432D19168A4FC914DF766CE37F12D0",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "D030C30E847B65FF62D6D9864BD6A386005F822A1845EEC0A7BCFDBEFBA30A22"
+          },
+          {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "0B57224E4C3854B78EFAECF930F710EC2612D734D99335A47546BAD00D0CD66C",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "6848E176A27E1F36F26882472C83B92E26EA5080EABB78669B70CECB08209816"
+          },
+          {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "BC29EEE296FF8097AB8AE1DD5FE22B84D5E48755B2300852DC5794E3865113C5",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "8BE8A573D8E30D9691E8C9F126341D5B42CDBBAF411D76F0A5AA6DE4762C8EFC"
+          },
+          {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "B1FE9D48FB23A400E5B49D7EB7EC0D797B62EA288C4BEE656FCDF9C4D65BC0CC",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "7A5C90F5D873B06AEC0B32A796DB7991981F21A31E19412999F62B483951FCED"
+          },
+          {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "5ABB5D210F1E811B224D60B7740E230F6C140ECD373C792AD9DDB91136FABF05",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "339F8EDBD77A899574252A09424B92C37ECE7823C1BA899DC1001F16B83D9801"
+          },
+          {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "5D1564D540A295AE51A3581CB73E9712FD227D80C8F2D2F4C00F9A094D0EB23E",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "FF910BA87B5246359E33806E03E77B49F42B10032FD52103B6EA45CE9D50A0BD"
+          },
+          {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "EC8028C7B80C1059D2AEFB11341C375963DD24323F8122B41B57BBA494F6E2EA",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "39F8B8E94DAC3DE580559B30FFEDC27B8F90D642D6B56C08535E480C9D09E6C6"
+          },
+          {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "D7BDFA0AE288EB6A4018111C2BF8DFE00EB7C83FBD8638EDC6D052BF18589DA6",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "2B9DA8A4D7E6A5E9C4AA452E744553AF7D27E3D4074EADDE4C639D5C260AA63A"
+          }
+        ]
+      },
+      {
+        "variant": "combined-cost",
+        "images": [
+          {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "D03054F95CF394EDEBBE491EDFD622EA5F3D831E148E9AABA713A987EAFEABB7",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "09856014940875D48ED7C8DF828BFB3E386FB25F8114D47FCFDEEEC14182C127"
+          },
+          {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "ED3CE801BB3885C7D33BD4A4500D6FAD5BBE44B18447F3B51CF980B0A3D93177",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "CE4AFD6E68892466D0B1878F258C09295A44F4E7DF50BBE3A8C6CE5EBB378780"
+          },
+          {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "FD819CD21EDE1CBD61CCD883068FBE6BBC6B714299CDADA7665CEF2FA6E2853A",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "1664D75479BC15C16888889D3AB39D018D43FE94B594024B8CB5E4F293D979CC"
+          },
+          {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "87064950B637F1F01DA3CBDB8637C5E83A102A59DA66C93E58E0EA3E44DCFEC7",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "2377D16728483510616D4B5BA960A04E33933B35695DC83F3950907F3088C950"
+          },
+          {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "D9839381AC27BFD754A413FCBDF598F41B3DA38AC30FDE8FC91C653AE1C7DE66",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "D0C1C93209FBD946345D65517F80A3A18AAE2C5FB6FEB8E10DBD7E466381E58A"
+          },
+          {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "9FC97C3BB45174EFF84A3FB681C2A34C5F432D19168A4FC914DF766CE37F12D0",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "D030C30E847B65FF62D6D9864BD6A386005F822A1845EEC0A7BCFDBEFBA30A22"
+          },
+          {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "0B57224E4C3854B78EFAECF930F710EC2612D734D99335A47546BAD00D0CD66C",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "6848E176A27E1F36F26882472C83B92E26EA5080EABB78669B70CECB08209816"
+          },
+          {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "BC29EEE296FF8097AB8AE1DD5FE22B84D5E48755B2300852DC5794E3865113C5",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "8BE8A573D8E30D9691E8C9F126341D5B42CDBBAF411D76F0A5AA6DE4762C8EFC"
+          },
+          {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "B1FE9D48FB23A400E5B49D7EB7EC0D797B62EA288C4BEE656FCDF9C4D65BC0CC",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "7A5C90F5D873B06AEC0B32A796DB7991981F21A31E19412999F62B483951FCED"
+          },
+          {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "DD812DF145A2C0DDFC0FA19C93024CF15DCA629CD6D5CE595F7FC75F313E3A1B",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "C26D903AEC9B35BE0B64E91751A84B4134EC924E3B1D60660548EF37D6480E51"
+          },
+          {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "5D1564D540A295AE51A3581CB73E9712FD227D80C8F2D2F4C00F9A094D0EB23E",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "FF910BA87B5246359E33806E03E77B49F42B10032FD52103B6EA45CE9D50A0BD"
+          },
+          {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "EC8028C7B80C1059D2AEFB11341C375963DD24323F8122B41B57BBA494F6E2EA",
+            "Machine": 332,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "39F8B8E94DAC3DE580559B30FFEDC27B8F90D642D6B56C08535E480C9D09E6C6"
+          },
+          {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "D7BDFA0AE288EB6A4018111C2BF8DFE00EB7C83FBD8638EDC6D052BF18589DA6",
+            "Machine": 34404,
+            "PackageId": "A586C684-F552-4BB3-A482-81F87219378B",
+            "InputSha256": "2B9DA8A4D7E6A5E9C4AA452E744553AF7D27E3D4074EADDE4C639D5C260AA63A"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\object.c",
+        "sha256": "819307779dd9c7e6ba98194e922107093ed797d89ffca144f0f6277fdffba3f2"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\borrow.c",
+        "sha256": "e59f3aaefdf3902f0d9e05718fd6065aac29613353af433ba6c6d15fc0f731a1"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\timeline-probe.c",
+        "sha256": "472a93ee5f6f66c44c97f97c6af37d875bc71bab7a495304c91169ed98b39160"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\cost-timings.json",
+        "sha256": "ea5734bad2d696b723c5f45222fd85ef1fee480291f337ec7f107cf6f20cff1c"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\custom-population-runs.json",
+        "sha256": "97550509e62b1313c0b3c6da46b757d6e97da4cd44c310af982ae15734557d7f"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\field-cost\\link.rsp",
+        "sha256": "0c41e1c65274415f67a94fa72c38757dd38fd805382595c66a411b22d3c16a0a"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\combined-cost\\link.rsp",
+        "sha256": "07c1914b0627238f6a541e818e2cab32c79de94f7d07ba35650918c5da693d5a"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\probe.exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      },
+      {
+        "path": "build\\base-advance-fd6871d65\\combined-field-entry\\cost\\matrix.exit.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+      }
+    ],
+    "retained_failures": [
+      "Preparation rejected slash-form object path; corrected matching without changing source semantics.",
+      "First probe build failed because native data header preceded windows.h; DLLs linked, probe corrected and passed."
+    ],
+    "interpretation": "No stable extra refresh count established. Inclusive diagnostic costs are not disjoint CPU attribution, and mid-stack visible snapshots omit active calls. This does not prove a causal explanation for prior Custom slowdown."
+  }
+}

@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <string.h>
 static unsigned errors, callbacks, nested, rejected, destroyed, vetoed, name_messages;
+/* Observe native HWND encoding independently of the statically linked XP
+ * IsWindowUnicode, which reads the original borrowed client view. */
+static BOOL (WINAPI *native_is_window_unicode)(HWND);
 static wow_class_lookup_context context;
 static ATOM atom;
 static HINSTANCE instance;
@@ -462,7 +465,7 @@ static void verify_counted_dialog_creation(void)
         {
             int length = GetWindowTextW(window, actual, ARRAYSIZE(actual));
             fprintf(stderr, "WOW_COUNTED_TITLE case=%u length=%d text=%04x,%04x,%04x,%04x unicode=%d\n",
-                i, length, actual[0], actual[1], actual[2], actual[3], IsWindowUnicode(window));
+                i, length, actual[0], actual[1], actual[2], actual[3], native_is_window_unicode(window));
             CHECK(length == 2);
         }
         CHECK(actual[0] == L'A' && actual[1] == L'B' && actual[2] == 0);
@@ -667,7 +670,7 @@ static void verify_dialog_enrollment_target(void)
     request.style = WS_CHILD;
     for (held = 0; held < 2; ++held) {
         DWORD before = (DWORD)GetWindowLongA(child, GWL_WNDPROC);
-        BOOL unicode_before = IsWindowUnicode(child);
+        BOOL unicode_before = native_is_window_unicode(child);
         CHECK(runtime && !runtime->exclusive_held);
         if (held) CHECK(wow_user_runtime_enter(runtime));
         CHECK(wow_window_creation_enroll_internal(wow_fixture_creation_owner(&context),
@@ -691,9 +694,9 @@ static void verify_dialog_enrollment_target(void)
         CHECK(runtime->exclusive_held == (BOOL)held);
         CHECK(GetPropW(child, L"NTVDM.WOW.WindowWords") == NULL);
         fprintf(stderr, "WOW_IMPLICIT_DIALOG_ROLLBACK held=%u after=%08lx unicode=%d\n",
-            held, (DWORD)GetWindowLongA(child, GWL_WNDPROC), IsWindowUnicode(child));
+            held, (DWORD)GetWindowLongA(child, GWL_WNDPROC), native_is_window_unicode(child));
         CHECK((DWORD)GetWindowLongA(child, GWL_WNDPROC) == before);
-        CHECK(IsWindowUnicode(child) == unicode_before);
+        CHECK(native_is_window_unicode(child) == unicode_before);
         if (held) CHECK(wow_user_runtime_leave(runtime));
         {
             WCHAR title[32] = {0};
@@ -934,6 +937,10 @@ int __cdecl main(void)
     UNICODE_STRING captured_name;
     HWND window;
     ULONG slot;
+    native_is_window_unicode = (BOOL (WINAPI *)(HWND))GetProcAddress(
+        GetModuleHandleW(L"user32.dll"), "IsWindowUnicode");
+    CHECK(native_is_window_unicode != NULL);
+    if (!native_is_window_unicode) return 3;
     /* Same controlled task setup as the CCPU callback-borrow fixture. Native
      * menu publication requires a task identity even with no attached menu.
      * This is not execution of original guest instructions. */

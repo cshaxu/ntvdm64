@@ -1,0 +1,93 @@
+[
+  {
+    "case": "window-borrow",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "CA6A4925F5033C3E79365309813C3A0B9AA5B8549A5EF0F0EAEAC9E04E508DB0",
+    "timeout": false
+  },
+  {
+    "case": "graph-snapshot",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "4D45BAD67A03309D210AE4A1C745FC07AC418B7C8703535202712BDC931F4156",
+    "timeout": false
+  },
+  {
+    "case": "standard-class",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "67A8C78DD090034C32E0B438E6B0B5C7CB032F6979FAB36D0BD24F4F0AE57151",
+    "timeout": false
+  },
+  {
+    "case": "class-procedure",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "1AD8C729BA5B19D3EC3DA708D3201666D96DD2A27BB94172EC3AD49F5E5DBA10",
+    "timeout": false
+  },
+  {
+    "case": "native-creation",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "2BCF1BA7B183CA9ADB55F31168E46C89E54F3C47039B1749EC4FB2AC4BE7B90A",
+    "timeout": false
+  },
+  {
+    "case": "creation-unwind",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "5DD64761E1183EE4E2734436A80CAAF8016E4C711C51AE5DE328B8D1E9261F7A",
+    "timeout": false
+  },
+  {
+    "case": "window-reclaim",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "1B62146018615F80FD358611E2893EE89FF36CFF84D537CFCC773722934EFFD6",
+    "timeout": false
+  },
+  {
+    "case": "original-modal",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "6A97B0F97B84E535AC069785908A8C0EA5718F59822E2876B6A07538570F5A96",
+    "timeout": false
+  },
+  {
+    "case": "initial-publication",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "820758B1B9F3C94131BA11339B5428C446ED29F2704DE5A64115294AD1633B0C",
+    "timeout": false
+  },
+  {
+    "case": "dialog-lifecycle",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "4748266D3227F97789D9F157C126DD957A4CE2D1C8552D6C7A94C1FFAE884524",
+    "timeout": false
+  },
+  {
+    "case": "terminal-schedule",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "9C473445E1C3A5B91092E5C46390C4D43FA1250F09783FE1A0085B3F29A28031",
+    "timeout": false
+  },
+  {
+    "case": "callback-graph",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "C00819446C47D6FBF692CE40911913D219BB6F981E78D59D014BF71BCADECC08",
+    "timeout": false
+  },
+  {
+    "case": "hook-graph",
+    "exit": 0,
+    "variant": "formal",
+    "sha256": "4E2259A08BDC13277C6D3EED98F327526ED198B7EFB9AFA1903F685EF082C4DA",
+    "timeout": false
+  }
+]

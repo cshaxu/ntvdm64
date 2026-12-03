@@ -1,0 +1,771 @@
+{
+  "runs": [
+    {
+      "case": "sol-pop-150",
+      "variant": "graph-demand-integrated",
+      "index": 1,
+      "open_visible_ms": 536.123,
+      "close_response_ms": 128.3632,
+      "main_responsive_ms": 1998.5062,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 2846,
+        "native_capture_attempts": 394
+      },
+      "open_counters": {
+        "graph_walks": 144,
+        "keyed_graph_reads": 47748,
+        "fresh_row_checks": 22383,
+        "captured_records": 13747,
+        "native_capture_attempts": 5365
+      },
+      "close_counters": {
+        "graph_walks": 47,
+        "keyed_graph_reads": 14427,
+        "fresh_row_checks": 5778,
+        "captured_records": 3050,
+        "native_capture_attempts": 3637
+      },
+      "observed_open_counters": {
+        "graph_walks": 353,
+        "keyed_graph_reads": 95372,
+        "fresh_row_checks": 31899,
+        "captured_records": 13747,
+        "native_capture_attempts": 35206
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 400,
+        "keyed_graph_reads": 109799,
+        "fresh_row_checks": 37677,
+        "captured_records": 16797,
+        "native_capture_attempts": 38843
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-graph-demand-integrated-sol-entry-pop-150-abba-1"
+    },
+    {
+      "case": "sol-pop-150",
+      "variant": "entry-single",
+      "index": 2,
+      "open_visible_ms": 573.5212,
+      "close_response_ms": 122.1196,
+      "main_responsive_ms": 1992.5208,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 2518,
+        "native_capture_attempts": 394
+      },
+      "open_counters": {
+        "graph_walks": 147,
+        "keyed_graph_reads": 26965,
+        "fresh_row_checks": 1078,
+        "captured_records": 13477,
+        "native_capture_attempts": 5587
+      },
+      "close_counters": {
+        "graph_walks": 46,
+        "keyed_graph_reads": 9242,
+        "fresh_row_checks": 915,
+        "captured_records": 3033,
+        "native_capture_attempts": 3312
+      },
+      "observed_open_counters": {
+        "graph_walks": 354,
+        "keyed_graph_reads": 67042,
+        "fresh_row_checks": 3274,
+        "captured_records": 13477,
+        "native_capture_attempts": 35109
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 400,
+        "keyed_graph_reads": 76284,
+        "fresh_row_checks": 4189,
+        "captured_records": 16510,
+        "native_capture_attempts": 38421
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-entry-single-sol-entry-pop-150-abba-2"
+    },
+    {
+      "case": "sol-pop-150",
+      "variant": "entry-single",
+      "index": 3,
+      "open_visible_ms": 614.4799,
+      "close_response_ms": 169.8746,
+      "main_responsive_ms": 2414.1133,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 2518,
+        "native_capture_attempts": 394
+      },
+      "open_counters": {
+        "graph_walks": 145,
+        "keyed_graph_reads": 26636,
+        "fresh_row_checks": 1078,
+        "captured_records": 13325,
+        "native_capture_attempts": 5548
+      },
+      "close_counters": {
+        "graph_walks": 47,
+        "keyed_graph_reads": 9242,
+        "fresh_row_checks": 732,
+        "captured_records": 3033,
+        "native_capture_attempts": 3373
+      },
+      "observed_open_counters": {
+        "graph_walks": 355,
+        "keyed_graph_reads": 67445,
+        "fresh_row_checks": 3457,
+        "captured_records": 13325,
+        "native_capture_attempts": 35725
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 402,
+        "keyed_graph_reads": 76687,
+        "fresh_row_checks": 4189,
+        "captured_records": 16358,
+        "native_capture_attempts": 39098
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-entry-single-sol-entry-pop-150-abba-3"
+    },
+    {
+      "case": "sol-pop-150",
+      "variant": "graph-demand-integrated",
+      "index": 4,
+      "open_visible_ms": 637.4338,
+      "close_response_ms": 156.1809,
+      "main_responsive_ms": 2225.0112,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 2518,
+        "native_capture_attempts": 394
+      },
+      "open_counters": {
+        "graph_walks": 150,
+        "keyed_graph_reads": 48923,
+        "fresh_row_checks": 22513,
+        "captured_records": 13466,
+        "native_capture_attempts": 6061
+      },
+      "close_counters": {
+        "graph_walks": 46,
+        "keyed_graph_reads": 14288,
+        "fresh_row_checks": 5961,
+        "captured_records": 3033,
+        "native_capture_attempts": 3326
+      },
+      "observed_open_counters": {
+        "graph_walks": 356,
+        "keyed_graph_reads": 95771,
+        "fresh_row_checks": 31663,
+        "captured_records": 13466,
+        "native_capture_attempts": 35699
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 402,
+        "keyed_graph_reads": 110059,
+        "fresh_row_checks": 37624,
+        "captured_records": 16499,
+        "native_capture_attempts": 39025
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-graph-demand-integrated-sol-entry-pop-150-abba-4"
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "graph-demand-integrated",
+      "index": 1,
+      "open_visible_ms": 1127.2868,
+      "close_response_ms": 283.8454,
+      "main_responsive_ms": 4754.6116,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 10334,
+        "native_capture_attempts": 383
+      },
+      "open_counters": {
+        "graph_walks": 149,
+        "keyed_graph_reads": 173807,
+        "fresh_row_checks": 79797,
+        "captured_records": 48965,
+        "native_capture_attempts": 6402
+      },
+      "close_counters": {
+        "graph_walks": 46,
+        "keyed_graph_reads": 50114,
+        "fresh_row_checks": 20811,
+        "captured_records": 10700,
+        "native_capture_attempts": 3313
+      },
+      "observed_open_counters": {
+        "graph_walks": 356,
+        "keyed_graph_reads": 338840,
+        "fresh_row_checks": 112080,
+        "captured_records": 48965,
+        "native_capture_attempts": 36040
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 402,
+        "keyed_graph_reads": 388954,
+        "fresh_row_checks": 132891,
+        "captured_records": 59665,
+        "native_capture_attempts": 39353
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-graph-demand-integrated-sol-entry-pop-600-abba-1"
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "entry-single",
+      "index": 2,
+      "open_visible_ms": 1119.8666,
+      "close_response_ms": 378.3542,
+      "main_responsive_ms": 4511.3735,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 9718,
+        "native_capture_attempts": 373
+      },
+      "open_counters": {
+        "graph_walks": 145,
+        "keyed_graph_reads": 95708,
+        "fresh_row_checks": 3778,
+        "captured_records": 49505,
+        "native_capture_attempts": 5965
+      },
+      "close_counters": {
+        "graph_walks": 47,
+        "keyed_graph_reads": 32474,
+        "fresh_row_checks": 2532,
+        "captured_records": 10683,
+        "native_capture_attempts": 3347
+      },
+      "observed_open_counters": {
+        "graph_walks": 355,
+        "keyed_graph_reads": 238127,
+        "fresh_row_checks": 12007,
+        "captured_records": 49505,
+        "native_capture_attempts": 36096
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 402,
+        "keyed_graph_reads": 270601,
+        "fresh_row_checks": 14539,
+        "captured_records": 60188,
+        "native_capture_attempts": 39443
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-entry-single-sol-entry-pop-600-abba-2"
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "entry-single",
+      "index": 3,
+      "open_visible_ms": 964.4118,
+      "close_response_ms": 398.9183,
+      "main_responsive_ms": 4744.0142,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 9718,
+        "native_capture_attempts": 382
+      },
+      "open_counters": {
+        "graph_walks": 132,
+        "keyed_graph_reads": 88010,
+        "fresh_row_checks": 4411,
+        "captured_records": 39384,
+        "native_capture_attempts": 5409
+      },
+      "close_counters": {
+        "graph_walks": 47,
+        "keyed_graph_reads": 32474,
+        "fresh_row_checks": 2532,
+        "captured_records": 10683,
+        "native_capture_attempts": 3272
+      },
+      "observed_open_counters": {
+        "graph_walks": 340,
+        "keyed_graph_reads": 229151,
+        "fresh_row_checks": 12640,
+        "captured_records": 39384,
+        "native_capture_attempts": 35337
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 387,
+        "keyed_graph_reads": 261625,
+        "fresh_row_checks": 15172,
+        "captured_records": 50067,
+        "native_capture_attempts": 38609
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-entry-single-sol-entry-pop-600-abba-3"
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "graph-demand-integrated",
+      "index": 4,
+      "open_visible_ms": 1000.5823,
+      "close_response_ms": 297.3383,
+      "main_responsive_ms": 4743.6642,
+      "main_counters": {
+        "graph_walks": 0,
+        "keyed_graph_reads": 0,
+        "fresh_row_checks": 0,
+        "captured_records": 10334,
+        "native_capture_attempts": 382
+      },
+      "open_counters": {
+        "graph_walks": 129,
+        "keyed_graph_reads": 153857,
+        "fresh_row_checks": 72175,
+        "captured_records": 39447,
+        "native_capture_attempts": 5081
+      },
+      "close_counters": {
+        "graph_walks": 46,
+        "keyed_graph_reads": 50114,
+        "fresh_row_checks": 20811,
+        "captured_records": 10700,
+        "native_capture_attempts": 3298
+      },
+      "observed_open_counters": {
+        "graph_walks": 339,
+        "keyed_graph_reads": 320330,
+        "fresh_row_checks": 104458,
+        "captured_records": 39447,
+        "native_capture_attempts": 34922
+      },
+      "whole_dialog_counters": {
+        "graph_walks": 385,
+        "keyed_graph_reads": 370444,
+        "fresh_row_checks": 125269,
+        "captured_records": 50147,
+        "native_capture_attempts": 38220
+      },
+      "source": "build/wow-dialog-candidates-20261202/fd6871d65-graph-demand-integrated-sol-entry-pop-600-abba-4"
+    }
+  ],
+  "summary": [
+    {
+      "case": "sol-pop-150",
+      "variant": "graph-demand-integrated",
+      "n": 2,
+      "open_visible_ms": 586.7784,
+      "close_response_ms": 142.27205,
+      "main_graph_walks": [
+        0,
+        0
+      ],
+      "open_keyed_reads": [
+        47748,
+        48923
+      ],
+      "open_work": {
+        "graph_walks": [
+          144,
+          150
+        ],
+        "keyed_graph_reads": [
+          47748,
+          48923
+        ],
+        "fresh_row_checks": [
+          22383,
+          22513
+        ],
+        "captured_records": [
+          13747,
+          13466
+        ],
+        "native_capture_attempts": [
+          5365,
+          6061
+        ]
+      },
+      "close_work": {
+        "graph_walks": [
+          47,
+          46
+        ],
+        "keyed_graph_reads": [
+          14427,
+          14288
+        ],
+        "fresh_row_checks": [
+          5778,
+          5961
+        ],
+        "captured_records": [
+          3050,
+          3033
+        ],
+        "native_capture_attempts": [
+          3637,
+          3326
+        ]
+      },
+      "observed_open_work": {
+        "graph_walks": [
+          353,
+          356
+        ],
+        "keyed_graph_reads": [
+          95372,
+          95771
+        ],
+        "fresh_row_checks": [
+          31899,
+          31663
+        ],
+        "captured_records": [
+          13747,
+          13466
+        ],
+        "native_capture_attempts": [
+          35206,
+          35699
+        ]
+      },
+      "whole_dialog_work": {
+        "graph_walks": [
+          400,
+          402
+        ],
+        "keyed_graph_reads": [
+          109799,
+          110059
+        ],
+        "fresh_row_checks": [
+          37677,
+          37624
+        ],
+        "captured_records": [
+          16797,
+          16499
+        ],
+        "native_capture_attempts": [
+          38843,
+          39025
+        ]
+      }
+    },
+    {
+      "case": "sol-pop-150",
+      "variant": "entry-single",
+      "n": 2,
+      "open_visible_ms": 594.00055,
+      "close_response_ms": 145.9971,
+      "main_graph_walks": [
+        0,
+        0
+      ],
+      "open_keyed_reads": [
+        26965,
+        26636
+      ],
+      "open_work": {
+        "graph_walks": [
+          147,
+          145
+        ],
+        "keyed_graph_reads": [
+          26965,
+          26636
+        ],
+        "fresh_row_checks": [
+          1078,
+          1078
+        ],
+        "captured_records": [
+          13477,
+          13325
+        ],
+        "native_capture_attempts": [
+          5587,
+          5548
+        ]
+      },
+      "close_work": {
+        "graph_walks": [
+          46,
+          47
+        ],
+        "keyed_graph_reads": [
+          9242,
+          9242
+        ],
+        "fresh_row_checks": [
+          915,
+          732
+        ],
+        "captured_records": [
+          3033,
+          3033
+        ],
+        "native_capture_attempts": [
+          3312,
+          3373
+        ]
+      },
+      "observed_open_work": {
+        "graph_walks": [
+          354,
+          355
+        ],
+        "keyed_graph_reads": [
+          67042,
+          67445
+        ],
+        "fresh_row_checks": [
+          3274,
+          3457
+        ],
+        "captured_records": [
+          13477,
+          13325
+        ],
+        "native_capture_attempts": [
+          35109,
+          35725
+        ]
+      },
+      "whole_dialog_work": {
+        "graph_walks": [
+          400,
+          402
+        ],
+        "keyed_graph_reads": [
+          76284,
+          76687
+        ],
+        "fresh_row_checks": [
+          4189,
+          4189
+        ],
+        "captured_records": [
+          16510,
+          16358
+        ],
+        "native_capture_attempts": [
+          38421,
+          39098
+        ]
+      }
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "graph-demand-integrated",
+      "n": 2,
+      "open_visible_ms": 1063.93455,
+      "close_response_ms": 290.59185,
+      "main_graph_walks": [
+        0,
+        0
+      ],
+      "open_keyed_reads": [
+        173807,
+        153857
+      ],
+      "open_work": {
+        "graph_walks": [
+          149,
+          129
+        ],
+        "keyed_graph_reads": [
+          173807,
+          153857
+        ],
+        "fresh_row_checks": [
+          79797,
+          72175
+        ],
+        "captured_records": [
+          48965,
+          39447
+        ],
+        "native_capture_attempts": [
+          6402,
+          5081
+        ]
+      },
+      "close_work": {
+        "graph_walks": [
+          46,
+          46
+        ],
+        "keyed_graph_reads": [
+          50114,
+          50114
+        ],
+        "fresh_row_checks": [
+          20811,
+          20811
+        ],
+        "captured_records": [
+          10700,
+          10700
+        ],
+        "native_capture_attempts": [
+          3313,
+          3298
+        ]
+      },
+      "observed_open_work": {
+        "graph_walks": [
+          356,
+          339
+        ],
+        "keyed_graph_reads": [
+          338840,
+          320330
+        ],
+        "fresh_row_checks": [
+          112080,
+          104458
+        ],
+        "captured_records": [
+          48965,
+          39447
+        ],
+        "native_capture_attempts": [
+          36040,
+          34922
+        ]
+      },
+      "whole_dialog_work": {
+        "graph_walks": [
+          402,
+          385
+        ],
+        "keyed_graph_reads": [
+          388954,
+          370444
+        ],
+        "fresh_row_checks": [
+          132891,
+          125269
+        ],
+        "captured_records": [
+          59665,
+          50147
+        ],
+        "native_capture_attempts": [
+          39353,
+          38220
+        ]
+      }
+    },
+    {
+      "case": "sol-pop-600",
+      "variant": "entry-single",
+      "n": 2,
+      "open_visible_ms": 1042.1392,
+      "close_response_ms": 388.63625,
+      "main_graph_walks": [
+        0,
+        0
+      ],
+      "open_keyed_reads": [
+        95708,
+        88010
+      ],
+      "open_work": {
+        "graph_walks": [
+          145,
+          132
+        ],
+        "keyed_graph_reads": [
+          95708,
+          88010
+        ],
+        "fresh_row_checks": [
+          3778,
+          4411
+        ],
+        "captured_records": [
+          49505,
+          39384
+        ],
+        "native_capture_attempts": [
+          5965,
+          5409
+        ]
+      },
+      "close_work": {
+        "graph_walks": [
+          47,
+          47
+        ],
+        "keyed_graph_reads": [
+          32474,
+          32474
+        ],
+        "fresh_row_checks": [
+          2532,
+          2532
+        ],
+        "captured_records": [
+          10683,
+          10683
+        ],
+        "native_capture_attempts": [
+          3347,
+          3272
+        ]
+      },
+      "observed_open_work": {
+        "graph_walks": [
+          355,
+          340
+        ],
+        "keyed_graph_reads": [
+          238127,
+          229151
+        ],
+        "fresh_row_checks": [
+          12007,
+          12640
+        ],
+        "captured_records": [
+          49505,
+          39384
+        ],
+        "native_capture_attempts": [
+          36096,
+          35337
+        ]
+      },
+      "whole_dialog_work": {
+        "graph_walks": [
+          402,
+          387
+        ],
+        "keyed_graph_reads": [
+          270601,
+          261625
+        ],
+        "fresh_row_checks": [
+          14539,
+          15172
+        ],
+        "captured_records": [
+          60188,
+          50067
+        ],
+        "native_capture_attempts": [
+          39443,
+          38609
+        ]
+      }
+    }
+  ],
+  "qualification": "Private desktop NoCapture; visibility and parent response only. No complete-controls-painted acceptance. Initial main response is not complete paint. Counts derived from the two source-instrumented keyed read sites plus validation loop."
+}

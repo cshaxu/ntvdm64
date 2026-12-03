@@ -21,6 +21,7 @@ struct tagWND *WINAPI wow_window_client_validate_hwnd(HWND);
  * These do not grant control-private access. NoRip omits the invalid-handle
  * error report; adapter allocation/domain failures remain diagnosable. */
 struct tagWND *WINAPI wow_window_client_validate_window(HWND);
+struct tagWND *WINAPI wow_window_client_revalidate_window(HWND);
 struct tagWND *WINAPI wow_window_client_validate_window_no_rip(HWND);
 struct tagWND *WINAPI wow_window_client_desktop(void);
 /* Original inheritance algorithm and its exact-generation scalar input.

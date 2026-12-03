@@ -1,0 +1,5248 @@
+{
+  "question": "Separate unrelated-desktop scale from traversal invalidation before changing algorithms",
+  "product_head": "11847867c",
+  "product_change": false,
+  "population": {
+    "results": {
+      "runs": [
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 1,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 202,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 226,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1349,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3930,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3945,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3948,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4368,
+              "reserved": 0
+            }
+          },
+          "open_ms": 402.5062,
+          "open_thread_cpu_ms": 266,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 288,
+              "items": 0,
+              "ms": 116.1823
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 288,
+              "items": 6952,
+              "ms": 59.7181
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 29,
+              "ms": 0.0421
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 29,
+              "ms": 6.6748
+            },
+            {
+              "kind": "client_graph",
+              "calls": 273,
+              "items": 0,
+              "ms": 13.2407
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6987,
+              "items": 6987,
+              "ms": 34.7559
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 46.9127
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 3557,
+              "ms": 24.7957
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0141
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.2716
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 3.9681
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3557,
+              "items": 3557,
+              "ms": 11.9716
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1329,
+              "items": 0,
+              "ms": 625.6684
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1329,
+              "items": 37141,
+              "ms": 308.6079
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 29,
+              "ms": 0.0421
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 29,
+              "ms": 6.6748
+            },
+            {
+              "kind": "client_graph",
+              "calls": 532,
+              "items": 0,
+              "ms": 33.4497
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37147,
+              "items": 37147,
+              "ms": 194.0907
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 39,
+              "reused_rows": 0,
+              "lookups": 4017,
+              "hits": 3871,
+              "graph_walks": 146
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 3506,
+              "stored": 146
+            },
+            "LOCAL_CHECK": {
+              "attempts": 289,
+              "accepted": 286,
+              "rows": 6967,
+              "captures": 6952,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3506,
+              "store_copies": 4017,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 1,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 4378,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4378,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5559,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 8052,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 8067,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 8070,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8490,
+              "reserved": 0
+            }
+          },
+          "open_ms": 192.0884,
+          "open_thread_cpu_ms": 172,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 303,
+              "items": 0,
+              "ms": 105.407
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 303,
+              "items": 7617,
+              "ms": 54.2932
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0268
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.2216
+            },
+            {
+              "kind": "client_graph",
+              "calls": 287,
+              "items": 0,
+              "ms": 12.9782
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7617,
+              "items": 7617,
+              "ms": 28.3589
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 57.5892
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 3557,
+              "ms": 31.8005
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0202
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.6797
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 4.9238
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3557,
+              "items": 3557,
+              "ms": 14.1669
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1318,
+              "items": 0,
+              "ms": 619.9006
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1318,
+              "items": 37052,
+              "ms": 307.0093
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0268
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.2216
+            },
+            {
+              "kind": "client_graph",
+              "calls": 528,
+              "items": 0,
+              "ms": 30.9303
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37052,
+              "items": 37052,
+              "ms": 200.068
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 4281,
+              "hits": 4123,
+              "graph_walks": 154
+            },
+            "VALIDATED": {
+              "attempts": 135,
+              "reused": 134,
+              "rows_checked": 3730,
+              "stored": 153
+            },
+            "LOCAL_CHECK": {
+              "attempts": 303,
+              "accepted": 303,
+              "rows": 7617,
+              "captures": 7617,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3730,
+              "store_copies": 4277,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 1,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 8500,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8500,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9495,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12052,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12067,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12102,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12518,
+              "reserved": 0
+            }
+          },
+          "open_ms": 197.7533,
+          "open_thread_cpu_ms": 188,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 252,
+              "items": 0,
+              "ms": 96.8225
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 252,
+              "items": 6138,
+              "ms": 50.0761
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0381
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.8906
+            },
+            {
+              "kind": "client_graph",
+              "calls": 245,
+              "items": 0,
+              "ms": 12.4881
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6167,
+              "items": 6167,
+              "ms": 27.1465
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 55.9264
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 29.7481
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0273
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 3.541
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 5.2502
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 14.397
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1298,
+              "items": 0,
+              "ms": 573.9071
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1298,
+              "items": 36472,
+              "ms": 287.0226
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0381
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.8906
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 33.4868
+            },
+            {
+              "kind": "native_capture",
+              "calls": 36472,
+              "items": 36472,
+              "ms": 167.4233
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 3521,
+              "hits": 3391,
+              "graph_walks": 130
+            },
+            "VALIDATED": {
+              "attempts": 116,
+              "reused": 115,
+              "rows_checked": 3122,
+              "stored": 130
+            },
+            "LOCAL_CHECK": {
+              "attempts": 253,
+              "accepted": 252,
+              "rows": 6167,
+              "captures": 6167,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3122,
+              "store_copies": 3521,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 2,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 182,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 209,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1361,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3872,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3889,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3890,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4310,
+              "reserved": 0
+            }
+          },
+          "open_ms": 532.3178,
+          "open_thread_cpu_ms": 359,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 301,
+              "items": 0,
+              "ms": 151.7817
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 301,
+              "items": 5191,
+              "ms": 79.7203
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0359
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 8.0713
+            },
+            {
+              "kind": "client_graph",
+              "calls": 275,
+              "items": 0,
+              "ms": 54.2103
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4986,
+              "items": 4986,
+              "ms": 52.3617
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 35.9065
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 17.0459
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0165
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 1.1236
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 14.4194
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 11.5227
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1311,
+              "items": 0,
+              "ms": 622.0177
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1311,
+              "items": 26401,
+              "ms": 287.5626
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0359
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 8.0713
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 121.3517
+            },
+            {
+              "kind": "native_capture",
+              "calls": 26196,
+              "items": 26196,
+              "ms": 242.0737
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 225,
+              "reused_rows": 0,
+              "lookups": 17921,
+              "hits": 17771,
+              "graph_walks": 149
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 15317,
+              "stored": 148
+            },
+            "LOCAL_CHECK": {
+              "attempts": 300,
+              "accepted": 299,
+              "rows": 4976,
+              "captures": 4967,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 15317,
+              "store_copies": 17920,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 2,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 4320,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4320,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5404,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 7880,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 7898,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 7930,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8346,
+              "reserved": 0
+            }
+          },
+          "open_ms": 204.7122,
+          "open_thread_cpu_ms": 203,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 277,
+              "items": 0,
+              "ms": 68.1668
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 277,
+              "items": 4647,
+              "ms": 34.4049
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0373
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 2.21
+            },
+            {
+              "kind": "client_graph",
+              "calls": 265,
+              "items": 0,
+              "ms": 47.1009
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4647,
+              "items": 4647,
+              "ms": 18.5479
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 36.4707
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 2495,
+              "ms": 19.1521
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0195
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 1.5571
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 15.2318
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2495,
+              "items": 2495,
+              "ms": 9.0737
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1302,
+              "items": 0,
+              "ms": 464.763
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1302,
+              "items": 26172,
+              "ms": 225.7123
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0373
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 2.21
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 115.2861
+            },
+            {
+              "kind": "native_capture",
+              "calls": 26172,
+              "items": 26172,
+              "ms": 150.1775
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 16996,
+              "hits": 16854,
+              "graph_walks": 142
+            },
+            "VALIDATED": {
+              "attempts": 124,
+              "reused": 123,
+              "rows_checked": 14712,
+              "stored": 142
+            },
+            "LOCAL_CHECK": {
+              "attempts": 277,
+              "accepted": 277,
+              "rows": 4647,
+              "captures": 4647,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 14712,
+              "store_copies": 16996,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 2,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 8356,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8356,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9495,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12006,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12023,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12056,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12472,
+              "reserved": 0
+            }
+          },
+          "open_ms": 191.1375,
+          "open_thread_cpu_ms": 187,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 290,
+              "items": 0,
+              "ms": 70.2533
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 290,
+              "items": 4920,
+              "ms": 35.7709
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0296
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 2.0982
+            },
+            {
+              "kind": "client_graph",
+              "calls": 279,
+              "items": 0,
+              "ms": 45.0365
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4920,
+              "items": 4920,
+              "ms": 18.9711
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 40.7332
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 2495,
+              "ms": 18.6229
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0167
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 1.3309
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 14.7654
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2495,
+              "items": 2495,
+              "ms": 13.3718
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1320,
+              "items": 0,
+              "ms": 414.237
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1320,
+              "items": 26550,
+              "ms": 202.21
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0296
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 2.0982
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 118.3441
+            },
+            {
+              "kind": "native_capture",
+              "calls": 26550,
+              "items": 26550,
+              "ms": 120.2343
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 17871,
+              "hits": 17722,
+              "graph_walks": 149
+            },
+            "VALIDATED": {
+              "attempts": 131,
+              "reused": 130,
+              "rows_checked": 15587,
+              "stored": 149
+            },
+            "LOCAL_CHECK": {
+              "attempts": 291,
+              "accepted": 290,
+              "rows": 4920,
+              "captures": 4920,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 15587,
+              "store_copies": 17871,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 3,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3",
+          "states": {
+            "main_responsive": {
+              "sequence": 188,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 222,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1211,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3778,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3793,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3796,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4216,
+              "reserved": 0
+            }
+          },
+          "open_ms": 634.2093,
+          "open_thread_cpu_ms": 515,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 249,
+              "items": 0,
+              "ms": 123.2073
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 249,
+              "items": 4599,
+              "ms": 63.1641
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0675
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 8.9361
+            },
+            {
+              "kind": "client_graph",
+              "calls": 245,
+              "items": 0,
+              "ms": 142.2235
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4013,
+              "items": 4013,
+              "ms": 48.1897
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 93.0385
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 43.3252
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0269
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 3.6164
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 45.328
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 39.7606
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1282,
+              "items": 0,
+              "ms": 789.7805
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1282,
+              "items": 26292,
+              "ms": 348.3589
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0675
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 8.9361
+            },
+            {
+              "kind": "client_graph",
+              "calls": 505,
+              "items": 0,
+              "ms": 329.2207
+            },
+            {
+              "kind": "native_capture",
+              "calls": 25692,
+              "items": 25692,
+              "ms": 341.8604
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 627,
+              "reused_rows": 0,
+              "lookups": 42001,
+              "hits": 41351,
+              "graph_walks": 130
+            },
+            "VALIDATED": {
+              "attempts": 116,
+              "reused": 115,
+              "rows_checked": 36817,
+              "stored": 130
+            },
+            "LOCAL_CHECK": {
+              "attempts": 250,
+              "accepted": 247,
+              "rows": 4010,
+              "captures": 3995,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 36817,
+              "store_copies": 41611,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 3,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3",
+          "states": {
+            "main_responsive": {
+              "sequence": 4226,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4226,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5183,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 7778,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 7796,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 7828,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8248,
+              "reserved": 0
+            }
+          },
+          "open_ms": 360.9026,
+          "open_thread_cpu_ms": 328,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 237,
+              "items": 0,
+              "ms": 94.9416
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 237,
+              "items": 3807,
+              "ms": 47.6733
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0577
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.1614
+            },
+            {
+              "kind": "client_graph",
+              "calls": 241,
+              "items": 0,
+              "ms": 127.982
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3826,
+              "items": 3826,
+              "ms": 32.6493
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 41.4894
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 22.3377
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0238
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 3.658
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 49.3114
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 10.6001
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1298,
+              "items": 0,
+              "ms": 755.5895
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1298,
+              "items": 26088,
+              "ms": 343.0025
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0577
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.1614
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 314.0801
+            },
+            {
+              "kind": "native_capture",
+              "calls": 26088,
+              "items": 26088,
+              "ms": 314.7407
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 40574,
+              "hits": 39944,
+              "graph_walks": 126
+            },
+            "VALIDATED": {
+              "attempts": 116,
+              "reused": 115,
+              "rows_checked": 36712,
+              "stored": 126
+            },
+            "LOCAL_CHECK": {
+              "attempts": 238,
+              "accepted": 237,
+              "rows": 3828,
+              "captures": 3827,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 36712,
+              "store_copies": 40196,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 3,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3",
+          "states": {
+            "main_responsive": {
+              "sequence": 8258,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8258,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9281,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 11820,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 11838,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 11838,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12258,
+              "reserved": 0
+            }
+          },
+          "open_ms": 298.5581,
+          "open_thread_cpu_ms": 281,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 259,
+              "items": 0,
+              "ms": 67.0182
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 259,
+              "items": 4269,
+              "ms": 35.4239
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0407
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 6.0045
+            },
+            {
+              "kind": "client_graph",
+              "calls": 252,
+              "items": 0,
+              "ms": 125.9083
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4269,
+              "items": 4269,
+              "ms": 16.7856
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 37.6285
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 19.1013
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0205
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 2.9658
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 41.9544
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 10.8039
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1287,
+              "items": 0,
+              "ms": 588.314
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1287,
+              "items": 25857,
+              "ms": 277.4774
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0407
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 6.0045
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 319.6344
+            },
+            {
+              "kind": "native_capture",
+              "calls": 25857,
+              "items": 25857,
+              "ms": 217.8608
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 43198,
+              "hits": 42528,
+              "graph_walks": 134
+            },
+            "VALIDATED": {
+              "attempts": 119,
+              "reused": 118,
+              "rows_checked": 37687,
+              "stored": 134
+            },
+            "LOCAL_CHECK": {
+              "attempts": 260,
+              "accepted": 259,
+              "rows": 4269,
+              "captures": 4269,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 37687,
+              "store_copies": 42796,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 4,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4",
+          "states": {
+            "main_responsive": {
+              "sequence": 181,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 207,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1225,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3768,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3786,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3786,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4206,
+              "reserved": 0
+            }
+          },
+          "open_ms": 667.7387,
+          "open_thread_cpu_ms": 516,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 263,
+              "items": 0,
+              "ms": 125.1827
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 263,
+              "items": 4779,
+              "ms": 56.2682
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0447
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 10.4867
+            },
+            {
+              "kind": "client_graph",
+              "calls": 246,
+              "items": 0,
+              "ms": 144.248
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4181,
+              "items": 4181,
+              "ms": 47.5123
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 46.9127
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 23.2707
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.015
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 3.6765
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 48.1328
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 13.7054
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1285,
+              "items": 0,
+              "ms": 509.3958
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1285,
+              "items": 26241,
+              "ms": 241.8962
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0447
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 10.4867
+            },
+            {
+              "kind": "client_graph",
+              "calls": 505,
+              "items": 0,
+              "ms": 348.9775
+            },
+            {
+              "kind": "native_capture",
+              "calls": 25641,
+              "items": 25641,
+              "ms": 168.3645
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 625,
+              "reused_rows": 0,
+              "lookups": 42329,
+              "hits": 41674,
+              "graph_walks": 131
+            },
+            "VALIDATED": {
+              "attempts": 116,
+              "reused": 115,
+              "rows_checked": 36817,
+              "stored": 131
+            },
+            "LOCAL_CHECK": {
+              "attempts": 263,
+              "accepted": 261,
+              "rows": 4192,
+              "captures": 4163,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 36817,
+              "store_copies": 41936,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 4,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4",
+          "states": {
+            "main_responsive": {
+              "sequence": 4216,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4216,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5284,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 7860,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 7877,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 7910,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8326,
+              "reserved": 0
+            }
+          },
+          "open_ms": 375.6694,
+          "open_thread_cpu_ms": 343,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 266,
+              "items": 0,
+              "ms": 92.6919
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 266,
+              "items": 4416,
+              "ms": 43.1246
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0284
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.6248
+            },
+            {
+              "kind": "client_graph",
+              "calls": 268,
+              "items": 0,
+              "ms": 154.5238
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4416,
+              "items": 4416,
+              "ms": 31.5696
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 43.4065
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 2495,
+              "ms": 22.5282
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0116
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 3.0013
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 43.9896
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2495,
+              "items": 2495,
+              "ms": 12.3295
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1317,
+              "items": 0,
+              "ms": 605.453
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1317,
+              "items": 26487,
+              "ms": 268.1599
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0284
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.6248
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 351.9097
+            },
+            {
+              "kind": "native_capture",
+              "calls": 26487,
+              "items": 26487,
+              "ms": 238.5464
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 45494,
+              "hits": 44789,
+              "graph_walks": 141
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 40612,
+              "stored": 141
+            },
+            "LOCAL_CHECK": {
+              "attempts": 266,
+              "accepted": 266,
+              "rows": 4416,
+              "captures": 4416,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 40612,
+              "store_copies": 45071,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 300,
+          "index": 4,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4",
+          "states": {
+            "main_responsive": {
+              "sequence": 8336,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8336,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9326,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 11886,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 11904,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 11904,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12324,
+              "reserved": 0
+            }
+          },
+          "open_ms": 282.8834,
+          "open_thread_cpu_ms": 266,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 250,
+              "items": 0,
+              "ms": 64.9837
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 250,
+              "items": 4080,
+              "ms": 33.0441
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0255
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.4392
+            },
+            {
+              "kind": "client_graph",
+              "calls": 245,
+              "items": 0,
+              "ms": 121.5337
+            },
+            {
+              "kind": "native_capture",
+              "calls": 4080,
+              "items": 4080,
+              "ms": 17.4264
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 37.7944
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 2509,
+              "ms": 19.4057
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 30,
+              "ms": 0.0111
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 30,
+              "ms": 3.0884
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 39.0183
+            },
+            {
+              "kind": "native_capture",
+              "calls": 2509,
+              "items": 2509,
+              "ms": 10.311
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1281,
+              "items": 0,
+              "ms": 507.3596
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1281,
+              "items": 25731,
+              "ms": 233.2964
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 31,
+              "ms": 0.0255
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 31,
+              "ms": 5.4392
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 298.2777
+            },
+            {
+              "kind": "native_capture",
+              "calls": 25731,
+              "items": 25731,
+              "ms": 186.8356
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 41886,
+              "hits": 41236,
+              "graph_walks": 130
+            },
+            "VALIDATED": {
+              "attempts": 116,
+              "reused": 115,
+              "rows_checked": 36712,
+              "stored": 130
+            },
+            "LOCAL_CHECK": {
+              "attempts": 250,
+              "accepted": 250,
+              "rows": 4080,
+              "captures": 4080,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 36712,
+              "store_copies": 41496,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 5,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5",
+          "states": {
+            "main_responsive": {
+              "sequence": 201,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 224,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1384,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3920,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3935,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3970,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4396,
+              "reserved": 0
+            }
+          },
+          "open_ms": 492.5518,
+          "open_thread_cpu_ms": 375,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 300,
+              "items": 0,
+              "ms": 137.9096
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 300,
+              "items": 7480,
+              "ms": 66.1828
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 31,
+              "ms": 0.037
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 31,
+              "ms": 4.2411
+            },
+            {
+              "kind": "client_graph",
+              "calls": 280,
+              "items": 0,
+              "ms": 54.2115
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7295,
+              "items": 7295,
+              "ms": 46.7696
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 134,
+              "items": 0,
+              "ms": 47.977
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 134,
+              "items": 3602,
+              "ms": 25.1591
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.018
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 1.7535
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 16.5826
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3602,
+              "items": 3602,
+              "ms": 12.3941
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1341,
+              "items": 0,
+              "ms": 614.2947
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1341,
+              "items": 37669,
+              "ms": 304.6278
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 31,
+              "ms": 0.037
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 31,
+              "ms": 4.2411
+            },
+            {
+              "kind": "client_graph",
+              "calls": 532,
+              "items": 0,
+              "ms": 130.9178
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37484,
+              "items": 37484,
+              "ms": 184.5349
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 241,
+              "reused_rows": 0,
+              "lookups": 19295,
+              "hits": 19145,
+              "graph_walks": 150
+            },
+            "VALIDATED": {
+              "attempts": 131,
+              "reused": 130,
+              "rows_checked": 16732,
+              "stored": 150
+            },
+            "LOCAL_CHECK": {
+              "attempts": 300,
+              "accepted": 298,
+              "rows": 7264,
+              "captures": 7260,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16732,
+              "store_copies": 19295,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 5,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5",
+          "states": {
+            "main_responsive": {
+              "sequence": 4406,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4406,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5474,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 8072,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 8087,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 8122,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8538,
+              "reserved": 0
+            }
+          },
+          "open_ms": 288.5973,
+          "open_thread_cpu_ms": 219,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 266,
+              "items": 0,
+              "ms": 111.7241
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 266,
+              "items": 6544,
+              "ms": 53.8906
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0452
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.2594
+            },
+            {
+              "kind": "client_graph",
+              "calls": 268,
+              "items": 0,
+              "ms": 65.5865
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6544,
+              "items": 6544,
+              "ms": 31.9597
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 60.1041
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 33.5661
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.05
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.2447
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 20.1501
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 14.5308
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1328,
+              "items": 0,
+              "ms": 646.8871
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1328,
+              "items": 37342,
+              "ms": 326.0204
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0452
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.2594
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 146.4576
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37342,
+              "items": 37342,
+              "ms": 189.4316
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 18114,
+              "hits": 17973,
+              "graph_walks": 141
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 16333,
+              "stored": 141
+            },
+            "LOCAL_CHECK": {
+              "attempts": 266,
+              "accepted": 266,
+              "rows": 6544,
+              "captures": 6544,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16333,
+              "store_copies": 18114,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 100,
+          "index": 5,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5",
+          "states": {
+            "main_responsive": {
+              "sequence": 8548,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8548,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9649,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12224,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12239,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12274,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12690,
+              "reserved": 0
+            }
+          },
+          "open_ms": 305.6762,
+          "open_thread_cpu_ms": 265,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 279,
+              "items": 0,
+              "ms": 125.4763
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 279,
+              "items": 6921,
+              "ms": 61.9767
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0487
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.5372
+            },
+            {
+              "kind": "client_graph",
+              "calls": 271,
+              "items": 0,
+              "ms": 57.6086
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6921,
+              "items": 6921,
+              "ms": 40.7313
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 60.0562
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 28.385
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0254
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 1.6333
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 21.5879
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 19.4392
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1331,
+              "items": 0,
+              "ms": 569.9641
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1331,
+              "items": 37429,
+              "ms": 284.5582
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0487
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.5372
+            },
+            {
+              "kind": "client_graph",
+              "calls": 532,
+              "items": 0,
+              "ms": 134.7164
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37429,
+              "items": 37429,
+              "ms": 169.4592
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 18589,
+              "hits": 18443,
+              "graph_walks": 145
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 16333,
+              "stored": 144
+            },
+            "LOCAL_CHECK": {
+              "attempts": 279,
+              "accepted": 279,
+              "rows": 6921,
+              "captures": 6921,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16333,
+              "store_copies": 18588,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 6,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6",
+          "states": {
+            "main_responsive": {
+              "sequence": 190,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 222,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1322,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3908,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3923,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3958,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4374,
+              "reserved": 0
+            }
+          },
+          "open_ms": 416.4331,
+          "open_thread_cpu_ms": 281,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 280,
+              "items": 0,
+              "ms": 108.5886
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 280,
+              "items": 6676,
+              "ms": 54.1542
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 30,
+              "ms": 0.0548
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 30,
+              "ms": 4.7444
+            },
+            {
+              "kind": "client_graph",
+              "calls": 270,
+              "items": 0,
+              "ms": 13.4221
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6687,
+              "items": 6687,
+              "ms": 34.1071
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 50.419
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 25.3008
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.012
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 1.4309
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 4.6579
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 13.2459
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1334,
+              "items": 0,
+              "ms": 568.451
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1334,
+              "items": 37242,
+              "ms": 283.9355
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 30,
+              "ms": 0.0548
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 30,
+              "ms": 4.7444
+            },
+            {
+              "kind": "client_graph",
+              "calls": 534,
+              "items": 0,
+              "ms": 32.6365
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37253,
+              "items": 37253,
+              "ms": 169.0109
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 39,
+              "reused_rows": 0,
+              "lookups": 3921,
+              "hits": 3778,
+              "graph_walks": 143
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 3506,
+              "stored": 143
+            },
+            "LOCAL_CHECK": {
+              "attempts": 280,
+              "accepted": 278,
+              "rows": 6662,
+              "captures": 6652,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3506,
+              "store_copies": 3921,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 6,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6",
+          "states": {
+            "main_responsive": {
+              "sequence": 4384,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4384,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5513,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 8050,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 8068,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 8100,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8516,
+              "reserved": 0
+            }
+          },
+          "open_ms": 188.5028,
+          "open_thread_cpu_ms": 187,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 286,
+              "items": 0,
+              "ms": 104.6332
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 286,
+              "items": 7124,
+              "ms": 52.6146
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.034
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.1744
+            },
+            {
+              "kind": "client_graph",
+              "calls": 278,
+              "items": 0,
+              "ms": 14.0347
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7153,
+              "items": 7153,
+              "ms": 28.2274
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 41.9067
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 21.1124
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0158
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.8166
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 3.7522
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 11.6452
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1328,
+              "items": 0,
+              "ms": 578.6643
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1328,
+              "items": 37342,
+              "ms": 286.5476
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.034
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 2.1744
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 34.5262
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37342,
+              "items": 37342,
+              "ms": 168.1783
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 4097,
+              "hits": 3949,
+              "graph_walks": 148
+            },
+            "VALIDATED": {
+              "attempts": 131,
+              "reused": 130,
+              "rows_checked": 3602,
+              "stored": 148
+            },
+            "LOCAL_CHECK": {
+              "attempts": 287,
+              "accepted": 286,
+              "rows": 7153,
+              "captures": 7153,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3602,
+              "store_copies": 4097,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        },
+        {
+          "variant": "delta-cost",
+          "population": 0,
+          "index": 6,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6",
+          "states": {
+            "main_responsive": {
+              "sequence": 8526,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8526,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9657,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12192,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12203,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12242,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12658,
+              "reserved": 0
+            }
+          },
+          "open_ms": 167.4413,
+          "open_thread_cpu_ms": 141,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 287,
+              "items": 0,
+              "ms": 89.1445
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 287,
+              "items": 7153,
+              "ms": 46.7311
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0466
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 1.0652
+            },
+            {
+              "kind": "client_graph",
+              "calls": 278,
+              "items": 0,
+              "ms": 11.5371
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7182,
+              "items": 7182,
+              "ms": 23.6271
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 51.6269
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 26.2329
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0205
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.8363
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 5.3958
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 13.9927
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1328,
+              "items": 0,
+              "ms": 539.5191
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1328,
+              "items": 37342,
+              "ms": 273.5964
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0466
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 1.0652
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 30.9195
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37342,
+              "items": 37342,
+              "ms": 151.7563
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 4097,
+              "hits": 3949,
+              "graph_walks": 148
+            },
+            "VALIDATED": {
+              "attempts": 131,
+              "reused": 130,
+              "rows_checked": 3602,
+              "stored": 148
+            },
+            "LOCAL_CHECK": {
+              "attempts": 288,
+              "accepted": 287,
+              "rows": 7182,
+              "captures": 7182,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3602,
+              "store_copies": 4097,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            }
+          }
+        }
+      ],
+      "summary": [
+        {
+          "population": 0,
+          "n": 6,
+          "open_ms": 194.92085,
+          "open_thread_cpu_ms": 187.5,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "ms": 105.0201,
+              "calls": 286.5,
+              "items": 0.0
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "ms": 53.3844,
+              "calls": 286.5,
+              "items": 7038.0
+            },
+            {
+              "kind": "selection_copy",
+              "ms": 0.0401,
+              "calls": 29.0,
+              "items": 32.0
+            },
+            {
+              "kind": "worker_relation",
+              "ms": 2.5561,
+              "calls": 29.0,
+              "items": 32.0
+            },
+            {
+              "kind": "client_graph",
+              "ms": 13.109449999999999,
+              "calls": 275.5,
+              "items": 0.0
+            },
+            {
+              "kind": "native_capture",
+              "ms": 28.293149999999997,
+              "calls": 7070.0,
+              "items": 7070.0
+            }
+          ],
+          "open_work": {
+            "REUSE": {
+              "acquisitions": 0.0,
+              "identical": 0.0,
+              "rows": 0.0,
+              "reused_rows": 0.0,
+              "lookups": 4057.0,
+              "hits": 3910.0,
+              "graph_walks": 147.0
+            },
+            "VALIDATED": {
+              "attempts": 129.5,
+              "reused": 128.5,
+              "rows_checked": 3554.0,
+              "stored": 147.0
+            },
+            "LOCAL_CHECK": {
+              "attempts": 287.5,
+              "accepted": 286.0,
+              "rows": 7060.0,
+              "captures": 7052.5,
+              "fallbacks": 0.0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 3554.0,
+              "store_copies": 4057.0,
+              "fresh_stores": 0.0,
+              "key_mismatches": 0.0
+            }
+          }
+        },
+        {
+          "population": 100,
+          "n": 6,
+          "open_ms": 297.13675,
+          "open_thread_cpu_ms": 242.0,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "ms": 118.6002,
+              "calls": 284.5,
+              "items": 0.0
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "ms": 57.93365,
+              "calls": 284.5,
+              "items": 5867.5
+            },
+            {
+              "kind": "selection_copy",
+              "ms": 0.03715,
+              "calls": 29.0,
+              "items": 31.0
+            },
+            {
+              "kind": "worker_relation",
+              "ms": 2.8983,
+              "calls": 29.0,
+              "items": 31.0
+            },
+            {
+              "kind": "client_graph",
+              "ms": 54.210899999999995,
+              "calls": 273.0,
+              "items": 0.0
+            },
+            {
+              "kind": "native_capture",
+              "ms": 36.3455,
+              "calls": 5765.0,
+              "items": 5765.0
+            }
+          ],
+          "open_work": {
+            "REUSE": {
+              "acquisitions": 0.0,
+              "identical": 0.0,
+              "rows": 0.0,
+              "reused_rows": 0.0,
+              "lookups": 18017.5,
+              "hits": 17872.0,
+              "graph_walks": 147.0
+            },
+            "VALIDATED": {
+              "attempts": 128.0,
+              "reused": 127.0,
+              "rows_checked": 15960.0,
+              "stored": 146.0
+            },
+            "LOCAL_CHECK": {
+              "attempts": 285.0,
+              "accepted": 284.5,
+              "rows": 5760.0,
+              "captures": 5755.5,
+              "fallbacks": 0.0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 15960.0,
+              "store_copies": 18017.0,
+              "fresh_stores": 0.0,
+              "key_mismatches": 0.0
+            }
+          }
+        },
+        {
+          "population": 300,
+          "n": 6,
+          "open_ms": 368.286,
+          "open_thread_cpu_ms": 335.5,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "ms": 93.81675,
+              "calls": 254.5,
+              "items": 0.0
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "ms": 45.39895,
+              "calls": 254.5,
+              "items": 4342.5
+            },
+            {
+              "kind": "selection_copy",
+              "ms": 0.0427,
+              "calls": 29.0,
+              "items": 31.0
+            },
+            {
+              "kind": "worker_relation",
+              "ms": 5.81465,
+              "calls": 29.0,
+              "items": 31.0
+            },
+            {
+              "kind": "client_graph",
+              "ms": 135.10275000000001,
+              "calls": 245.5,
+              "items": 0.0
+            },
+            {
+              "kind": "native_capture",
+              "ms": 32.109449999999995,
+              "calls": 4130.5,
+              "items": 4130.5
+            }
+          ],
+          "open_work": {
+            "REUSE": {
+              "acquisitions": 0.0,
+              "identical": 0.0,
+              "rows": 0.0,
+              "reused_rows": 0.0,
+              "lookups": 42165.0,
+              "hits": 41512.5,
+              "graph_walks": 130.5
+            },
+            "VALIDATED": {
+              "attempts": 116.0,
+              "reused": 115.0,
+              "rows_checked": 36817.0,
+              "stored": 130.5
+            },
+            "LOCAL_CHECK": {
+              "attempts": 255.0,
+              "accepted": 254.5,
+              "rows": 4136.0,
+              "captures": 4121.5,
+              "fallbacks": 0.0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 36817.0,
+              "store_copies": 41773.5,
+              "fresh_stores": 0.0,
+              "key_mismatches": 0.0
+            }
+          }
+        }
+      ],
+      "qualification": "Inclusive nested timers; odd boundary sequence indicates in-flight calls excluded from completed-row totals. Diagnostic timing is not acceptance timing."
+    },
+    "packages": [
+      {
+        "index": 1,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 56.7942072,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1",
+        "variant": "delta-cost",
+        "population": 0,
+        "witnesses": [
+          "PRIVATE_POPULATION created=0",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=0"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1/probe.txt",
+            "sha256": "fd73d612ec2ee832871d59608ca473e7f26c1e921eb76fd3075ab65b92d65307"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r1/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 57.1759772,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2",
+        "variant": "delta-cost",
+        "population": 100,
+        "witnesses": [
+          "PRIVATE_POPULATION created=100",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=100"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2/probe.txt",
+            "sha256": "08e5dd402eaef145808b2e47ca8f935d6c019ebf6acd34d318e35260d1959702"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r2/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 58.8718274,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3",
+        "variant": "delta-cost",
+        "population": 300,
+        "witnesses": [
+          "PRIVATE_POPULATION created=300",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=300"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3/probe.txt",
+            "sha256": "23f2c81165df2d4ac55b241a4c2069ad5a277d587b04c977008476be3c789882"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r3/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 60.1410879,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4",
+        "variant": "delta-cost",
+        "population": 300,
+        "witnesses": [
+          "PRIVATE_POPULATION created=300",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=300"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4/probe.txt",
+            "sha256": "87226b0991f35345b3aaddf0b43ad9034cc9139fd0a6141dfb090410cc07531b"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n300-r4/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 57.2127454,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5",
+        "variant": "delta-cost",
+        "population": 100,
+        "witnesses": [
+          "PRIVATE_POPULATION created=100",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=100"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5/probe.txt",
+            "sha256": "83a2dab74d9fb66d554e34cc2c587bceeadcae1b83f04f96270af45760cd0581"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n100-r5/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "case": "sol",
+        "exit": 0,
+        "seconds": 57.399132,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6",
+        "variant": "delta-cost",
+        "population": 0,
+        "witnesses": [
+          "PRIVATE_POPULATION created=0",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=0"
+        ],
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6/probe.txt",
+            "sha256": "43beb956fbdd958a8d12b406ee330f0db481ec2b3e68246b071090f9a6e63d17"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6/manifest.json",
+            "sha256": "6a2d59ba248a8ee3003bdeef4278c9205a5dbbf801e6c35ab78d12fe0f4d6770"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-delta-cost-sol-relation-scaling-n0-r6/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      }
+    ]
+  },
+  "invalidation": {
+    "results": {
+      "runs": [
+        {
+          "variant": "invalidation",
+          "index": 1,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 204,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 230,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1314,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3930,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3943,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3980,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4400,
+              "reserved": 0
+            }
+          },
+          "open_ms": 399.7014,
+          "open_thread_cpu_ms": 282,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 273,
+              "items": 0,
+              "ms": 99.3114
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 273,
+              "items": 6763,
+              "ms": 49.663
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0326
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 3.8333
+            },
+            {
+              "kind": "client_graph",
+              "calls": 269,
+              "items": 0,
+              "ms": 49.5479
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6571,
+              "items": 6571,
+              "ms": 28.8364
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 174.3804
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 3557,
+              "ms": 87.9732
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0213
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 3.2969
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 22.6235
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3557,
+              "items": 3557,
+              "ms": 71.346
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1341,
+              "items": 0,
+              "ms": 791.4415
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1341,
+              "items": 37735,
+              "ms": 370.0342
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 28,
+              "ms": 0.0326
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 28,
+              "ms": 3.8333
+            },
+            {
+              "kind": "client_graph",
+              "calls": 534,
+              "items": 0,
+              "ms": 126.264
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37543,
+              "items": 37543,
+              "ms": 298.4453
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 241,
+              "reused_rows": 0,
+              "lookups": 18231,
+              "hits": 18089,
+              "graph_walks": 142
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 16333,
+              "stored": 142
+            },
+            "LOCAL_CHECK": {
+              "attempts": 273,
+              "accepted": 271,
+              "rows": 6547,
+              "captures": 6536,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16333,
+              "store_copies": 18231,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            },
+            "INVALIDATION": {
+              "r0": 137,
+              "r1": 0,
+              "r2": 4,
+              "r3": 0,
+              "r4": 0,
+              "r5": 0,
+              "r6": 1,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 122,
+              "r11": 14,
+              "r12": 147,
+              "r13": 4
+            }
+          },
+          "close_ms": 253.5137,
+          "client_row_work_sum": 34564
+        },
+        {
+          "variant": "invalidation",
+          "index": 1,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 4410,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4410,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5485,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 7962,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 7977,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 8012,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8428,
+              "reserved": 0
+            }
+          },
+          "open_ms": 480.1196,
+          "open_thread_cpu_ms": 343,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 274,
+              "items": 0,
+              "ms": 231.6962
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 274,
+              "items": 6776,
+              "ms": 107.0326
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0667
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.4739
+            },
+            {
+              "kind": "client_graph",
+              "calls": 263,
+              "items": 0,
+              "ms": 65.8975
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6776,
+              "items": 6776,
+              "ms": 97.7494
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 35.2891
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 17.936
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0117
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 1.0058
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 11.9251
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 10.4898
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1298,
+              "items": 0,
+              "ms": 847.4034
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1298,
+              "items": 36472,
+              "ms": 389.8065
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0667
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.4739
+            },
+            {
+              "kind": "client_graph",
+              "calls": 503,
+              "items": 0,
+              "ms": 137.4249
+            },
+            {
+              "kind": "native_capture",
+              "calls": 36472,
+              "items": 36472,
+              "ms": 333.9594
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 18112,
+              "hits": 17970,
+              "graph_walks": 141
+            },
+            "VALIDATED": {
+              "attempts": 124,
+              "reused": 123,
+              "rows_checked": 15801,
+              "stored": 140
+            },
+            "LOCAL_CHECK": {
+              "attempts": 274,
+              "accepted": 274,
+              "rows": 6776,
+              "captures": 6776,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 15801,
+              "store_copies": 18111,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            },
+            "INVALIDATION": {
+              "r0": 136,
+              "r1": 0,
+              "r2": 4,
+              "r3": 0,
+              "r4": 0,
+              "r5": 0,
+              "r6": 1,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 121,
+              "r11": 14,
+              "r12": 149,
+              "r13": 3
+            }
+          },
+          "close_ms": 75.3546,
+          "client_row_work_sum": 33912
+        },
+        {
+          "variant": "invalidation",
+          "index": 1,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2",
+          "states": {
+            "main_responsive": {
+              "sequence": 8438,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8438,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9547,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12104,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12117,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12154,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12570,
+              "reserved": 0
+            }
+          },
+          "open_ms": 185.8211,
+          "open_thread_cpu_ms": 156,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 282,
+              "items": 0,
+              "ms": 74.025
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 282,
+              "items": 7008,
+              "ms": 34.976
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0298
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 1.703
+            },
+            {
+              "kind": "client_graph",
+              "calls": 272,
+              "items": 0,
+              "ms": 36.9132
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7008,
+              "items": 7008,
+              "ms": 24.5121
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 129,
+              "items": 0,
+              "ms": 46.839
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 129,
+              "items": 3527,
+              "ms": 23.7566
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0432
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 1.6657
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 16.0197
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3527,
+              "items": 3527,
+              "ms": 12.9562
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1328,
+              "items": 0,
+              "ms": 494.5615
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1328,
+              "items": 37342,
+              "ms": 237.8793
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0298
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 1.703
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 102.12
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37342,
+              "items": 37342,
+              "ms": 152.6951
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 18646,
+              "hits": 18501,
+              "graph_walks": 145
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 16333,
+              "stored": 145
+            },
+            "LOCAL_CHECK": {
+              "attempts": 282,
+              "accepted": 282,
+              "rows": 7008,
+              "captures": 7008,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16333,
+              "store_copies": 18646,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            },
+            "INVALIDATION": {
+              "r0": 142,
+              "r1": 0,
+              "r2": 2,
+              "r3": 0,
+              "r4": 0,
+              "r5": 0,
+              "r6": 1,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 128,
+              "r11": 14,
+              "r12": 147,
+              "r13": 2
+            }
+          },
+          "close_ms": 97.2291,
+          "client_row_work_sum": 34979
+        },
+        {
+          "variant": "borrow-preserve",
+          "index": 2,
+          "round": 1,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 182,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 222,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 1350,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 3898,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 3913,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 3948,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 4368,
+              "reserved": 0
+            }
+          },
+          "open_ms": 550.0203,
+          "open_thread_cpu_ms": 344,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 291,
+              "items": 0,
+              "ms": 127.4594
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 291,
+              "items": 7199,
+              "ms": 62.7197
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 31,
+              "ms": 0.0489
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 31,
+              "ms": 4.1889
+            },
+            {
+              "kind": "client_graph",
+              "calls": 273,
+              "items": 0,
+              "ms": 51.7051
+            },
+            {
+              "kind": "native_capture",
+              "calls": 7002,
+              "items": 7002,
+              "ms": 38.3586
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 57.8063
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 3557,
+              "ms": 29.9641
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0181
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.227
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 16.4431
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3557,
+              "items": 3557,
+              "ms": 15.8614
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1331,
+              "items": 0,
+              "ms": 664.528
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1331,
+              "items": 37359,
+              "ms": 332.7659
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 27,
+              "items": 31,
+              "ms": 0.0489
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 27,
+              "items": 31,
+              "ms": 4.1889
+            },
+            {
+              "kind": "client_graph",
+              "calls": 532,
+              "items": 0,
+              "ms": 132.1788
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37162,
+              "items": 37162,
+              "ms": 197.4469
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 2,
+              "identical": 0,
+              "rows": 243,
+              "reused_rows": 0,
+              "lookups": 12216,
+              "hits": 12121,
+              "graph_walks": 95
+            },
+            "VALIDATED": {
+              "attempts": 225,
+              "reused": 178,
+              "rows_checked": 23237,
+              "stored": 95
+            },
+            "LOCAL_CHECK": {
+              "attempts": 291,
+              "accepted": 289,
+              "rows": 6981,
+              "captures": 6967,
+              "fallbacks": 2
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 23237,
+              "store_copies": 12216,
+              "fresh_stores": 0,
+              "key_mismatches": 15
+            },
+            "INVALIDATION": {
+              "r0": 15,
+              "r1": 0,
+              "r2": 33,
+              "r3": 0,
+              "r4": 0,
+              "r5": 15,
+              "r6": 32,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 127,
+              "r11": 14,
+              "r12": 147,
+              "r13": 33
+            }
+          },
+          "close_ms": 113.3473,
+          "client_row_work_sum": 35453
+        },
+        {
+          "variant": "borrow-preserve",
+          "index": 2,
+          "round": 2,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 4378,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 4378,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 5477,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 8048,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 8079,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 8084,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 8504,
+              "reserved": 0
+            }
+          },
+          "open_ms": 267.7727,
+          "open_thread_cpu_ms": 250,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 278,
+              "items": 0,
+              "ms": 118.1561
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 278,
+              "items": 6892,
+              "ms": 64.063
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0354
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 6.1053
+            },
+            {
+              "kind": "client_graph",
+              "calls": 271,
+              "items": 0,
+              "ms": 49.0752
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6921,
+              "items": 6921,
+              "ms": 28.626
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 131,
+              "items": 0,
+              "ms": 61.5765
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 131,
+              "items": 3557,
+              "ms": 30.8986
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.0177
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.2804
+            },
+            {
+              "kind": "client_graph",
+              "calls": 79,
+              "items": 0,
+              "ms": 19.1505
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3557,
+              "items": 3557,
+              "ms": 18.1733
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1323,
+              "items": 0,
+              "ms": 623.6451
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1323,
+              "items": 37197,
+              "ms": 309.8879
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0354
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 6.1053
+            },
+            {
+              "kind": "client_graph",
+              "calls": 530,
+              "items": 0,
+              "ms": 127.7641
+            },
+            {
+              "kind": "native_capture",
+              "calls": 37197,
+              "items": 37197,
+              "ms": 185.7748
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 11591,
+              "hits": 11501,
+              "graph_walks": 90
+            },
+            "VALIDATED": {
+              "attempts": 226,
+              "reused": 181,
+              "rows_checked": 23595,
+              "stored": 90
+            },
+            "LOCAL_CHECK": {
+              "attempts": 279,
+              "accepted": 278,
+              "rows": 6921,
+              "captures": 6921,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 23595,
+              "store_copies": 11591,
+              "fresh_stores": 0,
+              "key_mismatches": 15
+            },
+            "INVALIDATION": {
+              "r0": 15,
+              "r1": 0,
+              "r2": 30,
+              "r3": 0,
+              "r4": 0,
+              "r5": 15,
+              "r6": 30,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 127,
+              "r11": 14,
+              "r12": 147,
+              "r13": 30
+            }
+          },
+          "close_ms": 121.1931,
+          "client_row_work_sum": 35186
+        },
+        {
+          "variant": "borrow-preserve",
+          "index": 2,
+          "round": 3,
+          "source": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1",
+          "states": {
+            "main_responsive": {
+              "sequence": 8514,
+              "reserved": 0
+            },
+            "before": {
+              "sequence": 8514,
+              "reserved": 0
+            },
+            "visible": {
+              "sequence": 9612,
+              "reserved": 0
+            },
+            "visual": {
+              "sequence": 12158,
+              "reserved": 0
+            },
+            "shown": {
+              "sequence": 12175,
+              "reserved": 0
+            },
+            "painted": {
+              "sequence": 12183,
+              "reserved": 0
+            },
+            "closed": {
+              "sequence": 12624,
+              "reserved": 0
+            }
+          },
+          "open_ms": 289.5307,
+          "open_thread_cpu_ms": 266,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 278,
+              "items": 0,
+              "ms": 125.6716
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 278,
+              "items": 6892,
+              "ms": 62.9943
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0363
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.4228
+            },
+            {
+              "kind": "client_graph",
+              "calls": 271,
+              "items": 0,
+              "ms": 53.3832
+            },
+            {
+              "kind": "native_capture",
+              "calls": 6892,
+              "items": 6892,
+              "ms": 38.7344
+            }
+          ],
+          "close": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 141,
+              "items": 0,
+              "ms": 62.7384
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 141,
+              "items": 3875,
+              "ms": 31.7145
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 15,
+              "items": 31,
+              "ms": 0.049
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 15,
+              "items": 31,
+              "ms": 2.4404
+            },
+            {
+              "kind": "client_graph",
+              "calls": 80,
+              "items": 0,
+              "ms": 20.7144
+            },
+            {
+              "kind": "native_capture",
+              "calls": 3872,
+              "items": 3872,
+              "ms": 16.5533
+            }
+          ],
+          "observation": [
+            {
+              "kind": "refresh_inclusive",
+              "calls": 1305,
+              "items": 0,
+              "ms": 609.7266
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "calls": 1305,
+              "items": 36675,
+              "ms": 297.6616
+            },
+            {
+              "kind": "selection_copy",
+              "calls": 29,
+              "items": 32,
+              "ms": 0.0363
+            },
+            {
+              "kind": "worker_relation",
+              "calls": 29,
+              "items": 32,
+              "ms": 3.4228
+            },
+            {
+              "kind": "client_graph",
+              "calls": 529,
+              "items": 0,
+              "ms": 138.6749
+            },
+            {
+              "kind": "native_capture",
+              "calls": 36678,
+              "items": 36678,
+              "ms": 187.3017
+            }
+          ],
+          "open_counts": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 11591,
+              "hits": 11501,
+              "graph_walks": 90
+            },
+            "VALIDATED": {
+              "attempts": 226,
+              "reused": 181,
+              "rows_checked": 23595,
+              "stored": 90
+            },
+            "LOCAL_CHECK": {
+              "attempts": 278,
+              "accepted": 278,
+              "rows": 6892,
+              "captures": 6892,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 23595,
+              "store_copies": 11591,
+              "fresh_stores": 0,
+              "key_mismatches": 15
+            },
+            "INVALIDATION": {
+              "r0": 15,
+              "r1": 0,
+              "r2": 30,
+              "r3": 0,
+              "r4": 0,
+              "r5": 15,
+              "r6": 30,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 126,
+              "r11": 14,
+              "r12": 147,
+              "r13": 30
+            }
+          },
+          "close_ms": 122.0196,
+          "client_row_work_sum": 35186
+        }
+      ],
+      "summary": [
+        {
+          "variant": "borrow-preserve",
+          "n": 3,
+          "open_ms": 289.5307,
+          "open_thread_cpu_ms": 266,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "ms": 125.6716,
+              "calls": 278,
+              "items": 0
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "ms": 62.9943,
+              "calls": 278,
+              "items": 6892
+            },
+            {
+              "kind": "selection_copy",
+              "ms": 0.0363,
+              "calls": 29,
+              "items": 32
+            },
+            {
+              "kind": "worker_relation",
+              "ms": 4.1889,
+              "calls": 29,
+              "items": 32
+            },
+            {
+              "kind": "client_graph",
+              "ms": 51.7051,
+              "calls": 271,
+              "items": 0
+            },
+            {
+              "kind": "native_capture",
+              "ms": 38.3586,
+              "calls": 6921,
+              "items": 6921
+            }
+          ],
+          "open_work": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 11591,
+              "hits": 11501,
+              "graph_walks": 90
+            },
+            "VALIDATED": {
+              "attempts": 226,
+              "reused": 181,
+              "rows_checked": 23595,
+              "stored": 90
+            },
+            "LOCAL_CHECK": {
+              "attempts": 279,
+              "accepted": 278,
+              "rows": 6921,
+              "captures": 6921,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 23595,
+              "store_copies": 11591,
+              "fresh_stores": 0,
+              "key_mismatches": 15
+            },
+            "INVALIDATION": {
+              "r0": 15,
+              "r1": 0,
+              "r2": 30,
+              "r3": 0,
+              "r4": 0,
+              "r5": 15,
+              "r6": 30,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 127,
+              "r11": 14,
+              "r12": 147,
+              "r13": 30
+            }
+          },
+          "close_ms": 121.1931,
+          "client_row_work_sum": 35186
+        },
+        {
+          "variant": "invalidation",
+          "n": 3,
+          "open_ms": 399.7014,
+          "open_thread_cpu_ms": 282,
+          "open": [
+            {
+              "kind": "refresh_inclusive",
+              "ms": 99.3114,
+              "calls": 274,
+              "items": 0
+            },
+            {
+              "kind": "host_publish_inclusive",
+              "ms": 49.663,
+              "calls": 274,
+              "items": 6776
+            },
+            {
+              "kind": "selection_copy",
+              "ms": 0.0326,
+              "calls": 29,
+              "items": 32
+            },
+            {
+              "kind": "worker_relation",
+              "ms": 3.4739,
+              "calls": 29,
+              "items": 32
+            },
+            {
+              "kind": "client_graph",
+              "ms": 49.5479,
+              "calls": 269,
+              "items": 0
+            },
+            {
+              "kind": "native_capture",
+              "ms": 28.8364,
+              "calls": 6776,
+              "items": 6776
+            }
+          ],
+          "open_work": {
+            "REUSE": {
+              "acquisitions": 0,
+              "identical": 0,
+              "rows": 0,
+              "reused_rows": 0,
+              "lookups": 18231,
+              "hits": 18089,
+              "graph_walks": 142
+            },
+            "VALIDATED": {
+              "attempts": 128,
+              "reused": 127,
+              "rows_checked": 16333,
+              "stored": 142
+            },
+            "LOCAL_CHECK": {
+              "attempts": 274,
+              "accepted": 274,
+              "rows": 6776,
+              "captures": 6776,
+              "fallbacks": 0
+            },
+            "KEYED_VIEW": {
+              "fresh_tries": 16333,
+              "store_copies": 18231,
+              "fresh_stores": 0,
+              "key_mismatches": 0
+            },
+            "INVALIDATION": {
+              "r0": 137,
+              "r1": 0,
+              "r2": 4,
+              "r3": 0,
+              "r4": 0,
+              "r5": 0,
+              "r6": 1,
+              "r7": 0,
+              "r8": 0,
+              "r9": 0,
+              "r10": 122,
+              "r11": 14,
+              "r12": 147,
+              "r13": 3
+            }
+          },
+          "close_ms": 97.2291,
+          "client_row_work_sum": 34564
+        }
+      ],
+      "qualification": "Inclusive nested timers; odd boundary sequence indicates in-flight calls excluded from completed-row totals. Diagnostic timing is not acceptance timing."
+    },
+    "packages": [
+      {
+        "variant": "invalidation",
+        "index": 1,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2",
+        "witnesses": [
+          "PRIVATE_POPULATION created=100",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=100"
+        ],
+        "exit": 0,
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2/probe.txt",
+            "sha256": "1bd2d0b65a68c0bc7d0e76c028bfbaa8a2c2b91106c3a6ef2d9e44281bbb2e0b"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2/manifest.json",
+            "sha256": "0446d43fa9b2e9e5649d7e7739cc22b2277964ee6df95c2c96519625869b2e28"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2/environment.txt",
+            "sha256": "2d65f534a2a97302a84a8c2704e863efdd0860699a43fca3b0f3e95e70508e23"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r2/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      },
+      {
+        "variant": "borrow-preserve",
+        "index": 2,
+        "output": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1",
+        "witnesses": [
+          "PRIVATE_POPULATION created=100",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PASS SOL Options command, modal dialog, close and parent recovery",
+          "PRIVATE_POPULATION removed=100"
+        ],
+        "exit": 0,
+        "evidence": [
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1/probe.txt",
+            "sha256": "4104c637b5d35c163866c4315adac794cd6a162d417c7a170dde0a96c76659c9"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1/manifest.json",
+            "sha256": "47ee9571cc6ad4284376c957a07997d2b2d41c60f536676ea9f576a1b8c85d54"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1/environment.txt",
+            "sha256": "2d65f534a2a97302a84a8c2704e863efdd0860699a43fca3b0f3e95e70508e23"
+          },
+          {
+            "path": "build/wow-dialog-candidates-20261202/fd6871d65-borrow-preserve-sol-reason-n100-r1/exit.txt",
+            "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+          }
+        ]
+      }
+    ],
+    "reasons": {
+      "r0": "empty cache at try",
+      "r1": "owner mismatch at try",
+      "r2": "root mismatch at try",
+      "r3": "owned-root coverage failure",
+      "r4": "fresh-read failure",
+      "r5": "relation-key mismatch",
+      "r6": "field or client-state mismatch",
+      "r7": "publication failure",
+      "r8": "owner leave clearing populated cache",
+      "r9": "class borrow with populated cache",
+      "r10": "covered window borrow with populated cache",
+      "r11": "uncovered window borrow with populated cache",
+      "r12": "borrow with empty cache",
+      "r13": "store replacing populated cache"
+    },
+    "counter_semantics": "r9/r10 are pre-clear classifications in baseline and preserved events in candidate; counters are not additive rebuild causes. Classification scans the cached row array in both variants and adds diagnostic work.",
+    "first_attempt": {
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-invalidation-sol-reason-n100-r1",
+      "exit": 1,
+      "cause": "Missing staged WOW32.DLL.map; stopped before guest execution; copied matching map before second attempt."
+    }
+  },
+  "files": [
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/borrow.c",
+      "sha256": "702ff3af5533a7ad891ffae5e4ca54e07433ce0e4fe191f55b18d0966ba4c9cb"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/build.cmd",
+      "sha256": "16292637548d06a69ffa69f22c7c7923e171b5ca4c37f40dcec0e6e8e595c2dc"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/link.rsp",
+      "sha256": "bd50a948f49a5adfb7acb6e7436c0cda5933f7c1d318b08cf69805e191bbedc7"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/timeline-probe.c",
+      "sha256": "ec2b74164ba32b1b19991eaac4c4d3f2a8fa2829070df3d1d42b37613c4d6ff6"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/timeline-probe.exe",
+      "sha256": "f8642b8eb378661f5628359ce7d480d4fa816f9c68bde6545627b2e32860d13f"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/WOW32.DLL",
+      "sha256": "83793c8cd9640c5ebdbe27b20fed26cc8940f4e36fb5d8153df5cb03e0b88345"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/run-case.ps1",
+      "sha256": "8891f899c1ff52a2b1ad0b3292c0627acad7b8b17bad0bf5d182fcff38d89046"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/candidate/borrow.c",
+      "sha256": "97e70ac6807c315660460bfc266473ca55a32149f4a49b707ad8b0f7ea7c1052"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/candidate/WOW32.DLL",
+      "sha256": "a66d4ec5d51c9201ba0eb68eb943fe38dc257d9f7a18fb58ff8051b02acac7d8"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/candidate/build.cmd",
+      "sha256": "7ab1fdbe54bdd572a1050267869e00c933b331273e0f1c0d5bf16600cf6cca48"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/candidate/link.rsp",
+      "sha256": "2a9b26e67f9d00cdbc0d578c99f1310324beafdbf419839ab19e534d86eae2ec"
+    }
+  ],
+  "diagnostic_patch": "--- cost/borrow.c\n+++ invalidation/borrow.c\n@@ -55,6 +55,7 @@\n static __declspec(thread) research_checked_graph research_checked;\n ULONGLONG ResearchValidated[4]; /* attempts, accepted, fresh rows checked, stored */\n \n+ULONGLONG ResearchInvalidation[14];\n static void research_checked_clear(void)\n {\n     DWORD error=GetLastError();\n@@ -112,30 +113,35 @@\n {\n     ULONG i,keys[4];DWORD saved=GetLastError();\n     wow_client_graph_fields fresh;\n-    if(!research_checked.rows || research_checked.scope!=research_graph_owner() || research_checked.root!=root)return FALSE;\n+    if(!research_checked.rows){++ResearchInvalidation[0];return FALSE;}\n+    if(research_checked.scope!=research_graph_owner()){++ResearchInvalidation[1];return FALSE;}\n+    if(research_checked.root!=root){++ResearchInvalidation[2];return FALSE;}\n     if(!root){\n         ++ResearchScopeAll[0];\n         if(!research_cached_covers_owned_roots()){\n-            ++ResearchScopeAll[1];research_checked_clear();SetLastError(saved);return FALSE;\n+            ++ResearchScopeAll[1];++ResearchInvalidation[3];research_checked_clear();SetLastError(saved);return FALSE;\n         }\n     }\n     ++ResearchValidated[0];\n     for(i=0;i<research_checked.count;++i) {\n         ++ResearchValidated[2];++ResearchKeyedView[0];\n         if(!mvdm_softpc_wow_page_domain_read_graph_fields(research_checked.views[i].backing,&fresh,keys)){\n+            ++ResearchInvalidation[4];\n             research_checked_clear();SetLastError(saved);return FALSE;\n         }\n         if(memcmp(keys,research_checked.views[i].relation_keys,sizeof(keys))){\n-            ++ResearchKeyedView[3];research_checked_clear();SetLastError(saved);return FALSE;\n+            ++ResearchKeyedView[3];++ResearchInvalidation[5];research_checked_clear();SetLastError(saved);return FALSE;\n         }\n         if(memcmp(&fresh,&research_checked.views[i].view,sizeof(fresh)) ||\n             wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {\n+            ++ResearchInvalidation[6];\n             research_checked_clear();SetLastError(saved);return FALSE;\n         }\n     }\n     /* Keep original scalar/link publication and its validation. Host client\n      * fields may have changed even when the CCPU observation did not. */\n     if(!wow_window_words_publish_client_graph(research_checked.count,research_checked.rows)) {\n+        ++ResearchInvalidation[7];\n         research_checked_clear();SetLastError(saved);return FALSE;\n     }\n     if(!root)++ResearchScopeAll[2];\n@@ -149,6 +155,7 @@\n {\n     research_checked_row *views=*captured;ULONG i;\n     DWORD saved=GetLastError();BOOL ok=TRUE;\n+    if(research_checked.rows)++ResearchInvalidation[13];\n     research_checked_clear();\n     if(!count || !views)return;\n     /* Every row was captured during this traversal under its exact scope pin.\n@@ -262,7 +269,7 @@\n     if (!scope || current_scope != scope) {\n         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;\n     }\n-    if(scope==research_checked.scope)research_checked_clear();\n+    if(scope==research_checked.scope){if(research_checked.rows)++ResearchInvalidation[8];research_checked_clear();}\n     else if(research_checked.rows)++ResearchScopeGraph[1];\n     if (scope->callback_published) {\n         if (!mvdm_softpc_wow_page_domain_restore_callback(scope->saved_callback))\n@@ -339,6 +346,17 @@\n         HeapFree(GetProcessHeap(), 0, p);\n         SetLastError(error); return FALSE;\n     }\n+    if(research_checked.rows) {\n+        ULONG j; BOOL covered=FALSE;\n+        wow_window_words_binding *window_binding=is_class==WOW_BORROW_SAMPLED?\n+            ((wow_sampled_words*)binding)->binding:binding;\n+        if(is_class==TRUE)++ResearchInvalidation[9];\n+        else {\n+            for(j=0;j<research_checked.count;++j)\n+                if(research_checked.rows[j].binding==window_binding){covered=TRUE;break;}\n+            ++ResearchInvalidation[covered?10:11];\n+        }\n+    } else ++ResearchInvalidation[12];\n     research_checked_clear();\n     if (is_class != TRUE)\n         wow_window_words_retain_name_reader(is_class == WOW_BORROW_SAMPLED ?\n",
+  "candidate_patch": "--- invalidation/borrow.c\n+++ invalidation/candidate/borrow.c\n@@ -324,6 +324,7 @@\n static BOOL retain(PVOID binding, BOOL is_class)\n {\n     wow_user_borrow *p;\n+    BOOL keep_graph=FALSE;\n     if (!binding) return FALSE;\n     for (p = current_scope->borrows; p; p = p->next) {\n         if (p->binding == binding && p->is_class == is_class) {\n@@ -350,14 +351,14 @@\n         ULONG j; BOOL covered=FALSE;\n         wow_window_words_binding *window_binding=is_class==WOW_BORROW_SAMPLED?\n             ((wow_sampled_words*)binding)->binding:binding;\n-        if(is_class==TRUE)++ResearchInvalidation[9];\n+        if(is_class==TRUE){++ResearchInvalidation[9];keep_graph=TRUE;}\n         else {\n             for(j=0;j<research_checked.count;++j)\n                 if(research_checked.rows[j].binding==window_binding){covered=TRUE;break;}\n-            ++ResearchInvalidation[covered?10:11];\n+            ++ResearchInvalidation[covered?10:11];keep_graph=covered;\n         }\n     } else ++ResearchInvalidation[12];\n-    research_checked_clear();\n+    if(!keep_graph)research_checked_clear();\n     if (is_class != TRUE)\n         wow_window_words_retain_name_reader(is_class == WOW_BORROW_SAMPLED ?\n             ((wow_sampled_words *)binding)->binding : binding);\n",
+  "disposition": "Candidate not accepted: traversal decrease shifts to freshness checks; no reduction in combined counted row work or client component time. Proceed to separate dependency/topology validity and field publication, with writer/read-set evidence.",
+  "limits": [
+    "Two diagnostic processes, three correlated rounds each, baseline then candidate; not a balanced timing experiment.",
+    "No screenshots or full-control completion proof in these runs.",
+    "Inclusive nested timers must not be summed; odd sequence can omit unfinished calls.",
+    "Population medians mix first and repeated opens; median zero full acquisitions does not mean every round was zero.",
+    "Combined row metric covers copied traversal rows plus fresh-check rows only; it is not all queries, allocation work, or publication work.",
+    "No new lifecycle fixtures or Custom/Best Scores acceptance for this candidate."
+  ]
+}

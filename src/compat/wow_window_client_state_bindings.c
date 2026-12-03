@@ -160,7 +160,7 @@ struct tagWND * WINAPI wow_window_client_validate_hwnd(HWND window)
     return state;
 }
 
-struct tagWND * WINAPI wow_window_client_validate_window(HWND window)
+static struct tagWND *validate_window(HWND window, BOOL identity_only)
 {
     DWORD saved = GetLastError(), error;
     wow_user_runtime_thread *runtime = wow_user_runtime_current();
@@ -173,13 +173,30 @@ struct tagWND * WINAPI wow_window_client_validate_window(HWND window)
         /* client/wow.c callback-first identity, then rtl/wow.c handle
          * validation, over the existing retained projection rather than
          * NT4's unavailable shared USER table/desktop address mapping. */
-        state = wow_user_borrow_window_state(window);
+        state = identity_only ? wow_user_borrow_window_identity(window) :
+            wow_user_borrow_window_state(window);
     } __finally {
         error = state ? saved : GetLastError();
         if (!held && !wow_user_runtime_leave(runtime))
             wow_user_native_call_failed("release-window-validation", GetLastError());
         SetLastError(error);
     }
+    return state;
+}
+
+struct tagWND * WINAPI wow_window_client_validate_window(HWND window)
+{
+    return validate_window(window, FALSE);
+}
+
+struct tagWND * WINAPI wow_window_client_revalidate_window(HWND window)
+{
+    DWORD saved = GetLastError();
+    struct tagWND *state = validate_window(window, TRUE);
+    /* The modal continuation asks whether its retained window still exists;
+     * data consumers own graph preparation. Preserve NoRip error behavior. */
+    if (!state && GetLastError() == ERROR_INVALID_WINDOW_HANDLE)
+        SetLastError(saved);
     return state;
 }
 

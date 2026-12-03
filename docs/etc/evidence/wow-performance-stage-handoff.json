@@ -1,0 +1,354 @@
+{
+  "base": "fd6871d658236c46fce136fe4b05bfe2892a81d9",
+  "preserved_source_branch": "codex/wow-multiwindow-performance",
+  "preserved_source_tip": "4ce972866c2e32c8322e45104ac248f9dd578013",
+  "handoff_branch": "codex/wow-multiwindow-handoff",
+  "accepted_product_tip": "11847867c",
+  "accepted_commits": [
+    "c720c82c0",
+    "e97f02e73",
+    "fb9384bfe",
+    "11847867c"
+  ],
+  "product_tree_equals_accepted": true,
+  "product_files": [
+    {
+      "path": "src/compat/include/control-client/native-frame/precomp.h",
+      "sha256": "7224a607c0c57c6a45ad87995e95b043233bd690666f597e62aca491e2090670"
+    },
+    {
+      "path": "src/compat/include/control-client/precomp.h",
+      "sha256": "5508a2b53d6744591409865c40b9eb0ddc8c174e16f0b32568cf605a8c5cb8ba"
+    },
+    {
+      "path": "src/compat/include/wow_page_domain.h",
+      "sha256": "9fbb36cf36b6371072992022ce408d7e510ed7e27a054f3bcaa67bba5c5ffc12"
+    },
+    {
+      "path": "src/compat/include/wow_user_borrow_scope.h",
+      "sha256": "6096675eb5471a5896eb7d0705fec3ab4923e3901710da1a33af65370b929304"
+    },
+    {
+      "path": "src/compat/include/wow_user_task_lifecycle.h",
+      "sha256": "c36062355c0a1b47dae8ad06b569b71f54a971ec47d49e4d6a0c5b1674ae788b"
+    },
+    {
+      "path": "src/compat/include/wow_window_access_provider.h",
+      "sha256": "6f588d6293b314207c92e1526f6f6f6a27027ef716cb8c102b4731ea78139829"
+    },
+    {
+      "path": "src/compat/include/wow_window_client_state_bindings.h",
+      "sha256": "2ddcb2f8e561f6e662a6bbcb2e53f885cd478e866b784673c6922dfbd276f7ae"
+    },
+    {
+      "path": "src/compat/include/wow_window_graph.h",
+      "sha256": "3393d0344b9c0c813299d1183e3bb110ef922a1f6aec3f64abc1bceec0384d5d"
+    },
+    {
+      "path": "src/compat/include/wow_window_words_binding.h",
+      "sha256": "ec5c8867913d9f259027df00d3e0e0029237ab3b4dcfb13ecbbb4f0e50822cca"
+    },
+    {
+      "path": "src/compat/mvdm_softpc_wow_page_domain.c",
+      "sha256": "e5b22f042a1cd9c95749de3cd577504509b9ea60f5644f2a5f8e87762c1f5c45"
+    },
+    {
+      "path": "src/compat/wow_dialog_native_frame.c",
+      "sha256": "75f0a6d9dc730aa025289710b1181ad021d8f0706350a374ce0f9bbd04765671"
+    },
+    {
+      "path": "src/compat/wow_menu_client_bindings.c",
+      "sha256": "51fea5222370b0ef2810100b117e806debb911c23c12041e17f37f54b7001904"
+    },
+    {
+      "path": "src/compat/wow_menu_native_bindings.c",
+      "sha256": "603e4903d11bed0576c4fd4c82210751fa9d7abadb2e38f6e238bea9dc8b51c3"
+    },
+    {
+      "path": "src/compat/wow_native_controls.c",
+      "sha256": "0754d3f5c24d1863d163a819b16214907c10d20ae4e069aa199edf023f81f729"
+    },
+    {
+      "path": "src/compat/wow_user_borrow_scope.c",
+      "sha256": "86f7e4257178de132d9afe9168c0d30a7461e5f1de19312db8855cfcc5338c4a"
+    },
+    {
+      "path": "src/compat/wow_user_object_bindings.c",
+      "sha256": "5700b133c3a0ef9f28b85efe4452f4cdea5ddd916ca3add88601c00b7c0048eb"
+    },
+    {
+      "path": "src/compat/wow_user_task_lifecycle.c",
+      "sha256": "f013d1c9a7b3939a6edf34b74373f239f0306e4c1f5945be53667dfc5275be3a"
+    },
+    {
+      "path": "src/compat/wow_window_client_access_bindings.c",
+      "sha256": "9329c42e6350af5fd1c132d83c9f37d4c5cb010a0cae9dee9352e8d85c4a6d9d"
+    },
+    {
+      "path": "src/compat/wow_window_client_state_bindings.c",
+      "sha256": "354fd6bf3d94287b439cb8fb3656f4b7e4ed31cf20ccc7172ee07d8c0598384d"
+    },
+    {
+      "path": "src/compat/wow_window_creation_binding.c",
+      "sha256": "b11c16d1caec674ebfa55773731ee27c6ae2baaa51ed86537b6e0e213ec9d496"
+    },
+    {
+      "path": "src/compat/wow_window_words_binding.c",
+      "sha256": "3d08157f32806697559cc29691bdea336554129bbd3d05ae6c7fe59d6e3d6cef"
+    },
+    {
+      "path": "src/ntvdm-exe/ntvdm-export-ordinals.csv",
+      "sha256": "b83658c4f221fbe6d7a1fd22c220794df2cc50a05360c997ea2d2abcf0deb5f1"
+    },
+    {
+      "path": "src/wow32-dll/include/wow_window_name_view.h",
+      "sha256": "72af35a7b19f9324afde964aeef9c0f71318ff6356c3277a7edef5988d46f791"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h",
+      "sha256": "d4d40f91a3b0c87c1426b9c5c89bf848e4bda14e0af340f15e804969fcba6d7d"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm",
+      "sha256": "199514d55860f5f823fd0232769198d9a4cd79441b473ec84e5a87bb1a7541ab"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_static_imports.c",
+      "sha256": "169fe45e19b22151829787efd31581bc3e5aea1594c83f13d06a5f4d6890cba7"
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "sha256": "655cebb910d3fc75e495b3159ac06f64d6a6bcb1c90218ddce6a242eddc08640"
+    },
+    {
+      "path": "tools/build/worker/private-exports.def",
+      "sha256": "9e15bea6c60e8433b8e90db2990b7a1fd3cca3edef29f05b27d0caae5cc89768"
+    },
+    {
+      "path": "tools/build/wow32/graph-cost.cmake",
+      "sha256": "97f57ea73221313dbe89c7e3b7e3721fb2150156d035aa8069eabec54cb93287"
+    },
+    {
+      "path": "tools/build/wow32/link-order.cmake",
+      "sha256": "931a77eb17092854d6dc838fe6bbf7dbea0d70a128bff06e68e7f6e51b4dbdf8"
+    },
+    {
+      "path": "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+      "sha256": "6ac5af79ebaee4e20c134f03e62476803497976c585aee6d10d2a58358b8e4bf"
+    },
+    {
+      "path": "tools/build/wow32/units.cmake",
+      "sha256": "7ce937bf5ef195c2c4cf116aacc36715c788f099d20a4bceac8647426934e301"
+    }
+  ],
+  "identity_recheck": {
+    "source": [
+      {
+        "path": "src/compat/wow_user_object_bindings.c",
+        "sha256": "5700b133c3a0ef9f28b85efe4452f4cdea5ddd916ca3add88601c00b7c0048eb"
+      },
+      {
+        "path": "src/compat/wow_window_words_binding.c",
+        "sha256": "3d08157f32806697559cc29691bdea336554129bbd3d05ae6c7fe59d6e3d6cef"
+      },
+      {
+        "path": "src/compat/include/wow_window_words_binding.h",
+        "sha256": "ec5c8867913d9f259027df00d3e0e0029237ab3b4dcfb13ecbbb4f0e50822cca"
+      },
+      {
+        "path": "tools/build/wow32/graph-cost.cmake",
+        "sha256": "97f57ea73221313dbe89c7e3b7e3721fb2150156d035aa8069eabec54cb93287"
+      }
+    ],
+    "packages": [
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/NTVDMD.DLL",
+        "sha256": "5303a42f698c29ecd0cbdef917b0d7da1036090218534801f3f5a666892269e1",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/VJOY.DLL",
+        "sha256": "ae5907ddfe9022d1abd5cc60a1ae3a394eeeb11fbacfb99ec9f803a8c6f46b5d",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/VCDEX.DLL",
+        "sha256": "e7e7d3c6c5901be3900accf6f2e25dd161b848f2cf1ce75ca90e33082a1e63b6",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/run16.exe",
+        "sha256": "23e9d3a7817ac276c9474d18facd3b9ccfb90364c81d549e0160094c5dd9fd0c",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/ntsrv.exe",
+        "sha256": "d61587024ef4ead79a49691bbb482cbdbbd62b2a7db0a85f72ef6bbee4fa670c",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/ntcon.exe",
+        "sha256": "e5d90473663520450e6c99875a5659c6ab23be844c3f69a249a2d72b6fcdd79d",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/ntvdm.exe",
+        "sha256": "81d1763c009c64fbb5771335af5817d9a3ac201716347063b1d1dc3bcbe58964",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/ntvwm.exe",
+        "sha256": "d49f629c02bf1ecd9ccc48387463ca30e8aff6091717aa709c5921aec11f4554",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/ntmon.exe",
+        "sha256": "2bd7fdb4009c8dc82b4649ddb4e8c0cbc1e353d79d64895bd9241f1af48381ab",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/WOW32.DLL",
+        "sha256": "d20eb2606a190ce58a30e0923fbe1c9e1cff606601d76b78cf60f4f4eaecdd24",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/VDMREDIR.DLL",
+        "sha256": "7fbfcc913b8a48c5a2002a92035163edff28cfc76c3903367e8f2cc4f733f11a",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/nthook32.dll",
+        "sha256": "5d9cacebb35e839bcf3ab1225b41f16be36fa568b5cf224a99fc79469ad65e13",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      },
+      {
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-media/WINNT/system32/nthook64.dll",
+        "sha256": "61826dab29192eae9ae8cdaa24c2e50049eafe9d174ef49d87d0b054d0b5bc0f",
+        "package_id": "E5E26775-FD8E-43BE-8F2C-07954CADCA55"
+      }
+    ],
+    "fixtures": [
+      {
+        "case": "window-borrow",
+        "sha256": "a3558ed5592d421002d5203a770137abae27cf4d10af39bcf2d26985382147e7",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "graph-snapshot",
+        "sha256": "6b4bf05a24ac1fcc82b6bca52d18fdd998a2a4aaf73a66eec50d366987a41c04",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "standard-class",
+        "sha256": "430b183fafae832392d7bdf303b904f9a90ce75bf7a9dc1e332931a58cbeb655",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "class-procedure",
+        "sha256": "be0bb085d4684a00dcc5a86d36a15419e33fb5674ef7aa16d5d1d60be6050ce1",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "native-creation",
+        "sha256": "a8ec374f9a4001d18671bf89dde5ee93e26e2a3e00a45a653128f67532b89591",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "creation-unwind",
+        "sha256": "a3af9cdaf8b1bf24a3e62f66eda276900b328f6dd09f1ddcaf86769b6b202715",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "window-reclaim",
+        "sha256": "b2f3aef3b9b11a8d1d3202da550fd48bda3c9db50d73bcdba6420feb8c520564",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "original-modal",
+        "sha256": "1cc6ba99e075fe2d0f39af0e22b398d62e83e54b88332a678717f0b5039c7590",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "initial-publication",
+        "sha256": "a7e227d11b5d0b4fcd4cd11bed1cd571c7ae0bfed87542db1313f51f04a33040",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "dialog-lifecycle",
+        "sha256": "e013f8eb6a9a821e4bf3855edd3a92735c7e263f221dcd309954a97d1252c3ed",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "terminal-schedule",
+        "sha256": "8037e6dfb329877793b5015bf40a481830e23d72dea0454ba4ba1c0477593bc6",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "callback-graph",
+        "sha256": "b32b0400be0c4898eef7f5666894151ff1d3fc6151e1ac09e775cefa5ada1efd",
+        "verified_previous_exit": 0
+      },
+      {
+        "case": "hook-graph",
+        "sha256": "7b01f8f156b3fcee2d6820f9adda39e47329dacb3150dfaf5b064d12a0962539",
+        "verified_previous_exit": 0
+      }
+    ],
+    "frames": [
+      {
+        "case": "sol",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-sol-relation-delta-integrated-smoke-1/frames/r1-f0000-t438.bmp",
+        "sha256": "7ab096b497ff5a395ad441a9913ccceb7835439d6236915cb87d02a430b80bc1"
+      },
+      {
+        "case": "sol",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-sol-relation-delta-integrated-smoke-1/frames/r1-f0001-t547.bmp",
+        "sha256": "0dc2e4987335708c5a73a274dfff30892627c331fa1e4e03eeae879585efa6de"
+      },
+      {
+        "case": "sol",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-sol-relation-delta-integrated-smoke-1/frames/r1-f0002-t625.bmp",
+        "sha256": "bd71b630c53fe060cdbb55171466a1014a534281c6720d98ea51156374d3ad4f"
+      },
+      {
+        "case": "sol",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-sol-relation-delta-integrated-smoke-1/frames/r1-f0003-t703.bmp",
+        "sha256": "55d98da0e9c2a1cbc59822a147971a33b7ded663612408e22713ce8fe98f7acb"
+      },
+      {
+        "case": "custom",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-custom-relation-delta-integrated-smoke-1/frames/r1-f0000-t250.bmp",
+        "sha256": "1960602f57e406d15a3bb5412aed35620763f0c137fa22baa137cc8be49fac02"
+      },
+      {
+        "case": "custom",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-custom-relation-delta-integrated-smoke-1/frames/r1-f0001-t360.bmp",
+        "sha256": "d39886dc9b35a379b32127a963fabb0590278c6207a63453c452a9ae200c6b8f"
+      },
+      {
+        "case": "scores",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-scores-relation-delta-integrated-smoke-1/frames/r1-f0000-t203.bmp",
+        "sha256": "99a49c52acedd6df2d37a45f1af1db845a929d87de555faa36cf8cebfef95402"
+      },
+      {
+        "case": "scores",
+        "path": "build/wow-dialog-candidates-20261202/fd6871d65-relation-delta-integrated-scores-relation-delta-integrated-smoke-1/frames/r1-f0001-t281.bmp",
+        "sha256": "61fde6953ad8f26c91ae8a6a6297b15b50648de787e077d94e4710140b832124"
+      }
+    ],
+    "existing_build_and_fixture_build_and_stage_and_smoke_exit": 0
+  },
+  "verification_scope": "This is a history/documentation consolidation, not a new product build. Rechecked unchanged source tree, 13 accepted package images, 13 fixture executable hashes and 8 reviewed frame hashes. Reuses prior full cached build and focused acceptance; no fresh Full or main integration claim.",
+  "draft_shadow_diagnostic": {
+    "path": "build/base-advance-fd6871d65/shadow-writes/page.c",
+    "sha256": "e1ac4495b1d99c8cf30315d8527a0bf0f3c33e9b8daabf868461f03757b0e6e3",
+    "status": "Unbuilt, unlinked, unrun, not accepted. Draft implementation is evidence only; no shadow journal bypass exists in product.",
+    "patch": "--- src/compat/mvdm_softpc_wow_page_domain.c\n+++ build/shadow-writes/page.c\n@@ -146,6 +146,7 @@\n     ULONG client;\n     int observed;\n     int released;\n+    int shadow_valid; WORD shadow_atom;\n } mvdm_softpc_wow_class_allocation;\n \n static mvdm_softpc_wow_page_domain domain;\n@@ -212,6 +213,7 @@\n     struct mvdm_softpc_wow_window_borrow *hash_next;\n     struct mvdm_softpc_wow_window_borrow *local_next, **local_previous;\n     ULONG backing, references;\n+    int shadow_valid; BYTE shadow_bytes[MVDM_SOFTPC_WND_BYTES]; DWORD shadow_module;\n     DWORD process_id, thread_id, module, context_help_id;\n     int retired, retained_owner;\n     /* Publication provenance belongs to this WND generation, not its CLS.\n@@ -287,6 +289,69 @@\n }\n static mvdm_softpc_wow_window_borrow *window_borrows;\n static mvdm_softpc_wow_window_borrow **window_borrow_link(ULONG backing);\n+ULONGLONG ResearchWriteCoverage[13];\n+static void shadow_written(ULONG address, const void *data, ULONG bytes)\n+{\n+    mvdm_softpc_wow_window_borrow *b;\n+    mvdm_softpc_wow_class_allocation *c;\n+    ULONGLONG begin=address,end=begin+bytes;\n+    ++ResearchWriteCoverage[2];\n+    for(b=window_borrows;b;b=b->next)if(b->shadow_valid) {\n+        ULONGLONG lo=begin>b->backing?begin:b->backing;\n+        ULONGLONG hi=end<(ULONGLONG)b->backing+MVDM_SOFTPC_WND_BYTES?end:(ULONGLONG)b->backing+MVDM_SOFTPC_WND_BYTES;\n+        if(lo<hi){\n+            ULONG i; ++ResearchWriteCoverage[3];\n+            for(i=(ULONG)lo;i<(ULONG)hi;++i) {\n+                BYTE value=((const BYTE*)data)[i-address];\n+                if(b->shadow_bytes[i-b->backing]!=value)++ResearchWriteCoverage[4];\n+                b->shadow_bytes[i-b->backing]=value;\n+            }\n+        }\n+    }\n+    for(c=class_allocations;c;c=c->next)if(c->shadow_valid) {\n+        ULONG at=c->client+MVDM_SOFTPC_CLS_ATOM,i;\n+        for(i=0;i<sizeof(WORD);++i)if((ULONGLONG)at+i>=begin && (ULONGLONG)at+i<end)\n+            ((BYTE*)&c->shadow_atom)[i]=((const BYTE*)data)[at+i-address];\n+    }\n+}\n+static void shadow_store_dword(ULONG address, ULONG value)\n+{\n+    mvdm_cpu_access_current()->store_dword(address,value);\n+    shadow_written(address,&value,sizeof(value));\n+}\n+static void shadow_store_word(ULONG address, USHORT value)\n+{\n+    mvdm_cpu_access_current()->store_word(address,value);\n+    shadow_written(address,&value,sizeof(value));\n+}\n+static void shadow_check(mvdm_softpc_wow_window_borrow *b,const ULONG *fields)\n+{\n+    static const ULONG offsets[]={0,28,32,44,52,56,60,64,68,72,76,80,84,88,92,100,120};\n+    ULONG i,j,mismatches=0; static int checked_fault;\n+    if(!b)return;\n+    ++ResearchWriteCoverage[0];\n+    if(!b->shadow_valid){\n+        CopyMemory(b->shadow_bytes,fields,MVDM_SOFTPC_WND_BYTES);\n+        b->shadow_module=b->module;b->shadow_valid=1;++ResearchWriteCoverage[1];return;\n+    }\n+    if(!checked_fault){\n+        char flag[4];DWORD saved=GetLastError();checked_fault=1;\n+        if(GetEnvironmentVariableA(\"RESEARCH_SHADOW_FAULT\",flag,sizeof(flag)) && flag[0]=='1'){\n+            b->shadow_bytes[32]^=1;++ResearchWriteCoverage[12];\n+        }\n+        SetLastError(saved);\n+    }\n+    for(i=0;i<ARRAYSIZE(offsets);++i) {\n+        ULONG off=offsets[i];\n+        if(off==120 && (fields[32/4]&(WS_CHILD|WS_POPUP))!=WS_CHILD)continue;\n+        for(j=0;j<4;++j)if(b->shadow_bytes[off+j]!=((const BYTE*)fields)[off+j])++mismatches;\n+    }\n+    if(b->shadow_module!=b->module)++ResearchWriteCoverage[7];\n+    if(mismatches){++ResearchWriteCoverage[5];ResearchWriteCoverage[6]+=mismatches;}\n+    /* Resynchronize only after reporting, so one missed write is a single event. */\n+    CopyMemory(b->shadow_bytes,fields,MVDM_SOFTPC_WND_BYTES);b->shadow_module=b->module;\n+}\n+\n static int page_domain_window_observed(ULONG backing)\n {\n     mvdm_softpc_wow_window_borrow *borrow = window_borrow_find(backing);\n@@ -379,8 +444,8 @@\n \n     if (limit > 0xffffu) high |= 0x00c00000u; /* G=1, default 32-bit */\n \n-    mvdm_cpu_access_current()->store_dword(gdt + offset, low);\n-    mvdm_cpu_access_current()->store_dword(gdt + offset + 4u, high);\n+    shadow_store_dword(gdt + offset, low);\n+    shadow_store_dword(gdt + offset + 4u, high);\n }\n \n static int page_domain_create_client_view(void)\n@@ -416,23 +481,23 @@\n     /* SHAREDINFO and SERVERINFO use the source-pinned USER16 offsets.  The\n      * initial free-table sentinel follows original handtabl.c; no native\n      * phead/pOwner pointer is ever copied into guest memory. */\n-    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_SERVERINFO,\n+    shadow_store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_SERVERINFO,\n         domain.guest_server_info);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE,\n+    shadow_store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE,\n         domain.guest_handle_table);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info + MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT,\n+    shadow_store_dword(domain.guest_server_info + MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT,\n         MVDM_SOFTPC_HANDLE_ENTRY_COUNT);\n     /* The original server owns this read-only shared snapshot.  In the\n      * standalone worker the public system queries are its finite host edge:\n      * publish every complete scalar before USER16 receives SHAREDINFO, not\n      * lazily during an unrelated thunk. */\n     for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_METRIC_COUNT; ++index) {\n-        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+        shadow_store_dword(domain.guest_server_info +\n             MVDM_SOFTPC_SERVERINFO_METRICS + index * sizeof(ULONG),\n             (ULONG)GetSystemMetrics((int)index));\n     }\n     for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_COLOR_COUNT; ++index) {\n-        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+        shadow_store_dword(domain.guest_server_info +\n             MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG),\n             (ULONG)GetSysColor((int)index));\n     }\n@@ -444,9 +509,9 @@\n          * original shared view; zero remains the initialized no-position\n          * value when the public query is unavailable. */\n         if (GetCursorPos(&cursor)) {\n-            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+            shadow_store_dword(domain.guest_server_info +\n                 MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)cursor.x);\n-            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+            shadow_store_dword(domain.guest_server_info +\n                 MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)cursor.y);\n         }\n     }\n@@ -454,16 +519,16 @@\n         ULONG entry = domain.guest_handle_table +\n             index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n \n-        mvdm_cpu_access_current()->store_dword(entry, index + 1u);\n-        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n-        mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n+        shadow_store_dword(entry, index + 1u);\n+        shadow_store_dword(entry + 4u, 0u);\n+        shadow_store_dword(entry + 8u, 0x00010000u);\n     }\n \n     /* Native NT's context switch makes FS:18h a self pointer. This projection\n      * only publishes that source-defined guest-linear value; it never aliases\n      * host TLS/TEB. CLIENTINFO begins at TEB+44h and is deliberately all zero\n      * until its original task/desktop owners publish it. */\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_SELF, domain.guest_teb);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_SELF, domain.guest_teb);\n     return 1;\n }\n \n@@ -506,22 +571,22 @@\n     /* This is the selected original client representation of the native\n      * desktop concept, not a native USER pointer or a replacement window\n      * manager.  All pointer-bearing fields use the original server form. */\n-    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server_base);\n-    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server_limit);\n-    mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,\n+    shadow_store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server_base);\n+    shadow_store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server_limit);\n+    shadow_store_dword(desktop + MVDM_SOFTPC_DESKTOP_WINDOW, server_root);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_HEAD_HANDLE,\n         domain.desktop_handle);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);\n-    mvdm_cpu_access_current()->store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n-    mvdm_cpu_access_current()->store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n-    mvdm_cpu_access_current()->store_dword(handle, server_root);\n-    mvdm_cpu_access_current()->store_dword(handle + 4u, 0u);\n-    mvdm_cpu_access_current()->store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_HEAD_SELF, server_root);\n+    shadow_store_word(root + MVDM_SOFTPC_WND_FNID, MVDM_SOFTPC_FNID_DESKTOP);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_RECT + 8u, (ULONG)width);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_RECT + 12u, (ULONG)height);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 8u, (ULONG)width);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_CLIENT_RECT + 12u, (ULONG)height);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_EXSTYLE, 0u);\n+    shadow_store_dword(root + MVDM_SOFTPC_WND_STYLE, WS_VISIBLE);\n+    shadow_store_dword(handle, server_root);\n+    shadow_store_dword(handle + 4u, 0u);\n+    shadow_store_dword(handle + 8u, (domain.desktop_handle & 0xffff0000u) | 1u);\n     domain.guest_desktop_info = desktop;\n     domain.guest_desktop_window = root;\n     domain.client_delta = MVDM_SOFTPC_CLIENT_DELTA;\n@@ -598,10 +663,10 @@\n         ULONG page;\n \n         if (count > 0x400000u) count = 0x400000u;\n-        mvdm_cpu_access_current()->store_dword(allocation + index * 4u,\n+        shadow_store_dword(allocation + index * 4u,\n             table | MVDM_SOFTPC_PAGE_PRESENT_USER);\n         for (page = 0u; page < (count >> 12); ++page)\n-            mvdm_cpu_access_current()->store_dword(table + page * 4u,\n+            shadow_store_dword(table + page * 4u,\n                 (first + page * MVDM_SOFTPC_PAGE_BYTES) |\n                 MVDM_SOFTPC_PAGE_PRESENT_USER);\n     }\n@@ -615,9 +680,9 @@\n     if (status < 0) goto fail;\n     page_domain_report(\"wow-domain-clock-registered\");\n     clock_table = allocation + MVDM_SOFTPC_PAGE_BYTES * (1u + identity_tables);\n-    mvdm_cpu_access_current()->store_dword(allocation + ((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 22) * 4u),\n+    shadow_store_dword(allocation + ((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 22) * 4u),\n         clock_table | MVDM_SOFTPC_PAGE_PRESENT_USER);\n-    mvdm_cpu_access_current()->store_dword(clock_table +\n+    shadow_store_dword(clock_table +\n         (((MVDM_SOFTPC_SHARED_CLOCK_LINEAR >> 12) & 1023u) * 4u),\n         domain.clock_intel_address | MVDM_SOFTPC_PAGE_PRESENT_USER_READ);\n     page_domain_report(\"wow-domain-clock-ready\");\n@@ -731,7 +796,7 @@\n     if (!domain.active || domain.owner != compat_host_context_current() ||\n         !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)\n         return 0;\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION,\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION,\n         (ULONG)version);\n     return 1;\n }\n@@ -747,9 +812,9 @@\n     if (!domain.active || domain.owner != compat_host_context_current() ||\n         !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)\n         return 0;\n-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+    shadow_store_dword(domain.guest_server_info +\n         MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)x);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+    shadow_store_dword(domain.guest_server_info +\n         MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)y);\n     return 1;\n }\n@@ -765,7 +830,7 @@\n         index >= MVDM_SOFTPC_SERVERINFO_COLOR_COUNT ||\n         !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)\n         return 0;\n-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +\n+    shadow_store_dword(domain.guest_server_info +\n         MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG), (ULONG)rgb);\n     return 1;\n }\n@@ -791,10 +856,10 @@\n     /* Original desktop.c publishes client pDeskInfo and ulClientDelta as\n      * one thread context. CCPU is suspended at this caller-owned boundary.\n      * Invalidate ValidateHwnd's cached pair before changing that context. */\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, 0u);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, 0u);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, 0u);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, 0u);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CLIENT_DELTA, delta);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_DESKTOP_INFO, desktop_info);\n     return 1;\n }\n \n@@ -844,11 +909,12 @@\n         if (mvdm_cpu_access_current()->virtual_mode()) access |= 4u; /* original accessed/dirty handling */\n         if (mvdm_cpu_access_current()->translate(address, access, &physical)) {\n             CopyMemory(mvdm_cpu_access_current()->physical_pointer(physical), words, bytes);\n+            shadow_written(address,words,bytes);\n             return;\n         }\n     }\n     for (i = 0; i < count; ++i)\n-        mvdm_cpu_access_current()->store_dword(address + i * sizeof(*words), words[i]);\n+        shadow_store_dword(address + i * sizeof(*words), words[i]);\n }\n \n static void page_domain_window_fields(ULONG guest_window, const WINDOWINFO *info,\n@@ -867,7 +933,7 @@\n     page_domain_store_owned_words(guest_window + MVDM_SOFTPC_WND_EXSTYLE,\n         styles, 2u);\n     if (page_domain_child_style(info->dwStyle))\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID,\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID,\n             (ULONG)control_id);\n }\n \n@@ -893,7 +959,8 @@\n     page_domain_window_fields(guest_window, info, control_id);\n     if (borrow) {\n         borrow->module = (DWORD)module;\n-        mvdm_cpu_access_current()->store_dword(\n+        borrow->shadow_module = borrow->module;\n+        shadow_store_dword(\n             guest_window + MVDM_SOFTPC_WND_MODULE, (DWORD)module);\n         borrow->context_help_id = context_help_id;\n     }\n@@ -930,8 +997,8 @@\n      * existing window borrow. ValidateHwnd then uses this exact pair. */\n     saved[0] = mvdm_cpu_access_current()->read_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND);\n     saved[1] = mvdm_cpu_access_current()->read_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, backing);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, window);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, backing);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, window);\n     return 1;\n }\n \n@@ -941,8 +1008,8 @@\n             !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)\n         return 0;\n     /* ssend.c UNLOCKPWND restores the outer borrow before its own unlock. */\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, saved[1]);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, saved[0]);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, saved[1]);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, saved[0]);\n     return 1;\n }\n \n@@ -980,9 +1047,9 @@\n     }\n     /* Preflight above is read-only. No callout/allocation can intervene in\n      * this small commit; even aliased caller arrays were snapshotted first. */\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION, version);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, next[0]);\n-    mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, next[1]);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION, version);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND, next[0]);\n+    shadow_store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_WND, next[1]);\n     if (previous_callback) CopyMemory(previous_callback, previous, sizeof(previous));\n     SetLastError(saved);\n     return 1;\n@@ -1000,9 +1067,9 @@\n     ULONG base = mvdm_cpu_access_current()->read_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE);\n     ULONG limit = mvdm_cpu_access_current()->read_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT);\n     if (server < base)\n-        mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server);\n+        shadow_store_dword(desktop + MVDM_SOFTPC_DESKTOP_BASE, server);\n     if (server + size > limit)\n-        mvdm_cpu_access_current()->store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server + size);\n+        shadow_store_dword(desktop + MVDM_SOFTPC_DESKTOP_LIMIT, server + size);\n }\n \n static mvdm_softpc_wow_class_allocation *page_domain_class_allocation(ULONG server)\n@@ -1055,9 +1122,9 @@\n     if (backing > 0xffffffffu - domain.client_delta - MVDM_SOFTPC_WND_BYTES)\n         goto fail;\n     server = backing + domain.client_delta;\n-    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_HANDLE, full);\n-    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_HEAD_SELF, server);\n-    mvdm_cpu_access_current()->store_dword(backing + MVDM_SOFTPC_WND_CLASS, class_server);\n+    shadow_store_dword(backing + MVDM_SOFTPC_WND_HEAD_HANDLE, full);\n+    shadow_store_dword(backing + MVDM_SOFTPC_WND_HEAD_SELF, server);\n+    shadow_store_dword(backing + MVDM_SOFTPC_WND_CLASS, class_server);\n     if (captured_id) page_domain_window_fields(backing, info, *captured_id);\n     else if (!page_domain_window_info(backing, info, window)) goto fail;\n     if (words) page_domain_store_window_words(backing, words);\n@@ -1077,9 +1144,9 @@\n     ULONG entry = domain.guest_handle_table + (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n     ULONG full = mvdm_cpu_access_current()->read_dword(backing + MVDM_SOFTPC_WND_HEAD_HANDLE);\n     page_domain_include_object(backing + domain.client_delta, MVDM_SOFTPC_WND_BYTES);\n-    mvdm_cpu_access_current()->store_dword(entry, backing + domain.client_delta);\n-    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n-    mvdm_cpu_access_current()->store_dword(entry + 8u, (full & 0xffff0000u) | ((ULONG)flags << 8) | type);\n+    shadow_store_dword(entry, backing + domain.client_delta);\n+    shadow_store_dword(entry + 4u, 0u);\n+    shadow_store_dword(entry + 8u, (full & 0xffff0000u) | ((ULONG)flags << 8) | type);\n     domain.guest_windows[index] = backing;\n }\n \n@@ -1146,10 +1213,10 @@\n         if (!next_class || next_class->released) return 0;\n         if (!page_domain_window_info(guest_window, &info,\n                 (HWND)(ULONG_PTR)window)) return 0;\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CLASS, class_server);\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_CLASS, class_server);\n         if (words) page_domain_store_window_words(guest_window, words);\n         entry = domain.guest_handle_table + (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n-        mvdm_cpu_access_current()->store_dword(entry + 8u, ((ULONG)uniqueness << 16) |\n+        shadow_store_dword(entry + 8u, ((ULONG)uniqueness << 16) |\n             ((ULONG)flags << 8) | type);\n         (window_borrow_find(guest_window))->managed = 1;\n         /* The existing observed-class sweep reclaims the old query class.\n@@ -1342,8 +1409,8 @@\n             ULONG child = page_domain_menu_batch_lookup(index, LOWORD(item->submenu));\n             ULONG submenu = item->submenu ? (child ? prepared[child - 1u].client :\n                 page_domain_menu_lookup(item->submenu)) + domain.client_delta : 0;\n-            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);\n-            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);\n+            shadow_store_dword(at, item->type); shadow_store_dword(at + 4u, item->state);\n+            shadow_store_dword(at + 8u, item->id); shadow_store_dword(at + 12u, submenu);\n         }\n     }\n     /* No allocation, USER call, guest entry or fallible release below here. */\n@@ -1354,21 +1421,21 @@\n         if (row->local_state) domain.local_menu_state[slot] = 1;\n         if (!value->changed) continue;\n         if (value->fresh_client) {\n-            mvdm_cpu_access_current()->store_dword(value->client, row->menu);\n-            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);\n-            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);\n+            shadow_store_dword(value->client, row->menu);\n+            shadow_store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);\n+            shadow_store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);\n         }\n         if (value->storage) page_domain_include_object(value->storage + domain.client_delta,\n             row->item_count * MVDM_SOFTPC_MENU_ITEM_BYTES);\n         page_domain_include_object(value->client + domain.client_delta, MVDM_SOFTPC_MENU_BYTES);\n-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_ITEMS,\n+        shadow_store_dword(value->client + MVDM_SOFTPC_MENU_ITEMS,\n             value->storage ? value->storage + domain.client_delta : 0u);\n-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);\n-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);\n+        shadow_store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);\n+        shadow_store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);\n         entry = domain.guest_handle_table + slot * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n-        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);\n-        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n-        mvdm_cpu_access_current()->store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);\n+        shadow_store_dword(entry, value->client + domain.client_delta);\n+        shadow_store_dword(entry + 4u, 0u);\n+        shadow_store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);\n         domain.guest_menus[slot] = value->client;\n         domain.guest_menu_items[slot] = value->storage;\n     }\n@@ -1421,13 +1488,13 @@\n             mvdm_softpc_wow_window_borrow *record = window_borrow_find(window);\n             if (!record || !record->process_id || record->process_id == GetCurrentProcessId())\n                 return 1;\n-            if (clear_external) mvdm_cpu_access_current()->store_dword(window + MVDM_SOFTPC_WND_MENU_OR_ID, 0);\n+            if (clear_external) shadow_store_dword(window + MVDM_SOFTPC_WND_MENU_OR_ID, 0);\n         }\n         if (!menu || !items) continue;\n         for (j = 0u; j < mvdm_cpu_access_current()->read_dword(menu + MVDM_SOFTPC_MENU_COUNT); ++j)\n             if (mvdm_cpu_access_current()->read_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u) == server) {\n                 if (domain.local_menu_state[i]) return 1;\n-                if (clear_external) mvdm_cpu_access_current()->store_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u, 0);\n+                if (clear_external) shadow_store_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u, 0);\n             }\n     }\n     return 0;\n@@ -1460,9 +1527,9 @@\n      * never a partially emptied published MENU or a false native result. */\n     (void)page_domain_menu_referenced(client + domain.client_delta, 1);\n     entry = domain.guest_handle_table + (ULONG)LOWORD(menu) * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n-    mvdm_cpu_access_current()->store_dword(entry, (ULONG)LOWORD(menu) + 1u);\n-    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n-    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n+    shadow_store_dword(entry, (ULONG)LOWORD(menu) + 1u);\n+    shadow_store_dword(entry + 4u, 0u);\n+    shadow_store_dword(entry + 8u, 0x00010000u);\n     domain.guest_menus[LOWORD(menu)] = 0u;\n     domain.guest_menu_items[LOWORD(menu)] = 0u;\n     domain.local_menu_state[LOWORD(menu)] = 0;\n@@ -1482,7 +1549,7 @@\n             page_domain_read_owned_word(client) != window ||\n             page_domain_child_style(page_domain_read_owned_word(client + MVDM_SOFTPC_WND_STYLE))) return 0;\n     if (menu && !(menu_client = page_domain_menu_lookup(menu))) return 0;\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_WND_MENU_OR_ID,\n+    shadow_store_dword(client + MVDM_SOFTPC_WND_MENU_OR_ID,\n         menu_client ? menu_client + domain.client_delta : 0u);\n     return 1;\n }\n@@ -1882,13 +1949,13 @@\n         const page_domain_window_update *update = &updates[i];\n         if (update->fresh)\n             page_domain_commit_window(LOWORD(links[i].window), update->backing, 1u, 0u);\n-        mvdm_cpu_access_current()->store_dword(update->backing + MVDM_SOFTPC_WND_CLASS, update->class_server);\n+        shadow_store_dword(update->backing + MVDM_SOFTPC_WND_CLASS, update->class_server);\n         /* Original SetClassData updates the existing CLS, including its\n          * clones. Refresh only these numeric public fields in the same\n          * commit; preserve class identity, logical procedure and WOW words. */\n-        mvdm_cpu_access_current()->store_dword(update->class_server - domain.client_delta +\n+        shadow_store_dword(update->class_server - domain.client_delta +\n             MVDM_SOFTPC_CLS_STYLE, update->class_style);\n-        mvdm_cpu_access_current()->store_dword(update->class_server - domain.client_delta +\n+        shadow_store_dword(update->class_server - domain.client_delta +\n             MVDM_SOFTPC_CLS_WINDOW_EXTRA, update->window_extra);\n         page_domain_window_fields(update->backing, &update->info, update->control_id);\n         borrow = update->record;\n@@ -1896,7 +1963,8 @@\n         research_local_index(borrow);\n         borrow->thread_id = update->thread_id;\n         borrow->module = update->module;\n-        mvdm_cpu_access_current()->store_dword(\n+        borrow->shadow_module = borrow->module;\n+        shadow_store_dword(\n             update->backing + MVDM_SOFTPC_WND_MODULE, update->module);\n         borrow->context_help_id = update->context_help_id;\n     }\n@@ -1947,22 +2015,22 @@\n         /* Original createw.c post-WM_NCDESTROY cleanup clears child/owner\n          * and keeps the desktop parent until the final WND unlock. The\n          * existing borrow owns this backing, not another object registry. */\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_NEXT, 0u);\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_PARENT,\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_NEXT, 0u);\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_PARENT,\n             domain.guest_desktop_window + domain.client_delta);\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);\n-        mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);\n+        shadow_store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);\n         /* Original createw.c releases the non-child menu association before\n          * destroying that menu. A retained callback WND must not retain the\n          * copied edge after this terminal unlink either. Child IDs are data. */\n         if (!page_domain_child_style(mvdm_cpu_access_current()->read_dword(guest_window + MVDM_SOFTPC_WND_STYLE)))\n-            mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID, 0u);\n+            shadow_store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID, 0u);\n     }\n     entry = domain.guest_handle_table +\n         (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;\n-    mvdm_cpu_access_current()->store_dword(entry, (ULONG)index + 1u);\n-    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);\n-    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);\n+    shadow_store_dword(entry, (ULONG)index + 1u);\n+    shadow_store_dword(entry + 4u, 0u);\n+    shadow_store_dword(entry + 8u, 0x00010000u);\n     domain.guest_windows[index] = 0u;\n     if (borrow) {\n         borrow->retired = 1;\n@@ -2042,27 +2110,27 @@\n     /* This selected original server CLS shape carries numeric source fields.\n      * It deliberately omits native menu/cursor/object identities: none may\n      * cross into the guest client view. */\n-    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM, atom);\n-    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_ATOM_NV, atom);\n-    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n-    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n-    mvdm_cpu_access_current()->store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);\n+    shadow_store_word(client + MVDM_SOFTPC_CLS_ATOM, atom);\n+    shadow_store_word(client + MVDM_SOFTPC_CLS_ATOM_NV, atom);\n+    shadow_store_word(client + MVDM_SOFTPC_CLS_FNID, fnid);\n+    shadow_store_word(client + MVDM_SOFTPC_CLS_FLAGS, (WORD)flags);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_WOW0, wow0);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_WOW1, wow1);\n+    shadow_store_word(client + MVDM_SOFTPC_CLS_TASK, (WORD)task);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_STYLE, style);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_PROCEDURE, procedure);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_WINDOW_EXTRA, window_extra);\n     /* hModule is a server-side native identity in the original CLS.  The\n      * standalone client view cannot expose a host HMODULE as a guest value;\n      * this provider has no source-proven 16-bit module conversion yet. */\n     (void)module;\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_MODULE, 0u);\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_MODULE, 0u);\n     /* Original USER16 GetClassNameA rebases this pointer through WND.pSelf,\n      * just as it rebases WND.pcls. Keep the bytes with CLS so existing class\n      * retirement releases both; no native string pointer crosses the ABI. */\n     mvdm_cpu_access_current()->store_bytes(client + MVDM_SOFTPC_CLS_NAME_STORAGE,\n         (uint8_t *)class_name, name_bytes);\n-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_CLS_ANSI_NAME,\n+    shadow_store_dword(client + MVDM_SOFTPC_CLS_ANSI_NAME,\n         server + MVDM_SOFTPC_CLS_NAME_STORAGE);\n     page_domain_include_object(server, size);\n     allocation->client = client;\n@@ -2228,7 +2296,7 @@\n     if (window == domain.desktop_handle) {\n         /* The desktop already owns its one WND in client_allocation. Add\n          * only the missing query class, never another handle/backing owner. */\n-        mvdm_cpu_access_current()->store_dword(existing + MVDM_SOFTPC_WND_CLASS, server);\n+        shadow_store_dword(existing + MVDM_SOFTPC_WND_CLASS, server);\n         return 1;\n     }\n     if (!page_domain_publish_handle(index, HIWORD(window),\n@@ -2596,7 +2664,8 @@\n         info.dwExStyle = rows[i].exstyle;\n         page_domain_window_fields(targets[i].backing, &info, rows[i].control_id);\n         targets[i].record->module = rows[i].module;\n-        mvdm_cpu_access_current()->store_dword(\n+        targets[i].record->shadow_module = targets[i].record->module;\n+        shadow_store_dword(\n             targets[i].backing + MVDM_SOFTPC_WND_MODULE, rows[i].module);\n         targets[i].record->context_help_id = rows[i].context_help_id;\n     }\n@@ -2894,6 +2963,7 @@\n     /* Caller pins this exact backing, or enumerates the committed domain\n      * with guest execution excluded. Never re-resolve a retained HWND. */\n     page_domain_copy_owned_ram(backing, fields, sizeof(fields));\n+    shadow_check((mvdm_softpc_wow_window_borrow*)borrow,fields);\n     row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];\n     for (j = 0; j < 4u; ++j) {\n         ULONG server = fields[window_relation_offsets[j] / 4u];\n@@ -2920,6 +2990,12 @@\n     row->class_atom = (WORD)(owned ?\n         page_domain_read_owned_word(cls + MVDM_SOFTPC_CLS_ATOM) :\n         mvdm_cpu_access_current()->read_dword(cls + MVDM_SOFTPC_CLS_ATOM));\n+    if(owned) {\n+        mvdm_softpc_wow_class_allocation *c=page_domain_class_allocation(cls+domain.client_delta);\n+        ++ResearchWriteCoverage[8];\n+        if(c->shadow_valid && c->shadow_atom!=row->class_atom)++ResearchWriteCoverage[9];\n+        c->shadow_valid=1;c->shadow_atom=row->class_atom;\n+    } else ++ResearchWriteCoverage[10];\n     return 1;\n }\n \n",
+    "next": "Review exact write interception and metadata/class handling; compile against current worker link command, add probe reader for ResearchWriteCoverage[13], verify deliberate shadow-only fault detection, then run normal lifecycle and all three app flows. Never infer writer completeness solely from no observed mismatches."
+  },
+  "handoff_documentation_checks": {
+    "governance_exit": 0,
+    "relative_links_exit": 0,
+    "diff_check_exit": 0
+  }
+}

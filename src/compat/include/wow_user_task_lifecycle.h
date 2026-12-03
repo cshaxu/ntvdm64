@@ -58,6 +58,9 @@ BOOL WINAPI wow_user_task_lifecycle_init(wow_user_task_lifecycle *, UINT, DWORD,
  * ownership path. */
 BOOL WINAPI wow_user_task_lifecycle_publish_initial_view(
     wow_user_task_lifecycle *);
+/* Native NCDESTROY precedes actual death; record retirement for native return.
+ * This does not make unrelated menu payloads stale. */
+void WINAPI wow_user_task_lifecycle_note_menu_terminal(void);
 /* Begin/end a caller-owned post-initialization operation. Acquire returns
  * with the runtime unlocked. Complete must run in finally after success;
  * it re-resolves the task and validates the live frame token. No external

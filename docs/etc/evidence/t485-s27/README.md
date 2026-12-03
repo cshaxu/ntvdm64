@@ -1155,3 +1155,5 @@ granted by this review. P10 final-package evidence is reused without a repeated
 build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
 
 [P20 review](p20-review.md), [receipt](p20-result.json): DIR133-162, original DDE/text ownership simplification; final-package validation status is in receipt.
+
+[P21 review](p21-review.md), [receipt](p21-result.json): owner-directed WOW performance squash integration; merged-package validation recorded separately from the prior handoff.

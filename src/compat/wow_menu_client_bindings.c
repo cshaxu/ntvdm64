@@ -36,7 +36,8 @@ typedef struct menu_capture_row {
 
 typedef struct menu_capture {
     wow_task_order_process *process;
-    ULONG *index, count, capacity, item_count, item_capacity;
+    ULONG **index;
+    ULONG count, capacity, item_count, item_capacity;
     menu_capture_row *rows;
     mvdm_softpc_wow_menu_query_item *items;
 } menu_capture;
@@ -56,6 +57,22 @@ static BOOL reserve_capture(void **buffer, ULONG *capacity, ULONG needed, SIZE_T
     return TRUE;
 }
 
+/* Capture-local two-level index. Only handle pages reached by this tree
+ * acquire zeroed storage; a page remains stable across recursive captures. */
+static ULONG *capture_index_slot(menu_capture *capture, WORD slot)
+{
+    ULONG page = slot >> 8;
+    if (!capture->index[page]) {
+        capture->index[page] = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+            256u * sizeof(ULONG));
+        if (!capture->index[page]) {
+            SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+            return NULL;
+        }
+    }
+    return &capture->index[page][slot & 255u];
+}
+
 static BOOL capture_tree(menu_capture *capture, DWORD task, HMENU menu, BOOL registering,
     BOOL local_state)
 {
@@ -65,13 +82,16 @@ static BOOL capture_tree(menu_capture *capture, DWORD task, HMENU menu, BOOL reg
     mvdm_softpc_wow_menu_query_item *items = NULL;
     ULONG value = (ULONG)(ULONG_PTR)menu, at;
     WORD slot = LOWORD(value);
+    ULONG *index_slot;
     int count, i;
     BOOL created = FALSE, result = FALSE;
     DWORD error;
     if (!slot || slot == 1u || slot == 0xffffu || !IsMenu(menu)) {
         SetLastError(ERROR_INVALID_MENU_HANDLE); return FALSE;
     }
-    at = capture->index[slot];
+    index_slot = capture_index_slot(capture, slot);
+    if (!index_slot) return FALSE;
+    at = *index_slot;
     if (at) {
         if (at == MAXDWORD || capture->rows[at - 1u].view.menu != value || registering) {
             SetLastError(ERROR_INVALID_DATA); return FALSE;
@@ -94,7 +114,7 @@ static BOOL capture_tree(menu_capture *capture, DWORD task, HMENU menu, BOOL reg
         object = entry->phead;
     }
     local_state = local_state || object->local_state;
-    capture->index[slot] = MAXDWORD; /* Cycle guard; no persistent owner mutation. */
+    *index_slot = MAXDWORD; /* Cycle guard; no persistent owner mutation. */
     count = GetMenuItemCount(menu);
     if (count < 0) goto done;
     if ((SIZE_T)count > (SIZE_T)-1 / sizeof(*items)) {
@@ -130,7 +150,7 @@ static BOOL capture_tree(menu_capture *capture, DWORD task, HMENU menu, BOOL reg
     capture->rows[at].registering = registering;
     if (count) CopyMemory(capture->items + capture->item_count, items, count * sizeof(*items));
     capture->item_count += count;
-    capture->index[slot] = at + 1u;
+    *index_slot = at + 1u;
     result = TRUE;
 done:
     error = GetLastError();
@@ -139,6 +159,17 @@ done:
     SetLastError(error);
     return result;
 }
+
+/* Per refresh transaction only. A collision loses reuse, never validation.
+ * No native/app/guest callback occurs in menu capture. Required local-state
+ * upgrades still capture and commit; failed trees are never remembered. */
+typedef struct research_menu_seen { ULONG menu; BOOL local; } research_menu_seen;
+typedef struct research_menu_pass {
+    wow_task_order_process *process;
+    research_menu_seen seen[512];
+} research_menu_pass;
+static __declspec(thread) research_menu_pass *research_menus;
+ULONGLONG ResearchMenuDedup[3];
 
 static BOOL publish_tree(wow_task_order_process *process,
     DWORD task, HMENU menu, BOOL registering, BOOL local_state)
@@ -149,8 +180,16 @@ static BOOL publish_tree(wow_task_order_process *process,
     ULONG i;
     DWORD error, saved = GetLastError();
     if (!process || !process->objects) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    ++ResearchMenuDedup[0];
+    if(!registering && !task && research_menus && research_menus->process==process) {
+        ULONG full=(ULONG)(ULONG_PTR)menu;
+        research_menu_seen *seen=&research_menus->seen[(full^(full>>16))&511u];
+        if(seen->menu==full && (!local_state || seen->local) && IsMenu(menu)) {
+            ++ResearchMenuDedup[1];SetLastError(saved);return TRUE;
+        }
+    }
     capture.process = process;
-    capture.index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x10000u * sizeof(ULONG));
+    capture.index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 256u * sizeof(*capture.index));
     if (!capture.index) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
     if (!capture_tree(&capture, task, menu, registering, local_state)) goto done;
     views = HeapAlloc(GetProcessHeap(), 0, capture.count * sizeof(*views));
@@ -165,6 +204,12 @@ static BOOL publish_tree(wow_task_order_process *process,
         WORD slot = LOWORD(row->view.menu);
         wow_cleanup_handle *entry = &process->objects->entries[slot];
         row->object->local_state = row->view.local_state;
+        if(!registering && !task && research_menus && research_menus->process==process) {
+            ULONG full=row->view.menu;
+            research_menu_seen *seen=&research_menus->seen[(full^(full>>16))&511u];
+            seen->menu=full;seen->local=row->view.local_state;++ResearchMenuDedup[2];
+        }
+
         if (!row->created) continue;
         entry->phead = row->object;
         entry->pOwner = row->registering ? process : NULL;
@@ -180,7 +225,11 @@ done:
     if (views) HeapFree(GetProcessHeap(), 0, views);
     if (capture.rows) HeapFree(GetProcessHeap(), 0, capture.rows);
     if (capture.items) HeapFree(GetProcessHeap(), 0, capture.items);
-    if (capture.index) HeapFree(GetProcessHeap(), 0, capture.index);
+    if (capture.index) {
+        for (i = 0; i < 256u; ++i)
+            if (capture.index[i]) HeapFree(GetProcessHeap(), 0, capture.index[i]);
+        HeapFree(GetProcessHeap(), 0, capture.index);
+    }
     SetLastError(error);
     return result;
 }
@@ -274,7 +323,17 @@ BOOL WINAPI wow_menu_client_retire_destroyed(wow_task_order_process *process)
     return retire_views(process, FALSE);
 }
 
+static BOOL research_menu_refresh_body(wow_task_order_process *process);
 BOOL WINAPI wow_menu_client_refresh_all(wow_task_order_process *process)
+{
+    research_menu_pass pass={0}, *previous=research_menus;
+    BOOL result=FALSE;DWORD error;
+    pass.process=process;research_menus=&pass;
+    __try {result=research_menu_refresh_body(process);}
+    __finally {error=GetLastError();research_menus=previous;SetLastError(error);}
+    return result;
+}
+static BOOL research_menu_refresh_body(wow_task_order_process *process)
 {
     wow_user_object_table *table;
     ULONG i;

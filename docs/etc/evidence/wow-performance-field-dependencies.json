@@ -1,0 +1,1583 @@
+{
+  "product_head": "dcc58ca7f",
+  "production_change": false,
+  "results": {
+    "runs": [
+      {
+        "variant": "field-reasons",
+        "index": 1,
+        "round": 1,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 217,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 236,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 1252,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 3794,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 3809,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 3844,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 4260,
+            "reserved": 0
+          }
+        },
+        "open_ms": 1004.5033,
+        "open_thread_cpu_ms": 437,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 260,
+            "items": 0,
+            "ms": 163.4601
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 260,
+            "items": 6454,
+            "ms": 85.3409
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 27,
+            "items": 31,
+            "ms": 0.1154
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 27,
+            "items": 31,
+            "ms": 5.881
+          },
+          {
+            "kind": "client_graph",
+            "calls": 248,
+            "items": 0,
+            "ms": 71.1705
+          },
+          {
+            "kind": "native_capture",
+            "calls": 6267,
+            "items": 6267,
+            "ms": 46.6669
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 129,
+            "items": 0,
+            "ms": 50.5177
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 129,
+            "items": 3527,
+            "ms": 26.1708
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0192
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 1.9784
+          },
+          {
+            "kind": "client_graph",
+            "calls": 79,
+            "items": 0,
+            "ms": 14.3692
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3527,
+            "items": 3527,
+            "ms": 13.597
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1297,
+            "items": 0,
+            "ms": 694.1391
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1297,
+            "items": 36527,
+            "ms": 344.8278
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 27,
+            "items": 31,
+            "ms": 0.1154
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 27,
+            "items": 31,
+            "ms": 5.881
+          },
+          {
+            "kind": "client_graph",
+            "calls": 507,
+            "items": 0,
+            "ms": 162.5259
+          },
+          {
+            "kind": "native_capture",
+            "calls": 36340,
+            "items": 36340,
+            "ms": 208.5021
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 2,
+            "identical": 0,
+            "rows": 243,
+            "reused_rows": 0,
+            "lookups": 10112,
+            "hits": 10033,
+            "graph_walks": 79
+          },
+          "VALIDATED": {
+            "attempts": 214,
+            "reused": 169,
+            "rows_checked": 21994,
+            "stored": 79
+          },
+          "LOCAL_CHECK": {
+            "attempts": 260,
+            "accepted": 258,
+            "rows": 6236,
+            "captures": 6232,
+            "fallbacks": 2
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 21994,
+            "store_copies": 10112,
+            "fresh_stores": 0,
+            "key_mismatches": 14
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 19,
+            "r3": 0,
+            "r4": 0,
+            "r5": 14,
+            "r6": 31,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 114,
+            "r11": 14,
+            "r12": 147,
+            "r13": 19,
+            "r14": 0,
+            "r15": 1,
+            "r16": 15,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0
+          }
+        },
+        "close_ms": 103.4452,
+        "copy_plus_check_rows": 32106
+      },
+      {
+        "variant": "field-reasons",
+        "index": 1,
+        "round": 2,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 4270,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 4270,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 5270,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 7768,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 7785,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 7791,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 8234,
+            "reserved": 0
+          }
+        },
+        "open_ms": 225.3932,
+        "open_thread_cpu_ms": 172,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 253,
+            "items": 0,
+            "ms": 94.7684
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 253,
+            "items": 6167,
+            "ms": 48.3814
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0406
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 2.6007
+          },
+          {
+            "kind": "client_graph",
+            "calls": 247,
+            "items": 0,
+            "ms": 41.8706
+          },
+          {
+            "kind": "native_capture",
+            "calls": 6167,
+            "items": 6167,
+            "ms": 26.5492
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 141,
+            "items": 0,
+            "ms": 61.307
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 141,
+            "items": 3875,
+            "ms": 30.6619
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0266
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 1.7955
+          },
+          {
+            "kind": "client_graph",
+            "calls": 81,
+            "items": 0,
+            "ms": 19.7236
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3875,
+            "items": 3875,
+            "ms": 17.5392
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1261,
+            "items": 0,
+            "ms": 520.0361
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1261,
+            "items": 35399,
+            "ms": 254.8391
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0406
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 2.6007
+          },
+          {
+            "kind": "client_graph",
+            "calls": 499,
+            "items": 0,
+            "ms": 112.9428
+          },
+          {
+            "kind": "native_capture",
+            "calls": 35399,
+            "items": 35399,
+            "ms": 148.3314
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 9862,
+            "hits": 9785,
+            "graph_walks": 77
+          },
+          "VALIDATED": {
+            "attempts": 215,
+            "reused": 170,
+            "rows_checked": 22132,
+            "stored": 77
+          },
+          "LOCAL_CHECK": {
+            "attempts": 253,
+            "accepted": 253,
+            "rows": 6167,
+            "captures": 6167,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 22132,
+            "store_copies": 9862,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 17,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 114,
+            "r11": 14,
+            "r12": 147,
+            "r13": 17,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0
+          }
+        },
+        "close_ms": 111.5793,
+        "copy_plus_check_rows": 31994
+      },
+      {
+        "variant": "field-reasons",
+        "index": 1,
+        "round": 3,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 8244,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 8244,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 9233,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 11774,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 11789,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 11824,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 12240,
+            "reserved": 0
+          }
+        },
+        "open_ms": 236.0088,
+        "open_thread_cpu_ms": 219,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 249,
+            "items": 0,
+            "ms": 100.1124
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 249,
+            "items": 6051,
+            "ms": 52.7974
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0467
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 3.3534
+          },
+          {
+            "kind": "client_graph",
+            "calls": 245,
+            "items": 0,
+            "ms": 44.1694
+          },
+          {
+            "kind": "native_capture",
+            "calls": 6080,
+            "items": 6080,
+            "ms": 25.9008
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 129,
+            "items": 0,
+            "ms": 56.1019
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 129,
+            "items": 3527,
+            "ms": 27.7597
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0259
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 1.7893
+          },
+          {
+            "kind": "client_graph",
+            "calls": 79,
+            "items": 0,
+            "ms": 18.71
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3527,
+            "items": 3527,
+            "ms": 15.2696
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1287,
+            "items": 0,
+            "ms": 581.4092
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1287,
+            "items": 36153,
+            "ms": 287.1586
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0467
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 3.3534
+          },
+          {
+            "kind": "client_graph",
+            "calls": 503,
+            "items": 0,
+            "ms": 125.1195
+          },
+          {
+            "kind": "native_capture",
+            "calls": 36153,
+            "items": 36153,
+            "ms": 167.8994
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 9729,
+            "hits": 9653,
+            "graph_walks": 76
+          },
+          "VALIDATED": {
+            "attempts": 214,
+            "reused": 169,
+            "rows_checked": 21999,
+            "stored": 76
+          },
+          "LOCAL_CHECK": {
+            "attempts": 250,
+            "accepted": 249,
+            "rows": 6080,
+            "captures": 6080,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 21999,
+            "store_copies": 9729,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 16,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 113,
+            "r11": 14,
+            "r12": 147,
+            "r13": 16,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0
+          }
+        },
+        "close_ms": 116.4403,
+        "copy_plus_check_rows": 31728
+      },
+      {
+        "variant": "scalar-refresh",
+        "index": 2,
+        "round": 1,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 191,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 222,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 1267,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 3784,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 3797,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 3834,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 4254,
+            "reserved": 0
+          }
+        },
+        "open_ms": 501.71,
+        "open_thread_cpu_ms": 343,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 270,
+            "items": 0,
+            "ms": 114.5721
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 270,
+            "items": 6588,
+            "ms": 59.1079
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 27,
+            "items": 28,
+            "ms": 0.0468
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 27,
+            "items": 28,
+            "ms": 5.5748
+          },
+          {
+            "kind": "client_graph",
+            "calls": 252,
+            "items": 0,
+            "ms": 40.1059
+          },
+          {
+            "kind": "native_capture",
+            "calls": 6403,
+            "items": 6403,
+            "ms": 32.5041
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 131,
+            "items": 0,
+            "ms": 75.8164
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 131,
+            "items": 3557,
+            "ms": 39.2354
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0245
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 2.5299
+          },
+          {
+            "kind": "client_graph",
+            "calls": 79,
+            "items": 0,
+            "ms": 19.1868
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3557,
+            "items": 3557,
+            "ms": 22.876
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1301,
+            "items": 0,
+            "ms": 811.7454
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1301,
+            "items": 36487,
+            "ms": 392.4043
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 27,
+            "items": 28,
+            "ms": 0.0468
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 27,
+            "items": 28,
+            "ms": 5.5748
+          },
+          {
+            "kind": "client_graph",
+            "calls": 505,
+            "items": 0,
+            "ms": 132.7745
+          },
+          {
+            "kind": "native_capture",
+            "calls": 36302,
+            "items": 36302,
+            "ms": 287.0139
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 2,
+            "identical": 0,
+            "rows": 241,
+            "reused_rows": 0,
+            "lookups": 6313,
+            "hits": 6264,
+            "graph_walks": 49
+          },
+          "VALIDATED": {
+            "attempts": 219,
+            "reused": 203,
+            "rows_checked": 26323,
+            "stored": 49
+          },
+          "LOCAL_CHECK": {
+            "attempts": 270,
+            "accepted": 268,
+            "rows": 6372,
+            "captures": 6368,
+            "fallbacks": 2
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 26323,
+            "store_copies": 6313,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 19,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 34,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 116,
+            "r11": 14,
+            "r12": 147,
+            "r13": 19,
+            "r14": 0,
+            "r15": 4,
+            "r16": 18,
+            "r17": 17,
+            "r18": 15,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0,
+            "r22": 34
+          }
+        },
+        "close_ms": 141.448,
+        "copy_plus_check_rows": 32636
+      },
+      {
+        "variant": "scalar-refresh",
+        "index": 2,
+        "round": 2,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 4264,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 4264,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 5209,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 7740,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 7755,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 7790,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 8210,
+            "reserved": 0
+          }
+        },
+        "open_ms": 336.1078,
+        "open_thread_cpu_ms": 281,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 232,
+            "items": 0,
+            "ms": 170.1537
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 232,
+            "items": 5558,
+            "ms": 90.3853
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0638
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 5.0429
+          },
+          {
+            "kind": "client_graph",
+            "calls": 240,
+            "items": 0,
+            "ms": 42.1214
+          },
+          {
+            "kind": "native_capture",
+            "calls": 5587,
+            "items": 5587,
+            "ms": 58.2187
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 131,
+            "items": 0,
+            "ms": 65.112
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 131,
+            "items": 3557,
+            "ms": 33.8933
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0261
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 2.0123
+          },
+          {
+            "kind": "client_graph",
+            "calls": 79,
+            "items": 0,
+            "ms": 19.1222
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3557,
+            "items": 3557,
+            "ms": 17.6766
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1262,
+            "items": 0,
+            "ms": 1016.5813
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1262,
+            "items": 35428,
+            "ms": 496.7795
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0638
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 5.0429
+          },
+          {
+            "kind": "client_graph",
+            "calls": 501,
+            "items": 0,
+            "ms": 123.9639
+          },
+          {
+            "kind": "native_capture",
+            "calls": 35428,
+            "items": 35428,
+            "ms": 384.4868
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 5922,
+            "hits": 5876,
+            "graph_walks": 46
+          },
+          "VALIDATED": {
+            "attempts": 209,
+            "reused": 194,
+            "rows_checked": 25111,
+            "stored": 46
+          },
+          "LOCAL_CHECK": {
+            "attempts": 233,
+            "accepted": 232,
+            "rows": 5587,
+            "captures": 5587,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 25111,
+            "store_copies": 5922,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 16,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 108,
+            "r11": 14,
+            "r12": 147,
+            "r13": 16,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0,
+            "r22": 30
+          }
+        },
+        "close_ms": 126.3224,
+        "copy_plus_check_rows": 31033
+      },
+      {
+        "variant": "scalar-refresh",
+        "index": 2,
+        "round": 3,
+        "source": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1",
+        "states": {
+          "main_responsive": {
+            "sequence": 8220,
+            "reserved": 0
+          },
+          "before": {
+            "sequence": 8220,
+            "reserved": 0
+          },
+          "visible": {
+            "sequence": 9367,
+            "reserved": 0
+          },
+          "visual": {
+            "sequence": 11886,
+            "reserved": 0
+          },
+          "shown": {
+            "sequence": 11903,
+            "reserved": 0
+          },
+          "painted": {
+            "sequence": 11936,
+            "reserved": 0
+          },
+          "closed": {
+            "sequence": 12352,
+            "reserved": 0
+          }
+        },
+        "open_ms": 280.1238,
+        "open_thread_cpu_ms": 281,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 292,
+            "items": 0,
+            "ms": 122.8455
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 292,
+            "items": 7298,
+            "ms": 63.9512
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0515
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 5.3487
+          },
+          {
+            "kind": "client_graph",
+            "calls": 281,
+            "items": 0,
+            "ms": 52.1966
+          },
+          {
+            "kind": "native_capture",
+            "calls": 7301,
+            "items": 7301,
+            "ms": 31.6343
+          }
+        ],
+        "close": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 129,
+            "items": 0,
+            "ms": 54.2283
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 129,
+            "items": 3527,
+            "ms": 28.4075
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 15,
+            "items": 31,
+            "ms": 0.0217
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 15,
+            "items": 31,
+            "ms": 1.7702
+          },
+          {
+            "kind": "client_graph",
+            "calls": 79,
+            "items": 0,
+            "ms": 15.6567
+          },
+          {
+            "kind": "native_capture",
+            "calls": 3527,
+            "items": 3527,
+            "ms": 15.0466
+          }
+        ],
+        "observation": [
+          {
+            "kind": "refresh_inclusive",
+            "calls": 1328,
+            "items": 0,
+            "ms": 628.1322
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "calls": 1328,
+            "items": 37342,
+            "ms": 315.1648
+          },
+          {
+            "kind": "selection_copy",
+            "calls": 29,
+            "items": 32,
+            "ms": 0.0515
+          },
+          {
+            "kind": "worker_relation",
+            "calls": 29,
+            "items": 32,
+            "ms": 5.3487
+          },
+          {
+            "kind": "client_graph",
+            "calls": 530,
+            "items": 0,
+            "ms": 128.4316
+          },
+          {
+            "kind": "native_capture",
+            "calls": 37342,
+            "items": 37342,
+            "ms": 177.205
+          }
+        ],
+        "open_counts": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 8183,
+            "hits": 8120,
+            "graph_walks": 63
+          },
+          "VALIDATED": {
+            "attempts": 233,
+            "reused": 218,
+            "rows_checked": 28303,
+            "stored": 63
+          },
+          "LOCAL_CHECK": {
+            "attempts": 293,
+            "accepted": 292,
+            "rows": 7327,
+            "captures": 7302,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 28303,
+            "store_copies": 8183,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 33,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 132,
+            "r11": 14,
+            "r12": 147,
+            "r13": 33,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0,
+            "r22": 30
+          }
+        },
+        "close_ms": 107.4258,
+        "copy_plus_check_rows": 36486
+      }
+    ],
+    "summary": [
+      {
+        "variant": "field-reasons",
+        "n": 3,
+        "open_ms": 236.0088,
+        "open_thread_cpu_ms": 219,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "ms": 100.1124,
+            "calls": 253,
+            "items": 0
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "ms": 52.7974,
+            "calls": 253,
+            "items": 6167
+          },
+          {
+            "kind": "selection_copy",
+            "ms": 0.0467,
+            "calls": 29,
+            "items": 32
+          },
+          {
+            "kind": "worker_relation",
+            "ms": 3.3534,
+            "calls": 29,
+            "items": 32
+          },
+          {
+            "kind": "client_graph",
+            "ms": 44.1694,
+            "calls": 247,
+            "items": 0
+          },
+          {
+            "kind": "native_capture",
+            "ms": 26.5492,
+            "calls": 6167,
+            "items": 6167
+          }
+        ],
+        "open_work": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 9862,
+            "hits": 9785,
+            "graph_walks": 77
+          },
+          "VALIDATED": {
+            "attempts": 214,
+            "reused": 169,
+            "rows_checked": 21999,
+            "stored": 77
+          },
+          "LOCAL_CHECK": {
+            "attempts": 253,
+            "accepted": 253,
+            "rows": 6167,
+            "captures": 6167,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 21999,
+            "store_copies": 9862,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 17,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 114,
+            "r11": 14,
+            "r12": 147,
+            "r13": 17,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0
+          }
+        },
+        "close_ms": 111.5793,
+        "copy_plus_check_rows": 31994
+      },
+      {
+        "variant": "scalar-refresh",
+        "n": 3,
+        "open_ms": 336.1078,
+        "open_thread_cpu_ms": 281,
+        "open": [
+          {
+            "kind": "refresh_inclusive",
+            "ms": 122.8455,
+            "calls": 270,
+            "items": 0
+          },
+          {
+            "kind": "host_publish_inclusive",
+            "ms": 63.9512,
+            "calls": 270,
+            "items": 6588
+          },
+          {
+            "kind": "selection_copy",
+            "ms": 0.0515,
+            "calls": 29,
+            "items": 32
+          },
+          {
+            "kind": "worker_relation",
+            "ms": 5.3487,
+            "calls": 29,
+            "items": 32
+          },
+          {
+            "kind": "client_graph",
+            "ms": 42.1214,
+            "calls": 252,
+            "items": 0
+          },
+          {
+            "kind": "native_capture",
+            "ms": 32.5041,
+            "calls": 6403,
+            "items": 6403
+          }
+        ],
+        "open_work": {
+          "REUSE": {
+            "acquisitions": 0,
+            "identical": 0,
+            "rows": 0,
+            "reused_rows": 0,
+            "lookups": 6313,
+            "hits": 6264,
+            "graph_walks": 49
+          },
+          "VALIDATED": {
+            "attempts": 219,
+            "reused": 203,
+            "rows_checked": 26323,
+            "stored": 49
+          },
+          "LOCAL_CHECK": {
+            "attempts": 270,
+            "accepted": 268,
+            "rows": 6372,
+            "captures": 6368,
+            "fallbacks": 0
+          },
+          "KEYED_VIEW": {
+            "fresh_tries": 26323,
+            "store_copies": 6313,
+            "fresh_stores": 0,
+            "key_mismatches": 15
+          },
+          "INVALIDATION": {
+            "r0": 15,
+            "r1": 0,
+            "r2": 19,
+            "r3": 0,
+            "r4": 0,
+            "r5": 15,
+            "r6": 30,
+            "r7": 0,
+            "r8": 0,
+            "r9": 0,
+            "r10": 116,
+            "r11": 14,
+            "r12": 147,
+            "r13": 19,
+            "r14": 0,
+            "r15": 0,
+            "r16": 14,
+            "r17": 16,
+            "r18": 14,
+            "r19": 0,
+            "r20": 0,
+            "r21": 0,
+            "r22": 30
+          }
+        },
+        "close_ms": 126.3224,
+        "copy_plus_check_rows": 32636
+      }
+    ],
+    "qualification": "Inclusive nested timers; odd boundary sequence indicates in-flight calls excluded from completed-row totals. Diagnostic timing is not acceptance timing."
+  },
+  "packages": [
+    {
+      "variant": "field-reasons",
+      "index": 1,
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1",
+      "exit": 0,
+      "witnesses": [
+        "PRIVATE_POPULATION created=100",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PRIVATE_POPULATION removed=100"
+      ],
+      "files": [
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1/probe.txt",
+          "sha256": "d1b295dc369152912c76941027c4473ba02e8d9aa8529374073a471807cc3a6c"
+        },
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1/manifest.json",
+          "sha256": "51b057e82ca3bcdb95ed16ab7008c5a7b22200aed741e9dc4271473b0319b0f1"
+        },
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-field-reasons-sol-reason-n100-r1/exit.txt",
+          "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+        }
+      ]
+    },
+    {
+      "variant": "scalar-refresh",
+      "index": 2,
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1",
+      "exit": 0,
+      "witnesses": [
+        "PRIVATE_POPULATION created=100",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PASS SOL Options command, modal dialog, close and parent recovery",
+        "PRIVATE_POPULATION removed=100"
+      ],
+      "files": [
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1/probe.txt",
+          "sha256": "ca0e0238a7d78f1d2ba3db4c6d04a68dfdaaf046726432d08e1404e0d93843a8"
+        },
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1/manifest.json",
+          "sha256": "b4de5758e571aab0159fda997b507de9664f08ad3c2b8d51d1292241f5a0a527"
+        },
+        {
+          "path": "build/wow-dialog-candidates-20261202/fd6871d65-scalar-refresh-sol-reason-n100-r1/exit.txt",
+          "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+        }
+      ]
+    }
+  ],
+  "source_identities": [
+    {
+      "path": "src/compat/wow_user_borrow_scope.c",
+      "sha256": "86f7e4257178de132d9afe9168c0d30a7461e5f1de19312db8855cfcc5338c4a"
+    },
+    {
+      "path": "src/compat/wow_window_words_binding.c",
+      "sha256": "3d08157f32806697559cc29691bdea336554129bbd3d05ae6c7fe59d6e3d6cef"
+    },
+    {
+      "path": "src/compat/mvdm_softpc_wow_page_domain.c",
+      "sha256": "e5b22f042a1cd9c95749de3cd577504509b9ea60f5644f2a5f8e87762c1f5c45"
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+      "sha256": "9e5df066a7e072c7d21877f4b6e208babd97ed1e77df195b578bf3d1f4055f65"
+    }
+  ],
+  "diagnostic_files": [
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/fields/borrow.c",
+      "sha256": "e02e4910647990c19173fd38927b80d810e585eb95665a3c855fdebb72f9be81"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/fields/WOW32.DLL",
+      "sha256": "93d766ffd7c2de8f553a8e165e923a44b7cc55429d6e89aca04712f5704d48ec"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/fields/timeline-probe.exe",
+      "sha256": "be321c574801031282922463d846a3a8d07bcd4853983a6ab7886bcb5de7dea9"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/scalar-refresh/borrow.c",
+      "sha256": "0b137824e8cac09d70b51aad04cd5a6946a864a6b5d56304bad9a1692c178429"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/scalar-refresh/WOW32.DLL",
+      "sha256": "b897773691950f63022a13498f8321bc82b4887dfb96c8ea9b19ea36a3cf8691"
+    },
+    {
+      "path": "build/base-advance-fd6871d65/relation-delta/cost/invalidation/scalar-refresh/timeline-probe.exe",
+      "sha256": "bc8064f44073a98bbd75a2351539efe0e8e7cae476ba8afab7b149e94eb2e3c1"
+    }
+  ],
+  "field_reason_indices": {
+    "r14": "numeric link identities",
+    "r15": "window rectangle",
+    "r16": "client rectangle",
+    "r17": "style",
+    "r18": "extended style",
+    "r19": "control id or module",
+    "r20": "class atom",
+    "r21": "host client-state pointer",
+    "r22": "candidate scalar scratch refresh"
+  },
+  "limits": [
+    "Field categories count the first failed row per try, can overlap and exclude rows after an earlier key failure; not a complete mutation census.",
+    "One private process per variant, three correlated rounds, fixed order; timings are diagnostic observations, not causal speedup proof.",
+    "No screenshots or complete-control endpoint. No candidate lifecycle fixtures, Custom or Best Scores acceptance yet.",
+    "Both still O(C*R) with R potentially desktop N and O(R) scratch. Sum of copies and checks excludes other work."
+  ],
+  "disposition": "Scalar-only mismatches need not rebuild topology, but candidate still scans every reachable row. Retain experiment; prioritize producer-owned sparse updates and separate original private-field synchronization, with complete write coverage before unchecked reuse.",
+  "field_diagnostic_patch": "--- borrow-preserve\n+++ field-reasons\n@@ -55,7 +55,7 @@\n static __declspec(thread) research_checked_graph research_checked;\n ULONGLONG ResearchValidated[4]; /* attempts, accepted, fresh rows checked, stored */\n \n-ULONGLONG ResearchInvalidation[14];\n+ULONGLONG ResearchInvalidation[22];\n static void research_checked_clear(void)\n {\n     DWORD error=GetLastError();\n@@ -135,6 +135,14 @@\n         if(memcmp(&fresh,&research_checked.views[i].view,sizeof(fresh)) ||\n             wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {\n             ++ResearchInvalidation[6];\n+            if(memcmp(&fresh.links,&research_checked.views[i].view.links,sizeof(fresh.links)))++ResearchInvalidation[14];\n+            if(memcmp(fresh.window_rect,research_checked.views[i].view.window_rect,sizeof(fresh.window_rect)))++ResearchInvalidation[15];\n+            if(memcmp(fresh.client_rect,research_checked.views[i].view.client_rect,sizeof(fresh.client_rect)))++ResearchInvalidation[16];\n+            if(fresh.style!=research_checked.views[i].view.style)++ResearchInvalidation[17];\n+            if(fresh.exstyle!=research_checked.views[i].view.exstyle)++ResearchInvalidation[18];\n+            if(fresh.control_id!=research_checked.views[i].view.control_id || fresh.module!=research_checked.views[i].view.module)++ResearchInvalidation[19];\n+            if(fresh.class_atom!=research_checked.views[i].view.class_atom)++ResearchInvalidation[20];\n+            if(wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state)++ResearchInvalidation[21];\n             research_checked_clear();SetLastError(saved);return FALSE;\n         }\n     }\n",
+  "candidate_patch": "--- field-reasons\n+++ scalar-refresh\n@@ -55,7 +55,7 @@\n static __declspec(thread) research_checked_graph research_checked;\n ULONGLONG ResearchValidated[4]; /* attempts, accepted, fresh rows checked, stored */\n \n-ULONGLONG ResearchInvalidation[22];\n+ULONGLONG ResearchInvalidation[23];\n static void research_checked_clear(void)\n {\n     DWORD error=GetLastError();\n@@ -143,7 +143,19 @@\n             if(fresh.control_id!=research_checked.views[i].view.control_id || fresh.module!=research_checked.views[i].view.module)++ResearchInvalidation[19];\n             if(fresh.class_atom!=research_checked.views[i].view.class_atom)++ResearchInvalidation[20];\n             if(wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state)++ResearchInvalidation[21];\n-            research_checked_clear();SetLastError(saved);return FALSE;\n+            if(memcmp(&fresh.links,&research_checked.views[i].view.links,sizeof(fresh.links)) ||\n+                    wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {\n+                research_checked_clear();SetLastError(saved);return FALSE;\n+            }\n+            CopyMemory(&research_checked.rows[i].info.rcWindow,fresh.window_rect,sizeof(RECT));\n+            CopyMemory(&research_checked.rows[i].info.rcClient,fresh.client_rect,sizeof(RECT));\n+            research_checked.rows[i].info.dwStyle=fresh.style;\n+            research_checked.rows[i].info.dwExStyle=fresh.exstyle;\n+            research_checked.rows[i].control_id=fresh.control_id;\n+            research_checked.rows[i].module=fresh.module;\n+            research_checked.rows[i].class_atom=fresh.class_atom;\n+            research_checked.views[i].view=fresh;\n+            ++ResearchInvalidation[22];\n         }\n     }\n     /* Keep original scalar/link publication and its validation. Host client\n"
+}

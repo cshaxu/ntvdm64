@@ -1,0 +1,610 @@
+{
+  "question": "Why did SOL full transaction rows increase despite fewer row checks?",
+  "product_head": "640fb61cd",
+  "diagnostic_only": true,
+  "original_visible_decomposition": [
+    {
+      "batch": "visible",
+      "pop": null,
+      "variant": "graph-demand-integrated",
+      "index": 1,
+      "open": {
+        "transactions": 59,
+        "submitted_rows": 20403,
+        "mean_rows": 345.81,
+        "fallbacks": 59
+      },
+      "close": {
+        "transactions": 16,
+        "submitted_rows": 5538,
+        "mean_rows": 346.12,
+        "fallbacks": 16
+      }
+    },
+    {
+      "batch": "visible",
+      "pop": null,
+      "variant": "entry-single",
+      "index": 2,
+      "open": {
+        "transactions": 73,
+        "submitted_rows": 53436,
+        "mean_rows": 732.0,
+        "fallbacks": 73
+      },
+      "close": {
+        "transactions": 16,
+        "submitted_rows": 11698,
+        "mean_rows": 731.12,
+        "fallbacks": 16
+      }
+    },
+    {
+      "batch": "visible",
+      "pop": null,
+      "variant": "entry-single",
+      "index": 3,
+      "open": {
+        "transactions": 73,
+        "submitted_rows": 53436,
+        "mean_rows": 732.0,
+        "fallbacks": 73
+      },
+      "close": {
+        "transactions": 16,
+        "submitted_rows": 11714,
+        "mean_rows": 732.12,
+        "fallbacks": 16
+      }
+    },
+    {
+      "batch": "visible",
+      "pop": null,
+      "variant": "graph-demand-integrated",
+      "index": 4,
+      "open": {
+        "transactions": 73,
+        "submitted_rows": 25404,
+        "mean_rows": 348.0,
+        "fallbacks": 73
+      },
+      "close": {
+        "transactions": 16,
+        "submitted_rows": 5570,
+        "mean_rows": 348.12,
+        "fallbacks": 16
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 150,
+      "variant": "graph-demand-integrated",
+      "index": 1,
+      "open": {
+        "transactions": 78,
+        "submitted_rows": 13747,
+        "mean_rows": 176.24,
+        "fallbacks": 78
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 3050,
+        "mean_rows": 179.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 34.92,
+        "cpu_ms": 31,
+        "thread_ms": 31
+      },
+      "ping": {
+        "wall_ms": 91.39,
+        "cpu_ms": 94,
+        "thread_ms": 94
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 150,
+      "variant": "entry-single",
+      "index": 2,
+      "open": {
+        "transactions": 77,
+        "submitted_rows": 13477,
+        "mean_rows": 175.03,
+        "fallbacks": 77
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 3033,
+        "mean_rows": 178.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 34.09,
+        "cpu_ms": 31,
+        "thread_ms": 31
+      },
+      "ping": {
+        "wall_ms": 86.24,
+        "cpu_ms": 78,
+        "thread_ms": 78
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 150,
+      "variant": "entry-single",
+      "index": 3,
+      "open": {
+        "transactions": 76,
+        "submitted_rows": 13325,
+        "mean_rows": 175.33,
+        "fallbacks": 76
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 3033,
+        "mean_rows": 178.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 55.69,
+        "cpu_ms": 62,
+        "thread_ms": 62
+      },
+      "ping": {
+        "wall_ms": 112.52,
+        "cpu_ms": 79,
+        "thread_ms": 79
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 150,
+      "variant": "graph-demand-integrated",
+      "index": 4,
+      "open": {
+        "transactions": 77,
+        "submitted_rows": 13466,
+        "mean_rows": 174.88,
+        "fallbacks": 77
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 3033,
+        "mean_rows": 178.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 42.69,
+        "cpu_ms": 31,
+        "thread_ms": 32
+      },
+      "ping": {
+        "wall_ms": 111.61,
+        "cpu_ms": 156,
+        "thread_ms": 125
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 600,
+      "variant": "graph-demand-integrated",
+      "index": 1,
+      "open": {
+        "transactions": 78,
+        "submitted_rows": 48965,
+        "mean_rows": 627.76,
+        "fallbacks": 78
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 10700,
+        "mean_rows": 629.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 71.72,
+        "cpu_ms": 63,
+        "thread_ms": 62
+      },
+      "ping": {
+        "wall_ms": 210.05,
+        "cpu_ms": 172,
+        "thread_ms": 172
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 600,
+      "variant": "entry-single",
+      "index": 2,
+      "open": {
+        "transactions": 79,
+        "submitted_rows": 49505,
+        "mean_rows": 626.65,
+        "fallbacks": 79
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 10683,
+        "mean_rows": 628.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 93.4,
+        "cpu_ms": 78,
+        "thread_ms": 78
+      },
+      "ping": {
+        "wall_ms": 282.42,
+        "cpu_ms": 250,
+        "thread_ms": 250
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 600,
+      "variant": "entry-single",
+      "index": 3,
+      "open": {
+        "transactions": 63,
+        "submitted_rows": 39384,
+        "mean_rows": 625.14,
+        "fallbacks": 63
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 10683,
+        "mean_rows": 628.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 95.46,
+        "cpu_ms": 94,
+        "thread_ms": 94
+      },
+      "ping": {
+        "wall_ms": 301.36,
+        "cpu_ms": 250,
+        "thread_ms": 250
+      }
+    },
+    {
+      "batch": "population",
+      "pop": 600,
+      "variant": "graph-demand-integrated",
+      "index": 4,
+      "open": {
+        "transactions": 63,
+        "submitted_rows": 39447,
+        "mean_rows": 626.14,
+        "fallbacks": 63
+      },
+      "close": {
+        "transactions": 17,
+        "submitted_rows": 10700,
+        "mean_rows": 629.41,
+        "fallbacks": 17
+      },
+      "disappear": {
+        "wall_ms": 65.56,
+        "cpu_ms": 47,
+        "thread_ms": 47
+      },
+      "ping": {
+        "wall_ms": 229.96,
+        "cpu_ms": 203,
+        "thread_ms": 203
+      }
+    }
+  ],
+  "four_run_membership_proof": [
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-baseline-sol-tx-visible-abba-1\\transactions.txt",
+      "transaction_count": 118,
+      "first_count": 341,
+      "max_count": 750,
+      "all_rows_unique": true,
+      "expansions": [
+        {
+          "sequence": 9,
+          "qpc": 7495594787166,
+          "before": 344,
+          "committed_before": 345,
+          "after": 731,
+          "new_unique": 387,
+          "new_roots": [
+            {
+              "hwnd": 65550,
+              "pid": 9792,
+              "tid": 14092,
+              "next": 0,
+              "parent": 0,
+              "child": 31851618,
+              "owner": 0
+            }
+          ],
+          "new_local": [
+            {
+              "hwnd": 15797304,
+              "pid": 30024,
+              "tid": 26244,
+              "next": 0,
+              "parent": 65550,
+              "child": 0,
+              "owner": 0
+            }
+          ],
+          "desktop_reachable": 341,
+          "message_reachable": 386,
+          "overlap": 0,
+          "message_foreign": 386,
+          "old_to_new_edges": []
+        }
+      ]
+    },
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-baseline-sol-tx-visible-abba-4\\transactions.txt",
+      "transaction_count": 114,
+      "first_count": 340,
+      "max_count": 361,
+      "all_rows_unique": true,
+      "expansions": []
+    },
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-candidate-sol-tx-visible-abba-2\\transactions.txt",
+      "transaction_count": 115,
+      "first_count": 343,
+      "max_count": 749,
+      "all_rows_unique": true,
+      "expansions": [
+        {
+          "sequence": 9,
+          "qpc": 7495859115966,
+          "before": 346,
+          "committed_before": 347,
+          "after": 732,
+          "new_unique": 386,
+          "new_roots": [
+            {
+              "hwnd": 65550,
+              "pid": 9792,
+              "tid": 14092,
+              "next": 0,
+              "parent": 0,
+              "child": 65866994,
+              "owner": 0
+            }
+          ],
+          "new_local": [
+            {
+              "hwnd": 33884686,
+              "pid": 27116,
+              "tid": 24008,
+              "next": 0,
+              "parent": 65550,
+              "child": 0,
+              "owner": 0
+            }
+          ],
+          "desktop_reachable": 343,
+          "message_reachable": 385,
+          "overlap": 0,
+          "message_foreign": 385,
+          "old_to_new_edges": []
+        }
+      ]
+    },
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-candidate-sol-tx-visible-abba-3\\transactions.txt",
+      "transaction_count": 115,
+      "first_count": 337,
+      "max_count": 741,
+      "all_rows_unique": true,
+      "expansions": [
+        {
+          "sequence": 9,
+          "qpc": 7496109860789,
+          "before": 340,
+          "committed_before": 341,
+          "after": 724,
+          "new_unique": 384,
+          "new_roots": [
+            {
+              "hwnd": 65550,
+              "pid": 9792,
+              "tid": 14092,
+              "next": 0,
+              "parent": 0,
+              "child": 55577490,
+              "owner": 0
+            }
+          ],
+          "new_local": [
+            {
+              "hwnd": 51512908,
+              "pid": 36480,
+              "tid": 11748,
+              "next": 0,
+              "parent": 65550,
+              "child": 0,
+              "owner": 0
+            }
+          ],
+          "desktop_reachable": 337,
+          "message_reachable": 383,
+          "overlap": 0,
+          "message_foreign": 383,
+          "old_to_new_edges": []
+        }
+      ]
+    }
+  ],
+  "native_root_class": {
+    "handle": "0001000e",
+    "class": "Message",
+    "classLength": 7,
+    "desktop": "0001000C",
+    "messageChild": "00000000",
+    "messageParent": "00000000"
+  },
+  "diagnostic_runs": [
+    {
+      "variant": "tx-baseline",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-tx-baseline-sol-tx-visible-abba-1",
+      "exit": 0,
+      "seconds": 26.1623523,
+      "case": "sol",
+      "index": 1
+    },
+    {
+      "variant": "tx-candidate",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-tx-candidate-sol-tx-visible-abba-2",
+      "exit": 0,
+      "seconds": 26.1330227,
+      "case": "sol",
+      "index": 2
+    },
+    {
+      "variant": "tx-candidate",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-tx-candidate-sol-tx-visible-abba-3",
+      "exit": 0,
+      "seconds": 25.1253052,
+      "case": "sol",
+      "index": 3
+    },
+    {
+      "variant": "tx-baseline",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-tx-baseline-sol-tx-visible-abba-4",
+      "exit": 0,
+      "seconds": 24.7673141,
+      "case": "sol",
+      "index": 4
+    }
+  ],
+  "followup_runs": [
+    {
+      "index": 1,
+      "exit": 0,
+      "seconds": 26.5429397,
+      "variant": "ingress-baseline",
+      "case": "sol",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-ingress-baseline-sol-ingress-visible-1"
+    },
+    {
+      "index": 2,
+      "exit": 0,
+      "seconds": 25.0872154,
+      "variant": "ingress-candidate",
+      "case": "sol",
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-ingress-candidate-sol-ingress-visible-2"
+    }
+  ],
+  "limitations": [
+    "Diagnostic file writes perturb timing; do not use their durations as performance comparisons.",
+    "The original anomalous runs lack row identities; the later reproduced expansion explains the mechanism, not the exact historical HWND population.",
+    "Two follow-up runs did not reproduce the message-root expansion.",
+    "CaptureStackBackTrace returned only a diagnostic frame, so ingress call-site attribution remains unproven.",
+    "600-window close slowdown remains unresolved."
+  ],
+  "artifacts": [
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\object.c",
+      "sha256": "f2c5f9e90cdff67cec937ffb330f5d9d8935c2d30768ef0e4821951c769c2940"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\build.cmd",
+      "sha256": "2f0923b6e272a0246ddbb446be53ff5fb40ffe995d5ea2077950eb1ada10edd9"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\build.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\matrix.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\visible-runs.json",
+      "sha256": "81289277db3b65a399e79712d140fbf5b455b0a37975af6ac81e1b2dba8794a9"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\baseline\\link.rsp",
+      "sha256": "15ee2221a8c14bc2aaa335dfa77ee07208cc9cc29497a20b5b4164f86e5c0c2d"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\candidate\\link.rsp",
+      "sha256": "6d57931b31ca095f518d11700e264834fece88ff7a93c595ec6e5bfd5cff6942"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\baseline\\package-receipt.json",
+      "sha256": "3d6c354a539f15d50e668ac8c033c40d1ed3d4f940e1a494415feee39bcb89cd"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-attribution\\candidate\\package-receipt.json",
+      "sha256": "04218e249a4340499f08f5b35ad07947b1e80355260c7b9f33c77e2a91318708"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\object.c",
+      "sha256": "3fb5395d5075b4e3bce8063094525116e9bec7a4ea6edaa070b9eb05eb643212"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\build.cmd",
+      "sha256": "c2f6c26080f1754ca592759ae93c54b387d5cf79f3309705fa057f52d34cf96c"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\build.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\matrix.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\visible-runs.json",
+      "sha256": "2deb538ce0a9c69f94f93d45a421dc5a3b71fa008c0525513e57fdea2ea52479"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\baseline\\link.rsp",
+      "sha256": "2e7daf576fdc77261d54a9996643eff6edb67a4b1ed775c3cfe740acf9223971"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\candidate\\link.rsp",
+      "sha256": "8c5db593ad647f93fd9916c331aecd6b60a20bd5211f7fb6efe4e96306d085c2"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\baseline\\package-receipt.json",
+      "sha256": "ce896708ab1f7a8a6fdd100c37608fbbe953f86af7f1246583b74add8ec46ce8"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-ingress\\candidate\\package-receipt.json",
+      "sha256": "846e019098be228bca911a3f27bd59f359a4a2712d34435152b63a711b891efc"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-baseline-sol-tx-visible-abba-1\\transactions.txt",
+      "sha256": "1cce1d009631299499ab7996b8a7df07f88bc85ae001400029b2a5ec87f4fa02"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-candidate-sol-tx-visible-abba-2\\transactions.txt",
+      "sha256": "28390ed3f859cdd4e9727eb1ca982d2cc33cb005cd4e99d58d873b46394b4d5e"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-candidate-sol-tx-visible-abba-3\\transactions.txt",
+      "sha256": "ac9385d846c1aa2685695d3fafd2481e4dafe86bc0b610d65cf44854b83ab178"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-tx-baseline-sol-tx-visible-abba-4\\transactions.txt",
+      "sha256": "dcc24796891e5b2089ee8156b83a6711fdbb742be4646dc8fd601b7484175e25"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-ingress-baseline-sol-ingress-visible-1\\transactions.txt",
+      "sha256": "4993bf758b941c4a016ccc3013b478fd8b2caceee515eba8517d5a46028e9188"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-ingress-candidate-sol-ingress-visible-2\\transactions.txt",
+      "sha256": "55260e5a7ed836aa3286a46d88ee0534b1b860703b96ec707135900329e3fe10"
+    }
+  ]
+}

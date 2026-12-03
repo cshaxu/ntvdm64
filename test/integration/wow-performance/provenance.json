@@ -1,0 +1,22 @@
+[
+  {
+    "file": "timeline-probe.c",
+    "sha256": "CEFB1F93F1A5EC9B318E6C051DF9F146DD56DB5D542C23F623449511CD1E92D1",
+    "source": "build/t485-s27/p21/performance-inputs/timeline-probe.c",
+    "byte_identical": false,
+    "source_sha256": "0A04813EA069874EEACAC52F7E5630C74AC897194E2AAE881DD84C425A0739E1",
+    "change": "Removed trailing empty line only for repository whitespace policy; executable tokens and diagnostic lines unchanged"
+  },
+  {
+    "file": "visual-observer.h",
+    "sha256": "38646D217E8204AE93BA6863BFD948CE44072E016E8B45383F75C8C9F7480D9E",
+    "source": "build/t485-s27/p21/performance-inputs/visual-observer.h",
+    "byte_identical": true
+  },
+  {
+    "file": "profile/research-profile.h",
+    "sha256": "875B11F9E615C792A078AF53E006532412C1D4300525A0BB9473CD6409EDD49E",
+    "source": "build/t485-s27/p21/performance-inputs/profile/research-profile.h",
+    "byte_identical": true
+  }
+]

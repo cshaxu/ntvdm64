@@ -1,6 +1,6 @@
 {
   "batch": "T485 S27 P20",
-  "status": "Owner-directed small delivery: cached build, dual publication, seven native suites and updated archive identity passed; commit pending",
+  "status": "Owner-directed small delivery: cached build, dual publication, seven native suites and updated archive identity passed; committed and pushed as 277ca306aac1dc7091b03bfd2e56ee1ee14e8161",
   "files": [
     {
       "order": 878,
@@ -523,7 +523,7 @@
     "lines": -6
   },
   "reviewed_files": 162,
-  "delivered_files": 132,
+  "delivered_files": 162,
   "remaining_to_review": 75,
   "total_files": 237,
   "reviewed_initial_points": 1277,

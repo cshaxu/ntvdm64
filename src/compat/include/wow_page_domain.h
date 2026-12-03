@@ -122,6 +122,11 @@ int __cdecl mvdm_softpc_wow_page_domain_collect_observed_classes(void);
  * Failure leaves output unchanged. No native observation is performed. */
 int __cdecl mvdm_softpc_wow_page_domain_read_window_view(unsigned long backing,
     mvdm_softpc_wow_window_observation *row);
+/* Same exact-generation and execution-owner requirements as read_window_view.
+ * Read only graph-publication fields, plus the four raw relation backing keys.
+ * Class text is neither consumed nor validated. Failure leaves row unchanged. */
+int __cdecl mvdm_softpc_wow_page_domain_read_graph_fields(unsigned long backing,
+    wow_client_graph_fields *row, unsigned long *relation_keys);
 /* Pin a relationship's exact target allocation under the same execution
  * owner. relation: 0 next, 1 parent, 2 child, 3 owner. Success with target=0
  * means no edge; nonzero target owns one release_window reference. Failure
@@ -140,6 +145,18 @@ typedef struct mvdm_softpc_wow_window_menu_observation {
 int __cdecl mvdm_softpc_wow_page_domain_copy_window_menu_view(
     unsigned long capacity, mvdm_softpc_wow_window_menu_observation *rows,
     unsigned long *count);
+/* Update existing generations only. Rows are ordered by increasing handle
+ * slot; duplicate slots are rejected. The execution owner excludes readers
+ * throughout validation and commit. No native sampling, relationship update,
+ * class change, new identity, or withdrawal occurs here. Callers determine the
+ * affected objects and capture their fields before this boundary. */
+typedef struct mvdm_softpc_wow_window_field_update {
+    unsigned long window;
+    long window_rect[4], client_rect[4];
+    unsigned long style, exstyle, control_id, module, context_help_id;
+} mvdm_softpc_wow_window_field_update;
+int __cdecl mvdm_softpc_wow_page_domain_update_window_fields(
+    unsigned long count, const mvdm_softpc_wow_window_field_update *rows);
 /* Caller supplies one structurally consistent observation view, including
  * every affected record, with guest entry excluded. This is not an atomic
  * native desktop snapshot. Resolve full identities before changing guest memory.
@@ -148,6 +165,12 @@ int __cdecl mvdm_softpc_wow_page_domain_copy_window_menu_view(
  * and child links need not be symmetric during original window creation. */
 int __cdecl mvdm_softpc_wow_page_domain_project_window_graph(
     unsigned long count, const mvdm_softpc_wow_window_observation *rows);
+/* Atomically update fields and links of existing full identities. Omitted
+ * observations remain published. Every target resolves to a staged or retained
+ * exact identity; new/replaced identities require complete acquisition. */
+int __cdecl mvdm_softpc_wow_page_domain_update_window_observations(
+    unsigned long count, const mvdm_softpc_wow_window_observation *rows);
+
 
 
 int __cdecl mvdm_softpc_wow_page_domain_callback_window(unsigned long window,

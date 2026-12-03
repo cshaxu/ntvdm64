@@ -53,6 +53,7 @@ typedef struct wow_window_access_provider {
     VOID (WINAPI *publish_links)(struct tagWND *, struct tagCLS *, ATOM,
         struct tagWND *, struct tagWND *, struct tagWND *, struct tagWND *);
     WCHAR *(WINAPI *state_name)(struct tagWND *);
+    BOOL (WINAPI *name_equal)(struct tagWND *, const WCHAR *, ULONG);
     WORD (WINAPI *state_fnid)(struct tagWND *);
     WORD (WINAPI *mark_destroyed)(struct tagWND *);
     BOOL (WINAPI *creation_class_name)(const struct _LARGE_STRING *,

@@ -9,6 +9,9 @@ struct _WW;
 struct tagWND;
 struct wow_user_object_table;
 typedef struct wow_window_words_binding wow_window_words_binding;
+/* Each retained window borrow keeps replaced text alive until its last reader. */
+VOID WINAPI wow_window_words_retain_name_reader(wow_window_words_binding *);
+VOID WINAPI wow_window_words_release_name_reader(wow_window_words_binding *);
 /* Trusted resource-only WM_DESTROY owner, not an application procedure.
  * Registration/consumption is same-GUI-thread and exact-generation scoped. */
 typedef UINT (WINAPI *wow_window_resource_destroy)(HWND,UINT,WPARAM,LPARAM);
@@ -118,6 +121,27 @@ typedef struct wow_window_client_graph_row {
  * modifying any WND; publication has no native calls or allocation. */
 BOOL WINAPI wow_window_words_publish_client_graph(ULONG,
     const wow_window_client_graph_row *);
+struct mvdm_softpc_wow_window_field_update;
+struct mvdm_softpc_wow_window_observation;
+/* Execution owner held. Prepare names for all local observations before
+ * publishing only changed existing identities. Changes are ordered as rows
+ * and identify the full observation to commit by their window field.
+ * A zero change count retains complete local submission. Omitted identities
+ * keep their backing, fields and links. */
+BOOL WINAPI wow_window_words_project_relation_changes(ULONG,
+    const struct mvdm_softpc_wow_window_observation *, ULONG,
+    const struct mvdm_softpc_wow_window_field_update *);
+
+/* Execution owner held; observed identities and relations are unchanged.
+ * The sorted field rows are a subset of the local observation rows. Prepare
+ * names before committing changed guest fields and existing host state. */
+BOOL WINAPI wow_window_words_project_field_changes(ULONG,
+    const struct mvdm_softpc_wow_window_observation *, ULONG,
+    const struct mvdm_softpc_wow_window_field_update *);
+/* Caller owns execution. Commit prepared fields to the guest generation and
+ * any already-existing host storage together; never create host projections. */
+BOOL WINAPI wow_window_words_publish_fields(ULONG,
+    const struct mvdm_softpc_wow_window_field_update *);
 /* Retained binding required. Protects only synchronous strName readers;
  * never call USER, refresh, application code or release the binding while
  * held. NULL acquires no lock. Original GETTEXT/LENGTH consumer wiring is
@@ -146,6 +170,7 @@ BOOL WINAPI wow_window_words_refresh_observed(HWND, const WINDOWINFO *,
  * existing page-domain graph. Caller holds the existing USER execution owner.
  * This is transaction scratch, not a new registry or host relationship owner. */
 struct mvdm_softpc_wow_window_observation;
+
 BOOL WINAPI wow_window_words_project_observed(ULONG,
     const struct mvdm_softpc_wow_window_observation *);
 /* Retained cleanup fields. Before original cleanup, the owner projects the

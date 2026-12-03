@@ -215,9 +215,11 @@ BOOL WINAPI wow_menu_native_##name args \
         if (restored) SetLastError(error); \
     } \
     if (!restored) return FALSE; \
+    if (!menu_refresh(binding, IsMenu(menu) ? menu : NULL)) \
+        wow_user_native_call_failed("publish-tracked-menu", GetLastError()); \
     SetLastError(error); return result; \
 }
-/* The common return boundary publishes callback mutations, including when
+/* The explicit tracked-root return publishes callback mutations, including when
  * tracking is cancelled or its menu/owner is destroyed. */
 MENU_TRACK(TrackPopupMenu,
     (HMENU menu, UINT flags, int x, int y, int reserved, HWND window, const RECT *exclude),
@@ -268,7 +270,7 @@ type WINAPI wow_menu_native_##name args \
         if (restored) SetLastError(error); \
     } \
     if (!restored) return failed; \
-    if (IsMenu(menu) && !menu_refresh(binding, menu)) \
+    if (!menu_refresh(binding, IsMenu(menu) ? menu : NULL)) \
         wow_user_native_call_failed("publish-menu-mutation", GetLastError()); \
     SetLastError(error); return result; \
 }

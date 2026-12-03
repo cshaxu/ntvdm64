@@ -1,0 +1,270 @@
+{
+  "question": "Which ingress admits the transient message root, and is its parent relation genuine?",
+  "source_head": "eae4410db",
+  "diagnostic_only": true,
+  "calls": [
+    {
+      "header": "TX qpc=7501348696493 sequence=9 previous=342 count=724 roots=4 payload=3 pid=12660",
+      "extra": [
+        "CALLER kind=2 address=713C278F module=71350000 rva=0007278f",
+        "ROOT hwnd=0001000c",
+        "ROOT hwnd=00c903f4",
+        "ROOT hwnd=01d904e2",
+        "ROOT hwnd=068509a4",
+        "PAYLOAD hwnd=00c903f4",
+        "PAYLOAD hwnd=00000000",
+        "PAYLOAD hwnd=00000000",
+        "LOCAL hwnd=00c903f4 class=WOWExecClass",
+        "LOCAL hwnd=01d904e2 class=Solitaire",
+        "LOCAL hwnd=05bc0994 class=IME",
+        "LOCAL hwnd=068509a4 class=WOWFaxClass"
+      ],
+      "symbol": [
+        468720,
+        "_publish_guest_return@8",
+        "wow_user_task_lifecycle.c.obj"
+      ],
+      "rva": 468879,
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-1\\transactions.txt",
+      "local_relations": [
+        {
+          "identity_and_class": "LOCAL hwnd=00c903f4 class=WOWExecClass",
+          "relations": "ROW hwnd=00c903f4 pid=12660 tid=10768 next=05bc0994 parent=0001000c child=00000000 owner=00000000"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=01d904e2 class=Solitaire",
+          "relations": "ROW hwnd=01d904e2 pid=12660 tid=36640 next=00000000 parent=0001000e child=00000000 owner=00000000"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=05bc0994 class=IME",
+          "relations": "ROW hwnd=05bc0994 pid=12660 tid=10768 next=021a0a0e parent=0001000c child=00000000 owner=00c903f4"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=068509a4 class=WOWFaxClass",
+          "relations": "ROW hwnd=068509a4 pid=12660 tid=10768 next=00c903f4 parent=0001000c child=00000000 owner=00000000"
+        }
+      ]
+    },
+    {
+      "header": "TX qpc=7502091005059 sequence=9 previous=349 count=738 roots=4 payload=3 pid=36452",
+      "extra": [
+        "CALLER kind=2 address=713B278F module=71340000 rva=0007278f",
+        "ROOT hwnd=0001000c",
+        "ROOT hwnd=00a803d2",
+        "ROOT hwnd=00cf03f4",
+        "ROOT hwnd=021f0a0e",
+        "PAYLOAD hwnd=021f0a0e",
+        "PAYLOAD hwnd=00000000",
+        "PAYLOAD hwnd=00000000",
+        "LOCAL hwnd=0394021c class=IME",
+        "LOCAL hwnd=00a803d2 class=WOWFaxClass",
+        "LOCAL hwnd=00cf03f4 class=Solitaire",
+        "LOCAL hwnd=021f0a0e class=WOWExecClass"
+      ],
+      "symbol": [
+        468720,
+        "_publish_guest_return@8",
+        "wow_user_task_lifecycle.c.obj"
+      ],
+      "rva": 468879,
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-4\\transactions.txt",
+      "local_relations": [
+        {
+          "identity_and_class": "LOCAL hwnd=0394021c class=IME",
+          "relations": "ROW hwnd=0394021c pid=36452 tid=9104 next=0adf02bc parent=0001000c child=00000000 owner=021f0a0e"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=00a803d2 class=WOWFaxClass",
+          "relations": "ROW hwnd=00a803d2 pid=36452 tid=9104 next=021f0a0e parent=0001000c child=00000000 owner=00000000"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=00cf03f4 class=Solitaire",
+          "relations": "ROW hwnd=00cf03f4 pid=36452 tid=17076 next=00000000 parent=0001000e child=00000000 owner=00000000"
+        },
+        {
+          "identity_and_class": "LOCAL hwnd=021f0a0e class=WOWExecClass",
+          "relations": "ROW hwnd=021f0a0e pid=36452 tid=9104 next=0394021c parent=0001000c child=00000000 owner=00000000"
+        }
+      ]
+    }
+  ],
+  "parent_transitions": [
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-1\\transactions.txt",
+      "solitaire_hwnd": "0x1d904e2",
+      "parent_transitions": [
+        {
+          "sequence": 0,
+          "count": 338,
+          "solitaire_parent": null,
+          "message_root_retained": false,
+          "qpc": 7501346744303
+        },
+        {
+          "sequence": 9,
+          "count": 724,
+          "solitaire_parent": "0x1000e",
+          "message_root_retained": true,
+          "qpc": 7501348696493
+        },
+        {
+          "sequence": 10,
+          "count": 724,
+          "solitaire_parent": "0x1000c",
+          "message_root_retained": true,
+          "qpc": 7501349005570
+        },
+        {
+          "sequence": 116,
+          "count": 720,
+          "solitaire_parent": null,
+          "message_root_retained": true,
+          "qpc": 7501521778790
+        }
+      ],
+      "last_transaction": 117,
+      "last_count": 720,
+      "message_root_at_end": true
+    },
+    {
+      "source": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-4\\transactions.txt",
+      "solitaire_hwnd": "0xcf03f4",
+      "parent_transitions": [
+        {
+          "sequence": 0,
+          "count": 345,
+          "solitaire_parent": null,
+          "message_root_retained": false,
+          "qpc": 7502089150760
+        },
+        {
+          "sequence": 9,
+          "count": 738,
+          "solitaire_parent": "0x1000e",
+          "message_root_retained": true,
+          "qpc": 7502091005059
+        },
+        {
+          "sequence": 10,
+          "count": 738,
+          "solitaire_parent": "0x1000c",
+          "message_root_retained": true,
+          "qpc": 7502091278609
+        },
+        {
+          "sequence": 113,
+          "count": 737,
+          "solitaire_parent": null,
+          "message_root_retained": true,
+          "qpc": 7502263040844
+        }
+      ],
+      "last_transaction": 114,
+      "last_count": 737,
+      "message_root_at_end": true
+    }
+  ],
+  "runs": [
+    {
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-callers-baseline-sol-callers-visible-1",
+      "variant": "callers-baseline",
+      "index": 1,
+      "exit": 0,
+      "seconds": 25.2716695,
+      "case": "sol"
+    },
+    {
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-callers-candidate-sol-callers-visible-2",
+      "variant": "callers-candidate",
+      "index": 2,
+      "exit": 0,
+      "seconds": 24.8412241,
+      "case": "sol"
+    },
+    {
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-callers-candidate-sol-callers-visible-3",
+      "variant": "callers-candidate",
+      "index": 3,
+      "exit": 0,
+      "seconds": 24.4759036,
+      "case": "sol"
+    },
+    {
+      "output": "build/wow-dialog-candidates-20261202/fd6871d65-callers-baseline-sol-callers-visible-4",
+      "variant": "callers-baseline",
+      "index": 4,
+      "exit": 0,
+      "seconds": 24.9088136,
+      "case": "sol"
+    }
+  ],
+  "native_reproducer": {
+    "source": "#include <windows.h>\n#include <stdio.h>\nstatic HANDLE ready, resume;\nstatic HWND target;\nstatic HHOOK hook;\nstatic HWND during, after;\nstatic LRESULT CALLBACK creation_hook(int code, WPARAM wp, LPARAM lp)\n{\n    if(code == HCBT_CREATEWND) {\n        CBT_CREATEWNDA *c=(CBT_CREATEWNDA *)lp;\n        if(c && c->lpcs && c->lpcs->lpszClass &&\n            HIWORD(c->lpcs->lpszClass) && !lstrcmpA(c->lpcs->lpszClass,\"ResearchCreationParent\")) {\n            target=(HWND)wp;\n            SetEvent(ready);\n            if(WaitForSingleObject(resume,10000)!=WAIT_OBJECT_0) return 1;\n        }\n    }\n    return CallNextHookEx(hook,code,wp,lp);\n}\nstatic DWORD WINAPI create_thread(void *unused)\n{\n    HWND w; (void)unused;\n    hook=SetWindowsHookExA(WH_CBT,creation_hook,NULL,GetCurrentThreadId());\n    if(!hook)return 2;\n    w=CreateWindowExA(0,\"ResearchCreationParent\",\"\",WS_OVERLAPPEDWINDOW,\n        0,0,100,100,NULL,NULL,GetModuleHandleA(NULL),NULL);\n    UnhookWindowsHookEx(hook);\n    if(!w)return 3;\n    after=GetAncestor(w,GA_PARENT);\n    DestroyWindow(w);\n    return 0;\n}\nint main(void)\n{\n    WNDCLASSA c={0};unsigned i;int errors=0;\n    c.lpfnWndProc=DefWindowProcA;c.hInstance=GetModuleHandleA(NULL);c.lpszClassName=\"ResearchCreationParent\";\n    if(!RegisterClassA(&c))return 1;\n    for(i=0;i<3;++i){\n        HANDLE t;DWORD ec=99;char name[128]={0};\n        ready=CreateEventA(NULL,TRUE,FALSE,NULL);resume=CreateEventA(NULL,TRUE,FALSE,NULL);\n        t=CreateThread(NULL,0,create_thread,NULL,0,NULL);\n        if(!t||WaitForSingleObject(ready,10000)!=WAIT_OBJECT_0){SetEvent(resume);return 4;}\n        during=GetAncestor(target,GA_PARENT);GetClassNameA(during,name,sizeof(name));\n        SetEvent(resume);\n        if(WaitForSingleObject(t,10000)!=WAIT_OBJECT_0)return 5;\n        GetExitCodeThread(t,&ec);\n        printf(\"round=%u hwnd=%p during_parent=%p during_class=%s after_parent=%p desktop=%p worker_exit=%lu\\n\",i+1,target,during,name,after,GetDesktopWindow(),ec);\n        if(ec||after!=GetDesktopWindow())++errors;\n        CloseHandle(t);CloseHandle(ready);CloseHandle(resume);\n    }\n    UnregisterClassA(c.lpszClassName,c.hInstance);\n    return errors;\n}\n",
+    "output": "round=1 hwnd=03430510 during_parent=0001000E during_class=Message after_parent=0001000C desktop=0001000C worker_exit=0\nround=2 hwnd=03440510 during_parent=0001000E during_class=Message after_parent=0001000C desktop=0001000C worker_exit=0\nround=3 hwnd=03450510 during_parent=0001000E during_class=Message after_parent=0001000C desktop=0001000C worker_exit=0\n",
+    "exit": 0
+  },
+  "correction": "WOWFaxClass was present but not the message-parent window. Correlating HWNDs proves Solitaire has the transient Message parent. No special-case class blacklist is justified.",
+  "limitations": [
+    "Only the direct refresh_payload caller is resolved, not a complete caller stack.",
+    "Logging perturbs timing. QPC parent-transition intervals describe diagnostic observations, not optimized end-to-end latency.",
+    "Two baseline runs expanded; the two candidates in this batch did not. This is an execution interleaving dependency, not a deterministic candidate penalty."
+  ],
+  "artifacts": [
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\object.c",
+      "sha256": "31ad20fe76e537af93a27e8a341f68c4d5419662b66e4a8715a2e976ac218d75"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\build.cmd",
+      "sha256": "b03a1bde4ab769097a51714a3447821c5f2e530903f4d25983441f0b1f875345"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\build.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\matrix.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\baseline\\link.rsp",
+      "sha256": "337052969999a04f45f69717b4b483ef768ffde6db576385a94f94c949c6bdc3"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\candidate\\link.rsp",
+      "sha256": "830872837ccc7beb6bc929f9e779797f0270d5e065b9ac9419d3d549118c5d3c"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\baseline\\package-receipt.json",
+      "sha256": "99caa5e777121e86bff5cdf448074666639d8c90a1023768a36707c19a0e908e"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\candidate\\package-receipt.json",
+      "sha256": "e24aea2604003d500275dcb77b0f885d4fe3e83dde0b1fbb909ecf0ecbe94a8a"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\creation-parent.exe",
+      "sha256": "c4d434d3153ca7c1a9a6665470e868b1dd1ad25db3e7b50c8be09bf5c52aea13"
+    },
+    {
+      "path": "build\\base-advance-fd6871d65\\entry-single-publication\\transaction-callers\\build-creation-parent.cmd",
+      "sha256": "372817b7d6baa95d408613bb88ccc5d2245ef0d9b11a919e334b6f41d6830536"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-1\\transactions.txt",
+      "sha256": "18ceed9f44f688545bf34484c3a507b834ad9a66fa8fa7fb1eb73e54b3f7e879"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-candidate-sol-callers-visible-2\\transactions.txt",
+      "sha256": "5b3f4a3fd3f2051bf38d83826fffc0879da9ef994150268b79c8060b9292cd4a"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-candidate-sol-callers-visible-3\\transactions.txt",
+      "sha256": "6af7e6c50fea001b9c84b67fdfa8fcc9e29de1df13116e3835292b2c94f3d442"
+    },
+    {
+      "path": "build\\wow-dialog-candidates-20261202\\fd6871d65-callers-baseline-sol-callers-visible-4\\transactions.txt",
+      "sha256": "7a08a33557ce07d8ea3e18f22bf973303a624dc9ce79cf8572a872595530987b"
+    }
+  ]
+}

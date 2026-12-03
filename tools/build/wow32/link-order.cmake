@@ -20,6 +20,7 @@ set(wow_extra_order
   obj_opennt-user_control-body-lboxmult_obj
   obj_opennt-user_control-body-lboxrare_obj
   obj_opennt-user_control-body-lboxvar_obj
+  obj_compat_wow_dialog_native_frame_obj
   obj_opennt-user_control-body-dlgbegin_obj
   obj_opennt-user_control-body-dlgend_obj
   obj_opennt-user_control-body-dlgmgr_obj

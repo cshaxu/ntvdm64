@@ -210,6 +210,7 @@ static void page_domain_defer_menu_storage(page_domain_retired_storage *record)
 typedef struct mvdm_softpc_wow_window_borrow {
     struct mvdm_softpc_wow_window_borrow *next;
     struct mvdm_softpc_wow_window_borrow *hash_next;
+    struct mvdm_softpc_wow_window_borrow *local_next, **local_previous;
     ULONG backing, references;
     DWORD process_id, thread_id, module, context_help_id;
     int retired, retained_owner;
@@ -224,6 +225,31 @@ typedef struct mvdm_softpc_wow_window_borrow {
  * pins and retirement; this does not cache window state or relationships. */
 #define WINDOW_INDEX_BUCKETS 1024u
 static mvdm_softpc_wow_window_borrow *window_index[WINDOW_INDEX_BUCKETS];
+/* Non-owning index into the existing generation records. Retired local
+ * generations stay indexed until disposal and are filtered by currentness.
+ * External rows never enter this list; no field snapshot is retained. */
+static mvdm_softpc_wow_window_borrow *research_local_windows;
+ULONGLONG ResearchLocalMetadataVisits;
+static void research_local_remove(mvdm_softpc_wow_window_borrow *borrow)
+{
+    if (!borrow->local_previous) return;
+    *borrow->local_previous = borrow->local_next;
+    if (borrow->local_next) borrow->local_next->local_previous = borrow->local_previous;
+    borrow->local_next = NULL;
+    borrow->local_previous = NULL;
+}
+static void research_local_index(mvdm_softpc_wow_window_borrow *borrow)
+{
+    if (borrow->process_id != GetCurrentProcessId()) {
+        research_local_remove(borrow);
+        return;
+    }
+    if (borrow->local_previous) return;
+    borrow->local_next = research_local_windows;
+    borrow->local_previous = &research_local_windows;
+    if (research_local_windows) research_local_windows->local_previous = &borrow->local_next;
+    research_local_windows = borrow;
+}
 static unsigned window_bucket(ULONG backing)
 {
     return ((backing >> 12u) ^ (backing >> 22u)) & (WINDOW_INDEX_BUCKETS - 1u);
@@ -233,6 +259,7 @@ static void window_index_insert(mvdm_softpc_wow_window_borrow *borrow)
     unsigned bucket = window_bucket(borrow->backing);
     borrow->hash_next = window_index[bucket];
     window_index[bucket] = borrow;
+    research_local_index(borrow);
 }
 static mvdm_softpc_wow_window_borrow *window_borrow_find(ULONG backing)
 {
@@ -249,6 +276,7 @@ static void dispose_window_borrow(mvdm_softpc_wow_window_borrow *borrow)
     mvdm_softpc_wow_host_window_dispose dispose = borrow->dispose_host_storage;
     while (*link && *link != borrow) link = &(*link)->hash_next;
     if (*link) *link = borrow->hash_next;
+    research_local_remove(borrow);
     borrow->host_storage = NULL;
     borrow->dispose_host_storage = NULL;
     /* Pure host deallocation only; the containing generation is unlinked.
@@ -797,6 +825,7 @@ static int page_domain_child_style(DWORD style)
 static void page_domain_copy_owned_ram(ULONG address, void *output, ULONG bytes);
 /* ADAPTER-WOW-096: same allocated-view read as080, including scalar fields. */
 static ULONG page_domain_read_owned_word(ULONG address);
+static void page_domain_copy_owned_ram(ULONG address, void *output, ULONG bytes);
 
 /* ADAPTER-WOW-081: only the serialized page-domain's allocated WND/CLS
  * fields, never arbitrary guest/device RAM. Match bios_write_double's
@@ -1208,12 +1237,18 @@ static BOOL page_domain_prepare_menu_storage(ULONG bytes,
     return TRUE;
 }
 
+static ULONG page_domain_menu_batch_lookup(ULONG **index, WORD slot)
+{
+    ULONG *page = index[slot >> 8];
+    return page ? page[slot & 255u] : 0u;
+}
+
 int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
     const mvdm_softpc_wow_menu_observation *menus, ULONG item_count,
     const mvdm_softpc_wow_menu_query_item *items)
 {
     page_domain_menu_prepared *prepared = NULL;
-    ULONG *index = NULL, i, j;
+    ULONG **index = NULL, i, j;
     DWORD error, saved = GetLastError();
     int result = 0;
     if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
@@ -1222,23 +1257,28 @@ int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
     prepared = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, count * sizeof(*prepared));
-    index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x10000u * sizeof(*index));
+    index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 256u * sizeof(*index));
     if (!prepared || !index) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
     for (i = 0; i < count; ++i) {
         const mvdm_softpc_wow_menu_observation *row = &menus[i];
         page_domain_menu_prepared *value = &prepared[i];
         WORD slot = LOWORD(row->menu);
         if (!slot || slot == LOWORD(domain.desktop_handle) || slot == 0xffffu ||
-                index[slot] || domain.guest_windows[slot] ||
+                page_domain_menu_batch_lookup(index, slot) || domain.guest_windows[slot] ||
                 row->local_state > 1u ||
                 row->first_item > item_count || row->item_count > item_count - row->first_item) {
             SetLastError(ERROR_INVALID_PARAMETER); goto done;
         }
-        index[slot] = i + 1u;
+        if (!index[slot >> 8]) {
+            index[slot >> 8] = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+                256u * sizeof(ULONG));
+            if (!index[slot >> 8]) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
+        }
+        index[slot >> 8][slot & 255u] = i + 1u;
         value->client = domain.guest_menus[slot];
         value->storage = domain.guest_menu_items[slot];
-        if (value->client && (mvdm_cpu_access_current()->read_dword(value->client) != row->menu ||
-                mvdm_cpu_access_current()->read_dword(value->client + MVDM_SOFTPC_MENU_TASK) != row->task)) {
+        if (value->client && (page_domain_read_owned_word(value->client) != row->menu ||
+                page_domain_read_owned_word(value->client + MVDM_SOFTPC_MENU_TASK) != row->task)) {
             SetLastError(ERROR_INVALID_MENU_HANDLE); goto done;
         }
         if (!value->client) {
@@ -1251,11 +1291,11 @@ int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
         const mvdm_softpc_wow_menu_observation *row = &menus[i];
         page_domain_menu_prepared *value = &prepared[i];
         value->changed = value->fresh_client ||
-            mvdm_cpu_access_current()->read_dword(value->client + MVDM_SOFTPC_MENU_COUNT) != row->item_count;
+            page_domain_read_owned_word(value->client + MVDM_SOFTPC_MENU_COUNT) != row->item_count;
         /* First resolve the entire row, even if its contents are unchanged. */
         for (j = 0; j < row->item_count; ++j) {
             const mvdm_softpc_wow_menu_query_item *item = &items[row->first_item + j];
-            ULONG submenu = 0, child = index[LOWORD(item->submenu)];
+            ULONG submenu = 0, child = page_domain_menu_batch_lookup(index, LOWORD(item->submenu));
             if (item->submenu) {
                 if (child) {
                     if (child > i || menus[child - 1u].menu != item->submenu) {
@@ -1268,10 +1308,19 @@ int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
             }
             if (!value->changed) {
                 ULONG old = value->storage + j * MVDM_SOFTPC_MENU_ITEM_BYTES;
+                /* Original allocation is page-rounded. Only its first
+                 * page is unconditionally known here: do not infer later
+                 * allocation extent from a guest-writable item count. */
+                if(value->storage && j * MVDM_SOFTPC_MENU_ITEM_BYTES <= MVDM_SOFTPC_PAGE_BYTES-16u) {
+                    ULONG prior[4];
+                    page_domain_copy_owned_ram(old,prior,sizeof(prior));
+                    if(prior[0]!=item->type || prior[1]!=item->state || prior[2]!=item->id || prior[3]!=submenu)value->changed=1;
+                } else {
                 if (!value->storage || mvdm_cpu_access_current()->read_dword(old) != item->type ||
                         mvdm_cpu_access_current()->read_dword(old + 4u) != item->state ||
                         mvdm_cpu_access_current()->read_dword(old + 8u) != item->id ||
                         mvdm_cpu_access_current()->read_dword(old + 12u) != submenu) value->changed = 1;
+                }
             }
         }
         if (!value->changed) continue;
@@ -1290,7 +1339,7 @@ int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
         for (j = 0; j < row->item_count; ++j) {
             const mvdm_softpc_wow_menu_query_item *item = &items[row->first_item + j];
             ULONG at = value->storage + j * MVDM_SOFTPC_MENU_ITEM_BYTES;
-            ULONG child = index[LOWORD(item->submenu)];
+            ULONG child = page_domain_menu_batch_lookup(index, LOWORD(item->submenu));
             ULONG submenu = item->submenu ? (child ? prepared[child - 1u].client :
                 page_domain_menu_lookup(item->submenu)) + domain.client_delta : 0;
             mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);
@@ -1339,7 +1388,11 @@ done:
         }
     }
     page_domain_collect_menu_storage();
-    if (index) HeapFree(GetProcessHeap(), 0, index);
+    if (index) {
+        for (i = 0; i < 256u; ++i)
+            if (index[i]) HeapFree(GetProcessHeap(), 0, index[i]);
+        HeapFree(GetProcessHeap(), 0, index);
+    }
     if (prepared) HeapFree(GetProcessHeap(), 0, prepared);
     SetLastError(error);
     return result;
@@ -1840,6 +1893,7 @@ static int page_domain_replace_window_links(ULONG count,
         page_domain_window_fields(update->backing, &update->info, update->control_id);
         borrow = update->record;
         borrow->process_id = update->process_id;
+        research_local_index(borrow);
         borrow->thread_id = update->thread_id;
         borrow->module = update->module;
         mvdm_cpu_access_current()->store_dword(
@@ -2188,7 +2242,7 @@ int mvdm_softpc_wow_page_domain_observe_window(unsigned long window,
 static int copy_window_observation(ULONG backing,
     const mvdm_softpc_wow_window_borrow *borrow,
     mvdm_softpc_wow_window_observation *row,
-    const ULONG *classes, ULONG class_count)
+    const ULONG *classes, ULONG class_count, ULONG *relation_keys)
 {
     ULONG cls, targets[4], j, name;
     ULONG fields[MVDM_SOFTPC_WND_BYTES / sizeof(ULONG)];
@@ -2207,8 +2261,13 @@ static int copy_window_observation(ULONG backing,
     row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];
     for (j = 0; j < 4u; ++j) {
         ULONG server = fields[window_relation_offsets[j] / 4u];
+        if(relation_keys)relation_keys[j]=server;
         /* Preserve full historical identity, not a fresh slot lookup. */
-        targets[j] = server ? mvdm_cpu_access_current()->read_dword(server - domain.client_delta) : 0u;
+        /* Known exact WND backing is this domain's allocated RAM. Retain
+         * scalar SAS behavior for every arbitrary/non-owned address. */
+        targets[j] = server ? (window_borrow_find(server - domain.client_delta) ?
+            page_domain_read_owned_word(server - domain.client_delta) :
+            mvdm_cpu_access_current()->read_dword(server - domain.client_delta)) : 0u;
         row->window_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_RECT / 4u + j];
         row->client_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_CLIENT_RECT / 4u + j];
     }
@@ -2272,7 +2331,7 @@ int mvdm_softpc_wow_page_domain_read_window_view(ULONG backing,
             !(borrow = window_borrow_find(backing)) || !borrow->references) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
-    if (!copy_window_observation(backing, borrow, &value, NULL, 0)) return 0;
+    if (!copy_window_observation(backing, borrow, &value, NULL, 0, NULL)) return 0;
     *row = value;
     SetLastError(saved);
     return 1;
@@ -2372,7 +2431,7 @@ static int copy_window_projection(ULONG backing,
     const ULONG *classes, ULONG class_count)
 {
     if (!menus) return copy_window_observation(backing, borrow, &rows[index],
-        classes, class_count);
+        classes, class_count, NULL);
     /* ADAPTER-WOW-089: read this exact committed generation, not its CLS or
      * unrelated relations/name. Guest execution and publication are excluded
      * for the entire two-pass call, as for the full observation view. */
@@ -2449,6 +2508,36 @@ static int copy_current_window_view(ULONG capacity,
     return result;
 }
 
+/* Research candidate: copy only current observations belonging to one
+ * process. The existing lifetime list remains the owner. No native query,
+ * mutation or replacement of external observations occurs here. */
+int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
+    ULONG capacity,mvdm_softpc_wow_window_observation *rows,ULONG *count)
+{
+    mvdm_softpc_wow_window_borrow *borrow;ULONG needed=0,copied=0;
+    DWORD saved=GetLastError();
+    if(!process || !count || (capacity && !rows)){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+    if(!page_domain_menu_context()){SetLastError(ERROR_INVALID_STATE);return 0;}
+    for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
+            borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
+        ++ResearchLocalMetadataVisits;
+        if(borrow->process_id==process && window_borrow_is_current(borrow))++needed;
+    }
+    *count=needed;
+    if(!capacity && !rows){SetLastError(saved);return 1;}
+    if(capacity<needed){SetLastError(ERROR_INSUFFICIENT_BUFFER);return 0;}
+    for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
+            borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
+        ++ResearchLocalMetadataVisits;
+        if(borrow->process_id!=process || !window_borrow_is_current(borrow))continue;
+        if(copied>=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
+        if(!copy_window_observation(borrow->backing,borrow,&rows[copied++],NULL,0,NULL))return 0;
+    }
+    if(copied!=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
+    qsort(rows,copied,sizeof(*rows),compare_window_observation_slot);
+    SetLastError(saved);return 1;
+}
+
 int mvdm_softpc_wow_page_domain_copy_window_view(ULONG capacity,
     mvdm_softpc_wow_window_observation *rows, ULONG *count)
 {
@@ -2463,8 +2552,117 @@ int mvdm_softpc_wow_page_domain_copy_window_menu_view(ULONG capacity,
 
 /* Commit a captured observation view. Native observation belongs to WOW32;
  * a concurrent external mutation cannot invalidate this structural commit. */
-int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows)
+int mvdm_softpc_wow_page_domain_update_window_fields(ULONG count,
+    const mvdm_softpc_wow_window_field_update *rows)
+{
+    typedef struct field_target {
+        ULONG backing;
+        mvdm_softpc_wow_window_borrow *record;
+    } field_target;
+    field_target *targets;
+    ULONG i, previous = 0;
+    DWORD saved = GetLastError(), error = ERROR_SUCCESS;
+    if (!count || !rows || count >= MVDM_SOFTPC_HANDLE_ENTRY_COUNT) {
+        SetLastError(ERROR_INVALID_PARAMETER); return 0;
+    }
+    if (!page_domain_menu_context()) {
+        SetLastError(ERROR_INVALID_STATE); return 0;
+    }
+    targets = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*targets));
+    if (!targets) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
+    /* Resolve only the requested generations. Existing execution ownership
+     * excludes retirement/reentry until the non-failing field writes finish.
+     * A bad later row cannot leave an earlier row partly updated. */
+    for (i = 0; i < count; ++i) {
+        ULONG slot = LOWORD(rows[i].window);
+        if (!slot || slot == 0xffffu || slot <= previous) {
+            error = ERROR_INVALID_PARAMETER; goto done;
+        }
+        previous = slot;
+        targets[i].backing = page_domain_window_lookup(rows[i].window);
+        if (!targets[i].backing ||
+                !(targets[i].record = window_borrow_find(targets[i].backing)) ||
+                targets[i].record->retired) {
+            error = ERROR_INVALID_WINDOW_HANDLE; goto done;
+        }
+    }
+    /* No relation or class bytes are read or written. Those dependencies
+     * cannot be invalidated by this transaction's own field writes. */
+    for (i = 0; i < count; ++i) {
+        WINDOWINFO info = {sizeof(info)};
+        CopyMemory(&info.rcWindow, rows[i].window_rect, sizeof(RECT));
+        CopyMemory(&info.rcClient, rows[i].client_rect, sizeof(RECT));
+        info.dwStyle = rows[i].style;
+        info.dwExStyle = rows[i].exstyle;
+        page_domain_window_fields(targets[i].backing, &info, rows[i].control_id);
+        targets[i].record->module = rows[i].module;
+        mvdm_cpu_access_current()->store_dword(
+            targets[i].backing + MVDM_SOFTPC_WND_MODULE, rows[i].module);
+        targets[i].record->context_help_id = rows[i].context_help_id;
+    }
+done:
+    HeapFree(GetProcessHeap(), 0, targets);
+    SetLastError(error ? error : saved);
+    return error == ERROR_SUCCESS;
+}
+
+ULONGLONG ResearchPartialWalk[4]; /* validations, examined edges, first visits, reused paths */
+static int partial_window_next(ULONG current, unsigned edge, ULONG count,
+    const mvdm_softpc_wow_window_links *links,const ULONG *index,ULONG *next)
+{
+    ULONG row=index[LOWORD(current)],backing=page_domain_window_lookup(current);
+    ++ResearchPartialWalk[1];
+    if(!backing){SetLastError(ERROR_INVALID_STATE);return 0;}
+    if(row && row<=count && links[row-1].window==current) {
+        const mvdm_softpc_wow_window_links *v=&links[row-1];
+        *next=edge==0?v->next:edge==1?v->parent:v->owner;
+    } else {
+        backing=page_domain_read_owned_word(backing+window_relation_offsets[edge==2?3:edge]);
+        *next=backing?page_domain_read_owned_word(backing-domain.client_delta+MVDM_SOFTPC_WND_HEAD_HANDLE):0;
+    }
+    return 1;
+}
+static int partial_window_links_valid(ULONG count,
+    const mvdm_softpc_wow_window_links *links, ULONG *index)
+{
+    ULONG i,edge; BYTE *state=NULL; int result=0; DWORD error;
+    ++ResearchPartialWalk[0];
+    for(i=0;i<count;++i) {
+        WORD slot=LOWORD(links[i].window);
+        if(!slot || slot==0xffffu || index[slot]){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+        index[slot]=i+1u;
+        if(links[i].window==domain.desktop_handle && (links[i].next || links[i].parent || links[i].owner)) {
+            SetLastError(ERROR_INVALID_DATA);return 0;
+        }
+    }
+    state=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,MVDM_SOFTPC_HANDLE_ENTRY_COUNT);
+    if(!state){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return 0;}
+    /* Two color bits per relation; each reachable chain is resolved once.
+     * Full identity is checked even when the slot's path was already visited. */
+    for(edge=0;edge<3;++edge) for(i=0;i<count;++i) {
+        ULONG current=links[i].window,next; unsigned shift=edge*2;
+        while(current) {
+            unsigned color;
+            if(!partial_window_next(current,edge,count,links,index,&next))goto done;
+            color=(state[LOWORD(current)]>>shift)&3;
+            if(color==1){SetLastError(ERROR_INVALID_DATA);goto done;}
+            if(color==2){++ResearchPartialWalk[3];break;}
+            state[LOWORD(current)]|=(BYTE)(1u<<shift);++ResearchPartialWalk[2];current=next;
+        }
+        current=links[i].window;
+        while(current && ((state[LOWORD(current)]>>shift)&3)==1) {
+            if(!partial_window_next(current,edge,count,links,index,&next))goto done;
+            state[LOWORD(current)]=(BYTE)((state[LOWORD(current)]&~(3u<<shift))|(2u<<shift));
+            current=next;
+        }
+    }
+    result=1;
+done:
+    error=GetLastError();HeapFree(GetProcessHeap(),0,state);SetLastError(error);return result;
+}
+
+static int project_window_observations(ULONG count,
+    const mvdm_softpc_wow_window_observation *rows, BOOL complete)
 {
     page_domain_window_update *updates = NULL;
     mvdm_softpc_wow_window_links *links = NULL;
@@ -2483,7 +2681,7 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
     /* ADAPTER-WOW-105: only records already present can be withdrawn.
      * New preparations have no published slot; newly pinned existing rows
      * are in this validated view. Keep one slot even for an empty list. */
-    for (record = window_borrows;
+    if (complete) for (record = window_borrows;
             record && retired_capacity < MVDM_SOFTPC_HANDLE_ENTRY_COUNT;
             record = record->next)
         ++retired_capacity;
@@ -2498,10 +2696,11 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
     for (i = 0; i < count; ++i) {
         links[i] = rows[i].links;
     }
-    if (!compat_wow_window_graph_validate(count, links, present, domain.desktop_handle)) goto done;
+    if (!(complete ? compat_wow_window_graph_validate(count, links, present, domain.desktop_handle) :
+            partial_window_links_valid(count, links, present))) goto done;
     /* Borrowed association, not cleanup ownership. Only backing!=0 below
      * means an actual acquired pin. Match the published full generation. */
-    for (record = window_borrows; record; record = record->next) {
+    if (complete) for (record = window_borrows; record; record = record->next) {
         ULONG full, row, current;
         if (record->retired) continue;
         full = page_domain_read_owned_word(record->backing + MVDM_SOFTPC_WND_HEAD_HANDLE);
@@ -2537,6 +2736,10 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
         update->window_extra = descriptor->window_extra;
         existing = window == domain.desktop_handle ?
             domain.guest_desktop_window : domain.guest_windows[index];
+        if (!complete && (!existing ||
+                page_domain_read_owned_word(existing + MVDM_SOFTPC_WND_HEAD_HANDLE) != window)) {
+            SetLastError(ERROR_INVALID_STATE); goto done;
+        }
         if (existing && page_domain_read_owned_word(existing + MVDM_SOFTPC_WND_HEAD_HANDLE) != window) {
             if (!page_domain_window_observed(existing))
             {
@@ -2544,6 +2747,7 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
             }
             existing = 0; /* Old backing stays published until commit. */
         }
+        if (!complete) update->record = window_borrow_find(existing);
         if (existing) {
             mvdm_softpc_wow_window_borrow *pinned;
             SetLastError(ERROR_INVALID_STATE);
@@ -2571,14 +2775,16 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
             if (!update->backing) goto done;
         }
     }
-    /* An observation absent from the complete new view is withdrawn, whether
+    /* Only complete replacement withdraws omitted observations. Partial
+     * updates preserve their identity, backing and all incoming aliases.
+     * An observation absent from the complete new view is withdrawn, whether
      * native USER has already destroyed it or merely changed our visibility.
      * This relinquishes copied storage only, never destroys a native window. */
     /* Every published non-desktop window retains its existing borrow record
      * until withdrawal, even with zero pins. Traverse those records rather
      * than scanning the entire sparse handle table. Retired generations and
      * not-yet-published preparations do not own the current slot. */
-    for (record = window_borrows; record; record = record->next) {
+    if (complete) for (record = window_borrows; record; record = record->next) {
         ULONG backing = record->backing, window;
         WORD index;
         if (record->retired) continue;
@@ -2590,8 +2796,8 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
         if (retired_count >= retired_capacity) { SetLastError(ERROR_INVALID_STATE); goto done; }
         retired[retired_count++] = window;
     }
-    if (!present[LOWORD(domain.desktop_handle)] ||
-            links[present[LOWORD(domain.desktop_handle)] - 1u].window != domain.desktop_handle) {
+    if (complete && (!present[LOWORD(domain.desktop_handle)] ||
+            links[present[LOWORD(domain.desktop_handle)] - 1u].window != domain.desktop_handle)) {
         SetLastError(ERROR_INVALID_DATA); goto done;
     }
     result = page_domain_replace_window_links(count, links, retired_count,
@@ -2614,6 +2820,18 @@ done:
     if (links) HeapFree(GetProcessHeap(), 0, links);
     SetLastError(error);
     return result;
+}
+
+int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,
+    const mvdm_softpc_wow_window_observation *rows)
+{
+    return project_window_observations(count, rows, TRUE);
+}
+
+int mvdm_softpc_wow_page_domain_update_window_observations(ULONG count,
+    const mvdm_softpc_wow_window_observation *rows)
+{
+    return project_window_observations(count, rows, FALSE);
 }
 
 int mvdm_softpc_wow_page_domain_forget_observed_window(unsigned long window)
@@ -2645,4 +2863,90 @@ int mvdm_softpc_wow_page_domain_collect_observed_windows(void)
     if (!mvdm_softpc_wow_page_domain_collect_observed_classes()) return 0;
     SetLastError(saved);
     return 1;
+}
+
+/* Research cache identity witness: preserve raw relation backing identity,
+ * not merely the HWND stored at its destination. Caller retains this source
+ * and excludes guest/native callouts, as for read_window_view. */
+int mvdm_research_read_window_keys(ULONG backing,ULONG *keys)
+{
+    mvdm_softpc_wow_window_borrow *borrow;
+    DWORD saved=GetLastError();ULONG i;
+    if(!keys || !backing){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
+        SetLastError(ERROR_INVALID_STATE);return 0;
+    }
+    for(i=0;i<4;++i)keys[i]=page_domain_read_owned_word(backing+window_relation_offsets[i]);
+    SetLastError(saved);return 1;
+}
+
+static int copy_client_graph_fields(ULONG backing,
+    const mvdm_softpc_wow_window_borrow *borrow,
+    wow_client_graph_fields *row, ULONG *relation_keys)
+{
+    ULONG cls, targets[4], j;
+    ULONG fields[MVDM_SOFTPC_WND_BYTES / sizeof(ULONG)];
+    int owned;
+    ZeroMemory(row, sizeof(*row));
+    if (borrow) {
+        row->module = borrow->module;
+    }
+    /* Caller pins this exact backing, or enumerates the committed domain
+     * with guest execution excluded. Never re-resolve a retained HWND. */
+    page_domain_copy_owned_ram(backing, fields, sizeof(fields));
+    row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];
+    for (j = 0; j < 4u; ++j) {
+        ULONG server = fields[window_relation_offsets[j] / 4u];
+        if(relation_keys)relation_keys[j]=server;
+        /* Preserve full historical identity, not a fresh slot lookup. */
+        /* Known exact WND backing is this domain's allocated RAM. Retain
+         * scalar SAS behavior for every arbitrary/non-owned address. */
+        targets[j] = server ? (window_borrow_find(server - domain.client_delta) ?
+            page_domain_read_owned_word(server - domain.client_delta) :
+            mvdm_cpu_access_current()->read_dword(server - domain.client_delta)) : 0u;
+        row->window_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_RECT / 4u + j];
+        row->client_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_CLIENT_RECT / 4u + j];
+    }
+    row->links.next = targets[0]; row->links.parent = targets[1];
+    row->links.child = targets[2]; row->links.owner = targets[3];
+    row->style = fields[MVDM_SOFTPC_WND_STYLE / 4u];
+    row->exstyle = fields[MVDM_SOFTPC_WND_EXSTYLE / 4u];
+    if (page_domain_child_style(row->style))
+        row->control_id = fields[MVDM_SOFTPC_WND_MENU_OR_ID / 4u];
+    cls = fields[MVDM_SOFTPC_WND_CLASS / 4u];
+    if (!cls) return 1; /* Cold desktop has no observed descriptor yet. */
+    owned = page_domain_class_allocation(cls) != NULL;
+    cls -= domain.client_delta;
+    row->class_atom = (WORD)(owned ?
+        page_domain_read_owned_word(cls + MVDM_SOFTPC_CLS_ATOM) :
+        mvdm_cpu_access_current()->read_dword(cls + MVDM_SOFTPC_CLS_ATOM));
+    return 1;
+}
+
+int mvdm_softpc_wow_page_domain_read_graph_fields(ULONG backing,
+    wow_client_graph_fields *row,ULONG *keys)
+{
+    mvdm_softpc_wow_window_borrow *borrow;
+    wow_client_graph_fields value;
+    DWORD saved=GetLastError();
+    if(!row || !keys){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
+        SetLastError(ERROR_INVALID_STATE);return 0;
+    }
+    if(!copy_client_graph_fields(backing,borrow,&value,keys))return 0;
+    *row=value;SetLastError(saved);return 1;
+}
+
+int mvdm_research_read_keyed_window_view(ULONG backing,
+    mvdm_softpc_wow_window_observation *row,ULONG *keys)
+{
+    mvdm_softpc_wow_window_borrow *borrow;
+    mvdm_softpc_wow_window_observation value;
+    DWORD saved=GetLastError();
+    if(!row || !keys){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
+        SetLastError(ERROR_INVALID_STATE);return 0;
+    }
+    if(!copy_window_observation(backing,borrow,&value,NULL,0,keys))return 0;
+    *row=value;SetLastError(saved);return 1;
 }

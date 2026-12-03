@@ -27,3 +27,14 @@ INT_PTR WINAPI wow_fixture_native_modal_w(HINSTANCE module, LPCDLGTEMPLATEW reso
     modal_w call = (modal_w)GetProcAddress(GetModuleHandleW(L"user32.dll"), "DialogBoxIndirectParamW");
     return call ? call(module, resource, parent, procedure, parameter) : -1;
 }
+
+/* The real-dialog fixture must create a host resource dialog, even when the
+ * combined executable also links the recovered clres.c public entrypoint. */
+HWND WINAPI wow_fixture_native_modeless_a(HINSTANCE module,
+    LPCDLGTEMPLATEA resource, HWND parent, DLGPROC procedure, LPARAM parameter)
+{
+    typedef HWND (WINAPI *modeless_a)(HINSTANCE, LPCDLGTEMPLATEA, HWND, DLGPROC, LPARAM);
+    modeless_a call = (modeless_a)GetProcAddress(GetModuleHandleW(L"user32.dll"),
+        "CreateDialogIndirectParamA");
+    return call ? call(module, resource, parent, procedure, parameter) : NULL;
+}

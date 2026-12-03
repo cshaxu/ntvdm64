@@ -85,6 +85,7 @@ typedef struct wow_user_task_lifecycle_thread {
     /* zzzInitTask has committed this carrier, but its one initial copied
      * USER view has not yet reached the W32Thread return boundary. */
     BOOL initial_publication_pending;
+    BOOL menu_terminal_pending;
     BOOL wait_publication_pending; /* Native wait omitted a guest publication. */
     const void *start_attempt;
 } wow_user_task_lifecycle_thread;
@@ -1073,13 +1074,44 @@ static BOOL publish_call_windows(const wow_user_native_call *call)
             wow_menu_native_refresh_menu(call->returned_menu));
 }
 
+/* Native identity retirement is independent of menu content publication. */
+void WINAPI wow_user_task_lifecycle_note_menu_terminal(void)
+{
+    wow_user_runtime_thread *binding = wow_user_runtime_current();
+    wow_user_task_lifecycle_thread *task = binding && binding->runtime ?
+        current_task(binding->runtime->lifecycle) : NULL;
+    if (task) task->menu_terminal_pending = TRUE;
+}
+static BOOL collect_terminal_menus(wow_user_runtime_thread *binding,
+    const wow_user_native_call *call)
+{
+    wow_user_task_lifecycle_thread *task = current_task(binding->runtime->lifecycle);
+    wow_task_execution_scope *scope;
+    /* Resource-only callers have no InitTask terminal hook. Preserve their
+     * lifetime check without restoring global payload freshness. */
+    if (!task) return !call || !call->target_window || IsWindow(call->target_window) ||
+        wow_menu_client_retire_destroyed(binding->thread->ppi);
+    /* A completed inner operation proves this target is dead even while an
+     * unrelated enclosing call remains suspended. Keep outer terminal debt. */
+    if (call && call->target_window && !IsWindow(call->target_window))
+        return wow_menu_client_retire_destroyed(binding->thread->ppi);
+    if (!task->menu_terminal_pending) return TRUE;
+    /* A nested return can precede actual native destruction. Retain the debt
+     * while an enclosing native operation is still suspended in a callout. */
+    for (scope = binding->thread->execution; scope; scope = scope->previous)
+        if (!scope->ready) return TRUE;
+
+    if (!wow_menu_client_retire_destroyed(binding->thread->ppi)) return FALSE;
+    task->menu_terminal_pending = FALSE;
+    return TRUE;
+}
+
 static BOOL publish_guest_return(wow_user_runtime_thread *binding,
     const wow_user_native_call *call)
 {
     wow_user_task_lifecycle_thread *task = current_task(binding->runtime->lifecycle);
     BOOL published = (call ? publish_call_windows(call) : wow_user_window_refresh_graph(NULL)) &&
-        wow_user_borrow_client_graph(NULL, GetDesktopWindow()) &&
-        wow_menu_client_refresh_all(binding->thread->ppi);
+        collect_terminal_menus(binding, call);
     /* An ordinary native return may have already discharged a prior wait.
      * Do not clear on partial failure or unwind. This is a call-boundary
      * obligation, not an independent HWND/graph dirty-state authority. */
@@ -1281,7 +1313,7 @@ type WINAPI wow_native_##name params \
 { \
     wow_user_native_call call; \
     HWND native; \
-    type result; BOOL restored; DWORD error = GetLastError(); \
+    type result = failed; BOOL restored; DWORD error = GetLastError(); \
     if (!native_window_argument(w, FALSE, &native)) return failed; \
     if (!wow_user_native_call_begin(&call, native)) return failed; \
     SetLastError(error); \
@@ -1289,6 +1321,8 @@ type WINAPI wow_native_##name params \
     __finally { \
         error = GetLastError(); \
         restored = wow_user_native_call_end_no_publication(&call); \
+        if (restored && result && !wow_menu_native_refresh_menu(NULL)) \
+            wow_user_native_call_failed("retire-destroyed-window-menus", GetLastError()); \
         if (restored) SetLastError(error); \
     } \
     return restored ? result : failed; \
