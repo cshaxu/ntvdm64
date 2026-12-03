@@ -35,7 +35,9 @@ Fresh census confirms3153registered identities/scales:237differing non-guest
 files/1809points/33096lines;1746guest files exact. Archive75/75registered hashes
 match; provenance review continues. Semantic residual review6/237files,30/1809points;
 231files remain. Current ABI/package-root boundaries revalidated, no source change.
-Cumulative mirror reduction0/0. Next dos/command/cmdexec.c.
+Cumulative mirror reduction0/0. Current dos/command/cmdexec.c: reconstruct original
+reentry/data lifetime before judging capture necessity. Owner requires first-principles
+evidence; compilation/test failure alone does not prove a retained adaptation.
 O:/WINNT preliminary archive-path check66/75exact;9overrides/missing need
 classification before action. [P2](../etc/evidence/t485-s27/p2-review.md).
 [Ordered scope and procedure](../etc/evidence/t485-s27/README.md).

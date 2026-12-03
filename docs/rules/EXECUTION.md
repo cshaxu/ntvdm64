@@ -1,5 +1,25 @@
 # Execution Rules
 
+## First-principles necessity of mirror adaptations
+
+Owner clarification 2026-12-03: a compilation or test failure after restoring
+original code is not, by itself, proof that a mirror difference is necessary.
+First reconstruct the original behavior, invariants and complete producer /
+consumer contract. Identify the actual modern-host boundary independently of
+the current adaptation. Then examine whether the observed failure instead
+comes from this project's selected branch, ABI binding, caller assumptions,
+resource ownership, or an incorrect test expectation.
+
+Distinguish a necessary responsibility, an original mechanism that cannot
+serve the admitted host, and the necessity/minimality of this exact difference.
+Tests validate that reasoning; they do not define the product contract or
+make current implementation choices mandatory. A restore candidate's failure
+must be attributed before retaining the difference. Prefer repairing an
+incorrect surrounding adaptation/test when that restores the original contract.
+Do not justify capture, cleanup, callbacks or state merely because another
+part of the same local design requires them. Prior valid evidence may be
+reused, but its assumptions must still hold in the current complete call chain.
+
 ## Mandatory S closure delivery
 
 Owner update 2026-11-26: every S closure requires the full five-step delivery,

@@ -97,3 +97,37 @@ establishes necessity. Next file: dbgdll/module.c. Total2/237files and23/1809
 points checked; cumulative recovery0points/0lines, global1809/33096 unchanged.
 
 [P2 review](p2-review.md) and [receipt](p2-result.json) continue files3-6 and record preliminary deployment mismatches for classification.
+
+
+## Owner clarification: first-principles necessity
+
+Compilation/tests are corroborating evidence, not the definition of necessity.
+Reconstruct original semantics and synchronization before judging the modern
+host boundary. Check branch/ABI/caller/test assumptions, and repair an incorrect
+local premise rather than preserve a diff solely to keep current tests green.
+The first6 files have source/ABI rechecks recorded, but those checks must not
+be read as a blanket proof that every surrounding design is irreducible.
+The active cmdexec review specifically reopens the assumption that crossing a
+native thread alone requires guest snapshots: trace actual data lifetime,
+original reentry ordering and CPU mapping before concluding. Capture state
+requiring finish/abort is not independent proof that capture is necessary.
+No source or test expectation has been changed on that assumption.
+
+
+### cmdexec first-principles correction, in progress
+
+GetVDMAddr's non-MONITOR implementation calls Sim32pGetVDMPointer, which
+calls c_GetLinAdd. c_GetLinAdd resolves the starting guest byte to physical
+backing memory (with xtrn2phy when paging is enabled); it does not create an
+expiring lease. Accordingly X00045/X00053's old expired-mapping explanation
+is withdrawn as independent proof. Raw host pointer validity and contiguous
+logical range accessibility are distinct questions.
+
+Original cmdExec32 starts a host thread then waits in GetNextVDMCommand;
+cmdCreateProcess increments the reentry count through a dedicated request,
+converts inputs and creates a suspended child before resuming it. Cross-thread
+execution alone therefore does not prove early mutation or expiry. Trace the
+actual command-delivery ownership and paging guarantees before deciding how
+much capture is necessary. Snapshot cleanup requirements are consequences of
+that design, not independent reasons to preserve it. The file remains under
+review; completion stays6/237, not7. No product/source change or runtime claim.
