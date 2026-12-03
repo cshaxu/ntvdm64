@@ -6,7 +6,7 @@ The owner has admitted [P22 integration](p22-main-integration.md) into main.
 The independent-worktree statements and progress snapshots below describe
 their historical batches. P22 integration Full33/33 and safe worktree removal
 are complete. [File55 review](dlgbegin-review.md) and [P23 receipt](p23-result.json)
-continue on main. [P27 receipt](p27-result.json) delivers files63-67:67/99 files,234points/4364lines actual reduction. [P28 receipt](p28-result.json) delivers files68-74:74/99 files,250points/4397lines actual reduction. [P29 receipt](p29-result.json) delivers file75:75/99 files,254points/4430lines actual reduction. File76 ntstubs.c is next. CURRENT holds the single active S26 packet.
+continue on main. [P27 receipt](p27-result.json) delivers files63-67:67/99 files,234points/4364lines actual reduction. [P28 receipt](p28-result.json) delivers files68-74:74/99 files,250points/4397lines actual reduction. [P29 receipt](p29-result.json) delivers file75:75/99 files,254points/4430lines actual reduction. [P30 receipt](p30-result.json) delivers file76:76/99 files,267points/4445lines actual reduction. File77 res.rc is next. CURRENT holds the single active S26 packet.
 
 Owner admission: parallel worktree, 2026-12-02. Branch
 codex/t485-s26-non-mvdm forks21a1d4b889a8b68a3560f3047168598162b2e01d.

@@ -2986,3 +2986,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 DrawState audit](evidence/t485-s26/mngrayc-review.md) records file74 original-flow restoration and remaining resource boundaries.
 
 [S26 text-client review](evidence/t485-s26/ntcftxt-review.md) records file75 per-function modern USER boundaries and restored original declarations.
+
+[S26 stub-client review](evidence/t485-s26/ntstubs-review.md) records file76 per-function ownership evidence and line-fragment restoration.

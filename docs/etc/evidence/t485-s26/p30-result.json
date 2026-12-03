@@ -1,0 +1,85 @@
+{
+  "batch": "T485 S26 P30",
+  "status": "Final scoped verification passed; commit/push tracked by main history",
+  "sources": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/ntstubs.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/ntstubs.c",
+      "original_blob": "1debffc3f0955d76831a892d7205451c2341e3dd",
+      "original_sha256": "2cf4b5e78638b5782600e254792c3b797a6576b8a7460138bea742184ccf9448",
+      "current_sha256": "fced59320147476a4a44529ca4ff009a03eeef516c4c2c9243edf85369901ab8",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 62,
+      "raw_lines": 3239,
+      "nonerror_points": 17,
+      "nonerror_lines": 2221,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -13,
+    "lines": -15,
+    "removed": 0,
+    "added": -15
+  },
+  "census": {
+    "files": 1355,
+    "byteIdentical": 816,
+    "nonerrorIdentical": 1117,
+    "different": 238,
+    "points": 1985,
+    "lines": 34922,
+    "deleted": 28258,
+    "added": 6664
+  },
+  "progress": {
+    "reviewed": 76,
+    "delivered": 76,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 531,
+    "replacementRows": 16,
+    "unreviewedRows": 350,
+    "wholeRestored": 281,
+    "localRestored": 0,
+    "pendingDecisions": 263,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 267,
+    "actualReducedLines": 4445
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "packageId": "CD538F62-A1CE-43BD-A6CA-4F7475E50DE1",
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": {
+      "exit": 0,
+      "cases": 42,
+      "failed": 0
+    },
+    "solOptions": "PASS SOL Options modal route and launcher completion"
+  },
+  "full": "Not repeated; S26 ordinary batch. P22 Full33/33 remains its package checkpoint.",
+  "evidenceHashes": {
+    "build/t485-s26/p30/build.log": "17e5c0ad060c37f4838b3e9bfa5d25874f7aa16266ac0ffa47be9b3ea20b1059",
+    "build/t485-s26/p30/publication.json": "3d20200eca63e765a8025c2c1dfca3a4d9bc89697bb8c15f0d12233587dbafe6",
+    "build/t485-s26/p30/source-identity.json": "afa76e9dec078f86288ff70568462bdc3898aa2f5bfb3bf5c6efa28f88be6cac",
+    "build/t485-s26/p30/ntstubs-line-map.json": "00061812b9bed63b8b75460cb41a6199604f85581aa4487ba8a03cacb895c5a0",
+    "build/t485-s26/p30/ntstubs.log": "09acd0e189a2f0fb38efb5c2e48b6eee47bfa6e66642c1dfca95ec729745e6b6",
+    "build/t485-s26/p30/control-text.log": "61f9f42313598f9d010138c2f19b3d29fabf7b022ea1efa41c5e75f2d335ec36",
+    "build/t485-s26/p30/private-word-client.log": "2493689dd50ea1f43dad1a76350274c7f5fd11d4dfd049ed0087ec8021a2c172",
+    "build/t485-s26/p30/native-owner.log": "d8e2c3dfaa79024533477b9e77879ba1fc68976f4972b3747320f942abdce7c2",
+    "build/t485-s26/p30/native-controls.log": "a29d78e6682dc7bac8f2f20370f8a94449a5902bc6325a8dab5fc4c3c81424db",
+    "build/t485-s26/p30/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "build/t485-s26/p30/governance-retry.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7"
+  }
+}

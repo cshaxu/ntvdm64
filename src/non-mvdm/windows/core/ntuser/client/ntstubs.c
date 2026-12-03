@@ -34,13 +34,31 @@ extern BOOL GetRemoteKeyboardLayout(PWCHAR);
 #line 48
 #ifdef IMM_PER_LOGON
 #error DIVERGENCE: original configuration not selected.
-#line 66
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 #line 77
 #ifdef IMM_PER_LOGON
 #error DIVERGENCE: original configuration not selected.
-#line 83
+
+
+
+
 #endif
 
 #ifdef WOW_ORIGINAL_CLASS_QUERY
@@ -78,7 +96,159 @@ LONG GetClassWOWWords(
 #line 467
 #ifdef MESSAGE_PUMP_HOOK
 #error DIVERGENCE: original configuration not selected.
-#line 622
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // MESSAGE_PUMP_HOOK
 
 #ifdef WOW_ORIGINAL_DIALOG_GETSET
@@ -190,9 +360,8 @@ LONG_PTR _SetWindowLongPtr(
         case DWLP_USER:
 #ifdef BUILD_WOW6432
 #error DIVERGENCE: original configuration not selected.
-#line 1010
+
 #endif
-#line 1011
         case DWLP_MSGRESULT:
             break;
 
@@ -222,9 +391,7 @@ LONG_PTR _SetWindowLongPtr(
 
 #if DBG
 #error DIVERGENCE: original configuration not selected.
-#line 1040
 #endif
-#line 1041
 
         dwNewLong &= ~(LBS_OWNERDRAWFIXED |
                        LBS_OWNERDRAWVARIABLE |
@@ -236,9 +403,9 @@ LONG_PTR _SetWindowLongPtr(
 
 #if DBG
 #error DIVERGENCE: original configuration not selected.
-#line 1054
+
+
 #endif
-#line 1055
     }
 
 
@@ -252,16 +419,126 @@ LONG_PTR _SetWindowLongPtr(
     ENDCALL(LONG_PTR);
 }
 #endif
-#line 1068
 #ifdef _WIN64
 #error DIVERGENCE: original configuration not selected.
-#line 1145
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 #line 1316
 #if DBG
 #error DIVERGENCE: original configuration not selected.
-#line 1356
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DBG
 
 #ifdef WOW_ORIGINAL_CONTROL_TEXT
@@ -350,15 +627,271 @@ DWORD CalcCharacterPositionWtoA(
     return dwCharPosA;
 }
 #endif
-#line 2163
 #ifdef LATER
 #error DIVERGENCE: original configuration not selected.
-#line 2421
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 #line 2827
 #if DBG
 #error DIVERGENCE: original configuration not selected.
-#line 2832
+
+
+
 #endif
 

@@ -2588,36 +2588,36 @@ X07819,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,899,385,146,1,p
 X07820,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1093,434,37,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
 X07821,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,replace,1318,462,167,1,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
 X07822,src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,delete,1503,481,261,0,pending-decision,P29 per-function public USER ownership/private ABI and failure cleanup evidence: t485-s26/ntcftxt-review.md. Cache declaration splits preserve original text; no new service or exclusion condition.
-X07823,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,12,12,0,2,unreviewed,
-X07824,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,13,15,0,8,unreviewed,
-X07825,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,21,31,1,1,unreviewed,
-X07826,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,24,34,24,1,unreviewed,
-X07827,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,66,37,0,1,unreviewed,
-X07828,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,68,40,9,1,unreviewed,
-X07829,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,83,43,0,1,unreviewed,
-X07830,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,85,46,55,2,unreviewed,
-X07831,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,169,77,298,2,unreviewed,
-X07832,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,622,81,0,1,unreviewed,
-X07833,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,624,84,284,2,unreviewed,
-X07834,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,939,117,0,4,unreviewed,
-X07835,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1006,188,0,2,unreviewed,
-X07836,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1010,193,0,1,unreviewed,
-X07837,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1011,195,0,1,unreviewed,
-X07838,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1040,225,0,1,unreviewed,
-X07839,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1041,227,0,1,unreviewed,
-X07840,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1054,239,0,1,unreviewed,
-X07841,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1055,241,0,1,unreviewed,
-X07842,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1067,254,1,2,unreviewed,
-X07843,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1145,258,0,1,unreviewed,
-X07844,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1147,261,169,1,unreviewed,
-X07845,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1356,264,0,1,unreviewed,
-X07846,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1358,267,136,2,unreviewed,
-X07847,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1519,294,588,3,unreviewed,
-X07848,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,2162,352,1,2,unreviewed,
-X07849,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2421,356,0,1,unreviewed,
-X07850,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,2423,359,404,1,unreviewed,
-X07851,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2832,362,0,1,unreviewed,
-X07852,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,delete,2834,365,217,0,unreviewed,
+X07823,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,12,12,0,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07824,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,13,15,0,8,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07825,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,21,31,1,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07826,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,24,34,24,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07827,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,66,37,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07828,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,68,55,9,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07829,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,83,43,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07830,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,85,64,55,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07831,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,169,95,298,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07832,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,622,81,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07833,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,624,254,284,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07834,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,939,287,0,4,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07835,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1006,358,0,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07836,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1010,193,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07837,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1011,195,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07838,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1040,225,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07839,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1041,227,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07840,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1054,239,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07841,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1055,241,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07842,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1067,421,1,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07843,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1145,258,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07844,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1147,501,169,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07845,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,1356,264,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07846,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1358,544,136,2,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07847,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,1519,571,588,3,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07848,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,2162,629,1,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07849,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2421,356,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07850,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,replace,2423,890,404,1,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
+X07851,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,insert,2832,362,0,1,restored-verified,"P30: original excluded-arm heights remove redundant line marker; original guard and diagnostic mapping preserved. ntstubs-review.md; cached build0, dual26, native controls and real SOL Options passed."
+X07852,src/non-mvdm/windows/core/ntuser/client/ntstubs.c,delete,2834,898,217,0,pending-decision,"P30 complete function/provider review and real profile compilation: t485-s26/ntstubs-review.md. Modern USER private-object, input, notification and dialog ownership boundaries; no added exclusion guard."
 X07853,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,12,12,2,3,unreviewed,
 X07854,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,29,30,1,2,unreviewed,
 X07855,src/non-mvdm/windows/core/ntuser/client/res.rc,replace,72,74,7,1,unreviewed,
