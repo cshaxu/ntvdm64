@@ -1161,3 +1161,5 @@ build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
 [P22 review](p22-review.md), [receipt](p22-result.json): DIR163-182 complete-file/provider review, unchanged source and reused P21 verification; detailed reports linked from the review.
 
 [P23 review](p23-review.md), [receipt](p23-result.json), [original dependency provenance](p23-provenance.json): original alias/IID recovery and final-package validation status.
+
+[P24 review](p24-review.md), [receipt](p24-result.json), [addon move identities](p24-addon-moves.json): DIR188-197 original class/header recovery and owner-requested addon relocation.

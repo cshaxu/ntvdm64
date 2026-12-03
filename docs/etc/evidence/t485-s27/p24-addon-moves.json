@@ -1,0 +1,176 @@
+[
+  {
+    "old": "src/addon/compat95-sys/DS-LICENSE.txt",
+    "new": "src/addon/win95-drv/compat95-sys/DS-LICENSE.txt",
+    "old_sha256": "e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257",
+    "observed_before_correction_sha256": "e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/compat95-sys/README.md",
+    "new": "src/addon/win95-drv/compat95-sys/README.md",
+    "old_sha256": "b6c032c70b1bb9a1fdb69726bd55d927e3b714e12f26ae6e049b4167fe754cf3",
+    "observed_before_correction_sha256": "b6c032c70b1bb9a1fdb69726bd55d927e3b714e12f26ae6e049b4167fe754cf3",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "cb162dd62d238374fcce0dbf65b2eace46d14ec86554adc04b3b895b110a87c6",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/compat95-sys/bootlogo.inc",
+    "new": "src/addon/win95-drv/compat95-sys/bootlogo.inc",
+    "old_sha256": "21db3db939a0d8fd14939063d70d1ac6089d4f025642740003a07702bb318fd7",
+    "observed_before_correction_sha256": "21db3db939a0d8fd14939063d70d1ac6089d4f025642740003a07702bb318fd7",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "21db3db939a0d8fd14939063d70d1ac6089d4f025642740003a07702bb318fd7",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/compat95-sys/compat95.asm",
+    "new": "src/addon/win95-drv/compat95-sys/compat95.asm",
+    "old_sha256": "eede1a64c8efca075a9ec6ea1676b8472a3b0182435ce79c2784382ab20b7f9a",
+    "observed_before_correction_sha256": "eede1a64c8efca075a9ec6ea1676b8472a3b0182435ce79c2784382ab20b7f9a",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "eede1a64c8efca075a9ec6ea1676b8472a3b0182435ce79c2784382ab20b7f9a",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/compat95-sys/extract-logo.py",
+    "new": "src/addon/win95-drv/compat95-sys/extract-logo.py",
+    "old_sha256": "1f2c2fec1f2fae9d760f7e478f46731f8b469d212d394f01596247a722307b37",
+    "observed_before_correction_sha256": "1f2c2fec1f2fae9d760f7e478f46731f8b469d212d394f01596247a722307b37",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "1f2c2fec1f2fae9d760f7e478f46731f8b469d212d394f01596247a722307b37",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/compat95-sys/provenance.json",
+    "new": "src/addon/win95-drv/compat95-sys/provenance.json",
+    "old_sha256": "913f9a57dd7e57b6145638212883ec9ca03ccf47fa475c729d592827debe9396",
+    "observed_before_correction_sha256": "913f9a57dd7e57b6145638212883ec9ca03ccf47fa475c729d592827debe9396",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "913f9a57dd7e57b6145638212883ec9ca03ccf47fa475c729d592827debe9396",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/compat95-sys/root.inc",
+    "new": "src/addon/win95-drv/compat95-sys/root.inc",
+    "old_sha256": "cb80038540e4363650921a85fcbbcf19f44d2bb26a82a50544995b3e144f639d",
+    "observed_before_correction_sha256": "cb80038540e4363650921a85fcbbcf19f44d2bb26a82a50544995b3e144f639d",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "cb80038540e4363650921a85fcbbcf19f44d2bb26a82a50544995b3e144f639d",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/ioscmp95-386/README.md",
+    "new": "src/addon/win95-drv/ioscmp95-386/README.md",
+    "old_sha256": "ebe55994b346adc97049494ed1ae3399272c1843578657a23d071be24631ee26",
+    "observed_before_correction_sha256": "ebe55994b346adc97049494ed1ae3399272c1843578657a23d071be24631ee26",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "ebe55994b346adc97049494ed1ae3399272c1843578657a23d071be24631ee26",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/ioscmp95-386/build.cmd",
+    "new": "src/addon/win95-drv/ioscmp95-386/build.cmd",
+    "old_sha256": "2f928aea642864e6ee699c51218b391c9ac235b473d6a7f972066382f6ee7c4b",
+    "observed_before_correction_sha256": "2f928aea642864e6ee699c51218b391c9ac235b473d6a7f972066382f6ee7c4b",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "d0fa81218bca62a8143acfb8e5b7fb01e75e56acd65e640b226cc97945e135fd",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/ioscmp95-386/ioscmp95.asm",
+    "new": "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
+    "old_sha256": "324a077fd86c4507c8ebdef6c822fd7847057153024b8a14b3d8b9d073ba50f6",
+    "observed_before_correction_sha256": "324a077fd86c4507c8ebdef6c822fd7847057153024b8a14b3d8b9d073ba50f6",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "324a077fd86c4507c8ebdef6c822fd7847057153024b8a14b3d8b9d073ba50f6",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/ioscmp95-sys/README.md",
+    "new": "src/addon/win95-drv/ioscmp95-sys/README.md",
+    "old_sha256": "7936bd83f708b901623dde4c0f229885063cca0895b3bc3c17179ee017d290f6",
+    "observed_before_correction_sha256": "7936bd83f708b901623dde4c0f229885063cca0895b3bc3c17179ee017d290f6",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "7936bd83f708b901623dde4c0f229885063cca0895b3bc3c17179ee017d290f6",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/ioscmp95-sys/build.cmd",
+    "new": "src/addon/win95-drv/ioscmp95-sys/build.cmd",
+    "old_sha256": "535c84c3bc80837bdfe426281d761a78f5565f638cff57e1877a8892ab42ae22",
+    "observed_before_correction_sha256": "535c84c3bc80837bdfe426281d761a78f5565f638cff57e1877a8892ab42ae22",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "4db9ab278f7f2ebc56d7f53f1de2badfa49eaac61a4831fd195320ce73a73811",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/ioscmp95-sys/ioscmp95.asm",
+    "new": "src/addon/win95-drv/ioscmp95-sys/ioscmp95.asm",
+    "old_sha256": "06162dd5c32f336a4fa7d976635e480c08dcad6f76d87b40b9a2a0a2d23c59eb",
+    "observed_before_correction_sha256": "06162dd5c32f336a4fa7d976635e480c08dcad6f76d87b40b9a2a0a2d23c59eb",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "06162dd5c32f336a4fa7d976635e480c08dcad6f76d87b40b9a2a0a2d23c59eb",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/pdbcmp95-386/README.md",
+    "new": "src/addon/win95-drv/pdbcmp95-386/README.md",
+    "old_sha256": "e4876112404867abb33b42caa44af594f964de7b3e9b4eeddbe20876dc36bc2d",
+    "newline_normalized_equal": true,
+    "observed_before_correction_sha256": "ba0d4bf50a1ea51bae2d39045534666239b523d22e55d5bf3b5b1c7bdb1cf05a",
+    "observed_before_correction_byte_equal": false,
+    "final_sha256": "cff10ead4e018ceb0e324c454d335f4a14f05d27d4ac1756a4b6cdc1fc1849b7",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/pdbcmp95-386/build.cmd",
+    "new": "src/addon/win95-drv/pdbcmp95-386/build.cmd",
+    "old_sha256": "9de6fc5cb543dcbaad38f7183251bcaf9c036ff8ec246bb3cd59a62ed948aee6",
+    "observed_before_correction_sha256": "9de6fc5cb543dcbaad38f7183251bcaf9c036ff8ec246bb3cd59a62ed948aee6",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "0445c0aa6e62aef532cfdf70c6827bc7cc89c4180fceedbfc27a60be9f5a5851",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/pdbcmp95-386/pdbcmp95.asm",
+    "new": "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
+    "old_sha256": "19cf9c5e1f188c6277205af82d9a0340e608044783906b4120154cd0fae3d2df",
+    "observed_before_correction_sha256": "19cf9c5e1f188c6277205af82d9a0340e608044783906b4120154cd0fae3d2df",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "19cf9c5e1f188c6277205af82d9a0340e608044783906b4120154cd0fae3d2df",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/rmmcmp95-386/README.md",
+    "new": "src/addon/win95-drv/rmmcmp95-386/README.md",
+    "old_sha256": "7a6dec7ee22261dee4d69d19b7c2d7b72fc3838f5b6b06ef18c74f0064b1c514",
+    "newline_normalized_equal": true,
+    "observed_before_correction_sha256": "05a4d434b0a8003ec07bdac73abbd75374e3b281370c778bb392344c0ecb7fea",
+    "observed_before_correction_byte_equal": false,
+    "final_sha256": "7a6dec7ee22261dee4d69d19b7c2d7b72fc3838f5b6b06ef18c74f0064b1c514",
+    "final_byte_equal": true
+  },
+  {
+    "old": "src/addon/rmmcmp95-386/build.cmd",
+    "new": "src/addon/win95-drv/rmmcmp95-386/build.cmd",
+    "old_sha256": "b49ad34e672949435d26dfa09fdd698efbcde3f2f6a29ecfb98e58912a4af7a8",
+    "newline_normalized_equal": true,
+    "observed_before_correction_sha256": "9c846a15b1d47737a6b6afca86faaef43f7bd15bf4bcc81d306a9bb2e1ee298c",
+    "observed_before_correction_byte_equal": false,
+    "final_sha256": "d65a8e1e9c77fce9ee0d394e0b58e0464564db75a7f55abf7ce3fd2cdfb25e88",
+    "final_byte_equal": false
+  },
+  {
+    "old": "src/addon/rmmcmp95-386/rmmcmp95.asm",
+    "new": "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
+    "old_sha256": "2d0a0c6e355c356c4d04d5c6eb135fcca1cb2e9d6bae2e5c124769b738ae06aa",
+    "observed_before_correction_sha256": "2d0a0c6e355c356c4d04d5c6eb135fcca1cb2e9d6bae2e5c124769b738ae06aa",
+    "observed_before_correction_byte_equal": true,
+    "final_sha256": "2d0a0c6e355c356c4d04d5c6eb135fcca1cb2e9d6bae2e5c124769b738ae06aa",
+    "final_byte_equal": true
+  }
+]

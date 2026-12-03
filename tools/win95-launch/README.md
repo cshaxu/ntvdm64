@@ -34,7 +34,7 @@ WIN.CMD generates CONFIG.NT, AUTOEXEC.NT and WIN.PIF for each selection.
 It preserves unrelated SYSTEM.INI entries and DOS Prompt/Start menu PIFs.
 KRNLEXEC loads after HIMEM; IOSCMP95.SYS loads after COMPAT95.SYS.
 The package uses CMD and released native tools only. Build/publish PDBCMP95
-with `src/addon/pdbcmp95-386/build.cmd`.
+with `src/addon/win95-drv/pdbcmp95-386/build.cmd`.
 
 Verification distinguishes launcher generation, actual APPLY/UNAPPLY, and
 real CCPU guest execution. Win95 retains the known exit-code-1 boundary;

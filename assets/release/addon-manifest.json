@@ -14,7 +14,7 @@
   "file" : "compat95.sys",
   "id" : "win95-compat",
   "kind" : "dos-character-driver",
-  "source" : "src/addon/compat95-sys/compat95.asm",
+  "source" : "src/addon/win95-drv/compat95-sys/compat95.asm",
   "sourceSha256" : "EEDE1A64C8EFCA075A9EC6EA1676B8472A3B0182435CE79C2784382AB20B7F9A",
   "sources" :
   [
@@ -86,7 +86,7 @@
   "acceptance" : "candidate",
   "file" : "rmmcmp95.386",
   "id" : "rmmcmp95",
-  "source" : "src/addon/rmmcmp95-386/rmmcmp95.asm",
+  "source" : "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
   "sourceSha256" : "2D0A0C6E355C356C4D04D5C6EB135FCCA1CB2E9D6BAE2E5C124769B738AE06AA",
   "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending"
 ,
@@ -96,7 +96,7 @@
   "acceptance" : "candidate",
   "file" : "ioscmp95.sys",
   "id" : "ioscmp95-sys",
-  "source" : "src/addon/ioscmp95-sys/ioscmp95.asm",
+  "source" : "src/addon/win95-drv/ioscmp95-sys/ioscmp95.asm",
   "sourceSha256" : "06162DD5C32F336A4FA7D976635E480C08DCAD6F76D87B40B9A2A0A2D23C59EB",
   "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
@@ -106,7 +106,7 @@
   "acceptance" : "candidate",
   "file" : "ioscmp95.386",
   "id" : "ioscmp95",
-  "source" : "src/addon/ioscmp95-386/ioscmp95.asm",
+  "source" : "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
   "sourceSha256" : "324A077FD86C4507C8EBDEF6C822FD7847057153024B8A14B3D8B9D073BA50F6",
   "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
@@ -116,7 +116,7 @@
   "acceptance" : "candidate",
   "file" : "pdbcmp95.386",
   "id" : "pdbcmp95",
-  "source" : "src/addon/pdbcmp95-386/pdbcmp95.asm",
+  "source" : "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
   "sourceSha256" : "19CF9C5E1F188C6277205AF82D9A0340E608044783906B4120154CD0FAE3D2DF",
   "validation" : "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,

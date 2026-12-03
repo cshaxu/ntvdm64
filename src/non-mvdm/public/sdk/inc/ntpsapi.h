@@ -215,7 +215,6 @@ typedef NT_TIB *PNT_TIB;
 //
 // 32 and 64 bit specific version for wow64 and the debugger
 //
-#line 256
 
 #line 269
 
@@ -1018,23 +1017,14 @@ NtCreateJobSet (
 
 // begin_winnt
 
-#line 1159
 
-#line 1171
 
-#line 1180
 
-#line 1186
 
-#line 1190
 
-#line 1198
 
-#line 1202
 
-#line 1207
 
-#line 1212
 
 #line 1216
 

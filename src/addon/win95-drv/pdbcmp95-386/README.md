@@ -26,4 +26,4 @@ fixture builds.
 
 The driver is bound to the registered original, not arbitrary Win95 builds.
 Static provenance and experiment history are in the
-[research](../../../docs/etc/evidence/win95-currentpdb-external-study.md).
+[research](../../../../docs/etc/evidence/win95-currentpdb-external-study.md).

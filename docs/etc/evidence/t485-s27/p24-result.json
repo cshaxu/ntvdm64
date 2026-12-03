@@ -1,0 +1,425 @@
+{
+  "task": "T485 S27 P24",
+  "status": "Final build, dual publication and targeted validation passed; commit/push pending",
+  "source_head": "e85d0021420a0925d19131fe675972ec7d583fc2",
+  "baseline": "XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "dir": 188,
+      "path": "src/non-mvdm/public/sdk/inc/nt.h",
+      "before_points": 10,
+      "before_lines": 34,
+      "after_points": 10,
+      "after_lines": 34,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "90aca9fc2e4d76f43200e333ce41d71f1dafe228f5c36050c9682453c7b62fa3",
+      "original_sha256": "c032a720d1c3f99bda0988c4f0e2dbdbfa80e507714d45ec1a85d132a922d975",
+      "original_blob": "44268dc13f0d6a201611989fd0d662a685e8314c",
+      "raw_points": 12,
+      "raw_lines": 38,
+      "exclusions": 2
+    },
+    {
+      "dir": 189,
+      "path": "src/non-mvdm/public/sdk/inc/nt_vdd.h",
+      "before_points": 2,
+      "before_lines": 4,
+      "after_points": 2,
+      "after_lines": 4,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "6d0ab4c8f546c7351ed74ed50f454e0b06059616c8cd6e47af373191fe7d642a",
+      "original_sha256": "4b147a980f7f33c5521c429479ca1892bdbefad84677b2ed991a0e5d3dac56a1",
+      "original_blob": "00821b561abf0edfba44701440eef70848ed8a89",
+      "raw_points": 3,
+      "raw_lines": 6,
+      "exclusions": 1
+    },
+    {
+      "dir": 190,
+      "path": "src/non-mvdm/public/sdk/inc/ntexapi.h",
+      "before_points": 14,
+      "before_lines": 269,
+      "after_points": 14,
+      "after_lines": 267,
+      "delta_points": 0,
+      "delta_lines": -2,
+      "current_sha256": "35810f344d541cb8a7cd0311ed7e68d9b744a5818f7c7a4a2422fca974db7e02",
+      "original_sha256": "11cc6bca9533878f15ccbc02929bef7a5fe46fb94507920a6903531015f392aa",
+      "original_blob": "b9bfabc459a343f84701fc619118f2e0a7940f95",
+      "raw_points": 23,
+      "raw_lines": 337,
+      "exclusions": 3
+    },
+    {
+      "dir": 191,
+      "path": "src/non-mvdm/public/sdk/inc/ntpsapi.h",
+      "before_points": 30,
+      "before_lines": 248,
+      "after_points": 30,
+      "after_lines": 238,
+      "delta_points": 0,
+      "delta_lines": -10,
+      "current_sha256": "c7faef135bff4ba963fb1e01c2a382796fa9fbbde67a51e85ae2157d7fbf74cf",
+      "original_sha256": "b83f51e106b1633f15240117377e432e0ffea1e076e4833e170f55c351f4eba4",
+      "original_blob": "3bf8c5fb976bba9e331743966b9d75c68cafad3e",
+      "raw_points": 32,
+      "raw_lines": 266,
+      "exclusions": 2
+    },
+    {
+      "dir": 192,
+      "path": "src/non-mvdm/public/sdk/inc/ntregapi.h",
+      "before_points": 6,
+      "before_lines": 20,
+      "after_points": 6,
+      "after_lines": 20,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "64066ac8c83eab0783f3362c29e4a53a7739ad7ee6a98b761ea1c3ea29969458",
+      "original_sha256": "7aca3320936a243faa08507a3a7ee29e30bc379f6e1817655020faf001de3f12",
+      "original_blob": "77f3cae0ad7cc82aaa4dc65e5f3ed11d11602a6d",
+      "raw_points": 6,
+      "raw_lines": 20,
+      "exclusions": 0
+    },
+    {
+      "dir": 193,
+      "path": "src/non-mvdm/public/sdk/inc/ntrtl.h",
+      "before_points": 13,
+      "before_lines": 132,
+      "after_points": 13,
+      "after_lines": 130,
+      "delta_points": 0,
+      "delta_lines": -2,
+      "current_sha256": "0c62e28893ff4738fa52ff5e35c04da791685ed6e0fafee25dce3c44dab44161",
+      "original_sha256": "8317342e44f32c8f4ed7341dfa186bec44168c9cd138802aea4c98ec8e38f7ca",
+      "original_blob": "81d18c586d38412ec8351fdecd31cfe2170e2703",
+      "raw_points": 28,
+      "raw_lines": 218,
+      "exclusions": 4
+    },
+    {
+      "dir": 194,
+      "path": "src/non-mvdm/public/sdk/inc/nturtl.h",
+      "before_points": 8,
+      "before_lines": 99,
+      "after_points": 8,
+      "after_lines": 99,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "1c094e636f3b9a65165ef6b2b4ac5cee45fdd0b60d1351b2f264dd2d799a91fd",
+      "original_sha256": "847d66fcf52415baa04bb84ff53981e8e9db8c4f4dc8258d6a24d25409417f62",
+      "original_blob": "978808f498bcfc4924079ec737192ef740c79a43",
+      "raw_points": 8,
+      "raw_lines": 99,
+      "exclusions": 0
+    },
+    {
+      "dir": 195,
+      "path": "src/non-mvdm/public/sdk/inc/vddsvc.h",
+      "before_points": 10,
+      "before_lines": 22,
+      "after_points": 10,
+      "after_lines": 22,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "14a82c9a8fc5876651ffe3873e0da2b72b97ba22eada17b5c4cf3a7787e0ecda",
+      "original_sha256": "d0fd6a9ce2742551abcb5d6a82c56b5a5a285db0d16291f231ae8a1bc5d8a8f4",
+      "original_blob": "20ca93a34504dda189533846770592f583e626d2",
+      "raw_points": 26,
+      "raw_lines": 324,
+      "exclusions": 3
+    },
+    {
+      "dir": 196,
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "before_points": 13,
+      "before_lines": 69,
+      "after_points": 13,
+      "after_lines": 69,
+      "delta_points": 0,
+      "delta_lines": 0,
+      "current_sha256": "b3d42fb14365c5b139f09e2504b746f7ee9fdf633aae54333a456e8684f8697d",
+      "original_sha256": "f95ae5ba000f6bc49c4dd880d2856b0f16ef90fd1bcac8550379eff494a0ba6b",
+      "original_blob": "8e51fc19006730db78acf2de4635ebe31eacbbd6",
+      "raw_points": 13,
+      "raw_lines": 69,
+      "exclusions": 0
+    },
+    {
+      "dir": 197,
+      "path": "src/non-mvdm/windows/core/ntuser/client/classc.c",
+      "before_points": 1,
+      "before_lines": 259,
+      "after_points": 1,
+      "after_lines": 51,
+      "delta_points": 0,
+      "delta_lines": -208,
+      "current_sha256": "2fbcc0a33af9f2353bd0fcb6bc8b677afb7e5d1d83f7aedce184202588c682fe",
+      "original_sha256": "2af38e30c3ee0dabf7b3eec614bbcda31edfdf82e1b996bb8fc3e5a28b9dd108",
+      "original_blob": "13ee43d5ccdcae28f5c8114b0de1a6c52f26bb60",
+      "raw_points": 1,
+      "raw_lines": 51,
+      "exclusions": 0
+    }
+  ],
+  "batch": {
+    "reviewed_files": 10,
+    "modified_mirror_files": 4,
+    "modified_autonomous_files": 1,
+    "before_points": 107,
+    "after_points": 107,
+    "before_lines": 1156,
+    "after_lines": 934,
+    "delta_points": 0,
+    "delta_lines": -222
+  },
+  "progress": {
+    "reviewed_files": 197,
+    "admission_files": 237,
+    "remaining_files": 40,
+    "reviewed_initial_points": 1526,
+    "admission_initial_points": 1809,
+    "remaining_initial_points": 283,
+    "cumulative_reduction_points": 77,
+    "cumulative_reduction_lines": 422
+  },
+  "inventory": {
+    "nonguest_files": 1417,
+    "byte_identical": 879,
+    "nonerror_identical": 1186,
+    "nonerror_different": 231,
+    "points": 1732,
+    "lines": 32674,
+    "guest_files": 1746,
+    "guest_byte_identical": 1746
+  },
+  "outcomes": {
+    "cached_build": {
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "build/t485-s27/p24/build.exit"
+    },
+    "dual_publication": {
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "build/t485-s27/p24/publish.exit"
+    },
+    "targeted_tests": {
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "build/t485-s27/p24/fixtures.exit"
+    },
+    "commit": {
+      "status": "pending",
+      "evidence": null
+    },
+    "push": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "ledger": "ledger-candidates/result.json",
+  "review": "review.md",
+  "full_reused_or_run": false,
+  "fixtures": [
+    {
+      "sha256": "1C4971CE9C9D8844D0F8334CCCAB2BABA0FF485DAB18FBCEC54C610A3A4C80BD",
+      "case": "class-client",
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "sha256": "8FB6CAB4BBD59F2AFDA4FD5C1DAB00335BCA4518C335DEF89FFA19DAF319E19F",
+      "case": "class-query",
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "sha256": "B72E25DA967C82DFD9E8E6FA8412DC9CC1E77EA733B79795F6A1CE72D50D795B",
+      "case": "class-lifetime",
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "sha256": "60EDA85C35062D2DD2EF23AB1B3815BB16189BC248978060FE7D1E03E6B55765",
+      "case": "standard-class",
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "sha256": "596B125D6F337EA576726C366AA245D41198CE9E6C70C8A24BE5D03BB18847A8",
+      "case": "class-procedure",
+      "exit": 0,
+      "timeout": false
+    }
+  ],
+  "flows": [
+    {
+      "case": "sol",
+      "exit": 0,
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\p24\\flows\\acceptance-sol-p24"
+    },
+    {
+      "case": "custom",
+      "exit": 0,
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\p24\\flows\\acceptance-custom-p24"
+    },
+    {
+      "case": "scores",
+      "exit": 0,
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\t485-s27\\p24\\flows\\acceptance-scores-p24"
+    }
+  ],
+  "publication": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "DF6D57B0904B320B22E96C750C051E32FD111EBD4D456EBD0C88317D494E17ED",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "1EF629F8081FC533DC350E582063ABB2AF3892C1C4F1E37C100B854061B2259A"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "2C8B605FDF83E8A61EE67B34E5E00908652855886208CDDB23AB8ED5BEAAE324",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "6D82281B545360CE06FEAC24BCBB3A54B5265CEE010767B64CF1ECAAC4AFDCFD"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "052F5EFBBA8F4519EC14E8A4E95FA87A9E6AA22358E7B288140B8F5E84D07403",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "04609D41FA2691584593CD68D0A2D80B8FB0042434D150DB888E91413033AA70"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "48254B21E61855683CEF9D78477D695A9CCE171705F8EFDA25E31489F46CB2D1",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "A8C502F923AA3DC0AAF00E2090E4EF4F56FA07A361CBF7F25948EE2AC41080C2"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "5DAECCB9C843B92D22FC85486B9DDB378F9F21821E8854895F3AD819B48A4456",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "F6D7DCCEEA6B983BFD4B1552D93C9ED356694F964E685497BA48C662A4458E47"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "1555F1D2C6D1279476935DF1B65B5C90792220B5ED2C24F6D165C045E76FE71E",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "A413301CF0CBBBB5BB37FDB1BB2D71847EB84E7E0CE170FE64D4FA23D88F37F4"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "6FB2E2AC356EC2409AB8DA4314C258B517D83B95815DA4EF6BD91793F351E93E",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "FB33E9546FFF3AE873FDF6926E16AC6D73D7A20B7EA9BDB0090A5C9AB5F9403F"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "34C2506514697A52C51699885852F1A6DF4D800B2D95F782519EAD6B9A8CF7E6",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "D604F38BD3CC03C7B23C28C5BACF93B78C4123140F5F69857CA5167D0B6590CB"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "E626F00B085957FFBF98699FCE7ED193E89FB45FCE56025BFA978DAA337F2402",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "2B5DB59C136BC7B8CBA8B813E9445E1752E13099B808E9B3F0CA9BF95C165D90",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "8C325AA26C41C23EBAA97E58A80D21F4E4852D900599E15E364CFB55E366070E"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "D850A71727DFA491C24C4641D75AB8D2326506CD2312B520C3226A67BDC0A525",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "5483971A2D4A5683CDBEF822DBE8D4F032A253EFDEB45BBF90E0E5ED9688F129"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "6DCC0AE9A2A246DCDCBDD66264EA38854EB2EEB9B4F9A737405457987741BBFA",
+      "Machine": 332,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "8A3DC5D08162273F27EED7879BADF27347769D6544A3EF65EB0ED435AD0B72CB",
+      "Machine": 34404,
+      "PackageId": "5BE41B55-E00C-4175-B582-8D6DD12D9805",
+      "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+    }
+  ],
+  "publication_hash_checks": 26,
+  "addon": {
+    "moved_files": 19,
+    "driver_algorithm_changes": 0,
+    "unchanged_release_sha256": {
+      "compat95.sys": "9bb96d666245f9aa50101cd1b9fb01aa62a63e762ddc2588f1f4346a94415a38",
+      "ioscmp95.sys": "46c9ea567d4fb89683180fb9733577dbe18d61932d3ecf7d7ca8489c7f0a2ccf",
+      "ioscmp95.386": "f568c71e14e0024ec24e77250b43728c44e97d1364f97938df62348b867ffd4d",
+      "pdbcmp95.386": "a78bdab0ab6295eea0bfd0bde2b9d418b8ed2bcc98726de24dce8895f1e20e27",
+      "rmmcmp95.386": "ccc8d6f93ff6e4a29938567c800d328cdde8097f5e1a3e99c44a2d4352d17663"
+    },
+    "wrappers": [
+      {
+        "exit": 0,
+        "sha256": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D",
+        "id": "ioscmp95-386"
+      },
+      {
+        "exit": 0,
+        "sha256": "46C9EA567D4FB89683180FB9733577DBE18D61932D3ECF7D7CA8489C7F0A2CCF",
+        "id": "ioscmp95-sys"
+      },
+      {
+        "exit": 0,
+        "sha256": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+        "id": "pdbcmp95-386"
+      },
+      {
+        "exit": 0,
+        "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+        "id": "rmmcmp95-386"
+      }
+    ],
+    "profile_exit": 0,
+    "move_evidence": "p24-addon-moves.json"
+  },
+  "attempts": [
+    "Initial class compile lacked XP private CS_VALID/GCLP_WOWWORDS declarations; restored original constants in existing class assembly header.",
+    "Initial publication exposed old addon source paths; corrected source/receipt/root/link paths, preserved original driver bytes.",
+    "Initial fixture link used stale page-native because batch script omitted existing worker prerequisites; shared build infrastructure unchanged.",
+    "Two profile runs exceeded original PIF path capacity; preserved failures, final build/a24 path satisfies existing capacity."
+  ],
+  "production_content_files_since_full": 5
+}

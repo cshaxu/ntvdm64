@@ -6508,7 +6508,6 @@ RtlpNtMakeTemporaryKey(                                                //
 
 #define MESSAGE_RESOURCE_UNICODE 0x0001
 
-#line 6566
 
 #line 6571
 
@@ -7075,7 +7074,6 @@ RtlCreateSystemVolumeInformationFolder(
 // end_ntifs
 
 // begin_winnt begin_ntddk begin_ntifs
-#line 7143
 
 #line 7152
 #ifdef UNICODE

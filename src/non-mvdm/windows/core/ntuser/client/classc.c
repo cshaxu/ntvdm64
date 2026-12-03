@@ -83,6 +83,214 @@ CONST BYTE aiClassOffset[] = {
  */
 #define INDEX_OFFSET GCLP_HICONSM
 
+
+/***************************************************************************\
+* GetClassData
+*
+* GetClassWord and GetClassLong are now identical routines because they both
+* can return DWORDs.  This single routine performs the work for them both
+* by using two arrays; afClassDWord to determine whether the result should be
+* a UINT or a DWORD, and aiClassOffset to find the correct offset into the
+* CLS structure for a given GCL_ or GCL_ index.
+*
+* History:
+* 11-19-90 darrinm      Wrote.
+\***************************************************************************/
+
+ULONG_PTR _GetClassData(
+    PCLS pcls,
+    PWND pwnd,   // used for transition to kernel-mode for GCL_WNDPROC
+    int index,
+    BOOL bAnsi)
+{
+    KERNEL_ULONG_PTR dwData;
+    DWORD dwCPDType = 0;
+
+    index -= INDEX_OFFSET;
+
+    if (index < 0) {
+        RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
+        return 0;
+    }
+
+    UserAssert(index >= 0);
+    UserAssert(index < sizeof(afClassDWord));
+    UserAssert(sizeof(afClassDWord) == sizeof(aiClassOffset));
+    if (afClassDWord[index] == sizeof(DWORD)) {
+        dwData = *(KPDWORD)(((KPBYTE)pcls) + aiClassOffset[index]);
+    } else if (afClassDWord[index] == sizeof(KERNEL_ULONG_PTR)) {
+        dwData = *(KPKERNEL_ULONG_PTR)(((KPBYTE)pcls) + aiClassOffset[index]);
+    } else {
+        dwData = (DWORD)*(KPWORD)(((KPBYTE)pcls) + aiClassOffset[index]);
+    }
+
+    index += INDEX_OFFSET;
+
+    /*
+     * If we're returning an icon or cursor handle, do the reverse
+     * mapping here.
+     */
+    switch(index) {
+    case GCLP_MENUNAME:
+        if (IS_PTR(pcls->lpszMenuName)) {
+            /*
+             * The Menu Name is a real string: return the client-side address.
+             * (If the class was registered by another app this returns an
+             * address in that app's addr. space, but it's the best we can do)
+             */
+            dwData = bAnsi ?
+                    (ULONG_PTR)pcls->lpszClientAnsiMenuName :
+                    (ULONG_PTR)pcls->lpszClientUnicodeMenuName;
+        }
+        break;
+
+    case GCLP_HICON:
+    case GCLP_HCURSOR:
+    case GCLP_HICONSM:
+        /*
+         * We have to go to the kernel to convert the pcursor to a handle because
+         * cursors are allocated out of POOL, which is not accessable from the client.
+         */
+        if (dwData) {
+            dwData = NtUserCallHwndParam(PtoH(pwnd), index, SFI_GETCLASSICOCUR);
+        }
+        break;
+
+    case GCLP_WNDPROC:
+        {
+
+        /*
+         * Always return the client wndproc in case this is a server
+         * window class.
+         */
+
+        if (pcls->CSF_flags & CSF_SERVERSIDEPROC) {
+            dwData = MapServerToClientPfn(dwData, bAnsi);
+        } else {
+            KERNEL_ULONG_PTR dwT = dwData;
+
+            dwData = MapClientNeuterToClientPfn(pcls, dwT, bAnsi);
+
+            /*
+             * If the client mapping didn't change the window proc then see if
+             * we need a callproc handle.
+             */
+            if (dwData == dwT) {
+                /*
+                 * Need to return a CallProc handle if there is an Ansi/Unicode mismatch
+                 */
+                if (bAnsi != !!(pcls->CSF_flags & CSF_ANSIPROC)) {
+                    dwCPDType |= bAnsi ? CPD_ANSI_TO_UNICODE : CPD_UNICODE_TO_ANSI;
+                }
+            }
+        }
+
+        if (dwCPDType) {
+            ULONG_PTR dwCPD;
+
+            dwCPD = GetCPD(pwnd, dwCPDType | CPD_WNDTOCLS, KERNEL_ULONG_PTR_TO_ULONG_PTR(dwData));
+
+            if (dwCPD) {
+                dwData = dwCPD;
+            } else {
+                RIPMSG0(RIP_WARNING, "GetClassLong unable to alloc CPD returning handle\n");
+            }
+        }
+        }
+        break;
+
+    case GCL_CBCLSEXTRA:
+        if ((pcls->CSF_flags & CSF_WOWCLASS) && (pcls->CSF_flags & CSF_WOWEXTRA)) {
+            /*
+             * The 16-bit app changed its Extra bytes value.  Return the changed
+             * value.  FritzS
+             */
+
+            return PWCFromPCLS(pcls)->iClsExtra;
+        }
+        else
+            return pcls->cbclsExtra;
+
+        break;
+
+    /*
+     * WOW uses a pointer straight into the class structure.
+     */
+    case GCLP_WOWWORDS:
+        if (pcls->CSF_flags & CSF_WOWCLASS) {
+            return ((ULONG_PTR)PWCFromPCLS(pcls));
+        } else
+            return 0;
+
+    case GCL_STYLE:
+        dwData &= CS_VALID;
+        break;
+    }
+
+    return KERNEL_ULONG_PTR_TO_ULONG_PTR(dwData);
+}
+
+
+
+/***************************************************************************\
+* _GetClassLong (API)
+*
+* Return a class long.  Positive index values return application class longs
+* while negative index values return system class longs.  The negative
+* indices are published in WINDOWS.H.
+*
+* History:
+* 10-16-90 darrinm      Wrote.
+\***************************************************************************/
+
+ULONG_PTR _GetClassLongPtr(
+    PWND pwnd,
+    int index,
+    BOOL bAnsi)
+{
+    PCLS pcls = REBASEALWAYS(pwnd, pcls);
+
+    if (index < 0) {
+        return _GetClassData(pcls, pwnd, index, bAnsi);
+    } else {
+        if (index + (int)sizeof(ULONG_PTR) > pcls->cbclsExtra) {
+            RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
+            return 0;
+        } else {
+            ULONG_PTR UNALIGNED * KPTR_MODIFIER pudw;
+            pudw = (ULONG_PTR UNALIGNED * KPTR_MODIFIER)((KPBYTE)(pcls + 1) + index);
+            return *pudw;
+        }
+    }
+}
+
+#ifdef _WIN64
+DWORD _GetClassLong(
+    PWND pwnd,
+    int index,
+    BOOL bAnsi)
+{
+    PCLS pcls = REBASEALWAYS(pwnd, pcls);
+
+    if (index < 0) {
+        if (index < INDEX_OFFSET || afClassDWord[index - INDEX_OFFSET] > sizeof(DWORD)) {
+            RIPERR1(ERROR_INVALID_INDEX, RIP_WARNING, "GetClassLong: invalid index %d", index);
+            return 0;
+        }
+        return (DWORD)_GetClassData(pcls, pwnd, index, bAnsi);
+    } else {
+        if (index + (int)sizeof(DWORD) > pcls->cbclsExtra) {
+            RIPERR0(ERROR_INVALID_INDEX, RIP_VERBOSE, "");
+            return 0;
+        } else {
+            DWORD UNALIGNED * KPTR_MODIFIER pudw;
+            pudw = (DWORD UNALIGNED * KPTR_MODIFIER)((KPBYTE)(pcls + 1) + index);
+            return *pudw;
+        }
+    }
+}
+#endif
+
 #line 344
 /***************************************************************************\
 * ClassNameToVersion

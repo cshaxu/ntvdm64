@@ -126,7 +126,7 @@ build receipt and all four assembly input hashes before staging. A changed
 image publishes as a candidate until runtime evidence qualifies it. The
 add-on manifest is separate from the host release manifest.
 
-Follow the [Win95 launch instructions](../../../tools/win95-launch/README.md)
+Follow the [Win95 launch instructions](../../../../tools/win95-launch/README.md)
 to apply the released driver to a recoverable Win95 copy with
 `tools/win95-launch/APPLY.CMD`. The installed `PATCH\WIN.CMD` uses the artwork
 when `PATCH\LOGO.SYS` exists and launches without artwork when that file is
@@ -151,7 +151,7 @@ The offline DS decoder's MIT attribution/license is in the Python header and
 
 ## Verification
 
-[verify-win95-bootlogo.ps1](../../../test/integration/verify-win95-bootlogo.ps1)
+[verify-win95-bootlogo.ps1](../../../../test/integration/verify-win95-bootlogo.ps1)
 uses the existing owned Win95 copy, physical package stage and private desktop.
 Provide the source installation and a fresh short path of equal length under
 `O:\tmp`, plus a build-owned directory for evidence. The current launcher

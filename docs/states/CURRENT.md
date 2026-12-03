@@ -31,34 +31,22 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P20 pushed277ca306a:162/237files delivered; cached build0,dual26,native7/7.
-Owner-selected small delivery; partial Full retained, not completed.
-Approved zip retirement:73files+3directories;69media identities pass.
-[Review](../etc/evidence/t485-s27/p20-review.md),
-[receipt](../etc/evidence/t485-s27/p20-result.json).
-Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
-1731points/32914lines; P20delta-3/-6,cumulative-78/-182;guest1746exact.
-
-P21 integrates only WOW performance squash787d4c175; build0,dual26,
-13lifecycle/3dialog flows pass. Full33/33 includes the Win95 MIDI retry;
-original failure and preparation failure preserved, not claimed repaired.
-Package190A35ED-218C-404C-B580-3AF70447E949; mirror delta0.
-[Review](../etc/evidence/t485-s27/p21-review.md),
-[receipt](../etc/evidence/t485-s27/p21-result.json).
-P21 pushedeb5cfc6e8. Subsequent gallery commit54e2fef8a is preserved.
-P22 source review complete:182/237 files,1404/1809initial points;55remain.
-DIR163-182 retains127points/887lines with per-unit provider evidence; source
-delta0/0, no new retention approval. All3153mirror hashes and P21 publication
-identities rechecked; existing final-package evidence reused without reruns.
-[Review](../etc/evidence/t485-s27/p22-review.md),
-[receipt](../etc/evidence/t485-s27/p22-result.json).
-P22 pushed386728d32; source unchanged. P23 DIR183-187 reviewed:187/237,
-1419/1809initial points;50remain. Original OLE alias/IID units
-and10direct original dependencies restored. Cached build0,dual26 and2real OLE
-conversion cases pass; Full33/33 passed, final3163source/26publication hashes match.
-P23 census1417/879/1186/231,1732points/32896lines; batch+1/-18,
-cumulative reduction77/200. [Review](../etc/evidence/t485-s27/p23-review.md),
-[receipt](../etc/evidence/t485-s27/p23-result.json). Next DIR188; S27 remains active.
+P20 pushed277ca306a: owner-directed small delivery including approved zip retirement.
+P21 pushedeb5cfc6e8: WOW performance integration, cached build,dual26,
+13lifecycle/3dialogs and consolidated Full33/33. P22 pushed386728d32.
+P23 pushede85d00214: original OLE alias/IID restoration, build/dual26,
+2OLE conversions and Full33/33 passed;187/237files delivered.
+P24 DIR188-197:197/237reviewed,1526/1809initial points;40files remain.
+Three original internal class functions restored; redundant header anchors removed.
+Cached build0,dual26,5class fixtures/3actualWin16 flows pass.
+Owner-requested19file addon relocation audited: root/build/manifest/links fixed,
+5driver binaries unchanged,4wrappers/four-profile test pass. Failures retained.
+Global1417nonguest:879byte-identical,1186nonerror-identical,231different;
+1732points/32674lines; P24delta0/-222,cumulative reduction77points/422lines.
+Guest1746exact. Five content-modified production files since P23 Full.
+[P24 review](../etc/evidence/t485-s27/p24-review.md),
+[receipt](../etc/evidence/t485-s27/p24-result.json). Commit/push pending; next DIR198.
+Earlier P20-P23 receipts remain indexed in the S27 evidence README.
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
 DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.
