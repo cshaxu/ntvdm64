@@ -910,3 +910,122 @@ gross restoration9points/38lines. Global1407nonguest:870byte-identical,
 P10 final product evidence is reused; no new runtime result is claimed.
 Existing residual approval states remain unchanged. Next DIR oemuni/file.c.
 [P12 record](p12-result.json).
+
+## P13: OEM conversions and three BIOS boundaries
+
+Five complete files; final hashes still match P10. No product change or
+new runtime acceptance is claimed. Compare the pinned XP bodies with the
+actual current callers/providers, not only prior fixture expectations.
+
+### oemuni/file.c:15points/40lines, unchanged
+
+X00484-X00499 (retired X00488 absent) concern four original OEM APIs.
+GetFullPathNameOem is called by DEM, COMMAND PIF handling and WOW wdos;
+GetCurrentDirectoryOem by wdos; GetVolumeInformationOem by DEM search/LFN
+and WOW file handling; demGetComputerName uses GetComputerNameOem's success
+and returned length to populate its DOS result. The final worker map binds
+these functions to the actual file.obj, not a test-only replacement.
+
+The fundamental invariant is that an OEM output capacity, result and file-part
+offset are byte quantities. A WCHAR count is not that quantity on a DBCS host.
+The actual conversion provider in compat/opennt_support_rtl.c uses CP_OEMCP;
+the size macro uses the current NTDLL NlsMbOemCodePageTag and
+RtlxUnicodeStringToOemSize (also confirmed in the worker map). A global SBCS
+assumption or ANSI conversion would change the admitted OEM interface.
+
+X00484/485 preserve initialized bounded Unicode input and encoded result/prefix
+length. X00487/489/490 use encoded required capacity and avoid n+1 overstatement
+or USHORT wrap. X00491/492 remove the extra byte falsely offered to the volume
+and filesystem converters. X00493/495/496/497/498 separate the bounded Unicode
+computer name from caller OEM capacity, preserve the count-width limit and
+report conversion failure instead of returning TRUE. The original ignored
+conversion status can make DEM consume a failed output. Reusing caller byte
+capacity for Unicode storage cannot answer encoded required-size queries.
+Existing RTL APIs and original cleanup remain; there is no parallel converter.
+
+The CP932 fixture independently derives bytes with WideCharToMultiByte and
+exercises the actual source with controlled providers. It supplements, rather
+than defines, these unit and ownership contracts; it is not a real CP932 system
+acceptance run. [Prior evidence](../t485-s1/s23-oem-file-review.md) records the
+original wrong length/prefix, missing terminator and capacity canaries.
+Five original FE_SB exclusion arms remain; no original code is removed now.
+X00486/494/499 are line metadata attached to the functional insertions, not
+independent reasons to keep those insertions.
+
+### oemuni/process.c:29points/121lines, unchanged
+
+X00500-X00508: SearchPathOem has real COMMAND/config callers. Querying the
+Unicode intermediate separately permits a correct OEM-size query and avoids
+reading uninitialized output after a too-small or grown Unicode result.
+Successful results and file-part offsets must be converted byte counts.
+The USHORT bound belongs to the counted-string provider, not a fixture limit.
+
+X00510-X00517: cmdenv,cmdmisc,demlfn and wdos consume environment values.
+The original ANSI intermediate and OEM output have distinct capacities.
+Allocation failure must return failure, and failed ANSI-to-Unicode conversion
+must not continue into a second conversion. Query/fill growth cannot safely
+be treated as initialized data. Empty successful output is distinguished from
+failure by clearing/checking LastError around the actual provider call.
+The current implementation retains the original API sequence and finally
+cleanup; no environment cache or new state is introduced.
+
+X00518-X00520: nt_pif consumes ExpandEnvironmentStringsOem. Original code
+converts ANSI output to allocated OEM bytes, then frees those bytes without
+copying them to the caller. It also temporarily describes caller storage in
+Value; if conversion fails, original finally would free that borrowed pointer.
+Resetting Value.Buffer after consuming it prevents that ownership violation;
+zero failure return and copying the converted bytes preserve the OEM contract.
+This conclusion does not depend on the fixture's cleanup interception.
+
+X00521-X00529: COMMAND cmdenv/cmdpif use GetShortPathNameOem. Querying its
+Unicode storage and converting the completed result is needed to report OEM
+required bytes. Original cchDst*sizeof(WCHAR) advertised as OEM capacity can
+overrun the caller buffer. Retain exact capacity, completion/growth checks,
+encoded success length and original finally cleanup. Restoring these original
+expressions would break units even if ASCII-only tests passed.
+
+The old CreateProcessOem #if0 and two FE_SB exclusions remain at their original
+conditions. Other original functions remain; no new function omission.
+[Prior source/fixture evidence](../t485-s1/s23-oem-bios-review.md) is reused.
+Attached #line directives are accounting, not independent functional grounds.
+
+### bios/reset.c:2points/4lines, unchanged
+
+X00688/X00692 extend the original CPU30 no-fudge condition to CPU40. Current
+c_main.c's BOP case executes UPDATE_INTEL_IP before bop(), then CANCEL_HOST_IP;
+it does not add two to a new IP installed by the BIOS callback. The original
+guest segdefs.inc describes shutdown09 as SS:SP plus IRET and0Ah as transfer
+to the stored far address. reset.c loads precisely those values. Applying
+HOST_BOP_IP_FUDGE=-2 changes the required target. Retain the two condition
+corrections; changing global BOP semantics would alter unrelated continuations.
+This is a source-contract proof, not a claim that Full exercised both shutdowns.
+
+### bios/slave_bs.c:1point/2lines, unchanged
+
+X00782 writes EOI to ICA1_PORT_0 rather than ICA1_PORT_1. Current original
+ica.c decodes odd ports as OCW1 and writes the interrupt mask; even-port
+value20h reaches the non-specific EOI case. Restoring A1h would change the
+mask and leave the in-service interrupt active. The one-expression fix matches
+the PIC command contract and sibling BIOS handlers. Prior actual-object
+baseline/fixed evidence remains indexed in the BIOS-tail review.
+
+### bios/tape_io.c:1point/2lines, unchanged
+
+X00787 declares the descriptor limit output as sys_addr*. The actual
+retrieve_descr_fields bridge writes ULONG base/limit, using the existing CPU
+descriptor provider; the two caller output objects are sys_addr. A half_word*
+declaration misstates that full-width output interface. It need not cause an
+immediate pointer-size failure on x86 to be an incorrect C function contract.
+Changing the provider to a16-bit limit would discard descriptor information;
+removing the declaration or copying decoding into this BIOS would not be a
+smaller correct restoration. No new bridge is added.
+
+For all three BIOS files, evidenced original exclusion arms and line positions
+are unchanged. [Prior BIOS evidence](../t485-s1/s23-bios-tail-review.md) and
+P10 final package results remain valid; no runtime test was repeated here.
+Batch48points/169lines before and after, delta0/0. Review42/237files,
+279/1809initial points,195files remain. Cumulative net reduction8points/35lines,
+gross restoration9points/38lines. Global1407nonguest,870byte-identical,
+1171nonerror-identical,236different,1801points/33061lines
+(26720removed/6341added). Existing residual dispositions unchanged.
+Next DIR bios/virtual.c. [P13 record](p13-result.json).

@@ -31,18 +31,17 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P12 unchanged-source review completes37/237files,231/1809initial points;
-200 remain. memapi.h,softpc.h,suballoc.h,vdmredir.h,vrnmpipe.h retain35points/
-140lines after actual ABI,commit-range,guest interrupt and async-lifetime review.
-Source delta0/0; P10 product evidence reused, no repeated runtime tests.
-Next DIR oemuni/file.c. [P12 receipt](../etc/evidence/t485-s27/p12-result.json).
+P13 unchanged-source review completes42/237files,279/1809initial points;
+195 remain. OEM file/process and BIOS reset/slave/tape retain48points/169lines
+after byte-unit,ownership,CCPU continuation,PIC and descriptor ABI review.
+Source delta0/0; P10 product evidence reused; no new build/publication/runtime.
+Next DIR bios/virtual.c. [P13 receipt](../etc/evidence/t485-s27/p13-result.json).
+P12 pushed c7de77865.
 
-P11 unchanged-source review completes32/237files,196/1809initial points;
-205 remain. precomp.h,stack.c,dbgexp.h,demexp.h,doswow.h retain11points/62lines
-after actual mode/context,XP PushInt,NTIO and ABI review. Corrected old claim that all stack
-callers check failure; no new callback failure claimed. Source delta0/0;
-P10 build/publication/runtime evidence reused, no repeated tests.
-Next DIR inc/memapi.h. [P11 receipt](../etc/evidence/t485-s27/p11-result.json).
+P11/P12 reviewed ten unchanged files through vrnmpipe.h,46points/202lines.
+P11 corrects the historical claim that all stack callers check failure.
+Details and identities: [P11](../etc/evidence/t485-s27/p11-result.json),
+[P12](../etc/evidence/t485-s27/p12-result.json); both reuse P10 product evidence.
 
 P10 reviews file27 modesw.c: restore original RF/NT clearing order after
 checking actual CCPU providers; remove mock-only ordering assumption.

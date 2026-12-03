@@ -1,0 +1,117 @@
+{
+  "batch": "T485 S27 P13",
+  "type": "unchanged-source first-principles review",
+  "files": [
+    {
+      "order": 160,
+      "path": "src/mvdm-host/oemuni/file.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/oemuni/file.c",
+      "original_blob": "95d3abaa91cc43653f73448a4731207e10ae5d1a",
+      "original_sha256": "1ddeff728ef28426df5ecb06c2ee162cf0e1a7b281a9357a053349a7fe3b4478",
+      "current_sha256": "19e783db935a604901cc070db6f87636204c2b46f723b2059c682dd8af65aa88",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 20,
+      "raw_lines": 62,
+      "nonerror_points": 15,
+      "nonerror_lines": 40,
+      "exclusions": 5,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 162,
+      "path": "src/mvdm-host/oemuni/process.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/oemuni/process.c",
+      "original_blob": "7a2299bb156643ce0d27d49f289ee0a5949cc496",
+      "original_sha256": "86bf7fd6363259f2639f938d8bb5a338588d1f74b5a96506af54054dde428b32",
+      "current_sha256": "d244b7d086c35c5d48877d3540aea540ce413d408cd646d133626857b72d5c9d",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 50,
+      "raw_lines": 461,
+      "nonerror_points": 29,
+      "nonerror_lines": 121,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 176,
+      "path": "src/mvdm-host/softpc.new/base/bios/reset.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/bios/reset.c",
+      "original_blob": "50bc67377477675d2670fc3387ac8863b2e01f43",
+      "original_sha256": "d08a3f51bbc585e9e0fb8a0a4c5f8fefa17912c5e0558268870e2ef411fde362",
+      "current_sha256": "fead79f5340dabaaafb96eaa240b7a3bde6e5f2bce76d9ab0ab312540921f976",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 106,
+      "raw_lines": 1844,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 47,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 179,
+      "path": "src/mvdm-host/softpc.new/base/bios/slave_bs.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/bios/slave_bs.c",
+      "original_blob": "adad257050880566077cc7c4db8e8b64ba8428a7",
+      "original_sha256": "d2045b5e366e0142510b4d54130e03c7a749a9df72e73059466bd323787998ba",
+      "current_sha256": "19480040a8069405bbae1da75f74aa34d09513f592b5379d26fc3f25dbaa2da7",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 3,
+      "raw_lines": 16,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 181,
+      "path": "src/mvdm-host/softpc.new/base/bios/tape_io.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/bios/tape_io.c",
+      "original_blob": "cd3a49ebc1e2f9e74fcf9b54cd7bb7d55e262d22",
+      "original_sha256": "7321ba78cc773c0fb10f1991fb328d61623c2e6c1ce6bb2d1406bdd67895f881",
+      "current_sha256": "ebc807aa2aafdc6ca2ef8b52eb133d8d4152d1a63f34f5d0eeed8f6ce537e737",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 42,
+      "raw_lines": 472,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 19,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "ledger_rows": {
+    "s22-points.csv": 48,
+    "s22-pending-decisions.csv": 0
+  },
+  "source_delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "reviewed_files": 42,
+  "total_files": 237,
+  "remaining_files": 195,
+  "reviewed_initial_points": 279,
+  "cumulative_net_reduction": {
+    "points": 8,
+    "lines": 35
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1171,
+    "different": 236,
+    "points": 1801,
+    "lines": 33061,
+    "removed": 26720,
+    "added": 6341
+  },
+  "build_repeated": false,
+  "publication_repeated": false,
+  "runtime_tests_repeated": false,
+  "reused_product_receipt": "p10-result.json",
+  "next_file": "src/mvdm-host/softpc.new/base/bios/virtual.c"
+}
