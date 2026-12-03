@@ -29,8 +29,49 @@
 
 #ifdef _USERK_
 #error Excluded unsupported original kernel USER text measurement
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 73
 
 BOOL PSMGetTextExtent(
     HDC hdc,

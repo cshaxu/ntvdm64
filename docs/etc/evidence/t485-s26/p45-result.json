@@ -1,0 +1,171 @@
+{
+  "batch": "T485 S26 P45",
+  "status": "Build, dual publication and targeted acceptance passed; commit/push recorded by Git history",
+  "packageId": "AF10D57D-078D-480D-ADC9-DB292345BA94",
+  "files": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/drawtext.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/drawtext.c",
+      "original_blob": "0e96779bab9c64ac44fad85d6a597ab021247659",
+      "original_sha256": "826969b45be8d9d4b87a7a069a0535db96430f1b779091970e03a8a7e317852a",
+      "current_sha256": "158b2e786bda5da2b715eff3c2da9458b6352f2bb6d79c0be4d38a761896416a",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 26,
+      "raw_lines": 254,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 16,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/text.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/text.c",
+      "original_blob": "cc7e6de188e64573d6c7b37f98e562882f874891",
+      "original_sha256": "6aba3543a456ef642a2f35b2b3cb4f8ed34981e303888b0cb107f6e2893923ba",
+      "current_sha256": "b00eb46db239574fde1e43b8ba245ba4736a4e3443d83a7d2138dc3ea51b1448",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 7,
+      "raw_lines": 76,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 1,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/userrtl.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/userrtl.h",
+      "original_blob": "2ac1105055b9a24e7abd551e3a07bc81403576d3",
+      "original_sha256": "cbac1507ffe14fc5bc5a0e951ea66e7a0b4a123384c6b091cf9db8d83e032eba",
+      "current_sha256": "e33c1340ade9dfeba768d105994afb02a542c9743871fa1a955b7d8cc66f451a",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 11,
+      "raw_lines": 105,
+      "nonerror_points": 3,
+      "nonerror_lines": 11,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/winmgr.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/winmgr.c",
+      "original_blob": "efd422a0aea67e344381fca2a73b11bcb107b42f",
+      "original_sha256": "26eee81fc51e3e0b9aa26ea969a0a079bea87dbe6e47e8d96ccc780050848fd0",
+      "current_sha256": "7d6d21a55b641b95e981c440806309e865e71329d38cd20c013785514095221f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 2,
+      "raw_lines": 353,
+      "nonerror_points": 2,
+      "nonerror_lines": 353,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1812,
+    "lines": 33284,
+    "removed": 26924,
+    "added": 6360,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -22,
+      "lines": -29,
+      "removed": 0,
+      "added": -29
+    },
+    "method": "All3153 registered hashes checked; drawtext/text/userrtl/winmgr raw-byte census replaces P44 entries; exact CSV fields validated."
+  },
+  "progress": {
+    "reviewed": 97,
+    "delivered": 97,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 872,
+    "replacementRows": 35,
+    "unreviewedRows": 9,
+    "wholeRestored": 471,
+    "localRestored": 0,
+    "pendingDecisions": 431,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 440,
+    "actualReducedLines": 6083
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "controls": [
+      {
+        "exit": 0,
+        "name": "wow_button_drawing_fixture",
+        "sha256": "2AC15EBE7EC719027C92DC06D9AFC99217CE32539EE43F1BF1E276BA35EBBEB3"
+      },
+      {
+        "exit": 0,
+        "name": "wow_control_string_fixture",
+        "sha256": "ABB2603E2141B25D6E78C3CD2C9FEEB18F9B0FEE79DD3094ECB4DD041ED7FB2F"
+      },
+      {
+        "exit": 0,
+        "name": "wow_control_draw_state_fixture",
+        "sha256": "9B29AACE5E343B084610701A8F584119FAA8D297157CDB3C0478FDE24B0F9736"
+      },
+      {
+        "exit": 0,
+        "name": "wow_text_measure_failure_fixture",
+        "sha256": "DFFAF15338633D3183F74D51F5679BA2A7CF79D05AAD15782F20DFA1889F3827"
+      },
+      {
+        "exit": 0,
+        "name": "wow_dialog_navigation_fixture",
+        "sha256": "A7FDAF04F090B4ACC762576238D3179202392DD0198EC8985B0D749383F17BDB"
+      },
+      {
+        "exit": 0,
+        "name": "wow_edit_view_fixture",
+        "sha256": "1A2B5FEF457A1862287FC1BE7E70DC8784BA2DA58FEA2DEF2533D32FE2EEE5F6"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "attempts": [
+    "Initial view fixture link failed because its old border stub duplicated restored original GetWindowBorders. Removed stub, provided test-owned context declaration; relevant fixture rebuild passed. Product unchanged."
+  ],
+  "full": "Not rerun; follows all99 files.",
+  "guest": "1746 source files unchanged; no guest rebuild.",
+  "evidenceHashes": {
+    "build.log": "8b0662c4d720f9e8215e6f71511d51893dbcab7ea409d55720f404a5da50df0a",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "b2ef92c0880582b62c289e104d4663d2a8037551952852d2e28ce8fdc9754227",
+    "controls-build-initial.log": "adb39f82f8a7c046687650eb66fb3f3f4b4dcd45046f33507d30ca22d2461e9a",
+    "controls-build.log": "04d81d0c2b0994192b491e047419950079611732f8d6f74a29e85a84b4fed2a0",
+    "controls-results.json": "5c9c96c1bc743c1a7a776f21a6480056dbf30060f668a8add29048a5ae2b8b7c",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "winmgr-original-units.log": "7629b15bc2569e7871914d419fad3c5a39c1fff205d909c6d538781bd3f7fd00",
+    "winmgr-find-only-symbols.txt": "8baec1cdf574fb5dd44b0465be77bea17c6b91ca900172bfe362ef5c56d5bfaf",
+    "winmgr-line-mapping.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "source-identity.json": "5dcba51d12367620681ec2a6bc2aabca52ac9b88bfb2dcf64a0252f3a5521639",
+    "csv-contract.json": "bb0c75af444e20497e30f94ea5770ca0638ed274ab9f67ad6aea7e4c4032e9af",
+    "source-census-summary.json": "7f1775f11dd0cdc00057c234525f4f3f44d941d24abee566454c122dbb324a42"
+  }
+}

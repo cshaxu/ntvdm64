@@ -979,3 +979,5 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [P43 userk review](userk-review.md): file90 delivered,105/299 to40/234; [P43 receipt](p43-result.json), cumulative405points/5604lines reduced.
 
 [P44 receipt](p44-result.json): files91/92 [chartran](chartran-review.md) and [draw](draw-review.md) delivered;92/99 total. Cumulative418points/6054lines reduced.
+
+[P45 receipt](p45-result.json): files93-97 delivered;97/99. [drawtext-rtl-review.md](drawtext-rtl-review.md), [help-rtl-review.md](help-rtl-review.md), [text-rtl-review.md](text-rtl-review.md), [userrtl-review.md](userrtl-review.md), [winmgr-review.md](winmgr-review.md). Cumulative440points/6083lines reduced.

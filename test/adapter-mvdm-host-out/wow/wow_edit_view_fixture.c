@@ -12,6 +12,9 @@ int view_fixture_CXMINIMIZED = 90, view_fixture_CYMINIMIZED = 30;
 static WND desktop, parent, leaf;
 static unsigned failures;
 __declspec(thread) wow_edit_context *wow_edit_current;
+/* The unified original winmgr unit also owns border calculation; its
+ * non-null geometry scope is exercised by the navigation fixture. */
+__declspec(thread) wow_default_context *wow_default_current;
 PWND WINAPI wow_window_client_desktop(void) { return &desktop; }
 /* These restored sibling helpers are outside this relationship fixture. */
 PVOID WINAPI wow_edit_native_highest_user_address(void) { abort(); }
@@ -29,8 +32,6 @@ MONITORINFO *WINAPI wow_control_monitor(HWND window, DWORD flags)
 { (void)window; (void)flags; abort(); }
 BOOL WINAPI wow_edit_native_ensure_gui_thread(void) { abort(); }
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void) { abort(); }
-int WINAPI GetWindowBorders(LONG style, DWORD ex, BOOL window, BOOL client)
-{ (void)style; (void)ex; (void)window; (void)client; abort(); }
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL line %d\n", __LINE__); } } while (0)
 PWND WINAPI view_fixture_validate(HWND hwnd)
 {

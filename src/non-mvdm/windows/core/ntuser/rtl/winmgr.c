@@ -17,7 +17,8 @@
 * 11-09-90 DavidPe      Ported.
 \***************************************************************************/
 #include "precomp.h"
-#if !defined(WOW_ORIGINAL_DEFAULT_GEOMETRY)
+#undef gpsi
+#define gpsi (&wow_default_current->server)
 #line 315
 BOOL _FChildVisible(
     PWND pwnd)
@@ -279,9 +280,6 @@ BOOL IsVisible(
 *
 \***************************************************************************/
 
-#else
-#define gpsi (&wow_default_current->server)
-#line 575
 int GetWindowBorders(LONG lStyle, DWORD dwExStyle, BOOL fWindow, BOOL fClient)
 {
     int cBorders = 0;
@@ -319,10 +317,6 @@ int GetWindowBorders(LONG lStyle, DWORD dwExStyle, BOOL fWindow, BOOL fClient)
 
     return cBorders;
 }
-#endif
-#if !defined(WOW_ORIGINAL_DEFAULT_GEOMETRY)
-#line 611
-
 
 
 
@@ -576,5 +570,3 @@ VOID GetRect(
 
     UserVerify(OffsetRect(lprc, -lprcOffset->left, -lprcOffset->top));
 }
-
-#endif

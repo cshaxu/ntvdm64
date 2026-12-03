@@ -2927,38 +2927,38 @@ X08158,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,539,541,1,1,pending-d
 X08159,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,724,726,46,1,pending-decision,"S26 file92: Native USER owns API-hook state, loader-lock service and paired hook lifetime. Drawing algorithm restored; original hook wrapper alone remains omitted. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
 X08160,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1202,1159,1,1,pending-decision,"S26 file92: Same existing native gray-brush ownership as line539; BitCount expression restored unchanged. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
 X08161,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1259,1216,1,1,pending-decision,"S26 file92: Same existing native gray-brush ownership; original DrawFrame algorithm retained. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
-X08162,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1,1,0,2,unreviewed,
-X08163,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,31,22,0,1,unreviewed,
-X08164,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,306,268,0,1,unreviewed,
-X08165,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,416,333,0,1,unreviewed,
-X08166,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,543,461,0,1,unreviewed,
-X08167,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,570,489,0,1,unreviewed,
-X08168,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,697,609,0,1,unreviewed,
-X08169,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,760,672,0,1,unreviewed,
-X08170,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,921,834,0,1,unreviewed,
-X08171,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,938,852,0,1,unreviewed,
-X08172,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,955,868,0,1,unreviewed,
-X08173,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1001,909,0,1,unreviewed,
-X08174,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,replace,1194,1103,1,2,unreviewed,
-X08175,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1217,1124,0,1,unreviewed,
-X08176,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1738,1645,0,1,unreviewed,
-X08177,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1780,1679,0,1,unreviewed,
-X08178,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1806,1706,0,1,unreviewed,
-X08179,src/non-mvdm/windows/core/ntuser/rtl/help.c,insert,12,12,0,4,unreviewed,
-X08180,src/non-mvdm/windows/core/ntuser/rtl/help.c,replace,33,37,2,2,unreviewed,
-X08181,src/non-mvdm/windows/core/ntuser/rtl/text.c,insert,15,15,0,2,unreviewed,
-X08182,src/non-mvdm/windows/core/ntuser/rtl/text.c,insert,73,33,0,1,unreviewed,
-X08183,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,replace,29,27,1,7,unreviewed,
-X08184,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,delete,32,36,1,0,unreviewed,
-X08185,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,replace,34,37,1,2,unreviewed,
-X08186,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,53,53,0,1,unreviewed,
-X08187,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,69,70,0,1,unreviewed,
-X08188,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,135,95,0,1,unreviewed,
-X08189,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,replace,19,19,296,3,unreviewed,
-X08190,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,575,282,0,3,unreviewed,
-X08191,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,612,322,0,4,unreviewed,
-X08192,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,replace,746,460,52,1,unreviewed,
-X08193,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,916,579,0,2,unreviewed,
+X08162,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1,1,0,2,pending-decision,"S26 file93: Standalone native USER compilation interface. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08163,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,31,22,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08164,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,306,268,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08165,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,416,333,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08166,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,543,461,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08167,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,570,489,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08168,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,697,609,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08169,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,760,672,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08170,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,921,834,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08171,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,938,852,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08172,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,955,868,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08173,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1001,909,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08174,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,replace,1194,1196,1,1,pending-decision,"S26 file93: Original global DC stays zero; scoped SYSTEM_FONT capture owns measured charset. See drawtext-rtl-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08175,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1217,1124,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08176,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1738,1645,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08177,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1780,1679,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08178,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1806,1706,0,0,restored-verified,"S26 file93: original excluded-arm extent restored; redundant numeric reset removed; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08179,src/non-mvdm/windows/core/ntuser/rtl/help.c,insert,12,12,0,4,pending-decision,"S26 file94: standalone original layout/ABI context or native per-window help scalar boundary; original inheritance retained. See help-rtl-review.md; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08180,src/non-mvdm/windows/core/ntuser/rtl/help.c,replace,33,37,2,2,pending-decision,"S26 file94: standalone original layout/ABI context or native per-window help scalar boundary; original inheritance retained. See help-rtl-review.md; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08181,src/non-mvdm/windows/core/ntuser/rtl/text.c,insert,15,15,0,2,pending-decision,"S26 file95: standalone original measurement compilation interface; full active XP body unchanged. See text-rtl-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08182,src/non-mvdm/windows/core/ntuser/rtl/text.c,insert,73,33,0,0,restored-verified,"S26 file95: redundant reset removed by restoring original excluded-arm extent; P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08183,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,replace,29,29,1,6,pending-decision,"S26 file96: original native USER/kernel header environment differs from borrowed host WND boundary; bounded original-header trials and real provider contracts documented in userrtl-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08184,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,delete,32,37,1,0,pending-decision,"S26 file96: original native USER/kernel header environment differs from borrowed host WND boundary; bounded original-header trials and real provider contracts documented in userrtl-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08185,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,replace,34,38,1,2,pending-decision,"S26 file96: original native USER/kernel header environment differs from borrowed host WND boundary; bounded original-header trials and real provider contracts documented in userrtl-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08186,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,53,53,0,0,restored-verified,"S26 file96: original excluded-arm extent restored; redundant numeric reset removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08187,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,69,70,0,0,restored-verified,"S26 file96: original excluded-arm extent restored; redundant numeric reset removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08188,src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,insert,135,95,0,0,restored-verified,"S26 file96: original excluded-arm extent restored; redundant numeric reset removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08189,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,replace,19,19,296,4,pending-decision,"S26 file97: native nonclient/icon ownership boundary; complete-unit compiler and provider evidence documented in winmgr-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08190,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,575,282,0,0,restored-verified,"S26 file97: duplicate compilation guards and redundant numeric resets removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08191,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,612,322,0,0,restored-verified,"S26 file97: duplicate compilation guards and redundant numeric resets removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08192,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,replace,746,454,52,1,pending-decision,"S26 file97: native nonclient/icon ownership boundary; complete-unit compiler and provider evidence documented in winmgr-review.md. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
+X08193,src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,insert,916,579,0,0,restored-verified,"S26 file97: duplicate compilation guards and redundant numeric resets removed. P45 cached build0, dual26, six controls fixtures and real SOL Options passed."
 X08194,src/non-mvdm/windows/core/ntuser/rtl/wow.c,replace,14,14,1,1,unreviewed,
 X08195,src/non-mvdm/windows/core/ntuser/rtl/wow.c,insert,24,19,0,1,unreviewed,
 X08196,src/non-mvdm/windows/core/ntuser/rtl/wow.c,insert,49,33,0,1,unreviewed,

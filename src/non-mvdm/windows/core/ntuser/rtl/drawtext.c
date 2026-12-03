@@ -18,8 +18,18 @@
 \***************************************************************************/
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 31
     #define CALCRECT(wFormat)               (wFormat & DT_CALCRECT)
     #define EDITCONTROL(wFormat)            (wFormat & DT_EDITCONTROL)
     #define EXPANDTABS(wFormat)             (wFormat & DT_EXPANDTABS)
@@ -264,8 +274,37 @@ extern HDC    ghdcBits2;
 
 #if 0   // not currently used --- FYI only
 #error Unsupported original non-client branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 306
 
 /***************************************************************************\
 * End Break table.
@@ -329,8 +368,53 @@ CONST BYTE aFullWidthHalfWidthVariants_EndBreak[] = {
 
 #if 0   // not currently used --- FYI only
 #error Unsupported original non-client branch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 416
 
 BOOL UserIsFELineBreakEnd(WCHAR wch)
 {
@@ -458,7 +542,6 @@ BOOL UserIsFullWidth(DWORD dwCodePage,WCHAR wChar)
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #endif // _USERK_
-#line 543
 
     //
     // Early out for ASCII.
@@ -486,7 +569,6 @@ BOOL UserIsFullWidth(DWORD dwCodePage,WCHAR wChar)
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #else
-#line 570
     cChars = WideCharToMultiByte((UINT)dwCodePage,0,&wChar,1,NULL,0,NULL,NULL);
 #endif // _USERK_
 
@@ -605,8 +687,15 @@ LPCWSTR GetNextWordbreak(DWORD dwCodePage,
 
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
+
+
+
+
+
+
+
 #endif
-#line 697
 
     // We must terminate this loop before lpch == lpchEnd, otherwise, we
     // may gp fault during *lpch.
@@ -668,8 +757,8 @@ LPCWSTR GetNextWordbreak(DWORD dwCodePage,
             else if(fBreakSpace && lpDrawInfo->bCharsetDll) {
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
 #endif
-#line 760
                     ichComplexBreak = (*UserLpkDrawTextEx)(0, 0, 0, lpch, (int)(lpchEnd - lpch), 0,
                                         0, NULL, DT_GETNEXTWORD, -1);
                 if (ichComplexBreak > 0)
@@ -831,7 +920,6 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #endif
-#line 921
   UNREFERENCED_PARAMETER(wFormat);
 
   if(!NOPREFIX(wFormat) &&
@@ -849,7 +937,6 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #endif // _USERK_
-#line 938
               {
                   // Call LPKDrawTextEx with fDraw = FALSE just to get the text extent.
                   return (*UserLpkDrawTextEx)(hdc, 0, 0, lpchStr, cchCount, FALSE,
@@ -864,8 +951,9 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
   }
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
+
 #endif // _USERK_
-#line 955
     UserGetTextExtentPointW(hdc, lpchStr, cchCount, &size);
   return (size.cx - cxPrefixes);
 }
@@ -905,8 +993,13 @@ int DT_DrawStr(HDC hdc, int  xLeft, int yTop, LPCWSTR lpchStr,
     if(lpDrawInfo->bCharsetDll) {
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
+
+
+
+
+
 #endif // _USERK_
-#line 1001
         return (*UserLpkDrawTextEx)(hdc, xLeft, yTop, lpchStr, cchCount, fDraw,
                    wFormat, lpDrawInfo, DT_CHARSETDRAW, iCharSet);
     }
@@ -1100,7 +1193,6 @@ BOOL DT_InitDrawTextInfo(
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #else
-#line 1194
       tm.tmCharSet = gpsi->tmSysFont.tmCharSet; /* DIVERGENCE: captured SYSTEM_FONT metrics. */
 #endif // _USERK_
   }
@@ -1120,8 +1212,10 @@ BOOL DT_InitDrawTextInfo(
   // Pick up the proper TextOut function based on the prefix processing reqd.
 #ifdef _USERK_
 #error Unsupported original non-client branch
+
+
+
 #else
-#line 1217
   lpDrawInfo->bCharsetDll = (BOOL)(fpLpkDrawTextEx != (FPLPKDRAWTEXTEX)NULL);
   if (lpDrawInfo->bCharsetDll == FALSE) {
       lpDrawInfo->lpfnTextDraw = (NOPREFIX(wFormat) ? (LPFNTEXTDRAW)UserTextOutWInternal : PSMTextOut);
@@ -1641,8 +1735,8 @@ int  DrawTextExWorker(
 
 #if DBG
 #error Unsupported original non-client branch
+
 #endif
-#line 1738
 
     if (lpchText == NULL) {
         return 0;
@@ -1675,8 +1769,16 @@ int  DrawTextExWorker(
 
 #ifdef LATER
 #error Unsupported original non-client branch
+
+
+
+
+
+
+
+
+
 #endif
-#line 1780
 
     /*
      * Initialize the DrawInfo structure.
@@ -1703,7 +1805,6 @@ int  DrawTextExWorker(
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #else
-#line 1806
         if (GETAPPVER() < VER40) {
 #endif
             if((DrawInfo.cxMaxWidth == 0) && !CALCRECT(wFormat)) {

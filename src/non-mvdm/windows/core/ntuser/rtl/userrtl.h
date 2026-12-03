@@ -23,8 +23,9 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
 
 #ifdef _USERK_
 #error Excluded unsupported original kernel USER RTL profile
+
+
 #else
-#line 29
     #include "user.h"
     #define REBASEALWAYS(p, elem) ((p)->elem)
     #define REBASEPTR(obj, p) (p)
@@ -49,8 +50,11 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
 
 #ifdef _USERK_
 #error Excluded unsupported original kernel USER RTL profile
+
+
+
+
 #endif  // _USERK_
-#line 53
 
 
 // jcjc extern SHAREDINFO gSharedInfo;
@@ -67,7 +71,6 @@ VOID UserRtlFreeMem(
     #ifdef _USERK_
 #error Excluded unsupported original kernel USER RTL profile
     #else
-#line 69
         #define USERGETCODEPAGE(hdc) (GdiGetCodePage(hdc))
     #endif // _USERK_
 
@@ -91,8 +94,49 @@ VOID UserRtlFreeMem(
 
 #ifdef _USERK_
 #error Excluded unsupported original kernel USER RTL profile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 135
 
 #define UserCreateFontIndirectW   CreateFontIndirectW
 #define UserCreateRectRgn         CreateRectRgn

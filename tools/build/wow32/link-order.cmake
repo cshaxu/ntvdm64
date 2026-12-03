@@ -49,7 +49,6 @@ set(wow_extra_order
   obj_opennt-user_private-word-client_obj
   obj_opennt-user_private-word-setter_obj
   obj_wow32-dll_wow_default_window_bits_obj
-  obj_opennt-user_default-borders_obj
   obj_opennt-user_default-messages_obj
   obj_opennt-user_control-draw_obj
   obj_opennt-user_control-text-client_obj
