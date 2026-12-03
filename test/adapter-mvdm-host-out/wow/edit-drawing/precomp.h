@@ -16,14 +16,24 @@ BOOL APIENTRY CopyInflateRect(LPRECT, CONST RECT *, int, int);
 extern struct drawing_display { UINT BitCount; } drawing_display;
 extern COLORREF drawing_colors[COLOR_MAX];
 #define oemInfo drawing_display
+#define gpsi (&drawing_display)
 #define SYSRGB(index) drawing_colors[COLOR_##index]
 #define SYSHBR(index) ahbrSystem[COLOR_##index]
-BOOL WINAPI drawing_edge(HDC, LPRECT, UINT, UINT);
-int WINAPI drawing_fill(HDC, CONST RECT *, HBRUSH);
+BOOL WINAPI wow_original_DrawEdge(HDC, LPRECT, UINT, UINT);
+int WINAPI wow_original_FillRect(HDC, CONST RECT *, HBRUSH);
+BOOL WINAPI wow_original_InvertRect(HDC, CONST RECT *);
 COLORREF WINAPI drawing_back(HDC, COLORREF);
 COLORREF WINAPI drawing_fore(HDC, COLORREF);
-#define DrawEdge drawing_edge
-#define FillRect drawing_fill
+#define DrawEdge wow_original_DrawEdge
+#define FillRect wow_original_FillRect
+#define InvertRect wow_original_InvertRect
+#define UserPatBlt PatBlt
+#define UserSetBkMode SetBkMode
+#define UserCreateFontIndirectW CreateFontIndirectW
+#define UserSelectFont SelectObject
+#define UserDeleteObject DeleteObject
+#define DFCS_MENUARROWUP 0x0008
+#define DFCS_MENUARROWDOWN 0x0010
 #define UserSetBkColor drawing_back
 #define UserSetTextColor drawing_fore
 VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);

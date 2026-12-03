@@ -1,0 +1,124 @@
+{
+  "batch": "T485 S26 P44",
+  "status": "Build, dual publication and targeted acceptance passed; commit/push recorded by Git history",
+  "packageId": "29152891-1685-44E7-A2EA-91AED5BEB8AF",
+  "files": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/chartran.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/chartran.c",
+      "original_blob": "94f249e87adcc8d0edf60cc753eab8cac18ad173",
+      "original_sha256": "d6d1cd5991187473c0b7a89787b68754b3baaee71fe1fe1dbd638312f496db5e",
+      "current_sha256": "a670defcf5ad9ad669faa7a22bd76128c97d11288bea389243212ddabcd2ace3",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 20,
+      "raw_lines": 166,
+      "nonerror_points": 1,
+      "nonerror_lines": 16,
+      "exclusions": 11,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/draw.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/draw.c",
+      "original_blob": "16f15ca95b18b7efd7d05dd89e75f252bde85885",
+      "original_sha256": "9387b463349da4a20fcb3ee1cf179d5af3af2ee970c62a4d21f2972c874c5ba3",
+      "current_sha256": "5ecb4ae00c36b3838d8334ce1949bda868be11e70328bed8b76dc92a2136b9eb",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 6,
+      "raw_lines": 57,
+      "nonerror_points": 6,
+      "nonerror_lines": 57,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1834,
+    "lines": 33313,
+    "removed": 26924,
+    "added": 6389,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -13,
+      "lines": -450,
+      "removed": -436,
+      "added": -14
+    },
+    "method": "All3153 registered hashes checked; chartran/draw raw-byte census replaces P43 entries; exact CSV fields validated."
+  },
+  "progress": {
+    "reviewed": 92,
+    "delivered": 92,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 840,
+    "replacementRows": 35,
+    "unreviewedRows": 41,
+    "wholeRestored": 449,
+    "localRestored": 0,
+    "pendingDecisions": 421,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 418,
+    "actualReducedLines": 6054
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "controls": [
+      {
+        "sha256": "2AC15EBE7EC719027C92DC06D9AFC99217CE32539EE43F1BF1E276BA35EBBEB3",
+        "exit": 0,
+        "name": "wow_button_drawing_fixture"
+      },
+      {
+        "sha256": "967158F97731D170C3BEE2650E2319EED246FE74377175B1B08A3BC2E6EF8F11",
+        "exit": 0,
+        "name": "wow_control_string_fixture"
+      },
+      {
+        "sha256": "8C4475B9B9547D7E561BA43083DDA72F55977C70F1E261E887867114180CF51D",
+        "exit": 0,
+        "name": "wow_control_draw_state_fixture"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "attempts": [
+    "Initial fixture link failed: missing test-only UserDeleteObject binding; alias corrected, fixture rebuild0; product source unchanged."
+  ],
+  "full": "Not rerun; follows all99 files.",
+  "guest": "1746 source files unchanged; no guest rebuild.",
+  "evidenceHashes": {
+    "build.log": "a727c9c5d6ade347ad0bcf97c87770d98218321824b41130eab999fd1b070ea9",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "78cd5b05f40a7e56e79683390306087786ca90fc66c2e88c9e04813646746673",
+    "controls-build.log": "3e92af9d6e395e150bd60828971290739f688bc4cb9cd6d7f0061859443de6e6",
+    "controls-build2.log": "a0847c662cde56abe4bae8680e58984d6fa503a18dd854f663d1e9ab45bd6644",
+    "controls-results.json": "a01a69a3975f71bfa8680e5589785468eed0e482ae17aebfcbd4b7c01bbcd87e",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "draw-four-restored.log": "7673f593686c68e85f8e347d6e7c6805456f721a591f1981b253f4582b22bd7f",
+    "draw-line-mapping.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "mechanical-check.json": "2387be83c78780728714963a5aac79d5ec42bcf54796c5ff843d3c0aecb65ddf",
+    "source-identity.json": "5dcba51d12367620681ec2a6bc2aabca52ac9b88bfb2dcf64a0252f3a5521639",
+    "csv-contract.json": "e5a42f670e8758a63026c82ca54ada8892cac2d95043bfdcc118f548fdce97a9",
+    "source-census-summary.json": "37e624f1f6f3e2bb46dcc823c73fda8317e1d52f0b3c64fafd762a6c6ff89c34"
+  }
+}

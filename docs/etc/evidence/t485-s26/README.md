@@ -977,3 +977,5 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [P42 taskman review](taskman-review.md): file89 delivered,17/63 to14/43; [P42 receipt](p42-result.json). Cumulative340points/5539lines actual reduction.
 
 [P43 userk review](userk-review.md): file90 delivered,105/299 to40/234; [P43 receipt](p43-result.json), cumulative405points/5604lines reduced.
+
+[P44 receipt](p44-result.json): files91/92 [chartran](chartran-review.md) and [draw](draw-review.md) delivered;92/99 total. Cumulative418points/6054lines reduced.

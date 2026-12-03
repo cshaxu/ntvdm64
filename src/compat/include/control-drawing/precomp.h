@@ -102,3 +102,15 @@ int WINAPI wow_original_DrawTextExW(HDC, LPWSTR, int, LPRECT, UINT, LPDRAWTEXTPA
 /* XP windows/published/winuser.w:2998; private caption selector mask. */
 #define DFCS_CAPTIONALL 0x000F
 #endif
+
+/* XP drawing bodies retain their own names in source; avoid native DLL import collisions.
+ * GDI aliases follow XP rtl/userrtl.h; menu bits follow winuser.w:3006-3007. */
+#define FillRect wow_original_FillRect
+#define InvertRect wow_original_InvertRect
+#define DrawEdge wow_original_DrawEdge
+#define UserPatBlt PatBlt
+#define UserSetBkMode SetBkMode
+#define UserCreateFontIndirectW CreateFontIndirectW
+#define UserSelectFont SelectObject
+#define DFCS_MENUARROWUP 0x0008
+#define DFCS_MENUARROWDOWN 0x0010

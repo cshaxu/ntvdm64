@@ -2907,26 +2907,26 @@ X08138,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8629,7697,0,0,rest
 X08139,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8640,7702,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
 X08140,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8645,8559,8,1,pending-decision,"S26 file90: Original ThreadLockMenu requires kernel thread ptl linked lock records; native thread view has no ptl (C2039). Native cleanup owns its actual borrows. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
 X08141,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8654,8561,8,1,pending-decision,"S26 file90: Always-lock menu variant has the same private ptl ownership requirement and fails C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
-X08142,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,16,16,0,16,unreviewed,
-X08143,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,22,38,0,1,unreviewed,
-X08144,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,25,42,0,1,unreviewed,
-X08145,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,67,85,0,1,unreviewed,
-X08146,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,167,173,0,1,unreviewed,
-X08147,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,216,223,0,1,unreviewed,
-X08148,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,329,306,0,1,unreviewed,
-X08149,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,398,375,0,1,unreviewed,
-X08150,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,432,408,0,1,unreviewed,
-X08151,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,471,446,0,1,unreviewed,
-X08152,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,544,499,0,1,unreviewed,
-X08153,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,569,523,0,1,unreviewed,
-X08154,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,591,544,0,1,unreviewed,
-X08155,src/non-mvdm/windows/core/ntuser/rtl/draw.c,insert,11,11,0,2,unreviewed,
-X08156,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,52,54,56,1,unreviewed,
-X08157,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,523,470,1,1,unreviewed,
-X08158,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,539,486,1,1,unreviewed,
-X08159,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,724,671,425,1,unreviewed,
-X08160,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1201,724,2,2,unreviewed,
-X08161,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1259,782,1,1,unreviewed,
+X08142,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,16,16,0,16,pending-decision,"S26 file91: Original12-byte to native16-byte counted-string boundary; synchronous typed provider, see chartran-review.md. Pending owner disposition; P44 build/publication/targeted checks passed."
+X08143,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,22,38,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08144,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,25,42,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08145,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,67,85,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08146,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,167,173,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08147,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,216,223,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08148,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,329,306,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08149,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,398,375,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08150,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,432,408,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08151,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,471,446,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08152,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,544,499,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08153,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,569,523,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08154,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,591,544,0,1,restored-verified,"S26 file91: Redundant numeric line reset removed by restoring original excluded-arm extent; mapping verified. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08155,src/non-mvdm/windows/core/ntuser/rtl/draw.c,insert,11,11,0,2,pending-decision,"S26 file92: Explicit native drawing compilation boundary and original line mapping; original source assumes enclosing USER precompiled context. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08156,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,52,54,0,0,restored-verified,"S26 file92: complete original function or original BitCount expression restored; P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08157,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,523,470,0,0,restored-verified,"S26 file92: complete original function or original BitCount expression restored; P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08158,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,539,541,1,1,pending-decision,"S26 file92: Native process gray brush is owned by wow_edit_system resources, not the invocation snapshot; original field restoration fails C2039. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08159,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,724,726,46,1,pending-decision,"S26 file92: Native USER owns API-hook state, loader-lock service and paired hook lifetime. Drawing algorithm restored; original hook wrapper alone remains omitted. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08160,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1202,1159,1,1,pending-decision,"S26 file92: Same existing native gray-brush ownership as line539; BitCount expression restored unchanged. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
+X08161,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,1259,1216,1,1,pending-decision,"S26 file92: Same existing native gray-brush ownership; original DrawFrame algorithm retained. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."
 X08162,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,1,1,0,2,unreviewed,
 X08163,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,31,22,0,1,unreviewed,
 X08164,src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,insert,306,268,0,1,unreviewed,
@@ -3075,3 +3075,4 @@ X08325,src/non-mvdm/windows/core/ntuser/kernel/server.c,replace,2358,1098,572,1,
 X08326,src/non-mvdm/windows/core/ntuser/kernel/server.c,delete,2931,1100,403,0,pending-decision,"S26 file88 server-review.md: complete original units restored where native ABI permits; residual original kernel object/boot/atom-table boundaries traced. P41 cached build0,dual26,native5/5 and real SOL passed."
 X08327,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,replace,260,271,1,1,pending-decision,"S26 file89 taskman-review.md: original scheduler retained; native USER views, explicit owner operand and execution eligibility evidenced. P42 cached build0,dual26,scheduler4/4 and real SOL passed."
 X08328,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,replace,602,615,1,1,pending-decision,"S26 file89 taskman-review.md: original scheduler retained; native USER views, explicit owner operand and execution eligibility evidenced. P42 cached build0,dual26,scheduler4/4 and real SOL passed."
+X08329,src/non-mvdm/windows/core/ntuser/rtl/draw.c,replace,784,741,1,1,pending-decision,"S26 file92: Original endif closed the native hook-wrapper signature split; removed with that wrapper, retaining the complete Real drawing body. P44 cached build0, dual26, three controls fixtures and real SOL Options passed."

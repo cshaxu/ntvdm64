@@ -3016,3 +3016,7 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 taskman review](evidence/t485-s26/taskman-review.md) records scheduler ownership and original counter restoration.
 
 [S26 userk review](evidence/t485-s26/userk-review.md) records original declarations and native USER header boundaries.
+
+[S26 P44 drawing restoration](evidence/t485-s26/p44-result.json) records original drawing and character boundaries.
+
+[S26 character review](evidence/t485-s26/chartran-review.md) and [drawing review](evidence/t485-s26/draw-review.md) record P44 original-source recovery.

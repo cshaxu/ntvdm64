@@ -51,7 +51,62 @@ BOOL FlipUserTextOutW(HDC hdc, int x, int y, LPCWSTR ch, int nCount)
 
     return bRet;
 }
-#line 108
+/***************************************************************************\
+* FillRect
+*
+* Callable from either client or server contexts
+*
+* History:
+* 29-Oct-1990 MikeHar   Ported from Windows.
+\***************************************************************************/
+
+int APIENTRY FillRect(
+    HDC     hdc,
+    LPCRECT prc,
+    HBRUSH  hBrush)
+{
+    ULONG_PTR   iBrush;
+    POLYPATBLT PolyData;
+
+    iBrush = (ULONG_PTR)hBrush - 1;
+    if (iBrush <= COLOR_ENDCOLORS) {
+        hBrush = SYSHBRUSH(iBrush);
+    }
+
+    PolyData.x         = prc->left;
+    PolyData.y         = prc->top;
+    PolyData.cx        = prc->right - prc->left;
+    PolyData.cy        = prc->bottom - prc->top;
+    PolyData.BrClr.hbr = hBrush;
+
+    /*
+     * Win95 incompatibility: they return either hBrush or the brush that
+     * was previosuly selected in hdc. Not documented this way though.
+     */
+    return UserPolyPatBlt(hdc, PATCOPY, &PolyData, 1, PPB_BRUSH);
+}
+
+/***************************************************************************\
+* InvertRect
+*
+* Can be called from either the client or server contexts.
+*
+* History:
+* 29-Oct-1990 MikeHar   Ported from Windows.
+\***************************************************************************/
+
+BOOL APIENTRY InvertRect(
+    HDC     hdc,
+    LPCRECT prc)
+{
+    return UserPatBlt(hdc,
+                      prc->left,
+                      prc->top,
+                      prc->right - prc->left,
+                      prc->bottom - prc->top,
+                      DSTINVERT);
+}
+
 /***************************************************************************\
 * DrawDiagonalLine
 *
@@ -467,7 +522,7 @@ BOOL DrawBox(
     y = lprc->top  + ((cy - c) / 2);
 
     if (fSkip0thItem &&
-        ((oemInfo.BitCount < 8) || (SYSRGB(3DHILIGHT) == RGB(255,255,255)))) {
+        ((gpsi->BitCount < 8) || (SYSRGB(3DHILIGHT) == RGB(255,255,255)))) {
 
         COLORREF   clrBk;
         POLYPATBLT PolyData;
@@ -668,7 +723,386 @@ BOOL DrawScrollArrow(
 }
 
 
-#line 1149
+#line 770
+/***************************************************************************\
+* RealDrawFrameControl
+*
+* History:
+*   03-March-2001  Mohamed  Hooked this API and changed to Real*
+\***************************************************************************/
+
+BOOL RealDrawFrameControl(
+    HDC    hdc,
+    LPRECT lprc,
+    UINT   wType,
+    UINT   wState)
+{
+
+#line 785
+
+    RECT     rc;
+    HFONT    hFont;
+    HFONT    hOldFont;
+    BOOL     fRet = TRUE;
+    int      iOldBk;
+    int      c;
+    BOOL     fButton = FALSE;
+    LOGFONTW lfw;
+    int      iGraphicsModeOld = 0;
+    int      iOldTextAlign;
+
+    rc = *lprc;
+
+    /*
+     * If the hdc is mirrored then set it in GM_ADVANCED mode
+     * to enforce the text to be mirrored.
+     */
+    if (UserGetLayout(hdc) & LAYOUT_RTL) {
+        if (iGraphicsModeOld = UserSetGraphicsMode(hdc, GM_ADVANCED))
+        {
+            iOldTextAlign = UserGetTextAlign(hdc);
+            if ((iOldTextAlign & TA_CENTER) != TA_CENTER)
+            {
+                UserSetTextAlign(hdc, iOldTextAlign^TA_RIGHT);
+            }
+        }
+    }
+
+    /*
+     * Enforce monochrome/flat
+     */
+    if (gpsi->BitCount == 1)
+        wState |= DFCS_MONO;
+
+    if (wState & DFCS_MONO)
+        wState |= DFCS_FLAT;
+
+    if ((wType != DFC_MENU)
+            && (wType != DFC_POPUPMENU)
+            && ((wType != DFC_BUTTON) || (wState & DFCS_BUTTONPUSH))
+            && ((wType != DFC_SCROLL)
+                || !(wState & (DFCS_SCROLLSIZEGRIP | DFCS_SCROLLSIZEGRIPRIGHT))))
+    {
+        UINT wBorder = BF_ADJUST;
+
+        if (wType != DFC_SCROLL)
+            wBorder |= BF_SOFT;
+
+        UserAssert(DFCS_FLAT == BF_FLAT);
+        UserAssert(DFCS_MONO == BF_MONO);
+
+        wBorder |= (wState & (DFCS_FLAT | DFCS_MONO));
+
+        DrawPushButton(hdc, &rc, wState, wBorder);
+
+        if (wState & DFCS_ADJUSTRECT)
+            *lprc = rc;
+
+        fButton = TRUE;
+    }
+
+    iOldBk = UserSetBkMode(hdc, TRANSPARENT);
+    if (!iOldBk) {
+        /*
+         * return FALSE if the hdc is bogus
+         */
+        if (iGraphicsModeOld) {
+            UserSetGraphicsMode(hdc, iGraphicsModeOld);
+            UserSetTextAlign(hdc, iOldTextAlign);
+        }
+        return FALSE;
+    }
+
+    c = min(rc.right - rc.left, rc.bottom - rc.top);
+
+    if (c <= 0) {
+        if (iGraphicsModeOld){
+            UserSetGraphicsMode(hdc, iGraphicsModeOld);
+            UserSetTextAlign(hdc, iOldTextAlign);
+        }
+        return FALSE;
+    }
+
+    RtlZeroMemory(&lfw, sizeof(lfw));
+    lfw.lfHeight         = c;
+    lfw.lfWeight         = FW_NORMAL;
+    lfw.lfCharSet        = SYMBOL_CHARSET;
+    RtlCopyMemory(lfw.lfFaceName, L"Marlett", sizeof(L"Marlett"));
+    hFont = UserCreateFontIndirectW(&lfw);
+
+    hOldFont = UserSelectFont(hdc, hFont);
+
+    if (!fButton) {
+
+        if ((wType == DFC_MENU) || (wType == DFC_POPUPMENU)) {
+            if (wState & (DFCS_MENUARROWUP | DFCS_MENUARROWDOWN)) {
+                if (!(wState & DFCS_TRANSPARENT))  {
+                    POLYPATBLT ppbData;
+
+                    ppbData.x  = lprc->left;
+                    ppbData.y  = lprc->top;
+                    ppbData.cx = lprc->right - lprc->left;
+                    ppbData.cy = lprc->bottom - lprc->top;
+                    ppbData.BrClr.hbr = SYSHBR(MENU);
+                    UserPolyPatBlt(hdc, PATCOPY, &ppbData, 1, PPB_BRUSH);
+                }
+                DrawScrollArrow(hdc, &rc,
+                        (wState & (DFCS_HOT | DFCS_INACTIVE)) | ((wState & DFCS_MENUARROWUP) ? DFCS_SCROLLUP : DFCS_SCROLLDOWN));
+            } else {
+                DrawMenuMark(hdc, &rc, wType, wState);
+            }
+        } else if (wType == DFC_BUTTON) {
+            DrawBox(hdc, &rc, wState);
+        } else {  // wType == DFC_SCROLL
+            DrawGrip(hdc, lprc, wState);
+        }
+
+    } else if (wType == DFC_CAPTION) {
+        DrawIt(hdc, &rc, wState, GetCaptionChar(wState));
+    } else if (wType == DFC_SCROLL) {
+
+        DrawScrollArrow(hdc, &rc, wState);
+
+    } else if (wType != DFC_BUTTON) {
+
+        fRet = FALSE;
+    }
+
+    if (iGraphicsModeOld){
+        UserSetGraphicsMode(hdc, iGraphicsModeOld);
+        UserSetTextAlign(hdc, iOldTextAlign);
+    }
+
+    UserSetBkMode(hdc, iOldBk);
+    UserSelectFont(hdc, hOldFont);
+    UserDeleteObject(hFont);
+
+    return fRet;
+}
+
+/***************************************************************************\
+* DrawEdge
+*
+* Draws a 3D edge using 2 3D borders.  Adjusts interior rectangle if desired
+* And fills it if requested.
+*
+* Returns:
+*     FALSE if error
+*
+* History:
+* 30-Jan-1991 Laurabu   Created.
+\***************************************************************************/
+
+BOOL DrawEdge(
+    HDC    hdc,
+    LPRECT lprc,
+    UINT   edge,
+    UINT   flags)
+{
+    HBRUSH     hbrTL;
+    HBRUSH     hbrBR;
+    RECT       rc;
+    UINT       bdrType;
+    POLYPATBLT ppbData[4];
+    UINT       ppbCount;
+    BOOL       fResult = TRUE;
+
+    /*
+     * Enforce monochromicity and flatness
+     */
+    if (gpsi->BitCount == 1)
+        flags |= BF_MONO;
+
+    if (flags & BF_MONO)
+        flags |= BF_FLAT;
+
+    rc = *lprc;
+
+    /*
+     * Draw the border segment(s), and calculate the remaining space as we
+     * go.
+     */
+    if (bdrType = (edge & BDR_OUTER)) {
+
+DrawBorder:
+
+        /*
+         * Get brushes.  Note the symmetry between raised outer,
+         * sunken inner and sunken outer, raised inner.
+         */
+        if (flags & BF_FLAT) {
+
+            if (flags & BF_MONO)
+                hbrBR = (bdrType & BDR_OUTER) ? SYSHBR(WINDOWFRAME) : SYSHBR(WINDOW);
+            else
+                hbrBR = (bdrType & BDR_OUTER) ? SYSHBR(3DSHADOW) : SYSHBR(3DFACE);
+
+            hbrTL = hbrBR;
+
+        } else {
+
+            /*
+             * 5 == HILIGHT
+             * 4 == LIGHT
+             * 3 == FACE
+             * 2 == SHADOW
+             * 1 == DKSHADOW
+             */
+
+            switch (bdrType) {
+            /*
+             * +2 above surface
+             */
+            case BDR_RAISEDOUTER:
+                hbrTL = ((flags & BF_SOFT) ? SYSHBR(3DHILIGHT) : SYSHBR(3DLIGHT));
+                hbrBR = SYSHBR(3DDKSHADOW);     // 1
+                break;
+
+            /*
+             * +1 above surface
+             */
+            case BDR_RAISEDINNER:
+                hbrTL = ((flags & BF_SOFT) ? SYSHBR(3DLIGHT) : SYSHBR(3DHILIGHT));
+                hbrBR = SYSHBR(3DSHADOW);       // 2
+                break;
+
+            /*
+             * -1 below surface
+             */
+            case BDR_SUNKENOUTER:
+                hbrTL = ((flags & BF_SOFT) ? SYSHBR(3DDKSHADOW) : SYSHBR(3DSHADOW));
+                hbrBR = SYSHBR(3DHILIGHT);      // 5
+                break;
+
+            /*
+             * -2 below surface
+             */
+            case BDR_SUNKENINNER:
+                hbrTL = ((flags & BF_SOFT) ? SYSHBR(3DSHADOW) : SYSHBR(3DDKSHADOW));
+                hbrBR = SYSHBR(3DLIGHT);        // 4
+                break;
+
+            default:
+                return FALSE;
+            }
+        }
+
+        /*
+         * Draw the sides of the border.  NOTE THAT THE ALGORITHM FAVORS THE
+         * BOTTOM AND RIGHT SIDES, since the light source is assumed to be top
+         * left.  If we ever decide to let the user set the light source to a
+         * particular corner, then change this algorithm.
+         */
+        if (flags & BF_DIAGONAL) {
+
+            fResult = DrawDiagonal(hdc, &rc, hbrTL, hbrBR, flags);
+
+        } else {
+
+            /*
+             * reset ppbData index
+             */
+            ppbCount = 0;
+
+            /*
+             * Bottom Right edges
+             */
+                /*
+                 * Right
+                 */
+            if (flags & BF_RIGHT) {
+
+                rc.right -= SYSMETRTL(CXBORDER);
+
+                ppbData[ppbCount].x         = rc.right;
+                ppbData[ppbCount].y         = rc.top;
+                ppbData[ppbCount].cx        = SYSMETRTL(CXBORDER);
+                ppbData[ppbCount].cy        = rc.bottom - rc.top;
+                ppbData[ppbCount].BrClr.hbr = hbrBR;
+                ppbCount++;
+            }
+
+            /*
+             * Bottom
+             */
+            if (flags & BF_BOTTOM) {
+                rc.bottom -= SYSMETRTL(CYBORDER);
+
+                ppbData[ppbCount].x         = rc.left;
+                ppbData[ppbCount].y         = rc.bottom;
+                ppbData[ppbCount].cx        = rc.right - rc.left;
+                ppbData[ppbCount].cy        = SYSMETRTL(CYBORDER);
+                ppbData[ppbCount].BrClr.hbr = hbrBR;
+                ppbCount++;
+            }
+
+            /*
+             * Top Left edges
+             */
+            /*
+             * Left
+             */
+            if (flags & BF_LEFT) {
+                ppbData[ppbCount].x         = rc.left;
+                ppbData[ppbCount].y         = rc.top;
+                ppbData[ppbCount].cx        = SYSMETRTL(CXBORDER);
+                ppbData[ppbCount].cy        = rc.bottom - rc.top;
+                ppbData[ppbCount].BrClr.hbr = hbrTL;
+                ppbCount++;
+
+                rc.left += SYSMETRTL(CXBORDER);
+            }
+
+            /*
+             * Top
+             */
+            if (flags & BF_TOP) {
+                ppbData[ppbCount].x         = rc.left;
+                ppbData[ppbCount].y         = rc.top;
+                ppbData[ppbCount].cx        = rc.right - rc.left;
+                ppbData[ppbCount].cy        = SYSMETRTL(CYBORDER);
+                ppbData[ppbCount].BrClr.hbr = hbrTL;
+                ppbCount++;
+
+                rc.top += SYSMETRTL(CYBORDER);
+            }
+            /*
+             * Send all queued PatBlts to GDI in one go
+             */
+            fResult = UserPolyPatBlt(hdc,PATCOPY,&ppbData[0],ppbCount,PPB_BRUSH);
+        }
+    }
+
+    if (bdrType = (edge & BDR_INNER)) {
+        /*
+         * Strip this so the next time through, bdrType will be 0.
+         * Otherwise, we'll loop forever.
+         */
+        edge &= ~BDR_INNER;
+        goto DrawBorder;
+    }
+
+
+    /*
+     * Select old brush back in, if we changed it.
+     */
+
+    /*
+     * Fill the middle & clean up if asked
+     */
+    if (flags & BF_MIDDLE) {
+        if (flags & BF_DIAGONAL)
+            fResult = FillTriangle(hdc, &rc, ((flags & BF_MONO) ? (HBRUSH)SYSHBR(WINDOW) : (HBRUSH)SYSHBR(3DFACE)), flags);
+        else
+            fResult = FillRect(hdc, &rc, ((flags & BF_MONO) ? (HBRUSH)SYSHBR(WINDOW) : (HBRUSH)SYSHBR(3DFACE)));
+    }
+
+    if (flags & BF_ADJUST)
+        *lprc = rc;
+
+    return fResult;
+}
+
 /***************************************************************************\
 * DrawPushButton
 *
@@ -721,7 +1155,7 @@ VOID DrawPushButton(
 
     if (state & DFCS_CHECKED) {
 
-        if ((oemInfo.BitCount < 8) || (SYSRGBRTL(3DHILIGHT) == RGB(255,255,255))) {
+        if ((gpsi->BitCount < 8) || (SYSRGBRTL(3DHILIGHT) == RGB(255,255,255))) {
             hbrMiddle = KHBRUSH_TO_HBRUSH(ghbrGray);
             rgbBack = UserSetBkColor(hdc, SYSRGBRTL(3DHILIGHT));
             rgbFore = UserSetTextColor(hdc, SYSRGBRTL(3DFACE));
