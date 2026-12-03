@@ -135,3 +135,117 @@ review; completion stays6/237, not7. No product/source change or runtime claim.
 [P4 cmdexec review](cmdexec-first-principles.md) and [receipt](p4-result.json): delivered7/237files,45initial points; cumulative reduction3points/8lines. Current global1806points/33088lines. Next cmdkeyb.c.
 
 [P5 files8-10](p5-review.md) and [receipt](p5-result.json):10/237reviewed,54initial points; unchanged product, global1806/33088. Next demgset.c.
+
+## File11: demgset.c
+
+X00106-X00109:4points/27lines unchanged, delta0/0. Current hash matches the
+P4 census; fixed XP blob reread. No source, #error or #line modifications.
+
+The root-specific registry view preserves BootDir selection. The filesystem
+padding correction is a direct original defect: the loop tests FileSystemType[i]
+but XP writes VolumeID[i]. With an NTFS name and a nonblank label this damages
+the label while leaving NULs in the fixed-width filesystem field. Writing the
+tested field is the single-token correction; tests are not its premise.
+
+The directory registration is a modern VMM integration boundary: INSIGNIA's
+operation6 feeds _AddInstanceItem with a guest linear CDS address and sizeof(CDS).
+The original DOSWOWDATA layout stays in C; B retains its numeric location and
+validates host/memory epochs before calling the C reader. That reader uses
+logical SAS copies, not arithmetic on a host pointer. The existing original
+demlfn DosWowData.lpCDSBuffer is not an equivalent guest address: FETCHVDMADDR
+converts the far pointer through GetVDMAddr. Reversing an arbitrary physical
+backing pointer would not preserve guest logical page identity.
+
+Notification order clarified: msinit.asm line349 passes DS:SI at
+SVC_DEMSETDTALOCATION, dispatched to demSetDTALocation, where the numeric
+registration is added. Later msinit patches the DOSWOWDATA segment fields and
+calls SVC_SETDOSVARLOCATION (line1225), dispatched to demSetDosVarLocation.
+The integration reader obtains lpCDSBuffer on demand after these guest writes.
+The two SVCs are distinct; the old short rationale must not imply the second
+one performs the added registration. Original guest bytes remain untouched.
+
+Review11/237files,58initial points;226files not yet reviewed. This file's
+documentation awaits the next batch commit. Delivered review remains10files.
+Cumulative delivered mirror reduction3points/8lines; global1806/33088 unchanged.
+Next DIR file: demhndl.c. No new product test is claimed for this unchanged file.
+
+## File12: demhndl.c
+
+X00110-X00122 remain13points/54lines, delta0/0. The required invariant is
+that a guest logical byte range and a contiguous host I/O buffer denote the
+same bytes. GetVDMAddr/Sim32pGetVDMPointer resolves the first byte only; adjacent
+guest pages need not have adjacent physical backing. The prior real CCPU
+low-page counterexample in s23-command-lines-review.md demonstrates that
+distinction independently of the current lease implementation.
+
+Read acquisition preserves bytes outside a short read; success commits through
+logical SAS, while failed reads discard without writeback before the original
+BROKEN_PIPE/EOF and extended-error handling. Failed acquisition initializes the
+lease for safe cleanup. Write acquisition supplies the contiguous input and all
+seek/truncate, disk-full, normal and failure exits release it. Cleanup is a
+consequence of that ownership, not a separate proof that capture is necessary.
+The context lookup uses thread-local storage directly; no speculative last-error
+repair was added. Original extended-error writes remain intact. No source,
+#error or #line changes; existing mapping correction is not a retention reason.
+
+Local review12/237files,71initial points;225files remain. Delivered review is
+still10files until this documentation batch is committed. Cumulative delivered
+reduction3points/8lines; global1806points/33088lines unchanged. No new runtime
+verification is claimed. Next DIR file is demlfn.c.
+
+## Files13-14: demlfn.c / demlfn.h
+
+X08220 is1point/6lines; X00127 is1point/2lines. The actual chain is WOW wdos
+providers -> wkman WOWLFNINIT -> demWOWLFNInit storage -> directory calls.
+The source conversion pointer separately targets RtlAnsiStringToUnicodeString
+or RtlOemStringToUnicodeString, while the reverse-conversion wrappers are local
+DEM functions. Existing object evidence distinguishes stdcall @12 imports from
+cdecl wrappers. Current generated build.ninja confirms DEM uses default cdecl
+and the wdos provider uses /Gz. The two-argument WOW calls must therefore agree
+on callee cleanup, independently of whether a particular compiler diagnoses the
+assignment. Reuse the existing doswow.h types; no added wrapper or state.
+
+A whole-unit /Gz change is not an equivalent restoration: it changes the
+unannotated DEM function declarations/definitions and CCPU accessor declarations
+as well as these callbacks. The file uses getDX/getAL/getBX and setAX/setCF;
+CPU declarations in cpu4gen.h remain unannotated, while the source conversion
+targets have their independent NTDLL ABI. Changing the producer/consumer ABI
+graph to remove four local type annotations is not a smaller boundary repair.
+The three zero/nonzero-argument callback slots retain their published types;
+the zero-argument slot has no argument-stack imbalance but must still agree with
+WOWLFNINIT's declared function type. Do not claim a runtime crash for that slot.
+
+Both files match the recorded current hashes and fixed XP raw objects, reread
+in build/t485-s27/demlfn-identities.json. Raw and nonexcluded differences agree;
+neither file has an exclusion. No source, #error or #line change. Delta0/0 for
+each file. Local review14/237files,73initial points;223files remain. Delivered
+review10files, cumulative delivered reduction3points/8lines, global1806/33088.
+No new runtime verification is claimed for this unchanged-source review.
+
+## File15: demsrch.c
+
+X00130/X00131/X00138-X00140 remain5points/19lines, delta0/0. Original
+DemHeartBeat and CloseOldestFileFindBuffer reclaim active enumeration buffers.
+FileFindLast can exhaust the underlying query before the buffer is consumed;
+FileFindClose must not leave that terminal status suppressing reopening when
+FindBufferNext still exists. Other errors are not converted to success.
+
+Original FileFindReset's slow path searches the last returned name and index;
+its own warning identifies failure when that anchor was deleted. This is a
+semantic consequence of discarding the buffer, not a test-only expectation.
+The retained bounded hint records the first unconsumed name/index before free.
+DemFindRestartHint restarts the same directory handle and returns that entry
+unconsumed only on an exact index/name match. Missing/deleted hints and real
+query errors still fail. The original enumeration, reclamation and cleanup
+remain the owners; no extra retained handle or parallel search state machine.
+
+The production-including directory reset test exercises deleted anchors,
+deleted successors, double close and resource counts with real directory APIs.
+Its existing115 assertions and published DOS/WOW LFN results are supporting
+evidence, not the premise. No new runtime result is claimed. Source hash and
+pinned XP object rechecked; no #error or #line change.
+
+[P6 receipt](p6-result.json):15/237files,78/1809initial points reviewed;
+222files remain. This batch changes documentation only. Actual mirror delta0/0;
+cumulative restored3points/8lines; global1806points/33088lines. Next DIR file:
+dpmi32/data.c. Product build/publication/tests are unchanged P4 evidence.

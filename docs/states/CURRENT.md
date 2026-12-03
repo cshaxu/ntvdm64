@@ -42,7 +42,10 @@ P4 cached full build0, dual26 and capture169/launch74 assertions passed; real
 COMMAND -> native EDIT -> CMD -> DOS return passed on the published package
 9C6DE7C9-4603-46E0-A582-05E244C3F593. No Full rerun;4 production files changed
 since S26 P47 Full33/33. Failed fixture/tool invocation attempts are preserved.
-Next DIR file: dos/dem/demgset.c. Other sessions' addon/tools changes preserved.
+P6 documents review15/237files and78initial points;222files remain.
+demgset4/27,demhndl13/54,demlfn.c1/6,demlfn.h1/2,demsrch5/19 unchanged.
+Notification ordering, logical range, mixed ABI and enumeration restart evidence
+recorded. Next DIR file: dpmi32/data.c. Other sessions' changes preserved.
 O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
 require classification before action.
 [P5 review](../etc/evidence/t485-s27/p5-review.md),

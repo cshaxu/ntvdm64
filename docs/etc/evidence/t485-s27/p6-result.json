@@ -1,0 +1,114 @@
+{
+  "batch": "T485 S27 P6",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/dem/demgset.c",
+      "ids": [
+        "X00106",
+        "X00107",
+        "X00108",
+        "X00109"
+      ],
+      "sha256": "5775227472f35e4384afde9cf4281a70081317a0abcfa6988d6db5b605c6baf5",
+      "original_blob": "3d93465b80f86cac35a3b820c9d16577ca763d16",
+      "original_sha256": "84b5c72bd8cd7a36ee3567262d9b043745a26ff6d73189269e0c9a3d9fbf67d1",
+      "points_before": 4,
+      "points_after": 4,
+      "lines_before": 27,
+      "lines_after": 27
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demhndl.c",
+      "ids": [
+        "X00110",
+        "X00111",
+        "X00112",
+        "X00113",
+        "X00114",
+        "X00115",
+        "X00116",
+        "X00117",
+        "X00118",
+        "X00119",
+        "X00120",
+        "X00121",
+        "X00122"
+      ],
+      "sha256": "0421194b7ea8c9c44a6a28831685f61ac88bf31e5ad43d6fb40cdd0e8565b63c",
+      "original_blob": "76259e7f80d39a4d20c169c1cc8a0244463a931e",
+      "original_sha256": "462da2100f0a8db2271e1156fed7367f1642ee2ab830459bb6b00cfd286864d2",
+      "points_before": 13,
+      "points_after": 13,
+      "lines_before": 54,
+      "lines_after": 54
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.c",
+      "ids": [
+        "X08220"
+      ],
+      "sha256": "b1dd2babde9bba729c7653482a22c25e9dd00d22df366decff44667f3db1398b",
+      "original_blob": "ce344ab413db946c9a02908a1468b25ec69c6458",
+      "original_sha256": "afb0a9b4fadadcebceab92d485e81cf55dbd65daa4256c4cdabdac00afb660e2",
+      "points_before": 1,
+      "points_after": 1,
+      "lines_before": 6,
+      "lines_after": 6
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.h",
+      "ids": [
+        "X00127"
+      ],
+      "sha256": "c76518c83f6d0b9d97d4c6e4808c08cdfd1a0e1660b185576bb6d302abdf78ee",
+      "original_blob": "0bc515eea516615736e03b9f94411bca4ba70f39",
+      "original_sha256": "4f1acb1bb35a0e1273fb8dd17f409a84dc928c109d8af0145147398743a5e9b4",
+      "points_before": 1,
+      "points_after": 1,
+      "lines_before": 2,
+      "lines_after": 2
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demsrch.c",
+      "ids": [
+        "X00130",
+        "X00131",
+        "X00138",
+        "X00139",
+        "X00140"
+      ],
+      "sha256": "619c152ef2e6094f6c4e646128d729b804dae654d78dd7fafc3113a7e3fee480",
+      "original_blob": "b420fd2cc504a85d01175956f8162588d41c6a14",
+      "original_sha256": "0a67c413fa8f49e308af3af3cbda81c91b0280fdbc333f5b5d622113c06c50a2",
+      "points_before": 5,
+      "points_after": 5,
+      "lines_before": 19,
+      "lines_after": 19
+    }
+  ],
+  "source_changes": false,
+  "reviewed_files": 15,
+  "total_files": 237,
+  "remaining_files": 222,
+  "reviewed_initial_points": 78,
+  "initial_total_points": 1809,
+  "cumulative_reduction": {
+    "points": 3,
+    "lines": 8
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 869,
+    "nonerror_identical": 1170,
+    "different": 237,
+    "points": 1806,
+    "lines": 33088,
+    "removed": 26738,
+    "added": 6350
+  },
+  "delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "verification": "Raw pinned objects and current hashes verified; no product changes, reuse P4 delivery, no repeated product build/tests."
+}
