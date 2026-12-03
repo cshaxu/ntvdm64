@@ -11,12 +11,16 @@
 * 29-DEC-93 NanduriR      shared user32/user16 code.
 \***************************************************************************/
 
-#include "../inc/wow.h"
+#include "wow.h"
 
 
 #ifdef _USERK_
 #error Excluded original USER kernel provider
-#line 24
+
+
+
+
+
 #else
     #define CHECK_RESTRICTED()                                              \
         if (pci && (pci->dwTIFlags & TIF_RESTRICTED) && pobj) {             \
@@ -30,7 +34,18 @@
 
 #ifdef _USERK_
 #error Excluded original USER kernel provider
-#line 49
+
+
+
+
+
+
+
+
+
+
+
+
 #else
     #define GET_CURRENT_CLIENTINFO()                            \
         pci = GetClientInfo();
@@ -45,7 +60,17 @@
 
 #ifdef _USERK_
 #error Excluded original USER kernel provider
-#line 74
+
+
+
+
+
+
+
+
+
+
+
 #else
 
 #define DESKTOPVALIDATE(pci, pobj)                              \
@@ -85,7 +110,17 @@
 
 #ifdef _USERK_
 #error Excluded original USER kernel provider
-#line 124
+
+
+
+
+
+
+
+
+
+
+
 #endif
 
 #define ValidateSharedHandleMacro(pobj, h, bType) \
@@ -112,7 +147,131 @@
 * 01-22-92 ScottLu      Created.
 \***************************************************************************/
 
-#line 471
+#line 234
+
+/***************************************************************************\
+* HMValidateHandleNoSecure
+*
+* This routine validates a handle manager handle.
+*
+* 01-22-92 ScottLu      Created.
+\***************************************************************************/
+#line 277
+
+#if defined(_USERK_)
+PVOID FASTCALL HMValidateCatHandleNoSecure(
+    HANDLE h,
+    BYTE bType)
+{
+    PVOID       pobj = NULL;
+    PCLIENTINFO pci;
+
+    GET_CURRENT_CLIENTINFO();
+
+    /*
+     * Object can't be located in shared memory.
+     */
+    UserAssert(bType != TYPE_MONITOR);
+
+    /*
+     * Validation macro.
+     */
+    ValidateCatHandleMacro(pci, pobj, h, bType);
+
+    return pobj;
+}
+PVOID FASTCALL HMValidateCatHandleNoSecureCCX(
+    HANDLE h,
+    BYTE bType,
+    PCLIENTINFO ccxPci)
+{
+    PVOID       pobj = NULL;
+
+    /*
+     * Object can't be located in shared memory.
+     */
+    UserAssert(bType != TYPE_MONITOR);
+
+    /*
+     * Validation macro.
+     */
+    ValidateCatHandleMacroCcx(ccxPci, pobj, h, bType);
+
+    return pobj;
+}
+
+PVOID FASTCALL HMValidateCatHandleNoRip(
+    HANDLE h,
+    BYTE bType)
+{
+    PVOID       pobj = NULL;
+    PCLIENTINFO pci;
+
+    /*
+     * This is the fastest way way to do validation, because
+     *  unlike HMValidateHandle, this function doesn't set the
+     *  last error.
+     *
+     * Validation macro. Falls through if the handle is invalid.
+     */
+
+    GET_CURRENT_CLIENTINFO();
+
+    /*
+     * Object can't be located in shared memory.
+     */
+    UserAssert(bType != TYPE_MONITOR);
+
+    ValidateCatHandleMacro(pci, pobj, h, bType);
+
+    /*
+     * check for secure process
+     */
+    CHECK_RESTRICTED();
+
+    return pobj;
+}
+#endif
+
+#line 384
+
+#if DBG != 0 && !defined(_USERK_)
+/*
+ * HMValidateHandleNoDesktop is a debug-client-side only function
+ *  used to verify a given handle without calling DESKTOPVALIDATE.
+ * If the handle is valid, it returns the object's kernel pointer
+ *  which can be used as a BOOL value only.
+ * Use this function to verify handles for which corresponding phe->phead
+ *  is a pool allocation (as opposed to desktop-heap allocations).
+ */
+KERNEL_PVOID FASTCALL HMValidateHandleNoDesktop(
+    HANDLE h,
+    BYTE bType)
+{
+    KERNEL_PVOID pobj = NULL;
+
+    StartValidateHandleMacro(h)
+    BeginTypeValidateHandleMacro(pobj, bType)
+    EndTypeValidateHandleMacro
+    EndValidateHandleMacro
+    return pobj;
+}
+#endif
+
+
+/***************************************************************************\
+* HMValidateSharedHandle
+*
+* This routine validates a handle manager handle allocated in
+* shared memory.
+*
+* History:
+* 02-Apr-1997 adams     Created.
+\***************************************************************************/
+
+#line 469
+
+
 /*
  * Switch back to default optimization.
  */
@@ -667,3 +826,54 @@ VOID _ScreenToClient(
 * 03/24/96  GerardoB        Moved to rtl and added *Valid stuff.
 * 01-30-91  DavidPe         Created.
 \***************************************************************************/
+PHOOK PhkNextValid(PHOOK phk)
+{
+
+#if DBG
+    int iHook = phk->iHook;
+#ifdef _USERK_
+    CheckCritInShared();
+#endif
+#endif
+
+    do {
+        /*
+         * If this hook is marked as destroyed, it must be either
+         *  locked or we should be in the process of destroying it
+         */
+        UserAssert(!(phk->flags & HF_DESTROYED)
+                    || (((PHEAD)phk)->cLockObj != 0)
+                    || (phk->flags & HF_INCHECKWHF));
+        /*
+         * Get the next hook
+         */
+        if (phk->phkNext != NULL) {
+            phk = REBASEALWAYS(phk, phkNext);
+        } else if (!(phk->flags & HF_GLOBAL)) {
+#ifdef _USERK_
+            phk = PtiCurrent()->pDeskInfo->aphkStart[phk->iHook + 1];
+#else
+            PCLIENTINFO pci = GetClientInfo();
+            phk = pci->pDeskInfo->aphkStart[phk->iHook + 1];
+            /*
+             * If it found a pointer, rebase it.
+             */
+            if (phk != NULL) {
+                (KPBYTE)phk -= pci->ulClientDelta;
+            }
+#endif
+            UserAssert((phk == NULL) || (phk->flags & HF_GLOBAL));
+        } else {
+            return NULL;
+        }
+        /*
+         * If destroyed, keep looking.
+         */
+    } while ((phk != NULL) && (phk->flags & HF_DESTROYED));
+
+#ifdef _USERK_
+    DbgValidateHooks(phk, iHook);
+#endif
+
+    return phk;
+}

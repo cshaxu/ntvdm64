@@ -3024,3 +3024,6 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 P45 USER runtime audit](evidence/t485-s26/p45-result.json) records text, relationship and nonclient boundaries.
 
 P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-review.md), [help-rtl-review.md](evidence/t485-s26/help-rtl-review.md), [text-rtl-review.md](evidence/t485-s26/text-rtl-review.md), [userrtl-review.md](evidence/t485-s26/userrtl-review.md), [winmgr-review.md](evidence/t485-s26/winmgr-review.md).
+
+[WOW rtl review](evidence/t485-s26/wow-rtl-review.md).
+[S26 P46 WOW unit restoration](evidence/t485-s26/p46-result.json) records native handle ownership and recovered original units.

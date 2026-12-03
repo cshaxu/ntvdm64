@@ -1,0 +1,121 @@
+{
+  "batch": "T485 S26 P46",
+  "status": "Build, dual publication and targeted acceptance passed; commit/push recorded by Git history",
+  "packageId": "2E59986F-6F53-4CD6-AD4E-D74DD0827473",
+  "files": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/wow.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/rtl/wow.c",
+      "original_blob": "f41bc305fe60cec39e1cd7859c801ef31b859433",
+      "original_sha256": "95e5df332b25cdf4ad02158e82a00dcadcf4d618b369dca3bf5b3155eee00f10",
+      "current_sha256": "8ac6b0e8e8a2176bc1c2f01ca01d409004a44d8305716917b2d157421c93fd20",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 11,
+      "raw_lines": 278,
+      "nonerror_points": 4,
+      "nonerror_lines": 204,
+      "exclusions": 4,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1809,
+    "lines": 33109,
+    "removed": 26751,
+    "added": 6358,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -3,
+      "lines": -175,
+      "removed": -173,
+      "added": -2
+    },
+    "method": "All3153 registered hashes checked; rtl/wow raw-byte census replaces P45 entries; exact CSV fields validated."
+  },
+  "progress": {
+    "reviewed": 98,
+    "delivered": 98,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 879,
+    "replacementRows": 38,
+    "unreviewedRows": 2,
+    "wholeRestored": 477,
+    "localRestored": 0,
+    "pendingDecisions": 435,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 443,
+    "actualReducedLines": 6258
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "controls": [
+      {
+        "name": "wow_button_drawing_fixture",
+        "exit": 0,
+        "sha256": "2AC15EBE7EC719027C92DC06D9AFC99217CE32539EE43F1BF1E276BA35EBBEB3"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "exit": 0,
+        "sha256": "ABB2603E2141B25D6E78C3CD2C9FEEB18F9B0FEE79DD3094ECB4DD041ED7FB2F"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "exit": 0,
+        "sha256": "9B29AACE5E343B084610701A8F584119FAA8D297157CDB3C0478FDE24B0F9736"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "exit": 0,
+        "sha256": "DFFAF15338633D3183F74D51F5679BA2A7CF79D05AAD15782F20DFA1889F3827"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "exit": 0,
+        "sha256": "D9D6B2BE3D10EE342C0BF48D23F5B3752A4E342F8F7D1DCE42A62ED0176F40A4"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "exit": 0,
+        "sha256": "36AB1E29B0722BE72E21595DE670CE128259E0329E73376E6C962974BC1F2B49"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "attempts": [],
+  "full": "Not rerun; follows all99 files.",
+  "guest": "1746 source files unchanged; no guest rebuild.",
+  "evidenceHashes": {
+    "build.log": "bbaabdd592998fe1a1b761f97d6bca87b889bdbd604520b79dd5d3d7736378b0",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "6e6ba70c0fb8b30054662c9d74ef9509fd2ad88c08e07786e09f81a9a35c6794",
+    "controls-build.log": "4142aaad0168b379c8bc90f4d206497c3a3150ef6266be85e5a949442b75bcbf",
+    "controls-results.json": "d57acfd25434b8ff9f4163d42580ef7c24e5f6536bfed724e6abbfb36eacaf66",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "wow-original-units.log": "a773006849477b15f7a9420ce51eb74657d17c03ba34533d2cc373413f7efe22",
+    "wow-original-include.log": "69cb73f3d18f892a5a6c91f854c4a300a03acc9d43edac1018b94259bb361325",
+    "wow-include-order.log": "e4e0d83362ce3e2d083b7fb10b310d4c26970fcb1b9e2ec21822695401b4e2b6",
+    "wow-line-mapping.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "source-identity.json": "5dcba51d12367620681ec2a6bc2aabca52ac9b88bfb2dcf64a0252f3a5521639",
+    "csv-contract.json": "046a1950cb08428796dfae98bc68a87d7d2d5d291b6e003b2c3f26b85ba1c8dd",
+    "source-census-summary.json": "b4e76c4f9649114c79b360f87fb71cc27ecb8b551743d026fccb31020f8886da"
+  }
+}

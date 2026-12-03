@@ -125,7 +125,7 @@ control_unit(fill_window_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/w
 control_unit(native_controls "${NTVDM_REPO}/src/compat/wow_native_controls.c" "")
 control_unit(native_environment "${NTVDM_REPO}/src/compat/wow_native_environment.c" "")
 control_unit(view_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_edit_view_fixture.c" "/Gy /I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-view\"")
-control_unit(view_wow "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/wow.c" "/Gy /I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-view\" /FIprecomp.h")
+control_unit(view_wow "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/wow.c" "/I \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/inc\" /Gy /I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-view\" /FIprecomp.h")
 control_unit(view_winmgr "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/winmgr.c" "/Gy /I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-view\"")
 control_unit(view_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/winmgrc.c" "/Gy /I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-view\"")
 control_unit(original_editec "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c" "/DWOW_ORIGINAL_EDIT_CLIENT /I \"${NTVDM_REPO}/src/compat/include/control-client\"")
