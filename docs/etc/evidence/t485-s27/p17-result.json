@@ -1,0 +1,1875 @@
+{
+  "batch": "T485 S27 P17",
+  "status": "compiled, dual-published and targeted tests passed; commit pending",
+  "baseline": "ab874ed56abf29647958bcaf4c53eefbb888caf3",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "current_sha256": "92216726210efc86bcef8468b8c83957445f2b0fc24170104338eece69651799",
+      "before_points": 63,
+      "before_lines": 136,
+      "after_points": 28,
+      "after_lines": 62,
+      "raw_points": 28,
+      "raw_lines": 62
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "current_sha256": "77b08a47e90ab64182118de473a1b7f0c921585a5a92acc0454a3b773d542644",
+      "before_points": 25,
+      "before_lines": 50,
+      "after_points": 0,
+      "after_lines": 0,
+      "raw_points": 0,
+      "raw_lines": 0
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid004.c",
+      "current_sha256": "bcbbdec8d1154a3696d174c7fcd9f0b955522ad8b56f6ac3f4bf263e79ea106d",
+      "before_points": 3,
+      "before_lines": 6,
+      "after_points": 3,
+      "after_lines": 6,
+      "raw_points": 3,
+      "raw_lines": 6
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "current_sha256": "ccf2d683bde3b45441fa598ae98cf72b20de397cf75174274c703666df25e66a",
+      "before_points": 3,
+      "before_lines": 8,
+      "after_points": 3,
+      "after_lines": 8,
+      "raw_points": 3,
+      "raw_lines": 8
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "current_sha256": "8a5f2d3b43fe8bbc29fc9e51c2faeffe5162fc75c2758f4e512ba806d908f0d9",
+      "before_points": 8,
+      "before_lines": 24,
+      "after_points": 8,
+      "after_lines": 24,
+      "raw_points": 8,
+      "raw_lines": 24
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "current_sha256": "74696db0641d8dbc2fa2aab01193f88fc294ba02bcc323a8e912488707aa05ed",
+      "before_points": 5,
+      "before_lines": 16,
+      "after_points": 5,
+      "after_lines": 16,
+      "raw_points": 5,
+      "raw_lines": 16
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid019.c",
+      "current_sha256": "c763b216c1caef24611efb43faa133423d47a193bf700a870e99ec0c2c125f6c",
+      "before_points": 3,
+      "before_lines": 6,
+      "after_points": 3,
+      "after_lines": 6,
+      "raw_points": 3,
+      "raw_lines": 6
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/dos/emm_mngr.c",
+      "current_sha256": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+      "before_points": 1,
+      "before_lines": 3,
+      "after_points": 1,
+      "after_lines": 3,
+      "raw_points": 76,
+      "raw_lines": 601
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/gvi.h",
+      "current_sha256": "36b4198772d6f6cc5e826deba7c2105dd4b5b948a576d4d38598cd7213c4fcd7",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 1,
+      "after_lines": 2,
+      "raw_points": 46,
+      "raw_lines": 636
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/ica.h",
+      "current_sha256": "cd4a8cc73a818daf08d3accedd9ce6d355df97000916b71aa72998d06c808f72",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 1,
+      "after_lines": 2,
+      "raw_points": 19,
+      "raw_lines": 200
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/mouse_io.h",
+      "current_sha256": "67d6f42ef9add2a4e7a2699c7ebab43e758791a2ef7dd15b528f1bf6a274b2e2",
+      "before_points": 2,
+      "before_lines": 6,
+      "after_points": 2,
+      "after_lines": 6,
+      "raw_points": 20,
+      "raw_lines": 42
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/sas.h",
+      "current_sha256": "290177544981941afd0c8a65901f9b565f1674d39b662203f450b84fc8f0f944",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 1,
+      "after_lines": 2,
+      "raw_points": 66,
+      "raw_lines": 1132
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/sndblst.h",
+      "current_sha256": "5637a6693811c0f524432c153ef759a481f0274c7bbe19a3770688046233287e",
+      "before_points": 1,
+      "before_lines": 1,
+      "after_points": 1,
+      "after_lines": 1,
+      "raw_points": 1,
+      "raw_lines": 1
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/inc/timeval.h",
+      "current_sha256": "cf66700e95057c96250be97ea9568e8107dcfcfa71689c6a3c66948a1e9f786c",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 1,
+      "after_lines": 2,
+      "raw_points": 3,
+      "raw_lines": 28
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/keyba.c",
+      "current_sha256": "03e00c8aa7daa166acb8d63708bf9b2e7ac0593dce2fcf5b708a0406231816d5",
+      "before_points": 24,
+      "before_lines": 81,
+      "after_points": 24,
+      "after_lines": 81,
+      "raw_points": 184,
+      "raw_lines": 1975
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/keybd_io.c",
+      "current_sha256": "6ef873c75aab17c930d9c9c33eb71a49ed998ec3ccceb5a4f20bb1bf12fb8bfa",
+      "before_points": 3,
+      "before_lines": 11,
+      "after_points": 3,
+      "after_lines": 11,
+      "raw_points": 77,
+      "raw_lines": 1011
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c",
+      "current_sha256": "74fa374d1ffa5535dc638c15debc6159f419636006a187fdeecbdba52c5bfe27",
+      "before_points": 46,
+      "before_lines": 193,
+      "after_points": 46,
+      "after_lines": 193,
+      "raw_points": 191,
+      "raw_lines": 1787
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/main.c",
+      "current_sha256": "8c783a3b9dbc43b9cbd32e418755f39a32518091a3b26cb1d5b9a55e60e5d64a",
+      "before_points": 1,
+      "before_lines": 7,
+      "after_points": 1,
+      "after_lines": 7,
+      "raw_points": 38,
+      "raw_lines": 151
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/terminat.c",
+      "current_sha256": "66d7b5c68499026fcfa044f9488ccac419eb48e008983a438770e0ddf6abc23e",
+      "before_points": 1,
+      "before_lines": 3,
+      "after_points": 1,
+      "after_lines": 3,
+      "raw_points": 15,
+      "raw_lines": 51
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/ica.c",
+      "current_sha256": "0c45f564efd323256eb72261180f520726c732d3bb53762b87e8d479715ae3e7",
+      "before_points": 3,
+      "before_lines": 13,
+      "after_points": 3,
+      "after_lines": 13,
+      "raw_points": 167,
+      "raw_lines": 1743
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/cga.c",
+      "current_sha256": "d5eb7a44b57d29da4f11927cb9f5d471580419e5dac0737cbddab7a34ab72307",
+      "before_points": 1,
+      "before_lines": 3,
+      "after_points": 0,
+      "after_lines": 0,
+      "raw_points": 32,
+      "raw_lines": 538
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "current_sha256": "e7886b042955afc70fa4fd5663f36a5219a720570c8eb6a2f8ba47102b9250c0",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 0,
+      "after_lines": 0,
+      "raw_points": 67,
+      "raw_lines": 1170
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "current_sha256": "b4ba1ebaa90a5612e7f48375cee70f1e5343d48633bef31269634ba8412f65dc",
+      "before_points": 1,
+      "before_lines": 8,
+      "after_points": 1,
+      "after_lines": 3,
+      "raw_points": 49,
+      "raw_lines": 625
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_vide.c",
+      "current_sha256": "6b82190ebdaec66fbea807e0475d0841b14d0aada82a35bcc551cf08aec11cd9",
+      "before_points": 1,
+      "before_lines": 13,
+      "after_points": 1,
+      "after_lines": 13,
+      "raw_points": 53,
+      "raw_lines": 699
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "current_sha256": "dc382e01a05f36768d6d3ad4d8234299a28bb10c7d6fed754c775f51a2f5c96c",
+      "before_points": 1,
+      "before_lines": 4,
+      "after_points": 0,
+      "after_lines": 0,
+      "raw_points": 64,
+      "raw_lines": 554
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egawrtm0.c",
+      "current_sha256": "1b3bae981cd3a6fe7d9f9041867f30298069459b8c03a62a6496ad07581e022c",
+      "before_points": 4,
+      "before_lines": 8,
+      "after_points": 4,
+      "after_lines": 8,
+      "raw_points": 27,
+      "raw_lines": 144
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+      "current_sha256": "954a907993c44e75e1589a5fd6fc6497dc22325d758cfc8c2ced258b7af84cb3",
+      "before_points": 10,
+      "before_lines": 20,
+      "after_points": 10,
+      "after_lines": 20,
+      "raw_points": 28,
+      "raw_lines": 152
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gfx_updt.c",
+      "current_sha256": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59",
+      "before_points": 58,
+      "before_lines": 138,
+      "after_points": 58,
+      "after_lines": 138,
+      "raw_points": 234,
+      "raw_lines": 5196
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/v7_ports.c",
+      "current_sha256": "b65977a40aa87e44ab0ae1fd01961e954c299ac0ee9312534d672b6a2395e8b1",
+      "before_points": 1,
+      "before_lines": 2,
+      "after_points": 1,
+      "after_lines": 2,
+      "raw_points": 2,
+      "raw_lines": 14
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/v7_video.c",
+      "current_sha256": "0d629a3557d65eeebaa52042763955888b87142b263d43ab6232a217c932f910",
+      "before_points": 2,
+      "before_lines": 4,
+      "after_points": 2,
+      "after_lines": 4,
+      "raw_points": 6,
+      "raw_lines": 24
+    }
+  ],
+  "restored_records": [
+    {
+      "stable_id": "X01759",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01759",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "827",
+        "current_line": "827",
+        "removed": "2",
+        "added": "2",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Nested generated readers must restore their caller local allocation. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01760",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01760",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "881",
+        "current_line": "881",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Return four consecutive CPU-address bytes in little-endian order, preserving final-byte VGA latches.; Original second word address is a+4, omitting bytes2/3; word helper takes CPU addresses, not backing-store offsets. Single-line restoration fails all16 dword cases;16 word controls pass.; One constant 4->2; minimal nonzero line diff. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01761",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01761",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "894",
+        "current_line": "894",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Return four consecutive CPU-address bytes in little-endian order, preserving final-byte VGA latches.; Original saves first word to LocalIUH+2, then extracts into r20 and overwrites its low word from r2, but returns LocalIUH+2 without storing second word. Single-point original restoration fails all16 dword cases; word controls pass.; Compose directly into LocalIUH+2 on original line894 and restore original line895 scratch assignment. Retains original generated structure, no helper or additional state. Actual ev_glue d_read caller returns only jccc_parm1/r2; r20 is generated scratch. Current first line and local-store second line replaced with one changed line and one exact original line. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01762",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01762",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "935",
+        "current_line": "935",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: CHAIN2 string reads must visit sequential CPU byte addresses in the shared planar backing store.; Odd CPU address advances7 storage bytes to next even address under physical4*(address&~1)+(address&1). Original stride3 assumes compact storage. Cross-mode necessity evidence is r0502-chain2-byte-address-review.json.; Single remaining stride constant substitution; no new shim or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01763",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01763",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "950",
+        "current_line": "950",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: The compact original shift2 maps the pair index to4-byte groups; shared planes require8-byte spacing to preserve physical A0 across access modes.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01764",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01764",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "955",
+        "current_line": "955",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Dropping original CPU address bit0 selects even lane when the requested start is odd. Shifted pair index alone cannot identify both byte lanes.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01765",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01765",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "975",
+        "current_line": "975",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Reverse-destination loop still advances source CPU addresses; stride alternation must be1/7. Original XOR2 produces5/3 from7/1 and selects wrong source bytes.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01766",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01766",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1000",
+        "current_line": "1000",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Forward-destination loop advances same sequential source addresses; original XOR2 fails for the same1/7 stride reason as R0512.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01767",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01767",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1010",
+        "current_line": "1010",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: After final source byte, cursor-1 must align to the8-byte odd/even physical cell. Original mask-4 selects the unused second half after an odd last byte, loading wrong final latches.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01768",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01768",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1412",
+        "current_line": "1412",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Dword reader returns four consecutive CPU bytes and final-byte VGA latches.; Only line1412 restored from2 to8;32/32 dword cases fail in returned high word and final latches.32/32 word controls still pass. Current64/64 pass across8addresses and4read planes.; Single constant substitution8->2; replacing original word helper or adding adapter would expand scope/complexity. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 824,
+        "current_start": 824,
+        "length": 739
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01778",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01778",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1682",
+        "current_line": "1682",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original offset selects high byte of shared colour_comp instead of low byte on little-endian x86. Real updater transition produces unequal low/high bytes; final CHAIN2 per-plane conditions are uniform and current low-byte selection agrees with original per-plane oracle, single restored offset does not.; Single constant substitution; no extra helper/state; moving representation into a new adapter would not eliminate complexity. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1676,
+        "current_start": 1676,
+        "length": 15
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01779",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01779",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1685",
+        "current_line": "1685",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original offset selects high byte of shared dont_care instead of low byte on little-endian x86. Real updater transition produces unequal low/high bytes; final CHAIN2 per-plane conditions are uniform and current low-byte selection agrees with original per-plane oracle, single restored offset does not.; Single constant substitution; no extra helper/state; moving representation into a new adapter would not eliminate complexity. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1676,
+        "current_start": 1676,
+        "length": 15
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01786",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01786",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1711",
+        "current_line": "1711",
+        "removed": "2",
+        "added": "2",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Mode1 word reader must preserve enclosing dword reader local activation.; Keep local goto and original-line-count blank;uses existing cleanup/state. Recursive wrapper cannot see caller automatic saved pointer. Adding alternative cleanup/helper is larger. #line replacing blank has same physical diff count. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1707,
+        "current_start": 1707,
+        "length": 10
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01793",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01793",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1749",
+        "current_line": "1749",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte offset fails even-start word after real updater UNCHAINED masks5/10 -> CHAIN2 masks15/0. Final per-plane conditions uniform; low-byte fields match original per-plane oracle, high bytes differ. Each offset individually restored.; One field-offset constant; minimal remaining line difference. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01794",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01794",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1752",
+        "current_line": "1752",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte offset fails even-start word after real updater UNCHAINED masks5/10 -> CHAIN2 masks15/0. Final per-plane conditions uniform; low-byte fields match original per-plane oracle, high bytes differ. Each offset individually restored.; One field-offset constant; minimal remaining line difference. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01795",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01795",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1799",
+        "current_line": "1799",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original second word uses CPU address a+4 instead of a+2; S_2100 already performs planar address conversion. Restoring only offset skips middle two bytes and final latches.; Keep one CPU-address offset correction4->2. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01796",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01796",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1812",
+        "current_line": "1812",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original code modifies r20 but returns saved LocalIUH+2 without storing second word. Single restoration loses upper word; actual caller read_dword_ev_glue returns r2 only.; Compose directly into LocalIUH+2 on line1812;restore original line1813 scratch assignment. Final r20 differs but is scratch,not consumed by actual caller;return and latches preserved. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01797",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01797",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1853",
+        "current_line": "1853",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Sequential CHAIN2 read-mode1 string addressing; preserve real caller state.; Single stride constant; no helper/shim; original internal call retained. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01798",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01798",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1868",
+        "current_line": "1868",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original shift2 uses compact pair spacing instead of shared physical8byte cells.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01799",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01799",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1873",
+        "current_line": "1873",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original base drops source address bit0,selecting even lane on odd starts.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01800",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01800",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1886",
+        "current_line": "1886",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01801",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01801",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1890",
+        "current_line": "1890",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01802",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01802",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1898",
+        "current_line": "1898",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01803",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01803",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1901",
+        "current_line": "1901",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01804",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01804",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1913",
+        "current_line": "1913",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original XOR2 produces incorrect stride sequence;physical sequential CPU bytes require1/7 alternating strides.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01805",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01805",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1931",
+        "current_line": "1931",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01806",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01806",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1935",
+        "current_line": "1935",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01807",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01807",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1943",
+        "current_line": "1943",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01808",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01808",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1946",
+        "current_line": "1946",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original high-byte comparison/care offset disagrees with original per-plane oracle on actual updater transition; current low-byte offset preserves reachable correct behavior. Broad CHAIN2 field-update correctness remains uncertified.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01809",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01809",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1958",
+        "current_line": "1958",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original XOR2 produces incorrect stride sequence in opposite destination traversal loop.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01810",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01810",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "1968",
+        "current_line": "1968",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original mask-4 can select gap half of8byte cell after final odd source byte; final latches must align-8.; Single constant/expression correction;no extra helper or state. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1743,
+        "current_start": 1743,
+        "length": 270
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01815",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01815",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "2184",
+        "current_line": "2184",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original CHAIN4 updater writes scalar0/ff; original high-byte offset reads0 on x86. Selected bytewise string loop must read low byte. Individual restoration introduces64/128failures in corresponding destination-direction branch.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 2069,
+        "current_start": 2069,
+        "length": 1080
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01816",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01816",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "2188",
+        "current_line": "2188",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original CHAIN4 updater writes scalar0/ff; original high-byte offset reads0 on x86. Selected bytewise string loop must read low byte. Individual restoration introduces64/128failures in corresponding destination-direction branch.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 2069,
+        "current_start": 2069,
+        "length": 1080
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01817",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01817",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "2212",
+        "current_line": "2212",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original CHAIN4 updater writes scalar0/ff; original high-byte offset reads0 on x86. Selected bytewise string loop must read low byte. Individual restoration introduces64/128failures in corresponding destination-direction branch.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 2069,
+        "current_start": 2069,
+        "length": 1080
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01818",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "old_record": {
+        "id": "X01818",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "kind": "replace",
+        "original_line": "2216",
+        "current_line": "2216",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid000-points.json: Original CHAIN4 updater writes scalar0/ff; original high-byte offset reads0 on x86. Selected bytewise string loop must read low byte. Individual restoration introduces64/128failures in corresponding destination-direction branch.; qualified pending owner Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 2069,
+        "current_start": 2069,
+        "length": 1080
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01819",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01819",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1166",
+        "current_line": "1166",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: For mapping f(a)=4*(a&~1)+(a&1), backward even-to-odd distance is7, not3. Historical original-restoration control: string cases=128 failures=56 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01820",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01820",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1170",
+        "current_line": "1170",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Host passes CPU offset (eaOff minus gvi_pc_low_regen); original base+offset does not map the shared four-plane backing. Current f(a) does. Historical original-restoration control: string cases=128 failures=128 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01821",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01821",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1191",
+        "current_line": "1191",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Destination-forward branch must alternate backward source distances1/7; XOR6 performs this, XOR2 instead gives3/5. Historical original-restoration control: string cases=128 failures=48 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01822",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01822",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1218",
+        "current_line": "1218",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Destination-backward branch independently needs source distances1/7; original XOR2 breaks this. Historical original-restoration control: string cases=128 failures=48 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01823",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01823",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1226",
+        "current_line": "1226",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: After reading, adding7 corrects the decremented next-source pointer to select the last accessed shared plane cell; original3 selects wrong latch cell for half the starts/counts. Historical original-restoration control: string cases=128 failures=64 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01824",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01824",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1228",
+        "current_line": "1228",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Final latch starts at shared8-byte CHAIN2 cell base; original4-byte alignment selects gap planes for half the starts/counts. Historical original-restoration control: string cases=128 failures=64 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01825",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01825",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1478",
+        "current_line": "1478",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Backward even-to-odd physical distance is7 under shared f(a)=4*(a&~1)+(a&1),not3. Historical original-restoration control: stringloop cases=512 failures=112 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01826",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01826",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1487",
+        "current_line": "1487",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Extracted CPU address>>1 must scale8 to preserve shared-plane A0 gap;original scale4 aliases compact positions. Historical original-restoration control: stringloop cases=512 failures=512 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01827",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01827",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1492",
+        "current_line": "1492",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Address calculation must retain original CPU parity as selected lane;original assignment drops it. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01828",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01828",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1505",
+        "current_line": "1505",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes. Historical original-restoration control: stringloop cases=512 failures=128 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01829",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01829",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1509",
+        "current_line": "1509",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01830",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01830",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1517",
+        "current_line": "1517",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes. Historical original-restoration control: stringloop cases=512 failures=128 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01831",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01831",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1520",
+        "current_line": "1520",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01832",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01832",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1532",
+        "current_line": "1532",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Destination-forward loop requires source strides1/7,alternated with XOR6;original XOR2 gives wrong subsequent source. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01833",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01833",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1550",
+        "current_line": "1550",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes. Historical original-restoration control: stringloop cases=512 failures=128 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01834",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01834",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1554",
+        "current_line": "1554",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01835",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01835",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1562",
+        "current_line": "1562",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1379 reads high byte of shared compare field;bounded real UNCHAINED5/10 -> CHAIN2 uniform15/0 transition needs low byte1376 for original per-plane comparison result. Restoration miscompares reachable bytes. Historical original-restoration control: stringloop cases=512 failures=128 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01836",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01836",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1565",
+        "current_line": "1565",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original offset1383 reads high byte of shared care field;bounded real updater transition needs low byte1380. Restoration loses care semantics in reachable bytes. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01837",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01837",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1577",
+        "current_line": "1577",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Destination-backward loop independently requires XOR6 for source strides1/7. Historical original-restoration control: stringloop cases=512 failures=192 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01838",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01838",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1585",
+        "current_line": "1585",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Post-loop correction7 recovers last accessed8byte shared cell before latch alignment;original3 gives wrong cell. Historical original-restoration control: stringloop cases=512 failures=256 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01839",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01839",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1587",
+        "current_line": "1587",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Final shared-plane latch aligns8bytes;original4byte mask can select unused gap half. Historical original-restoration control: stringloop cases=512 failures=256 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01840",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01840",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1640",
+        "current_line": "1640",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output. Historical original-restoration control: laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=64 nonzero_output_bytes=2304 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01841",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01841",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1644",
+        "current_line": "1644",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output. Historical original-restoration control: laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=128 nonzero_output_bytes=2304 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01842",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01842",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1670",
+        "current_line": "1670",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output. Historical original-restoration control: laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=64 nonzero_output_bytes=2304 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X01843",
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "old_record": {
+        "id": "X01843",
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "kind": "replace",
+        "original_line": "1674",
+        "current_line": "1674",
+        "removed": "1",
+        "added": "1",
+        "status": "approved-retain",
+        "decision": "s23-sevid001-points.json: Original CHAIN4 updater supplies scalar0/ff; original high-byte offset selects zero on x86, producing incorrect comparison/care output. Historical original-restoration control: laststring chain=0 cases=512 byte_oracle_failures=512 nonzero_output_bytes=0\nlaststring chain=2 cases=512 byte_oracle_failures=128 nonzero_output_bytes=2304 Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 1,
+        "current_start": 1,
+        "length": 3498
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X03408",
+      "path": "src/mvdm-host/softpc.new/base/video/cga.c",
+      "old_record": {
+        "id": "X03408",
+        "path": "src/mvdm-host/softpc.new/base/video/cga.c",
+        "kind": "insert",
+        "original_line": "90",
+        "current_line": "90",
+        "removed": "0",
+        "added": "3",
+        "status": "approved-retain",
+        "decision": "s23-system-cga-review.md: functional PIC cancellation or explicit calling ABI; original layout restored, minimal residual pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 60,
+        "current_start": 60,
+        "length": 37
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X03466",
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "old_record": {
+        "id": "X03466",
+        "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+        "kind": "insert",
+        "original_line": "369",
+        "current_line": "369",
+        "removed": "0",
+        "added": "2",
+        "status": "approved-retain",
+        "decision": "s23-video-entry-review.md: CCPU direct void provider declaration; original layout restored; minimal residual pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 356,
+        "current_start": 356,
+        "length": 36
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X03567",
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "old_record": {
+        "id": "X03567",
+        "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+        "kind": "replace",
+        "original_line": "382",
+        "current_line": "382",
+        "removed": "3",
+        "added": "5",
+        "status": "approved-retain",
+        "decision": "s23-video-entry-review.md: direct CCPU read provider ABI and typed READ_POINTERS table; layout restored; residual pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 377,
+        "current_start": 377,
+        "length": 15
+      },
+      "pending_row_present": false
+    },
+    {
+      "stable_id": "X03757",
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "old_record": {
+        "id": "X03757",
+        "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+        "kind": "replace",
+        "original_line": "309",
+        "current_line": "309",
+        "removed": "1",
+        "added": "3",
+        "status": "approved-retain",
+        "decision": "s23-video-entry-review.md: original IU8 fill parameter conflicts with IU16 provider/table; direct void setWritePointers declaration; layout restored Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+      },
+      "proof": "original span covered by exact raw-byte matching block; no residual nonerror point at original anchor",
+      "matching_block": {
+        "original_start": 300,
+        "current_start": 300,
+        "length": 22
+      },
+      "pending_row_present": false
+    }
+  ],
+  "counts": {
+    "files": 30,
+    "fully_restored_ids": 64,
+    "retained_ids": 212,
+    "new_points": 1,
+    "old_points": 276,
+    "old_lines": 774,
+    "new_points_total": 213,
+    "new_lines_total": 636
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 871,
+    "nonerror_identical": 1178,
+    "different": 229,
+    "points": 1735,
+    "lines": 32922,
+    "removed": 26655,
+    "added": 6267
+  },
+  "census_delta": {
+    "byte_identical": 1,
+    "nonerror_identical": 4,
+    "different": -4,
+    "points": -63,
+    "lines": -138
+  },
+  "reviewed_files": 92,
+  "total_files": 237,
+  "remaining_files": 145,
+  "reviewed_initial_points": 666,
+  "total_initial_points": 1809,
+  "cumulative_net_reduction": {
+    "points": 74,
+    "lines": 174
+  },
+  "production_files_since_full": 6,
+  "last_full": "P15 Full33/33",
+  "guest_changed": false,
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "3C9A4621AC20A73891A697889139040BE79BF0CBEFBEE231D6FABEC24BAED0C7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "3C9A4621AC20A73891A697889139040BE79BF0CBEFBEE231D6FABEC24BAED0C7"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "C660E44EAC380BAF52946E82C53A6533E94186F78F34ABFE49AB2F9E99F3CDF8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "C660E44EAC380BAF52946E82C53A6533E94186F78F34ABFE49AB2F9E99F3CDF8"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "DD13B9485B611282F9FAAD3C635CD04A95B86AA4DB9E7EF8CC22DA36D71CEFE3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "DD13B9485B611282F9FAAD3C635CD04A95B86AA4DB9E7EF8CC22DA36D71CEFE3"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "590DCBC08D8953B82CAA192B769C4E1A71C3E41503489F47C56C6E01B6CC0C14"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "590DCBC08D8953B82CAA192B769C4E1A71C3E41503489F47C56C6E01B6CC0C14"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "F81844751AD13712A80339EB195F4470F00DC0DA4F509B00AE4F56B5E894148E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "F81844751AD13712A80339EB195F4470F00DC0DA4F509B00AE4F56B5E894148E"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "336ECE6616BC0BD991A4E6089BDF2694DDDCFEBFAFF5ACBEEF510F3C16A329C5"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "336ECE6616BC0BD991A4E6089BDF2694DDDCFEBFAFF5ACBEEF510F3C16A329C5"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "D4DA32E3239D38ECC1275738B3E7752D7DD63786D92E570068E4739461679039"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "D4DA32E3239D38ECC1275738B3E7752D7DD63786D92E570068E4739461679039"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "F2DA5FAC04478A6C555D2349730DDA0C0787DB9E07D0C331714EF95ECE395DBB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "F2DA5FAC04478A6C555D2349730DDA0C0787DB9E07D0C331714EF95ECE395DBB"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "29B4DEA01B1279CA8A55065243B40B24B3D027AEB8BB0DB905A80D309FFAEC54"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "29B4DEA01B1279CA8A55065243B40B24B3D027AEB8BB0DB905A80D309FFAEC54"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "832BB9FDCF08CCAA5B09474DB59063199B772E313CADD30B5909309F9906F579"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "832BB9FDCF08CCAA5B09474DB59063199B772E313CADD30B5909309F9906F579"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "A3E1070E572F7AE516570A0F3DA3FC3EBC1CA59FF8CC8D19CCD5BAECF9DD5BB6"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "A3E1070E572F7AE516570A0F3DA3FC3EBC1CA59FF8CC8D19CCD5BAECF9DD5BB6"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "BD8F4EBCD03F17DE359A120BEA10D581B4CA31E4F6A6A50111ABBCD3085395D0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "BD8F4EBCD03F17DE359A120BEA10D581B4CA31E4F6A6A50111ABBCD3085395D0"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "6FDCF6C63D72E7F4C0517C1700A17DBD88F093C1E41E54A53199602D6CCBA9E3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "6FDCF6C63D72E7F4C0517C1700A17DBD88F093C1E41E54A53199602D6CCBA9E3"
+    }
+  ],
+  "package": "721E614F-8AD5-4075-9FA6-08BE360D1874",
+  "verification": {
+    "vector_exit": 0,
+    "guest_exit": 0,
+    "win30_enhanced": "window/fullscreen roundtrip and normal exit passed",
+    "win31_enhanced": "window/fullscreen roundtrip and normal exit passed"
+  },
+  "failed_attempts": [
+    "Fixture local byte variable collided with original macro byte=IU8; renamed byte_index, final rebuild and run passed.",
+    "First desktop runner failed before any guest gate because Windows PowerShell could not load Get-FileHash; current pwsh runtime completed both gates."
+  ],
+  "evidence_recovery": "DIR83-87 review was accidentally overwritten by a parallel report; original author reconstructed original content with explicit recovery note. Candidate/source hashes and numeric evidence were not changed."
+}

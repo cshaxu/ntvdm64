@@ -366,8 +366,6 @@ ERROR RECOVERY	  :	none.
 IMPORT	void	ega_mode_init IPT0();
 IMPORT	int	get_ega_switch_setting IPT0();
 IMPORT void v7_get_banks IPT2(UTINY *, rd_bank, UTINY *, wrt_bank );
-IMPORT void setMarkPointers IPT1(IUH, markset);
-#line 369
 #ifndef cursor_changed
 IMPORT void cursor_changed IPT2(int, x, int, y);
 #endif /* cursor_changed */

@@ -379,11 +379,9 @@ GLOBAL READ_POINTERS read_pointers;
 
 #ifdef C_VID
 /* C_Evid glue */
-extern IU32 read_byte_ev_glue IPT1(IU32, eaOff);
-extern IU32 read_word_ev_glue IPT1(IU32, eaOff);
-extern void read_str_fwd_ev_glue IPT3(IU8 *, dest, IU32, eaOff, IU32, count);
-IMPORT void setReadPointers IPT1(IUH, readset);
-#line 385
+extern read_byte_ev_glue IPT1(IU32, eaOff);
+extern read_word_ev_glue IPT1(IU32, eaOff);
+extern read_str_fwd_ev_glue IPT3(IU8 *, dest, IU32, eaOff, IU32, count);
 READ_POINTERS Glue_reads =
 {
 	read_byte_ev_glue,
@@ -897,6 +895,9 @@ ega_read_routines_update IFN0()
 				comp3 = read_state.colour_compare & 8 ? 0 : 0xff;
 
 #ifdef CPU_40_STYLE
+				setVideodont_care(~sr_lookup[read_state.colour_dont_care]);
+				setVideocolour_comp(~sr_lookup[read_state.colour_compare]);
+#line 898
 				SetReadPointers(1);
 #else  /* CPU_40_STYLE */
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.

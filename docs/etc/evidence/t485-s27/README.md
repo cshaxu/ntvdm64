@@ -1,5 +1,8 @@
 # T485 S27 final reconciliation
 
+[P17 ordered review](p17-review.md) and [receipt](p17-result.json): DIR63-92,
+net -63points/-138lines; cached build, dual publication and targeted tests pass.
+
 [P16 XP media migration](p16-guest-migration.md) replaces the three identified
 NT4 archive defaults/resources with approved original XP bytes. Its
 [receipt](p16-result.json) records actual default environment/SFT and audio
@@ -8,12 +11,12 @@ claim these changed guest inputs were already tested.
 
 Parallel read-only package checks: [provenance](package-provenance-review.md)
 and [deployment/tool consumers](package-consumers-review.md). Three archive
-inputs remain NT4 originals and require disposition; six previously uncertain
+inputs were NT4 originals and were replaced by P16; six previously uncertain
 files now independently match approved XP media. Local installation identity
 differences are classified, not blindly overwritten. These are findings, not
 completed archive migration or an expanded product verification claim.
 
-P15 source review and delivery in progress:
+P15 source review and delivery completed:
 [ordered results](p15-review.md), [receipt](p15-result.json),
 [operand contracts](p15-operands-review.md),
 [memory/continuation](p15-memory-review.md), [video](p15-video-review.md).

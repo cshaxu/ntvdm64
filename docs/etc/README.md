@@ -1,5 +1,9 @@
 # Supporting Material
 
+[S27 P17 video/input review](evidence/t485-s27/p17-review.md) records original restorations, CHAIN2 register semantics and final-package targeted verification.
+
+[p17-cvidc-review](evidence/t485-s27/p17-cvidc-review.md), [p17-cvidc-recheck](evidence/t485-s27/p17-cvidc-recheck.md), [p17-mode1-review](evidence/t485-s27/p17-mode1-review.md), [p17-memory-review](evidence/t485-s27/p17-memory-review.md), [p17-input-review](evidence/t485-s27/p17-input-review.md), [p17-input-lifecycle-review](evidence/t485-s27/p17-input-lifecycle-review.md), [p17-video-review](evidence/t485-s27/p17-video-review.md), [p17-video-recheck](evidence/t485-s27/p17-video-recheck.md), [p17-display-review](evidence/t485-s27/p17-display-review.md).
+
 [S27 P16 XP original media migration](evidence/t485-s27/p16-guest-migration.md) records three exact replacements and actual default DOS environment/SFT acceptance.
 
 [S27 package provenance](evidence/t485-s27/package-provenance-review.md) identifies original media and remaining NT4 archive inputs.

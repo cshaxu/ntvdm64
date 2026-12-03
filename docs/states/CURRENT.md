@@ -31,27 +31,22 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P16 migrates archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI to approved XP SP3 originals.
-75files preserved, other72 byte-identical; original guest never rebuilt.
-Cached build0,dual26,final-package defaults confirm BLASTER=A220 I5 D1 P330 T3
-and actual DOS SFT40. DOS audio and all3 prior device-media cases pass.
-No host source/mirror delta; no Full repeat. Existing O:/WINNT user config stays.
-[P16 receipt](../etc/evidence/t485-s27/p16-result.json),
-[migration](../etc/evidence/t485-s27/p16-guest-migration.md).
-P15 pushed0f7f8f23c with Full33/33. Next source batch starts DIR63.
+P17 DIR63-92 completes92/237files,666/1809initial points;145files remain.
+Six production files restore dormant readers/declarations and correct CHAIN2
+GC compare/care state. Batch276/774 ->213/636, net-63points/-138lines.
+Cached build0,dual26,real C-VID/SAS fixture0,Win30/Win31 enhanced fullscreen
+roundtrips and normal exit pass. Commit pending. Six production files since
+P15 Full33/33; no Full repeat. [Review](../etc/evidence/t485-s27/p17-review.md),
+[receipt](../etc/evidence/t485-s27/p17-result.json).
+Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
+1735points/32922lines. Cumulative net-74points/-174lines. Guest1746 exact.
+Next ordered file93 vga_mode.c; DIR93-97 read-only evidence awaits integration.
 
-P15 parallel DIR48-62 source review completes62/237files,390/1809initial points;
-175remain; all62 reviewed files now verified for delivery.
-Restore IRET/RETF and printer line-only difference; correct CALL TSS ESP loading.
-Batch102/687 ->99/686, net-3points/-1line. Cached build0,dual26,
-stack48/0 and DPMI62/0. Final-package Full33/33 passed.
-Eleven distinct production files covered; Full counter resets to zero.
-Global1407nonguest:870byte-identical,1174nonerror-identical,233different,
-1798points/33060lines. Cumulative net-11points/-36lines; gross12/43.
-Guest1746 exact. Next DIR63-77 review is read-only across three agents.
-[P15 review](../etc/evidence/t485-s27/p15-review.md),
-[receipt](../etc/evidence/t485-s27/p15-result.json).
-P14 pushedc744b5f3a; prior P13/P12 unchanged-source evidence remains indexed.
+P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
+originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
+DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.
+[P16 receipt](../etc/evidence/t485-s27/p16-result.json).
+P15 pushed0f7f8f23c with final-package Full33/33 and CPU stack/DPMI tests.
 
 Prior S27 P1-P14 evidence remains indexed in the S27 README and receipts.
 P10 fb3fde7c4 was the prior product delivery; P11-P14 were unchanged-source

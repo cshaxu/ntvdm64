@@ -87,9 +87,6 @@
 #include "trace.h"
 #include "debug.h"
 #include "cpu_vid.h"
-IMPORT void setWritePointers IPT0();
-IMPORT void setReadPointers IPT1(IUH, readset);
-#line 90
 #ifdef  EGG
 #include "egacpu.h"
 #endif  /* EGG */

@@ -38,7 +38,9 @@ extern IU32 read_byte_ev_glue(IU32);
 extern void write_word_ev_glue(IU32, IU16);
 extern void write_dword_ev_glue(IU32, IU32);
 extern IU32 read_word_ev_glue(IU32);
-extern IU32 read_dword_ev_glue(IU32);
+extern READ_POINTERS read_pointers, Glue_reads;
+extern void vga_gc_compare(io_addr, half_word);
+extern void vga_gc_dont_care(io_addr, half_word);
 static unsigned char expected[65536];
 static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     &r8,&r9,&r10,&r11,&r12,&r13,&r14,&r15,&r16,&r17,&r18,&r19,
@@ -159,7 +161,8 @@ static int check_chain2_dword_reads(IU8 *planes)
             planes[physical + 2u] = 0xf0;
         }
         r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
-        reader.d_read(offset);
+        setVideochain(CHAIN_2); setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
+        r2 = Sas.Sas_dw_at(0xa0000 + offset);
         if ((IU32)r2 != value)
             fprintf(stderr, "CHAIN2 dword mode=%u offset=%x expected=%08x actual=%08x\n",
                 mode, offset, value, (IU32)r2);
@@ -211,24 +214,73 @@ static int check_chain4_word_reads(IU8 *planes)
     CHECK(cases == 512 && failures == 0);
     return 0;
 }
+/* GC register contract: compare each participating plane independently. */
+static IU8 chain2_compare_expected(const IU8 *planes, IU32 address,
+                                  unsigned compare, unsigned care)
+{
+    unsigned plane, parity = address & 1u;
+    IU8 result = 0xff;
+    IU32 cell = 4u * (address & ~1u);
+    for (plane = parity; plane < 4; plane += 2)
+        if (care & (1u << plane))
+            result &= (IU8)(planes[cell + plane] ^
+                           ((compare & (1u << plane)) ? 0 : 0xff));
+    return result;
+}
+static int check_chain2_mode1_registers(IU8 *planes)
+{
+    READ_STATE saved_read = read_state;
+    IU8 *saved_planes = EGA_planes;
+    IU8 saved_chain = EGA_CPU.chain, saved_video_chain = getVideochain();
+    ULONG saved_ram = EGA_CPU.ram_enabled;
+    unsigned compare, care, offset, prior;
+    EGA_planes = planes; EGA_CPU.ram_enabled = 1;
+    for (prior = 0; prior < 2; ++prior) {
+        EGA_CPU.chain = prior ? CHAIN4 : UNCHAINED;
+        setVideochain(prior ? CHAIN_4 : UNCHAINED);
+        read_state.mode = 1; read_state.colour_compare = 5;
+        read_state.colour_dont_care = 10; ega_read_routines_update();
+        EGA_CPU.chain = CHAIN2; setVideochain(CHAIN_2);
+        ega_read_routines_update();
+        for (compare = 0; compare < 16; ++compare)
+        for (care = 0; care < 16; ++care) {
+            /* Force a genuine register transition even for the first value. */
+            vga_gc_compare(0x3cf, (half_word)(compare ^ 15));
+            vga_gc_compare(0x3cf, (half_word)compare);
+            vga_gc_dont_care(0x3cf, (half_word)(care ^ 15));
+            vga_gc_dont_care(0x3cf, (half_word)care);
+            for (offset = 0x100; offset < 0x108; ++offset) {
+                IU32 value = 0;
+                unsigned byte_index, plane;
+                for (byte_index = 0; byte_index < 4; ++byte_index) {
+                    IU32 cell = 4u * ((offset + byte_index) & ~1u);
+                    for (plane = 0; plane < 4; ++plane)
+                        planes[cell + plane] = (IU8)(0x11u * (plane + 1u) + cell);
+                }
+                for (byte_index = 0; byte_index < 4; ++byte_index)
+                    value |= (IU32)chain2_compare_expected(planes, offset + byte_index,
+                                                         compare, care) << (8u * byte_index);
+                CHECK(Sas.Sas_hw_at(0xa0000 + offset) == (IU8)value);
+                CHECK(Sas.Sas_w_at(0xa0000 + offset) == (IU16)value);
+                CHECK(Sas.Sas_dw_at(0xa0000 + offset) == value);
+            }
+        }
+    }
+    vga_gc_compare(0x3cf, saved_read.colour_compare);
+    vga_gc_dont_care(0x3cf, saved_read.colour_dont_care);
+    read_state = saved_read; EGA_CPU.chain = saved_chain;
+    EGA_CPU.ram_enabled = saved_ram; EGA_planes = saved_planes;
+    setVideochain(saved_video_chain); ega_read_routines_update();
+    setVideorplane(planes);
+    return 0;
+}
 static int check_chain2_rules(IU8 *planes)
 {
     static IU8 expected[4u * 65536u];
     IU8 input[128], output[64], first[64];
     EVID_WRT_POINTERS saved = c_ev_write_ptr;
     IU32 mode, parity, slot, pass, flag, i, offset;
-    {
-        const IU32 masks[][2] = {{0,0},{0xffffffffu,0},{0,0xffffffffu},{0x12345678u,0x87654321u}};
-        IU32 compare=getVideocolour_comp(), care=getVideodont_care();
-        for (i=0;i<sizeof(masks)/sizeof(masks[0]);++i) {
-            IU32 value=masks[i][0]|masks[i][1];
-            setVideocolour_comp(masks[i][0]); setVideodont_care(masks[i][1]);
-            memset(planes,0,0x1000);
-            r1=(IUH)Gdp; r3=0x100; read_mode1_evid[1].b_read(0x100);
-            CHECK((IU8)r2==(IU8)value);
-        }
-        setVideocolour_comp(compare); setVideodont_care(care);
-    }
+    CHECK(check_chain2_mode1_registers(planes) == 0);
     /* Mode 0, assign, full plane/bit masks: rotate 0x81 right by 1..7. */
     {
         IU32 rotate=getVideorotate(); IU8 wrmode=getVideowrmode(), chain=getVideochain();
@@ -263,7 +315,8 @@ static int check_chain2_rules(IU8 *planes)
             value |= ((IU32)r2 & 0xffu) << (i * 8u);
         }
         r1 = (IUH)Gdp; r3 = offset;
-        read_mode0_evid[0].d_read(offset);
+        setVideochain(UNCHAINED); setReadPointers(READ_MODE_0);
+        r2 = Sas.Sas_dw_at(0xa0000 + offset);
         CHECK((IU32)r2 == value);
     }
     CHECK(check_chain2_dword_reads(planes) == 0);
@@ -291,29 +344,25 @@ static int check_chain2_rules(IU8 *planes)
     }
     for (i = 0; i < 5; ++i) {
         r1 = (IUH)Gdp; r3 = 0x100u + i;
-        read_mode0_evid[1].d_read(0x100u + i);
+        setVideochain(CHAIN_2); setReadPointers(READ_MODE_0);
+        r2 = Sas.Sas_dw_at(0xa0100u + i);
         CHECK((IU32)r2 == ((0x33u+i)<<24 | (0x32u+i)<<16 | (0x31u+i)<<8 | (0x30u+i)));
     }
-    /* String readers must traverse the same cells as scalar reads. */
+    /* Actual SAS bulk loads use the same guest-address scalar readers. */
     for (mode = 0; mode < 2; ++mode)
-    for (parity = 0; parity < 2; ++parity)
-    for (slot = 0; slot < 2; ++slot) {
+    for (parity = 0; parity < 2; ++parity) {
         EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        rule_mode=mode; rule_parity=parity; rule_slot=slot; rule_flag=0;
-        offset = slot ? 0x107u - parity : 0x100u + parity;
+        offset = 0x100u + parity;
+        setVideochain(CHAIN_2); setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
         for (i = 0; i < 4; ++i) {
-            IU32 address = slot ? offset - i : offset + i;
-            r1 = (IUH)Gdp; r3 = address;
-            reader.b_read(address);
+            r1 = (IUH)Gdp; r3 = offset + i; reader.b_read(offset + i);
             first[i] = (IU8)r2;
         }
         memset(output, 0xcc, sizeof(output));
-        r1 = (IUH)Gdp; r2 = (IUH)(output + 24); r3 = offset; r4 = 4; r5 = slot;
-        if (slot) reader.str_bwd_read(output + 24, offset, 4);
-        else reader.str_fwd_read(output + 24, offset, 4);
-        if (memcmp(first, output + 24, 4) != 0)
-            fprintf(stderr, "string read mode=%u parity=%u backward=%u expected=%02x actual=%02x\n", mode, parity, slot, first[0], output[24]);
+        Sas.Sas_loads(0xa0000 + offset, output + 24, 4);
         CHECK(memcmp(first, output + 24, 4) == 0);
+        for (i = 0; i < sizeof(output); ++i)
+            if (i < 24 || i >= 28) CHECK(output[i] == 0xcc);
     }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {
@@ -431,8 +480,8 @@ static int check_chain2_rules(IU8 *planes)
         planes[i] = (IU8)(i * 37u + (i >> 3));
     for (mode = 0; mode < 2; ++mode)
     for (parity = 0; parity < 4; ++parity)
-    for (slot = 0; slot < 5; ++slot)
-    for (flag = 0; flag < (slot >= 3 ? 2u : 1u); ++flag) {
+    for (slot = 0; slot < 4; ++slot)
+    for (flag = 0; flag < 1; ++flag) {
         EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
         rule_mode=mode; rule_parity=parity; rule_slot=slot; rule_flag=flag;
         IU32 first_value = 0;
@@ -444,9 +493,12 @@ static int check_chain2_rules(IU8 *planes)
             switch (slot) {
             case 0: reader.b_read(offset); break;
             case 1: reader.w_read(offset); break;
-            case 2: reader.d_read(offset); break;
-            case 3: reader.str_fwd_read(output + 24u, offset, 4); break;
-            case 4: reader.str_bwd_read(output + 24u, offset, 4); break;
+            case 2:
+                setVideochain(CHAIN_2); setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
+                r2 = Sas.Sas_dw_at(0xa0000 + offset); break;
+            case 3:
+                setVideochain(CHAIN_2); setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
+                Sas.Sas_loads(0xa0000 + offset, output + 24u, 4); break;
             }
             if (!pass) {
                 first_value = (IU32)r2;
@@ -477,6 +529,7 @@ int main(void)
     HANDLE thread;
     DWORD written;
     CHECK(cvidc_sas_fixture_begin());
+    read_pointers = Glue_reads;
     CHECK(sizeof(struct VideoVector)==81*sizeof(void*));
     CHECK(setup_global_data_ptr()!=0);
     memset(Gdp,0,65536);
@@ -593,13 +646,13 @@ int main(void)
         ((IUH *)Gdp)[3]=(IUH)&trace[0];
         ((IUH *)Gdp)[4]=(IUH)&trace[7];
         setVideoscreen_ptr(memory+1); setVideodirty_total(0);
-        gvi_pc_low_regen=0x1000;
+        gvi_pc_low_regen=0xa0000;
         setVideodither(0); setVideochain(SIMPLE_WRITES); setWritePointers();
         setReadPointers(SIMPLE_READ);
         for(i=0;i<256;i++) {
-            write_byte_ev_glue(0x1000+i,(IU8)i);
+            write_byte_ev_glue(0xa0000+i,(IU8)i);
             CHECK(memory[i+1]==(IU8)i);
-            CHECK((read_byte_ev_glue(0x1000+i)&0xff)==i);
+            CHECK((read_byte_ev_glue(0xa0000+i)&0xff)==i);
             CHECK(memory[0]==0xa5 && memory[257]==0xa5);
         }
         CHECK(getVideodirty_total()==256);
@@ -608,13 +661,13 @@ int main(void)
          * decomposition and little-endian composition. */
         for(i=0;i<253;i++) {
             IU32 value=0x80f17b00u+i;
-            write_word_ev_glue(0x1000+i,(IU16)value);
+            write_word_ev_glue(0xa0000+i,(IU16)value);
             CHECK(memory[i+1]==(IU8)value && memory[i+2]==(IU8)(value>>8));
-            CHECK((read_word_ev_glue(0x1000+i)&0xffff)==(value&0xffff));
-            write_dword_ev_glue(0x1000+i,value);
+            CHECK((read_word_ev_glue(0xa0000+i)&0xffff)==(value&0xffff));
+            Sas.Sas_storedw(0xa0000+i,value);
             CHECK(memory[i+1]==(IU8)value && memory[i+2]==(IU8)(value>>8) &&
                   memory[i+3]==(IU8)(value>>16) && memory[i+4]==(IU8)(value>>24));
-            CHECK(read_dword_ev_glue(0x1000+i)==value);
+            CHECK(Sas.Sas_dw_at(0xa0000+i)==value);
             CHECK(memory[0]==0xa5 && memory[257]==0xa5);
         }
         gvi_pc_low_regen=saved_base;
@@ -649,7 +702,7 @@ int main(void)
     CHECK(WaitForSingleObject(thread,10000)==WAIT_OBJECT_0); CloseHandle(thread);
     CHECK(getVideodirty_total()==1000000);
     for(i=0;i<32;i++) CHECK(*scratch[i]==100+i);
-    { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/read strings/CCPU SAS moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
+    { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,sizeof(message)-1,&written,NULL); }
     cvidc_sas_fixture_end();
     return 0;
