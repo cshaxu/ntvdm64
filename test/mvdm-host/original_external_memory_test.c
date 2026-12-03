@@ -21,6 +21,9 @@ extern LONG VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
 extern LONG VdmFreeVirtualMemory(ULONG);
 extern LONG VdmQueryFreeVirtualMemory(PULONG, PULONG);
 extern LONG VdmReallocateVirtualMemory(ULONG, PULONG, ULONG);
+extern LONG DpmiAllocateVirtualMemory(PVOID *, PULONG);
+extern LONG DpmiFreeVirtualMemory(PVOID *, PULONG);
+extern LONG DpmiReallocateVirtualMemory(PVOID, ULONG, PVOID *, PULONG);
 #pragma comment(linker, "/EXPORT:VdmQueryFreeVirtualMemory=_VdmQueryFreeVirtualMemory,@270")
 #pragma comment(linker, "/EXPORT:VdmReallocateVirtualMemory=_VdmReallocateVirtualMemory,@271")
 extern int host_copy_con_to_con(int, unsigned short, unsigned short,
@@ -111,6 +114,24 @@ int main(void)
     CHECK(mvdm_softpc_guest_memory_begin(&owner));
     setup_vga_globals();
     {
+        ULONG reserved = 0, size = 4096, new_size = 8192;
+        ULONG before_free, after_free, largest;
+        PVOID address = NULL, resized = NULL;
+        CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) == 0);
+        /* XMS reserves its own span; DPMI uses the remaining machine memory. */
+        CHECK(VdmAllocateVirtualMemory(&reserved, 0x40000, FALSE) == 0);
+        CHECK(DpmiAllocateVirtualMemory(&address, &size) == 0);
+        CHECK((ULONG)(uintptr_t)address >= reserved + 0x40000);
+        *c_GetPhyAdd((ULONG)(uintptr_t)address) = 0x6b;
+        CHECK(DpmiReallocateVirtualMemory(address, size, &resized, &new_size) == 0);
+        CHECK(*c_GetPhyAdd((ULONG)(uintptr_t)resized) == 0x6b);
+        CHECK(DpmiFreeVirtualMemory(&resized, &new_size) == 0);
+        CHECK(VdmFreeVirtualMemory(reserved) == 0);
+        CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) == 0);
+        CHECK(after_free == before_free);
+        report("original DPMI allocation outside reserved XMS span PASS\n");
+    }
+    {
         ULONG unavailable = 0;
         CHECK(VdmAddVirtualMemory((ULONG)(uintptr_t)(external + 1),
             0x40000000, &unavailable) == (LONG)0xc0000017);
@@ -183,6 +204,7 @@ int main(void)
     {
         ULONG resized = 0;
         ULONG free_bytes = 0, largest = 0;
+        ULONG before_resize;
         HMODULE self = GetModuleHandleW(NULL);
         LONG (__cdecl *query)(PULONG, PULONG) =
             (LONG (__cdecl *)(PULONG, PULONG))GetProcAddress(self, "VdmQueryFreeVirtualMemory");
@@ -192,11 +214,16 @@ int main(void)
         CHECK((FARPROC)query == GetProcAddress(self, MAKEINTRESOURCEA(270)));
         CHECK((FARPROC)reallocate == GetProcAddress(self, MAKEINTRESOURCEA(271)));
         CHECK(query(&free_bytes, &largest) == 0 && free_bytes >= largest);
+        before_resize = free_bytes;
         CHECK(reallocate(normal, &resized, 16384) == 0);
         CHECK(*c_GetPhyAdd(resized + 1) == 0x19);
+        CHECK(query(&free_bytes, &largest) == 0);
+        CHECK(free_bytes == before_resize - 8192);
         normal = resized;
         CHECK(reallocate(normal, &resized, 4096) == 0);
         CHECK(*c_GetPhyAdd(resized + 1) == 0x19);
+        CHECK(query(&free_bytes, &largest) == 0);
+        CHECK(free_bytes == before_resize + 4096);
         normal = resized;
         report("original allocation grow/shrink content PASS\n");
         report("original memory exported name/ordinal query and reallocate PASS\n");

@@ -429,3 +429,83 @@ Review/delivery19/237files,126initial points,218files remain. This batch0points/
 +1line; cumulative gross restoration3points/8lines, net reduction3points/7lines.
 Global1407/869/1170/237 files,1806points/33089lines. Five distinct production
 files changed since S26 P47 Full; no Full repeated. Next DIR file: dpmiint.h.
+
+## File20: dpmiint.h
+
+X00214-X00216 remain3points/6lines, delta0/0. The guard exposes the original
+register tables to x86-hosted CCPU's DpmiOp0f, without enabling kernel VDM.
+Both table corrections are instruction semantics: the ModR/M low three bits
+select the general register, and index3 is EBX, not ECX. The original CPU
+c_reg.h independently defines A_ECX=1 and A_EBX=3. DpmiOp0f uses these tables
+for MOV from/to control registers; restoring the duplicated ECX entry would
+read or overwrite the wrong register. No runtime failure is invented from
+this source proof. No new decoder, code move, #error or #line change.
+
+Local review20/237files,129initial points;217files remain. Delivered19files;
+this documentation awaits the next batch. P7 pushed2b04ef0c8, branch divergence
+0/0. Cumulative net reduction3points/7lines; global1806points/33089lines.
+Next DIR file: dpmimemr.c. No additional product build or test run.
+
+## File21: dpmimemr.c — P8 original restoration
+
+The former retention argument for X00217-X00220 is withdrawn. It established
+that XMS reserves a span but did not establish exhaustion of the whole machine.
+Actual config.c lines793/821-825 reserve an additional8MiB for DOS DPMI
+(16MiB for WOW), beyond XMS/EMS and low memory. Current xms.c and config.c
+product compile flags select the original non-i386 memory profile. XMSInit
+reserves only its configured span through VdmAllocateVirtualMemory; the same
+provider can allocate the remaining memory to DPMI. Its allocation/free/resize
+addresses are Intel offsets in the same SAS reservation, not native pointers.
+The original xmem.c callers and descriptor-shadow allocation accept that
+contract. No separate allocator, new fallback, or global provider redirection
+is required. Merely observing STATUS_NO_MEMORY in a smaller setup would not
+prove these four omissions necessary.
+
+Restored the complete file byte-for-byte from pinned XP blob
+91f681de005a657430673d065823ebac4cd62c46:4points/25lines ->0/0.
+No #error branches existed here; restoration also removes the four local
+#line directives without retaining them as independent adaptations.
+
+Direct-provider examination found a distinct accounting error in nt_mem.c:
+an in-place resize applied totalFree += NewSize - oldSize. Growing allocated
+space must decrease free space; shrinking must increase it. Fixed XP has
+the same expression. The existing real original_external_memory_test checked
+payload preservation but not this invariant. Added growth/shrink assertions;
+the preimage fails specifically at free_bytes == before_resize -8192,
+build/t485-s27/p8-preimage-run.log (exit1). The build had succeeded. Corrected
+only the expression to oldSize - NewSize, retaining surrounding original
+algorithm and diagnostics. This small increment uses the owner's existing
+one-point/<100-line approval; final raw-byte census remains authoritative.
+
+The same existing fixture now exercises original DPMI allocation beyond a
+reserved XMS span, reallocation/content preservation and complete release.
+This does not substitute for real published-package DOS execution. No guest
+source/binary changed. Whole-file and associated edits complete; cached full
+build running in p8-cached-build.log. Publication/targeted tests/ledger updates
+and commit/push remain pending. Local review21/237files,133initial points;
+216 remain. Delivered19files. Do not count this restoration as delivered yet.
+
+### P8 final package verification
+
+[P8 receipt](p8-result.json): cached full build0, dual26 byte comparisons,
+packageB2039431-E647-4A09-82CB-3FB5336742BF. Real memory fixture passes DPMI
+allocation beyond the reserved XMS span, grow/shrink accounting, data retention,
+release and original external-memory/GDI sharing. CCPU62 cases pass. Published
+package DOS4GW/NESticle renders its menu and responds to Escape hide/restore.
+No ROM gameplay or Full claim. Guest unchanged; seven distinct production
+files changed since the last Full. Preimage failure remains archived.
+
+Final census: dpmimemr4/25 ->0/0 (raw byte equality); nt_mem3/9 ->4/11,
+delta+1point/+2lines. Existing #error exclusions and #line in nt_mem unchanged;
+its raw diff is41points/189lines. New X08334 records the minimal arithmetic
+repair and remains pending residual disposition. X00217-X00220 are removed
+from the live register, their old records archived in the receipt. File20
+X00214-X00216 conclusions also synchronized. No broad nt_mem audit completion
+is claimed from this direct-dependency correction.
+
+Batch net reduction3points/23lines; cumulative net6points/30lines, gross
+restoration7points/33lines. Global1407nonguest files:870byte-identical,
+1171nonerror-identical,236different,1803points/33066lines (26722removed,
+6344added). Review21/237initial residual files,133initial points;216remain.
+Build/publication/targeted verification and documentation governance passed;
+these source, register, receipt and published-image changes form P8 delivery.

@@ -61,8 +61,9 @@ Return Value:
     BOOL Success;
     NTSTATUS Status;
 
-#line 66
-    {
+    Status = VdmAllocateVirtualMemory((PULONG)Address, *Size, TRUE);
+
+    if (Status == STATUS_NOT_IMPLEMENTED) {
     
         ASSERT(STATUS_SUCCESS == 0);
         Success = SAAllocate(
@@ -109,8 +110,9 @@ Return Value:
     BOOL Success;
     NTSTATUS Status;
 
-#line 115
-    {
+    Status = VdmFreeVirtualMemory(*(PULONG)Address);
+
+    if (Status == STATUS_NOT_IMPLEMENTED) {
 
         Success = SAFree(
             ExtMemSA,
@@ -160,8 +162,11 @@ Return Value:
     NTSTATUS Status;
     BOOL Success;
 
-#line 169
-    {
+    Status = VdmReallocateVirtualMemory((ULONG)OldAddress,
+                                        (PULONG)NewAddress,
+                                        *NewSize);
+
+    if (Status == STATUS_NOT_IMPLEMENTED) {
 
         Success = SAReallocate(
             ExtMemSA,
@@ -229,8 +234,12 @@ Return Value:
     //
     // Get the information on memory
     //
-#line 242
-    {
+    Status = VdmQueryFreeVirtualMemory(
+                &TotalFree,
+                &LargestFree
+                );
+
+    if (Status == STATUS_NOT_IMPLEMENTED) {
         SAQueryFree(
             ExtMemSA,
             &TotalFree,

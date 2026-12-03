@@ -1,0 +1,241 @@
+{
+  "batch": "T485 S27 P8",
+  "package": "B2039431-E647-4A09-82CB-3FB5336742BF",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "25CE362B6F21119DBC00F8D773B7B50AD18EA441E5301B056890DD52E4049C75"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "25CE362B6F21119DBC00F8D773B7B50AD18EA441E5301B056890DD52E4049C75"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "93F63104827533492306CE2BA7E88B09E1B454565AEEB48378FAEA760EEBB11D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "93F63104827533492306CE2BA7E88B09E1B454565AEEB48378FAEA760EEBB11D"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "D84F3400317C2708C1E793285E47F892A9C1AA3B5FDBB0506244DA3CBD7BFEEB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "D84F3400317C2708C1E793285E47F892A9C1AA3B5FDBB0506244DA3CBD7BFEEB"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "FBA1923392DCFD4B60DA4786C7F0BEDAC3F39B3102BCF4D0E8F3EF362CD5DC9D"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "FBA1923392DCFD4B60DA4786C7F0BEDAC3F39B3102BCF4D0E8F3EF362CD5DC9D"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "5F89DAA5197AD39AB8C05A25D76766A0BB55B3003F83E833A95BC90ADB34E142"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "5F89DAA5197AD39AB8C05A25D76766A0BB55B3003F83E833A95BC90ADB34E142"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "7A0A4EA03CB28E76184E52CFC9A6625C38252C3611E4F4ABA0EF24B450236FDC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "7A0A4EA03CB28E76184E52CFC9A6625C38252C3611E4F4ABA0EF24B450236FDC"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "C695A8F34C4CBAFD114255DB4E1130B115EFF0DA04B7880AA0B54D9D5A5B537E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "C695A8F34C4CBAFD114255DB4E1130B115EFF0DA04B7880AA0B54D9D5A5B537E"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "65A9F870FE92EDF4B6C0501752D0853CB6EA151929412938F589BA86909742F7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "65A9F870FE92EDF4B6C0501752D0853CB6EA151929412938F589BA86909742F7"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "2853A2BA1075B7FE4DF51166E2371C0FD91458D8233BC8B667749E6ABC3AE379"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "2853A2BA1075B7FE4DF51166E2371C0FD91458D8233BC8B667749E6ABC3AE379"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "38E80B5838A4FAB559551CF63F2FF5DC234EBC34EC14CEEB40714D86CDC863CF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "38E80B5838A4FAB559551CF63F2FF5DC234EBC34EC14CEEB40714D86CDC863CF"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "C964947672C8F014DC1451B29BAC5868EC814E46B31C230584C2CF0871578A0F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "C964947672C8F014DC1451B29BAC5868EC814E46B31C230584C2CF0871578A0F"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "0B220A222755B6D3DBF7591C1252385BF491F7217F210CB0ADA26C09914A64E3"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "0B220A222755B6D3DBF7591C1252385BF491F7217F210CB0ADA26C09914A64E3"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "862B0A3A516F4F0B97D47E259A36CEA6279310FC3684CB0602AA63B9046D3B81"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "862B0A3A516F4F0B97D47E259A36CEA6279310FC3684CB0602AA63B9046D3B81"
+    }
+  ],
+  "mirrors": {
+    "src/mvdm-host/dpmi32/dpmimemr.c": {
+      "order": 75,
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmimemr.c",
+      "original_blob": "91f681de005a657430673d065823ebac4cd62c46",
+      "original_sha256": "b3ebacf8ffc93678b0e68b227fa659747b3c808c51ba220af115f8e50d3fc9f2",
+      "current_sha256": "b3ebacf8ffc93678b0e68b227fa659747b3c808c51ba220af115f8e50d3fc9f2",
+      "byte_identical": true,
+      "prior_hash_matches": false,
+      "raw_points": 0,
+      "raw_lines": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": {
+      "order": 768,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mem.c",
+      "original_blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+      "original_sha256": "1d3e8d06438fe8881691c092886e77b87a0100bb835bfe01867bd353925674f0",
+      "current_sha256": "b36b312023db886d176398909dad3f3dc0d8859db4e9aaa7bd1f3d69100fb90c",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 41,
+      "raw_lines": 189,
+      "nonerror_points": 4,
+      "nonerror_lines": 11,
+      "exclusions": 26,
+      "unresolved_exclusions": 0
+    }
+  },
+  "removed_records": [
+    {
+      "id": "X00217",
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "kind": "replace",
+      "original_line": "64",
+      "current_line": "64",
+      "removed": "3",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00218",
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "kind": "replace",
+      "original_line": "113",
+      "current_line": "112",
+      "removed": "3",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00219",
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "kind": "replace",
+      "original_line": "165",
+      "current_line": "163",
+      "removed": "5",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    },
+    {
+      "id": "X00220",
+      "path": "src/mvdm-host/dpmi32/dpmimemr.c",
+      "kind": "replace",
+      "original_line": "237",
+      "current_line": "232",
+      "removed": "6",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-dpmi-dispatch-review.md P13: original provider/ABI/ownership evidence; minimized residual pending. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth."
+    }
+  ],
+  "new_point": "X08334",
+  "delta": {
+    "points": -3,
+    "lines": -23
+  },
+  "cumulative_net_reduction": {
+    "points": 6,
+    "lines": 30
+  },
+  "gross_restoration": {
+    "points": 7,
+    "lines": 33
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 870,
+    "nonerror_identical": 1171,
+    "different": 236,
+    "points": 1803,
+    "lines": 33066,
+    "removed": 26722,
+    "added": 6344
+  },
+  "reviewed_files": 21,
+  "delivered_files": 21,
+  "total_files": 237,
+  "remaining_files": 216,
+  "reviewed_initial_points": 133,
+  "production_files_since_full": 7,
+  "full_run": false,
+  "guest_changed": false,
+  "tests": {
+    "memory_preimage_exit": 1,
+    "memory_final_exit": 0,
+    "ccpu_cases": 62,
+    "ccpu_exit": 0,
+    "dos4gw_final_package_exit": 0
+  },
+  "evidence": [
+    "build/t485-s27/p8-preimage-run.log",
+    "build/t485-s27/p8-cached-build.log",
+    "build/t485-s27/p8/memory-result.log",
+    "build/t485-s27/p8/ccpu-monitor.log",
+    "build/t485-s27/p8/dos4gw-run.log"
+  ],
+  "source_hashes": {
+    "src/mvdm-host/dpmi32/dpmimemr.c": "b3ebacf8ffc93678b0e68b227fa659747b3c808c51ba220af115f8e50d3fc9f2",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "b36b312023db886d176398909dad3f3dc0d8859db4e9aaa7bd1f3d69100fb90c",
+    "test/mvdm-host/original_external_memory_test.c": "2dbc542ffcfbb082fb5b1948d146495d418321b64c4951b5dbfdb81f9958f58c"
+  }
+}

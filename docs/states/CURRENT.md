@@ -31,20 +31,23 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P7 completes19/237 residual files, covering126/1809 initial points;218 remain.
-First-principles review found a16-bit-stack ESP-high-half defect: reuse original
-set_current_SP instead of unconditional setESP. Real CCPU preimage failed;
-final62 cases pass. Existing selected fixture expected the bug and was corrected;
-all its modes now pass. Final-package DOS4GW renders menu and handles Escape.
-Cached full build0, dual26; package4E94F49A-A914-4D0D-98A4-18F278A25761.
-Mirror dpmiint.c34/224 ->34/225, delta0points/+1line. Gross restoration3/8;
-cumulative net reduction3points/7lines. Global nonguest1407files:869byte-identical,
-1170nonerror-identical,237different,1806points/33089lines (26738removed/6351added).
-Five distinct production files changed since S26 P47 Full33/33; no Full rerun.
-Next DIR file dpmiint.h. Other sessions' addon/tools work remains separate.
+P8 completes21/237 residual-file reviews, covering133/1809 initial points;
+216 remain. dpmimemr.c restored to XP bytes,4/25 ->0/0: original configuration
+reserves extra DPMI space beyond XMS. Old pool-exhaustion rationale withdrawn.
+Related nt_mem original resize accounting had reversed free-space subtraction;
+real preimage assertion fails, one-expression correction passes. Its increment
+is1point/2lines (3/9 ->4/11), registered X08334 pending residual review.
+Cached full build0, dual26; packageB2039431-E647-4A09-82CB-3FB5336742BF.
+Real memory/DPMI lifecycle, CCPU62 and final-package DOS4GW menu/Escape pass.
+This batch net-3points/-23lines; cumulative net reduction6points/30lines;
+gross restoration7points/33lines. Global nonguest1407files:870byte-identical,
+1171nonerror-identical,236different,1803points/33066lines (26722removed/6344added).
+Seven distinct production files changed since S26 P47 Full33/33; no Full rerun.
+P8 verification and documentation gate passed. Next DIR file dpmimscr.c.
+Side-session work preserved separately from this delivery.
 Guest1746 files exact; archive75 registered hashes match, provenance work remains.
 O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
-require classification before action. [P7 receipt](../etc/evidence/t485-s27/p7-result.json).
+require classification before action. [P8 receipt](../etc/evidence/t485-s27/p8-result.json).
 
 ## S26 Closure Record
 

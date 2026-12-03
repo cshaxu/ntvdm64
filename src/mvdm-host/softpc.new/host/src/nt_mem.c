@@ -890,7 +890,7 @@ GLOBAL NTSTATUS VdmReallocateVirtualMemory IFN3(ULONG, INTELOriginalAddress,
 	*INTELNewAddress = OriginalAddress - (ULONG)intelMem;
 
         /* Update total free space store. */
-        totalFree += NewSize - oldSize;
+        totalFree += oldSize - NewSize;
     }
 
 #ifdef DEBUG_MEM
