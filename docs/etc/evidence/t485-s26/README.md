@@ -955,3 +955,5 @@ P21 [delivery receipt](p21-result.json) records cached build, independent dual
 publication and targeted acceptance on the merged baseline.
 
 - P34/file80: [winmgrc complete-unit review](winmgrc-review.md); source8/1798; [P34 receipt](p34-result.json), delivered80/99; cumulative297points/4844lines reduction.
+
+- P35/file81: [user.h original single inclusion](user-header-review.md);18/65 ->0/0; [P35 receipt](p35-result.json), delivered81/99; cumulative315points/4909lines reduction.

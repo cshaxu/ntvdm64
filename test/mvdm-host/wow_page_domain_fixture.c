@@ -167,7 +167,7 @@ extern CRITICAL_SECTION fixture_gcsLookaside;
 #pragma comment(linker, "/alternatename:_fixture_gcsLookaside=_gcsLookaside")
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 static const wow_edit_conversion_provider fixture_edit_conversion_provider = {
     fixture_EditWndProcA, fixture_EditWndProcW, FNID_CALLWINDOWPROC,
     CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI
@@ -223,10 +223,7 @@ static const wow_control_state_providers fixture_control_state_provider = {
     fixture_SetWindowState, fixture_ClearWindowState, WFWIN40COMPAT,
     wow_original_change_compat_state
 };
-#define WOW_ORIGINAL_DIALOG_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_DIALOG_LAYOUT
-#define WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
+#include "compat/include/wow_user_client_view_layout.h"
 /* Original USER client declarations inherit /Gz in the product. */
 #define DispatchClientMessage WINAPI DispatchClientMessage
 #define CreateMenuFromResource WINAPI CreateMenuFromResource
@@ -243,7 +240,6 @@ static const wow_control_state_providers fixture_control_state_provider = {
 #undef TabTextOut
 #undef CreateMenuFromResource
 #undef DispatchClientMessage
-#undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
 #include "compat/include/wow_user_registered_callbacks.h"
 #undef GetWindowBorders
 extern HANDLE WINAPI W32LocalAlloc(UINT, UINT, HANDLE);

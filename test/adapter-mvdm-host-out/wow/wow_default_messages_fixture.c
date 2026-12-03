@@ -1,4 +1,4 @@
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 #include "wow_default_message_bindings.h"
 #include <stdio.h>
 #include <string.h>

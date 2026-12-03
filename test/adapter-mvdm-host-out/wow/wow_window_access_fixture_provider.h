@@ -1,7 +1,7 @@
 #ifndef WOW_WINDOW_ACCESS_FIXTURE_PROVIDER_H
 #define WOW_WINDOW_ACCESS_FIXTURE_PROVIDER_H
 #include "compat/include/wow_window_access_provider.h"
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 /* Original headers inherit /Gz, while mixed host fixtures use /Gd. Link
  * explicitly typed aliases to the product symbols without changing header
  * inclusion order or other original declarations. */

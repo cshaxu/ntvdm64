@@ -70,7 +70,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-pointer-original.c" CONTENT "$
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-lookup-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n${lookup}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-finalization-layout.c"
-  CONTENT "#include \"wow_user_client_view_layout.h\"\n#define WOW_ORIGINAL_DIALOG_LAYOUT\n#include \"compat/include/opennt_user_multipass.h\"\n#undef WOW_ORIGINAL_DIALOG_LAYOUT\n${pointer}${setter}${layout}" @ONLY)
+  CONTENT "#include \"wow_user_client_view_layout.h\"\n${pointer}${setter}${layout}" @ONLY)
 
 # XP moved PSMTextOut and its default implementation to the client owner.
 control_slice(text_lpk_defaults "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"

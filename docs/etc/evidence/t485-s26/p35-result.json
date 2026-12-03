@@ -1,0 +1,97 @@
+{
+  "batch": "T485 S26 P35",
+  "status": "Final package targeted verification passed; commit/push tracked by main history",
+  "packageId": "6F867010-C4F1-4C92-A9F5-88E3165BDED4",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/inc/user.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/inc/user.h",
+      "original_blob": "842143d337dd84330b25abb2ecc71a73262fb0dc",
+      "original_sha256": "c5969b024b98c0bbe41a4f91ea278cd03bea59780d09a1f73377a96eb02993b7",
+      "current_sha256": "c5969b024b98c0bbe41a4f91ea278cd03bea59780d09a1f73377a96eb02993b7",
+      "byte_identical": true,
+      "prior_hash_matches": false,
+      "raw_points": 0,
+      "raw_lines": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "delta": {
+    "points": -18,
+    "lines": -65,
+    "removed": 0,
+    "added": -65
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1937,
+    "lines": 34458,
+    "removed": 27918,
+    "added": 6540,
+    "delta": {
+      "points": -18,
+      "lines": -65,
+      "removed": 0,
+      "added": -65
+    }
+  },
+  "progress": {
+    "reviewed": 81,
+    "delivered": 81,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 595,
+    "replacementRows": 19,
+    "unreviewedRows": 286,
+    "wholeRestored": 332,
+    "localRestored": 0,
+    "pendingDecisions": 279,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 315,
+    "actualReducedLines": 4909
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": "42/42",
+    "classClient": "PASS",
+    "classQuery": "PASS",
+    "classLifetime": "PASS",
+    "solOptions": "PASS",
+    "governance": "PASS"
+  },
+  "full": "Not repeated under S26 cadence; final Full required after all99 files.",
+  "scope": "Exact original user.h and single inclusion via existing source composition; remove subset selectors and multipass helper. No guest changes.",
+  "attempts": [
+    "System legacy PowerShell lacked Get-FileHash before any product assertion; rerun with current pwsh.",
+    "Native controls initially exposed duplicate test-local WND; use original layout and keep synthetic liveness outside WND. No product change.",
+    "Initial bounded original-header compile exposed missing PTHREADINFO spelling in control-client composition; reuse existing type alias.",
+    "A profile selection script named nonexistent button.c; corrected before extra-profile execution."
+  ],
+  "evidenceHashes": {
+    "build/t485-s26/p35/build.log": "63584e5d02726e911edac56128814dccee887863bfa1d65c27b5aae324ff2d7a",
+    "build/t485-s26/p35/publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "build/t485-s26/p35/native-controls3/result.json": "ccbe1e0bb3e06d7a00201cc7b6f7a3d412d10305ef7a8d8133aac3093060b9df",
+    "build/t485-s26/p35/class-client.log": "76b3be6210384ef9c84aea421b95801fd3fe464ce450e4ef4ede8d674b99b5f6",
+    "build/t485-s26/p35/class-query.log": "fac19b39aa9fe1a17e9bfee4f1150995f000bbd63500f65738ec20f6c8800743",
+    "build/t485-s26/p35/class-lifetime.log": "06e95a8b974260f30009dabe8511aaa9617e144318c56386d7160904ca468f14",
+    "build/t485-s26/p35/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "build/t485-s26/p35/governance.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7",
+    "build/t485-s26/p35/source-review.json": "b1a13018fb8fd989c1292cf07d7e16f2fba3c8f956fd22c26147495f5d4b9541",
+    "build/t485-s26/p35/source-identity.json": "1de83c69b36811eb6c90d285d79b53ff9203ba63e85885afb0d8fd1a902861bf"
+  }
+}

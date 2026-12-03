@@ -1,15 +1,8 @@
 #ifndef WOW_DIALOG_GETSET_FIXTURE_PRECOMP_H
 #define WOW_DIALOG_GETSET_FIXTURE_PRECOMP_H
 #include "wow_dialog_state_bindings.h"
-#define WOW_ORIGINAL_DIALOG_LAYOUT
-#define WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-#define WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
-#define WOW_ORIGINAL_CLIENT_HANDLES
 #include "wow_user_client_view_layout.h"
 #include "wow_edit_state_bindings.h"
-#undef WOW_ORIGINAL_CLIENT_HANDLES
-#undef WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-#undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
 #include "non-mvdm/windows/core/ntuser/inc/ntsend.h"
 
 /* Actual original layouts; only unavailable transports are test doubles.

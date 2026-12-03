@@ -2,7 +2,7 @@
 #define WOW_EDIT_DRAWING_FIXTURE_PRECOMP_H
 #include <windows.h>
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 
 /* Test-only finite GDI boundary. Compile the two original RTL units with
  * this directory first in their include path; never use in product builds. */

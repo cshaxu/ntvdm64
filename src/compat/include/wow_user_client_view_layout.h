@@ -40,10 +40,6 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #pragma warning(disable:4201)
 #include "wow_shared_user_abi.h"
 #include "wow_user_globals_binding.h"
-#define WOW_ORIGINAL_CLIENT_VIEW_LAYOUT
-#if defined(WOW_ORIGINAL_DIALOG_CLIENT) || defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_PRIVATE_WORD_SETTER)
-#define WOW_ORIGINAL_DIALOG_LAYOUT
-#endif
 /* The original-layout opaque pointer is not the cleanup/input adapter's
  * PTHREADINFO typedef. Restrict this spelling to the retained layout body. */
 #pragma push_macro("PTHREADINFO")
@@ -56,14 +52,14 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #define PTHREADINFO PWOW_CLIENT_THREADINFO
 #pragma push_macro("PQ")
 #define PQ PWOW_CLIENT_QUEUE
-#include "compat/include/opennt_user_multipass.h"
+#include "winuserp.h"
+#include "non-mvdm/public/oak/inc/kbd.h"
+#include "non-mvdm/windows/core/ntuser/inc/user.h"
 #pragma pop_macro("PQ")
 #pragma pop_macro("PTHREADINFO")
 #pragma pop_macro("PWOWTHREADINFO")
 #pragma pop_macro("PPROCESSINFO")
 #pragma pop_macro("PTDB")
-#undef WOW_ORIGINAL_CLIENT_VIEW_LAYOUT
-#undef WOW_ORIGINAL_DIALOG_LAYOUT
 #pragma warning(pop)
 
 /* Original declarations precede the registered-callback expression macros. */

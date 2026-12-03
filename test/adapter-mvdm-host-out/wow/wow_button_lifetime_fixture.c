@@ -4,9 +4,7 @@
 #include "wow_user_client_view_layout.h"
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_window_client_state_bindings.h"
-#define WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
+#include "compat/include/wow_user_client_view_layout.h"
 #include <stdio.h>
 
 /* Lifetime adapter only: original message algorithm and allocator behavior

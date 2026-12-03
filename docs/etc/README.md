@@ -2996,3 +2996,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 USER client header review](evidence/t485-s26/usercli-review.md) records original declaration restoration, single inclusion and verified native ABI boundaries.
 
 [S26 window manager client review](evidence/t485-s26/winmgrc-review.md) records complete restored units and proven modern USER/private ABI boundaries.
+
+[S26 USER header restoration](evidence/t485-s26/user-header-review.md) records exact XP user.h and removal of the multipass composition.

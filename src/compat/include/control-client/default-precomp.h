@@ -5,9 +5,6 @@
 #include "wow_char_conversion_abi.h"
 #include "wow_user_client_view_layout.h"
 #include <windowsx.h>
-#define WOW_ORIGINAL_CLIENT_HANDLES
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_CLIENT_HANDLES
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_menu_resource_bindings.h"
 

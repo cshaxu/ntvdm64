@@ -28,9 +28,7 @@ DWORD WINAPI wow_edit_window_thread_id(struct tagWND *);
 DWORD WINAPI wow_edit_control_extent(WORD);
 #if defined(WOW_ORIGINAL_CONTROL_STATE_CALLS) || defined(WOW_ORIGINAL_EDIT_CLIENT)
 #include "wow_user_client_view_layout.h"
-#define WOW_ORIGINAL_CLIENT_HANDLES
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_CLIENT_HANDLES
+#include "compat/include/wow_user_client_view_layout.h"
 #endif
 #ifdef WOW_ORIGINAL_EDIT_CLIENT
 #include "wow_edit_entry_bindings.h"

@@ -12,8 +12,6 @@
 
 #ifndef _USER_
 #define _USER_
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 15
 
 /******************************WOW64***NOTE********************************\
 * Note: Win32k Memory shared with User-Mode and Wow64
@@ -1971,9 +1969,6 @@ typedef struct tagPROPLIST {
  * to ensure that frequently-used fields are below this boundary.
  */
 
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#line 1972
 typedef struct tagWND {
     THRDESKHEAD   head;
 
@@ -2015,9 +2010,6 @@ typedef struct tagWND {
                                        // button.
 #endif // LAME_BUTTON
 } WND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 2013
 
 #define NEEDSPAINT(pwnd)    (pwnd->hrgnUpdate != NULL || TestWF(pwnd, WFINTERNALPAINT))
 
@@ -2080,16 +2072,10 @@ typedef struct tagCBox {
                                 */
 } CBOX, * KPTR_MODIFIER PCBOX;
 
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#line 2075
 typedef struct tagCOMBOWND {
     WND wnd;
     PCBOX pcbox;
 } COMBOWND, * KPTR_MODIFIER PCOMBOWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 2079
 
 /*
  * List Box
@@ -2215,16 +2201,10 @@ typedef struct tagLBIV {
     SCROLLPOS VPos;
 } LBIV, *PLBIV;
 
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#line 2204
 typedef struct tagLBWND {
     WND wnd;
     PLBIV pLBIV;
 } LBWND, * KPTR_MODIFIER PLBWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 2208
 
 /*
  * Kernel side input context structure.
@@ -3149,9 +3129,6 @@ typedef struct _DLG {
 #endif
 } DLG, * KPTR_MODIFIER PDLG;
 
-#endif
-#if defined(WOW_ORIGINAL_DIALOG_LAYOUT) && !defined(OPENNT_USER_DIALOG_LAYOUT_H)
-#line 3132
 typedef struct _DIALOG {
     WND             wnd;
     KERNEL_LRESULT  resultWP;       /* window proc result -- DWL_MSGRESULT (+0) */
@@ -3159,9 +3136,6 @@ typedef struct _DIALOG {
     KERNEL_LONG_PTR unused;        /* DWL_USER (+8) */
     BYTE            reserved[DLGWINDOWEXTRA - sizeof(KERNEL_LRESULT) - sizeof(PDLG) - sizeof(KERNEL_LONG_PTR)];
 } DIALOG, * KPTR_MODIFIER PDIALOG;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 3139
 
 #define PDLG(pwnd) (((PDIALOG)pwnd)->pdlg)
 
@@ -3184,17 +3158,11 @@ typedef struct tagMDI {
     UINT    iChildTileLevel;
 } MDI, * PMDI;
 
-#endif
-#if defined(WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT) && !defined(OPENNT_CONTROL_EXTENT_BUTTON_LAYOUT_H)
-#line 3161
 typedef struct tagMDIWND {
     WND             wnd;
     KERNEL_UINT_PTR dwReserved; // quattro pro 1.0 stores stuff here!!
     PMDI            pmdi;
 } MDIWND, * KPTR_MODIFIER PMDIWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 3166
 
 #define CST_DESKTOP                 (UINT)0x00000001
 #define CST_RIT                     (UINT)0x00000002
@@ -3363,9 +3331,6 @@ typedef struct tagCARET {
 /*
  * Scroll bar info structure
  */
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#line 3334
 typedef struct tagSBWND {
     WND    wnd;
     BOOL   fVert;
@@ -3375,9 +3340,6 @@ typedef struct tagSBWND {
     UINT   wDisableFlags;       /* Indicates which arrow is disabled; */
     SBCALC SBCalc;
 } SBWND, * KPTR_MODIFIER PSBWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 3343
 
 //
 // Special regions
@@ -3439,16 +3401,10 @@ typedef struct tagBUTN {
     UINT fPaintKbdCuesOnly : 1;
 } BUTN, * KPTR_MODIFIER PBUTN;
 
-#endif
-#if defined(WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT) && !defined(OPENNT_CONTROL_EXTENT_BUTTON_LAYOUT_H)
-#line 3404
 typedef struct tagBUTNWND {
     WND wnd;
     PBUTN pbutn;
 } BUTNWND, * KPTR_MODIFIER PBUTNWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 3408
 
 /*
  * IME control data structures
@@ -3475,16 +3431,10 @@ typedef struct tagIMEUI {
 #endif // CUAS_ENABLE
 } IMEUI, *PIMEUI;
 
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#line 3434
 typedef struct tagIMEWND {
     WND wnd;
     PIMEUI pimeui;
 } IMEWND, * KPTR_MODIFIER PIMEWND;
-#endif
-#if !defined(OPENNT_USER_OBJECT_TYPES_SUBSET_H)
-#line 3438
 
 
 /*
@@ -4015,19 +3965,4 @@ typedef struct tagINTERNALSETHIGHCONTRAST {
 #define HEBREW_UI_LANGID()    (gpsi->UILangID == MAKELANGID(LANG_HEBREW, SUBLANG_DEFAULT))
 #define RTL_UI()              (ARABIC_UI_LANGID() || HEBREW_UI_LANGID())
 
-#endif
-#define OPENNT_USER_OBJECT_TYPES_SUBSET_H
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && !defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#define OPENNT_USER_CLIENT_VIEW_LAYOUT_H
-#endif
-#if defined(WOW_ORIGINAL_DIALOG_LAYOUT) && !defined(OPENNT_USER_DIALOG_LAYOUT_H)
-#define OPENNT_USER_DIALOG_LAYOUT_H
-#endif
-#if defined(WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT) && !defined(OPENNT_CONTROL_EXTENT_BUTTON_LAYOUT_H)
-#define OPENNT_CONTROL_EXTENT_BUTTON_LAYOUT_H
-#endif
-#if defined(WOW_ORIGINAL_CLIENT_VIEW_LAYOUT) && defined(WOW_ORIGINAL_EDIT_CLIENT) && !defined(WOW_DIALOG_LOOKUP_ONLY)
-#include "non-mvdm/windows/core/ntuser/client/globals.h"
-#endif
-#line 3968
 #endif // _USER_

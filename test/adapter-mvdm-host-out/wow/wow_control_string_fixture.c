@@ -3,8 +3,7 @@
 #include <wchar.h>
 #include <string.h>
 #include "wow_edit_native_bindings.h"
-#define WOW_ORIGINAL_LARGE_STRING_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING, LPCWSTR, UINT);
 VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);
 DWORD FindCharPosition(LPWSTR, WCHAR);

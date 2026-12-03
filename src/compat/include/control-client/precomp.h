@@ -29,15 +29,13 @@
 #include <winternl.h>
 #include "wow_user_exception_filter.h"
 #pragma warning(push)
-#define WOW_ORIGINAL_BUTTON_RESOURCES
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 /* OpenNT user.h:67, retained caller prerequisite. */
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 #endif
-#undef WOW_ORIGINAL_BUTTON_RESOURCES
 #pragma warning(pop)
-#include "wow_user_client_view_layout.h"
+#define PTHREADINFO PWOW_CLIENT_THREADINFO
 /* Only this native control composition consumes MONITORINFO snapshots.
  * Preserve XP's private PMONITOR declaration in the shared layout header. */
 #define PMONITOR MONITORINFO *
@@ -61,8 +59,6 @@ LONG GetPrefixCount(LPCWSTR lpstr, int cb, LPWSTR lpstrCopy, int cbCopy);
  * must restore the surrounding ABI before any owned state is declared. */
 C_ASSERT(sizeof(DLGTEMPLATE2) == 26);
 C_ASSERT(sizeof(DLGITEMTEMPLATE2) == 24);
-#define WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-#define WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
 #include "wow_edit_call_bindings.h"
 /* OPENNT-HOST-118: original construction, bounded native storage service. */
 VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);
@@ -95,9 +91,6 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #endif
 #include "non-mvdm/windows/core/ntuser/client/usercli.h"
-#undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
-#undef WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-
 /* XP usercli.h: shared x86 pointer-sized setter aliases. */
 #ifndef _WIN64
 #define NtUserSetWindowLongPtr NtUserSetWindowLong

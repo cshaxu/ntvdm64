@@ -17,13 +17,9 @@ typedef struct _ZONE_HEADER {
     ULONG TotalSegmentSize;
 } ZONE_HEADER, *PZONE_HEADER;
 
-#define WOW_ORIGINAL_LARGE_STRING_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_LARGE_STRING_LAYOUT
-
+#include "compat/include/wow_user_client_view_layout.h"
 #include <imm.h>
 #include <immdev.h>
-#include "wow_user_client_view_layout.h"
 #pragma push_macro("PTHREADINFO")
 #define PTHREADINFO PWOW_CLIENT_THREADINFO
 #include "non-mvdm/windows/core/ntuser/client/usercli.h"

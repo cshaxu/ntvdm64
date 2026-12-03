@@ -2,20 +2,10 @@
 #define WOW_DIALOG_LIFETIME_FIXTURE_PRECOMP_H
 #include <windows.h>
 
-/* Transport/state doubles for the actual original modal/end bodies.
- * This WND is deliberately NOT a production ABI or native USER overlay.
- * DLG/DIALOG below are the retained original declarations. */
-typedef struct tagWND {
-    HWND handle;
-    struct tagWND *spwndParent, *spwndOwner;
-    DWORD style;
-    WORD fnid;
-    BOOL alive;
-} WND, *PWND;
+/* Use the actual original WND/DLG layout. Native operation doubles and
+ * lifetime observations remain local to this fixture. */
+#include "compat/include/wow_user_client_view_layout.h"
 typedef struct { PWND held; } TL;
-#define WOW_ORIGINAL_DIALOG_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_DIALOG_LAYOUT
 C_ASSERT(sizeof(void *) == 4);
 /* XP x86 DLG: nine four-byte slots, SYSMODALWINDOWS not selected. */
 C_ASSERT(sizeof(DLG) == 36);
@@ -35,7 +25,7 @@ C_ASSERT(sizeof(DLG) == 36);
 #define GetWindowCreator(window) \
     (TestwndChild(window) ? (window)->spwndParent : (window)->spwndOwner)
 #define REBASEPTR(window, value) (value)
-#define HWq(window) ((window)->handle)
+#define HWq(window) ((HWND)(ULONG_PTR)(window)->head.h)
 #define PtoHq(window) HWq(window)
 #define SAMEWOWHANDLE(a, b) ((a) == (b))
 #define CheckLock(window) ((void)0)

@@ -2,12 +2,7 @@
 #include "wow_control_extent_bindings.h"
 #include <stddef.h>
 #include "wow_edit_state_bindings.h"
-#define WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-#define WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
-#include "compat/include/opennt_user_multipass.h"
-#undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
-#undef WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
-
+#include "compat/include/wow_user_client_view_layout.h"
 C_ASSERT(sizeof(void *) == 4);
 C_ASSERT(sizeof(CBOX) == 76);
 C_ASSERT(offsetof(COMBOWND, pcbox) == sizeof(WND));

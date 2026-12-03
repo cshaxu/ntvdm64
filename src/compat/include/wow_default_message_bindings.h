@@ -78,7 +78,7 @@ WORD WINAPI wow_default_messages_merge(PBYTE, WORD);
 BOOL WINAPI wow_default_messages_ready(void);
 
 #ifdef WOW_ORIGINAL_MESSAGE_TABLES
-#include "compat/include/opennt_user_multipass.h"
+#include "compat/include/wow_user_client_view_layout.h"
 /* Original winuserp.h menu message values, not native syscall numbers. */
 #define MN_FIRST                        0x01E0
 #define MN_SETHMENU                     (MN_FIRST + 0)
