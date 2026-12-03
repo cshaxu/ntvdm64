@@ -1,0 +1,103 @@
+{
+  "batch": "T485 S26 P39",
+  "status": "Build, dual publication and targeted tests passed; governance and Git delivery recorded separately",
+  "packageId": "9542BAA1-E333-4BD2-8588-1283458A74E1",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/profile.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/profile.c",
+      "original_blob": "b9f10cb901fd5eed0ecb35cffd46c439c86df844",
+      "original_sha256": "0c505f4536aabdaa37080c178d71d8418a2c13f496b5fecdf661cb28b2608578",
+      "current_sha256": "01635bfe766af4fecccd56bdc0a1a4756507976826c245d1475fb73d0ec98708",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 11,
+      "raw_lines": 783,
+      "nonerror_points": 9,
+      "nonerror_lines": 775,
+      "exclusions": 2,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1923,
+    "lines": 34282,
+    "removed": 27785,
+    "added": 6497,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -2,
+      "lines": -6,
+      "removed": -4,
+      "added": -2
+    },
+    "method": "Verified all3153 registered source hashes; unchanged file measurements retained from P38, profile.c raw census replaced. Historical merged/restored rows are not summed as active points."
+  },
+  "progress": {
+    "reviewed": 86,
+    "delivered": 86,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 658,
+    "replacementRows": 22,
+    "unreviewedRows": 223,
+    "wholeRestored": 347,
+    "localRestored": 0,
+    "pendingDecisions": 328,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 329,
+    "actualReducedLines": 5085
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "profile": [
+      {
+        "sha256": "A892614DF8EF378A3B09F2460C11D6548AB5035DFA46B058C60774DDB9C3DFE4",
+        "started": "2026-12-03T11:29:17.8605392Z",
+        "exit": 0,
+        "pid": 34636,
+        "name": "wow_task_profile_fixture"
+      },
+      {
+        "sha256": "35523BC567D92BD8BD1274AFA2A92553F55640C74EE28EC44B656B470153FD5F",
+        "started": "2026-12-03T11:29:18.5524325Z",
+        "exit": 0,
+        "pid": 31672,
+        "name": "wow_task_profile_existing_fixture"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "full": "Not rerun; S26 Full follows all99 completed files.",
+  "scope": "File86 original declaration restored; duplicate include and diagnostic resets removed. Original guest unchanged.",
+  "evidenceHashes": {
+    "build.log": "cdf1a96172520172e660625ddec040527b27ca9b7427d06a21f0e6df1176c0b1",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "a4e314803e42bcad6d32d9b4858a1ced7e982d0e8620da9aea9faa5358809330",
+    "profile-results.json": "91007aad753eb828bb8fbee0f00f6f9d4c87584ab822077b4fb1ad7afbc2e59c",
+    "profile-build.log": "37c948818b3fe03c31a06c04e6f79144c1d8d65b3379a63e0eecf90fa65d4e8f",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-census-summary.json": "921e8b206fa02e2cfb5303aa4e768f5f50efd6d1ff552f2044c47336de3b740c",
+    "source-identity.json": "1fcb49efc6191fac32fa0a38112fc2020a96782b25557ab33be45021738745df",
+    "profile-dispositions.json": "68e5fa99471acbe468565b0345ddfd0c0b0dba0bb7f9c83062540b65e2f343fe",
+    "profile-original-view.log": "9224c13e4616968028b37ecf70d0c414fff66e29dd0eb63419f08d49a3b2ba5a",
+    "profile-value.log": "45c29d3baa8098e9762772101449d171b0de5d65dfccb9b12a6b3078b4c93b72",
+    "candidate1.log": "c73ea5a1a998b9e71874ef80bd716c8e07502983fa9410c8513a0b4b276b8a1b"
+  }
+}

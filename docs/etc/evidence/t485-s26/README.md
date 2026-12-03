@@ -967,3 +967,5 @@ P38 file84 [exitwin review](exitwin-review.md):5/546 unchanged; six omitted shut
 [File85 kernel getset review](getset-kernel-review.md):20/927 ->10/767; source reviewed85/99, delivered in P38.
 
 [P38 receipt](p38-result.json): files84/85 delivered,85/99 total; cumulative327points/5079lines actual reduction.
+
+[P39 profile review](profile-review.md): file86 delivered;11/781 to9/775; [P39 receipt](p39-result.json), cumulative329points/5085lines actual reduction.

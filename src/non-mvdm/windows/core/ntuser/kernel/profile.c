@@ -9,7 +9,7 @@
 * 30-Nov-1993 SanfordS  Created.
 \***************************************************************************/
 #define WOW_ORIGINAL_PROFILE
-#include "non-mvdm/public/sdk/inc/nt.h"
+#define MAXPROFILEBUF 256 /* XP userk.h profile-name extent. */
 #include "wow_task_profile_bindings.h"
 #line 12
 #pragma hdrstop
@@ -108,6 +108,11 @@ LUID luidPrevious;
 CONST WCHAR wszDefaultUser[] = L"\\Registry\\User\\.Default";
 UNICODE_STRING DefaultUserString = {sizeof wszDefaultUser - sizeof(WCHAR), sizeof wszDefaultUser, (WCHAR *)wszDefaultUser};
 
+#line 151
+typedef struct tagPROFILEUSERNAME {
+    WCHAR awcName[MAXPROFILEBUF];
+    UNICODE_STRING NameString;
+} PROFILEUSERNAME, *PPROFILEUSERNAME;
 #line 529
 
 
@@ -236,7 +241,6 @@ DWORD FastGetProfileKeysW(PUNICODE_STRING pProfileUserName OPTIONAL,
 #if DBG
 #error
 #endif
-#line 656
         Status = ZwEnumerateValueKey(hKey,
                                      iValue,
                                      KeyValueBasicInformation,
@@ -392,9 +396,9 @@ TryAgain:
                                &dwPolicyFlags)) == NULL) {
 #if DBG
 #error
-#line 813
+
+
 #endif
-#line 814
         if (dwPolicyOnly & POLICY_ONLY) {
             return 0;
         }

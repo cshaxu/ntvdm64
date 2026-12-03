@@ -2734,17 +2734,17 @@ X07965,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,901,225,0,0,merg
 X07966,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,916,332,6,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X07967,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1019,241,0,0,restored-verified,"S26 file85: redundant diagnostic reset removed; original selected code mapping retained. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X07968,src/non-mvdm/windows/core/ntuser/kernel/getset.c,insert,1025,355,0,199,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
-X07969,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,11,11,1,4,unreviewed,
-X07970,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,108,111,421,1,unreviewed,
-X07971,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,656,239,0,1,unreviewed,
-X07972,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,813,395,0,1,unreviewed,
-X07973,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,814,397,0,1,unreviewed,
-X07974,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1000,584,17,4,unreviewed,
-X07975,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1018,589,41,5,unreviewed,
-X07976,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1060,595,1,1,unreviewed,
-X07977,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1063,598,17,1,unreviewed,
-X07978,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1081,600,13,3,unreviewed,
-X07979,src/non-mvdm/windows/core/ntuser/kernel/profile.c,delete,1095,604,248,0,unreviewed,
+X07969,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,11,11,1,4,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07970,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,108,111,43,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07971,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,656,239,0,0,restored-verified,"S26 file86: redundant diagnostic reset removed; original selected code mapping retained. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07972,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,813,395,0,0,restored-verified,"S26 file86: redundant diagnostic reset removed; original selected code mapping retained. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07973,src/non-mvdm/windows/core/ntuser/kernel/profile.c,insert,814,397,0,0,restored-verified,"S26 file86: redundant diagnostic reset removed; original selected code mapping retained. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07974,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1000,588,17,4,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07975,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1018,593,41,5,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07976,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1060,599,1,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07977,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1063,602,17,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07978,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,1081,604,13,3,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
+X07979,src/non-mvdm/windows/core/ntuser/kernel/profile.c,delete,1095,608,248,0,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
 X07980,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,13,13,1,9,unreviewed,
 X07981,src/non-mvdm/windows/core/ntuser/kernel/queue.c,replace,15,23,1,1,unreviewed,
 X07982,src/non-mvdm/windows/core/ntuser/kernel/queue.c,insert,28,36,0,1,unreviewed,
@@ -3062,3 +3062,4 @@ X08312,src/non-mvdm/windows/core/ntuser/client/winmgrc.c,replace,421,42,124,1,pe
 X08313,src/non-mvdm/windows/core/ntuser/client/winmgrc.c,replace,1806,326,301,1,pending-decision,"P34 winmgrc-review.md enumerates complete units and native USER/private ABI ownership; real compile/link counterchecks. Original units restored wherever independently supported; cached build0,dual26 and targeted gates passed."
 X08314,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,925,336,2,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
 X08315,src/non-mvdm/windows/core/ntuser/kernel/getset.c,replace,940,340,71,1,pending-decision,"S26 file85 getset-kernel-review.md: concrete native USER/kernel object/layout boundary; minimized whole-file candidate. Cached build0,dual26,controls42/42 and real SOL Options passed."
+X08316,src/non-mvdm/windows/core/ntuser/kernel/profile.c,replace,155,116,374,1,pending-decision,"S26 file86 profile-review.md: kernel registry object/identity/policy and original message-resource boundaries; original declaration restored, binding minimized. P39 cached build0,dual26,profile2/2 and real SOL passed."
