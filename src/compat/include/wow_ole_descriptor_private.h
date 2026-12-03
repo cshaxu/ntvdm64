@@ -59,8 +59,8 @@ EXTERN_C BOOL WINAPI WOWGlobalUnlock16(HMEM16);
 EXTERN_C VPVOID WINAPI WOWGlobalAllocLock16(WORD,DWORD,HMEM16 *);
 EXTERN_C HMEM16 WINAPI WOWGlobalUnlockFree16(VPVOID);
 EXTERN_C HMEM16 WINAPI WOWGlobalFree16(HMEM16);
-#define thkAssert(value) ((void)0)
-#define thkDebugOut(args) ((void)0)
+#define thkAssert(value)
+#define thkDebugOut(args)
 C_ASSERT(sizeof(THUNKINFO)==56);
 C_ASSERT(FIELD_OFFSET(THUNKINFO,scResult)==28);
 C_ASSERT(sizeof(OBJECTDESCRIPTOR)==52);

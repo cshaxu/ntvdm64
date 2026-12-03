@@ -17,6 +17,11 @@ extern "C" {
 }
 #include "wow32fn.h"
 #include "wow_ole_descriptor_private.h"
+#include "interop.hxx"
+#include "obj16.hxx"
+#include "thi.hxx"
+#include "thopint.hxx"
+#include "alias.hxx"
 #line 15
 #pragma hdrstop
 
@@ -43,7 +48,39 @@ extern "C" DECLSPEC_IMPORT VDMLDT_ENTRY *ExpLdt;
 #define OBJDESC_CF(cf) \
     ((cf) == g_cfObjectDescriptor || (cf) == g_cfLinkSourceDescriptor)
 
-#line 73
+// Alias manager for THOP_ALIAS32
+CAliases gAliases32;
+
+//+---------------------------------------------------------------------------
+//
+//  Function:   IidToIidIdx, public
+//
+//  Synopsis:   Looks up an interface index by IID
+//              If it's not found, it returns the IID pointer
+//
+//  Arguments:  [riid] - IID
+//
+//  Returns:    Index or IID
+//
+//  History:    23-Feb-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+IIDIDX IidToIidIdx(REFIID riid)
+{
+    int idx;
+
+    for (idx = 0; idx < THI_COUNT; idx++)
+    {
+        if (IsEqualIID(riid, *aittIidToThi[idx].piid))
+        {
+            return INDEX_IIDIDX(aittIidToThi[idx].iThi);
+        }
+    }
+
+    return IID_IIDIDX(&riid);
+}
+
 //+---------------------------------------------------------------------------
 //
 //  Function:   TaskMalloc32, public

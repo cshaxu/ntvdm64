@@ -31,22 +31,18 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P20 pushed277ca306a:162/237files,1277/1809initial points delivered;75remain.
-Owner selected small delivery:cached build0,dual26,native7/7; partial Full
-retained without completion claim. Approved zip retirement:73files+3directories,
-all retained member bytes/attributes unchanged;69media identities pass.
+P20 pushed277ca306a:162/237files delivered; cached build0,dual26,native7/7.
+Owner-selected small delivery; partial Full retained, not completed.
+Approved zip retirement:73files+3directories;69media identities pass.
 [Review](../etc/evidence/t485-s27/p20-review.md),
 [receipt](../etc/evidence/t485-s27/p20-result.json).
 Global1407nonguest:871byte-identical,1178nonerror-identical,229different,
 1731points/32914lines; P20delta-3/-6,cumulative-78/-182;guest1746exact.
 
-P21 owner-directed WOW performance handoff applies only squash787d4c175 onto
-P20, retaining both indexes and procedure-map/native-frame objects. Cached
-build0,dual26,13lifecycle fixtures,3actual dialog flows and archived replay pass.
-Full33/33 consolidated:10original passes,22remaining gates and Win95 MIDI retry.
-Original MIDI endpoint failure is preserved, not claimed repaired; no product
-or threshold change during retry. First retry failed preparation before guest.
-Published package190A35ED-218C-404C-B580-3AF70447E949; no mirror change.
+P21 integrates only WOW performance squash787d4c175; build0,dual26,
+13lifecycle/3dialog flows pass. Full33/33 includes the Win95 MIDI retry;
+original failure and preparation failure preserved, not claimed repaired.
+Package190A35ED-218C-404C-B580-3AF70447E949; mirror delta0.
 [Review](../etc/evidence/t485-s27/p21-review.md),
 [receipt](../etc/evidence/t485-s27/p21-result.json).
 P21 pushedeb5cfc6e8. Subsequent gallery commit54e2fef8a is preserved.
@@ -56,7 +52,13 @@ delta0/0, no new retention approval. All3153mirror hashes and P21 publication
 identities rechecked; existing final-package evidence reused without reruns.
 [Review](../etc/evidence/t485-s27/p22-review.md),
 [receipt](../etc/evidence/t485-s27/p22-result.json).
-P22 documentation gate passed; source unchanged. Next DIR183 and tool cleanup.
+P22 pushed386728d32; source unchanged. P23 DIR183-187 reviewed:187/237,
+1419/1809initial points;50remain. Original OLE alias/IID units
+and10direct original dependencies restored. Cached build0,dual26 and2real OLE
+conversion cases pass; Full33/33 passed, final3163source/26publication hashes match.
+P23 census1417/879/1186/231,1732points/32896lines; batch+1/-18,
+cumulative reduction77/200. [Review](../etc/evidence/t485-s27/p23-review.md),
+[receipt](../etc/evidence/t485-s27/p23-result.json). Next DIR188; S27 remains active.
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
 DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.
@@ -66,10 +68,8 @@ P15 pushed0f7f8f23c with final-package Full33/33 and CPU stack/DPMI tests.
 Prior S27 P1-P14 evidence remains indexed in the S27 README and receipts.
 P10 fb3fde7c4 was the prior product delivery; P11-P14 were unchanged-source
 reviews. Their original measurements and tests remain historical evidence.
-Parallel package audit identified six original XP files, three NT4 archive
-inputs (AUTOEXEC/CONFIG/EGA.CPI), customized SYSTEM.INI and VS dumpbin (pre-P16 census).
-P16 replaces the three NT4 inputs; remaining source labels and optional host
-tools still require final disposition. Shared O:/WINNT
+P16 replaced the three NT4 inputs; P20 retired the two optional host tools.
+Remaining source labels and launcher cleanup require final disposition. Shared O:/WINNT
 66/75 identity is classified as local overrides and optional materials, not
 nine proven product defects. Five tools declare37 available release materials.
 See package provenance/consumer reports in the S27 evidence index.

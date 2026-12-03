@@ -1,0 +1,121 @@
+{
+  "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "new_dependencies": [
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/alias.hxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/alias.hxx",
+      "original_blob": "0718e84b978514c5d2863f4661a57d1cbe6f4651",
+      "original_sha256": "cb04215678a1f708794c845444ce4491b675be09b7fcbd5168d8c254b8b215e3",
+      "current_sha256": "cb04215678a1f708794c845444ce4491b675be09b7fcbd5168d8c254b8b215e3",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/alias.cxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/alias.cxx",
+      "original_blob": "0f60dd98904978e79ad85a9e7aa87edaa7d8909d",
+      "original_sha256": "1a5fc0d2980e10947690a8e266851789e456b772ea085bd1eb7f8efa4cc54ac6",
+      "current_sha256": "70e6000f3e10302b8ee1ea15baa3dfa98d6dc02ca944fd843dc89df200173732",
+      "points": 1,
+      "lines": 4
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/thi.hxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/thi.hxx",
+      "original_blob": "5f754af85b6ddd791af560f6fda6ea48d61706e3",
+      "original_sha256": "c0d361e657a730b444e0c48960996fc5cc729886ab43f9629e41d73a3b6b988e",
+      "current_sha256": "c0d361e657a730b444e0c48960996fc5cc729886ab43f9629e41d73a3b6b988e",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/thopint.hxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/thopint.hxx",
+      "original_blob": "5d5eea987cdde60048384d1683d16999731d4838",
+      "original_sha256": "feacc3e07e7e93d7b6b3ed16d41f72dcd41f7f6f41629215f8bc2812fb1f9d61",
+      "current_sha256": "feacc3e07e7e93d7b6b3ed16d41f72dcd41f7f6f41629215f8bc2812fb1f9d61",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/iidtothi.cxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/olethk32/iidtothi.cxx",
+      "original_blob": "54c250227f50cf23991d7be20072b9d40dae485f",
+      "original_sha256": "6d6be6dd8690d73fd8d34fbea051c8e3f20b067efcf6f36f2fc32434b59bd3c0",
+      "current_sha256": "02d0d80d2ef3eed92da2b7ee291e6fd221de041be7c5e14be4e4af42abb997a9",
+      "points": 1,
+      "lines": 7
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/h/interop.hxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/h/interop.hxx",
+      "original_blob": "dd89a007588a6e261dab7b9d7cd36d5016d1d59f",
+      "original_sha256": "491fbb839090424c4898fb7b4529fe3bce41adb79c82d4852f9d08409e7afda6",
+      "current_sha256": "491fbb839090424c4898fb7b4529fe3bce41adb79c82d4852f9d08409e7afda6",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/h/obj16.hxx",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/com/ole32/olethunk/h/obj16.hxx",
+      "original_blob": "48f3248b8ac7914463baf5b370e7764b14b241c9",
+      "original_sha256": "371bfa86929df1433063f49812f86d021afdfdbcac49eb5419d3cfbbaf49416e",
+      "current_sha256": "371bfa86929df1433063f49812f86d021afdfdbcac49eb5419d3cfbbaf49416e",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/debnot.h",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/public/sdk/inc/debnot.h",
+      "original_blob": "9e37e821649b7c8421eb61e1e697436ee7b172f9",
+      "original_sha256": "3ceb846a1617b424f88d8f67ea38d674adaeeabd5252d3ed4a5982ada45300cb",
+      "current_sha256": "3ceb846a1617b424f88d8f67ea38d674adaeeabd5252d3ed4a5982ada45300cb",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/coguid.h",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/public/sdk/inc/coguid.h",
+      "original_blob": "037b2b5a076f3e2d07ac7cf0d48854c1969a8c64",
+      "original_sha256": "8b018e286cb6c256cc78c5a56238c8868e7c743ac392daa4ca0dbece0b97a0ef",
+      "current_sha256": "8b018e286cb6c256cc78c5a56238c8868e7c743ac392daa4ca0dbece0b97a0ef",
+      "points": 0,
+      "lines": 0
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/oleguid.h",
+      "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "original_path": "Source/XPSP1/NT/public/sdk/inc/oleguid.h",
+      "original_blob": "e92c45d8a5ec06c067366e9a86fc4e566ad90863",
+      "original_sha256": "d67fc80664dd27a31e4f227edc89b1a9c4fb256575f3f6df793ad7d8528102cb",
+      "current_sha256": "d67fc80664dd27a31e4f227edc89b1a9c4fb256575f3f6df793ad7d8528102cb",
+      "points": 0,
+      "lines": 0
+    }
+  ],
+  "restored_active_ids": [
+    "X07368"
+  ],
+  "new_ids": [
+    "X08336",
+    "X08337"
+  ],
+  "ledger_inputs_sha256": {
+    "docs\\etc\\evidence\\t485-s1\\s22-points.csv": "2c5363ef2083819ffd37304565e5ee8ff0e502e2f9e064a522f30da202f52030",
+    "docs\\etc\\evidence\\t485-s1\\s22-pending-decisions.csv": "cf88332ec69d205ea5c2f5138f775cd4a428f1c388a0b568fb5b75321b407e8b",
+    "docs\\etc\\evidence\\t485-s1\\s22-files.csv": "6afe085ed6eac1c9de2ec1bf16349b878610466313a049b6ad78140cfa5b79b8",
+    "docs\\etc\\evidence\\t485-s1\\host-mirror-census.csv": "ff3dba6752ad6efacde4e18a792b83d49ad6e38bd45328a7e10aa3bf7b987c4a"
+  },
+  "initial_admission_denominator": 237,
+  "initial_admission_changed": false,
+  "historical_files_csv_changed": false
+}

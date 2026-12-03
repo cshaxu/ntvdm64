@@ -1,5 +1,7 @@
 set(wow_extra_order
   obj_opennt-ole_thoputil_obj
+  obj_opennt-ole_alias_obj
+  obj_opennt-ole_iidtothi_obj
   obj_callpr32_obj
   obj_compat_wow_window_capture_obj
   obj_compat_wow_registry_binding_obj
