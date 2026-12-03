@@ -15,6 +15,8 @@ DWORD WINAPI FastGetProfileStringW(PUNICODE_STRING, UINT, LPCWSTR, LPCWSTR, LPWS
 BOOL WINAPI FastGetProfileIntW(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
 UINT WINAPI wow_original_profile_int(UINT, LPCWSTR, UINT);
 BOOL WINAPI FastGetProfileDwordW(PUNICODE_STRING, UINT, LPCWSTR, DWORD, PDWORD, DWORD);
+/* XP userk.h:6933, machine IMM startup preference. */
+#define PMAP_IMM 32
 #ifdef WOW_ORIGINAL_PROFILE
 #define OpenCacheKeyEx wow_profile_open_key
 /* XP userk.h constants; this finite native boundary has no policy owner. */

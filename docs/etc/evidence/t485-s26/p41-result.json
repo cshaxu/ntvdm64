@@ -1,0 +1,127 @@
+{
+  "batch": "T485 S26 P41",
+  "status": "Build, dual publication and targeted tests passed; governance and Git delivery recorded separately",
+  "packageId": "99918C71-AB79-4F36-AD66-397F70C24B80",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/server.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/server.c",
+      "original_blob": "508bcc9ca7b813e1a8235d98ecf5ae09ccf37eff",
+      "original_sha256": "77e3da74ef8db132ef17ec024fc72679a6d9a387d1f30b5aa48947dde9cc4ed5",
+      "current_sha256": "4a3e8208a450d0d9c86054b6d4afb8b684f1ade9c5c41cb61c102be899930772",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 19,
+      "raw_lines": 2310,
+      "nonerror_points": 14,
+      "nonerror_lines": 2298,
+      "exclusions": 5,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1915,
+    "lines": 33848,
+    "removed": 27363,
+    "added": 6485,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -3,
+      "lines": -258,
+      "removed": -257,
+      "added": -1
+    },
+    "method": "All3153 registered hashes checked; server.c final raw census replaces P40 entry; historical association rows not counted."
+  },
+  "progress": {
+    "reviewed": 88,
+    "delivered": 88,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 698,
+    "replacementRows": 32,
+    "unreviewedRows": 183,
+    "wholeRestored": 365,
+    "localRestored": 0,
+    "pendingDecisions": 360,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 337,
+    "actualReducedLines": 5519
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "native": [
+      {
+        "exit": 0,
+        "sha256": "2D9E371375C149643F288302A02DE8E3DFAF40B81B912861B12BB730E43B64F6",
+        "pid": 18624,
+        "started": "2026-12-03T12:35:41.5192212Z",
+        "name": "wow_default_messages_fixture"
+      },
+      {
+        "exit": 0,
+        "sha256": "DFA415E77F5B6FA90A12901C059CE76802A9AC4B3AB9B8343A9965D894C22FF4",
+        "pid": 23412,
+        "started": "2026-12-03T12:35:42.2152172Z",
+        "name": "wow_def_window_bits_fixture"
+      },
+      {
+        "exit": 0,
+        "sha256": "0B209B05D2C5CBA27B4C15A66AE28BE07333AEB70B6A0BC7325167C289FD7380",
+        "pid": 4016,
+        "started": "2026-12-03T12:35:42.4126366Z",
+        "name": "wow_default_state_fixture"
+      },
+      {
+        "exit": 0,
+        "sha256": "92AF050E46CABA13FF69E332F481D244114D509F0B5801282573B8CE13430AE1",
+        "pid": 34892,
+        "started": "2026-12-03T12:35:42.6676869Z",
+        "name": "wow_task_profile_fixture"
+      },
+      {
+        "exit": 0,
+        "sha256": "FB1980E05626C821C8745C542A0CAD47A2AA4EE1F474E6D621C0402660281FB8",
+        "pid": 15992,
+        "started": "2026-12-03T12:35:42.9074235Z",
+        "name": "wow_task_profile_existing_fixture"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "full": "Not rerun; S26 Full follows all99 completed files.",
+  "scope": "File88 original helper functions, DBG/CUAS blocks, INIT directives and declarations restored; native GDI/NLS and read-only IMM binding. Original guest unchanged.",
+  "evidenceHashes": {
+    "build.log": "ad97fa43add9b611cc8ac4e6517ae61ac245579105f879199ed946ccc8e810e4",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "50e640e62a2e3438248a9f5c7ce665184b589e71b95425adada6247b70c4ed8d",
+    "native-results.json": "b862d73d7be0c77e83a97345cf852afd2ab057b4d761e2a1d040525666c00cbc",
+    "profile-build.log": "1ac267436225a77811dcb47c7c6f0c6d8adab564aae01156c622dd785fe7454e",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-census-summary.json": "736bda171d713dfdf16d6ea2ac0b2d5d6dd69fb899a0f55ba50f8beab3db24a5",
+    "source-identity.json": "2f13d10faf24fbdaf135215356619d2db6a3ffc2b1538671f2a9399103644d4a",
+    "server-dispositions.json": "f83c42f89809f7a54fe9979d8db17095d150f4d724f7c4ed77d0cb37711d9908",
+    "trial-link.log": "f54b42f696e6874c11672f72dc64b2bbc870acffbdfc367350fcdaafa1f77389",
+    "pragma-trial.log": "969fe84218abfacc11afeec1d9000d427b71c27b91c27a6267cdc160395b4ff4",
+    "line-mapping-check.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "init-section.json": "16746e2e9de785ee736bb4d3149bbce1a30ca22c93907115ffe2592b7f3bbfd9",
+    "first-profile-build.log": "4f6cd21c7b62b89ed6e5b5a2aa2fa1d9fa69fd3fa4aca5c4735ace2c17cea3da",
+    "first-targeted.failure": "b694deb97718b37a68f8d326959385632b34d2ed5a00043afd6204ae7ea21fc7"
+  }
+}

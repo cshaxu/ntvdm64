@@ -102,5 +102,7 @@ BOOL WINAPI wow_default_messages_ready(void);
 #define gSharedInfo wow_default_message_state
 #define SharedAlloc(bytes) HeapAlloc(GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS | HEAP_ZERO_MEMORY, (bytes))
 #define TRACE_INIT(args) ((void)0)
+/* Original _TextOutW forwards directly to the native GDI text operation. */
+#define GreExtTextOutW ExtTextOutW
 #endif
 #endif

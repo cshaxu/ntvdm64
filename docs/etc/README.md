@@ -3010,3 +3010,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 profile review](evidence/t485-s26/profile-review.md) records original declarations and registry/resource ownership boundaries.
 
 [S26 queue review](evidence/t485-s26/queue-review.md) records original unit restoration and native/kernel ownership boundaries.
+
+[S26 server review](evidence/t485-s26/server-review.md) records original helper restoration, INIT declarations and native kernel ownership boundaries.

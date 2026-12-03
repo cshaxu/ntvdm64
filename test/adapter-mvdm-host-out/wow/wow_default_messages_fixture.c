@@ -52,12 +52,42 @@ static BOOL member(const WNDMSG *table, UINT message)
 static WORD WINAPI unused_merge(PBYTE bits, WORD count)
 { (void)bits; (void)count; return 0; }
 
+BOOL WINAPI _TextOutW(HDC, int, int, LPCWSTR, UINT);
+BOOL WINAPI IsDBCSEnabledSystem(VOID);
+BOOL WINAPI IsMidEastEnabledSystem(VOID);
+BOOL WINAPI IsIMMEnabledSystem(VOID);
+LRESULT WINAPI xxxUnusedFunctionId(PWND, UINT, WPARAM, LPARAM, ULONG_PTR);
+static void original_helpers(void)
+{
+    CPINFO cp;
+    HKEY key = NULL;
+    DWORD value = 0, bytes = sizeof(value), type = 0;
+    HDC dc = CreateCompatibleDC(NULL);
+    CHECK(dc != NULL);
+    CHECK(_TextOutW(dc, 0, 0, L"A", 1));
+    CHECK(!_TextOutW(NULL, 0, 0, L"A", 1));
+    CHECK(DeleteDC(dc));
+    CHECK(GetCPInfo(CP_ACP, &cp));
+    CHECK(!!IsDBCSEnabledSystem() == (cp.MaxCharSize > 1));
+    CHECK(!!IsMidEastEnabledSystem() == (GetACP() == 1255 || GetACP() == 1256));
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+        L"Software\\Microsoft\\Windows NT\\CurrentVersion\\IMM",
+        0, KEY_READ | KEY_WOW64_64KEY, &key) == ERROR_SUCCESS) {
+        if (RegQueryValueExW(key, L"LoadIMM", NULL, &type,
+                (BYTE *)&value, &bytes) != ERROR_SUCCESS) value = 0;
+        CHECK(RegCloseKey(key) == ERROR_SUCCESS);
+    }
+    CHECK(IsIMMEnabledSystem() == (cp.MaxCharSize > 1 ? TRUE : value));
+    CHECK(xxxUnusedFunctionId(NULL, 0, 0, 0, 0) == 0);
+}
+
 int main(void)
 {
     WNDMSG server, client, edit, list, combo, combo_list, button;
     SHAREDINFO empty = {0};
     unsigned failure;
     static const wow_default_message_provider provider = { InitMessageTables, unused_merge, wow_default_message_reset };
+    original_helpers();
     CHECK(wow_default_messages_bind(&provider));
     for (failure = 1; failure <= 13; ++failure) {
         allocation_count = 0;

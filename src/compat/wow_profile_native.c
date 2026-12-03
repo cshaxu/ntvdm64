@@ -27,6 +27,11 @@ HANDLE WINAPI wow_profile_open_key(PUNICODE_STRING user, UINT section, ACCESS_MA
         if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,
             L"Software\\Microsoft\\Windows NT\\CurrentVersion\\IME Compatibility",
             0,KEY_READ|KEY_WOW64_64KEY,&key)!=ERROR_SUCCESS) return NULL;
+    } else if(section==32) {
+        /* Original PMAP_IMM is the machine CurrentVersion IMM section. */
+        if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+            L"Software\\Microsoft\\Windows NT\\CurrentVersion\\IMM",
+            0,KEY_READ|KEY_WOW64_64KEY,&key)!=ERROR_SUCCESS) return NULL;
     } else return NULL;
     return key;
 }
