@@ -1,0 +1,187 @@
+{
+  "batch": "T485 S27 P7",
+  "package": "4E94F49A-A914-4D0D-98A4-18F278A25761",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "C23B57772E42E67A3216C1BFEC640B240675831DE03FE5A7AD19C2AA06570B6C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "C23B57772E42E67A3216C1BFEC640B240675831DE03FE5A7AD19C2AA06570B6C"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "9FF6574AF04D9C1DD14D23820D82482FCCAF76DCD3C4A9FA1104CE632FC32ACB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "9FF6574AF04D9C1DD14D23820D82482FCCAF76DCD3C4A9FA1104CE632FC32ACB"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "D19A9E3156E4597ED9EAD8E6904E765D530BB942D6F0AD9DD2AE9F9D8DAE371F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "D19A9E3156E4597ED9EAD8E6904E765D530BB942D6F0AD9DD2AE9F9D8DAE371F"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "03031DF6AD2F700D0D0A566E80FD6FFFAB54261BE2B8DF6CAB499CA52D62A703"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "03031DF6AD2F700D0D0A566E80FD6FFFAB54261BE2B8DF6CAB499CA52D62A703"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "05BB7101FFC1A7E1A5D8B8208CD84BA650D1EE6010ED653A92E32B8568017B3B"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "05BB7101FFC1A7E1A5D8B8208CD84BA650D1EE6010ED653A92E32B8568017B3B"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "9B14350595DD6EC883EBF17D2A52FABD509BB2B6E457C33712B935A58B9E0549"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "9B14350595DD6EC883EBF17D2A52FABD509BB2B6E457C33712B935A58B9E0549"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "7A20BB8DAB360BE50B9FD6DE38853EA8977002162DC74E6202013ADB6EB94B79"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "7A20BB8DAB360BE50B9FD6DE38853EA8977002162DC74E6202013ADB6EB94B79"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "649560D3CF4A38025EFE8E43A055ABE606402113033BD9A257F18D15B40793AA"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "649560D3CF4A38025EFE8E43A055ABE606402113033BD9A257F18D15B40793AA"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "5D894B33F2C68FFFE478887CFD2636F1CC244F87A32B6E5AABF61DC3D45B6ADE"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "5D894B33F2C68FFFE478887CFD2636F1CC244F87A32B6E5AABF61DC3D45B6ADE"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "EA1D251A70ADFC71899897B31DFA48C14D9820D11A70152ABC1CACF1212AE094"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "EA1D251A70ADFC71899897B31DFA48C14D9820D11A70152ABC1CACF1212AE094"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "EA1C461F6774199B0AD922349258A159FDA1F9CFA1D383ED18AFCFE9B5CCA8D2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "EA1C461F6774199B0AD922349258A159FDA1F9CFA1D383ED18AFCFE9B5CCA8D2"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "CB8FA3F90D256DBC4E070FE051EEAF99A3E9885836125DFECD10562662F653A9"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "CB8FA3F90D256DBC4E070FE051EEAF99A3E9885836125DFECD10562662F653A9"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "ECC35F49749896C27F9BC3932DE64131CD405EB9511379F200DE77444E40CC62"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "ECC35F49749896C27F9BC3932DE64131CD405EB9511379F200DE77444E40CC62"
+    }
+  ],
+  "reviewed_files": 19,
+  "delivered_files": 19,
+  "total_files": 237,
+  "remaining_files": 218,
+  "reviewed_initial_points": 126,
+  "before": {
+    "points": 34,
+    "lines": 224
+  },
+  "after": {
+    "points": 34,
+    "lines": 225
+  },
+  "delta": {
+    "points": 0,
+    "lines": 1
+  },
+  "gross_restored": {
+    "points": 3,
+    "lines": 8
+  },
+  "cumulative_net_reduction": {
+    "points": 3,
+    "lines": 7
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 869,
+    "nonerror_identical": 1170,
+    "different": 237,
+    "points": 1806,
+    "lines": 33089,
+    "removed": 26738,
+    "added": 6351
+  },
+  "tests": {
+    "real_ccpu_cases": 62,
+    "real_ccpu_exit": 0,
+    "selected_dpmi_exit": 0,
+    "dos4gw_final_package_exit": 0,
+    "full": "not rerun; five distinct production files changed since S26 P47"
+  },
+  "evidence": [
+    "build/t485-s27/stack-high-before.txt",
+    "build/t485-s27/stack-high-before2.txt",
+    "build/t485-s27/p7/ccpu-monitor.txt",
+    "build/t485-s27/p7/dpmi-selected-run.log",
+    "build/t485-s27/p7/dpmi-selected-retry-run.log",
+    "build/t485-s27/p7/dos4gw-run.log"
+  ],
+  "attempts": [
+    "First added test omitted LdtMaxSel and was declined; not product failure evidence.",
+    "Corrected real CPU preimage fails high-ESP preservation.",
+    "Old selected fixture expected clearing high ESP; corrected wrong expectation; product unchanged on retry."
+  ],
+  "source_hashes": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "0731404dee917e73d99ccec1ab009cc2740222c71616f4e2fcb5f21d9aebc68a",
+    "test/mvdm-host/ccpu_monitor_boundary_fixture.c": "447d18fbb1b8c17e721d9c4a841b00ca7ab6f6a83d3648fc201ef467ba257016",
+    "test/mvdm-host/dpmi_swint_selected_fixture.c": "426e7fd47af795aa7a8664173c34f526987708771f7ba83c5dc4ef9149f9bcba"
+  },
+  "mirror": {
+    "order": 73,
+    "path": "src/mvdm-host/dpmi32/dpmiint.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/dpmi32/dpmiint.c",
+    "original_blob": "0893ad911182976ad213fba7f9917236cbb741a3",
+    "original_sha256": "90e2f48596e42aa4786676145130d952f382eafadf81e658aa12ee8d0b826104",
+    "current_sha256": "0731404dee917e73d99ccec1ab009cc2740222c71616f4e2fcb5f21d9aebc68a",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 55,
+    "raw_lines": 353,
+    "nonerror_points": 34,
+    "nonerror_lines": 225,
+    "exclusions": 8,
+    "unresolved_exclusions": 0
+  }
+}

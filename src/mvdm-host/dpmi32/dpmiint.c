@@ -46,6 +46,7 @@ extern int c_getCPL(void);
 extern VOID IN8(PULONG, ULONG), IN16(PULONG, ULONG), IN32(PULONG, ULONG);
 extern VOID OUT8(ULONG, ULONG), OUT16(ULONG, ULONG), OUT32(ULONG, ULONG);
 extern void ccpu386CompleteInstruction(void);
+extern void set_current_SP(ULONG);
 #include "compat/include/monitor_context.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 VDM_TIB VdmTib = {0};
@@ -598,7 +599,7 @@ Return Value:
             setEIP((DWORD)LOWORD(Handlers[IntNumber].Eip));
 #line 551
         }
-        setESP(NewSP);
+        set_current_SP(NewSP);
         setCS(Handlers[IntNumber].CsSelector);
 
 #if DBG

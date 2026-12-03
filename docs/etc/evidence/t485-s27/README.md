@@ -249,3 +249,183 @@ pinned XP object rechecked; no #error or #line change.
 222files remain. This batch changes documentation only. Actual mirror delta0/0;
 cumulative restored3points/8lines; global1806points/33088lines. Next DIR file:
 dpmi32/data.c. Product build/publication/tests are unchanged P4 evidence.
+
+## File16: dpmi32/data.c
+
+X00147 remains1point/32lines, delta0/0. Original dxboot.asm builds the
+low-memory IDT, calls InitIDT, then MoveDscrTables copies the tables and frees
+segIDT. The SEL_IDT descriptor contains lmaIDT, the final address. dxutil.asm
+uses lgdt/lidt only outside WOW_x86; its WOW_x86 arm supplies a switch frame
+and calls DPMISwitchToProtectedMode. The host must perform that delegated
+CPU operation. Restoring the initial Idt pointer as the CCPU IDTR would select
+the freed source, not the final guest table.
+
+The two addresses are written by DpmiCpu40BindDescriptorTables and maintained
+by descriptor publication; modesw consumes GDT and the queried IDT and the
+ownership predicate compares the active GDT/LDT. Separate images preserve the
+fixed BIOS selector40h while the process LDT retains free-list semantics.
+The query decodes the existing descriptor; present/size checks prevent loading
+an unpublished or too-small table. It caps IDTR to the original256 gates.
+The selector88h is a DOSX descriptor location, not a generic ownership test.
+The ownership predicate separately requires DOSX state and active table identity.
+No second identity flag or table algorithm is proposed. Retain the current
+boundary; moving its same code into a shim would not reduce complexity.
+
+Existing descriptor-domain testing checks all20-bit limits and both granularity
+values against architectural limit decoding, plus republished addresses. This
+supports the implementation; the guest producer/consumer chain establishes the
+need. Fixed XP blob324beba1456cb37f9d9ca461a23158cf50e5d34d and current source
+hash rechecked. No source, #error or #line change, no fresh runtime claim.
+
+## File17: dpmi32/dpmi32.c
+
+X00154/X00155/X00156/X00158 remain4points/8lines, delta0/0.
+The descriptor bind runs after the original InitialLDTSeg/InitialLDTSize are
+published, before the delegated protected-mode switch can consume CPU tables.
+The original kernel fast-BOP address requires NtCurrentTeb()->Vdm; the existing
+DpmiGetFastBopEntry wrapper instead returns zero BX/DX/ES for CCPU, selecting
+the original non-fast path without inventing a transition address.
+
+CurrentAppFlags and DpmiInitRegisterSize still select16/32-bit register access.
+The excluded kernel TEB/DpmiInfo/VDM_32BIT_APP publication cannot substitute for
+those software CPU operations. Keep its explicit exclusion, not a fabricated
+kernel context. The only change to the guard selects that existing boundary.
+
+scs_init calls DpmiEnableIntHooks. nt_inthk's original CCPU install functions
+store the callbacks and dispatch through them; FALSE preserves normal guest
+dispatch. The x86 build therefore must execute the original non-monitor
+IntelBase initialization/registration even though the host compiler is x86.
+Registration is not interrupt ownership: dpmiint's three entry checks remain
+the separate responsibility to review in its own complete file.
+
+Fixed XP blobd6b31d643eed21c87f84996d85104fbe0a24a7ee/current hash rechecked.
+No source, #error or #line changes. Local review17/237files,83initial points,
+220files remaining; delivered15files. Cumulative reduction3points/8lines;
+global1806points/33088lines unchanged. No new build/runtime claim. Next DIR
+file: dpmi32.h,9points/21lines. These records await the next documentation batch.
+
+## File18: dpmi32.h
+
+9points/21lines unchanged, delta0/0. Fixed XP blob48f7629d2d40005a89ff21f20476bfc09c876923
+and current hash reread. Per-point producer/consumer conclusions:
+
+- X00159: CCPU uses original emulator globals owned in data.c, not host TEB kernel VDM fields.
+- X00160: Modern x86 SDK winnt.h already defines LDT_ENTRY; preserve original non-x86 definition without redefining it in the newly selected emulator arm.
+- X00161: Matching end of the narrow LDT_ENTRY definition guard, not an omitted source unit.
+- X00162: Host LSL queries the host descriptor domain; buffer.c/dpmiselr.c require the guest descriptor limit from original GET_SELECTOR_LIMIT.
+- X00163: Original FlushSelectorCache reloads guest CS/DS/ES/FS/GS/SS caches after descriptor updates; the native TRUE macro cannot perform this operation.
+- X00164: SetShadowDescriptorEntries calls the original descriptor mapping for DIB/WinG host buffers whose addresses are not IntelBase plus guest offset.
+- X00165: DpmiSwIntHandler computes frame width from the installed handler while the original general wrapper uses application width; shared explicit-width calculator preserves that distinction.
+- X00166: Select the actual FlushSelectorCache declaration together with its macro and definition; restoring only this guard loses that original emulator declaration.
+- X08304: INT31 return consumes the width used by DpmiSwIntHandler to construct that same frame; shared IRET algorithm remains, independent of Frame32 application history.
+
+These distinctions derive from the actual CPU state domain, registered handler
+frame layout and SDK type ownership. Compiler/test results alone are not the
+retention premise. The SDK definition is at winnt.h:8334 in the actual22621
+SDK. Existing original non-x86 declarations/algorithms remain; no new type copy,
+wrapper algorithm or compile branch is introduced in this review. The explicit
+INT31 declaration retains its existing pending-decision status, not a new owner
+approval. No #error/#line changes; mappings are not a retention reason.
+
+Local review18/237files,92initial points;219files remain. Delivered15files;
+cumulative reduction3points/8lines; global1806points/33088lines. No new runtime
+claim. Next complete-file review is dpmiint.c,34points/224lines.
+
+## File19: dpmiint.c, reopened stack-pointer invariant
+
+Not counted complete. Current source matches the P4 census; raw pinned XP diff
+saved in build/t485-s27/dpmiint.diff. The first-principles review found a gap in
+X00180's previous rationale: committing the full NewSP is necessary on a32-bit
+stack even for a16-bit handler, but that does not imply unconditional setESP is
+correct on a16-bit stack.
+
+BuildStackFrameWithWidth reads getSP for a16-bit SS and computes NewSP from that
+low16-bit value. DpmiSwIntHandler then writes the whole ESP. Original CCPU
+c_stack.c:set_current_SP instead selects SET_ESP or SET_SP by SS.B. Thus an
+incoming ESP=12340800h on a16-bit stack should preserve1234h in its high half;
+the current software dispatcher discards it. This is a source-proven state
+discrepancy, not a newly reproduced guest application failure.
+
+Existing real-CPU INT31 matrix initializes ESP=800h in every stack-width case,
+so its pass cannot refute this discrepancy. Next: extend the existing real-CPU
+dispatch coverage with nonzero high ESP and evaluate reuse of original
+set_current_SP rather than invent another width branch. Check coupled return
+semantics independently; do not silently change the expected result to fit the
+adapter. Complete the full file review before the product delivery build.
+No product or test source edited yet; no new runtime claim or metric change.
+
+### File19 correction and complete-file review, local candidate
+
+The initial added case omitted LdtMaxSel and was declined before dispatch;
+stack-high-before.txt is not product failure evidence. After publishing the
+same descriptor extent as the existing INT31 case, real CCPU case187 fails:
+ESP=000007FAh instead of123407FAh, exit1 (stack-high-before2.txt).
+The product now calls original set_current_SP, which selects SP/ESP by SS.B,
+rather than unconditionally writing ESP. One declaration added; no new helper
+algorithm. The CPU-backed test covers both stack and handler widths. The
+selected-owner fixture supplies its corresponding CPU boundary stand-in; it
+does not replace the independent real CCPU evidence.
+
+The rest of the complete file was checked before starting the delivery build:
+X00167 binds one original-layout VdmTib before worker startup; the printer view
+exposes that same storage to B without copying its layout or creating a second
+lifecycle. The original-layout owner remains C. X00168/171/186/190/194 select
+original emulator paths instead of kernel registration/fast-return paths.
+X00170 corrects a concrete12-byte IRET layout: CS is at+4 and FLAGS at+8, not
+two writes to+4. X00173/174/183/195 use the single GDT/LDT ownership predicate;
+DOSX initialization alone cannot grant ownership over a later guest VMM.
+
+X00175-180 preserve handler frame width independently from SS address width;
+X00180's old unconditional ESP rationale is superseded by the above correction.
+X00184/185/196/198/199 defer FLAGS changes until frame acceptance and undo the
+explicit32-byte reserved stack area on rejected nested faults. The calculator
+itself does not mutate ESP; hardware failure requires only the existing locked
+stack unwind, unlike the fault path's additional subtraction.
+
+X00202-213 complete bounded instruction decoding before device side effects:
+logical paged code fetch,15-byte limit, prefix width, LOCK rejection, scalar
+CLI/STI and IN/OUT through original CPU/device providers. Original CCPU faults
+on CPL>IOPL; merely restoring the original DPMI MOV-only emulator would retry
+the documented DOS4GW STI indefinitely. IN/OUT must preserve input flags.
+Successful emulation advances by decoded length and resumes the CPU completion
+boundary; STI deliberately follows the original NEXT_INST suppression rule.
+ntthread's existing per-simulation completion marker is consumed once on the
+exception return. No global IOPL bypass or device-specific dispatch was added.
+
+All34 existing points now have complete-file conclusions; final candidate
+verification/publication remains outstanding. Expected source delta0points/+1
+line will be recomputed with the authoritative scanner, not inferred from Git
+line counts. Cached whole-product build started: p7-cached-build.log. No pass
+or delivery claim yet; no guest edits. Existing #error and #line retained.
+
+### P7 verification progress
+
+Cached full build finished0. Package4E94F49A-A914-4D0D-98A4-18F278A25761
+dual-published with26 byte comparisons; backups are under p7/prepublication.
+Real CCPU boundary62 cases passed, including corrected high-ESP case187 and
+existing INT31 case188. Final-package DOS4GW/NESticle menu rendering and Escape
+hide/restore passed. No ROM gameplay claim and no Full rerun.
+
+The selected-owner test then exposed an incorrect existing assertion: its
+16-bit-stack cases initialize ESP to ABCDxxxxh but expected only the low half
+after dispatch (lines256/261 before correction). This encodes the faulty
+unconditional setESP behavior. Corrected those two expectations to retain the
+high half according to original c_stack.c and the independent real CPU result.
+The first failure is retained in p7/dpmi-selected; only that failed gate is
+being retried in p7/dpmi-selected-retry. No product source change after build.
+
+Fresh raw-byte census confirms dpmiint.c34/224 ->34/225, delta0points/+1line;
+raw diff55points/353lines includes8 excluded arms. Global nonguest1407files,
+869byte-identical,1170nonerror-identical,237different,1806points/33089lines.
+No completed delivery/commit claim until the remaining gate and ledgers finish.
+
+### P7 final verification
+
+Selected DPMI retry passed all modes, rejection/rollback and frame cases.
+[P7 receipt](p7-result.json) records cached build0, dual26, real CPU62 and actual
+DOS4GW menu/keyboard evidence. Wrong fixture assumptions and failed attempts
+remain in the evidence. Product code did not change after publication.
+Review/delivery19/237files,126initial points,218files remain. This batch0points/
++1line; cumulative gross restoration3points/8lines, net reduction3points/7lines.
+Global1407/869/1170/237 files,1806points/33089lines. Five distinct production
+files changed since S26 P47 Full; no Full repeated. Next DIR file: dpmiint.h.

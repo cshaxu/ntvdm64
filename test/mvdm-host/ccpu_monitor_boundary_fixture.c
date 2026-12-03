@@ -924,6 +924,7 @@ static NTSTATUS committed_selector_memory(ULONG base,ULONG bytes)
 static int dpmi_shared_stack_frame(void)
 {
     extern ULONG c_getESP(void);
+    extern USHORT LdtMaxSel;
     extern BOOL BuildStackFrame(ULONG, PUCHAR *, PULONG);
     extern BOOL BuildStackFrameWithWidth(ULONG, BOOL, PUCHAR *, PULONG);
     unsigned big, wide, app;
@@ -941,6 +942,26 @@ static int dpmi_shared_stack_frame(void)
             if (!BuildStackFrame(3, &pointer, &next) ||
                 next != 0x800-3*(app ? 4 : 2)) return 0;
         }
+    /* A 16-bit stack updates SP, preserving the upper half of ESP even
+     * when the installed interrupt handler consumes a 32-bit frame. */
+    for (big=0; big<2; ++big) for (wide=0; wide<2; ++wide) {
+        ULONG initial = big ? 0x800 : 0x12340800;
+        ULONG expected = initial - 3*(wide ? 4 : 2);
+        char line[160];
+        dpmi_scalar_setup(FALSE, 0xffff);
+        LdtMaxSel=0x28;
+        Ldt[4].HighWord.Bits.Default_Big=big;
+        c_setSS(0x27); c_setESP(initial); CurrentAppFlags=0;
+        DpmiInterruptHandlers[0x31].cs=0x1f;
+        DpmiInterruptHandlers[0x31].flags=wide ? VDM_INT_32 : 0;
+        DpmiInterruptHandlers[0x31].eip=0x1200;
+        if (!DpmiSwIntHandler(0x31) || c_getESP()!=expected) {
+            wsprintfA(line,"FAIL DPMI stack=%u handler=%u ESP=%lx expected=%lx\n",
+                big,wide,c_getESP(),expected);
+            report(line);
+            return 0;
+        }
+    }
     pointer=(PUCHAR)1; next=0x1234;
     c_setESP(4);
     if (BuildStackFrameWithWidth(3, TRUE, &pointer, &next) ||

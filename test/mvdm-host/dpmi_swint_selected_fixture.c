@@ -121,6 +121,11 @@ void setIF(ULONG x){flags=(flags & ~0x200u) | (x ? 0x200u : 0u);}
 void setCF(ULONG x){mock_cf=x;} void setCS(USHORT x){cs=x;dispatches++;}
 void setIP(USHORT x){ip=x;} void setEIP(ULONG x){ip=x;}
 void setSP(USHORT x){sp=(sp & 0xffff0000u)|x;} void setESP(ULONG x){sp=x;}
+void set_current_SP(ULONG x)
+{
+  if (descriptors[ss >> 3].HighWord.Bits.Default_Big) setESP(x);
+  else setSP((USHORT)x);
+}
 void setSS(USHORT x){ss=x;}
 void *Sim32pGetVDMPointer(ULONG address,ULONG mode){(void)address;(void)mode;mappings++;return mapping_unavailable ? NULL : memory;}
 BOOL selector_outside_GDT_LDT(USHORT selector,ULONG *address)
@@ -248,12 +253,12 @@ int main(int argc, char **argv){
     DpmiInterruptHandlers[0x31].Eip=0x14321;
     CHECK(DpmiSwIntHandler(0x31));
     if (wide) {
-      CHECK(sp==top-12);
+      CHECK(sp==((mode & 4) ? top-12 : (0xabcd0000u | (top-12))));
       CHECK(*(ULONG *)(memory+top-12)==0x12345678 &&
             *(ULONG *)(memory+top-8)==0x27 && *(ULONG *)(memory+top-4)==0x202 &&
             ip==0x14321);
     } else {
-      CHECK(sp==top-6);
+      CHECK(sp==((mode & 4) ? top-6 : (0xabcd0000u | (top-6))));
       CHECK(*(USHORT *)(memory+top-6)==0x5678 &&
             *(USHORT *)(memory+top-4)==0x27 && *(USHORT *)(memory+top-2)==0x202 &&
             ip==0x4321);

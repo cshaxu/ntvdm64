@@ -31,26 +31,20 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P5 completes10/237 residual files, covering54/1809 initial points;227files remain.
-P5 rechecks cmdkeyb/cmdmisc/dem with unchanged product and raw XP identities.
-cmdexec restores the original standard-handle thread parameter, removing the
-redundant native-thread copy:15points/65lines ->12/57, delta-3/-8.
-Cumulative delivered reduction3points/8lines. Global non-guest1407files:
-869byte-identical,1170nonerror-identical,237different,1806points/33088lines.
-Guest1746 files exact; archive75/75 registered hashes match, provenance work remains.
-P4 cached full build0, dual26 and capture169/launch74 assertions passed; real
-COMMAND -> native EDIT -> CMD -> DOS return passed on the published package
-9C6DE7C9-4603-46E0-A582-05E244C3F593. No Full rerun;4 production files changed
-since S26 P47 Full33/33. Failed fixture/tool invocation attempts are preserved.
-P6 documents review15/237files and78initial points;222files remain.
-demgset4/27,demhndl13/54,demlfn.c1/6,demlfn.h1/2,demsrch5/19 unchanged.
-Notification ordering, logical range, mixed ABI and enumeration restart evidence
-recorded. Next DIR file: dpmi32/data.c. Other sessions' changes preserved.
+P7 completes19/237 residual files, covering126/1809 initial points;218 remain.
+First-principles review found a16-bit-stack ESP-high-half defect: reuse original
+set_current_SP instead of unconditional setESP. Real CCPU preimage failed;
+final62 cases pass. Existing selected fixture expected the bug and was corrected;
+all its modes now pass. Final-package DOS4GW renders menu and handles Escape.
+Cached full build0, dual26; package4E94F49A-A914-4D0D-98A4-18F278A25761.
+Mirror dpmiint.c34/224 ->34/225, delta0points/+1line. Gross restoration3/8;
+cumulative net reduction3points/7lines. Global nonguest1407files:869byte-identical,
+1170nonerror-identical,237different,1806points/33089lines (26738removed/6351added).
+Five distinct production files changed since S26 P47 Full33/33; no Full rerun.
+Next DIR file dpmiint.h. Other sessions' addon/tools work remains separate.
+Guest1746 files exact; archive75 registered hashes match, provenance work remains.
 O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
-require classification before action.
-[P5 review](../etc/evidence/t485-s27/p5-review.md),
-[P4 receipt](../etc/evidence/t485-s27/p4-result.json),
-[first-principles review](../etc/evidence/t485-s27/cmdexec-first-principles.md).
+require classification before action. [P7 receipt](../etc/evidence/t485-s27/p7-result.json).
 
 ## S26 Closure Record
 
@@ -272,10 +266,10 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Current non-guest census:1407files,869byte-identical,1170nonerror-identical,
-237different,1806points/33088lines (26738removed/6350added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
+237different,1806points/33089lines (26738removed/6351added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
 Registered source hashes synchronized through file99; original guest1746 files unchanged.
 Relative to main S25 P63: +67files,+71byte-identical,+104nonerror-identical,
--37different,-449points/-6278lines. S26 verified source reduction443/6271, PCM +0/13 and
+-37different,-449points/-6277lines. S26 verified source reduction443/6271, PCM +0/13 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 
