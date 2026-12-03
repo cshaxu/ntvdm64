@@ -31,7 +31,8 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P4 completes7/237 residual files, covering45/1809 initial points;230files remain.
+P5 completes10/237 residual files, covering54/1809 initial points;227files remain.
+P5 rechecks cmdkeyb/cmdmisc/dem with unchanged product and raw XP identities.
 cmdexec restores the original standard-handle thread parameter, removing the
 redundant native-thread copy:15points/65lines ->12/57, delta-3/-8.
 Cumulative delivered reduction3points/8lines. Global non-guest1407files:
@@ -41,9 +42,10 @@ P4 cached full build0, dual26 and capture169/launch74 assertions passed; real
 COMMAND -> native EDIT -> CMD -> DOS return passed on the published package
 9C6DE7C9-4603-46E0-A582-05E244C3F593. No Full rerun;4 production files changed
 since S26 P47 Full33/33. Failed fixture/tool invocation attempts are preserved.
-Next DIR file: dos/command/cmdkeyb.c. Other sessions' addon/tools changes preserved.
+Next DIR file: dos/dem/demgset.c. Other sessions' addon/tools changes preserved.
 O:/WINNT archive-path comparison66/75exact remains preliminary;9overrides/missing
 require classification before action.
+[P5 review](../etc/evidence/t485-s27/p5-review.md),
 [P4 receipt](../etc/evidence/t485-s27/p4-result.json),
 [first-principles review](../etc/evidence/t485-s27/cmdexec-first-principles.md).
 

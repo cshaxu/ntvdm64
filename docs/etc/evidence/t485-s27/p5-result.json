@@ -1,0 +1,75 @@
+{
+  "batch": "T485 S27 P5",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/command/cmdkeyb.c",
+      "ids": [
+        "X00063"
+      ],
+      "sha256": "80ef34736d842ea160b6c91a3042eca0baf53fe183cbdb5112eba6cd5a13120a",
+      "original_blob": "aa28a9333f45a68771fb0f2b767844a54efeeaed",
+      "points_before": 1,
+      "points_after": 1,
+      "lines_before": 5,
+      "lines_after": 5,
+      "reason": "Two original directory consumers locate packaged KB16.COM and fallback KEYBOARD.SYS; original registry reads must honor the existing package NTVDM.REG view, including AlternativeKDFs and keyboard mappings. Keep original selection/parsing; no global host installation mutation."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdmisc.c",
+      "ids": [
+        "X00064",
+        "X00065",
+        "X00067",
+        "X00068",
+        "X00069",
+        "X00070"
+      ],
+      "sha256": "4a56c81cf3287ac1f28fc770bcdde8eb620492600631b29c97e0758eee0d9625",
+      "original_blob": "1d366e5e078eafa7b38cb67074e9cb2deacbe6bf",
+      "points_before": 6,
+      "points_after": 6,
+      "lines_before": 27,
+      "lines_after": 27,
+      "reason": "GetNextVDMCommand is offered MAX_PATH+1 writable bytes, requiring matching storage. Current-directory output uses logical guest range writes; its root branch must commit before updating the environment. GetEnvironmentVariableOem returns required size only when greater than capacity; success length excludes NUL, so the original strict greater-than check is retained."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/dem.c",
+      "ids": [
+        "X00072",
+        "X00074"
+      ],
+      "sha256": "0b2d52a29b49003b4430002ff046770e28f69883b39ec61c837720b02d94f71d",
+      "original_blob": "3b31fa4e16cd888591b03c20db83f0f95898e998",
+      "points_before": 2,
+      "points_after": 2,
+      "lines_before": 4,
+      "lines_after": 4,
+      "reason": "Original demLoadDos appends ntdos.sys to pszDefaultDOSDirectory and opens it; BIOS lookup also derives from that root. Loaded standalone package system32 is distinct from host Windows. Keep one typed source substitution, not a global Windows-directory override."
+    }
+  ],
+  "source_changes": false,
+  "reviewed_files": 10,
+  "total_files": 237,
+  "remaining_files": 227,
+  "reviewed_initial_points": 54,
+  "initial_total_points": 1809,
+  "cumulative_reduction": {
+    "points": 3,
+    "lines": 8
+  },
+  "census": {
+    "files": 1407,
+    "byte_identical": 869,
+    "nonerror_identical": 1170,
+    "different": 237,
+    "points": 1806,
+    "lines": 33088,
+    "removed": 26738,
+    "added": 6350
+  },
+  "delta": {
+    "points": 0,
+    "lines": 0
+  },
+  "verification": "Raw pinned objects and current hashes verified; no product changes, reuse P4 delivery, no repeated product build/tests."
+}
