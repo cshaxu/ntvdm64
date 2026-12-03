@@ -20,8 +20,8 @@
 #endif
 #ifdef WOW_ORIGINAL_DIALOG_CLIENT
 #define WOW_ORIGINAL_BUTTON_STATE
-#include "wow_button_lifetime.h"
 #endif
+#include "wow_button_lifetime.h"
 
 #include <windows.h>
 #include <imm.h>
@@ -94,7 +94,7 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #endif
-#include "compat/include/opennt_usercli_multipass.h"
+#include "non-mvdm/windows/core/ntuser/client/usercli.h"
 #undef WOW_ORIGINAL_CONTROL_EXTENT_LAYOUT
 #undef WOW_ORIGINAL_DIALOG_GETSET_LAYOUT
 
@@ -271,18 +271,6 @@ VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
 #endif
 #ifndef RIPMSG3
 #define RIPMSG3(level, text, a, b, c) ((void)0)
-#endif
-#ifndef RIPERR0
-#define RIPERR0(error, level, text) SetLastError(error)
-#endif
-#ifndef RIPERR1
-#define RIPERR1(error, level, text, a) SetLastError(error)
-#endif
-#ifndef RIPERR2
-#define RIPERR2(error, level, text, a, b) SetLastError(error)
-#endif
-#ifndef RIPERR3
-#define RIPERR3(error, level, text, a, b, c) SetLastError(error)
 #endif
 
 /* Keep the dialog override last: its class/font/work-area inputs have the

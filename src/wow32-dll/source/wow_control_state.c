@@ -7,6 +7,7 @@
  */
 #define WOW_ORIGINAL_CONTROL_STATE_CALLS
 #include "wow_edit_call_bindings.h"
+#include "wow_control_state_provider.h"
 void SetWindowState(
     PWND pwnd,
     UINT flags)

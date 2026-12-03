@@ -2992,3 +2992,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 resource restoration](evidence/t485-s26/res-review.md) records original image materials, restored includes and actual WOW32 resource collisions.
 
 [S26 RTL initialization review](evidence/t485-s26/rtlinit-review.md) records complete original algorithms, native ABI boundaries and line restoration.
+
+[S26 USER client header review](evidence/t485-s26/usercli-review.md) records original declaration restoration, single inclusion and verified native ABI boundaries.

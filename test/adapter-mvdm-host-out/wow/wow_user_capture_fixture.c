@@ -92,6 +92,12 @@ int __cdecl main(void)
     IN_STRING main_value, rejected;
     HANDLE thread;
     DWORD result = 1;
+    /* Original USER error macros must update the native host last-error slot. */
+    SetLastError(0x12345678);
+    RIPERR0(ERROR_INVALID_PARAMETER, RIP_WARNING, "capture boundary");
+    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
+    RIPERR1(ERROR_INVALID_WINDOW_HANDLE, RIP_WARNING, "capture %u", 1);
+    CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
     CHECK(wow_verify_original_probe() == 0);
     large_capture_cases();
     capture_case(NULL, FALSE, FALSE);

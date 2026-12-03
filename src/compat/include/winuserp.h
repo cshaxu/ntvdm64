@@ -56,6 +56,19 @@ typedef DWORD JIF, *PJIF;
 /* Reuse the original cursor declaration; no duplicate CURSINFO layout. */
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 
+/* XP immstruc.h/immuser.h: shared pointer-only IME declarations. */
+typedef struct tagIMEINFOEX *PIMEINFOEX;
+/* XP windows/core/w32inc/immuser.h:81; pointer-only IME owner. */
+typedef struct tagIMEDPI *PIMEDPI;
+typedef enum _IMEINFOEXCLASS {
+    ImeInfoExKeyboardLayout,
+#if defined(CUAS_ENABLE)
+    ImeInfoExKeyboardLayoutWithCUAS,
+#endif
+    ImeInfoExImeWindow,
+    ImeInfoExImeFileName,
+} IMEINFOEXCLASS;
+
 #endif /* ADAPTER_MVDM_HOST_OUT_WIN32_WINUSERP_H */
 
 /* Only the selected USER kernel slices need these declaration dependencies.
@@ -191,7 +204,6 @@ typedef enum _MODE {
 /* XP retained USER declarations: original tags, pointer-only kernel owners.
  * usergdi.h:555, immstruc.h:99, gre.h:646 and ntosp.h object callouts. */
 typedef struct tagWin32PoolHead *PWin32PoolHead;
-typedef struct tagIMEINFOEX *PIMEINFOEX;
 typedef struct _MDEV *PMDEV;
 typedef struct _EJOB *PEJOB;
 typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
@@ -227,14 +239,6 @@ typedef enum _UPDATEINPUTCONTEXTCLASS {
     UpdateClientInputContext,
     UpdateInUseImeWindow,
 } UPDATEINPUTCONTEXTCLASS;
-typedef enum _IMEINFOEXCLASS {
-    ImeInfoExKeyboardLayout,
-#if defined(CUAS_ENABLE)
-    ImeInfoExKeyboardLayoutWithCUAS,
-#endif
-    ImeInfoExImeWindow,
-    ImeInfoExImeFileName,
-} IMEINFOEXCLASS;
 typedef struct _tagIMEHOTKEYOBJ *PIMEHOTKEYOBJ;
 typedef struct tagSOFTKBDDATA *PSOFTKBDDATA;
 typedef struct tagWSINFO WSINFO;

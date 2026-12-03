@@ -21,9 +21,13 @@ typedef struct _ZONE_HEADER {
 #include "compat/include/opennt_user_multipass.h"
 #undef WOW_ORIGINAL_LARGE_STRING_LAYOUT
 
-#define WOW_EDIT_LOOKASIDE_DECLARATIONS_ONLY
-#include "compat/include/opennt_usercli_multipass.h"
-#undef WOW_EDIT_LOOKASIDE_DECLARATIONS_ONLY
+#include <imm.h>
+#include <immdev.h>
+#include "wow_user_client_view_layout.h"
+#pragma push_macro("PTHREADINFO")
+#define PTHREADINFO PWOW_CLIENT_THREADINFO
+#include "non-mvdm/windows/core/ntuser/client/usercli.h"
+#pragma pop_macro("PTHREADINFO")
 
 /* Original USER initialized its global critical section before controls.
  * The standalone provider establishes that same process-lifetime resource
@@ -40,6 +44,7 @@ BOOL WINAPI wow_edit_lookaside_ready(void);
 #define STATUS_NO_MEMORY ((NTSTATUS)0xC0000017L)
 #endif
 /* Original usercli.h owns the native heap operation macros. */
+#define UserSetLastError SetLastError
 #define pUserHeap GetProcessHeap()
 #define RtlEnterCriticalSection EnterCriticalSection
 #define RtlLeaveCriticalSection LeaveCriticalSection

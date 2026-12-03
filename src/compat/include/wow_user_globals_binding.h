@@ -10,19 +10,8 @@ typedef struct tagUSERAPIHOOK USERAPIHOOK;
 typedef LRESULT (APIENTRY *CFNSCSENDMESSAGE)(HWND, UINT, WPARAM, LPARAM,
     ULONG_PTR, DWORD, BOOL);
 
-/* XP windows/core/w32inc/w32err.h:848-860; original zero-object ABI. */
-typedef union tagALWAYSZERO
-{
-    BYTE b;
-    WORD w;
-    DWORD dw;
-    int i;
-    POINT pt;
-    POINTL ptl;
-    RECT rc;
-    RECTL rcl;
-    LARGE_INTEGER li;
-} ALWAYSZERO;
+/* Complete zero-object definition remains in original C w32err.h. */
+typedef union tagALWAYSZERO ALWAYSZERO;
 
 /* XP windows/core/ntuser/client/usercli.h:2209-2215. */
 typedef struct tagACCELCACHE ACCELCACHE, *PACCELCACHE;

@@ -41,6 +41,9 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #include "wow_shared_user_abi.h"
 #include "wow_user_globals_binding.h"
 #define WOW_ORIGINAL_CLIENT_VIEW_LAYOUT
+#if defined(WOW_ORIGINAL_DIALOG_CLIENT) || defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_PRIVATE_WORD_SETTER)
+#define WOW_ORIGINAL_DIALOG_LAYOUT
+#endif
 /* The original-layout opaque pointer is not the cleanup/input adapter's
  * PTHREADINFO typedef. Restrict this spelling to the retained layout body. */
 #pragma push_macro("PTHREADINFO")
@@ -60,6 +63,7 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #pragma pop_macro("PPROCESSINFO")
 #pragma pop_macro("PTDB")
 #undef WOW_ORIGINAL_CLIENT_VIEW_LAYOUT
+#undef WOW_ORIGINAL_DIALOG_LAYOUT
 #pragma warning(pop)
 
 /* Original declarations precede the registered-callback expression macros. */

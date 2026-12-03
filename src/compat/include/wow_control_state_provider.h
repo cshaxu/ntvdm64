@@ -11,4 +11,9 @@ typedef struct wow_control_state_providers {
 BOOL WINAPI wow_control_state_bind(const wow_control_state_providers *);
 void WINAPI wow_control_set_window_state(struct tagWND *, UINT);
 void WINAPI wow_control_clear_window_state(struct tagWND *, UINT);
+/* Symbolic build binding only, not NT4 SFI numbers or modern syscall IDs. */
+#define SFI_SETWINDOWSTATE wow_edit_set_window_state
+#define SFI_CLEARWINDOWSTATE wow_edit_clear_window_state
+/* Bind selected HWND operations after original syscall declarations. */
+#define NtUserCallHwndParam(window, flags, service) service(window, flags)
 #endif

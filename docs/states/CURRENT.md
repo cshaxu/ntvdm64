@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S26** (Ordinary Mode, main worktree).
 S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
-S26 source review78/99; delivery78/99; S27 follows its closure.
+S26 source review79/99; delivery79/99; S27 follows its closure.
 
 ## Active Packet
 
@@ -32,9 +32,9 @@ S26 source review78/99; delivery78/99; S27 follows its closure.
 ## S26 Progress
 
 S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
-Source review78/99files,541/881historical rows plus16replacement points;
-340initial rows unreviewed.286whole restorations verified,0local restorations;
-268S26 residual decision rows;3excluded-arm measurement corrections.
+Source review79/99files,570/881historical rows plus17replacement points;
+311initial rows unreviewed.313whole restorations verified,0local restorations;
+271S26 residual decision rows;3excluded-arm measurement corrections.
 P25 files58-60 source review complete: dlgmgr2 10/25 ->4/19, dlgmgrc6/6 ->0/0,
 dmmnem7/22 ->3/18. Cached build0,dual26,controls42/42 and real SOL Options passed.
 P26 files61/62 delivered: edecrare.c10/10 ->0/0; editec.c13/81 ->4/58. SDK pointer declarations restored; only proved native integration residuals remain.
@@ -44,9 +44,9 @@ P29 file75 source review complete: ntcftxt.h14/1338 ->10/1305; cached build0, du
 P30 file76 source review complete: ntstubs.c30/2236 ->17/2221; cached build0, dual26, native controls and real SOL passed.
 P31 file77 source reviewed: res.rc4/89 ->3/13;41 exact XP resource dependencies restored; cached build0, dual26 and targeted verification passed.
 P32 file78 source reviewed: rtlinit.c6/11 ->2/6; cached build0,dual26,controls42/42 and real SOL passed.
-Current non-mvdm606points/28382lines across63differing files of323.
-Verified source reduction272/4526; local0/0; separate measurement correction3/12.
-Latest verified package: P32,35147A3E-D86B-4B5C-9D26-FEB6A4C17DF7. Cached build0,dual26,controls42/42 and real SOL passed; [receipt](../etc/evidence/t485-s26/p32-result.json). P22 Full33/33 remains its package checkpoint. File79 usercli.h is next; no Full until all99 files complete.
+Current non-mvdm580points/28160lines across63differing files of334.
+Verified source reduction298/4748; local0/0; separate measurement correction3/12.
+Latest verified package: P33,8C0E3963-7C91-4669-9953-CAFFD793ACA1. Cached build0,dual26,controls42/42,three class gates and real SOL passed; [receipt](../etc/evidence/t485-s26/p33-result.json). File79 usercli29/247 ->2/23, coupled clglobal+1/2;11 exact dependencies restored. File80 winmgrc.c is next. P22 Full33/33 remains its checkpoint; no Full until all99 files complete.
 P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -254,11 +254,11 @@ Professional SP3. XP guest media stays original; approved Win95 addon bindings
 are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
-Current non-guest census:1396files,857byte-identical,1158nonerror-identical,
-238different,1980points/34841lines (28184removed/6657added), including delivered P32 and separate PCM repair67ff9c46f (+0points/+13lines).
-Registered source hashes synchronized through file78; original guest1746 files unchanged.
-Relative to main S25 P63: +56files,+59byte-identical,+92nonerror-identical,
--36different,-275points/-4525lines. S26 verified source reduction272/4526, PCM +0/13 and
+Current non-guest census:1407files,868byte-identical,1169nonerror-identical,
+238different,1954points/34619lines (28016removed/6603added), including delivered P33 and separate PCM repair67ff9c46f (+0points/+13lines).
+Registered source hashes synchronized through file79; original guest1746 files unchanged.
+Relative to main S25 P63: +67files,+70byte-identical,+103nonerror-identical,
+-36different,-301points/-4747lines. S26 verified source reduction298/4748, PCM +0/13 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 

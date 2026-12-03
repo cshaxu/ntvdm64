@@ -32,13 +32,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #include "compat/include/opennt_user_multipass.h"
 #undef WOW_ORIGINAL_CLIENT_HANDLES
 #endif
-#if defined(WOW_ORIGINAL_CONTROL_STATE_CALLS) || defined(WOW_ORIGINAL_EDIT_CLIENT)
-#include "wow_user_client_view_layout.h"
-/* Symbolic build binding only, not NT4 SFI numbers or modern syscall IDs. */
-#define SFI_SETWINDOWSTATE wow_edit_set_window_state
-#define SFI_CLEARWINDOWSTATE wow_edit_clear_window_state
-#define NtUserCallHwndParam(window, flags, service) service(window, flags)
-#endif
 #ifdef WOW_ORIGINAL_EDIT_CLIENT
 #include "wow_edit_entry_bindings.h"
 #include "wow_edit_native_bindings.h"

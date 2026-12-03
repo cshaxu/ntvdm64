@@ -1,0 +1,190 @@
+{
+  "batch": "T485 S26 P33",
+  "status": "Final package scoped verification passed; commit/push tracked by main history",
+  "packageId": "8C0E3963-7C91-4669-9953-CAFFD793ACA1",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/client/clglobal.c",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/clglobal.c",
+      "original_blob": "6cbb445357c5944f6112900df64c8bb5a9a8c389",
+      "original_sha256": "a2df1035770b0ed7e258dbd02757583981453e713701266d24faae874072f85e",
+      "current_sha256": "11c997263ac4e21c37fd38a6cf22bc5ffed94094c98a3885b3827ec174be96b0",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 9,
+      "raw_lines": 192,
+      "nonerror_points": 6,
+      "nonerror_lines": 163,
+      "exclusions": 3,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 2,
+      "path": "src/non-mvdm/windows/core/ntuser/client/usercli.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/usercli.h",
+      "original_blob": "07145f7769ad44c7c0df715c8009323e4bf9230c",
+      "original_sha256": "7e2fb6b77487511fe7e961cec52861456f051e034e4c6b5e36e1c77e9cd2f7d2",
+      "current_sha256": "3963af698671ced9ba6bec355ae5f47ce516aa82ca000601f4e99b309853a97d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 30,
+      "raw_lines": 241,
+      "nonerror_points": 2,
+      "nonerror_lines": 23,
+      "exclusions": 12,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "importedOriginals": [
+    {
+      "path": "src/non-mvdm/public/internal/windows/inc/ddemlp.h",
+      "original_path": "Source/XPSP1/NT/public/internal/windows/inc/ddemlp.h",
+      "original_blob": "d0373e5d6e457f16dab014620543e5bc6718e113",
+      "sha256": "fc76a673a3f291541409b98cc2b67243c2dc08439f337f1234ab5e7b01ce78f3",
+      "bytes": 1690
+    },
+    {
+      "path": "src/non-mvdm/public/internal/windows/inc/ddetrack.h",
+      "original_path": "Source/XPSP1/NT/public/internal/windows/inc/ddetrack.h",
+      "original_blob": "09e4b4ad0c3b25335457f5a57832f8a1f7059271",
+      "sha256": "25595879fdc4eca11a93c7626b09ce1ffef6af9cc67546601e819dc3f8ac36f8",
+      "bytes": 4022
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/winnls32.h",
+      "original_path": "Source/XPSP1/NT/public/sdk/inc/winnls32.h",
+      "original_blob": "712ce107b40c4e1292ad46268eb7877240ec9941",
+      "sha256": "5f0869fe551fd09d92e684895d9160ece8143517cb0a4c9129dd8fa94a087cda",
+      "bytes": 2099
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/callproc.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/callproc.h",
+      "original_blob": "a36acf6b044a5f97556c9b845d4c4b9d17cbba96",
+      "sha256": "467b39500950cf72b4b16c253e0ba99eac79c988dc14d1b327bd7391fb58f715",
+      "bytes": 1249
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/ddemlcli.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/ddemlcli.h",
+      "original_blob": "92184ef5fa25f96d246a5dab30b0f07c3abc566f",
+      "sha256": "aeac7a843383e5f6df6c5688b23300e1791f74775fa8f751e7315ba44491dd31",
+      "bytes": 16217
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/inc/cscall.tpl",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/inc/cscall.tpl",
+      "original_blob": "ad34ab0f88ef27f4d2ae65b3d34ebcbeade454e3",
+      "sha256": "1966a34367b9e55da15a71db44d38196a14232d1cf0c80b3a0d45a3ab994d1fb",
+      "bytes": 51
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/inc/ntuser.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/inc/ntuser.h",
+      "original_blob": "3e48f4899121e3ef08a744f21362320e5cc11f47",
+      "sha256": "68a6229ceca980909cdd27d029c3c71d2cff5e318f8d52f70cb2a9ebf63cd367",
+      "bytes": 31712
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/inc/scf.lst",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/inc/scf.lst",
+      "original_blob": "626e2c8a7d716357739e62d79c0b4e19c083a8cd",
+      "sha256": "ccec8a35ebe014500943bc72e94fdbc2461a1b9819d5119abfbb143b1d4a42b0",
+      "bytes": 4279
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/inc/usercall.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/inc/usercall.h",
+      "original_blob": "b18111ae1a3b2b2976d730262edeb806c2a13108",
+      "sha256": "9a629acdd33eb676d70856daa1c9600e21e4dc4cd5c625724783f617c86d3491",
+      "bytes": 1217
+    },
+    {
+      "path": "src/non-mvdm/windows/core/w32inc/w32err.h",
+      "original_path": "Source/XPSP1/NT/windows/core/w32inc/w32err.h",
+      "original_blob": "a6910a79b13d80f2b0c6d34099a5aaec2e6809cd",
+      "sha256": "2fbb2e290049799816611d2ef9b7fbbbb5eda9b9419a1a65f02a5a8877a93cd6",
+      "bytes": 48183
+    },
+    {
+      "path": "src/non-mvdm/windows/core/w32inc/winuserk.h",
+      "original_path": "Source/XPSP1/NT/windows/core/w32inc/winuserk.h",
+      "original_blob": "2e985590257e23ff48e6739f5600b1f0dc8f0861",
+      "sha256": "5febe623db730ffa858d678a2178cb3a01cfe16ad8a4c3e64d81a1b24169b434",
+      "bytes": 8519
+    }
+  ],
+  "delta": {
+    "points": -26,
+    "lines": -222,
+    "removed": -168,
+    "added": -54
+  },
+  "census": {
+    "files": 1407,
+    "byteIdentical": 868,
+    "nonerrorIdentical": 1169,
+    "different": 238,
+    "points": 1954,
+    "lines": 34619,
+    "delta": {
+      "removed": -168,
+      "added": -54
+    },
+    "removed": 28016,
+    "added": 6603
+  },
+  "progress": {
+    "reviewed": 79,
+    "delivered": 79,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 570,
+    "replacementRows": 17,
+    "unreviewedRows": 311,
+    "wholeRestored": 313,
+    "localRestored": 0,
+    "pendingDecisions": 271,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 298,
+    "actualReducedLines": 4748
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "nativeControls": "42/42 including original error macros native last-error assertions",
+    "classClient": "PASS",
+    "classQuery": "PASS",
+    "classLifetime": "PASS",
+    "solOptions": "PASS SOL Options modal route and launcher completion",
+    "governance": "PASS"
+  },
+  "full": "Not repeated under S26 cadence; P22 Full remains that package checkpoint.",
+  "attempts": [
+    "Initial full build linked unsuccessfully: original RIPERR required UserSetLastError. Bound native last-error operation after original declarations and removed four obsolete macro copies; rebuilt product0.",
+    "First control test build lacked existing internal/base/inc root. Second fixture build selected layouts after include. Corrected test configuration; preserved both failures. Final native-controls3 passes on unchanged published package.",
+    "Single-pass countercheck disproved need for existing multipass; preceding duplicate-include failures were not accepted as retention evidence."
+  ],
+  "evidenceHashes": {
+    "build/t485-s26/p33/build.log": "7b5d866c22422df4e37b0927b05626b7b00c0f27a55810981e99467dccd2a094",
+    "build/t485-s26/p33/build-attempt1.log": "2a871e00601a4eb2c2003aacea75f57f69614760bb8b6950c64559d4e8636bb9",
+    "build/t485-s26/p33/publication.json": "88d0ce43dd673a151ab420b7c3446f564d2787b014f11bd6b682f66f41aeb40f",
+    "build/t485-s26/p33/source-identity.json": "7703abab4408cb4690299c55aa078f4fb064315b8bca8a9a263756775725a2b7",
+    "build/t485-s26/p33/usercli-line-map.json": "9f0545bb9299a59f42d7671fb12ab0ca688d8d9129dfb79796c5da4b63dcf4ce",
+    "build/t485-s26/p33/profile-results.json": "8961f614ededf67b71b72fdd7c702c301935fd4e0c29becd218a677775b0929d",
+    "build/t485-s26/p33/native-controls3/result.json": "7d407e6aeda97e905d26626e0796b61d2549b1ed44ee616f59dfe9185edff282",
+    "build/t485-s26/p33/class-client.log": "76b3be6210384ef9c84aea421b95801fd3fe464ce450e4ef4ede8d674b99b5f6",
+    "build/t485-s26/p33/class-query.log": "fac19b39aa9fe1a17e9bfee4f1150995f000bbd63500f65738ec20f6c8800743",
+    "build/t485-s26/p33/class-lifetime.log": "06e95a8b974260f30009dabe8511aaa9617e144318c56386d7160904ca468f14",
+    "build/t485-s26/p33/sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "build/t485-s26/p33/governance.log": "a72fab3df38095e91f4fca33e0e97c4bfbeed336dbf7f007d0fd8da4672077f7"
+  }
+}

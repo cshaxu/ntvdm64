@@ -15,26 +15,27 @@
 #ifndef _USERCLI_
 #define _USERCLI_
 
-#if !defined(OPENNT_USERCLI_LOOKASIDE_SUBSET_H)
-#line 18
-#if (defined(WOW_ORIGINAL_DIALOG_CLIENT) || defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_PRIVATE_WORD_SETTER)) && defined(OPENNT_USER_CLIENT_VIEW_LAYOUT_H)
-#pragma push_macro("_USER_")
-#undef _USER_
-#define WOW_ORIGINAL_DIALOG_LAYOUT
-#include "non-mvdm/windows/core/ntuser/inc/user.h"
-#undef WOW_ORIGINAL_DIALOG_LAYOUT
-#pragma pop_macro("_USER_")
-#endif
-#line 18
 #define OEMRESOURCE 1
 
 #include <windows.h>
-#include <stddef.h>
-#include <wingdip.h>
+#include <winnls32.h>
+
+#include <w32gdip.h>
+#include <w32err.h>
 #include <ddeml.h>
+#include "ddemlp.h"
+#include "winuserp.h"
+#include "w32wow64.h"
+#include "winuserk.h"
+#include <winnlsp.h>
 #include <dde.h>
-#include <memory.h>
-#line 41
+#include <ddetrack.h>
+#include "kbd.h"
+#line 37
+#include <winbasep.h>
+
+#include "user.h"
+#include "callproc.h"
 
 /*
  * This prototype is needed in client\globals.h which is included unintentionally
@@ -61,8 +62,63 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
 
 #if DBG
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 124
 
 #define USERGLOBALUNLOCK(h)             GlobalUnlock((HANDLE)(h))
 #define UserGlobalFree(h)               GlobalFree((HANDLE)(h))
@@ -89,9 +145,6 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
     ((msg <= (gSharedInfo.awmControl[fnid - FNID_START].maxMsgs)) && \
             ((gSharedInfo.awmControl[fnid - FNID_START].abMsgs)[msg / 8] & (1 << (msg & 7))))
 
-#endif
-#if !defined(WOW_EDIT_LOOKASIDE_DECLARATIONS_ONLY) && !defined(OPENNT_USERCLI_EDIT_STATE_SUBSET_H)
-#line 150
 #define CsSendMessage(hwnd, msg, wParam, lParam, xParam, pfn, bAnsi) \
         (((msg) >= WM_USER) ? \
             NtUserMessageCall(hwnd, msg, wParam, lParam, xParam, pfn, bAnsi) : \
@@ -182,7 +235,7 @@ __inline BOOL IsMsgOverride(UINT msg, MSGMASK * pmm)
 
 #ifndef USEREXTS
 
-#line 241
+PTHREADINFO PtiCurrent(VOID);
 
 /*
  * Window Proc Window Validation macro. This macro assumes
@@ -272,9 +325,6 @@ __inline BOOL IsMsgOverride(UINT msg, MSGMASK * pmm)
 
 #define RGBX(rgb)  RGB(GetBValue(rgb), GetGValue(rgb), GetRValue(rgb))
 
-#endif
-#if !defined(OPENNT_USERCLI_LOOKASIDE_SUBSET_H)
-#line 330
 /*
  * Typedefs used for capturing string arguments to be passed
  * to the kernel.
@@ -302,8 +352,11 @@ typedef struct _LOOKASIDE {
     DWORD EntrySize;
 #if DBG
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
 #endif // DBG
-#line 362
 } LOOKASIDE, *PLOOKASIDE;
 
 NTSTATUS InitLookaside(PLOOKASIDE pla, DWORD cbEntry, DWORD cEntries);
@@ -339,14 +392,6 @@ typedef struct _TL {
 } TL;
 #endif
 
-#endif
-#if defined(WOW_ORIGINAL_EDIT_CLIENT) || defined(WOW_ORIGINAL_DIALOG_CLIENT)
-#undef FindNCHit
-#include "non-mvdm/windows/core/ntuser/rtl/userrtl.h"
-#define FindNCHit wow_default_find_nc_hit
-#endif
-#if !defined(WOW_EDIT_LOOKASIDE_DECLARATIONS_ONLY) && !defined(OPENNT_USERCLI_EDIT_STATE_SUBSET_H)
-#line 397
 /***************************************************************************\
 *
 * Button Controls
@@ -687,9 +732,8 @@ typedef struct tagEDITWND {
 } EDITWND, * KPTR_MODIFIER PEDITWND;
 
 #ifdef FAREAST_CHARSET_BITS
-#error DIVERGENCE: original configuration not selected.
+#error FAREAST_CHARSET_BITS should not be defined
 #endif
-#line 739
 #define FAREAST_CHARSET_BITS   (FS_JISJAPAN | FS_CHINESESIMP | FS_WANSUNG | FS_CHINESETRAD)
 
 
@@ -924,9 +968,6 @@ HLOCAL WINAPI DispatchLocalFree(
     HLOCAL hMem,
     HANDLE hInstance);
 
-#endif
-#if !defined(OPENNT_USERCLI_LOOKASIDE_SUBSET_H)
-#line 973
 #define UserLocalAlloc(uFlag,uBytes) HeapAlloc(pUserHeap, uFlag, (uBytes))
 #define UserLocalReAlloc(p, uBytes, uFlags) HeapReAlloc(pUserHeap, uFlags, (LPSTR)(p), (uBytes))
 #define UserLocalFree(p)    HeapFree(pUserHeap, 0, (LPSTR)(p))
@@ -935,10 +976,6 @@ HLOCAL WINAPI DispatchLocalFree(
 #define UserLocalUnlock(p)
 #define UserLocalFlags(p)   0
 #define UserLocalHandle(p)  (HLOCAL)(p)
-#define OPENNT_USERCLI_LOOKASIDE_SUBSET_H
-#endif
-#if !defined(WOW_EDIT_LOOKASIDE_DECLARATIONS_ONLY) && !defined(OPENNT_USERCLI_EDIT_STATE_SUBSET_H)
-#line 981
 
 LONG TabTextOut(HDC hdc, int x, int y, LPCWSTR lpstring, int nCount,
         int nTabPositions, CONST INT *lpTabPositions, int iTabOrigin,
@@ -1189,7 +1226,6 @@ DWORD _GetWindowLong(PWND pwnd, int index, BOOL bAnsi);
 #ifdef _WIN64
 #error DIVERGENCE: original configuration not selected.
 #else
-#line 1231
 #define _GetWindowLongPtr   _GetWindowLong
 #endif
 WORD  _GetWindowWord(PWND pwnd, int index);
@@ -1313,8 +1349,9 @@ LRESULT APIENTRY ImeWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY ImeWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #ifdef MESSAGE_PUMP_HOOK
 #error DIVERGENCE: original configuration not selected.
+
+
 #endif
-#line 1357
 LRESULT APIENTRY RealDefWindowProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY RealDefWindowProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY DispatchDefWindowProcA(PWND pwnd, UINT msg, WPARAM wParam, LPARAM lParam, ULONG_PTR pfn);
@@ -1378,8 +1415,11 @@ LONG _SetWindowLong(
 
 #ifdef _WIN64
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
 #else
-#line 1425
 #define _SetWindowLongPtr   _SetWindowLong
 #endif
 
@@ -1468,8 +1508,16 @@ HHOOK _SetWindowsHookEx(
 
 #if 0
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
+
+
+
+
+
 #endif
-#line 1523
 
 /*
  * classc.c
@@ -1487,8 +1535,10 @@ DWORD _GetClassLong(
 
 #ifdef _WIN64
 #error DIVERGENCE: original configuration not selected.
+
+
+
 #else
-#line 1544
 #define _GetClassLongPtr    _GetClassLong
 #endif
 
@@ -2217,9 +2267,10 @@ typedef struct tagREADERWND {
 
 BOOL EnterReaderModeHelper(HWND hwnd);
 
-#line 2273
+#include "ddemlcli.h"
 #include "globals.h"
-#line 2276
+#include "cscall.h"
+#include "ntuser.h"
 
 /***************************************************************************\
 *
@@ -2610,13 +2661,137 @@ BOOL  UserIsFELineBreak(DWORD dwCodePage,WCHAR wChar);
 
 
 // FE_IME   // fareast.c
-#line 2787
+typedef struct {
+    BOOL (WINAPI* ImmWINNLSEnableIME)(HWND, BOOL);
+    BOOL (WINAPI* ImmWINNLSGetEnableStatus)(HWND);
+    LRESULT (WINAPI* ImmSendIMEMessageExW)(HWND, LPARAM);
+    LRESULT (WINAPI* ImmSendIMEMessageExA)(HWND, LPARAM);
+    BOOL (WINAPI* ImmIMPGetIMEW)(HWND, LPIMEPROW);
+    BOOL (WINAPI* ImmIMPGetIMEA)(HWND, LPIMEPROA);
+    BOOL (WINAPI* ImmIMPQueryIMEW)(LPIMEPROW);
+    BOOL (WINAPI* ImmIMPQueryIMEA)(LPIMEPROA);
+    BOOL (WINAPI* ImmIMPSetIMEW)(HWND, LPIMEPROW);
+    BOOL (WINAPI* ImmIMPSetIMEA)(HWND, LPIMEPROA);
+
+    HIMC (WINAPI* ImmAssociateContext)(HWND, HIMC);
+    LRESULT (WINAPI* ImmEscapeA)(HKL, HIMC, UINT, LPVOID);
+    LRESULT (WINAPI* ImmEscapeW)(HKL, HIMC, UINT, LPVOID);
+    LONG (WINAPI* ImmGetCompositionStringA)(HIMC, DWORD, LPVOID, DWORD);
+    LONG (WINAPI* ImmGetCompositionStringW)(HIMC, DWORD, LPVOID, DWORD);
+    BOOL (WINAPI* ImmGetCompositionWindow)(HIMC, LPCOMPOSITIONFORM);
+    HIMC (WINAPI* ImmGetContext)(HWND);
+    HWND (WINAPI* ImmGetDefaultIMEWnd)(HWND);
+    BOOL (WINAPI* ImmIsIME)(HKL);
+    BOOL (WINAPI* ImmReleaseContext)(HWND, HIMC);
+    BOOL (*ImmRegisterClient)(PSHAREDINFO, HINSTANCE);
+
+    BOOL (WINAPI* ImmGetCompositionFontW)(HIMC, LPLOGFONTW);
+    BOOL (WINAPI* ImmGetCompositionFontA)(HIMC, LPLOGFONTA);
+    BOOL (WINAPI* ImmSetCompositionFontW)(HIMC, LPLOGFONTW);
+    BOOL (WINAPI* ImmSetCompositionFontA)(HIMC, LPLOGFONTA);
+
+    BOOL (WINAPI* ImmSetCompositionWindow)(HIMC, LPCOMPOSITIONFORM);
+    BOOL (WINAPI* ImmNotifyIME)(HIMC, DWORD, DWORD, DWORD);
+    PINPUTCONTEXT (WINAPI* ImmLockIMC)(HIMC);
+    BOOL (WINAPI* ImmUnlockIMC)(HIMC);
+    BOOL (WINAPI* ImmLoadIME)(HKL);
+    BOOL (WINAPI* ImmSetOpenStatus)(HIMC, BOOL);
+    BOOL (WINAPI* ImmFreeLayout)(DWORD);
+    BOOL (WINAPI* ImmActivateLayout)(HKL);
+    BOOL (WINAPI* ImmGetCandidateWindow)(HIMC, DWORD, LPCANDIDATEFORM);
+    BOOL (WINAPI* ImmSetCandidateWindow)(HIMC, LPCANDIDATEFORM);
+    BOOL (WINAPI* ImmConfigureIMEW)(HKL, HWND, DWORD, LPVOID);
+    BOOL (WINAPI* ImmGetConversionStatus)(HIMC, LPDWORD, LPDWORD);
+    BOOL (WINAPI* ImmSetConversionStatus)(HIMC, DWORD, DWORD);
+    BOOL (WINAPI* ImmSetStatusWindowPos)(HIMC, LPPOINT);
+    BOOL (WINAPI* ImmGetImeInfoEx)(PIMEINFOEX, IMEINFOEXCLASS, PVOID);
+    PIMEDPI (WINAPI* ImmLockImeDpi)(HKL);
+    VOID (WINAPI* ImmUnlockImeDpi)(PIMEDPI);
+    BOOL (WINAPI* ImmGetOpenStatus)(HIMC);
+    BOOL (*ImmSetActiveContext)(HWND, HIMC, BOOL);
+    BOOL (*ImmTranslateMessage)(HWND, UINT, WPARAM, LPARAM);
+    BOOL (*ImmLoadLayout)(HKL, PIMEINFOEX);
+    DWORD (WINAPI* ImmProcessKey)(HWND, HKL, UINT, LPARAM, DWORD);
+    LRESULT (*ImmPutImeMenuItemsIntoMappedFile)(HIMC);
+    DWORD (WINAPI* ImmGetProperty)(HKL hKL, DWORD dwIndex);
+    BOOL (WINAPI* ImmSetCompositionStringA)(
+        HIMC hImc, DWORD dwIndex, LPCVOID lpComp, DWORD dwCompLen, LPCVOID lpRead, DWORD dwReadLen);
+    BOOL (WINAPI* ImmSetCompositionStringW)(
+        HIMC hImc, DWORD dwIndex, LPCVOID lpComp, DWORD dwCompLen, LPCVOID lpRead, DWORD dwReadLen);
+    BOOL (WINAPI* ImmEnumInputContext)(
+        DWORD idThread, IMCENUMPROC lpfn, LPARAM lParam);
+    LRESULT (WINAPI* ImmSystemHandler)(HIMC, WPARAM, LPARAM);
+
+#ifdef CUAS_ENABLE
+#error DIVERGENCE: original configuration not selected.
+
+
+
+
+#endif // CUAS_ENABLE
+} ImmApiEntries;
+
+extern ImmApiEntries gImmApiEntries;
+extern HMODULE ghImm32;
+VOID InitializeImmEntryTable(VOID);
+VOID GetImmFileName(PWSTR);
+VOID CliImmInitializeHotKeys(DWORD dwAction, HKL hkl);
+
+#define fpImmAssociateContext       gImmApiEntries.ImmAssociateContext
+#define fpImmEscapeA                gImmApiEntries.ImmEscapeA
+#define fpImmEscapeW                gImmApiEntries.ImmEscapeW
+#define fpImmGetContext             gImmApiEntries.ImmGetContext
+#define fpImmGetCompositionStringA  gImmApiEntries.ImmGetCompositionStringA
+#define fpImmGetCompositionStringW  gImmApiEntries.ImmGetCompositionStringW
+#define fpImmGetCompositionWindow   gImmApiEntries.ImmGetCompositionWindow
+#define fpImmGetDefaultIMEWnd       gImmApiEntries.ImmGetDefaultIMEWnd
+#define fpImmIsIME                  gImmApiEntries.ImmIsIME
+#define fpImmLockIMC                gImmApiEntries.ImmLockIMC
+#define fpImmReleaseContext         gImmApiEntries.ImmReleaseContext
+#define fpImmRegisterClient         gImmApiEntries.ImmRegisterClient
+#define fpImmGetCompositionFontW    gImmApiEntries.ImmGetCompositionFontW
+#define fpImmGetCompositionFontA    gImmApiEntries.ImmGetCompositionFontA
+#define fpImmSetCompositionFontW    gImmApiEntries.ImmSetCompositionFontW
+#define fpImmSetCompositionFontA    gImmApiEntries.ImmSetCompositionFontA
+#define fpImmSetCompositionFont     gImmApiEntries.ImmSetCompositionFont
+#define fpImmSetCompositionWindow   gImmApiEntries.ImmSetCompositionWindow
+#define fpImmNotifyIME              gImmApiEntries.ImmNotifyIME
+#define fpImmUnlockIMC              gImmApiEntries.ImmUnlockIMC
+#define fpImmLoadIME                gImmApiEntries.ImmLoadIME
+#define fpImmSetOpenStatus          gImmApiEntries.ImmSetOpenStatus
+#define fpImmFreeLayout             gImmApiEntries.ImmFreeLayout
+#define fpImmActivateLayout         gImmApiEntries.ImmActivateLayout
+#define fpImmGetCandidateWindow     gImmApiEntries.ImmGetCandidateWindow
+#define fpImmSetCandidateWindow     gImmApiEntries.ImmSetCandidateWindow
+#define fpImmConfigureIMEW          gImmApiEntries.ImmConfigureIMEW
+#define fpImmGetConversionStatus    gImmApiEntries.ImmGetConversionStatus
+#define fpImmSetConversionStatus    gImmApiEntries.ImmSetConversionStatus
+#define fpImmSetStatusWindowPos     gImmApiEntries.ImmSetStatusWindowPos
+#define fpImmGetImeInfoEx           gImmApiEntries.ImmGetImeInfoEx
+#define fpImmLockImeDpi             gImmApiEntries.ImmLockImeDpi
+#define fpImmUnlockImeDpi           gImmApiEntries.ImmUnlockImeDpi
+#define fpImmGetOpenStatus          gImmApiEntries.ImmGetOpenStatus
+#define fpImmSetActiveContext       gImmApiEntries.ImmSetActiveContext
+#define fpImmTranslateMessage       gImmApiEntries.ImmTranslateMessage
+#define fpImmLoadLayout             gImmApiEntries.ImmLoadLayout
+#define fpImmProcessKey             gImmApiEntries.ImmProcessKey
+#define fpImmPutImeMenuItemsIntoMappedFile gImmApiEntries.ImmPutImeMenuItemsIntoMappedFile
+#define fpImmGetProperty            gImmApiEntries.ImmGetProperty
+#define fpImmSetCompositionStringA  gImmApiEntries.ImmSetCompositionStringA
+#define fpImmSetCompositionStringW  gImmApiEntries.ImmSetCompositionStringW
+#define fpImmEnumInputContext       gImmApiEntries.ImmEnumInputContext
+#define fpImmSystemHandler          gImmApiEntries.ImmSystemHandler
+
 BOOL SyncSoftKbdState(HIMC hImc, LPARAM lParam); // imectl.c
 
 #ifdef CUAS_ENABLE
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
+
 #endif // CUAS_ENABLE
-#line 2797
 
 
 // end FE_IME
@@ -2625,7 +2800,33 @@ BOOL SyncSoftKbdState(HIMC hImc, LPARAM lParam); // imectl.c
  * Rebasing functions for shared memory. Need to located after
  * inclusion of globals.h.
  */
-#line 2832
+__inline PVOID
+REBASESHAREDPTRALWAYS(KERNEL_PVOID p)
+{
+    return (PVOID)(((KERNEL_UINT_PTR)p) - gSharedInfo.ulSharedDelta);
+}
+
+__inline PVOID
+REBASESHAREDPTR(KERNEL_PVOID p)
+{
+    return (p) ? REBASESHAREDPTRALWAYS(p) : NULL;
+}
+
+/*
+ * Multimonitor macros used in RTL. There are similar definitions
+ * in kernel\userk.h
+ */
+__inline PDISPLAYINFO
+GetDispInfo(VOID)
+{
+    return gSharedInfo.pDispInfo;
+}
+
+__inline PMONITOR
+GetPrimaryMonitor(VOID)
+{
+    return REBASESHAREDPTR(GetDispInfo()->pMonitorPrimary);
+}
 
 
 /*
@@ -2681,8 +2882,21 @@ VOID _EndUserApiHook(VOID);
 
 #ifdef MESSAGE_PUMP_HOOK
 #error DIVERGENCE: original configuration not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // MESSAGE_PUMP_HOOK
-#line 2919
 
 
 int RealSetScrollInfo(HWND hwnd, int fnBar, LPCSCROLLINFO lpsi, BOOL fRedraw);
@@ -2719,7 +2933,6 @@ VOID UnloadLogging(HANDLE hEventLog);
 #ifdef _JANUS_
 #error DIVERGENCE: original configuration not selected.
 #endif
-#line 2955
 
 #define MAX_ATOM_LEN    256
 LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lpDllName,BOOL bIsANSI);
@@ -2731,10 +2944,23 @@ LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lp
 
 #if TEST_DUSER_WMH
 #error DIVERGENCE: original configuration not selected.
-#endif // TEST_DUSER_WMH
-#line 2984
 
-#define OPENNT_USERCLI_EDIT_STATE_SUBSET_H
-#endif
-#line 2985
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif // TEST_DUSER_WMH
+
 #endif // !_USERCLI_
